@@ -2,9 +2,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 
 /**
- * Misjonær eller kolonist? En vekt med «misjonær» på den ene siden og «kolonist» på den
- * andre. For hver ting Egede gjorde mot inuittenes tro, faller et lodd i kolonist-skåla.
- * Til slutt kommer Thomas von Westen inn nederst: det samme skjedde med samene i Norge.
+ * Misjonær eller kolonist? To skåler side om side: det Egede kom for, og det han også
+ * gjorde. For hver ting han gjorde mot inuittenes tro, faller et lodd i den høyre skåla.
+ * Skålene henger ikke i en vekt: filmen feller ingen dom, artikkelen sier at begge
+ * bildene er sanne. Til slutt kommer Thomas von Westen inn nederst.
  */
 
 const MISJON = '#1d4ed8';
@@ -20,36 +21,29 @@ const hoyde = (n: number) => 40 + n * 36;
 const BUNN = 540;
 
 const MIDT = 800;
-const BJELKE_Y = 190;
 const HALV = 330;
 
 export function EgedeVekt({ beat }: VisualProps) {
     const antall = Math.min(Math.max(beat, 0), 3);
-    const vinkel = [0, 3, 6, 9][antall];
-    const fall = Math.sin((vinkel * Math.PI) / 180) * HALV;
     const smal = beat >= 4;
 
     return (
         <div className="absolute inset-0 bg-gradient-to-b from-[#f8fafc] to-[#e7e2d3] overflow-hidden">
             <svg viewBox="0 0 1600 900" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet">
                 <motion.g animate={{ y: smal ? -90 : 0, opacity: smal ? 0.35 : 1 }} transition={{ duration: 0.9 }}>
-                    {/* Stativ */}
-                    <path d={`M ${MIDT} ${BJELKE_Y} L ${MIDT} 730`} stroke="#57534e" strokeWidth={18} strokeLinecap="round" />
-                    <path d={`M ${MIDT - 120} 770 L ${MIDT + 120} 770 L ${MIDT + 60} 720 L ${MIDT - 60} 720 Z`} fill="#57534e" />
-                    {/* Bjelken vipper */}
-                    <motion.g animate={{ rotate: vinkel }} transition={{ type: 'spring', stiffness: 60, damping: 12 }} style={{ transformOrigin: `${MIDT}px ${BJELKE_Y}px` }}>
-                        <rect x={MIDT - HALV} y={BJELKE_Y - 10} width={HALV * 2} height={20} rx={10} fill="#78716c" />
-                    </motion.g>
-                    <circle cx={MIDT} cy={BJELKE_Y} r={22} fill="#44403c" />
+                    <text x={MIDT} y={150} textAnchor="middle" fontSize={50} fontWeight={900} fill="#0f172a">
+                        Misjonær eller kolonist?
+                    </text>
+                    <path d={`M ${MIDT} 220 L ${MIDT} 640`} stroke="#a8a29e" strokeWidth={4} strokeDasharray="14 14" />
 
                     {/* Venstre skål: misjonæren */}
-                    <motion.g animate={{ y: -fall }} transition={{ type: 'spring', stiffness: 60, damping: 12 }}>
+                    <g>
                         <Skal x={MIDT - HALV} farge={MISJON} tittel="Det han kom for" />
                         <Blokk x={MIDT - HALV} y={BUNN - 6 - hoyde(1)} linjer={['Spre kristendommen']} farge={MISJON} />
-                    </motion.g>
+                    </g>
 
                     {/* Høyre skål: kolonisten */}
-                    <motion.g animate={{ y: fall }} transition={{ type: 'spring', stiffness: 60, damping: 12 }}>
+                    <g>
                         <Skal x={MIDT + HALV} farge={KOLONI} tittel="Det han også gjorde" />
                         <AnimatePresence>
                             {LODD.slice(0, antall).map((t, i) => (
@@ -63,7 +57,7 @@ export function EgedeVekt({ beat }: VisualProps) {
                                 />
                             ))}
                         </AnimatePresence>
-                    </motion.g>
+                    </g>
                 </motion.g>
 
                 <AnimatePresence>
@@ -101,7 +95,6 @@ function Skal({ x, farge, tittel }: { x: number; farge: string; tittel: string }
     const bunn = BUNN;
     return (
         <g>
-            <path d={`M ${x} ${BJELKE_Y} L ${x - 190} ${bunn} M ${x} ${BJELKE_Y} L ${x + 190} ${bunn}`} stroke="#a8a29e" strokeWidth={4} />
             <path d={`M ${x - 220} ${bunn} L ${x + 220} ${bunn} Q ${x + 200} ${bunn + 60} ${x} ${bunn + 60} Q ${x - 200} ${bunn + 60} ${x - 220} ${bunn} Z`} fill={farge} />
             <text x={x} y={bunn + 120} textAnchor="middle" fontSize={44} fontWeight={900} fill={farge} stroke="#ffffff" strokeWidth={7} paintOrder="stroke">
                 {tittel}

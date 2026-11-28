@@ -22,7 +22,7 @@ const TEKST: Record<Modus, string[]> = {
         'Nytt mål: gjøre inuittene kristne',
         'Han lærte aldri språket skikkelig',
         'Sønnen Poul lærte grønlandsk',
-        'Bare noen få barn ble døpt',
+        'Først ble bare noen få barn døpt',
     ],
     brod: ['Det Egede trodde han hørte', 'Det historikere i dag tror de sa', 'Ingen korn, ingen brød', 'Vårt daglige sel'],
 };
@@ -68,7 +68,7 @@ function Poul({ beat }: { beat: number }) {
             {beat === 0 && (
                 <>
                     <Boble x={300} y={270} b={170} tekst="?" farge={GULL} stor />
-                    <motion.text x={1150} y={560} textAnchor="middle" fontSize={44} fontWeight={800} fill="#64748b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
+                    <motion.text x={1150} y={560} textAnchor="middle" fontSize={48} fontWeight={900} fill="#334155" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
                         Ingen nordboere
                     </motion.text>
                 </>
@@ -131,7 +131,7 @@ function Brod({ beat }: { beat: number }) {
                     <text x={800} y={402} textAnchor="middle" fontSize={56} fontWeight={900} fill={GRONN}>
                         Ja!
                     </text>
-                    <text x={800} y={480} textAnchor="middle" fontSize={30} fontWeight={700} fill="#475569">
+                    <text x={800} y={488} textAnchor="middle" fontSize={38} fontWeight={800} fill="#334155">
                         hørte Egede
                     </text>
                     {beat === 1 && (

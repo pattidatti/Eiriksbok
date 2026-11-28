@@ -65,7 +65,7 @@ const KORT: Record<Modus, Kort[][]> = {
         [{ tekst: 'Vikingtiden' }, { tekst: 'Hvem bodde på Grønland?', farge: NORR }],
         [{ tekst: '982' }, { tekst: 'Eirik Raude kommer', farge: NORR }, { tekst: 'Rundt 985: en flåte på 25 skip', farge: NORR }],
         [{ tekst: 'To bygder' }, { tekst: 'Austerbygd', farge: NORR }, { tekst: 'Vesterbygd', farge: NORR }],
-        [{ tekst: 'Over 290 gårder' }, { tekst: 'Kanskje 4000 mennesker', farge: GULL }],
+        [{ tekst: 'Over 290 gårder' }, { tekst: 'Kanskje 4000 på det meste', farge: GULL }],
         [{ tekst: '1261' }, { tekst: 'Del av Norgesveldet', farge: ROD }, { tekst: 'riket til den norske kongen', farge: ROD }],
     ],
     thule: [
@@ -81,7 +81,7 @@ const KORT: Record<Modus, Kort[][]> = {
         [{ tekst: 'I Norge' }, { tekst: 'Mange blir sinte', farge: GULL }],
         [{ tekst: '1953' }, { tekst: 'Ikke lenger koloni', farge: INUIT }, { tekst: 'En del av selve Danmark', farge: ROD }],
         [{ tekst: '1. mai 1979' }, { tekst: 'Hjemmestyre', farge: INUIT }, { tekst: 'Eget folkevalgt parlament', farge: INUIT }],
-        [{ tekst: '2008' }, { tekst: '75,5 prosent ja til mer selvstyre', farge: INUIT }, { tekst: 'Danmark: utenrikspolitikk, forsvar og penger', farge: ROD }],
+        [{ tekst: '2008' }, { tekst: '75,5 prosent ja til mer selvstyre: å bestemme mer selv', farge: INUIT }, { tekst: 'Danmark: utenrikspolitikk, forsvar og penger', farge: ROD }],
     ],
 };
 
@@ -158,11 +158,19 @@ export function EgedeKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid slice"
             >
+                {/* Svalbard hørte ikke til Norge før 1925: kutt Norges farge nord for fastlandet. */}
+                <defs>
+                    <clipPath id="egede-uten-svalbard">
+                        <rect x={-5000} y={p([15, 72.2])[1]} width={20000} height={20000} />
+                    </clipPath>
+                </defs>
                 <Land geographies={geographies} sti={sti} />
 
                 {modus === 'prest' && (
                     <>
-                        <Felt d={land(ID.norge)} farge={PREST} opasitet={0.18} />
+                        <g clipPath="url(#egede-uten-svalbard)">
+                            <Felt d={land(ID.norge)} farge={PREST} opasitet={0.18} />
+                        </g>
                         <Felt d={land(ID.danmark)} farge={PREST} opasitet={0.18} />
                         <Navn ll={[-41, 72]} tekst="GRØNLAND" p={p} />
                         {beat !== 3 && beat !== 5 && <Navn ll={[10, 62.6]} tekst="DANMARK-NORGE" p={p} farge={PREST} />}
@@ -185,11 +193,11 @@ export function EgedeKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                 <Krone ll={[8.2, 56.2]} p={p} />
                             </>
                         )}
-                        {beat === 4 && <Kryss ll={STED.vagan} p={p} />}
+                        {beat === 4 && <Kryss ll={[20, 66.4]} p={p} />}
                         {beat >= 5 && (
                             <>
                                 <Merke ll={STED.bergen} tekst="Bergen" p={p} farge={GRONN} venstre stor />
-                                <Mynter ll={[-13, 58.4]} p={p} />
+                                <Mynter ll={[-17, 56.6]} p={p} />
                                 <Pil d={linje([STED.bergen, [2, 63.6], [-14, 64.0], [-32, 63.4], [-46, 63.4]])} farge={GRONN} varighet={2.6} stiplet />
                             </>
                         )}
@@ -219,7 +227,6 @@ export function EgedeKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                         {beat >= 3 && <Gaarder p={p} />}
                         {beat >= 4 && (
                             <>
-                                <Felt d={land(ID.gronland)} farge={ROD} opasitet={0.18} />
                                 <Krone ll={[-36.5, 64.6]} p={p} />
                             </>
                         )}
@@ -270,7 +277,9 @@ export function EgedeKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                     <>
                         <Felt d={land(ID.danmark)} farge={ROD} opasitet={0.45} />
                         <Felt d={land(ID.gronland)} farge={gronlandFarge} opasitet={beat === 3 ? 0.45 : beat >= 3 ? 0.35 : 0.3} />
-                        <Felt d={land(ID.norge)} farge={beat >= 1 ? GULL : ROD} opasitet={0.3} />
+                        <g clipPath="url(#egede-uten-svalbard)">
+                            <Felt d={land(ID.norge)} farge={beat >= 1 ? GULL : ROD} opasitet={beat === 2 ? 0.6 : 0.3} />
+                        </g>
                         {(beat === 1 || beat === 2) && <Felt d={land(ID.island)} farge={ROD} opasitet={0.3} />}
                         <Navn ll={[-42, 73]} tekst="GRØNLAND" p={p} />
                         <Navn ll={[13, 64.4]} tekst="NORGE" p={p} />
@@ -290,7 +299,7 @@ export function EgedeKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                 ll={[-40, 69.5]}
                                 tekst={beat === 3 ? 'DEL AV DANMARK' : beat === 4 ? 'HJEMMESTYRE' : 'SELVSTYRE'}
                                 p={p}
-                                farge={gronlandFarge}
+                                farge="#0f172a"
                             />
                         )}
                     </>

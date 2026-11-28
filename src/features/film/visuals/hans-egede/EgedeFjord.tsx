@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Bed, BookOpen, Church, Crown, Mail, Ship } from 'lucide-react';
+import { Oversiktskart } from '../../kart/Oversiktskart';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 
@@ -46,7 +48,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'ruiner') {
         switch (beat) {
             case 0:
-                return { pos: v(-14 + t * 1.2, 8, 30), se: v(t * 1.2, 2, 12) };
+                return { pos: v(-6 + t * 1.2, 13, 44), se: v(-15 + t * 1.2, 1.5, 17) };
             case 1:
                 return { pos: v(20, 12, 24), se: v(0, 2, -6) };
             case 2:
@@ -484,11 +486,121 @@ const MERKER: Record<Modus, (string | null)[]> = {
     avreise: ['Gertrud steller de syke', 'Desember 1735', 'Sommeren 1736: hjem for godt', '1740: biskop. 1758: død i Danmark'],
 };
 
+/** Lite kort nede til høyre som viser det stemmen sier, oppå 3D-bildet. */
+function Innfelt({ children }: { children: ReactNode }) {
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
+            className="absolute right-[4%] bottom-[7%] flex items-center gap-4 rounded-2xl bg-white/95 px-5 py-4 text-slate-900 shadow-xl"
+        >
+            {children}
+        </motion.div>
+    );
+}
+
+function Ar({ ar, tekst, aktiv }: { ar: string; tekst: string; aktiv?: boolean }) {
+    return (
+        <div className="flex flex-col items-center" style={{ width: 150 }}>
+            <div className={`font-display font-black text-3xl ${aktiv ? 'text-slate-900' : 'text-slate-500'}`}>{ar}</div>
+            <div className="text-lg font-bold text-slate-700 text-center leading-tight">{tekst}</div>
+        </div>
+    );
+}
+
+function innfeltFor(modus: Modus, beat: number): ReactNode {
+    if (modus === 'ankomst' && beat === 2)
+        return (
+            <>
+                <BookOpen size={56} color="#7c2d12" />
+                <div className="text-2xl font-bold leading-tight">
+                    Gamle bøker:
+                    <br />
+                    norrøne folk på Grønland
+                </div>
+            </>
+        );
+    if (modus === 'ankomst' && beat === 3)
+        return (
+            <>
+                <Church size={56} color="#1d4ed8" />
+                <div className="text-2xl font-bold leading-tight">
+                    Troen til kirken
+                    <br />i Danmark-Norge
+                </div>
+            </>
+        );
+    if (modus === 'ruiner' && beat === 0)
+        return (
+            <>
+                <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                        <Ship key={i} size={44} color="#5b3a1e" />
+                    ))}
+                </div>
+                <div className="text-2xl font-bold leading-tight">
+                    Tre skip
+                    <br />
+                    rundt 40 mennesker
+                </div>
+            </>
+        );
+    if (modus === 'godthab' && beat === 3)
+        return (
+            <>
+                <Mail size={48} color="#b45309" />
+                <span className="text-3xl font-black text-slate-400">→</span>
+                <Crown size={48} color="#b45309" />
+                <div className="text-2xl font-bold leading-tight">
+                    Egede ber kongen
+                    <br />
+                    om å fortsette
+                </div>
+            </>
+        );
+    if (modus === 'avreise' && beat === 0)
+        return (
+            <>
+                <Bed size={56} color="#b91c1c" />
+                <div className="text-2xl font-bold leading-tight">
+                    Syke etter koppene
+                    <br />
+                    Gertrud steller dem
+                </div>
+            </>
+        );
+    if (modus === 'avreise' && beat === 2)
+        return (
+            <>
+                <Ship size={56} color="#5b3a1e" />
+                <div className="text-2xl font-bold leading-tight">
+                    Kista til Gertrud
+                    <br />
+                    er med om bord
+                </div>
+            </>
+        );
+    if (modus === 'avreise' && beat === 3)
+        return (
+            <>
+                <Ar ar="1736" tekst="Hjem for godt" />
+                <span className="text-3xl font-black text-slate-400">→</span>
+                <Ar ar="1740" tekst="Biskop over Grønland" />
+                <span className="text-3xl font-black text-slate-400">→</span>
+                <Ar ar="1758" tekst="Dør i Danmark" aktiv />
+            </>
+        );
+    return null;
+}
+
 export function EgedeFjord({ beat, playing, props }: VisualProps<{ modus: Modus }>) {
     const modus = props.modus ?? 'ankomst';
     const dpr = useMemo<[number, number]>(() => (guessTier().tier === 'lav' ? [1, 1] : [1, 1.5]), []);
     const liste = MERKER[modus];
     const merke = liste[Math.min(beat, liste.length - 1)];
+    const innhold = innfeltFor(modus, beat);
     return (
         <div className="absolute inset-0">
             <Canvas resize={{ offsetSize: true }} dpr={dpr} camera={{ fov: 42, near: 0.5, far: 600, position: [34, 9, 34] }} gl={{ antialias: true }}>
@@ -508,6 +620,20 @@ export function EgedeFjord({ beat, playing, props }: VisualProps<{ modus: Modus 
                     </motion.div>
                 )}
             </AnimatePresence>
+            <AnimatePresence>{innhold && <Innfelt key={`innfelt-${modus}-${beat}`}>{innhold}</Innfelt>}</AnimatePresence>
+            <Oversiktskart
+                synlig={modus === 'ruiner' && beat === 3}
+                plassering="nede-hoyre"
+                utsnitt={[
+                    [-42, 60],
+                    [-30, 69],
+                ]}
+                omrade={[
+                    [-62, 58],
+                    [-16, 80],
+                ]}
+                etikett="Østkysten?"
+            />
             <AnimatePresence mode="wait">
                 {merke && (
                     <motion.div

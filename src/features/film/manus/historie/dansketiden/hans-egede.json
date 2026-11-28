@@ -10,13 +10,13 @@
         }
     ],
     "vurdering": {
-        "dato": "2026-11-27",
+        "dato": "2026-11-28",
         "viser": 4,
         "lesbart": 4,
         "variasjon": 4,
-        "forstaelig": 4,
-        "tro": 3,
-        "sum": 19
+        "forstaelig": 5,
+        "tro": 4,
+        "sum": 21
     },
     "scener": [
         {
@@ -260,8 +260,8 @@
                             "total": 100,
                             "farget": 100,
                             "farge": "#ea580c",
-                            "tittel": "Smitten sprer seg over hele området",
-                            "fargeEtikett": "smitten når hele området der Egede arbeidet",
+                            "tittel": "Smitten når hele området",
+                            "fargeEtikett": "folket i området der smitten kommer",
                             "visTall": false
                         },
                         {
