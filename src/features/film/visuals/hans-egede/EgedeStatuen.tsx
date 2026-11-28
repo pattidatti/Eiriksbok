@@ -93,7 +93,7 @@ export function EgedeStatuen({ beat }: VisualProps) {
                     transition={{ duration: 1 }}
                 />
                 <motion.g
-                    animate={utenHode ? { x: -150, y: 500, rotate: -80 } : { x: 0, y: 0, rotate: 0 }}
+                    animate={utenHode ? { x: -150, y: 500, rotate: -80, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
                     transition={{ duration: 0.9, delay: utenHode ? 0.6 : 0 }}
                     style={{ transformOrigin: `${SX}px ${SY - 305}px` }}
                 >
