@@ -1,0 +1,199 @@
+{
+    "id": "hellige-rom",
+    "tittel": "Hellige rom: Moské, kirke og tempel",
+    "kilde": "/krle/sammenligning/hellige-rom",
+    "bilde": "/images/sammenligning/hellige-rom-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-11-28", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+    "scener": [
+        {
+            "id": "moske",
+            "lyd": "rom",
+            "kapittel": "To rom",
+            "visual": { "type": "HelligeRomBygg", "props": { "modus": "moske" } },
+            "replikker": [
+                { "si": "Tenk deg at du tar av deg skoene og går inn i en moské." },
+                { "si": "På veggene finnes det ingen bilder av mennesker." },
+                { "si": "I stedet er veggene fulle av mønstre, farger og arabisk skrift." },
+                { "si": "Og alle i rommet ser samme vei: mot en bue i veggen." }
+            ]
+        },
+        {
+            "id": "ikonostas",
+            "visual": { "type": "HelligeRomBygg", "props": { "modus": "ikonostas" } },
+            "replikker": [
+                { "si": "Gå så inn i en ortodoks kirke. Her er det stikk motsatt." },
+                { "si": "En hel vegg er dekket av bilder, fra gulv til tak. Veggen heter ikonostas." },
+                { "si": "Den står mellom folket og den delen der presten gjør tjeneste." },
+                { "si": "Bildene henger i en fast rekkefølge, fra gulv til tak." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Hellige rom",
+                    "undertittel": "Moské, kirke og tempel",
+                    "bilde": "/images/sammenligning/hellige-rom-hero.webp",
+                    "sporsmal": { "tekst": "Hva forteller et rom?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "To rom, stikk motsatt. Likevel vil begge fortelle deg det samme: at du står på et sted som ikke er som utsiden." },
+                { "si": "Vi stiller de samme spørsmålene hver gang: Hvor skal folk se, hva står fremst, og hvem får komme inn?" }
+            ]
+        },
+        {
+            "id": "deler",
+            "kapittel": "Rommets fire deler",
+            "visual": { "type": "HelligeRomPlan", "props": { "modus": "deler" } },
+            "replikker": [
+                { "si": "Alle tradisjoner som samler mennesker, trenger et sted å samle dem." },
+                { "si": "Den som bygger, må velge. Hvor kommer folk inn, og hvor skal de være?" },
+                { "si": "Hvor skal noen tale eller lese? Og hva skal trekke blikket til seg?" },
+                { "si": "Derfor kan du lese en bygning nesten som en setning. Den forteller hva tradisjonen mener er viktigst." },
+                { "si": "Delene finner du nesten overalt. Men der én tradisjon setter et gudebilde, setter en annen en bok, og en tredje lar plassen stå tom." }
+            ]
+        },
+        {
+            "id": "retning",
+            "kapittel": "Alle peker et sted",
+            "visual": { "type": "HelligeRomKart", "props": { "modus": "retning" } },
+            "replikker": [
+                { "si": "Jødedom, kristendom og islam bygger alle rom som peker et sted." },
+                { "si": "Moskeen vender mot Kaba i Mekka. Retningen er merket med en bue i veggen, kalt mihrab." },
+                { "si": "Synagogen skal alltid vende mot Jerusalem." },
+                { "si": "Mange kirker peker ikke mot en by, men mot øst, der sola står opp." }
+            ]
+        },
+        {
+            "id": "synagoge",
+            "visual": { "type": "HelligeRomPlan", "props": { "modus": "synagoge" } },
+            "replikker": [
+                { "si": "Se inn i synagogen. Ordet betyr hus der folk samles." },
+                { "si": "På veggen som vender mot Jerusalem, står aron ha-kodesh. Det er skapet med torarullene." },
+                { "si": "Over skapet brenner et lys som aldri slukner." },
+                { "si": "Torarullen leses fra en pult, bima. Før sto den midt i rommet, i dag ofte nærmere skapet." },
+                { "si": "I ortodokse synagoger sitter kvinnene for seg selv, på en balkong eller i et eget rom." }
+            ]
+        },
+        {
+            "id": "kirke",
+            "visual": { "type": "HelligeRomPlan", "props": { "modus": "kirke" } },
+            "replikker": [
+                { "si": "I kirken står alteret, et bord, fremst og hevet over gulvet. I mange kirker står det mot øst." },
+                { "si": "Inngangen ligger ofte i vest, der sola går ned. Du går innover mot lyset i øst." },
+                { "si": "Da reformasjonen kom, flyttet protestantene prekestolen langt fram, fordi prekenen nå var det viktigste." },
+                { "si": "I katolske og ortodokse kirker er skillet mellom presten og folket mye tydeligere enn i protestantiske." }
+            ]
+        },
+        {
+            "id": "tempel",
+            "lyd": "rom",
+            "kapittel": "Innover i mørket",
+            "visual": { "type": "HelligeRomBygg", "props": { "modus": "tempel" } },
+            "replikker": [
+                { "si": "Et hindutempel er ikke først og fremst et sted der folk møtes. Det er gudens hus." },
+                { "si": "Mange tempelområder har høye porttårn i muren rundt. Der går du fra lys og bråk og innover." },
+                { "si": "Først kommer åpne haller der folk samles. Så blir det mørkere og trangere for hvert skritt." },
+                { "si": "Innerst ligger garbhagriha, et lite og mørkt rom. Navnet betyr livmorhuset. Der står gudebildet." },
+                { "si": "Du kommer for darshan: å se guden, og å bli sett av guden. Prestene steller bildet med bad, mat, lys og musikk." }
+            ]
+        },
+        {
+            "id": "stupa",
+            "lyd": "vind",
+            "visual": { "type": "HelligeRomBygg", "props": { "modus": "stupa" } },
+            "replikker": [
+                { "si": "Buddhistene samler seg oftere rundt klosteret og rundt stupaen." },
+                { "si": "En stupa er et rundt byggverk formet som en kuppel. Den var opprinnelig en grav." },
+                { "si": "Rundt den står det gjerne murer med porter ut mot nord, sør, øst og vest." },
+                { "si": "Kuppelen skal minne om himmelen over oss. Hele byggverket minner om at Buddha nådde nirvana da han døde." }
+            ]
+        },
+        {
+            "id": "gurdwara",
+            "lyd": "stille",
+            "visual": { "type": "HelligeRomPlan", "props": { "modus": "gurdwara" } },
+            "replikker": [
+                { "si": "Gurdwaraen, bygget til sikhene, er noe helt annet igjen." },
+                { "si": "Utenfor står et oransje eller blått flagg, nishan sahib. Det viser at her er det en gurdwara." },
+                { "si": "Fremst i rommet ligger den hellige boka Guru Granth Sahib, hevet over gulvet. Rommet peker ikke mot en himmelretning, men mot boka." },
+                { "si": "Boka behandles med like stor respekt som et levende menneske. Alle sitter på gulvet, og ingen sitter høyere enn de andre." },
+                { "si": "Og i fellesmåltidet langar spiser alle sammen." }
+            ]
+        },
+        {
+            "id": "nye",
+            "kapittel": "De nye",
+            "visual": { "type": "HelligeRomTavle", "props": { "modus": "storrelse" } },
+            "replikker": [
+                { "si": "Tre yngre trossamfunn blir ofte satt i samme gruppe fordi de er unge: bahá'í, mormonismen og Jehovas vitner." },
+                { "si": "Det er litt for enkelt, for de kommer fra hvert sitt sted. Bahá'í vokste fram fra sjia-islam, en retning innen islam. De to andre kom fra kristendommen." },
+                { "si": "De er også mye mindre. Rundt seks millioner bahá'íer, vel åtte millioner Jehovas vitner og rundt femten millioner mormoner." },
+                { "si": "Kristne og muslimer er det milliarder av. Men fordi de tre er nye, ser vi tydelig hva de har valgt å bygge." }
+            ]
+        },
+        {
+            "id": "hus",
+            "visual": { "type": "HelligeRomTavle", "props": { "modus": "hus" } },
+            "replikker": [
+                { "si": "Bahá'í har fjorten templer i hele verden. Alle har én kuppel og ni dører." },
+                { "si": "Kuppelen betyr at Gud og menneskene hører sammen. De ni dørene betyr at alle religioner er ulike veier til det samme." },
+                { "si": "Templene er åpne for alle, og bahá'í har ingen prester. De fleste møtene skjer i vanlige forsamlingshus, også i Oslo." },
+                { "si": "Mormonene bygger to slags hus: menighetshus til vanlige møter, og templer til egne hellige seremonier. Inn i et tempel som er tatt i bruk, slipper bare forberedte medlemmer." },
+                { "si": "Jehovas vitner kaller lokalet sitt Rikets sal. Det er laget for å lese Bibelen sammen, uten pynt. På veggen henger bare årets bibelvers." }
+            ]
+        },
+        {
+            "id": "monster",
+            "kapittel": "Mønsteret",
+            "visual": { "type": "HelligeRomTavle", "props": { "modus": "monster" } },
+            "replikker": [
+                { "si": "Legg plantegningene ved siden av hverandre, og du ser et mønster." },
+                { "si": "Nesten alle rommene har en retning: mot Mekka, mot Jerusalem, mot øst, eller innover mot det mørkeste punktet." },
+                { "si": "Det som står fremst, er det tradisjonen mener er viktigst: en bok, et gudebilde, et bord eller en tom bue i veggen." },
+                { "si": "Noen rom har et tydelig skille mellom lederen og folket, andre ikke. Skillet viser hva tradisjonen mener en leder er." },
+                { "si": "Et forbud mot bilder gir ikke tomme vegger. Der bildene mangler, tar skrift, mønstre og lys over." }
+            ]
+        },
+        {
+            "id": "sieidi",
+            "lyd": "vind",
+            "kapittel": "Det ingen bygde",
+            "visual": { "type": "HelligeRomKart", "props": { "modus": "sieidi" } },
+            "replikker": [
+                { "si": "Alle rommene vi har sett, har én ting felles: Noen har bygget dem." },
+                { "si": "Samisk religion snur på det. Det hellige stedet er noe du finner, ikke noe du bygger." },
+                { "si": "Et sieidi er et sted i naturen som skiller seg ut, ofte en stor stein. Der kunne samene komme i kontakt med åndene, før kristendommen kom." },
+                { "si": "Ved Kvalsund i Hammerfest ligger offersteinen Ákkánjárstábba. Der la folk fra seg gaver til åndene." },
+                { "si": "Her er det ingen dør, ingen benker og ingen prekestol. Men retningen og midtpunktet finnes likevel, i landskapet." },
+                { "si": "Fra slutten av 1600-tallet arbeidet misjonærene hardt for å få slutt på samisk religion. Men ordet lever videre i stedsnavn som Geađgesieidi i Kautokeino." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Et rom sier hva som er viktigst,", "fraBeat": 0 },
+                        { "tekst": "lenge før noen har sagt et ord.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Mot en by, mot sola, innover i mørket", "fraBeat": 1 },
+                        { "tekst": "eller mot en bok.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Men bygningen sier ikke alt.", "fraBeat": 2 },
+                        { "tekst": "Hvor ofte folk går dit, varierer mye.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Et rom sier hva som er viktigst, lenge før noen har sagt et ord." },
+                { "si": "Noen rom peker mot en by, noen mot sola, noen innover i mørket, og noen mot en bok." },
+                { "si": "Men bygningen sier ikke alt. Hvor ofte folk går dit, og hvor strengt de følger reglene, varierer mye i alle tradisjonene." }
+            ]
+        }
+    ]
+}
