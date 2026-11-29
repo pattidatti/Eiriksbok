@@ -1,0 +1,221 @@
+{
+    "id": "symboler-og-klaer",
+    "tittel": "Symboler og klær: Tro du kan se",
+    "kilde": "/krle/sammenligning/symboler-og-klaer",
+    "bilde": "/images/sammenligning/symboler-og-klaer-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Skala i prikkfeltet: «rundt to prosent» fra artikkelen vist som 2 av 100 figurer." }
+    ],
+    "vurdering": { "dato": "2026-11-29", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "bakken",
+            "lyd": "vind",
+            "kapittel": "Et drapsredskap",
+            "visual": { "type": "SymbolerTegn3D", "props": { "modus": "henrettelse" } },
+            "replikker": [
+                { "si": "Tenk deg en bakke utenfor en by i Romerriket." },
+                { "si": "Her korsfestet romerne slaver, opprørere og forrædere. Det var den mest ydmykende straffen de hadde." },
+                { "si": "Det kunne ta flere dager å dø." },
+                { "si": "I år 315 fjernet keiser Konstantin straffen." },
+                { "si": "I dag henger det samme drapsredskapet i en kjede rundt halsen på folk over hele verden." },
+                { "si": "Det er både et smykke og en måte å si: Jeg tror." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Tro du kan se",
+                    "undertittel": "Symboler og klær",
+                    "bilde": "/images/sammenligning/symboler-og-klaer-hero.webp",
+                    "sporsmal": { "tekst": "Hvor kommer tegnene fra?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Tro bor inni et menneske. Men alle religioner vil gjøre den synlig, med et tegn på taket, et smykke eller et plagg på hodet." },
+                { "si": "Et symbol er et tegn som står for noe mer enn seg selv, akkurat som et flagg står for et land." },
+                { "si": "Men nesten ingen av tegnene startet som symbol for religionen som bruker dem i dag." }
+            ]
+        },
+        {
+            "id": "former",
+            "kapittel": "Tre lånte tegn",
+            "visual": { "type": "SymbolerTegn3D", "props": { "modus": "former" } },
+            "replikker": [
+                { "si": "Ta korset først. Evangeliene, fortellingene om Jesus i Bibelen, sier at han ble korsfestet." },
+                { "si": "Men de sier ikke hvordan korset så ut." },
+                { "si": "Formene vi kjenner i dag, det latinske og det greske korset, bestemte kristen tradisjon i ettertid." },
+                { "si": "Nå kan korset være alt fra et lite smykke til et monument i stein." }
+            ]
+        },
+        {
+            "id": "halvmane",
+            "visual": { "type": "SymbolerKart", "props": { "modus": "halvmane" } },
+            "replikker": [
+                { "si": "Halvmånen har en enda mer overraskende historie. I starten var den ikke islams tegn i det hele tatt." },
+                { "si": "Halvmåner finnes i det gamle Mesopotamia, og på greske og romerske mynter." },
+                { "si": "Persiske konger bar halvmåne på kronen. I kristen middelalder ble den knyttet til jomfru Maria." },
+                { "si": "Først i middelalderen ble den vanlig i arabisk kultur. Tyrkerne brukte den som merke mot korset til de kristne fiendene." },
+                { "si": "I 1844 satte det osmanske riket halvmåne og stjerne i flagget sitt." }
+            ]
+        },
+        {
+            "id": "stjerne",
+            "visual": { "type": "SymbolerKart", "props": { "modus": "stjerne" } },
+            "replikker": [
+                { "si": "Davidsstjernen, den sekskantede stjernen, ble lenge ikke regnet som jødisk i det hele tatt." },
+                { "si": "Den samme stjernen ble brukt til pynt og magi i Egypt, Iran, India og Kina." },
+                { "si": "På 900-tallet ble den et lykketegn på mezuzaen. Det er en liten kapsel med en tekst inni, som jøder fester på dørkarmen.", "uttale": "På ni hundre-tallet ble den et lykketegn på mesusaen. Det er en liten kapsel med en tekst inni, som jøder fester på dørkarmen." },
+                { "si": "Først på 1800-tallet ble den sett på som typisk jødisk, mye fordi jøder ønsket seg et eget tegn ved siden av korset.", "uttale": "Først på attenhundre-tallet ble den sett på som typisk jødisk, mye fordi jøder ønsket seg et eget tegn ved siden av korset." },
+                { "si": "I 1897 gjorde Sionistkongressen i Basel, et møte for jøder som ville ha sitt eget land, stjernen til et nasjonalt merke. I 1948 kom den i Israels flagg." }
+            ]
+        },
+        {
+            "id": "kipa",
+            "lyd": "rom",
+            "kapittel": "Klær på hodet",
+            "visual": { "type": "SymbolerHode", "props": { "modus": "kipa" } },
+            "replikker": [
+                { "si": "Klærne forteller det samme. Se på kipaen, den lille runde luen." },
+                { "si": "Mange jødiske gutter og menn bruker den når de ber, leser hellige tekster eller spiser." },
+                { "si": "Men den står ikke som et bud noe sted i Tanakh, den jødiske Bibelen." },
+                { "si": "Skikken vokste fram gjennom flere hundre år med diskusjon blant rabbinerne, de jødiske lærde." },
+                { "si": "I dag bruker de ulike retningene i jødedommen kipaen på ulike måter." }
+            ]
+        },
+        {
+            "id": "hijab",
+            "visual": { "type": "SymbolerHode", "props": { "modus": "hijab" } },
+            "replikker": [
+                { "si": "Ordet hijab kommer av et arabisk ord som betyr å skjule." },
+                { "si": "I Koranen handler ordet mest om å skille noe fra noe annet, ikke om et bestemt plagg." },
+                { "si": "At ordet betyr et hodeplagg, slo gjennom rundt 1970-tallet.", "uttale": "At ordet betyr et hodeplagg, slo gjennom rundt nittensytti-tallet." },
+                { "si": "Muslimske kvinner tenker svært ulikt om plagget." },
+                { "si": "Og noen muslimske lærde mener at kvinner må få velge selv." }
+            ]
+        },
+        {
+            "id": "hjul",
+            "lyd": "vind",
+            "kapittel": "Indiske tegn",
+            "visual": { "type": "SymbolerTegn3D", "props": { "modus": "hjul" } },
+            "replikker": [
+                { "si": "Så til de indiske tradisjonene. Hjulet er et gammelt soltegn: en sirkel med et kryss inni." },
+                { "si": "Vi finner det helt tilbake til norske helleristninger, bilder som er hogd inn i berget." },
+                { "si": "I buddhismen står hjulet for dharma, altså selve læren." },
+                { "si": "Om Buddhas første tale sier man at han satte dharmahjulet i gang." },
+                { "si": "Ikke bland det med livshjulet. Der viser midten årsakene til lidelse, og eikene måtene du kan bli født på nytt." },
+                { "si": "To hjul, to helt ulike poeng." }
+            ]
+        },
+        {
+            "id": "svastika",
+            "lyd": "stille",
+            "visual": { "type": "SymbolerKart", "props": { "modus": "svastika" } },
+            "replikker": [
+                { "si": "Svastikaen er det vanskeligste tegnet av dem alle." },
+                { "si": "I hinduismen og buddhismen er den et lykketegn, og armene kan peke begge veier." },
+                { "si": "Den tibetanske bon-tradisjonen bruker bare den som går mot klokka.", "uttale": "Den tibetanske bønn-tradisjonen bruker bare den som går mot klokka." },
+                { "si": "Figuren dukket opp helt uavhengig i flere kulturer. I Norge kjenner vi den fra jernalderen, blant annet fra Osebergfunnet." },
+                { "si": "I 1920 tok Hitler figuren som merke for partiet sitt. Han rettet ut armene og snudde dem med klokka." },
+                { "si": "Siden 1945 har hakekorset vært forbudt i Tyskland. Samme figur, to historier som aldri må blandes." }
+            ]
+        },
+        {
+            "id": "sikhene",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Sikhismen vokste fram i India", "restEtikett": "folk i India", "visTall": false },
+                        { "fraBeat": 1, "total": 100, "farget": 2, "farge": "#ea580c", "restFarge": "#cbd5e1", "tittel": "Rundt to prosent av folket i India er sikher", "fargeEtikett": "sikher", "restEtikett": "andre i India", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Så til turbanen i sikhismen, som vokste fram i India." },
+                { "si": "Sikhene er en liten del av folket i India, rundt to prosent." }
+            ]
+        },
+        {
+            "id": "turban",
+            "visual": { "type": "SymbolerHode", "props": { "modus": "turban" } },
+            "replikker": [
+                { "si": "Under press fra muslimske herskere organiserte sikhene seg etter hvert som et krigerfellesskap. Det heter khalsa." },
+                { "si": "Medlemmene måtte ha fem kjennetegn: uklipt hår og skjegg, en kam, en armring av stål, et sverd og en kortbukse." },
+                { "si": "Turbanen er ikke pynt. Den dekker det uklipte håret." },
+                { "si": "Sikhene mener at det er galt å klippe hår Gud har gitt deg, og at håret er noe privat som ikke alle skal se." },
+                { "si": "Fargen på turbanen kan fortelle hvilken gruppe du hører til, eller hva du mener politisk." },
+                { "si": "Barn bruker et kortere tørkle, patka. Menn med uklipt hår må bruke turban, mens sikhiske kvinner sjelden gjør det." }
+            ]
+        },
+        {
+            "id": "bahai",
+            "lyd": "vind",
+            "kapittel": "Nyere bevegelser",
+            "visual": { "type": "SymbolerTempel3D", "props": { "modus": "bahai" } },
+            "replikker": [
+                { "si": "Til slutt tre nyere bevegelser. Her ser du et bahá'í-tempel.", "uttale": "Til slutt tre nyere bevegelser. Her ser du et bahai-tempel." },
+                { "si": "Bahá'í vokste fram fra sjia-islam, mormonismen og Jehovas vitner fra kristendommen. De er mye mindre enn religionene de kom fra, med mellom seks og femten millioner medlemmer hver.", "uttale": "Bahai vokste fram fra sjia-islam, mormonismen og Jehovas vitner fra kristendommen. De er mye mindre enn religionene de kom fra, med mellom seks og femten millioner medlemmer hver." },
+                { "si": "Bahá'í-templene bygger meningen inn i huset. Én kuppel betyr at Gud og menneskene hører sammen.", "uttale": "Bahai-templene bygger meningen inn i huset. Én kuppel betyr at Gud og menneskene hører sammen." },
+                { "si": "Og ni inngangsdører betyr at alle religioner er ulike veier inn til det samme." },
+                { "si": "Tallet ni går igjen. Rådet som styrer hele bevegelsen, har ni medlemmer." },
+                { "si": "Og året deles i nitten måneder, med nitten dager i hver." }
+            ]
+        },
+        {
+            "id": "uten-kors",
+            "visual": { "type": "SymbolerTempel3D", "props": { "modus": "sdh" } },
+            "replikker": [
+                { "si": "Mormonismen og Jehovas vitner kjenner du derimot igjen på noe de ikke bruker: korset." },
+                { "si": "Mormonenes kirke skriver selv at den ikke henger opp korset, verken på byggene, i kirkerommene eller i klasserommene." },
+                { "si": "De vil heller vise Kristus som lever. Kirkens offisielle symbol er nettopp et bilde av ham." }
+            ]
+        },
+        {
+            "id": "palen",
+            "visual": { "type": "SymbolerTempel3D", "props": { "modus": "jv" } },
+            "replikker": [
+                { "si": "Jehovas vitner sier nei til korset av en annen grunn." },
+                { "si": "De mener at det greske ordet stauros egentlig betyr påle eller staur." },
+                { "si": "Og de mener at korset er et symbol fra andre religioner, som kom inn i kristendommen senere." },
+                { "si": "Rikets sal, der de møtes, ligner mer på et skolebygg enn på en kirke. Den er laget for å lese Bibelen sammen." },
+                { "si": "Det eneste som henger på veggen, er årets bibelvers." }
+            ]
+        },
+        {
+            "id": "monster",
+            "lyd": "stille",
+            "kapittel": "Mønsteret",
+            "visual": { "type": "SymbolerTidslinje" },
+            "replikker": [
+                { "si": "Legg historiene ved siden av hverandre, så ser du et mønster." },
+                { "si": "Nesten ingen av tegnene begynte som symbol for religionen som bruker dem i dag. De ble lånt, arvet eller tatt i bruk lenge etterpå." },
+                { "si": "Et symbol blir hellig fordi folk bruker det, ikke fordi noen bestemmer det. Ingen vedtok at davidsstjernen skulle bli jødisk. Det skjedde litt etter litt." },
+                { "si": "Og samme figur kan bety to helt ulike ting. Svastikaen er et lykketegn i India og forbudt i Tyskland." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Et tegn forteller hvor noen hører hjemme.", "fraBeat": 0 },
+                        { "tekst": "Det sier ingenting om hvor sterkt de tror.", "fraBeat": 1 },
+                        { "tekst": "Det du ser, forteller noe om personen, men ikke alt.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Et tegn forteller deg hvor noen hører hjemme." },
+                { "si": "Det sier ingenting om hvor sterkt de tror, eller hva de selv tenker om troen sin." },
+                { "si": "Ikke alle i en tradisjon bruker tegnene. Det du ser, forteller deg noe om personen, men ikke alt." }
+            ]
+        }
+    ]
+}
