@@ -5,13 +5,13 @@
     "bilde": "/images/dansketiden/roros-kobberverk-hero.webp",
     "utenforArtikkel": [],
     "vurdering": {
-        "dato": "2026-11-02",
-        "viser": 3,
+        "dato": "2026-11-29",
+        "viser": 4,
         "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
         "tro": 4,
-        "sum": 19
+        "sum": 20
     },
     "scener": [
         {
@@ -145,7 +145,7 @@
                             "restFarge": "#b45309",
                             "tittel": "En tiendedel til kongen",
                             "fargeEtikett": "kongens del",
-                            "restEtikett": "verkets del"
+                            "restEtikett": "resten av kobberet"
                         }
                     ]
                 }
@@ -335,29 +335,9 @@
         {
             "id": "moderne",
             "visual": {
-                "type": "Punktkort",
+                "type": "RorosGarden",
                 "props": {
-                    "tittel": "Ny teknikk",
-                    "punkter": [
-                        {
-                            "ikon": "tog",
-                            "tittel": "1877: Rørosbanen",
-                            "tekst": "toget kommer til Røros",
-                            "fraBeat": 0
-                        },
-                        {
-                            "ikon": "skip",
-                            "tittel": "Koks fra utlandet",
-                            "tekst": "laget av steinkull, erstatter trekullet",
-                            "fraBeat": 1
-                        },
-                        {
-                            "ikon": "penger",
-                            "tittel": "Rundt 1900: taubaner",
-                            "tekst": "de fleste bøndene mister malmkjøringen",
-                            "fraBeat": 2
-                        }
-                    ]
+                    "modus": "moderne"
                 }
             },
             "replikker": [
@@ -405,24 +385,14 @@
             "lyd": "stille",
             "kapittel": "Slutten på 333 år",
             "visual": {
-                "type": "Tittelkort",
+                "type": "RorosHytta",
                 "props": {
-                    "tittel": "SLUTTEN",
-                    "undertittel": "1953: hytta brenner. 1977: konkurs",
-                    "bilde": "/images/dansketiden/roros-kobberverk-02.webp",
-                    "tall": [
-                        {
-                            "verdi": 118000,
-                            "etikett": "tonn kobber i alt",
-                            "fraBeat": 3,
-                            "tone": "gronn"
-                        }
-                    ]
+                    "modus": "slutt"
                 }
             },
             "replikker": [
                 {
-                    "si": "Mot slutten gikk det tyngre. Fra midten av 1930-tallet var staten den største eieren."
+                    "si": "Fra midten av 1930-tallet var staten den største eieren. Mot slutten gikk det tyngre for verket."
                 },
                 {
                     "si": "I 1953 brant smeltehytta. Etter det ble kobberet sendt til Sverige for å smeltes."
@@ -461,8 +431,15 @@
                 "type": "Tittelkort",
                 "props": {
                     "tittel": "RØROS KIRKE",
-                    "undertittel": "1800 sitteplasser",
                     "bilde": "/images/dansketiden/roros-kobberverk-03.webp",
+                    "tall": [
+                        {
+                            "verdi": 1800,
+                            "etikett": "sitteplasser",
+                            "fraBeat": 0,
+                            "omtrent": false
+                        }
+                    ],
                     "sporsmal": {
                         "tekst": "En av de største kirkene i landet",
                         "fraBeat": 1
@@ -495,7 +472,7 @@
                             "uthevet": true
                         },
                         {
-                            "tekst": "Bønder, kvinner, kjørekarer, samer.",
+                            "tekst": "Bønder, kvinner, kjørekarer, sørsamer.",
                             "fraBeat": 1
                         },
                         {
@@ -520,7 +497,7 @@
                     "si": "Røros kobberverk var mer enn en gruve. Det var et helt landskap som jobbet for kobberet."
                 },
                 {
-                    "si": "Bøndene, kvinnene på gårdene, kjørekarene og samene på vidda. Alle ble preget av verket."
+                    "si": "Bøndene, kvinnene på gårdene, kjørekarene og sørsamene på vidda. Alle ble preget av verket."
                 },
                 {
                     "si": "Derfor er det ikke nok å bevare bare byen. Historien om kobberet er historien om et helt landskap."

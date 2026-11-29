@@ -628,7 +628,7 @@ const MERKER: Record<Modus, (string | null)[]> = {
     ],
     skog: [
         'Smeltehytta trenger ved',
-        'Kullmile: ved som brennes sakte',
+        'Kullmile: ved brennes sakte, lite luft',
         'Skogen forsvinner',
         'Rundt 1670: hugget ut innen 25 km',
         'Røyk dag og natt',

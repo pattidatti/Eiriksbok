@@ -5,10 +5,11 @@ import type { VisualProps } from '../../types';
  * Snitt gjennom bygda: en liten gård til venstre, verket (gruva og smeltehytta) til høyre, og
  * veien mellom dem. «plikt»: bonden må brenne trekull og kjøre lass for verket, får betalt, men
  * kan ikke si nei. «familie»: arbeiderfamilien med gården, mannen som går til verket og
- * kvinnen som blir igjen og driver gården.
+ * kvinnen som blir igjen og driver gården. «moderne»: toget kommer til verket i 1877, koksen
+ * tar over for kullmila, og rundt 1900 frakter taubanen malmen mens hesten blir stående.
  */
 
-type Modus = 'plikt' | 'familie';
+type Modus = 'plikt' | 'familie' | 'moderne';
 
 const OVERSKRIFTER: Record<Modus, string[]> = {
     plikt: [
@@ -17,7 +18,8 @@ const OVERSKRIFTER: Record<Modus, string[]> = {
         'Et krav fra verket',
         'Ikke bare på Røros',
     ],
-    familie: ['En liten gård med dyr', 'Mannen går til verket', 'Kvinnene driver gården'],
+    familie: ['En liten gård med dyr', 'Mannen går til verket', 'Kvinnene gjør mest på gården'],
+    moderne: ['1877: Rørosbanen', 'Koks i stedet for trekull', 'Rundt 1900: taubaner'],
 };
 
 const VEI_Y = 700;
@@ -72,9 +74,17 @@ export function RorosGarden({ beat, playing, props }: VisualProps<{ modus: Modus
 
                     {/* Kullmila ved gården: ved som brenner sakte under torv */}
                     {modus === 'plikt' && beat >= 1 && <Kullmile playing={playing} />}
+                    {modus === 'moderne' && <Kullmile playing={playing && beat === 0} slukket={beat >= 1} />}
 
                     {/* Hest og slede med lass på vei til verket */}
                     {modus === 'plikt' && beat >= 1 && <Lass playing={playing} />}
+                    {modus === 'moderne' && beat <= 1 && <Lass playing={playing} />}
+                    {modus === 'moderne' && beat >= 2 && <HestStar />}
+
+                    {/* Det moderne: jernbanen, koksen og taubanen */}
+                    {modus === 'moderne' && <Toget beat={beat} playing={playing} />}
+                    {modus === 'moderne' && beat >= 1 && <Koks />}
+                    {modus === 'moderne' && beat >= 2 && <Taubane playing={playing} />}
 
                     {/* Betaling fra verket til gården */}
                     {modus === 'plikt' && beat === 2 && <Betaling playing={playing} />}
@@ -102,17 +112,34 @@ export function RorosGarden({ beat, playing, props }: VisualProps<{ modus: Modus
                     {kvinnenJobber && <Hoy />}
 
                     {/* Merkelapper */}
-                    <Etikett
-                        x={GARD_X}
-                        y={440}
-                        tekst={modus === 'familie' ? 'Arbeiderens gård' : 'Gården'}
-                    />
+                    {!(modus === 'familie' && beat === 0) && (
+                        <Etikett
+                            x={GARD_X}
+                            y={440}
+                            tekst={modus === 'familie' ? 'Arbeiderens gård' : 'Gården'}
+                        />
+                    )}
                     <Etikett x={VERK_X} y={300} tekst="Verket" farge="#9a3412" />
                     {modus === 'plikt' && beat >= 1 && (
                         <Etikett x={GARD_X - 230} y={560} tekst="kullmile" liten />
                     )}
                     {modus === 'plikt' && beat >= 1 && beat <= 2 && (
                         <Etikett x={800} y={VEI_Y - 60} tekst="lass til verket" liten />
+                    )}
+                    {modus === 'moderne' && (
+                        <Etikett x={860} y={845} tekst="Rørosbanen" liten farge="#1e3a8a" />
+                    )}
+                    {modus === 'moderne' && beat >= 1 && (
+                        <Etikett x={1400} y={705} tekst="koks fra utlandet" liten />
+                    )}
+                    {modus === 'moderne' && beat >= 1 && (
+                        <Etikett x={150} y={705} tekst="kullmila slukkes" liten farge="#b91c1c" />
+                    )}
+                    {modus === 'moderne' && beat >= 2 && (
+                        <Etikett x={800} y={300} tekst="taubane frakter malmen" liten farge="#1e3a8a" />
+                    )}
+                    {modus === 'moderne' && beat >= 2 && (
+                        <Etikett x={GARD_X + 330} y={VEI_Y + 90} tekst="de fleste bøndene mister malmkjøringen" liten farge="#7c2d12" />
                     )}
                     {modus === 'familie' && beat >= 1 && (
                         <Etikett
@@ -325,7 +352,7 @@ function Verket({ playing }: { playing: boolean }) {
     );
 }
 
-function Kullmile({ playing }: { playing: boolean }) {
+function Kullmile({ playing, slukket = false }: { playing: boolean; slukket?: boolean }) {
     const x = GARD_X - 230;
     return (
         <motion.g
@@ -339,19 +366,37 @@ function Kullmile({ playing }: { playing: boolean }) {
                 stroke="#1c1917"
                 strokeWidth={5}
             />
-            <motion.circle
-                cx={x}
-                cy={590}
-                r={14}
-                fill="#9ca3af"
-                initial={{ opacity: 0.5 }}
-                animate={
-                    playing
-                        ? { opacity: [0.6, 0], y: [0, -70], scale: [1, 2] }
-                        : { opacity: 0.5, y: -20 }
-                }
-                transition={{ duration: 3, repeat: playing ? Infinity : 0 }}
-            />
+            {!slukket && (
+                <motion.circle
+                    cx={x}
+                    cy={590}
+                    r={14}
+                    fill="#9ca3af"
+                    initial={{ opacity: 0.5 }}
+                    animate={
+                        playing
+                            ? { opacity: [0.6, 0], y: [0, -70], scale: [1, 2] }
+                            : { opacity: 0.5, y: -20 }
+                    }
+                    transition={{ duration: 3, repeat: playing ? Infinity : 0 }}
+                />
+            )}
+            {/* Rødt kryss ved siden av mila når kullbrenningen er slutt */}
+            {slukket && (
+                <motion.g
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.6 }}
+                    style={{ originX: `${x}px`, originY: '545px' }}
+                >
+                    <path
+                        d={`M ${x - 25} 520 L ${x + 25} 570 M ${x + 25} 520 L ${x - 25} 570`}
+                        stroke="#b91c1c"
+                        strokeWidth={12}
+                        strokeLinecap="round"
+                    />
+                </motion.g>
+            )}
         </motion.g>
     );
 }
@@ -518,7 +563,7 @@ function Stempel() {
                 strokeWidth={7}
                 paintOrder="stroke"
             >
-                Betalt, men ingen kunne si nei
+                Betalt, men bøndene kunne ikke si nei
             </text>
         </motion.g>
     );
@@ -532,9 +577,9 @@ function Samme() {
             transition={{ delay: 1 }}
         >
             <rect
-                x={330}
+                x={400}
                 y={140}
-                width={940}
+                width={720}
                 height={130}
                 rx={24}
                 fill="#ffffff"
@@ -542,10 +587,10 @@ function Samme() {
                 stroke="#9a3412"
                 strokeWidth={4}
             />
-            <text x={800} y={198} textAnchor="middle" fontSize={40} fontWeight={900} fill="#0f172a">
+            <text x={760} y={198} textAnchor="middle" fontSize={40} fontWeight={900} fill="#0f172a">
                 Flere norske bergverk
             </text>
-            <text x={800} y={246} textAnchor="middle" fontSize={32} fontWeight={700} fill="#334155">
+            <text x={760} y={246} textAnchor="middle" fontSize={32} fontWeight={700} fill="#334155">
                 brukte samme system
             </text>
         </motion.g>
@@ -579,5 +624,147 @@ function Etikett({
         >
             {tekst}
         </text>
+    );
+}
+
+/** Jernbanen langs bunnen av bildet, og toget som ruller inn til verket i 1877. */
+function Toget({ beat, playing }: { beat: number; playing: boolean }) {
+    const sporY = 860;
+    const stopp = VERK_X - 260;
+    // Toget står ved verket fra beat 1. På beat 0 ruller det inn fra høyre under avspilling.
+    const inn = beat === 0 && playing;
+    return (
+        <g>
+            <rect x={-600} y={sporY - 4} width={2800} height={8} fill="#57534e" />
+            {Array.from({ length: 40 }, (_, i) => (
+                <rect key={i} x={-200 + i * 60} y={sporY - 2} width={14} height={16} fill="#78350f" />
+            ))}
+            <motion.g
+                initial={{ x: inn ? 900 : 0 }}
+                animate={{ x: 0 }}
+                transition={{ duration: inn ? 5 : 0.01, ease: 'easeOut' }}
+            >
+                <g transform={`translate(${stopp} ${sporY - 10})`}>
+                    {/* Lokomotivet */}
+                    <rect x={0} y={-90} width={170} height={80} rx={8} fill="#1f2937" />
+                    <rect x={110} y={-140} width={60} height={60} fill="#334155" />
+                    <rect x={122} y={-128} width={36} height={26} fill="#fde68a" />
+                    <rect x={30} y={-150} width={28} height={60} fill="#111827" />
+                    {[30, 80, 135].map((x) => (
+                        <circle key={x} cx={x} cy={-6} r={18} fill="#0f172a" stroke="#94a3b8" strokeWidth={4} />
+                    ))}
+                    {/* To vogner */}
+                    {[0, 1].map((i) => (
+                        <g key={i} transform={`translate(${190 + i * 200} 0)`}>
+                            <rect x={0} y={-70} width={180} height={60} rx={6} fill="#7f1d1d" />
+                            <circle cx={35} cy={-6} r={15} fill="#0f172a" />
+                            <circle cx={145} cy={-6} r={15} fill="#0f172a" />
+                        </g>
+                    ))}
+                    {/* Damp fra pipa */}
+                    {[0, 1, 2].map((i) => (
+                        <motion.circle
+                            key={i}
+                            cx={44}
+                            cy={-170}
+                            r={18}
+                            fill="#e5e7eb"
+                            initial={{ opacity: 0.6, x: i * 30, y: -i * 30, scale: 1 + i * 0.4 }}
+                            animate={
+                                playing
+                                    ? { opacity: [0.7, 0], x: [0, 90], y: [0, -90], scale: [1, 2.2] }
+                                    : { opacity: 0.6 - i * 0.15, x: i * 30, y: -i * 30, scale: 1 + i * 0.4 }
+                            }
+                            transition={{ duration: 2.5, repeat: playing ? Infinity : 0, delay: i * 0.8 }}
+                        />
+                    ))}
+                </g>
+            </motion.g>
+        </g>
+    );
+}
+
+/** En haug med koks ved smeltehytta. */
+function Koks() {
+    return (
+        <motion.g
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+            style={{ originX: `${VERK_X - 20}px`, originY: '730px' }}
+        >
+            <path
+                d={`M ${VERK_X - 120} 730 Q ${VERK_X - 20} 640 ${VERK_X + 80} 730 Z`}
+                fill="#374151"
+                stroke="#111827"
+                strokeWidth={5}
+            />
+            {[-80, -50, -20, 10, 40, -35, 0].map((dx, i) => (
+                <circle
+                    key={i}
+                    cx={VERK_X + dx}
+                    cy={i < 5 ? 718 : 690}
+                    r={11}
+                    fill="#4b5563"
+                    stroke="#1f2937"
+                    strokeWidth={3}
+                />
+            ))}
+        </motion.g>
+    );
+}
+
+/** Hesten og sleden blir stående tomme ved gården. */
+function HestStar() {
+    return (
+        <g transform={`translate(${GARD_X + 330} ${VEI_Y - 10})`}>
+            <rect x={-130} y={-20} width={110} height={18} fill="#7a4a2a" />
+            <path d="M -135 0 L -15 0" stroke="#3b2a20" strokeWidth={5} />
+            <ellipse cx={30} cy={-50} rx={46} ry={24} fill="#6b4226" />
+            <path d="M 66 -60 L 92 -100 L 108 -92 L 84 -50 Z" fill="#6b4226" />
+            {[0, 18, 44, 60].map((x) => (
+                <rect key={x} x={x} y={-30} width={9} height={34} fill="#4a2c18" />
+            ))}
+        </g>
+    );
+}
+
+/** Taubanen: master og en kabel fra fjellet til hytta, med bøtter som glir langs den. */
+function Taubane({ playing }: { playing: boolean }) {
+    const a = { x: 470, y: 360 };
+    const b = { x: VERK_X - 60, y: 420 };
+    const master = [470, 760, 1040];
+    const yPå = (x: number) => a.y + ((x - a.x) / (b.x - a.x)) * (b.y - a.y);
+    return (
+        <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
+            {/* Gruveåpning i fjellet til venstre */}
+            <path d={`M ${a.x - 40} ${a.y + 70} Q ${a.x} ${a.y + 20} ${a.x + 40} ${a.y + 70} Z`} fill="#1c1917" />
+            {master.map((x) => (
+                <g key={x}>
+                    <rect x={x - 6} y={yPå(x) - 10} width={12} height={620 - yPå(x) + 10} fill="#57534e" />
+                    <rect x={x - 26} y={yPå(x) - 14} width={52} height={10} fill="#44403c" />
+                </g>
+            ))}
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#1f2937" strokeWidth={5} />
+            {[0, 1, 2, 3].map((i) => {
+                const start = 0.12 + i * 0.22;
+                const x0 = a.x + (b.x - a.x) * start;
+                return (
+                    <motion.g
+                        key={i}
+                        initial={{ x: x0, y: yPå(x0) }}
+                        animate={
+                            playing
+                                ? { x: [a.x + 20, b.x - 20], y: [yPå(a.x + 20), yPå(b.x - 20)] }
+                                : { x: x0, y: yPå(x0) }
+                        }
+                        transition={{ duration: 8, repeat: playing ? Infinity : 0, ease: 'linear', delay: playing ? i * 2 : 0 }}
+                    >
+                        <line x1={0} y1={0} x2={0} y2={26} stroke="#1f2937" strokeWidth={4} />
+                        <path d="M -22 26 L 22 26 L 16 56 L -16 56 Z" fill="#8a4b2a" stroke="#3b2a20" strokeWidth={4} />
+                    </motion.g>
+                );
+            })}
+        </motion.g>
     );
 }
