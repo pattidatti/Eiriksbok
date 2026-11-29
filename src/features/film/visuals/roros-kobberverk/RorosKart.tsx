@@ -407,8 +407,8 @@ export function RorosKart({ beat, playing, props }: VisualProps<{ modus: Modus }
 
 const OVERSKRIFTER: Record<Modus, (string | null)[]> = {
     sirkel: ['1646: Irgens tar over', 'En sirkel rundt gruva', 'Verket velger først', 'Circumferensen = omkrets'],
-    femunden: ['Skogen nær hytta er hugget ut', '1743: ny smeltehytte', 'Malmen flytter til skogen'],
-    veier: ['Kjørekarene', 'Over frosne vann og myrer', 'Vinterleden til Falun', 'Lang vei', 'Kobberet, mest til Amsterdam'],
+    femunden: ['Skogen nær hytta er hugget ut', '1743: ny smeltehytte', 'Malmen fraktes til skogen'],
+    veier: ['Kjørekarene', 'Over frosne vann og myrer', 'Vinterleden til Falun', 'Lang vei', 'Via Trondheim, mest til Amsterdam'],
     verdensarv: ['1980: verdensarv', 'Vernet for alle mennesker', 'Et helt landskap'],
 };
 

@@ -138,16 +138,6 @@ export function RorosGruve({ beat, playing }: VisualProps) {
                 )}
             </svg>
 
-            {beat === 3 && (
-                <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 2.4 }}
-                    className="absolute right-[5%] bottom-[8%] px-5 py-3 rounded-2xl bg-white/95 shadow-xl text-2xl font-bold text-slate-900"
-                >
-                    Senere: bor og krutt. Så dynamitt
-                </motion.div>
-            )}
             {beat === 4 && (
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
