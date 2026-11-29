@@ -1,0 +1,225 @@
+{
+  "id": "mat-og-renhet",
+  "tittel": "Mat og renhet: Hva får du spise?",
+  "kilde": "/krle/sammenligning/mat-og-renhet",
+  "bilde": "/images/sammenligning/mat-og-renhet-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-11-29", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+  "scener": [
+    {
+      "id": "bordet",
+      "kapittel": "Ett bord",
+      "lyd": "rom",
+      "visual": { "type": "MatBordet3D", "props": { "modus": "aapning" } },
+      "replikker": [
+        { "si": "Tenk deg et langt bord, dekket til fest. Her står svinekjøtt, biff, sauekjøtt, fisk, reker, blodpudding, grønnsaker, melk, vin og kaffe." },
+        { "si": "For mange hinduer er kua et hellig dyr som ikke skal slaktes. Biffen blir stående." },
+        { "si": "For jøder og muslimer er det grisen som ikke kommer på tallerkenen." },
+        { "si": "Og for en buddhist er spørsmålet ikke hvilket dyr det er, men at noe måtte dø." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Mat og renhet",
+          "undertittel": "Hva får du spise?",
+          "bilde": "/images/sammenligning/mat-og-renhet-hero.webp",
+          "tall": [{ "verdi": 9, "etikett": "tradisjoner", "fraBeat": 1, "omtrent": false }],
+          "sporsmal": { "tekst": "Hva handler matreglene egentlig om?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Denne filmen handler om mat og renhet." },
+        { "si": "Vi skal legge ni tradisjoner ved siden av hverandre." },
+        { "si": "Alle mennesker må spise, hver dag, hele livet. Derfor har nesten alle religioner noe å si om maten." }
+      ]
+    },
+    {
+      "id": "grunner",
+      "kapittel": "Spørsmålet alle stiller",
+      "visual": { "type": "MatSporsmal", "props": { "modus": "grunner" } },
+      "replikker": [
+        { "si": "Men reglene handler sjelden om maten selv. De handler om noe annet." },
+        { "si": "Noen ganger handler de om å høre til et fellesskap." },
+        { "si": "Noen ganger om å lyde det man tror Gud har sagt." },
+        { "si": "Og noen ganger om å la være å skade noe som lever." }
+      ]
+    },
+    {
+      "id": "kosher",
+      "kapittel": "De abrahamittiske",
+      "lyd": "rom",
+      "visual": { "type": "MatBordet3D", "props": { "modus": "kosher" } },
+      "replikker": [
+        { "si": "Vi begynner med jødedommen. Den har flest nedskrevne matregler." },
+        { "si": "Mat du har lov til å spise, kalles kosher. Reglene står i Mosebøkene." },
+        { "si": "Dyr på land må ha delte klover og tygge drøv. Det betyr å tygge maten om igjen, slik kua gjør." },
+        { "si": "Fisk må ha finner og skjell. Alt som vokser, er lov." },
+        { "si": "Men grisen, kamelen og haren faller utenfor. Det samme gjør skalldyr, som reker." },
+        { "si": "Én regel har ingen av de andre åtte: melk og kjøtt skal aldri blandes. Ortodokse hjem har derfor to sett med kjeler og bestikk." }
+      ]
+    },
+    {
+      "id": "strenghet",
+      "lyd": "stille",
+      "visual": { "type": "MatSkala", "props": { "modus": "strenghet" } },
+      "replikker": [
+        { "si": "Men hvor strengt reglene følges, er ulikt." },
+        { "si": "Ortodokse jøder er strengest." },
+        { "si": "Konservative jøder lar hver enkelt velge selv." },
+        { "si": "Og reformjøder mener at reglene ikke er noe man må følge." }
+      ]
+    },
+    {
+      "id": "halal",
+      "lyd": "rom",
+      "visual": { "type": "MatBordet3D", "props": { "modus": "halal" } },
+      "replikker": [
+        { "si": "Islam bruker to ord. Halal betyr tillatt, og haram betyr forbudt." },
+        { "si": "Koranen anbefaler mat som vokser, og kjøtt fra husdyr som sau, geit og kamel." },
+        { "si": "Forbudt er svinekjøtt, blod, dyr som har dødd av seg selv, og rovdyr." },
+        { "si": "Alkohol er strengt forbudt." },
+        { "si": "Når et dyr slaktes, sier man Guds navn og lar blodet renne ut." }
+      ]
+    },
+    {
+      "id": "venn",
+      "lyd": "stille",
+      "visual": { "type": "MatSammenlign", "props": { "modus": "venn" } },
+      "replikker": [
+        { "si": "Kosher og halal ligner altså på hverandre. Men de er ikke det samme." },
+        { "si": "Begge holder grisen og blodet unna." },
+        { "si": "Men bare kosher skiller melk fra kjøtt. Halal har ingen slik regel." },
+        { "si": "Muslimer gjør det heller ikke likt overalt. I sjiaislam må fisk ha finner og skjell. Da er reker lov, men hummer og ål er det ikke." }
+      ]
+    },
+    {
+      "id": "kristen",
+      "visual": { "type": "MatSkala", "props": { "modus": "faste" } },
+      "replikker": [
+        { "si": "Kristendommen har nesten ingen regler om hva du kan spise." },
+        { "si": "Den første kirken måtte bestemme hva som skulle gjelde for kristne som ikke var jøder. Svaret: hold dere unna blod, kvalt kjøtt og mat ofret til andre guder." },
+        { "si": "I dag er forbudet mot blod stort sett borte. De fleste kirker har ingen liste i det hele tatt." },
+        { "si": "Til gjengjeld har de kalenderen, med fastetider, da man lar noe av maten være. Den ortodokse kirken har fire lange fastetider i året." },
+        { "si": "Mange katolikker dropper kjøtt i fasten. De protestantiske kirkene mener ikke at man må faste." },
+        { "si": "Og vin er ikke forbudt. Den brukes, for nattverden består av brød og vin." }
+      ]
+    },
+    {
+      "id": "ahimsa",
+      "kapittel": "De indiske",
+      "visual": { "type": "MatKart", "props": { "modus": "india" } },
+      "replikker": [
+        { "si": "I de indiske tradisjonene flytter spørsmålet seg. Det viktigste er ikke hvilket dyr det er, men om noe måtte lide." },
+        { "si": "Ahimsa betyr å ikke skade. Tanken er over 2500 år gammel." },
+        { "si": "Den finnes i buddhismen, i jainismen og i hinduistiske tekster som heter upanishadene." },
+        { "si": "Den vanligste måten hinduer følger ahimsa på, er å la være å spise kjøtt. Men langt fra alle hinduer er vegetarianere." },
+        { "si": "Kua regnes som hellig. I de fleste delstatene i India er det forbudt å slakte den." }
+      ]
+    },
+    {
+      "id": "kua",
+      "visual": { "type": "MatSammenlign", "props": { "modus": "ku" } },
+      "replikker": [
+        { "si": "Kua er et kapittel for seg. Mange hinduer ser på kua som en mor, fordi melka følger mennesket gjennom hele livet." },
+        { "si": "Selv hinduer som spiser kjøtt, lar som regel oksekjøtt være." },
+        { "si": "Legg merke til forskjellen. Hos jøder og muslimer holdes grisen unna fordi den regnes som skitten." },
+        { "si": "Kua holdes unna fordi den regnes som noe av det fineste som finnes. Samme nei, men helt motsatt grunn." }
+      ]
+    },
+    {
+      "id": "buddhisme",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Buddhismen og maten",
+          "punkter": [
+            { "ikon": "stjerne", "tittel": "To av fem leveregler", "tekst": "ikke drepe, ikke drikke alkohol", "fraBeat": 1 },
+            { "ikon": "hus", "tittel": "Bhikkhu betyr tigger", "tekst": "vanlige folk ga munkene mat", "fraBeat": 2 },
+            { "ikon": "skjold", "tittel": "Klosterreglene", "tekst": "ikke luksus, ikke unødvendig plage", "fraBeat": 3 },
+            { "ikon": "snakk", "tittel": "Kjøtt?", "tekst": "buddhister svarer ulikt", "fraBeat": 4 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Buddhismen har ingen liste over forbudte dyr." },
+        { "si": "Men to av de fem levereglene er å la være å drepe og å la være å drikke alkohol." },
+        { "si": "Munkene ble kalt bhikkhu, som betyr tigger. Vanlige folk ga dem maten de trengte." },
+        { "si": "Klosterreglene skal hindre at munkene lever i luksus, og at de plager seg selv unødvendig." },
+        { "si": "Derfor svarer buddhister i ulike land og retninger ulikt på om det er greit å spise kjøtt." }
+      ]
+    },
+    {
+      "id": "langar",
+      "lyd": "rom",
+      "visual": { "type": "MatBordet3D", "props": { "modus": "langar" } },
+      "replikker": [
+        { "si": "Sikhismen flytter spørsmålet en tredje gang. Sikher holder seg unna tobakk, men har ingen faste regler om mat." },
+        { "si": "Uten regler må hver enkelt velge selv. Derfor spiser sikher svært ulikt." },
+        { "si": "Til gjengjeld har hver eneste gurdwara, sikhenes gudshus, et langar. Det er et felleskjøkken der maten lages og deles ut gratis." },
+        { "si": "Alle sitter ved siden av hverandre på gulvet. Det skal vise at alle er like mye verdt." },
+        { "si": "Her ligger budskapet ikke på tallerkenen, men i hvem som får spise sammen." }
+      ]
+    },
+    {
+      "id": "nyere",
+      "kapittel": "De nyere bevegelsene",
+      "lyd": "stille",
+      "visual": { "type": "MatSkala", "props": { "modus": "medlemmer" } },
+      "replikker": [
+        { "si": "Til slutt kommer tre nyere bevegelser: bahá'í, mormonismen og Jehovas vitner.", "uttale": "Til slutt kommer tre nyere bevegelser: bahai, mormonismen og Jehovas vitner." },
+        { "si": "De kommer fra hvert sitt sted. Bahá'í vokste fram fra sjiaislam i Iran på 1800-tallet. De to andre kommer fra kristendommen i USA.", "uttale": "De kommer fra hvert sitt sted. Bahai vokste fram fra sjiaislam i Iran på attenhundretallet. De to andre kommer fra kristendommen i USA." },
+        { "si": "De er også mye mindre. Bahá'í har rundt 6 millioner medlemmer, og Jehovas vitner om lag 8,6 millioner. Mormonkirken har rundt 15,5 millioner.", "uttale": "De er også mye mindre. Bahai har rundt seks millioner medlemmer, og Jehovas vitner om lag åtte komma seks millioner. Mormonkirken har rundt femten og en halv million." },
+        { "si": "Kristne og muslimer telles i milliarder. Felles for de tre er få matregler, men tydelige." }
+      ]
+    },
+    {
+      "id": "stoff",
+      "visual": { "type": "MatSammenlign", "props": { "modus": "stoff" } },
+      "replikker": [
+        { "si": "Bahá'í har ingen liste over forbudte dyr. Det som er forbudt, er alkohol og narkotika.", "uttale": "Bahai har ingen liste over forbudte dyr. Det som er forbudt, er alkohol og narkotika." },
+        { "si": "Alle over 15 år skal også faste fra soloppgang til solnedgang i en periode. Reisende, syke og gravide slipper." },
+        { "si": "Mormonismen har Visdomsordet, en helseregel. Den betyr i dag at man holder seg unna alkohol, tobakk, kaffe og te." },
+        { "si": "Det er den eneste av de ni der kaffekoppen står på forbudslista." },
+        { "si": "Jehovas vitner sier nei til blod, både som mat og som blodoverføring på sykehus." },
+        { "si": "Her går grensen ikke ved maten, men ved ett eneste stoff." }
+      ]
+    },
+    {
+      "id": "monster",
+      "kapittel": "Mønsteret",
+      "visual": { "type": "MatSporsmal", "props": { "modus": "monster" } },
+      "replikker": [
+        { "si": "Legg svarene ved siden av hverandre, så ser du tre helt ulike måter å tenke på." },
+        { "si": "Noen spør hva Gud har sagt. Da blir det viktig hvilket dyr det er, og hvordan det ble slaktet." },
+        { "si": "Noen spør hvem som lider. Da flytter grensen seg til selve drapet." },
+        { "si": "Og noen spør hvem du spiser sammen med. Da handler regelen om bordet, ikke om maten." },
+        { "si": "Ingen av reglene er mer fornuftige eller riktigere enn de andre. De svarer på hvert sitt spørsmål." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Alle ni har én ting felles:", "fraBeat": 0 },
+            { "tekst": "Maten er noe man deler.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Derfor synes reglene der folk møtes:", "fraBeat": 1 },
+            { "tekst": "i kantina, i bursdagen og på leirskolen.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Et nei takk ved bordet kan handle om", "fraBeat": 2 },
+            { "tekst": "å høre til, å lyde eller å ikke skade.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Én ting er felles for alle ni: maten er noe man deler." },
+        { "si": "Derfor blir reglene synlige nettopp der folk møtes, i kantina, i bursdagen og på leirskolen." },
+        { "si": "Et nei takk ved bordet kan handle om å høre til, å lyde eller å ikke skade noe som lever." }
+      ]
+    }
+  ]
+}
