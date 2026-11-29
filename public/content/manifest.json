@@ -2932,6 +2932,20 @@
                 "toll"
               ],
               "createdDate": "2026-11-28T00:00:00Z"
+            },
+            {
+              "id": "sanksjoner",
+              "title": "Sanksjoner: Å straffe et land uten krig",
+              "description": "Hva sanksjoner er, hvem de rammer, og hvorfor de virker noen ganger, men sjelden raskt.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sanksjoner",
+                "geopolitikk",
+                "fn",
+                "russland",
+                "handel"
+              ],
+              "createdDate": "2026-11-29T00:00:00Z"
             }
           ]
         },
