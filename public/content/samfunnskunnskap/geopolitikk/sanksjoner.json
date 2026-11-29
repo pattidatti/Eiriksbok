@@ -5,7 +5,7 @@
   "year": "1977",
   "category": "Sikkerhet og geopolitikk",
   "readTime": "10 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/geopolitikk/sanksjoner-hero.webp",
   "details": [
     "Sanksjoner er tiltak som skal få et land til å endre kurs uten at noen går til krig.",
     "Sanksjoner fra FNs sikkerhetsråd etter kapittel VII må alle FN-land følge.",
@@ -36,7 +36,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/sanksjoner-01.webp",
       "alt": "Fly som står parkert på en tom flyplass",
       "caption": "Uten reservedeler kan selv store flyselskaper bli stående på bakken."
     },
@@ -112,7 +112,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/sanksjoner-02.webp",
       "alt": "Tomme hyller i en butikk i en varm by",
       "caption": "Et totalt handelsforbud kan gjøre at mat og medisiner blir mangelvare."
     },
@@ -239,7 +239,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/sanksjoner-03.webp",
       "alt": "Diplomater rundt et stort møtebord i FN",
       "caption": "Sanksjoner virker best når mange land står sammen."
     },
