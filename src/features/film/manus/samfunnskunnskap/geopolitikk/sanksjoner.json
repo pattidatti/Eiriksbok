@@ -1,0 +1,281 @@
+{
+    "id": "sanksjoner",
+    "tittel": "Sanksjoner: Å straffe et land uten krig",
+    "kilde": "/samfunnskunnskap/geopolitikk/sanksjoner",
+    "bilde": "/images/geopolitikk/sanksjoner-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 300, "begrunnelse": "Målestokk i prikkfeltet: artikkelen sier «hundrevis av saker». Prikkene viser andelen én av tre, ikke et eksakt antall saker. Tallet vises ikke." },
+        { "tall": 100, "begrunnelse": "Én av tre av de 300 prikkene i målestokken over. Tallet vises ikke." }
+    ],
+    "vurdering": { "dato": "2026-11-29", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "flyplass",
+            "lyd": "vind",
+            "kapittel": "Et land under press",
+            "visual": { "type": "SanksjonerHavn", "props": { "modus": "flyplass" } },
+            "replikker": [
+                { "si": "Tenk deg at du bor i et land der flyene plutselig står på bakken, fordi ingen vil selge reservedeler." },
+                { "si": "Lederne i landet oppdager at pengene de har i utenlandske banker, er låst." },
+                { "si": "De får ikke lenger reise på ferie til Europa." },
+                { "si": "Og i butikken blir det færre varer på hyllene." },
+                { "si": "Det har ikke falt en eneste bombe. Likevel er landet under hardt press." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "SANKSJONER",
+                    "undertittel": "Å straffe et land uten krig",
+                    "bilde": "/images/geopolitikk/sanksjoner-hero.webp",
+                    "sporsmal": { "tekst": "Virker de, og hvem rammer de?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette presset kalles sanksjoner. Med sanksjoner kan land straffe et annet land uten å gå til krig." },
+                { "si": "Men virker sanksjoner? Og hvem er det egentlig de rammer?" }
+            ]
+        },
+        {
+            "id": "skala",
+            "lyd": "stille",
+            "visual": { "type": "SanksjonerFigurer", "props": { "modus": "skala" } },
+            "replikker": [
+                { "si": "Tenk deg en linje. Til venstre står ord: å si at et land gjør noe galt." },
+                { "si": "Til høyre står våpen: å sende soldater." },
+                { "si": "Kofi Annan, som tidligere ledet FN, sa at sanksjoner er mer enn bare ord, men mindre enn væpnet makt." },
+                { "si": "Sanksjoner ligger altså midt imellom: sterkere enn ord, men svakere enn soldater." }
+            ]
+        },
+        {
+            "id": "typer",
+            "kapittel": "Verktøykassa",
+            "visual": { "type": "SanksjonerFigurer", "props": { "modus": "verktoy" } },
+            "replikker": [
+                { "si": "En sanksjon skal få et annet land til å slutte med noe, som å angripe et naboland, bygge atomvåpen eller undertrykke sitt eget folk." },
+                { "si": "Målet er å gjøre det så dyrt å fortsette at landet heller endrer kurs." },
+                { "si": "Noen sanksjoner er diplomatiske: Land bryter kontakten og kaller hjem ambassadørene sine, sendebudene de har i landet." },
+                { "si": "Andre er økonomiske. Et handelsforbud betyr at ingen får kjøpe fra eller selge til landet." },
+                { "si": "Man kan også forby bestemte varer, som olje, eller stoppe lån til landet." },
+                { "si": "Pengene til bestemte personer og selskaper kan fryses, altså låses. Og noen får ikke reise inn i landene bak sanksjonene." },
+                { "si": "Og så finnes våpenembargo: et forbud mot å selge våpen til et land." }
+            ]
+        },
+        {
+            "id": "hvem",
+            "kapittel": "Hvem bestemmer?",
+            "visual": { "type": "SanksjonerKart", "props": { "modus": "hvem" } },
+            "replikker": [
+                { "si": "Som regel bestemmer hvert land selv om det vil være med på sanksjoner." },
+                { "si": "Men det finnes ett viktig unntak: FNs sikkerhetsråd." },
+                {
+                    "si": "Vedtar Sikkerhetsrådet sanksjoner etter kapittel VII i FN-pakten, reglene FN bygger på, må alle landene i FN følge dem.",
+                    "uttale": "Vedtar Sikkerhetsrådet sanksjoner etter kapittel sju i FN-pakten, reglene FN bygger på, må alle landene i FN følge dem."
+                },
+                { "si": "Siden 1968 har Norge hatt en lov som gjør at FNs bindende sanksjoner også gjelder her." },
+                { "si": "Men Sikkerhetsrådet er ikke alltid enige. Da kan grupper av land, som EU, sette inn sanksjoner selv." },
+                { "si": "Norge er ikke med i EU, men har likevel fulgt EU og USA. For eksempel mot Russland, etter at Russland tok Krim i 2014." }
+            ]
+        },
+        {
+            "id": "sorafrika",
+            "kapittel": "Sør-Afrika",
+            "visual": { "type": "SanksjonerKart", "props": { "modus": "sorafrika" } },
+            "replikker": [
+                { "si": "Et av de mest kjente eksemplene er Sør-Afrika. Der styrte et hvitt mindretall landet med et system som het apartheid." },
+                { "si": "Svarte og hvite ble holdt adskilt ved lov, og det svarte flertallet fikk ikke stemme." },
+                { "si": "Allerede i 1963 ba FN landene slutte å selge våpen til Sør-Afrika. Men det var frivillig." },
+                { "si": "Volden økte, blant annet under opprøret i bydelen Soweto i 1976." },
+                { "si": "I november 1977 vedtok Sikkerhetsrådet en våpenembargo som alle land måtte følge: våpen, ammunisjon, militære kjøretøy og reservedeler." },
+                { "si": "I 1986 ble forbudet utvidet til deler som kunne komme inn via andre land." }
+            ]
+        },
+        {
+            "id": "press",
+            "visual": { "type": "SanksjonerFigurer", "props": { "modus": "press" } },
+            "replikker": [
+                { "si": "Embargoen ble først opphevet i mai 1994. Da hadde Sør-Afrika holdt sitt første frie valg, og Nelson Mandela var president." },
+                { "si": "Felte sanksjonene apartheid? Ikke alene." },
+                { "si": "Ifølge Store norske leksikon møtte de hvite lederne de siste årene før 1994 voksende motstand fra det svarte flertallet." },
+                { "si": "Og de møtte motstand fra folk i resten av verden." },
+                { "si": "Sanksjonene var en del av dette presset utenfra." }
+            ]
+        },
+        {
+            "id": "irak",
+            "lyd": "hav",
+            "kapittel": "Irak",
+            "visual": { "type": "SanksjonerHavn", "props": { "modus": "slegge" } },
+            "replikker": [
+                { "si": "Sanksjoner kan også ramme mennesker som ikke har gjort noe galt." },
+                { "si": "Irak angrep nabolandet Kuwait i 1990. Etterpå innførte FN et nesten totalt handelsforbud mot Irak." },
+                { "si": "Forbudet varte i mange år og rammet vanlige irakere hardt." },
+                { "si": "Ifølge UNICEF, FNs barnefond, ga matrasjonene i 1996 under 60 prosent av det et menneske trenger hver dag." },
+                { "si": "Vann- og kloakksystemene brøt sammen, og det var stor mangel på medisiner." }
+            ]
+        },
+        {
+            "id": "barn",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 1000,
+                            "farget": 56,
+                            "farge": "#dc2626",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "Irak før sanksjonene: 56 av 1000 barn",
+                            "fargeEtikett": "døde før de fylte fem år",
+                            "restEtikett": "andre barn",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 1000,
+                            "farget": 131,
+                            "farge": "#dc2626",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "1994 til 1999: 131 av 1000 barn",
+                            "fargeEtikett": "døde før de fylte fem år",
+                            "restEtikett": "andre barn",
+                            "visTall": false
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Se på barna. Før sanksjonene døde 56 av 1000 barn i Irak før de fylte fem år." },
+                { "si": "I årene 1994 til 1999 var tallet 131 av 1000. Det er mer enn dobbelt så mange." }
+            ]
+        },
+        {
+            "id": "skyld",
+            "visual": { "type": "SanksjonerFigurer", "props": { "modus": "skyld" } },
+            "replikker": [
+                { "si": "Hvem hadde skylden? Organisasjonen Human Rights Watch mente at begge parter hadde ansvar." },
+                { "si": "Saddam Hussein og regjeringen hans brukte pengene på andre ting enn mat og medisiner. Slik led vanlige folk mest." },
+                { "si": "Men Sikkerhetsrådet måtte også ta sin del av ansvaret, mente organisasjonen." },
+                { "si": "Human Rights Watch ba FN om å stoppe salget av våpen og militært utstyr, men å la vanlige varer komme inn." }
+            ]
+        },
+        {
+            "id": "pinsett",
+            "lyd": "hav",
+            "kapittel": "Slegge eller pinsett?",
+            "visual": { "type": "SanksjonerHavn", "props": { "modus": "pinsett" } },
+            "replikker": [
+                { "si": "Et totalt handelsforbud er som å slå med en slegge." },
+                { "si": "Det treffer alt, også dem som ikke har skylden." },
+                { "si": "Derfor har land de siste årene brukt flere målrettede sanksjoner, som er mer som en pinsett." },
+                { "si": "I stedet rammer de bestemte personer. De får ikke reise, og pengene deres i utlandet blir frosset." },
+                { "si": "Det kan også gjelde selskaper som er knyttet til disse personene." },
+                { "si": "Problemet er at en pinsett ikke alltid er sterk nok til å flytte noe." }
+            ]
+        },
+        {
+            "id": "russland",
+            "lyd": "stille",
+            "kapittel": "Russland",
+            "visual": { "type": "SanksjonerKart", "props": { "modus": "russland" } },
+            "replikker": [
+                { "si": "I februar 2022 gikk Russland til fullskala angrep på Ukraina." },
+                { "si": "EU, USA og mange andre land satte inn harde sanksjoner. Norge sluttet seg til." },
+                { "si": "I 2021 kjøpte Norge varer fra Russland for 21,9 milliarder kroner." },
+                { "si": "I juni 2022 trådte et forbud mot å kjøpe russisk olje i kraft." },
+                { "si": "Fra desember samme år har Norge i praksis ikke kjøpt russisk olje." }
+            ]
+        },
+        {
+            "id": "inntekter",
+            "visual": { "type": "SanksjonerKart", "props": { "modus": "inntekter" } },
+            "replikker": [
+                { "si": "Har sanksjonene virket? Russlands økonomi har ikke brutt sammen, og krigen har fortsatt." },
+                { "si": "Men økonomen Torbjörn Becker mener sanksjonene rammer hardere enn de offisielle tallene viser." },
+                { "si": "Inntektene fra olje og gass var om lag halvparten av statens inntekter." },
+                { "si": "Så har de falt til om lag en fjerdedel." },
+                { "si": "Russland har også sluttet å legge fram flere viktige tall siden 2022. Det gjør det vanskelig å se hvordan det står til." },
+                { "si": "Becker mener spørsmålet ikke er om de stopper krigen over natta, men om krigen blir vanskeligere å betale over tid." }
+            ]
+        },
+        {
+            "id": "virker",
+            "kapittel": "Virker sanksjoner?",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 300,
+                            "farget": 0,
+                            "restFarge": "#94a3b8",
+                            "tittel": "Hundrevis av saker med sanksjoner",
+                            "restEtikett": "sak med sanksjoner",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 300,
+                            "farget": 100,
+                            "farge": "#0d9488",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "Forskerne: omtrent én av tre lyktes",
+                            "fargeEtikett": "lyktes, oftest bare litt",
+                            "restEtikett": "lyktes ikke",
+                            "visTall": false
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Et kjent forskerteam studerte hundrevis av saker med sanksjoner." },
+                { "si": "De fant at sanksjoner lykkes i omtrent én av tre saker. Og det er mye vanligere at de lykkes litt enn at de lykkes helt." }
+            ]
+        },
+        {
+            "id": "hullet",
+            "lyd": "hav",
+            "visual": { "type": "SanksjonerHavn", "props": { "modus": "lekker" } },
+            "replikker": [
+                { "si": "Forskerne fant også at sanksjoner oftere virker mot venner enn mot fiender, og som regel lite mot diktaturer." },
+                { "si": "Store norske leksikon skriver at sanksjoner ofte skader økonomien, men sjelden tvinger fram ny politikk. Når de virker, tar det gjerne mange år." },
+                { "si": "Sanksjoner virker best når mange land står sammen, og når kostnaden blir høy med en gang." },
+                { "si": "Men andre land kan se en mulighet til å tjene penger." },
+                { "si": "De handler mer med landet som er rammet, og fyller hullet etter dem som trakk seg ut." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Tre spørsmål",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ikke et mirakelvåpen.", "fraBeat": 0 },
+                        { "tekst": "Men ikke uten virkning.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Et tydelig signal.", "fraBeat": 1 },
+                        { "tekst": "Dyrere å føre krig.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Men sjelden raskt.", "fraBeat": 2 },
+                        { "tekst": "De sterkeste rammer ofte folk flest hardere enn lederne.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hvem rammes? Hvor mange land er med?", "fraBeat": 3 },
+                        { "tekst": "Hva skal til for at de fjernes?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Sanksjoner er altså verken et mirakelvåpen eller helt uten virkning." },
+                { "si": "De kan vise tydelig at verden ikke godtar det et land gjør, og gjøre det dyrere å føre krig." },
+                { "si": "Men de virker sjelden raskt, og de sterkeste sanksjonene rammer ofte vanlige folk hardere enn lederne." },
+                { "si": "Neste gang du hører om nye sanksjoner, kan du spørre: Hvem rammer de egentlig? Hvor mange land er med? Og hva skal til for at de fjernes?" }
+            ]
+        }
+    ]
+}
