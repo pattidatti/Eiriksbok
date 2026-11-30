@@ -75,10 +75,16 @@ const KORT: Record<Modus, Kort[][]> = {
     ],
     tro: [
         [{ tekst: 'Hugenotter' }, { tekst: 'Protestanter i Frankrike', farge: HUGENOTT }],
-        [{ tekst: '1598' }, { tekst: 'Ediktet i Nantes: lov om å tro fritt', farge: '#15803d' }],
+        [
+            { tekst: '1598' },
+            { tekst: 'Ediktet i Nantes: protestantene får tro som de vil', farge: '#15803d' },
+        ],
         [{ tekst: '1685' }, { tekst: 'Ludvig tar bort ediktet', farge: ROD }],
         [{ tekst: 'Flukt' }, { tekst: 'Flere hundre tusen flykter', farge: HUGENOTT }],
-        [{ tekst: 'Tapet' }, { tekst: 'Frankrike mister dyktige håndverkere', farge: ROD }],
+        [
+            { tekst: 'Frankrike taper' },
+            { tekst: 'Frankrike mister dyktige håndverkere', farge: ROD },
+        ],
     ],
     krig: [
         [{ tekst: 'Krig' }, { tekst: 'nesten hele tiden', farge: ROD }],
@@ -205,7 +211,10 @@ export function SolkongenKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                         strokeWidth={1.5}
                     />
                 )}
-                <Navn ll={modus === 'tro' ? [3.6, 45.3] : [1.0, 46.9]} tekst="FRANKRIKE" p={p} />
+                {/* Landnavnet viker for lupen, sverdene og hugenott-prikkene og -rutene, som ellers dekker det. */}
+                {!(modus === 'fronden' && (beat === 2 || beat === 3)) && modus !== 'tro' && (
+                    <Navn ll={[1.0, 46.9]} tekst="FRANKRIKE" p={p} />
+                )}
 
                 {/* ------- Fronden ------- */}
                 {modus === 'fronden' && (
@@ -224,12 +233,12 @@ export function SolkongenKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                             scale: { duration: 1.4, repeat: Infinity },
                                         }}
                                         style={{
-                                            transformOrigin: `${px + Math.cos(a) * 62}px ${py + Math.sin(a) * 62}px`,
+                                            transformOrigin: `${px + Math.cos(a) * 88}px ${py + Math.sin(a) * 88}px`,
                                         }}
                                     >
                                         <Flamme
-                                            x={px + Math.cos(a) * 62}
-                                            y={py + Math.sin(a) * 62}
+                                            x={px + Math.cos(a) * 88}
+                                            y={py + Math.sin(a) * 88}
                                         />
                                     </motion.g>
                                 );
@@ -386,7 +395,8 @@ export function SolkongenKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                 <Punkt pos={p(STRASBOURG)} tekst="Strasbourg" farge="#92400e" />
                             </>
                         )}
-                        {beat >= 4 &&
+                        {/* Myntene hører til «Hvem betalte?». På «økonomien er ødelagt» leses de som rikdom. */}
+                        {beat >= 5 &&
                             [0, 1, 2, 3, 4].map((i) => {
                                 const ll: LngLat = [-0.6 + i * 1.5, 44.0 + (i % 2) * 0.7];
                                 const [x, y] = p(ll);

@@ -4,7 +4,7 @@
     "kilde": "/historie/den-franske-revolusjon/solkongen-ludvig-xiv",
     "bilde": "/images/den-franske-revolusjon/solkongen-ludvig-xiv-hero.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-11-12", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-11-30", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
     "scener": [
         {
             "id": "morgen",
@@ -107,12 +107,12 @@
             "visual": {
                 "type": "Punktkort",
                 "props": {
-                    "tittel": "Colbert gjør Frankrike rikt",
+                    "tittel": "Colbert vil gjøre Frankrike rikt",
                     "punkter": [
                         { "ikon": "penger", "tittel": "Høy toll", "tekst": "på ferdige varer fra utlandet", "fraBeat": 1 },
                         { "ikon": "fabrikk", "tittel": "Franske verksteder", "tekst": "lager varene selv og selger dem", "fraBeat": 2 },
                         { "ikon": "hest", "tittel": "Veier og kanaler", "tekst": "og nye handelskompanier", "fraBeat": 3 },
-                        { "ikon": "skip", "tittel": "Over 200 krigsskip", "tekst": "Frankrikes første moderne flåte", "fraBeat": 4 }
+                        { "ikon": "skip", "tittel": "Over 200 krigsskip", "tekst": "da Colbert døde", "fraBeat": 4 }
                     ]
                 }
             },
@@ -230,7 +230,7 @@
                 { "si": "Men lykken snudde. I krigen fra 1688 til 1697 mistet Frankrike noe av det det hadde vunnet." },
                 { "si": "I 1701 begynte en ny stor krig. Da var økonomien ødelagt, og folk var urolige." },
                 {
-                    "si": "Krigene og slottet kostet enormt mye. Adelen og kirken slapp mye av skatten. Det var vanlige folk som betalte mest."
+                    "si": "Krigene og slottet kostet mye penger. Adelen og kirken slapp mye av skatten. Det var vanlige folk som betalte mest."
                 }
             ]
         },
@@ -272,7 +272,7 @@
             "replikker": [
                 { "si": "Ludvig var en gutt som ble jaget fra sin egen hovedstad. Han endte som en konge med all makt." },
                 {
-                    "si": "Etterpå temmet han adelen med et slott, ikke bare med soldater. Han ga dem fester, regler og en plass nær seg selv."
+                    "si": "Han temmet adelen med et slott, ikke bare med soldater. Han ga dem fester, regler og en plass nær seg selv."
                 },
                 {
                     "si": "Så neste gang noen gir deg noe flott, kan du spørre: Hva får jeg, og hva gir jeg fra meg?"
