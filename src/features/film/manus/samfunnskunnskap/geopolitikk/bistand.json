@@ -1,0 +1,224 @@
+{
+    "id": "bistand",
+    "tittel": "Bistand: Hjelper det?",
+    "kilde": "/samfunnskunnskap/geopolitikk/bistand",
+    "bilde": "/images/geopolitikk/bistand-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 1300, "begrunnelse": "Målestokk i prikkfeltet: 1300 prikker, én prikk per million barn, for artikkelens 1,3 milliarder vaksinerte barn (Gavi, 2025)." }
+    ],
+    "vurdering": { "dato": "2026-11-30", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "klinikk",
+            "lyd": "vind",
+            "kapittel": "To historier",
+            "visual": { "type": "BistandLandsby", "props": { "modus": "klinikk" } },
+            "replikker": [
+                { "si": "I et lite sykehus i et fattig land står en sykepleier med en kjølebag full av vaksiner." },
+                { "si": "Barna i køen skal få beskyttelse mot sykdommer som for noen år siden tok livet av mange barn i landsbyen." },
+                { "si": "Vaksinene er betalt med penger fra land langt unna, også fra Norge." }
+            ]
+        },
+        {
+            "id": "fabrikken",
+            "visual": { "type": "BistandTurkana", "props": { "modus": "tom" } },
+            "replikker": [
+                { "si": "Nå en helt annen bygning. Den står ved bredden av en stor innsjø i Kenya." },
+                { "si": "Det er en fabrikk som skulle fryse fisk og selge den videre. Norge betalte for den." },
+                { "si": "I dag står den tom. Fiskerne bruker den bare av og til, for å lagre tørket fisk." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "BISTAND",
+                    "undertittel": "Hjelper det?",
+                    "bilde": "/images/geopolitikk/bistand-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor virker samme verktøy så forskjellig?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Begge deler er bistand. Den ene historien handler om millioner av liv som er reddet. Den andre handler om penger som forsvant uten at folk fikk hjelpen de skulle ha." },
+                { "si": "Hvordan kan det samme verktøyet virke så forskjellig? Det skal vi finne ut i denne filmen." }
+            ]
+        },
+        {
+            "id": "typer",
+            "lyd": "vind",
+            "kapittel": "Hva er bistand?",
+            "visual": { "type": "BistandLandsby", "props": { "modus": "typer" } },
+            "replikker": [
+                { "si": "Bistand er hjelp fra rike land til fattigere land. Målet er å gjøre livet bedre for folk som bor der." },
+                { "si": "Vi skiller ofte mellom to typer hjelp. Den første er nødhjelp. Den skal redde liv med en gang, for eksempel med mat, telt og medisiner etter et jordskjelv." },
+                { "si": "Den andre er langsiktig utviklingshjelp. Den skal gjøre et land sterkere over mange år, for eksempel ved å bygge skoler eller lære opp leger." },
+                { "si": "Det vanligste målet er at færre mennesker skal leve i fattigdom." }
+            ]
+        },
+        {
+            "id": "historie",
+            "lyd": "stille",
+            "kapittel": "Hvor mye gir Norge?",
+            "visual": { "type": "BistandKart", "props": { "modus": "historie" } },
+            "replikker": [
+                { "si": "Norge har gitt bistand i over 70 år." },
+                { "si": "Allerede i 1952 satte Stortinget av penger til et fond for å hjelpe fattige land. Samme år gjorde Norge en avtale med India om et fiskeriprosjekt." },
+                { "si": "I 1968 fikk Norge en egen etat for bistand, altså et eget kontor i staten. I dag heter den Norad." },
+                { "si": "Norad driver ikke prosjektene selv. Den gir penger til andre som gjør det, og sjekker etterpå om pengene ble brukt godt." }
+            ]
+        },
+        {
+            "id": "maal",
+            "visual": { "type": "BistandTavle", "props": { "modus": "maal" } },
+            "replikker": [
+                { "si": "I 1970 ble FN-landene enige om et mål. Rike land skulle gi minst 0,7 prosent av inntekten sin i bistand.", "uttale": "I 1970 ble FN-landene enige om et mål. Rike land skulle gi minst null komma sju prosent av inntekten sin i bistand." },
+                { "si": "Det betyr 70 øre av hver hundrelapp landet tjener." },
+                { "si": "USA sa nei til å binde seg til et slikt tall. Svært få land har klart målet." },
+                { "si": "Norge har klart det hvert år siden 1970-tallet. I 2025 ga Norge 1,03 prosent av inntekten sin.", "uttale": "Norge har klart det hvert år siden 1970-tallet. I 2025 ga Norge en komma null tre prosent av inntekten sin." },
+                { "si": "Bare fire land nådde FN-målet det året." }
+            ]
+        },
+        {
+            "id": "mottakere",
+            "visual": { "type": "BistandKart", "props": { "modus": "mottakere" } },
+            "replikker": [
+                { "si": "I 2025 ga Norge 58,9 milliarder kroner i bistand.", "uttale": "I 2025 ga Norge femtiåtte komma ni milliarder kroner i bistand." },
+                { "si": "Landet som fikk mest, var Ukraina. Det fikk 11,7 milliarder kroner.", "uttale": "Landet som fikk mest, var Ukraina. Det fikk elleve komma sju milliarder kroner." },
+                { "si": "Deretter fulgte Palestina og Brasil." }
+            ]
+        },
+        {
+            "id": "kutt",
+            "visual": { "type": "BistandTavle", "props": { "modus": "kutt" } },
+            "replikker": [
+                { "si": "Samtidig gikk bistanden i verden kraftig ned." },
+                { "si": "Fra 2024 til 2025 falt den samlede bistanden fra de rike landene med 23 prosent." },
+                { "si": "Nødhjelpen falt med nesten 36 prosent." },
+                { "si": "Og USA sto alene for tre firedeler av kuttene." }
+            ]
+        },
+        {
+            "id": "gavi",
+            "kapittel": "Vaksinene",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 1300, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Vaksinealliansen Gavi, startet i år 2000", "restEtikett": "én prikk: én million barn", "visTall": false },
+                        { "fraBeat": 1, "total": 1300, "farget": 1300, "farge": "#0d9488", "tittel": "Over 1,3 milliarder barn vaksinert", "fargeEtikett": "én prikk: én million vaksinerte barn", "visTall": false },
+                        { "fraBeat": 2, "total": 1300, "farget": 23, "farge": "#ca8a04", "restFarge": "#5eead4", "tittel": "Gavi regner med: vil hindre over 23 millioner dødsfall", "fargeEtikett": "én million dødsfall som hindres (Gavis anslag)", "restEtikett": "én million vaksinerte barn", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "I år 2000 gikk land, organisasjoner og private givere sammen. De startet vaksinealliansen Gavi." },
+                { "si": "Gavi kjøper vaksiner og hjelper fattige land med å gi dem til barna sine. Siden starten har over 1,3 milliarder barn blitt vaksinert.", "uttale": "Gavi kjøper vaksiner og hjelper fattige land med å gi dem til barna sine. Siden starten har over en komma tre milliarder barn blitt vaksinert." },
+                { "si": "Alliansen regner med at dette vil hindre over 23 millioner dødsfall." }
+            ]
+        },
+        {
+            "id": "telle",
+            "lyd": "vind",
+            "visual": { "type": "BistandLandsby", "props": { "modus": "telle" } },
+            "replikker": [
+                { "si": "Hvorfor virker dette så godt? En vaksine gjør én tydelig jobb." },
+                { "si": "Og det er lett å telle hvor mange barn som har fått den." },
+                { "si": "Når noe er enkelt å måle, er det også lettere å se om pengene gjør nytte." }
+            ]
+        },
+        {
+            "id": "plan",
+            "kapittel": "Fabrikken ingen trengte",
+            "visual": { "type": "BistandTurkana", "props": { "modus": "plan" } },
+            "replikker": [
+                { "si": "Tilbake til fiskefabrikken. Den ligger ved Turkanasjøen, nord i Kenya." },
+                { "si": "Norge bygde den på 1980-tallet." },
+                { "si": "Planen var å lære folket i området, turkanaene, å fiske i sjøen, slik at de kunne tjene penger." }
+            ]
+        },
+        {
+            "id": "problem",
+            "visual": { "type": "BistandTurkana", "props": { "modus": "problem" } },
+            "replikker": [
+                { "si": "Problemet var at turkanaene ikke var fiskere. De var gjetere som flyttet rundt med dyrene sine." },
+                { "si": "Mange av dem så på fisking som et tegn på at man var fattig." },
+                { "si": "Området hadde dårlige veier og nesten ikke strøm. Fabrikken måtte gå på aggregater, altså motorer som lager strøm av diesel." },
+                { "si": "Det kostet mer å drive fabrikken enn den tjente." },
+                { "si": "Til sammen brukte Norge om lag én milliard kroner i Turkana over 20 år." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "lyd": "stille",
+            "kapittel": "Gjør bistand land avhengige?",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Kritikerne mener:",
+                    "punkter": [
+                        { "ikon": "penger", "tittel": "Moyo, 2009: Hjalp ikke", "tekst": "over 1000 milliarder dollar til Afrika på rundt 50 år", "fraBeat": 0 },
+                        { "ikon": "las", "tittel": "Moyo: Avhengige og mer korrupsjon", "tekst": "ledere som stjeler eller tar imot bestikkelser", "fraBeat": 1 },
+                        { "ikon": "fabrikk", "tittel": "Andre kritikere:", "tekst": "giverne tenker ofte på seg selv", "fraBeat": 2 },
+                        { "ikon": "avtale", "tittel": "Endringen: Partnerskap", "tekst": "begge parter skal være likeverdige", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Ikke alle mener at bistand er bra. Økonomen Dambisa Moyo ga i 2009 ut boka Dead Aid, som betyr død hjelp. Hun mente at over 1000 milliarder dollar i bistand til Afrika på rundt 50 år ikke hadde gjort folk mindre fattige.", "uttale": "Ikke alle mener at bistand er bra. Økonomen Dambisa Moyo ga i 2009 ut boka Ded Eid, som betyr død hjelp. Hun mente at over tusen milliarder dollar i bistand til Afrika på rundt femti år ikke hadde gjort folk mindre fattige." },
+                { "si": "I stedet hadde bistanden gjort landene avhengige av hjelp utenfra. Den hadde gitt mer korrupsjon, altså at ledere stjeler eller tar imot bestikkelser." },
+                { "si": "Andre kritikere sier at giverlandene ofte tenker på seg selv. Bistand har blitt brukt for å skaffe oppdrag til egne bedrifter og for å få venner i andre land. I det siste også for å få færre til å flytte til Europa." },
+                { "si": "Mange har tatt kritikken på alvor. Rundt år 2000 sluttet Norge og flere andre land å kreve at pengene skulle brukes på varer fra egne bedrifter. I dag snakker man heller om partnerskap, der begge parter skal være likeverdige." }
+            ]
+        },
+        {
+            "id": "kontanter",
+            "lyd": "vind",
+            "kapittel": "Hva virker best?",
+            "visual": { "type": "BistandLandsby", "props": { "modus": "kontanter" } },
+            "replikker": [
+                { "si": "For å finne ut hva som virker, tester forskere bistand slik leger tester medisiner. De deler for eksempel landsbyer tilfeldig i to grupper. Den ene gruppen får hjelp, den andre ikke." },
+                { "si": "Et kjent forsøk ble gjort i Kenya. Organisasjonen GiveDirectly sendte penger rett til mobilen til fattige familier, uten krav om hva pengene skulle brukes til.", "uttale": "Et kjent forsøk ble gjort i Kenya. Organisasjonen Giv Direktli sendte penger rett til mobilen til fattige familier, uten krav om hva pengene skulle brukes til." },
+                { "si": "Mange hadde trodd at folk ville bruke pengene på tull. Men familiene kjøpte mer mat, de kjøpte husdyr, og mange byttet ut stråtaket med et tak av metall." },
+                { "si": "De brukte ikke mer penger på alkohol og tobakk. Og de sa at de var mer fornøyde med livet og mindre stresset." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "lyd": "stille",
+            "visual": { "type": "BistandTavle", "props": { "modus": "laerdom" } },
+            "replikker": [
+                { "si": "Men pengene gjorde ingen forskjell for helsen eller skolegangen til familiene. Penger rett i hånda løser altså ikke alt." },
+                { "si": "Forsøket viser likevel at folk ofte vet best selv hva de trenger." },
+                { "si": "Det er den samme lærdommen som fabrikken i Turkana ga. En fiskerioffiser der sa det slik: Utenforstående bestemte at innsjøen var en ressurs, men de spurte aldri turkanaene." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Så, hjelper bistand?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        {"tekst":  "Det kommer an på.", "fraBeat":  0},
+                        {"tekst":  "Bistand har reddet millioner av liv.", "fraBeat":  0, "uthevet":  true},
+                        {"tekst":  "Den kan også sløse bort store summer", "fraBeat":  1},
+                        {"tekst":  "når den planlegges langt unna.", "fraBeat":  1, "uthevet":  true},
+                        {"tekst":  "Mindre bistand i verden i 2025.", "fraBeat":  2},
+                        {"tekst":  "Da må man velge bedre.", "fraBeat":  2, "uthevet":  true},
+                        {"tekst":  "Hvem har bestemt? Kan vi måle det?", "fraBeat":  3},
+                        {"tekst":  "Og hva skjer når pengene tar slutt?", "fraBeat":  3, "uthevet":  true}
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Svaret på om bistand hjelper, er at det kommer an på. Bistand har reddet millioner av liv, særlig gjennom vaksiner og helsehjelp." },
+                { "si": "Men den kan også sløse bort store summer, særlig når den blir planlagt langt unna av folk som ikke spør dem det gjelder." },
+                { "si": "Når bistanden blir kuttet, som i 2025, blir spørsmålet enda viktigere. Har man mindre penger, må man velge bedre." },
+                { "si": "Neste gang du hører om bistand på nyhetene, kan du spørre: Hvem har bestemt hva pengene skal brukes til? Kan man måle om det virker? Og hva skjer når pengene tar slutt?" }
+            ]
+        }
+    ]
+}
