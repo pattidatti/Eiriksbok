@@ -122,6 +122,7 @@ const NatoVokser = lazy(() => import('./content/interactive/NatoVokser').then(m 
 const KrigensKjede = lazy(() => import('./content/interactive/KrigensKjede').then(m => ({ default: m.KrigensKjede })));
 const MobilenIHandelskrigen = lazy(() => import('./content/interactive/MobilenIHandelskrigen').then(m => ({ default: m.MobilenIHandelskrigen })));
 const SanksjonsPakken = lazy(() => import('./content/interactive/SanksjonsPakken').then(m => ({ default: m.SanksjonsPakken })));
+const BistandsBudsjettet = lazy(() => import('./content/interactive/BistandsBudsjettet').then(m => ({ default: m.BistandsBudsjettet })));
 const Ordarkeologen = lazy(() => import('./content/interactive/Ordarkeologen').then(m => ({ default: m.Ordarkeologen })));
 const NavKoen = lazy(() => import('./content/interactive/NavKoen').then(m => ({ default: m.NavKoen })));
 const PensjonsBotta = lazy(() => import('./content/interactive/PensjonsBotta').then(m => ({ default: m.PensjonsBotta })));
@@ -1128,6 +1129,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     KrigensKjede,
     MobilenIHandelskrigen,
     SanksjonsPakken,
+    BistandsBudsjettet,
     Ordarkeologen,
     NavKoen,
     PensjonsBotta,

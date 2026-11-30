@@ -1,5 +1,5 @@
 {
-  "buildId": 239700877415464,
+  "buildId": 2858948617078,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -4729,6 +4729,9 @@
     "km-16-dagsaktuelle-tema": [
       "content/samfunnskunnskap/eksamen/km-16-dagsaktuelle-tema.json"
     ],
+    "bistand": [
+      "content/samfunnskunnskap/geopolitikk/bistand.json"
+    ],
     "hva-er-geopolitikk": [
       "content/samfunnskunnskap/geopolitikk/hva-er-geopolitikk.json"
     ],
@@ -6627,6 +6630,7 @@
     "samfunnskunnskap/eksamen/km-16-dagsaktuelle-tema": "content/samfunnskunnskap/eksamen/km-16-dagsaktuelle-tema.json",
     "samfunnskunnskap/eksamen/muntlig-modell": "content/samfunnskunnskap/eksamen/muntlig-modell.json",
     "samfunnskunnskap/eksamen/muntlig": "content/samfunnskunnskap/eksamen/muntlig.json",
+    "samfunnskunnskap/geopolitikk/bistand": "content/samfunnskunnskap/geopolitikk/bistand.json",
     "samfunnskunnskap/geopolitikk/hva-er-geopolitikk": "content/samfunnskunnskap/geopolitikk/hva-er-geopolitikk.json",
     "samfunnskunnskap/geopolitikk/krigen-i-ukraina": "content/samfunnskunnskap/geopolitikk/krigen-i-ukraina.json",
     "samfunnskunnskap/geopolitikk/nato-og-norge": "content/samfunnskunnskap/geopolitikk/nato-og-norge.json",
