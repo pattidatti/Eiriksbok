@@ -5,7 +5,7 @@
   "year": "1952",
   "category": "Sikkerhet og geopolitikk",
   "readTime": "10 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/geopolitikk/bistand-hero.webp",
   "details": [
     "Bistand er hjelp fra rike land til fattigere land. Vi skiller mellom nødhjelp og langsiktig utviklingshjelp.",
     "Norge ga 58,9 milliarder kroner i bistand i 2025, mer enn FN-målet på 0,7 prosent av inntekten.",
@@ -39,7 +39,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/bistand-01.webp",
       "alt": "Sykepleier vaksinerer et lite barn på en landsbyklinikk",
       "caption": "Vaksiner er et av de tydeligste eksemplene på bistand som virker."
     },
@@ -109,7 +109,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/bistand-02.webp",
       "alt": "Forlatt fabrikkbygning ved en stor innsjø i ørkenlandskap",
       "caption": "Fabrikken ved Turkanasjøen ble planlagt uten å spørre folket som bodde der."
     },
@@ -229,7 +229,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/bistand-03.webp",
       "alt": "Kvinne i en landsby som ser på en melding på mobilen",
       "caption": "I Kenya fikk fattige familier penger rett til mobilen."
     },
