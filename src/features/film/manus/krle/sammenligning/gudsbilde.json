@@ -1,0 +1,208 @@
+{
+    "id": "gudsbilde",
+    "tittel": "Gudsbilde: Én, mange eller ingen gud?",
+    "kilde": "/krle/sammenligning/gudsbilde",
+    "bilde": "/images/sammenligning/gudsbilde-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-11-30", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "prisme",
+            "lyd": "rom",
+            "visual": { "type": "GudsbildeLys", "props": { "modus": "prisme" } },
+            "replikker": [
+                { "si": "Tenk deg et mørkt rom. En hvit lysstråle skinner gjennom mørket." },
+                { "si": "Strålen treffer et prisme av glass, og ett lys blir til mange farger." },
+                { "si": "Ett lys, eller mange? Flere tradisjoner bruker dette bildet om den ene og de mange." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "GUDSBILDE",
+                    "undertittel": "Én, mange eller ingen gud?",
+                    "bilde": "/images/sammenligning/gudsbilde-hero.webp",
+                    "sporsmal": { "tekst": "Holder det å telle guder?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Et gudsbilde er hvordan en religion tenker om én gud, mange guder eller ingen gud." },
+                { "si": "Buddhismen har ingen gud som har skapt verden." },
+                { "si": "Hinduismen har guder i tusentall. Likevel sier mange hinduer at alle egentlig er én." },
+                { "si": "Hvordan kan begge deler stemme? Å telle guder måler bare halvparten av et gudsbilde." }
+            ]
+        },
+        {
+            "id": "telle",
+            "lyd": "rom",
+            "kapittel": "Å telle guder",
+            "visual": { "type": "GudsbildeLys", "props": { "modus": "telle" } },
+            "replikker": [
+                { "si": "Det enkleste spørsmålet er: Hvor mange guder har religionen?" },
+                { "si": "Monoteisme betyr troen på at det bare finnes én ekte gud." },
+                { "si": "Denne guden er hellig, kan alt, vet alt og er god. Den har skapt verden og blander seg inn i livene våre." },
+                { "si": "Polyteisme er det motsatte: mange guder, som i norrøn, gresk, romersk og egyptisk religion." },
+                { "si": "Gudene henger sammen i et panteon, et gudeselskap omtrent som en familie eller et kongehoff." },
+                { "si": "De har menneskelige trekk, og ingen av dem kan alt. Tor kan bli lurt, og Zevs kan bli sint og angre." }
+            ]
+        },
+        {
+            "id": "aksen",
+            "lyd": "stille",
+            "kapittel": "Det andre spørsmålet",
+            "visual": { "type": "GudsbildeRutenett", "props": { "modus": "akser" } },
+            "replikker": [
+                { "si": "Å telle tar oss bare halvveis. Én gud til venstre, mange guder til høyre." },
+                { "si": "Store norske leksikon sier at en gud er et vesen over mennesket, som vi tenker på omtrent som en person." },
+                { "si": "Leksikonet sier at bildene av Gud varierer nesten uendelig. Vi trenger et spørsmål til." },
+                { "si": "Er guden en person du kan snakke med, bli sint på og be til?" },
+                { "si": "Eller er guden en kraft uten ansikt, som finnes i alt, men aldri svarer med ord?" },
+                { "si": "Det ytterste svaret heter panteisme: alt er Gud. Gud og verden er nøyaktig det samme." }
+            ]
+        },
+        {
+            "id": "abrahamittiske",
+            "kapittel": "Én Gud som handler",
+            "visual": { "type": "GudsbildeRutenett", "props": { "modus": "abrahamittiske" } },
+            "replikker": [
+                { "si": "Nå plasserer vi religionene. Først jødedom, kristendom og islam." },
+                { "si": "Alle tre regner Abraham som stamfar, og kalles ofte abrahamittiske. Alle tre tror på én gud." },
+                { "si": "Jødedommen: Gud er én og kan ikke deles opp. Gud har inngått en avtale med et helt folk." },
+                { "si": "Kristendommen: Gud er én, men viser seg på tre måter. Kristne kaller Gud far, og tror at Gud ble et menneske." },
+                { "si": "Islam sier også at Gud er én og ikke kan deles opp. Og Gud griper inn i livene til menneskene." },
+                { "si": "Profetene i Israel la til noe viktig: Det du gjør mot naboen, gjør du mot Gud." }
+            ]
+        },
+        {
+            "id": "treenigheten",
+            "visual": { "type": "GudsbildeKart", "props": {} },
+            "replikker": [
+                { "si": "Men de er ikke enige om alt. Kristendommen har treenigheten: Gud er én, men viser seg på tre måter." },
+                { "si": "Som Faderen, som Sønnen Jesus Kristus, og som Den hellige ånd. Læren står ikke ferdig skrevet i Bibelen." },
+                { "si": "Den ble slått fast på kirkemøtet i Nikea i år 325." },
+                { "si": "Og på kirkemøtet i Konstantinopel i år 381. På de to møtene bestemte de at Kristus er av det samme som Faderen, men samtidig en egen person." },
+                { "si": "Kristne mener at det fortsatt er én gud. Muslimer mener at det deler Gud opp. Det er en av de eldste kranglene mellom dem." }
+            ]
+        },
+        {
+            "id": "bilder",
+            "lyd": "rom",
+            "visual": { "type": "GudsbildeKunst", "props": { "modus": "islam" } },
+            "replikker": [
+                { "si": "Uenigheten viser seg også i kunsten. I islam skal man ikke lage bilder av levende vesener." },
+                { "si": "Derfor er islamsk kunst full av mønstre og geometriske former, ikke ansikter." },
+                { "si": "Forbudet står ikke i Koranen. Det står i hadith, fortellingene om hva Muhammad sa og gjorde." },
+                { "si": "Begrunnelsen er at bare Gud kan skape noe levende." },
+                { "si": "Muslimer er ikke enige om hvor strengt det er. Sunni-islam er strengest, sjia-islam og sufismen er mildere. I gamle bokmalerier ble profeter faktisk tegnet." }
+            ]
+        },
+        {
+            "id": "brahman",
+            "kapittel": "Mange former",
+            "visual": { "type": "GudsbildeLys", "props": { "modus": "brahman" } },
+            "replikker": [
+                { "si": "Ved første øyekast har hinduismen mange guder." },
+                { "si": "Men blant hinduiske tenkere står brahman i sentrum: det som binder verden sammen og ligger bak alle gudene." },
+                { "si": "Brahman er usynlig, forandrer seg aldri og finnes i alt. I hvert menneske finnes brahman som atman, det udødelige selvet." },
+                { "si": "I dag skiller hinduer mellom brahman uten form, som ikke er en person, og brahman med form, en gud du kan be til." },
+                { "si": "Derfor mener noen at hinduismen egentlig tror på én gud, som viser seg i tusen former." }
+            ]
+        },
+        {
+            "id": "buddhismen",
+            "lyd": "stille",
+            "visual": { "type": "GudsbildeRutenett", "props": { "modus": "indiske" } },
+            "replikker": [
+                { "si": "Hinduismen havner nede til høyre: mange guder, men bak dem noe usynlig som finnes i alt. Likevel ber mange til en gud med navn og ansikt." },
+                { "si": "Den norrøne religionen havner oppe til høyre. Gudene henger sammen som en familie, og de krangler og kan dø." },
+                { "si": "Buddhismen svarer helt annerledes. Guder finnes i tekstene, men de er ikke viktige, og ingen av dem har skapt verden." },
+                { "si": "De eldste tekstene ser på Buddha selv som en lærer for både guder og mennesker, ikke som en gud." },
+                { "si": "Å spørre en buddhist hvor mange guder hun tror på, er litt som å spørre en fotballspiller hvor mange mål hun svømmer på. Spørsmålet passer ikke." }
+            ]
+        },
+        {
+            "id": "sikhismen",
+            "visual": { "type": "GudsbildeKunst", "props": { "modus": "sikh" } },
+            "replikker": [
+                { "si": "Når det gjelder gudsbildet, er sikhismen helt for seg selv. De hellige tekstene begynner med Ik Onkar, som betyr én gud." },
+                { "si": "Men denne guden har ingen form. Gud er verken mann eller kvinne, og kan ikke tegnes." },
+                { "si": "Derfor lager sikhene bilder av de ti guruene i stedet for av Gud." },
+                { "si": "Sikhismen havner ved én gud, men lenger mot det upersonlige enn islam. Likevel føler mange sikher at Gud er nær." }
+            ]
+        },
+        {
+            "id": "nyere",
+            "kapittel": "Hvem er Jesus?",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hvem er Jesus?",
+                    "punkter": [
+                        { "ikon": "hus", "tittel": "Kalles ofte nyere bevegelser", "tekst": "bahá'í fra sjia-islam, de to andre fra kristendommen", "fraBeat": 0 },
+                        { "ikon": "stjerne", "tittel": "Bahá'í", "tekst": "én Gud vi ikke kan forstå helt. Jesus er en av budbringerne", "fraBeat": 1 },
+                        { "ikon": "kirke", "tittel": "Mormonismen", "tekst": "Faderen og Sønnen er to skikkelser med hver sin kropp", "fraBeat": 2 },
+                        { "ikon": "snakk", "tittel": "Jehovas vitner", "tekst": "nei til treenigheten. Jesus står under Gud", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Bahá'í, mormonismen og Jehovas vitner kalles ofte nyere bevegelser. Men bahá'í vokste fram fra sjia-islam, de to andre fra kristendommen.", "uttale": "Baha-i, mormonismen og Jehovas vitner kalles ofte nyere bevegelser. Men baha-i vokste fram fra sjia-islam, de to andre fra kristendommen." },
+                { "si": "Bahá'í lærer at det bare finnes én Gud, men at vi aldri kan forstå Gud helt. Derfor sender Gud budbringere, som Krishna, Buddha, Moses, Jesus og Muhammad.", "uttale": "Baha-i lærer at det bare finnes én Gud, men at vi aldri kan forstå Gud helt. Derfor sender Gud budbringere, som Krishna, Buddha, Moses, Jesus og Muhammad." },
+                { "si": "Mormonismen går motsatt vei: Faderen og Sønnen er to skikkelser med hver sin kropp. Mennesket er skapt i Guds bilde, så Gud og mennesket ser like ut." },
+                { "si": "Jehovas vitner sier nei til hele treenigheten. De mener at den ble funnet på senere, på kirkemøter på 300- og 400-tallet, og at Jesus står under Gud." }
+            ]
+        },
+        {
+            "id": "monsteret",
+            "kapittel": "Mønsteret",
+            "visual": { "type": "GudsbildeRutenett", "props": { "modus": "monster" } },
+            "replikker": [
+                { "si": "Legg alle kortene ved siden av hverandre. Ser du mønsteret?" },
+                { "si": "Islam og sikhismen sier begge at det finnes nøyaktig én gud. Likevel havner de i hver sin rute." },
+                { "si": "De er uenige om noe annet enn antallet: om guden har trekk du kan kjenne igjen og gi form." },
+                { "si": "Antallet sier hvor mange guder, men ikke hva slags gud. Og i de fleste religioner finnes flere syn side om side." },
+                { "si": "Og buddhismen lot seg ikke plassere. Ikke fordi vi vet for lite, men fordi kartet vårt passer til noe annet." }
+            ]
+        },
+        {
+            "id": "kunsten",
+            "lyd": "rom",
+            "visual": { "type": "GudsbildeKunst", "props": { "modus": "vegger" } },
+            "replikker": [
+                { "si": "Én ting til røper et gudsbilde: kunsten." },
+                { "si": "Der noen tradisjoner maler ansikter, dekker andre veggene med mønstre og skrift." },
+                { "si": "Sikhene lager bilder av guruene, men ikke av Gud." },
+                { "si": "Kunsten røper ofte mer om gudsbildet enn selve læren gjør." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Å telle guder", "fraBeat": 0 },
+                        { "tekst": "måler bare halve gudsbildet.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "En person du kan be til,", "fraBeat": 1 },
+                        { "tekst": "eller en kraft uten ansikt?", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Islam og sikhismen: én gud,", "fraBeat": 2 },
+                        { "tekst": "men mener ulike ting med det.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Passer ikke svaret?", "fraBeat": 3 },
+                        { "tekst": "Sjekk om spørsmålet var godt nok.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Å telle guder måler bare den ene halvparten av et gudsbilde." },
+                { "si": "Den andre halvparten er nærhet: en person du kan snakke med, eller en kraft uten ansikt?" },
+                { "si": "Islam og sikhismen sier begge én gud, men mener ulike ting med det." },
+                { "si": "Og når en tradisjon nekter å svare, er det verdt å sjekke om spørsmålet var godt nok." }
+            ]
+        }
+    ]
+}
