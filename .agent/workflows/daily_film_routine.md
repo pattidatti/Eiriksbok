@@ -132,7 +132,9 @@ node scripts/film-forbedring.mjs --antall 5
 ```
 
 Ta den første som ikke er opptatt. Køen gir filmer som aldri er vurdert (de som bryter
-variasjonsreglene mest først), så filmer under 22/25. For den filmen:
+variasjonsreglene mest først), så filmer under 22/25, og til slutt gode filmer som stopper i
+`validate-film` med dagens regler. Står det «feil i validate-film» på linja, er filmen rød når
+den sjekkes alene, og de feilene rettes først. For den filmen:
 
 1. Kjør Jobb 4 slik den står: full `shots-film`, faktasjekk og vurdering. Det er
    utgangspunktet.

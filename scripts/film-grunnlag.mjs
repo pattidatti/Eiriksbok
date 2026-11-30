@@ -11,6 +11,8 @@
 // som har teksten sin i koden (RubiconChoice), og teksten i filmens egne visualer (overskrifter
 // og kort i koden). Det er påstander filmen viser, og faktasjekken skal se dem. Tall tas også med:
 // tallene i komponent-props (punktene i en PlotGraph) og tallkonstanter i komponentkoden.
+// Tekst under en nøkkel eller med en `id` (fasene i SkapelsesVeven) får nøkkelen foran seg, og
+// kildene i artikkelens Kildeliste står til slutt.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,10 +43,17 @@ function tekstFra(x, ut = []) {
         // vurdereren at prosenter og årstall fra artikkelens graf var diktet opp.
         const tall = Object.entries(x).filter(([k, v]) => typeof v === 'number' && !STYRE_PROPS.includes(k));
         if (tall.length) ut.push(`(${tall.map(([k, v]) => `${k}: ${v}`).join(', ')})`);
+        // Et objekt med `id` (en fase, en tradisjon) får id-en foran teksten sin, og et objekt
+        // som ligger under en nøkkel (`beats: { kaos: {...} }`) får nøkkelen. Uten dem gjettet
+        // faktasjekkeren hvilken fase en tekst hørte til, og en tom rute så ut som en annen.
+        const forst = ut.length;
         for (const [k, v] of Object.entries(x)) {
             if (STYRE_PROPS.includes(k)) continue;
+            const fra = ut.length;
             tekstFra(v, ut);
+            if (v && typeof v === 'object' && !Array.isArray(v) && ut.length > fra && !/^\d+$/.test(k)) ut[fra] = `${k}: ${ut[fra]}`;
         }
+        if (typeof x.id === 'string' && ut.length > forst) ut[forst] = `${x.id}: ${ut[forst]}`;
     }
     return ut;
 }
@@ -104,6 +113,8 @@ function komponentFil(navn) {
 const HOPP_OVER = ['quiz', 'video'];
 
 const linjer = [`# Artikkelen: ${artikkel.title}`, ''];
+// Kildene i artikkelens Kildeliste. Faktasjekkeren skal se at en «forfatter» er et leksikon.
+const kilder = [];
 if (artikkel.details?.length) linjer.push('## Nøkkelpunkter (øverst i artikkelen)', '', ...artikkel.details.map((d) => `- ${d}`), '');
 function blokker(liste) {
     for (const blokk of liste ?? []) {
@@ -117,7 +128,8 @@ function blokker(liste) {
         } else if (blokk.type === 'component') {
             // Eldre artikler har komponentnavnet i `component`, ikke `name` (ga «[undefined]»).
             const navn = blokk.name ?? blokk.component;
-            // Quiz, oppgaver og kilder er ikke fakta filmen skal bygge på.
+            // Quiz, oppgaver og kilder er ikke fakta filmen skal bygge på. Kildene står til slutt.
+            if (navn === 'Kildeliste') kilder.push(...(blokk.props?.sources ?? []));
             if (['Quiz', 'Oppgaver', 'Kildeliste'].includes(navn)) continue;
             const t = tekstFra(blokk.props).filter((s) => s.trim().length > 2);
             if (t.length) linjer.push(`[${navn}] ${t.join(' | ')}`, '');
@@ -145,6 +157,7 @@ function blokker(liste) {
     }
 }
 blokker(artikkel.content);
+if (kilder.length) linjer.push('', '## Kildene artikkelen bygger på (Kildeliste)', '', ...kilder.map((k) => `- ${k}`), '');
 
 linjer.push('', `# Filmen: ${manus.tittel}`, '');
 manus.scener.forEach((s, i) => {
