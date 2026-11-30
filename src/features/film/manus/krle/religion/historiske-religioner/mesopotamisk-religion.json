@@ -1,0 +1,225 @@
+{
+    "id": "mesopotamisk-religion",
+    "tittel": "Mesopotamisk religion: flommen som gikk igjen",
+    "kilde": "/krle/religion/historiske-religioner/mesopotamisk-religion",
+    "bilde": "/images/historiske-religioner/mesopotamisk-religion-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-11-30", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "tavla",
+            "lyd": "rom",
+            "kapittel": "Leirtavla",
+            "visual": { "type": "MesoTavle", "props": { "modus": "smith" } },
+            "replikker": [
+                { "si": "London, 1872. En ung mann sitter i British Museum og stirrer på en knust leirtavle.", "uttale": "London, atten sytti to. En ung mann sitter i British Museum og stirrer på en knust leirtavle." },
+                { "si": "Han heter George Smith og har aldri gått på universitetet. Han begynte som lærling hos en som graverte pengesedler." },
+                { "si": "I lunsjpausene på museet lærte han seg kileskrift. Det er verdens eldste skrift, trykket inn i våt leire med en pinne." },
+                { "si": "Nå leser han tavla. En gud advarer én mann, som bygger en diger båt, tar dyr om bord og sender ut fugler. Til slutt ofrer han." },
+                { "si": "Smith kjenner fortellingen godt. Han har bare aldri sett den utenfor Bibelen." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Mesopotamisk religion",
+                    "undertittel": "Flommen som gikk igjen",
+                    "bilde": "/images/historiske-religioner/mesopotamisk-religion-hero.webp",
+                    "sporsmal": { "tekst": "Hvor kom fortellingen fra?", "fraBeat": 1 },
+                    "tall": [
+                        { "verdi": 3000, "etikett": "år holdt religionen seg", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Samme år fortalte Smith om funnet. I salen satt både statsministeren og erkebiskopen av Canterbury." },
+                { "si": "Nyheten var ubehagelig. Hvis flomfortellingen var eldre enn Bibelen, hvor kom den fra?" },
+                { "si": "Svaret finner vi i et land der én religion holdt seg i rundt tre tusen år." }
+            ]
+        },
+        {
+            "id": "elvene",
+            "lyd": "vind",
+            "kapittel": "Landet mellom elvene",
+            "visual": { "type": "MesoKart", "props": { "modus": "elvene" } },
+            "replikker": [
+                { "si": "Tavla kom fra Mesopotamia, landet mellom to elver." },
+                { "si": "Elvene heter Eufrat og Tigris. Området ligger i dagens Irak." },
+                { "si": "Her vokste verdens første byer fram, og her ble skriften funnet opp." },
+                { "si": "Først kom sumererne, fra omkring 2900 før vår tid.", "uttale": "Først kom sumererne, fra omkring to tusen ni hundre før vår tid." },
+                { "si": "Så tok babylonerne og assyrerne over. Gudene byttet navn, men grunnideene ble værende." }
+            ]
+        },
+        {
+            "id": "guder",
+            "lyd": "stille",
+            "kapittel": "En urolig familie",
+            "visual": { "type": "MesoGuder", "props": { "modus": "familie" } },
+            "replikker": [
+                { "si": "Mesopotamerne trodde på mange guder. Forskerne har funnet over tre tusen gudenavn." },
+                { "si": "De viktigste hos sumererne var An, himmelguden, og Enlil, som styrte luften." },
+                { "si": "Enki var guden for vann, visdom og magi. Månen het Nanna, og sola het Utu." },
+                { "si": "Den mektigste gudinnen var Inanna. Hos babylonerne ble hun Ishtar, mer av en krigsgudinne. Utu ble Shamash, guden for sol og rettferdighet." },
+                { "si": "Kong Nebukadnesar den første satte Marduk, byguden i Babylon, øverst, rundt 1123 til 1104 før vår tid.", "uttale": "Kong Nebukadnesar den første satte Marduk, byguden i Babylon, øverst, rundt elleve hundre og tjuetre til elleve hundre og fire før vår tid." },
+                { "si": "Og gudene var nesten som mennesker. De kranglet, ble forelsket, sinte og slitne, og kunne ta feil. Og de ble sultne." }
+            ]
+        },
+        {
+            "id": "tempel",
+            "lyd": "rom",
+            "kapittel": "Gudens hus",
+            "visual": { "type": "MesoZiggurat", "props": { "modus": "tempel" } },
+            "replikker": [
+                { "si": "Det siste er viktig. Guder og mennesker trengte nemlig hverandre." },
+                { "si": "Menneskene trengte gudene for regn, avlinger og beskyttelse. Gudene trengte menneskene for mat." },
+                { "si": "En kirke er et sted der folk møtes. Tempelet ble regnet som gudens bolig." },
+                { "si": "Inne sto en statue, og for dem som trodde, var guden til stede i den. Prestene vasket den, kledde på den og bar inn mat hver dag." },
+                { "si": "Kongen var den øverste presten, og døtrene hans kunne være prester." }
+            ]
+        },
+        {
+            "id": "ziggurat",
+            "lyd": "vind",
+            "visual": { "type": "MesoZiggurat", "props": { "modus": "ziggurat" } },
+            "replikker": [
+                { "si": "Utenfor tempelet reiste de en ziggurat, et tempeltårn bygd som en trapp av store trinn." },
+                { "si": "De største hadde opptil sju trinn og kunne bli nesten 90 meter høye." },
+                { "si": "Zigguraten var massiv, uten rom inni. Den var ikke et hus å gå inn i, men et fjell å gå opp." },
+                { "si": "Helligdommen lå på toppen, der gudene og menneskene kunne nå hverandre." },
+                { "si": "Tempeltårnet i Babylon, Etemenanki, ligger trolig bak fortellingen om Babels tårn i Bibelen." }
+            ]
+        },
+        {
+            "id": "akitu",
+            "kapittel": "Nyttår i tolv dager",
+            "visual": { "type": "MesoZiggurat", "props": { "modus": "fest" } },
+            "replikker": [
+                { "si": "Den største festen het akitu. Den varte i tolv dager i Babylon." },
+                { "si": "Marduk og sønnen hans, Nabu, sto i sentrum." },
+                { "si": "Under festen ble verden på et vis skapt på nytt, og gudene bestemte hvordan året skulle bli." },
+                { "si": "Vanlige folk fikk være med på festene, men de slapp sjelden inn i selve tempelet." }
+            ]
+        },
+        {
+            "id": "hjemme",
+            "lyd": "stille",
+            "visual": { "type": "MesoTavle", "props": { "modus": "hjemme" } },
+            "replikker": [
+                { "si": "Religionen til vanlige folk levde hjemme." },
+                { "si": "I ruinene av vanlige bolighus har arkeologer funnet små offeraltere og gudestatuer." },
+                { "si": "De har også funnet sylindersegl: små steinruller du trillet over våt leire for å sette ditt eget merke." },
+                { "si": "Troen var noe du hadde i stua, ikke bare noe prestene drev med." }
+            ]
+        },
+        {
+            "id": "dodsriket",
+            "lyd": "rom",
+            "kapittel": "Mørkt for alle",
+            "visual": { "type": "MesoGuder", "props": { "modus": "dodsrike" } },
+            "replikker": [
+                { "si": "I egyptisk religion ble hjertet ditt veid etter døden. Den som besto, fikk et godt liv videre." },
+                { "si": "I Mesopotamia ventet ingen belønning. Dødsriket lå under jorden, mørkt og støvete." },
+                { "si": "Gudinnen Ereshkigal hersket der. Dit kom alle, enten de hadde levd godt eller dårlig." },
+                { "si": "Døden var ikke en dom. Den var bare slutten på lyset." },
+                { "si": "Derfor ofret de vann til forfedrene. Ble de døde glemt, kunne de komme tilbake som sinte ånder." }
+            ]
+        },
+        {
+            "id": "gilgamesj",
+            "kapittel": "Fortellingen om flommen",
+            "visual": { "type": "MesoKart", "props": { "modus": "ninive" } },
+            "replikker": [
+                { "si": "Flomfortellingen står i Gilgamesj-eposet, et langt dikt som forteller en sammenhengende historie." },
+                { "si": "Den fyldigste versjonen har rundt 3000 linjer, fordelt på tolv leirtavler.", "uttale": "Den fyldigste versjonen har rundt tre tusen linjer, fordelt på tolv leirtavler." },
+                { "si": "Tavlene ble funnet i Ninive, i biblioteket til den assyriske kongen Assurbanipal." },
+                { "si": "Flomfortellingen står på tavle elleve. Det var den George Smith leste." }
+            ]
+        },
+        {
+            "id": "flommen",
+            "lyd": "storm",
+            "visual": { "type": "MesoArk", "props": { "modus": "flom" } },
+            "replikker": [
+                { "si": "I fortellingen bestemmer de store gudene, med An og Enlil i spissen, å utslette menneskene med en flom." },
+                { "si": "Bare guden Ea vil redde noen. Han har lovet å tie, så han advarer Utnapisjtim i en drøm." },
+                { "si": "Utnapisjtim river huset sitt og bygger en båt med seks dekk og ni rom, nesten som en firkantet kasse." },
+                { "si": "Om bord tar han familien, arbeidsfolkene, tamme og ville dyr, mat og olje til offer." },
+                { "si": "Så kommer flommen, og den varer i sju dager. Båten strander på fjellet Nimush." }
+            ]
+        },
+        {
+            "id": "fuglene",
+            "lyd": "vind",
+            "visual": { "type": "MesoArk", "props": { "modus": "fugler" } },
+            "replikker": [
+                { "si": "Utnapisjtim sender ut en due. Den kommer tilbake." },
+                { "si": "Så sender han en svale. Den kommer også tilbake." },
+                { "si": "Til slutt sender han en ravn, og den blir borte. Da vet han at det finnes tørt land igjen." },
+                { "si": "Han tenner et bål med sedertre og myrra. Gudene samler seg rundt røyken som fluer." },
+                { "si": "Til slutt gir Enlil ham og kona evig liv." }
+            ]
+        },
+        {
+            "id": "likt",
+            "lyd": "stille",
+            "kapittel": "To fortellinger",
+            "visual": { "type": "MesoFlommer", "props": { "modus": "likt" } },
+            "replikker": [
+                { "si": "Kjenner du fortellingen om Noah fra Bibelen? Se hvor mye som går igjen." },
+                { "si": "En båt bygges, og en flom dreper alt levende. Fugler blir sendt ut, og det ofres når det hele er over." },
+                { "si": "Dette er ikke to tilfeldige fortellinger om vann. Det er den samme historien, steg for steg." },
+                { "si": "Og den mesopotamiske versjonen kom først. Gilgamesj-eposet er fra omkring 2000 før vår tid.", "uttale": "Og den mesopotamiske versjonen kom først. Gilgamesj-eposet er fra omkring to tusen før vår tid." },
+                { "si": "Atrahasis-eposet kan være enda eldre. Bibelens fortelling om Noah ble skrevet ned lenge etter." }
+            ]
+        },
+        {
+            "id": "hvorfor",
+            "visual": { "type": "MesoFlommer", "props": { "modus": "hvorfor" } },
+            "replikker": [
+                { "si": "Men én forskjell betyr alt: hvorfor flommen kommer." },
+                { "si": "I den mesopotamiske versjonen sender gudene flommen fordi menneskene bråker for mye." },
+                { "si": "I Bibelen sender Gud flommen på grunn av ondskapen til menneskene." },
+                { "si": "Det er to ulike gudsbilder: en flokk mektige vesener som blir forstyrret og sinte, og én Gud som dømmer etter rett og galt." },
+                { "si": "De fleste forskere ser flomfortellingene som myter. En myte er ikke en løgn, men en fortelling som forklarer noe viktig." }
+            ]
+        },
+        {
+            "id": "slutten",
+            "lyd": "vind",
+            "kapittel": "Slutten og arven",
+            "visual": { "type": "MesoZiggurat", "props": { "modus": "slutt" } },
+            "replikker": [
+                { "si": "I 539 før vår tid tok perserne Babylon. Templene sto en stund til, men gudene mistet folket sitt.", "uttale": "I fem hundre og trettini før vår tid tok perserne Babylon. Templene sto en stund til, men gudene mistet folket sitt." },
+                { "si": "Nye religioner kom, og til slutt brakte ingen lenger mat til Marduk." },
+                { "si": "Men fortellingene forsvant ikke. De ble liggende i leiren, tørre og uleselige, i over to tusen år." },
+                { "si": "Så lærte noen seg kileskrift, og fortellingene snakket igjen. I dag kan du lese hva en skriver i Ninive skrev for nesten tre tusen år siden." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "lyd": "stille",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Religioner vokser ikke fram", "fraBeat": 0 },
+                        { "tekst": "i lukkede rom.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "De låner av hverandre,", "fraBeat": 1 },
+                        { "tekst": "arver ideer og gjør dem om.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "To fortellinger som ligner så mye:", "fraBeat": 2 },
+                        { "tekst": "folk som levde i samme verden og snakket sammen.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Den viktigste lærdommen? Religioner vokser ikke fram i lukkede rom." },
+                { "si": "De låner av hverandre, arver ideer og gjør dem om." },
+                { "si": "Når to fortellinger ligner så mye, forteller det noe sant: Menneskene bak dem levde i samme verden og snakket sammen." }
+            ]
+        }
+    ]
+}
