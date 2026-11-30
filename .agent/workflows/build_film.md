@@ -101,12 +101,18 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
 - **Bildet skal endre seg på hver beat.** Noe nytt dukker opp, noe flytter seg, et tall teller
   opp. En beat der bildet står stille mens stemmen snakker, er en død beat.
 - **Ny visual minst hvert 40. sekund.** Bytt mellom 3D, kart, data og store setninger.
-- **Samme visual i høyst 4 scener, og høyst ett Punktkort.** (Tittelkort og Sluttkort teller
-  ikke.) `validate-film` stopper filmen som bryter det. Et kart med sju moduser er fortsatt ett
+- **Samme visual i høyst 4 scener, høyst 3 på rad, og høyst ett Punktkort.** (Tittelkort og
+  Sluttkort teller ikke.) `validate-film` stopper filmen som bryter det. Fire kartscener på rad
+  leste vurdereren som én lang scene; legg en annen visualtype midt i rekka. Et kart med sju moduser er fortsatt ett
   kart for eleven. Punktkort er lysbilder; vis heller det som skjer.
   En egen visual i fire scener bør ha minst én modus som ser helt annerledes ut, ellers trekker
   vurdereren Variasjon. Bryter et kart regelen, flytt de minst stedbundne modusene til en ny,
-  lett 2D-visual og slett dem fra kartet i samme PR.
+  lett 2D-visual og slett dem fra kartet i samme PR. En kalender eller et hjul i fire scener ble
+  lest som monotont selv med ulike moduser (Høytider): la 3D-scenen bære minst tre scener og
+  hjulet høyst tre.
+- **Bærer artikkelen poenget i en metafor** (slegge mot pinsett), vil vurdereren se metaforen i
+  bildet. Planlegg metaforobjektet i scenelista. Samme 3D-setting i fire scener (havna med
+  bommen) leses som «samme bilde med ny overskrift».
 - **Filmer om regler og rettigheter** blir lett tre DOM-visualer med ikonkort (krav, unntak,
   klagetrapp). Vurdereren leser dem som lysbilder og gir Variasjon 3, selv med en god 3D-scene.
   Vis heller en ting som skjer: pakker som sorteres, en sak som flytter seg opp trappa.
@@ -132,7 +138,18 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
   som står alene leses som fakta. Gi hver scene og hvert kort sin markør («Østerrikerne:», «De
   mener:»), sett spørsmålstegn i kapittelnavn som er påstander, bruk samme avsender som
   artikkelen («israelske myndigheter», ikke «mange israelere»), og sett navnet på en tredje
-  part (FN) på kortet. Faktasjekken finner flest feil nettopp i tekst i bildet.
+  part (FN) på kortet. Faktasjekken finner flest feil nettopp i tekst i bildet. Det gjelder også
+  gamle religioner: en merkelapp i presens på et kart («fjell og sjøer har en egen kraft») leses
+  som fakta. Skriv «Troen:» eller folket i merkelappen.
+- **Sammenligningsfilmer med to akser** (plikt eller frivillig, målet eller veien dit) blander
+  dem lett til én motsetning i Sluttkortet. Hold aksene adskilt i hver setning.
+- **To nesten like tall om ulike ting** (Murmansk ca. 200 km fra grensa, grensa er 198 km lang)
+  trenger enheten og hva tallet måler i begge replikkene, ellers hører eleven samme tall to ganger.
+- **En bildetekst i artikkelen** beskriver det ene bildet («seremonirommet er uten religiøse
+  symboler»), ikke en regel. Ikke gjør den til en generell påstand.
+- **Det et trossamfunn avviser, tegnes ikke på deres bygg.** Et rødt kors på mormonkirkens spir
+  med «Ikke korset» ved siden av ble lest som at kirken har kors. Vis det tomme spiret og la
+  merkelappen bære avvisningen.
 - **Analysefilmer (norsk) har samme avsenderregel.** Skribentens påstander trenger «skribenten
   mener» i replikken og på merkelappen, ellers sier fortelleren dem med egen stemme. Artikkelens
   generelle sjangertrekk («den yngste vinner kongsdatteren») merkes «i mange eventyr», så de ikke
@@ -148,7 +165,8 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
 - **Merkelapper som forkorter en regel mister vilkåret.** «Domstolene kan si nei», «Kongen
   bestemte», «Ingen fengsel» sier mer enn artikkelen. Skriv vilkåret inn i merkelappen fra start
   («... hvis loven bryter Grunnloven»), også når stemmen sier det. I rettsstat-filmen var 6 av 11
-  funn i faktasjekken tekst i bildet.
+  funn i faktasjekken tekst i bildet. Bruk samme kvantor som replikken («det meste av malmen»,
+  ikke «malmkjøringen tar slutt») og samme sted.
 - **Bare fakta fra artikkelen.** Artikkelen er kildebelagt, filmen er det ikke. Du skriver om
   for øret, du legger ikke til nye fakta. Et nytt tall krever `utenforArtikkel` med kilde, og
   da bør det være en sammenligning (fjell, fotballbaner), ikke en ny påstand.
@@ -206,6 +224,14 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
   En grunnfarge for «resten av landet» må spare ut området som kommer i neste beat.
 - **Kart med dagens grenser om eldre riker** merkes «omtrentlig», og et land som var delt
   (Polen 1914), vises delt.
+- **Et kart med samme «medlem»-farge i flere tidsperioder** (NATO 1949 og 2022) tegner
+  medlemmene for året beaten handler om. Hele dagens NATO under «1949: Norge og Danmark velger
+  NATO» fanger ingen port. Det samme gjelder Norge: polygonet i `useFilmVerden` tar med Svalbard,
+  så et kart fra før 1925 klipper det bort (`clipPath` sør for ca. 72,2° N, se `EgedeKart.tsx`).
+- **En teller i bildet** (årstall 1938 → 1961) stopper før verdien til neste beat. Ellers står
+  «1961» der mens stemmen ennå sier at ingen kvinne er ordinert. Sett sluttverdien når det skjer.
+- **En kalender eller oversikt over «slik ble det innført»** (år 46 fvt.) viser navnene slik de
+  var da. «Juli» og «august» i beat 0 ble lest som en påstand, for de ble oppkalt senere.
 
 ---
 
@@ -252,6 +278,9 @@ Velg det artikkelen handler om **og som kan vises**:
     fjorder og øyer), men bare landene i utsnittet. Har kartet flere moduser, gi utsnittet for
     modusen, eller `undefined` for de vide. Aldri hele verden i fint kart: det ga over ett
     sekund per bilde på Chromebook-nivå.
+  - Zoomer kartet inn på Ukraina med det fine kartet, bruk `KRIM_FIN` fra `kart/grenser.ts`
+    (samme kyst som det fine kartet). `KRIM` har åtte punkter og blir en kantete femkant der;
+    den passer bare på det grove kartet.
   - Et kart over Europa fra 1949 til 1990 tegner Øst-Tyskland i østblokkens farge. Bruk
     `OST_TYSKLAND` og `VEST_BERLIN` fra `kart/grenser.ts`, klippet etter Tyskland (se kommentaren
     der). Sjøruter følger havet med mellompunkter (Bab el-Mandeb, Gibraltar), aldri én bue
@@ -375,7 +404,8 @@ streng.
     og alt blekner. Hold kameraet over vannet. DOM-merkelapper plasseres med
     `vektor.project(kamera)`, ikke regnet for hånd.
 29. **Tekst i et SVG-kort (`rect`)** flyter ut av kortet når teksten er lengre enn du trodde.
-    Mål kortbredden ut fra tekstlengden (ca. 0,55 x skriftstørrelse per tegn), eller bryt
+    Mål kortbredden ut fra tekstlengden (ca. 0,55 x skriftstørrelse per tegn, 0,62 for fet
+    skrift med `fontWeight` 700-800), eller bryt
     teksten. `shots-film` melder det når kortet er en `rect` rett før teksten i samme `<g>`.
     Står kortet et annet sted i treet, ser sjekken det ikke.
 30. **framer-motion skriver over `transform` i `style`.** En `motion.div` som animerer `x`/`y`
@@ -434,9 +464,11 @@ streng.
     som vurdereren leser som en feil. Animer `height: 0` med `overflow: hidden`.
 48. **Et merke på elva med bakken i samme farge** (blå kant ved blå elv) ser ut til å stå på
     feil side. Gi bakken en farge som skiller seg tydelig fra vannet.
-49. **En animasjon som går i syklus** (en tunge som slår, en pendel) tas av `shots-film` ved en
-    tilfeldig t, så samme beat ser ulik ut fra kjøring til kjøring. Sett visualen i
-    nøkkelstillingen når `playing` er false, og la syklusen gå bare under avspilling.
+49. **En animasjon som går i syklus** (en tunge som slår, en pendel, en sol som går) tas av
+    `shots-film` ved en tilfeldig t, så samme beat ser ulik ut fra kjøring til kjøring.
+    `shots-film` tar bildene i låst modus (`?scene=&beat=`) med `playing = true`, så det holder
+    ikke å stoppe på pause. La animasjonen ende i nøkkelstillingen og bli stående der (ikke gå i
+    loop), eller la syklusen gå bare ett slag per beat.
 50. **Tekst i en `display: flex`-rad mister mellomrommet** rundt et inline `<span>` («brus<span>,
     </span> og» ble «brus,og»). Legg blandet tekst i én `<span>` inni flex-raden, eller bruk
     `&nbsp;`. I språkfilmer er mellomrommet selve poenget.
@@ -464,6 +496,26 @@ streng.
 58. **En flat SVG-tidslinje over mange hundreår** (100 fvt til 1445) presser de tidlige
     hendelsene sammen i venstre kant. Bruk en brutt akse (sikksakk) etter siste tidlige hendelse,
     og hold merkene minst ca. 290 px fra hverandre på 1600-flaten med 38 px tekst.
+59. **Et DOM-kort i hjørnet over en 3D-scene** (søyler, bygg) dekker toppen av det som står der,
+    og `shots-film` ser ikke WebGL bak DOM. Flytt kameraet så det viktige står unna kortsiden, og
+    se på arkene. Det samme med kart: et kort nede til venstre på et verdenskart sentrert på Asia
+    ligger over Latin-Amerika. Legg kortet over havet.
+60. **DOM-merkelapper som flyttes hver frame i 3D** (projiserte merker): lint
+    (react-hooks/immutability) stopper `el.style` skrevet i `useFrame` når `ref`-objektet sendes
+    som prop. Lag en `useCallback` i forelderen, `plasser(id, x, y)`, som skriver stilen, og gi
+    `Scene` bare funksjonen. En `let`-teller i `useMemo` (frøet tilfeldighet) legges på modulnivå.
+61. **Etiketter på én kolonne i en matrise** (rader x kolonner med like merker) kolliderer med
+    merkene i neste kolonne. Demp de andre kolonnene nesten bort (opacity ca. 0,1) på beaten der
+    én kolonne får etiketter. Det er tekst over en sirkel, og `shots-film` ser det ikke.
+62. **Flate detaljer på en vegg** (fliser, skriftbånd) ligger foran veggboksens innerflate
+    (senter ± halv tykkelse), ikke foran senteret. Fliser på x = ±11,92 i en vegg på ±12 med
+    tykkelse 0,2 lå inni veggen og var usynlige.
+63. **En `status(modus, beat, id)`-funksjon med tidlige `return`** lar en «skjul alt annet»-regel
+    for en senere beat tape for de tidligere grenene. Sett skjul-regelen først. Bare arket viste
+    at rettene ble stående.
+64. **Et ikon under en etikett på kartet** (en krone under «København») dekker ordet. `shots-film`
+    melder nå en figur som dekker teksten på flere punkter, men ikke tekst tegnet oppå et ikon.
+    Sett ikonet ved siden av etiketten.
 
 ---
 
@@ -503,7 +555,9 @@ ren, står «Ingen feil.» i fila. Står samme tekst oppå seg selv, melder den 
 gjør det. Figurer i en gruppe med opacity 0 regnes som usynlige. Den melder også en pil
 (`marker-end`) som går gjennom SVG-tekst, to SVG-kort (en `rect` med teksten sin) som ligger
 oppå hverandre, og to HTML-bokser med bakgrunn som overlapper (et merke i hjørnet over
-overskriften). Rediger ikke filmens filer mens `shots-film` går: Vite laster om midt i
+overskriften). Et kort som ligger helt inni et annet (en ramme rundt kortene, et panel bak
+merkene sine) meldes ikke. HTML-tekst uten egen bakgrunn som dekkes av et HTML-kort, meldes, og
+loddrette aksetitler (rotate(-90)) måles langs sin egen linje. Rediger ikke filmens filer mens `shots-film` går: Vite laster om midt i
 kjøringen, og bildene blir en blanding av gammel og ny kode.
 
 ### Rubrikken (5 akser, 1-5, terskel 19/25 og ingen akse under 3)
@@ -523,10 +577,12 @@ faktabokser, `expandable` og interaktive komponenter, også tekst som bare står
 kode, som valgene i RubiconChoice), teksten i hver scenes visual-props («Tekst i bildet») og
 teksten i koden til filmens egne visualer (også `data.ts`). Tallene i komponent-props
 (punktene i en PlotGraph) og tallkonstanter i komponentkoden (`{ navn: 'Husleie', belop: 5000 }`)
-er med. Styreverdier (`tone`, `farge`, hex-farger) er tatt bort. Tekst som bygges av variabler (`${tall} år`), ser den ikke.
+er med. Tekst i en komponent som er delt i faser eller grupper, får nøkkelen foran seg
+(`kaos: Mørke over dypet`), og kildene i artikkelens `Kildeliste` står til slutt. Styreverdier (`tone`, `farge`, hex-farger) er tatt bort. Tekst som bygges av variabler (`${tall} år`), ser den ikke.
 
-Bildene tas på pause, så kontrollinja under bildet viser alltid første kapittel og 0:00. Si
-det til vurdereren, så den ikke melder det som en feil.
+Bildene tas i låst modus (`?scene=&beat=`), så kontrollinja under bildet viser alltid første
+kapittel og 0:00. Si det til vurdereren, så den ikke melder det som en feil. Visualen får likevel
+`playing = true` (se §3c punkt 49).
 
 1. **Faktasjekkeren** får `grunnlag.md` (artikkelen + replikkene + tekst i bildet). Merkelapper
    er påstander på lik linje med replikkene. Den går gjennom hver

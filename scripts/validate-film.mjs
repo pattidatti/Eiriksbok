@@ -8,12 +8,17 @@
 // Bruk:
 //   node scripts/validate-film.mjs                       # alle filmer
 //   node scripts/validate-film.mjs historie/andre-verdenskrig/d-dagen
+//   node scripts/validate-film.mjs --streng              # alle filmer med dagens regler
+//   node scripts/validate-film.mjs --streng --json       # { sti: antall feil } (film-forbedring)
 //
-// Variasjonsreglene (samme visual i høyst MAKS_SCENER_PER_VISUAL scener, høyst ett
+// Variasjonsreglene (samme visual i høyst MAKS_SCENER_PER_VISUAL scener og høyst
+// MAKS_PA_RAD scener på rad, høyst ett
 // Punktkort med høyst MAKS_PUNKTER punkter, Prikkfelt der tallet endrer seg og totalene ikke
 // spriker mer enn MAKS_PRIKK_FORHOLD, prefiks på Tittelkort-tall stemmen sier «minst» om) er
 // feil når én film sjekkes, slik nattrutinen gjør. I helsjekken av alle filmer er de
 // advarsler, for filmene fra før reglene kom bryter dem. `vurdering.sum` må alltid stemme.
+// Helsjekken lister til slutt filmene som ville stoppet om de ble sjekket alene. Titanic sto
+// der en stund uten at noen så det, og forbedringskjøringen fikk en rød referansefilm.
 //
 // Exit 1 ved feil. Advarsler stopper ikke.
 
@@ -36,6 +41,9 @@ const GENERELLE = {
 };
 const IKONER = ['livbat', 'radio', 'is', 'avtale', 'skip', 'penger', 'hest', 'haer', 'stjerne', 'hus', 'snakk', 'bombe', 'fabrikk', 'hval', 'lampe', 'vann', 'vind', 'skjold', 'tog', 'kirke', 'kvinne', 'las'];
 const MAKS_SCENER_PER_VISUAL = 4;
+// Fire scener på rad med samme kart leste vurdereren som én lang scene (Geopolitikk), selv
+// når de fire er alle filmen bruker visualen.
+const MAKS_PA_RAD = 3;
 const MAKS_PUNKTKORT = 1;
 /** Et Punktkort med flere punkter enn dette blir en rad tekstkort på rad (vurdereren trekker Viser). */
 const MAKS_PUNKTER = 4;
@@ -155,6 +163,7 @@ function sjekk(fil, visualer, streng) {
     const brukte = new Set();
     const antallPerVisual = new Map();
     const ids = new Set();
+    let paRad = 0;
     m.scener.forEach((s, i) => {
         const hvor = `scene ${i} (${s.id ?? '?'})`;
         if (!s.id) feil.push(`${hvor}: mangler id`);
@@ -229,6 +238,9 @@ function sjekk(fil, visualer, streng) {
         }
         brukte.add(type);
         antallPerVisual.set(type, (antallPerVisual.get(type) ?? 0) + 1);
+        paRad = i > 0 && m.scener[i - 1].visual?.type === type ? paRad + 1 : 1;
+        if (paRad === MAKS_PA_RAD + 1 && type !== 'Sluttkort')
+            (streng ? feil : adv).push(`${hvor}: ${type} i ${paRad} scener på rad (maks ${MAKS_PA_RAD}) - legg en annen visual imellom`);
         if (s.lyd !== undefined && !LYDER.includes(s.lyd)) feil.push(`${hvor}: ukjent lyd "${s.lyd}" (lov: ${LYDER.join(', ')})`);
         if (s.klokke && s.klokke.length !== antall) feil.push(`${hvor}: klokke har ${s.klokke.length} verdier, men scenen har ${antall} replikker`);
 
@@ -306,7 +318,9 @@ function sjekk(fil, visualer, streng) {
     return { feil, adv, ord, scener: m.scener.length, egne };
 }
 
-const filter = process.argv[2];
+const flagg = process.argv.slice(2).filter((a) => a.startsWith('--'));
+const filter = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const alltidStreng = flagg.includes('--streng');
 const visualer = filmVisualer();
 let feilTotalt = 0;
 const filer = alleManus().filter((f) => !filter || f.includes(filter));
@@ -314,13 +328,28 @@ if (filer.length === 0) {
     console.error(`Fant ingen manus${filter ? ` som matcher "${filter}"` : ''}.`);
     process.exit(1);
 }
+if (flagg.includes('--json')) {
+    const ut = {};
+    for (const fil of filer) ut[path.relative(MANUS_DIR, fil).replace(/\.json$/, '')] = sjekk(fil, visualer, true).feil.length;
+    console.log(JSON.stringify(ut, null, 2));
+    process.exit(0);
+}
+const rodAlene = [];
 for (const fil of filer) {
-    const r = sjekk(fil, visualer, filer.length === 1);
+    const streng = alltidStreng || filer.length === 1;
+    const r = sjekk(fil, visualer, streng);
     const navn = path.relative(MANUS_DIR, fil);
+    if (!streng && r.feil.length === 0 && sjekk(fil, visualer, true).feil.length) rodAlene.push(navn.replace(/\.json$/, ''));
     console.log(`\n${r.feil.length ? '✗' : '✓'} ${navn}${r.ord ? `  (${r.scener} scener, ${r.ord} ord, egne visualer: ${r.egne.join(', ') || 'ingen'})` : ''}`);
     for (const f of r.feil) console.log(`  FEIL  ${f}`);
     for (const a of r.adv) console.log(`  adv.  ${a}`);
     feilTotalt += r.feil.length;
 }
+if (rodAlene.length)
+    console.log(
+        `\n${rodAlene.length} filmer er grønne her, men stopper når de sjekkes alene (regler som kom etter dem).` +
+            ` film-forbedring setter dem først i køen. Se med: node scripts/validate-film.mjs --streng\n` +
+            rodAlene.map((n) => `  ${n}`).join('\n')
+    );
 console.log(feilTotalt ? `\n${feilTotalt} feil.` : '\nAlt grønt.');
 process.exit(feilTotalt ? 1 : 0);

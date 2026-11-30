@@ -18,7 +18,8 @@
 // Hvert bilde sjekkes også for tekst som overlapper annen tekst, er kuttet i bildekanten,
 // står kloss inntil en annen SVG-merkelapp, stikker ut av SVG-kortet sitt (en `rect` rett før
 // teksten i samme gruppe), har en fylt SVG-figur tegnet oppå seg, eller ligger under en
-// HTML-boks (målt i DOM, også merkelapper over 3D-lerretet). Den melder også en pil (`marker-end`)
+// HTML-boks (målt i DOM, også merkelapper over 3D-lerretet og HTML-tekst uten egen bakgrunn).
+// Loddrett SVG-tekst (rotate(-90)) måles langs sin egen linje. Den melder også en pil (`marker-end`)
 // som går gjennom SVG-tekst, og to kort (SVG-`rect` med tekst, eller HTML-bokser med bakgrunn)
 // som ligger oppå hverandre. Funnene står i overlapp.txt og
 // stopper skriptet. Tekst tegnet inne i WebGL ser sjekken ikke.
@@ -84,11 +85,15 @@ function finnOverlapp() {
         if (skjult || o < 0.35) continue;
         const r = document.createRange();
         r.selectNodeContents(n);
+        // Loddrett SVG-tekst (aksetitler med rotate(-90)): linja går nedover, så overlapp måles
+        // med aksene byttet om. Ellers kuttet målingen bort endene, der to aksetitler møtes.
+        const ctm = n.parentElement?.closest('text')?.getScreenCTM();
+        const loddrett = !!ctm && Math.abs(ctm.b) > Math.abs(ctm.a);
         for (const b of r.getClientRects()) {
             if (b.width < 3 || b.height < 3) continue;
             // Helt utenfor bildet (et sted kartet har zoomet forbi) er ikke synlig og ikke en feil.
             if (b.right <= R.left || b.left >= R.right || b.bottom <= R.top || b.top >= R.bottom) continue;
-            bokser.push({ tekst, node: n, b });
+            bokser.push({ tekst, node: n, b, loddrett });
         }
     }
     const funn = [];
@@ -96,10 +101,12 @@ function finnOverlapp() {
         const ut = Math.max(R.left - b.left, b.right - R.right, R.top - b.top, b.bottom - R.bottom);
         if (ut > 4) funn.push(`«${tekst.slice(0, 50)}» er kuttet i bildekanten`);
     }
+    const snu = (b) => ({ left: b.top, right: b.bottom, top: b.left, bottom: b.right, width: b.height, height: b.width });
     for (let i = 0; i < bokser.length; i++) {
         for (let j = i + 1; j < bokser.length; j++) {
-            const a = bokser[i];
-            const c = bokser[j];
+            const begge = bokser[i].loddrett && bokser[j].loddrett;
+            const a = begge ? { ...bokser[i], b: snu(bokser[i].b) } : bokser[i];
+            const c = begge ? { ...bokser[j], b: snu(bokser[j].b) } : bokser[j];
             if (a.node === c.node) continue;
             // Linjeboksen er høyere enn bokstavene (plass til Å og g). Tett stablet tekst, et
             // stort tall over etiketten sin, har boksene oppå hverandre uten at bokstavene
@@ -137,17 +144,21 @@ function finnOverlapp() {
             funn.push(`«${a.tekst.slice(0, 50)}» overlapper «${c.tekst.slice(0, 50)}»`);
         }
     }
-    // SVG-tekst som ligger under en HTML-boks med bakgrunn (et faktakort over kartet). Tekst
-    // mot tekst fanger ikke det, for boksen kan ha annen tekst eller ingen.
+    // Tekst som ligger under en HTML-boks med bakgrunn (et faktakort over kartet, et sitatkort
+    // over en DOM-etikett uten bakgrunn). Tekst mot tekst fanger ikke det, for boksen kan ha
+    // annen tekst eller ingen.
     for (const { tekst, node, b } of bokser) {
         const svg = node.parentElement?.closest('svg');
-        if (!svg) continue;
+        const eier = svg ?? node.parentElement;
+        if (!eier) continue;
         const x = (b.left + b.right) / 2;
         const y = (b.top + b.bottom) / 2;
         if (x < R.left || x > R.right || y < R.top || y > R.bottom) continue;
         const topp = document.elementFromPoint(x, y);
-        if (!topp || topp instanceof SVGElement || topp.tagName === 'CANVAS' || topp.contains(svg) || topp.contains(node)) continue;
-        for (let e = topp; e && !e.contains(svg); e = e.parentElement) {
+        if (!topp || topp instanceof SVGElement || topp.tagName === 'CANVAS' || topp.contains(eier) || topp.contains(node) || eier.contains(topp)) continue;
+        // HTML-tekst: bare bokser inne i bildet (ikke spillerens egne lag over det).
+        if (!svg && !rot.contains(topp)) continue;
+        for (let e = topp; e && !e.contains(eier) && (svg || rot.contains(e)); e = e.parentElement) {
             const cs = getComputedStyle(e);
             const alfa = cs.backgroundColor.match(/[\d.]+/g)?.[3];
             const dekker = cs.backgroundColor !== 'transparent' && (alfa === undefined || parseFloat(alfa) > 0.5);
@@ -158,16 +169,13 @@ function finnOverlapp() {
         }
     }
     // SVG-tekst som en figur er tegnet oppå (legioner over et bynavn): en fylt SVG-form senere i
-    // treet ligger øverst midt på teksten.
-    for (const { tekst, node, b } of bokser) {
-        const t = node.parentElement?.closest('text');
-        if (!t) continue;
-        const x = (b.left + b.right) / 2;
-        const y = (b.top + b.bottom) / 2;
-        if (x < R.left || x > R.right || y < R.top || y > R.bottom) continue;
+    // treet ligger øverst midt på teksten, eller på minst to av fire punkter langs den (et ikon
+    // som dekker halve ordet, «København» under en krone, treffer ikke midten).
+    const figurOver = (t, x, y) => {
+        if (x < R.left || x > R.right || y < R.top || y > R.bottom) return null;
         const topp = document.elementFromPoint(x, y);
-        if (!(topp instanceof SVGGeometryElement) || topp.closest('text') || !t.ownerSVGElement?.contains(topp)) continue;
-        if (!(t.compareDocumentPosition(topp) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+        if (!(topp instanceof SVGGeometryElement) || topp.closest('text') || !t.ownerSVGElement?.contains(topp)) return null;
+        if (!(t.compareDocumentPosition(topp) & Node.DOCUMENT_POSITION_FOLLOWING)) return null;
         const cs = getComputedStyle(topp);
         const fyllAlfa = parseFloat(cs.fill.match(/rgba\(.*,\s*([\d.]+)\)$/)?.[1] ?? '1');
         // En figur i en gruppe som er skjult med opacity 0 (innhold fra en senere beat) treffes
@@ -178,8 +186,17 @@ function finnOverlapp() {
             if (ce.display === 'none' || ce.visibility === 'hidden') synlig = 0;
             synlig *= parseFloat(ce.opacity || '1');
         }
-        if (cs.fill === 'none' || synlig < 0.5) continue;
-        funn.push(`«${tekst.slice(0, 50)}» har en figur (${topp.tagName.toLowerCase()}) tegnet oppå seg`);
+        return cs.fill === 'none' || synlig < 0.5 ? null : topp;
+    };
+    for (const { tekst, node, b, loddrett } of bokser) {
+        const t = node.parentElement?.closest('text');
+        if (!t) continue;
+        const midt = figurOver(t, (b.left + b.right) / 2, (b.top + b.bottom) / 2);
+        const langs = [0.15, 0.3, 0.7, 0.85]
+            .map((f) => (loddrett ? figurOver(t, (b.left + b.right) / 2, b.top + b.height * f) : figurOver(t, b.left + b.width * f, (b.top + b.bottom) / 2)))
+            .filter(Boolean);
+        const topp = midt ?? (langs.length >= 2 ? langs[0] : null);
+        if (topp) funn.push(`«${tekst.slice(0, 50)}» har en figur (${topp.tagName.toLowerCase()}) tegnet oppå seg`);
     }
     // SVG-tekst som stikker ut av kortet sitt: en `rect` med fyll rett før teksten i samme
     // gruppe, som teksten står midt i («Over åpent terreng = nesten selvmord»). Bakgrunner som
@@ -289,6 +306,10 @@ function finnOverlapp() {
                 const a = liste[i];
                 const c = liste[j];
                 if (a.r.contains(c.r) || c.r.contains(a.r) || a.tekst === c.tekst) continue;
+                // En ramme rundt andre kort (en ytre SVG-ramme med tittel, et panel bak merkene sine)
+                // er ikke et kort oppå et kort. Bare kort som går delvis inn i hverandre meldes.
+                const inni = (x, y) => x.left >= y.left - 1 && x.right <= y.right + 1 && x.top >= y.top - 1 && x.bottom <= y.bottom + 1;
+                if (inni(a.rr, c.rr) || inni(c.rr, a.rr)) continue;
                 const w = Math.min(a.rr.right, c.rr.right) - Math.max(a.rr.left, c.rr.left);
                 const h = Math.min(a.rr.bottom, c.rr.bottom) - Math.max(a.rr.top, c.rr.top);
                 // SVG-kort som så vidt går inn i hverandre (lapper hengt opp i en bunke) er med vilje.
