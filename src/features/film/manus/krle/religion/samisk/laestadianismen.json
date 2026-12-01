@@ -1,0 +1,263 @@
+{
+    "id": "laestadianismen",
+    "tittel": "Læstadianismen: da kristendommen ble samisk",
+    "kilde": "/krle/religion/samisk/laestadianismen",
+    "bilde": "/images/samisk/laestadianismen-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 57, "begrunnelse": "Regnet ut fra artikkelen: 35 voksne og 22 barn gikk til angrep. Brukt som total i prikkfeltet." }
+    ],
+    "vurdering": { "dato": "2026-12-01", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "vinter",
+            "lyd": "vind",
+            "kapittel": "Bedehuset",
+            "visual": { "type": "LaestadianismenBedehus", "props": { "modus": "vinter" } },
+            "replikker": [
+                { "si": "Det er vinter i Nord-Troms. Klokka er to på dagen, men det er allerede mørkt." },
+                { "si": "Inne i et lite trehus sitter tretti mennesker tett i tett. En vedovn i hjørnet holder rommet varmt." },
+                { "si": "Foran står en mann som ikke er prest. Til hverdags er han fisker eller reineier. Og han taler på samisk." },
+                { "si": "Noen kilometer unna ligger skolen. Der er samisk forbudt. Barn som snakker morsmålet sitt i skolegården, blir straffet." },
+                { "si": "Men her inne, i bedehuset, er språket fritt. Det er derfor folk kommer." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "LÆSTADIANISMEN",
+                    "undertittel": "Da kristendommen ble samisk",
+                    "bilde": "/images/samisk/laestadianismen-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan ble en kristen bevegelse et fristed for samisk?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Bevegelsen som samlet folk i slike bedehus, heter læstadianismen." },
+                { "si": "Navnet kommer fra presten som startet den: Lars Levi Læstadius." },
+                { "si": "Hvordan kunne en kristen bevegelse bli et sted der samisk språk fikk leve?" }
+            ]
+        },
+        {
+            "id": "presten",
+            "lyd": "stille",
+            "kapittel": "Presten som var same",
+            "visual": { "type": "LaestadianismenKart", "props": { "modus": "presten" } },
+            "replikker": [
+                { "si": "Lars Levi Læstadius ble født i 1800 i Jäkkvik i Sverige." },
+                { "si": "Flere i slekta hans hadde vært prester. Men på morssiden var han same. Han kunne språkene og levemåten til folket." },
+                { "si": "I 1826 ble han prest i Karesuando, i et område der de fleste var samer." },
+                { "si": "Ved siden av prestearbeidet forsket han på planter, og arbeidene hans ble lagt merke til langt utenfor Norden." },
+                { "si": "Han døde i Pajala i 1861. Men før det skjedde det noe som forandret ham." }
+            ]
+        },
+        {
+            "id": "preken",
+            "visual": { "type": "LaestadianismenRotter", "props": { "modus": "preken" } },
+            "replikker": [
+                { "si": "I 1844 møtte Læstadius en samisk kvinne som ble kalt Maria. Det egentlige navnet hennes var Milla Clemensdotter." },
+                { "si": "Samtalen forandret ham. Han begynte å preke på en helt ny måte: sterkt og direkte." },
+                { "si": "Han talte om omvendelse. Det betyr å snu livet sitt rundt." },
+                { "si": "Og han gikk hardt ut mot fyll. Faren hans hadde slitt med alkohol, og Læstadius så hva brennevinet gjorde med bygdene." },
+                { "si": "Det viktigste var språket. Han prekte på finsk og samisk, ikke svensk, med bilder fra samisk kultur." },
+                { "si": "Over 400 av prekenene hans er tatt vare på. Dette var kristendom fortalt innenfra." }
+            ]
+        },
+        {
+            "id": "spredning",
+            "kapittel": "Vekkelsen sprer seg",
+            "visual": { "type": "LaestadianismenKart", "props": { "modus": "spredning" } },
+            "replikker": [
+                { "si": "Fra Karesuando spredte vekkelsen seg raskt i 1840-årene." },
+                { "si": "På slutten av 1840-årene nådde den Norge, omtrent samtidig i Kautokeino, Alta, Lyngen og Ibestad." },
+                { "si": "Etter hvert bredte den seg over hele Nordkalotten, altså de nordligste delene av Norge, Sverige, Finland og Russland." },
+                { "si": "Og med folk som utvandret, fulgte den videre til Canada, USA, Estland og Russland." }
+            ]
+        },
+        {
+            "id": "kirka",
+            "lyd": "vind",
+            "visual": { "type": "LaestadianismenBedehus", "props": { "modus": "kirka" } },
+            "replikker": [
+                { "si": "En vekkelse er en religiøs bølge, der mange på kort tid opplever at troen blir personlig og brennende." },
+                { "si": "Læstadianerne laget ikke et eget trossamfunn. De ble værende i statskirken." },
+                { "si": "Men ved siden av kirkebygget bygde de sine egne bedehus." },
+                { "si": "Der ble møtene ledet av vanlige folk fra bygda, ikke av presten." },
+                { "si": "I Norge skiller man vanligvis mellom tre hovedretninger: de førstefødte, de småførstefødte, også kalt Alta-retningen, og Lyngen-retningen." },
+                { "si": "De har ulike samlingssteder og litt ulikt syn på hvordan troen skal leves ut." }
+            ]
+        },
+        {
+            "id": "kautokeino",
+            "lyd": "stille",
+            "kapittel": "Kautokeino 1852",
+            "visual": { "type": "LaestadianismenKart", "props": { "modus": "kautokeino" } },
+            "replikker": [
+                { "si": "Vekkelsen kom ikke uten konflikt. I Kautokeino sto en gruppe samer grepet av vekkelsen mot dem som hadde makta i bygda." },
+                { "si": "Det var handelsmannen, presten og lensmannen." },
+                { "si": "Salget av brennevin hadde satt mange samer i gjeld og fattigdom. Vekkelsesfolket krevde at det måtte ta slutt." },
+                { "si": "Samtidig hadde Russland stengt grensa. Da mistet reindrifta beiteland, altså land der reinen finner mat." },
+                { "si": "Og harde straffer mot dem som protesterte, gjorde stemningen enda mer spent." }
+            ]
+        },
+        {
+            "id": "angrepet",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 57,
+                            "farget": 0,
+                            "restFarge": "#94a3b8",
+                            "tittel": "8. november 1852",
+                            "restEtikett": "gikk til angrep",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 57,
+                            "farget": 35,
+                            "farge": "#b45309",
+                            "restFarge": "#94a3b8",
+                            "tittel": "35 voksne og 22 barn gikk til angrep",
+                            "fargeEtikett": "voksne",
+                            "restEtikett": "barn"
+                        },
+                        {
+                            "fraBeat": 2,
+                            "total": 57,
+                            "farget": 0,
+                            "restFarge": "#94a3b8",
+                            "tittel": "Handelsmannen og lensmannen ble drept",
+                            "restEtikett": "gikk til angrep",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 3,
+                            "total": 57,
+                            "farget": 0,
+                            "restFarge": "#94a3b8",
+                            "tittel": "Slått ned av andre samer fra Kautokeino og Ávži",
+                            "restEtikett": "gikk til angrep",
+                            "visTall": false
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Den 8. november 1852 gikk en gruppe til angrep på bygda." },
+                { "si": "De var 35 voksne og 22 barn." },
+                { "si": "Handelsmannen Carl Johan Ruth og lensmannen Lars Johan Bucht ble drept. Presten Fredrik Waldemar Hvoslef ble pisket." },
+                { "si": "Opprøret ble slått ned av andre samer, fra Kautokeino og nabobygda Ávži." }
+            ]
+        },
+        {
+            "id": "dommen",
+            "visual": { "type": "LaestadianismenKart", "props": { "modus": "dommen" } },
+            "replikker": [
+                { "si": "Rettssaken etterpå var brutal. Fem ble dømt til døden." },
+                { "si": "To av lederne, Aslak Hætta og Mons Somby, ble halshugget i Alta den 14. oktober 1854." },
+                { "si": "Hodene deres ble sendt til Universitetet i Oslo for forskning." },
+                { "si": "Først i 1997 fikk etterkommerne dem tilbake. De ble gravlagt på kirkegården i Kåfjord." },
+                { "si": "Dette er den mørkeste hendelsen i læstadianismens historie i Norge. Men det var én gruppe på ett sted, der vekkelse, fattigdom og gjeld traff hverandre." },
+                { "si": "De aller fleste læstadianere andre steder gikk aldri til vold." }
+            ]
+        },
+        {
+            "id": "fristed",
+            "lyd": "vind",
+            "kapittel": "Et fristed for språket",
+            "visual": { "type": "LaestadianismenBedehus", "props": { "modus": "skole" } },
+            "replikker": [
+                { "si": "Fra slutten av 1800-tallet førte norske myndigheter en hard politikk: fornorsking." },
+                { "si": "Målet var at samer og kvener skulle bli norske. Norsk i skolen, norsk i kirken, norsk på papirene." },
+                { "si": "Men bedehuset var ikke skolen. Her fortsatte prekenene på samisk og kvensk." },
+                { "si": "Ble noe sagt på norsk, oversatte noen det med en gang." },
+                { "si": "Den norske kirke skriver at kvensk eller finsk fortsatte å være et hellig språk i prekener og salmesang hele fornorskingstiden." },
+                { "si": "For mange var bedehuset det eneste stedet utenfor hjemmet der morsmålet fortsatt hadde verdi." }
+            ]
+        },
+        {
+            "id": "snu",
+            "lyd": "stille",
+            "visual": { "type": "LaestadianismenRotter", "props": { "modus": "snu" } },
+            "replikker": [
+                { "si": "Det er verdt å stoppe opp ved dette." },
+                { "si": "Kristendommen kom til samene for å knuse den gamle troen. Misjonærer brente runebommer, de hellige trommene, og jaktet på noaidene, sjamanene." },
+                { "si": "Hundre år seinere var en kristen bevegelse blitt stedet der samisk språk fikk leve." },
+                { "si": "Religionen som skulle utslette kulturen, endte med å bære en bit av den videre." }
+            ]
+        },
+        {
+            "id": "samling",
+            "lyd": "rom",
+            "visual": { "type": "LaestadianismenBedehus", "props": { "modus": "samling" } },
+            "replikker": [
+                { "si": "Et læstadiansk møte er enkelt: ingen bilder, ingen pynt, ofte ingen instrumenter." },
+                { "si": "Folk sitter tett, det synges salmer, og en predikant taler." },
+                { "si": "Den som vil snu livet sitt, bekjenner syndene for en av lederne. Lederen legger hendene på hodet til personen og sier at syndene er tilgitt." },
+                { "si": "Nattverden, måltidet med brød og vin, står helt sentralt. Og barna blir døpt som spedbarn, slik som i Den norske kirke." },
+                { "si": "Kvinner kan ikke lede møter eller holde preken i læstadianske menigheter." }
+            ]
+        },
+        {
+            "id": "idag",
+            "lyd": "stille",
+            "kapittel": "I dag",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "I dag",
+                    "undertittel": "Ingen medlemslister, og trolig færre i dag",
+                    "bilde": "/images/samisk/laestadianismen-hero.webp",
+                    "tall": [
+                        { "verdi": 50000, "etikett": "læstadianere i Norge, slik man trodde på slutten av 1990-tallet", "fraBeat": 1 }
+                    ],
+                    "sporsmal": { "tekst": "Joiken: kalt synd av prestene, brukt av samiske artister i dag", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Hvor mange læstadianere finnes det? Ingen vet sikkert, for bevegelsen har aldri hatt medlemslister." },
+                { "si": "På slutten av 1990-tallet trodde man det var rundt 50 000 læstadianere i Norge. I dag er tallet trolig en del lavere." },
+                { "si": "Men bevegelsen er ikke borte. Biskop Olav Øygard skrev i 2024 at den fortsatt er viktig i kirke- og samfunnslivet i Nord-Norge." },
+                { "si": "Og joiken, som prestene i sin tid kalte synd, brukes i dag av samiske artister over hele verden. Noen læstadianske miljøer er fortsatt skeptiske til joik, andre er mer åpne." }
+            ]
+        },
+        {
+            "id": "rotter",
+            "kapittel": "To røtter",
+            "visual": { "type": "LaestadianismenRotter", "props": { "modus": "rotter" } },
+            "replikker": [
+                { "si": "Vi tenker ofte at en religion er en fast pakke med regler. Læstadianismen viser noe annet." },
+                { "si": "Den ene rota er kirken: barnedåp, nattverd og strenge regler mot alkohol, dans og røyking." },
+                { "si": "Den andre rota er samisk: prekener på samisk og finsk, og bilder fra rein, fjell og vær." },
+                { "si": "Også den samiske kulturen forandret seg. Gamle skikker forsvant, og nye kom til." },
+                { "si": "Det samme skjer overalt der religioner reiser. Islam ser ulik ut i Indonesia og Marokko, kristendommen i Etiopia og Norge." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Kom for å knuse den gamle troen.", "fraBeat": 0 },
+                        { "tekst": "Ble et fristed for språket.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Når en religion møter en kultur,", "fraBeat": 1 },
+                        { "tekst": "forandrer begge seg.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Et lite trehus i Nord-Troms,", "fraBeat": 2 },
+                        { "tekst": "der kristendommen lærte seg å snakke samisk.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Kristendommen kom for å knuse den gamle samiske troen. Likevel ble bedehuset et fristed for samisk." },
+                { "si": "Når en religion møter en kultur, forandrer begge seg." },
+                { "si": "Så neste gang noen sier at en religion er én bestemt ting, kan du tenke på det lille trehuset i Nord-Troms, der kristendommen lærte seg å snakke samisk." }
+            ]
+        }
+    ]
+}
