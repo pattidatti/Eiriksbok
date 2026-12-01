@@ -1,0 +1,233 @@
+{
+    "id": "egyptisk-religion",
+    "tittel": "Egyptisk religion: hjertet på vekten",
+    "kilde": "/krle/religion/historiske-religioner/egyptisk-religion",
+    "bilde": "/images/historiske-religioner/egyptisk-religion-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 6, "begrunnelse": "Prikkfeltet farger de seks gudene artikkelen nevner som de viktigste: Ra, Amon, Osiris, Iset, Horus og Anubis. Telt fra artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-01", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "salen",
+            "kapittel": "Salen",
+            "lyd": "rom",
+            "visual": { "type": "EgyptSalen", "props": { "modus": "sal" } },
+            "replikker": [
+                { "si": "Tenk deg at du er død. Du står i en stor sal med søyler." },
+                { "si": "Foran deg står en høy vekt av gull. På den ene skåla ligger hjertet ditt. På den andre ligger en fjær." },
+                { "si": "Anubis, guden med hode som en sjakal, passer vekten. Guden Thoth står klar med skrivesakene." },
+                { "si": "Bakerst i salen sitter Osiris på tronen. Ved siden av vekten venter et dyr med krokodillekjeft. Det heter Ammit, slukeren." },
+                { "si": "For en egypter var dette bildet ikke skrekk, men håp." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "EGYPTISK RELIGION",
+                    "undertittel": "Hjertet på vekten",
+                    "bilde": "/images/historiske-religioner/egyptisk-religion-hero.webp",
+                    "tall": [{ "verdi": 3500, "etikett": "år", "fraBeat": 1 }],
+                    "sporsmal": { "tekst": "Hva var det egypterne veide?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Hvis hjertet ditt ikke veide mer enn fjæren, fikk du leve videre. Velkommen til egyptisk religion." },
+                { "si": "Den varte i rundt 3500 år. Til sammenligning har det gått litt over 1000 år siden Norge ble kristnet." },
+                { "si": "I denne filmen skal vi finne ut hva som ble veid, og hvorfor fjæren var så viktig." }
+            ]
+        },
+        {
+            "id": "riket",
+            "kapittel": "Den rette ordenen",
+            "lyd": "vind",
+            "visual": { "type": "EgyptKart", "props": { "modus": "riket" } },
+            "replikker": [
+                { "si": "Egyptisk religion kan følges fra omkring 2900 før vår tid. Da styrte de første kongeslektene i Egypt." },
+                { "si": "Religionen vokste fram i landet langs elva Nilen." },
+                { "si": "I byen Heliopolis hadde solguden Ra sitt hovedtempel." },
+                { "si": "I Theben var det guden Amon som hadde hovedtempelet." },
+                { "si": "Og på øya Philae sto tempelet for gudinnen Iset. Det tempelet skal vi komme tilbake til." }
+            ]
+        },
+        {
+            "id": "maat",
+            "lyd": "stille",
+            "visual": { "type": "EgyptOrden", "props": { "modus": "maat" } },
+            "replikker": [
+                { "si": "Det viktigste ordet i egyptisk religion er ma'at.", "uttale": "Det viktigste ordet i egyptisk religion er maat." },
+                { "si": "Det finnes ikke ett norsk ord som dekker det. Ma'at betyr sannhet, rettferdighet, balanse, ro og godhet.", "uttale": "Det finnes ikke ett norsk ord som dekker det. Maat betyr sannhet, rettferdighet, balanse, ro og godhet." },
+                { "si": "Det betyr også å ikke ta mer enn du trenger. Alt på én gang." },
+                { "si": "Enklest er det å tenke på ma'at som den rette ordenen: slik verden skal være.", "uttale": "Enklest er det å tenke på maat som den rette ordenen: slik verden skal være." },
+                { "si": "Ma'at var også en gudinne. Hun ble tegnet som en kvinne med en strutsefjær på hodet. Fjæren ble symbolet for balanse og rettferdighet.", "uttale": "Maat var også en gudinne. Hun ble tegnet som en kvinne med en strutsefjær på hodet. Fjæren ble symbolet for balanse og rettferdighet." }
+            ]
+        },
+        {
+            "id": "isfet",
+            "visual": { "type": "EgyptOrden", "props": { "modus": "isfet" } },
+            "replikker": [
+                { "si": "Det motsatte av ma'at het isfet: uorden, løgn og urett.", "uttale": "Det motsatte av maat het isfet: uorden, løgn og urett." },
+                { "si": "Bak isfet lå Nun, det store kaoset som fantes før verden ble til." },
+                { "si": "Hver natt seilte solbåten gjennom mørket. Og hver natt prøvde slangen Apofis å stanse den." },
+                { "si": "Verden var altså aldri trygg av seg selv." },
+                { "si": "Ma'at måtte holdes oppe hver eneste dag. Av gudene, av kongen og av vanlige mennesker.", "uttale": "Maat måtte holdes oppe hver eneste dag. Av gudene, av kongen og av vanlige mennesker." }
+            ]
+        },
+        {
+            "id": "farao",
+            "kapittel": "Farao og gudene",
+            "lyd": "vind",
+            "visual": { "type": "EgyptTempel", "props": { "modus": "farao" } },
+            "replikker": [
+                { "si": "Kongens viktigste oppgave var å holde ma'at oppe. Vi kaller ham farao.", "uttale": "Kongens viktigste oppgave var å holde maat oppe. Vi kaller ham farao." },
+                { "si": "Ordet kommer fra per-aa, som betyr det store huset. Først var det navnet på palasset, ikke på kongen.", "uttale": "Ordet kommer fra per-a, som betyr det store huset. Først var det navnet på palasset, ikke på kongen." },
+                { "si": "Farao var leddet mellom menneskene og gudene. Folk så på ham som guden Horus i levende live på jorda." },
+                { "si": "Når han ofret i tempelet eller dømte rettferdig, gjorde han det samme arbeidet som gudene i himmelen. Han holdt kaoset ute." },
+                { "si": "Politikk og religion var ikke to ting i Egypt. Det var én ting." }
+            ]
+        },
+        {
+            "id": "guder",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 1500, "farget": 0, "restFarge": "#c9b07a", "tittel": "Nesten 1500 kjente gudenavn", "restEtikett": "omtrent ett merke per gud", "visTall": false },
+                        { "fraBeat": 1, "total": 1500, "farget": 6, "farge": "#b91c1c", "restFarge": "#e5d8b8", "tittel": "Noen av de viktigste", "fargeEtikett": "Ra, Amon, Osiris, Iset, Horus og Anubis", "restEtikett": "de andre gudene", "visTall": false },
+                        { "fraBeat": 3, "total": 1500, "farget": 2, "farge": "#b7791f", "restFarge": "#e5d8b8", "tittel": "Amon og Ra ble til Amon-Ra", "fargeEtikett": "Amon og Ra", "restEtikett": "de andre gudene", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Egypterne hadde ikke én gud, og ikke ti. Forskerne kjenner navnet på nesten 1500 egyptiske guder." },
+                { "si": "De viktigste var solguden Ra, Amon, Osiris som hersket i dødsriket, Iset, himmelguden Horus og Anubis med sjakalhode." },
+                { "si": "Gudene kunne ligne på hverandre og ha samme oppgaver. Det var ikke noe problem for egypterne." },
+                { "si": "Ulike byer kunne til og med sette sammen guder til nye, som Amon-Ra." }
+            ]
+        },
+        {
+            "id": "stell",
+            "lyd": "rom",
+            "visual": { "type": "EgyptTempel", "props": { "modus": "stell" } },
+            "replikker": [
+                { "si": "Prestene stelte gudene som en konge i sitt eget palass." },
+                { "si": "Hver morgen ble gudestatuen vekket og vasket." },
+                { "si": "Så ble den kledd på og fikk servert mat." },
+                { "si": "Vanlige folk kom sjelden inn. Tempelet var ikke et samlingssted, slik en kirke er i dag. Det var gudens bolig." },
+                { "si": "Folk møtte gudene når statuene ble båret ut i store opptog på festdagene." }
+            ]
+        },
+        {
+            "id": "osiris",
+            "kapittel": "Osiris",
+            "lyd": "stille",
+            "visual": { "type": "EgyptOrden", "props": { "modus": "osiris" } },
+            "replikker": [
+                { "si": "Den mest kjente egyptiske fortellingen handler om Osiris." },
+                { "si": "Han styrte Egypt sammen med Iset, som var både søsteren og kona hans." },
+                { "si": "Broren Seth var sjalu. Han drepte Osiris og delte kroppen hans i fjorten deler." },
+                { "si": "Iset lette opp bitene og satte kroppen sammen igjen." },
+                { "si": "Ved magi fikk hun sønnen Horus med den døde mannen sin." }
+            ]
+        },
+        {
+            "id": "horus",
+            "visual": { "type": "EgyptOrden", "props": { "modus": "horus" } },
+            "replikker": [
+                { "si": "Horus vokste opp i skjul i sivet ved Nilen, mens Seth prøvde å drepe ham gang på gang." },
+                { "si": "Da Horus ble voksen, kjempet han mot Seth om Egypt. Gudenes råd avgjorde striden til slutt." },
+                { "si": "Horus fikk kongemakten på jorda. Osiris fikk makten over dødsriket. Seth ble jaget ut i ørkenen." },
+                { "si": "Fortellingen ble mønsteret for alle begravelser. I den eldste tiden var den levende kongen Horus, og den døde kongen ble Osiris." },
+                { "si": "Senere fikk vanlige egyptere del i det samme." },
+                { "si": "Poenget var alltid det samme: livet vinner over døden." }
+            ]
+        },
+        {
+            "id": "vekt",
+            "kapittel": "Hjertet på vekten",
+            "lyd": "rom",
+            "visual": { "type": "EgyptSalen", "props": { "modus": "vekt" } },
+            "replikker": [
+                { "si": "Tilbake til salen. Den døde måtte svare for livet sitt foran en domstol i dødsriket." },
+                { "si": "Der sto 42 guder, ledet av Ma'at.", "uttale": "Der sto førtito guder, ledet av Maat." },
+                { "si": "I kapittel 125 av Dødeboken sverger den døde at han ikke har handlet mot ma'at.", "uttale": "I kapittel hundre og tjuefem av Dødeboken sverger den døde at han ikke har handlet mot maat." },
+                { "si": "Jeg har ikke stjålet. Jeg har ikke løyet." },
+                { "si": "Jeg har ikke flyttet grensesteinen. Jeg har ikke jukset med vekten." }
+            ]
+        },
+        {
+            "id": "utfall",
+            "visual": { "type": "EgyptSalen", "props": { "modus": "utfall" } },
+            "replikker": [
+                { "si": "Så blir hjertet lagt på vekten. Hvorfor akkurat hjertet?" },
+                { "si": "Egypterne mente at hjertet, ikke hjernen, var stedet der tanker, følelser og alt du hadde gjort ble lagret. Hjertet var vitnet ditt." },
+                { "si": "Den som hadde levd etter ma'at, fikk evig liv.", "uttale": "Den som hadde levd etter maat, fikk evig liv." },
+                { "si": "Den som ikke hadde det, ble slettet helt ut." },
+                { "si": "Egypterne var ikke redde for å bli straffet på et sted med evig pine. De var redde for å forsvinne helt." }
+            ]
+        },
+        {
+            "id": "dodeboken",
+            "lyd": "stille",
+            "visual": { "type": "EgyptRull", "props": { "modus": "bok" } },
+            "replikker": [
+                { "si": "Det vi kaller Dødeboken, kalte egypterne boken for å gå ut i dagen. Den skulle hjelpe den døde ut i lyset igjen." },
+                { "si": "Den er ikke én bok, men en samling på 192 kapitler med tekst og bilder.", "uttale": "Den er ikke én bok, men en samling på hundre og nittito kapitler med tekst og bilder." },
+                { "si": "Ingen fikk alle. Familien valgte de kapitlene de hadde råd til, og som de mente den døde trengte." },
+                { "si": "Den fineste rullen vi har, ble laget for skriveren Ani. Rullet ut er den nesten 24 meter lang." },
+                { "si": "Egypterne brukte de samme tekstene i over halvannet tusen år." }
+            ]
+        },
+        {
+            "id": "mumie",
+            "visual": { "type": "EgyptRull", "props": { "modus": "mumie" } },
+            "replikker": [
+                { "si": "Hvis den døde skulle leve videre, måtte kroppen finnes. Derfor ble de døde balsamert, altså behandlet slik at kroppen ikke råtnet." },
+                { "si": "Innvollene ble tatt ut gjennom et snitt i magen. Hjernen ble trukket ut gjennom nesa." },
+                { "si": "Kroppen ble tørket og behandlet med natron, salt, palmevin og myrra. Hele balsameringen kunne ta fra to til ti måneder." },
+                { "si": "Men hjertet fikk ligge igjen i kroppen. Det var jo vitnet ditt." },
+                { "si": "Dødsriket het Duat. Egypterne tenkte seg det som et sted der livet kunne fortsette omtrent som før." }
+            ]
+        },
+        {
+            "id": "slutten",
+            "kapittel": "Slutten og arven",
+            "lyd": "vind",
+            "visual": { "type": "EgyptKart", "props": { "modus": "slutt" } },
+            "replikker": [
+                { "si": "Egyptisk religion døde ikke brått. Den ble langsomt presset ut av kristendommen i romertiden." },
+                { "si": "Det siste store tempelet, tempelet for Iset på øya Philae, ble stengt i år 550." },
+                { "si": "Men ideene forsvant ikke. Dyrkingen av Iset spredte seg inn i Romerriket og holdt seg der i flere hundre år." },
+                { "si": "Zoroastrismen, religionen i Persia, hadde en lignende dom. Og i kristendommen møter vi tanken igjen, i læren om frelse." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "kapittel": "Hva lærer vi?",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ikke hvor mye du ofret.", "fraBeat": 0 },
+                        { "tekst": "Ikke hvor rik du var.", "fraBeat": 0 },
+                        { "tekst": "De veide hjertet:", "fraBeat": 1 },
+                        { "tekst": "det du hadde gjort mot andre.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Ma'at måtte holdes oppe hver dag,", "fraBeat": 2 },
+                        { "tekst": "av gudene, kongen og vanlige folk.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Legg merke til hva egypterne mente ble veid. Ikke hvor mye du hadde ofret eller hvor rik du var." },
+                { "si": "De veide hjertet: det du faktisk hadde gjort mot andre mennesker." },
+                { "si": "Og den rette ordenen, ma'at, måtte holdes oppe hver eneste dag. Av gudene, av kongen og av helt vanlige folk.", "uttale": "Og den rette ordenen, maat, måtte holdes oppe hver eneste dag. Av gudene, av kongen og av helt vanlige folk." }
+            ]
+        }
+    ]
+}
