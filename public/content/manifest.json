@@ -2960,6 +2960,20 @@
                 "fattigdom"
               ],
               "createdDate": "2026-11-30T00:00:00Z"
+            },
+            {
+              "id": "nordomradene",
+              "title": "Nordområdene: Kampen om Arktis",
+              "description": "Hvorfor Arktis blir viktigere når isen smelter, og hvordan avtaler som Svalbardtraktaten og delelinjeavtalen holder det rolig i nord.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "nordområdene",
+                "arktis",
+                "geopolitikk",
+                "svalbard",
+                "russland"
+              ],
+              "createdDate": "2026-12-01T00:00:00Z"
             }
           ]
         },
