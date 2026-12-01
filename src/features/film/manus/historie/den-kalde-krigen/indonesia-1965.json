@@ -14,13 +14,13 @@
         }
     ],
     "vurdering": {
-        "dato": "2026-10-25",
-        "viser": 3,
+        "dato": "2026-12-01",
+        "viser": 4,
         "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
         "tro": 4,
-        "sum": 19
+        "sum": 20
     },
     "scener": [
         {
@@ -40,7 +40,7 @@
                     "si": "Øyriket er enormt, og det er rikt. Her er det olje, gummi og mange andre ressurser."
                 },
                 {
-                    "si": "I lang tid styrte Nederland landet som en koloni. Men i 1949 rev Indonesia seg løs og ble fritt."
+                    "si": "Indonesia hadde vært styrt av Nederland. Men i 1949 rev landet seg løs og ble fritt."
                 },
                 {
                     "si": "Den nye lederen het Sukarno. Nå skulle han styre det enorme øyriket."
@@ -58,10 +58,9 @@
                     "tall": [
                         {
                             "verdi": 500000,
-                            "etikett": "drepte, kanskje over en million",
+                            "etikett": "til over en million drepte, ifølge de fleste forskere",
                             "fraBeat": 1,
-                            "tone": "rod",
-                            "prefiks": "minst"
+                            "tone": "rod"
                         }
                     ],
                     "sporsmal": {
@@ -101,13 +100,13 @@
                     "si": "Sukarno ville ikke velge side. Han ville styre landet sitt selv, uten å ta ordre fra noen av dem."
                 },
                 {
-                    "si": "Indonesia hadde også et av verdens største kommunistpartier. Det het PKI."
+                    "si": "Indonesia hadde også et av verdens største kommunistpartier. Det het PKI. Kommunister ville at staten skulle eie fabrikkene og jorda, slik som i Sovjetunionen."
                 },
                 {
                     "si": "I 1955 holdt Indonesia et stort møte i byen Bandung. Land i Asia og Afrika som nettopp var blitt frie, møttes for å stå sammen."
                 },
                 {
-                    "si": "For mange ble Sukarno et symbol på et stolt og fritt sør. Men en sterk leder med et stort kommunistparti var akkurat det Vesten fryktet mest."
+                    "si": "For mange ble Sukarno et symbol på et stolt og fritt sør. Men en sterk og uavhengig leder med et stort kommunistparti var akkurat det Vesten fryktet mest."
                 }
             ]
         },
@@ -125,7 +124,7 @@
                     "si": "Amerikanerne snakket om dominoeffekten. Se for deg en rad med dominobrikker."
                 },
                 {
-                    "si": "Dytter du på den første, faller den neste, og den neste. Slik trodde USA at landene i Sørøst-Asia ville bli kommunistiske, ett etter ett."
+                    "si": "Dytter du på den første, faller den neste, og den neste. USA fryktet at hvis ett land i Sørøst-Asia ble kommunistisk, ville nabolandene følge etter, ett etter ett."
                 },
                 {
                     "si": "Den samme frykten lå bak Vietnamkrigen."
@@ -137,6 +136,7 @@
         },
         {
             "id": "selskapene-ute",
+            "lyd": "hav",
             "visual": {
                 "type": "IndonesiaHavn",
                 "props": {
@@ -157,6 +157,7 @@
         },
         {
             "id": "kuppet",
+            "lyd": "stille",
             "kapittel": "Et massedrap",
             "visual": {
                 "type": "IndonesiaPapir",
@@ -189,7 +190,7 @@
                     "si": "I månedene etterpå ble mennesker som var mistenkt for å være kommunister, jaktet på og drept over hele landet."
                 },
                 {
-                    "si": "Det skjedde over hele landet. Ingen steder var trygge."
+                    "si": "Det skjedde over hele landet, på øy etter øy."
                 },
                 {
                     "si": "Det var ikke bare politikere som ble rammet. Det var vanlige bønder, lærere og fagforeningsfolk. Fagforeninger er grupper av arbeidere som står sammen for bedre lønn."
@@ -217,17 +218,17 @@
                             "farget": 500,
                             "farge": "#7f1d1d",
                             "restFarge": "#cbd5e1",
-                            "tittel": "Minst 500 000 drepte",
+                            "tittel": "Laveste anslag: 500 000 drepte",
                             "fargeEtikett": "prikker = 500 000 drept",
-                            "restEtikett": "prikker til: opp mot en million"
+                            "restEtikett": "prikker til: det høyeste anslaget er over en million"
                         },
                         {
                             "fraBeat": 2,
                             "total": 1000,
                             "farget": 1000,
                             "farge": "#7f1d1d",
-                            "tittel": "Kanskje over en million",
-                            "fargeEtikett": "prikker = en million drept"
+                            "tittel": "Høyeste anslag: over en million",
+                            "fargeEtikett": "prikker = en million, anslaget er enda høyere"
                         },
                         {
                             "fraBeat": 3,
@@ -235,7 +236,7 @@
                             "farget": 1000,
                             "farge": "#7f1d1d",
                             "tittel": "Hver prikk: tusen mennesker med navn",
-                            "fargeEtikett": "prikker = en million drept"
+                            "fargeEtikett": "prikker = en million (anslagene varierer)"
                         }
                     ]
                 }
@@ -245,10 +246,10 @@
                     "si": "Hvor mange ble drept? Ingen vet det helt sikkert, og anslagene varierer. Her står hver prikk for tusen mennesker."
                 },
                 {
-                    "si": "De fleste forskere mener at minst 500 000 mennesker ble drept."
+                    "si": "De fleste forskere mener at mellom 500 000 og over en million mennesker ble drept."
                 },
                 {
-                    "si": "Mange av dem mener at det var over en million."
+                    "si": "Det høyeste anslaget er over en million."
                 },
                 {
                     "si": "Bak hver eneste prikk står tusen mennesker med navn. En bonde, en lærer, en mor, en sønn."
@@ -291,7 +292,7 @@
                     "si": "Vanlige mennesker ble presset eller skremt til å angi naboene sine. Å angi betyr å peke ut noen til dem som har makten."
                 },
                 {
-                    "si": "Noen ble også presset til å drepe. Frykt og propaganda forandret et helt samfunn på kort tid."
+                    "si": "Noen ble også presset til å drepe. Frykt og propaganda, altså budskap som skal styre hva folk tror, forandret et helt samfunn på kort tid."
                 },
                 {
                     "si": "Det er en av de skumleste lærdommene fra denne historien. Det kan gå fort når folk blir redde nok."
@@ -300,6 +301,7 @@
         },
         {
             "id": "selskapene-inn",
+            "lyd": "hav",
             "kapittel": "Hvem tjente på det?",
             "visual": {
                 "type": "IndonesiaHavn",
@@ -324,6 +326,7 @@
         },
         {
             "id": "metoden",
+            "lyd": "stille",
             "visual": {
                 "type": "IndonesiaKart",
                 "props": {
@@ -347,7 +350,7 @@
         },
         {
             "id": "glemt",
-            "kapittel": "Hvorfor glemte vi?",
+            "kapittel": "Hvorfor husker vi det så dårlig?",
             "visual": {
                 "type": "Punktkort",
                 "props": {
@@ -357,12 +360,12 @@
                             "ikon": "haer",
                             "tittel": "De som sto bak, beholdt makten",
                             "tekst": "i Indonesia i flere tiår",
-                            "fraBeat": 0
+                            "fraBeat": 1
                         },
                         {
                             "ikon": "penger",
-                            "tittel": "Vesten ville glemme sin rolle",
-                            "tekst": "landene som hadde støttet drapene",
+                            "tittel": "Vestlige land som støttet drapene",
+                            "tekst": "ville ikke minnes sin egen rolle",
                             "fraBeat": 2
                         }
                     ]
@@ -435,7 +438,7 @@
                             "fraBeat": 0
                         },
                         {
-                            "tekst": "Et av de største massedrapene etter krigen.",
+                            "tekst": "Etter kuppforsøket: et av de største massedrapene etter andre verdenskrig.",
                             "fraBeat": 0,
                             "uthevet": true
                         },
@@ -449,11 +452,11 @@
                             "uthevet": true
                         },
                         {
-                            "tekst": "Det som blir glemt,",
+                            "tekst": "Spør alltid:",
                             "fraBeat": 2
                         },
                         {
-                            "tekst": "er ofte det noen ville skjule.",
+                            "tekst": "Hvem får fortelle historien?",
                             "fraBeat": 2,
                             "uthevet": true
                         }
@@ -462,13 +465,13 @@
             },
             "replikker": [
                 {
-                    "si": "Indonesia var et fritt land som ikke ville velge side. Det endte med et av de største massedrapene etter andre verdenskrig."
+                    "si": "Indonesia var et fritt land som ikke ville velge side. Etter et mislykket kuppforsøk i 1965 fulgte et av de største massedrapene etter andre verdenskrig."
                 },
                 {
-                    "si": "Historien viser hvor fort frykt og propaganda kan forandre et helt samfunn, og hvor langt stormakter kan gå for å vinne."
+                    "si": "Historien viser hvor fort frykt og propaganda kan forandre et helt samfunn, og hvor langt Vesten var villig til å gå for å knuse et kommunistparti."
                 },
                 {
-                    "si": "Og den viser noe til: Det som blir glemt, er ofte det noen ville skjule. Derfor er det viktig å spørre hvem som forteller historien."
+                    "si": "Og den viser noe til: De som vinner, får ofte bestemme hvilken historie som blir fortalt. Derfor er det viktig å spørre hvem som forteller den."
                 }
             ]
         }

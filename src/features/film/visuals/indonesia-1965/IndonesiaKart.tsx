@@ -166,7 +166,7 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: '1967: Suharto har all makt' },
         { tekst: 'Dørene åpnes for selskapene' },
         { tekst: 'Gull og kobber til Freeport' },
-        { tekst: 'Rikdommen flyter ut', rod: true },
+        { tekst: 'Utenlandske investorer inn', rod: true },
     ],
     jakarta: [
         { tekst: 'Jakarta' },
@@ -230,7 +230,7 @@ export function IndonesiaKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                             farge={FARGE.sovjet}
                             stor
                         />
-                        <Etikett pos={p([118, 4])} tekst="Indonesia" farge="#14532d" dy={-40} />
+                        <Etikett pos={p([90, -22])} tekst="Indonesia" farge="#14532d" />
                         {beat >= 1 && (
                             <>
                                 <Pil
@@ -250,7 +250,7 @@ export function IndonesiaKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                                 {beat === 1 && <Nei pos={p([114, -2])} />}
                             </>
                         )}
-                        {beat >= 2 && <Merke pos={p([122, -8])} tekst="PKI" />}
+                        {beat >= 2 && <Merke pos={p([133, 8])} tekst="PKI" />}
                         {beat >= 3 && (
                             <>
                                 {(
@@ -275,8 +275,8 @@ export function IndonesiaKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                                         forsinkelse={i * 0.15}
                                     />
                                 ))}
-                                <Etikett pos={p([20, 0])} tekst="Afrika" farge="#14532d" />
-                                <Etikett pos={p([80, 16])} tekst="Asia" farge="#14532d" />
+                                <Etikett pos={p([22, -14])} tekst="Afrika" farge="#14532d" />
+                                <Etikett pos={p([45, 32])} tekst="Asia" farge="#14532d" />
                                 <Prikk pos={p(STED.bandung)} tekst="Bandung" under />
                             </>
                         )}
@@ -328,10 +328,14 @@ export function IndonesiaKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                                     bue={-0.12}
                                     forsinkelse={0.6}
                                 />
-                                <Etikett pos={[1380, 190]} tekst="til USA" farge={FARGE.selskap} />
+                                <Etikett
+                                    pos={[1380, 190]}
+                                    tekst="investorer"
+                                    farge={FARGE.selskap}
+                                />
                                 <Etikett
                                     pos={[250, 210]}
-                                    tekst="til Vesten"
+                                    tekst="investorer"
                                     farge={FARGE.selskap}
                                 />
                             </>
@@ -368,8 +372,11 @@ export function IndonesiaKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                                     stiplet
                                     forsinkelse={0.3}
                                 />
-                                <Etikett pos={p([-98, -30])} tekst="Chile og" farge="#7f1d1d" />
-                                <Etikett pos={p([-98, -38])} tekst="Argentina" farge="#7f1d1d" />
+                                <Etikett
+                                    pos={p([-112, -50])}
+                                    tekst="Chile og Argentina"
+                                    farge="#7f1d1d"
+                                />
                             </>
                         )}
                     </>
@@ -633,9 +640,9 @@ function Frihet({
     return (
         <g>
             <text
-                x={fra[0]}
+                x={fra[0] - 110}
                 y={fra[1] - 40}
-                textAnchor="middle"
+                textAnchor="start"
                 fontSize={40}
                 fontWeight={900}
                 fill={FARGE.nederland}
@@ -643,7 +650,7 @@ function Frihet({
                 strokeWidth={8}
                 paintOrder="stroke"
             >
-                Nederland
+                Nederland, i Europa
             </text>
             <motion.line
                 x1={fra[0]}
@@ -955,7 +962,7 @@ function Kort({ tittel, tekst, hoyre }: { tittel: string; tekst: string; hoyre?:
 function Grupper() {
     const grupper = ['Bønder', 'Lærere', 'Fagforeningsfolk'];
     return (
-        <div className="absolute right-[4%] bottom-[8%] flex flex-col gap-3">
+        <div className="absolute flex flex-col gap-2" style={{ right: '3%', top: '15%' }}>
             {grupper.map((g, i) => (
                 <motion.div
                     key={g}
@@ -967,7 +974,7 @@ function Grupper() {
                         stiffness: 170,
                         damping: 18,
                     }}
-                    className="px-6 py-3 rounded-2xl bg-white/95 shadow-xl font-display font-black text-3xl text-stone-800 border-l-8 border-stone-600"
+                    className="px-5 py-2 rounded-2xl bg-white/95 shadow-xl font-display font-black text-2xl text-stone-800 border-l-8 border-stone-600"
                 >
                     {g}
                 </motion.div>
