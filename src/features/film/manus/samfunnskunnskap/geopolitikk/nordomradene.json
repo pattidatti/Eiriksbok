@@ -1,0 +1,257 @@
+{
+    "id": "nordomradene",
+    "tittel": "Nordområdene: Kampen om Arktis",
+    "kilde": "/samfunnskunnskap/geopolitikk/nordomradene",
+    "bilde": "/images/geopolitikk/nordomradene-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 2923, "begrunnelse": "Regnet ut fra artikkelen: 2504 i Longyearbyen og Ny-Ålesund pluss 419 i de russiske byene. Brukt som total i prikkfeltet." },
+        { "tall": "130 og 92", "begrunnelse": "Iskanten på jordkloden er en skisse. Forholdet mellom isen på 1980-tallet og i 2026 er hentet fra iceRadius i artikkelens komponent ArktisKartet. Tallene vises ikke." }
+    ],
+    "vurdering": { "dato": "2026-12-01", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "barentsburg",
+            "lyd": "vind",
+            "kapittel": "Barentsburg",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Barentsburg",
+                    "undertittel": "En russisk gruveby på Svalbard",
+                    "bilde": "/images/geopolitikk/nordomradene-01.webp",
+                    "sporsmal": { "tekst": "En russisk by i Norge?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Langt mot nord, på Svalbard, ligger en liten gruveby. Den heter Barentsburg." },
+                { "si": "Her har russere bodd og jobbet i lang tid. Barentsburg er den største russiske byen på øyene." },
+                { "si": "Likevel er byen en del av Norge. Hvordan kan det være slik?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NORDOMRÅDENE",
+                    "undertittel": "Kampen om Arktis",
+                    "bilde": "/images/geopolitikk/nordomradene-hero.webp",
+                    "sporsmal": { "tekst": "Hvem bestemmer i nord?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Svaret ligger i nordområdene. Et kaldt, mørkt og nesten folketomt område langt nord." },
+                { "si": "Likevel er det en av de viktigste delene av Norge i dag. Det handler om is som smelter, om skip, fisk og olje, og om ubåter." },
+                { "si": "Men aller mest handler det om avtaler. Hvem har bestemt hva, og hvordan prøver Norge å holde det rolig i nord?" }
+            ]
+        },
+        {
+            "id": "omrade",
+            "lyd": "stille",
+            "kapittel": "Hva er nordområdene?",
+            "visual": { "type": "NordomradeneKart", "props": { "modus": "omrade" } },
+            "replikker": [
+                { "si": "Nordområdene har ingen tydelig grense på kartet. Det er et ord politikerne bruker om den nordligste delen av Norge og havet nord for landet." },
+                { "si": "Regjeringen har sagt at området går fra Helgeland i sør, til Grønlandshavet i vest og Petsjorahavet i Russland i øst." },
+                { "si": "Arktis er et enda større område. Det er land og hav rundt Nordpolen, nord for polarsirkelen." },
+                { "si": "Her i nord grenser Norge til Russland, både på land og i havet. Og geografi former hva land gjør." }
+            ]
+        },
+        {
+            "id": "isen",
+            "lyd": "vind",
+            "kapittel": "Isen smelter",
+            "visual": { "type": "NordomradeneKlode", "props": { "modus": "is" } },
+            "replikker": [
+                { "si": "Se på jorda ovenfra, rett over Nordpolen. Havet her er dekket av is." },
+                { "si": "Hver sommer smelter noe av isen, og hver vinter fryser det til igjen." },
+                { "si": "Forskere har målt isen fra satellitter siden 1978." },
+                { "si": "I september 2026 var isen på sitt minste. Da dekket den omtrent 4,6 millioner kvadratkilometer.", "uttale": "I september 2026 var isen på sitt minste. Da dekket den omtrent fire komma seks millioner kvadratkilometer." },
+                { "si": "Den isen som er igjen, er også yngre og tynnere enn før." }
+            ]
+        },
+        {
+            "id": "varme",
+            "lyd": "stille",
+            "visual": { "type": "NordomradeneVarme" },
+            "replikker": [
+                { "si": "Alle de siste 20 somrene er blant de 20 med minst is siden målingene startet." },
+                { "si": "Grunnen er at Arktis blir varmere." },
+                { "si": "En studie fra Finland viste at Arktis ble varmet opp nesten fire ganger så fort som resten av jorda, fra 1979 til 2021." },
+                { "si": "I Barentshavet, mellom Norge og Svalbard, gikk det enda raskere." }
+            ]
+        },
+        {
+            "id": "rute",
+            "lyd": "hav",
+            "kapittel": "Nye veier",
+            "visual": { "type": "NordomradeneKlode", "props": { "modus": "rute" } },
+            "replikker": [
+                { "si": "Mindre is er dårlig for isbjørn og sel. Men det gjør også at mennesker kan komme lettere til steder som før var stengt." },
+                { "si": "Nordøstpassasjen er en sjørute langs nordkysten av Russland, fra Atlanterhavet til Stillehavet. Den er omtrent 5600 kilometer lang." },
+                { "si": "Et skip fra Europa til Asia sparer omtrent en tredel av tiden denne veien, sammenlignet med ruten gjennom Suezkanalen i Egypt." },
+                { "si": "Men ruten er ingen motorvei. Den er stort sett bare åpen om sommeren, og isen kan stenge den uten varsel." },
+                { "si": "I 2023 kom det en rekord: 75 lasteskip seilte hele veien." },
+                { "si": "Hele ruten ligger i Russlands havområde, og russiske myndigheter styrer trafikken. Russland vil bruke store isbrytere med atomkraft for å holde ruten åpen hele året." }
+            ]
+        },
+        {
+            "id": "ressurser",
+            "lyd": "stille",
+            "visual": { "type": "NordomradeneKlode", "props": { "modus": "ressurser" } },
+            "replikker": [
+                { "si": "Under havbunnen i Arktis er det også store mengder olje og gass." },
+                { "si": "Både Russland og USA henter allerede ut olje og gass i sine deler av Arktis." },
+                { "si": "Det har ført til krangel om hvordan landet skal brukes, og til skader på naturen." },
+                { "si": "Men Arktis er ikke tomt. Rundt 850 000 mennesker fra urfolk bor i den europeiske og asiatiske delen av Arktis, blant dem samene.", "uttale": "Men Arktis er ikke tomt. Rundt åtte hundre og femti tusen mennesker fra urfolk bor i den europeiske og asiatiske delen av Arktis, blant dem samene." },
+                { "si": "For dem er nordområdene ikke et kart med ressurser, men et hjem." }
+            ]
+        },
+        {
+            "id": "svalbard",
+            "lyd": "vind",
+            "kapittel": "Svalbard",
+            "visual": { "type": "NordomradeneKart", "props": { "modus": "svalbard" } },
+            "replikker": [
+                { "si": "Så tilbake til Barentsburg. Den 9. februar 1920 skrev en rekke land under på Svalbardtraktaten i Paris.", "uttale": "Så tilbake til Barentsburg. Den niende februar 1920 skrev en rekke land under på Svalbardtraktaten i Paris." },
+                { "si": "Avtalen begynte å gjelde i 1925. Den sier at Svalbard er fullt og helt norsk." },
+                { "si": "Men den har også regler Norge må følge. Folk og bedrifter fra alle landene som har skrevet under, har samme rett som nordmenn til å fiske, jakte, bo og drive næring der." },
+                { "si": "Å drive næring betyr å tjene penger, for eksempel på gruver. Derfor ligger det en russisk gruveby her." },
+                { "si": "Norge kan heller ikke bygge en marinebase eller festning på øyene. Og Svalbard skal aldri brukes til krig." },
+                { "si": "I dag har 49 land skrevet under." }
+            ]
+        },
+        {
+            "id": "folk",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 2923,
+                            "farget": 0,
+                            "restFarge": "#cbd5e1",
+                            "tittel": "Hvor mange bodde i byene sommeren 2026?",
+                            "restEtikett": "bodde i de fire byene",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 2923,
+                            "farget": 2504,
+                            "farge": "#2563eb",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "Sommeren 2026",
+                            "fargeEtikett": "i Longyearbyen og Ny-Ålesund",
+                            "restEtikett": "i Barentsburg og Pyramiden"
+                        },
+                        {
+                            "fraBeat": 2,
+                            "total": 2923,
+                            "farget": 2504,
+                            "farge": "#2563eb",
+                            "restFarge": "#dc2626",
+                            "tittel": "Sommeren 2026",
+                            "fargeEtikett": "i Longyearbyen og Ny-Ålesund",
+                            "restEtikett": "i de russiske byene Barentsburg og Pyramiden"
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det er bare Norge og Russland som har hatt store gruver og byer på Svalbard. Hvor mange bodde der sommeren 2026?" },
+                { "si": "Da bodde det 2504 mennesker i Longyearbyen og Ny-Ålesund." },
+                { "si": "Og 419 bodde i de russiske byene Barentsburg og Pyramiden." }
+            ]
+        },
+        {
+            "id": "grensen",
+            "kapittel": "Grensen som tok 40 år",
+            "visual": { "type": "NordomradeneKart", "props": { "modus": "delelinje" } },
+            "replikker": [
+                { "si": "Ute i Barentshavet var grensen mellom Norge og Russland lenge uklar." },
+                { "si": "Norge mente grensen skulle gå midt mellom landene." },
+                { "si": "Sovjetunionen, og senere Russland, mente den skulle gå lenger vest." },
+                { "si": "Området de kranglet om, var omtrent 175 000 kvadratkilometer. Forhandlingene varte i om lag 40 år." },
+                { "si": "Den 15. september 2010 møttes utenriksministrene Jonas Gahr Støre og Sergej Lavrov i Murmansk i Russland og skrev under på en avtale.", "uttale": "Den femtende september 2010 møttes utenriksministrene Jonas Gahr Støre og Sergej Lavrov i Murmansk i Russland og skrev under på en avtale." },
+                { "si": "De delte området i to like store deler. Avtalen kalles delelinjeavtalen." }
+            ]
+        },
+        {
+            "id": "kola",
+            "lyd": "hav",
+            "kapittel": "Ubåter i nord",
+            "visual": { "type": "NordomradeneKlode", "props": { "modus": "kola" } },
+            "replikker": [
+                { "si": "Rett øst for grensen til Norge ligger Kolahalvøya. Der har Russland Nordflåten sin." },
+                { "si": "Nordflåten er den viktigste delen av Russlands atomvåpen på havet." },
+                { "si": "Ubåtene der kan skyte atomvåpen selv om resten av landet skulle bli angrepet. Derfor vil Russland ha kontroll over Barentshavet." },
+                { "si": "Mange trodde det skulle bli mer spent i nord etter at Russland gikk til full krig mot Ukraina i 2022." },
+                { "si": "Forskeren Karsten Friis har undersøkt dette. Han fant at den militære aktiviteten i nord har vært ganske stabil." },
+                { "si": "Russland har sendt mange av soldatene sine på Kola til Ukraina. Men flåten og flyene er fortsatt der." }
+            ]
+        },
+        {
+            "id": "ovelse",
+            "lyd": "stille",
+            "kapittel": "Stå fast og holde kontakten",
+            "visual": { "type": "NordomradeneKart", "props": { "modus": "ovelse" } },
+            "replikker": [
+                { "si": "NATO har derimot blitt mer til stede. Finland og Sverige ble med i alliansen i 2023 og 2024." },
+                { "si": "Friis mener at både Russland og NATO holder igjen, for ikke å gjøre situasjonen farligere." },
+                { "si": "Norge prøver å gjøre to ting på en gang. Det ene er å stå fast. Norge er med i NATO, passer på grensen og viser at landet er til stede i nord." },
+                { "si": "Det andre er å holde kontakten. Norge holder for eksempel øvelser med allierte et stykke unna grensen til Russland." },
+                { "si": "Da skal ikke Russland tro at et angrep er på vei. Forskere kaller dette å vise styrke uten å gjøre konflikten verre." },
+                { "si": "Friis mener Norge bør fortsette å jobbe for at Arktis skal ha lite spenning. For roen kommer ikke av seg selv." }
+            ]
+        },
+        {
+            "id": "avtaler",
+            "kapittel": "Avtalene",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Avtalene i nord",
+                    "punkter": [
+                        { "ikon": "avtale", "tittel": "Svalbardtraktaten, 1920", "tekst": "Svalbard er norsk, med regler for alle avtalelandene", "fraBeat": 0 },
+                        { "ikon": "skjold", "tittel": "Delelinjeavtalen, 2010", "tekst": "Norge og Russland delte området i to like deler", "fraBeat": 1 },
+                        { "ikon": "hval", "tittel": "Fiskesamarbeidet", "tekst": "en felles kommisjon der Norge og Russland blir enige om fisket", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Se på mønsteret som går igjen. Først Svalbardtraktaten fra 1920." },
+                { "si": "Så delelinjeavtalen fra 2010." },
+                { "si": "Og fiskesamarbeidet. Norge og Russland har en felles kommisjon, en slags komité, der de blir enige om fisket i Barentshavet." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hvem bestemmer her?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Land kan være uenige", "fraBeat": 0 },
+                        { "tekst": "uten å slåss.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Mindre is, og flere vil inn i nord.", "fraBeat": 1 },
+                        { "tekst": "Da blir avtalene viktigere.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Neste gang du hører om Svalbard eller Barentshavet:", "fraBeat": 2 },
+                        { "tekst": "Hvem bestemmer her?", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hvilken avtale gjelder?", "fraBeat": 3 },
+                        { "tekst": "Og hva skjer hvis noen slutter å følge den?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Alle tre er avtaler som gjør at land kan være uenige uten å slåss." },
+                { "si": "Når isen smelter og flere vil inn i nord, blir slike avtaler viktigere, ikke mindre viktige." },
+                { "si": "Neste gang du hører om Svalbard, Barentshavet eller russiske ubåter på nyhetene, kan du spørre deg selv: Hvem bestemmer her?" },
+                { "si": "Hvilken avtale gjelder? Og hva skjer hvis noen slutter å følge den?" }
+            ]
+        }
+    ]
+}
