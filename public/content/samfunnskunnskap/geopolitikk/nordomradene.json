@@ -5,7 +5,7 @@
   "year": "1920-2026",
   "category": "Sikkerhet og geopolitikk",
   "readTime": "10 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/geopolitikk/nordomradene-hero.webp",
   "details": [
     "Nordområdene er den nordligste delen av Norge og havet nord for landet, der Norge grenser til Russland.",
     "Isen i Arktis smelter, og det åpner nye sjøruter og gjør olje, gass og fisk lettere å nå.",
@@ -35,7 +35,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/nordomradene-01.webp",
       "alt": "Russisk gruveby med fargerike hus ved en isfjord på Svalbard",
       "caption": "Barentsburg på Svalbard er en russisk gruveby på norsk jord."
     },
@@ -222,7 +222,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/nordomradene-02.webp",
       "alt": "Norsk kystvaktskip i Barentshavet i polarnatt med nordlys",
       "caption": "Kystvakten patruljerer Barentshavet, der Norge grenser til Russland i havet."
     },
@@ -244,7 +244,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/geopolitikk/nordomradene-03.webp",
       "alt": "Isflak som smelter i et stille arktisk hav i midnattssol",
       "caption": "Mindre is gjør nord lettere å nå. Det gjør reglene viktigere."
     },
