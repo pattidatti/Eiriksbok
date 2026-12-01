@@ -21,7 +21,7 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: 'Startskuddet', rod: true },
     ],
     liste: [
-        { tekst: 'Vesten visste' },
+        { tekst: 'Flere vestlige land visste' },
         { tekst: 'Lister med navn fra USA', rod: true },
         { tekst: 'Suharto: en alliert for Vesten' },
     ],
@@ -259,7 +259,13 @@ function Avis({ beat }: { beat: number }) {
             </motion.g>
             {beat >= 1 && (
                 <>
-                    <Stempel x={800} y={640} tekst="PKI HAR SKYLDEN" forsinkelse={0.6} str={58} />
+                    <Stempel
+                        x={800}
+                        y={640}
+                        tekst="HÆREN: PKI SKYLDIG"
+                        forsinkelse={0.6}
+                        str={42}
+                    />
                     <motion.g
                         initial={{ opacity: 0, x: 60 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -316,16 +322,19 @@ function Liste({ beat }: { beat: number }) {
                             stroke="#94a3b8"
                             strokeWidth={3}
                         />
-                        <text
-                            x={320 + i * 120}
-                            y={310}
-                            textAnchor="middle"
-                            fontSize={30}
-                            fontWeight={900}
-                            fill="#334155"
-                        >
-                            RAPPORT
-                        </text>
+                        {/* Bare det øverste arket får overskrift: arkene ligger delvis oppå hverandre. */}
+                        {i === 2 && (
+                            <text
+                                x={320 + i * 120}
+                                y={310}
+                                textAnchor="middle"
+                                fontSize={30}
+                                fontWeight={900}
+                                fill="#334155"
+                            >
+                                RAPPORT
+                            </text>
+                        )}
                         <Linjer
                             x={205 + i * 120}
                             y={340}
@@ -362,7 +371,7 @@ function Liste({ beat }: { beat: number }) {
                         fontWeight={900}
                         fill="#1e3a8a"
                     >
-                        De visste
+                        Vestlige land visste
                     </text>
                 </motion.g>
             )}
@@ -630,7 +639,7 @@ function Naboer({ beat }: { beat: number }) {
                     fontWeight={800}
                     fill="#fecaca"
                 >
-                    {beat === 2 ? 'Plakater, rykter og trusler' : 'Et helt samfunn forandret'}
+                    {beat === 2 ? 'Presset og skremt' : 'Et helt samfunn forandret'}
                 </motion.text>
             )}
         </g>

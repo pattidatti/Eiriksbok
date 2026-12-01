@@ -157,7 +157,7 @@ function Domino({ i, beat, playing }: { i: number; beat: number; playing: boolea
             flatShading
         />
     );
-    const skilt = (b.navn === 'Vietnam' && beat >= 3) || (b.navn === 'Indonesia' && beat >= 4);
+    const skilt = (b.navn === 'Vietnam' && beat === 3) || (b.navn === 'Indonesia' && beat >= 4);
     return (
         <>
             {skilt && b.navn && (
@@ -242,7 +242,7 @@ const TEKST: { tekst: string; rod?: boolean }[] = [
     { tekst: 'Dominoeffekten' },
     { tekst: 'Ett land faller, så det neste', rod: true },
     { tekst: 'Samme frykt: Vietnamkrigen' },
-    { tekst: 'Indonesia: en av de største brikkene', rod: true },
+    { tekst: 'Indonesia: PKI og mye rikdom', rod: true },
 ];
 
 export function IndonesiaDomino({ beat, playing }: VisualProps) {

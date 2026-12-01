@@ -14,7 +14,7 @@ const H = 900;
 const TEKST: { tekst: string; rod?: boolean }[] = [
     { tekst: 'Ikke fjern historie' },
     { tekst: 'Stemplet som forrædere i flere tiår', rod: true },
-    { tekst: 'Ingen kunne sørge åpent' },
+    { tekst: 'Mange kunne ikke sørge åpent' },
     { tekst: 'Å fortelle er å vise respekt' },
 ];
 
