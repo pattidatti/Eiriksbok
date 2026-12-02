@@ -1,0 +1,198 @@
+{
+  "id": "rettferdighetsetikk",
+  "tittel": "Rettferdighet: uvitenhetens slør",
+  "kilde": "/krle/etikk/rettferdighetsetikk",
+  "bilde": "/images/etikk/rettferdighetsetikk-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-02", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+  "scener": [
+    {
+      "id": "kaka",
+      "kapittel": "Kakestykket",
+      "lyd": "rom",
+      "visual": { "type": "RettferdighetVerden", "props": { "modus": "kaka" } },
+      "replikker": [
+        { "si": "Tenk deg at du og en venn skal dele det siste kakestykket. Ingen av dere vil ha det minste stykket." },
+        { "si": "Det finnes et gammelt triks. Den ene får dele kaka i to." },
+        { "si": "Men den andre får velge stykke først." },
+        { "si": "Plutselig deler den som skjærer, helt likt." },
+        { "si": "Hvorfor? Fordi hun ikke vet hvilket stykke hun selv ender opp med." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "RETTFERDIGHET",
+          "undertittel": "Uvitenhetens slør",
+          "bilde": "/images/etikk/rettferdighetsetikk-hero.webp",
+          "tall": [
+            { "verdi": 400000, "etikett": "solgte bøker", "fraBeat": 2, "prefiks": "over" },
+            { "verdi": 30, "etikett": "språk", "fraBeat": 2, "prefiks": "nesten" }
+          ],
+          "sporsmal": { "tekst": "Kan et helt samfunn deles som kaka?", "fraBeat": 3 }
+        }
+      },
+      "replikker": [
+        { "si": "Når du ikke kjenner din egen plass, blir du rettferdig. Rett og slett fordi du tenker på deg selv." },
+        { "si": "Den amerikanske filosofen John Rawls tok denne enkle ideen og stilte et enormt spørsmål." },
+        { "si": "Svaret hans står i boka Rettferdighetens teori fra 1971. Den ble solgt i over 400 000 eksemplarer og oversatt til nesten 30 språk." },
+        { "si": "Spørsmålet var: Hva om vi kunne bygge hele samfunnet på samme måte som når vi deler kaka?" }
+      ]
+    },
+    {
+      "id": "rawls",
+      "kapittel": "Hvem var Rawls?",
+      "visual": { "type": "RettferdighetKart", "props": { "modus": "usa" } },
+      "replikker": [
+        { "si": "John Rawls levde fra 1921 til 2002. Han vokste opp i en religiøs familie i Baltimore i USA." },
+        { "si": "Under andre verdenskrig var han soldat. Det han opplevde av krig og folkemord, fikk ham til å miste troen." },
+        { "si": "Etterpå brukte han livet på ett stort spørsmål: Hva er et rettferdig samfunn?" },
+        { "si": "Han underviste ved universitetet Harvard. Han var kjent som et stille og beskjedent menneske, langt fra en bråkete stjernefilosof." }
+      ]
+    },
+    {
+      "id": "problem",
+      "kapittel": "Problemet",
+      "visual": { "type": "RettferdighetParter", "props": { "modus": "tautrekk" } },
+      "replikker": [
+        { "si": "Men hvorfor er det så vanskelig å bli enige om hva som er rettferdig?" },
+        { "si": "Den som er rik, vil gjerne ha lav skatt. Den som er syk eller arbeidsledig, vil ha god hjelp fra samfunnet." },
+        { "si": "Den som er ung og frisk, tenker kanskje ikke så mye på alderdom i det hele tatt." },
+        { "si": "Vi drar alle mot de reglene som gir oss selv mest. Rawls så at da får den sterkeste gruppa ofte bestemme." },
+        { "si": "Rettferdighet handler om at alle blir behandlet på en rimelig måte. Men hvordan finner vi regler som er rimelige for alle, ikke bare for oss selv?" }
+      ]
+    },
+    {
+      "id": "sloret",
+      "kapittel": "Uvitenhetens slør",
+      "lyd": "rom",
+      "visual": { "type": "RettferdighetVerden", "props": { "modus": "sloret" } },
+      "replikker": [
+        { "si": "Rawls svarte med et tankeeksperiment, altså et forsøk du bare gjør i hodet. Se for deg at du skal være med og bestemme reglene for et helt nytt samfunn." },
+        { "si": "Men du gjør det bak det Rawls kalte uvitenhetens slør." },
+        { "si": "Bak sløret vet du ingenting om hvem du selv skal bli i dette samfunnet." },
+        { "si": "Blir du gutt eller jente? Rik eller fattig? Frisk eller syk?" },
+        { "si": "Blir du født inn i majoriteten, altså de fleste, eller i en liten minoritet?" }
+      ]
+    },
+    {
+      "id": "posisjon",
+      "visual": { "type": "RettferdighetVerden", "props": { "modus": "posisjon" } },
+      "replikker": [
+        { "si": "Rawls kalte denne startsituasjonen for den opprinnelige posisjonen." },
+        { "si": "Poenget er at når du ikke kjenner din egen plass, kan du ikke lure til deg regler som bare gagner deg selv." },
+        { "si": "Da tør du ikke lage et samfunn der de fattige har det grusomt. For hva om det er nettopp der du havner?" },
+        { "si": "Sløret tvinger deg til å tenke på alle." },
+        { "si": "Det er det samme trikset som med kaka. Den som skjærer, får ikke velge stykke." }
+      ]
+    },
+    {
+      "id": "prinsipper",
+      "kapittel": "To regler",
+      "lyd": "stille",
+      "visual": { "type": "RettferdighetRegler", "props": { "modus": "regler" } },
+      "replikker": [
+        { "si": "Hva ville et fornuftig menneske velge bak sløret? Rawls mente vi ville lande på to grunnregler, og de kommer i en bestemt rekkefølge." },
+        { "si": "Den første er frihetsprinsippet. Alle skal ha de samme grunnleggende frihetene." },
+        { "si": "Det er for eksempel ytringsfrihet, stemmerett og rettssikkerhet." },
+        { "si": "Disse frihetene kan aldri selges bort for å tjene penger. De gjelder likt for alle." },
+        { "si": "Den andre regelen er differanseprinsippet. Den handler om forskjeller i rikdom og makt." }
+      ]
+    },
+    {
+      "id": "differanse",
+      "visual": { "type": "RettferdighetRegler", "props": { "modus": "stige" } },
+      "replikker": [
+        { "si": "Denne regelen er den mest overraskende. Rawls sa nemlig ikke at alle må ha nøyaktig like mye." },
+        { "si": "Han godtok at en dyktig lege eller ingeniør kan tjene mer enn andre." },
+        { "si": "Men bare hvis den ekstra lønna får dem til å jobbe slik at det også kommer fellesskapet og de svakeste til gode." },
+        { "si": "Blir de svakeste dårligere stilt, er forskjellen urettferdig." },
+        { "si": "En forskjell må altså kunne forsvares overfor den som sitter nederst ved bordet." }
+      ]
+    },
+    {
+      "id": "rimelighet",
+      "kapittel": "Rettferdighet som rimelighet",
+      "lyd": "vind",
+      "visual": { "type": "RettferdighetVerden", "props": { "modus": "fotball" } },
+      "replikker": [
+        { "si": "Rawls ga teorien sin navnet rettferdighet som rimelighet." },
+        { "si": "Tanken er at et resultat blir rettferdig når selve utgangspunktet er rimelig for alle." },
+        { "si": "Tenk på en fotballkamp. Den føles rettferdig når begge lag spiller etter de samme reglene." },
+        { "si": "På samme måte blir et samfunn rettferdig når reglene er valgt uten at noen fikk jukse til seg en fordel på forhånd." }
+      ]
+    },
+    {
+      "id": "kontrakt",
+      "kapittel": "Kontrakten",
+      "lyd": "stille",
+      "visual": { "type": "RettferdighetParter", "props": { "modus": "kontrakt" } },
+      "replikker": [
+        { "si": "Her ligner Rawls på en gammel idé i filosofien, samfunnskontrakten." },
+        { "si": "Tenkere som Jean-Jacques Rousseau mente at samfunnet bygger på en slags avtale mellom menneskene om hvordan vi skal leve sammen." },
+        { "si": "Rawls tok denne kontrakt-tanken og ga den en ny og skarpere form gjennom sløret." }
+      ]
+    },
+    {
+      "id": "lykke",
+      "kapittel": "Mot utilitarismen",
+      "visual": { "type": "RettferdighetParter", "props": { "modus": "lykke" } },
+      "replikker": [
+        { "si": "Samtidig var teorien hans et oppgjør med utilitarismen. Den sier at vi skal skape størst mulig lykke for flest mulig." },
+        { "si": "Problemet med å bare legge sammen lykke, mente Rawls, er at flertallet da kan ofre et lite mindretall." },
+        { "si": "Regnestykket tillater det, så lenge summen blir høy nok." },
+        { "si": "Men bak sløret ville ingen godta å bli det ofrede mindretallet." },
+        { "si": "Derfor satte Rawls den enkeltes ukrenkelige rettigheter først. Ukrenkelig betyr at ingen får ta dem fra deg." }
+      ]
+    },
+    {
+      "id": "nozick",
+      "kapittel": "Kritikk",
+      "visual": { "type": "RettferdighetRegler", "props": { "modus": "nozick" } },
+      "replikker": [
+        { "si": "Ikke alle er enige med Rawls. Den kanskje sterkeste motstanden kom fra filosofen Robert Nozick." },
+        { "si": "I boka Anarki, stat og utopi fra 1974 skrev han at staten bør være så liten som mulig." },
+        { "si": "Den skal bare beskytte folk mot vold, tyveri og svindel." },
+        { "si": "Nozick mente at har du tjent pengene dine ærlig, eier du dem fullt og helt. Da har staten ingen rett til å ta dem fra deg med tvang, selv om hensikten er god." },
+        { "si": "For Nozick og andre libertarianere er Rawls sitt differanseprinsipp derfor et problem. Det krever at samfunnet omfordeler, altså flytter fra dem som har mest til dem som har minst." },
+        { "si": "Rawls og Nozick er uenige om hvor grensen går. Men begge er opptatt av å ta det enkelte mennesket på alvor." }
+      ]
+    },
+    {
+      "id": "idag",
+      "kapittel": "Rawls i dag",
+      "visual": { "type": "RettferdighetKart", "props": { "modus": "norge" } },
+      "replikker": [
+        { "si": "Rawls skrev en tung og vanskelig bok. Likevel er ideen hans overraskende dagligdags." },
+        { "si": "Hver gang vi diskuterer om skolen skal være gratis, er vi egentlig inne i Rawls sitt spørsmål." },
+        { "si": "Det samme gjelder når vi diskuterer om syke skal få hjelp uansett lommebok, eller hvor mye de rikeste bør betale i skatt." },
+        { "si": "En velferdsstat som den norske hviler på tanken om at samfunnet skal fange opp dem som faller. Ikke bare belønne dem som allerede vant." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva lærer vi?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Synes du noe er urettferdig?", "fraBeat": 0 },
+            { "tekst": "Prøv Rawls sitt triks.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Ville jeg valgt denne regelen", "fraBeat": 1 },
+            { "tekst": "hvis jeg ikke visste hvem jeg ble?", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Er svaret nei,", "fraBeat": 2 },
+            { "tekst": "har du kanskje funnet en urettferdighet.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Neste gang du synes noe er urettferdig, kan du prøve Rawls sitt triks." },
+        { "si": "Spør deg selv: Ville jeg valgt denne regelen hvis jeg ikke visste hvem jeg kom til å bli?" },
+        { "si": "Hvis svaret er nei, har du kanskje funnet en urettferdighet som er verdt å gjøre noe med." }
+      ]
+    }
+  ]
+}
