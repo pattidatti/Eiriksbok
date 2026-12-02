@@ -1,0 +1,197 @@
+{
+    "id": "kunstig-intelligens-og-etikk",
+    "tittel": "Kunstig intelligens: Kan en maskin gjøre det rette?",
+    "kilde": "/krle/etikk/kunstig-intelligens-og-etikk",
+    "bilde": "/images/etikk/ki-etikk-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-02", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "hverdag",
+            "kapittel": "En vanlig kveld",
+            "lyd": "rom",
+            "visual": { "type": "KiEtikkLaering", "props": { "modus": "hverdag" } },
+            "replikker": [
+                { "si": "Det er kveld, og du sitter med leksene. En chatbot hjelper deg med en vanskelig oppgave." },
+                { "si": "På mobilen foreslår en app neste sang. Og et filter fjerner søppelpost fra innboksen din." },
+                { "si": "Alt dette er kunstig intelligens, ofte forkortet KI." },
+                { "si": "KI er teknologi som justerer sin egen aktivitet. Derfor kan den virke intelligent." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "KUNSTIG INTELLIGENS",
+                    "undertittel": "Kan en maskin gjøre det rette?",
+                    "bilde": "/images/etikk/ki-etikk-hero.webp",
+                    "sporsmal": { "tekst": "Hvem har skylden hvis den tar feil?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Men bak det smarte skjuler det seg noen vanskelige spørsmål. Ikke om hvordan KI virker, men om hva som er rett og galt." },
+                { "si": "Kan en maskin ta gode valg? Og hvem har skylden hvis den tar et dårlig valg?" }
+            ]
+        },
+        {
+            "id": "katt",
+            "kapittel": "Slik lærer en KI",
+            "visual": { "type": "KiEtikkLaering", "props": { "modus": "katt" } },
+            "replikker": [
+                { "si": "De fleste KI-er i dag bygger på maskinlæring. Maskinen lærer selv, ved å studere store mengder eksempler." },
+                { "si": "Ingen skriver inn nøyaktige regler. Vil du lære en KI å kjenne igjen en katt, gir du den ikke en forklaring på hva en katt er." },
+                { "si": "Du viser den tusenvis av kattebilder, helt til den finner mønsteret selv." },
+                { "si": "Eksemplene kalles treningsdata. Og her er svakheten: KI-en blir aldri klokere enn dataene den fikk." }
+            ]
+        },
+        {
+            "id": "tall",
+            "visual": { "type": "KiEtikkLaering", "props": { "modus": "tall" } },
+            "replikker": [
+                { "si": "Men KI-en vet ikke hva en katt er. Den har aldri klappet en katt eller hørt den male." },
+                { "si": "Den regner bare ut at dette bildet ligner på de andre bildene den har fått høre er katter." },
+                { "si": "KI-en flytter på tall, ikke på mening." },
+                { "si": "Det høres kanskje ut som en liten detalj. Men det blir helt avgjørende når vi snakker om ansvar." }
+            ]
+        },
+        {
+            "id": "turing",
+            "kapittel": "Kan en maskin tenke?",
+            "lyd": "rom",
+            "visual": { "type": "KiEtikkRommet", "props": { "modus": "turing" } },
+            "replikker": [
+                { "si": "Spørsmålet er eldre enn du kanskje tror. I 1950 spurte den britiske matematikeren Alan Turing: Kan maskiner tenke?" },
+                { "si": "Han foreslo en test. Du sitter og skriver med noen du ikke ser." },
+                { "si": "Er det et menneske eller en maskin? Klarer du ikke å avgjøre det, må vi regne maskinen som like intelligent som et menneske." },
+                { "si": "Mange chatboter i dag ville nok klart en slik test uten problemer." }
+            ]
+        },
+        {
+            "id": "rommet",
+            "visual": { "type": "KiEtikkRommet", "props": { "modus": "kinesisk" } },
+            "replikker": [
+                { "si": "Men betyr det at maskinen forstår? Filosofen John Searle mente nei. Han fortalte om det kinesiske rommet." },
+                { "si": "Tenk deg en person i et rom. Inn gjennom en luke kommer lapper med kinesiske tegn. Personen kan ikke kinesisk." },
+                { "si": "Men hen har en tjukk regelbok. Den sier nøyaktig hvilke tegn hen skal sende ut igjen." },
+                { "si": "Utenfra ser det ut som om rommet forstår kinesisk. Men personen inne forstår ingenting. Hen følger bare regler." },
+                { "si": "Slik er det med en KI, mente Searle. Den flytter på tegn uten å skjønne hva de betyr." }
+            ]
+        },
+        {
+            "id": "jobb",
+            "kapittel": "Skjevhet inn, skjevhet ut",
+            "lyd": "stille",
+            "visual": { "type": "KiEtikkSortering", "props": { "modus": "jobb" } },
+            "replikker": [
+                { "si": "Husk svakheten: Er treningsdataene skjeve, blir KI-en skjev." },
+                { "si": "Tenk deg en KI som skal sortere jobbsøknader. Den lærer av hvem selskapet ansatte før." },
+                { "si": "Hvis selskapet for det meste ansatte menn, lærer KI-en at menn er de rette." },
+                { "si": "Så luker den ut kvinner, helt av seg selv." },
+                { "si": "Skjevheten i fortiden blir til en regel for framtiden." }
+            ]
+        },
+        {
+            "id": "helse",
+            "visual": { "type": "KiEtikkSortering", "props": { "modus": "helse" } },
+            "replikker": [
+                { "si": "Det samme kan skje i helsevesenet. Tenk deg en KI som skal finne sykdom på bilder." },
+                { "si": "Én sykdom er sjelden i treningsbildene. KI-en får nesten ikke se den." },
+                { "si": "Da blir KI-en dårlig til å oppdage akkurat den sykdommen." },
+                { "si": "Datatilsynet, som passer på personvernet i Norge, advarer mot at kunstig intelligens kan føre til skjult forskjellsbehandling." },
+                { "si": "Det betyr at en maskin kan behandle grupper av mennesker urettferdig, uten at noen har bestemt det med vilje." }
+            ]
+        },
+        {
+            "id": "hvem",
+            "kapittel": "Hvem har ansvaret?",
+            "visual": { "type": "KiEtikkKjeden", "props": { "modus": "hvem" } },
+            "replikker": [
+                { "si": "Nå kommer et av de vanskeligste spørsmålene. Hvis bruken av en KI skader et menneske, hvem skal holdes ansvarlig?" },
+                { "si": "Er det selskapet som solgte teknologien?" },
+                { "si": "Er det de som utviklet den?" },
+                { "si": "Eller ligger skylden i dataene som ble brukt til å trene den opp?" },
+                { "si": "Det finnes ikke noe enkelt svar. Gode grunner peker i flere retninger samtidig." }
+            ]
+        },
+        {
+            "id": "maskinen",
+            "lyd": "rom",
+            "visual": { "type": "KiEtikkRommet", "props": { "modus": "ansvar" } },
+            "replikker": [
+                { "si": "Men én ting er mange enige om: KI-en selv kan ikke ta ansvaret." },
+                { "si": "Husk det kinesiske rommet. En KI forstår ikke hva den gjør." },
+                { "si": "Den har ingen hensikt og ingen samvittighet." },
+                { "si": "Vi kan ikke straffe en maskin, eller be den om en ekte unnskyldning." }
+            ]
+        },
+        {
+            "id": "kjeden",
+            "lyd": "stille",
+            "visual": { "type": "KiEtikkKjeden", "props": { "modus": "kjeden" } },
+            "replikker": [
+                { "si": "Derfor glir ansvaret alltid tilbake til menneskene bak." },
+                { "si": "Til de som lagde dataene." },
+                { "si": "Til de som bygde KI-en, og til de som solgte den." },
+                { "si": "Og til de som valgte å bruke den." }
+            ]
+        },
+        {
+            "id": "tidslinje",
+            "kapittel": "Hva sier reglene?",
+            "visual": { "type": "KiEtikkTidslinje" },
+            "replikker": [
+                { "si": "Fordi kunstig intelligens kan skade og diskriminere, har myndighetene begynt å lage regler." },
+                { "si": "Spørsmålet om maskiner kan tenke, er ikke nytt. Turing stilte det allerede i 1950." },
+                { "si": "Norge har hatt lover om personvern og automatiske avgjørelser helt siden 1970-tallet." },
+                { "si": "Og i 2024 fikk EU en egen KI-lov. Den kalles ofte KI-forordningen." }
+            ]
+        },
+        {
+            "id": "eu",
+            "visual": { "type": "KiEtikkKart" },
+            "replikker": [
+                { "si": "KI-forordningen deler KI inn etter hvor farlig bruken er." },
+                { "si": "Noe er helt forbudt, som å bruke KI til å manipulere folk til å ta skadelige valg." },
+                { "si": "KI på viktige områder som helse, selvkjørende biler og ansettelser får strenge krav." },
+                { "si": "Innhold som er laget av KI, skal merkes. Da vet du når du snakker med en maskin." },
+                { "si": "Og Norge følger de samme reglene." }
+            ]
+        },
+        {
+            "id": "verktoy",
+            "kapittel": "Slik kan du tenke",
+            "visual": { "type": "KiEtikkVerktoy" },
+            "replikker": [
+                { "si": "De etiske verktøyene du allerede kjenner, virker like godt på KI som på alt annet." },
+                { "si": "Nytteetikken spør: Gir denne KI-en mer godt enn vondt til sammen? En KI som oppdager kreft tidlig, kan redde mange liv." },
+                { "si": "Pliktetikken spør: Bryter KI-en grunnleggende rettigheter, som retten til å ikke bli diskriminert? Uansett hvor nyttig den er." },
+                { "si": "Dygdsetikken ser på menneskene bak: Hva ville en klok og ansvarlig utvikler gjort? Ville hen sluppet løs en KI hen ikke hadde testet skikkelig?" }
+            ]
+        },
+        {
+            "id": "speil",
+            "kapittel": "Et speil",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Verken god eller ond i seg selv.", "fraBeat": 0 },
+                        { "tekst": "KI er et speil.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Den viser hva vi har lært den,", "fraBeat": 1 },
+                        { "tekst": "og hvilke valg vi mennesker tar.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Ikke: Blir maskinene smarte nok?", "fraBeat": 2 },
+                        { "tekst": "Men: Er vi kloke nok til å bruke dem rett?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Kunstig intelligens er verken god eller ond i seg selv. Den er et speil." },
+                { "si": "Den viser oss hva vi har lært den, og hvilke valg vi mennesker tar." },
+                { "si": "Derfor er det viktigste spørsmålet ikke om maskinene blir smarte nok." },
+                { "si": "Det er om vi mennesker er kloke nok til å bruke dem rett." }
+            ]
+        }
+    ]
+}
