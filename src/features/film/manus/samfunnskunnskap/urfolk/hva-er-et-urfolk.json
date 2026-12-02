@@ -1,0 +1,231 @@
+{
+    "id": "hva-er-et-urfolk",
+    "tittel": "Hva er et urfolk?",
+    "kilde": "/samfunnskunnskap/urfolk/hva-er-et-urfolk",
+    "bilde": "/images/urfolk/hva-er-et-urfolk-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 11, "begrunnelse": "Artikkelen skriver tallet med bokstaver: «Tradisjonelt har det vært elleve samiske språk.»" }
+    ],
+    "vurdering": { "dato": "2026-12-02", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "vidda",
+            "kapittel": "Hvem var her først?",
+            "lyd": "vind",
+            "visual": { "type": "UrfolkVidda", "props": { "modus": "vidda" } },
+            "replikker": [
+                { "si": "Vi står på vidda langt mot nord. En flokk med rein trekker over snøen, og en snøscooter følger etter." },
+                { "si": "Reindrift er en viktig del av samisk kultur. Reinen trenger store områder med beite." },
+                { "si": "Spør du hvem som bodde i landet først, svarer mange vikingene eller bøndene i steinalderen." },
+                { "si": "Men her i nord bodde samene lenge før det fantes et land som het Norge." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Hva er et urfolk?",
+                    "undertittel": "Folket som var der før",
+                    "bilde": "/images/urfolk/hva-er-et-urfolk-hero.webp",
+                    "tall": [
+                        { "verdi": 476, "etikett": "millioner urfolk", "fraBeat": 1, "prefiks": "over" },
+                        { "verdi": 90, "etikett": "land", "fraBeat": 2 }
+                    ],
+                    "sporsmal": { "tekst": "Hvorfor egne rettigheter?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Og samene er ikke alene." },
+                { "si": "Rundt om i verden finnes det over 476 millioner mennesker som regnes som urfolk." },
+                { "si": "De bor i rundt 90 land, på alle kontinenter." },
+                { "si": "Men hva er egentlig et urfolk? Og hvorfor har urfolk egne rettigheter, når alle mennesker skal være like mye verdt?" }
+            ]
+        },
+        {
+            "id": "krav",
+            "kapittel": "Folket som var der før",
+            "lyd": "stille",
+            "visual": { "type": "UrfolkKriterier", "props": { "modus": "ilo" } },
+            "replikker": [
+                { "si": "Det finnes ingen definisjon av urfolk som alle land er enige om." },
+                { "si": "Den som brukes mest, står i ILO-konvensjon 169. En konvensjon er en avtale mellom land som de lover å følge." },
+                { "si": "ILO er FNs organisasjon for arbeidsliv. Ifølge konvensjonen er det to ting som må være på plass." },
+                { "si": "Den første: Folket stammer fra dem som bodde der da området ble erobret eller kolonisert, eller da dagens grenser ble trukket." },
+                { "si": "Å kolonisere betyr at et land tar over et område langt unna og styrer det, ofte mot viljen til dem som bor der." },
+                { "si": "Den andre: Folket har beholdt noe av sine egne ordninger. Måten de lever, jobber, bestemmer og feirer på." }
+            ]
+        },
+        {
+            "id": "grenser",
+            "lyd": "vind",
+            "visual": { "type": "UrfolkVidda", "props": { "modus": "grenser" } },
+            "replikker": [
+                { "si": "Tenk deg vidda før noen hadde trukket grenser her." },
+                { "si": "Så blir det trukket grenser mellom landene, tvers gjennom området der samene bor." },
+                { "si": "Men folket er der fortsatt, og har fortsatt noe av sin egen kultur. Begge kravene er oppfylt." },
+                { "si": "Konvensjonen gir også urfolk rett til selvidentifikasjon. Det betyr at folket selv får si hvem de er, i stedet for at andre bestemmer det for dem." }
+            ]
+        },
+        {
+            "id": "verden",
+            "kapittel": "Urfolk over hele verden",
+            "lyd": "stille",
+            "visual": { "type": "UrfolkKart", "props": { "modus": "verden" } },
+            "replikker": [
+                { "si": "Urfolk finnes på alle kontinenter." },
+                { "si": "I Arktis bor inuittene." },
+                { "si": "Et annet eksempel er urfolkene i Amerika." },
+                { "si": "Langt mot sør bor de opprinnelige folkene i Australia, og maoriene på New Zealand." },
+                { "si": "Sør i Afrika bor san-folket." },
+                { "si": "Til sammen er det mer enn 5000 ulike urfolkssamfunn, i rundt 90 land." }
+            ]
+        },
+        {
+            "id": "fattig",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "Tenk deg alle på jorda som 100 mennesker", "restEtikett": "mennesker", "visTall": false },
+                        { "fraBeat": 1, "total": 100, "farget": 6, "farge": "#0d9488", "restFarge": "#cbd5e1", "tittel": "Litt over 6 av 100 er urfolk", "fargeEtikett": "urfolk", "restEtikett": "andre", "visTall": false },
+                        { "fraBeat": 2, "total": 100, "farget": 19, "farge": "#dc2626", "restFarge": "#cbd5e1", "tittel": "Blant de ekstremt fattige: nesten 19 av 100 er urfolk", "fargeEtikett": "urfolk", "restEtikett": "andre ekstremt fattige", "visTall": false },
+                        { "fraBeat": 3, "total": 100, "farget": 6, "farge": "#0d9488", "restFarge": "#cbd5e1", "tittel": "Sammenlign: blant alle mennesker er litt over 6 av 100 urfolk", "fargeEtikett": "urfolk", "restEtikett": "andre", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Mange urfolk har det tøft. Tenk deg at alle menneskene på jorda er hundre personer." },
+                { "si": "Da er litt over 6 av dem urfolk." },
+                { "si": "Men se på dem som lever i ekstrem fattigdom. Blant dem er nesten 19 av 100 urfolk." },
+                { "si": "Sammenlign med de litt over 6 av 100. En person fra et urfolk har nesten tre ganger så stor sjanse for å være ekstremt fattig som en som ikke er det." }
+            ]
+        },
+        {
+            "id": "sapmi",
+            "kapittel": "Samene: Norges urfolk",
+            "visual": { "type": "UrfolkKart", "props": { "modus": "sapmi" } },
+            "replikker": [
+                { "si": "Samene er Norges urfolk. De har bodd i Sápmi, det tradisjonelle samiske området." },
+                { "si": "Sápmi strekker seg over fire land: Norge, Sverige, Finland og Russland." },
+                { "si": "Men Sápmi har ingen faste grenser på kartet. Derfor er det tegnet som en sky her, ikke med streker." },
+                { "si": "Det viser noe viktig: Samene var der før grensene mellom landene ble trukket." }
+            ]
+        },
+        {
+            "id": "samene",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Samene",
+                    "undertittel": "Et moderne folk med gamle tradisjoner",
+                    "bilde": "/images/urfolk/hva-er-et-urfolk-01.webp",
+                    "tall": [
+                        { "verdi": 25676, "etikett": "i samemanntallet, 2025", "fraBeat": 1, "omtrent": false },
+                        { "verdi": 11, "etikett": "samiske språk, tradisjonelt", "fraBeat": 2, "omtrent": false }
+                    ],
+                    "sporsmal": { "tekst": "Ingen vet nøyaktig hvor mange samer det finnes", "fraBeat": 0 }
+                }
+            },
+            "replikker": [
+                { "si": "Hvor mange samer finnes det? Ingen vet nøyaktig, fordi Norge ikke registrerer hvem som er samer." },
+                { "si": "Men i 2025 sto 25 676 personer i samemanntallet. Det er lista over dem som kan stemme ved valget til Sametinget." },
+                { "si": "Tradisjonelt har det vært elleve samiske språk." }
+            ]
+        },
+        {
+            "id": "minoritet",
+            "kapittel": "Urfolk eller minoritet?",
+            "visual": { "type": "UrfolkKriterier", "props": { "modus": "minoritet" } },
+            "replikker": [
+                { "si": "I Norge finnes det også fem nasjonale minoriteter: jøder, kvener, skogfinner, rom og romanifolket, som også kalles tatere." },
+                { "si": "Det som avgjør, er at gruppen har lang historisk tilknytning til Norge." },
+                { "si": "Gruppene fikk status som nasjonale minoriteter i 1998, da Norge sluttet seg til en avtale i Europarådet." },
+                { "si": "Både urfolk og nasjonale minoriteter har altså vært her lenge. Forskjellen er at urfolk var der før staten og grensene kom." },
+                { "si": "Samene kunne fått status som nasjonal minoritet. Men Sametinget ønsket det ikke, fordi samene allerede hadde status som urfolk." },
+                { "si": "Minoritetene har rett til å bli behandlet likt, og staten skal hjelpe dem å ta vare på språk, tro og kultur. Urfolk har de samme rettighetene, og i tillegg noen som handler om land og om å bli hørt." }
+            ]
+        },
+        {
+            "id": "rettigheter",
+            "kapittel": "Hvilke rettigheter?",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "ILO-konvensjon 169 (1989), blant annet:",
+                    "punkter": [
+                        { "ikon": "stjerne", "tittel": "Norge først", "tekst": "sluttet seg til i juni 1990", "fraBeat": 0 },
+                        { "ikon": "hus", "tittel": "Rett til landområdene sine", "fraBeat": 1 },
+                        { "ikon": "snakk", "tittel": "Rett til å bli spurt", "tekst": "i saker som angår dem", "fraBeat": 2 },
+                        { "ikon": "avtale", "tittel": "Rett til å være med på å bestemme", "tekst": "konsultasjon: staten må snakke med urfolket før den bestemmer noe som rammer dem", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "ILO-konvensjon 169 ble vedtatt i 1989. Norge var det første landet i verden som sluttet seg til den, i juni 1990." },
+                { "si": "Konvensjonen sier blant annet at urfolk har rett til landområdene sine." },
+                { "si": "De har rett til å bli spurt i saker som angår dem." },
+                { "si": "Og de har rett til å være med på å bestemme. Det kalles konsultasjon: Staten må snakke med urfolket før den bestemmer noe som rammer dem." }
+            ]
+        },
+        {
+            "id": "lover",
+            "visual": { "type": "UrfolkKriterier", "props": { "modus": "lover" } },
+            "replikker": [
+                { "si": "I 2007 vedtok FNs generalforsamling en egen erklæring om urfolks rettigheter." },
+                { "si": "En erklæring er ikke en bindende avtale på samme måte som en konvensjon. Likevel viser den hvordan land skal forstå rettighetene til urfolk." },
+                { "si": "I Norge står samenes rettigheter i Grunnloven. Paragraf 108 sier at staten skal legge forholdene til rette for at samene kan sikre og utvikle språket, kulturen og samfunnslivet sitt." },
+                { "si": "I 2023 ble ordlyden endret. Nå omtaler Grunnloven samene som det samiske folk." },
+                { "si": "Og helt siden 1989 har samene hatt sitt eget folkevalgte organ: Sametinget." }
+            ]
+        },
+        {
+            "id": "fotball",
+            "kapittel": "Er ikke alle like?",
+            "visual": { "type": "UrfolkVidda", "props": { "modus": "fotball" } },
+            "replikker": [
+                { "si": "Mange spør: Hvorfor skal noen ha egne rettigheter? Er ikke alle mennesker like mye verdt?" },
+                { "si": "Svaret er at urfolk har nøyaktig de samme menneskerettighetene som alle andre." },
+                { "si": "Tenk på en fotballkamp der det ene laget har elleve spillere og det andre har tre." },
+                { "si": "Like regler for begge er ikke nok til at kampen blir rettferdig." },
+                { "si": "Urfolk er som regel ikke den gruppen som har mest makt. I Norge er samene få, og de kan bli overkjørt når flertallet bestemmer." },
+                { "si": "De ekstra rettighetene skal hjelpe et slikt folk, så det ikke mister språket, landet og levemåten sin." }
+            ]
+        },
+        {
+            "id": "felles",
+            "lyd": "vind",
+            "visual": { "type": "UrfolkVidda", "props": { "modus": "beite" } },
+            "replikker": [
+                { "si": "Mange av rettighetene til urfolk er felles for hele gruppen, ikke bare for hver enkelt person." },
+                { "si": "Retten til et beiteland for reinen tilhører for eksempel hele fellesskapet." },
+                { "si": "Samtidig har rettighetene grenser. Retten til egen kultur må veies opp mot rettighetene til hvert enkelt menneske." },
+                { "si": "Ingen gruppe kan for eksempel bruke kulturen sin som unnskyldning for tvangsekteskap." },
+                { "si": "Spørsmål om land og natur blir ekstra viktige når klimaet endrer seg, og flere vil ha tak i ressursene i nord." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Der før staten og grensene.", "fraBeat": 0 },
+                        { "tekst": "Og fortsatt med sin egen kultur.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "De samme menneskerettighetene som alle andre.", "fraBeat": 1 },
+                        { "tekst": "Pluss noen om land og om å bli hørt.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Ikke fordi noen er mer verdt,", "fraBeat": 2 },
+                        { "tekst": "men fordi like regler ikke alltid gir en rettferdig kamp.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Et urfolk var der før staten og grensene kom, og har fortsatt noe av sin egen kultur." },
+                { "si": "Urfolk har de samme menneskerettighetene som alle andre. I tillegg har de noen rettigheter som handler om land og om å bli hørt." },
+                { "si": "Ikke fordi noen er mer verdt enn andre. Men fordi like regler ikke alltid er nok til at kampen blir rettferdig." }
+            ]
+        }
+    ]
+}
