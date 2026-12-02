@@ -128,6 +128,7 @@ const Ordarkeologen = lazy(() => import('./content/interactive/Ordarkeologen').t
 const NavKoen = lazy(() => import('./content/interactive/NavKoen').then(m => ({ default: m.NavKoen })));
 const PensjonsBotta = lazy(() => import('./content/interactive/PensjonsBotta').then(m => ({ default: m.PensjonsBotta })));
 const SammeLivToLand = lazy(() => import('./content/interactive/SammeLivToLand').then(m => ({ default: m.SammeLivToLand })));
+const UrfolkSjekken = lazy(() => import('./content/interactive/UrfolkSjekken').then(m => ({ default: m.UrfolkSjekken })));
 const UngdomsVeivalg = lazy(() => import('./content/interactive/UngdomsVeivalg').then(m => ({ default: m.UngdomsVeivalg })));
 const KlageFristen = lazy(() => import('./content/interactive/KlageFristen').then(m => ({ default: m.KlageFristen })));
 const TskjortePrisen = lazy(() => import('./content/interactive/TskjortePrisen').then(m => ({ default: m.TskjortePrisen })));
@@ -1136,6 +1137,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     NavKoen,
     PensjonsBotta,
     SammeLivToLand,
+    UrfolkSjekken,
     UngdomsVeivalg,
     KlageFristen,
     TskjortePrisen,
