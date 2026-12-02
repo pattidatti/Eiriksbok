@@ -2981,13 +2981,13 @@
           "id": "urfolk",
           "title": "Urfolk: Rettigheter og selvbestemmelse i dag",
           "description": "Hva et urfolk er, hvilke rettigheter urfolk har, og hvordan samisk selvbestemmelse virker i dag.",
-          "image": "/images/placeholder.webp",
+          "image": "/images/urfolk/hva-er-et-urfolk-hero.webp",
           "lessons": [
             {
               "id": "hva-er-et-urfolk",
               "title": "Hva er et urfolk?",
               "description": "Hva som gjør et folk til urfolk, hvilke rettigheter urfolk har, og forskjellen på urfolk og nasjonale minoriteter.",
-              "image": "/images/placeholder.webp",
+              "image": "/images/urfolk/hva-er-et-urfolk-hero.webp",
               "tags": [
                 "urfolk",
                 "samer",

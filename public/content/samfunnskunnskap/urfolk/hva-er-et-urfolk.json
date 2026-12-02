@@ -5,7 +5,7 @@
   "year": "1989-2023",
   "category": "Urfolk",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/urfolk/hva-er-et-urfolk-hero.webp",
   "details": [
     "Et urfolk bodde i et område før staten eller koloniherrene kom, og har beholdt noe av sin egen kultur.",
     "Over 476 millioner mennesker i rundt 90 land regnes som urfolk.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/hva-er-et-urfolk-01.webp",
       "alt": "Samisk ungdom i kofte foran et moderne bygg",
       "caption": "Samene er Norges urfolk. De er et moderne folk som både tar vare på gamle tradisjoner og lever helt vanlige liv."
     },
@@ -87,7 +87,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/hva-er-et-urfolk-02.webp",
       "alt": "Reindrift på vidda med snøscooter og reinflokk",
       "caption": "Reindrift er en viktig del av samisk kultur. Den er avhengig av store områder med beite."
     },
@@ -154,7 +154,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/hva-er-et-urfolk-03.webp",
       "alt": "Det samiske flagget foran Sametinget i Karasjok",
       "caption": "Sametinget i Karasjok. Samene fikk sitt eget folkevalgte organ i 1989."
     },
