@@ -56,7 +56,7 @@ const TITLER: Record<Modus, string[]> = {
         'Irland under britisk styre',
         'Dublin 1916: Påskeopprøret',
         '1920: øya deles',
-        'Nord-Irland blir britisk',
+        'Nord-Irland forblir britisk',
         'To grupper, to ønsker',
     ],
     protest: [
@@ -186,7 +186,7 @@ export function BelfastKart({ beat, props }: VisualProps<{ modus: Modus }>) {
         if (beat === 1)
             merker.push({
                 ll: [-7.3, 54.3],
-                tekst: 'Politi og lojalister slår ned',
+                tekst: 'Politi og lojalister bruker vold',
                 farge: '#b91c1c',
                 stor: true,
             });
@@ -198,7 +198,7 @@ export function BelfastKart({ beat, props }: VisualProps<{ modus: Modus }>) {
     }
     if (modus === 'fred') {
         if (beat === 1)
-            merker.push({ ll: [-8.6, 54.1], tekst: 'Våpenhvile', farge: '#064e3b', stor: true });
+            merker.push({ ll: [-6.5, 54.12], tekst: 'Våpenhvile', farge: '#064e3b', stor: true });
         merker.push({ ll: BELFAST, tekst: 'Belfast', farge: beat >= 3 ? '#b45309' : '#0f172a' });
         if (beat >= 2) {
             merker.push({ ll: DUBLIN, tekst: 'Dublin', under: true });
@@ -451,18 +451,23 @@ function Etikett({
     dy?: number;
     str?: number;
 }) {
+    // Hvit pille bak teksten, så merket kan leses på projektor også over det blå kartet.
+    const bredde = tekst.length * str * 0.56 + 26;
+    const hoyde = str * 1.3;
     return (
-        <text
-            y={dy}
-            textAnchor="middle"
-            fontSize={str}
-            fontWeight={900}
-            fill={farge}
-            stroke="#ffffff"
-            strokeWidth={7}
-            paintOrder="stroke"
-        >
-            {tekst}
-        </text>
+        <g>
+            <rect
+                x={-bredde / 2}
+                y={dy - str * 0.98}
+                width={bredde}
+                height={hoyde}
+                rx={hoyde / 2}
+                fill="#ffffff"
+                fillOpacity={0.94}
+            />
+            <text y={dy} textAnchor="middle" fontSize={str} fontWeight={900} fill={farge}>
+                {tekst}
+            </text>
+        </g>
     );
 }

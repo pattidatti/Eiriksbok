@@ -6,7 +6,7 @@
     "utenforArtikkel": [
         { "tall": 350, "begrunnelse": "Målestokk i prikkfeltet: 350 prikker for over 3500 drepte, regnet ut fra artikkelen." }
     ],
-    "vurdering": { "dato": "2026-10-19", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-02", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
     "scener": [
         {
             "id": "porten",
@@ -74,7 +74,7 @@
                 { "si": "De hadde vanskeligere for å få jobb." },
                 { "si": "Når kommunen delte ut boliger, fikk protestanter gå først." },
                 { "si": "Og valgkretsene var tegnet slik at katolikkenes stemmer telte mindre." },
-                { "si": "Det lignet det som skjedde med de svarte i USA i de samme årene. Og som i USA begynte folk å protestere." }
+                { "si": "Det lignet det som skjedde i USA i de samme årene. Og som i USA begynte folk å protestere." }
             ]
         },
         {
@@ -116,7 +116,7 @@
                             "total": 1500,
                             "farget": 1500,
                             "farge": "#7c2d12",
-                            "tittel": "Noen få dager. En av de største tvangsflyttingene",
+                            "tittel": "Blant Vest-Europas største siden krigen",
                             "fargeEtikett": "familier på flukt"
                         }
                     ]
@@ -147,7 +147,7 @@
                 { "si": "På begge sider av murene laget noen grupper sine egne små hærer." },
                 { "si": "På katolsk side kjempet IRA. Det står for Den irske republikanske hær." },
                 { "si": "På protestantisk side kjempet lojalistiske grupper, som UVF." },
-                { "si": "Det var en kald fred i gatene. Den ble holdt oppe av frykt." }
+                { "si": "Det ble ingen ekte fred i gatene, bare en kald ro. Den ble holdt oppe av frykt." }
             ]
         },
         {
@@ -164,7 +164,8 @@
                             "farget": 0,
                             "restFarge": "#94a3b8",
                             "tittel": "The Troubles, 1968 til 1998",
-                            "restEtikett": "1 prikk = 10 mennesker"
+                            "restEtikett": "1 prikk = 10 mennesker",
+                            "visTall": false
                         },
                         {
                             "fraBeat": 1,
@@ -172,7 +173,8 @@
                             "farget": 350,
                             "farge": "#dc2626",
                             "tittel": "Over 3500 mennesker drept",
-                            "fargeEtikett": "1 prikk = 10 drepte"
+                            "fargeEtikett": "1 prikk = 10 drepte",
+                            "visTall": false
                         }
                     ]
                 }
@@ -195,38 +197,7 @@
         },
         {
             "id": "fjorten",
-            "visual": {
-                "type": "Prikkfelt",
-                "props": {
-                    "figur": "person",
-                    "steg": [
-                        {
-                            "fraBeat": 0,
-                            "total": 14,
-                            "farget": 14,
-                            "farge": "#475569",
-                            "tittel": "14 drept, alle ubevæpnet",
-                            "fargeEtikett": "drept"
-                        },
-                        {
-                            "fraBeat": 1,
-                            "total": 14,
-                            "farget": 14,
-                            "farge": "#0d9488",
-                            "tittel": "2010: Drapene var ulovlige",
-                            "fargeEtikett": "uskyldige"
-                        },
-                        {
-                            "fraBeat": 2,
-                            "total": 14,
-                            "farget": 0,
-                            "restFarge": "#94a3b8",
-                            "tittel": "Etterpå: tusenvis meldte seg inn i IRA",
-                            "restEtikett": "drepte"
-                        }
-                    ]
-                }
-            },
+            "visual": { "type": "BelfastSondag" },
             "replikker": [
                 { "si": "14 mennesker ble drept. De fleste var tenåringer og unge menn. Alle var ubevæpnet." },
                 { "si": "Den britiske regjeringen forsvarte soldatene i mange år. Først i 2010, etter en undersøkelse som varte i tolv år, sa statsminister David Cameron at drapene var ulovlige og at ofrene var uskyldige." },
@@ -249,7 +220,7 @@
             "visual": { "type": "BelfastAvtalen" },
             "replikker": [
                 { "si": "Hva sto det i avtalen?" },
-                { "si": "IRA og de lojalistiske gruppene la ned våpnene." },
+                { "si": "IRA og de lojalistiske gruppene lovet å legge ned våpnene." },
                 { "si": "Nord-Irland fikk sitt eget parlament. Der skulle begge gruppene dele på makten." },
                 { "si": "For første gang på lenge hadde folk på begge sider noe å håpe på." },
                 { "si": "Men én ting ble de ikke enige om: murene. Folk ville bestemme selv. Og mange ville beholde dem." }
@@ -264,7 +235,7 @@
                 { "si": "I dag har det gått mer enn 25 år siden fredsavtalen. Men 99 Peace Lines står fortsatt i Belfast." },
                 { "si": "Noen har blitt lavere og kortere. Noen er fjernet." },
                 { "si": "Men mange står like høye som før. Og portene låses fortsatt om natta." },
-                { "si": "Mange som bor ved murene, vil selv beholde dem. Frykten sitter dypt." },
+                { "si": "Undersøkelser viser at mange som bor ved murene, selv vil beholde dem. Frykten sitter dypt." },
                 { "si": "Mange barn som har vokst opp etter freden, kjenner nesten ingen fra den andre siden." }
             ]
         },
@@ -280,7 +251,7 @@
                         { "tekst": "Folk krevde det, og makten ga etter.", "fraBeat": 0, "uthevet": true },
                         { "tekst": "I Belfast kom aldri den dagen.", "fraBeat": 1 },
                         { "tekst": "Freden er stille, forsiktig og uferdig.", "fraBeat": 1, "uthevet": true },
-                        { "tekst": "Krigen tok slutt i gatene.", "fraBeat": 2 },
+                        { "tekst": "Bombene har stilnet.", "fraBeat": 2 },
                         { "tekst": "Men splittelsen lever videre i hodene.", "fraBeat": 2, "uthevet": true },
                         { "tekst": "Hva gjør vi med freden", "fraBeat": 3 },
                         { "tekst": "når krigen er over?", "fraBeat": 3, "uthevet": true }
