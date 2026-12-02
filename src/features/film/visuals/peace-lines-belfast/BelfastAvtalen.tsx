@@ -8,7 +8,7 @@ import type { VisualProps } from '../../types';
  */
 
 const PUNKTER = [
-    { tekst: 'Våpnene legges ned', fraBeat: 1 },
+    { tekst: 'Våpnene skal legges ned', fraBeat: 1 },
     { tekst: 'Eget parlament, makten deles', fraBeat: 2 },
     { tekst: 'Håp på begge sider', fraBeat: 3 },
 ];
@@ -35,7 +35,7 @@ export function BelfastAvtalen({ beat }: VisualProps) {
                 className="relative px-12 py-9 rounded-sm shadow-2xl"
                 style={{ width: 640, backgroundColor: '#fbf8f0' }}
             >
-                <div className="text-center text-sm font-bold tracking-widest text-slate-500">
+                <div className="text-center text-lg font-bold tracking-widest text-slate-600">
                     LANGFREDAG, 10. APRIL 1998
                 </div>
                 <div className="text-center text-4xl font-black text-slate-900 mt-1">
@@ -67,7 +67,7 @@ export function BelfastAvtalen({ beat }: VisualProps) {
                             </div>
                         );
                     })}
-                    <div className="flex items-center gap-4 h-12">
+                    <div className="flex items-center gap-4" style={{ minHeight: 48 }}>
                         <motion.div
                             animate={{ scale: murene ? 1 : 0.6, opacity: murene ? 1 : 0.25 }}
                             className="w-11 h-11 rounded-full bg-red-600 flex items-center justify-center shrink-0"
@@ -81,6 +81,14 @@ export function BelfastAvtalen({ beat }: VisualProps) {
                                 className="text-3xl font-black text-red-700"
                             >
                                 Murene: ingen enighet
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.8 }}
+                                    className="text-2xl font-bold text-slate-700 mt-1"
+                                >
+                                    Folk ville bestemme selv
+                                </motion.div>
                             </motion.div>
                         ) : (
                             <div className="h-3 w-64 rounded bg-slate-200" />
@@ -97,16 +105,6 @@ export function BelfastAvtalen({ beat }: VisualProps) {
                     </motion.div>
                 )}
             </motion.div>
-            {murene && (
-                <motion.div
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8 }}
-                    className="absolute bottom-[6%] left-1/2 -translate-x-1/2 px-5 py-2 rounded-2xl bg-white/95 shadow-xl text-2xl font-bold text-slate-800 whitespace-nowrap"
-                >
-                    Folk ville bestemme selv
-                </motion.div>
-            )}
         </div>
     );
 }

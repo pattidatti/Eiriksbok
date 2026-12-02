@@ -163,12 +163,12 @@ const MERKER: Record<Modus, (string | null)[]> = {
         'Opptil 8 meter høye',
         'Og de ble stående',
     ],
-    sider: [null, null, null, 'En kald fred, holdt oppe av frykt'],
+    sider: [null, null, null, 'Gatene var fulle av frykt'],
     idag: [
         'I dag: 99 Peace Lines står fortsatt',
         'Noen er lavere, noen er fjernet',
         'Portene låses fortsatt',
-        'Mange vil beholde murene',
+        'Mange som bor der, vil beholde murene',
         'Oppvokst etter freden',
     ],
 };
