@@ -1,0 +1,228 @@
+{
+    "id": "sametinget",
+    "tittel": "Sametinget: Samenes eget folkevalgte organ",
+    "kilde": "/samfunnskunnskap/urfolk/sametinget",
+    "bilde": "/images/urfolk/sametinget-hero.webp",
+    "utenforArtikkel": [
+        { "tall": "fem", "begrunnelse": "Regnet ut fra artikkelen: 25 676 delt på 5 505 er 4,7, altså nesten fem ganger så mange." }
+    ],
+    "vurdering": { "dato": "2026-12-03", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 20 },
+    "scener": [
+        {
+            "id": "valgdag",
+            "lyd": "rom",
+            "kapittel": "Valgdagen",
+            "visual": { "type": "SametingetValg", "props": { "modus": "valg" } },
+            "replikker": [
+                {
+                    "si": "Det er valgdag, 8. september 2025. Du har fylt 18 år, og du går inn for å stemme.",
+                    "uttale": "Det er valgdag, åttende september 2025. Du har fylt atten år, og du går inn for å stemme."
+                },
+                { "si": "Men ved dette valget holder det ikke å ha fylt 18 år.", "uttale": "Men ved dette valget holder det ikke å ha fylt atten år." },
+                { "si": "Du må først ha meldt deg inn i en egen liste. Den heter Sametingets valgmanntall." },
+                {
+                    "si": "Ved dette valget sto 25 676 personer i lista. Bare de kunne stemme.",
+                    "uttale": "Ved dette valget sto tjuefem tusen seks hundre og syttiseks personer i lista. Bare de kunne stemme."
+                }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Sametinget",
+                    "undertittel": "Samenes eget folkevalgte organ",
+                    "bilde": "/images/urfolk/sametinget-hero.webp",
+                    "tall": [{ "verdi": 39, "etikett": "representanter", "fraBeat": 1, "omtrent": false }],
+                    "sporsmal": { "tekst": "Hva bestemmer Sametinget egentlig?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Valget gjaldt Sametinget, samenes eget folkevalgte organ." },
+                { "si": "Et folkevalgt organ er en forsamling som folk stemmer inn, slik vi stemmer inn politikere på Stortinget. Sametinget har 39 representanter." },
+                { "si": "Men Sametinget er ikke et samisk storting som styrer et eget land. Hva bestemmer det egentlig?" },
+                { "si": "Og hva får det bare si sin mening om? Det er en stor forskjell." }
+            ]
+        },
+        {
+            "id": "historie",
+            "lyd": "stille",
+            "kapittel": "Hvorfor et sameting?",
+            "visual": { "type": "SametingetKart", "props": { "modus": "historie" } },
+            "replikker": [
+                { "si": "I lang tid prøvde den norske staten å få samene til å slutte med språket og kulturen sin. Det kalles fornorsking." },
+                { "si": "Rundt 1980 kom striden om Alta-elva. Etter den begynte staten å tenke nytt." },
+                {
+                    "si": "Den 12. juni 1987 vedtok Stortinget sameloven. Samene skulle få sitt eget folkevalgte organ.",
+                    "uttale": "Den tolvte juni 1987 vedtok Stortinget sameloven. Samene skulle få sitt eget folkevalgte organ."
+                },
+                {
+                    "si": "To år senere var Sametinget på plass. Kong Olav åpnet det 9. oktober 1989.",
+                    "uttale": "To år senere var Sametinget på plass. Kong Olav åpnet det niende oktober 1989."
+                },
+                { "si": "I dag holder Sametinget til i Karasjok i Finnmark. På samisk heter stedet Kárášjohka." }
+            ]
+        },
+        {
+            "id": "bygget",
+            "lyd": "vind",
+            "visual": { "type": "SametingetKarasjok", "props": { "modus": "bygget" } },
+            "replikker": [
+                { "si": "Høsten 2000 flyttet Sametinget inn i et nytt bygg her i Karasjok." },
+                { "si": "Arkitektene Stein Halvorsen og Christian Sundby tegnet det." },
+                { "si": "Her møtes alle de 39 representantene, vanligvis fire ganger i året. Det kalles plenum, og det er Sametingets øverste organ." }
+            ]
+        },
+        {
+            "id": "plenum",
+            "lyd": "rom",
+            "visual": { "type": "SametingetKarasjok", "props": { "modus": "plenum" } },
+            "replikker": [
+                { "si": "Tenk deg at du ser ned i salen. Her er plassene til de 39 representantene." },
+                { "si": "De blir valgt hvert fjerde år, samme dag som stortingsvalget." },
+                { "si": "Landet er delt inn i sju valgkretser. Det er sju områder som hver velger sine egne representanter." },
+                { "si": "Det ligner på måten Stortinget blir valgt på. Men her er det bare samer som kan stemme." }
+            ]
+        },
+        {
+            "id": "krav",
+            "lyd": "stille",
+            "kapittel": "Hvem kan stemme?",
+            "visual": { "type": "SametingetValg", "props": { "modus": "krav" } },
+            "replikker": [
+                { "si": "Hvordan kommer du inn i valgmanntallet? Det er tre krav." },
+                { "si": "Først må du si at du ser på deg selv som same." },
+                { "si": "Så må du ha en forelder som står i manntallet. Eller du selv, eller en nær slektning, må ha hatt samisk som språk hjemme." },
+                { "si": "Og du må være 18 år, eller fylle 18 i valgåret.", "uttale": "Og du må være atten år, eller fylle atten i valgåret." },
+                { "si": "Det er frivillig å melde seg inn. Derfor er lista ikke en liste over alle samer i Norge. Ikke alle samer står der." }
+            ]
+        },
+        {
+            "id": "vekst",
+            "visual": { "type": "SametingetValg", "props": { "modus": "vekst" } },
+            "replikker": [
+                {
+                    "si": "Lista har vokst mye. Ved det første valget i 1989 sto 5 505 personer der.",
+                    "uttale": "Lista har vokst mye. Ved det første valget i 1989 sto fem tusen fem hundre og fem personer der."
+                },
+                {
+                    "si": "Før valget i 2025 var tallet 25 676.",
+                    "uttale": "Før valget i 2025 var tallet tjuefem tusen seks hundre og syttiseks."
+                },
+                { "si": "Det er nesten fem ganger så mange." },
+                {
+                    "si": "Og de fleste bruker stemmen sin. I 2025 stemte 74,4 prosent av dem som sto i manntallet.",
+                    "uttale": "Og de fleste bruker stemmen sin. I 2025 stemte syttifire komma fire prosent av dem som sto i manntallet."
+                }
+            ]
+        },
+        {
+            "id": "budsjett",
+            "kapittel": "Hva bestemmer Sametinget?",
+            "visual": { "type": "SametingetSaker", "props": { "modus": "budsjett" } },
+            "replikker": [
+                { "si": "Hva bestemmer Sametinget over selv? Den viktigste makten er penger." },
+                { "si": "Staten gir Sametinget penger over statsbudsjettet. Sametinget deler dem ut selv, blant annet til samisk språk, duodji og samisk næringsliv. Duodji er samisk håndverk." },
+                { "si": "I 2025 hadde Sametinget rundt 756 millioner kroner å bruke. Nesten alt kom fra Kommunal- og distriktsdepartementet." },
+                { "si": "Den største enkeltposten var språk, med rundt 145 millioner kroner." },
+                { "si": "Resten gikk blant annet til barnehager og skole, kultur, næringer og vern av samiske kulturminner. Det er spor etter samisk liv i gamle dager." }
+            ]
+        },
+        {
+            "id": "ansvar",
+            "visual": { "type": "SametingetSaker", "props": { "modus": "ansvar" } },
+            "replikker": [
+                { "si": "Men det er også mye Sametinget ikke bestemmer over." },
+                { "si": "Det har ikke ansvar for reindrift, fiske eller jordbruk, selv om dette er viktige næringer for mange samer." },
+                { "si": "De sakene bestemmer staten." },
+                { "si": "Her kommer Sametingets andre viktige verktøy inn: retten til å bli spurt." }
+            ]
+        },
+        {
+            "id": "bordet",
+            "lyd": "rom",
+            "kapittel": "Staten må spørre først",
+            "visual": { "type": "SametingetKarasjok", "props": { "modus": "bord" } },
+            "replikker": [
+                { "si": "Konsultasjon betyr at staten må sette seg ned med Sametinget og snakke sammen, før den bestemmer noe som rammer samer direkte." },
+                { "si": "Plikten kommer fra ILO-konvensjon 169. Det er en avtale mellom land om urfolks rettigheter." },
+                { "si": "Regjeringen og Sametinget skrev under på en avtale om konsultasjoner i 2005. I 2021 ble reglene skrevet inn i sameloven." },
+                { "si": "Plikten gjelder ikke bare regjeringen. Også departementer, direktorater, fylkeskommuner og kommuner må spørre." },
+                { "si": "Samtalene skal skje i god tro, med mål om å bli enige. Staten kan ikke bare late som den lytter." }
+            ]
+        },
+        {
+            "id": "sortering",
+            "lyd": "stille",
+            "visual": { "type": "SametingetSaker", "props": { "modus": "konsultasjon" } },
+            "replikker": [
+                { "si": "Men hvilke saker må staten spørre om?" },
+                { "si": "Tenk deg at regjeringen vil lage en ny lov om reindrift. Den rammer samer direkte. Da må staten spørre Sametinget først." },
+                { "si": "Eller en kommune vil bygge et hyttefelt der reinen beiter om våren. Da må kommunen spørre." },
+                { "si": "Men hvis Stortinget endrer en skatt som alle betaler, rammer det ikke samer på en egen måte. Da trengs ingen konsultasjon." }
+            ]
+        },
+        {
+            "id": "veto",
+            "lyd": "rom",
+            "kapittel": "Uten vetorett",
+            "visual": { "type": "SametingetKarasjok", "props": { "modus": "veto" } },
+            "replikker": [
+                { "si": "Tenk deg at staten vil gi et selskap lov til å åpne en gruve på et samisk beiteland. Sametinget blir spurt, og sier nei." },
+                { "si": "Kan Sametinget stoppe gruva? Nei. Sametinget har ikke vetorett, altså retten til å stoppe en sak alene ved å si nei." },
+                { "si": "Hvis Sametinget og staten ikke blir enige, kan staten likevel bestemme." },
+                { "si": "Sametinget er altså en stemme som må høres. Men det er ikke en regjering som har det siste ordet." }
+            ]
+        },
+        {
+            "id": "sprak",
+            "lyd": "stille",
+            "kapittel": "Samisk språk",
+            "visual": { "type": "SametingetKart", "props": { "modus": "sprak" } },
+            "replikker": [
+                { "si": "Sametinget arbeider mye for at samisk språk skal leve videre. Loven gir egne rettigheter til tre samiske språk: nordsamisk, lulesamisk og sørsamisk." },
+                { "si": "I noen kommuner har samisk og norsk like stor plass når du har med kommunen å gjøre. De kommunene kalles forvaltningsområdet for samisk språk." },
+                { "si": "Området startet i 1992 med fem kommuner i Finnmark og én i Troms." },
+                { "si": "I dag er det 14 kommuner i Finnmark, Troms, Nordland og Trøndelag." },
+                { "si": "I 2023 delte Stortinget kommunene inn i tre grupper. Kautokeino, Karasjok, Tana og Nesseby har de sterkeste rettighetene, fordi samisk står sterkest der." }
+            ]
+        },
+        {
+            "id": "syn",
+            "kapittel": "Hvor mye makt?",
+            "visual": { "type": "SametingetSaker", "props": { "modus": "syn" } },
+            "replikker": [
+                { "si": "Hvor mye makt har Sametinget egentlig? Folk er uenige om svaret." },
+                { "si": "Noen mener Sametinget har for lite makt. De peker på at det ikke kan stoppe en sak, selv om saken rammer samer hardt." },
+                { "si": "Et urfolk som ble presset av staten så lenge, bør få bestemme mer selv, mener de." },
+                { "si": "Andre peker på at konsultasjoner kan gjøre at det tar lengre tid å bestemme ting. Og de mener at ett organ for én gruppe ikke kan få siste ord i saker som også angår mange andre." },
+                { "si": "Men konsultasjonene har også en fordel. En avgjørelse som samene har vært med på, blir lettere å godta." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Siden 1989 har Sametinget endret Norge.", "fraBeat": 0 },
+                        { "tekst": "Før ble samene sjelden spurt.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "I saker som rammer samer direkte,", "fraBeat": 1 },
+                        { "tekst": "må staten spørre først.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Penger til språk og kultur: Sametinget deler ut selv.", "fraBeat": 2 },
+                        { "tekst": "Saker som rammer samer: retten til å bli spurt, men ikke vetorett.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "En stemme som må høres.", "fraBeat": 3 },
+                        { "tekst": "En del av det norske demokratiet.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Sametinget har endret Norge siden 1989. Før ble samene sjelden spurt om noe." },
+                { "si": "I dag må staten sette seg ned med samenes egne valgte representanter før den bestemmer i saker som rammer dem." },
+                { "si": "Pengene til språk og kultur deler Sametinget ut selv. I saker som rammer samer direkte, har det retten til å bli spurt, men ikke vetorett." },
+                { "si": "Sametinget er en stemme som må høres. Og det er en del av det norske demokratiet i dag." }
+            ]
+        }
+    ]
+}
