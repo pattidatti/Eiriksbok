@@ -1,5 +1,5 @@
 {
-  "buildId": 182111228985279,
+  "buildId": 68186151518600,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -5011,6 +5011,9 @@
     "hva-er-et-urfolk": [
       "content/samfunnskunnskap/urfolk/hva-er-et-urfolk.json"
     ],
+    "sametinget": [
+      "content/samfunnskunnskap/urfolk/sametinget.json"
+    ],
     "den-nordiske-modellen": [
       "content/samfunnskunnskap/velferd/den-nordiske-modellen.json"
     ],
@@ -6730,6 +6733,7 @@
     "samfunnskunnskap/styringsformer/uten-hersker": "content/samfunnskunnskap/styringsformer/uten-hersker.json",
     "samfunnskunnskap/styringsformer/utforsk": "content/samfunnskunnskap/styringsformer/utforsk.json",
     "samfunnskunnskap/urfolk/hva-er-et-urfolk": "content/samfunnskunnskap/urfolk/hva-er-et-urfolk.json",
+    "samfunnskunnskap/urfolk/sametinget": "content/samfunnskunnskap/urfolk/sametinget.json",
     "samfunnskunnskap/velferd/den-nordiske-modellen": "content/samfunnskunnskap/velferd/den-nordiske-modellen.json",
     "samfunnskunnskap/velferd/hva-skatten-betaler": "content/samfunnskunnskap/velferd/hva-skatten-betaler.json",
     "samfunnskunnskap/velferd/kan-velferdsstaten-vare": "content/samfunnskunnskap/velferd/kan-velferdsstaten-vare.json",
