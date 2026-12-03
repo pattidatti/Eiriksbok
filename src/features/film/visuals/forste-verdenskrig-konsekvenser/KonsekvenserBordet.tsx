@@ -106,19 +106,19 @@ export function KonsekvenserBordet({ beat }: VisualProps) {
             {beat === 1 && (
                 <Kort key="k1" side="hoyre">
                     Snakke og forhandle
-                    <div className="text-xl font-bold text-slate-500">i stedet for å krige</div>
+                    <div className="text-xl font-bold text-slate-700">i stedet for å krige</div>
                 </Kort>
             )}
             {beat === 2 && (
                 <Kort key="k2" side="hoyre">
                     Senatet i USA: nei
-                    <div className="text-xl font-bold text-slate-500">ville holde seg unna Europa</div>
+                    <div className="text-xl font-bold text-slate-700">ville holde seg unna Europa</div>
                 </Kort>
             )}
             {beat === 3 && (
                 <Kort key="k3" side="hoyre">
-                    USA: aldri med
-                    <div className="text-xl font-bold text-slate-500">Tyskland og Sovjetunionen: ikke med i begynnelsen</div>
+                    Heller ikke med
+                    <div className="text-xl font-bold text-slate-700">Tyskland og Sovjetunionen, i begynnelsen</div>
                 </Kort>
             )}
             {beat === 4 && (
@@ -129,8 +129,8 @@ export function KonsekvenserBordet({ beat }: VisualProps) {
                             <line x1={-38} y1={38} x2={38} y2={-38} stroke="#dc2626" strokeWidth={10} strokeLinecap="round" />
                         </svg>
                         <div>
-                            Uten USA, uten egen hær
-                            <div className="text-xl font-bold text-slate-500">kunne ikke stoppe angrep i 1930-årene</div>
+                            Uten USA, uten hær
+                            <div className="text-xl font-bold text-slate-700">kunne ikke stoppe angrep i 1930-årene</div>
                         </div>
                     </div>
                 </Kort>
@@ -138,7 +138,7 @@ export function KonsekvenserBordet({ beat }: VisualProps) {
             {beat >= 5 && (
                 <Kort key="k5" side="hoyre">
                     Folkeforbundet → FN
-                    <div className="text-xl font-bold text-slate-500">forløperen til FN</div>
+                    <div className="text-xl font-bold text-slate-700">forløperen til FN</div>
                 </Kort>
             )}
             {beat === 0 && (

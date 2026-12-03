@@ -56,7 +56,7 @@ const RIKER: Rike[] = [
         navn: 'DET TYSKE KEISERRIKET',
         ll: [10.3, 51.4],
         fallBeat: 1,
-        biter: [{ navn: 'REPUBLIKK', land: ['276'], farge: '#fde68a', ll: [10.3, 51.4] }],
+        biter: [{ navn: 'TYSKLAND: REPUBLIKK', land: ['276'], farge: '#fde68a', ll: [10.3, 51.4] }],
     },
     {
         navn: 'ØSTERRIKE-UNGARN',
@@ -585,7 +585,7 @@ function TysklandEtiketter({ beat, p, k }: { beat: number; p: P; k: number }) {
                         strokeWidth={5 * k}
                         markerEnd="url(#kp-pil)"
                     />
-                    <Merke x={ax - 100 * k} y={ay + 100 * k} tekst="Alsace-Lorraine til Frankrike" k={k} anker="middle" farge="#1d4ed8" storrelse={24} />
+                    <Merke x={ax - 100 * k} y={ay + 100 * k} tekst="Alsace-Lorraine til Frankrike" k={k} anker="middle" farge="#1e3a8a" storrelse={28} />
                 </motion.g>
             )}
             {beat >= 2 && (
@@ -596,7 +596,7 @@ function TysklandEtiketter({ beat, p, k }: { beat: number; p: P; k: number }) {
                         strokeWidth={5 * k}
                         markerEnd="url(#kp-pil)"
                     />
-                    <Merke x={ox + 100 * k} y={oy + 40 * k} tekst="til Polen" k={k} anker="start" farge="#4338ca" storrelse={26} />
+                    <Merke x={ox + 100 * k} y={oy + 40 * k} tekst="til Polen" k={k} anker="start" farge="#312e81" storrelse={28} />
                 </motion.g>
             )}
         </>
