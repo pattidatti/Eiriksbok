@@ -96,7 +96,7 @@ export function KonsekvenserMisnoye({ beat }: VisualProps) {
                     className="absolute px-6 py-2.5 rounded-2xl bg-white/95 text-slate-900 font-black text-3xl shadow-xl"
                     style={{ top: '5%', left: '3%' }}
                 >
-                    Tyskland etter freden
+                    Mange tyskere mente:
                 </motion.div>
             )}
         </div>
