@@ -1,0 +1,189 @@
+{
+    "id": "dyreetikk",
+    "tittel": "Dyreetikk: Har dyr rettigheter?",
+    "kilde": "/krle/etikk/dyreetikk",
+    "bilde": "/images/etikk/dyreetikk-hero.webp",
+    "utenforArtikkel": [
+        { "tall": "én million", "begrunnelse": "Målestokk i bildet: hvert av de 69 kyllingikonene står for én million kyllinger. Regnet ut fra artikkelens nesten 69 millioner." }
+    ],
+    "vurdering": { "dato": "2026-12-03", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "morgen",
+            "lyd": "vind",
+            "kapittel": "Hunden og grisen",
+            "visual": { "type": "DyreetikkGard", "props": { "modus": "morgen" } },
+            "replikker": [
+                { "si": "Det er morgen. Du klapper hunden og gir den frokost." },
+                { "si": "Blir hunden syk, tar familien den til dyrlegen. De betaler mye for å gjøre den frisk." },
+                { "si": "Samme kveld spiser du kanskje kjøttdeig av gris." },
+                { "si": "Men grisen er minst like smart som hunden. Og den kjenner smerte like godt." },
+                { "si": "Likevel behandler vi de to dyrene helt ulikt. Hvorfor det?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "DYREETIKK",
+                    "undertittel": "Har dyr rettigheter?",
+                    "bilde": "/images/etikk/dyreetikk-hero.webp",
+                    "sporsmal": { "tekst": "Hva skylder vi dyrene?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er akkurat den typen spørsmål dyreetikken stiller." },
+                { "si": "Etikk betyr læren om rett og galt. Dyreetikk handler om hvordan vi bør behandle dyr, og hvorfor." }
+            ]
+        },
+        {
+            "id": "sanser",
+            "kapittel": "Kan dyr føle?",
+            "visual": { "type": "DyreetikkGard", "props": { "modus": "sanser" } },
+            "replikker": [
+                { "si": "For å vite hva vi skylder dyr, må vi først vite hva dyr faktisk kan kjenne." },
+                { "si": "Et dyr med hjerne og nervesystem kan føle smerte, frykt og velvære. Forskere kaller det et sansende vesen." },
+                { "si": "En hund som får poten i klem, piper og trekker seg unna. Akkurat som du ville gjort." },
+                { "si": "En gris i et trangt bur viser tydelige tegn på stress." },
+                { "si": "En plante vokser og lever, men den har ikke nervesystem og kan ikke kjenne smerte. En stein er helt livløs." },
+                { "si": "Det er evnen til å føle som gjør at et vesen har noe å tape eller vinne." }
+            ]
+        },
+        {
+            "id": "grensa",
+            "visual": { "type": "DyreetikkGard", "props": { "modus": "grense" } },
+            "replikker": [
+                { "si": "Men grensa er ikke alltid lett å trekke." },
+                { "si": "Pattedyr som ku, hest og gris ligner oss mye. Få tviler på at de kjenner smerte." },
+                { "si": "Fugler og fisk er vi litt mindre sikre på. Men forskningen peker mot at også de føler." },
+                { "si": "Om et dyr kan føle, kan vi ikke se direkte. Derfor er forskerne fortsatt usikre på dyr som står langt fra oss i slekt, som insekter." }
+            ]
+        },
+        {
+            "id": "kyllinger",
+            "lyd": "stille",
+            "visual": { "type": "DyreetikkKyllinger" },
+            "replikker": [
+                { "si": "Én ting er sikkert. Vi mennesker bruker enormt mange dyr." },
+                { "si": "Bare i Norge ble det slaktet nesten 69 millioner kyllinger i 2020." },
+                { "si": "Hver lille kylling du ser her, står for én million." },
+                { "si": "Når så mange dyr er i vår makt, blir spørsmålet om hva vi skylder dem stort og alvorlig." }
+            ]
+        },
+        {
+            "id": "bentham",
+            "lyd": "rom",
+            "kapittel": "Kan de lide?",
+            "visual": { "type": "DyreetikkTidslinje", "props": { "modus": "bentham" } },
+            "replikker": [
+                { "si": "Vi går tilbake til 1789. Den engelske filosofen Jeremy Bentham skriver en setning som fortsatt former hele dyreetikken." },
+                { "si": "Bentham pekte på at folk pleide å holde dyr utenfor moralen. Dyr kan ikke snakke eller tenke like godt som mennesker, mente de." },
+                { "si": "Bentham snudde spørsmålet. Spørsmålet er ikke: Kan de tenke? Heller ikke: Kan de snakke?" },
+                { "si": "Men: Kan de lide?" },
+                { "si": "Bentham regnes som grunnleggeren av utilitarismen. Den sier at vi bør gjøre det som gir minst lidelse og mest velvære, uansett hvem som føler den." }
+            ]
+        },
+        {
+            "id": "briller",
+            "lyd": "stille",
+            "kapittel": "Tre briller",
+            "visual": { "type": "DyreetikkBriller", "props": { "modus": "nytte" } },
+            "replikker": [
+                { "si": "Når vi skal avgjøre et konkret spørsmål om dyr, henter etikken fram tre ulike tankeretninger. Tenk på dem som tre briller." },
+                { "si": "Ta et dilemma, et vanskelig valg: Er det greit å gjøre forsøk på dyr for å lage ny medisin?" },
+                { "si": "Den første brillen er nytteetikken. Den veier lidelse mot nytte, og spør: Gir handlingen mer godt enn vondt til sammen?" },
+                { "si": "Redder forsøket mange menneskeliv, kan nytten være større enn lidelsen. Men bare hvis lidelsen holdes lav og ingen annen metode finnes." }
+            ]
+        },
+        {
+            "id": "briller-to",
+            "visual": { "type": "DyreetikkBriller", "props": { "modus": "alle" } },
+            "replikker": [
+                { "si": "Den andre brillen er rettighetsetikken. Den spør om dyret har en egenverdi, en verdi i seg selv." },
+                { "si": "Har dyret det, er det galt å bruke det som et redskap for oss, uansett hvor godt målet er." },
+                { "si": "Den tredje brillen er dygdsetikken. Den ser på mennesket i stedet for handlingen: Hva ville et medfølende og klokt menneske gjort?" },
+                { "si": "Et ansvarlig menneske leter først etter forsøk uten dyr, og bruker dyr bare som siste utvei." },
+                { "si": "Samme dilemma, tre briller. De legger merke til ulike ting, og svarene spriker." }
+            ]
+        },
+        {
+            "id": "sirkel",
+            "kapittel": "Sirkelen som vokser",
+            "visual": { "type": "DyreetikkSirkel", "props": { "modus": "vokser" } },
+            "replikker": [
+                { "si": "Tenk deg en sirkel rundt alle du mener det er galt å skade uten grunn. Vi kan kalle den den moralske sirkelen." },
+                { "si": "Før tenkte mange bare på sin egen slekt eller sitt eget folk." },
+                { "si": "Senere kom tanken om at alle mennesker teller likt, uansett hudfarge eller kjønn." },
+                { "si": "Mange mener at sirkelen fortsatt vokser, og at den nå også bør romme dyr som kan lide." }
+            ]
+        },
+        {
+            "id": "singer",
+            "visual": { "type": "DyreetikkTidslinje", "props": { "modus": "singer" } },
+            "replikker": [
+                { "si": "Å sette vår egen art, mennesket, foran alle andre uten god grunn, kalles artssjåvinisme." },
+                { "si": "Ordet ble laget av psykologen Richard Ryder på 1970-tallet. Filosofen Peter Singer gjorde det kjent." },
+                { "si": "I 1975 kom Singers bok Animal Liberation. Den gjorde dyreetikk til et stort fagfelt i filosofien." },
+                { "si": "Singer mente at det ikke finnes noen god grunn til å telle dyrs interesser mindre enn menneskers." },
+                { "si": "Poenget hans er ikke at en gris er like mye verdt som et menneske. Poenget er at grisens lidelse teller, den også." }
+            ]
+        },
+        {
+            "id": "hvem",
+            "visual": { "type": "DyreetikkSirkel", "props": { "modus": "hvem" } },
+            "replikker": [
+                { "si": "Se på hva som avgjør hvem som slipper inn i sirkelen. Det er ikke hvor smart et vesen er, og heller ikke om det kan snakke." },
+                { "si": "Da ville et lite barn eller en person i koma også falt utenfor. Det mener nesten ingen." },
+                { "si": "For disse tenkerne er det som teller, om vesenet kan lide. Derfor kommer dyr med, mens planter og stein blir stående utenfor." },
+                { "si": "Uansett hvilken vei du velger, ender du på det samme spørsmålet: Hvor går grensa for sirkelen din?" }
+            ]
+        },
+        {
+            "id": "lov",
+            "lyd": "vind",
+            "kapittel": "Loven i Norge",
+            "visual": { "type": "DyreetikkGard", "props": { "modus": "lov" } },
+            "replikker": [
+                { "si": "Dyreetikk er ikke bare noe filosofer tenker på. Den står også i norsk lov." },
+                { "si": "Dyrevelferdsloven fra 2009 sier at dyr har egenverdi, uavhengig av hvor nyttige de er for mennesker." },
+                { "si": "Dyr skal behandles godt, og de skal beskyttes mot fare for unødige påkjenninger og belastninger." },
+                { "si": "Loven forbyr å utøve vold mot dyr. Og den setter regler for hvordan husdyr skal ha det." },
+                { "si": "Å plage eller mishandle et dyr er straffbart." }
+            ]
+        },
+        {
+            "id": "pels",
+            "lyd": "stille",
+            "visual": { "type": "DyreetikkTidslinje", "props": { "modus": "lov" } },
+            "replikker": [
+                { "si": "Loven ble vedtatt i 2009 og trådte i kraft 1. januar 2010.", "uttale": "Loven ble vedtatt i 2009 og trådte i kraft første januar 2010." },
+                { "si": "I 2019 vedtok Stortinget at pelsdyroppdrett i Norge skulle avvikles innen februar 2025. Det betyr å avle dyr for å bruke pelsen." },
+                { "si": "Samtidig er mye fortsatt tillatt. Vi spiser kjøtt, driver med fiske og bruker dyr i noen forsøk." },
+                { "si": "Loven er et kompromiss, en mellomting, mellom hensynet til dyra og det menneskene ønsker." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hvor går grensa?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Dyreetikk gir sjelden ett fasitsvar.", "fraBeat": 0 },
+                        { "tekst": "Dyr som kan lide, fortjener at vi tar hensyn til lidelsen.", "fraBeat": 1 },
+                        { "tekst": "Du trenger ikke slutte å spise kjøtt eller ha kjæledyr. Men valgene fortjener en tanke.", "fraBeat": 2 },
+                        { "tekst": "Hvor går grensa for din sirkel?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Dyreetikk gir sjelden ett fasitsvar. Mye avhenger av hvilken brille du ser gjennom, og hvor du trekker grensa i sirkelen." },
+                { "si": "Men noe er de fleste enige om i dag: Dyr som kan lide, fortjener at vi tar hensyn til den lidelsen." },
+                { "si": "Det betyr ikke at du må slutte å spise kjøtt eller ha kjæledyr. Det betyr at valgene fortjener en tanke." },
+                { "si": "Neste gang du klapper hunden og tenker på middagen, har du allerede begynt å tenke som en dyreetiker." }
+            ]
+        }
+    ]
+}
