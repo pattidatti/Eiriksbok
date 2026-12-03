@@ -5,7 +5,7 @@
   "year": "1989",
   "category": "Urfolk",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/urfolk/sametinget-hero.webp",
   "details": [
     "Sametinget åpnet i 1989 og holder til i Karasjok. Det har 39 representanter fra sju valgkretser.",
     "Bare de som har meldt seg inn i Sametingets valgmanntall kan stemme. I 2025 sto 25 676 personer der.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sametinget-01.webp",
       "alt": "Folk utenfor Sametinget i Karasjok en høstdag",
       "caption": "Sametinget holder til i Kárášjohka, eller Karasjok på norsk, i Finnmark. Bygget åpnet i 2000."
     },
@@ -128,7 +128,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sametinget-02.webp",
       "alt": "Ungdommer i kofte i et klasserom med samisk tekst på tavla",
       "caption": "I forvaltningsområdet skal kommunen gi tilbud om samisk språk og kultur. Slik kan flere barn og unge lære språket som mange familier mistet under fornorskingen."
     },
@@ -150,7 +150,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sametinget-03.webp",
       "alt": "Representanter i plenumssalen i Sametinget under et møte",
       "caption": "Plenum er Sametingets øverste organ. Her møtes alle de 39 representantene, vanligvis fire ganger i året."
     },
