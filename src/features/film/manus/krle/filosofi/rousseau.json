@@ -1,0 +1,189 @@
+{
+    "id": "rousseau",
+    "tittel": "Rousseau: Født fri, men i lenker",
+    "kilde": "/krle/filosofi/rousseau",
+    "bilde": "/images/filosofi/rousseau_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-03", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "vei",
+            "lyd": "vind",
+            "kapittel": "Omstreiferen",
+            "visual": { "type": "RousseauKart", "props": { "modus": "vandring" } },
+            "replikker": [
+                { "si": "Tenk deg en landevei i Europa på 1700-tallet. En ung mann vandrer rundt, fattig og uten ordentlig skolegang." },
+                { "si": "Han heter Jean-Jacques Rousseau. Han ble født i Genève i 1712. Byen var da en selvstendig bystat." },
+                { "si": "Moren døde ni dager etter at han ble født. Gutten fikk skolegangen sin hulter til bulter hjemme hos faren." },
+                { "si": "Som 16-åring rømte han fra Sveits. I mange år levde han som omstreifer i Frankrike og Italia, med den ene småjobben etter den andre." },
+                { "si": "I 1742 kom han til Paris." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "ROUSSEAU",
+                    "undertittel": "Født fri, men overalt i lenker",
+                    "bilde": "/images/filosofi/rousseau_hero.webp",
+                    "sporsmal": { "tekst": "Hva mente han?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Da han endelig begynte å skrive, rystet han hele samtiden med én eneste setning." },
+                { "si": "Mennesket er født fritt, men er overalt i lenker." },
+                { "si": "Hva mente han med det? Det skal vi finne ut nå." }
+            ]
+        },
+        {
+            "id": "natur",
+            "kapittel": "Født fri",
+            "visual": { "type": "RousseauDalen", "props": { "modus": "natur" } },
+            "replikker": [
+                { "si": "Rousseau trodde at mennesket er godt fra naturens side." },
+                { "si": "Vi blir født frie og likeverdige. Alle er like mye verdt." },
+                { "si": "Men han mente at kulturen har fordervet mennesket. Fordervet betyr at noe er gjort dårligere." }
+            ]
+        },
+        {
+            "id": "lenker",
+            "visual": { "type": "RousseauDalen", "props": { "modus": "lenker" } },
+            "replikker": [
+                { "si": "Ifølge Rousseau blir vi bundet, idet vi vokser opp i samfunnet, av regler, eiendom, penger og rang. Rang betyr hvem som står høyest." },
+                { "si": "Disse lenkene er ikke noe naturen har gitt oss. Vi har laget dem selv." },
+                { "si": "Filosofen John Locke så på samfunnet som en god avtale som beskytter oss." },
+                { "si": "Rousseau var mer kritisk. Han mente at samfunnet ofte gjør oss ufrie og misunnelige, fordi vi hele tiden måler oss mot hverandre." }
+            ]
+        },
+        {
+            "id": "to-syn",
+            "lyd": "stille",
+            "kapittel": "Naturtilstanden",
+            "visual": { "type": "RousseauToSyn" },
+            "replikker": [
+                { "si": "Mange filosofer prøvde å forestille seg hvordan mennesket levde før det fantes stater og lover. De kalte det naturtilstanden." },
+                { "si": "Thomas Hobbes mente at frykt og trangen til å overleve ville gjøre livet uten stat til alles krig mot alle." },
+                { "si": "Rousseau snudde dette på hodet. Han mente naturmennesket levde fredelig og fritt, men nesten helt for seg selv." },
+                { "si": "De var også uenige om hvem som bør ha makten. Hobbes ville ha en sterk hersker. Rousseau mente makten skulle ligge hos folket selv." }
+            ]
+        },
+        {
+            "id": "gjerdet",
+            "lyd": "vind",
+            "visual": { "type": "RousseauDalen", "props": { "modus": "gjerdet" } },
+            "replikker": [
+                { "si": "Når begynte problemene, ifølge Rousseau? Da noen satte opp et gjerde og sa: Dette er mitt." },
+                { "si": "Den første som gjorde det og fant folk enfoldige nok til å tro på ham, var den egentlige grunnleggeren av samfunnet. Enfoldig betyr godtroende." },
+                { "si": "Det skrev Rousseau i 1755." },
+                { "si": "Da oppstod eiendom. Og med eiendom kom ulikhet, grådighet og strid." }
+            ]
+        },
+        {
+            "id": "kontrakt",
+            "lyd": "stille",
+            "kapittel": "Samfunnskontrakten",
+            "visual": { "type": "RousseauViljer", "props": { "modus": "makten" } },
+            "replikker": [
+                { "si": "Men vi kan ikke vandre tilbake til skogen. Vi må leve sammen." },
+                { "si": "Rousseau stilte derfor et spørsmål: Hvordan kan vi leve sammen i et samfunn og likevel være frie?" },
+                { "si": "Svaret hans var en samfunnskontrakt. Folket går sammen og blir enige om å lage felles regler." },
+                { "si": "Og her er det avgjørende: Makten gis ikke til en konge, eller til en liten gruppe rike." },
+                { "si": "Makten ligger hos folket som helhet. Det kalles folkesuverenitet: All lovlig statsmakt kommer fra folket." }
+            ]
+        },
+        {
+            "id": "viljene",
+            "kapittel": "Allmennviljen",
+            "visual": { "type": "RousseauViljer", "props": { "modus": "summen" } },
+            "replikker": [
+                { "si": "Den viktigste, og vanskeligste, ideen til Rousseau er allmennviljen. Det betyr det som er best for fellesskapet som helhet." },
+                { "si": "Hver enkelt av oss vil jo ha mest mulig for oss selv. Det er den private viljen." },
+                { "si": "Hvis vi bare regner sammen all egoismen, får vi ikke noe godt samfunn." },
+                { "si": "Allmennviljen er noe annet. Det er det vi vil når vi tenker som innbyggere og spør: Hva tjener oss alle?" }
+            ]
+        },
+        {
+            "id": "klassen",
+            "visual": { "type": "RousseauKlassen" },
+            "replikker": [
+                { "si": "Tenk på klassen din. Hvis hver elev bare krever det de selv vil, krasjer ønskene med hverandre." },
+                { "si": "Da blir ingen enige. Det er summen av de private viljene." },
+                { "si": "Men hvis dere spør hva som er best for hele klassen, kan dere bli enige om en regel alle tjener på." },
+                { "si": "Det er allmennviljen. For Rousseau var den forskjellen selve hemmeligheten bak et rettferdig samfunn." }
+            ]
+        },
+        {
+            "id": "frihet",
+            "lyd": "vind",
+            "kapittel": "Fri under loven",
+            "visual": { "type": "RousseauDalen", "props": { "modus": "torget" } },
+            "replikker": [
+                { "si": "For Rousseau var dette nøkkelen til frihet." },
+                { "si": "Når du adlyder en lov som andre tvinger på deg, er du ufri." },
+                { "si": "Men når du adlyder en lov du selv har vært med på å lage, lyder du egentlig deg selv. Da er du fri." },
+                { "si": "Rousseau skrev også at den som ikke vil følge allmennviljen, kan tvinges til å være fri." },
+                { "si": "Den setningen har skapt strid helt fram til i dag. Farlige ledere har senere misbrukt tanken til å undertrykke folk i fellesskapets navn." }
+            ]
+        },
+        {
+            "id": "boker",
+            "lyd": "stille",
+            "kapittel": "Bøkene",
+            "visual": { "type": "RousseauBoker" },
+            "replikker": [
+                { "si": "Rousseau samlet tankene sine i noen få, men kraftfulle bøker." },
+                { "si": "I boka om ulikheten mellom mennesker, fra 1755, viste han hvordan eiendom og rikdom delte folk inn i fattige og rike." },
+                { "si": "I Samfunnskontrakten fra 1762 forklarte han hvordan et fritt folk kan styre seg selv." },
+                { "si": "Samme år kom Émile, om hvordan barn bør oppdras.", "uttale": "Samme år kom Emil, om hvordan barn bør oppdras." },
+                { "si": "Bøkene var så modige at myndighetene ble redde. Både Samfunnskontrakten og Émile ble fordømt i Genève.", "uttale": "Bøkene var så modige at myndighetene ble redde. Både Samfunnskontrakten og Emil ble fordømt i Genève." },
+                { "si": "Rousseau måtte flykte for å unngå å bli arrestert. Likevel ble bøkene lest over hele Europa." }
+            ]
+        },
+        {
+            "id": "arven",
+            "kapittel": "Arven",
+            "visual": { "type": "RousseauKart", "props": { "modus": "arven" } },
+            "replikker": [
+                { "si": "Rousseau døde i 1778. Bare elleve år senere brøt den franske revolusjonen ut." },
+                { "si": "Menneskerettighetserklæringen fra 1789 slo fast at all myndighet i samfunnet må komme fra folket." },
+                { "si": "Rousseau er en av opplysningstenkerne revolusjonen hentet ideene sine fra. Samfunnskontrakten ble senere kalt revolusjonens katekisme, en slags lærebok i det man skal tro." },
+                { "si": "Den samme tanken dukket opp i Norge. I 1814 ville Christian Frederik bli konge, fordi han mente han hadde arvet retten til det." },
+                { "si": "Men notabelmøtet på Eidsvoll avviste den tanken. En konge måtte velges." },
+                { "si": "Slik ble folkesuvereniteten en del av bakteppet for Grunnloven." }
+            ]
+        },
+        {
+            "id": "grunnmur",
+            "visual": { "type": "RousseauGrunnmur" },
+            "replikker": [
+                { "si": "Sammen med Montesquieu og hans lære om maktfordeling, altså at makten deles, ga Rousseau oss selve grunnmuren i det moderne demokratiet." },
+                { "si": "Tanken er at vi styrer oss selv." },
+                { "si": "På Rousseaus egen tid styrte konger med eneveldig makt. Det betyr at kongen hadde all makten selv, uten at noen kunne begrense ham. Da virket tanken om at folket er kilden til all makt, nesten utenkelig." },
+                { "si": "I dag er den så selvsagt at vi nesten glemmer hvor radikal den en gang var." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Rousseau: Født fri.", "fraBeat": 0 },
+                        { "tekst": "Men bundet av lenker vi har laget selv.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Ikke tilbake til skogen,", "fraBeat": 1 },
+                        { "tekst": "men lover vi gir oss selv i fellesskap.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "All lovlig statsmakt", "fraBeat": 2 },
+                        { "tekst": "kommer fra folket.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Mennesket er født fritt, mente Rousseau. Men lenkene i samfunnet har vi laget selv." },
+                { "si": "Svaret hans var ikke å gå tilbake til skogen. For ham var ekte frihet å følge lovene vi gir oss selv i fellesskap." },
+                { "si": "Og makten? Den skal komme fra folket, mente han. Det er tanken vi bygger demokratiet vårt på i dag." }
+            ]
+        }
+    ]
+}
