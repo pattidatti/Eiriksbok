@@ -1,0 +1,213 @@
+{
+    "id": "monoteismens-fodsel",
+    "tittel": "Hadde Gud en kone?",
+    "kilde": "/krle/religion/historiske-religioner/monoteismens-fodsel",
+    "bilde": "/images/historiske-religioner/monoteismens-fodsel-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-04", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "krukka",
+            "kapittel": "Funnet i ørkenen",
+            "lyd": "vind",
+            "visual": { "type": "MonoOrken", "props": { "modus": "krukka" } },
+            "replikker": [
+                { "si": "Det er rundt år 800 før vår tidsregning. Vi er på en liten rasteplass midt i Sinai-ørkenen." },
+                { "si": "Her står en stor krukke av leire. Noen begynner å skrive på den." },
+                { "si": "Stedet heter Kuntillet Ajrud. I 1978 blir funnet lagt fram for forskere." },
+                { "si": "Én setning får forskere over hele verden til å stusse." },
+                { "si": "Det står: Jeg velsigner deg ved Yahweh av Samaria og hans Asherah." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Hadde Gud en kone?",
+                    "undertittel": "Slik vokste troen på én Gud fram",
+                    "bilde": "/images/historiske-religioner/monoteismens-fodsel-hero.webp",
+                    "sporsmal": { "tekst": "Hvem var Asherah?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Yahweh er navnet på Gud i Det gamle testamentet." },
+                { "si": "Men hvem var Asherah? Og hvorfor står hun ved siden av Gud, nesten som en partner?" },
+                { "si": "Husk: Vi ser på hvordan troen har forandret seg. Om Gud finnes, må hver enkelt svare på selv." }
+            ]
+        },
+        {
+            "id": "kropp",
+            "kapittel": "Gud hadde en kropp",
+            "visual": { "type": "MonoGud", "props": { "modus": "kropp" } },
+            "replikker": [
+                { "si": "Francesca Stavrakopoulou er forsker i England. I en bok fra 2021 leser hun de eldste tekstene om Gud helt bokstavelig." },
+                { "si": "Der har Gud en kropp. Han går rundt i Edens hage i den kjølige kveldsbrisen." },
+                { "si": "Han spiser med Abraham under et tre. Han snakker med Moses ansikt til ansikt, som en venn." },
+                { "si": "En gang får Moses se ryggen hans, men ikke ansiktet. Det ville vært for sterkt." },
+                { "si": "Profeten Jesaja ser Gud sitte på en høy trone. Bare kanten av kappa hans fyller hele tempelet." }
+            ]
+        },
+        {
+            "id": "usynlig",
+            "visual": { "type": "MonoGud", "props": { "modus": "usynlig" } },
+            "replikker": [
+                { "si": "Stavrakopoulou mener at denne Guden med kropp var den opprinnelige, altså den første." },
+                { "si": "Tanken om Gud som en usynlig kraft uten kropp kom mye senere, mener hun. Blant annet gresk filosofi formet den." },
+                { "si": "Hvis hun har rett, har gudsbildet forandret seg, slik alt annet mennesker tror på." }
+            ]
+        },
+        {
+            "id": "funnene",
+            "kapittel": "Yahweh og hans Asherah",
+            "lyd": "stille",
+            "visual": { "type": "MonoKart", "props": { "modus": "funn" } },
+            "replikker": [
+                { "si": "Tilbake til gudinnen. Asherah var en mor- og fruktbarhetsgudinne." },
+                { "si": "Folk langs hele østkysten av Middelhavet dyrket henne i flere tusen år." },
+                { "si": "Krukka fra Kuntillet Ajrud er ikke det eneste funnet." },
+                { "si": "Ved Khirbet el-Qom fant arkeologer en lignende tekst i et gravområde. Også der: Yahweh og hans Asherah." },
+                { "si": "To funn, to steder, samme budskap. Når kilder som ikke kjenner hverandre sier det samme, stoler forskere mer på dem." },
+                { "si": "Stadig flere forskere mener nå at Asherah kan ha blitt sett på som Yahwehs kone i kongetiden." }
+            ]
+        },
+        {
+            "id": "tempelet",
+            "lyd": "rom",
+            "visual": { "type": "MonoOrken", "props": { "modus": "tempel" } },
+            "replikker": [
+                { "si": "Ifølge Kongebøkene i Bibelen sto det en Asherah-pæl inne i Yahwehs tempel i Jerusalem. Det var en hellig trestolpe." },
+                { "si": "Kvinner vevde stoff til henne der." },
+                { "si": "Asherah var altså ikke gjemt bort. Hun sto midt i det helligste rommet." },
+                { "si": "Arkeologer har også funnet mange små leirfigurer av en kvinne i vanlige hjem i Juda." },
+                { "si": "Gudinnen var like mye hjemme hos folk flest som i tempelet." }
+            ]
+        },
+        {
+            "id": "bekjempet",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Asherah blir bekjempet",
+                    "undertittel": "Ordet «asherah» i Bibelen",
+                    "tall": [{ "verdi": 40, "etikett": "ganger nevnt, nesten alltid som noe galt", "fraBeat": 1, "tone": "rod" }],
+                    "sporsmal": { "tekst": "Hvorfor kjempe så hardt mot henne?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Men så skjedde noe. Over tid ble Asherah renset ut av troen." },
+                { "si": "Ordet asherah står rundt 40 ganger i Bibelen. Nesten hver gang står det som noe galt." },
+                { "si": "Statuer skulle hogges ned, og de hellige trestolpene skulle brennes." },
+                { "si": "Men ingen forbyr noe som ingen bryr seg om. At hun ble bekjempet så hardt, viser at hun en gang var viktig." }
+            ]
+        },
+        {
+            "id": "el",
+            "kapittel": "El, den eldste guden",
+            "visual": { "type": "MonoSlekt", "props": { "modus": "el" } },
+            "replikker": [
+                { "si": "Hvorfor kunne en gudinne stå ved Yahwehs side? Svaret begynner med en annen gud: El." },
+                { "si": "El var den øverste guden hos kanaaneerne, folkene som bodde i området før og samtidig med israelittene." },
+                { "si": "Han skapte de andre gudene, og gudinnen Asherah var kona hans." },
+                { "si": "El er et gammelt ord for gud i språkene i området. Du finner det i Elohim, et navn på Gud i Bibelen, og i navnet Israel." },
+                { "si": "Mange forskere mener at Yahweh og El smeltet sammen over tid, og at Yahweh overtok rollen som den høyeste guden." },
+                { "si": "Kanskje arvet han også Asherah. Det ville forklare hvorfor hun står ved hans side på krukker og i graver." }
+            ]
+        },
+        {
+            "id": "josjia",
+            "lyd": "ild",
+            "visual": { "type": "MonoOrken", "props": { "modus": "renselse" } },
+            "replikker": [
+                { "si": "Rundt år 622 før vår tidsregning ryddet kong Josjia kraftig opp i religionen." },
+                { "si": "Han ville at folk bare skulle dyrke Yahweh." },
+                { "si": "Asherah-pælen ble tatt ut av tempelet og brent." },
+                { "si": "Mange guder skulle bli til én." }
+            ]
+        },
+        {
+            "id": "akhenaten",
+            "kapittel": "Verdens første monoteist?",
+            "lyd": "stille",
+            "visual": { "type": "MonoKart", "props": { "modus": "egypt" } },
+            "replikker": [
+                { "si": "Men hvor begynte egentlig troen på én gud? En kandidat finnes i Egypt." },
+                { "si": "Faraoen Akhenaten styrte fra rundt 1352 til 1336 før vår tidsregning." },
+                { "si": "Han løftet solskiven Aten opp som den eneste tillatte guden i landet. Han bygde også en ny hovedstad til ham, Akhetaten." },
+                { "si": "Aten ble ikke vist som menneske eller dyr. Han ble vist som en solskive med stråler som endte i små hender." },
+                { "si": "Derfor kaller noen Akhenaten verdens første monoteist. Men forskere i dag peker på at han også lånte trekk fra andre egyptiske guder." }
+            ]
+        },
+        {
+            "id": "freud",
+            "visual": { "type": "MonoTrapp", "props": { "modus": "tidslinje" } },
+            "replikker": [
+                { "si": "Alt hvilte på faraoen alene, og han tvang troen ned over folket." },
+                { "si": "Da han døde, overlevde ikke religionen hans. Egypterne gikk raskt tilbake til de gamle gudene." },
+                { "si": "Sigmund Freud, mannen bak psykoanalysen, hadde en dristig idé i 1939. Psykoanalyse er en behandling der pasienten snakker om det som ligger skjult i tankene." },
+                { "si": "Freud foreslo at Moses var en egyptisk adelsmann, som førte en eldre egyptisk tro på én gud videre til israelittene." },
+                { "si": "Men Freud var ingen historiker, og bibelforskere i dag regner ideen hans som gjetting." },
+                { "si": "De fleste forskere tror heller ikke at troen bare ble kopiert fra Akhenaten. Det gamle Israel regnes fra rundt 1200 før vår tidsregning, over hundre år senere, i et annet land." }
+            ]
+        },
+        {
+            "id": "trinnene",
+            "kapittel": "En lang vei",
+            "visual": { "type": "MonoTrapp", "props": { "modus": "trapp" } },
+            "replikker": [
+                { "si": "Det finnes også spor i Bibelen selv. Etter at Moses og folket har krysset havet, synger de: Herre, hvem er som du blant gudene?" },
+                { "si": "Legg merke til ordet gudene. Sangen tar for gitt at det finnes andre guder. Yahweh er bare den største av dem." },
+                { "si": "Å tro at andre guder finnes, men bare dyrke én selv, kalles henoteisme." },
+                { "si": "Mange forskere mener dette var et viktig mellomtrinn på veien mot ren monoteisme, troen på én eneste Gud." },
+                { "si": "Forskerne er i dag stort sett enige: Veien kan ha tatt lang tid, med konflikter og tilbakeslag." }
+            ]
+        },
+        {
+            "id": "babylon",
+            "lyd": "vind",
+            "visual": { "type": "MonoKart", "props": { "modus": "babylon" } },
+            "replikker": [
+                { "si": "I 586 før vår tidsregning ble israelittene ført i fangenskap til Babylon." },
+                { "si": "Langt hjemmefra måtte de tenke nytt om Gud. Slike kriser formet troen." },
+                { "si": "Akhenatens enegud ble tvunget ned ovenfra, og overlevde ikke ham." },
+                { "si": "Troen på Yahweh ble bygd nedenfra, og holdt ut fordi den hadde slått dype røtter." }
+            ]
+        },
+        {
+            "id": "arv",
+            "lyd": "stille",
+            "visual": { "type": "MonoSlekt", "props": { "modus": "arv" } },
+            "replikker": [
+                { "si": "I det gamle Midtøsten tok guder ofte over navn og egenskaper fra andre guder. Forskere kaller det synkretisme." },
+                { "si": "Babylonsk fortellerkunst, egyptiske ideer, kanaaneisk religion og senere gresk filosofi satte alle spor i Bibelen." },
+                { "si": "Fortellingen om Noah og flommen ligner fortellinger fra Mesopotamia og Hellas. De påvirket hverandre." },
+                { "si": "Tanken er ikke at noen jukset. Religion blir, som språk og musikk, til i samtale med verden rundt." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "kapittel": "Hva betyr dette?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Forskning kan vise hvordan troen har forandret seg.", "fraBeat": 0 },
+                        { "tekst": "Den kan ikke svare på om Gud finnes.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "For en troende: en vakker historie om å forstå noe større.", "fraBeat": 2 },
+                        { "tekst": "For en som ikke tror: en historie om hvordan ideer blir til.", "fraBeat": 2 },
+                        { "tekst": "Bak ordet Gud ligger en lang historie.", "fraBeat": 3 },
+                        { "tekst": "Der sto en gang en gudinne ved hans side.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Arkeologi og kildekritikk kan vise hvordan mennesker har trodd, og hvordan troen har forandret seg." },
+                { "si": "Men de kan ikke svare på om Gud finnes. Det spørsmålet må hver enkelt tenke gjennom selv." },
+                { "si": "For en troende kan det være vakkert at gudsbildet har en historie. For andre er det en fortelling om hvordan ideer blir til." },
+                { "si": "Uansett hva du mener: Bak ordet Gud ligger en lang historie. En historie der det en gang sto en gudinne ved hans side." }
+            ]
+        }
+    ]
+}
