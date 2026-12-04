@@ -1,0 +1,223 @@
+{
+    "id": "fosen-saken",
+    "tittel": "Fosen-saken: Når grønn energi møter urfolksrett",
+    "kilde": "/samfunnskunnskap/urfolk/fosen-saken",
+    "bilde": "/images/urfolk/fosen-saken-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-04", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "resepsjonen",
+            "lyd": "rom",
+            "kapittel": "Februar 2023",
+            "visual": { "type": "FosenAksjonen", "props": { "modus": "resepsjon" } },
+            "replikker": [
+                { "si": "Det er februar 2023. En gjeng unge samer går inn i resepsjonen til Olje- og energidepartementet i Oslo." },
+                { "si": "De setter seg ned. De har ikke tenkt å gå." },
+                { "si": "Det har gått 500 dager siden Høyesterett sa at vindkraftverkene på Fosen bryter menneskerettighetene til reindriftssamene der." },
+                { "si": "Likevel snurrer de 151 turbinene som før." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "FOSEN-SAKEN",
+                    "undertittel": "Når grønn energi møter urfolksrett",
+                    "bilde": "/images/urfolk/fosen-saken-hero.webp",
+                    "sporsmal": { "tekst": "Grønn strøm eller samisk kultur?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er Fosen-saken." },
+                { "si": "Hvordan kan en dom fra landets høyeste domstol bli stående uten at noe skjer?" },
+                { "si": "Og hva gjør vi når to gode ting kolliderer? Grønn strøm som kutter klimagasser, og et folks rett til å holde kulturen sin i live." }
+            ]
+        },
+        {
+            "id": "fosen",
+            "lyd": "stille",
+            "kapittel": "Vinterbeitet",
+            "visual": { "type": "FosenKart" },
+            "replikker": [
+                { "si": "Fosen er en halvøy i Trøndelag." },
+                { "si": "Her driver to sørsamiske familiegrupper med reindrift. De heter Sør-Fosen sijte og Nord-Fosen siida." },
+                { "si": "En sijte eller siida er en gruppe reineiere som bruker de samme beitene sammen. Sijte er sørsamisk, og siida er nordsamisk." }
+            ]
+        },
+        {
+            "id": "fjellet",
+            "lyd": "vind",
+            "visual": { "type": "FosenFjellet", "props": { "modus": "bygging" } },
+            "replikker": [
+                { "si": "Reinen flytter mellom ulike beiter gjennom året. Vinterbeitet er der dyrene finner mat om vinteren." },
+                { "si": "I 2010 ga Norges vassdrags- og energidirektorat, NVE, tillatelse til å bygge to store vindkraftverk her. Roan og Storheia." },
+                { "si": "En slik tillatelse fra staten kalles en konsesjon." },
+                { "si": "Roan kom i drift i 2019 med 71 turbiner. Det var da landets største vindkraftverk." },
+                { "si": "Storheia fulgte i 2020 med 80 turbiner. Begge ble bygd på fjell som reinen brukte som vinterbeite." }
+            ]
+        },
+        {
+            "id": "fosen-vind",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 277, "farget": 0, "restFarge": "#94a3b8", "tittel": "Fosen Vind: 277 turbiner i seks vindparker", "restEtikett": "turbiner", "visTall": false },
+                        { "fraBeat": 1, "total": 277, "farget": 151, "farge": "#0f766e", "restFarge": "#cbd5e1", "tittel": "151 av dem står på Roan og Storheia", "fargeEtikett": "Roan og Storheia", "restEtikett": "de fire andre parkene", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Roan og Storheia er en del av et enda større prosjekt. Selskapet Fosen Vind bygde seks vindparker i Trøndelag, med 277 turbiner til sammen." },
+                { "si": "151 av dem står på Roan og Storheia. Prosjektet kostet rundt 11 milliarder kroner, og var det største vindkraftanlegget på land i Europa da det ble bygd." }
+            ]
+        },
+        {
+            "id": "erstatning",
+            "kapittel": "Saken går helt til topps",
+            "visual": { "type": "FosenRetten", "props": { "modus": "veien" } },
+            "replikker": [
+                { "si": "Reineierne mente turbinene tok fra dem beitet de trengte." },
+                { "si": "Først handlet striden mest om erstatning, altså hvor mye penger reineierne skulle få for det de tapte." },
+                { "si": "Men reineierne mente at penger ikke var nok. Uten vinterbeite kan de ikke drive reindrift i det hele tatt." },
+                { "si": "Saken gikk videre, helt til Høyesterett." }
+            ]
+        },
+        {
+            "id": "dommen",
+            "lyd": "rom",
+            "visual": { "type": "FosenRetten", "props": { "modus": "dommere" } },
+            "replikker": [
+                { "si": "Den 11. oktober 2021 kom dommen.", "uttale": "Den ellevte oktober 2021 kom dommen." },
+                { "si": "Høyesterett behandlet saken i storkammer. Det vil si med elleve dommere, fordi saken var ekstra viktig." },
+                { "si": "Alle elleve var enige." },
+                { "si": "Konsesjonen til Roan og Storheia var ugyldig, altså ikke gyldig etter loven." }
+            ]
+        },
+        {
+            "id": "artikkel-27",
+            "lyd": "vind",
+            "visual": { "type": "FosenFjellet", "props": { "modus": "kultur" } },
+            "replikker": [
+                { "si": "Retten bygde på artikkel 27 i en FN-konvensjon om sivile og politiske rettigheter." },
+                { "si": "Den sier at minoriteter har rett til å utøve sin egen kultur, sammen med andre i gruppen sin." },
+                { "si": "Reindrift er en del av samisk kultur, og er vernet av denne regelen." },
+                { "si": "Høyesterett sa at det er et brudd når et inngrep får vesentlige negative konsekvenser, altså store skader, for muligheten til å utøve kulturen. På Fosen var grensen passert." }
+            ]
+        },
+        {
+            "id": "vekta",
+            "lyd": "stille",
+            "kapittel": "Grønn strøm mot samisk kultur?",
+            "visual": { "type": "FosenRetten", "props": { "modus": "vekt" } },
+            "replikker": [
+                { "si": "Mange beskrev Fosen-saken som klima mot reindrift." },
+                { "si": "På den ene siden: vindkraft gir strøm uten klimagasser. Vindparkene til Fosen Vind kan gi strøm til rundt 170 000 husstander." },
+                { "si": "På den andre siden: fjellene der turbinene står, var vinterbeite for reinen." },
+                { "si": "Høyesterett var enig med utbyggeren i at det grønne skiftet og mer fornybar energi er viktig." },
+                { "si": "Likevel vant ikke det argumentet. Det har to grunner." }
+            ]
+        },
+        {
+            "id": "gjerdet",
+            "visual": { "type": "FosenRetten", "props": { "modus": "gjerde" } },
+            "replikker": [
+                { "si": "Den første grunnen: Retten skrev at det i utgangspunktet ikke er rom for å veie kulturretten mot andre hensyn i samfunnet." },
+                { "si": "Tenk på det som et gjerde, ikke en vekt. Er skaden på kulturen stor nok, er det et brudd, uansett hvor mye godt som ligger på den andre siden." },
+                { "si": "Den andre grunnen: Retten mente at andre måter å bygge ut på kunne gitt grønn strøm, og vært mindre skadelige for reindriften." },
+                { "si": "Derfor var det, ifølge Høyesterett, ikke egentlig en kollisjon mellom miljøhensyn og reineiernes rett til kultur." }
+            ]
+        },
+        {
+            "id": "dagene",
+            "kapittel": "500 dager uten svar",
+            "visual": { "type": "FosenAksjonen", "props": { "modus": "dager" } },
+            "replikker": [
+                { "si": "Dommen sa at konsesjonen var ugyldig. Men den sa ikke hva som skulle skje med turbinene." },
+                { "si": "Skulle de rives? Skulle de stå? Det var opp til staten å finne ut av." },
+                { "si": "Departementet ville undersøke saken mer før det bestemte noe." },
+                { "si": "I 2022 sa Norges institusjon for menneskerettigheter, et statlig organ som passer på menneskerettighetene, at bruddet fortsatte, og at staten hadde plikt til å rette det opp." },
+                { "si": "Turbinene gikk hele tiden." }
+            ]
+        },
+        {
+            "id": "aksjonen",
+            "visual": { "type": "FosenAksjonen", "props": { "modus": "blokade" } },
+            "replikker": [
+                { "si": "Den 23. februar 2023 startet Fosen-aksjonen i resepsjonen.", "uttale": "Den tjuetredje februar 2023 startet Fosen-aksjonen i resepsjonen." },
+                { "si": "Fem dager senere stengte over 100 aktivister inngangene til fem departementer." },
+                { "si": "Aksjonen spredte seg, og til slutt var ti departementer blokkert." },
+                { "si": "Det er et eksempel på sivil ulydighet: å bryte regler med vilje og helt åpent, for å protestere mot noe man mener er urett." }
+            ]
+        },
+        {
+            "id": "unnskyldning",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Unnskyldning",
+                    "undertittel": "2. mars 2023: to statsråder ber om unnskyldning",
+                    "tall": [{ "verdi": 2000, "etikett": "mennesker foran Stortinget dagen etter", "fraBeat": 2, "prefiks": "opptil" }]
+                }
+            },
+            "replikker": [
+                { "si": "Aksjonen virket. Den 2. mars 2023 møtte to statsråder reindriftssamene og ba om unnskyldning på vegne av regjeringen.", "uttale": "Aksjonen virket. Den andre mars 2023 møtte to statsråder reindriftssamene og ba om unnskyldning på vegne av regjeringen." },
+                { "si": "Statsminister Jonas Gahr Støre møtte aktivistene samme dag." },
+                { "si": "Dagen etter samlet opptil 2 000 mennesker seg foran Stortinget. Klimabevegelsen sto også på samenes side." }
+            ]
+        },
+        {
+            "id": "avtalene",
+            "lyd": "vind",
+            "kapittel": "Avtalene",
+            "visual": { "type": "FosenFjellet", "props": { "modus": "avtale" } },
+            "replikker": [
+                { "si": "Våren 2023 startet en mekling. En mekler er en nøytral person som hjelper partene med å finne en løsning de begge kan godta." },
+                { "si": "I desember 2023 ble Sør-Fosen sijte enig med Fosen Vind. I mars 2024 kom Nord-Fosen siida til enighet med Roan Vind." },
+                { "si": "Ingen turbiner skal rives. Reindriften skal i stedet få et nytt vinterbeite utenfor Fosen, som staten skal skaffe." },
+                { "si": "Roan Vind skal betale Nord-Fosen siida minst 175 millioner kroner over 25 år." },
+                { "si": "Når konsesjonen går ut i 2043, får siidaen vetorett. Det betyr at den kan si nei til at vindkraftverket fortsetter." }
+            ]
+        },
+        {
+            "id": "venter",
+            "lyd": "stille",
+            "kapittel": "Hvor står saken nå?",
+            "visual": { "type": "FosenAksjonen", "props": { "modus": "tid" } },
+            "replikker": [
+                { "si": "Folk var uenige om dette var nok. Sametingspresident Silje Karine Muotka mente at menneskerettsbruddet var stoppet." },
+                { "si": "Reindriftssamene på Nord-Fosen mente at dommen fortsatt ikke var respektert godt nok." },
+                { "si": "Regjeringen har valgt å gå videre med et område som heter Håmmålsfjellet-Sålekinna. Ifølge regjeringen må det nye beitet være klart til bruk innen desember 2028." },
+                { "si": "Det kan altså gå over sju år fra dommen i 2021 til reinen får erstatning for beitet den mistet. Hele den tiden står turbinene på fjellet." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "I en rettsstat må også staten", "fraBeat": 0 },
+                        { "tekst": "følge det domstolene sier.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Dommen ble ikke ignorert.", "fraBeat": 1 },
+                        { "tekst": "Men løsningen tok lang tid.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Det grønne skiftet må respektere", "fraBeat": 2 },
+                        { "tekst": "menneskerettighetene.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Klimatiltak og urfolksrett", "fraBeat": 3 },
+                        { "tekst": "må finne plass ved siden av hverandre.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Fosen-saken viser noe viktig om rettsstaten. I en rettsstat må også staten følge det domstolene sier." },
+                { "si": "Dommen ble ikke ignorert. Men det tok lang tid, store protester og en unnskyldning fra regjeringen før det kom en løsning." },
+                { "si": "Saken viser også at det grønne skiftet må skje på en måte som respekterer menneskerettighetene." },
+                { "si": "Klimatiltak og urfolksrett må finne plass ved siden av hverandre." }
+            ]
+        }
+    ]
+}
