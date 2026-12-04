@@ -1,5 +1,5 @@
 {
-  "buildId": 68186151518600,
+  "buildId": 120005089131346,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -5008,6 +5008,9 @@
     "utforsk": [
       "content/samfunnskunnskap/styringsformer/utforsk.json"
     ],
+    "fosen-saken": [
+      "content/samfunnskunnskap/urfolk/fosen-saken.json"
+    ],
     "hva-er-et-urfolk": [
       "content/samfunnskunnskap/urfolk/hva-er-et-urfolk.json"
     ],
@@ -6732,6 +6735,7 @@
     "samfunnskunnskap/styringsformer/teokrati-teknokrati": "content/samfunnskunnskap/styringsformer/teokrati-teknokrati.json",
     "samfunnskunnskap/styringsformer/uten-hersker": "content/samfunnskunnskap/styringsformer/uten-hersker.json",
     "samfunnskunnskap/styringsformer/utforsk": "content/samfunnskunnskap/styringsformer/utforsk.json",
+    "samfunnskunnskap/urfolk/fosen-saken": "content/samfunnskunnskap/urfolk/fosen-saken.json",
     "samfunnskunnskap/urfolk/hva-er-et-urfolk": "content/samfunnskunnskap/urfolk/hva-er-et-urfolk.json",
     "samfunnskunnskap/urfolk/sametinget": "content/samfunnskunnskap/urfolk/sametinget.json",
     "samfunnskunnskap/velferd/den-nordiske-modellen": "content/samfunnskunnskap/velferd/den-nordiske-modellen.json",
