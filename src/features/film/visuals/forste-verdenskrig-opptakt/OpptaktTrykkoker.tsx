@@ -236,17 +236,15 @@ function Smell({ beat }: { beat: number }) {
                         Hjemme før jul?
                     </text>
                     {beat >= 2 && (
-                        <motion.line
-                            x1={920}
-                            y1={312}
-                            x2={1440}
-                            y2={312}
-                            stroke="#dc2626"
-                            strokeWidth={10}
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ duration: 0.6 }}
-                        />
+                        <motion.g
+                            initial={{ opacity: 0, scale: 0.4 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.5 }}
+                            style={{ transformOrigin: '1500px 150px' }}
+                        >
+                            <circle cx={1500} cy={150} r={52} fill="#dc2626" stroke="#ffffff" strokeWidth={8} />
+                            <path d="M 1478 128 L 1522 172 M 1522 128 L 1478 172" stroke="#ffffff" strokeWidth={12} strokeLinecap="round" />
+                        </motion.g>
                     )}
                     <text x={1180} y={410} textAnchor="middle" fontSize={34} fontWeight={700} fill="#64748b">
                         Det trodde soldatene
