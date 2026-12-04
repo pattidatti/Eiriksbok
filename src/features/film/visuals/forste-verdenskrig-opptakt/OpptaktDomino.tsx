@@ -155,13 +155,6 @@ function kameraFor(modus: Modus, beat: number): { pos: THREE.Vector3; se: THREE.
     return { pos: v(fokus - 6, 6, 13), se: v(fokus, 1.6, 0) };
 }
 
-/** Merkene på vippa står i høyder etter plassen, så naboene ikke kolliderer i perspektivet. */
-function radAllianser(x: number) {
-    if (Math.abs(Math.abs(x) - 6.2) < 0.1) return 1;
-    if (x > 8) return 2;
-    return 0;
-}
-
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 interface Merke {
@@ -323,9 +316,45 @@ function Scene({
     );
 }
 
+/**
+ * Løfter merkene så ingen to bokser overlapper på skjermen. Hvert merke prøver høyder
+ * nedenfra og opp og tar den første som er ledig, regnet i ekte skjermrektangler.
+ */
+function plasserMerker(merker: Merke[], modus: Modus, beat: number, tittel: string | null) {
+    const plassert: { v: number; h: number; o: number; u: number }[] = [];
+    const ut: { m: Merke; loft: number; dato: string | null }[] = [];
+    const tittelHoyre = 30 + (tittel?.length ?? 0) * 15 + 60;
+    [...merker]
+        .sort((a, b) => b.y - a.y)
+        .forEach((m) => {
+            const dato =
+                modus === 'kjede' && VELTER[m.id] && VELTER[m.id].beat <= beat ? VELTER[m.id].dato : null;
+            const italia = modus === 'allianser' && m.id === 'italia' && beat >= 2;
+            const bredde = Math.max(m.tekst.length * 11.5 + 24, dato ? dato.length * 11.5 + 16 : 0, italia ? 190 : 0);
+            const hoyde = 34 + (dato ? 30 : 0) + (italia ? 26 : 0);
+            const v = m.x - bredde / 2;
+            const h = m.x + bredde / 2;
+            const steg = hoyde / 2 + 4;
+            for (const faktor of [0, 1, 2, 3, 4, 5, 6, -1, -2, -3]) {
+                const loft = faktor * steg;
+                const u = m.y - loft;
+                const o = u - hoyde;
+                // Aldri oppå tittelen øverst til venstre, og aldri ut av bildet.
+                if (v < tittelHoyre && o < 110) continue;
+                if (o < 10) continue;
+                const kolliderer = plassert.some((p) => v < p.h + 8 && h > p.v - 8 && o < p.u + 6 && u > p.o - 6);
+                if (kolliderer) continue;
+                plassert.push({ v, h, o, u });
+                ut.push({ m, loft, dato });
+                return;
+            }
+        });
+    return ut;
+}
+
 const TITLER: Record<Modus, (string | null)[]> = {
     allianser: ['Hvem holder med hvem?', 'Trippelententen', 'Trippelalliansen', 'Maktbalanse', 'Én faller, de andre følger'],
-    juli: ['Juli 1914', '5. juli: Tyskland lover støtte', '5. juli: blankofullmakt', '23. juli: ultimatum', 'Harde krav', 'Ikke alle krav', '28. juli: krig mot Serbia'],
+    juli: ['Juli 1914', 'Trenger ryggdekning', '5. juli: blankofullmakt', '23. juli: ultimatum', 'Harde krav', 'Ikke alle krav', '28. juli: krig mot Serbia'],
     kjede: ['Løfter og krigsplaner', 'Russland mobiliserer', '1. august', '3. august', 'Schlieffen-planen', '4. august', 'Under en uke'],
 };
 
@@ -361,45 +390,31 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
             >
                 <Scene modus={modus} beat={beat} playing={playing} setMerker={setMerker} />
             </Canvas>
-            {merker
-                .filter((m) => m.synlig && vis(m.id) && m.x > 90 && m.x < bredde - 90)
-                .map((m) => {
-                    const rekkeIndeks = REKKE.indexOf(m.id);
-                    const brikke = BRIKKER.find((b) => b.id === m.id)!;
-                    const rad =
-                        modus === 'allianser'
-                            ? radAllianser(mal(modus, beat, brikke).x)
-                            : rekkeIndeks % 2;
-                    // Aldri oppå tittelen øverst til venstre: senk merket, eller dropp det.
-                    const iTittel = (y: number) => m.x - 70 < 30 + (tittel?.length ?? 0) * 15 + 60 && y < 150;
-                    let loft = rad * (modus === 'allianser' ? 52 : 58);
-                    if (iTittel(m.y - loft)) loft = 0;
-                    if (iTittel(m.y)) return null;
-                    const dato =
-                        modus === 'kjede' && VELTER[m.id] && VELTER[m.id].beat <= beat
-                            ? VELTER[m.id].dato
-                            : null;
-                    return (
-                        <div
-                            key={m.id}
-                            className="absolute -translate-x-1/2 -translate-y-full text-center pointer-events-none"
-                            style={{ left: m.x, top: m.y - loft, transition: 'left 0.2s, top 0.2s' }}
-                        >
-                            {dato && (
-                                <div className="text-lg font-black text-slate-900 whitespace-nowrap mb-0.5 px-1.5 rounded bg-white/85">{dato}</div>
-                            )}
-                            <div
-                                className="px-2.5 py-0.5 rounded-lg text-white font-black text-lg whitespace-nowrap shadow-md"
-                                style={{ background: m.farge === GRA ? '#64748b' : m.farge === NOYTRAL ? '#78716c' : m.farge }}
-                            >
-                                {m.tekst}
-                            </div>
-                            {modus === 'allianser' && m.id === 'italia' && beat >= 2 && (
-                                <div className="text-base font-black text-slate-900 whitespace-nowrap mt-0.5">byttet side i 1915</div>
-                            )}
-                        </div>
-                    );
-                })}
+            {plasserMerker(
+                merker.filter((m) => m.synlig && vis(m.id) && m.x > 90 && m.x < bredde - 90),
+                modus,
+                beat,
+                tittel
+            ).map(({ m, loft, dato }) => (
+                <div
+                    key={m.id}
+                    className="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center text-center pointer-events-none"
+                    style={{ left: m.x, top: m.y - loft, transition: 'left 0.2s, top 0.2s' }}
+                >
+                    {dato && (
+                        <div className="text-lg font-black text-slate-900 whitespace-nowrap mb-0.5 px-1.5 rounded bg-white/85">{dato}</div>
+                    )}
+                    <div
+                        className="px-2.5 py-0.5 rounded-lg text-white font-black text-lg whitespace-nowrap shadow-md"
+                        style={{ background: m.farge === GRA ? '#64748b' : m.farge === NOYTRAL ? '#78716c' : m.farge }}
+                    >
+                        {m.tekst}
+                    </div>
+                    {modus === 'allianser' && m.id === 'italia' && beat >= 2 && (
+                        <div className="text-base font-black text-slate-900 whitespace-nowrap mt-0.5 px-1.5 rounded bg-white/90">byttet side i 1915</div>
+                    )}
+                </div>
+            ))}
             <AnimatePresence mode="wait">
                 {tittel && (
                     <motion.div
@@ -425,11 +440,11 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
                         style={{ right: '4%', bottom: '8%', width: 320 }}
                     >
                         <div className="font-black text-2xl">ULTIMATUM</div>
-                        <div className="text-lg font-semibold mt-1">Gjør dette, ellers blir det krig.</div>
+                        <div className="text-lg font-semibold mt-1">Et siste krav som må godtas</div>
                         <div className="text-lg font-semibold mt-2 text-amber-950">Fra Østerrike-Ungarn til Serbia</div>
                     </motion.div>
                 )}
-                {modus === 'juli' && (beat === 1 || beat === 2) && (
+                {modus === 'juli' && beat === 2 && (
                     <motion.div
                         key="lofte"
                         initial={{ opacity: 0, y: 20 }}

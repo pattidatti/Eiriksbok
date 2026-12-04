@@ -290,7 +290,7 @@ export function OpptaktKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                 className="absolute text-sm font-semibold text-slate-700 rounded-lg bg-white/85 px-2 py-0.5"
                 style={{ bottom: '2%', right: '2%' }}
             >
-                Omtrentlig: kartet viser dagens grenser
+                Skisse: dagens grenser, ikke grensene i 1914
             </div>
         </div>
     );
@@ -495,8 +495,8 @@ function Balkan({ beat, p }: { beat: number; p: P }) {
             )}
             {beat === 2 && (
                 <>
-                    <Pil fra={p([16.4, 47.6])} til={p([19.5, 43.6])} farge="#7f1d1d" marker="ok-pil" />
-                    <Pil fra={p([33, 47.8])} til={p([24.5, 43.3])} farge="#1e3a8a" marker="ok-pil-bla" />
+                    <Pil fra={p([18.4, 46.2])} til={p([19.5, 43.6])} farge="#7f1d1d" marker="ok-pil" />
+                    <Pil fra={p([30.2, 45.4])} til={p([24.5, 43.3])} farge="#1e3a8a" marker="ok-pil-bla" />
                     <Inn forsinkelse={0.6}>
                         <Merke x={p([17.6, 46.9])[0]} y={p([17.6, 46.9])[1]} tekst="ØSTERRIKE-UNGARN" storrelse={32} farge="#7f1d1d" />
                         <Merke x={p([31.5, 46.4])[0]} y={p([31.5, 46.4])[1]} tekst="RUSSLAND" storrelse={34} farge="#1e3a8a" />
@@ -618,7 +618,7 @@ function Gatene({ beat }: { beat: number }) {
                         Skisse, ikke et nøyaktig kart
                     </text>
                 )}
-                {/* Bomba: bommet */}
+                {/* Bombeangrepet mislyktes */}
                 {beat >= 2 && beat < 4 && (
                     <motion.g initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8, duration: 0.5 }} style={{ transformOrigin: '300px 470px', transformBox: 'view-box' }}>
                         <path
@@ -627,9 +627,9 @@ function Gatene({ beat }: { beat: number }) {
                             stroke="#9a3412"
                             strokeWidth={4}
                         />
-                        <rect x={110} y={535} width={380} height={62} rx={14} fill="#9a3412" />
+                        <rect x={70} y={535} width={460} height={62} rx={14} fill="#9a3412" />
                         <text x={300} y={579} textAnchor="middle" fontSize={40} fontWeight={900} fill="#ffffff">
-                            Bombe: bommet
+                            Angrepet mislyktes
                         </text>
                     </motion.g>
                 )}

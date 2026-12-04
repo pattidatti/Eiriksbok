@@ -5,7 +5,7 @@
     "bilde": "/images/historie/forste-verdenskrig/opptakt_hero.webp",
     "utenforArtikkel": [],
     "vurdering": {
-        "dato": "2026-10-27",
+        "dato": "2026-12-04",
         "viser": 4,
         "lesbart": 3,
         "variasjon": 4,
@@ -121,7 +121,7 @@
                     "si": "Tre av de største stormaktene konkurrerte: Storbritannia, Frankrike og Tyskland. En stormakt er et land med mye makt."
                 },
                 {
-                    "si": "De hadde delt nesten hele Afrika og store deler av Asia mellom seg. Jakten på kolonier skapte gnisninger."
+                    "si": "Stormaktene hadde delt nesten hele Afrika og store deler av Asia mellom seg. Jakten på kolonier skapte gnisninger."
                 },
                 {
                     "si": "Tyskland var et ungt land. Det ble samlet til ett rike først i 1871. Industrien og hæren vokste fort."
@@ -184,7 +184,7 @@
                     "si": "Samtidig hadde nye land som Serbia, Bulgaria og Hellas revet seg løs. De drømte om å bli større."
                 },
                 {
-                    "si": "Balkan ble kalt Europas kruttønne. Det er en tønne full av krutt, der en liten gnist får alt til å smelle."
+                    "si": "Balkan var som en kruttønne for Europa. Det er en tønne full av krutt, der en liten gnist får alt til å smelle."
                 }
             ]
         },
@@ -198,7 +198,7 @@
                         {
                             "ikon": "haer",
                             "tittel": "Slavere",
-                            "tekst": "en stor folkegruppe i Øst-Europa og på Balkan",
+                            "tekst": "en stor gruppe folk, blant annet på Balkan",
                             "fraBeat": 0
                         },
                         {
@@ -224,10 +224,10 @@
             },
             "replikker": [
                 {
-                    "si": "Ett land skilte seg ut: Serbia. Slavere er en stor gruppe folk i Øst-Europa og på Balkan."
+                    "si": "Ett land skilte seg ut: Serbia. Slavere er en stor gruppe folk, blant annet på Balkan."
                 },
                 {
-                    "si": "Serbia ville samle alle slavere på Balkan i ett stort rike. Det fikk senere navnet Jugoslavia."
+                    "si": "Serbia drømte om ett stort rike for alle slavere på Balkan: Jugoslavia."
                 },
                 {
                     "si": "Det skremte nabolandet Østerrike-Ungarn. Der bodde mange folkegrupper, også mange slavere. Østerrike-Ungarn var redd for at de skulle gjøre opprør."
@@ -252,10 +252,10 @@
                     "si": "Tilbake til Sarajevo. Bosnia var nylig tatt over av Østerrike-Ungarn, og mange serbere mislikte det sterkt."
                 },
                 {
-                    "si": "Unge nasjonalister, folk som ville at serberne skulle ha sitt eget land, planla å drepe Franz Ferdinand. De fikk hjelp av en hemmelig serbisk gruppe, Den sorte hånd."
+                    "si": "Unge nasjonalister, som ville ha Østerrike-Ungarn ut av Bosnia, planla å drepe Franz Ferdinand. De fikk hjelp av en hemmelig serbisk gruppe, Den sorte hånd."
                 },
                 {
-                    "si": "Besøket startet med en bombe mot bilene. Den bommet."
+                    "si": "Besøket startet med et bombeangrep mot bilene, men det mislyktes."
                 },
                 {
                     "si": "Senere kjørte bilen feil og stoppet tilfeldigvis rett foran en av de andre i gruppa, 19 år gamle Gavrilo Princip."
@@ -286,7 +286,7 @@
                     "si": "Den 5. juli lovet Tyskland full støtte, uansett hva Østerrike-Ungarn gjorde. Det kalles en blankofullmakt."
                 },
                 {
-                    "si": "Den 23. juli sendte Østerrike-Ungarn et ultimatum til Serbia. Det er et siste krav: gjør dette, ellers blir det krig."
+                    "si": "Den 23. juli sendte Østerrike-Ungarn et ultimatum til Serbia. Det er et siste krav som må godtas, ellers får det følger."
                 },
                 {
                     "si": "Kravene var så harde at Østerrike-Ungarn regnet med at Serbia ville si nei."
