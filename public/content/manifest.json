@@ -3008,6 +3008,21 @@
                 "demokrati"
               ],
               "createdDate": "2026-12-03T00:00:00Z"
+            },
+            {
+              "id": "fosen-saken",
+              "title": "Fosen-saken: Når grønn energi møter urfolksrett",
+              "description": "Hvorfor Høyesterett sa at vindkraftverkene på Fosen bryter reindriftssamenes rettigheter, og hva som skjedde etterpå.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "urfolk",
+                "samer",
+                "reindrift",
+                "vindkraft",
+                "menneskerettigheter",
+                "rettsstaten"
+              ],
+              "createdDate": "2026-12-04T00:00:00Z"
             }
           ]
         },

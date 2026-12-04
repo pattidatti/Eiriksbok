@@ -1,0 +1,273 @@
+{
+    "id": "fosen-saken",
+    "title": "Fosen-saken: Når grønn energi møter urfolksrett",
+    "layout": "rich",
+    "year": "2021",
+    "category": "Urfolk",
+    "readTime": "9 min lesning",
+    "heroImage": "/images/placeholder.webp",
+    "details": [
+        "I 2010 fikk vindkraftverkene Roan og Storheia tillatelse til å bygge på vinterbeitet til to sørsamiske reindriftsgrupper på Fosen.",
+        "11. oktober 2021 slo en enstemmig Høyesterett fast at utbyggingen krenket reindriftssamenes rett til å utøve kulturen sin.",
+        "Turbinene gikk i over 500 dager etter dommen. I 2023 blokkerte unge aktivister departementer, og regjeringen ba om unnskyldning.",
+        "Avtalene fra 2023 og 2024 lar turbinene stå. Reindriften skal få nytt vinterbeite, men det skal først være klart innen desember 2028."
+    ],
+    "externalUrl": "https://snl.no/Fosen-saken",
+    "factChecked": "2026-12-04",
+    "tags": [
+        "urfolk",
+        "samer",
+        "reindrift",
+        "vindkraft",
+        "menneskerettigheter",
+        "høyesterett",
+        "rettsstaten",
+        "klima"
+    ],
+    "content": [
+        {
+            "type": "text",
+            "content": "Det er februar 2023. En gjeng unge samer går inn i resepsjonen til Olje- og energidepartementet i Oslo og setter seg ned. De har ikke tenkt å gå. Det har gått 500 dager siden Høyesterett sa at vindkraftverkene på Fosen bryter menneskerettighetene til reindriftssamene der. Likevel snurrer de 151 turbinene som før (Skogvang, 2026)."
+        },
+        {
+            "type": "text",
+            "content": "Hvordan kan en dom fra landets høyeste domstol bli stående uten at noe skjer? Og hva gjør man når to gode ting kolliderer: grønn strøm som kutter klimagasser, og et folks rett til å holde kulturen sin i live? Det er det Fosen-saken handler om."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Unge samer i kofte sitter i en departementsresepsjon",
+            "caption": "Fosen-aksjonen startet i resepsjonen til Olje- og energidepartementet i februar 2023, 500 dager etter dommen i Høyesterett."
+        },
+        {
+            "type": "header",
+            "text": "Vindturbiner på vinterbeitet"
+        },
+        {
+            "type": "text",
+            "content": "Fosen er en halvøy i Trøndelag. Her driver to sørsamiske familiegrupper med reindrift: Sør-Fosen sijte og Nord-Fosen siida. En sijte eller siida er en gruppe reineiere som bruker de samme beitene sammen. Reinen flytter mellom ulike beiter gjennom året, og vinterbeitet er der dyrene finner mat om vinteren."
+        },
+        {
+            "type": "text",
+            "content": "I 2010 ga Norges vassdrags- og energidirektorat (NVE) tillatelse til å bygge to store vindkraftverk på Fosen: Roan og Storheia. En slik tillatelse kalles en konsesjon. Roan kom i drift i 2019 med 71 turbiner, og var da landets største. Storheia fulgte i 2020 med 80 turbiner (Skogvang, 2026). Begge ble bygd på fjell som reinen brukte som vinterbeite."
+        },
+        {
+            "type": "text",
+            "content": "Roan og Storheia er en del av et enda større prosjekt. Selskapet Fosen Vind bygde seks vindparker i Trøndelag, med 277 turbiner til sammen. De skal gi rundt 3,4 terawattimer strøm i året, nok til omtrent 170 000 norske husstander. Prosjektet kostet rundt 11 milliarder kroner (Rosvold, 2026). Det var det største vindkraftanlegget på land i Europa da det ble bygd."
+        },
+        {
+            "type": "header",
+            "text": "Saken går helt til topps"
+        },
+        {
+            "type": "text",
+            "content": "Reineierne mente turbinene tok fra dem beitet de trengte. Først handlet striden mest om erstatning, altså hvor mye penger reineierne skulle få for det de tapte (Skogvang, 2026). Men reineierne mente at penger ikke var nok. Uten vinterbeite kan de ikke drive reindrift i det hele tatt. Saken gikk videre, helt til Høyesterett."
+        },
+        {
+            "type": "text",
+            "content": "Den 11. oktober 2021 kom dommen. Høyesterett behandlet saken i storkammer, det vil si med elleve dommere fordi saken var ekstra viktig. Alle elleve var enige (Norges Høyesterett, 2021). Konsesjonen til Roan og Storheia var ugyldig, altså ikke gyldig etter loven."
+        },
+        {
+            "type": "text",
+            "content": "Retten bygde på artikkel 27 i FN-konvensjonen om sivile og politiske rettigheter. Den sier at minoriteter har rett til å utøve sin egen kultur sammen med andre i gruppen sin. Reindrift er en del av samisk kultur og er vernet av denne regelen. Høyesterett sa at det er et brudd når et inngrep får «vesentlige negative konsekvenser» for muligheten til å utøve kulturen (Norges Høyesterett, 2021). På Fosen mente retten at grensen var passert. Les mer om hvordan samene fikk disse rettighetene, i artikkelen om [samiske rettigheter](/historie/norge-i-moderne-tid/samiske-rettigheter)."
+        },
+        {
+            "type": "component",
+            "name": "FactBox",
+            "props": {
+                "title": "Ord du trenger",
+                "content": "Konsesjon: en tillatelse fra staten til å bygge og drive for eksempel et kraftverk.\nSijte / siida: en gruppe reineiere som bruker de samme beitene sammen. Sijte er sørsamisk, siida er nordsamisk.\nVinterbeite: områdene der reinen finner mat om vinteren.\nStorkammer: når Høyesterett er satt med elleve dommere i en ekstra viktig sak.\nArtikkel 27: regelen i en FN-konvensjon som gir minoriteter rett til å utøve kulturen sin.\nMekling: når en nøytral person hjelper to parter med å bli enige."
+            }
+        },
+        {
+            "type": "header",
+            "text": "Grønn strøm mot samisk kultur?"
+        },
+        {
+            "type": "text",
+            "content": "Mange beskrev Fosen-saken som klima mot reindrift. Vindkraft gir strøm uten klimagasser, og det trenger verden. Prøv selv å legge argumentene i saken på en vekt."
+        },
+        {
+            "type": "component",
+            "name": "FosenVekta",
+            "props": {}
+        },
+        {
+            "type": "text",
+            "content": "Høyesterett var enig med utbyggeren i at det grønne skiftet og mer fornybar energi er viktig (Norges Høyesterett, 2021). Likevel vant ikke det argumentet. Det har to grunner."
+        },
+        {
+            "type": "text",
+            "content": "Den første grunnen er at artikkel 27 ikke fungerer som en vekt. Retten skrev at det i utgangspunktet ikke er rom for å veie kulturretten mot andre hensyn i samfunnet (Norges Høyesterett, 2021). Tenk på det som et gjerde, ikke en vekt. Er skaden på kulturen stor nok, er det et brudd, uansett hvor mye godt som ligger på den andre siden."
+        },
+        {
+            "type": "text",
+            "content": "Den andre grunnen er at det fantes andre måter å bygge ut på. Retten mente at andre utbyggingsløsninger kunne gitt grønn strøm og vært mindre skadelige for reindriften. Derfor var det, ifølge Høyesterett, ikke egentlig en kollisjon mellom miljøhensyn og reineiernes rett til kultur (Norges Høyesterett, 2021). Hvordan filosofer tenker om slike miljøvalg, kan du lese om i artikkelen om [miljøetikk](/krle/etikk/miljoetikk)."
+        },
+        {
+            "type": "header",
+            "text": "500 dager uten svar"
+        },
+        {
+            "type": "text",
+            "content": "Dommen sa at konsesjonen var ugyldig. Men den sa ikke hva som skulle skje med turbinene (Skogvang, 2026). Skulle de rives? Skulle de stå? Det var opp til staten å finne ut av."
+        },
+        {
+            "type": "text",
+            "content": "Departementet sa at staten skulle følge opp sine plikter overfor samene som urfolk. Samtidig sa statsråden at dommen ikke betydde at konsesjonen var borte. Departementet ville undersøke saken mer før det bestemte noe. I 2022 sa Norges institusjon for menneskerettigheter at bruddet fortsatte, og at staten hadde plikt til å rette det opp (Didriksen, 2023). Turbinene gikk hele tiden."
+        },
+        {
+            "type": "text",
+            "content": "Den 23. februar 2023 startet Fosen-aksjonen. Unge aktivister satte seg i resepsjonen i departementet og krevde at turbinene skulle fjernes og landet gis tilbake til reindriften. Fem dager senere stengte over 100 aktivister inngangene til fem departementer. Aksjonen spredte seg, og til slutt var ti departementer blokkert (Didriksen, 2023). Politiet fjernet aktivistene fra resepsjonen etter tre dager (Skogvang, 2026). Det er et eksempel på sivil ulydighet: å bryte regler med vilje og helt åpent for å protestere mot noe man mener er urett. Du kan lese mer om dette i artikkelen om [kamp for endring](/samfunnskunnskap/styringsformer/km-5-kamp-for-endring)."
+        },
+        {
+            "type": "text",
+            "content": "Aksjonen virket. Den 2. mars 2023 møtte energiminister Terje Aasland og landbruksminister Sandra Borch reindriftssamene og ba om unnskyldning på vegne av regjeringen. Statsminister Jonas Gahr Støre møtte aktivistene samme dag. Dagen etter samlet opptil 2 000 mennesker seg foran Stortinget (Didriksen, 2023). Klimabevegelsen sto også på samenes side. På toårsdagen for dommen, i oktober 2023, aksjonerte klimaorganisasjonen Natur og Ungdom sammen med samisk ungdom (Didriksen, 2023)."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Demonstranter med samiske flagg foran Stortinget",
+            "caption": "I mars 2023 samlet opptil 2 000 mennesker seg foran Stortinget for å støtte reindriftssamene på Fosen."
+        },
+        {
+            "type": "header",
+            "text": "Avtalene: turbinene blir stående"
+        },
+        {
+            "type": "text",
+            "content": "Våren 2023 startet en mekling. En mekler er en nøytral person som hjelper partene med å finne en løsning de begge kan godta (Didriksen, 2023). I desember 2023 ble Sør-Fosen sijte enig med Fosen Vind. I mars 2024 kom Nord-Fosen siida til enighet med Roan Vind (Skogvang, 2026)."
+        },
+        {
+            "type": "text",
+            "content": "Avtalene ligner på hverandre. Ingen turbiner skal rives. Reindriften skal i stedet få et nytt vinterbeite utenfor Fosen, som staten skal skaffe. Roan Vind skal betale Nord-Fosen siida minst 175 millioner kroner over 25 år. Når konsesjonen går ut i 2043, får siidaen vetorett. Det betyr at den kan si nei til at vindkraftverket fortsetter (Jor & Bjørnøy, 2024)."
+        },
+        {
+            "type": "text",
+            "content": "Folk var uenige om dette var nok. Sametingspresident Silje Karine Muotka mente at menneskerettsbruddet var stoppet. Reindriftssamene på Nord-Fosen mente at dommen fortsatt ikke var respektert godt nok (Jor & Bjørnøy, 2024). Sametinget er samenes eget folkevalgte organ. Du kan lese mer om hva det gjør, i artikkelen om [Sametinget](/samfunnskunnskap/urfolk/sametinget)."
+        },
+        {
+            "type": "header",
+            "text": "Hvor står saken nå?"
+        },
+        {
+            "type": "text",
+            "content": "Det nye vinterbeitet er det viktigste løftet i avtalene. Regjeringen har valgt å gå videre med et område som heter Håmmålsfjellet-Sålekinna. Et konsulentfirma lagde en konsekvensutredning, altså en undersøkelse av hvilke følger det får å bruke området som vinterbeite. Den ble ferdig i august 2026 og ble sendt ut slik at folk kunne si sin mening, med frist i oktober. Ifølge regjeringen må det nye beitet være klart til bruk innen desember 2028 (Stortinget, 2026)."
+        },
+        {
+            "type": "text",
+            "content": "Det betyr at det kan gå over sju år fra dommen i 2021 til reinen får erstatning for beitet den mistet. Hele den tiden står turbinene på fjellet."
+        },
+        {
+            "type": "text",
+            "content": "Fosen-saken viser noe viktig om [rettsstaten](/samfunnskunnskap/rettsstaten/hva-er-en-rettsstat). I en rettsstat må også staten følge det domstolene sier. Dommen fra 2021 ble ikke ignorert, men det tok lang tid, store protester og en unnskyldning fra regjeringen før det kom en løsning. Saken viser også at det grønne skiftet må skje på en måte som respekterer menneskerettighetene. Klimatiltak og urfolksrett må finne plass ved siden av hverandre."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Reinflokk i snø med vindturbiner i bakgrunnen",
+            "caption": "Turbinene på Fosen blir stående. Spørsmålet nå er om reinen får et nytt vinterbeite i tide."
+        },
+        {
+            "type": "component",
+            "name": "Kildeliste",
+            "props": {
+                "sources": [
+                    "Didriksen, N. (2023, 11. oktober). *Tidslinje: Dette har skjedd siden Fosen-dommen falt*. Altinget. Hentet 04.12.2026 fra [altinget.no](https://www.altinget.no/artikkel/tidslinje-dette-har-skjedd-siden-fosen-dommen-falt)",
+                    "Jor, E. L., & Bjørnøy, J. (2024, 6. mars). *Enighet i Fosen-saken: Ingen møller rives og minst 175 millioner til reindriften*. Altinget. Hentet 04.12.2026 fra [altinget.no](https://www.altinget.no/artikkel/enighet-i-fosen-saken-sv-krever-uavhengig-granskning-trist-at-det-har-tatt-saa-lang-tid-)",
+                    "Norges Høyesterett. (2021). *Vedtak om konsesjon til vindkraftutbygging på Fosen kjent ugyldig fordi utbyggingen krenker reindriftssamenes rett til kulturutøvelse* (HR-2021-1975-S). Hentet 04.12.2026 fra [domstol.no](https://www.domstol.no/no/hoyesterett/avgjorelser/2021/hoyesterett-sivil/hr-2021-1975-s/)",
+                    "Rosvold, K. A. (2026). *Fosen Vind*. Store norske leksikon. Hentet 04.12.2026 fra [snl.no/Fosen_Vind](https://snl.no/Fosen_Vind)",
+                    "Skogvang, S. F. (2026). *Fosen-saken*. Store norske leksikon. Hentet 04.12.2026 fra [snl.no/Fosen-saken](https://snl.no/Fosen-saken)",
+                    "Stortinget. (2026). *Skriftlig spørsmål fra Tor André Johnsen (FrP) til landbruks- og matministeren om tilleggsareal for reindriften på Fosen*. Besvart av Nils Kristen Sandtrøen 25.09.2026. Hentet 04.12.2026 fra [stortinget.no](https://stortinget.no/no/Saker-og-publikasjoner/Sporsmal/Skriftlige-sporsmal-og-svar/Skriftlig-sporsmal/?qnid=127292)"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Oppgaver",
+            "props": {
+                "forstaa": [
+                    "Hvor ligger Fosen, og hvilke to reindriftsgrupper bruker fjellene der?",
+                    "Hva bestemte Høyesterett 11. oktober 2021, og hvor mange dommere var med?",
+                    "Hva sier artikkel 27 i FN-konvensjonen om sivile og politiske rettigheter?",
+                    "Hva fikk Nord-Fosen siida gjennom avtalen fra mars 2024?"
+                ],
+                "reflekter": [
+                    "Høyesterett sa at det grønne skiftet er viktig, men at det likevel ikke kunne veie opp for skaden på reindriften. Forklar de to grunnene med egne ord.",
+                    "Forklar forskjellen på å tenke på artikkel 27 som en vekt og som et gjerde. Hvorfor betyr forskjellen så mye i denne saken?",
+                    "Hvorfor tror du det tok mer enn 500 dager før staten gjorde noe etter dommen?",
+                    "Sametingspresidenten og reindriftssamene på Nord-Fosen var uenige om avtalen. Forklar begge synene, og vurder hvem du er mest enig med."
+                ],
+                "gaaVidere": [
+                    "Diskuter i klassen: Var det riktig av aktivistene å blokkere departementene i 2023? Sammenlign med Alta-aksjonen.",
+                    "Skriv et leserinnlegg fra en av partene: en ung reindriftssame, en ansatt i vindkraftselskapet eller en klimaaktivist. Hva ville personen ment om avtalen?",
+                    "Finn en annen sak der fornybar energi, natur og lokale interesser kolliderer. Hvilke argumenter er de samme som på Fosen?"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Quiz",
+            "props": {
+                "questions": [
+                    {
+                        "question": "Hva kom Høyesterett fram til i Fosen-saken i 2021?",
+                        "options": [
+                            "At vindkraft er forbudt i Norge",
+                            "At konsesjonen til Roan og Storheia var ugyldig",
+                            "At turbinene måtte rives innen ett år",
+                            "At reineierne skulle få 1 milliard kroner"
+                        ],
+                        "correctAnswer": 1,
+                        "explanation": "Alle elleve dommerne mente at utbyggingen krenket reindriftssamenes rett til å utøve kulturen sin. Konsesjonen var derfor ugyldig, men dommen sa ikke hva som skulle skje med turbinene."
+                    },
+                    {
+                        "question": "Hvilken regel bygde Høyesterett på?",
+                        "options": [
+                            "Artikkel 27 i FN-konvensjonen om sivile og politiske rettigheter",
+                            "Grunnloven § 100 om ytringsfrihet",
+                            "Paris-avtalen om klima",
+                            "Barnekonvensjonen"
+                        ],
+                        "correctAnswer": 0,
+                        "explanation": "Artikkel 27 gir minoriteter rett til å utøve sin egen kultur sammen med andre i gruppen. Reindrift er vernet av den."
+                    },
+                    {
+                        "question": "Hvorfor mente Høyesterett at saken ikke egentlig var klima mot reindrift?",
+                        "options": [
+                            "Fordi vindkraft ikke er fornybar",
+                            "Fordi det fantes andre utbyggingsløsninger som var mindre skadelige for reindriften",
+                            "Fordi reinen liker vindturbiner",
+                            "Fordi Norge ikke har klimamål"
+                        ],
+                        "correctAnswer": 1,
+                        "explanation": "Retten mente at grønn strøm kunne vært laget på andre måter som skadet reindriften mindre."
+                    },
+                    {
+                        "question": "Hva skjedde 2. mars 2023?",
+                        "options": [
+                            "Turbinene ble revet",
+                            "Høyesterett endret dommen",
+                            "To statsråder ba reindriftssamene om unnskyldning på vegne av regjeringen",
+                            "Sametinget ble lagt ned"
+                        ],
+                        "correctAnswer": 2,
+                        "explanation": "Terje Aasland og Sandra Borch beklaget på vegne av regjeringen, midt under Fosen-aksjonen."
+                    },
+                    {
+                        "question": "Hva sier avtalen mellom Nord-Fosen siida og Roan Vind?",
+                        "options": [
+                            "Alle turbinene skal rives",
+                            "Turbinene blir stående, reindriften får nytt vinterbeite, minst 175 millioner kroner og vetorett etter 2043",
+                            "Reindriften skal flyttes til Finnmark",
+                            "Saken skal opp i Høyesterett på nytt"
+                        ],
+                        "correctAnswer": 1,
+                        "explanation": "Ingen turbiner skal rives. I stedet skal reindriften få nytt vinterbeite, penger og retten til å si nei når konsesjonen går ut."
+                    }
+                ]
+            }
+        }
+    ],
+    "timeline": []
+}
