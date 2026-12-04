@@ -5,7 +5,7 @@
     "year": "2021",
     "category": "Urfolk",
     "readTime": "9 min lesning",
-    "heroImage": "/images/placeholder.webp",
+    "heroImage": "/images/urfolk/fosen-saken-hero.webp",
     "details": [
         "I 2010 fikk vindkraftverkene Roan og Storheia tillatelse til å bygge på vinterbeitet til to sørsamiske reindriftsgrupper på Fosen.",
         "11. oktober 2021 slo en enstemmig Høyesterett fast at utbyggingen krenket reindriftssamenes rett til å utøve kulturen sin.",
@@ -35,7 +35,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/urfolk/fosen-saken-01.webp",
             "alt": "Unge samer i kofte sitter i en departementsresepsjon",
             "caption": "Fosen-aksjonen startet i resepsjonen til Olje- og energidepartementet i februar 2023, 500 dager etter dommen i Høyesterett."
         },
@@ -126,7 +126,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/urfolk/fosen-saken-02.webp",
             "alt": "Demonstranter med samiske flagg foran Stortinget",
             "caption": "I mars 2023 samlet opptil 2 000 mennesker seg foran Stortinget for å støtte reindriftssamene på Fosen."
         },
@@ -164,7 +164,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/urfolk/fosen-saken-03.webp",
             "alt": "Reinflokk i snø med vindturbiner i bakgrunnen",
             "caption": "Turbinene på Fosen blir stående. Spørsmålet nå er om reinen får et nytt vinterbeite i tide."
         },
