@@ -1,0 +1,180 @@
+{
+    "id": "nihilisme",
+    "tittel": "Nihilisme: Finnes rett og galt?",
+    "kilde": "/krle/etikk/nihilisme",
+    "bilde": "/images/etikk/nihilisme_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-04", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "venn",
+            "kapittel": "Et rart spørsmål",
+            "visual": { "type": "NihilismeSamtale", "props": { "modus": "venn" } },
+            "replikker": [
+                { "si": "Tenk deg at en venn sier noe rart til deg." },
+                { "si": "Det er ikke egentlig galt å lyve eller å være slem. Vi har bare blitt enige om å kalle det galt." },
+                { "si": "Hva ville du svart?" },
+                { "si": "De fleste av oss føler at noen ting er ekte galt. Ikke bare noe vi har funnet på." },
+                { "si": "Men kan du bevise det?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NIHILISME",
+                    "undertittel": "Finnes rett og galt?",
+                    "bilde": "/images/etikk/nihilisme_hero.webp",
+                    "sporsmal": { "tekst": "Nihil betyr ingenting", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Den som svarer nei på det spørsmålet, er på vei inn i en av de vanskeligste tankene i hele etikken. Den heter nihilisme." },
+                { "si": "Ordet kommer fra det latinske ordet nihil, som betyr ingenting." },
+                { "si": "En nihilist mener at noe vi tar for gitt, egentlig ikke finnes." }
+            ]
+        },
+        {
+            "id": "to-former",
+            "kapittel": "To slags nihilisme",
+            "visual": { "type": "NihilismeTavle", "props": { "modus": "sporsmal" } },
+            "replikker": [
+                { "si": "Det finnes to former for nihilisme, og de spør om to ulike ting." },
+                { "si": "Eksistensiell nihilisme handler om selve livet. Den spør: hvorfor lever vi? Svaret er at livet ikke har noen innebygd mening eller hensikt." },
+                { "si": "Moralsk nihilisme spør om noe enda mer ubehagelig: finnes det i det hele tatt noe som heter rett og galt?" },
+                { "si": "Moralsk nihilisme svarer nei. Det er den denne filmen handler om." }
+            ]
+        },
+        {
+            "id": "setninger",
+            "kapittel": "Ingen grunnmur",
+            "visual": { "type": "NihilismeTavle", "props": { "modus": "setninger" } },
+            "replikker": [
+                { "si": "En moralsk nihilist sier ikke nødvendigvis at vi bør være slemme. Han sier noe annet." },
+                { "si": "Se på to setninger. Den første: to pluss to er fire. Den er sann, uansett hva noen føler." },
+                { "si": "Den andre: det er galt å stjele. Nihilisten sier at den ikke er sann på samme måte." },
+                { "si": "Ifølge nihilisten beskriver du bare en følelse du har, eller en regel samfunnet ditt har laget, når du sier at noe er galt." },
+                { "si": "Du peker ikke på et faktum om verden. Det finnes ingen objektive verdier, sier nihilisten. Objektiv betyr sann for alle, uansett hva vi mener." }
+            ]
+        },
+        {
+            "id": "mikroskop",
+            "visual": { "type": "NihilismeMikroskop", "props": {} },
+            "replikker": [
+                { "si": "Tenk deg at du tar et mikroskop og studerer en grusom handling." },
+                { "si": "Du finner mennesker." },
+                { "si": "Du finner handlinger. Og du finner følelser." },
+                { "si": "Men du finner aldri selve galheten noe sted. Ingen egenskap som heter galt, svever over det hele." }
+            ]
+        },
+        {
+            "id": "soylene",
+            "lyd": "vind",
+            "visual": { "type": "NihilismeGrunnmur", "props": { "modus": "soyler" } },
+            "replikker": [
+                { "si": "Se for deg moralen som en plate som står på søyler. Hver søyle er en grunn til at noe er galt." },
+                { "si": "Gud har forbudt det, sier noen. Nihilisten svarer: hvis Gud ikke finnes, faller regelen fra Gud bort." },
+                { "si": "Det strider mot naturen, sier andre. Nihilisten svarer: naturen bare er. Løver dreper ungene sine." },
+                { "si": "Samfunnet har bestemt det. Nihilisten svarer: samfunn er uenige, og de skifter mening." },
+                { "si": "Fornuften kan bevise det. Nihilisten svarer: fornuften kan vise hva som følger av et mål, men ikke bevise at selve målet er rett." },
+                { "si": "For nihilisten mangler moralen en grunnmur. Verdiene våre henger i løse lufta." }
+            ]
+        },
+        {
+            "id": "europa",
+            "lyd": "stille",
+            "kapittel": "Hvor kommer den fra?",
+            "visual": { "type": "NihilismeKart", "props": {} },
+            "replikker": [
+                { "si": "Nihilismen ble for alvor et tema i Europa på 1800-tallet." },
+                { "si": "Ordet slo gjennom med Ivan Turgenevs roman Fedre og sønner fra 1862.", "uttale": "Ordet slo gjennom med Ivan Turgenjevs roman Fedre og sønner fra atten sekstito." },
+                { "si": "Det ble knyttet til radikale bevegelser i Russland. Det var grupper som ville forandre samfunnet fra grunnen av." },
+                { "si": "I lang tid hadde mange ment at moralen kom fra Gud. Det Gud bestemte, var sant for alle." },
+                { "si": "Men vitenskapen vokste, og religionen mistet grepet om samfunnet. Hva skjer med moralen hvis troen forsvinner?" }
+            ]
+        },
+        {
+            "id": "gud-er-dod",
+            "lyd": "rom",
+            "kapittel": "Gud er død",
+            "visual": { "type": "NihilismeGrunnmur", "props": { "modus": "gud" } },
+            "replikker": [
+                { "si": "Filosofen Friedrich Nietzsche fanget dette i en berømt setning: Gud er død.", "uttale": "Filosofen Fridrik Nitsje fanget dette i en berømt setning: Gud er død." },
+                { "si": "Han mente ikke at en person hadde dødd. Han mente at troen på Gud ikke lenger kunne bære moralen i samfunnet.", "uttale": "Han mente ikke at en person hadde dødd. Han mente at troen på Gud ikke lenger kunne bære moralen i samfunnet." },
+                { "si": "Da ble skillet mellom godt og ondt noe menneskene selv hadde laget gjennom historien. Ikke noe Gud hadde bestemt." },
+                { "si": "Nietzsche beskrev nihilismen som en dyp krise for verdiene i den vestlige kulturen. Han så den både som en fare og som en overgang vi må gjennom.", "uttale": "Nitsje beskrev nihilismen som en dyp krise for verdiene i den vestlige kulturen. Han så den både som en fare og som en overgang vi må gjennom." },
+                { "si": "Spørsmålet ble: hva gjør vi nå?" }
+            ]
+        },
+        {
+            "id": "paradoks",
+            "lyd": "stille",
+            "kapittel": "Nihilismens svakhet",
+            "visual": { "type": "NihilismeTavle", "props": { "modus": "paradoks" } },
+            "replikker": [
+                { "si": "Nihilismen er vanskelig å vinne en diskusjon mot. Men den har en svakhet." },
+                { "si": "Hvis ingenting har verdi, så har heller ikke nihilismen selv noen verdi." },
+                { "si": "Hvis det er likegyldig hva vi gjør, hvorfor skulle det da være viktig å ha rett om at alt er likegyldig?" },
+                { "si": "Dette kalles nihilismens paradoks. Et paradoks er en tanke som slår beina under seg selv." }
+            ]
+        },
+        {
+            "id": "sykkel",
+            "visual": { "type": "NihilismeSamtale", "props": { "modus": "sykkel" } },
+            "replikker": [
+                { "si": "Nihilismen har også et problem i hverdagen." },
+                { "si": "Selv den som sier at ingenting betyr noe, blir sint hvis noen stjeler sykkelen hans." },
+                { "si": "Vi klarer rett og slett ikke å leve som ekte nihilister. Vi handler hele tiden som om noe betyr noe." },
+                { "si": "Mange tenkere mener derfor at nihilismen ikke er et sted man kan bli boende. Den er en port man må gjennom for å tenke nytt om moral." }
+            ]
+        },
+        {
+            "id": "svarene",
+            "lyd": "vind",
+            "kapittel": "Bygg selv",
+            "visual": { "type": "NihilismeGrunnmur", "props": { "modus": "bygg" } },
+            "replikker": [
+                { "si": "De fleste filosofer prøver ikke å motbevise nihilismen helt. De spør: hvis verden ikke gir oss ferdige verdier, kan vi lage dem selv?" },
+                { "si": "Nietzsche mente at mennesket selv må bygge sine egne verdier og si ja til livet, i stedet for å godta verdiene vi har arvet.", "uttale": "Nitsje mente at mennesket selv må bygge sine egne verdier og si ja til livet, i stedet for å godta verdiene vi har arvet." },
+                { "si": "Jean-Paul Sartre mente at mennesket er fritt. Ingen fasit binder oss, og vi slipper ikke unna å velge.", "uttale": "Sjang-Pål Sartr mente at mennesket er fritt. Ingen fasit binder oss, og vi slipper ikke unna å velge." },
+                { "si": "Derfor sa han at vi er dømt til å være frie. Vi har fullt ansvar for hvordan vi lever." },
+                { "si": "Albert Camus mente at mennesket vil ha klare svar, men møter en verden som ikke er fornuftig. Det kalte han det absurde.", "uttale": "Albert Kamy mente at mennesket vil ha klare svar, men møter en verden som ikke er fornuftig. Det kalte han det absurde." },
+                { "si": "Likevel kan vi svare med måtehold, altså å ikke gå over streken, med medmenneskelighet og med solidaritet, altså å stå sammen med andre. Det er menneskets opprør mot tomheten." }
+            ]
+        },
+        {
+            "id": "kilden",
+            "lyd": "stille",
+            "visual": { "type": "NihilismeTavle", "props": { "modus": "kilde" } },
+            "replikker": [
+                { "si": "Felles for dem alle er at de snur tanken på hodet. Verdien forsvinner ikke, men kilden flyttes." },
+                { "si": "Den kommer ikke lenger fra himmelen eller fra naturen, men fra mennesket selv." },
+                { "si": "Andre etiske teorier, som utilitarisme, pliktetikk og dygdsetikk, prøver alle å gi moralen et fast grunnlag." },
+                { "si": "Nihilismen er på mange måter speilbildet deres. Den spør hva som skjer hvis et slikt grunnlag ikke finnes." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva sitter vi igjen med?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Moralsk nihilisme er ikke en oppskrift på hvordan du bør leve.", "fraBeat": 0 },
+                        { "tekst": "Den er et speil: hvorfor mener du det du mener?", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Hos Sartre: ingen unnskyldninger bak oss.", "fraBeat": 1 },
+                        { "tekst": "Ingen fasit foran oss.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "For mange begynner ekte etikk", "fraBeat": 2 },
+                        { "tekst": "når du selv bestemmer hva du vil stå for.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Moralsk nihilisme er ikke en oppskrift på hvordan du bør leve. Den er mer som et speil som spør hvorfor du egentlig mener det du mener." },
+                { "si": "Slik en filosof som har skrevet om Sartre oppsummerer ham: det ikke finnes noen unnskyldninger bak oss, og ingen fasit foran oss.", "uttale": "Slik en filosof som har skrevet om Sartr oppsummerer ham: det ikke finnes noen unnskyldninger bak oss, og ingen fasit foran oss." },
+                { "si": "Selv det å bry seg er et valg. For mange er det nettopp der ekte etikk begynner: ikke når vi får verdiene utdelt, men når vi selv bestemmer hva vi vil stå for." }
+            ]
+        }
+    ]
+}
