@@ -1,0 +1,204 @@
+{
+    "id": "mat-og-religion",
+    "tittel": "Mat og religion: Hva får du spise?",
+    "kilde": "/krle/religion-og-kultur/mat-og-religion",
+    "bilde": "/images/krle/mat-og-religion-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-05", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "grillen",
+            "kapittel": "Grillen",
+            "lyd": "vind",
+            "visual": { "type": "MatReligionGard", "props": { "modus": "grill" } },
+            "replikker": [
+                { "si": "Tenk deg at klassen skal grille i friminuttet." },
+                { "si": "Læreren deler ut pølser til alle." },
+                { "si": "Men én elev rister på hodet og takker nei." },
+                { "si": "Det er ikke fordi pølsene smaker vondt. Det er fordi troen hennes sier at hun ikke får spise svinekjøtt." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Mat og religion",
+                    "undertittel": "Hva får du spise?",
+                    "bilde": "/images/krle/mat-og-religion-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor har troen regler for mat?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "For mange mennesker handler ikke mat bare om hva som er godt." },
+                { "si": "Maten henger sammen med hva de tror på." },
+                { "si": "I denne filmen skal vi se hvilke regler troen har for maten, og hvorfor reglene betyr så mye." }
+            ]
+        },
+        {
+            "id": "grupper",
+            "kapittel": "To grupper mat",
+            "lyd": "stille",
+            "visual": { "type": "MatReligionTavle", "props": { "modus": "grupper" } },
+            "replikker": [
+                { "si": "I de fleste religioner deler man maten inn i to grupper." },
+                { "si": "Noe er helt vanlig å spise hver dag. Annet er forbudt, og det skal man holde seg unna." },
+                { "si": "Hva som havner i hver gruppe, er forskjellig fra religion til religion." },
+                { "si": "Ta svinekjøtt. For noen er det forbudt. For andre er det hverdagsmat." },
+                { "si": "Det som er forbudt for én person, kan være helt greit for naboen." }
+            ]
+        },
+        {
+            "id": "hvorfor",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hvorfor følge matreglene?",
+                    "punkter": [
+                        { "ikon": "skjold", "tittel": "Ikke bare sunt eller skittent", "tekst": "For de troende handler reglene mest om noe annet", "fraBeat": 0 },
+                        { "ikon": "hus", "tittel": "Vise at man hører til", "tekst": "Man viser at man hører til fellesskapet", "fraBeat": 1 },
+                        { "ikon": "stjerne", "tittel": "Lytte til troen", "tekst": "Gjøre det troen sier", "fraBeat": 2 },
+                        { "ikon": "lampe", "tittel": "Minne seg selv på troen", "tekst": "Hver gang man sier nei til en forbudt rett", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Mange tror at matreglene bare handler om hva som er sunt eller skittent. Men for de troende handler reglene mest om noe annet." },
+                { "si": "Å følge reglene er en måte å vise at man hører til." },
+                { "si": "Det er også en måte å lytte til det troen sier." },
+                { "si": "Og hver gang man velger bort en forbudt rett, minner man seg selv om hva man tror på." }
+            ]
+        },
+        {
+            "id": "traden",
+            "visual": { "type": "MatReligionKart", "props": { "modus": "traad" } },
+            "replikker": [
+                { "si": "Reglene kan også knytte folk sammen, på tvers av land og tid." },
+                { "si": "En jødisk gutt i Norge følger de samme matreglene som jøder fulgte for tusen år siden." },
+                { "si": "Han følger også de samme reglene som jøder i USA, Israel og Marokko følger i dag." },
+                { "si": "Slik blir måltidet en tråd som binder menneskene i en tro sammen, selv når de bor langt fra hverandre." }
+            ]
+        },
+        {
+            "id": "kosher",
+            "kapittel": "Hvor kommer reglene fra?",
+            "visual": { "type": "MatReligionTavle", "props": { "modus": "kosher" } },
+            "replikker": [
+                { "si": "De fleste matreglene står i hellige tekster som er flere tusen år gamle." },
+                { "si": "I jødedommen kaller man mat som er tillatt, for kosher. Det er et hebraisk ord som betyr passende." },
+                { "si": "Reglene bygger på Mosebøkene. Der står det blant annet at jøder ikke skal spise gris." },
+                { "si": "Og de skal ikke blande kjøtt og melk i samme måltid." }
+            ]
+        },
+        {
+            "id": "halal",
+            "visual": { "type": "MatReligionTavle", "props": { "modus": "halal" } },
+            "replikker": [
+                { "si": "I islam kaller man mat som er tillatt, for halal. Det er arabisk og betyr tillatt." },
+                { "si": "Det motsatte er haram, som betyr forbudt." },
+                { "si": "Koranen, den hellige boka i islam, forbyr svinekjøtt." },
+                { "si": "Og alkohol er strengt forbudt." }
+            ]
+        },
+        {
+            "id": "kua",
+            "kapittel": "Den hellige kua",
+            "lyd": "vind",
+            "visual": { "type": "MatReligionGard", "props": { "modus": "ku" } },
+            "replikker": [
+                { "si": "I hinduismen er kua et hellig dyr." },
+                { "si": "Kua gir melk hele livet. Derfor blir den sett på som en slags mor for menneskene." },
+                { "si": "Selv hinduer som spiser kjøtt, spiser aldri kukjøtt." },
+                { "si": "Mange hinduer er også vegetarianere. Det henger sammen med ahimsa, tanken om ikke å skade levende vesener." },
+                { "si": "Den samme tanken finner du igjen i buddhismen og jainismen." }
+            ]
+        },
+        {
+            "id": "samme-mat",
+            "lyd": "stille",
+            "visual": { "type": "MatReligionTavle", "props": { "modus": "matrise" } },
+            "replikker": [
+                { "si": "Og kristendommen? Der finnes det i dag få bestemte regler om mat." },
+                { "si": "Så det samme svinekjøttet er forbudt for jøder og muslimer, men helt lov for kristne." },
+                { "si": "Og kua er hellig for hinduer, men vanlig mat for andre." },
+                { "si": "Maten er den samme. Det er reglene som er ulike." }
+            ]
+        },
+        {
+            "id": "ramadan",
+            "kapittel": "Når man ikke spiser",
+            "visual": { "type": "MatReligionFaste", "props": { "modus": "ramadan" } },
+            "replikker": [
+                { "si": "Mat handler ikke bare om hva man spiser, men også om når man lar være." },
+                { "si": "Å faste vil si å la være å spise, og noen ganger også drikke, helt eller delvis i et bestemt tidsrom. Det gjør man i mange religioner." },
+                { "si": "For muslimer er ramadan en hel måned med faste." },
+                { "si": "Fra daggry til solnedgang verken spiser eller drikker de." },
+                { "si": "Faste er en måte å trene viljen på, og å tenke på noe større enn seg selv." },
+                { "si": "Mange sier også at de blir mer takknemlige for maten, og at de tenker mer på dem som ikke har nok å spise." }
+            ]
+        },
+        {
+            "id": "jom-kippur",
+            "visual": { "type": "MatReligionFaste", "props": { "modus": "lengder" } },
+            "replikker": [
+                { "si": "Jøder faster i 25 timer på jom kippur, forsoningsdagen." },
+                { "si": "Det er den helligste dagen i det jødiske året." },
+                { "si": "I vestlig kristendom er det en fastetid på 40 dager før påske." },
+                { "si": "I den tiden lar mange katolikker være å spise kjøtt." }
+            ]
+        },
+        {
+            "id": "fest",
+            "visual": { "type": "MatReligionFaste", "props": { "modus": "fest" } },
+            "replikker": [
+                { "si": "Faste skaper også fellesskap." },
+                { "si": "Når ramadan er over, feires id al-fitr, fastebrytingens fest. Familie og venner samles til måltid." },
+                { "si": "Kristne feirer påske med mat etter fasten." },
+                { "si": "Og jøder samles til et festmåltid når sabbaten begynner fredag kveld." },
+                { "si": "Maten markerer at noe spesielt skjer." }
+            ]
+        },
+        {
+            "id": "kantina",
+            "kapittel": "Å ta hensyn",
+            "lyd": "rom",
+            "visual": { "type": "MatReligionGard", "props": { "modus": "kantine" } },
+            "replikker": [
+                { "si": "I Norge bor det mennesker med mange ulike religioner. Derfor møter du matregler hele tiden." },
+                { "si": "I kantina på skolen står det ofte om maten er halal eller vegetar." },
+                { "si": "Mange butikker har egne hyller med halal-kjøtt." },
+                { "si": "Og restauranter merker rettene sine, så gjestene vet hva de spiser." }
+            ]
+        },
+        {
+            "id": "middagen",
+            "visual": { "type": "MatReligionGard", "props": { "modus": "bord" } },
+            "replikker": [
+                { "si": "Tenk deg at du skal lage mat til tre venner med ulik tro. Alle skal få en rett de kan spise." },
+                { "si": "Amir er muslim. Han spiser ikke svinekjøtt og drikker ikke alkohol." },
+                { "si": "Sara er jødisk og spiser verken svin eller skalldyr. Priya er hindu og vegetarianer, så hun spiser ikke kjøtt eller fisk." },
+                { "si": "Svinekoteletter går ikke. Men en grønnsakscurry kan alle tre spise." },
+                { "si": "Spør vennen din om det er noe hen ikke spiser. Det viser respekt, og flere kan være med rundt bordet." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Maten som speil",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Maten kan vise hva du tror på.", "fraBeat": 0 },
+                        { "tekst": "Et vanlig måltid kan bety mer.", "fraBeat": 1 },
+                        { "tekst": "Et nei takk handler kanskje ikke om smak.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det du spiser, kan vise hva du tror på. Matreglene er som et speil for troen." },
+                { "si": "De gjør noe så vanlig som et måltid til noe som betyr mer." },
+                { "si": "Neste gang du ser noen takke nei til en rett, handler det kanskje ikke om smak. Det kan handle om noe de bærer med seg fra troen sin." }
+            ]
+        }
+    ]
+}
