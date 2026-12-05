@@ -3023,6 +3023,20 @@
                 "rettsstaten"
               ],
               "createdDate": "2026-12-04T00:00:00Z"
+            },
+            {
+              "id": "sannhet-og-forsoning",
+              "title": "Sannhet og forsoning: Når staten ber om unnskyldning",
+              "description": "Hva Sannhets- og forsoningskommisjonen fant ut om fornorskingen, hvorfor Stortinget ba om unnskyldning i 2024, og hva forsoning betyr i praksis.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "urfolk",
+                "samer",
+                "kvener",
+                "fornorsking",
+                "forsoning"
+              ],
+              "createdDate": "2026-12-05T00:00:00Z"
             }
           ]
         },
