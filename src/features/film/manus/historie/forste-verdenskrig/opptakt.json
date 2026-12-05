@@ -5,13 +5,13 @@
     "bilde": "/images/historie/forste-verdenskrig/opptakt_hero.webp",
     "utenforArtikkel": [],
     "vurdering": {
-        "dato": "2026-12-04",
+        "dato": "2026-12-05",
         "viser": 4,
-        "lesbart": 3,
+        "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
         "tro": 4,
-        "sum": 19
+        "sum": 20
     },
     "scener": [
         {
@@ -154,10 +154,10 @@
                     "si": "På den andre siden sto Trippelalliansen: Tyskland, Østerrike-Ungarn og Italia. Italia byttet riktignok side i 1915."
                 },
                 {
-                    "si": "Tanken var maktbalanse. Ingen ville våge å starte en krig hvis fienden hadde mektige venner."
+                    "si": "Tanken var maktbalanse, altså at sidene var omtrent like sterke. Ingen ville våge å starte en krig hvis fienden hadde mektige venner."
                 },
                 {
-                    "si": "Men det var en farlig bakside. Når alle har lovet å hjelpe, kan en liten krangel mellom to land trekke med seg alle."
+                    "si": "Men det var en farlig bakside. Når alle har lovet å hjelpe, kan en liten krangel mellom to land trekke med seg alle stormaktene."
                 }
             ]
         },
@@ -193,30 +193,30 @@
             "visual": {
                 "type": "Punktkort",
                 "props": {
-                    "tittel": "Tre syn på Serbia",
+                    "tittel": "Serbia og de slaviske folkene",
                     "punkter": [
                         {
                             "ikon": "haer",
-                            "tittel": "Slavere",
+                            "tittel": "Slaviske folk",
                             "tekst": "en stor gruppe folk, blant annet på Balkan",
                             "fraBeat": 0
                         },
                         {
                             "ikon": "stjerne",
                             "tittel": "Serbia",
-                            "tekst": "ville samle alle slavere på Balkan i ett rike",
+                            "tekst": "ville samle alle slaviske folk på Balkan i ett rike: Jugoslavia",
                             "fraBeat": 1
                         },
                         {
                             "ikon": "hus",
                             "tittel": "Østerrike-Ungarn",
-                            "tekst": "var redd for opprør blant sine egne slavere",
+                            "tekst": "redd for at Serbia skulle få egne folkegrupper til å gjøre opprør",
                             "fraBeat": 2
                         },
                         {
                             "ikon": "avtale",
                             "tittel": "Russland",
-                            "tekst": "så seg som slavernes beskytter og støttet Serbia",
+                            "tekst": "så seg som de slaviske folkenes beskytter og støttet Serbia",
                             "fraBeat": 3
                         }
                     ]
@@ -224,16 +224,16 @@
             },
             "replikker": [
                 {
-                    "si": "Ett land skilte seg ut: Serbia. Slavere er en stor gruppe folk, blant annet på Balkan."
+                    "si": "Ett land skilte seg ut: Serbia. Slaviske folk er en stor gruppe folk, blant annet på Balkan."
                 },
                 {
-                    "si": "Serbia drømte om ett stort rike for alle slavere på Balkan: Jugoslavia."
+                    "si": "Serbia drømte om ett stort rike for alle slaviske folk på Balkan: Jugoslavia."
                 },
                 {
-                    "si": "Det skremte nabolandet Østerrike-Ungarn. Der bodde mange folkegrupper, også mange slavere. Østerrike-Ungarn var redd for at de skulle gjøre opprør."
+                    "si": "Det skremte nabolandet Østerrike-Ungarn. Der bodde mange folkegrupper. Østerrike-Ungarn var redd for at Serbias drøm skulle få dem til å gjøre opprør og rive riket i stykker."
                 },
                 {
-                    "si": "Russland så på seg selv som slavernes beskytter. Russerne støttet Serbia."
+                    "si": "Russland så på seg selv som beskytteren til de slaviske folkene. Russerne støttet Serbia."
                 }
             ]
         },
@@ -252,7 +252,7 @@
                     "si": "Tilbake til Sarajevo. Bosnia var nylig tatt over av Østerrike-Ungarn, og mange serbere mislikte det sterkt."
                 },
                 {
-                    "si": "Unge nasjonalister, som ville ha Østerrike-Ungarn ut av Bosnia, planla å drepe Franz Ferdinand. De fikk hjelp av en hemmelig serbisk gruppe, Den sorte hånd."
+                    "si": "Unge nasjonalister ville ramme Østerrike-Ungarn, som hadde tatt over Bosnia. De planla å drepe Franz Ferdinand, og fikk hjelp av en hemmelig serbisk gruppe, Den sorte hånd."
                 },
                 {
                     "si": "Besøket startet med et bombeangrep mot bilene, men det mislyktes."
@@ -324,7 +324,7 @@
                     "si": "Tyskland hadde en plan, Schlieffen-planen. Frankrike skulle slås ut raskt, før Russland var klar. Den raskeste veien til Paris gikk gjennom Belgia, et nøytralt land som ikke var med på noen side."
                 },
                 {
-                    "si": "Den 4. august marsjerte tyske soldater inn i Belgia. Storbritannia hadde lovet å passe på Belgia, og erklærte krig mot Tyskland."
+                    "si": "Den 4. august marsjerte tyske soldater inn i Belgia. Storbritannia hadde lovet at Belgia skulle få være nøytralt, og erklærte krig mot Tyskland."
                 },
                 {
                     "si": "På under en uke hadde en lokal konflikt på Balkan dratt nesten hele Europa inn i en storkrig."
@@ -373,7 +373,7 @@
                             "fraBeat": 1
                         },
                         {
-                            "tekst": "men dro nesten hele Europa inn.",
+                            "tekst": "men løfter og krigsplaner dro nesten hele Europa inn.",
                             "fraBeat": 1,
                             "uthevet": true
                         },
@@ -394,7 +394,7 @@
                     "si": "Første verdenskrig kom ikke ut av ingenting. Trykket hadde bygd seg opp i mange år."
                 },
                 {
-                    "si": "Alliansene skulle hindre krig. I stedet dro de nesten hele Europa med seg."
+                    "si": "Alliansene skulle hindre krig. I stedet dro løftene og krigsplanene nesten hele Europa med seg."
                 },
                 {
                     "si": "Skuddene i Sarajevo var bare gnisten. Kruttet lå klart fra før."

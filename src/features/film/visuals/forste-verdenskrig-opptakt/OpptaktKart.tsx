@@ -367,7 +367,7 @@ function Stormakter({ beat, p, k }: { beat: number; p: P; k: number }) {
         [-24, 16],
         [-14, 2],
         [17, 35],
-        [-16, 54],
+        [-12, 47],
     ];
     return (
         <>
@@ -376,10 +376,10 @@ function Stormakter({ beat, p, k }: { beat: number; p: P; k: number }) {
                     <Merke x={p([12, 49])[0]} y={p([12, 49])[1]} tekst="EUROPA" storrelse={48} farge="#92400e" />
                 </Inn>
             )}
-            {beat >= 1 && beat <= 2 &&
+            {beat === 1 &&
                 navn.map((n) => (
                     <Inn key={n.t}>
-                        <Merke x={p(n.ll)[0]} y={p(n.ll)[1]} tekst={n.t} k={k} storrelse={beat === 1 ? 30 : 22} farge={n.farge} />
+                        <Merke x={p(n.ll)[0]} y={p(n.ll)[1]} tekst={n.t} k={k} storrelse={30} farge={n.farge} />
                     </Inn>
                 ))}
             {beat === 2 && (
@@ -403,8 +403,8 @@ function Stormakter({ beat, p, k }: { beat: number; p: P; k: number }) {
                 >
                     {Array.from({ length: 12 }, (_, i) => {
                         const v = (i / 12) * Math.PI * 2;
-                        const cx = tysk[0] + 70 * k;
-                        const cy = tysk[1] - 95 * k;
+                        const cx = tysk[0] + 150 * k;
+                        const cy = tysk[1] - 70 * k;
                         return (
                             <line
                                 key={i}
@@ -418,7 +418,7 @@ function Stormakter({ beat, p, k }: { beat: number; p: P; k: number }) {
                             />
                         );
                     })}
-                    <circle cx={tysk[0] + 70 * k} cy={tysk[1] - 95 * k} r={24 * k} fill="#facc15" stroke="#f59e0b" strokeWidth={4 * k} />
+                    <circle cx={tysk[0] + 150 * k} cy={tysk[1] - 70 * k} r={24 * k} fill="#facc15" stroke="#f59e0b" strokeWidth={4 * k} />
                 </motion.g>
             )}
             {beat === 5 &&
