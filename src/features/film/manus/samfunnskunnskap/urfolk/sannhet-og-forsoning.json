@@ -1,0 +1,198 @@
+{
+  "id": "sannhet-og-forsoning",
+  "tittel": "Sannhet og forsoning: Når staten ber om unnskyldning",
+  "kilde": "/samfunnskunnskap/urfolk/sannhet-og-forsoning",
+  "bilde": "/images/urfolk/sannhet-og-forsoning-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-05", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+  "scener": [
+    {
+      "id": "kjokken",
+      "kapittel": "Et kjøkken i Finnmark",
+      "lyd": "rom",
+      "visual": { "type": "ForsoningSteder", "props": { "modus": "kjokken" } },
+      "replikker": [
+        { "si": "Tenk deg et kjøkken i Finnmark. En bestemor sitter ved bordet med venninnene sine." },
+        { "si": "De prater og ler. Og de snakker samisk." },
+        { "si": "Så kommer barnebarna inn. Da bytter bestemor til norsk." },
+        { "si": "Ikke fordi hun vil. Som barn lærte hun at samisk var noe hun skulle skamme seg over." },
+        { "si": "På skolen fikk hun ikke lov til å snakke språket sitt. Da hun selv fikk barn, snakket hun norsk med dem, så de skulle slippe det samme." },
+        { "si": "Nå er barnebarna voksne. De forstår ikke språket til bestemoren sin." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Sannhet og forsoning",
+          "undertittel": "Når staten ber om unnskyldning",
+          "bilde": "/images/urfolk/sannhet-og-forsoning-hero.webp",
+          "sporsmal": { "tekst": "Kan en stat gjøre opp for fortiden?", "fraBeat": 1 }
+        }
+      },
+      "replikker": [
+        { "si": "Historier som denne finnes i mange samiske, kvenske og skogfinske familier. I 2018 bestemte Stortinget seg for å finne ut hva som egentlig hadde skjedd." },
+        { "si": "Og hva staten måtte gjøre for å rette det opp. Kan en stat gjøre opp for fortiden?" }
+      ]
+    },
+    {
+      "id": "verden",
+      "kapittel": "Kommisjonen",
+      "lyd": "stille",
+      "visual": { "type": "ForsoningKart", "props": { "modus": "verden" } },
+      "replikker": [
+        { "si": "Stortinget satte ned en sannhetskommisjon. En kommisjon er en gruppe som skal granske en sak grundig og skrive en rapport om den." },
+        { "si": "En sannhetskommisjon skal finne ut hva som skjedde da en stat eller en gruppe gjorde urett mot mennesker. Målet er at alle kan enes om hva som faktisk skjedde." },
+        { "si": "Slike kommisjoner er vanlige i mange land, for eksempel etter borgerkrigene i Colombia og Liberia." },
+        { "si": "I Norge er de sjeldne. Derfor var det et stort skritt da Stortinget satte ned en i juni 2018." }
+      ]
+    },
+    {
+      "id": "kommisjonen",
+      "lyd": "rom",
+      "visual": { "type": "ForsoningSteder", "props": { "modus": "kommisjonen" } },
+      "replikker": [
+        { "si": "Kommisjonen skulle granske fornorskingen, politikken som skulle gjøre samer og kvener mest mulig norske. Og den skulle granske uretten mot dem." },
+        { "si": "Kvener kalles også norskfinner. De er en nasjonal minoritet med finsk bakgrunn, og slo seg ned på norsk side av grensen i nord fra 1700-tallet." },
+        { "si": "I 2019 fikk kommisjonen også i oppdrag å se på skogfinnene. De er en annen nasjonal minoritet." },
+        { "si": "Tidligere statsråd Dagfinn Høybråten, altså en tidligere minister i regjeringen, ledet kommisjonen." },
+        { "si": "Med seg hadde han elleve andre medlemmer, som Stortinget hadde valgt ut." }
+      ]
+    },
+    {
+      "id": "skole",
+      "kapittel": "Fornorskingen",
+      "lyd": "vind",
+      "visual": { "type": "ForsoningSteder", "props": { "modus": "skole" } },
+      "replikker": [
+        { "si": "Fornorskingen var en plan fra staten. Fra 1850-årene til 1960-årene prøvde myndighetene å få samer og kvener til å slutte med språket og kulturen sin." },
+        { "si": "De skulle bli som andre nordmenn. Og skolen var statens viktigste verktøy." },
+        { "si": "Fra 1898 sa reglene at undervisningen skulle foregå på norsk. Samisk og kvensk skulle bare brukes som hjelp når det var helt nødvendig." },
+        { "si": "Mange steder fikk elevene ikke lov til å snakke samisk med hverandre. Noen fikk fysisk straff for det." },
+        { "si": "Fra 1901 bygde staten internatskoler i Finnmark. Det er skoler der elevene bor, langt hjemmefra." },
+        { "si": "Der bodde samiske og kvenske barn, uten språket og kulturen de var vokst opp med." }
+      ]
+    },
+    {
+      "id": "tidslinje",
+      "lyd": "stille",
+      "visual": { "type": "ForsoningTavle", "props": { "modus": "tidslinje" } },
+      "replikker": [
+        { "si": "La oss se hele perioden under ett. Fornorskingen varte fra 1850-årene til 1960-årene." },
+        { "si": "Regelen om norsk i skolen kom i 1898. Internatskolene kom fra 1901." },
+        { "si": "Først i 1959 kom en ny skolelov. Den gjorde at samisk igjen kunne brukes i skolen." },
+        { "si": "Men da var skaden skjedd i mange familier." }
+      ]
+    },
+    {
+      "id": "kysten",
+      "visual": { "type": "ForsoningKart", "props": { "modus": "nord" } },
+      "replikker": [
+        { "si": "Før fornorskingen snakket mange folk langs kysten i nord samisk." },
+        { "si": "I dag er samisk bare flertallets språk i indre Finnmark. Flertallets språk er det språket de fleste der bruker." },
+        { "si": "Og mange samer kan ikke språket." },
+        { "si": "For kvensk har det vært enda vanskeligere å få språket tilbake." }
+      ]
+    },
+    {
+      "id": "fortellinger",
+      "kapittel": "760 historier",
+      "visual": { "type": "ForsoningTavle", "props": { "modus": "fortellinger" } },
+      "replikker": [
+        { "si": "Kommisjonen skulle ikke bare lese gamle dokumenter. Den skulle også høre på dem det gjaldt." },
+        { "si": "Den reiste rundt og holdt møter, gjorde intervjuer og tok imot skriftlige historier." },
+        { "si": "Til sammen samlet den 760 personlige fortellinger." },
+        { "si": "Mange fortalte om skam, om savn, og om språk de aldri fikk lære." },
+        {
+          "si": "1. juni 2023 leverte kommisjonen rapporten sin til stortingspresident Masud Gharahkhani.",
+          "uttale": "Første juni 2023 leverte kommisjonen rapporten sin til stortingspresident Masud Gharahkhani."
+        },
+        { "si": "Høybråten sa at politikken i stor grad nådde sine mål, i form av et tap av både språk og kultur." }
+      ]
+    },
+    {
+      "id": "generasjoner",
+      "visual": { "type": "ForsoningTavle", "props": { "modus": "generasjoner" } },
+      "replikker": [
+        { "si": "Med andre ord: Staten fikk det den ville. Planen var å ta bort språkene, og mange steder lyktes den." },
+        { "si": "Hvordan kan et språk forsvinne så fort? Et språk lever bare så lenge foreldre snakker det med barna sine." },
+        { "si": "Når én generasjon slutter, kan språket nesten være borte i familien." },
+        { "si": "Å få det tilbake tar mye lengre tid." }
+      ]
+    },
+    {
+      "id": "lavvo",
+      "kapittel": "Unnskyldningen",
+      "lyd": "ild",
+      "visual": { "type": "ForsoningSteder", "props": { "modus": "lavvo" } },
+      "replikker": [
+        { "si": "Stortinget brukte over ett år på å gå gjennom rapporten." },
+        {
+          "si": "Den 12. november 2024 diskuterte politikerne saken i stortingssalen.",
+          "uttale": "Den tolvte november 2024 diskuterte politikerne saken i stortingssalen."
+        },
+        { "si": "Utenfor, på Eidsvolls plass, sto en lavvo, et samisk telt. Der kunne folk møtes rundt bålet." },
+        { "si": "Samme dag vedtok Stortinget en unnskyldning. Det ba om unnskyldning for at tidligere storting spilte en aktiv rolle i fornorskingen." },
+        { "si": "Stortinget sa også at det erkjenner ansvar for følgene. Å erkjenne betyr her å innrømme." },
+        { "si": "Stortingspresidenten sa at arbeidet ikke er slutt. Innsatsen for forsoning skal fortsette." }
+      ]
+    },
+    {
+      "id": "tiltak",
+      "kapittel": "Forsoning?",
+      "lyd": "stille",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Kommisjonen foreslår blant annet",
+          "punkter": [
+            { "ikon": "lampe", "tittel": "Flere skal vite", "tekst": "hva som skjedde", "fraBeat": 1 },
+            { "ikon": "snakk", "tittel": "Sterkere språk", "tekst": "samiske språk og kvensk", "fraBeat": 2 },
+            { "ikon": "avtale", "tittel": "Bedre løsning", "tekst": "av konflikter", "fraBeat": 3 },
+            { "ikon": "stjerne", "tittel": "Gjøre det som er vedtatt", "tekst": "kommisjonen: dette mangler ofte i dag", "fraBeat": 4 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "En unnskyldning er viktig. Men den gir ingen tilbake språket. Derfor foreslo kommisjonen mange tiltak." },
+        { "si": "Flere skal få vite hva som skjedde." },
+        { "si": "Samiske språk og kvensk skal bli sterkere, og flere skal kunne språkene og kjenne kulturene." },
+        { "si": "Og konflikter skal løses bedre." },
+        { "si": "Kommisjonen pekte også på et problem i dag. Staten har vedtatt gode planer for samer og nasjonale minoriteter, men ikke alltid gjennomført dem. Det er ikke nok å love noe." }
+      ]
+    },
+    {
+      "id": "elever",
+      "visual": { "type": "ForsoningTavle", "props": { "modus": "elever" } },
+      "replikker": [
+        { "si": "Hva med selve språket? Her finnes det tegn på at noe er i ferd med å snu." },
+        { "si": "I 2014 lærte 2116 elever i grunnskolen samisk som første- eller andrespråk. I 2024 var tallet 2776." },
+        { "si": "I videregående skole hadde 665 elever samisk i 2025, mot 446 i 2014." },
+        { "si": "Men veien er lang. I 2025 hadde 908 elever samisk som hovedspråk. Det betyr at undervisningen foregikk på samisk." },
+        { "si": "Det er flere enn i 2014, men færre enn tidlig på 2000-tallet." },
+        { "si": "Samtidig har lista over dem som kan stemme ved sametingsvalget nesten doblet seg siden 2009. SSB tror ikke det betyr at det finnes flere samer, men at flere er stolte av å være samer og vil vise det." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Noen mener: sannheten står nå svart på hvitt, og Stortinget har bedt om unnskyldning.", "fraBeat": 0 },
+            { "tekst": "Andre mener: ord er ikke nok. Barn må få lære språket sitt uten å kjempe for det.", "fraBeat": 1 },
+            { "tekst": "Mange er enige om én ting: forsoning tar tid.", "fraBeat": 2 },
+            { "tekst": "Den skjer i klasserom, barnehager og kjøkken, over mange år.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Folk er uenige om hva forsoning krever. Noen mener det viktigste er at sannheten nå står svart på hvitt, og at Stortinget har bedt om unnskyldning." },
+        { "si": "Andre mener at ord ikke er nok. Forsoning skjer først når barn får lære språket sitt uten å måtte kjempe for det." },
+        { "si": "Det mange er enige om, er at forsoning tar tid." },
+        { "si": "Den skjer ikke på en dag i Stortinget, men i klasserom, barnehager og kjøkken, over mange år." }
+      ]
+    }
+  ]
+}
