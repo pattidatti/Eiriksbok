@@ -5,7 +5,7 @@
   "year": "2018-2024",
   "category": "Urfolk",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/urfolk/sannhet-og-forsoning-hero.webp",
   "details": [
     "Stortinget satte ned Sannhets- og forsoningskommisjonen i 2018. Den skulle granske fornorskingen og uretten mot samer, kvener og skogfinner.",
     "Kommisjonen samlet 760 personlige fortellinger og leverte rapporten sin 1. juni 2023.",
@@ -35,7 +35,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sannhet-og-forsoning-01.webp",
       "alt": "Samisk bestemor og barnebarn ved kjøkkenbordet",
       "caption": "Mange samiske familier mistet språket på bare én generasjon. I dag prøver mange unge å ta det tilbake."
     },
@@ -97,7 +97,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sannhet-og-forsoning-02.webp",
       "alt": "Kommisjonslederen gir rapporten til stortingspresidenten",
       "caption": "1. juni 2023 fikk Stortinget rapporten fra Sannhets- og forsoningskommisjonen."
     },
@@ -168,7 +168,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/sannhet-og-forsoning-03.webp",
       "alt": "Ungdom i kofte leser samisk tekst i et klasserom",
       "caption": "Flere elever lærer samisk i dag enn for ti år siden. For mange er det språket besteforeldrene deres mistet."
     },
