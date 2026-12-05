@@ -12,7 +12,9 @@ import type { VisualProps } from '../../types';
  * - juli: rekka står klar. Tyskland lover støtte, Serbia får ultimatum, og Østerrike-Ungarn
  *   velter mot Serbia.
  * - kjede: brikkene velter én etter én, med datoen over, til hele rekka ligger.
- * Merkelappene er DOM over lerretet, plassert med kameraets projeksjon.
+ * Merkelappene er DOM over lerretet, plassert med kameraets projeksjon. På vippa står de over
+ * brikkene. I rekka (juli og kjede) står de som navneskilt på bordet foran foten, for en brikke
+ * som velter, ville ellers dratt merket over naboen.
  */
 
 type Modus = 'allianser' | 'juli' | 'kjede';
@@ -55,7 +57,7 @@ const rekkeX = (id: string) => (REKKE.indexOf(id) - 3) * AVSTAND;
 const VELTER: Record<string, { beat: number; dato: string }> = {
     ou: { beat: 0, dato: '28. juli' },
     serbia: { beat: 0, dato: '28. juli' },
-    russland: { beat: 1, dato: 'mobiliserer' },
+    russland: { beat: 2, dato: '1. august' },
     tyskland: { beat: 2, dato: '1. august' },
     frankrike: { beat: 3, dato: '3. august' },
     belgia: { beat: 5, dato: '4. august' },
@@ -131,6 +133,8 @@ function mal(modus: Modus, beat: number, b: Brikke): Mal {
     } else {
         const v = VELTER[b.id];
         if (v.beat <= beat) vipp = b.id === 'storbritannia' ? -1.45 : -LENER;
+        // Russland mobiliserer: brikken vakler, men faller først når Tyskland erklærer krig.
+        if (b.id === 'russland' && beat === 1) vipp = -0.12;
         // Belgia vakler idet planen nevnes.
         if (b.id === 'belgia' && beat === 4) vipp = -0.1;
     }
@@ -151,7 +155,7 @@ function kameraFor(modus: Modus, beat: number): { pos: THREE.Vector3; se: THREE.
     }
     // kjede: følg den brikken som velter nå
     const fokus = [-4.6, -2.3, 0, 2.3, 4.6, 5.8][Math.min(beat, 5)];
-    if (beat >= 6) return { pos: v(-6, 8.5, 20), se: v(0, 1.2, 0) };
+    if (beat >= 6) return { pos: v(-1, 9, 19), se: v(0, 0.6, 0) };
     return { pos: v(fokus - 6, 6, 13), se: v(fokus, 1.6, 0) };
 }
 
@@ -228,13 +232,19 @@ function Scene({
         camera.lookAt(kamSe.current);
         camera.updateMatrixWorld();
 
-        // Merkelapper: toppen av hver brikke, projisert til skjermen.
+        // Merkelapper: over brikken på vippa, foran foten i rekka. Projisert til skjermen.
         const merker: Merke[] = [];
         BRIKKER.forEach((b, i) => {
             const g = grupper.current[i];
             if (!g || !g.visible) return;
-            // Fast høyde over foten, så merkene står jevnt også når brikkene ligger.
-            tmp.set(g.position.x, g.position.y + H * g.scale.y + 0.5, g.position.z).project(camera);
+            if (modus === 'allianser') {
+                // Fast høyde over foten, så merkene står jevnt også når brikkene ligger.
+                tmp.set(g.position.x, g.position.y + H * g.scale.y + 0.5, g.position.z);
+            } else {
+                // Foten flytter seg ikke når brikken velter.
+                tmp.set(g.position.x, 0, g.position.z + D / 2 + 0.25);
+            }
+            tmp.project(camera);
             merker.push({
                 id: b.id,
                 tekst: b.navn,
@@ -320,25 +330,48 @@ function Scene({
  * Løfter merkene så ingen to bokser overlapper på skjermen. Hvert merke prøver høyder
  * nedenfra og opp og tar den første som er ledig, regnet i ekte skjermrektangler.
  */
-function plasserMerker(merker: Merke[], modus: Modus, beat: number, tittel: string | null) {
+function plasserMerker(
+    merker: Merke[],
+    modus: Modus,
+    beat: number,
+    tittel: string | null,
+    bildeBredde: number,
+    bildeHoyde: number
+) {
+    const under = modus !== 'allianser';
     const plassert: { v: number; h: number; o: number; u: number }[] = [];
+    // Kortene i juli står øverst til høyre; ingen merkelapp under dem.
+    if ((modus === 'juli' && beat >= 1 && beat <= 5) || (modus === 'kjede' && beat >= 6)) {
+        plassert.push({ v: bildeBredde * 0.96 - 340, h: bildeBredde * 0.96, o: 0, u: bildeHoyde * 0.04 + 150 });
+    }
     const ut: { m: Merke; loft: number; dato: string | null }[] = [];
     const tittelHoyre = 30 + (tittel?.length ?? 0) * 15 + 60;
     [...merker]
-        .sort((a, b) => b.y - a.y)
+        .sort((a, b) => (under ? a.x - b.x : b.y - a.y))
         .forEach((m) => {
+            // Datoen står bare under brikken som velter nå. Oversikten til slutt har eget kort.
+            const velter = VELTER[m.id];
             const dato =
-                modus === 'kjede' && VELTER[m.id] && VELTER[m.id].beat <= beat ? VELTER[m.id].dato : null;
+                modus === 'kjede' && m.id === 'russland' && beat === 1
+                    ? 'mobiliserer'
+                    : modus === 'kjede' && velter && velter.beat === beat
+                      ? velter.dato
+                      : null;
             const italia = modus === 'allianser' && m.id === 'italia' && beat >= 2;
             const bredde = Math.max(m.tekst.length * 11.5 + 24, dato ? dato.length * 11.5 + 16 : 0, italia ? 190 : 0);
             const hoyde = 34 + (dato ? 30 : 0) + (italia ? 26 : 0);
             const v = m.x - bredde / 2;
             const h = m.x + bredde / 2;
+            // Aldri ut av bildet til siden.
+            if (v < 8 || h > bildeBredde - 8) return;
             const steg = hoyde / 2 + 4;
-            for (const faktor of [0, 1, 2, 3, 4, 5, 6, -1, -2, -3]) {
+            const faktorer = under ? [0, -2, -4, -6, -1, -3, -5, 2, 4] : [0, 1, 2, 3, 4, 5, 6, -1, -2, -3];
+            for (const faktor of faktorer) {
                 const loft = faktor * steg;
-                const u = m.y - loft;
-                const o = u - hoyde;
+                // Over: boksen henger over punktet. Under: boksen starter i punktet og går ned.
+                const o = under ? m.y - loft : m.y - loft - hoyde;
+                const u = o + hoyde;
+                if (u > bildeHoyde - 8) continue;
                 // Aldri oppå tittelen øverst til venstre, og aldri ut av bildet.
                 if (v < tittelHoyre && o < 110) continue;
                 if (o < 10) continue;
@@ -353,7 +386,7 @@ function plasserMerker(merker: Merke[], modus: Modus, beat: number, tittel: stri
 }
 
 const TITLER: Record<Modus, (string | null)[]> = {
-    allianser: ['Hvem holder med hvem?', 'Trippelententen', 'Trippelalliansen', 'Maktbalanse', 'Én faller, de andre følger'],
+    allianser: ['Hvem holder med hvem?', 'Trippelententen', 'Trippelalliansen', 'Maktbalanse', 'Én faller, de andre kan følge'],
     juli: ['Juli 1914', 'Trenger ryggdekning', '5. juli: blankofullmakt', '23. juli: ultimatum', 'Harde krav', 'Ikke alle krav', '28. juli: krig mot Serbia'],
     kjede: ['Løfter og krigsplaner', 'Russland mobiliserer', '1. august', '3. august', 'Schlieffen-planen', '4. august', 'Under en uke'],
 };
@@ -363,6 +396,7 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
     const dpr = useMemo<[number, number]>(() => (guessTier().tier === 'lav' ? [1, 1] : [1, 1.5]), []);
     const [merker, setMerker] = useState<Merke[]>([]);
     const [bredde, setBredde] = useState(1000);
+    const [bildeHoyde, setBildeHoyde] = useState(562);
     const titler = TITLER[modus];
     const tittel = titler[Math.min(beat, titler.length - 1)];
 
@@ -370,6 +404,9 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
     const vis = (id: string) => {
         if (modus === 'allianser') {
             if (id === 'krangel') return beat >= 4;
+            // I nærbildene: bare laget kameraet ser på.
+            if (beat === 1) return ['storbritannia', 'frankrike', 'russland'].includes(id);
+            if (beat === 2) return ['tyskland', 'ou', 'italia'].includes(id);
             return true;
         }
         return REKKE.includes(id);
@@ -380,6 +417,7 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
             className="absolute inset-0"
             ref={(el) => {
                 if (el && el.offsetWidth && el.offsetWidth !== bredde) setBredde(el.offsetWidth);
+                if (el && el.offsetHeight && el.offsetHeight !== bildeHoyde) setBildeHoyde(el.offsetHeight);
             }}
         >
             <Canvas
@@ -391,14 +429,16 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
                 <Scene modus={modus} beat={beat} playing={playing} setMerker={setMerker} />
             </Canvas>
             {plasserMerker(
-                merker.filter((m) => m.synlig && vis(m.id) && m.x > 90 && m.x < bredde - 90),
+                merker.filter((m) => m.synlig && vis(m.id)),
                 modus,
                 beat,
-                tittel
+                tittel,
+                bredde,
+                bildeHoyde
             ).map(({ m, loft, dato }) => (
                 <div
                     key={m.id}
-                    className="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center text-center pointer-events-none"
+                    className={`absolute -translate-x-1/2 ${modus === 'allianser' ? '-translate-y-full' : ''} flex flex-col items-center text-center pointer-events-none`}
                     style={{ left: m.x, top: m.y - loft, transition: 'left 0.2s, top 0.2s' }}
                 >
                     {dato && (
@@ -437,11 +477,56 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
                         animate={{ opacity: 1, rotate: -3, y: 0 }}
                         exit={{ opacity: 0 }}
                         className="absolute rounded-xl bg-amber-50 border-2 border-amber-800 shadow-2xl px-6 py-4 text-amber-950"
-                        style={{ right: '4%', bottom: '8%', width: 320 }}
+                        style={{ right: '4%', top: '4%', width: 320 }}
                     >
                         <div className="font-black text-2xl">ULTIMATUM</div>
                         <div className="text-lg font-semibold mt-1">Et siste krav som må godtas</div>
                         <div className="text-lg font-semibold mt-2 text-amber-950">Fra Østerrike-Ungarn til Serbia</div>
+                    </motion.div>
+                )}
+                {modus === 'kjede' && beat >= 6 && (
+                    <motion.div
+                        key="uke"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute rounded-xl bg-white/95 border-l-8 border-red-600 shadow-2xl px-6 py-4 text-slate-900"
+                        style={{ right: '4%', top: '4%', width: 340 }}
+                    >
+                        <div className="font-black text-2xl">28. juli til 4. august</div>
+                        <div className="text-lg font-semibold mt-1">Fra krig på Balkan til storkrig i Europa</div>
+                    </motion.div>
+                )}
+                {modus === 'juli' && beat === 1 && (
+                    <motion.div
+                        key="sporsmal"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute rounded-xl bg-white/95 border-l-8 border-red-600 shadow-2xl px-6 py-4 text-slate-900"
+                        style={{ right: '4%', top: '4%', width: 340 }}
+                    >
+                        <div className="text-lg font-semibold">Østerrike-Ungarn spør Tyskland:</div>
+                        <div className="font-black text-2xl mt-1">Støtter dere oss?</div>
+                    </motion.div>
+                )}
+                {modus === 'juli' && beat === 5 && (
+                    <motion.div
+                        key="svar"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute rounded-xl bg-white/95 border-l-8 border-stone-500 shadow-2xl px-6 py-4 text-slate-900"
+                        style={{ right: '4%', top: '4%', width: 340 }}
+                    >
+                        <div className="font-black text-2xl">Serbias svar</div>
+                        <div className="text-lg font-semibold mt-1">
+                            <span className="text-green-700 font-black">✓</span>&nbsp;Ja til de fleste kravene
+                        </div>
+                        <div className="text-lg font-semibold">
+                            <span className="text-red-600 font-black">✗</span>&nbsp;Nei til noen
+                        </div>
+                        <div className="text-lg font-black text-red-700 mt-1">Ikke nok for Østerrike-Ungarn</div>
                     </motion.div>
                 )}
                 {modus === 'juli' && beat === 2 && (
@@ -451,7 +536,7 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         className="absolute rounded-xl bg-white/95 border-l-8 border-amber-500 shadow-2xl px-6 py-4 text-slate-900"
-                        style={{ right: '4%', bottom: '8%', width: 340 }}
+                        style={{ right: '4%', top: '4%', width: 340 }}
                     >
                         <div className="font-black text-2xl">Full støtte</div>
                         <div className="text-lg font-semibold mt-1">uansett hva Østerrike-Ungarn gjør</div>
@@ -467,7 +552,7 @@ export function OpptaktDomino({ beat, playing, props }: VisualProps<{ modus: Mod
                         style={{ bottom: '8%' }}
                     >
                         <div className="font-black text-2xl">Begge sider har mektige venner</div>
-                        <div className="text-lg font-semibold">Ingen tør å starte</div>
+                        <div className="text-lg font-semibold">Da tør ingen å starte</div>
                     </motion.div>
                 )}
             </AnimatePresence>
