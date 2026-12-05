@@ -1,0 +1,203 @@
+{
+  "id": "symboler-pa-bussen",
+  "tittel": "Religiøse symboler og klær: Tro du kan se",
+  "kilde": "/krle/religion-og-kultur/symboler-og-klaer",
+  "bilde": "/images/religion-og-kultur/symboler-og-klaer-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-05", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+  "scener": [
+    {
+      "id": "bussen",
+      "kapittel": "På bussen",
+      "lyd": "rom",
+      "visual": { "type": "Symbolbuss3D", "props": { "modus": "bussen" } },
+      "replikker": [
+        { "si": "Du sitter på bussen. Foran deg sitter en jente med et skaut rundt håret." },
+        { "si": "Ved siden av henne har en gutt en liten sølvkjede med et kors." },
+        { "si": "Lenger framme står en mann med turban." },
+        { "si": "Ingen av dem har sagt et ord til deg. Likevel forteller klærne deres allerede noe." },
+        { "si": "De tror på noe, og troen er ulik. Av og til kan du se religion rett foran deg." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Tro du kan se",
+          "undertittel": "Religiøse symboler og klær",
+          "bilde": "/images/religion-og-kultur/symboler-og-klaer-hero.webp",
+          "sporsmal": { "tekst": "Hva forteller et tegn?", "fraBeat": 1 }
+        }
+      },
+      "replikker": [
+        { "si": "Denne filmen handler om tro du kan se." },
+        { "si": "Hva er egentlig et religiøst symbol? Og hvorfor kan et lite tegn bety så mye?" }
+      ]
+    },
+    {
+      "id": "hverdag",
+      "kapittel": "Hva er et symbol?",
+      "lyd": "stille",
+      "visual": { "type": "SymbolbussTegn", "props": { "modus": "hverdag" } },
+      "replikker": [
+        { "si": "Et symbol er et tegn som står for noe mer enn seg selv." },
+        { "si": "Et hjerte står for kjærlighet. Et rødt lys står for stopp." },
+        { "si": "Et flagg står for et land. Et trafikkskilt forteller deg hva du skal gjøre, uten ord." },
+        { "si": "Et religiøst symbol virker på samme måte. Det peker til en tro og fortellingene bak den." }
+      ]
+    },
+    {
+      "id": "tegnene",
+      "visual": { "type": "SymbolbussTegn", "props": { "modus": "religioner" } },
+      "replikker": [
+        { "si": "De fleste store religioner har sitt eget tegn. Korset er særlig knyttet til kristendommen." },
+        { "si": "Et krusifiks er et kors med Jesus-figuren på. Det viser lidelsen hans, og at han døde på korset." },
+        { "si": "Halvmånen står ofte øverst på kuppelen til en moské. Halvmåne med stjerne er blitt et kjent tegn for islam." },
+        { "si": "Davidsstjernen er en stjerne med seks tagger, laget av to trekanter. I dag er den mest kjent som et jødisk symbol." },
+        { "si": "I buddhismen er hjulet et viktig tegn. Det står først og fremst for Buddhas lære." },
+        { "si": "Hinduismen har tegnet Om, og sikhene har tegnet khanda." }
+      ]
+    },
+    {
+      "id": "khanda",
+      "visual": { "type": "SymbolbussTegn", "props": { "modus": "khanda" } },
+      "replikker": [
+        { "si": "Tegnene har vokst fram gjennom hundrevis av år. Om er en hellig lyd i hinduismen." },
+        { "si": "Lyden kan uttrykke brahman. Det er selve urgrunnen i universet, det som ligger under alt." },
+        { "si": "Khanda er satt sammen av tre ting. I midten står et sverd med egg på begge sider." },
+        { "si": "Rundt sverdet ligger en ring av jern." },
+        { "si": "Og på hver side står enda et sverd." },
+        { "si": "For den som tror, er dette ikke bare en strek på et papir. Det er en hel verden av mening, samlet i ett bilde." }
+      ]
+    },
+    {
+      "id": "klaer",
+      "kapittel": "Klær som forteller om tro",
+      "lyd": "rom",
+      "visual": { "type": "Symbolbuss3D", "props": { "modus": "klaer" } },
+      "replikker": [
+        { "si": "Det er ikke bare smykker og tegn som viser tro. Klær kan gjøre det samme." },
+        { "si": "Mange muslimske jenter og kvinner bruker hijab. Det er et skaut som dekker hår, hals og ører." },
+        { "si": "En jødisk mann eller gutt kan bære kippa. Det er en rund lue uten brem, som brukes til bønn, studier av troen og måltider." },
+        { "si": "Sikhismens regler oppfordrer sikher til å la hår og skjegg gro uklippet. Håret samles i en knute under turbanen." },
+        { "si": "En katolsk nonne bruker drakt og slør." },
+        { "si": "Noen klær brukes hele tiden. Andre bare i bønn, eller på spesielle dager." }
+      ]
+    },
+    {
+      "id": "hvorfor",
+      "lyd": "stille",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Hvorfor kler folk seg slik?",
+          "punkter": [
+            { "ikon": "stjerne", "tittel": "Respekt", "tekst": "for Gud, eller for reglene i troen", "fraBeat": 0 },
+            { "ikon": "skjold", "tittel": "Vise hvem de er", "tekst": "som et fotballskjerf viser laget ditt", "fraBeat": 1 },
+            { "ikon": "avtale", "tittel": "Ofte begge deler", "tekst": "på én gang", "fraBeat": 2 },
+            { "ikon": "kvinne", "tittel": "Ikke alle gjør det", "tekst": "bruken varierer fra land til land og fra person til person", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Hvorfor kler folk seg slik? For mange handler det om respekt for Gud, eller for reglene i troen." },
+        { "si": "For andre handler det om å vise hvem de er. Akkurat som et fotballskjerf viser hvilket lag du heier på." },
+        { "si": "Ofte er det begge deler på én gang." },
+        { "si": "Men ikke alle som tilhører en religion, går med slike klær. Bruken varierer fra land til land og fra person til person. Og ikke alle muslimske kvinner ønsker å bruke hijab." }
+      ]
+    },
+    {
+      "id": "gata",
+      "kapittel": "Symbolene på husene",
+      "lyd": "vind",
+      "visual": { "type": "Symbolbuss3D", "props": { "modus": "gata" } },
+      "replikker": [
+        { "si": "Du finner ikke bare symboler på folk. Du finner dem også på husene der folk samles for å be." },
+        { "si": "En kirke har gjerne et kors på toppen av tårnet." },
+        { "si": "En moské har ofte en halvmåne over kuppelen." },
+        { "si": "En synagoge kan bære davidsstjernen." },
+        { "si": "Symbolet på taket forteller deg hvilken tro huset hører til, lenge før du går inn døra." }
+      ]
+    },
+    {
+      "id": "debatt",
+      "kapittel": "Når symboler skaper debatt",
+      "lyd": "stille",
+      "visual": { "type": "SymbolbussFrihet", "props": { "modus": "sporsmal" } },
+      "replikker": [
+        { "si": "I Norge har vi lenge diskutert hvor mye tro som skal få vises i det offentlige." },
+        { "si": "Skal en politibetjent få bruke hijab til uniformen?" },
+        { "si": "Skal en lærer ha lov til å bære et stort kors på skolen?" }
+      ]
+    },
+    {
+      "id": "rett",
+      "visual": { "type": "SymbolbussFrihet", "props": { "modus": "rett" } },
+      "replikker": [
+        { "si": "Noen mener at alle bør få vise troen sin fritt, fordi religionsfrihet er en menneskerett." },
+        { "si": "Den står i artikkel 18 i FNs menneskerettighetserklæring fra 1948." },
+        {
+          "si": "Og Grunnloven § 16 slår fast at alle innbyggere i riket har fri religionsutøvelse.",
+          "uttale": "Og Grunnloven paragraf 16 slår fast at alle innbyggere i riket har fri religionsutøvelse."
+        }
+      ]
+    },
+    {
+      "id": "grenser",
+      "visual": { "type": "SymbolbussFrihet", "props": { "modus": "grenser" } },
+      "replikker": [
+        { "si": "Andre mener at noen yrker bør være helt nøytrale, slik at alle blir behandlet likt." },
+        { "si": "Loven skiller mellom to sider av religionsfriheten. Hva du tror på inni deg, kan ingen forby." },
+        { "si": "Men hvordan du viser troen utad, kan begrenses. Da må tre ting være på plass." },
+        { "si": "Grensen må stå i en lov. Den må ha et rimelig formål, altså en god grunn. Og den kan ikke gå lenger enn nødvendig." },
+        { "si": "Derfor kan religiøse hodeplagg forbys sammen med politiuniformen. Men ingen kan bestemme hva en politibetjent skal tro." },
+        { "si": "Det finnes ikke ett fasitsvar her, og folk er uenige av gode grunner." }
+      ]
+    },
+    {
+      "id": "fellesskap",
+      "kapittel": "Hvorfor betyr symbolene så mye?",
+      "lyd": "rom",
+      "visual": { "type": "Symbolbuss3D", "props": { "modus": "fellesskap" } },
+      "replikker": [
+        { "si": "Et lite stykke stoff eller et smykke kan bety mye for den som bærer det. For noen er det bare en vane. For andre er det selve kjernen i hvem de er." },
+        { "si": "Symboler og klær gjør noe usynlig synlig. Troen bor inni et menneske, men symbolet gjør at andre kan se den." },
+        { "si": "Det skaper også et fellesskap. Når du ser noen med samme tegn som deg selv, vet du at dere deler noe." }
+      ]
+    },
+    {
+      "id": "samme",
+      "lyd": "stille",
+      "visual": { "type": "SymbolbussTegn", "props": { "modus": "samme" } },
+      "replikker": [
+        { "si": "Men husk: det samme symbolet kan bety helt ulike ting." },
+        { "si": "For én person er et kors et hellig tegn på tro." },
+        { "si": "For en annen er det bare et fint smykke uten mening." },
+        { "si": "Derfor kan du ikke alltid vite nøyaktig hva en person tror, bare ved å se på klærne." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Spør og lytt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Et symbol er en åpning til et spørsmål,", "fraBeat": 0 },
+            { "tekst": "ikke et ferdig svar.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Klærne kan vise at folk tror.", "fraBeat": 1 },
+            { "tekst": "Ikke alltid nøyaktig hva de tror.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Vil du forstå noen?", "fraBeat": 2 },
+            { "tekst": "Spør, og lytt.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Et symbol er en åpning til et spørsmål, ikke et ferdig svar." },
+        { "si": "Klærne til folkene på bussen kan vise at de tror på noe. Men ikke alltid nøyaktig hva hver av dem tror." },
+        { "si": "Den beste måten å forstå noen på, er fortsatt å spørre og lytte." }
+      ]
+    }
+  ]
+}
