@@ -5,7 +5,7 @@
   "year": "1956-2025",
   "category": "Urfolk",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/urfolk/urfolk-i-arktis-hero.webp",
   "details": [
     "Samene bor i fire land, og inuittene bor i Grønland, Canada og Alaska. Grensene ble trukket gjennom folkenes områder.",
     "Norge, Sverige og Finland har sameting, men Russland har ikke.",
@@ -35,7 +35,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/urfolk-i-arktis-01.webp",
       "alt": "Fargerike hus i Nuuk med fjell og is i bakgrunnen",
       "caption": "Nuuk er hovedstaden på Grønland. Her møtes landets eget parlament."
     },
@@ -138,7 +138,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/urfolk-i-arktis-02.webp",
       "alt": "Inuittjeger med slede på tynn is ved åpent vann",
       "caption": "Når isen blir tynnere og forsvinner tidligere, blir jakten på isen farligere."
     },
@@ -188,7 +188,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/urfolk/urfolk-i-arktis-03.webp",
       "alt": "Ungdom fra flere urfolk samlet på et internasjonalt møte",
       "caption": "Urfolk fra hele verden samarbeider for å bli hørt i saker om sine egne områder."
     },
