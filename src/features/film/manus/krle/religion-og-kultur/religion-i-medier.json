@@ -1,0 +1,248 @@
+{
+  "id": "religion-i-medier",
+  "tittel": "Religion i medier: Troen som gjemmer seg",
+  "kilde": "/krle/religion-og-kultur/religion-i-medier",
+  "bilde": "/images/krle/religion-i-medier-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-06", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "kveld",
+      "kapittel": "En vanlig kveld",
+      "lyd": "rom",
+      "visual": { "type": "MedierRom3D", "props": { "modus": "kveld" } },
+      "replikker": [
+        { "si": "Det er kveld. Du ligger i sofaen og ser en superheltfilm." },
+        { "si": "Helten ofrer livet sitt for å redde verden. Og så vekkes han til live igjen." },
+        { "si": "På telefonen spiller en julelåt." },
+        { "si": "Lillebroren din taper i et spill og sier: Det er karma." },
+        { "si": "Ingen av disse tingene handler om religion, vil du kanskje si. Men ser du nøye etter, er alle sammen fulle av den." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Religion overalt",
+          "undertittel": "Religion i medier og populærkultur",
+          "bilde": "/images/krle/religion-i-medier-hero.webp",
+          "sporsmal": { "tekst": "Hvor gjemmer religionen seg?", "fraBeat": 1 }
+        }
+      },
+      "replikker": [
+        { "si": "Denne filmen handler om religion i medier og populærkultur." },
+        { "si": "Hvor gjemmer religionen seg i tingene du liker? Og hvorfor er den der i det hele tatt?" }
+      ]
+    },
+    {
+      "id": "tall",
+      "kapittel": "Mindre tro?",
+      "lyd": "stille",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            {
+              "fraBeat": 0,
+              "total": 100,
+              "farget": 10,
+              "farge": "#7c3aed",
+              "restFarge": "#cbd5e1",
+              "tittel": "1991: 10 prosent sier at de ikke tror på Gud",
+              "fargeEtikett": "sier at de ikke tror på Gud",
+              "restEtikett": "alle andre svar",
+              "visTall": false
+            },
+            {
+              "fraBeat": 1,
+              "total": 100,
+              "farget": 26,
+              "farge": "#7c3aed",
+              "restFarge": "#cbd5e1",
+              "tittel": "2018: 26 prosent sier at de ikke tror på Gud",
+              "fargeEtikett": "sier at de ikke tror på Gud",
+              "restEtikett": "alle andre svar",
+              "visTall": false
+            }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Færre nordmenn går i kirken enn før. I 1991 sa 10 prosent av nordmenn at de ikke tror på Gud." },
+        { "si": "I 2018 var andelen økt til 26 prosent. Hver figur her står for én prosent." }
+      ]
+    },
+    {
+      "id": "popkultur",
+      "kapittel": "Det alle liker",
+      "visual": { "type": "MedierSpor", "props": { "modus": "popkultur" } },
+      "replikker": [
+        { "si": "Likevel forsvinner ikke religionen. Den flytter seg over i tingene vi liker aller best: filmene, musikken, spillene og moten." },
+        { "si": "Populærkultur er alt det mange mennesker liker samtidig. Storfilmer, hitlåter, kjente spill, serier og kjendiser." },
+        { "si": "Det er kulturen som når ut til alle. Og nettopp derfor finner du religiøse spor over alt i den." },
+        { "si": "De som lager filmer og musikk, vokste selv opp med religiøse fortellinger." },
+        { "si": "Med vilje eller uten å tenke over det, tar de med seg bilder, navn og historier som har vært en del av kulturen vår i tusenvis av år." }
+      ]
+    },
+    {
+      "id": "helten",
+      "kapittel": "Helten som står opp igjen",
+      "visual": { "type": "MedierSpor", "props": { "modus": "helt" } },
+      "replikker": [
+        { "si": "Ta superhelten som dør og står opp igjen. Se på formen på fortellingen." },
+        { "si": "Først gir helten alt for andre. Så faller han." },
+        { "si": "Til slutt kommer han tilbake, sterkere enn før." },
+        { "si": "Den fortellingen ligner veldig på historien om Jesu død og oppstandelse i kristendommen." },
+        { "si": "Kristendommen bygger på troen på at Jesus sto opp fra de døde to dager etter at han døde, og ikke kunne dø igjen. Det kalles oppstandelse." },
+        { "si": "Mange filmer har den samme grunnformen. Har du sett mønsteret én gang, kjenner du det igjen i kinosalen." }
+      ]
+    },
+    {
+      "id": "sporsmal",
+      "kapittel": "Hvorfor er religion overalt?",
+      "visual": { "type": "MedierOrd", "props": { "modus": "sporsmal" } },
+      "replikker": [
+        { "si": "Hvorfor er religionen så mye med? Religionene har samlet menneskenes største spørsmål i fortellinger." },
+        { "si": "Hvorfor lever vi? Hva er rett og galt? Hva skjer når vi dør?" },
+        { "si": "Disse spørsmålene forsvinner ikke. Folk stiller dem fortsatt i dag." },
+        { "si": "Vil en filmskaper lage noe som griper oss, låner filmskaperen ofte fra de sterkeste fortellingene som finnes. Mange av dem er religiøse." }
+      ]
+    },
+    {
+      "id": "ord",
+      "kapittel": "Ord vi har lånt",
+      "visual": { "type": "MedierOrd", "props": { "modus": "ord" } },
+      "replikker": [
+        { "si": "Det er ikke bare kristendommen som dukker opp. Tenk på ordene karma og nirvana." },
+        { "si": "De kommer fra hinduismen og buddhismen. Men i dag bruker mange dem uten å tenke på religion i det hele tatt." },
+        { "si": "Karma er læren om at det du gjør mot andre, får følger for deg selv. Enten i dette livet, eller i et senere liv." },
+        { "si": "Nirvana brukes ofte på norsk som om det betyr paradis." },
+        { "si": "Men det stemmer ikke. I buddhismen betyr nirvana at lidelsen tar slutt for godt." }
+      ]
+    },
+    {
+      "id": "vaner",
+      "visual": { "type": "MedierSpor", "props": { "modus": "vaner" } },
+      "replikker": [
+        { "si": "Du kan synge en julesang, gjøre yoga eller si karma, uten å tro på noe." },
+        { "si": "Det kalles gjerne kulturkristendom, eller kulturell religion." },
+        { "si": "Religiøse skikker og ord lever videre som vaner, også hos folk uten gudstro. Så dypt sitter religionen i kulturen vår." }
+      ]
+    },
+    {
+      "id": "flom",
+      "kapittel": "Gamle fortellinger, nye filmer",
+      "lyd": "regn",
+      "visual": { "type": "MedierRom3D", "props": { "modus": "flom" } },
+      "replikker": [
+        { "si": "Noen religiøse fortellinger er gjenfortalt så mange ganger at vi nesten har glemt hvor de kommer fra." },
+        { "si": "Tenk på alle filmene og spillene om en enorm flom, og en båt som berger livet." },
+        { "si": "De bygger på fortellingen om Noahs ark. Den står i Første Mosebok, kapittel 6 til 9.", "uttale": "De bygger på fortellingen om Noahs ark. Den står i Første Mosebok, kapittel seks til ni." },
+        { "si": "I fortellingen sender Gud en stor flom. Noah bygger en båt som redder familien hans og dyrene." }
+      ]
+    },
+    {
+      "id": "byggeklosser",
+      "lyd": "stille",
+      "visual": { "type": "MedierSpor", "props": { "modus": "byggeklosser" } },
+      "replikker": [
+        { "si": "Eller tenk på englevinger og glorier i tegneserier og dataspill." },
+        { "si": "Og på demoner i tegneserier og spill." },
+        { "si": "Alt dette er religiøse bilder. Nå er de blitt vanlige byggeklosser i kulturen." }
+      ]
+    },
+    {
+      "id": "gospel",
+      "kapittel": "Musikken",
+      "visual": { "type": "MedierKart", "props": { "modus": "gospel" } },
+      "replikker": [
+        { "si": "Også musikken er full av religion. Ta gospel." },
+        { "si": "Gospel er en kristen sangform. Den vokste fram i afroamerikanske menigheter i USA." },
+        { "si": "Måten å synge på har preget mye av dagens populærmusikk, særlig soul, r&b og rock.", "uttale": "Måten å synge på har preget mye av dagens populærmusikk, særlig soul, ar en bi og rock." },
+        { "si": "Mange av de mest kjente artistene synger om himmel, sjel, frelse og synd. I kristendommen betyr frelse å bli reddet." },
+        { "si": "Ofte legger vi ikke merke til hvor ordene kommer fra." }
+      ]
+    },
+    {
+      "id": "hylla",
+      "kapittel": "Symboler i hverdagen",
+      "lyd": "rom",
+      "visual": { "type": "MedierRom3D", "props": { "modus": "hylla" } },
+      "replikker": [
+        { "si": "Også symboler flytter inn i hverdagen vår. Se på hylla i rommet." },
+        { "si": "Mange har en Buddha-statue som pynt hjemme. Den kommer fra buddhismen." },
+        { "si": "Tegnet om dukker opp på klær, plakater og album. I hinduismen er om en hellig lyd." },
+        { "si": "Lyden kan uttrykke brahman. I hinduismen er brahman selve urgrunnen i universet, det som ligger under alt." },
+        { "si": "Halvmånen på et albumcover er i islam et tegn du finner på moskeer, og på toppen av minareter, de høye tårnene ved moskeen." },
+        { "si": "Når du lærer hva symbolene egentlig betyr, leser du kulturen rundt deg på en helt ny måte." }
+      ]
+    },
+    {
+      "id": "respekt",
+      "kapittel": "Respekt eller tankeløshet?",
+      "lyd": "stille",
+      "visual": { "type": "MedierOrd", "props": { "modus": "respekt" } },
+      "replikker": [
+        { "si": "Men er det alltid greit å bruke religion i film og mote?" },
+        { "si": "Noen ganger blir hellige symboler brukt bare fordi de ser kule ut. Ingen tenker på hva de betyr for dem som tror." },
+        { "si": "En artist kan ha på seg et religiøst plagg bare som et antrekk. For andre er det samme plagget dypt alvorlig." },
+        { "si": "Andre ganger viser en film en hel religion på en feil eller dum måte. Da får folk et skjevt bilde av den." },
+        { "si": "Da handler det om respekt. Hvordan vil de som tror, kjenne seg igjen?" }
+      ]
+    },
+    {
+      "id": "fint",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Populærkultur kan også gjøre noe fint",
+          "punkter": [
+            { "ikon": "lampe", "tittel": "En film", "tekst": "kan vekke nysgjerrighet på en religion mange ikke kjenner", "fraBeat": 0 },
+            { "ikon": "snakk", "tittel": "En sang", "tekst": "kan gi trøst med ord hentet fra en gammel salme", "fraBeat": 1 },
+            { "ikon": "avtale", "tittel": "Spørsmålet", "tekst": "bruker vi religionen med respekt, eller tankeløst?", "fraBeat": 2 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Samtidig kan populærkultur gjøre noe fint. En film kan vekke nysgjerrighet på en religion mange ikke kjenner." },
+        { "si": "En sang kan gi trøst med ord hentet fra en gammel salme." },
+        { "si": "Spørsmålet er ikke om religion skal være i kulturen. Det er den allerede. Spørsmålet er om vi bruker den med respekt og forståelse, eller bare tankeløst." }
+      ]
+    },
+    {
+      "id": "lete",
+      "kapittel": "Slik leser du kulturen",
+      "lyd": "rom",
+      "visual": { "type": "MedierRom3D", "props": { "modus": "lete" } },
+      "replikker": [
+        { "si": "Å oppdage religion i medier er noe du kan trene på. Neste gang du ser en film, hører en låt eller spiller et spill, still deg noen enkle spørsmål." },
+        { "si": "Kjenner jeg igjen en fortelling eller et symbol her? Hvor har jeg sett det før?" },
+        { "si": "Hvilken religion eller hvilket livssyn kommer det fra?" },
+        { "si": "Brukes det med respekt, eller bare som pynt?" },
+        { "si": "Gir det meg et riktig eller et skjevt bilde av religionen?" }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva betyr det?",
+      "lyd": "stille",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Religion hører ikke fortiden til.", "fraBeat": 0 },
+            { "tekst": "Den lever i det du liker best.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Når du ser den,", "fraBeat": 1 },
+            { "tekst": "leser du hele kulturen din skarpere.", "fraBeat": 1, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Religion er ikke noe som hører fortiden til. Den lever rundt deg hver dag, i akkurat de tingene du liker best." },
+        { "si": "Og når du lærer å se den, blir du en skarpere leser av hele kulturen din." }
+      ]
+    }
+  ]
+}
