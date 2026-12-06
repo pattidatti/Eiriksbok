@@ -1,0 +1,192 @@
+{
+    "id": "urfolk-i-arktis",
+    "tittel": "Urfolk i Arktis og verden",
+    "kilde": "/samfunnskunnskap/urfolk/urfolk-i-arktis",
+    "bilde": "/images/urfolk/urfolk-i-arktis-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-06", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "nuuk",
+            "kapittel": "Et land av urfolk",
+            "lyd": "vind",
+            "visual": { "type": "ArktisTrappa", "props": { "modus": "nuuk" } },
+            "replikker": [
+                { "si": "Vi står i Nuuk, hovedstaden på Grønland, langt mot nord." },
+                { "si": "Her møtes landets eget parlament. Nesten alle som bor på Grønland, tilhører et urfolk: inuittene." },
+                { "si": "Folket har sin egen regjering, sitt eget parlament og retten til selv å bestemme om de vil bli et helt eget land." },
+                { "si": "Men Grønland er et ytterpunkt. De fleste urfolk i verden har mye mindre makt over sitt eget liv." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Urfolk i Arktis",
+                    "undertittel": "Hvem får bestemme i nord?",
+                    "bilde": "/images/urfolk/urfolk-i-arktis-hero.webp",
+                    "sporsmal": { "tekst": "Hvor mye bestemmer de selv?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Et urfolk er et folk som bodde i et område før dagens stater og grenser kom. Folket har tatt vare på mye av sin egen kultur." },
+                { "si": "I denne filmen reiser vi rundt i Arktis, området rundt Nordpolen. Til slutt tar vi en tur til regnskogen i Amazonas." },
+                { "si": "Spørsmålet er: Hvor mye får urfolkene bestemme selv? Og hva avgjør det?" }
+            ]
+        },
+        {
+            "id": "sapmi",
+            "kapittel": "Ett folk, flere land",
+            "lyd": "stille",
+            "visual": { "type": "ArktisKart", "props": { "modus": "sapmi" } },
+            "replikker": [
+                { "si": "Urfolkene i Arktis bodde her lenge før noen trakk grenser på kartet." },
+                { "si": "Samene har sine tradisjonelle områder i fire land: Norge, Sverige, Finland og Russland." },
+                { "si": "Hele dette området kaller samene Sápmi." },
+                { "si": "Ingen vet nøyaktig hvor mange samer det finnes, fordi landene ikke registrerer hvem som er same. Unntaket er Russland." }
+            ]
+        },
+        {
+            "id": "inuitter",
+            "visual": { "type": "ArktisKart", "props": { "modus": "inuitt" } },
+            "replikker": [
+                { "si": "Inuittene bor i Grønland, Canada og Alaska i USA." },
+                { "si": "Rundt 51 000 inuitter bor på Grønland. 65 000 bor i Canada, og 16 000 i Alaska." },
+                { "si": "Tallene er fra ulike år. Men de viser at inuittene er et lite folk, spredt over et enormt område." }
+            ]
+        },
+        {
+            "id": "sameting",
+            "kapittel": "Fire land, tre sameting",
+            "visual": { "type": "ArktisTrappa", "props": { "modus": "samer" } },
+            "replikker": [
+                { "si": "Når et folk bor i flere land, gjelder reglene i landet der hver del av folket bor." },
+                { "si": "Tenk deg en trapp med fire trinn. Jo høyere opp, jo mer bestemmer folket selv." },
+                { "si": "I Norge fikk samene sitt eget folkevalgte organ, Sametinget, i 1989." },
+                { "si": "Sverige fulgte etter i 1992, og Finland i 1996." },
+                { "si": "Et sameting er en forsamling som samene selv velger. Det har mindre makt enn en regjering, men skal bli hørt i saker som angår samer." },
+                { "si": "I Russland finnes det ikke noe sameting. Samene der er det samme folket, men de har ikke en egen folkevalgt stemme." }
+            ]
+        },
+        {
+            "id": "sameradet",
+            "visual": { "type": "ArktisKart", "props": { "modus": "sameradet" } },
+            "replikker": [
+                { "si": "For å holde sammen over grensene har samene laget sin egen organisasjon: Samerådet." },
+                { "si": "Det ble startet i 1956 og het først Nordisk sameråd." },
+                { "si": "I 1992 ble en russisk samisk organisasjon med. Da forsvant ordet nordisk fra navnet." },
+                { "si": "Samerådet samler samiske organisasjoner fra alle fire land, og det har status som organisasjon i FN-systemet." }
+            ]
+        },
+        {
+            "id": "gronland",
+            "kapittel": "Grønland: selvstyre",
+            "visual": { "type": "ArktisSelvstyre", "props": { "modus": "saker" } },
+            "replikker": [
+                { "si": "Tilbake til Grønland. Grønland er en del av det danske riket, men styrer det meste selv." },
+                { "si": "I 1979 fikk Grønland hjemmestyre, altså rett til å styre mange av sine egne saker." },
+                { "si": "I 2009 ble det utvidet til selvstyre, gjennom en egen lov." },
+                { "si": "I dag bestemmer Grønland selv over blant annet skole, transport, skatter, fiske og fangst, kultur og mye av helsetjenesten." },
+                { "si": "Danmark har fortsatt ansvaret for forsvar, statsborgerskap, pengene og utenrikspolitikk, altså forholdet til andre land." }
+            ]
+        },
+        {
+            "id": "parlamentet",
+            "visual": { "type": "ArktisSelvstyre", "props": { "modus": "parlament" } },
+            "replikker": [
+                { "si": "Grønland har sitt eget parlament. Det heter Inatsisartut." },
+                { "si": "Det har 31 medlemmer, som blir valgt for fire år av gangen." },
+                { "si": "Det viktigste ved loven fra 2009 er at den kaller grønlenderne et eget folk, med rett til selvbestemmelse." },
+                { "si": "Det betyr at bare grønlenderne selv kan bestemme om Grønland skal fortsette å høre til Danmark, eller bli et eget land." }
+            ]
+        },
+        {
+            "id": "nunavut",
+            "kapittel": "Nunavut i Canada",
+            "visual": { "type": "ArktisTrappa", "props": { "modus": "nunavut" } },
+            "replikker": [
+                { "si": "Også i Canada har inuittene fått et eget område. Det heter Nunavut." },
+                { "si": "I en folkeavstemning i 1982 stemte nesten 85 prosent for å dele det store Northwest Territories, så inuittene kunne få sitt eget område." },
+                { "si": "Nunavut ble opprettet 1. april 1999. Hovedstaden heter Iqaluit.", "uttale": "Nunavut ble opprettet første april 1999. Hovedstaden heter Iqaluit." },
+                { "si": "I 2017 bodde det 37 280 mennesker i Nunavut. Inuittene er 83,6 prosent av befolkningen." },
+                { "si": "Men Nunavut er ikke et eget land, slik Grønland kan bli. Det er et territorium, en del av Canada med egen regjering. Canada bestemmer fortsatt over de store sakene." }
+            ]
+        },
+        {
+            "id": "trappa",
+            "kapittel": "Hvor mye bestemmer de selv?",
+            "visual": { "type": "ArktisTrappa", "props": { "modus": "hele" } },
+            "replikker": [
+                { "si": "Nå setter vi alle gruppene vi har møtt, i trappa." },
+                { "si": "Øverst står inuittene på Grønland, med selvstyre og rett til å velge å bli et eget land." },
+                { "si": "Så kommer inuittene i Nunavut, med et eget område i Canada." },
+                { "si": "Samene i Norge, Sverige og Finland står på trinnet med eget sameting. Samene i Russland står nederst, uten egen forsamling." },
+                { "si": "Se på samene: samme folk, to ulike trinn. Det er ikke folket selv som avgjør hvor mye det får bestemme, men landet det bor i." }
+            ]
+        },
+        {
+            "id": "isen",
+            "kapittel": "Når isen smelter",
+            "lyd": "vind",
+            "visual": { "type": "ArktisLandskap", "props": { "modus": "is" } },
+            "replikker": [
+                { "si": "Arktis forandrer seg raskt, fordi klimaet blir varmere. Isen smelter." },
+                { "si": "Det åpner nye sjøruter, og det gjør olje, gass og fisk lettere å nå." },
+                { "si": "For urfolkene er dette både en mulighet og en trussel. Nye gruver og nye skipsruter kan gi jobber og penger." },
+                { "si": "Men de kan også ødelegge beiteland for rein, og områder der folk jakter og fisker." },
+                { "si": "Inuittene levde lenge av fangst i et tøft klima. Som jegere var de spesielt sårbare når klimaet endret seg." },
+                { "si": "Når store selskaper og stater vil hente ut rikdommene i nord, krever urfolkene å være med og bestemme." }
+            ]
+        },
+        {
+            "id": "arktisk-rad",
+            "kapittel": "Arktisk råd",
+            "lyd": "stille",
+            "visual": { "type": "ArktisKart", "props": { "modus": "rad" } },
+            "replikker": [
+                { "si": "Et sted der urfolkene blir hørt, er Arktisk råd. Rådet ble startet i Ottawa i Canada i 1996." },
+                { "si": "Medlemmene er de åtte arktiske landene: Canada, Danmark, Finland, Island, Norge, Russland, Sverige og USA." },
+                { "si": "Det spesielle er at seks urfolksorganisasjoner sitter ved bordet som faste deltakere." },
+                { "si": "To av dem er Samerådet og inuittenes organisasjon, Inuit Circumpolar Conference. Inuittene fra Grønland, Canada og Alaska startet den i 1977." },
+                { "si": "Urfolkene kan ikke stemme som landene. Men de er med i samtalene fra starten." },
+                { "si": "Etter Russlands angrep på Ukraina i 2022 stanset de sju andre landene møtene med Russland." }
+            ]
+        },
+        {
+            "id": "amazonas",
+            "kapittel": "Regnskogen i Amazonas",
+            "visual": { "type": "ArktisLandskap", "props": { "modus": "skog" } },
+            "replikker": [
+                { "si": "I regnskogen i Amazonas i Brasil bor det også mange urfolk." },
+                { "si": "Der handler kampen mest om land. Hvis staten ikke har sagt offisielt at et område tilhører et urfolk, er det lettere for tømmerhoggere å ta seg inn ulovlig." },
+                { "si": "Under FNs klimamøte i november 2025 sa Brasil offisielt at fire nye områder tilhører urfolk." },
+                { "si": "Til sammen er de rundt 25 000 kvadratkilometer. Det største, Kaxuyana-Tunayana, er alene på 22 000." },
+                { "si": "Juventino Kaxuyana, en leder for Kaxuyana-folket, sa det slik: Uten et offisielt anerkjent territorium er det ingen helse, ingen utdanning, ingen kultur." },
+                { "si": "Regnskogen der urfolk bor, er blant den best bevarte i Amazonas. Når urfolkene får rett til landet sitt, blir det lettere å stoppe ulovlig hogst." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Det felles kravet",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Fra isen på Grønland til regnskogen i Amazonas.", "fraBeat": 0 },
+                        { "tekst": "Svært ulike liv.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Bestemme over landet. Beholde språket. Bli spurt først.", "fraBeat": 1 },
+                        { "tekst": "Kravene ligner hverandre.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Samme folk kan stå på ulike trinn.", "fraBeat": 2 },
+                        { "tekst": "Landet avgjør hvor mye folket får bestemme.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Fra isen på Grønland til regnskogen i Amazonas lever urfolk svært forskjellige liv." },
+                { "si": "Men kravene ligner hverandre. Urfolk vil bestemme over landet de har levd på, beholde språket sitt og bli spurt før noen tar store avgjørelser om områdene deres." },
+                { "si": "Og trappa i Arktis viser noe viktig: Hvor mye et urfolk får bestemme selv, avhenger av landet det bor i." }
+            ]
+        }
+    ]
+}
