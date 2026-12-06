@@ -1,0 +1,204 @@
+{
+    "id": "hoytider-og-kultur",
+    "tittel": "Høytider: Hvor kommer fridagene fra?",
+    "kilde": "/krle/religion-og-kultur/hoytider-og-kultur",
+    "bilde": "/images/krle/hoytider-og-kultur-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-06", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "fri",
+            "kapittel": "Fridagene",
+            "lyd": "rom",
+            "visual": { "type": "FridagerKalender", "props": { "modus": "ferie" } },
+            "replikker": [
+                { "si": "Tenk på alle dagene du har fri fra skolen i løpet av et år." },
+                { "si": "Juleferie. Påskeferie. En torsdag i mai der du plutselig slipper å møte opp." },
+                { "si": "De fleste tar fridagene som en selvfølge. Men hvor kommer de egentlig fra?" },
+                { "si": "Svaret er overraskende. Nesten alle fridagene våre stammer fra religion." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Høytider",
+                    "undertittel": "Hvor kommer fridagene fra?",
+                    "bilde": "/images/krle/hoytider-og-kultur-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor har vi fri akkurat disse dagene?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Religion lever videre i kalenderen. Også for dem som ikke tror på noe." },
+                { "si": "I denne filmen skal vi finne ut hvorfor vi har fri akkurat disse dagene." },
+                { "si": "Vi skal se hvorfor julen er lag på lag med historie, og hvordan nye høytider kommer til Norge." }
+            ]
+        },
+        {
+            "id": "rode",
+            "kapittel": "Røde dager",
+            "visual": { "type": "FridagerKalender", "props": { "modus": "rode" } },
+            "replikker": [
+                { "si": "I Norge kaller vi de offisielle fridagene for røde dager, fordi de står med rødt i kalenderen." },
+                { "si": "Da har de fleste fri fra jobb og skole, og butikkene holder stengt." },
+                { "si": "Teller du dem, ser du noe tydelig. De aller fleste røde dagene er kristne høytider." },
+                { "si": "Bare arbeidernes dag 1. mai og grunnlovsdagen 17. mai skiller seg ut.", "uttale": "Bare arbeidernes dag første mai og grunnlovsdagen syttende mai skiller seg ut." },
+                { "si": "De to dagene er verdslige, altså ikke religiøse. De er høytidsdager etter en egen lov fra 1947." }
+            ]
+        },
+        {
+            "id": "lov",
+            "visual": { "type": "FridagerKalender", "props": { "modus": "lov" } },
+            "replikker": [
+                { "si": "Det er ikke tilfeldig at de fleste er kristne. I tusen år var Norge et kristent land." },
+                { "si": "Og kirken bestemte hvilke dager som var hellige." },
+                { "si": "Disse dagene står fortsatt i loven. Helligdagsloven fra 1995 regner dem opp som helligdager." }
+            ]
+        },
+        {
+            "id": "sondag",
+            "kapittel": "Søndagen",
+            "visual": { "type": "FridagerUke", "props": { "modus": "sondag" } },
+            "replikker": [
+                { "si": "Selv den vanlige fridagen din har religiøse røtter. Hvorfor har vi egentlig fri på søndag?" },
+                { "si": "I kristendommen er søndagen helligdag. Ifølge Det nye testamentet sto Jesus opp fra de døde en søndag." },
+                { "si": "De første kristne kalte den Herrens dag." }
+            ]
+        },
+        {
+            "id": "uka",
+            "visual": { "type": "FridagerUke", "props": { "modus": "tre" } },
+            "replikker": [
+                { "si": "Også andre religioner har en dag i uka som er annerledes." },
+                { "si": "Jødene har sin hviledag på sabbaten. Den varer fra fredag ettermiddag til lørdag kveld." },
+                { "si": "Muslimer samles til fredagsbønn i moskeen, midt på dagen på fredager." },
+                { "si": "Tanken om at én dag i uka skal være annerledes enn de andre, kommer altså rett fra religionen." },
+                { "si": "I dag bruker de fleste søndagen til å sove lenge eller henge med venner. Men dagen er fri fordi noen en gang mente den var hellig." }
+            ]
+        },
+        {
+            "id": "jesus",
+            "kapittel": "Julen",
+            "visual": { "type": "FridagerFortelling" },
+            "replikker": [
+                { "si": "De tre store kristne høytidene markerer hver sin del av historien om Jesus." },
+                { "si": "I julen feirer kristne at Jesus ble født." },
+                { "si": "I påsken minnes de at han døde langfredag, og at han sto opp igjen første påskedag." },
+                { "si": "Pinsen kommer femti dager etter påske." },
+                { "si": "Den handler om at den hellige ånd kom til apostlene, Jesu nærmeste følgere, og lot dem snakke andre språk. Slik kunne budskapet spres." }
+            ]
+        },
+        {
+            "id": "jolablot",
+            "visual": { "type": "FridagerKart", "props": { "modus": "jul" } },
+            "replikker": [
+                { "si": "Men mange av skikkene rundt høytidene er eldre enn kristendommen selv." },
+                { "si": "Før kristendommen kom til Norden, fantes det en midtvinterfest. På norrønt het den jólablót.", "uttale": "Før kristendommen kom til Norden, fantes det en midtvinterfest. På norrønt het den jolablot." },
+                { "si": "Folk ofret dyr og drakk øl til ære for gudene, for å sikre gode år." },
+                { "si": "I resten av Europa ble julen feiret 25. desember.", "uttale": "I resten av Europa ble julen feiret tjuefemte desember." },
+                { "si": "På 900-tallet bestemte kong Håkon den gode at feiringen i Norge skulle legges til samme dag.", "uttale": "På nihundretallet bestemte kong Håkon den gode at feiringen i Norge skulle legges til samme dag." }
+            ]
+        },
+        {
+            "id": "lag",
+            "lyd": "ild",
+            "visual": { "type": "FridagerFest", "props": { "modus": "lag" } },
+            "replikker": [
+                { "si": "En del av de gamle skikkene levde videre inne i den kristne julen." },
+                { "si": "Derfor er julen vår en blanding. Den har både krybbe og julenisse." },
+                { "si": "Både salmer og pepperkaker." },
+                { "si": "Høytider er sjelden helt rene. De er lag på lag av historie." }
+            ]
+        },
+        {
+            "id": "felles",
+            "lyd": "rom",
+            "visual": { "type": "FridagerFest", "props": { "modus": "hus" } },
+            "replikker": [
+                { "si": "Det spesielle er at disse høytidene ikke lenger bare tilhører de troende. De har blitt felles kultur." },
+                { "si": "En familie som aldri går i kirken, feirer likevel jul med pinnekjøtt og gaver." },
+                { "si": "Mange spiser påskeegg uten å tenke på oppstandelsen, at Jesus sto opp fra de døde." },
+                { "si": "Høytiden har fått et liv utenfor religionen. Vi deler tradisjonene, enten vi tror eller ikke." }
+            ]
+        },
+        {
+            "id": "nye",
+            "kapittel": "Nye høytider",
+            "lyd": "vind",
+            "visual": { "type": "FridagerFest", "props": { "modus": "lys" } },
+            "replikker": [
+                { "si": "Norge er ikke det samme landet som for hundre år siden. I dag bor det mennesker fra hele verden her, med mange ulike religioner." },
+                { "si": "Derfor feires det nå høytider i Norge som var nesten ukjente før." },
+                { "si": "Muslimske familier feirer id al-fitr når fastemåneden ramadan er over. Den kalles også fastebrytingsfesten." },
+                { "si": "Hinduer markerer divali, hinduismens store lysfest. Da brenner utallige små lys tre netter på rad, og lyset seirer over mørket." },
+                { "si": "Også sikher og jainer feirer divali, men de knytter festen til hver sin fortelling." }
+            ]
+        },
+        {
+            "id": "hanukka",
+            "lyd": "stille",
+            "visual": { "type": "FridagerKart", "props": { "modus": "jerusalem" } },
+            "replikker": [
+                { "si": "Jøder feirer hanukka. Da tenner de lys hjemme, hver dag i åtte dager." },
+                { "si": "Lysene er til minne om at tempelet i Jerusalem ble innviet på nytt, altså tatt i bruk som hellig sted igjen." }
+            ]
+        },
+        {
+            "id": "skole",
+            "visual": { "type": "FridagerKalender", "props": { "modus": "skole" } },
+            "replikker": [
+                { "si": "Disse dagene er ikke røde i kalenderen. Men de teller likevel." },
+                { "si": "Opplæringslova er loven om skolen. Den gir en elev fra et annet trossamfunn, en annen religiøs gruppe enn Den norske kirke, rett til fri de dagene trossamfunnet har helligdag." },
+                { "si": "Det viser hvordan en kultur forandrer seg. Når nye mennesker kommer, kommer det nye fester også." },
+                { "si": "Kalenderen vår er ikke hugget i stein. Den vokser sakte, slik samfunnet rundt den gjør." }
+            ]
+        },
+        {
+            "id": "hverdag",
+            "kapittel": "Hva høytidene gjør",
+            "lyd": "rom",
+            "visual": { "type": "FridagerUke", "props": { "modus": "hverdag" } },
+            "replikker": [
+                { "si": "En høytid er en tid som er løftet opp over det vanlige. Den bryter den grå hverdagen." },
+                { "si": "Du gjør noe annet enn ellers. Du pynter huset og lager spesiell mat." },
+                { "si": "Du tar på finklær og treffer slekta." },
+                { "si": "Behovet for å gjøre noen dager spesielle ser ut til å være felles for mennesker over hele jorda, uansett hva de tror på." }
+            ]
+        },
+        {
+            "id": "likner",
+            "lyd": "stille",
+            "visual": { "type": "FridagerMatrise" },
+            "replikker": [
+                { "si": "Ser du nøye på de store høytidene, finner du noe slående. De likner hverandre mer enn du skulle tro." },
+                { "si": "Jul, hanukka og divali fyller alle den mørke tiden med lys." },
+                { "si": "Og jul, hanukka, divali og id har dette til felles: god mat, og det å samles med dem du er glad i." },
+                { "si": "Kanskje er det derfor vi ofte kjenner oss igjen i hverandres fester, selv når vi tror på helt ulike ting." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Spor i kalenderen",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Mer enn fridager.", "fraBeat": 0 },
+                        { "tekst": "Høytider binder mennesker sammen.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "De forteller hvem vi har vært,", "fraBeat": 1 },
+                        { "tekst": "og hvem vi holder på å bli.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "En gammel tro har lagt igjen", "fraBeat": 2 },
+                        { "tekst": "et spor i kalenderen din.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Høytider er altså mye mer enn fridager. De binder mennesker sammen og bærer historie videre fra én generasjon til den neste." },
+                { "si": "De forteller oss hvem vi har vært, og de viser hvem vi holder på å bli." },
+                { "si": "Neste gang du har fri fra skolen, vet du litt mer om hvorfor. En gammel tro har lagt igjen et spor i kalenderen din." }
+            ]
+        }
+    ]
+}
