@@ -68,7 +68,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(-8, 4, 10), se: v(2, 0.4, -2) };
             case 2:
-                return { pos: v(-14, 6, 18), se: v(10, 2, -30) };
+                return { pos: v(DEKNING.x - 5, 2.6, DEKNING.z + 6.5), se: v(DEKNING.x + 1, 0.5, DEKNING.z - 1) };
             default:
                 return { pos: v(-6 + s * 0.4, 30, 26), se: v(0, 0, -14) };
         }
@@ -83,7 +83,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(GRAV_X + 6, 5, 13), se: v(GRAV_X, 0.5, 0) };
         default:
-            return { pos: v(15, 3, 19), se: v(15, 1.3, 0) };
+            return { pos: v(18, 3.4, 21), se: v(18, 1.3, 0) };
     }
 }
 
@@ -247,6 +247,23 @@ function Maskingevaer({ glod = 0 }: { glod?: number }) {
                 <meshLambertMaterial color="#57534e" />
             </mesh>
         </group>
+    );
+}
+
+/** Glimt foran løpet: geværet skyter. Blinker raskt, men står alltid synlig. */
+function Munningsglimt() {
+    const ref = useRef<THREE.Mesh>(null);
+    const tid = useRef(0);
+    useFrame((_, raw) => {
+        tid.current += Math.min(raw, 0.05);
+        const s = 0.07 + 0.04 * Math.abs(Math.sin(tid.current * 30));
+        ref.current?.scale.set(s * 1.6, s, s);
+    });
+    return (
+        <mesh ref={ref} position={[-1.35, 0.8, 0]}>
+            <sphereGeometry args={[1, 10, 8]} />
+            <meshBasicMaterial color="#fbbf24" />
+        </mesh>
     );
 }
 
@@ -478,7 +495,91 @@ function Blink({ styrke }: { styrke: number }) {
     );
 }
 
-const GAAENDE: Figur[] = [{ x: 0, z: 3.2, ry: 0 }];
+const GAAENDE: Figur[] = [{ x: 0, z: 0, ry: 0 }];
+
+/** Dekningen der forsvarerne sitter sammenkrøpet under trommeilden. */
+const DEKNING = v(6, 0, 6);
+const KRYPENDE: Figur[] = [
+    { x: -0.9, z: 0.2, ry: 0.4 },
+    { x: 0, z: -0.3, ry: -0.2 },
+    { x: 0.9, z: 0.1, ry: -0.5 },
+];
+
+/** Hvor mange krater som er slått i bakken: landskapet pløyes opp beat for beat. */
+const KRATER_PER_BEAT = [35, 55, 70, 110];
+
+/**
+ * Nedslag: røyksøyler som reiser seg etter hverandre i beaten og blir stående. Hver beat
+ * starter rekka på nytt, så bildet ender i samme stilling uansett når det tas.
+ */
+function Nedslag({ beat, punkter }: { beat: number; punkter: { x: number; z: number }[] }) {
+    const refs = useRef<(THREE.Mesh | null)[]>([]);
+    const tid = useRef(0);
+    const forrige = useRef(-1);
+    useFrame((_, raw) => {
+        if (beat !== forrige.current) {
+            forrige.current = beat;
+            tid.current = 0;
+        }
+        tid.current += Math.min(raw, 0.05);
+        punkter.forEach((_, i) => {
+            const m = refs.current[i];
+            if (!m) return;
+            const t = Math.max(0, Math.min(1, (tid.current - 0.3 - i * 0.45) / 1.2));
+            const e = 1 - (1 - t) ** 3;
+            m.scale.set(0.01 + e * 1.7, 0.01 + e * 3.2, 0.01 + e * 1.7);
+            m.position.y = e * 1.6;
+        });
+    });
+    return (
+        <>
+            {punkter.map((p, i) => (
+                <mesh
+                    key={`${beat}-${i}`}
+                    position={[p.x, 0, p.z]}
+                    scale={[0.01, 0.01, 0.01]}
+                    ref={(m) => {
+                        refs.current[i] = m;
+                    }}
+                >
+                    <sphereGeometry args={[1, 12, 10]} />
+                    <meshLambertMaterial color={i % 2 ? '#57534e' : '#78716c'} transparent opacity={0.55} depthWrite={false} />
+                </mesh>
+            ))}
+        </>
+    );
+}
+
+const NEDSLAG: { x: number; z: number }[][] = [
+    [{ x: -10, z: -18 }, { x: 4, z: -24 }, { x: -2, z: -12 }, { x: 12, z: -16 }, { x: -18, z: -26 }],
+    [{ x: -6, z: -9 }, { x: 3, z: -9 }, { x: 10, z: -9.5 }, { x: 0, z: -20 }],
+    [{ x: 14, z: -14 }, { x: 2, z: -18 }, { x: 22, z: -10 }],
+    [],
+];
+
+/** En vanntank på stylter, slik kodenavnet var ment å få folk til å tro. */
+function Vanntank() {
+    return (
+        <group position={[-3, 0, -7]}>
+            {[-1, 1].map((sx) =>
+                [-1, 1].map((sz) => (
+                    <mesh key={`${sx}${sz}`} position={[sx * 1.1, 1.3, sz * 1.1]}>
+                        <cylinderGeometry args={[0.1, 0.1, 2.6, 6]} />
+                        <meshLambertMaterial color="#44403c" />
+                    </mesh>
+                ))
+            )}
+            <mesh position={[0, 3.6, 0]}>
+                <cylinderGeometry args={[1.6, 1.6, 2.2, 20]} />
+                <meshLambertMaterial color="#9ca3af" />
+            </mesh>
+            <mesh position={[0, 4.85, 0]}>
+                <coneGeometry args={[1.7, 0.6, 20]} />
+                <meshLambertMaterial color="#6b7280" />
+            </mesh>
+        </group>
+    );
+}
 
 function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: boolean }) {
     const beatTid = useRef(0);
@@ -509,7 +610,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
         tank.current += (tankX(beat, beatTid.current) - tank.current) * kt;
         tradFlat.current = tank.current + 4 > TRAD_X ? 0.25 : 1;
         knust.current = beat >= 1 ? 0.3 : 1;
-        if (gaaer.current) gaaer.current.position.x = tank.current + 1;
+        if (gaaer.current) gaaer.current.position.x = tank.current + 6;
         if (hær.current) hær.current.position.z = beat <= 2 ? -Math.min(beatTid.current, 14) * 0.25 : hær.current.position.z;
         forste.current = false;
     });
@@ -567,6 +668,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                     <Piggtrad x={TRAD_X} lengde={30} flat={tradFlat} />
                     <Krater antall={30} spredning={60} />
                     <Mark1 x={tank} />
+                    {beat === 2 && <Vanntank />}
                     {beat >= 4 && (
                         <group ref={gaaer}>
                             <Figurer figurer={GAAENDE} kropp="#1d4ed8" bein="#334155" />
@@ -606,6 +708,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                 <>
                     <Sandsekker />
                     <Maskingevaer glod={beat === 1 ? 0.7 : 0} />
+                    {beat === 2 && <Munningsglimt />}
                     <Figurer figurer={mannskap} kropp="#57534e" bein="#44403c" hoyde={0.62} />
                     {beat >= 3 && <Figurer figurer={tropp} kropp="#78716c" bein="#57534e" gevaer />}
                 </>
@@ -613,7 +716,19 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
 
             {krater && (
                 <>
-                    <Krater antall={90} spredning={90} />
+                    <Krater antall={KRATER_PER_BEAT[Math.min(beat, 3)]} spredning={90} />
+                    <Nedslag beat={beat} punkter={NEDSLAG[Math.min(beat, 3)]} />
+                    {/* Skyttergraven som trommeilden skal knuse */}
+                    <mesh position={[0, 0.03, -9]}>
+                        <boxGeometry args={[40, 0.06, 1.4]} />
+                        <meshLambertMaterial color="#2a2118" />
+                    </mesh>
+                    {beat === 2 && (
+                        <group position={[DEKNING.x, 0, DEKNING.z]}>
+                            <Sandsekker radius={2.2} />
+                            <Figurer figurer={KRYPENDE} kropp="#57534e" bein="#44403c" hoyde={0.55} />
+                        </group>
+                    )}
                     <Stammer />
                     <Piggtrad x={0} lengde={50} flat={knust} />
                     <group rotation={[0, Math.PI / 2, 0]} position={[0, 0, -2]}>
@@ -650,7 +765,7 @@ const KORT: Record<Modus, { tittel: string; tekst?: string }[]> = {
         { tittel: 'Panser mot kuler', tekst: 'kjører over piggtråden' },
         { tittel: 'Kodenavn: tank', tekst: 'betyr vanntank' },
         { tittel: 'Mark I, Somme', tekst: 'september 1916' },
-        { tittel: 'Toppfart: 6 km/t', tekst: 'omtrent som du går' },
+        { tittel: 'Toppfart: 6 km/t', tekst: 'de første var trege' },
     ],
 };
 

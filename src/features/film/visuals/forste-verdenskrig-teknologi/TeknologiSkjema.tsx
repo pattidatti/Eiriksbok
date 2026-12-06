@@ -210,11 +210,8 @@ function TankSnitt({ beat }: { beat: number }) {
                 </g>
             ))}
             {/* Varmen */}
-            <motion.rect
-                x={290}
-                y={380}
-                width={1050}
-                height={300}
+            <motion.path
+                d="M 320 680 L 1180 680 L 1340 520 L 1250 380 L 290 380 L 230 520 Z"
                 fill="#ef4444"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: beat === 0 ? [0.08, 0.2, 0.08] : 0.06 }}
@@ -269,28 +266,34 @@ function TankSnitt({ beat }: { beat: number }) {
     );
 }
 
+/** Mange vogner på vei fram. Noen står med røyk, men rekka er for tett til å telle. */
+const REKKE = Array.from({ length: 22 }, (_, i) => ({
+    x: 60 + ((i * 137) % 1500),
+    y: 470 + (i % 3) * 45 + ((i * 53) % 17),
+    s: 0.42 + (i % 3) * 0.06,
+    brutt: (i * 7) % 5 === 1 || (i * 11) % 7 === 3,
+})).sort((a, b) => a.y - b.y);
+
 function TankRekke() {
     return (
         <>
-            {[0, 1, 2, 3, 4].map((i) => {
-                const brutt = i === 1 || i === 3;
-                return (
-                    <motion.g
-                        key={i}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: brutt ? 0.45 : 1 }}
-                        transition={{ delay: 0.3 + i * 0.25 }}
-                    >
-                        <TankIkon x={200 + i * 300} y={560} s={0.9} />
-                        {brutt && (
-                            <g>
-                                <circle cx={200 + i * 300} cy={470} r={34} fill="#dc2626" />
-                                <rect x={200 + i * 300 - 20} y={464} width={40} height={12} fill="#fff" />
-                            </g>
-                        )}
-                    </motion.g>
-                );
-            })}
+            <rect x={0} y={430} width={B} height={170} fill="#8a7a5c" />
+            {REKKE.map((t, i) => (
+                <motion.g
+                    key={i}
+                    initial={{ opacity: 0, x: -40 }}
+                    animate={{ opacity: 1, x: t.brutt ? 0 : 30 }}
+                    transition={{ delay: 0.2 + (i % 6) * 0.12, duration: t.brutt ? 0.4 : 3 }}
+                >
+                    <TankIkon x={t.x} y={t.y} s={t.s} />
+                    {t.brutt && (
+                        <g opacity={0.75}>
+                            <circle cx={t.x - 10} cy={t.y - 60} r={18} fill="#57534e" />
+                            <circle cx={t.x + 4} cy={t.y - 86} r={24} fill="#78716c" />
+                        </g>
+                    )}
+                </motion.g>
+            ))}
             <rect x={0} y={600} width={B} height={300} fill="#6b5a44" />
             <text x={MIDT} y={730} textAnchor="middle" fontSize={46} fontWeight={900} fill="#fef3c7">
                 Mange brøt sammen. Men de skremte.
@@ -300,7 +303,7 @@ function TankRekke() {
 }
 
 function TankVekt() {
-    const vinkel = useGlidendeVinkel(-14);
+    const vinkel = useGlidendeVinkel(0);
     return (
         <>
             <Vippe
@@ -316,12 +319,16 @@ function TankVekt() {
             <text x={MIDT} y={250} textAnchor="middle" fontSize={50} fontWeight={900} fill={ANGREP}>
                 1918: avgjørende for seieren
             </text>
+            <text x={MIDT} y={320} textAnchor="middle" fontSize={34} fontWeight={700} fill="#475569">
+                Stridsvognen løfter angrepet igjen
+            </text>
         </>
     );
 }
 
 /** Flyet fra siden, med en propell som går rundt og et gevær som skyter mellom bladene. */
 function Fly({ beat, playing }: { beat: number; playing: boolean }) {
+    const rod = beat >= 3;
     const blad = useRef<SVGLineElement>(null);
     const skudd = useRef<(SVGCircleElement | null)[]>([]);
     const synk = beat >= 2;
@@ -363,16 +370,16 @@ function Fly({ beat, playing }: { beat: number; playing: boolean }) {
     return (
         <g>
             {/* Skrog, vinger og hale. Flyet peker mot høyre. */}
-            <path d="M 560 400 L 1120 390 L 1150 430 L 1120 470 L 560 450 L 470 430 Z" fill="#a16207" />
-            <rect x={760} y={300} width={240} height={22} rx={8} fill="#854d0e" />
-            <rect x={760} y={520} width={240} height={22} rx={8} fill="#854d0e" />
+            <path d="M 560 400 L 1120 390 L 1150 430 L 1120 470 L 560 450 L 470 430 Z" fill={rod ? '#b91c1c' : '#a16207'} />
+            <rect x={760} y={300} width={240} height={22} rx={8} fill={rod ? '#7f1d1d' : '#854d0e'} />
+            <rect x={760} y={520} width={240} height={22} rx={8} fill={rod ? '#7f1d1d' : '#854d0e'} />
             {[800, 960].map((x) => (
                 <g key={x}>
                     <line x1={x} y1={322} x2={x} y2={400} stroke="#44403c" strokeWidth={6} />
                     <line x1={x} y1={460} x2={x} y2={520} stroke="#44403c" strokeWidth={6} />
                 </g>
             ))}
-            <path d="M 470 430 L 430 350 L 520 350 L 560 400 Z" fill="#854d0e" />
+            <path d="M 470 430 L 430 350 L 520 350 L 560 400 Z" fill={rod ? '#7f1d1d' : '#854d0e'} />
             <circle cx={900} cy={380} r={18} fill="#44403c" />
             <line x1={880} y1={560} x2={860} y2={620} stroke="#44403c" strokeWidth={6} />
             <line x1={940} y1={560} x2={960} y2={620} stroke="#44403c" strokeWidth={6} />
@@ -403,6 +410,19 @@ function Fly({ beat, playing }: { beat: number; playing: boolean }) {
     );
 }
 
+/** Et fiendtlig fly lenger unna, på vei mot høyre. */
+function Fiendefly() {
+    return (
+        <g transform="translate(1290 200) scale(0.42)">
+            <path d="M -280 0 L 260 -10 L 290 30 L 260 70 L -280 50 L -370 30 Z" fill="#475569" />
+            <rect x={-100} y={-100} width={240} height={22} rx={8} fill="#334155" />
+            <rect x={-100} y={120} width={240} height={22} rx={8} fill="#334155" />
+            <path d="M -370 30 L -410 -50 L -320 -50 L -280 0 Z" fill="#334155" />
+            <circle cx={40} cy={-20} r={18} fill="#1e293b" />
+        </g>
+    );
+}
+
 function FlyBilde({ beat, playing }: { beat: number; playing: boolean }) {
     return (
         <>
@@ -422,6 +442,8 @@ function FlyBilde({ beat, playing }: { beat: number; playing: boolean }) {
                 )}
                 {beat === 1 && (
                     <motion.g key="pistol" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.4 }}>
+                        <Fiendefly />
+                        <line x1={905} y1={372} x2={1290} y2={212} stroke="#f59e0b" strokeWidth={5} strokeDasharray="14 18" />
                         <rect x={140} y={180} width={520} height={90} rx={20} fill="#ffffff" stroke="#334155" strokeWidth={4} />
                         <text x={400} y={240} textAnchor="middle" fontSize={44} fontWeight={900} fill="#1e293b">
                             pistoler og rifler
