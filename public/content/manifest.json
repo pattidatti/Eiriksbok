@@ -3037,6 +3037,21 @@
                 "forsoning"
               ],
               "createdDate": "2026-12-05T00:00:00Z"
+            },
+            {
+              "id": "urfolk-i-arktis",
+              "title": "Urfolk i Arktis og verden",
+              "description": "Samer, inuitter og urfolk i Amazonas har svært ulik makt over sitt eget liv, og det avhenger av landet de bor i.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "urfolk",
+                "samer",
+                "inuitter",
+                "arktis",
+                "grønland",
+                "selvstyre"
+              ],
+              "createdDate": "2026-12-06T00:00:00Z"
             }
           ]
         },
