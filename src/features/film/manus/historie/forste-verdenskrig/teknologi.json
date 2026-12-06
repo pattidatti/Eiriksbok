@@ -4,7 +4,7 @@
     "kilde": "/historie/forste-verdenskrig/teknologi",
     "bilde": "/images/historie/forste-verdenskrig/teknologi_hero.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-10-28", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-06", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
     "scener": [
         {
             "id": "eng",
@@ -40,10 +40,10 @@
             "kapittel": "Maskingeværet",
             "visual": { "type": "TeknologiFront", "props": { "modus": "mg" } },
             "replikker": [
-                { "si": "Vestfronten var fronten i Frankrike og Belgia. Ett våpen preget den mer enn noe annet: maskingeværet." },
+                { "si": "Ett våpen preget Vestfronten mer enn noe annet: maskingeværet." },
                 { "si": "Det tyske Maxim og det britiske Vickers var tunge maskiner. De ble kjølt med vann, og det trengtes flere mann for å bruke dem." },
                 { "si": "Ett maskingevær kunne skyte 400 til 600 skudd i minuttet." },
-                { "si": "Det var like mye som en hel tropp, altså en stor gruppe vanlige soldater med gevær, kunne skyte til sammen." }
+                { "si": "Det var like mye som en hel tropp med vanlige soldater kunne skyte til sammen." }
             ]
         },
         {
@@ -90,8 +90,8 @@
                             "total": 100,
                             "farget": 60,
                             "farge": "#b45309",
-                            "restFarge": "#94a3b8",
-                            "tittel": "60 av 100: kanonene",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "Rundt 60 av 100: kanonene",
                             "fargeEtikett": "rammet av kanonild",
                             "restEtikett": "andre våpen",
                             "visTall": false
@@ -101,7 +101,7 @@
             },
             "replikker": [
                 { "si": "Maskingeværet stoppet angrep. Men det var et annet våpen som drepte og skadet flest." },
-                { "si": "Det var artilleriet, altså kanonene. Forskere regner med at rundt 60 prosent av alle døde og sårede i krigen ble truffet av kanonild." },
+                { "si": "Det var artilleriet, altså kanonene. Et museum om første verdenskrig anslår at rundt 60 prosent av alle døde og sårede i krigen ble truffet av kanonild." },
                 { "si": "Tenk deg hundre døde eller sårede soldater. Rundt 60 av dem ble rammet av kanonene." }
             ]
         },
@@ -170,7 +170,7 @@
                 { "si": "Britene bygde et kjøretøy med panser som stoppet kulene. Det kunne kjøre over piggtråd og krysse skyttergraver." },
                 { "si": "For å lure tyske spioner fikk det hemmelige våpenet kodenavnet tank. Det betyr vanntank." },
                 { "si": "De første stridsvognene, Mark I, rullet ut i slaget ved Somme i september 1916." },
-                { "si": "Toppfarten var bare 6 kilometer i timen. Det er omtrent like fort som du går." }
+                { "si": "Toppfarten var bare 6 kilometer i timen. De første stridsvognene var trege." }
             ]
         },
         {
@@ -200,7 +200,7 @@
             "visual": { "type": "TeknologiKart", "props": { "modus": "london" } },
             "replikker": [
                 { "si": "Tyskerne hadde også enorme luftskip, kalt Zeppelinere." },
-                { "si": "De ble sendt over havet for å bombe byer som London." },
+                { "si": "De ble brukt til å bombe byer som London." },
                 { "si": "For første gang kom krigen hjem til folk som ikke var soldater." }
             ]
         },
@@ -213,7 +213,7 @@
                 { "si": "Til sjøs kunne ikke Tyskland slå den mektige britiske marinen i åpne slag." },
                 { "si": "I stedet sendte de ubåter mot handelsskipene som fraktet mat og råvarer til Storbritannia." },
                 { "si": "Ubåtene var vanskelige å oppdage. I 1917 var Storbritannia farlig nær å gå tom for mat." },
-                { "si": "Svaret ble konvoier: handelsskip som seilte samlet, med krigsskip rundt seg. De lyttet også etter ubåtene med hydrofoner, en slags undervannsmikrofon." }
+                { "si": "Svaret ble konvoier: handelsskip som seilte samlet, med krigsskip rundt seg. De allierte lyttet også etter ubåtene med hydrofoner, en slags undervannsmikrofon." }
             ]
         },
         {
@@ -227,7 +227,7 @@
                         { "tekst": "Gamle måter å slåss på.", "fraBeat": 0 },
                         { "tekst": "Nye maskiner.", "fraBeat": 0, "uthevet": true },
                         { "tekst": "Nye våpen skulle bryte stillstanden.", "fraBeat": 1 },
-                        { "tekst": "Ofte fant den andre siden et svar.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Noen ganger fant den andre siden et svar.", "fraBeat": 1, "uthevet": true },
                         { "tekst": "Flyet avgjorde ikke denne krigen.", "fraBeat": 2 },
                         { "tekst": "Men flyvåpenet ble det viktigste senere.", "fraBeat": 2, "uthevet": true }
                     ]
@@ -235,7 +235,7 @@
             },
             "replikker": [
                 { "si": "I første verdenskrig møtte gamle måter å slåss på nye maskiner. Maskinene drepte flere enn noen hadde sett før." },
-                { "si": "Mange nye oppfinnelser skulle bryte stillstanden. Ofte fant den andre siden et svar: gassmasker mot gass, konvoier mot ubåter." },
+                { "si": "Mange nye oppfinnelser skulle bryte stillstanden. Men noen ganger fant den andre siden et svar: gassmasker mot gass, konvoier mot ubåter." },
                 { "si": "Flyet avgjorde ikke denne krigen. Men det la grunnlaget for at flyvåpenet skulle bli det viktigste i krigene som kom etterpå." }
             ]
         }
