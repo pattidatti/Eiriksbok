@@ -39,7 +39,7 @@ const GENERELLE = {
     Dypet: { krav: ['dybde'], lister: {} },
     Sluttkort: { krav: ['setninger'], lister: { setninger: ['tekst', 'fraBeat'] } },
 };
-const IKONER = ['livbat', 'radio', 'is', 'avtale', 'skip', 'penger', 'hest', 'haer', 'stjerne', 'hus', 'snakk', 'bombe', 'fabrikk', 'hval', 'lampe', 'vann', 'vind', 'skjold', 'tog', 'kirke', 'kvinne', 'las'];
+const IKONER = ['livbat', 'radio', 'is', 'avtale', 'skip', 'penger', 'hest', 'haer', 'stjerne', 'hus', 'snakk', 'bombe', 'fabrikk', 'hval', 'lampe', 'vann', 'vind', 'skjold', 'tog', 'kirke', 'kvinne', 'las', 'latter', 'utenfor'];
 const MAKS_SCENER_PER_VISUAL = 4;
 // Fire scener på rad med samme kart leste vurdereren som én lang scene (Geopolitikk), selv
 // når de fire er alle filmen bruker visualen.

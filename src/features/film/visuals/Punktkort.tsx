@@ -8,6 +8,7 @@ import {
     Factory,
     Fish,
     Lamp,
+    Laugh,
     House,
     LifeBuoy,
     MessageCircle,
@@ -19,6 +20,7 @@ import {
     Star,
     Swords,
     TrainFront,
+    UserX,
     Users,
     Venus,
     Wind,
@@ -50,6 +52,8 @@ const IKONER: Record<string, LucideIcon> = {
     kirke: Church,
     kvinne: Venus,
     las: KeyRound,
+    latter: Laugh,
+    utenfor: UserX,
 };
 
 interface Props {

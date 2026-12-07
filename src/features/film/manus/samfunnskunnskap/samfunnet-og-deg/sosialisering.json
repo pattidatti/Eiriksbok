@@ -1,0 +1,223 @@
+{
+    "id": "sosialisering",
+    "tittel": "Sosialisering: Hvordan du lærte å være deg",
+    "kilde": "/samfunnskunnskap/samfunnet-og-deg/sosialisering",
+    "bilde": "/images/samfunnet-og-deg/sosialisering-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Prikkfeltet viser 100 figurer, så 86 og 72 prosent kan telles. Prosentene står i artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-07", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "bussen",
+            "kapittel": "Bussen",
+            "lyd": "rom",
+            "visual": { "type": "SosialiseringBuss", "props": { "modus": "buss" } },
+            "replikker": [
+                { "si": "Bussen er nesten tom. Det sitter én person på hvert annet sete." },
+                { "si": "Det er plass overalt. Du går inn." },
+                { "si": "Du setter deg ikke rett ved siden av en fremmed. Du velger et ledig sete for deg selv." },
+                { "si": "Ingen har sagt at det er en regel. Det står ikke på noe skilt." },
+                { "si": "Likevel vet du det. Og nesten alle andre på bussen vet det også." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Sosialisering",
+                    "undertittel": "Hvordan du lærte å være deg",
+                    "bilde": "/images/samfunnet-og-deg/sosialisering-hero.webp",
+                    "sporsmal": { "tekst": "Hvem lærte deg det?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Denne filmen handler om noe du gjør hele tiden, uten å tenke over det." },
+                { "si": "Så hvem lærte deg bussregelen? Du lærte den ved å vokse opp sammen med andre mennesker." },
+                { "si": "Sosiologer kaller det sosialisering. Sosiologi er læren om hvordan mennesker lever sammen og påvirker hverandre i grupper." }
+            ]
+        },
+        {
+            "id": "normer",
+            "kapittel": "Hva er en norm?",
+            "lyd": "vind",
+            "visual": { "type": "SosialiseringBuss", "props": { "modus": "ko" } },
+            "replikker": [
+                { "si": "Sosialisering betyr at vi lærer normene i samfunnet vi lever i, og gjør dem til våre egne." },
+                { "si": "En norm er en regel for hvordan vi skal oppføre oss." },
+                { "si": "Noen normer er skrevne, som lover og skolens ordensregler." },
+                { "si": "Andre er uskrevne. Du stiller deg bakerst i køen, selv om ingen ber deg om det." },
+                { "si": "Bussregelen er også en uskreven norm." }
+            ]
+        },
+        {
+            "id": "inni",
+            "lyd": "stille",
+            "visual": { "type": "SosialiseringRinger", "props": { "modus": "inni" } },
+            "replikker": [
+                { "si": "Det spesielle med sosialisering er at normene til slutt sitter inne i deg." },
+                { "si": "Fagordet er å internalisere. Det betyr å gjøre noe som kom utenfra, til en del av deg selv." },
+                { "si": "Når en norm er internalisert, føles den ikke som en regel lenger. Den føles bare naturlig." },
+                { "si": "Du tenker ikke: Nå må jeg følge bussregelen. Du gjør det bare." }
+            ]
+        },
+        {
+            "id": "hjemme",
+            "kapittel": "Først hjemme",
+            "lyd": "rom",
+            "visual": { "type": "SosialiseringSnitt", "props": { "modus": "hjem" } },
+            "replikker": [
+                { "si": "Sosialisering skjer i to faser. Den første kalles primærsosialisering. Det er sosialiseringen som skjer i familien." },
+                { "si": "Det er hjemme du lærer å snakke." },
+                { "si": "Du lærer å spise med kniv og gaffel, å si takk og å vente på tur." },
+                { "si": "Du lærer også hva familien din synes er viktig." },
+                { "si": "Kanskje går dere i kirken, ser på fotball sammen eller snakker om politikk ved middagsbordet." }
+            ]
+        },
+        {
+            "id": "grunnmur",
+            "visual": { "type": "SosialiseringSnitt", "props": { "modus": "to-hjem" } },
+            "replikker": [
+                { "si": "Primærsosialiseringen er grunnmuren. Den skjer når du er så liten at du ikke kan velge eller sammenligne." },
+                { "si": "Derfor sitter mye av det du lærer hjemme, svært dypt." },
+                { "si": "Mange voksne merker det når de flytter hjemmefra og oppdager at andre familier gjør ting helt annerledes." },
+                { "si": "Hos noen tar man av seg skoene i gangen. Hos andre feirer man jul på en helt annen måte." }
+            ]
+        },
+        {
+            "id": "agenter",
+            "kapittel": "Ut i verden",
+            "lyd": "stille",
+            "visual": { "type": "SosialiseringRinger", "props": { "modus": "agenter" } },
+            "replikker": [
+                { "si": "Den andre fasen kalles sekundærsosialisering. Den skjer blant annet på skolen og sammen med jevnaldrende, altså folk på din egen alder." },
+                { "si": "Den begynner i barnehagen eller på skolen, og den slutter egentlig aldri. Også voksne blir sosialisert når de begynner i en ny jobb." },
+                { "si": "De menneskene og stedene som lærer oss normer, kaller sosiologene sosialiseringsagenter. Familien er den første." },
+                { "si": "Skolen lærer deg å rekke opp hånda, møte presis og jobbe sammen med folk du ikke selv har valgt." },
+                { "si": "Venner lærer deg hva som er kult, hva som er flaut og hvordan man snakker i gruppa." },
+                { "si": "Idretten lærer deg å tåle et tap og hilse på motstanderen. Og mediene viser deg hvordan andre ser ut, kler seg og lever." }
+            ]
+        },
+        {
+            "id": "tall",
+            "kapittel": "Skjermen",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Tenk deg 100 barn og unge, 9 til 18 år", "restEtikett": "barn og unge", "visTall": false },
+                        { "fraBeat": 1, "total": 100, "farget": 86, "farge": "#7c3aed", "restFarge": "#cbd5e1", "tittel": "86 prosent bruker sosiale medier", "fargeEtikett": "bruker sosiale medier", "restEtikett": "bruker dem ikke" },
+                        { "fraBeat": 2, "total": 100, "farget": 72, "farge": "#0d9488", "restFarge": "#cbd5e1", "tittel": "72 prosent chatter med venner på sosiale medier hver dag", "fargeEtikett": "chatter på sosiale medier hver dag", "restEtikett": "chatter ikke der hver dag" }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "For deg og vennene dine er mobilen en sosialiseringsagent som foreldrene dine ikke hadde da de var unge." },
+                { "si": "Undersøkelsen Barn og medier 2024 viser at 86 prosent av norske 9-18-åringer bruker sosiale medier. Når barna blir 13 år, bruker nesten alle det.", "uttale": "Undersøkelsen Barn og medier 2024 viser at 86 prosent av norske ni til atten-åringer bruker sosiale medier. Når barna blir tretten år, bruker nesten alle det." },
+                { "si": "Hele 72 prosent av 9-18-åringene chatter med venner på sosiale medier hver dag.", "uttale": "Hele 72 prosent av ni til atten-åringene chatter med venner på sosiale medier hver dag." }
+            ]
+        },
+        {
+            "id": "skjerm",
+            "visual": { "type": "SosialiseringSnitt", "props": { "modus": "skjerm" } },
+            "replikker": [
+                { "si": "Mye av sosialiseringen skjer nå på en skjerm, ofte uten at noen voksne ser det." },
+                { "si": "Der lærer du hvilke ord som er greie å bruke, hvilke klær som er populære og hva som regnes som et pent ansikt." },
+                { "si": "Medietilsynet fant også at ungdom fra 13 år ser mer på videoer om mote, klær, sminke og trening enn yngre barn gjør." },
+                { "si": "Mange av disse normene lærer du ikke av noen du kjenner, men av folk du bare har sett på en skjerm." },
+                { "si": "Og appene viser deg mer av det du allerede liker. Da kan du bli låst inne i én type innhold." }
+            ]
+        },
+        {
+            "id": "reaksjoner",
+            "kapittel": "Hvorfor følger vi normene?",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Når noen bryter en uskreven norm, kan de",
+                    "punkter": [
+                        { "ikon": "snakk", "tittel": "få kritikk", "fraBeat": 0 },
+                        { "ikon": "latter", "tittel": "bli ledd av", "fraBeat": 1 },
+                        { "ikon": "utenfor", "tittel": "bli holdt utenfor", "fraBeat": 2 },
+                        { "ikon": "haer", "tittel": "få et dårlig rykte", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Hvis normene ikke står i noen lov, hvorfor følger vi dem da? Fordi andre reagerer når vi bryter dem." },
+                { "si": "Den som bryter en uskreven norm, kan få kritikk eller bli ledd av." },
+                { "si": "Den kan også bli holdt utenfor eller få et dårlig rykte." },
+                { "si": "Ofte er det nok med et himlende blikk eller en stille pause i gruppa. Du merker raskt hva som er feil, og du justerer deg." }
+            ]
+        },
+        {
+            "id": "brudd",
+            "lyd": "rom",
+            "visual": { "type": "SosialiseringBuss", "props": { "modus": "brudd" } },
+            "replikker": [
+                { "si": "Noen sosiologer har testet dette. De bryter små normer med vilje og ser hvordan folk reagerer." },
+                { "si": "Bruddet trenger ikke være frekt. Selv overdreven høflighet kan gi reaksjoner." },
+                { "si": "Prøv å takke bussjåføren fem ganger, så skjønner du hva de mener." },
+                { "si": "Det viser hvor sterkt normene sitter, selv om vi nesten aldri tenker på dem." }
+            ]
+        },
+        {
+            "id": "krasj",
+            "kapittel": "Ditt eget valg?",
+            "lyd": "stille",
+            "visual": { "type": "SosialiseringRinger", "props": { "modus": "krasj" } },
+            "replikker": [
+                { "si": "Hvis nesten alt du gjør er lært av andre, hvor mye er da egentlig ditt eget valg?" },
+                { "si": "Sosialisering gjør deg ikke til en robot. Du får mange påvirkninger fra ulike steder, og de sier ofte forskjellige ting." },
+                { "si": "Familien kan si at du skal legge fra deg mobilen ved middagen." },
+                { "si": "Samtidig forventer vennene svar i chatten med en gang." },
+                { "si": "Når påvirkningene krasjer, må du velge selv. Det er i de valgene mye av den du er, blir til." }
+            ]
+        },
+        {
+            "id": "mobilhotell",
+            "visual": { "type": "SosialiseringSnitt", "props": { "modus": "skole" } },
+            "replikker": [
+                { "si": "Normene står heller ikke stille. Folk endrer dem hele tiden. Se på mobilen på skolen." },
+                { "si": "Store norske leksikon nevner mobilregler i grunnskolen som en norm som er i ferd med å bli en skreven regel." },
+                { "si": "Mange skoler har nå klare regler om at mobilen skal ligge i sekken, eller leveres inn i et mobilhotell i skoletiden." },
+                { "si": "Normer kan også gå den andre veien. Ting som var flaut for foreldrene dine, kan være helt vanlige for deg." }
+            ]
+        },
+        {
+            "id": "begge-veier",
+            "kapittel": "Formet, og med på å forme",
+            "visual": { "type": "SosialiseringRinger", "props": { "modus": "begge-veier" } },
+            "replikker": [
+                { "si": "Ungdom er ofte de første som skaper nye normer." },
+                { "si": "Det kan være nye ord, ny musikk og nye måter å kle seg på." },
+                { "si": "De fleste unge i Norge har det dessuten bra med vennene sine. Ungdata-undersøkelsen fra 2025 viser at ni av ti ungdommer har nære venner de stoler på." },
+                { "si": "Det er nettopp i slike vennegjenger at nye normer blir til og sprer seg." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Familien legger grunnmuren.", "fraBeat": 0 },
+                        { "tekst": "Skolen, vennene, fritiden og skjermen bygger videre.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Samfunnet former deg.", "fraBeat": 1 },
+                        { "tekst": "Og du er med på å forme samfunnet.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Hvem lærte meg dette?", "fraBeat": 2 },
+                        { "tekst": "Og vil jeg fortsette å gjøre det?", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Sosialisering varer hele livet. Familien legger grunnmuren, og skolen, vennene, fritiden og skjermen bygger videre. Mesteparten skjer uten at vi merker det." },
+                { "si": "Men sosialisering går begge veier. Samfunnet former deg, og du er med på å forme samfunnet." },
+                { "si": "Så neste gang du gjør noe helt av deg selv, kan du spørre: Hvem lærte meg dette? Og vil jeg fortsette å gjøre det?" }
+            ]
+        }
+    ]
+}
