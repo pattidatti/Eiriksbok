@@ -15,14 +15,13 @@ import { useZoom, type LngLat, type Ramme } from './kartZoom';
 
 /**
  * Kart over det sørlige Afrika rundt 1900. «republikker»: boernes to republikker og de
- * britiske koloniene rundt. «gull»: gullet i Transvaal, innflytterne og Jameson-raidet.
- * «beleiring»: boerne går inn i Kapp og Natal, de tre beleirede byene og den svarte uka.
+ * britiske koloniene rundt. «beleiring»: boerne går inn i Kapp og Natal, de tre beleirede byene og den svarte uka.
  * «motangrep»: britenes overmakt, byene som befris, og hovedstedene som faller.
  *
  * Grensene til republikkene er tegnet grovt etter elvene Vaal, Oranje og Limpopo.
  */
 
-type Modus = 'republikker' | 'gull' | 'beleiring' | 'motangrep';
+type Modus = 'republikker' | 'beleiring' | 'motangrep';
 
 const GRUNN: Ramme = [
     [15.5, -35.5],
@@ -31,10 +30,6 @@ const GRUNN: Ramme = [
 const VID: Ramme = [
     [16, -35],
     [33.5, -21.5],
-];
-const NORD: Ramme = [
-    [23.2, -29],
-    [32.8, -22.6],
 ];
 const MIDT: Ramme = [
     [19.8, -32.9],
@@ -77,7 +72,6 @@ const ORANJE: LngLat[] = [
     [25.0, -29.9],
 ];
 
-const GULL: LngLat = [28.05, -26.2];
 const PRETORIA: LngLat = [28.19, -25.75];
 const BLOEMFONTEIN: LngLat = [26.21, -29.12];
 const KIMBERLEY: LngLat = [24.76, -28.74];
@@ -87,42 +81,22 @@ const STORMBERG: LngLat = [26.5, -31.3];
 const MAGERSFONTEIN: LngLat = [24.6, -29.05];
 const COLENSO: LngLat = [29.82, -28.74];
 
-/** Innflyttere på vei mot gullet, fra kysten i sør. */
-const INNFLYTTERE: LngLat[] = Array.from({ length: 22 }, (_, i) => {
-    const t = (i % 11) / 10;
-    const fraKapp = i < 11;
-    const start: LngLat = fraKapp ? [24.5, -28.6] : [30.6, -28.6];
-    const lng = start[0] + (GULL[0] - start[0]) * t + Math.sin(i * 1.7) * 0.25;
-    const lat = start[1] + (GULL[1] - start[1]) * t + Math.cos(i * 2.3) * 0.15;
-    return [lng, lat];
-});
-
 const BOER = '#c2410c';
 const ORANJEFARGE = '#a16207';
 const BRITISK = '#be123c';
-const GULLFARGE = '#eab308';
 const GRONN = '#15803d';
 
-function utsnittFor(modus: Modus, beat: number): Ramme {
+function utsnittFor(modus: Modus): Ramme {
     if (modus === 'republikker') return VID;
-    if (modus === 'gull') return beat >= 5 ? VID : NORD;
     return MIDT;
 }
 
 const OVERSKRIFTER: Record<Modus, string[]> = {
     republikker: [
-        'Boerne: nybyggere fra Europa',
+        'Boerne: etterkommere av nybyggere',
         'To boerrepublikker',
         'Britiske kolonier rundt',
         'Verdens største imperium',
-    ],
-    gull: [
-        '1886: gull i Transvaal',
-        'Uitlanders: utlendinger',
-        'Hvem skal eie gullet?',
-        '1896: Jameson-raidet',
-        'Kruger sier nei',
-        'Ultimatum',
     ],
     beleiring: [
         'Oktober 1899: boerne angriper',
@@ -143,7 +117,7 @@ const OVERSKRIFTER: Record<Modus, string[]> = {
 export function BoerKart({ beat, playing, props }: VisualProps<{ modus: Modus }>) {
     const modus = props.modus ?? 'republikker';
     const { geographies } = useFilmVerden(GRUNN);
-    const utsnitt = utsnittFor(modus, beat);
+    const utsnitt = utsnittFor(modus);
     const { sti, kk, kartTransform, skjerm, linje } = useZoom(GRUNN, utsnitt, playing);
     const liste = OVERSKRIFTER[modus];
     const overskrift = liste[Math.min(beat, liste.length - 1)];
@@ -158,7 +132,6 @@ export function BoerKart({ beat, playing, props }: VisualProps<{ modus: Modus }>
     const of = skjerm(modus === 'republikker' ? [26.6, -28.9] : [27.6, -28.0]);
     const kapp = skjerm([21.8, -31.4]);
     const natal = skjerm([30.4, -29.35]);
-    const g = skjerm(GULL);
     const pr = skjerm(PRETORIA);
     const bl = skjerm(BLOEMFONTEIN);
     const ki = skjerm(KIMBERLEY);
@@ -232,16 +205,14 @@ export function BoerKart({ beat, playing, props }: VisualProps<{ modus: Modus }>
                 </g>
 
                 {/* Navn på republikkene og koloniene */}
-                {visRepublikker && modus !== 'gull' && (
+                {visRepublikker && (
                     <>
                         <Etikett tekst="Transvaal" x={tr[0]} y={tr[1]} farge={britiskeRepublikker ? BRITISK : BOER} str={40} />
                         <Etikett tekst="Oranjefristaten" x={of[0]} y={of[1] + 10} farge={britiskeRepublikker ? BRITISK : '#713f12'} str={modus === 'republikker' ? 34 : 30} />
                     </>
                 )}
-                {modus === 'gull' && beat < 5 && (
-                    <Etikett tekst="Transvaal" x={skjerm([30.3, -24.9])[0]} y={skjerm([30.3, -24.9])[1]} farge={BOER} str={44} />
-                )}
-                {visKolonier && (modus === 'republikker' || (modus === 'gull' && beat >= 5)) && (
+
+                {visKolonier && modus === 'republikker' && (
                     <>
                         <Etikett tekst="Kappkolonien" x={kapp[0]} y={kapp[1]} farge={BRITISK} str={40} />
                         <Etikett tekst="Natal" x={natal[0] + 30} y={natal[1]} farge={BRITISK} anker="start" />
@@ -269,100 +240,6 @@ export function BoerKart({ beat, playing, props }: VisualProps<{ modus: Modus }>
                 )}
                 {imperiet && (
                     <Fakta x={1060} y={640} linjer={['Storbritannia vil ha', 'hele det sørlige Afrika']} bredde={480} kant={BRITISK} />
-                )}
-
-                {/* Gullet */}
-                {modus === 'gull' && (
-                    <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ transformOrigin: `${g[0]}px ${g[1]}px` }}>
-                        <motion.circle
-                            cx={g[0]}
-                            cy={g[1]}
-                            r={beat >= 5 ? 20 : 46}
-                            fill={GULLFARGE}
-                            fillOpacity={0.35}
-                            animate={{ r: beat >= 5 ? [18, 26, 18] : [40, 56, 40] }}
-                            transition={{ duration: 2.4, repeat: playing ? Infinity : 0 }}
-                        />
-                        <circle cx={g[0]} cy={g[1]} r={beat >= 5 ? 10 : 18} fill={GULLFARGE} stroke="#fff" strokeWidth={4} />
-                    </motion.g>
-                )}
-                {modus === 'gull' && beat < 4 && (
-                    <Etikett tekst="Gull" x={g[0] - 50} y={g[1] - 40} farge="#854d0e" anker="end" str={40} />
-                )}
-                {modus === 'gull' &&
-                    beat >= 1 &&
-                    beat < 5 &&
-                    INNFLYTTERE.map((ll, i) => {
-                        const [x, y] = skjerm(ll);
-                        return (
-                            <motion.circle
-                                key={i}
-                                cx={x}
-                                cy={y}
-                                r={9}
-                                fill="#1e3a8a"
-                                stroke="#fff"
-                                strokeWidth={3}
-                                initial={{ opacity: 0, scale: 0 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                style={{ transformOrigin: `${x}px ${y}px` }}
-                                transition={{ delay: beat === 1 && playing ? 0.3 + (i % 11) * 0.12 : 0 }}
-                            />
-                        );
-                    })}
-                {modus === 'gull' && beat === 1 && (
-                    <Fakta x={120} y={600} linjer={['Uitlanders', 'engelsktalende innflyttere']} bredde={540} kant="#1e3a8a" />
-                )}
-                {modus === 'gull' && beat === 2 && (
-                    <>
-                        <motion.circle
-                            cx={g[0]}
-                            cy={g[1]}
-                            r={110}
-                            fill="none"
-                            stroke={BRITISK}
-                            strokeWidth={6}
-                            strokeDasharray="16 12"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                        />
-                        <Fakta x={120} y={600} linjer={['Britiske selskaper', 'mange eid av Cecil Rhodes']} bredde={560} kant={BRITISK} />
-                    </>
-                )}
-                {modus === 'gull' && beat === 3 && (
-                    <>
-                        <Pil
-                            fra={skjerm([24.3, -25.2])}
-                            til={[g[0] - 120, g[1] - 10]}
-                            farge={BRITISK}
-                            bue={-0.15}
-                            bredde={10}
-                            playing={playing}
-                        />
-                        <motion.g
-                            initial={{ opacity: 0, scale: 0.4 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: playing ? 1.9 : 0 }}
-                            style={{ transformOrigin: `${g[0] - 110}px ${g[1] - 10}px` }}
-                        >
-                            <path
-                                d={`M ${g[0] - 140} ${g[1] - 40} l 60 60 M ${g[0] - 80} ${g[1] - 40} l -60 60`}
-                                stroke="#0f172a"
-                                strokeWidth={14}
-                                strokeLinecap="round"
-                            />
-                        </motion.g>
-                        <Fakta x={120} y={600} linjer={['Jameson-raidet', 'et væpnet angrep som mislyktes']} bredde={600} kant={BRITISK} />
-                    </>
-                )}
-                {modus === 'gull' && beat === 4 && (
-                    <>
-                        <Sted pkt={pr} navn="Pretoria" farge={BOER} dx={26} dy={-14} anker="start" />
-                        <Fakta x={120} y={560} linjer={['Britene krever', 'stemmerett for uitlanders', 'Paul Kruger: nei']} bredde={560} kant={BOER} />
-                    </>
-                )}
-                {modus === 'gull' && beat >= 5 && (
-                    <Fakta x={1040} y={600} linjer={['Siste krav fra boerne', 'frist: 11. oktober 1899']} bredde={500} kant={BOER} />
                 )}
 
                 {/* Beleiringen */}

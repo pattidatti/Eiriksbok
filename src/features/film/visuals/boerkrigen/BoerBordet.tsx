@@ -162,7 +162,7 @@ function Rommet({ beat, modus }: { beat: number; modus: Modus }) {
 }
 
 const OVERSKRIFT: Record<Modus, string[]> = {
-    bordet: ['Et håp', 'Stemmerett for alle?', 'Freden i Vereeniging', 'Boerne skriver under', 'Hvem satt ved bordet?'],
+    bordet: ['Et håp', 'Stemmerett også for ikke-hvite?', 'Freden i Vereeniging', 'Boerne skriver under', 'Hvem satt ved bordet?'],
     punkt8: ['Fredsavtalen', 'Punkt 8', 'Hvem bestemmer?', 'Håpet blir ikke oppfylt'],
     etter: ['1910: én stat', '1918: en hemmelig forening', '1948: et nytt parti vinner', 'Apartheid'],
 };
