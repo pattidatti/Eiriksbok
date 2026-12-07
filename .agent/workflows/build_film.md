@@ -18,7 +18,8 @@ hvor ofte bildet skifter.
 
 ## 1. Slik virker det (les før du skriver noe)
 
-- **Manuset styrer alt.** Et manus er en liste scener. Hver scene har ÉN visual og 2-6 replikker.
+- **Manuset styrer alt.** Et manus er en liste scener. Hver scene har ÉN visual og 2-6 replikker
+  (`validate-film` stopper flere enn 6).
 - **Beat = replikken som leses nå** (0, 1, 2 ...). Visualen får `beat` og endrer bildet når
   beaten skifter. Synken går per replikk, ikke per sekund, for stemmen er ulik fra maskin til
   maskin. Bruk derfor aldri faste sekunder for å treffe et ord. Bruk beats.
@@ -149,7 +150,9 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
   symboler»), ikke en regel. Ikke gjør den til en generell påstand.
 - **Det et trossamfunn avviser, tegnes ikke på deres bygg.** Et rødt kors på mormonkirkens spir
   med «Ikke korset» ved siden av ble lest som at kirken har kors. Vis det tomme spiret og la
-  merkelappen bære avvisningen.
+  merkelappen bære avvisningen. Enkle «nøytrale» tegn (en strek med tverrstrek) på et hellig
+  objekt fra en annen religion leses som kors: små «+» på runebommen ble lest som kristne symboler.
+  Bruk pinnefolk, dyr eller sol, og se etter kors på alt som skal vise den gamle troen.
 - **Analysefilmer (norsk) har samme avsenderregel.** Skribentens påstander trenger «skribenten
   mener» i replikken og på merkelappen, ellers sier fortelleren dem med egen stemme. Artikkelens
   generelle sjangertrekk («den yngste vinner kongsdatteren») merkes «i mange eventyr», så de ikke
@@ -159,6 +162,11 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
 - **Et dempet panel for neste beat** («den andre siden» med lav opacity) leses likevel, og
   faktasjekken leser etiketten som en påstand. Gi det bare en nøytral overskrift («Hvem
   betaler?») til sin egen beat.
+- **Overskriften på et kort handler om replikken på samme beat.** «USA: aldri med» mens stemmen
+  snakker om Tyskland og Sovjetunionen ble fanget av både faktasjekk og vurderer.
+- **Et foto fra artikkelen i en beat fra en annen tid** leses som et bilde fra den tiden.
+  Speilsalen med hoffolk i 1600-tallsklær bak «1919: fredsavtalen» ble lest som 1919. Sjekk klær
+  og folk i bildet, og demp eller dropp det.
 - **Et sitat som ble sagt et annet sted eller en annen dag** enn scenen som vises, leses som sagt
   der, selv med dato i merkelappen. Bytt bilde for sitatet (en sal, et tomt kort) i stedet for å
   legge det over scenen.
@@ -187,6 +195,9 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
 Bildet er også en påstand. Eleven teller, måler og sammenligner det som står i bildet.
 
 - **Si et antall, vis nøyaktig så mange.** Sier stemmen «fem trinn», skal eleven kunne telle fem.
+  En rekke 3D-figurer sett på skrå kan ikke telles (42 guder ble lest som «over 25 på hver side»):
+  vis tellbare mengder rett forfra eller ovenfra med luft mellom, eller sett tallet i en teller
+  ved rekka.
   En bunn eller nullsone tegnet som en søyle blir telt med; merk trinnene med nummer. Det samme
   gjelder myntstabler og andre symbolske mengder: 1000 mot 1100 kroner er 10 mot 11 mynter,
   ikke 5 mot 6.
@@ -214,6 +225,9 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
 - **Et mål er ikke et forløp.** Myntstabler som krymper under «statens utgifter: ned, ned, ned»
   viser at det skjedde, mens artikkelen bare sier at Ueland ville det. Når en animasjon viser et
   mål eller ønske, sier merkelappen det («Uelands mål: ...»).
+- **Ting som hører til en hendelse, dukker opp på beaten der hendelsen skjer**, også når settingen
+  er den samme. Lavvoen på Eidsvolls plass (12. november 2024) som sto der fra beat 0 («over ett år
+  med rapporten»), ble lest som en anakronisme.
 - **En vekt tipper mot den tunge siden.** Regn ut fortegnet på bomvinkelen ut fra hvilken side
   som skal synke. En vekt som tippet feil vei sa det motsatte av stemmen, og ingen port så det.
 - **A mot B side om side:** bytter du etiketten på den ene siden på siste beat («Land med olje»
@@ -222,6 +236,8 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
 - **Områder uten skarpe grenser** (dialekter, påvirkning) tegnes som uskarpe skyer
   (`feGaussianBlur` klippet med en `clipPath` av landet), ikke som streker artikkelen ikke gir.
   En grunnfarge for «resten av landet» må spare ut området som kommer i neste beat.
+- **En by eller bystat** (Genève 1712) markeres med punktet alene. Fargelegger du dagens land rundt
+  den (Sveits), leses det som at bystaten var hele landet, også når merkelappen sier «Genève».
 - **Kart med dagens grenser om eldre riker** merkes «omtrentlig», og et land som var delt
   (Polen 1914), vises delt.
 - **Et kart med samme «medlem»-farge i flere tidsperioder** (NATO 1949 og 2022) tegner
@@ -244,10 +260,10 @@ Alle tar `fraBeat`: elementet vises fra den replikken (0-basert) og ut scenen.
 | Visual | Bruk når | Props |
 |---|---|---|
 | `Tittelkort` | Tittel over hero-bildet, tall som teller opp, et spørsmål | `tittel`, `undertittel?`, `bilde?`, `tall?: [{verdi, etikett, fraBeat, tone?: 'rod'\|'gronn', omtrent?: false, prefiks?}]`, `sporsmal?: {tekst, fraBeat}`. Tallene får «ca.» foran; `omtrent: false` for eksakte tall (52 gisler, 72 år), `prefiks: "minst"` / `"over"` når artikkelen sier det (skriv da ikke «minst» i etiketten). Sier replikken «minst 70» og tallet mangler `prefiks`, stopper `validate-film` det. Undertittelen har en mørk plate og tåler lyse foto. Årstall hører hjemme i tittel eller undertittel, ikke i `tall` («1 644»). Skriften krymper selv for lange ord, og bindestrek inni et ord («6-er») brytes ikke. Hold `tittel` kort og legg resten i `undertittel`. Heltebildet står i flere beats: viser det en person, sjekk at det er den stemmen navngir på de beatene, ellers dropp `bilde`. |
-| `Prikkfelt` | «Hvor mange av hvor mange»: ett merke per menneske | `figur: 'prikk'\|'person'`, `steg: [{fraBeat, total, farget, farge?, restFarge?, tittel, fargeEtikett?, restEtikett?, visTall?: false}]`. Siste steg med `fraBeat <= beat` vises. Hold `total` under ca. 3000. Forklaringen viser `farget` og `total - farget` foran etikettene; er prikkene en skala (100 like store grupper, «tusenvis») eller en rate (344 av 1000 døde, da blir resten «656 levde», en ny påstand), sett `visTall: false` og la stemmen si skalaen. Med tall må `restEtikett` gi mening sammen med `total - farget` («99 friske», ikke «99 folket i området»). En andel av noe annet enn figurene (hvem som sto bak, ikke hvem som ble rammet) trenger et eget bilde. Har alle stegene samme `total` og `farget` (bare fargen skifter), står bildet stille; `validate-film` stopper det. Vis da hendelsen med en egen visual. Er alle prikkene farget i hvert steg (3000 av 3000), er det ingen andel å se, og `validate-film` stopper det: vis tallet i Tittelkort eller på en tidslinje. Figurene skaleres etter største `total`, så bland ikke totaler som spriker mer enn 10 ganger (9 og 400); `validate-film` stopper det. |
+| `Prikkfelt` | «Hvor mange av hvor mange»: ett merke per menneske | `figur: 'prikk'\|'person'`, `steg: [{fraBeat, total, farget, farge?, restFarge?, tittel, fargeEtikett?, restEtikett?, visTall?: false}]`. Siste steg med `fraBeat <= beat` vises. Hold `total` under ca. 3000. Forklaringen viser `farget` og `total - farget` foran etikettene; er prikkene en skala (100 like store grupper, «tusenvis») eller en rate (344 av 1000 døde, da blir resten «656 levde», en ny påstand), sett `visTall: false` og la stemmen si skalaen. Med tall må `restEtikett` gi mening sammen med `total - farget` («99 friske», ikke «99 folket i området»). En andel av noe annet enn figurene (hvem som sto bak, ikke hvem som ble rammet) trenger et eget bilde. Har alle stegene samme `total` og `farget` (bare fargen skifter), står bildet stille; `validate-film` stopper det, og også to steg på rad der bare tittelen skifter (et fargebytte på rad gir en advarsel: sjekk arket). Vis da hendelsen med en egen visual. Er alle prikkene farget i hvert steg (3000 av 3000), er det ingen andel å se, og `validate-film` stopper det: vis tallet i Tittelkort eller på en tidslinje. Figurene skaleres etter største `total`, så bland ikke totaler som spriker mer enn 10 ganger (9 og 400); `validate-film` stopper det. |
 | `Livbater` | Kapasitet mot bruk (seter, plasser, senger) | `bater: [{navn, plasser, brukt, fraBeat}]` |
 | `Andeler` | Andel per gruppe som stolper, til slutt to grupper som ringer | `tittel`, `kilde?`, `rader: [{etikett, reddet, totalt, fraBeat, farge}]`, `sammenlign?: {fraBeat, venstre, hoyre, tittel, etter}`. `reddet` er bare telleren («hvor mange av `totalt`»). Med `sammenlign` MÅ du sette `tittel` (overskriften over ringene) og `etter` (ordet etter «X av Y», f.eks. «stemte ja»), ellers står Titanics «Kvinner og barn først» og «overlevde» i bildet. `validate-film` stopper det. |
-| `Punktkort` | 2-4 følger, regler eller grunner (`validate-film` stopper flere enn 4). Hører punktene til ulike grupper, står gruppen i kortets `tekst` og i replikken. Tiltak og løsninger på slutten av en film vises heller med filmens egne visualer i en ny modus | `tittel`, `punkter: [{ikon, tittel, tekst?, fraBeat}]`. Ikon: `livbat`, `radio`, `is`, `avtale`, `skip`, `penger`, `hest`, `haer`, `stjerne`, `hus`, `snakk` (vanlig snakkeboble), `bombe`, `fabrikk`, `hval`, `lampe`, `vann`, `vind`, `skjold`, `tog`, `kirke`, `kvinne`, `las` |
+| `Punktkort` | 2-4 følger, regler eller grunner (`validate-film` stopper flere enn 4). Hører punktene til ulike grupper, står gruppen i kortets `tekst` og i replikken. Tiltak og løsninger på slutten av en film vises heller med filmens egne visualer i en ny modus | `tittel`, `punkter: [{ikon, tittel, tekst?, fraBeat}]`. Hold punkttitlen kort (under ca. 28 tegn) og legg resten i `tekst`; lengre titler gjør alle kortene en størrelse mindre. Ikon: `livbat`, `radio`, `is`, `avtale`, `skip`, `penger`, `hest`, `haer`, `stjerne`, `hus`, `snakk` (vanlig snakkeboble), `bombe`, `fabrikk`, `hval`, `lampe`, `vann`, `vind`, `skjold`, `tog`, `kirke`, `kvinne`, `las` |
 | `Dypet` | Dybde eller høyde i riktig målestokk | `dybde`, `fjell?: {navn, hoyde, fraBeat}`, `vrakFraBeat?` |
 | `Sluttkort` | Store setninger til slutt | `setninger: [{tekst, fraBeat, uthevet?}]`. Hver beat viser bare sine egne setninger. Ingen beat uten setning. |
 
@@ -289,11 +305,18 @@ Velg det artikkelen handler om **og som kan vises**:
     over grunnkartet, og grunnkartet får `will-change: transform`. I samme `<svg>` tegnes hele
     kartet på nytt hvert bilde: avspillingen falt til 0 bilder i sekundet, og `shots-film` fikk
     timeout på `avspilling.png`.
+  - Et merke som flyttes «ut i havet» for å gi plass, kan lande på et annet land (PKI-sirkelen
+    fra Indonesia havnet på Australia). Legg merket på hav som grenser til landet det navngir, og se
+    på arket etter hver flytting. `shots-film` ser ikke tekst over feil land.
+  - Fyllfarger på land skal skille seg fra havet. Lyseblått (`#bfdbfe`) mot lyseblått hav
+    (`#cfe3f1`) gjorde medlemslandene usynlige. Bruk varme eller mørke nok farger.
   - En pil fra et opphavsland (Iran → Roma) leses som en spredningsrute. Beskriver ikke artikkelen
     hvordan noe flyttet seg, marker de to stedene uten pil.
   - Zoomer kartet så langt inn at landegrensene ikke lenger forteller hvor vi er, legg på
     `<Oversiktskart utsnitt={...} omrade={...} etikett="Norge" />` fra samme mappe: et lite
-    kart i hjørnet med en rød ramme rundt utsnittet. Se `RorosKart.tsx`.
+    kart i hjørnet med en rød ramme rundt utsnittet. Se `RorosKart.tsx`. Gi `omrade` når utsnittet
+    er bredere enn ca. 15 lengdegrader, og se på hjørnekartet i arket. Uten `omrade` velges et
+    område rundt utsnittet (høyst 60 lengdegrader bredere).
 - **Et snitt eller en mekanisme i SVG:** hvordan noe virker (skottene, en dampmaskin, en
   demning, et parlament).
 
@@ -327,8 +350,10 @@ export function DdagenStranda({ beat, playing, props }: VisualProps<{ modus: str
   (`lerp` med `1 - exp(-1.3 * dt)`). Første bilde hopper rett dit.
 - **Overganger skal tåle hopp.** Eleven kan hoppe rett til beat 3 uten å ha sett beat 0-2. Bruk
   dempet glidning mot et mål for hver beat, ikke hendelser som må ha skjedd før.
-- **`<color attach="background">` og `<fog attach="fog">`** i JSX. Endre aldri `scene` fra
-  `useThree()` direkte (lint stopper det).
+- **`<color attach="background">` og `<fog attach="fog">`** i JSX, rett under `Canvas` (eller
+  øverst i `Scene`), aldri inni en `<group>`: da festes de til gruppa, himmelen får standardfargen
+  (mørk), og ingen port melder det. Med flere moduser: legg dem én gang med farge per modus. Endre
+  aldri `scene` fra `useThree()` direkte (lint stopper det).
 - Chromebook: ingen skygger, ingen postprosessering, under ca. 150 mesher, instanser for mange
   like ting.
 
@@ -363,7 +388,8 @@ streng.
 11. **`vectorEffect="non-scaling-stroke"` + animert `pathLength`** i et kart som skaleres med
     `transform` gir en brutt linje. Bruk `strokeWidth={n / skala}` på linjer som tegnes opp.
 12. **`geoNaturalEarth1().fitExtent` med en Polygon-ramme** gir hele verden (feil vinding).
-    Bruk `MultiPoint` med hjørnene.
+    Bruk `MultiPoint` med hjørnene. Skal kartet vise hele verden, tilpass med `{ type: 'Sphere' }`:
+    `MultiPoint` på hjørnene gir ikke kantene til kloden, og New Zealand havnet utenfor bildet.
 13. **Komponentnavn med Æ/Ø/Å først** (`Åker`) regnes ikke som komponent av hooks-linten.
     Bruk ASCII-forbokstav.
 14. **Heltebilde med slagord** på politisk følsomme tema, eller med en annen person enn den
@@ -406,7 +432,8 @@ streng.
 29. **Tekst i et SVG-kort (`rect`)** flyter ut av kortet når teksten er lengre enn du trodde.
     Mål kortbredden ut fra tekstlengden (ca. 0,55 x skriftstørrelse per tegn, 0,62 for fet
     skrift med `fontWeight` 700-800), eller bryt
-    teksten. `shots-film` melder det når kortet er en `rect` rett før teksten i samme `<g>`.
+    teksten. `shots-film` melder det når kortet er en `rect`, `circle` eller `ellipse` før teksten
+    i samme `<g>` (i en sirkel mot bredden i tekstens høyde).
     Står kortet et annet sted i treet, ser sjekken det ikke.
 30. **framer-motion skriver over `transform` i `style`.** En `motion.div` som animerer `x`/`y`
     (eller `scale`) mister `translate(-50%, -50%)` og `translateX(-50%)`, og merket havner
@@ -426,7 +453,10 @@ streng.
     scenetittelen. Det samme gjelder et merke på en brikke bak en annen, og et kort oppå en
     brikke: porten ser ikke dybden, bare vurdereren gjør det. Se på arkene. Et merke over taket
     på et bygg havner foran bygget nærmere kameraet og leses som dets; fest det på siden av bygget
-    det navngir.
+    det navngir. Brikker som velter mot naboen: fest merket foran foten i bordplanet (`y = 0`,
+    `z = foran + 0,25`) og la det henge nedover i vekslende rader, for foten flytter seg aldri. En
+    sittende figur i nærbilde (kameraet i øyehøyde) mister merket over hodet ut av bildet: fest det
+    på brystet, ca. 0,3 under haka, og ha merket over hodet bare i totalbilder.
 34. **Partikler fra forrige modus** (snø, gnister) blir liggende og ser ut som stjerner på
     skjermbildet. Skru av partikler som ikke hører til beaten.
 35. **Strek over tekst** for å vise «ikke lov» går gjennom små bokstaver og kan ikke leses på
@@ -468,7 +498,10 @@ streng.
     `shots-film` ved en tilfeldig t, så samme beat ser ulik ut fra kjøring til kjøring.
     `shots-film` tar bildene i låst modus (`?scene=&beat=`) med `playing = true`, så det holder
     ikke å stoppe på pause. La animasjonen ende i nøkkelstillingen og bli stående der (ikke gå i
-    loop), eller la syklusen gå bare ett slag per beat.
+    loop), eller la syklusen gå bare ett slag per beat. Er bevegelsen selve poenget (en fugl som
+    flyr ut og kommer tilbake), skal nøkkelstillingen være midt i bevegelsen (langt ute, på vei
+    tilbake) med en stiplet bane (drei `Line`) og et merke. Ender den i hvilestilling, ser alle
+    beatene like ut.
 50. **Tekst i en `display: flex`-rad mister mellomrommet** rundt et inline `<span>` («brus<span>,
     </span> og» ble «brus,og»). Legg blandet tekst i én `<span>` inni flex-raden, eller bruk
     `&nbsp;`. I språkfilmer er mellomrommet selve poenget.
@@ -516,6 +549,24 @@ streng.
 64. **Et ikon under en etikett på kartet** (en krone under «København») dekker ordet. `shots-film`
     melder nå en figur som dekker teksten på flere punkter, men ikke tekst tegnet oppå et ikon.
     Sett ikonet ved siden av etiketten.
+65. **En 3D-jordklode sett fra siden** legger alt over ca. 70° N bak overskriften øverst. Sett
+    kameramålet over polen (f.eks. `se = (0, 3.4, 0)` med radius 5) eller se fra høy breddegrad,
+    og skjul DOM-merker på kloden i øverste ca. 30 % av bildet.
+66. **Et fremhevet merke på ett kort i en haug av SVG-kort** (en flekk på ett røntgenbilde) dekkes
+    av kortene som tegnes etter det. Legg det fremhevede kortet sist i lista, eller tegn merket i
+    en egen gruppe etter haugen. Ingen port ser det.
+67. **Mørke innendørsrom i 3D** (bakgrunn rundt `#4a4038`, mørkt gulv) blir for svak kontrast på
+    projektor, og figurene forsvinner. Bruk lys bakgrunn og lyst gulv (rundt `#d2c2a6`) og
+    `hemisphereLight` på ca. 1,5.
+68. **Tekst på en `CanvasTexture`** blir klemt når lerretet og flaten (`planeGeometry`) har ulikt
+    sideforhold. Regn lerretets høyde fra flaten: `h = b × flatens høyde / flatens bredde`.
+69. **Fjell i 3D:** halvkuler med høyde 6 mot radius 24 ble lest som «flate pannekaker». Et fjell
+    som bærer poenget trenger høyde minst en tredjedel av radien, eller en kjegle eller rygg. Men
+    lavpolygonale kjegler (6 sider) leses som pyramider og flytter scenen til Egypt: i Midtøsten
+    ellers, bruk avrundede åser (skalerte kuler).
+70. **Skrifter som mangler i sky-miljøet** (devanagari) blir firkanter i skjermbildene. Tegnet om
+    vises trygt som emojien U+1F549, både i SVG-tekst og i `CanvasTexture`. Se på arket når filmen
+    har tegn utenfor latin, gresk og kyrillisk.
 
 ---
 
@@ -540,12 +591,14 @@ node scripts/shots-film.mjs <fag>/<emne>/<leksjon> --port 5173   # bilder + over
 node scripts/film-grunnlag.mjs <fag>/<emne>/<leksjon> > /tmp/grunnlag.md   # artikkel + replikker til vurderingen
 ```
 
-`shots-film` lager ett kontaktark per scene i `.screenshots/film/<leksjon>/ark-sNN.png`. **Se på
-hvert ark** og sjekk mot rubrikken. Les arkene, ikke enkeltbildene.
+`shots-film` lager ett kontaktark per scene i `.screenshots/film/<leksjon>/ark-sNN.png` (seks
+ruter; en scene med flere beats får også `ark-sNN-2.png`). **Se på hvert ark** og sjekk mot
+rubrikken. Les arkene, ikke enkeltbildene. En boks som står før teksten i DOM-en (bakgrunnen til
+`<Flate bakgrunn>`) regnes ikke som at teksten ligger under den.
 
 `shots-film` måler også all tekst i bildet (også merkelapper over 3D) og stopper når tekst
 overlapper annen tekst (også to merkelapper på samme linje som så vidt går inn i hverandre),
-når to SVG-merkelapper på samme linje står kloss inntil hverandre, når SVG-tekst stikker ut av kortet sitt (en `rect` rett før teksten), når en fylt SVG-figur er
+når to SVG-merkelapper på samme linje står kloss inntil hverandre, når SVG-tekst stikker ut av kortet sitt (en `rect`, `circle` eller `ellipse` før teksten), når en fylt SVG-figur er
 tegnet oppå SVG-tekst, når SVG-tekst ligger under
 en HTML-boks med bakgrunn, eller når tekst er kuttet i bildekanten. Funnene står i `overlapp.txt` i samme
 mappe. Rett dem og ta de scenene på nytt med `--scener 3,7`: de andre scenenes bilder og ark
@@ -575,7 +628,9 @@ Vurderingen gjøres av **to ferske underagenter** som ikke har skrevet filmen og
 `film-grunnlag` tar med artikkelens nøkkelpunkter (`details`) og alle blokkene (også sitater,
 faktabokser, `expandable` og interaktive komponenter, også tekst som bare står i komponentens
 kode, som valgene i RubiconChoice), teksten i hver scenes visual-props («Tekst i bildet») og
-teksten i koden til filmens egne visualer (også `data.ts`). Tallene i komponent-props
+teksten i koden til filmens egne visualer (også `data.ts`). Et kort med flere linjer
+(`linjer={[...]}`, `tekst: [...]`) står som én tekst med « / » mellom linjene, så faktasjekkeren
+ikke melder at et vilkår mangler når det står på linja under. Tallene i komponent-props
 (punktene i en PlotGraph) og tallkonstanter i komponentkoden (`{ navn: 'Husleie', belop: 5000 }`)
 er med. Tekst i en komponent som er delt i faser eller grupper, får nøkkelen foran seg
 (`kaos: Mørke over dypet`), og kildene i artikkelens `Kildeliste` står til slutt. Styreverdier (`tone`, `farge`, hex-farger) er tatt bort. Tekst som bygges av variabler (`${tall} år`), ser den ikke.

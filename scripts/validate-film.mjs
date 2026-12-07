@@ -11,9 +11,9 @@
 //   node scripts/validate-film.mjs --streng              # alle filmer med dagens regler
 //   node scripts/validate-film.mjs --streng --json       # { sti: antall feil } (film-forbedring)
 //
-// Variasjonsreglene (samme visual i høyst MAKS_SCENER_PER_VISUAL scener og høyst
-// MAKS_PA_RAD scener på rad, høyst ett
-// Punktkort med høyst MAKS_PUNKTER punkter, Prikkfelt der tallet endrer seg og totalene ikke
+// Variasjonsreglene (høyst MAKS_REPLIKKER replikker per scene, samme visual i høyst
+// MAKS_SCENER_PER_VISUAL scener og høyst MAKS_PA_RAD scener på rad, høyst ett
+// Punktkort med høyst MAKS_PUNKTER punkter, Prikkfelt der tallet endrer seg fra steg til steg og totalene ikke
 // spriker mer enn MAKS_PRIKK_FORHOLD, prefiks på Tittelkort-tall stemmen sier «minst» om) er
 // feil når én film sjekkes, slik nattrutinen gjør. I helsjekken av alle filmer er de
 // advarsler, for filmene fra før reglene kom bryter dem. `vurdering.sum` må alltid stemme.
@@ -45,6 +45,8 @@ const MAKS_SCENER_PER_VISUAL = 4;
 // når de fire er alle filmen bruker visualen.
 const MAKS_PA_RAD = 3;
 const MAKS_PUNKTKORT = 1;
+/** Replikker per scene (§2: 2-6). */
+const MAKS_REPLIKKER = 6;
 /** Et Punktkort med flere punkter enn dette blir en rad tekstkort på rad (vurdereren trekker Viser). */
 const MAKS_PUNKTER = 4;
 /** Prikkfelt skalerer figurene etter største `total`. Et steg med 400 etter et med 9 gjør de små stegene ulesbare. */
@@ -174,6 +176,10 @@ function sjekk(fil, visualer, streng) {
             return;
         }
         const antall = s.replikker.length;
+        // Kontaktarket og vurdereren er laget for 2-6 replikker per scene, og en lang scene står
+        // stille for lenge. Del scenen.
+        if (antall > MAKS_REPLIKKER)
+            (streng ? feil : adv).push(`${hvor}: ${antall} replikker (maks ${MAKS_REPLIKKER}) - del scenen i to`);
         const type = s.visual?.type;
         if (!type) feil.push(`${hvor}: mangler visual.type`);
         else if (GENERELLE[type]) {
@@ -197,6 +203,22 @@ function sjekk(fil, visualer, streng) {
                 const like = p.steg.every((st) => st.total === p.steg[0].total && st.farget === p.steg[0].farget);
                 if (like)
                     regel.push(`${hvor}: alle Prikkfelt-stegene har samme total og farget - bildet står stille. Bruk Prikkfelt bare når tallet endrer seg, og vis ellers det som skjer`);
+                else {
+                    // To steg på rad med samme tall er også en død beat når bare tittelen skifter
+                    // (vurdereren kalte det dødt to ganger). Bytter fargen, er det en advarsel: Titanics
+                    // «nesten halvparten uten plass» (grå rest blir rød) bærer beaten, men et fargebytte
+                    // alene ble også lest som «den bleke resten er borte».
+                    const ordnet = [...p.steg].sort((a, b) => (a.fraBeat ?? 0) - (b.fraBeat ?? 0));
+                    for (let j = 1; j < ordnet.length; j++) {
+                        const [a, b] = [ordnet[j - 1], ordnet[j]];
+                        if (a.total !== b.total || a.farget !== b.farget || a.fraBeat === b.fraBeat) continue;
+                        const nyFarge = (a.farge ?? '') !== (b.farge ?? '') || (a.restFarge ?? '') !== (b.restFarge ?? '');
+                        (nyFarge ? adv : regel).push(
+                            `${hvor}: Prikkfelt-steget på beat ${b.fraBeat} («${b.tittel}») har samme total og farget som steget før` +
+                                (nyFarge ? ', bare fargen skifter - sjekk på arket at beaten ikke er død' : ' - bare tittelen skifter, og beaten er død. Gi beaten et nytt tall, et fargebytte som betyr noe, eller en annen visual')
+                        );
+                    }
+                }
             }
             // 3000 av 3000 i hvert steg: ingenting å sammenligne med, og vurdereren leser bare en grå
             // flate (og en fargeendring som en ny gruppe). Er tallet ikke en andel, vis det som et stort tall.
