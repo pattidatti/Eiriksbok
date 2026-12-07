@@ -12,7 +12,8 @@
 // og kort i koden). Det er påstander filmen viser, og faktasjekken skal se dem. Tall tas også med:
 // tallene i komponent-props (punktene i en PlotGraph) og tallkonstanter i komponentkoden.
 // Tekst under en nøkkel eller med en `id` (fasene i SkapelsesVeven) får nøkkelen foran seg, og
-// kildene i artikkelens Kildeliste står til slutt.
+// kildene i artikkelens Kildeliste står til slutt. Et kort med flere linjer (`linjer={[...]}`)
+// står som én tekst, med « / » mellom linjene.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -80,8 +81,20 @@ function tallIKode(fil) {
  * Klassenavn, importstier og styreverdier (små bokstaver uten mellomrom) tas ikke med.
  */
 function tekstIKode(fil) {
-    const kode = fs.readFileSync(fil, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    let kode = fs.readFileSync(fil, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const funn = [];
+    // Et SVG-kort skrevet som flere linjer (`linjer={['å sette mennesket foran', 'uten god grunn']}`)
+    // er én merkelapp. Delt opp leste faktasjekkeren hver linje for seg og meldte at «uten god
+    // grunn» manglet, enda det sto på linja under. Slå linjene sammen (` / ` = linjeskift) og ta
+    // dem ut av koden.
+    kode = kode.replace(/\b(linjer|tekst|lines)(\s*[=:]\s*\{?\s*)\[((?:\s*(['"`])(?:(?!\4)[^\\\n$])*\4\s*,?)+)\s*\]/gu, (hele, _n, _f, innhold) => {
+        const deler = [...innhold.matchAll(/(['"`])((?:(?!\1)[^\\\n$])*)\1/gu)].map((m) => m[2].trim()).filter(Boolean);
+        if (deler.length > 1) {
+            funn.push(deler.join(' / '));
+            return '[]';
+        }
+        return hele;
+    });
     for (const m of kode.matchAll(/>([^<>{}]*\p{L}[^<>{}]*)</gu)) funn.push(m[1]);
     for (const m of kode.matchAll(/(['"`])((?:(?!\1)[^\\\n$]){3,})\1/gu)) funn.push(m[2]);
     return [
@@ -183,7 +196,8 @@ if (fs.existsSync(egenMappe)) {
         linjer.push(
             '# Tekst i filmens egne visualer (fra koden)',
             '',
-            'Alt som står i koden, også moduser som ikke vises i hver scene. Påstander her er like mye filmens som replikkene.',
+            'Alt som står i koden, også moduser som ikke vises i hver scene. Påstander her er like mye filmens som replikkene. ' +
+                'Tekst med « / » er ett kort med flere linjer: les linjene sammen.',
             '',
             ...deler,
             ''

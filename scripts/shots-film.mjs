@@ -10,14 +10,15 @@
 //   node scripts/shots-film.mjs <sti> --port 5173 --scener 0,5   # bare noen scener
 //
 // Ut: .screenshots/film/<leksjon>/sNN-bM.png og .screenshots/film/<leksjon>/ark-sNN.png
-// Les arkene (ett bilde per scene), ikke enkeltbildene.
+// Les arkene (ett bilde per scene, og ark-sNN-2.png når scenen har mer enn seks beats), ikke
+// enkeltbildene.
 //
 // Med --scener tas bare de scenene på nytt. Bildene og arkene for de andre scenene blir
 // liggende, så vurdereren alltid kan få hele settet.
 //
 // Hvert bilde sjekkes også for tekst som overlapper annen tekst, er kuttet i bildekanten,
 // står kloss inntil en annen SVG-merkelapp, stikker ut av SVG-kortet sitt (en `rect` rett før
-// teksten i samme gruppe), har en fylt SVG-figur tegnet oppå seg, eller ligger under en
+// teksten i samme gruppe, eller en `circle`/`ellipse` som kort), har en fylt SVG-figur tegnet oppå seg, eller ligger under en
 // HTML-boks (målt i DOM, også merkelapper over 3D-lerretet og HTML-tekst uten egen bakgrunn).
 // Loddrett SVG-tekst (rotate(-90)) måles langs sin egen linje. Den melder også en pil (`marker-end`)
 // som går gjennom SVG-tekst, og to kort (SVG-`rect` med tekst, eller HTML-bokser med bakgrunn)
@@ -156,6 +157,10 @@ function finnOverlapp() {
         if (x < R.left || x > R.right || y < R.top || y > R.bottom) continue;
         const topp = document.elementFromPoint(x, y);
         if (!topp || topp instanceof SVGElement || topp.tagName === 'CANVAS' || topp.contains(eier) || topp.contains(node) || eier.contains(topp)) continue;
+        // En boks som står før teksten i DOM-en er tegnet under den. Tekst med
+        // `pointer-events: none` (overskriftsbrikken) blir hoppet over av elementFromPoint, som
+        // da traff bakgrunnen til <Flate bakgrunn> under og meldte «ligger under en boks».
+        if (topp.compareDocumentPosition(eier) & Node.DOCUMENT_POSITION_FOLLOWING) continue;
         // HTML-tekst: bare bokser inne i bildet (ikke spillerens egne lag over det).
         if (!svg && !rot.contains(topp)) continue;
         for (let e = topp; e && !e.contains(eier) && (svg || rot.contains(e)); e = e.parentElement) {
@@ -198,28 +203,41 @@ function finnOverlapp() {
         const topp = midt ?? (langs.length >= 2 ? langs[0] : null);
         if (topp) funn.push(`«${tekst.slice(0, 50)}» har en figur (${topp.tagName.toLowerCase()}) tegnet oppå seg`);
     }
-    // SVG-tekst som stikker ut av kortet sitt: en `rect` med fyll rett før teksten i samme
-    // gruppe, som teksten står midt i («Over åpent terreng = nesten selvmord»). Bakgrunner som
-    // dekker nesten hele bildet er ikke kort.
+    // SVG-tekst som stikker ut av kortet sitt: en `rect` (eller en `circle`/`ellipse`) med fyll
+    // før teksten i samme gruppe, som teksten står midt i («Over åpent terreng = nesten
+    // selvmord», «en annen» i en sirkel med r 110). Bakgrunner som dekker nesten hele bildet er
+    // ikke kort. I en sirkel måles teksten mot bredden sirkelen har i tekstens høyde.
     for (const { tekst, node, b } of bokser) {
         const t = node.parentElement?.closest('text');
         if (!t || !t.parentElement) continue;
         const x = (b.left + b.right) / 2;
         const y = (b.top + b.bottom) / 2;
         let kort = null;
+        let rund = false;
         for (let e = t.previousElementSibling; e; e = e.previousElementSibling) {
-            if (e.tagName.toLowerCase() !== 'rect') continue;
+            const tag = e.tagName.toLowerCase();
+            if (tag !== 'rect' && tag !== 'circle' && tag !== 'ellipse') continue;
             const fyll = getComputedStyle(e).fill;
             if (!fyll || fyll === 'none' || /rgba\(.*,\s*0\)$/.test(fyll)) continue;
             const r = e.getBoundingClientRect();
             if (r.width > R.width * 0.8 && r.height > R.height * 0.8) continue;
             if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
             kort = r;
+            rund = tag !== 'rect';
             break;
         }
         if (!kort) continue;
-        const ut = Math.max(kort.left - b.left, b.right - kort.right);
-        if (ut > 3) funn.push(`«${tekst.slice(0, 50)}» stikker ${Math.round(ut)} px ut av kortet sitt`);
+        let [venstre, hoyre] = [kort.left, kort.right];
+        if (rund) {
+            // Halve bredden til sirkelen/ellipsen i tekstens høyde (midten av linja).
+            const [cx, cy] = [(kort.left + kort.right) / 2, (kort.top + kort.bottom) / 2];
+            const [rx, ry] = [kort.width / 2, kort.height / 2];
+            const dy = Math.min(1, Math.abs(y - cy) / ry);
+            const hb = rx * Math.sqrt(1 - dy * dy);
+            [venstre, hoyre] = [cx - hb, cx + hb];
+        }
+        const ut = Math.max(venstre - b.left, b.right - hoyre);
+        if (ut > (rund ? 6 : 3)) funn.push(`«${tekst.slice(0, 50)}» stikker ${Math.round(ut)} px ut av ${rund ? 'sirkelen sin' : 'kortet sitt'}`);
     }
     /** Opaciteten elementet faktisk vises med (0 når det eller en forelder er skjult). */
     const synlighet = (el) => {
@@ -388,20 +406,27 @@ for (const [si, sc] of manus.scener.entries()) {
         await page.screenshot({ path: path.join(ut, `s${String(si).padStart(2, '0')}-b${b}.png`) });
         for (const o of await page.evaluate(finnOverlapp)) overlapp.push(`scene ${si} (${sc.visual.type}) beat ${b}: ${o}`);
     }
+    // Sortert etter beat som tall (b10 etter b9), og ett ark per seks bilder. Kontaktarket tar
+    // høyst seks ruter, så beat 6 og høyere i en scene med sju replikker ble aldri sett.
     const filer = fs
         .readdirSync(ut)
         .filter((f) => f.startsWith(`s${String(si).padStart(2, '0')}-`))
+        .sort((a, b) => Number(a.match(/-b(\d+)/)?.[1] ?? 0) - Number(b.match(/-b(\d+)/)?.[1] ?? 0))
         .map((f) => path.join(ut, f));
-    const ark = path.join(ut, `ark-s${String(si).padStart(2, '0')}.png`);
-    try {
-        execFileSync('node', [path.join(ROT, 'scripts/kontaktark-microgame.mjs'), '--filer', ...filer, '--out', ark], { stdio: 'ignore' });
-    } catch {
+    for (let del = 0; del * 6 < filer.length; del++) {
+        const bit = filer.slice(del * 6, del * 6 + 6);
+        const ark = path.join(ut, `ark-s${String(si).padStart(2, '0')}${del ? `-${del + 1}` : ''}.png`);
         try {
-            await arkUtenSharp(filer.sort(), ark);
+            execFileSync('node', [path.join(ROT, 'scripts/kontaktark-microgame.mjs'), '--filer', ...bit, '--out', ark], { stdio: 'ignore' });
         } catch {
-            feil.push(`scene ${si}: kontaktark feilet`);
+            try {
+                await arkUtenSharp(bit, ark);
+            } catch {
+                feil.push(`scene ${si}: kontaktark feilet`);
+            }
         }
     }
+    if (filer.length > 6) console.log(`  (scene ${si} har ${filer.length} beats: arket er delt i ark-s${String(si).padStart(2, '0')}.png og -2.png)`);
     console.log(`scene ${si} (${sc.id}, ${sc.visual.type}): ${sc.replikker.length} bilder`);
 }
 

@@ -11,7 +11,9 @@ import type { Utsnitt } from './useFilmVerden';
  * lenger forteller hvor vi er.
  *
  * Tegnes med det grove kartet (billig). `omrade` er det oversikten viser; uten det velges
- * et område rundt utsnittet som er ca. ti ganger så bredt.
+ * et område rundt utsnittet: ti ganger så bredt for små utsnitt, men høyst 60 lengdegrader
+ * (40 breddegrader) bredere. Før var det alltid ti ganger, og et utsnitt på 23 lengdegrader
+ * (østkysten av USA) ga en oversikt på 230° som krysset datolinja og viste Eurasia.
  */
 
 type Plassering = 'nede-venstre' | 'nede-hoyre' | 'oppe-venstre' | 'oppe-hoyre';
@@ -30,8 +32,8 @@ function rundt(u: Utsnitt): Utsnitt {
     const [[v, s], [o, n]] = u;
     const cx = (v + o) / 2;
     const cy = (s + n) / 2;
-    const bredde = Math.max(24, (o - v) * 10);
-    const hoyde = Math.max(14, (n - s) * 10);
+    const bredde = Math.min(360, Math.max(24, Math.min((o - v) * 10, o - v + 60)));
+    const hoyde = Math.max(14, Math.min((n - s) * 10, n - s + 40));
     return [
         [cx - bredde / 2, Math.max(-75, cy - hoyde / 2)],
         [cx + bredde / 2, Math.min(80, cy + hoyde / 2)],

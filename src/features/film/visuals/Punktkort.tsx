@@ -57,9 +57,17 @@ interface Props {
     punkter: { ikon: string; tittel: string; tekst?: string; fraBeat: number }[];
 }
 
+/**
+ * Over så mange tegn brytes en punkttittel i `text-3xl` over tre linjer. Med fire kort ble
+ * kortene da høyere enn flaten, og overskriften ble skjøvet ut over overkanten.
+ */
+const LANG_TITTEL = 28;
+
 /** Kort som legger seg på bordet ett for ett. Siste beat fremhever det første igjen. */
 export function Punktkort({ beat, props }: VisualProps<Props>) {
     const siste = props.punkter.reduce((m, p) => Math.max(m, p.fraBeat), 0);
+    // Én skriftstørrelse for alle kortene, så de ser like ut.
+    const lang = props.punkter.some((p) => p.tittel.length > LANG_TITTEL);
     return (
         <div className="absolute inset-0 bg-gradient-to-br from-sky-50 via-white to-teal-50 flex flex-col items-center justify-center gap-[5%] px-[6%]">
             <h2 className="text-4xl md:text-6xl font-black text-slate-900">{props.tittel}</h2>
@@ -87,7 +95,9 @@ export function Punktkort({ beat, props }: VisualProps<Props>) {
                                 <Ikon className="w-9 h-9 md:w-11 md:h-11" />
                             </div>
                             <div>
-                                <div className="text-2xl md:text-3xl font-black text-slate-900 leading-tight">
+                                <div
+                                    className={`${lang ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-black text-slate-900 leading-tight`}
+                                >
                                     {p.tittel}
                                 </div>
                                 {p.tekst && (
