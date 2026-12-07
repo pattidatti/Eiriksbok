@@ -3056,6 +3056,29 @@
           ]
         },
         {
+          "id": "samfunnet-og-deg",
+          "title": "Samfunnet og deg: Sosiologi i hverdagen",
+          "description": "Hvordan vi lærer samfunnets uskrevne regler, rollene vi spiller, og om alle har like muligheter.",
+          "image": "/images/placeholder.webp",
+          "lessons": [
+            {
+              "id": "sosialisering",
+              "title": "Sosialisering: Hvordan du lærte å være deg",
+              "description": "Hvordan familie, skole, venner, fritid og sosiale medier lærer oss normene vi tror er helt våre egne.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sosiologi",
+                "sosialisering",
+                "normer",
+                "identitet",
+                "ungdom",
+                "sosiale medier"
+              ],
+              "createdDate": "2026-12-07T00:00:00Z"
+            }
+          ]
+        },
+        {
           "id": "eksamen",
           "title": "Eksamen",
           "description": "Alt du trenger for å mestre muntlig eksamen i samfunnsfag etter 10. trinn.",
