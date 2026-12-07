@@ -1,0 +1,204 @@
+{
+    "id": "pinse",
+    "tittel": "Pinse: Den dagen kirken ble til",
+    "kilde": "/krle/religion/kristendom/pinse",
+    "bilde": "/images/kristendom/pinse-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-07", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "morgen",
+            "lyd": "vind",
+            "kapittel": "En morgen i Jerusalem",
+            "visual": { "type": "PinseHuset", "props": { "modus": "morgen" } },
+            "replikker": [
+                { "si": "Det er tidlig morgen i Jerusalem. Vi ser ut over en by med flate tak og smale gater." },
+                { "si": "I et hus sitter en gruppe venner og etterfølgere av Jesus samlet på ett sted." },
+                { "si": "Ifølge teksten som forteller om dagen, kommer det plutselig en lyd fra himmelen. Det høres ut som en kraftig vind, og lyden fyller hele huset." },
+                { "si": "Så sier teksten at tunger som av ild viser seg for apostlene. De deler seg og setter seg på hver enkelt av dem." },
+                { "si": "Teksten sier at de blir fylt av Den hellige ånd og begynner å tale på andre språk." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "PINSE",
+                    "undertittel": "Den dagen kirken ble til",
+                    "bilde": "/images/kristendom/pinse-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor akkurat den dagen?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Det som skjer denne dagen, kaller mange kristne for kirkens fødselsdag." },
+                { "si": "Dagen heter pinse. Det er en kristen høytid, og den minner om at Den hellige ånd, ifølge Det nye testamentet, kom til apostlene. Apostlene er de nærmeste utsendingene til Jesus." },
+                { "si": "I denne filmen skal vi se hva fortellingen sier skjedde, og hvorfor den er lagt til akkurat den dagen." }
+            ]
+        },
+        {
+            "id": "femti",
+            "kapittel": "Den femtiende dagen",
+            "visual": { "type": "PinseKalender", "props": { "modus": "femti" } },
+            "replikker": [
+                { "si": "Ordet pinse kommer fra det greske ordet pentekosté. Det betyr femtiende." },
+                { "si": "Begynn å telle på første påskedag. Den er dag nummer én." },
+                { "si": "Ti dager før pinse kommer Kristi himmelfartsdag. Da markerer kristne at Jesus ble tatt opp til himmelen." },
+                { "si": "Første pinsedag kommer 49 dager etter første påskedag. Teller du påskedagen med, blir pinsedagen dag nummer femti." },
+                { "si": "Pinse feires den sjuende søndagen etter påske. Pinsen er kirkens tredje store fest, etter jul og påske." }
+            ]
+        },
+        {
+            "id": "skille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "To ting å holde fra hverandre",
+                    "punkter": [
+                        { "ikon": "avtale", "tittel": "Apostlenes gjerninger", "tekst": "en tekst i Det nye testamentet", "fraBeat": 0 },
+                        { "ikon": "stjerne", "tittel": "Historikere kan slå fast", "tekst": "at fortellingen finnes, og at den tidlig ble svært viktig for kristne", "fraBeat": 1 },
+                        { "ikon": "kirke", "tittel": "Kristne tror", "tekst": "på det som fysisk skjedde i rommet. Det kan ikke historikere måle", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Fortellingen står i Apostlenes gjerninger, en tekst i Det nye testamentet. Her er det viktig å skille to ting." },
+                { "si": "Historikere kan slå fast at fortellingen finnes, og at den tidlig ble svært viktig for kristne." },
+                { "si": "Men hva som fysisk skjedde i rommet, er noe kristne tror. Det er ikke noe historikere kan måle." }
+            ]
+        },
+        {
+            "id": "folk",
+            "lyd": "vind",
+            "kapittel": "Alle hørte sitt morsmål",
+            "visual": { "type": "PinseHuset", "props": { "modus": "folk" } },
+            "replikker": [
+                { "si": "Ifølge teksten stimler en stor folkemengde sammen da de hører lyden." },
+                { "si": "Det blir stor forvirring. Hver enkelt hører nemlig sitt eget morsmål bli talt." },
+                { "si": "At apostlene skal ha snakket språk de selv ikke forsto, kalles tungetale." },
+                { "si": "Men ikke alle blir revet med. Noen gjør narr av apostlene og sier at de har drukket seg fulle på søt vin." }
+            ]
+        },
+        {
+            "id": "nasjoner",
+            "lyd": "stille",
+            "visual": { "type": "PinseKart", "props": { "modus": "nasjoner" } },
+            "replikker": [
+                { "si": "Hvem var folkene i mengden? Teksten forteller at det bodde fromme jøder fra alle folkeslag under himmelen i byen, og så kommer en liste." },
+                { "si": "Den regner opp femten folk og landområder. Lengst i øst står parterne, der Iran ligger i dag." },
+                { "si": "Mot nord kommer flere områder i det som i dag er Tyrkia." },
+                { "si": "Mot sør står Egypt og Libya, og lengst i vest står Roma." },
+                { "si": "Legg merke til hvor spredt lista er. Den norske kirke sier i dag at pinsen viser at kirken skal favne hele verden." }
+            ]
+        },
+        {
+            "id": "babel",
+            "visual": { "type": "PinseSymboler", "props": { "modus": "babel" } },
+            "replikker": [
+                { "si": "Allerede i tidlig kristendom ble pinsefortellingen knyttet til fortellingen om Babels tårn, i Det gamle testamentet." },
+                { "si": "Der straffer Gud folket ved å forvirre språkene deres. De forstår ikke hverandre lenger." },
+                { "si": "På pinsedagen skjer det motsatte. Slik tidlige kristne leste det, begynner folk å forstå hverandre igjen, selv om de ikke har samme morsmål." }
+            ]
+        },
+        {
+            "id": "peter",
+            "lyd": "vind",
+            "kapittel": "Peter reiser seg",
+            "visual": { "type": "PinseHuset", "props": { "modus": "peter" } },
+            "replikker": [
+                { "si": "I fortellingen stiger Peter fram, sammen med de elleve andre apostlene." },
+                { "si": "Han sier at de ikke er fulle. Det er jo bare den tredje time på dagen, altså rundt klokka ni om morgenen." },
+                { "si": "Peter sier at dette er det profeten Joel hadde varslet. Så forteller han om Jesu død og oppstandelse." },
+                { "si": "De som tok imot budskapet, lot seg døpe. Ifølge teksten ble omkring tre tusen mennesker lagt til den dagen." }
+            ]
+        },
+        {
+            "id": "anden",
+            "lyd": "stille",
+            "kapittel": "Hvem er Ånden?",
+            "visual": { "type": "PinseSymboler", "props": { "modus": "treenighet" } },
+            "replikker": [
+                { "si": "Hvem er så Den hellige ånd? Kristne lærer at Gud er én, og samtidig tre personer. Det kalles treenigheten." },
+                { "si": "Ånden er den tredje personen, ved siden av Faderen og Sønnen. Et kirkemøte i Konstantinopel slo dette fast i år 381." },
+                { "si": "I kunsten blir Ånden ofte tegnet som en due. Ild og due er de vanligste pinsesymbolene, og rødt er fargen kirken bruker i pinsen." },
+                { "si": "Mange kirkesamfunn lærer at fram til pinsedagen ble Ånden gitt til utvalgte personer. Etterpå blir den gitt til alle som blir døpt." },
+                { "si": "Nettopp derfor kaller mange kirkesamfunn, særlig protestantiske, første pinsedag for kirkens fødselsdag." }
+            ]
+        },
+        {
+            "id": "shavuot",
+            "kapittel": "Den jødiske høytiden bak",
+            "visual": { "type": "PinseKalender", "props": { "modus": "shavuot" } },
+            "replikker": [
+                { "si": "Datoen var ikke tilfeldig. Den dagen fortellingen er lagt til, feiret jødene shavuot." },
+                { "si": "Shavuot kommer femti dager etter pesach, den jødiske påsken. Pinsedagen er jo også dag nummer femti fra påske." },
+                { "si": "Shavuot er en av de tre gamle pilegrimsfestene. Det var høytidene da mange reiste til tempelet i Jerusalem." },
+                { "si": "Festen markerer slutten på bygginnhøstingen, starten på hveteinnhøstingen, og at årets nye frukter modnes. Den har røtter i takken for maten." }
+            ]
+        },
+        {
+            "id": "lag",
+            "visual": { "type": "PinseSymboler", "props": { "modus": "lag" } },
+            "replikker": [
+                { "si": "Senere fikk shavuot enda en betydning: å minnes at Gud ga Toraen, de fem Mosebøkene, på Sinai-fjellet." },
+                { "si": "Jødiske lærde mener at det skjedde nettopp denne dagen. Derfor kalles høytiden også tiden da vi mottok Toraen." },
+                { "si": "Den kristne pinsen ligger altså oppå en eldre jødisk høytid, og har datoen sin derfra." }
+            ]
+        },
+        {
+            "id": "feiring",
+            "kapittel": "Mange måter å feire",
+            "visual": { "type": "PinseKalender", "props": { "modus": "dato" } },
+            "replikker": [
+                { "si": "Pinsen har vært feiret i kirken siden tidlig på 200-tallet. Fra 1000-tallet begynte man å feire over flere dager." },
+                { "si": "I dag feirer ikke kirkene helt likt. I vestlig kirketradisjon faller pinsedagen tidligst 10. mai og senest 13. juni.", "uttale": "I dag feirer ikke kirkene helt likt. I vestlig kirketradisjon faller pinsedagen tidligst tiende mai og senest trettende juni." },
+                { "si": "I østlige kirker som følger den julianske kalenderen, kan den falle opptil fem uker senere." },
+                { "si": "I Norge er både første og andre pinsedag helligdager etter loven." }
+            ]
+        },
+        {
+            "id": "azusa",
+            "kapittel": "Pinsebevegelsen",
+            "visual": { "type": "PinseKart", "props": { "modus": "azusa" } },
+            "replikker": [
+                { "si": "Én bevegelse har tatt navnet sitt fra denne dagen: pinsebevegelsen." },
+                { "si": "Den vokste ut av en vekkelse, en bølge der mange fikk sterke religiøse opplevelser. Fra 14. april 1906 var sentrum en gate i Los Angeles, med predikanten William Seymour i spissen.", "uttale": "Den vokste ut av en vekkelse, en bølge der mange fikk sterke religiøse opplevelser. Fra fjortende april nitten hundre og seks var sentrum en gate i Los Angeles, med predikanten William Seymour i spissen." },
+                { "si": "Den norske metodistpresten Thomas Ball Barratt leste om vekkelsen mens han var i New York." },
+                { "si": "I romjulen samme år holdt Barratt vekkelsesmøter i Kristiania." }
+            ]
+        },
+        {
+            "id": "i-dag",
+            "visual": { "type": "PinseSymboler", "props": { "modus": "bevegelse" } },
+            "replikker": [
+                { "si": "I 2026 var rundt 350 selvstendige menigheter organisert under navnet Pinsebevegelsen i Norge. De hadde om lag 50 000 medlemmer, barn medregnet." },
+                { "si": "I Pinsebevegelsen regnes tungetale som en nådegave, en evne kristne mener kommer fra Den hellige ånd." },
+                { "si": "Men der blir tungetalen ikke sett på som fremmede språk. Det er tale som noen må tyde for at de andre skal skjønne den." },
+                { "si": "Bevegelsen skiller også mellom dåp med vann og en egen åndsdåp, og sier nei til barnedåp." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr pinse?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Dag nummer femti fra påske.", "fraBeat": 0 },
+                        { "tekst": "Oppå en eldre jødisk høytid.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Fortellingen: mange språk,", "fraBeat": 1 },
+                        { "tekst": "men folk forsto hverandre.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "For mange kirkesamfunn:", "fraBeat": 2 },
+                        { "tekst": "kirkens fødselsdag.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Pinsedagen er dag nummer femti fra påske, og den ligger oppå en eldre jødisk høytid, shavuot." },
+                { "si": "Fortellingen handler om mennesker fra mange folk som plutselig forsto hverandre, slik den forteller det." },
+                { "si": "Og mange kirkesamfunn, særlig protestantiske, kaller første pinsedag for kirkens fødselsdag." }
+            ]
+        }
+    ]
+}
