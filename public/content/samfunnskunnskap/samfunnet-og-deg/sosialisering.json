@@ -5,7 +5,7 @@
   "year": "Hele livet",
   "category": "Sosiologi",
   "readTime": "8 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/sosialisering-hero.webp",
   "details": [
     "Sosialisering betyr at vi lærer normene i samfunnet og gjør dem til våre egne.",
     "Primærsosialisering skjer i familien. Sekundærsosialisering skjer på skolen, blant venner, i fritiden og i mediene.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosialisering-01.webp",
       "alt": "Ungdom sitter spredt på hvert sitt sete i en buss",
       "caption": "Ingen regel står på et skilt, men alle vet hvor de skal sette seg."
     },
@@ -126,7 +126,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosialisering-02.webp",
       "alt": "Tre venner ser sammen på én mobilskjerm i skolegården",
       "caption": "Mye sosialisering skjer i dag på skjermen, sammen med venner."
     },
@@ -176,7 +176,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosialisering-03.webp",
       "alt": "En familie spiser middag sammen rundt et kjøkkenbord",
       "caption": "Hjemme legges grunnmuren for mange av vanene våre."
     },
