@@ -1,0 +1,224 @@
+{
+    "id": "baptistene",
+    "tittel": "Baptistene: Frihet gjennom dåpen",
+    "kilde": "/krle/religion/kristendom/baptistene",
+    "bilde": "/images/kristendom/baptistene-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Omregning av artikkelens «omkring 15 prosent av amerikanerne» til 15 av 100 figurer." }
+    ],
+    "vurdering": { "dato": "2026-12-07", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "elva",
+            "kapittel": "Juledag i elva",
+            "lyd": "vind",
+            "visual": { "type": "BaptisteneElva", "props": { "modus": "elva" } },
+            "replikker": [
+                { "si": "Det er første juledag i 1858. Vi står ved Porsgrunnselven." },
+                { "si": "To menn går ut i elva: den danske predikanten Frederick L. Rymker og Carl Gundersen Kongerød, en ung mann fra bygda." },
+                { "si": "Rymker bøyer Kongerød bakover til vannet lukker seg over hodet hans." },
+                { "si": "Så løfter han ham opp igjen." },
+                { "si": "Ifølge Baptistkirken Norge skjedde det tross sterk motstand, blant annet fra statskirkens prester." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "BAPTISTENE",
+                    "undertittel": "Frihet gjennom dåpen",
+                    "bilde": "/images/kristendom/baptistene-hero.webp",
+                    "tall": [
+                        { "verdi": 60, "etikett": "millioner baptister i verden", "fraBeat": 1, "prefiks": "over" }
+                    ],
+                    "sporsmal": { "tekst": "Hvem skal få bli døpt?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Det vi nettopp så, var en baptistdåp." },
+                { "si": "I dag finnes det over 60 millioner baptister i verden." },
+                { "si": "Hvorfor er dåpen så viktig, og hvorfor var den en gang livsfarlig?" }
+            ]
+        },
+        {
+            "id": "krav",
+            "kapittel": "Ett krav",
+            "visual": { "type": "BaptisteneDap", "props": { "modus": "krav" } },
+            "replikker": [
+                { "si": "Baptistene er protestanter. De hører til den greinen av kirken som vokste fram under reformasjonen, den store omveltningen i kirken på 1500-tallet." },
+                { "si": "Ett krav skiller dem fra de fleste andre kirker: Bare den som selv kan stå for troen sin, skal døpes." },
+                { "si": "Derfor sier baptistene nei til barnedåp." },
+                { "si": "Ordet peker samme vei: å døpe heter baptizein på gresk og betyr å dyppe eller å dykke." }
+            ]
+        },
+        {
+            "id": "to-syn",
+            "visual": { "type": "BaptisteneDap", "props": { "modus": "tosyn" } },
+            "replikker": [
+                { "si": "For baptistene bekrefter dåpen et valg du allerede har tatt. Den kalles troendes dåp, eller voksendåp." },
+                { "si": "Tenk deg en som ble døpt som baby og senere melder seg inn i en baptistmenighet. Hun eller han må døpes på nytt." },
+                { "si": "Baptistene mener selv at de ikke døper noen om igjen, for slik de ser det, var barnedåpen aldri en gyldig dåp." },
+                { "si": "Kirkene som døper barn, ser det motsatt: den første dåpen var gyldig, og den nye er en gjendåp." }
+            ]
+        },
+        {
+            "id": "zurich",
+            "kapittel": "Ideen som var livsfarlig",
+            "visual": { "type": "BaptisteneKart", "props": { "modus": "zurich" } },
+            "replikker": [
+                { "si": "Tanken er eldre enn baptistene. Reformasjonen lærte at hver enkelt skulle stå inne for sin egen tro." },
+                { "si": "Da mente noen at barnedåpen ble et problem, og at den som var døpt som barn, trengte en ny dåp. De ble kalt gjendøpere." },
+                { "si": "Første gang noen ble døpt på nytt, var i Zürich i 1525. Men byrådet slo fast at det var feil lære." },
+                { "si": "Året etter innførte byrådet dødsstraff for voksendåp. I 1527 ble den første gjendøperen, Felix Manz, henrettet ved drukning." }
+            ]
+        },
+        {
+            "id": "tre-svar",
+            "visual": { "type": "BaptisteneDap", "props": { "modus": "tresvar" } },
+            "replikker": [
+                { "si": "Hvorfor er kirkene uenige? De leser mange av de samme bibeltekstene, men trekker ulike slutninger." },
+                { "si": "Den katolske kirke lærer at spedbarn blir født med noe ødelagt i seg og derfor må fødes på nytt i dåpen. Å vente ville ta fra barnet en gave." },
+                { "si": "Den norske kirke begrunner barnedåpen med at troen og tilgivelsen, som dåpen er et tegn på, er en gave. Ingen kan gjøre seg fortjent til den." },
+                { "si": "Baptistene snur rekkefølgen. Menigheten skal bestå av folk som selv har valgt å la seg døpe, og dåpen bekrefter valget." },
+                { "si": "Alle tre mener at de følger Bibelen." }
+            ]
+        },
+        {
+            "id": "amsterdam",
+            "kapittel": "Fra Amsterdam til England",
+            "visual": { "type": "BaptisteneKart", "props": { "modus": "amsterdam" } },
+            "replikker": [
+                { "si": "Baptistene regner selv 1609 som starten. Det begynner med en gruppe engelskmenn." },
+                { "si": "De hadde brutt med den engelske statskirken og ble forfulgt hjemme. Nå hadde de flyktet til Amsterdam." },
+                { "si": "De studerte hva Bibelen sier om dåp, og kom fram til at du må si høyt at du tror, før du kan bli døpt." },
+                { "si": "Presten John Smyth døpte derfor både seg selv og menigheten sin, men angret senere på at han døpte seg selv." },
+                { "si": "Thomas Helwys tok over ledelsen. I 1612 førte han gruppen tilbake til England." },
+                { "si": "Der krevde Helwys i et skrift religionsfrihet, og at staten skulle holde seg unna det folk trodde på. Han ble fengslet for det, og døde i fengselet i 1616." }
+            ]
+        },
+        {
+            "id": "ose",
+            "lyd": "rom",
+            "visual": { "type": "BaptisteneElva", "props": { "modus": "ose" } },
+            "replikker": [
+                { "si": "Men dyppet de aller første baptistene folk under vann? Nei." },
+                { "si": "Bevegelsen delte seg tidlig i to greiner, General Baptists og Particular Baptists. Begge døpte bare dem som selv sa at de trodde, men helte vann over hodet." },
+                { "si": "Første gang noen av dem ble dyppet helt under vann, var i 1641, i en Particular Baptist-menighet." },
+                { "si": "I 1644 slo en trosbekjennelse fast at riktig dåp er å dyppe hele personen under vann." },
+                { "si": "I 1660 gikk også den første General Baptist-menigheten over til å dyppe hele personen." }
+            ]
+        },
+        {
+            "id": "sal",
+            "visual": { "type": "BaptisteneElva", "props": { "modus": "sal" } },
+            "replikker": [
+                { "si": "Baptistkirkene er organisert nedenfra, uten en sentral ledelse som bestemmer over menighetene." },
+                { "si": "Menighetene velger sine egne pastorer. I prinsippet kan alle som tror og er døpt, være pastor, men utdanning er viktig for menighetene." },
+                { "si": "Det bygger på tanken om det alminnelige prestedømme: hver troende kan stå fram for Gud selv, uten en prest som mellommann." },
+                { "si": "Bibelen alene bestemmer, både for troen og for livet i menigheten." },
+                { "si": "Gudstjenesten har ingen fast rekkefølge, men preken, fri bønn, folk som forteller om troen sin, og mye sang." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "Baptistene i Norge",
+            "lyd": "stille",
+            "visual": { "type": "BaptisteneKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "I Norge måtte alle lenge høre til den lutherske statskirken." },
+                { "si": "Dissenterloven av 1845 lot andre kristne trossamfunn starte opp, blant dem kvekere, katolikker og metodister." },
+                { "si": "Den første egne lutherske frikirken kom i Skien i 1856, så baptistene var ikke først ute." },
+                { "si": "Men i 1857 ble Rymker ansatt som evangelist i Norge, altså en omreisende forkynner." },
+                { "si": "Den 22. april 1860 ble den første norske baptistmenigheten stiftet i Porsgrunn. Den hadde ni medlemmer." },
+                { "si": "I 1879 gikk menighetene sammen i Det norske Baptistsamfunn." }
+            ]
+        },
+        {
+            "id": "i-dag",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 103, "farget": 0, "restFarge": "#0d9488", "tittel": "Baptistkirken Norge i dag: 103 menigheter", "restEtikett": "menigheter", "visTall": false },
+                        { "fraBeat": 1, "total": 103, "farget": 30, "farge": "#d97706", "restFarge": "#0d9488", "tittel": "Mer enn 30 har et annet hovedspråk enn norsk", "fargeEtikett": "annet hovedspråk enn norsk (mer enn 30)", "restEtikett": "de andre menighetene", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "I dag heter kirkesamfunnet Baptistkirken Norge. Det har 103 menigheter og omkring 6700 døpte medlemmer." },
+                { "si": "Kirkesamfunnet kaller seg flerkulturelt: mer enn 30 av menighetene har et annet hovedspråk enn norsk." }
+            ]
+        },
+        {
+            "id": "verden",
+            "visual": { "type": "BaptisteneKart", "props": { "modus": "verden" } },
+            "replikker": [
+                { "si": "Siden slutten av 1900-tallet har en stor del av medlemmene i Baptistkirken Norge kommet som innvandrere fra land i Asia og Afrika." },
+                { "si": "Og norske baptister driver misjon, blant annet i Kongo og i Myanmar." },
+                { "si": "I hele verden er det over 60 millioner baptister, og flertallet bor i USA." },
+                { "si": "Omkring 15 prosent av amerikanerne hører til en baptistkirke." },
+                { "si": "Baptistene er den nest største trosretningen i USA, etter katolikkene." },
+                { "si": "Mer enn 50 millioner er registrert i Baptist World Alliance, som ble opprettet i 1905." }
+            ]
+        },
+        {
+            "id": "splitt",
+            "kapittel": "En splittet familie",
+            "visual": { "type": "BaptisteneDap", "props": { "modus": "splitt" } },
+            "replikker": [
+                { "si": "Men familien er uenig. På 1700-tallet var baptister blant de viktigste kritikerne av slaveriet i USA." },
+                { "si": "Senere ble motstanden dempet i noen baptistkirker. Predikanter i sørstatene ba heller slaveeierne behandle slavene godt." },
+                { "si": "På 1840-tallet ble splittelsen dypere. Baptistene i nord markerte motstanden tydeligere." },
+                { "si": "I sør opprettet baptistkirkene Southern Baptist Convention i 1845. Den ville drive misjon blant svarte uten å gjøre opp med slaveriet." },
+                { "si": "Først i 1995 sa den samme organisasjonen offentlig fra seg sin gamle støtte til slaveriet." },
+                { "si": "I 2006 brøt den med Baptist World Alliance, fordi den mente alliansen var for åpen i synet på homofilt samliv og kvinnelige prester." }
+            ]
+        },
+        {
+            "id": "arv",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Baptismen satte spor",
+                    "punkter": [
+                        { "ikon": "kirke", "tittel": "Svarte baptister", "tekst": "mange tilhengere, flere fikk ledende roller i menighetene", "fraBeat": 0 },
+                        { "ikon": "snakk", "tittel": "Martin Luther King", "tekst": "baptistpastor i Montgomery, senere i Atlanta", "fraBeat": 1 },
+                        { "ikon": "stjerne", "tittel": "Nobels fredspris 1964", "tekst": "King ledet den ikke-voldelige kampen for svartes likestilling", "fraBeat": 2 },
+                        { "ikon": "vann", "tittel": "Pinsebevegelsen", "tekst": "har viktige røtter i baptismen og har også troendes dåp", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Baptismen fikk også mange tilhengere blant svarte amerikanere, og flere fikk ledende roller i menighetene." },
+                { "si": "Mest kjent er Martin Luther King, baptistpastor i Montgomery og senere i Atlanta." },
+                { "si": "King ledet den ikke-voldelige kampen for svartes likestilling. Han fikk Nobels fredspris i 1964 og ble drept i 1968." },
+                { "si": "Pinsebevegelsen, som vokste fram tidlig på 1900-tallet, har viktige røtter i baptismen. Den har også troendes dåp." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Baptistene:", "fraBeat": 0 },
+                        { "tekst": "Først troen. Så dåpen.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "En idé som en gang var livsfarlig,", "fraBeat": 1 },
+                        { "tekst": "deler over 60 millioner baptister i dag.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Uenige om hvem som skal døpes, og når.", "fraBeat": 2 },
+                        { "tekst": "Alle tre kirkene mener de følger Bibelen.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Først troen, så dåpen. Det skiller baptistene fra de fleste andre kirker." },
+                { "si": "Ideen var en gang livsfarlig. I dag deler over 60 millioner baptister den." },
+                { "si": "Kirkene er fortsatt uenige om hvem som skal døpes, og når. Men alle tre kirkene mener at de følger Bibelen." }
+            ]
+        }
+    ]
+}
