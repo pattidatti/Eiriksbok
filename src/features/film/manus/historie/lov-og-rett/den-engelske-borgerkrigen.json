@@ -5,13 +5,13 @@
     "bilde": "/images/lov-og-rett/den-engelske-borgerkrigen-hero.webp",
     "utenforArtikkel": [],
     "vurdering": {
-        "dato": "2026-10-21",
+        "dato": "2026-12-08",
         "viser": 4,
-        "lesbart": 3,
+        "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
-        "tro": 4,
-        "sum": 19
+        "tro": 5,
+        "sum": 21
     },
     "scener": [
         {
@@ -253,35 +253,15 @@
         {
             "id": "titler",
             "visual": {
-                "type": "Prikkfelt",
-                "props": {
-                    "figur": "person",
-                    "steg": [
-                        {
-                            "fraBeat": 0,
-                            "total": 266,
-                            "farget": 266,
-                            "farge": "#a16207",
-                            "tittel": "Adelstitler til salgs",
-                            "fargeEtikett": "solgte titler, bare i England"
-                        },
-                        {
-                            "fraBeat": 1,
-                            "total": 266,
-                            "farget": 266,
-                            "farge": "#a16207",
-                            "tittel": "Gamle venner blir sinte",
-                            "fargeEtikett": "solgte titler, bare i England"
-                        }
-                    ]
-                }
+                "type": "BorgerkrigenTitler",
+                "props": {}
             },
             "replikker": [
                 {
-                    "si": "Han solgte også adelstitler. Da kunne den som betalte, kalle seg adelig. Bare i England solgte han 266 slike titler."
+                    "si": "Han solgte også adelstitler. Den som betalte, fikk en fin tittel. Bare i England solgte han 266 slike titler."
                 },
                 {
-                    "si": "Mange som før hadde støttet kongen, ble nå sinte."
+                    "si": "Skatten og titlene gjorde mange som før hadde støttet kongen, sinte."
                 }
             ]
         },
@@ -530,7 +510,7 @@
                     "si": "Mange i parlamentet ville fortsatt forhandle med ham."
                 },
                 {
-                    "si": "I desember 1648 marsjerte soldater til parlamentet og stengte dem som ville forhandle, ute. Det kalles Prides utrenskning, etter offiseren som ledet den."
+                    "si": "I desember 1648 marsjerte soldater til parlamentet og stengte de moderate ute, de som ville forhandle. Det kalles Prides utrenskning, etter offiseren som ledet den."
                 },
                 {
                     "si": "Bare de mest radikale puritanerne, de som ville gå lengst, fikk bli igjen. Det som var igjen av parlamentet, ble kalt restparlamentet."
@@ -686,7 +666,7 @@
                         {
                             "fraBeat": 0,
                             "ar": 1649.1,
-                            "tilAr": 1653.3,
+                            "tilAr": 1658.7,
                             "dato": "1649",
                             "tittel": "Republikk",
                             "farge": "#0f766e",
@@ -786,7 +766,7 @@
                         },
                         {
                             "fraBeat": 2,
-                            "vipp": 6,
+                            "vipp": 16,
                             "konge": "karl2",
                             "fylt": 1,
                             "ekstra": "lov",
@@ -795,7 +775,7 @@
                         {
                             "fraBeat": 3,
                             "vipp": 6,
-                            "konge": "karl",
+                            "konge": "ny",
                             "fylt": 1,
                             "ekstra": "vilkar",
                             "merkelapp": "1688-1689: kronen mot skrevne vilkår"
