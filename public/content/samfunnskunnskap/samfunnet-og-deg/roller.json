@@ -5,7 +5,7 @@
   "year": "1959",
   "category": "Sosiologi",
   "readTime": "8 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/roller-hero.webp",
   "details": [
     "En sosial rolle er alle normene og forventningene som hører til en oppgave, en plass i en gruppe eller et forhold til andre.",
     "Hver person har mange roller samtidig, for eksempel elev, barnebarn, venn og lagkamerat.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/roller-01.webp",
       "alt": "Tenåring snakker i telefon med bestemor ved kjøkkenbordet",
       "caption": "Til bestemor snakker du på én måte, i gruppechatten på en annen."
     },
@@ -114,7 +114,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/roller-02.webp",
       "alt": "Ungdom står med fotballsko og en bursdagsgave i hendene",
       "caption": "Kamp eller bursdag? Når to roller krever hver sin ting, oppstår rollekonflikt."
     },
@@ -180,7 +180,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/roller-03.webp",
       "alt": "Ungdom i fotballdrakt ler sammen i en garderobe",
       "caption": "Garderoben er backstage. Her slapper laget av når publikum er borte."
     },
