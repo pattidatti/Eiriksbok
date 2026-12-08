@@ -15,7 +15,7 @@ import type { VisualProps } from '../../types';
  * og et ekstra bilde for det stemmen forteller (Gud, mynter, soldater, loven ...).
  */
 
-type Konge = 'karl' | 'fange' | 'tom' | 'cromwell' | 'karl2';
+type Konge = 'karl' | 'fange' | 'tom' | 'cromwell' | 'karl2' | 'ny';
 type Ekstra =
     | 'gud'
     | 'mynter'
@@ -400,6 +400,7 @@ const KONGENAVN: Record<Konge, string> = {
     tom: 'Ingen konge',
     cromwell: 'Cromwell',
     karl2: 'Karl 2.',
+    ny: 'En ny konge',
 };
 
 /** Selve skåla. Innholdet tegnes over den, med origo midt på kanten. */
@@ -441,7 +442,7 @@ function KongeSkal({ konge, ekstra }: { konge: Konge; ekstra?: Ekstra }) {
                                       ? '#64748b'
                                       : '#1e1b4b'
                             }
-                            krone={konge === 'karl' || konge === 'karl2' || konge === 'fange'}
+                            krone={konge !== 'cromwell'}
                             kroneFarge={konge === 'fange' ? '#94a3b8' : GULL}
                         />
                     </motion.g>
