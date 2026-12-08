@@ -1,0 +1,305 @@
+{
+    "id": "montesquieu",
+    "tittel": "Montesquieu: Makten må deles i tre",
+    "kilde": "/krle/filosofi/montesquieu",
+    "bilde": "/images/filosofi/montesquieu-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-08", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "kongen",
+            "kapittel": "Kongen er alt",
+            "lyd": "rom",
+            "visual": { "type": "MontesquieuSalen", "props": { "modus": "kongen" } },
+            "replikker": [
+                { "si": "Tenk deg Frankrike på 1700-tallet. Et land der kongen er alt." },
+                {
+                    "si": "Kong Ludvig 14. skal ha sagt: Staten, det er meg.",
+                    "uttale": "Kong Ludvig den fjortende skal ha sagt: Staten, det er meg."
+                },
+                { "si": "Kongen laget lovene." },
+                { "si": "Han sendte soldatene sine for å sørge for at lovene ble fulgt." },
+                {
+                    "si": "Og han bestemte hvem som skulle dømmes. Ingen i Frankrike kunne klage seg fri fra kongens vilje."
+                }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "MONTESQUIEU",
+                    "undertittel": "Makten må deles i tre",
+                    "bilde": "/images/filosofi/montesquieu-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan kan friheten bli trygg?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                {
+                    "si": "I denne verdenen vokste en fransk adelsmann opp. Han het Charles-Louis de Secondat, baron av Montesquieu."
+                },
+                { "si": "Likevel brukte han hele livet sitt på å vise at denne verdenen tok feil." },
+                {
+                    "si": "I denne filmen skal vi se hva han fant ut. Og hvorfor tanken hans fortsatt former hverdagen din."
+                }
+            ]
+        },
+        {
+            "id": "dommeren",
+            "kapittel": "Dommeren",
+            "lyd": "stille",
+            "visual": { "type": "MontesquieuTidslinje" },
+            "replikker": [
+                {
+                    "si": "Montesquieu ble født i 1689, i en adelig familie på slottet La Brède, nær byen Bordeaux."
+                },
+                {
+                    "si": "I 1716 arvet han tittelen baron etter en onkel. Med tittelen fulgte en jobb som dommer i parlamentet i Bordeaux."
+                },
+                {
+                    "si": "Et parlament betydde noe annet i Frankrike den gangen. Parlamentet i Bordeaux var en domstol, en regional overdomstol for den delen av landet."
+                },
+                {
+                    "si": "I rundt ti år satt han bak dommerstolen. Der så han hvordan rettferdighet virket, eller ikke virket, når kongen hadde all makt."
+                },
+                {
+                    "si": "Men han mistrivdes som dommer. I 1726 solgte han dommerembetet sitt og kastet seg over skriving og forskning."
+                }
+            ]
+        },
+        {
+            "id": "sporsmalet",
+            "visual": { "type": "MontesquieuToLand" },
+            "replikker": [
+                {
+                    "si": "Montesquieu ville forstå én ting. Hvorfor skapte noen samfunn frie borgere, mens andre skapte slaver?"
+                },
+                {
+                    "si": "Hva var forskjellen på et land der folk kunne snakke fritt, og et land der ord kunne sende deg i fengsel?"
+                },
+                {
+                    "si": "Og hvorfor virket de samme lovene rettferdige i ett land, men urettferdige i et annet?"
+                },
+                { "si": "Han bestemte seg for å reise ut og finne svaret med egne øyne." }
+            ]
+        },
+        {
+            "id": "reisen",
+            "kapittel": "Reisen",
+            "visual": { "type": "MontesquieuKart", "props": { "modus": "reise" } },
+            "replikker": [
+                { "si": "Fra april 1728 til våren 1731 reiste Montesquieu gjennom Europa." },
+                { "si": "Han var innom Wien, Ungarn, Italia, Tyskland og Holland." },
+                {
+                    "si": "De to siste årene var han i England. Og det var nettopp England som fanget ham mest."
+                },
+                {
+                    "si": "Der så han noe som ikke fantes i Frankrike. Et parlament som vedtok lovene, og dommere som ikke lå under kongen."
+                },
+                { "si": "Han kom hjem sterkt imponert over hvordan England ble styrt." }
+            ]
+        },
+        {
+            "id": "england",
+            "visual": { "type": "MontesquieuEngland" },
+            "replikker": [
+                { "si": "Førti år tidligere hadde England gått gjennom sin egen revolusjon." },
+                {
+                    "si": "I 1688 flyktet kong Jakob 2. Parlamentet slo fast at tronen sto tom.",
+                    "uttale": "I 1688 flyktet kong Jakob den andre. Parlamentet slo fast at tronen sto tom."
+                },
+                { "si": "Så valgte parlamentet Vilhelm og Maria til nye regenter, altså nye herskere." },
+                {
+                    "si": "Parlamentet fikk også gjennom en rettighetserklæring, Bill of Rights. Den sikret forsamlingen makt over skatter og hær."
+                },
+                {
+                    "si": "England ble et kongedømme med grunnlov. Montesquieu noterte det han så, og dro hjem med en idé i bagasjen."
+                }
+            ]
+        },
+        {
+            "id": "boka",
+            "kapittel": "Lovenes ånd",
+            "lyd": "rom",
+            "visual": { "type": "MontesquieuSalen", "props": { "modus": "tre" } },
+            "replikker": [
+                {
+                    "si": "I 1748, etter nesten tjue års arbeid, ga Montesquieu ut boka Lovenes ånd. Den var en murstein av en bok."
+                },
+                {
+                    "si": "Men midt i boka lå én tanke som skulle endre verden: I et fritt samfunn må makten deles i tre."
+                },
+                { "si": "Den lovgivende makten lager reglene som alle må følge." },
+                { "si": "Den utøvende makten passer på at reglene blir fulgt i hverdagen." },
+                {
+                    "si": "Og den dømmende makten avgjør om noen har brutt en regel, og hva straffen skal være."
+                }
+            ]
+        },
+        {
+            "id": "samlet",
+            "lyd": "stille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Montesquieu: Når makten samles",
+                    "punkter": [
+                        {
+                            "ikon": "snakk",
+                            "tittel": "Makten på én hånd",
+                            "tekst": "lovgivende og utøvende makt i én person eller én forsamling",
+                            "fraBeat": 0
+                        },
+                        {
+                            "ikon": "avtale",
+                            "tittel": "Tyranniske lover",
+                            "tekst": "kan bli vedtatt og håndhevet like tyrannisk av den samme makten",
+                            "fraBeat": 1
+                        },
+                        {
+                            "ikon": "las",
+                            "tittel": "Dommeren kan bli lovgiver",
+                            "tekst": "og bøddel på en gang, hvis den dømmende makten også er samlet med de andre",
+                            "fraBeat": 2
+                        },
+                        {
+                            "ikon": "skjold",
+                            "tittel": "Ingen rettssikkerhet",
+                            "tekst": "all rettssikkerhet forsvinner",
+                            "fraBeat": 3
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                {
+                    "si": "Montesquieu skrev: Når den lovgivende og den utøvende makten er samlet i én person eller én forsamling, finnes det ingen frihet."
+                },
+                {
+                    "si": "Da kan den samme kongen eller forsamlingen vedta tyranniske lover, altså lover som undertrykker folk. Og så kan den håndheve dem like tyrannisk."
+                },
+                {
+                    "si": "Er den dømmende makten også samlet med de andre, kan dommeren bli lovgiver og bøddel på en gang. En bøddel er den som setter straffen ut i livet."
+                },
+                {
+                    "si": "Da forsvinner all rettssikkerhet. Ingen er lenger trygge for å bli behandlet urettferdig."
+                }
+            ]
+        },
+        {
+            "id": "balansen",
+            "kapittel": "Makt stanser makt",
+            "lyd": "rom",
+            "visual": { "type": "MontesquieuSalen", "props": { "modus": "balanse" } },
+            "replikker": [
+                {
+                    "si": "Kjernen i tanken var denne: Den som har makt, misbruker den lett. Derfor må makt stanse makt."
+                },
+                { "si": "Er de tre maktene adskilt, holder de hverandre i sjakk." },
+                {
+                    "si": "Regjeringen kan ikke straffe noen uten at en uavhengig domstol først har avgjort skylden."
+                },
+                {
+                    "si": "Domstolen kan ikke finne på nye regler. Den må følge lovene Stortinget har vedtatt."
+                },
+                {
+                    "si": "Hver gren passer på de andre. Det er som tre lag i et sikkerhetsnett. Dette kalles balansen mellom maktene."
+                }
+            ]
+        },
+        {
+            "id": "amerika",
+            "kapittel": "Over havet",
+            "lyd": "stille",
+            "visual": { "type": "MontesquieuKart", "props": { "modus": "arven" } },
+            "replikker": [
+                {
+                    "si": "Montesquieu døde i 1755. Da var boka allerede oversatt til engelsk og lest langt utenfor Frankrike."
+                },
+                {
+                    "si": "Tretti år senere skulle de amerikanske statene bygge en ny nasjon. Da var han den forfatteren de oftest viste til."
+                },
+                {
+                    "si": "James Madison, en av arkitektene bak USAs grunnlov, skrev at i spørsmålet om maktfordeling er Montesquieu oraklet som alltid blir rådspurt og sitert. Et orakel er en du spør når du trenger svar."
+                },
+                { "si": "Den amerikanske grunnloven fra 1787 deler makten slik Montesquieu foreskrev." },
+                {
+                    "si": "Kongressen lager lover, presidenten håndhever dem, og Høyesterett og de føderale domstolene, altså domstolene for hele landet, dømmer."
+                }
+            ]
+        },
+        {
+            "id": "eidsvoll",
+            "kapittel": "Eidsvoll",
+            "lyd": "rom",
+            "visual": { "type": "MontesquieuSalen", "props": { "modus": "norge" } },
+            "replikker": [
+                {
+                    "si": "I 1814 samlet norske representanter seg på Eidsvoll for å skrive Grunnloven. Der spilte maktfordelingen en viktig rolle."
+                },
+                {
+                    "si": "Den står der fortsatt, svart på hvitt. Folket utøver den lovgivende makten gjennom Stortinget. Det står i paragraf 49."
+                },
+                { "si": "Den utøvende makten ligger hos kongen. Det står i paragraf 3." },
+                {
+                    "si": "Og Høyesterett dømmer i siste instans, altså helt til slutt. Det står i paragraf 88."
+                },
+                {
+                    "si": "Maktfordelingen er selve hjertet i Grunnloven. Og den kommer fra en fransk filosof som døde 59 år før Eidsvoll."
+                }
+            ]
+        },
+        {
+            "id": "hverdagen",
+            "kapittel": "I dag",
+            "lyd": "stille",
+            "visual": { "type": "MontesquieuHverdag" },
+            "replikker": [
+                {
+                    "si": "Du kan se arven etter Montesquieu hver dag. En domstol kan avgjøre at regjeringen ikke kan sende noen ut av landet uten lovlig grunn."
+                },
+                { "si": "Stortinget kan kreve at statsministeren svarer på spørsmål i spørretimen." },
+                {
+                    "si": "Og en politibetjent kan ikke bestemme straffen selv, men må overlate saken til retten. Alt dette er maktfordeling."
+                },
+                {
+                    "si": "Men prinsippet er skjørt. I vår tid har flere land sett at en sterk leder prøver å overta de andre maktgrenene."
+                },
+                {
+                    "si": "Når domstolen blir lojal mot presidenten, eller parlamentet bare stempler ja til alt regjeringen vil, raser systemet sammen i sakte film."
+                }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Makten må deles", "fraBeat": 0 },
+                        { "tekst": "for at friheten skal overleve.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Montesquieus gave til oss.", "fraBeat": 1 },
+                        { "tekst": "Vår oppgave å beskytte den.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Sjelden den mest berømte filosofen.", "fraBeat": 2 },
+                        {
+                            "tekst": "Men få har formet hverdagen din mer.",
+                            "fraBeat": 2,
+                            "uthevet": true
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                {
+                    "si": "Montesquieu visste det allerede i 1748: Makten må deles for at friheten skal overleve."
+                },
+                { "si": "Det er hans gave til oss. Og det er vår oppgave å beskytte den." },
+                {
+                    "si": "Han er sjelden den mest berømte filosofen i historiebøkene. Men få har formet hverdagen din mer enn baronen fra Bordeaux."
+                }
+            ]
+        }
+    ]
+}
