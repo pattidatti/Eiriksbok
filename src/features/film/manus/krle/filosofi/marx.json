@@ -1,0 +1,216 @@
+{
+    "id": "marx",
+    "tittel": "Karl Marx: Hvem tjener på arbeidet?",
+    "kilde": "/krle/filosofi/marx",
+    "bilde": "/images/filosofi/marx-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-08", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "byen",
+            "lyd": "vind",
+            "kapittel": "Fabrikkbyen",
+            "visual": { "type": "MarxFabrikk", "props": { "modus": "by" } },
+            "replikker": [
+                { "si": "Tenk deg en fabrikkby midt i den industrielle revolusjonen. Svart røyk spyr ut av pipene og legger seg over hustakene." },
+                { "si": "Bønder er presset bort fra jorda. Nå går de inn i fabrikkene for å jobbe." },
+                { "si": "Også barn jobber her. De kryper under maskinene for å hekte sammen tråder som ryker." },
+                { "si": "Samtidig blir en helt ny gruppe eventyrlig rik: fabrikkeierne." },
+                { "si": "Én mann stilte et brennende spørsmål. Hvorfor blir noen så rike, mens de som faktisk lager varene, knapt har mat på bordet?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "KARL MARX",
+                    "undertittel": "Hvem tjener på arbeidet?",
+                    "bilde": "/images/filosofi/marx-hero.webp",
+                    "sporsmal": { "tekst": "Hva mente han?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Mannen het Karl Marx. Han var filosof, økonom og samfunnskritiker." },
+                { "si": "Ideene hans formet arbeiderbevegelser og kommunistiske partier over hele verden." },
+                { "si": "Men hva var det egentlig han mente? Det skal vi finne ut nå." }
+            ]
+        },
+        {
+            "id": "livet",
+            "lyd": "stille",
+            "kapittel": "På flukt",
+            "visual": { "type": "MarxKart", "props": { "modus": "liv" } },
+            "replikker": [
+                { "si": "Karl Marx ble født i 1818 i byen Trier, i Preussen. Familien hadde jødiske røtter, men gikk over til protestantismen." },
+                { "si": "Faren var advokat. Marx studerte først jus og så filosofi i Berlin." },
+                { "si": "Han ble journalist og redaktør. Men han måtte flykte fra land etter land: først til Paris, så til Brussel." },
+                { "si": "Fra 1849 bodde han i London. Der brukte han resten av livet på å studere og skrive." },
+                { "si": "Hovedverket hans, Kapitalen, kom i 1867. Marx døde i 1883." }
+            ]
+        },
+        {
+            "id": "klasser",
+            "lyd": "vind",
+            "kapittel": "To leirer",
+            "visual": { "type": "MarxFabrikk", "props": { "modus": "klasser" } },
+            "replikker": [
+                { "si": "Marx mente at noe helt nytt hadde skjedd. For første gang fantes det to klasser som var helt avhengige av hverandre." },
+                { "si": "Den ene var borgerskapet. Det var de som eide fabrikkene." },
+                { "si": "Den andre var proletariatet. Det var de som bare hadde sin egen arbeidskraft å selge." },
+                { "si": "De trengte hverandre. Likevel hadde de motsatte interesser. De ville helt ulike ting." },
+                { "si": "Marx og Engels skrev at samfunnet mer og mer deler seg i to store fiendtlige leirer. Kampen mellom dem var ifølge Marx historiens motor." }
+            ]
+        },
+        {
+            "id": "snudd",
+            "lyd": "stille",
+            "kapittel": "Historiens motor",
+            "visual": { "type": "MarxTrapp", "props": { "modus": "snudd" } },
+            "replikker": [
+                { "si": "Tidligere filosofer, som Platon og Kant, hadde lett etter evige sannheter i ideenes verden." },
+                { "si": "Marx snudde dette på hodet." },
+                { "si": "Han sa at det ikke er ideer som forandrer samfunnet. Det er kampen om hvem som eier maten, redskapene og fabrikkene." },
+                { "si": "Dette kalles historisk materialisme. Det er et syn der de materielle forholdene, som mat, redskaper og fabrikker, er den viktigste drivkraften i samfunnet." }
+            ]
+        },
+        {
+            "id": "trapp",
+            "visual": { "type": "MarxTrapp", "props": { "modus": "trapp" } },
+            "replikker": [
+                { "si": "Marx og Engels skrev: Historien om alle samfunn som har eksistert til nå, er historien om klassekamper." },
+                { "si": "I antikken kjempet slaver mot herrer." },
+                { "si": "I middelalderen kjempet bønder mot adelen." },
+                { "si": "Og i hans egen tid, mente Marx, kjempet arbeiderne mot kapitaleierne, de som eier fabrikkene." },
+                { "si": "Hver gang en gammel klasse blir styrtet, mente han, dukker en ny konflikt opp. Men Marx var sikker på at denne kampen ville bli den siste." },
+                { "si": "Etter den, trodde han, ville klassesamfunnet være over." }
+            ]
+        },
+        {
+            "id": "sydamen",
+            "kapittel": "Merverdien",
+            "visual": { "type": "MarxMerverdi", "props": { "modus": "dagen" } },
+            "replikker": [
+                { "si": "Nå kommer Marx sin viktigste oppdagelse. Den handler om hva som skjer på selve fabrikkgulvet." },
+                { "si": "Tenk deg en sydame som lager skjorter for 1000 kroner om dagen." },
+                { "si": "Men hun får bare 200 kroner i lønn." },
+                { "si": "Hvor blir det av de resterende 800 kronene?" }
+            ]
+        },
+        {
+            "id": "lonnsslippen",
+            "visual": { "type": "MarxMerverdi", "props": { "modus": "slippen" } },
+            "replikker": [
+                { "si": "Marx kalte denne forskjellen merverdi. Det er forskjellen mellom verdien arbeideren legger til, og lønnen hun får." },
+                { "si": "Merverdien går til kapitaleieren, han som eier fabrikken. Den blir profitten hans." },
+                { "si": "Han trenger ikke jukse med vekta eller stjele varer. Han betaler for noen av timene hun jobber, og beholder verdien fra resten." },
+                { "si": "Hele systemet, mente Marx, hviler på en stille utbytting. Den er gjemt bak lønnsslippen." }
+            ]
+        },
+        {
+            "id": "skoen",
+            "lyd": "rom",
+            "kapittel": "Fremmedgjøring",
+            "visual": { "type": "MarxFabrikk", "props": { "modus": "sko" } },
+            "replikker": [
+                { "si": "Marx mente at i den gamle håndverkstida laget en skomaker en hel sko, fra start til slutt." },
+                { "si": "Han kjente læret, formet det og så det ferdige resultatet. Det ga stolthet." },
+                { "si": "I fabrikken er det helt annerledes. Én arbeider syr på sålen hele dagen, en annen knytter snørebåndet, en tredje stempler logoen." },
+                { "si": "Ingen ser hva de egentlig er med på å lage. Dette kalte Marx fremmedgjøring." },
+                { "si": "Arbeidet blir en fremmed makt utenfor arbeideren. Hun blir en del av en maskin hun ikke styrer." },
+                { "si": "Den ferdige skoen tilhører kapitaleieren. Den går til et marked arbeideren aldri ser." }
+            ]
+        },
+        {
+            "id": "manifestet",
+            "lyd": "stille",
+            "kapittel": "Manifestet",
+            "visual": { "type": "MarxKart", "props": { "modus": "manifest" } },
+            "replikker": [
+                { "si": "Den 21. februar 1848 kom et lite skrift ut i London. Det var på tysk, og det sto ikke noe navn på det." },
+                { "si": "Samme år brøt det ut revolusjoner over hele Europa." },
+                { "si": "Bak skriftet sto Marx og vennen Friedrich Engels. Det bygde delvis på forarbeid som Engels hadde gjort." },
+                { "si": "Skriftet heter Det kommunistiske manifest. Det er kort, men det er ett av de mest leste politiske skriftene i verdenshistorien." }
+            ]
+        },
+        {
+            "id": "kravene",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Manifestet krever",
+                    "punkter": [
+                        { "ikon": "hus", "tittel": "Privat eiendom", "tekst": "skal avskaffes", "fraBeat": 1 },
+                        { "ikon": "tog", "tittel": "Blant annet transport", "tekst": "og kommunikasjon: overtas av fellesskapet", "fraBeat": 2 },
+                        { "ikon": "avtale", "tittel": "Arbeidere i alle land", "tekst": "må slå seg sammen", "fraBeat": 3 },
+                        { "ikon": "fabrikk", "tittel": "Fabrikker, jord, maskiner", "tekst": "eies i fellesskap. Marx mente: da forsvinner utbyttingen", "fraBeat": 4 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Hva krevde manifestet?" },
+                { "si": "Privat eiendom skulle avskaffes." },
+                { "si": "Blant annet transport og kommunikasjon skulle overtas av fellesskapet." },
+                { "si": "Arbeiderne i alle land måtte slå seg sammen." },
+                { "si": "Sammen skulle de bygge et samfunn der fabrikker, jord og maskiner eies i fellesskap. Da, mente Marx, ville utbyttingen forsvinne." }
+            ]
+        },
+        {
+            "id": "engels",
+            "visual": { "type": "MarxKart", "props": { "modus": "engels" } },
+            "replikker": [
+                { "si": "I London levde Marx i fattigdom store deler av tida. Han var avhengig av hjelp fra familie og venner." },
+                { "si": "Den viktigste hjelperen var Engels. Han støttet Marx både med penger og som venn, helt til Marx døde i 1883." },
+                { "si": "Det rare er at Engels selv var forretningsmann. Fra 1842 til 1844 arbeidet han i farens tekstilfirma i Manchester." },
+                { "si": "Etter at Marx døde, ga Engels ut bind to og tre av hovedverket Kapitalen." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "kapittel": "Elsket og hatet",
+            "visual": { "type": "MarxKritikk" },
+            "replikker": [
+                { "si": "Marx er en av filosofene som har vært mest både elsket og hatet." },
+                { "si": "Manifestet fikk betydning over hele verden gjennom politikken på 1900-tallet, særlig etter oktoberrevolusjonen i 1917." },
+                { "si": "Men totalitære regimer, der staten vil styre alt i folks liv, brukte marxismen til å forsvare undertrykkelse. Marx mente selv at veien til kommunismen gikk gjennom et proletariatets diktatur." },
+                { "si": "Filosofen Hannah Arendt mente at nazismen og stalinismen, tross store forskjeller i ideologi, i bunn og grunn var samme styresett. Hun kalte det totalitarisme." },
+                { "si": "Ludwig von Mises kritiserte planøkonomien, der staten planlegger hva som skal lages. Han var en sterk forsvarer av økonomisk liberalisme, altså et fritt marked." }
+            ]
+        },
+        {
+            "id": "forliket",
+            "lyd": "vind",
+            "kapittel": "Forhandling",
+            "visual": { "type": "MarxFabrikk", "props": { "modus": "bordet" } },
+            "replikker": [
+                { "si": "Andre mente at Marx undervurderte hvordan kapitalismen klarer å reformere seg selv. Reformere betyr å forandre noe litt etter litt." },
+                { "si": "Se på Norge. I mars 1935 kom kriseforliket. Bondepartiet støttet Arbeiderpartiets budsjett for å få flere i arbeid." },
+                { "si": "Samme år inngikk LO og arbeidsgiverne i NAF en hovedavtale. Den ble regnet som arbeidslivets grunnlov." },
+                { "si": "Konflikten Marx trodde ikke kunne unngås, ble altså dempet gjennom forhandling." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Hans språk",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Hvorfor blir noen rike", "fraBeat": 0 },
+                        { "tekst": "på andres arbeid?", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Et tannhjul på jobben?", "fraBeat": 1 },
+                        { "tekst": "Da har du tenkt en marxistisk tanke.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Elsket og hatet. Men", "fraBeat": 2 },
+                        { "tekst": "vi diskuterer fortsatt verden i hans språk.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Har du lurt på hvorfor noen blir rike på andres arbeid?" },
+                { "si": "Eller hvorfor du føler deg som et tannhjul på jobben? Da har du tenkt en marxistisk tanke." },
+                { "si": "Det er kanskje Marx sitt største ettermæle: Vi diskuterer fortsatt verden i hans språk." }
+            ]
+        }
+    ]
+}
