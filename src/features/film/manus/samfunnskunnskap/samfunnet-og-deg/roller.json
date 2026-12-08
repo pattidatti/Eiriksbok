@@ -1,0 +1,212 @@
+{
+    "id": "roller",
+    "tittel": "Roller: Du er ikke den samme overalt",
+    "kilde": "/samfunnskunnskap/samfunnet-og-deg/roller",
+    "bilde": "/images/samfunnet-og-deg/roller-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-08", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "kveld",
+            "kapittel": "Én kveld",
+            "lyd": "rom",
+            "visual": { "type": "RollerKveld", "props": { "modus": "dag" } },
+            "replikker": [
+                { "si": "Klokka er sju om kvelden. Bestemor ringer for å høre hvordan det gikk på prøven." },
+                { "si": "Du svarer i hele setninger. Du sier takk, og du spør hvordan hun har det." },
+                { "si": "Ti minutter senere skriver du i gruppechatten: Prøven gikk greit, lol." },
+                { "si": "To timer etter det står du på fotballtrening. Der roper du her og skyt, så høyt du kan." },
+                { "si": "Hvis bestemor hadde lest chatten din, ville hun kanskje tenkt at du var en helt annen person." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Roller",
+                    "undertittel": "Du er ikke den samme overalt",
+                    "bilde": "/images/samfunnet-og-deg/roller-hero.webp",
+                    "sporsmal": { "tekst": "Er du falsk?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Denne filmen handler om noe du gjør hver dag." },
+                { "si": "Er du falsk når du snakker så ulikt? Eller er det noe annet som skjer?" },
+                { "si": "Sosiologer, de som forsker på hvordan mennesker lever sammen, sier at du spiller ulike roller." }
+            ]
+        },
+        {
+            "id": "rolle",
+            "kapittel": "Hva er en rolle?",
+            "visual": { "type": "RollerTavle", "props": { "modus": "rolle" } },
+            "replikker": [
+                { "si": "I sosiologien er en rolle alle normene og forventningene som hører til en oppgave, en plass i en gruppe eller et forhold til andre." },
+                { "si": "En norm er en regel for hvordan vi skal oppføre oss. Ofte står den ikke skrevet noe sted." },
+                { "si": "En forventning er det andre tror og håper at du skal gjøre." },
+                { "si": "Av en lærer venter vi at hen forklarer, retter prøver og behandler elevene likt." },
+                { "si": "Av en elev venter vi at hen møter opp, hører etter og gjør leksene." },
+                { "si": "Ingen har gitt deg en manual for å være elev. Du har lært rollene gjennom sosialisering, ved å vokse opp sammen med andre." }
+            ]
+        },
+        {
+            "id": "byen",
+            "kapittel": "Mange roller",
+            "lyd": "vind",
+            "visual": { "type": "RollerScene", "props": { "modus": "byen" } },
+            "replikker": [
+                { "si": "Du har ikke bare én rolle. Du har mange, og du bytter mellom dem flere ganger hver dag." },
+                { "si": "Om morgenen hjemme er du sønn eller datter." },
+                { "si": "På skolen er du elev og klassekamerat." },
+                { "si": "På trening er du spiller." },
+                { "si": "I butikken er du kunde. Og hos besteforeldrene dine er du barnebarn." }
+            ]
+        },
+        {
+            "id": "forventninger",
+            "lyd": "stille",
+            "visual": { "type": "RollerTavle", "props": { "modus": "ring" } },
+            "replikker": [
+                { "si": "Hver rolle har sine egne forventninger. Som elev venter læreren at du rekker opp hånda og gjør oppgavene." },
+                { "si": "Som venn venter vennene at du svarer i chatten og holder på det de forteller deg." },
+                { "si": "Som spiller venter treneren at du møter presis og gir alt for laget." },
+                { "si": "Som barnebarn venter bestemor at du er høflig og forteller hvordan du har det." },
+                { "si": "Og som kunde venter butikken at du betaler før du går ut døra." }
+            ]
+        },
+        {
+            "id": "ramme",
+            "visual": { "type": "RollerKveld", "props": { "modus": "ramme" } },
+            "replikker": [
+                { "si": "Når du bytter rolle, bytter du også måten du snakker, kler deg og oppfører deg på." },
+                { "si": "En lærebok i sosiologi sier at vi oppfører oss annerledes med kolleger, med besteforeldre og på en første date." },
+                { "si": "Boka skiller også mellom selve rollen og hvordan du spiller den." },
+                { "si": "To elever har samme rolle. Den ene er stille og flittig. Den andre er pratsom og morsom." },
+                { "si": "Rollen gir rammene. Du fyller dem med din egen personlighet." }
+            ]
+        },
+        {
+            "id": "konflikt",
+            "kapittel": "Når rollene kolliderer",
+            "visual": { "type": "RollerTavle", "props": { "modus": "konflikt" } },
+            "replikker": [
+                { "si": "Noen ganger krever to roller forskjellige ting av deg samtidig. Det kaller sosiologer rollekonflikt." },
+                { "si": "Store norske leksikon bruker en sjef i midten som eksempel. Lederen over vil ha én ting, mens de ansatte under vil ha noe helt annet." },
+                { "si": "En lærebok i sosiologi gir et annet eksempel: en mor eller far med en viktig frist på jobben." },
+                { "si": "Samtidig ringer skolen. Barnet er sykt og må hentes." },
+                { "si": "Rollen som arbeidstaker og rollen som forelder drar i hver sin retning." }
+            ]
+        },
+        {
+            "id": "lordag",
+            "lyd": "vind",
+            "visual": { "type": "RollerScene", "props": { "modus": "veiskille" } },
+            "replikker": [
+                { "si": "Du kjenner sikkert igjen dette selv. Bestevennen din har bursdag på lørdag." },
+                { "si": "Men laget ditt spiller en viktig kamp samme dag." },
+                { "si": "Som venn er det ventet at du kommer i bursdagen." },
+                { "si": "Som spiller er det ventet at du stiller opp for laget." },
+                { "si": "Uansett hva du velger, skuffer du noen. Det vanskelige er at begge forventningene er rimelige." }
+            ]
+        },
+        {
+            "id": "bygda",
+            "lyd": "stille",
+            "visual": { "type": "RollerTavle", "props": { "modus": "bygd" } },
+            "replikker": [
+                { "si": "I små samfunn kan rollene floke seg ekstra mye inn i hverandre." },
+                { "si": "Store norske leksikon nevner en lærer som også er naboen til eleven, og i tillegg fotballtreneren til eleven." },
+                { "si": "Når dere møtes i butikken, hvilken rolle gjelder da?" },
+                { "si": "Ifølge leksikonet er slike floker vanligere i små bygder enn i store byer. I byen kjenner folk ofte hverandre fra bare én sammenheng." }
+            ]
+        },
+        {
+            "id": "goffman",
+            "kapittel": "Livet som et teater",
+            "visual": { "type": "RollerTid", "props": { "modus": "goffman" } },
+            "replikker": [
+                { "si": "En av dem som tenkte mest på roller, var den kanadiske sosiologen Erving Goffman." },
+                { "si": "Han levde fra 1922 til 1982.", "uttale": "Han levde fra nitten tjueto til nitten åttito." },
+                { "si": "I 1959 kom boka hans om hvordan vi viser oss fram for hverandre i hverdagen.", "uttale": "I nitten femtini kom boka hans om hvordan vi viser oss fram for hverandre i hverdagen." },
+                { "si": "På norsk kom den i 1974, med tittelen Vårt rollespill til daglig.", "uttale": "På norsk kom den i nitten syttifire, med tittelen Vårt rollespill til daglig." }
+            ]
+        },
+        {
+            "id": "teater",
+            "lyd": "rom",
+            "visual": { "type": "RollerScene", "props": { "modus": "teater" } },
+            "replikker": [
+                { "si": "Goffman sammenlignet livet med en teaterscene. Når vi er sammen med andre, opptrer vi for et publikum." },
+                { "si": "Han brukte to ord fra teateret. Frontstage betyr foran scenen, der publikum ser deg." },
+                { "si": "Backstage betyr bak scenen. Der kan du slappe av og være uten publikum." }
+            ]
+        },
+        {
+            "id": "servitor",
+            "visual": { "type": "RollerScene", "props": { "modus": "restaurant" } },
+            "replikker": [
+                { "si": "Goffman ga et eksempel fra en restaurant." },
+                { "si": "Overfor gjestene spiller servitøren én rolle. Der er hen smilende og høflig." },
+                { "si": "Men på kjøkkenet, sammen med kokkene, spiller den samme servitøren en helt annen rolle." },
+                { "si": "Der kan hen klage over en vanskelig gjest, eller tulle med kollegene." }
+            ]
+        },
+        {
+            "id": "inntrykk",
+            "lyd": "stille",
+            "visual": { "type": "RollerKveld", "props": { "modus": "frontbak" } },
+            "replikker": [
+                { "si": "Goffman mente at vi hele tiden prøver å styre inntrykket andre får av oss. Vi velger klær, ord og kroppsspråk etter hvem som ser på." },
+                { "si": "Klasserommet, når læreren ser på, er frontstage. Garderoben etter gymmen er mer backstage." },
+                { "si": "Sosiale medier har gjort dette mer innviklet. Et bilde du legger ut, er frontstage. Det er nøye valgt for publikum." },
+                { "si": "Gruppechatten med bestevennene kan føles som backstage." },
+                { "si": "Helt til noen tar en skjermdump og deler den videre." }
+            ]
+        },
+        {
+            "id": "endring",
+            "kapittel": "Roller endrer seg",
+            "visual": { "type": "RollerTid", "props": { "modus": "endring" } },
+            "replikker": [
+                { "si": "Mange roller er ganske stabile over lang tid. Men de kan endre seg sakte." },
+                { "si": "Store norske leksikon bruker farsrollen som eksempel. Den har endret seg mye de siste 50 årene." },
+                { "si": "Det samme gjelder kjønnsroller. Det er normene og forventningene som hører til det å være gutt eller jente, mann eller kvinne." },
+                { "si": "I en norsk ABC-bok fra 1951 syr mor, far leser avisa, og datteren leker med dukken.", "uttale": "I en norsk ABC-bok fra nitten femtien syr mor, far leser avisa, og datteren leker med dukken." },
+                { "si": "Siden den gang har kjønnsrollene i Norge endret seg mye. Den største endringen er at fedre bruker mye mer tid med barna sine enn før." },
+                { "si": "Roller er altså ikke lover som står fast for alltid. Folk endrer dem ved å gjøre ting på en ny måte, helt til det nye blir vanlig." }
+            ]
+        },
+        {
+            "id": "falsk",
+            "kapittel": "Er du falsk?",
+            "visual": { "type": "RollerKveld", "props": { "modus": "tilbake" } },
+            "replikker": [
+                { "si": "Tilbake til spørsmålet fra starten. Er du falsk når du snakker på én måte til bestemor og på en helt annen måte i chatten?" },
+                { "si": "Nei. Du gjør det alle mennesker gjør. Du tilpasser deg forventningene i hver situasjon, så samarbeidet med andre går greit." },
+                { "si": "Rollene gjør hverdagen enklere. Når alle vet hva som er ventet, slipper vi å finne opp reglene på nytt hver gang." },
+                { "si": "Samtidig er det du som bestemmer hvordan du spiller hver rolle. Du kan være en elev som tør å si imot, eller en spiller som heier på de nye på laget." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Alle spiller roller.", "fraBeat": 0 },
+                        { "tekst": "Det er slik samfunnet fungerer.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Det viktige er ikke å slutte å spille roller", "fraBeat": 1 },
+                        { "tekst": "men å kjenne igjen når de krever ulike ting av deg.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Og så ta et bevisst valg.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Alle spiller roller. Det er slik samfunnet fungerer." },
+                { "si": "Det viktige er ikke å slutte å spille roller, men å kjenne igjen når de krever forskjellige ting av deg." },
+                { "si": "Og så ta et bevisst valg." }
+            ]
+        }
+    ]
+}
