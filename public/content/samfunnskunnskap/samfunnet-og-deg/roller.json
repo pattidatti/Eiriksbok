@@ -1,0 +1,287 @@
+{
+  "id": "roller",
+  "title": "Roller: Du er ikke den samme overalt",
+  "layout": "rich",
+  "year": "1959",
+  "category": "Sosiologi",
+  "readTime": "8 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "En sosial rolle er alle normene og forventningene som hører til en oppgave, en plass i en gruppe eller et forhold til andre.",
+    "Hver person har mange roller samtidig, for eksempel elev, barnebarn, venn og lagkamerat.",
+    "Rollekonflikt oppstår når to roller krever forskjellige ting av deg på samme tid.",
+    "Sosiologen Erving Goffman sammenlignet livet med et teater, med en scene foran publikum (frontstage) og et sted bak scenen (backstage)."
+  ],
+  "externalUrl": "https://snl.no/rolle",
+  "factChecked": "2026-12-08",
+  "tags": [
+    "sosiologi",
+    "roller",
+    "rollekonflikt",
+    "normer",
+    "identitet",
+    "ungdom"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Klokka er sju om kvelden. Bestemor ringer for å høre hvordan det gikk på prøven. Du svarer i hele setninger, sier «takk» og spør hvordan hun har det. Ti minutter senere skriver du i gruppechatten: «prøven gikk greit lol». To timer etter det står du på fotballtrening, og der roper du «her!» og «skyt!» så høyt du kan."
+    },
+    {
+      "type": "text",
+      "content": "Hvis bestemor hadde lest gruppechatten din, eller vennene dine hadde hørt deg i telefonen med bestemor, ville de kanskje tenkt at du var en helt annen person. Er du da falsk? Eller er det noe annet som skjer? Sosiologer har et eget ord for dette. De sier at du spiller ulike roller."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Tenåring snakker i telefon med bestemor ved kjøkkenbordet",
+      "caption": "Til bestemor snakker du på én måte, i gruppechatten på en annen."
+    },
+    {
+      "type": "header",
+      "text": "Hva er en sosial rolle?"
+    },
+    {
+      "type": "text",
+      "content": "I sosiologien er en rolle alle normene og forventningene som hører til en bestemt oppgave, en plass i en gruppe eller et forhold til andre mennesker (Tjora mfl., 2024). En norm er en regel for hvordan vi skal oppføre oss, ofte uten at den står skrevet noe sted. En forventning er det andre tror og håper at du skal gjøre."
+    },
+    {
+      "type": "text",
+      "content": "Store norske leksikon gir eksempler som lærer, far og tillitsvalgt, altså en som er valgt til å snakke for de andre på en arbeidsplass (Tjora mfl., 2024). Av en lærer venter vi at hen forklarer, retter prøver og behandler elevene likt. Av en elev venter vi at hen møter opp, hører etter og gjør leksene. Ingen har gitt deg en manual for rollen som elev. Likevel vet du nesten alltid hva som er ventet av deg i klasserommet."
+    },
+    {
+      "type": "text",
+      "content": "Det er fordi du har lært rollene gjennom sosialisering. Det betyr at du har vokst opp sammen med andre og gradvis lært normene i samfunnet. Det kan du lese mer om i artikkelen [Sosialisering: Hvordan du lærte å være deg](/samfunnskunnskap/samfunnet-og-deg/sosialisering)."
+    },
+    {
+      "type": "header",
+      "text": "Mange roller i én person"
+    },
+    {
+      "type": "text",
+      "content": "Du har ikke bare én rolle. Du har mange, og du bytter mellom dem flere ganger hver dag. Om morgenen er du sønn eller datter. På skolen er du elev og klassekamerat. På trening er du spiller. I butikken er du kunde. Hos besteforeldrene dine er du barnebarn."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Som elev venter læreren at du rekker opp hånda og gjør oppgavene.",
+        "Som venn venter vennene at du svarer i chatten og holder på det de forteller deg.",
+        "Som spiller venter treneren at du møter presis og gir alt for laget.",
+        "Som barnebarn venter bestemor at du er høflig og forteller hvordan du har det.",
+        "Som kunde venter butikken at du betaler før du går ut døra."
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Når du bytter rolle, bytter du også måten du snakker, kler deg og oppfører deg på. En lærebok i sosiologi fra OpenStax bruker nettopp dette eksemplet: Vi oppfører oss annerledes sammen med kolleger, sammen med besteforeldre og på en første date (Conerly mfl., 2021). Det er ikke rart. Det er helt vanlig."
+    },
+    {
+      "type": "text",
+      "content": "Den samme boka skiller mellom selve rollen og hvordan du spiller den (Conerly mfl., 2021). To elever har samme rolle, men den ene er stille og flittig, mens den andre er pratsom og morsom. Rollen gir rammene. Du fyller dem med din egen personlighet."
+    },
+    {
+      "type": "header",
+      "text": "Prøv selv: Samme beskjed, tre mottakere"
+    },
+    {
+      "type": "text",
+      "content": "Under skal du gi den samme beskjeden til tre forskjellige personer. Du har tre meldinger skrevet på ulike måter. Send hver melding til den den passer for. Legg merke til hva som skjer når tonen er feil."
+    },
+    {
+      "type": "component",
+      "name": "SammeBeskjed",
+      "props": {}
+    },
+    {
+      "type": "text",
+      "content": "Når du sender feil melding, reagerer mottakeren. Bestemor skjønner ikke chat-språk, og vennene ler av en stiv og høflig melding. De rare reaksjonene viser deg at hver rolle har forventninger, selv om ingen har skrevet dem ned."
+    },
+    {
+      "type": "header",
+      "text": "Når rollene kolliderer"
+    },
+    {
+      "type": "text",
+      "content": "Noen ganger krever to roller forskjellige ting av deg samtidig. Det kaller sosiologer rollekonflikt. Store norske leksikon forklarer at rollekonflikt oppstår når et menneske får krav og forventninger fra omgivelsene som ikke passer sammen (Tjora mfl., 2024). Leksikonet bruker en sjef i midten som eksempel. Lederen over vil ha én ting, mens de ansatte under vil ha noe helt annet."
+    },
+    {
+      "type": "text",
+      "content": "OpenStax-boka gir et eksempel fra familielivet. En mor eller far har en viktig frist på jobben, og samtidig ringer skolen og sier at barnet er sykt og må hentes (Conerly mfl., 2021). Rollen som arbeidstaker og rollen som forelder drar i hver sin retning."
+    },
+    {
+      "type": "text",
+      "content": "Du kjenner sikkert igjen dette fra ditt eget liv. Bestevennen din har bursdag på lørdag, men laget ditt spiller en viktig kamp samme dag. Som venn er det ventet at du kommer i bursdagen. Som spiller er det ventet at du stiller opp for laget. Uansett hva du velger, skuffer du noen. Det vanskelige med rollekonflikt er at begge forventningene er rimelige."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ungdom står med fotballsko og en bursdagsgave i hendene",
+      "caption": "Kamp eller bursdag? Når to roller krever hver sin ting, oppstår rollekonflikt."
+    },
+    {
+      "type": "text",
+      "content": "I små samfunn kan rollene floke seg ekstra mye inn i hverandre. Store norske leksikon nevner en lærer som også er naboen til eleven og i tillegg fotballtreneren til eleven (Tjora mfl., 2024). Da er det vanskelig å vite hvilken rolle som gjelder når dere møtes i butikken. Leksikonet skriver at slike floker er vanligere i små bygder enn i store byer, der folk ofte bare kjenner hverandre fra én sammenheng."
+    },
+    {
+      "type": "header",
+      "text": "Livet som et teater"
+    },
+    {
+      "type": "text",
+      "content": "En av dem som tenkte mest på roller, var den kanadiske sosiologen Erving Goffman. Han levde fra 1922 til 1982. I 1959 kom boka hans «The Presentation of Self in Everyday Life». På norsk kom den i 1974 med tittelen «Vårt rollespill til daglig» (Hjelseth, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Goffman sammenlignet livet med en teaterscene. Når vi er sammen med andre, opptrer vi for et publikum (Hjelseth, 2025). Han brukte to ord fra teateret. Frontstage betyr foran scenen, der publikum ser deg. Backstage betyr bak scenen, der du kan slappe av og være uten publikum."
+    },
+    {
+      "type": "text",
+      "content": "Goffman ga et eksempel fra en restaurant. En servitør spiller én rolle overfor gjestene. Der er hen smilende og høflig. Men på kjøkkenet sammen med kokkene spiller den samme servitøren en helt annen rolle (Hjelseth, 2025). Der kan hen klage over en vanskelig gjest eller tulle med kollegene."
+    },
+    {
+      "type": "text",
+      "content": "Goffman mente at vi hele tiden prøver å styre hvilket inntrykk andre får av oss. Vi velger klær, ord og kroppsspråk etter hvem som ser på (Conerly mfl., 2021). Tenk på hvordan du oppfører deg i klasserommet når læreren ser på, og hvordan du oppfører deg i garderoben etter gymmen. Klasserommet er frontstage. Garderoben er mer backstage."
+    },
+    {
+      "type": "text",
+      "content": "Sosiale medier har gjort dette mer innviklet. Et bilde du legger ut, er frontstage. Det er nøye valgt for publikum. Men gruppechatten med bestevennene kan føles som backstage, helt til noen tar en skjermdump og deler den videre. Du kan lese mer om hvordan vi viser oss fram, i artikkelen [Hvem er du? - identitet og egne grenser](/samfunnskunnskap/mennesket-kultur-samfunn/km-11-sjolvbilete-grenser)."
+    },
+    {
+      "type": "header",
+      "text": "Roller endrer seg"
+    },
+    {
+      "type": "text",
+      "content": "Mange roller er ganske stabile. Det betyr at forventningene til dem er de samme over lang tid. Men de kan endre seg sakte. Store norske leksikon bruker farsrollen som eksempel. Den har endret seg mye de siste 50 årene (Tjora mfl., 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Det samme gjelder kjønnsroller. En kjønnsrolle er normene og forventningene som hører til det å være gutt eller jente, mann eller kvinne. Familie, skole, venner og medier lærer oss kjønnsrollene (Teigen & Svartdal, 2026). I en norsk ABC-bok fra 1951 syr mor, far leser avisa og datteren leker med dukken. Siden den gang har kjønnsrollene i Norge endret seg mye. Den største endringen er at fedre bruker mye mer tid med barna sine enn før (Teigen & Svartdal, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Roller er altså ikke lover som står fast for alltid. Folk endrer dem ved å gjøre ting på en ny måte, helt til det nye blir vanlig. Hvordan ulike religioner ser på roller for menn og kvinner, kan du lese om i artikkelen [Kjønn og roller: Prinsipp mot praksis](/krle/sammenligning/kjonn-og-roller)."
+    },
+    {
+      "type": "header",
+      "text": "Er du falsk?"
+    },
+    {
+      "type": "text",
+      "content": "Tilbake til spørsmålet fra starten. Er du falsk når du snakker på én måte til bestemor og på en helt annen måte i gruppechatten? Nei. Du gjør det alle mennesker gjør. Du tilpasser deg forventningene i hver situasjon, slik at samarbeidet med andre går greit."
+    },
+    {
+      "type": "text",
+      "content": "Rollene gjør hverdagen enklere. Når alle vet hva som er ventet av en lærer, en elev, en kunde eller en spiller, slipper vi å finne opp reglene på nytt hver gang vi møtes. Samtidig er det du som bestemmer hvordan du spiller hver rolle. Du kan være en elev som tør å si imot, en venn som sier fra når noe er galt, eller en spiller som heier på de nye på laget. Hvordan grupper kan presse oss til å gjøre som de andre, kan du lese om i artikkelen om [flokkmentalitet](/samfunnskunnskap/mennesket-kultur-samfunn/flokkmentalitet)."
+    },
+    {
+      "type": "text",
+      "content": "Alle spiller roller. Det er slik samfunnet fungerer. Det viktige er ikke å slutte å spille roller, men å kjenne igjen når de krever forskjellige ting av deg, og å ta et bevisst valg."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ungdom i fotballdrakt ler sammen i en garderobe",
+      "caption": "Garderoben er backstage. Her slapper laget av når publikum er borte."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Conerly, T. R., Holmes, K. & Tamang, A. L. (2021). *Introduction to Sociology 3e*. OpenStax. [openstax.org](https://openstax.org/books/introduction-sociology-3e/pages/4-3-social-constructions-of-reality)",
+          "Hjelseth, A. (2025). *Erving Goffman*. Store norske leksikon. Hentet 08.12.2026 fra [snl.no](https://snl.no/Erving_Goffman)",
+          "Teigen, K. H. & Svartdal, F. (2026). *Kjønnsrolle*. Store norske leksikon. Hentet 08.12.2026 fra [snl.no](https://snl.no/kj%C3%B8nnsrolle)",
+          "Tjora, A., Skirbekk, S. & Tjernshaugen, A. (2024). *Rolle*. Store norske leksikon. Hentet 08.12.2026 fra [snl.no](https://snl.no/rolle)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva er en sosial rolle? Forklar med dine egne ord.",
+          "Nevn fem roller du selv har, og skriv én forventning som hører til hver av dem.",
+          "Hva er en rollekonflikt? Gi eksemplet fra artikkelen om forelderen med en frist på jobben.",
+          "Hva mente Erving Goffman med frontstage og backstage?"
+        ],
+        "reflekter": [
+          "Er man falsk når man oppfører seg forskjellig i ulike roller? Begrunn svaret ditt.",
+          "Beskriv en rollekonflikt du har opplevd selv. Hvilke roller krasjet, og hva valgte du?",
+          "Hvorfor kan det være vanskeligere å holde rollene fra hverandre i en liten bygd enn i en stor by?",
+          "Er gruppechatten frontstage eller backstage? Forklar hvorfor svaret kan endre seg."
+        ],
+        "gaaVidere": [
+          "Følg med på deg selv i én dag. Skriv ned alle rollene du har, og noter hvordan språket ditt endrer seg fra rolle til rolle.",
+          "Intervju en voksen om hvordan farsrollen eller morsrollen har endret seg siden de var unge.",
+          "Diskuter i klassen: Hvilken rolle har mest uskrevne regler - elev, venn eller lagkamerat?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "questions": [
+          {
+            "question": "Hva er en sosial rolle?",
+            "options": [
+              "En rolle i et teaterstykke på skolen",
+              "Normene og forventningene som hører til en oppgave, en plass i en gruppe eller et forhold",
+              "En lov som Stortinget har vedtatt",
+              "Det du skriver om deg selv på sosiale medier"
+            ],
+            "correctAnswer": 1,
+            "explanation": "I sosiologien er en rolle summen av normene og forventningene som hører til en bestemt oppgave, plass eller et forhold til andre."
+          },
+          {
+            "question": "Hva er en rollekonflikt?",
+            "options": [
+              "At to personer krangler om hvem som skal være kaptein",
+              "At du bytter rolle mange ganger om dagen",
+              "At to roller krever forskjellige ting av deg på samme tid",
+              "At du ikke har noen roller"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Rollekonflikt oppstår når du får krav og forventninger som ikke passer sammen, for eksempel som arbeidstaker og forelder samtidig."
+          },
+          {
+            "question": "Hvem sammenlignet livet med en teaterscene?",
+            "options": [
+              "Erving Goffman",
+              "Karl Marx",
+              "Henrik Ibsen",
+              "Aksel Tjora"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Den kanadiske sosiologen Erving Goffman skrev om dette i boka «The Presentation of Self in Everyday Life» fra 1959."
+          },
+          {
+            "question": "Hva er backstage, ifølge Goffman?",
+            "options": [
+              "Stedet der du opptrer for et publikum",
+              "En rolle du får når du blir voksen",
+              "Stedet bak scenen der du kan slappe av uten publikum",
+              "Et annet ord for rollekonflikt"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Frontstage er der publikum ser deg. Backstage er der du kan slappe av, slik servitøren gjør på kjøkkenet."
+          },
+          {
+            "question": "Hvilken endring i kjønnsrollene i Norge regner Store norske leksikon som den største?",
+            "options": [
+              "At flere jenter spiller fotball",
+              "At fedre bruker mye mer tid med barna sine",
+              "At gutter syr mer enn før",
+              "At ingen lenger leser avis"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Den største endringen er at menn er blitt mer aktive foreldre og bruker mer tid sammen med barna."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}

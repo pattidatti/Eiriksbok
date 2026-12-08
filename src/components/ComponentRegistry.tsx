@@ -133,6 +133,7 @@ const SametingetsMakt = lazy(() => import('./content/interactive/SametingetsMakt
 const TreGenerasjoner = lazy(() => import('./content/interactive/TreGenerasjoner').then(m => ({ default: m.TreGenerasjoner })));
 const SelvstyreTrappa = lazy(() => import('./content/interactive/SelvstyreTrappa').then(m => ({ default: m.SelvstyreTrappa })));
 const HvemLaerteDeg = lazy(() => import('./content/interactive/HvemLaerteDeg').then(m => ({ default: m.HvemLaerteDeg })));
+const SammeBeskjed = lazy(() => import('./content/interactive/SammeBeskjed').then(m => ({ default: m.SammeBeskjed })));
 const FosenVekta = lazy(() => import('./content/interactive/FosenVekta').then(m => ({ default: m.FosenVekta })));
 const UngdomsVeivalg = lazy(() => import('./content/interactive/UngdomsVeivalg').then(m => ({ default: m.UngdomsVeivalg })));
 const KlageFristen = lazy(() => import('./content/interactive/KlageFristen').then(m => ({ default: m.KlageFristen })));
@@ -1147,6 +1148,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     TreGenerasjoner,
     SelvstyreTrappa,
     HvemLaerteDeg,
+    SammeBeskjed,
     FosenVekta,
     UngdomsVeivalg,
     KlageFristen,

@@ -3075,6 +3075,21 @@
                 "sosiale medier"
               ],
               "createdDate": "2026-12-07T00:00:00Z"
+            },
+            {
+              "id": "roller",
+              "title": "Roller: Du er ikke den samme overalt",
+              "description": "Hvorfor du snakker annerledes til bestemor enn i gruppechatten, hva rollekonflikt er, og hvordan Goffman så livet som et teater.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sosiologi",
+                "roller",
+                "rollekonflikt",
+                "normer",
+                "identitet",
+                "ungdom"
+              ],
+              "createdDate": "2026-12-08T00:00:00Z"
             }
           ]
         },
