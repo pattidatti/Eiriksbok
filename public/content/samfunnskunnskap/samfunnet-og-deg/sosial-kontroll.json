@@ -5,7 +5,7 @@
   "year": "I dag",
   "category": "Sosiologi",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/sosial-kontroll-hero.webp",
   "details": [
     "Sosial kontroll er alle reaksjonene som får oss til å følge normene i samfunnet.",
     "En sanksjon er en reaksjon på det du gjør. Den kan være positiv (belønning) eller negativ (straff).",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-kontroll-01.webp",
       "alt": "Elever i et klasserom himler med øynene",
       "caption": "Et himlende blikk sier mye, selv om ingen sier et ord."
     },
@@ -124,7 +124,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-kontroll-02.webp",
       "alt": "Ungdom sitter alene og ser bekymret på mobilen",
       "caption": "Når noen sjekker mobilen din hele tiden og bestemmer hvem du får se, kan kontrollen bli for sterk."
     },
@@ -162,7 +162,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-kontroll-03.webp",
       "alt": "Ungdom står i kø ved en busstopp",
       "caption": "Køen ved bussen holdes på plass av uskrevne regler som nesten alle følger."
     },
