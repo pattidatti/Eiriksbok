@@ -1,0 +1,241 @@
+{
+  "id": "kirkesamfunn",
+  "tittel": "Kirkesamfunn: Splittelse og enhet",
+  "kilde": "/krle/religion/kristendom/kirkesamfunn",
+  "bilde": "/images/kristendom/kirkesamfunn-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-09", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 3, "tro": 4, "sum": 19 },
+  "scener": [
+    {
+      "id": "kirker",
+      "lyd": "rom",
+      "kapittel": "Tre kirker",
+      "visual": { "type": "KirkesamfunnRom", "props": { "modus": "kirker" } },
+      "replikker": [
+        { "si": "Tenk deg at du går inn i tre ulike kirker på samme søndag." },
+        { "si": "I den første synger prestene på gresk. Foran dem står en vegg full av ikoner, altså malte bilder av helgener." },
+        { "si": "I den andre lukter det røkelse, og altertavlen glitrer av gull." },
+        { "si": "I den tredje er veggene hvitkalket. Gudstjenesten er en preken og noen salmer." },
+        { "si": "Alle tre bygger på Bibelen. Likevel hører de til ulike kirkesamfunn." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "KIRKESAMFUNN",
+          "undertittel": "Splittelse og enhet",
+          "bilde": "/images/kristendom/kirkesamfunn-hero.webp",
+          "tall": [{ "verdi": 2, "etikett": "store brudd", "fraBeat": 2, "omtrent": false, "tone": "rod" }],
+          "sporsmal": { "tekst": "Hvordan ble én kirke til mange?", "fraBeat": 1 }
+        }
+      },
+      "replikker": [
+        { "si": "Om lag 2,2 milliarder mennesker i verden er kristne." },
+        { "si": "Hvordan kunne én tro bli til så mange ulike kirker?" },
+        { "si": "Svaret ligger i to store brudd. Dem skal vi følge i denne filmen." }
+      ]
+    },
+    {
+      "id": "treet",
+      "kapittel": "To brudd",
+      "visual": { "type": "KirkesamfunnTre", "props": { "modus": "brudd" } },
+      "replikker": [
+        { "si": "Det kan virke som om kristendommen har delt seg tusen ganger." },
+        { "si": "Men to brudd betyr mer enn alle de andre." },
+        { "si": "Det første skjedde i 1054. Da delte kirken seg i en østlig og en vestlig del." },
+        { "si": "Det andre begynte i 1517 og delte vesten på nytt." },
+        { "si": "Nesten alt annet er greiner som vokser ut av disse to. Et formelt brudd i en kirke kalles et skisma. Det er gresk og betyr splittelse." }
+      ]
+    },
+    {
+      "id": "romerriket",
+      "lyd": "stille",
+      "kapittel": "Øst og vest",
+      "visual": { "type": "KirkesamfunnKart", "props": { "modus": "roma" } },
+      "replikker": [
+        { "si": "La oss gå tilbake i tid. På 300-tallet godtok den romerske keiseren Konstantin kristendommen." },
+        { "si": "Etter det vokste kirken fram som en egen organisasjon." },
+        { "si": "I den østlige delen av Romerriket bestemte biskopene sammen. Der brukte de gresk." },
+        { "si": "I vest ble paven i Roma regnet som leder for kirken. Der brukte de latin." },
+        { "si": "Sakte gled de to halvdelene fra hverandre." }
+      ]
+    },
+    {
+      "id": "filioque",
+      "visual": { "type": "KirkesamfunnTavle", "props": { "modus": "filioque" } },
+      "replikker": [
+        { "si": "Uenigheten handlet særlig om treenighetslæren." },
+        { "si": "Det er læren om hvordan Gud Fader, Sønnen og Den hellige ånd henger sammen. Begge sider mente at det er én Gud i tre personer." },
+        { "si": "Vestkirken sa at Den hellige ånd kommer fra både Faderen og Sønnen." },
+        { "si": "Østkirken sa at Ånden bare kommer fra Faderen." },
+        {
+          "si": "Det latinske tillegget betyr og fra Sønnen, og heter filioque. Det ble vanlig i vest på 400- og 500-tallet.",
+          "uttale": "Det latinske tillegget betyr og fra Sønnen, og heter filiokve. Det ble vanlig i vest på 400- og 500-tallet."
+        }
+      ]
+    },
+    {
+      "id": "aar-1054",
+      "visual": { "type": "KirkesamfunnKart", "props": { "modus": "brudd" } },
+      "replikker": [
+        { "si": "Så kom året 1054." },
+        { "si": "Paven i Roma og patriarken i Konstantinopel ekskommuniserte hverandre." },
+        { "si": "En patriark er lederen for en av de store kirkene i øst. Å ekskommunisere vil si å stenge noen ute av kirken." },
+        { "si": "Etter dette kalte vestkirken seg katolsk. Det betyr universell." },
+        { "si": "Østkirken samlet seg om ordet ortodoks. Det betyr rett lære." }
+      ]
+    },
+    {
+      "id": "luther",
+      "kapittel": "1517",
+      "visual": { "type": "KirkesamfunnTavle", "props": { "modus": "avlat" } },
+      "replikker": [
+        { "si": "Nesten 500 år senere kom det neste bruddet. Martin Luther var en tysk munk som underviste i kristen lære." },
+        { "si": "Han angrep avlatshandelen. Avlat gikk ut på at folk kunne betale penger til kirken for syndene sine." },
+        { "si": "De betalte i stedet for å angre og gjøre opp for det de hadde gjort." },
+        { "si": "Kritikken hans sto i 95 læresetninger. De ble kjent 31. oktober 1517." },
+        { "si": "Skriftene hans ble trykt og solgt i by etter by, og ideene spredte seg raskt." }
+      ]
+    },
+    {
+      "id": "worms",
+      "lyd": "rom",
+      "visual": { "type": "KirkesamfunnRom", "props": { "modus": "riksdag" } },
+      "replikker": [
+        { "si": "I 1521 erklærte paven Luther for kjetter. Det er en som lærer noe galt." },
+        { "si": "Samme år var det riksdag i byen Worms. En riksdag var et stort møte der keiseren samlet fyrstene i det tyske riket." },
+        { "si": "Der nektet Luther å ta tilbake det han hadde sagt." },
+        { "si": "Bare hvis noen kunne overbevise ham ut fra Bibelen og fornuften, ville han gjøre det." }
+      ]
+    },
+    {
+      "id": "tre-greiner",
+      "lyd": "stille",
+      "visual": { "type": "KirkesamfunnTre", "props": { "modus": "reformasjon" } },
+      "replikker": [
+        { "si": "Reformasjonen delte ikke vesten i to, men i tre." },
+        { "si": "Det vokste fram en katolsk, en luthersk og en reformert kirke." },
+        { "si": "Østkirken ble ikke rammet av dette bruddet." }
+      ]
+    },
+    {
+      "id": "sveits",
+      "visual": { "type": "KirkesamfunnKart", "props": { "modus": "reformasjon" } },
+      "replikker": [
+        {
+          "si": "Den reformerte greina begynte i Sveits, med Ulrich Zwingli i Zürich.",
+          "uttale": "Den reformerte greina begynte i Sveits, med Ulrich Tsvingli i Tsyrik."
+        },
+        {
+          "si": "Senere kom Jean Calvin i Genève.",
+          "uttale": "Senere kom Jean Kalvin i Sjenev."
+        },
+        {
+          "si": "Navnet protestanter kommer fra riksdagen i Speyer i 1529.",
+          "uttale": "Navnet protestanter kommer fra riksdagen i Sjpaier i 1529."
+        },
+        { "si": "Der protesterte tilhengerne av reformasjonen mot et forbud mot å spre den videre. Selv kalte de seg helst evangeliske." }
+      ]
+    },
+    {
+      "id": "familier",
+      "kapittel": "Tre familier",
+      "visual": { "type": "KirkesamfunnTavle", "props": { "modus": "familier" } },
+      "replikker": [
+        { "si": "I dag kan vi dele kirkene inn i tre store familier." },
+        { "si": "Den katolske kirke er størst. I 2020 oppga kirken selv om lag 1,36 milliarder medlemmer." },
+        { "si": "Den ledes av paven i Vatikanet, og makten går ovenfra og ned." },
+        { "si": "De ortodokse kirkene teller om lag 260 millioner. De har ingen felles sjef. Hver ortodokse kirke styrer seg selv." },
+        { "si": "Patriarken i Konstantinopel kalles den første blant likemenn. Men de ortodokse er selv uenige om hvor mye makt den tittelen gir." },
+        { "si": "De protestantiske kirkene teller om lag 800 millioner. De har ingen felles organisasjon, så det oppstår stadig nye menigheter, uten at det kalles et skisma." }
+      ]
+    },
+    {
+      "id": "norge",
+      "kapittel": "Norge",
+      "visual": { "type": "KirkesamfunnKart", "props": { "modus": "norge" } },
+      "replikker": [
+        {
+          "si": "Norge er et uvanlig eksempel. Her innførte den danske kongen Christian 3. reformasjonen ovenfra, i 1536.",
+          "uttale": "Norge er et uvanlig eksempel. Her innførte den danske kongen Christian den tredje reformasjonen ovenfra, i 1536."
+        },
+        { "si": "Samtidig mistet Norge statusen som eget rike med eget riksråd. Før det var det nesten ingen i landet som kjempet for å forandre kirken." },
+        { "si": "I 1537 kom en ny kirkelov. Klostrene ble lagt ned, og eiendommene kirken eide, gikk til kongen." },
+        { "si": "Statskirkeordningen varte helt til Grunnloven ble endret i 2012. Fra 1. januar 2017 ble Den norske kirke en selvstendig organisasjon, skilt fra staten." },
+        { "si": "I 2024 var 62 prosent av befolkningen medlemmer. Det er 3,4 millioner mennesker." }
+      ]
+    },
+    {
+      "id": "okumenikk",
+      "kapittel": "Greinene nærmer seg",
+      "visual": { "type": "KirkesamfunnTre", "props": { "modus": "okumenikk" } },
+      "replikker": [
+        {
+          "si": "Etter hvert begynte kirkene å søke mot hverandre igjen. Det kalles økumenikk, av det greske ordet oikumene, den bebodde verden.",
+          "uttale": "Etter hvert begynte kirkene å søke mot hverandre igjen. Det kalles økumenikk, av det greske ordet åikumene, den bebodde verden."
+        },
+        { "si": "Økumenikk er arbeid for bedre forståelse og samarbeid mellom kirkesamfunn." },
+        { "si": "Et viktig ord for bevegelsen er Jesu bønn i Johannes 17, om at disiplene må være ett, for at verden skal tro." }
+      ]
+    },
+    {
+      "id": "verdensradet",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Kirkenes Verdensråd",
+          "undertittel": "dannet i Amsterdam i 1948",
+          "tall": [
+            { "verdi": 147, "etikett": "kirker i 1948", "fraBeat": 0, "omtrent": false },
+            { "verdi": 44, "etikett": "land i 1948", "fraBeat": 0, "omtrent": false },
+            { "verdi": 356, "etikett": "kirker i dag", "fraBeat": 1, "omtrent": false, "tone": "gronn" },
+            { "verdi": 120, "etikett": "land i dag", "fraBeat": 1, "prefiks": "over", "tone": "gronn" }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Starten på den moderne økumeniske bevegelsen regnes som en misjonskonferanse i Edinburgh i 1910. I 1948 ble Kirkenes Verdensråd dannet i Amsterdam, av 147 kirker fra 44 land." },
+        { "si": "I dag er 356 kirker fra mer enn 120 land med. Den katolske kirke er ikke medlem, men er med i noen av utvalgene." }
+      ]
+    },
+    {
+      "id": "band",
+      "visual": { "type": "KirkesamfunnTre", "props": { "modus": "band" } },
+      "replikker": [
+        {
+          "si": "I 1965 trakk pave Paul 6. og patriark Athenagoras tilbake utestengingene fra 1054.",
+          "uttale": "I 1965 trakk pave Paul den sjette og patriark Athenagoras tilbake utestengingene fra 1054."
+        },
+        { "si": "I Norge har Den norske kirke og Metodistkirken en avtale om utvidet fellesskap." },
+        { "si": "Porvoo-avtalen knytter lutherske kirker i Norden og Baltikum til anglikanske kirker i Storbritannia." },
+        { "si": "Men uenighetene fra 1054 og 1517 er ikke løst. Kirkene er fortsatt atskilte." },
+        { "si": "Likevel snakker de sammen, og mange av dem samarbeider." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva betyr det?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "To brudd: 1054 og 1517.", "fraBeat": 0 },
+            { "tekst": "Nesten alle kirkesamfunn i dag kan spores tilbake til dem.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Kirkene er fortsatt atskilte.", "fraBeat": 1 },
+            { "tekst": "Men de snakker sammen.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Neste kirke du går forbi:", "fraBeat": 2 },
+            { "tekst": "Hvilken grein av treet hører den til?", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "To brudd, i 1054 og 1517. Nesten alle kirkesamfunn i dag kan spores tilbake til dem." },
+        { "si": "Kirkene er fortsatt atskilte. Men de snakker sammen." },
+        { "si": "Så neste gang du går forbi en kirke, kan du spørre deg selv: Hvilken grein av treet hører den til?" }
+      ]
+    }
+  ]
+}
