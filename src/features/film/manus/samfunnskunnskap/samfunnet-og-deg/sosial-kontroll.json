@@ -1,0 +1,214 @@
+{
+  "id": "sosial-kontroll",
+  "tittel": "Sosial kontroll: Blikkene som styrer oss",
+  "kilde": "/samfunnskunnskap/samfunnet-og-deg/sosial-kontroll",
+  "bilde": "/images/samfunnet-og-deg/sosial-kontroll-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-09", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+  "scener": [
+    {
+      "id": "mattetime",
+      "lyd": "rom",
+      "kapittel": "Mattetimen",
+      "visual": { "type": "SosialKontrollRom", "props": { "modus": "mattetime" } },
+      "replikker": [
+        { "si": "Det er mattetime. Læreren spør om noen vet svaret." },
+        { "si": "Du rekker opp hånda og svarer. Men svaret er feil." },
+        { "si": "Ingen sier noe. Men to stykker bakerst himler med øynene, og en annen fniser lavt." },
+        { "si": "Neste gang læreren spør, lar du hånda ligge." },
+        { "si": "Ingen har gitt deg en regel om at du ikke skal svare i timen. Likevel har et par blikk og et fnis fått deg til å endre det du gjør." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Sosial kontroll",
+          "undertittel": "Blikkene som styrer oss",
+          "bilde": "/images/samfunnet-og-deg/sosial-kontroll-hero.webp",
+          "sporsmal": { "tekst": "Lim eller lås?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Sosiologene, de som forsker på hvordan folk lever sammen, har et navn på dette. De kaller det sosial kontroll." },
+        { "si": "Det er alle de små og store reaksjonene som får oss til å følge normene. Normer er de skrevne og uskrevne reglene for hvordan vi skal oppføre oss." },
+        { "si": "Er sosial kontroll et lim som holder oss sammen, eller en lås som stenger folk inne? Det skal vi finne ut." }
+      ]
+    },
+    {
+      "id": "bussen",
+      "kapittel": "Hva er sosial kontroll?",
+      "visual": { "type": "SosialKontrollRom", "props": { "modus": "buss" } },
+      "replikker": [
+        { "si": "Store norske leksikon forklarer sosial kontroll som grensene som blir satt for hva hver enkelt av oss kan gjøre." },
+        { "si": "Alle samfunn har sosial kontroll. Den holder orden i hverdagen, så vi kan stole på at andre gjør omtrent det vi venter." },
+        { "si": "Tenk deg en buss der ingen fulgte noen regler for kø, plass eller lydnivå." },
+        { "si": "Det ville blitt kaos ganske fort." }
+      ]
+    },
+    {
+      "id": "sanksjoner",
+      "kapittel": "Belønning og straff",
+      "visual": { "type": "SosialKontrollRuter", "props": { "modus": "sanksjon" } },
+      "replikker": [
+        { "si": "Måten samfunnet passer på normene, kaller sosiologene sanksjoner. En sanksjon er en reaksjon på det du gjør." },
+        { "si": "En positiv sanksjon er en belønning for å følge normene, for eksempel ros eller en premie." },
+        { "si": "En negativ sanksjon er en straff for å bryte dem, for eksempel kjeft, latter eller en bot." },
+        { "si": "Når treneren roser deg fordi du heiet på de nye spillerne, blir det lettere å gjøre det igjen." },
+        { "si": "Når vennene ler av deg fordi du hadde på deg noe rart, tenker du deg kanskje om neste gang." }
+      ]
+    },
+    {
+      "id": "uformell",
+      "kapittel": "Uformell og formell",
+      "visual": { "type": "SosialKontrollRuter", "props": { "modus": "uformell" } },
+      "replikker": [
+        { "si": "Sosiologene deler også sosial kontroll i to typer. Den første er uformell kontroll. Den kommer fra folk rundt deg og står ikke skrevet noe sted." },
+        { "si": "En vennegjeng kan sette pris på at du er omtenksom, og reagere negativt hvis du er gjerrig." },
+        { "si": "Den uformelle kontrollen virker best mellom folk som betyr noe for hverandre." }
+      ]
+    },
+    {
+      "id": "tom-buss",
+      "visual": { "type": "SosialKontrollRom", "props": { "modus": "tombuss" } },
+      "replikker": [
+        { "si": "Men også fremmede kan styre oss. Tenkeren George Herbert Mead snakket om den generaliserte andre." },
+        { "si": "Det betyr at vi har en følelse av hva folk flest forventer, selv når ingen bestemt person ser på oss." },
+        { "si": "Det er derfor du ikke setter deg rett ved siden av en fremmed på en tom buss." }
+      ]
+    },
+    {
+      "id": "formell",
+      "visual": { "type": "SosialKontrollRuter", "props": { "modus": "formell" } },
+      "replikker": [
+        { "si": "Den andre typen er formell kontroll. Den kommer fra noen med en offisiell oppgave." },
+        { "si": "Staten har lover, og politiet og domstolene sørger for at de blir fulgt." },
+        { "si": "Men også en vekter som kjefter på en gjeng som bråker på et kjøpesenter, bruker formell kontroll. Det samme gjør en vaktmester som passer på at søpla blir sortert riktig." },
+        { "si": "Foreldre bruker gjerne begge typene. Faste regler for når du skal være hjemme og hvor lenge du får være på nett, er formell kontroll." },
+        { "si": "Når de roser deg fordi du hjelper til, eller blir sure fordi du er egoistisk, er det uformell kontroll." }
+      ]
+    },
+    {
+      "id": "fire-ruter",
+      "visual": { "type": "SosialKontrollRuter", "props": { "modus": "ruter" } },
+      "replikker": [
+        { "si": "Setter du de to skillene sammen, får du fire typer reaksjoner." },
+        { "si": "Et takk er positiv og uformell." },
+        { "si": "En forfremmelse på jobben, altså at du får en bedre stilling, er positiv og formell." },
+        { "si": "En sint kommentar er negativ og uformell." },
+        { "si": "En parkeringsbot er negativ og formell." }
+      ]
+    },
+    {
+      "id": "mobilen",
+      "kapittel": "Kontroll i dag",
+      "visual": { "type": "SosialKontrollMobil", "props": { "modus": "likes" } },
+      "replikker": [
+        { "si": "Store norske leksikon skriver at mye av kontrollen flyttet seg fra familien og nabolaget til mer formelle steder, som arbeidslivet, da samfunnet ble moderne." },
+        { "si": "I dag har sosiale medier gitt oss en ny form for uformell kontroll." },
+        { "si": "Likes og hjerter er belønninger." },
+        { "si": "Stygge kommentarer, eller å bli kastet ut av en gruppechat, er straff." },
+        { "si": "Og når mange reagerer likt, kan presset bli stort." }
+      ]
+    },
+    {
+      "id": "for-sterk",
+      "lyd": "rom",
+      "kapittel": "Når kontrollen blir for sterk",
+      "visual": { "type": "SosialKontrollLas", "props": { "modus": "las" } },
+      "replikker": [
+        { "si": "Sosial kontroll er ikke noe galt i seg selv. Den gjør at vi kan leve sammen. Men den kan bli så sterk at den skader." },
+        { "si": "Da snakker vi om negativ sosial kontroll." },
+        { "si": "Helsedirektoratet beskriver det som oppsyn, press, trusler og tvang." },
+        { "si": "Det brukes for å sørge for at en person lever slik familien eller gruppa vil." }
+      ]
+    },
+    {
+      "id": "lang-tid",
+      "visual": { "type": "SosialKontrollMobil", "props": { "modus": "langtid" } },
+      "replikker": [
+        { "si": "Ung.no er det offentlige nettstedet for ungdom. Der står det at negativ sosial kontroll handler om foreldre eller annen nær familie som presser, overvåker, truer eller tvinger barn og unge over lang tid.", "uttale": "Ung punktum no er det offentlige nettstedet for ungdom. Der står det at negativ sosial kontroll handler om foreldre eller annen nær familie som presser, overvåker, truer eller tvinger barn og unge over lang tid." },
+        { "si": "Det kan skje på skolen, i fritiden, når det gjelder venner eller kjæreste, og på mobil eller PC.", "uttale": "Det kan skje på skolen, i fritiden, når det gjelder venner eller kjæreste, og på mobil eller pe-se." },
+        { "si": "Noen får for eksempel ikke lov til å være med venner, eller får mobilen sin sjekket hele tiden." },
+        { "si": "Det viktige ordet er over lang tid." }
+      ]
+    },
+    {
+      "id": "grensen",
+      "lyd": "stille",
+      "visual": { "type": "SosialKontrollLas", "props": { "modus": "skala" } },
+      "replikker": [
+        { "si": "Det er ikke negativ sosial kontroll at foreldrene dine sier at du må være hjemme klokka ti." },
+        { "si": "Ung.no forklarer at foreldre har både rett og plikt til å ta avgjørelser for barna sine, og passe på at de har det trygt.", "uttale": "Ung punktum no forklarer at foreldre har både rett og plikt til å ta avgjørelser for barna sine, og passe på at de har det trygt." },
+        { "si": "Har de en god grunn til å være bekymret, kan de sette strengere regler." },
+        { "si": "Men reglene må ikke være så strenge at du ikke får vokse og utvikle deg." },
+        { "si": "Du har rett til et privatliv og til å si din mening. Og du skal få bestemme mer selv etter hvert som du blir eldre." }
+      ]
+    },
+    {
+      "id": "rettigheter",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Verdenserklæringen om menneskerettigheter",
+          "punkter": [
+            { "ikon": "tog", "tittel": "Bevege seg fritt", "tekst": "alle har rett til det", "fraBeat": 1 },
+            { "ikon": "avtale", "tittel": "Gifte seg", "tekst": "bare med noen de selv vil", "fraBeat": 2 },
+            { "ikon": "kirke", "tittel": "Velge religion", "tekst": "selv", "fraBeat": 2 },
+            { "ikon": "fabrikk", "tittel": "Velge yrke", "tekst": "selv", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Hvor går grensen? Store norske leksikon peker på menneskerettighetene." },
+        { "si": "Verdenserklæringen om menneskerettigheter sier blant annet at alle har rett til å bevege seg fritt." },
+        { "si": "Alle har rett til å gifte seg bare med noen de selv vil, og til å velge religion." },
+        { "si": "Og alle har rett til å velge yrke selv. Kontroll som tar fra noen disse rettighetene, har gått for langt." }
+      ]
+    },
+    {
+      "id": "hjelp",
+      "visual": { "type": "SosialKontrollMobil", "props": { "modus": "hjelp" } },
+      "replikker": [
+        { "si": "Kjenner du deg igjen i dette, kan du snakke med en voksen du stoler på, for eksempel noen på skolen." },
+        { "si": "Du kan også ringe eller chatte med Alarmtelefonen for barn og unge på 116 111.", "uttale": "Du kan også ringe eller chatte med Alarmtelefonen for barn og unge på en en seks, en en en." }
+      ]
+    },
+    {
+      "id": "limet",
+      "lyd": "vind",
+      "kapittel": "Lim eller lås?",
+      "visual": { "type": "SosialKontrollRom", "props": { "modus": "ko" } },
+      "replikker": [
+        { "si": "Tilbake til mattetimen. Var det galt av klassen å himle? Det var i hvert fall ikke snilt." },
+        { "si": "Men akkurat den samme typen reaksjon er grunnen til at folk står i kø og holder døra for hverandre." },
+        { "si": "Det er også grunnen til at vi ikke snakker i telefonen på kino." },
+        { "si": "Sosial kontroll er limet som holder samfunnet sammen." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "lyd": "stille",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Den samme kontrollen kan bli en lås.", "fraBeat": 0 },
+            { "tekst": "Når noen ikke får velge venner, klær eller framtid selv.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Sosial kontroll er begge deler.", "fraBeat": 1 },
+            { "tekst": "Grensen går ved din rett til egne valg om ditt eget liv.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Neste gang du himler med øynene:", "fraBeat": 2 },
+            { "tekst": "Da er du med på å styre noen andre.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Samtidig kan den samme kontrollen bli en lås. Når noen ikke får velge venner, klær eller framtid selv, har kontrollen gått over grensen." },
+        { "si": "Svaret er derfor at sosial kontroll er begge deler. Grensen går ved din rett til å ta egne valg om ditt eget liv." },
+        { "si": "Og neste gang du himler med øynene, vet du i hvert fall at du er med på å styre noen andre." }
+      ]
+    }
+  ]
+}
