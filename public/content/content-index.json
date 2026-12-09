@@ -1,5 +1,5 @@
 {
-  "buildId": 201166043503275,
+  "buildId": 8030039216840,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -4948,6 +4948,9 @@
     "roller": [
       "content/samfunnskunnskap/samfunnet-og-deg/roller.json"
     ],
+    "sosial-kontroll": [
+      "content/samfunnskunnskap/samfunnet-og-deg/sosial-kontroll.json"
+    ],
     "sosialisering": [
       "content/samfunnskunnskap/samfunnet-og-deg/sosialisering.json"
     ],
@@ -6727,6 +6730,7 @@
     "samfunnskunnskap/rettsstaten/politiet": "content/samfunnskunnskap/rettsstaten/politiet.json",
     "samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet": "content/samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet.json",
     "samfunnskunnskap/samfunnet-og-deg/roller": "content/samfunnskunnskap/samfunnet-og-deg/roller.json",
+    "samfunnskunnskap/samfunnet-og-deg/sosial-kontroll": "content/samfunnskunnskap/samfunnet-og-deg/sosial-kontroll.json",
     "samfunnskunnskap/samfunnet-og-deg/sosialisering": "content/samfunnskunnskap/samfunnet-og-deg/sosialisering.json",
     "samfunnskunnskap/styringsformer/antikken-visjoner": "content/samfunnskunnskap/styringsformer/antikken-visjoner.json",
     "samfunnskunnskap/styringsformer/demokrati-ansikter": "content/samfunnskunnskap/styringsformer/demokrati-ansikter.json",
