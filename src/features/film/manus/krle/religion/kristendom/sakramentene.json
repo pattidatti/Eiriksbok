@@ -1,0 +1,221 @@
+{
+  "id": "sakramentene",
+  "tittel": "Sakramentene: Dåp og nattverd",
+  "kilde": "/krle/religion/kristendom/sakramentene",
+  "bilde": "/images/kristendom/sakramentene-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-09", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+  "scener": [
+    {
+      "id": "alteret",
+      "kapittel": "Ett stykke brød",
+      "lyd": "rom",
+      "visual": { "type": "SakramenteneKirke", "props": { "modus": "brodet" } },
+      "replikker": [
+        { "si": "Vi er i en kirke. Presten løfter et tynt, hvitt brød foran menigheten." },
+        { "si": "Så leser han ordene som Jesus sa til vennene sine kvelden før han døde, slik Det nye testamentet forteller. Ta imot og spis! Dette er min kropp." },
+        { "si": "Alle i rommet ser det samme: et lite stykke brød." },
+        { "si": "Men hva brødet egentlig er, der er kristne uenige den dag i dag." },
+        { "si": "Uenigheten er nesten 500 år gammel. Den handler om hva som faktisk skjer i dette øyeblikket." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "SAKRAMENTENE",
+          "undertittel": "Dåp og nattverd",
+          "bilde": "/images/kristendom/sakramentene-hero.webp",
+          "sporsmal": { "tekst": "Hva skjer i dåpen og nattverden?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Handlinger som dette kaller kristne for sakramenter." },
+        { "si": "I Den norske kirke er det bare to av dem: dåpen og nattverden." },
+        { "si": "Vi skal finne ut hvorfor kirkene svarer så ulikt på hva som skjer i dem." }
+      ]
+    },
+    {
+      "id": "middel",
+      "kapittel": "Hellige handlinger",
+      "lyd": "rom",
+      "visual": { "type": "SakramenteneKirke", "props": { "modus": "middel" } },
+      "replikker": [
+        { "si": "Et sakrament er en hellig handling. Det kalles også et nådemiddel." },
+        { "si": "Nåde betyr Guds gave til mennesker, en gave ingen kan gjøre seg fortjent til. Et nådemiddel er noe Gud gir gaven sin gjennom." },
+        { "si": "I den første kristne tiden brukte de ordet sakrament om alt som hørte til gudstjenesten: handlinger, faste seremonier og ting." },
+        { "si": "Først i høymiddelalderen ble ordet brukt bare om handlinger der Gud gir gaven gjennom noe du kan se og ta på." },
+        { "si": "Som vannet i dåpen. Eller brødet i nattverden." }
+      ]
+    },
+    {
+      "id": "sju",
+      "kapittel": "Sju eller to?",
+      "lyd": "stille",
+      "visual": { "type": "SakramenteneTavle", "props": { "modus": "sju" } },
+      "replikker": [
+        { "si": "Hvor mange sakramenter finnes det? Der skiller kirkene lag." },
+        { "si": "Den katolske og den ortodokse kirken har sju: dåp, ferming, nattverd, bot, sykesalving, ordinasjon og ekteskap." },
+        { "si": "Ferming er det mange kaller konfirmasjon. Bot er å be om tilgivelse for det gale du har gjort. Ordinasjon er å bli vigslet til prest." },
+        { "si": "Protestantiske kirker, også Den norske kirke, har bare to: dåp og nattverd." },
+        { "si": "De mener at bare disse to har et tydelig ytre middel, vann eller brød og vin. Og de mener at bare disse to er tydelig startet av Jesus selv." }
+      ]
+    },
+    {
+      "id": "snitt",
+      "kapittel": "Hva skjer med brødet?",
+      "visual": { "type": "SakramenteneBrodet", "props": { "modus": "snitt" } },
+      "replikker": [
+        { "si": "Det vanskeligste spørsmålet er hva som skjer i sakramentene. Ta nattverden." },
+        { "si": "Den katolske kirken lærer at brødet forandres når presten velsigner det. På innsiden blir det Jesu kropp." },
+        { "si": "Kirken kaller dette transsubstansiasjon. Det betyr at det brødet egentlig er, blir noe annet." },
+        { "si": "Men utenpå er alt som før: samme utseende, samme lukt, samme smak." }
+      ]
+    },
+    {
+      "id": "fire",
+      "visual": { "type": "SakramenteneBrodet", "props": { "modus": "fire" } },
+      "replikker": [
+        { "si": "Martin Luther mente noe annet. Han sa nei til at brødet blir forvandlet." },
+        { "si": "Ifølge Luther er brødet fortsatt brød. Men Jesu kropp og blod er virkelig til stede i brødet og vinen. Det kalles realpresens." },
+        { "si": "Kirkelederen Ulrich Zwingli så det annerledes. Ifølge ham blir ingenting i brødet gjort om. Nattverden er mest et måltid til minne om Jesu død." },
+        { "si": "Jean Calvin, en annen kirkeleder, gikk en mellomvei. Han mente at Jesu kropp er i himmelen. Men Jesus er til stede i ånden når menigheten spiser sammen." },
+        { "si": "Alle fire leser de samme ordene: Dette er min kropp. Likevel får de helt ulike svar." }
+      ]
+    },
+    {
+      "id": "skille",
+      "visual": { "type": "SakramenteneTavle", "props": { "modus": "skille" } },
+      "replikker": [
+        { "si": "Uenigheten går dypere enn selve brødet." },
+        { "si": "Den katolske, den ortodokse, den anglikanske og den lutherske kirken lærer at et sakrament alltid virker." },
+        { "si": "Det gjelder så lenge mennesket ikke stenger for det, ved å la være å tro eller ikke angre på det gale det har gjort." },
+        { "si": "Den reformerte kirken lærer noe annet. Der er sakramentene tegn, handlinger der mennesker viser fram troen sin." },
+        { "si": "Er sakramentet noe Gud gjør med mennesket? Eller noe mennesket gjør for å vise hva det tror? Der går selve skillelinjen." }
+      ]
+    },
+    {
+      "id": "dap",
+      "kapittel": "Dåpen: døren inn",
+      "lyd": "rom",
+      "visual": { "type": "SakramenteneKirke", "props": { "modus": "dap" } },
+      "replikker": [
+        { "si": "Så til dåpen. Den som døpes, blir dyppet ned i vann, eller får vann helt over hodet." },
+        { "si": "Dåpen markerer at man blir en del av den kristne kirken." },
+        { "si": "I de fleste kristne trossamfunn regnes den som det første og viktigste sakramentet. Den katolske kirken kaller dåpen døren inn til de andre sakramentene." },
+        { "si": "I Norge betyr dåpen at du blir meldt inn i et trossamfunn, for eksempel Den norske kirke." }
+      ]
+    },
+    {
+      "id": "dap-tid",
+      "lyd": "stille",
+      "visual": { "type": "SakramenteneTavle", "props": { "modus": "tid" } },
+      "replikker": [
+        { "si": "Kristne mener at Jesus selv startet dåpen. I Matteusevangeliet ber han disiplene, vennene og elevene sine, døpe folk av alle folkeslag." },
+        { "si": "Senest fra 500-tallet ble det vanlig å døpe små barn." },
+        { "si": "På 1500-tallet begynte de som ville forandre kirken mest, å døpe voksne i stedet. Dåpen skulle vise at du selv hadde bestemt deg for å tro." },
+        { "si": "Den som var døpt som barn, måtte døpes på nytt." },
+        { "si": "I dag er barnedåp likevel vanligst. Den norske kirke begrunner det med at troen og tilgivelsen som dåpen er et tegn på, er en gave, ikke noe mennesker kan gjøre seg fortjent til." },
+        { "si": "Baptister og pinsevenner døper bare den som selv sier at han tror, og gjerne ved å dyppe hele personen under vann." }
+      ]
+    },
+    {
+      "id": "nattverd",
+      "kapittel": "Nattverden",
+      "lyd": "rom",
+      "visual": { "type": "SakramenteneKirke", "props": { "modus": "nattverd" } },
+      "replikker": [
+        { "si": "Nattverden er et måltid som gjentas i kirken, en viktig del av gudstjenesten." },
+        { "si": "De som går til nattverd, spiser et lite stykke alterbrød, kalt oblat, og drikker litt vin fra en kalk, altså et beger. Brødet og vinen kalles elementene." },
+        { "si": "Det nye testamentet forteller at Jesus ba vennene sine spise brød og drikke vin kvelden før han ble korsfestet, så syndene deres skulle bli tilgitt." },
+        { "si": "Kvelden kalles skjærtorsdag. Kristne tror at de som er med på måltidet, får styrke og tilgivelse fra Jesus." },
+        { "si": "I en del kirker må du være døpt for å gå til nattverd. Og i Norge brukes av og til rød saft i stedet for vin." }
+      ]
+    },
+    {
+      "id": "navn",
+      "lyd": "stille",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Måltidet har mange navn",
+          "punkter": [
+            { "ikon": "avtale", "tittel": "Brødsbrytelse", "tekst": "i Det nye testamentet", "fraBeat": 1 },
+            { "ikon": "kirke", "tittel": "Herrens måltid", "tekst": "også i Det nye testamentet", "fraBeat": 1 },
+            { "ikon": "snakk", "tittel": "Eukaristi", "tekst": "betyr takksigelse", "fraBeat": 2 },
+            { "ikon": "haer", "tittel": "Kommunion", "tekst": "betyr fellesskap", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Måltidet har mange navn." },
+        { "si": "I Det nye testamentet kalles det blant annet brødsbrytelse og Herrens måltid." },
+        { "si": "I kirken brukes også ordet eukaristi. Det betyr takksigelse, altså å takke." },
+        { "si": "Og kommunion, som betyr fellesskap." }
+      ]
+    },
+    {
+      "id": "offer",
+      "kapittel": "Offer eller gave?",
+      "visual": { "type": "SakramenteneBrodet", "props": { "modus": "offer" } },
+      "replikker": [
+        { "si": "Tidlig begynte kristne å se nattverden som en måte å vise fram igjen det Jesus ofret da han ble korsfestet." },
+        { "si": "Dette kalles messeoffer. Tanken ble stadig viktigere gjennom middelalderen." },
+        { "si": "Så kom reformasjonen på 1500-tallet, da kirken ble delt i flere retninger. Da ble tanken om messeoffer kritisert." },
+        { "si": "Luther, Zwingli og Calvin mente at nattverden er en gave fra Gud. Alle kristne skulle være med, spise brødet og drikke vinen." }
+      ]
+    },
+    {
+      "id": "norge",
+      "kapittel": "I Norge i dag",
+      "visual": { "type": "SakramenteneTavle", "props": { "modus": "alder" } },
+      "replikker": [
+        { "si": "I Den norske kirke er nattverden en fast del av hovedgudstjenesten. Og bordet er åpent for alle, uansett alder." },
+        { "si": "Slik har det ikke alltid vært. Tidligere måtte du være konfirmert for å være med." },
+        { "si": "Fra 1969 fikk de som hadde fylt 12 år, være med, hvis visse krav var oppfylt." },
+        { "si": "Fra 1993 kunne alle døpte barn være med, sammen med voksne." }
+      ]
+    },
+    {
+      "id": "doping",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Barn født i 2019: hvor mange ble døpt?", "restEtikett": "nyfødte", "visTall": false },
+            { "fraBeat": 1, "total": 100, "farget": 51, "farge": "#1d4ed8", "restFarge": "#cbd5e1", "tittel": "51 prosent døpt i Den norske kirke", "fargeEtikett": "døpt i Den norske kirke", "restEtikett": "ikke døpt der", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Lenge var det svært vanlig å døpe barn i Norge. De siste årene har tallet sunket." },
+        { "si": "Av alle barn som ble født i 2019, ble 51 prosent døpt i Den norske kirke. Det er omtrent hvert andre barn." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva betyr det?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Samme ord. Samme brød.", "fraBeat": 0 },
+            { "tekst": "Helt ulike svar på hva som skjer.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Noe Gud gjør med mennesket?", "fraBeat": 1 },
+            { "tekst": "Eller noe mennesket gjør for å vise troen?", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Den norske kirke: Guds ord, dåpen og nattverden er nådemidler,", "fraBeat": 2 },
+            { "tekst": "noe Gud gir gaven sin gjennom.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "De fire synene leser de samme ordene og ser det samme brødet. Likevel svarer de helt ulikt." },
+        { "si": "Det store spørsmålet er: Er et sakrament noe Gud gjør med mennesket, eller noe mennesket gjør for å vise hva det tror?" },
+        { "si": "Den norske kirke kaller dåpen og nattverden nådemidler, sammen med Guds ord. Det er gjennom dem Gud gir gaven sin." }
+      ]
+    }
+  ]
+}
