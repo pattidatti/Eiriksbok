@@ -48,13 +48,13 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: 'September 1978: Svart fredag', rod: true },
         { tekst: 'Enda mer raseri', rod: true },
         { tekst: 'Soldatene nekter' },
-        { tekst: 'Januar 1979: hæren tar ikke side' },
+        { tekst: 'Hæren svikter sjahen' },
         { tekst: '16. januar 1979: sjahen drar' },
     ],
     faqih: [
         { tekst: 'Velayet-e faqih: de lærdes styre' },
         { tekst: 'En lærd religiøs leder' },
-        { tekst: 'Over alle andre' },
+        { tekst: 'Over president, parlament og hær' },
         { tekst: 'Ikke et demokrati', rod: true },
         { tekst: 'Frihet?', rod: true },
     ],
@@ -79,20 +79,7 @@ export function IranMakt({ beat, props }: VisualProps<{ modus?: Modus }>) {
                     <Bygning modus={modus} beat={beat} />
                 )}
             </svg>
-            <AnimatePresence mode="wait">
-                <motion.div
-                    key={`${modus}-${beat}`}
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className={`absolute top-[4%] left-1/2 -translate-x-1/2 px-5 py-2 rounded-2xl shadow-xl font-display font-bold text-2xl md:text-4xl whitespace-nowrap ${
-                        brikke.rod ? 'bg-red-700 text-white' : 'bg-white/95 text-slate-900'
-                    }`}
-                >
-                    {brikke.tekst}
-                </motion.div>
-            </AnimatePresence>
+            {/* Sitatet legges før brikken, så brikken står over det mørke overlegget. */}
             <AnimatePresence>
                 {modus === 'faqih' && beat >= 4 && (
                     <motion.div
@@ -115,6 +102,20 @@ export function IranMakt({ beat, props }: VisualProps<{ modus?: Modus }>) {
                         </div>
                     </motion.div>
                 )}
+            </AnimatePresence>
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={`${modus}-${beat}`}
+                    initial={{ opacity: 0, y: -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className={`absolute top-[4%] left-1/2 -translate-x-1/2 px-5 py-2 rounded-2xl shadow-xl font-display font-bold text-2xl md:text-4xl whitespace-nowrap ${
+                        brikke.rod ? 'bg-red-700 text-white' : 'bg-white/95 text-slate-900'
+                    }`}
+                >
+                    {brikke.tekst}
+                </motion.div>
             </AnimatePresence>
         </div>
     );
@@ -226,9 +227,6 @@ function Bygning({ modus, beat }: { modus: 'sjah' | 'fall'; beat: number }) {
             {sjah && beat >= 3 && <Oljepenger vis={beat >= 3} />}
             {sjah && beat >= 4 && <Gap />}
 
-            {!sjah && beat === 0 && (
-                <Merknad x={1420} y={300} linjer={['Oljen:', 'streik', 'Basarene:', 'stengt']} />
-            )}
             {!sjah && beat === 2 && <Merknad x={1420} y={470} linjer={['Sønner', 'og brødre']} />}
         </g>
     );
@@ -262,6 +260,8 @@ function personFarge(modus: 'sjah' | 'fall', beat: number, i: number) {
 
 function Søyle({ navn, x, tilstand }: { navn: string; x: number; tilstand: SøyleTilstand }) {
     const midt = (SØYLE_TOPP + SØYLE_BUNN) / 2;
+    // Navnet står litt under midten, så taket som vipper i «fall» ikke dekker det.
+    const tekstY = midt + 28;
     return (
         <motion.g
             initial={false}
@@ -290,16 +290,16 @@ function Søyle({ navn, x, tilstand }: { navn: string; x: number; tilstand: Søy
             )}
             <text
                 x={x}
-                y={midt}
+                y={tekstY}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fontSize={40}
+                fontSize={36}
                 fontWeight={900}
                 fill="#292524"
                 stroke="#f5f5f4"
                 strokeWidth={8}
                 paintOrder="stroke"
-                transform={`rotate(-90 ${x} ${midt})`}
+                transform={`rotate(-90 ${x} ${tekstY})`}
             >
                 {navn}
             </text>
