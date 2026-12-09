@@ -5,13 +5,13 @@
     "bilde": "/images/midtoesten/iran-revolusjonen-hero.webp",
     "utenforArtikkel": [],
     "vurdering": {
-        "dato": "2026-10-27",
-        "viser": 3,
+        "dato": "2026-12-09",
+        "viser": 4,
         "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
         "tro": 4,
-        "sum": 19
+        "sum": 20
     },
     "scener": [
         {
@@ -125,7 +125,7 @@
             },
             "replikker": [
                 {
-                    "si": "Sjahens mest kjente kritiker var ayatollah Ruhollah Khomeini. En ayatollah er en av de fremste religiøse lederne. Khomeini var den mektigste av dem i Iran."
+                    "si": "Den mektigste religiøse lederen i Iran var ayatollah Ruhollah Khomeini. En ayatollah er en av de fremste religiøse lederne."
                 },
                 {
                     "si": "Han hadde kritisert sjahen åpent siden 1960-tallet. Nå levde han i eksil, altså utenfor hjemlandet sitt."
@@ -134,7 +134,7 @@
                     "si": "Først bodde han i nabolandet Irak. Senere flyttet han til en liten by utenfor Paris, i Frankrike."
                 },
                 {
-                    "si": "Sjahen trodde Khomeini var ufarlig så lenge han var langt borte. Det skulle vise seg å være en stor feil."
+                    "si": "Sjahen trodde Khomeini var ufarlig så lenge han var ute av landet. Det skulle vise seg å være en stor feil."
                 }
             ]
         },
@@ -209,7 +209,7 @@
                     "si": "Men til slutt nektet hæren å fortsette. Soldater er også sønner og brødre. Mange nektet å skyte på sitt eget folk."
                 },
                 {
-                    "si": "I januar 1979 sa hæren at den ikke lenger tok side. Da var det over."
+                    "si": "Til slutt ville ikke hæren lenger forsvare sjahen. Da var det over."
                 },
                 {
                     "si": "Sjahen forlot Iran den 16. januar 1979. Han kom aldri tilbake."
@@ -281,7 +281,7 @@
             },
             "replikker": [
                 {
-                    "si": "I november 1979 stormet iranske studenter den amerikanske ambassaden i Teheran."
+                    "si": "I november 1979 stormet en gruppe iranske studenter den amerikanske ambassaden i Teheran."
                 },
                 {
                     "si": "De tok 52 diplomater og ansatte som gisler. Et gissel er en fange som brukes for å presse fram et krav."
@@ -294,52 +294,7 @@
         {
             "id": "carter",
             "visual": {
-                "type": "Prikkfelt",
-                "props": {
-                    "figur": "person",
-                    "steg": [
-                        {
-                            "fraBeat": 0,
-                            "total": 52,
-                            "farget": 52,
-                            "farge": "#64748b",
-                            "tittel": "444 dager som fanger",
-                            "fargeEtikett": "gisler"
-                        },
-                        {
-                            "fraBeat": 1,
-                            "total": 52,
-                            "farget": 52,
-                            "farge": "#334155",
-                            "tittel": "Presidenten får dem ikke fri",
-                            "fargeEtikett": "fortsatt fanget"
-                        },
-                        {
-                            "fraBeat": 2,
-                            "total": 52,
-                            "farget": 52,
-                            "farge": "#b45309",
-                            "tittel": "Redningen mislykkes i ørkenen",
-                            "fargeEtikett": "fortsatt fanget"
-                        },
-                        {
-                            "fraBeat": 3,
-                            "total": 52,
-                            "farget": 52,
-                            "farge": "#0d9488",
-                            "tittel": "Fri i januar 1981",
-                            "fargeEtikett": "løslatt"
-                        },
-                        {
-                            "fraBeat": 4,
-                            "total": 52,
-                            "farget": 52,
-                            "farge": "#0d9488",
-                            "tittel": "Men forholdet var knust",
-                            "fargeEtikett": "løslatt"
-                        }
-                    ]
-                }
+                "type": "IranGisler"
             },
             "replikker": [
                 {

@@ -124,7 +124,7 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: 'Ayatollah Khomeini' },
         { tekst: 'Eksil: utenfor hjemlandet' },
         { tekst: 'Først Irak, så Frankrike' },
-        { tekst: 'Ufarlig så langt unna?' },
+        { tekst: 'Ufarlig utenfor landet?' },
     ],
     opprør: [
         { tekst: '1978: uroen starter' },
@@ -803,7 +803,7 @@ function Basar({ pos, forsinkelse }: { pos: [number, number]; forsinkelse: numbe
     );
 }
 
-/** Stiplet linje mellom Paris og Teheran med teksten «Langt borte». */
+/** Stiplet linje mellom Paris og Teheran med teksten «Utenfor landet». */
 function Avstand({ fra, til }: { fra: [number, number]; til: [number, number] }) {
     const mx = (fra[0] + til[0]) / 2;
     const my = (fra[1] + til[1]) / 2;
@@ -821,7 +821,7 @@ function Avstand({ fra, til }: { fra: [number, number]; til: [number, number] })
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 1.2 }}
             />
-            <Etikett pos={[mx, my]} tekst="Langt borte" farge="#334155" dy={-40} forsinkelse={1} />
+            <Etikett pos={[mx, my]} tekst="Utenfor landet" farge="#334155" dy={-40} forsinkelse={1} />
         </g>
     );
 }

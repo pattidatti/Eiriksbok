@@ -4,7 +4,7 @@ import type { VisualProps } from '../../types';
 /**
  * Splittelsen i islam: sunni på den ene siden, sjia på den andre. En sprekk deler bildet.
  * Irak og Saudi-Arabia havner på sunni-siden, Iran på sjia-siden, og til slutt lyser
- * konfliktene i dag opp langs sprekken: Jemen, Syria og Libanon.
+ * konfliktene i dag opp langs selve sprekken: Jemen, Syria og Libanon, uten å plassere dem på en side.
  */
 
 const B = 1600;
@@ -166,9 +166,9 @@ export function IranSplittelse({ beat }: VisualProps) {
                 >
                     største sjia-land i verden
                 </motion.text>
-                <Brann x={800} y={690} navn="Jemen" vis={strid} forsinkelse={0.3} />
-                <Brann x={500} y={790} navn="Syria" vis={strid} forsinkelse={0.7} />
-                <Brann x={1100} y={790} navn="Libanon" vis={strid} forsinkelse={1.1} />
+                <Brann x={800} y={625} navn="Jemen" vis={strid} forsinkelse={0.3} />
+                <Brann x={800} y={715} navn="Syria" vis={strid} forsinkelse={0.7} />
+                <Brann x={800} y={805} navn="Libanon" vis={strid} forsinkelse={1.1} />
             </svg>
             <AnimatePresence mode="wait">
                 <motion.div
