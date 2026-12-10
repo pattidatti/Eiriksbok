@@ -1,0 +1,186 @@
+{
+    "id": "hume",
+    "tittel": "Hume: Hva kan vi egentlig vite?",
+    "kilde": "/krle/filosofi/hume",
+    "bilde": "/images/filosofi/hume_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-10", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "paris",
+            "lyd": "rom",
+            "kapittel": "Den blide skeptikeren",
+            "visual": { "type": "HumeKart", "props": { "modus": "paris" } },
+            "replikker": [
+                { "si": "Det er 1763. En filosof kommer til Paris, og byens forfattere og tenkere hyller ham." },
+                { "si": "Han har lenge drømt om dette. Han heter David Hume, og han levde fra 1711 til 1776." },
+                { "si": "Hume var kanskje historiens blideste skeptiker. En skeptiker er en som tviler på det andre tar for gitt." },
+                { "si": "Når de mørke tankene ble for tunge, spiste han middag, spilte backgammon og koste seg med vennene sine." },
+                { "si": "Da virket all grublingen kald og latterlig, skrev han selv." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "HUME",
+                    "undertittel": "Hva kan vi egentlig vite?",
+                    "sporsmal": { "tekst": "Vet vi noe sikkert om verden?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Men samtidig skapte Hume stor uro i filosofien." },
+                { "si": "Han bygde på filosofen Lockes empirisme. Empirisme betyr at all kunnskap starter i det vi sanser." },
+                { "si": "Hume dro den tanken helt til enden. Og der ventet en skremmende konklusjon: Vi vet egentlig ingenting sikkert om verden utenfor oss selv." }
+            ]
+        },
+        {
+            "id": "kulene",
+            "lyd": "rom",
+            "kapittel": "Biljardkulene",
+            "visual": { "type": "HumeBiljard", "props": { "modus": "stot" } },
+            "replikker": [
+                { "si": "Tenk deg et biljardbord. En hvit kule triller bortover mot en rød kule." },
+                { "si": "Pang. Kulene treffer hverandre, og den røde kula begynner å rulle." },
+                { "si": "Du vil si: Den hvite kula er årsaken til at den røde beveget seg." },
+                { "si": "Men Hume stopper deg der. Hva så du egentlig?" }
+            ]
+        },
+        {
+            "id": "sa",
+            "visual": { "type": "HumeBiljard", "props": { "modus": "sa" } },
+            "replikker": [
+                { "si": "Du så den hvite kula bevege seg." },
+                { "si": "Du så at kulene berørte hverandre." },
+                { "si": "Du så den røde kula bevege seg." },
+                { "si": "Men du så aldri selve årsaken. Ingen usynlig kraft hoppet fra den hvite til den røde kula. Du så bare at én ting skjedde etter en annen." }
+            ]
+        },
+        {
+            "id": "vane",
+            "visual": { "type": "HumeBiljard", "props": { "modus": "vane" } },
+            "replikker": [
+                { "si": "Likevel er vi helt sikre på at det ene fører til det andre. Hvorfor?" },
+                { "si": "Humes svar er overraskende enkelt: Det er bare en vane." },
+                { "si": "Vi har sett det skje tusen ganger før. Derfor venter vi at det skal skje igjen." },
+                { "si": "Men den forventningen oppstår inne i oss. Den er ikke en lov ute i verden." },
+                { "si": "Hver gang to kuler støter sammen, er det en helt egen hendelse, mente Hume. Ingen tråd binder den til gangen før." }
+            ]
+        },
+        {
+            "id": "sola",
+            "lyd": "vind",
+            "kapittel": "Står sola opp i morgen?",
+            "visual": { "type": "HumeSol", "props": { "modus": "regel" } },
+            "replikker": [
+                { "si": "Det samme gjelder sola. Den har stått opp hver eneste morgen så langt." },
+                { "si": "Så vi lager en regel: Sola står alltid opp." },
+                { "si": "Å gå fra mange enkelttilfeller til en regel som gjelder alltid, kalles induksjon. Hele vitenskapen vår bygger på det." },
+                { "si": "Men kan vi bevise at sola står opp i morgen? Nei, sier Hume." }
+            ]
+        },
+        {
+            "id": "sirkel",
+            "lyd": "stille",
+            "visual": { "type": "HumeSol", "props": { "modus": "sirkel" } },
+            "replikker": [
+                { "si": "At sola har stått opp til nå, beviser ingenting om framtiden. Det gjør det bare hvis vi først antar at framtiden vil ligne fortiden." },
+                { "si": "Men hvordan vet vi at framtiden ligner fortiden? Bare fordi det har vært slik før." },
+                { "si": "Vi bruker altså regelen for å bevise regelen. Det går i sirkel. Dette kalles induksjonsproblemet." },
+                { "si": "Derfor er det vanen, ikke fornuften, som får oss til å regne med morgendagen. Hume kalte vanen den store veiviseren i menneskelivet." }
+            ]
+        },
+        {
+            "id": "inntrykk",
+            "kapittel": "Inntrykk og idéer",
+            "visual": { "type": "HumeSinnet", "props": { "modus": "inntrykk" } },
+            "replikker": [
+                { "si": "Som Locke mente Hume at all kunnskap starter i sansene. Han delte det vi har i hodet i to deler." },
+                { "si": "Inntrykk er det sterke og levende vi opplever akkurat nå. Fargen rød, smerten av et stikk, gleden over et måltid." },
+                { "si": "Idéer er de bleke kopiene vi har i minnet når vi tenker på inntrykkene etterpå." },
+                { "si": "Du kan ikke ha en idé uten å ha hatt inntrykket først. En blind mann kan derfor ikke ha en idé om fargen rød." },
+                { "si": "Det betyr også at ord som Gud, sjel og selv blir tomme, hvis vi ikke kan peke på hvilket inntrykk de kommer fra." }
+            ]
+        },
+        {
+            "id": "selvet",
+            "visual": { "type": "HumeSinnet", "props": { "modus": "selvet" } },
+            "replikker": [
+                { "si": "Hume kikket inn i seg selv for å finne sitt eget jeg." },
+                { "si": "Han fant bare en strøm av inntrykk som skiftet hele tiden. Kulde, varme, sult, glede." },
+                { "si": "Han fant aldri noe fast jeg bak dem." },
+                { "si": "Selvet er ikke en kjerne, mente han. Det er en bunt av inntrykk som henger sammen." }
+            ]
+        },
+        {
+            "id": "descartes",
+            "visual": { "type": "HumeSinnet", "props": { "modus": "tosider" } },
+            "replikker": [
+                { "si": "Sammenlign med filosofen Descartes. Han var rasjonalist og stolte mest på tenkningen. Hume var empirist." },
+                { "si": "Om årsak og virkning: Descartes mente det ene må føre til det andre, like sikkert som i logikk. Hume så en vane i hodet vårt." },
+                { "si": "Om jeget: For Descartes var det en tenkende ting. For Hume en bunt av skiftende inntrykk." },
+                { "si": "Om Gud: Descartes mente Gud kan bevises med logikk. Hume mente vi ikke kan erfare Gud, og derfor ikke kan vite." }
+            ]
+        },
+        {
+            "id": "fornuft",
+            "kapittel": "Fornuft og følelser",
+            "visual": { "type": "HumeErBor", "props": { "modus": "fornuft" } },
+            "replikker": [
+                { "si": "De fleste filosofer før Hume mente at fornuften skulle bestemme over følelsene. Hume snudde det helt opp ned." },
+                { "si": "Fornuften kan fortelle oss hvordan vi skal bygge et hus." },
+                { "si": "Men den kan aldri fortelle oss hvorfor vi bør gjøre det ene eller det andre. Det kan bare følelsene, det Hume kalte lidenskapene, altså de sterke følelsene våre." },
+                { "si": "Han skrev: Fornuften er, og bør bare være, lidenskapenes slave." },
+                { "si": "Moral er altså ikke logikk, men følelser, mente Hume. Vi kaller en handling god fordi den vekker sympati eller behag i oss, ikke fordi den oppfyller en matematisk formel." }
+            ]
+        },
+        {
+            "id": "giljotin",
+            "kapittel": "Humes giljotin",
+            "visual": { "type": "HumeErBor", "props": { "modus": "giljotin" } },
+            "replikker": [
+                { "si": "Hume fant også en feil som mange gjør når de skriver om moral, altså om hva som er rett og galt." },
+                { "si": "De starter med hvordan verden er. For eksempel: Mennesker spiser kjøtt fra naturens side." },
+                { "si": "Så glir de umerkelig over til hvordan verden bør være: Derfor er det riktig å spise kjøtt." },
+                { "si": "Men et bør sier noe helt nytt, mente Hume. Du kan ikke uten videre hente et bør ut av et er." },
+                { "si": "Dette kalles Humes giljotin. En giljotin er en maskin med en tung kniv som faller ned. Den kutter hodet av mange dårlige argumenter." }
+            ]
+        },
+        {
+            "id": "kant",
+            "lyd": "stille",
+            "kapittel": "Arven",
+            "visual": { "type": "HumeTidslinje", "props": {} },
+            "replikker": [
+                { "si": "Se på tidslinja. Boka om menneskets natur kom i 1739. I 1748 kom boka om menneskets forstand." },
+                { "si": "På begynnelsen av 1770-tallet leste den tyske filosofen Immanuel Kant det Hume hadde skrevet. Han ble rystet." },
+                { "si": "Hume hadde vist at vi aldri kan få sikker viten om at én ting nødvendigvis fører til en annen. Verken gjennom sansene eller ved å tenke." },
+                { "si": "I 1783 så Kant tilbake. Han skrev at Hume hadde vekket ham fra hans dogmatiske slummer, en slags søvn der han tok ting for gitt." },
+                { "si": "For å redde vitenskapen måtte Kant finne på noe helt nytt." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Hume: Vi ser aldri selve årsaken.", "fraBeat": 0 },
+                        { "tekst": "Vi ser bare at én ting kommer etter en annen.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Hume: Vanen, ikke fornuften,", "fraBeat": 1 },
+                        { "tekst": "får oss til å regne med morgendagen.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Et er gir ikke uten videre et bør.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Hume pekte på at vi aldri ser selve årsaken. Vi ser bare at én ting kommer etter en annen." },
+                { "si": "Det er vanen, ikke fornuften, som får oss til å regne med at sola står opp i morgen, mente han." },
+                { "si": "Og når noen sier at noe er slik og derfor bør være slik, kan du gjøre som Hume. Spør hvordan de kom fra er til bør." }
+            ]
+        }
+    ]
+}
