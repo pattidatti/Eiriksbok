@@ -1,0 +1,214 @@
+{
+  "id": "paulus-og-misjonen",
+  "tittel": "Paulus: Avgjørelsen som åpnet døren",
+  "kilde": "/krle/religion/kristendom/paulus-og-misjonen",
+  "bilde": "/images/kristendom/paulus-og-misjonen-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-10", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+  "scener": [
+    {
+      "id": "veien",
+      "lyd": "vind",
+      "kapittel": "Veien til Damaskus",
+      "visual": { "type": "PaulusVeien", "props": { "modus": "veien" } },
+      "replikker": [
+        { "si": "Det er rundt år 35. En jødisk mann er på vei mot byen Damaskus." },
+        { "si": "Han heter Saul. Han leter etter folk som tror på Jesus, for å få dem stoppet." },
+        { "si": "Underveis opplever han at Jesus viser seg for ham." },
+        { "si": "Det snur hele livet og tenkningen hans rundt." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "PAULUS",
+          "undertittel": "Avgjørelsen som åpnet døren",
+          "bilde": "/images/kristendom/paulus-og-misjonen-hero.webp",
+          "sporsmal": { "tekst": "Kan alle høre til?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Mannen er i dag kjent under det andre navnet sitt: Paulus." },
+        { "si": "Han var én av mange misjonærer, folk som reiste ut for å fortelle om troen. Men i ettertid ble han den aller viktigste." },
+        { "si": "I denne filmen skal vi se hvordan et møte i Jerusalem avgjorde hvordan jøder og ikke-jøder kunne leve side om side." }
+      ]
+    },
+    {
+      "id": "navn",
+      "visual": { "type": "PaulusTavle", "props": { "modus": "navn" } },
+      "replikker": [
+        { "si": "To ting blir ofte fortalt feil om Paulus. Det første er at han byttet navn den dagen." },
+        { "si": "Det gjorde han ikke. Han hadde to navn: Saul, et jødisk navn, og Paulus, et gresk-romersk navn." },
+        { "si": "I brevene sine bruker han selv navnet Paulus." },
+        { "si": "Det andre er at han sluttet å være jøde og ble kristen. Men troen på Jesus hørte den gangen hjemme inne i jødedommen." },
+        { "si": "Paulus så fortsatt på seg selv som jøde. Og han var stolt av det." }
+      ]
+    },
+    {
+      "id": "oppvekst",
+      "kapittel": "Hvem var han?",
+      "visual": { "type": "PaulusKart", "props": { "modus": "oppvekst" } },
+      "replikker": [
+        { "si": "Paulus ble født rundt år 1, eller litt senere, og vokste opp i byen Tarsos." },
+        { "si": "Tarsos ligger på sørkysten av det som i dag er Tyrkia." },
+        { "si": "Han lærte mye om jødisk tro, kanskje hos den kjente rabbineren Gamaliel i Jerusalem. En rabbiner er en jødisk lærer." },
+        { "si": "Han gikk også på gresk-romersk skole og lærte talekunst, altså å holde taler. Han var trolig romersk borger, med visse rettigheter." },
+        { "si": "Han ble farisé, med i en jødisk retning som la stor vekt på loven. Og han var med på å forfølge de første som trodde på Jesus." }
+      ]
+    },
+    {
+      "id": "handverk",
+      "visual": { "type": "PaulusTavle", "props": { "modus": "handverk" } },
+      "replikker": [
+        { "si": "Som voksen levde Paulus av å være håndverker." },
+        { "si": "Han lagde telt og saler til ridedyr, eller han vevde." },
+        { "si": "Håndverkere reiste dit arbeidet fantes. Slik fikk Paulus et stort nettverk av folk." },
+        { "si": "Det nettverket brukte han til å bygge opp menigheter, altså grupper av troende som møttes. Særlig i byer." }
+      ]
+    },
+    {
+      "id": "problem",
+      "lyd": "rom",
+      "kapittel": "Problemet",
+      "visual": { "type": "PaulusVeien", "props": { "modus": "problem" } },
+      "replikker": [
+        { "si": "Men nå oppsto et problem ingen hadde regnet med." },
+        { "si": "I de samme menighetene satt både jøder og ikke-jøder som trodde på Jesus." },
+        { "si": "Skulle ikke-jødene også holde Moseloven? Det er de fem første bøkene i Bibelen." },
+        { "si": "Ifølge loven skulle menn omskjæres, altså få fjernet forhuden." },
+        { "si": "Eller skulle jødene heller slutte med loven? Dette ble hovedsaken på møtet i Jerusalem." }
+      ]
+    },
+    {
+      "id": "svar",
+      "visual": { "type": "PaulusVeien", "props": { "modus": "svar" } },
+      "replikker": [
+        { "si": "Tenk deg døra inn til menigheten. Det fantes tre svar." },
+        { "si": "Svar én: Ikke-jødene må følge Moseloven. Da går bare de som allerede lever etter loven, inn." },
+        { "si": "Svar to: Jødene må slutte med loven. Da står døra vid åpen, men de som var med fra starten, snur." },
+        { "si": "Begge svarene ville tvunget den ene gruppen til å gi opp noe grunnleggende." },
+        { "si": "Svar tre: Begge deler, med hensyn til hverandre. Det var den løsningen Paulus gikk inn for." },
+        { "si": "De kristne skulle være frie, men vise hensyn og ikke støte hverandre bort. Da kunne begge gruppene gå inn." }
+      ]
+    },
+    {
+      "id": "mote",
+      "lyd": "stille",
+      "kapittel": "Møtet i Jerusalem",
+      "visual": { "type": "PaulusKart", "props": { "modus": "mote" } },
+      "replikker": [
+        { "si": "I år 48 var Paulus med på møtet i Jerusalem. Det kalles ofte apostelmøtet. En apostel er en utsending." },
+        { "si": "Der ble de enige om hvordan Jesus-troende jøder og ikke-jøder skulle forholde seg til hverandre." },
+        { "si": "De delte også opp arbeidet. Paulus skulle særlig ha ansvaret for arbeidet blant ikke-jødene. De andre skulle arbeide blant jødene." },
+        { "si": "Peter åpnet for at ikke-jøder kunne døpes. Jakob, broren til Jesus, ledet menigheten i Jerusalem. Ifølge Lukas støttet han Paulus." },
+        { "si": "Men møtet gjorde ikke slutt på uenigheten. Kort etter braket Paulus og Peter sammen i byen Antiokia." }
+      ]
+    },
+    {
+      "id": "kilder",
+      "visual": { "type": "PaulusTavle", "props": { "modus": "kilder" } },
+      "replikker": [
+        { "si": "Jakob holdt loven strengt. Det skapte gnisninger med arbeidet Paulus gjorde blant ikke-jøder." },
+        { "si": "De første kristne var altså ikke én samlet flokk. De kranglet, forhandlet og fant løsninger underveis." },
+        { "si": "Selv kildene er ikke helt enige. De to hovedkildene til livet hans er brevene hans og en bok som heter Apostlenes gjerninger." },
+        { "si": "Brevene gir de sikreste opplysningene. Apostlenes gjerninger ble skrevet noen tiår etter at Paulus døde, og er preget av det forfatteren ville fram til." },
+        { "si": "På noen punkter sier de ulike ting, blant annet om årstall." }
+      ]
+    },
+    {
+      "id": "reiser",
+      "kapittel": "Reisene og brevene",
+      "visual": { "type": "PaulusKart", "props": { "modus": "reiser" } },
+      "replikker": [
+        { "si": "Paulus reiste for å spre troen, i store deler av Lilleasia, altså vestlige deler av dagens Tyrkia, og i Hellas." },
+        { "si": "Årstallene er usikre. Men sikrest vet vi at han arbeidet i Korint i årene 50 til 52." },
+        { "si": "Så i Efesos fra 53 til 55. Og så i Korint igjen, i 55 og 56." },
+        { "si": "Alle brevene som sikkert er skrevet av ham, ble til i disse to byene." },
+        { "si": "Han hadde mange medarbeidere, både kvinner og menn. Flere av dem startet menigheter på egen hånd." }
+      ]
+    },
+    {
+      "id": "arbeidet",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Livet som misjonær",
+          "punkter": [
+            { "ikon": "penger", "tittel": "Tok ikke betalt", "tekst": "forsørget som regel seg selv", "fraBeat": 1 },
+            { "ikon": "las", "tittel": "Fengsel og tortur", "tekst": "og alvorlige ulykker", "fraBeat": 2 },
+            { "ikon": "skjold", "tittel": "Ble ikke stoppet", "tekst": "tross motstanden", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Hvordan var livet som reisende misjonær?" },
+        { "si": "Paulus forsørget som regel seg selv. Han tok ikke betalt for arbeidet." },
+        { "si": "Han møtte mye motstand, blant annet fengsel, tortur og alvorlige ulykker." },
+        { "si": "Men han ble ikke stoppet." }
+      ]
+    },
+    {
+      "id": "brev",
+      "visual": { "type": "PaulusTavle", "props": { "modus": "skrifter" } },
+      "replikker": [
+        { "si": "Når Paulus reiste videre, holdt han kontakten med menighetene gjennom brev." },
+        { "si": "Medarbeidere og andre reisende bar brevene fram, og sørget for at de ble lest høyt når de kristne samlet seg." },
+        { "si": "Det nye testamentet har 27 skrifter. Tretten av dem ser ut som brev fra Paulus." },
+        { "si": "Men bare sju av dem regner alle forskere med at han skrev selv." },
+        { "si": "Blant dem er Romerbrevet, Galaterbrevet og to brev til menigheten i Korint." },
+        { "si": "Brevene ble skrevet på 50- og 60-tallet, og de ble samlet tidlig." }
+      ]
+    },
+    {
+      "id": "slutten",
+      "kapittel": "Slutten",
+      "visual": { "type": "PaulusKart", "props": { "modus": "slutten" } },
+      "replikker": [
+        { "si": "Vi vet lite om de siste årene. Midt på 50-tallet planla Paulus å reise til Roma og Spania." },
+        { "si": "Men først dro han til Jerusalem med en pengegave til menigheten der." },
+        { "si": "Der ble han arrestert av romerne. Hvorfor, er uklart. Han satt fengslet i kystbyen Cæsarea i omtrent to år." },
+        { "si": "Så ble han sendt til Roma. Der ventet han i husarrest, som romersk borger, på at keiseren skulle behandle saken hans." },
+        { "si": "Han ble drept for troen sin en gang mellom år 60 og 64. Den katolske kirken regner med at det skjedde senere, rundt år 67." }
+      ]
+    },
+    {
+      "id": "arven",
+      "visual": { "type": "PaulusTid" },
+      "replikker": [
+        { "si": "Ved overgangen til 100-tallet var kristendommen blitt en egen religion, atskilt fra jødedommen." },
+        { "si": "Paulus er både gjort til helt og til skurk. Han er kritisert for synet sitt på kvinner." },
+        { "si": "Andre peker på at kvinner var apostler, altså utsendinger, og diakoner, altså medhjelpere, i menighetene hans." },
+        { "si": "Senere, under reformasjonen på 1500-tallet, delte kirken i Vest-Europa seg." },
+        { "si": "Da hentet begge sider argumentene sine fra brevene til Paulus om frelse, altså om hvordan et menneske blir reddet." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Det som ble igjen",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Fortsatt jøde.", "fraBeat": 0 },
+            { "tekst": "Særlig: arbeidet blant ikke-jøder.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Uenige, men i samme fellesskap.", "fraBeat": 1 },
+            { "tekst": "Ingen måtte bli den andre.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Spre troen. Starte menigheter.", "fraBeat": 2 },
+            { "tekst": "Svært viktig for den raske veksten.", "fraBeat": 2, "uthevet": true },
+            { "tekst": "Et annet svar i Jerusalem,", "fraBeat": 3 },
+            { "tekst": "og historien hadde sett annerledes ut.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Paulus sluttet aldri å være jøde. Likevel fikk han særlig ansvaret for arbeidet blant ikke-jødene." },
+        { "si": "Møtet i Jerusalem gjorde ikke slutt på uenigheten. Men to grupper kunne høre til i samme fellesskap, uten at den ene måtte bli den andre." },
+        { "si": "Å spre budskapet blant ikke-jøder og starte nye menigheter var svært viktig for at kirken vokste så raskt." },
+        { "si": "Hadde de valgt et av de to andre svarene, hadde historien sett annerledes ut." }
+      ]
+    }
+  ]
+}
