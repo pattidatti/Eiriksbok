@@ -1,5 +1,5 @@
 {
-  "buildId": 8030039216840,
+  "buildId": 113761332396599,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -4945,6 +4945,9 @@
     "ungdom-og-kriminalitet": [
       "content/samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet.json"
     ],
+    "klasse-i-norge": [
+      "content/samfunnskunnskap/samfunnet-og-deg/klasse-i-norge.json"
+    ],
     "roller": [
       "content/samfunnskunnskap/samfunnet-og-deg/roller.json"
     ],
@@ -6729,6 +6732,7 @@
     "samfunnskunnskap/rettsstaten/konfliktradet": "content/samfunnskunnskap/rettsstaten/konfliktradet.json",
     "samfunnskunnskap/rettsstaten/politiet": "content/samfunnskunnskap/rettsstaten/politiet.json",
     "samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet": "content/samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet.json",
+    "samfunnskunnskap/samfunnet-og-deg/klasse-i-norge": "content/samfunnskunnskap/samfunnet-og-deg/klasse-i-norge.json",
     "samfunnskunnskap/samfunnet-og-deg/roller": "content/samfunnskunnskap/samfunnet-og-deg/roller.json",
     "samfunnskunnskap/samfunnet-og-deg/sosial-kontroll": "content/samfunnskunnskap/samfunnet-og-deg/sosial-kontroll.json",
     "samfunnskunnskap/samfunnet-og-deg/sosialisering": "content/samfunnskunnskap/samfunnet-og-deg/sosialisering.json",

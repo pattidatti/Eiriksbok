@@ -3117,6 +3117,21 @@
               ],
               "createdDate": "2026-12-09T01:07:57.471Z",
               "lastUpdated": "2026-12-09T01:08:01.472Z"
+            },
+            {
+              "id": "klasse-i-norge",
+              "title": "Klasse i Norge: Finnes det fortsatt?",
+              "description": "Hva klasse er, Bourdieus tre typer kapital, og hvordan foreldrenes utdanning og formue skaper forskjeller i Norge i dag.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sosiologi",
+                "klasse",
+                "ulikhet",
+                "kapital",
+                "Bourdieu",
+                "utdanning"
+              ],
+              "createdDate": "2026-12-10T00:00:00Z"
             }
           ]
         },
