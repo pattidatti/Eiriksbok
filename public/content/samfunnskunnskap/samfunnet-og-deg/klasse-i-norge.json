@@ -1,0 +1,248 @@
+{
+  "id": "klasse-i-norge",
+  "title": "Klasse i Norge: Finnes det fortsatt?",
+  "layout": "rich",
+  "year": "I dag",
+  "category": "Sosiologi",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Klasse er en måte å dele folk inn i grupper etter inntekt, yrke, utdanning og eiendom.",
+    "Pierre Bourdieu mente at klasse handler om tre typer kapital: penger, kultur og kontakter.",
+    "I Norge gir foreldrenes utdanning større forskjeller i karakterer enn foreldrenes inntekt.",
+    "Norge har små inntektsforskjeller sammenlignet med de fleste land, men formuen har samlet seg mer i toppen."
+  ],
+  "externalUrl": "https://snl.no/klasse",
+  "factChecked": "2026-12-10",
+  "tags": [
+    "sosiologi",
+    "klasse",
+    "ulikhet",
+    "kapital",
+    "Bourdieu",
+    "utdanning"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Maja og Sander går i samme klasse. De har samme lærer, samme lekser og samme timeplan. Men når Maja kommer hjem, står bokhyllene fulle i stua, og mamma kan forklare likninger fordi hun har studert i mange år. Faren til Sander jobber skift og er sjelden hjemme om kvelden. Det finnes nesten ingen bøker i huset, og ingen hjemme har gått på universitetet. Begge er like smarte. Har de like muligheter?"
+    },
+    {
+      "type": "text",
+      "content": "Det er et av de store spørsmålene i sosiologien, faget som studerer hvordan mennesker lever sammen i grupper. For å svare på det bruker sosiologene et gammelt ord: klasse. I denne artikkelen skal du finne ut hva klasse betyr, hvorfor det handler om mer enn penger, og hvordan klasse viser seg i Norge i dag."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "To elever gjør lekser ved hvert sitt kjøkkenbord",
+      "caption": "Samme lekser, men ikke samme hjelp hjemme."
+    },
+    {
+      "type": "header",
+      "text": "Hva er klasse?"
+    },
+    {
+      "type": "text",
+      "content": "Store norske leksikon forklarer klasse som en måte å dele folk inn i grupper basert på blant annet inntekt, yrke, utdanning og eiendom (Kjølsrød mfl., 2025). Folk i samme klasse har omtrent like mye av disse tingene, og de har ofte like liv."
+    },
+    {
+      "type": "text",
+      "content": "Leksikonet sier også at ordet er omstridt, altså at forskerne er uenige om det. Mange samfunnsforskere snakker heller om sosial lagdeling. Da ser de for seg samfunnet som en kake med lag oppå hverandre, der noen lag har mer av godene enn andre (Kjølsrød mfl., 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Den mest kjente klassetenkeren er Karl Marx. Han mente at det viktigste skillet gikk mellom dem som eide fabrikkene og maskinene, og dem som måtte selge arbeidet sitt for å leve. Sosiologen Max Weber så det litt annerledes. For ham handlet klasse om hvilke sjanser du har til å skaffe deg goder, som god lønn, et trygt hjem og en god utdanning (Kjølsrød mfl., 2025). Du kan lese mer om Marx sine tanker i artikkelen om [Karl Marx](/krle/filosofi/marx)."
+    },
+    {
+      "type": "header",
+      "text": "Tre typer kapital"
+    },
+    {
+      "type": "text",
+      "content": "Den franske sosiologen Pierre Bourdieu (1930–2002) regnes som en av de viktigste samfunnsforskerne i Europa etter andre verdenskrig (Olsen mfl., 2025). Han mente at klasse handler om mer enn hvor mye penger du har. Han brukte ordet kapital. Til vanlig betyr kapital penger og eiendeler. Bourdieu brukte det om alle slags ressurser som gir deg en fordel i livet. Han delte dem inn i flere typer, og de tre viktigste er disse (Olsen mfl., 2025):"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Økonomisk kapital er penger, lønn, sparepenger, hus og andre ting du eier.",
+        "Kulturell kapital er kunnskap, språk og smak, for eksempel at du kan snakke om bøker og vet hvordan skolen fungerer. Den får du mye av hjemmefra.",
+        "Sosial kapital er nettverket ditt, altså folkene du og familien din kjenner og kan få hjelp av."
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Ifølge Bourdieu er en klasse en gruppe mennesker som har omtrent like mye av disse tre typene kapital (Kjølsrød mfl., 2025). To familier kan tjene like mye, men likevel høre til ulike klasser fordi den ene har mye utdanning og mange kontakter, og den andre ikke."
+    },
+    {
+      "type": "text",
+      "content": "Et viktig poeng hos Bourdieu er at kapital kan byttes om til andre typer (Olsen mfl., 2025). Kontakter kan for eksempel gi deg en jobb, og jobben gir penger. Statsviteren Tore Hansen skriver at Bourdieu mente sosial kapital kan gjøres om til kulturell eller økonomisk kapital (Hansen, 2022). Tenk på en onkel som skaffer deg sommerjobb i et firma der du lærer mye. Da har kontaktene hans blitt til både kunnskap og penger for deg."
+    },
+    {
+      "type": "header",
+      "text": "Prøv selv: Fordel kapitalen"
+    },
+    {
+      "type": "text",
+      "content": "Under får du to elever, Maja og Sander. Hver av dem har seks poeng som du kan fordele på penger, kultur og kontakter. Følg med på hvilke dører som åpner seg på veien mot utdanning. Klarer du de tre oppdragene?"
+    },
+    {
+      "type": "component",
+      "name": "Kapitalfordeler",
+      "props": {}
+    },
+    {
+      "type": "text",
+      "content": "Oppdragene viser det samme som Bourdieu så. Den som har mest penger, kommer ikke alltid best ut. Kunnskap og kontakter hjemmefra kan åpne like mange dører. Dette er selvsagt en forenkling. I virkeligheten henger de tre typene kapital tett sammen, og familier som har mye av én type, har ofte mye av de andre også."
+    },
+    {
+      "type": "header",
+      "text": "Skolen og hjemmet"
+    },
+    {
+      "type": "text",
+      "content": "Bourdieu forsket mye på skolen. Han fant at det ikke var familiens penger som forklarte best hvem som gjorde det bra. Det var heller språket og kulturen eleven hadde med seg hjemmefra. Skolen bekrefter verdiene som barn fra høyt utdannede hjem har lært hjemme, mens andre barn må lære en helt ny måte å tenke og snakke på (Olsen mfl., 2025). For Maja ligner skolen på hjemmet. For Sander er skolen nesten et nytt land."
+    },
+    {
+      "type": "text",
+      "content": "Stemmer dette i Norge i dag? Statistisk sentralbyrå (SSB) har sjekket det. SSB har sett på grunnskolepoengene, altså snittet av alle karakterene i 10. klasse ganget med ti. Elever med foreldre som bare har grunnskole, fikk i snitt 37 poeng. Elever med foreldre som har studert i mer enn fire år, fikk 47,6 poeng. Det er en forskjell på over ti poeng (Ekren & Arnesen, 2022)."
+    },
+    {
+      "type": "text",
+      "content": "Inntekten til foreldrene betyr også noe. Elever fra de 20 prosentene av familiene som tjener minst, fikk 39,4 poeng. Elever fra de 20 prosentene som tjener mest, fikk 46,8 poeng. Men SSB skriver at det er foreldrenes utdanning som gir de største forskjellene (Ekren & Arnesen, 2022). Det er akkurat det Bourdieu ville ventet. Kulturell kapital veier tungt."
+    },
+    {
+      "type": "text",
+      "content": "SSB viser også at kapitalen klumper seg sammen. Over 60 prosent av barna som har foreldre med bare grunnskole, bor i familier som er blant de 20 prosentene som tjener minst. Når både utdanning og inntekt er lav, blir forskjellen størst. Da var snittet 36,5 poeng, mot 48,6 poeng for barn med høyt utdannede foreldre som også tjener mest (Ekren & Arnesen, 2022)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Elev rekker opp hånda i et lyst klasserom",
+      "caption": "Noen elever har med seg språket skolen belønner hjemmefra."
+    },
+    {
+      "type": "header",
+      "text": "Små forskjeller, men de finnes"
+    },
+    {
+      "type": "text",
+      "content": "Sammenlignet med andre land har Norge små inntektsforskjeller. Når OECD, et samarbeid mellom en rekke land, målte ulikhet i 2017, var Norge nummer seks på lista over land med minst forskjeller (Epland & Tuv, 2019). SSB forklarer at det i Norge finnes få personer med svært lave inntekter og få med veldig høye inntekter. I et land som Sør-Afrika er det helt annerledes. Der er noen få veldig rike, og svært mange er veldig fattige (Epland & Tuv, 2019). Hvordan lønnsforskjellene i Norge ser ut, kan du lese mer om i artikkelen [Hvem tjener hva?](/samfunnskunnskap/arbeidsliv/lonn-og-ulikhet)."
+    },
+    {
+      "type": "text",
+      "content": "Men når vi ser på formue, altså alt folk eier, ser bildet annerledes ut. I 1995 eide de ti prosentene med størst formue 45 prosent av all privat formue i Norge. I 2016 eide de 58 prosent. Forskerne i SSB forklarer at aksjer og andre verdipapirer har samlet seg mer hos dem som har mest fra før (Aaberge & Stubhaug, 2018). Forskjellene i Norge er altså små sammenlignet med mange land, men de har økt."
+    },
+    {
+      "type": "text",
+      "content": "Store norske leksikon skriver at klasseteoriene har fått et oppsving fordi ulikheten øker i mange land (Kjølsrød mfl., 2025). Klasse er altså ikke bare et ord fra fabrikkenes tid. Vil du vite hvordan striden mellom arbeidere og eiere preget Norge for hundre år siden, kan du lese om [Norge i mellomkrigstiden](/historie/mellomkrigstiden/norge)."
+    },
+    {
+      "type": "header",
+      "text": "Finnes klasse fortsatt?"
+    },
+    {
+      "type": "text",
+      "content": "Tallene tyder på at svaret er ja, men klasse handler om mer enn hvem som eier fabrikkene. Mye av forskjellen sitter i ting som er vanskelige å se utenfra: hvor mange bøker det står i hylla, hvem som kan hjelpe med leksene, og hvem familien kjenner. Slike forskjeller merkes ikke alltid i hverdagen, men de viser seg i karakterene."
+    },
+    {
+      "type": "text",
+      "content": "Det betyr ikke at det er avgjort hvordan det går med deg. Mange elever med lite kapital hjemmefra gjør det svært bra på skolen, og tallene fra SSB er gjennomsnitt, ikke skjebne. Men tallene viser at Maja og Sander ikke starter på samme strek. Om det er mulig å klatre fra én klasse til en annen, og hva som gjør det lettere, skal du lære mer om i artikkelen om sosial mobilitet."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ungdommer på vei inn i en skolebygning om morgenen",
+      "caption": "Alle går inn samme dør, men ikke alle har med seg like mye."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Aaberge, R. & Stubhaug, M. E. (2018). *Formuesulikheten øker*. Statistisk sentralbyrå. [ssb.no](https://www.ssb.no/inntekt-og-forbruk/artikler-og-publikasjoner/formuesulikheten-oker)",
+          "Ekren, R. & Arnesen, H. S. (2022). *Hvordan påvirker foreldres utdanning og inntekt barnas karakterer?* Statistisk sentralbyrå. [ssb.no](https://www.ssb.no/utdanning/grunnskoler/statistikk/karakterer-ved-avsluttet-grunnskole/artikler/hvordan-pavirker-foreldres-utdanning-og-inntekt-barnas-karakterer)",
+          "Epland, J. & Tuv, N. (2019). *Slik måler SSB ulikhet*. Statistisk sentralbyrå. [ssb.no](https://www.ssb.no/inntekt-og-forbruk/artikler-og-publikasjoner/slik-maler-ssb-ulikhet)",
+          "Hansen, T. (2022). *Sosial kapital*. Store norske leksikon. Hentet 10.12.2026 fra [snl.no](https://snl.no/sosial_kapital)",
+          "Kjølsrød, L., Skirbekk, S. & Haugseth, J. F. (2025). *Klasse*. Store norske leksikon. Hentet 10.12.2026 fra [snl.no](https://snl.no/klasse)",
+          "Olsen, B., Weihe, H.-J. W. & Hjelseth, A. (2025). *Pierre Bourdieu*. Store norske leksikon. Hentet 10.12.2026 fra [snl.no](https://snl.no/Pierre_Bourdieu)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva er klasse ifølge Store norske leksikon? Nevn fire ting som avgjør hvilken klasse du hører til.",
+          "Forklar med dine egne ord de tre typene kapital Bourdieu skrev om.",
+          "Hvor mange grunnskolepoeng fikk elever med foreldre som bare har grunnskole, og hvor mange fikk elever med foreldre som har studert i mer enn fire år?",
+          "Hvor stor del av den private formuen eide de ti prosentene med størst formue i 1995 og i 2016?"
+        ],
+        "reflekter": [
+          "SSB fant at foreldrenes utdanning gir større forskjeller i karakterer enn foreldrenes inntekt. Hvorfor tror du det er slik? Bruk Bourdieu i svaret.",
+          "Forklar hvordan sosial kapital kan bli til økonomisk kapital. Finn på et eget eksempel.",
+          "Hva var forskjellen på hvordan Marx og Weber forsto klasse?",
+          "Norge har små inntektsforskjeller, men formuen har samlet seg mer i toppen. Er Norge et klassesamfunn? Drøft begge sider."
+        ],
+        "gaaVidere": [
+          "Hva kan skolen gjøre for at elever som Sander skal få like gode sjanser som Maja? Lag en liste med tre forslag og begrunn dem.",
+          "Skriv en kort tekst fra Sander sitt perspektiv: Hvordan kjennes det å være på skolen når hjemmet ditt er annerledes enn skolen?",
+          "Diskuter i klassen: Er det urettferdig at noen får mer hjelp hjemme, eller er det bare slik livet er?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "questions": [
+          {
+            "question": "Hva er kulturell kapital ifølge Bourdieu?",
+            "options": [
+              "Penger du har spart i banken",
+              "Kunnskap, språk og smak, blant annet det du lærer hjemme",
+              "Alle vennene du har på sosiale medier",
+              "Huset familien din eier"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Kulturell kapital er kunnskap, språk og smak, for eksempel å kjenne til bøker og vite hvordan skolen fungerer."
+          },
+          {
+            "question": "Hva fant SSB ga de største forskjellene i grunnskolepoeng?",
+            "options": [
+              "Hvilken kommune eleven bor i",
+              "Foreldrenes inntekt",
+              "Foreldrenes utdanning",
+              "Om eleven har søsken"
+            ],
+            "correctAnswer": 2,
+            "explanation": "SSB skriver at foreldrenes utdanningsnivå er det som gir størst forskjeller i karakterene."
+          },
+          {
+            "question": "Hva mente Bourdieu med at kapital kan byttes om?",
+            "options": [
+              "At du kan veksle kroner til euro",
+              "At én type kapital kan bli til en annen, for eksempel at kontakter gir deg en jobb og penger",
+              "At kapital forsvinner når du blir voksen",
+              "At alle har like mye kapital"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Kapital kan gjøres om til andre typer. Kontakter (sosial kapital) kan for eksempel gi både kunnskap og penger."
+          },
+          {
+            "question": "Hvordan har formuesulikheten i Norge utviklet seg fra 1995 til 2016?",
+            "options": [
+              "Den har blitt mindre",
+              "Den har vært helt lik",
+              "Den har økt, og de ti prosentene med mest formue eier en større del",
+              "Det finnes ikke tall for dette"
+            ],
+            "correctAnswer": 2,
+            "explanation": "De ti prosentene med størst formue gikk fra å eie 45 prosent til 58 prosent av den private formuen."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
