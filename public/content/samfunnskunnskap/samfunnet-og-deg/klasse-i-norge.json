@@ -5,7 +5,7 @@
   "year": "I dag",
   "category": "Sosiologi",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/klasse-i-norge-hero.webp",
   "details": [
     "Klasse er en måte å dele folk inn i grupper etter inntekt, yrke, utdanning og eiendom.",
     "Pierre Bourdieu mente at klasse handler om tre typer kapital: penger, kultur og kontakter.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/klasse-i-norge-01.webp",
       "alt": "To elever gjør lekser ved hvert sitt kjøkkenbord",
       "caption": "Samme lekser, men ikke samme hjelp hjemme."
     },
@@ -116,7 +116,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/klasse-i-norge-02.webp",
       "alt": "Elev rekker opp hånda i et lyst klasserom",
       "caption": "Noen elever har med seg språket skolen belønner hjemmefra."
     },
@@ -150,7 +150,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/klasse-i-norge-03.webp",
       "alt": "Ungdommer på vei inn i en skolebygning om morgenen",
       "caption": "Alle går inn samme dør, men ikke alle har med seg like mye."
     },
