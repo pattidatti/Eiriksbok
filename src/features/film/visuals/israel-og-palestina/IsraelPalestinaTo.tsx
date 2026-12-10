@@ -201,7 +201,7 @@ function Apning({ beat }: { beat: number }) {
                 fontWeight={900}
                 fill="#57534e"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                animate={{ opacity: beat >= 3 ? 0 : 1 }}
             >
                 Ett land
             </motion.text>
@@ -240,17 +240,18 @@ function Apning({ beat }: { beat: number }) {
                 <>
                     <BuePil
                         fra={[VENSTRE_X + 130, BAKKE_Y - 140]}
-                        til={[740, BAKKE_Y - 260]}
+                        til={[480, BAKKE_Y - 290]}
                         farge={FARGE.israel}
                     />
                     <BuePil
                         fra={[HOYRE_X - 130, BAKKE_Y - 140]}
-                        til={[860, BAKKE_Y - 260]}
+                        til={[1120, BAKKE_Y - 290]}
                         farge={FARGE.palestina}
                     />
+                    {/* Kortet tar plassen til «Ett land», så pilene peker på kortet */}
                     <Kort
                         x={800}
-                        y={130}
+                        y={BAKKE_Y - 270}
                         b={460}
                         tekst="Begge: «Vårt land»"
                         farge="#7c2d12"
@@ -365,7 +366,7 @@ function Bro({ lagt, faller, sprekk }: { lagt: number; faller: boolean; sprekk: 
 }
 
 function Oslo({ beat }: { beat: number }) {
-    const lagt = beat >= 2 ? PLANKER : beat === 1 ? 3 : 0;
+    const lagt = beat >= 2 ? PLANKER : beat === 1 ? 3 : 1;
     return (
         <g>
             <Bro lagt={lagt} faller={false} sprekk={false} />
@@ -399,7 +400,7 @@ function Oslo({ beat }: { beat: number }) {
                         x={800}
                         y={300}
                         b={560}
-                        tekst="De godtar hverandre"
+                        tekst="De godtar hverandre offisielt"
                         farge="#15803d"
                         forsinkelse={1.6}
                     />
@@ -415,17 +416,18 @@ function Oslo({ beat }: { beat: number }) {
                         farge="#7c2d12"
                         stor
                     />
+                    <Handtrykk clinton={beat === 3} />
                     <Kort
-                        x={620}
-                        y={BAKKE_Y - 150}
+                        x={560}
+                        y={BAKKE_Y - 230}
                         b={250}
                         tekst="Rabin"
                         farge={FARGE.israel}
                         forsinkelse={0.4}
                     />
                     <Kort
-                        x={980}
-                        y={BAKKE_Y - 150}
+                        x={1040}
+                        y={BAKKE_Y - 230}
                         b={250}
                         tekst="Arafat"
                         farge={FARGE.palestina}
@@ -445,8 +447,8 @@ function Oslo({ beat }: { beat: number }) {
             )}
             {beat >= 4 && (
                 <>
-                    <Medalje x={620} y={BAKKE_Y - 270} />
-                    <Medalje x={980} y={BAKKE_Y - 270} forsinkelse={0.4} />
+                    <Medalje x={730} y={BAKKE_Y - 62} r={24} />
+                    <Medalje x={870} y={BAKKE_Y - 62} r={24} forsinkelse={0.4} />
                     <Kort
                         x={800}
                         y={300}
@@ -461,7 +463,64 @@ function Oslo({ beat }: { beat: number }) {
     );
 }
 
-function Medalje({ x, y, forsinkelse = 0 }: { x: number; y: number; forsinkelse?: number }) {
+/** Rabin og Arafat møtes midt på broen og håndhilser. Clinton står bak, mellom dem. */
+function Handtrykk({ clinton }: { clinton: boolean }) {
+    const figur = (x: number, farge: string, retning: 1 | -1, s = 1) => (
+        <g transform={`translate(${x} ${BAKKE_Y}) scale(${s})`}>
+            <circle cx={0} cy={-128} r={24} fill={farge} />
+            <path d="M -30 0 L -30 -64 Q -30 -96 0 -96 Q 30 -96 30 -64 L 30 0 Z" fill={farge} />
+            <line
+                x1={retning * 22}
+                y1={-74}
+                x2={retning * 70}
+                y2={-52}
+                stroke={farge}
+                strokeWidth={14}
+                strokeLinecap="round"
+            />
+        </g>
+    );
+    return (
+        <g>
+            {clinton && (
+                <motion.g
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.8 }}
+                    transition={{ delay: 0.6, duration: 0.6 }}
+                >
+                    {figur(800, '#64748b', 1, 0.9)}
+                </motion.g>
+            )}
+            <motion.g
+                initial={{ x: -120, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ duration: 1 }}
+            >
+                {figur(730, FARGE.israel, 1)}
+            </motion.g>
+            <motion.g
+                initial={{ x: 120, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ duration: 1 }}
+            >
+                {figur(870, FARGE.palestina, -1)}
+            </motion.g>
+            <circle cx={800} cy={BAKKE_Y - 52} r={12} fill="#f5d0a9" />
+        </g>
+    );
+}
+
+function Medalje({
+    x,
+    y,
+    r = 46,
+    forsinkelse = 0,
+}: {
+    x: number;
+    y: number;
+    r?: number;
+    forsinkelse?: number;
+}) {
     return (
         <motion.g
             initial={{ scale: 0, opacity: 0 }}
@@ -469,8 +528,8 @@ function Medalje({ x, y, forsinkelse = 0 }: { x: number; y: number; forsinkelse?
             transition={{ delay: forsinkelse, type: 'spring', stiffness: 260, damping: 16 }}
             style={{ transformOrigin: `${x}px ${y}px` }}
         >
-            <circle cx={x} cy={y} r={46} fill={FARGE.gull} stroke="#fde68a" strokeWidth={8} />
-            <circle cx={x} cy={y} r={28} fill="none" stroke="#fef3c7" strokeWidth={4} />
+            <circle cx={x} cy={y} r={r} fill={FARGE.gull} stroke="#fde68a" strokeWidth={r / 6} />
+            <circle cx={x} cy={y} r={r * 0.6} fill="none" stroke="#fef3c7" strokeWidth={4} />
         </motion.g>
     );
 }
@@ -558,38 +617,43 @@ function Rabin({ beat }: { beat: number }) {
     );
 }
 
+// Rekkefølgen på skjermen følger folkene: Israel til venstre, FN nøytralt i midten, PLO til
+// høyre. `vises` er beaten kortet kommer på.
 const SIDER = [
     {
+        vises: 1,
         navn: 'Israels regjering',
         farge: FARGE.israel,
         lys: FARGE.israelLys,
         tekst: 'Det eneste stedet der jøder kan beskytte seg selv. Etter Holocaust en nødvendighet.',
     },
     {
+        vises: 3,
+        navn: 'Folkeretten',
+        farge: '#b45309',
+        lys: '#fef3c7',
+        tekst: 'FNs sikkerhetsråd: bosettingene er ulovlige. Begge parter har brutt folkeretten.',
+    },
+    {
+        vises: 2,
         navn: 'PLO og palestinske organisasjoner',
         farge: FARGE.palestina,
         lys: FARGE.palestinaLys,
         tekst: 'Vi har bodd her i generasjoner. Drevet ut i 1948. Okkupert siden 1967.',
     },
-    {
-        navn: 'FN og Den internasjonale domstolen',
-        farge: '#b45309',
-        lys: '#fef3c7',
-        tekst: 'Bosettingene er ulovlige. Begge parter har brutt folkeretten.',
-    },
 ];
 
 function Perspektiv({ beat }: { beat: number }) {
     return (
-        <div className="absolute inset-x-0 top-0 flex items-start justify-center gap-5 px-10 pt-16">
+        <div className="absolute inset-x-0 top-0 flex items-start justify-center gap-5 px-10 pt-8">
             {SIDER.map((s, i) => {
-                const vist = beat >= i + 1;
-                const aktiv = beat === i + 1;
+                const vist = beat >= s.vises;
+                const aktiv = beat === s.vises;
                 return (
                     <motion.div
                         key={s.navn}
                         initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0, scale: aktiv ? 1.04 : 1 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={{ delay: beat === 0 ? i * 0.25 : 0, duration: 0.5 }}
                         className="flex-1 rounded-3xl shadow-xl p-5 min-h-[11rem]"
                         style={{

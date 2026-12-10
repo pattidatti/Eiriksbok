@@ -7,8 +7,8 @@ import type { VisualProps } from '../../types';
 /**
  * Kartet over Israel og Palestina, i seks modus:
  * «herzl»: Europa, Argentina, Uganda og til slutt det gamle landet ved Middelhavet.
- * «deling»: FNs plan fra 1947. Grensene tegnes ikke, bare de to statene og Jerusalem.
- * «1948»: staten Israel, angrepet fra fem land, Egypt styrer Gaza og Jordan Vestbredden.
+ * «deling»: FNs plan fra 1947, grovt tegnet (merket «omtrentlig»): to stater og Jerusalem.
+ * «1948»: FN-planen, angrepet fra fem land, så Israel etter krigen med planen stiplet over.
  * «idag»: Vestbredden med bosetninger, Gaza under Hamas og blokaden.
  */
 
@@ -46,6 +46,40 @@ const GAZA: LngLat[] = [
     [34.49, 31.6],
     [34.57, 31.54],
     [34.27, 31.22],
+];
+
+/**
+ * Den arabiske staten i FNs delingsplan fra 1947, grovt tegnet i tre deler: Vest-Galilea,
+ * fjellene i midten og kyststripen i sør. Resten av mandatet var den jødiske staten.
+ * Bare et omriss til å se delingen, ikke nøyaktige grenser.
+ */
+const ARABISK_1947: LngLat[][] = [
+    [
+        [35.1, 33.09],
+        [35.37, 33.07],
+        [35.5, 33.0],
+        [35.42, 32.82],
+        [35.2, 32.8],
+        [35.07, 32.92],
+    ],
+    [
+        [34.98, 32.52],
+        [35.56, 32.4],
+        [35.56, 31.85],
+        [35.45, 31.35],
+        [35.0, 31.3],
+        [34.87, 31.85],
+        [34.97, 32.1],
+    ],
+    [
+        [34.62, 31.8],
+        [34.72, 31.72],
+        [34.5, 31.25],
+        [34.62, 30.95],
+        [34.4, 30.75],
+        [34.25, 31.05],
+        [34.22, 31.32],
+    ],
 ];
 
 const FARGE = {
@@ -93,11 +127,13 @@ function fargeFor(modus: Modus, beat: number, id: number): string {
             if (beat >= 4 && MANDATET.includes(id)) return FARGE.merket;
             return FARGE.land;
         case 'deling':
-            if (MANDATET.includes(id)) return beat === 0 ? FARGE.mandat : '#d6d3d1';
+            if (MANDATET.includes(id)) return beat === 0 ? FARGE.mandat : FARGE.jodiskLys;
             return FARGE.land;
         case '1948':
+            // Beat 0-2: FN-planen (den jødiske staten lys blå). Beat 3: Israel etter krigen.
             if (id === ISRAEL) return beat >= 3 ? FARGE.jodisk : FARGE.jodiskLys;
-            if (id === PALESTINA) return beat >= 4 ? FARGE.jordan : '#e7e5e4';
+            if (id === PALESTINA)
+                return beat >= 4 ? FARGE.jordan : beat === 3 ? '#e7e5e4' : FARGE.jodiskLys;
             if (beat >= 1 && beat <= 2 && [EGYPT, JORDAN, SYRIA, IRAK, LIBANON].includes(id))
                 return '#fed7aa';
             return FARGE.land;
@@ -121,8 +157,8 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: '1947: FN bestemmer' },
         { tekst: 'To stater og en internasjonal by' },
         { tekst: 'Jødene sier ja' },
-        { tekst: 'Palestinerne sier nei', rod: true },
-        { tekst: 'Halvparten av landet?' },
+        { tekst: 'Palestinerne og arabiske land sier nei', rod: true },
+        { tekst: 'Palestinerne: halve landet?' },
     ],
     '1948': [
         { tekst: '14. mai 1948: Staten Israel' },
@@ -204,18 +240,28 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
                     <>
                         <Etikett pos={p([14, 53])} tekst="Europa" farge="#1e293b" />
                         {beat === 1 && (
-                            <Etikett
-                                pos={p([16, 43.5])}
-                                tekst="Jøder: et mindretall"
-                                farge="#4338ca"
-                                forsinkelse={0.3}
-                            />
+                            <>
+                                <Etikett
+                                    pos={p([16, 43.5])}
+                                    tekst="Jøder: et mindretall"
+                                    farge="#312e81"
+                                    forsinkelse={0.3}
+                                />
+                                <Etikett
+                                    pos={p([-38, 38])}
+                                    tekst="Theodor Herzl"
+                                    linjeTil={p(STED.wien)}
+                                    farge="#7c2d12"
+                                    stor
+                                    forsinkelse={0.9}
+                                />
+                            </>
                         )}
                         {beat === 2 && (
                             <Etikett
                                 pos={p([16, 43.5])}
                                 tekst="En egen stat?"
-                                farge="#4338ca"
+                                farge="#312e81"
                                 stor
                                 forsinkelse={0.3}
                             />
@@ -252,12 +298,12 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
                         {beat >= 4 && (
                             <>
                                 {beat === 4 && (
-                                <Pil
-                                    fra={p(STED.wien)}
-                                    til={p(STED.landet)}
-                                    farge="#92400e"
-                                    bue={0.15}
-                                />
+                                    <Pil
+                                        fra={p(STED.wien)}
+                                        til={p(STED.landet)}
+                                        farge="#92400e"
+                                        bue={0.15}
+                                    />
                                 )}
                                 <Puls pos={p(STED.landet)} farge={FARGE.merket} />
                                 <Etikett
@@ -274,6 +320,37 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
                                 />
                             </>
                         )}
+                    </>
+                )}
+
+                {modus === 'deling' && beat >= 1 && (
+                    <>
+                        {ARABISK_1947.map((ring, i) => (
+                            <motion.path
+                                key={i}
+                                d={
+                                    sti({
+                                        type: 'Polygon',
+                                        coordinates: [[...ring, ring[0]]],
+                                    } as never) ?? ''
+                                }
+                                fill={FARGE.palestinskLys}
+                                stroke={FARGE.palestinsk}
+                                strokeWidth={3}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: beat === 4 ? [1, 0.55, 1] : 1 }}
+                                transition={
+                                    beat === 4
+                                        ? { duration: 1.6, repeat: 1 }
+                                        : { duration: 1, delay: 0.3 }
+                                }
+                            />
+                        ))}
+                        <Etikett
+                            pos={p([33.5, 30.3])}
+                            tekst="Grensene er omtrentlige"
+                            farge="#57534e"
+                        />
                     </>
                 )}
 
@@ -295,7 +372,7 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
                                     strokeWidth={8}
                                 />
                                 <Etikett
-                                    pos={p([33.4, 31.4])}
+                                    pos={p([33.45, 31.45])}
                                     tekst="Jerusalem: FN"
                                     farge="#0369a1"
                                     linjeTil={p(STED.jerusalem)}
@@ -307,6 +384,22 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
 
                 {modus === '1948' && (
                     <>
+                        {beat <= 3 &&
+                            ARABISK_1947.map((ring, i) => (
+                                <path
+                                    key={i}
+                                    d={
+                                        sti({
+                                            type: 'Polygon',
+                                            coordinates: [[...ring, ring[0]]],
+                                        } as never) ?? ''
+                                    }
+                                    fill={beat <= 2 ? FARGE.palestinskLys : 'none'}
+                                    stroke={beat <= 2 ? FARGE.palestinsk : '#111827'}
+                                    strokeWidth={beat <= 2 ? 2 : 6}
+                                    strokeDasharray={beat === 3 ? '8 6' : undefined}
+                                />
+                            ))}
                         <Etikett
                             pos={p([31.4, 33.2])}
                             tekst="Israel"
@@ -343,13 +436,28 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
                                 ))}
                             </>
                         )}
-                        {beat === 3 && (
+                        {beat <= 2 && (
                             <Etikett
-                                pos={p([39.5, 30])}
-                                tekst="Mer land enn FN-planen"
-                                farge={FARGE.jodisk}
-                                forsinkelse={0.3}
+                                pos={p([39.5, 29.2])}
+                                tekst="FN-planen fra 1947"
+                                farge="#44403c"
                             />
+                        )}
+                        {beat === 3 && (
+                            <>
+                                <Etikett
+                                    pos={p([39.5, 30])}
+                                    tekst="Mer land enn FN-planen"
+                                    farge={FARGE.jodisk}
+                                    forsinkelse={0.3}
+                                />
+                                <Etikett
+                                    pos={p([39.5, 29.2])}
+                                    tekst="Stiplet: FN-planen"
+                                    farge="#111827"
+                                    forsinkelse={0.6}
+                                />
+                            </>
                         )}
                         {beat >= 4 && (
                             <>
@@ -502,11 +610,16 @@ export function IsraelPalestinaKart({ beat, props }: VisualProps<{ modus?: Modus
             </div>
 
             {modus === 'deling' && beat >= 1 && (
-                <div className="absolute right-8 top-16 flex flex-col gap-4 w-[25rem]">
+                <div
+                    className="absolute right-6 top-16 flex flex-col gap-3"
+                    style={{ width: '21rem' }}
+                >
                     <Statskort tittel="Én jødisk stat" farge={FARGE.jodisk} />
                     <Statskort tittel="Én arabisk stat" farge={FARGE.palestinsk} />
                     {beat >= 2 && <Svarkort hvem="Jødene" svar="JA til planen" />}
-                    {beat >= 3 && <Svarkort hvem="Palestinerne og arabiske land" svar="NEI til planen" />}
+                    {beat >= 3 && (
+                        <Svarkort hvem="Palestinerne og arabiske land" svar="NEI til planen" />
+                    )}
                 </div>
             )}
         </div>

@@ -340,7 +340,7 @@ function Balfour({ beat }: { beat: number }) {
                     <Merke
                         x={BX + BB / 2}
                         y={BY + BH + 70}
-                        tekst="Umulig å holde begge"
+                        tekst="Løftet var umulig å holde"
                         farge={FARGE.rod}
                     />
                     {/* Et rødt kryss mellom de to løftene */}
@@ -670,14 +670,15 @@ function Nakba({ beat }: { beat: number }) {
                     </text>
                 </motion.g>
             )}
-            {beat >= 2 && (
+            {beat === 2 && (
                 <text
                     x={800}
                     y={440}
                     textAnchor="middle"
                     fontSize={64}
                     fontWeight={900}
-                    fill={FARGE.landMork}
+                    fill={FARGE.blekk}
+                    opacity={0.7}
                 >
                     1948
                 </text>
@@ -715,11 +716,11 @@ function Nakba({ beat }: { beat: number }) {
                         x={800}
                         y={560}
                         textAnchor="middle"
-                        fontSize={40}
+                        fontSize={34}
                         fontWeight={800}
                         fill={FARGE.rod}
                     >
-                        Såret har ikke grodd
+                        Palestinerne: såret har ikke grodd
                     </text>
                 </motion.g>
             )}
