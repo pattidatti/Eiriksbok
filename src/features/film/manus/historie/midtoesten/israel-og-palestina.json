@@ -10,13 +10,13 @@
         }
     ],
     "vurdering": {
-        "dato": "2026-11-06",
-        "viser": 3,
+        "dato": "2026-12-10",
+        "viser": 4,
         "lesbart": 4,
         "variasjon": 4,
         "forstaelig": 4,
         "tro": 4,
-        "sum": 19
+        "sum": 20
     },
     "scener": [
         {
@@ -115,7 +115,7 @@
                     "si": "Herzl så først på Argentina og Uganda."
                 },
                 {
-                    "si": "Men valget falt på det gamle landet Israel. På arabisk heter det samme området Palestina."
+                    "si": "Men valget falt på landet jødene kaller Israel. På arabisk heter det samme området Palestina."
                 },
                 {
                     "si": "Der bodde det allerede rundt 500 000 arabiske palestinere. Det bodde jøder der også, men de var klart færre."
@@ -208,7 +208,7 @@
                     "si": "De som overlevde leirene, hadde ingen steder å gå. Mange land i Europa tok ikke imot dem."
                 },
                 {
-                    "si": "Nå snudde verden seg. Presset for å lage en jødisk stat ble enormt."
+                    "si": "Presset for å lage en jødisk stat ble enormt."
                 },
                 {
                     "si": "For sionistene var dette beviset på at Herzl hadde hatt rett. Uten en egen stat ville jøder alltid være sårbare."
@@ -288,7 +288,7 @@
                     "si": "Palestinerne kaller dette nakba. Det betyr katastrofen."
                 },
                 {
-                    "si": "Det er et sår som fortsatt ikke har grodd."
+                    "si": "For palestinerne er det et sår som fortsatt ikke har grodd."
                 }
             ]
         },
@@ -303,7 +303,7 @@
             },
             "replikker": [
                 {
-                    "si": "Vi hopper fram til juni 1967. Israel frykter at nabolandene planlegger et nytt angrep, og slår til først."
+                    "si": "Juni 1967. Israel frykter at nabolandene planlegger et nytt angrep, og slår til først."
                 },
                 {
                     "si": "På bare seks dager vinner den israelske hæren over Egypt, Jordan og Syria."
@@ -332,13 +332,13 @@
             },
             "replikker": [
                 {
-                    "si": "Nå bor det en million palestinere på Vestbredden og i Gaza, under israelsk okkupasjon. Det betyr at et annet lands hær styrer der de bor."
+                    "si": "Etter krigen bodde det en million palestinere på Vestbredden og i Gaza, under israelsk okkupasjon. Det betyr at et annet lands hær styrer der de bor."
                 },
                 {
                     "si": "FNs sikkerhetsråd vedtok resolusjon 242. Den krevde at Israel skulle trekke seg ut av områdene."
                 },
                 {
-                    "si": "Det har ikke skjedd."
+                    "si": "Israel har ikke trukket seg ut av Vestbredden."
                 },
                 {
                     "si": "I stedet har Israel gjennom mange år bygd jødiske bosetninger, altså nye byer og landsbyer, på Vestbredden."
@@ -389,13 +389,13 @@
                     "si": "Men freden varte ikke."
                 },
                 {
-                    "si": "Den 4. november 1995 ble Rabin skutt og drept av en ung israeler. Han var nasjonalist, og mente fredsavtalen var et svik mot det jødiske folk."
+                    "si": "Den 4. november 1995 ble Rabin skutt og drept av en ung israeler. Han var nasjonalist, og mente fredsarbeidet var et svik mot det jødiske folk."
                 },
                 {
                     "si": "Med Rabin forsvant mye av viljen til å gi og ta."
                 },
                 {
-                    "si": "Forhandlingene stoppet opp, volden økte, og de to folkene stolte stadig mindre på hverandre."
+                    "si": "Forhandlingene stoppet opp, volden økte, og tilliten ble stadig mindre."
                 }
             ]
         },
@@ -420,10 +420,10 @@
                     "si": "Der bor det nå over 700 000 jødiske bosettere, og tallet vokser."
                 },
                 {
-                    "si": "Gaza ble forlatt av Israel i 2005. Siden 2007 har Hamas styrt der. Hamas er en islamistisk bevegelse, som vil styre etter islam."
+                    "si": "Gaza ble forlatt av Israel i 2005, og siden 2007 har Hamas styrt der. Hamas er en islamistisk bevegelse. Den vil styre samfunnet etter sin tolkning av islam."
                 },
                 {
-                    "si": "Hamas godtar ikke at Israel finnes, og har skutt raketter mot israelske byer. Israel og Egypt har lagt en blokade rundt Gaza. Det betyr at de stopper mye av det som skal inn og ut."
+                    "si": "Hamas godtar ikke Israel som stat, og har skutt raketter mot israelske byer. Israel og Egypt har lagt en blokade rundt Gaza. Det betyr at de stopper mye av det som skal inn og ut."
                 }
             ]
         },
@@ -441,13 +441,13 @@
                     "si": "Så hvordan ser konflikten ut fra ulike sider?"
                 },
                 {
-                    "si": "Israels regjering sier: Israel er det eneste stedet der jøder kan beskytte seg selv. Etter Holocaust er det ikke et ønske, men en nødvendighet."
+                    "si": "Israels regjering sier: Israel er det eneste stedet der jøder kan beskytte seg selv. Etter Holocaust er en jødisk stat ikke et ønske, men en nødvendighet."
                 },
                 {
                     "si": "PLO og palestinske organisasjoner sier: Vi har bodd her i generasjoner. Vi ble drevet ut i 1948, og okkupasjonen har vart siden 1967."
                 },
                 {
-                    "si": "Og FN sier: Bosettingene på okkupert land er ulovlige, og begge parter har brutt folkeretten."
+                    "si": "Og folkeretten? FNs sikkerhetsråd har mange ganger sagt at bosettingene på okkupert land er ulovlige. Og begge parter har brutt folkeretten."
                 }
             ]
         },
@@ -466,11 +466,11 @@
                             "fraBeat": 1
                         },
                         {
-                            "tekst": "Ekstremistene på begge sider er sterkere enn fredskreftene.",
+                            "tekst": "Ekstremistene på begge sider er sterkere enn dem som vil ha fred.",
                             "fraBeat": 2
                         },
                         {
-                            "tekst": "To folk med to historier. Og begge har rett.",
+                            "tekst": "To folk med to historier. Og begge har rett i mye.",
                             "fraBeat": 3,
                             "uthevet": true
                         }
@@ -488,7 +488,7 @@
                     "si": "Ekstremistene på begge sider er sterkere enn dem som vil ha fred."
                 },
                 {
-                    "si": "Det er to folk med to historier om det samme landet. Og det er derfor det er så vanskelig: Begge har rett."
+                    "si": "Det er to folk med to historier om det samme landet. Og det er derfor det er så vanskelig: Begge har rett i mye."
                 }
             ]
         }

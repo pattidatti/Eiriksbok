@@ -202,18 +202,18 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 4:
                 return { pos: v(-6, 15, -2), se: v(6, 0, -13) };
             default:
-                return { pos: v(-6 + t * 0.2, 66, 30), se: v(-5, 0, 9) };
+                return { pos: v(-6 + t * 0.2, 80, 40), se: v(-4, 0, 6) };
         }
     }
     switch (beat) {
         case 0:
             return { pos: v(-16, 20, 14), se: v(1, 0, 1) };
         case 1:
-            return { pos: v(-12, 16, 4), se: v(3, 0, -1) };
+            return { pos: v(-10, 22, 14), se: v(2, 0, 2) };
         case 2:
             return { pos: v(-14, 18, 10), se: v(2, 0, 0) };
         case 3:
-            return { pos: v(-5 + t * 0.15, 9, 7), se: v(3, 0, -1) };
+            return { pos: v(-9 + t * 0.15, 13, 10), se: v(2.5, 0, 0) };
         default:
             return { pos: v(-12, 14, 9), se: v(3, 0, -1) };
     }
@@ -399,7 +399,7 @@ function etiketter(modus: Modus, beat: number): Etikett[] {
         ut.push({ ll: [35.85, 31.5], tekst: 'Vestbredden', farge: '#0f766e' });
         ut.push({ ll: [34.2, 31.05], tekst: 'Gaza', farge: '#0f766e' });
     }
-    if (beat >= 3) ut.push({ ll: [36.0, 31.55], tekst: 'Bosetninger', farge: '#b91c1c' });
+    if (beat >= 3) ut.push({ ll: [35.55, 31.55], tekst: 'Bosetninger', farge: '#b91c1c' });
     ut.push({ ll: [34.75, 30.9], tekst: 'Israel', farge: '#1d4ed8' });
     return ut;
 }
@@ -420,9 +420,9 @@ const BRIKKER: Record<Modus, { tekst: string; rod?: boolean }[]> = {
         { tekst: 'Mer enn tre ganger så stort', rod: true },
     ],
     bosetninger: [
-        { tekst: 'Under okkupasjon' },
-        { tekst: 'Resolusjon 242: krever tilbaketrekning' },
-        { tekst: 'Det har ikke skjedd', rod: true },
+        { tekst: 'En million under okkupasjon' },
+        { tekst: 'FN: Resolusjon 242' },
+        { tekst: 'Vestbredden: fortsatt okkupert', rod: true },
         { tekst: 'Bosetninger på Vestbredden' },
         { tekst: 'Ulovlig, mener de fleste land', rod: true },
     ],
