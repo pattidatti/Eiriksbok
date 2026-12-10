@@ -1,0 +1,239 @@
+{
+    "id": "klasse-i-norge",
+    "tittel": "Klasse i Norge: Finnes det fortsatt?",
+    "kilde": "/samfunnskunnskap/samfunnet-og-deg/klasse-i-norge",
+    "bilde": "/images/samfunnet-og-deg/klasse-i-norge-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 61, "begrunnelse": "Prikkfelt med 100 barn: 61 farget viser «over 60 prosent» fra artikkelen (SSB, Ekren & Arnesen 2022)." },
+        { "tall": 100, "begrunnelse": "Prikkfeltet viser 100 barn, så hver figur er én prosent." }
+    ],
+    "vurdering": { "dato": "2026-12-10", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "hjem",
+            "lyd": "rom",
+            "kapittel": "To hjem",
+            "visual": { "type": "KlasseVerden", "props": { "modus": "hjem" } },
+            "replikker": [
+                { "si": "Tenk deg to elever i samme klasse. Hun heter Maja, og han heter Sander." },
+                { "si": "De har samme lærer, samme lekser og samme timeplan." },
+                { "si": "Når Maja kommer hjem, står bokhyllene fulle i stua. Mamma kan forklare likninger, for hun har studert i mange år." },
+                { "si": "Faren til Sander jobber skift og er sjelden hjemme om kvelden. Det finnes nesten ingen bøker i huset." },
+                { "si": "Ingen hjemme hos Sander har gått på universitetet. Begge er like smarte. Har de like muligheter?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "KLASSE I NORGE",
+                    "undertittel": "Finnes det fortsatt?",
+                    "bilde": "/images/samfunnet-og-deg/klasse-i-norge-hero.webp",
+                    "sporsmal": { "tekst": "Hva betyr klasse i dag?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Det er et av de store spørsmålene i sosiologien. Det er faget som studerer hvordan mennesker lever sammen i grupper." },
+                { "si": "For å svare bruker sosiologene et gammelt ord: klasse." },
+                { "si": "Hva betyr klasse, og hvordan viser det seg i Norge i dag?" }
+            ]
+        },
+        {
+            "id": "lag",
+            "kapittel": "Hva er klasse?",
+            "visual": { "type": "KlasseVerden", "props": { "modus": "lag" } },
+            "replikker": [
+                { "si": "Store norske leksikon forklarer klasse som en måte å dele folk inn i grupper." },
+                { "si": "Gruppene bygger blant annet på inntekt, yrke, utdanning og eiendom. Folk i samme klasse har ofte like liv." },
+                { "si": "Men leksikonet sier også at ordet er omstridt. Det betyr at forskerne er uenige om det." },
+                { "si": "Mange forskere snakker heller om sosial lagdeling. Da ser de for seg samfunnet som en kake med lag oppå hverandre." },
+                { "si": "Noen lag har mer av godene enn andre." }
+            ]
+        },
+        {
+            "id": "tenkere",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "To kjente klassetenkere",
+                    "punkter": [
+                        { "ikon": "fabrikk", "tittel": "Karl Marx", "tekst": "Skillet går mellom de som eier fabrikkene, og de som må selge arbeidet sitt", "fraBeat": 1 },
+                        { "ikon": "hus", "tittel": "Max Weber", "tekst": "Klasse er sjansene dine til god lønn, et trygt hjem og god utdanning", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Folk har tenkt på klasse i lang tid. To navn går igjen." },
+                { "si": "Den mest kjente klassetenkeren er Karl Marx. Han mente at det viktigste skillet gikk mellom dem som eide fabrikkene og maskinene, og dem som måtte selge arbeidet sitt for å leve." },
+                { "si": "Sosiologen Max Weber så det litt annerledes. For ham handlet klasse om hvilke sjanser du har til å skaffe deg goder, som god lønn, et trygt hjem og en god utdanning." }
+            ]
+        },
+        {
+            "id": "kapital",
+            "kapittel": "Tre typer kapital",
+            "visual": { "type": "KlasseKapital", "props": { "modus": "tre" } },
+            "replikker": [
+                { "si": "Den franske sosiologen Pierre Bourdieu mente at klasse handler om mer enn hvor mye penger du har. Han brukte ordet kapital." },
+                { "si": "Til vanlig betyr kapital penger og eiendeler. Bourdieu brukte det om alle slags ressurser som gir deg en fordel i livet. Her er de tre viktigste." },
+                { "si": "Den første er økonomisk kapital: penger, lønn, sparepenger, hus og andre ting du eier." },
+                { "si": "Den andre er kulturell kapital: kunnskap, språk og smak. For eksempel at du kan snakke om bøker og vet hvordan skolen fungerer. Mye av den får du hjemmefra." },
+                { "si": "Den tredje er sosial kapital: nettverket ditt. Det er folkene du og familien din kjenner og kan få hjelp av." }
+            ]
+        },
+        {
+            "id": "to-familier",
+            "visual": { "type": "KlasseVerden", "props": { "modus": "familier" } },
+            "replikker": [
+                { "si": "Ifølge Bourdieu er en klasse en gruppe mennesker som har omtrent like mye av alle de tre typene kapital." },
+                { "si": "Tenk deg to familier som tjener like mye penger." },
+                { "si": "Den ene familien har mye utdanning og mange kontakter. Den andre har ikke det." },
+                { "si": "Da kan de høre til hver sin klasse, selv om de tjener like mye." }
+            ]
+        },
+        {
+            "id": "bytte",
+            "visual": { "type": "KlasseKapital", "props": { "modus": "bytte" } },
+            "replikker": [
+                { "si": "Et viktig poeng hos Bourdieu er at kapital kan byttes om til andre typer." },
+                { "si": "Kontakter kan for eksempel gi deg en jobb, og jobben gir penger." },
+                { "si": "Tenk på en onkel som skaffer deg sommerjobb i et firma der du lærer mye." },
+                { "si": "Da har kontaktene hans blitt til både kunnskap og penger for deg." }
+            ]
+        },
+        {
+            "id": "skolen",
+            "kapittel": "Skolen og hjemmet",
+            "visual": { "type": "KlasseVerden", "props": { "modus": "skole" } },
+            "replikker": [
+                { "si": "Bourdieu forsket mye på skolen. Hvem gjorde det bra, og hvorfor?" },
+                { "si": "Han fant at det ikke var familiens penger som forklarte best hvem som gjorde det bra." },
+                { "si": "Det var heller språket og kulturen eleven hadde med seg hjemmefra." },
+                { "si": "Skolen bekrefter det barn fra høyt utdannede hjem har lært hjemme. Andre barn må lære en helt ny måte å tenke og snakke på." },
+                { "si": "For Maja ligner skolen på hjemmet. For Sander er skolen nesten et nytt land." }
+            ]
+        },
+        {
+            "id": "poeng-utdanning",
+            "kapittel": "Tallene fra SSB",
+            "visual": { "type": "KlassePoeng", "props": { "modus": "utdanning" } },
+            "replikker": [
+                { "si": "Stemmer dette i Norge i dag? Statistisk sentralbyrå, SSB, har sjekket det." },
+                { "si": "SSB har sett på grunnskolepoengene. Det er snittet av alle karakterene i tiende klasse, ganget med ti." },
+                { "si": "Elever med foreldre som bare har grunnskole, fikk i snitt 37 poeng." },
+                { "si": "Elever med foreldre som har studert i mer enn fire år, fikk 47,6 poeng. Det er en forskjell på over ti poeng.", "uttale": "Elever med foreldre som har studert i mer enn fire år, fikk førtisju komma seks poeng. Det er en forskjell på over ti poeng." }
+            ]
+        },
+        {
+            "id": "poeng-inntekt",
+            "visual": { "type": "KlassePoeng", "props": { "modus": "inntekt" } },
+            "replikker": [
+                { "si": "Inntekten til foreldrene betyr også noe." },
+                { "si": "Elever fra de 20 prosentene av familiene som tjener minst, fikk 39,4 poeng.", "uttale": "Elever fra de tjue prosentene av familiene som tjener minst, fikk trettini komma fire poeng." },
+                { "si": "Elever fra de 20 prosentene som tjener mest, fikk 46,8 poeng.", "uttale": "Elever fra de tjue prosentene som tjener mest, fikk førtiseks komma åtte poeng." },
+                { "si": "Men SSB skriver at det er foreldrenes utdanning som gir de største forskjellene. Det er akkurat det Bourdieu ville ventet." }
+            ]
+        },
+        {
+            "id": "klumper",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 100,
+                            "farget": 0,
+                            "restFarge": "#94a3b8",
+                            "tittel": "Barn med foreldre som bare har grunnskole",
+                            "restEtikett": "barn",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 100,
+                            "farget": 61,
+                            "farge": "#b45309",
+                            "restFarge": "#94a3b8",
+                            "tittel": "Over 60 prosent av dem: i familiene som tjener minst",
+                            "fargeEtikett": "bor i en familie blant de 20 % som tjener minst",
+                            "restEtikett": "de andre",
+                            "visTall": false
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "SSB viser også at kapitalen klumper seg sammen. Se på barna som har foreldre med bare grunnskole." },
+                { "si": "Over 60 prosent av dem bor i familier som er blant de 20 prosentene som tjener minst." }
+            ]
+        },
+        {
+            "id": "begge",
+            "visual": { "type": "KlassePoeng", "props": { "modus": "begge" } },
+            "replikker": [
+                { "si": "Når både utdanning og inntekt er lav, blir forskjellen størst." },
+                { "si": "Barn med foreldre som har lite utdanning og lav inntekt, fikk i snitt 36,5 poeng.", "uttale": "Barn med foreldre som har lite utdanning og lav inntekt, fikk i snitt trettiseks komma fem poeng." },
+                { "si": "Barn med høyt utdannede foreldre som også tjener mest, fikk 48,6 poeng.", "uttale": "Barn med høyt utdannede foreldre som også tjener mest, fikk førtiåtte komma seks poeng." },
+                { "si": "Lite utdanning og lav inntekt henger ofte sammen. Når begge deler møtes i samme familie, blir forskjellen i karakterer størst." }
+            ]
+        },
+        {
+            "id": "verden",
+            "kapittel": "Små forskjeller?",
+            "visual": { "type": "KlasseKart", "props": {} },
+            "replikker": [
+                { "si": "Sammenlignet med andre land har Norge små inntektsforskjeller." },
+                { "si": "OECD er et samarbeid mellom en rekke land. Da OECD målte ulikhet i 2017, var Norge nummer seks på lista over land med minst forskjeller." },
+                { "si": "SSB forklarer at Norge har få personer med svært lave inntekter, og få med veldig høye inntekter." },
+                { "si": "I et land som Sør-Afrika er det helt annerledes. Der er noen få veldig rike, og svært mange er veldig fattige." }
+            ]
+        },
+        {
+            "id": "formue",
+            "visual": { "type": "KlassePoeng", "props": { "modus": "formue" } },
+            "replikker": [
+                { "si": "Men se på formue, altså alt folk eier. Da ser bildet annerledes ut." },
+                { "si": "I 1995 eide de ti prosentene med størst formue 45 prosent av all privat formue i Norge." },
+                { "si": "I 2016 eide de 58 prosent." },
+                { "si": "Aksjer er små eierbiter i bedrifter. Forskerne i SSB forklarer at aksjer og andre verdipapirer har samlet seg mer hos dem som har mest fra før." },
+                { "si": "Forskjellene i Norge er altså små sammenlignet med mange land. Men de har økt." }
+            ]
+        },
+        {
+            "id": "fortsatt",
+            "kapittel": "Finnes klasse fortsatt?",
+            "visual": { "type": "KlasseKapital", "props": { "modus": "skjult" } },
+            "replikker": [
+                { "si": "Store norske leksikon skriver at klasseteoriene er blitt mer brukt igjen, fordi ulikheten øker i mange land. Klasse er altså ikke bare et ord fra fabrikkenes tid." },
+                { "si": "Tallene tyder på at klasse finnes, men at den handler om mer enn hvem som eier fabrikkene. Mye av forskjellen er vanskelig å se utenfra." },
+                { "si": "Hvor mange bøker det står i hylla. Hvem som kan hjelpe med leksene. Og hvem familien kjenner." },
+                { "si": "Slike forskjeller merkes ikke alltid i hverdagen. Men de viser seg i karakterene." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Mange med lite kapital hjemmefra", "fraBeat": 0 },
+                        { "tekst": "gjør det svært bra på skolen.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Tallene er gjennomsnitt,", "fraBeat": 1 },
+                        { "tekst": "ikke skjebne.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Men Maja og Sander", "fraBeat": 2 },
+                        { "tekst": "starter ikke på samme strek.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det betyr ikke at det er avgjort hvordan det går med deg. Mange elever med lite kapital hjemmefra gjør det svært bra på skolen." },
+                { "si": "Tallene fra SSB er gjennomsnitt, ikke skjebne." },
+                { "si": "Men tallene viser at Maja og Sander ikke starter på samme strek." }
+            ]
+        }
+    ]
+}
