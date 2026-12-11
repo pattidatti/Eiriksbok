@@ -5,7 +5,7 @@
   "year": "I dag",
   "category": "Sosiologi",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/sosial-mobilitet-hero.webp",
   "details": [
     "Sosial mobilitet betyr å flytte seg opp eller ned i samfunnet, for eksempel å ende i en annen klasse enn foreldrene.",
     "Norge er blant landene der foreldrenes inntekt betyr minst for hva barna tjener som voksne.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-mobilitet-01.webp",
       "alt": "Gammel fiskebåt ved en kai på kysten",
       "caption": "Mange norske familier har besteforeldre eller oldeforeldre som jobbet på havet eller på gården."
     },
@@ -86,7 +86,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-mobilitet-02.webp",
       "alt": "Ungdommer går inn i en videregående skole",
       "caption": "Gratis skole og utdanning er en av grunnene til at det er lettere å klatre i Norge enn i mange andre land."
     },
@@ -181,7 +181,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/sosial-mobilitet-03.webp",
       "alt": "Ung lege i hvit frakk på et sykehus",
       "caption": "Utdanning er den viktigste veien opp, men hvor lett veien er, avhenger av landet du bor i."
     },
