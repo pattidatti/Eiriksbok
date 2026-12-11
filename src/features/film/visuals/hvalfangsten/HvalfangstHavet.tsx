@@ -57,7 +57,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 0:
                 return { pos: v(-50 + t * 0.6, 12, 30), se: v(-8, 3, 0) };
             case 1:
-                return { pos: v(-30, 7, 9), se: v(-14, 2, 0) };
+                return { pos: v(-31, 6, 10), se: v(-13, 4.2, 0) };
             case 2:
                 return { pos: v(-26, 13, 14), se: v(-10, 3, 0) };
             default:
@@ -84,6 +84,8 @@ const mat = {
     gul: new THREE.MeshStandardMaterial({ color: '#d9a43a', roughness: 0.7 }),
     svart: new THREE.MeshStandardMaterial({ color: '#16181c', roughness: 0.8 }),
     slipp: new THREE.MeshStandardMaterial({ color: '#4a3b2c', roughness: 0.95 }),
+    stein: new THREE.MeshStandardMaterial({ color: '#6f675b', roughness: 1, flatShading: true }),
+    rust: new THREE.MeshStandardMaterial({ color: '#8c4a2f', roughness: 0.9 }),
     hval: new THREE.MeshStandardMaterial({
         color: '#3a4552',
         emissive: '#1b232d',
@@ -330,7 +332,8 @@ function HvalPaSlipp({ beat, beatTid }: { beat: number; beatTid: React.RefObject
         const g = ref.current;
         if (!g) return;
         const t = beatTid.current ?? 0;
-        const mål = beat < 2 ? 0 : beat === 2 ? Math.min(1, Math.max(0, (t - 0.8) / 6)) : 1;
+        // Hvalen stopper på toppen av slippen (0,6). Lenger inn skjules den av overbygget.
+        const mål = beat < 2 ? 0 : beat === 2 ? Math.min(0.6, 0.3 + t / 8) : 0.6;
         andel.current = beat === 2 ? mål : damp(andel.current, mål, 3, Math.max(dt, 0.016));
         const a = andel.current;
         // Tre punkter: i vannet bak, toppen av slippen, inne på dekk.
@@ -357,6 +360,72 @@ function HvalPaSlipp({ beat, beatTid }: { beat: number; beatTid: React.RefObject
             <group rotation={[0, Math.PI, 0]}>
                 <Hval lengde={6} />
             </group>
+        </group>
+    );
+}
+
+/** Den nedlagte landstasjonen på Sør-Georgia: en snødekt øy med tomme, rustne hus. */
+function Landstasjon() {
+    return (
+        <group position={[-34, 0, 22]}>
+            <mesh material={mat.stein} scale={[16, 4, 10]} position={[0, -0.6, 0]}>
+                <sphereGeometry args={[1, 24, 16]} />
+            </mesh>
+            <mesh material={mat.is} scale={[10, 3, 6]} position={[-4, 1.2, -3]}>
+                <sphereGeometry args={[1, 24, 16]} />
+            </mesh>
+            {[
+                [3, 3.2, 2.5, 3.2, 2.2, 2.4],
+                [7, 2.6, 0.5, 2.4, 1.6, 2],
+                [0, 3.3, 5, 2.6, 1.8, 2],
+            ].map(([x, y, z, b, h, d], i) => (
+                <mesh key={i} material={mat.rust} position={[x, y, z]}>
+                    <boxGeometry args={[b, h, d]} />
+                </mesh>
+            ))}
+            {/* Kaia */}
+            <mesh material={mat.slipp} position={[5, 0.4, 8.5]}>
+                <boxGeometry args={[6, 0.4, 2]} />
+            </mesh>
+        </group>
+    );
+}
+
+/** Admiralen: hvalen ligger fortøyd langs skroget, og dampen stiger fra kokehuset. */
+const DAMP = [0, 1, 2, 3, 4, 5];
+function Koking({ beatTid }: { beatTid: React.RefObject<number> }) {
+    const refs = useRef<(THREE.Mesh | null)[]>([]);
+    useFrame(() => {
+        const t = beatTid.current ?? 0;
+        refs.current.forEach((m, i) => {
+            if (!m) return;
+            // Hver dampsky stiger, vokser og blir borte, forskjøvet i tid.
+            const f = (t * 0.35 + i / DAMP.length) % 1;
+            m.position.set(
+                1.5 + Math.sin(i * 2.1) * 0.8 - f * 1.5,
+                5 + f * 6,
+                Math.cos(i * 1.7) * 0.6
+            );
+            m.scale.setScalar(0.6 + f * 1.6);
+            (m.material as THREE.MeshStandardMaterial).opacity = 0.85 * (1 - f);
+        });
+    });
+    return (
+        <group>
+            <group position={[-1, 0.2, 3.2]}>
+                <Hval lengde={11} />
+            </group>
+            {DAMP.map((i) => (
+                <mesh
+                    key={i}
+                    ref={(m) => {
+                        refs.current[i] = m;
+                    }}
+                >
+                    <sphereGeometry args={[1, 16, 12]} />
+                    <meshStandardMaterial color="#f8fafc" transparent opacity={0.8} roughness={1} />
+                </mesh>
+            ))}
         </group>
     );
 }
@@ -416,6 +485,8 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
             </group>
             {modus === 'apning' && <Bater beat={beat} beatTid={beatTid} />}
             {modus === 'slipp' && <HvalPaSlipp beat={beat} beatTid={beatTid} />}
+            {modus === 'kokeri' && beat >= 2 && <Koking beatTid={beatTid} />}
+            {modus === 'tomt' && beat === 1 && <Landstasjon />}
         </>
     );
 }
@@ -430,15 +501,20 @@ const MERKER: Record<Modus, (string | null)[]> = {
     ],
     kokeri: [
         '«Admiralen», 1903',
-        'Verdens første moderne kokeri',
+        'Første moderne flytende kokeri',
         'Hvalen kokes rett om bord',
         'Ingen stasjon på land',
     ],
-    slipp: ['1920-tallet', 'Opphalingsslipp', 'Hele hvalen opp på dekk', 'Petter Sørlle · 1925'],
+    slipp: [
+        '1920-tallet',
+        'Opphalingsslipp',
+        'Hele hvalen opp på dekk',
+        'Sørlles slipp: først brukt 1925',
+    ],
     tomt: [
         'Landene trekker seg ut',
-        'Sør-Georgia: stengt 1966',
-        'Siste norske sesong: 1967-1968',
+        'Siste landstasjon på Sør-Georgia: 1966',
+        'Siste norske kokeri i Antarktis: 1967-1968',
         'Etter rundt hundre år',
     ],
 };
@@ -477,6 +553,22 @@ export function HvalfangstHavet({ beat, playing, props }: VisualProps<Props>) {
                     </motion.div>
                 )}
             </AnimatePresence>
+            {/* Landene som trakk seg ut av fangsten, i rekkefølge */}
+            {modus === 'tomt' && beat === 0 && (
+                <div className="absolute inset-x-0 bottom-[8%] flex justify-center gap-4">
+                    {['Nederland', 'Storbritannia', 'til slutt Norge'].map((land, i) => (
+                        <motion.div
+                            key={land}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.4 + i * 1.3 }}
+                            className="px-5 py-2 rounded-2xl bg-white/95 shadow-xl text-2xl md:text-3xl font-bold text-slate-800"
+                        >
+                            {i + 1}. {land}
+                        </motion.div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

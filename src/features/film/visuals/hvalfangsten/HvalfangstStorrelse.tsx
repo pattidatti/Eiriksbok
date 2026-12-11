@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
-import { Teller } from '../shared';
 
 /**
  * Blåhvalen og vågehvalen i samme målestokk. «bla»: fredningen og hvor stor blåhvalen
@@ -113,7 +112,7 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
               'Fortsatt få blåhval i sør',
           ][beat]
         : [
-              'IWC 1982: full stans fra 1986',
+              'IWC 1982: stans i fangst for salg fra 1986',
               'Norge sa nei',
               '1993: Norge fanger vågehval igjen',
               'Blåhval og vågehval',
@@ -184,7 +183,7 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
                             fontWeight={900}
                             fill="#1e3a8a"
                         >
-                            blåhval: ca. 30 m, 190 tonn
+                            blåhval: ca. 30 m, opptil 190 tonn
                         </text>
                         <text
                             x={X0 + 9 * PX_PER_M + 30}
@@ -193,7 +192,7 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
                             fontWeight={900}
                             fill="#0f766e"
                         >
-                            vågehval: 8-9 m, 9 tonn
+                            vågehval: 8-9 m, opptil 9 tonn
                         </text>
                     </motion.g>
                 )}
@@ -205,6 +204,22 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
                 {bla && beat === 0 && <Stempel tekst="FREDET" />}
                 {!bla && beat === 0 && <Stempel tekst="MORATORIUM" />}
                 {!bla && beat === 1 && <Stempel tekst="NORGE: NEI" farge="#b45309" />}
+                {!bla && (beat === 1 || beat === 2) && (
+                    <motion.div
+                        key={`grunn-${beat}`}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ delay: 0.8 }}
+                        className="absolute inset-x-0 bottom-[10%] flex justify-center"
+                    >
+                        <div className="px-6 py-3 rounded-2xl bg-white/95 shadow-xl text-center text-2xl md:text-3xl font-bold text-slate-800">
+                            {beat === 1
+                                ? 'Norge mente: stansen fulgte ikke rådene fra IWCs egne forskere'
+                                : 'Mange land reagerte sterkt'}
+                        </div>
+                    </motion.div>
+                )}
             </AnimatePresence>
             {bla && beat === 1 && (
                 <div className="absolute bottom-[12%] left-1/2 -translate-x-1/2 flex gap-6">
@@ -231,7 +246,19 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
             )}
             {!bla && beat === 4 && (
                 <div className="absolute top-[44%] right-[5%] flex gap-4">
-                    <Teller verdi={100000} etikett="vågehval der Norge fanger" prefiks="over " />
+                    <motion.div
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                        className="px-5 py-3 rounded-2xl bg-white/95 shadow-xl text-center"
+                    >
+                        <div className="text-4xl md:text-5xl font-black tabular-nums text-slate-900">
+                            over 100 000
+                        </div>
+                        <div className="text-lg md:text-xl font-semibold text-slate-600 mt-0.5">
+                            vågehval i bestanden
+                        </div>
+                    </motion.div>
                     <motion.div
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -241,7 +268,7 @@ export function HvalfangstStorrelse({ beat, props }: VisualProps<{ modus: Modus 
                         <div className="text-4xl md:text-5xl font-black tabular-nums text-teal-700">
                             500-600
                         </div>
-                        <div className="text-sm md:text-base font-semibold text-slate-500 mt-0.5">
+                        <div className="text-lg md:text-xl font-semibold text-slate-600 mt-0.5">
                             fanget i året
                         </div>
                     </motion.div>

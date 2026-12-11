@@ -4,7 +4,7 @@
     "kilde": "/historie/norge-i-moderne-tid/hvalfangsten",
     "bilde": "/images/norge-i-moderne-tid/hvalfangsten-hero.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-10-29", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-11", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 5, "tro": 5, "sum": 22 },
     "scener": [
         {
             "id": "sorishavet",
@@ -25,18 +25,20 @@
                 "type": "Tittelkort",
                 "props": {
                     "tittel": "HVALFANGSTEN",
-                    "undertittel": "Norges eventyr i isen",
+                    "undertittel": "Sesongen 1930-1931: den største noensinne",
                     "tall": [
-                        { "verdi": 10550, "etikett": "nordmenn i Antarktis", "fraBeat": 1, "omtrent": false },
-                        { "verdi": 40000, "etikett": "hval drept", "fraBeat": 2, "tone": "rod", "prefiks": "over" }
+                        { "verdi": 41, "etikett": "fangstflåter", "fraBeat": 1, "omtrent": false },
+                        { "verdi": 232, "etikett": "hvalbåter", "fraBeat": 1, "omtrent": false },
+                        { "verdi": 10550, "etikett": "nordmenn", "fraBeat": 1, "omtrent": false },
+                        { "verdi": 40000, "etikett": "hval drept av alle flåtene", "fraBeat": 2, "tone": "rod", "prefiks": "over" }
                     ],
                     "sporsmal": { "tekst": "Hvordan havnet Norge her?", "fraBeat": 3 }
                 }
             },
             "replikker": [
                 { "si": "Sesongen 1930 til 1931 ble den største noensinne." },
-                { "si": "Da var 41 hele fangstflåter, 232 hvalbåter og 10 550 nordmenn i Antarktis." },
-                { "si": "Til sammen drepte de over 40 000 hval på én eneste sesong." },
+                { "si": "Da var 41 hele fangstflåter, 232 hvalbåter og 10 550 nordmenn i Antarktis. Mange av dem jobbet på utenlandske skip." },
+                { "si": "Til sammen drepte alle flåtene over 40 000 hval på én eneste sesong." },
                 { "si": "Hvordan havnet Norge her? Og hvorfor tok eventyret slutt?" }
             ]
         },
@@ -50,9 +52,9 @@
                     "si": "I 1863 fikk han bygget en liten båt med dampmaskin. Den het Spes & Fides.",
                     "uttale": "I 1863 fikk han bygget en liten båt med dampmaskin. Den het Spes og Fides."
                 },
-                { "si": "Men de største hvalene var for store for de gamle våpnene. Foyn trengte noe bedre." },
+                { "si": "Men for å fange de største hvalene trengte Foyn et bedre våpen." },
                 { "si": "Sammen med presten Hans Esmark lagde han en harpun med en granat i spissen. En granat er en liten bombe." },
-                { "si": "Harpunen ble skutt ut fra en kanon på båten. I 1868 virket den, og Foyn fanget 30 hval på én sesong." }
+                { "si": "Harpunen ble skutt ut fra en kanon på båten. Før sesongen 1868 virket den godt nok, og da fanget Foyn 30 hval på én sesong." }
             ]
         },
         {
@@ -72,7 +74,7 @@
             "replikker": [
                 { "si": "I 1870 bygde Foyn den første moderne hvalstasjonen, nær Vadsø i Finnmark." },
                 { "si": "En hvalstasjon er en fabrikk på land. Der blir hvalen skåret opp og kokt til olje." },
-                { "si": "I ti år var det bare Foyn som fikk fange hval langs Finnmarkskysten. Han ble en svært rik mann." },
+                { "si": "Fra 1873 til 1881 var det bare Foyn som fikk fange hval langs Finnmarkskysten. Han ble en svært rik mann." },
                 { "si": "Så kom mange andre etter. På 1890-tallet lå det over 30 hvalstasjoner i Nord-Norge." },
                 { "si": "Men mange fiskere i nord var sterkt imot. I 1904 forbød Stortinget hvalfangst i de tre nordligste fylkene." },
                 { "si": "Da var rundt 3500 blåhval allerede tatt. Hvalfangerne måtte finne nye hav." }
@@ -84,9 +86,9 @@
             "visual": { "type": "HvalfangstKart", "props": { "modus": "sor" } },
             "replikker": [
                 { "si": "Svaret lå langt i sør, rundt Antarktis." },
-                { "si": "Carl Anton Larsen ledet ekspedisjoner dit fra 1892 til 1894. Han så at det var mye hval der." },
+                { "si": "Carl Anton Larsen ledet ekspedisjoner, altså lange reiser, dit fra 1892 til 1894. Han så at det var mye hval der." },
                 { "si": "I 1904 ble hvalstasjonen Grytviken bygget på øya Sør-Georgia. Larsen ble leder." },
-                { "si": "Samtidig satt Christen Christensen i Sandefjord. Han eide et verft, et sted der man bygger skip, og han hadde en ny idé." }
+                { "si": "Samtidig satt Christen Christensen i Sandefjord. Han eide et verft, et sted der man bygger skip." }
             ]
         },
         {
@@ -107,7 +109,7 @@
                 { "si": "På 1920-tallet kom det neste store spranget." },
                 { "si": "Kokeriene fikk en sklie bak på skipet. Den heter en opphalingsslipp." },
                 { "si": "Nå kunne mannskapet dra hele hvalen opp på dekk, midt ute på det åpne havet." },
-                { "si": "Petter Sørlle fikk patent på slippen, så ingen andre fikk lage den uten lov. Den ble brukt første gang i 1925." }
+                { "si": "Petter Sørlle tok patent på slippen. Det betyr at bare han hadde rett til å bruke og selge den. Den ble brukt første gang i 1925." }
             ]
         },
         {
@@ -115,11 +117,11 @@
             "lyd": "stille",
             "visual": { "type": "HvalfangstOlje", "props": { "modus": "verdi" } },
             "replikker": [
-                { "si": "Hvorfor ville alle ha hval? Svaret er spekket, det tykke fettlaget under huden." },
+                { "si": "Hvorfor var hvalen så verdifull? Svaret er spekket, det tykke fettlaget under huden." },
                 { "si": "Spekket ble kokt til hvalolje. Folk brente oljen i lampene sine." },
                 { "si": "Etter hvert lærte man å gjøre oljen fast. Da kunne den brukes til margarin." },
                 { "si": "For byer som Sandefjord betydde hvalfangsten arbeid og rikdom." },
-                { "si": "I 1917 ga rederen Lars Christensen byen et hvalfangstmuseum. Det er det eneste i Europa som handler bare om hvalfangst." }
+                { "si": "I 1917 ga rederen Lars Christensen, en som eide skip, byen et hvalfangstmuseum. Det er i dag det eneste museet i Europa som handler bare om hvalfangst." }
             ]
         },
         {
@@ -138,8 +140,8 @@
             "id": "kollaps",
             "visual": { "type": "HvalfangstOlje", "props": { "modus": "kollaps" } },
             "replikker": [
-                { "si": "I Sørishavet skjedde akkurat dette." },
-                { "si": "Rekordsesongen ga så mye hvalolje at det ble for mye å selge. Året etter brøt fangsten sammen." },
+                { "si": "Rekordsesongen 1930 til 1931 ga så mye hvalolje at det ble for mye å selge." },
+                { "si": "Og året etter brøt fangsten sammen." },
                 { "si": "Landene prøvde å lage regler. Den første avtalen kom i Genève i 1931, og den bygde på en norsk lov." },
                 {
                     "si": "Etter andre verdenskrig gikk 17 land sammen. I 1946 stiftet de Den internasjonale hvalfangstkommisjonen, IWC.",
@@ -154,7 +156,7 @@
                 { "si": "Likevel måtte de største hvalene til slutt fredes. Fredet betyr at det er forbudt å drepe dyret." },
                 { "si": "Blåhvalen ble fredet i Nord-Atlanteren i 1955, og i Sørishavet i 1966." },
                 { "si": "Blåhvalen er trolig det største dyret som har levd på jorda. Den kan bli rundt 30 meter lang og veie opptil 190 tonn." },
-                { "si": "Likevel er det fortsatt få blåhval i sør i dag." }
+                { "si": "Selv om blåhvalen er fredet, er det fortsatt få blåhval i sør i dag." }
             ]
         },
         {
@@ -181,7 +183,7 @@
                 { "si": "Norge sa nei. Norge mente at stansen ikke fulgte rådene fra kommisjonens egne forskere." },
                 { "si": "I 1993 begynte Norge igjen å fange vågehval langs kysten. Mange land reagerte sterkt." },
                 { "si": "Vågehvalen er mye mindre enn blåhvalen. Den blir 8 til 9 meter lang og veier opptil 9 tonn." },
-                { "si": "Det finnes litt over 100 000 av dem der Norge fanger. Norske fangstfolk tar rundt 500 til 600 i året." }
+                { "si": "Bestanden Norge fanger fra, er på litt over 100 000 dyr. Den har vært stabil i 20 til 30 år. Hvert år tar norske fangstfolk rundt 500 til 600." }
             ]
         },
         {
@@ -191,8 +193,8 @@
                 "props": {
                     "tittel": "Er det riktig?",
                     "punkter": [
-                        { "ikon": "avtale", "tittel": "Greit med kvoter", "tekst": "når det er mange hval, og forskerne regner", "fraBeat": 1 },
-                        { "ikon": "hval", "tittel": "Ikke jakt på hval", "tekst": "de er for store og spesielle dyr", "fraBeat": 2 }
+                        { "ikon": "avtale", "tittel": "Noen: fangst er greit", "tekst": "når bestanden er stor og kvotene bygger på forskning", "fraBeat": 1 },
+                        { "ikon": "hval", "tittel": "Andre: ikke jakt på hval", "tekst": "de mener hval er for store og spesielle dyr", "fraBeat": 2 }
                     ]
                 }
             },
@@ -212,10 +214,10 @@
                     "setninger": [
                         { "tekst": "Arbeid til tusenvis.", "fraBeat": 0 },
                         { "tekst": "Rikdom til noen.", "fraBeat": 0, "uthevet": true },
-                        { "tekst": "Naturen har et regnestykke.", "fraBeat": 1 },
-                        { "tekst": "Tar du mer enn den tåler, krymper bestanden.", "fraBeat": 1, "uthevet": true },
-                        { "tekst": "Fisken. Oljen. Hvalen.", "fraBeat": 2 },
-                        { "tekst": "Regn før du høster.", "fraBeat": 2, "uthevet": true }
+                        { "tekst": "I sør tok fangsten mer enn hvalene tålte.", "fraBeat": 1 },
+                        { "tekst": "Tar du mer enn det blir født, krymper bestanden.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Fisk. Olje.", "fraBeat": 2 },
+                        { "tekst": "Regn på hva naturen tåler.", "fraBeat": 2, "uthevet": true }
                     ]
                 }
             },

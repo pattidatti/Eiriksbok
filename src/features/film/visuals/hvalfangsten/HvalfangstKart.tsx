@@ -50,7 +50,7 @@ function langsKysten(andel: number): LngLat {
 /** Over 30 stasjoner: 32 prikker, litt spredt langs kysten. */
 const STASJONER: LngLat[] = Array.from({ length: 32 }, (_, i) => {
     const [lng, lat] = langsKysten(i / 31);
-    return [lng + Math.sin(i * 2.7) * 0.35, lat + Math.cos(i * 1.9) * 0.18];
+    return [lng, lat + (i % 2 === 0 ? 0.12 : -0.12)];
 });
 
 export function HvalfangstKart({ beat, playing, props }: VisualProps<{ modus: Modus }>) {
@@ -61,14 +61,14 @@ export function HvalfangstKart({ beat, playing, props }: VisualProps<{ modus: Mo
         if (modus === 'nord') {
             return geoMercator().fitExtent(
                 [
-                    [80, 120],
-                    [B - 80, H - 40],
+                    [80, 190],
+                    [B - 80, H - 30],
                 ],
                 {
                     type: 'MultiPoint',
                     coordinates: [
                         [4, 58.5],
-                        [33, 71.4],
+                        [33, 71.6],
                     ],
                 } as never
             );
@@ -136,12 +136,12 @@ export function HvalfangstKart({ beat, playing, props }: VisualProps<{ modus: Mo
     const overskrift =
         modus === 'nord'
             ? ([
-                  'Vadsø, 1870: den første stasjonen',
+                  'Vadsø, 1870: første moderne stasjon',
                   'Hvalstasjon = fabrikk på land',
-                  'Bare Foyn fikk fange her',
+                  '1873-1881: bare Foyn langs Finnmarkskysten',
                   '1890-tallet: over 30 stasjoner',
                   '1904: forbudt i de tre nordligste fylkene',
-                  'Rundt 3500 blåhval tatt',
+                  'Rundt 3500 blåhval tatt i nord',
               ][beat] ?? null)
             : ([
                   'Svaret lå i sør',
@@ -206,13 +206,13 @@ export function HvalfangstKart({ beat, playing, props }: VisualProps<{ modus: Mo
                                         style={{ originX: `${x}px`, originY: `${y}px` }}
                                     >
                                         <rect
-                                            x={x - 9}
-                                            y={y - 9}
-                                            width={18}
-                                            height={18}
+                                            x={x - 6}
+                                            y={y - 6}
+                                            width={12}
+                                            height={12}
                                             fill={forbudt ? '#64748b' : '#b45309'}
                                             stroke="#fff"
-                                            strokeWidth={3}
+                                            strokeWidth={2}
                                         />
                                     </motion.g>
                                 );
