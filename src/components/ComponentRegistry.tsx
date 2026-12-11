@@ -135,6 +135,7 @@ const SelvstyreTrappa = lazy(() => import('./content/interactive/SelvstyreTrappa
 const HvemLaerteDeg = lazy(() => import('./content/interactive/HvemLaerteDeg').then(m => ({ default: m.HvemLaerteDeg })));
 const Reaksjonsruter = lazy(() => import('./content/interactive/Reaksjonsruter').then(m => ({ default: m.Reaksjonsruter })));
 const Kapitalfordeler = lazy(() => import('./content/interactive/Kapitalfordeler').then(m => ({ default: m.Kapitalfordeler })));
+const Generasjonsheisen = lazy(() => import('./content/interactive/Generasjonsheisen').then(m => ({ default: m.Generasjonsheisen })));
 const SammeBeskjed = lazy(() => import('./content/interactive/SammeBeskjed').then(m => ({ default: m.SammeBeskjed })));
 const FosenVekta = lazy(() => import('./content/interactive/FosenVekta').then(m => ({ default: m.FosenVekta })));
 const UngdomsVeivalg = lazy(() => import('./content/interactive/UngdomsVeivalg').then(m => ({ default: m.UngdomsVeivalg })));
@@ -1153,6 +1154,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     SammeBeskjed,
     Reaksjonsruter,
     Kapitalfordeler,
+    Generasjonsheisen,
     FosenVekta,
     UngdomsVeivalg,
     KlageFristen,

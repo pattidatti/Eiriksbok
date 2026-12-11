@@ -3132,6 +3132,21 @@
                 "utdanning"
               ],
               "createdDate": "2026-12-10T00:00:00Z"
+            },
+            {
+              "id": "sosial-mobilitet",
+              "title": "Sosial mobilitet: Kan alle klatre?",
+              "description": "Hva sosial mobilitet er, hvor lett det er å klatre i Norge, og hvorfor land med små forskjeller gir flere sjansen.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sosiologi",
+                "sosial mobilitet",
+                "klasse",
+                "ulikhet",
+                "utdanning",
+                "klassereise"
+              ],
+              "createdDate": "2026-12-11T00:00:00Z"
             }
           ]
         },
