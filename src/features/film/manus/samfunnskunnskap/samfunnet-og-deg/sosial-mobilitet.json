@@ -1,0 +1,227 @@
+{
+  "id": "sosial-mobilitet",
+  "tittel": "Sosial mobilitet: Kan alle klatre?",
+  "kilde": "/samfunnskunnskap/samfunnet-og-deg/sosial-mobilitet",
+  "bilde": "/images/samfunnet-og-deg/sosial-mobilitet-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-11", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "kysten",
+      "kapittel": "Fiskerens barnebarn",
+      "lyd": "hav",
+      "visual": { "type": "MobilitetHuset", "props": { "modus": "kyst" } },
+      "replikker": [
+        { "si": "Tenk deg en fisker på kysten for hundre år siden. Han gikk bare noen år på skole, og han jobbet på havet fra han var tenåring." },
+        { "si": "Sønnen hans ble også fisker." },
+        { "si": "Men barnebarnet tok utdanning og ble lege. På tre generasjoner har familien flyttet seg langt opp i samfunnet." },
+        { "si": "Var det flaks? Var det talent? Eller var det noe med landet de bodde i?" }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "SOSIAL MOBILITET",
+          "undertittel": "Kan alle klatre?",
+          "bilde": "/images/samfunnet-og-deg/sosial-mobilitet-hero.webp",
+          "sporsmal": { "tekst": "Hvor lett er det å klatre i Norge?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Når noen ender opp i en helt annen del av samfunnet enn foreldrene sine, kaller sosiologene det sosial mobilitet." },
+        { "si": "Mobilitet betyr bevegelse." },
+        { "si": "Hvor lett er det å klatre i Norge? Og hvorfor er det mye lettere i noen land enn i andre?" }
+      ]
+    },
+    {
+      "id": "etasjer",
+      "kapittel": "Opp, ned og sidelengs",
+      "visual": { "type": "MobilitetHuset", "props": { "modus": "etasjer" } },
+      "replikker": [
+        { "si": "Tenk deg samfunnet som et høyt hus. Noen bor langt nede, andre langt oppe." },
+        { "si": "Store norske leksikon skriver at hvor lett det er å flytte seg, blant annet avhenger av utdanning, penger, status og hvem du kjenner." },
+        { "si": "Å flytte seg opp på samfunnsstigen kalles vertikal mobilitet. En som vokser opp i en arbeiderfamilie, tar lang utdanning og får en godt betalt jobb. Det kalles ofte en klassereise." },
+        { "si": "Vertikal mobilitet kan også gå nedover." },
+        { "si": "Horisontal mobilitet er å flytte seg sidelengs. Du bytter for eksempel til et annet yrke med omtrent samme lønn og status." }
+      ]
+    },
+    {
+      "id": "klissete",
+      "visual": { "type": "MobilitetHuset", "props": { "modus": "klissete" } },
+      "replikker": [
+        { "si": "Sosiologene sammenligner ofte barn med foreldrene sine. Hvor mye av livet ditt som voksen kan vi gjette bare ved å vite hvem foreldrene dine er?" },
+        { "si": "Jo mindre vi kan gjette, jo mer sosial mobilitet har samfunnet." },
+        { "si": "Leksikonet bruker også et engelsk ord, stickiness. Det betyr klistrete." },
+        { "si": "Noen blir sittende fast nederst fordi de mangler ressurser. Andre blir sittende fast øverst fordi de har så mye å ta av. Både gulvet og taket kan være klissete." }
+      ]
+    },
+    {
+      "id": "ssb",
+      "kapittel": "Barna i Norge",
+      "visual": { "type": "MobilitetFemdeler", "props": { "modus": "bunn" } },
+      "replikker": [
+        { "si": "Statistisk sentralbyrå, SSB, fulgte barn fra de var små i 1986 til de var voksne i 2017." },
+        { "si": "Forskerne delte folk i fem like store grupper etter inntekt. Fra de 20 prosentene som tjente minst, til de 20 prosentene som tjente mest." },
+        { "si": "Hvis bakgrunnen ikke betydde noe, ville 20 prosent fra hver gruppe havnet på toppen." },
+        { "si": "Slik var det ikke. Av barna fra den fattigste gruppen nådde bare 13 prosent toppgruppen som voksne." }
+      ]
+    },
+    {
+      "id": "toppen",
+      "visual": { "type": "MobilitetFemdeler", "props": { "modus": "topp" } },
+      "replikker": [
+        { "si": "Og barna fra den rikeste gruppen?" },
+        { "si": "Nesten en tredjedel av dem havnet selv på toppen." },
+        { "si": "Og bare 13 prosent av de rike barna falt helt ned til den fattigste gruppen." }
+      ]
+    },
+    {
+      "id": "jobb",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "100 barn fra hjem der ingen voksne var i jobb", "restEtikett": "barn", "visTall": false },
+            { "fraBeat": 1, "total": 100, "farget": 41, "farge": "#dc2626", "restFarge": "#94a3b8", "tittel": "Ingen voksne i jobb: 41 av 100 i den fattigste gruppen", "fargeEtikett": "i den fattigste gruppen som voksne", "restEtikett": "i en annen gruppe", "visTall": false },
+            { "fraBeat": 2, "total": 100, "farget": 17, "farge": "#0d9488", "restFarge": "#94a3b8", "tittel": "To voksne i jobb: 17 av 100 i den fattigste gruppen", "fargeEtikett": "i den fattigste gruppen som voksne", "restEtikett": "i en annen gruppe", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Foreldrenes jobb betydde også mye. Tenk deg hundre barn som vokste opp i et hjem der ingen voksne var i jobb." },
+        { "si": "Som voksne var 41 av dem i den fattigste gruppen." },
+        { "si": "For barn som hadde to voksne i jobb, gjaldt det bare 17 av hundre." },
+        { "si": "SSB sier det klart: Barn som vokste opp i familier med dårlig råd, har oftere lavere inntekt som voksne." }
+      ]
+    },
+    {
+      "id": "generasjoner",
+      "kapittel": "Hvor lang tid tar det?",
+      "visual": { "type": "MobilitetHuset", "props": { "modus": "generasjoner" } },
+      "replikker": [
+        { "si": "Men SSB skriver også at Norge er blant landene med stor inntektsmobilitet. For å forstå hvorfor, må vi se ut over Norge." },
+        { "si": "I 2018 laget OECD, et samarbeid mellom en rekke rike land, en stor rapport om sosial mobilitet." },
+        { "si": "Den regnet ut at i et vanlig OECD-land kan det ta fem generasjoner før barn fra en fattig familie når opp til en vanlig inntekt i landet sitt." },
+        { "si": "Fem generasjoner er over hundre år." }
+      ]
+    },
+    {
+      "id": "fedre",
+      "visual": { "type": "MobilitetKart", "props": {} },
+      "replikker": [
+        { "si": "Rapporten forklarer det med et eksempel. Tenk deg to fedre. Den ene tjener dobbelt så mye som den andre." },
+        { "si": "I et vanlig OECD-land vil barnet til den rike faren i snitt tjene rundt 40 prosent mer enn barnet til den fattige." },
+        { "si": "I Finland vil barnet bare tjene rundt 20 prosent mer." },
+        { "si": "I Brasil vil barnet tjene rundt 70 prosent mer." },
+        { "si": "Forskjellen mellom fedrene krymper altså raskt i Finland, men den henger igjen i Brasil." },
+        { "si": "I de nordiske landene går under 20 prosent av forskjellen videre til barna. I noen land med svært store forskjeller går 70 prosent eller mer videre." }
+      ]
+    },
+    {
+      "id": "gatsby",
+      "kapittel": "Great Gatsby-kurven",
+      "visual": { "type": "MobilitetKurve", "props": { "modus": "gatsby" } },
+      "replikker": [
+        { "si": "Hvorfor er det slik? Forskerne har funnet et mønster." },
+        { "si": "Land med store forskjeller mellom rik og fattig har oftest liten sosial mobilitet. Land med små forskjeller har oftest mye." },
+        { "si": "Mønsteret kalles Great Gatsby-kurven, etter en kjent amerikansk roman om en fattig gutt som prøver å bli en del av overklassen." },
+        { "si": "De nordiske landene ligger i den ene enden, med små forskjeller og mye mobilitet. Økonomen Salvanes skriver at Norge ligger høyt på kurven." },
+        { "si": "Land som Chile og Sør-Afrika ligger i den andre enden. Ifølge Salvanes ligger også USA i motsatt ende av Norge." },
+        { "si": "OECD fant ingen land som har både store forskjeller og mye mobilitet." }
+      ]
+    },
+    {
+      "id": "skolen",
+      "kapittel": "Skolen",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Skolen",
+          "punkter": [
+            { "ikon": "penger", "tittel": "Råd til god utdanning", "tekst": "OECD: rike foreldre i land med store forskjeller", "fraBeat": 1 },
+            { "ikon": "hus", "tittel": "Nabolag med bedre skoler", "tekst": "OECD: rike foreldre kan flytte dit", "fraBeat": 2 },
+            { "ikon": "stjerne", "tittel": "Gratis og like god for alle", "tekst": "da får flere barn sjansen", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "OECD peker på skolen som en viktig forklaring." },
+        { "si": "I land med store forskjeller har rike foreldre bedre råd til god utdanning for barna." },
+        { "si": "De kan også flytte til nabolag med bedre skoler. Da er det mest barn fra rike hjem som får glede av at utdanning gir høyere lønn." },
+        { "si": "Når skolen er gratis og like god for alle, får flere barn sjansen." }
+      ]
+    },
+    {
+      "id": "norge-for",
+      "kapittel": "Norge før og nå",
+      "visual": { "type": "MobilitetKurve", "props": { "modus": "norge" } },
+      "replikker": [
+        { "si": "Norge har ikke alltid vært slik. Salvanes skriver at ulikheten i Norge i 1930 var like stor som den er i USA i dag." },
+        { "si": "For barn født mellom omtrent 1930 og 1950 økte mobiliteten fra et nivå som i dagens USA, til det nivået Norge har nå." },
+        { "si": "I de samme årene begynte barn å gå mye lenger på skole." },
+        { "si": "Fiskerens barnebarn er altså ikke bare et tilfeldig eksempel. Slik gikk det med mange norske familier." }
+      ]
+    },
+    {
+      "id": "utdanning",
+      "kapittel": "Den klissete arven",
+      "visual": { "type": "MobilitetFemdeler", "props": { "modus": "utdanning" } },
+      "replikker": [
+        { "si": "Men én ting går mer i arv enn man skulle tro: utdanning." },
+        { "si": "Salvanes skriver at foreldrenes inntekt betyr lite for hva barna tjener i Norge. Men foreldrenes utdanning betyr nesten like mye for barnas utdanning her som i USA." },
+        { "si": "Han kaller det et paradoks, altså noe som virker selvmotsigende." },
+        { "si": "SSB fant det samme. Når den som tjente mest i familien hadde utdanning fra universitet eller høyskole, fikk 75 prosent av barna selv høy utdanning." },
+        { "si": "Når foreldrene hadde lite utdanning, gjaldt det 30 prosent av barna." }
+      ]
+    },
+    {
+      "id": "klatret",
+      "kapittel": "Barna som klatret",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "100 foreldre med vietnamesisk bakgrunn", "restEtikett": "foreldre", "visTall": false },
+            { "fraBeat": 1, "total": 100, "farget": 66, "farge": "#b45309", "restFarge": "#94a3b8", "tittel": "Foreldrene: 66 prosent med bare kort utdanning", "fargeEtikett": "bare kort utdanning", "restEtikett": "mer enn kort utdanning", "visTall": false },
+            { "fraBeat": 2, "total": 100, "farget": 18, "farge": "#0d9488", "restFarge": "#94a3b8", "tittel": "Barna deres: 18 prosent med bare kort utdanning", "fargeEtikett": "bare kort utdanning", "restEtikett": "mer enn kort utdanning", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Likevel finnes det mange som klatrer langt. SSB har sett på barn som er født i Norge av foreldre som innvandret, for eksempel fra Vietnam og India." },
+        { "si": "Blant foreldrene med vietnamesisk bakgrunn hadde 66 prosent bare kort utdanning." },
+        { "si": "Blant barna deres gjaldt det bare 18 prosent. På én generasjon tok barna et stort steg." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Flaks, talent eller systemet?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Flaks, talent eller systemet?", "fraBeat": 0 },
+            { "tekst": "Nok alle tre.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Talent og hardt arbeid betyr mye. Flaks spiller en rolle.", "fraBeat": 1 },
+            { "tekst": "Systemet avgjør hvor mange som får sjansen.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Gratis skole, små lønnsforskjeller, trygghet:", "fraBeat": 2 },
+            { "tekst": "flere barn får prøve seg.", "fraBeat": 2, "uthevet": true },
+            { "tekst": "Norge: blant landene der det er lettest å klatre.", "fraBeat": 3 },
+            { "tekst": "Men ikke alle starter på samme strek.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Var det flaks, talent eller systemet som gjorde fiskerens barnebarn til lege? Svaret er nok alle tre." },
+        { "si": "Talent og hardt arbeid betyr mye for hver enkelt. Flaks spiller alltid en rolle. Men systemet avgjør hvor mange som får sjansen til å bruke talentet sitt." },
+        { "si": "I et land med gratis skole, små lønnsforskjeller og trygghet hvis foreldrene blir syke eller mister jobben, får flere barn prøve seg." },
+        { "si": "Norge er blant landene der det er lettest å klatre. Men tallene viser at ikke alle starter på samme strek. Spørsmålet for framtiden er om Norge klarer å holde heisen i gang." }
+      ]
+    }
+  ]
+}
