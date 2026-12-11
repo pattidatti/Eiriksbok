@@ -70,7 +70,7 @@ const FLATE = [-620, -310, 310, 620];
 
 export function HvalfangstIndustri({ beat }: VisualProps) {
     const tekst = [
-        'Tre nye ting på én båt',
+        'Tre ting: dampbåt, kanon, granat',
         'Maskiner, i stor skala',
         'De største hvalene som finnes',
         'Samme utvikling som i industrien',
@@ -210,9 +210,9 @@ export function HvalfangstIndustri({ beat }: VisualProps) {
                                     fabrikken
                                 </text>
                             </g>
-                            {/* Arbeidet: for hånd mot med maskiner */}
+                            {/* Arbeidet: før mot med maskiner */}
                             <text x={720} y={220} fontSize={32} fontWeight={800} fill="#475569">
-                                for hånd
+                                før
                             </text>
                             <rect x={720} y={240} width={70} height={46} rx={8} fill="#94a3b8" />
                             <text x={720} y={350} fontSize={32} fontWeight={800} fill="#0f172a">

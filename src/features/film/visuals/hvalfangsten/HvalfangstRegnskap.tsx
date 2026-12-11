@@ -97,7 +97,7 @@ export function HvalfangstRegnskap({ beat, playing }: VisualProps) {
                     fontWeight={800}
                     fill="#334155"
                 >
-                    Hval i havet
+                    Hval i havet (tenkt eksempel)
                 </text>
                 {Array.from({ length: ANTALL }, (_, i) => {
                     const kol = i % 5;

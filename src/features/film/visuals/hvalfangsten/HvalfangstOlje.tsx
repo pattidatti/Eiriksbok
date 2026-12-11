@@ -85,7 +85,7 @@ function Verdi({ beat }: { beat: number }) {
                         x={350}
                         y={380}
                         textAnchor="middle"
-                        fontSize={30}
+                        fontSize={38}
                         fontWeight={700}
                         fill="#475569"
                     >
@@ -426,9 +426,9 @@ function Kollaps({ beat }: { beat: number }) {
                     >
                         <g transform="rotate(-8 0 640)">
                             <rect
-                                x={-200}
+                                x={-280}
                                 y={590}
-                                width={400}
+                                width={560}
                                 height={96}
                                 rx={14}
                                 fill="#ffffff"
@@ -439,11 +439,11 @@ function Kollaps({ beat }: { beat: number }) {
                                 x={0}
                                 y={656}
                                 textAnchor="middle"
-                                fontSize={44}
+                                fontSize={40}
                                 fontWeight={900}
                                 fill="#dc2626"
                             >
-                                BRØT SAMMEN
+                                FANGSTEN BRØT SAMMEN
                             </text>
                         </g>
                     </motion.g>
@@ -610,7 +610,7 @@ export function HvalfangstOlje({ beat, props }: VisualProps<{ modus: Modus }>) {
     const tekst =
         modus === 'verdi'
             ? [
-                  'Hvorfor ville alle ha hval?',
+                  'Hvorfor var hvalen så verdifull?',
                   'Spekk blir til lampeolje',
                   'Olje blir til margarin',
                   'Arbeid og rikdom',
