@@ -1,0 +1,382 @@
+import { motion } from 'framer-motion';
+import type { VisualProps } from '../../types';
+import { Flate } from '../shared';
+import { B, H, PAPIR, BLEKK, ROD, BLAA, GRONN, GULL } from './felles2d';
+import { Etikett, Figur, Overskrift, Vis } from './SokratesDeler';
+
+/**
+ * Sokrates' tanker i 2D. «viseste»: de andre tror de vet, Sokrates vet at han ikke vet.
+ * «lykke»: det mange tror gir lykke (penger, makt, berømmelse) mot sjelen. «dygd»: viden er
+ * dygd, ingen gjør ondt med vilje, og visdom som den viktigste dygden.
+ */
+
+type Modus = 'viseste' | 'lykke' | 'dygd';
+
+const TITLER: Record<Modus, string[]> = {
+    viseste: [
+        'Sokrates sa: den viseste i Aten',
+        'Sokrates mente: de andre trodde de visste',
+        'Sokrates: visste at han ikke visste',
+        'Et kjent sitat',
+    ],
+    lykke: [
+        'Hvordan lever vi et godt liv?',
+        'Sokrates: alle ønsker det som er godt for seg selv',
+        'Mange tror: dette gir lykke',
+        'Sokrates: ta vare på sjelen',
+    ],
+    dygd: [
+        'Viden er dygd',
+        'Vet du hva som er rett ...',
+        'Sokrates: ingen gjør ondt med vilje',
+        'Etisk intellektualisme',
+    ],
+};
+
+export function SokratesTavle({ beat, props }: VisualProps<{ modus?: Modus }>) {
+    const modus: Modus = props.modus ?? 'viseste';
+    const tittel = TITLER[modus][Math.min(beat, 3)];
+    return (
+        <div className="absolute inset-0" style={{ background: PAPIR }}>
+            <svg
+                viewBox={`0 0 ${B} ${H}`}
+                className="absolute inset-0 w-full h-full"
+                preserveAspectRatio="xMidYMid meet"
+            >
+                <rect x={0} y={800} width={B} height={100} fill="#e5d8bd" />
+                {modus === 'viseste' && <Viseste beat={beat} />}
+                {modus === 'lykke' && <Lykke beat={beat} />}
+                {modus === 'dygd' && <Dygd beat={beat} />}
+            </svg>
+            <Flate>
+                <Overskrift tekst={tittel} />
+            </Flate>
+        </div>
+    );
+}
+
+/* ------------------------------- Viseste ------------------------------- */
+
+const ANDRE = [
+    { x: 230, farge: '#2f5d8a' },
+    { x: 500, farge: '#9a3b2e' },
+    { x: 1100, farge: '#5b7f4a' },
+    { x: 1370, farge: '#7a5c8e' },
+];
+
+function Boble({
+    x,
+    y,
+    tekst,
+    farge,
+    str = 34,
+}: {
+    x: number;
+    y: number;
+    tekst: string;
+    farge: string;
+    str?: number;
+}) {
+    return (
+        <g>
+            <polygon
+                points={`${x - 16},${y + 20} ${x + 16},${y + 20} ${x},${y + 56}`}
+                fill="#fff"
+                stroke={farge}
+                strokeWidth={5}
+            />
+            <Etikett x={x} y={y} tekst={tekst} farge={farge} str={str} />
+        </g>
+    );
+}
+
+function Viseste({ beat }: { beat: number }) {
+    return (
+        <g>
+            {ANDRE.map((a) => (
+                <Figur key={a.x} x={a.x} y={800} farge={a.farge} dempet={beat === 0 || beat >= 2} />
+            ))}
+            <Figur x={800} y={800} sokrates skala={1.15} dempet={beat >= 3} />
+
+            <Vis vis={beat === 0}>
+                <Etikett
+                    x={800}
+                    y={420}
+                    tekst="Sokrates sa: jeg er den viseste i Aten"
+                    farge={BLAA}
+                />
+            </Vis>
+            <Vis vis={beat === 1}>
+                {ANDRE.map((a, i) => (
+                    <motion.g
+                        key={a.x}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.2 + i * 0.35 }}
+                    >
+                        <Boble x={a.x} y={470 - (i % 2) * 90} tekst="Jeg vet!" farge={GULL} />
+                    </motion.g>
+                ))}
+            </Vis>
+            <Vis vis={beat === 2}>
+                <Boble x={800} y={420} tekst="Jeg vet at jeg ikke vet" farge={BLAA} />
+                <Etikett
+                    x={800}
+                    y={260}
+                    tekst="Klar over sin egen uvitenhet"
+                    str={30}
+                    farge={GRONN}
+                    tekstFarge={BLEKK}
+                    forsinkelse={0.8}
+                />
+            </Vis>
+            <Vis vis={beat >= 3}>
+                <rect
+                    x={260}
+                    y={300}
+                    width={1080}
+                    height={300}
+                    rx={30}
+                    fill="#ffffff"
+                    stroke={GULL}
+                    strokeWidth={6}
+                />
+                <text
+                    x={800}
+                    y={420}
+                    textAnchor="middle"
+                    fontSize={56}
+                    fontWeight={900}
+                    fill={BLEKK}
+                >
+                    «Det jeg vet, er at
+                </text>
+                <text
+                    x={800}
+                    y={500}
+                    textAnchor="middle"
+                    fontSize={56}
+                    fontWeight={900}
+                    fill={BLEKK}
+                >
+                    jeg ingenting vet.»
+                </text>
+                <text
+                    x={800}
+                    y={565}
+                    textAnchor="middle"
+                    fontSize={34}
+                    fontWeight={700}
+                    fill={GULL}
+                >
+                    Sokrates
+                </text>
+            </Vis>
+        </g>
+    );
+}
+
+/* -------------------------------- Lykke -------------------------------- */
+
+function Lykke({ beat }: { beat: number }) {
+    return (
+        <g>
+            <Figur x={800} y={800} farge="#3f6f6a" skala={1.3} />
+            <Vis vis={beat === 0}>
+                <text
+                    x={800}
+                    y={330}
+                    textAnchor="middle"
+                    fontSize={110}
+                    fontWeight={900}
+                    fill={BLAA}
+                >
+                    ?
+                </text>
+            </Vis>
+            <Vis vis={beat === 1}>
+                <motion.path
+                    d="M 880 560 Q 1040 430 1130 400"
+                    fill="none"
+                    stroke={GRONN}
+                    strokeWidth={10}
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1 }}
+                />
+                <Etikett
+                    x={1200}
+                    y={330}
+                    tekst="Det som er godt for meg"
+                    farge={GRONN}
+                    forsinkelse={0.7}
+                />
+            </Vis>
+            <Vis vis={beat >= 2}>
+                <motion.g
+                    initial={false}
+                    animate={{ opacity: beat >= 3 ? 0.25 : 1 }}
+                    transition={{ duration: 0.8 }}
+                >
+                    <Mynter x={360} y={560} />
+                    <Etikett x={360} y={660} tekst="Penger" farge={GULL} />
+                    <Krone x={800} y={260} />
+                    <Etikett x={1010} y={250} tekst="Makt" farge={ROD} />
+                    <Stjerne x={1240} y={500} />
+                    <Etikett x={1240} y={660} tekst="Berømmelse" farge={BLAA} />
+                </motion.g>
+            </Vis>
+            <Vis vis={beat >= 3}>
+                <circle cx={800} cy={680} r={70} fill="#fde68a" opacity={0.6}>
+                    <animate
+                        attributeName="r"
+                        values="60;82;60"
+                        dur="2.4s"
+                        repeatCount="indefinite"
+                    />
+                </circle>
+                <circle cx={800} cy={680} r={34} fill="#facc15" stroke="#b45309" strokeWidth={4} />
+                <Etikett x={1180} y={420} tekst="Sjelen" str={52} farge={GRONN} />
+                <motion.path
+                    d="M 1060 450 Q 920 560 850 650"
+                    fill="none"
+                    stroke={GRONN}
+                    strokeWidth={8}
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ delay: 0.5, duration: 0.8 }}
+                />
+            </Vis>
+        </g>
+    );
+}
+
+function Mynter({ x, y }: { x: number; y: number }) {
+    return (
+        <g>
+            {[0, 1, 2, 3, 4].map((i) => (
+                <ellipse
+                    key={i}
+                    cx={x}
+                    cy={y - i * 18}
+                    rx={60}
+                    ry={18}
+                    fill="#facc15"
+                    stroke="#a16207"
+                    strokeWidth={4}
+                />
+            ))}
+        </g>
+    );
+}
+
+function Krone({ x, y }: { x: number; y: number }) {
+    return (
+        <path
+            d={`M ${x - 80} ${y + 40} L ${x - 90} ${y - 40} L ${x - 40} ${y} L ${x} ${y - 60} L ${x + 40} ${y} L ${x + 90} ${y - 40} L ${x + 80} ${y + 40} Z`}
+            fill="#fbbf24"
+            stroke="#92400e"
+            strokeWidth={5}
+        />
+    );
+}
+
+function Stjerne({ x, y }: { x: number; y: number }) {
+    const pkt = Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 34 : 80;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        return `${x + Math.cos(a) * r},${y + Math.sin(a) * r}`;
+    }).join(' ');
+    return <polygon points={pkt} fill="#93c5fd" stroke="#1d4ed8" strokeWidth={5} />;
+}
+
+/* --------------------------------- Dygd --------------------------------- */
+
+function Pil({ x1, x2, y, farge }: { x1: number; x2: number; y: number; farge: string }) {
+    return (
+        <g>
+            <motion.line
+                x1={x1}
+                y1={y}
+                x2={x2 - 26}
+                y2={y}
+                stroke={farge}
+                strokeWidth={10}
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ delay: 0.5, duration: 0.7 }}
+            />
+            <polygon points={`${x2 - 30},${y - 24} ${x2},${y} ${x2 - 30},${y + 24}`} fill={farge} />
+        </g>
+    );
+}
+
+function Dygd({ beat }: { beat: number }) {
+    const demp = (b: number) => (beat > b ? 0.35 : 1);
+    return (
+        <g>
+            <motion.g initial={false} animate={{ opacity: demp(0) }}>
+                <Etikett x={480} y={250} tekst="Viden = kunnskap" farge={BLAA} />
+                <Etikett x={1120} y={250} tekst="Dygd = å være et godt menneske" farge={GRONN} />
+            </motion.g>
+            <Vis vis={beat >= 1}>
+                <motion.g initial={false} animate={{ opacity: demp(1) }}>
+                    <Etikett x={500} y={420} tekst="Vet hva som er rett" farge={GRONN} />
+                    <Pil x1={760} x2={990} y={420} farge={GRONN} />
+                    <Etikett
+                        x={1190}
+                        y={420}
+                        tekst="Gjør det rette"
+                        farge={GRONN}
+                        forsinkelse={0.9}
+                    />
+                </motion.g>
+            </Vis>
+            <Vis vis={beat >= 2}>
+                <motion.g initial={false} animate={{ opacity: demp(2) }}>
+                    <Etikett
+                        x={470}
+                        y={590}
+                        tekst="Tror feilaktig: bra for meg"
+                        str={34}
+                        farge={ROD}
+                    />
+                    <Pil x1={860} x2={1040} y={590} farge={ROD} />
+                    <Etikett x={1190} y={590} tekst="Gjør ondt" farge={ROD} forsinkelse={0.9} />
+                    <text
+                        x={800}
+                        y={690}
+                        textAnchor="middle"
+                        fontSize={36}
+                        fontWeight={800}
+                        fill={BLEKK}
+                    >
+                        Sokrates: ikke med vilje, men av uvitenhet
+                    </text>
+                </motion.g>
+            </Vis>
+            <Vis vis={beat >= 3}>
+                <Etikett
+                    x={800}
+                    y={760}
+                    tekst="Sokrates: visdom er den viktigste dygden"
+                    str={40}
+                    farge={GULL}
+                    fyll="#fffbeb"
+                />
+                <text
+                    x={800}
+                    y={860}
+                    textAnchor="middle"
+                    fontSize={34}
+                    fontWeight={800}
+                    fill={BLEKK}
+                >
+                    Synet kalles etisk intellektualisme
+                </text>
+            </Vis>
+        </g>
+    );
+}

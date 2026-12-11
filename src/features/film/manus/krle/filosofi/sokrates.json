@@ -1,0 +1,205 @@
+{
+    "id": "sokrates",
+    "tittel": "Sokrates: Mannen som stilte spørsmål",
+    "kilde": "/krle/filosofi/sokrates",
+    "bilde": "/images/filosofi/sokrates_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-11", "viser": 4, "lesbart": 4, "variasjon": 3, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "torget",
+            "kapittel": "Torget i Aten",
+            "lyd": "vind",
+            "visual": { "type": "SokratesAten", "props": { "modus": "torget" } },
+            "replikker": [
+                { "si": "Vi står på torget i Aten, en by i Hellas. Folk handler, prater og går forbi hverandre." },
+                { "si": "Midt i mylderet står en mann og stiller spørsmål. Han snakker med hvem som helst som vil høre på." },
+                { "si": "Han tar aldri betalt. Han bygger ingen skole, og han skriver ingen bøker." },
+                { "si": "Likevel la denne mannen grunnlaget for nesten all vestlig filosofi etter ham." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "SOKRATES",
+                    "undertittel": "Levde ca. 470 til 399 før Kristus",
+                    "bilde": "/images/filosofi/sokrates_hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor ble han dømt til døden?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Mannen het Sokrates. Han levde fra rundt 470 til 399 før Kristus." },
+                { "si": "Han skrev aldri et eneste ord selv. Livet og døden hans ble skrevet ned av eleven hans, Platon." },
+                { "si": "I denne filmen skal vi se hvorfor spørsmålene hans var så viktige. Og hvorfor de til slutt kostet ham livet." }
+            ]
+        },
+        {
+            "id": "klegg",
+            "kapittel": "Atens klegg",
+            "lyd": "stille",
+            "visual": { "type": "SokratesSamtale", "props": { "modus": "klegg" } },
+            "replikker": [
+                { "si": "Sokrates kalte seg selv Atens klegg. En klegg er en flue som stikker." },
+                { "si": "Han mente at mange borgere var altfor sikre på seg selv. Det var som om tanken deres sov." },
+                { "si": "Han mente at spørsmålene hans stakk dem, slik at de skulle våkne og begynne å tenke." },
+                { "si": "Han var ikke så opptatt av naturvitenskap. Det han ville finne ut, var hvordan vi mennesker bør leve." }
+            ]
+        },
+        {
+            "id": "viseste",
+            "visual": { "type": "SokratesTavle", "props": { "modus": "viseste" } },
+            "replikker": [
+                { "si": "Sokrates sa at han var den viseste i Aten." },
+                { "si": "Ikke fordi han visste så mye. Han mente at de andre trodde de visste mye." },
+                { "si": "Men han mente at han var den eneste som visste at han ikke visste. Han var klar over sin egen uvitenhet." },
+                { "si": "Det jeg vet, er at jeg ingenting vet. Slik lyder et kjent sitat fra Sokrates." }
+            ]
+        },
+        {
+            "id": "ironi",
+            "lyd": "vind",
+            "visual": { "type": "SokratesAten", "props": { "modus": "samtale" } },
+            "replikker": [
+                { "si": "Sokrates gikk gjerne i samtale med eksperter. Han spurte generaler om mot, og politikere om rettferdighet." },
+                { "si": "Han begynte alltid på samme måte. Han tok rollen som den som ingenting visste." },
+                { "si": "Dette kalles gjerne sokratisk ironi. Han tar rollen som den som ikke vet, og lar den andre forklare." },
+                { "si": "Tenk deg en general som skal forklare hva mot er. Det burde vel være lett?" }
+            ]
+        },
+        {
+            "id": "elenchos",
+            "lyd": "stille",
+            "visual": { "type": "SokratesSamtale", "props": { "modus": "elenchos" } },
+            "replikker": [
+                { "si": "Med enkle spørsmål lokket Sokrates fram et svar. Så spurte han videre." },
+                { "si": "Etter hvert viste svaret seg å ha hull. Eller det sa imot seg selv." },
+                { "si": "Denne tøffe utspørringen kalles elenchos. Den skulle rense tankene for gale forestillinger." },
+                { "si": "For Sokrates var dette det første steget mot ekte visdom: å innse at du ikke vet." }
+            ]
+        },
+        {
+            "id": "jordmor",
+            "kapittel": "Jordmorkunsten",
+            "visual": { "type": "SokratesSamtale", "props": { "modus": "jordmor" } },
+            "replikker": [
+                { "si": "Moren til Sokrates var jordmor. En jordmor hjelper kvinner når de føder barn." },
+                { "si": "Sokrates mente at han gjorde noe lignende. Han hjalp folk med å føde sine egne tanker." },
+                { "si": "Han kalte metoden sin maieutikk. Det betyr jordmorkunst." },
+                { "si": "Han mente at sannheten allerede finnes inne i oss. Den må bare hentes fram ved at vi tenker kritisk over den." }
+            ]
+        },
+        {
+            "id": "sofistene",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Sofistene og Sokrates",
+                    "punkter": [
+                        { "ikon": "hest", "tittel": "Sofister", "tekst": "omreisende lærere", "fraBeat": 0 },
+                        { "ikon": "penger", "tittel": "Sofistene: tok betalt", "tekst": "lærte bort å overtale, sant eller ikke", "fraBeat": 1 },
+                        { "ikon": "snakk", "tittel": "Sokrates: gratis", "tekst": "stilte spørsmål, ga ingen ferdige svar", "fraBeat": 2 },
+                        { "ikon": "lampe", "tittel": "Sokrates' mål", "tekst": "at folk lærer å tenke selv, og mot ideen om at sannheten er relativ", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "På samme tid reiste det rundt lærere som kaltes sofister." },
+                { "si": "Sofistene tok betalt for å lære bort kunsten å overtale andre. Om det de sa var sant, spilte mindre rolle." },
+                { "si": "Sokrates gjorde det motsatte. Han tok ikke betalt, og han ga ingen ferdige svar." },
+                { "si": "Målet hans var at folk skulle lære å tenke selv. Og han kjempet mot ideen om at sannheten er relativ, altså at det ikke finnes noe som er sant for alle." }
+            ]
+        },
+        {
+            "id": "lykke",
+            "kapittel": "Det gode livet",
+            "visual": { "type": "SokratesTavle", "props": { "modus": "lykke" } },
+            "replikker": [
+                { "si": "Hvordan lever vi et godt liv? Det var det store spørsmålet for Sokrates." },
+                { "si": "Han mente at mennesket dypest sett ønsker det som er godt for seg selv." },
+                { "si": "Sokrates mente at mange tar feil av hva som er bra for dem. De tror at penger, makt eller berømmelse gjør dem lykkelige." },
+                { "si": "Sokrates mente at det egentlig er sjelen vi må ta vare på." }
+            ]
+        },
+        {
+            "id": "dygd",
+            "visual": { "type": "SokratesTavle", "props": { "modus": "dygd" } },
+            "replikker": [
+                { "si": "Den mest kjente påstanden hans om hvordan vi bør leve, er at viden er dygd. Viden betyr kunnskap, og dygd betyr å være et godt menneske." },
+                { "si": "Det betyr at hvis du virkelig vet hva som er rett, så gjør du også det rette." },
+                { "si": "Ingen gjør ondt med vilje, mente Sokrates. De gjør det fordi de feilaktig tror at det vil være bra for dem." },
+                { "si": "For Sokrates var derfor visdom, eller innsikt, den viktigste dygden av alle. Dette synet kalles ofte etisk intellektualisme." }
+            ]
+        },
+        {
+            "id": "anklagen",
+            "kapittel": "Rettssaken",
+            "visual": { "type": "SokratesTidslinje", "props": { "modus": "anklage" } },
+            "replikker": [
+                { "si": "Atens ledere så på Sokrates som en farlig provokatør, en som skapte uro." },
+                { "si": "Han lærte de unge å stille kritiske spørsmål. Det mente lederne truet ordenen i samfunnet." },
+                { "si": "Aten hadde tapt peloponneskrigen. Etter nederlaget trengte byen noen å skylde på." },
+                { "si": "I 399 før Kristus ble Sokrates anklaget. Han skulle ha ført ungdommen på villspor, og han skulle ha fornektet gudene." }
+            ]
+        },
+        {
+            "id": "forsvaret",
+            "lyd": "rom",
+            "visual": { "type": "SokratesAten", "props": { "modus": "retten" } },
+            "replikker": [
+                { "si": "I retten holdt Sokrates en forsvarstale. Den kalles apologien." },
+                { "si": "Men han nektet å unnskylde seg." },
+                { "si": "Han sa at han gjorde gudene en tjeneste ved å vekke folket." },
+                { "si": "Sokrates ble dømt til døden." }
+            ]
+        },
+        {
+            "id": "begeret",
+            "visual": { "type": "SokratesAten", "props": { "modus": "begeret" } },
+            "replikker": [
+                { "si": "Selv etter dommen holdt han fast på det han mente var rett." },
+                { "si": "Han drakk et giftbeger med skarntyde, en giftig plante. Rundt ham sto vennene hans." },
+                { "si": "De siste ordene hans var en påminnelse om å betale en gjeld han hadde." },
+                { "si": "Det blir sett som et tegn på respekt for lov og orden. Også når loven slo feil ut." }
+            ]
+        },
+        {
+            "id": "platon",
+            "kapittel": "Arven",
+            "lyd": "stille",
+            "visual": { "type": "SokratesTidslinje", "props": { "modus": "platon" } },
+            "replikker": [
+                { "si": "Den fremste eleven til Sokrates, Platon, ble rystet av dommen." },
+                { "si": "Platon brukte resten av livet på å føre arbeidet til Sokrates videre." },
+                { "si": "Han ville finne ut hvordan en stat bør styres, slik at den viseste ikke blir drept." },
+                { "si": "Sokrates skrev ingenting selv. Det var Platon som skrev ned livet og døden til læreren sin." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ingen bøker. Ingen skole. Ingen betaling.", "fraBeat": 0 },
+                        { "tekst": "Mest kjent for spørsmålene.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Sokrates: å vite at du ikke vet", "fraBeat": 1 },
+                        { "tekst": "er det første steget mot visdom.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Sokrates' mål: ikke ferdige svar, men", "fraBeat": 2 },
+                        { "tekst": "evnen til å tenke selv.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Neste gang du er helt sikker:", "fraBeat": 3 },
+                        { "tekst": "Hvordan vet jeg egentlig det?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Sokrates skrev ingen bøker, bygde ingen skole og tok aldri betalt. Han var mest kjent for spørsmålene sine." },
+                { "si": "Han mente at det første steget mot visdom er å innse at du ikke vet." },
+                { "si": "Målet hans var ikke ferdige svar, men at du skal tenke selv." },
+                { "si": "Så neste gang du er helt sikker på noe, spør som Sokrates: Hvordan vet jeg egentlig det?" }
+            ]
+        }
+    ]
+}
