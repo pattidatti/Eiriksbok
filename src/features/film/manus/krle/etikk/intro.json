@@ -1,0 +1,213 @@
+{
+    "id": "etikk-intro",
+    "tittel": "Hva er etikk?",
+    "kilde": "/krle/etikk/intro",
+    "bilde": "/images/etikk/intro_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-11", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "sporet",
+            "lyd": "vind",
+            "kapittel": "Toget",
+            "visual": { "type": "EtikkSporet", "props": { "modus": "spak" } },
+            "replikker": [
+                { "si": "Tenk deg at du går langs en togskinne. Plutselig kommer et løpsk tog i full fart." },
+                { "si": "Lenger fremme jobber fem arbeidere på skinnen. De rekker ikke å flytte seg." },
+                { "si": "Du står ved siden av en sporskifter. Drar du i spaken, bytter toget spor." },
+                { "si": "Men på det andre sporet jobber det én person." },
+                { "si": "Gjør du ingenting, dør fem. Drar du i spaken, dør én. Hva gjør du?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Hva er etikk?",
+                    "undertittel": "Sporvognsproblemet: Philippa Foot, 1967",
+                    "tall": [
+                        { "verdi": 5, "etikett": "liv på det ene sporet", "fraBeat": 2, "tone": "rod", "omtrent": false },
+                        { "verdi": 1, "etikett": "liv på det andre", "fraBeat": 2, "omtrent": false }
+                    ],
+                    "sporsmal": { "tekst": "Resultatet eller handlingen?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er sporvognsproblemet, et tankeeksperiment. Det er en tenkt situasjon som tester hva vi mener." },
+                { "si": "Den britiske filosofen Philippa Foot laget det i 1967." },
+                { "si": "Er det resultatet som teller, fem liv mot ett? Eller handlingen, at du med vilje velger at noen skal dø?" },
+                { "si": "Det er kjernen i etikk: å prøve å finne fornuftige svar på hva som er rett og galt." }
+            ]
+        },
+        {
+            "id": "broen",
+            "lyd": "vind",
+            "visual": { "type": "EtikkSporet", "props": { "modus": "bro" } },
+            "replikker": [
+                { "si": "Filosofen Judith Jarvis Thomson laget en enda vanskeligere variant i 1976." },
+                { "si": "Nå står du på en bro over skinnen. Toget kommer, og fem personer vil dø." },
+                { "si": "Ved siden av deg står en svært tung mann. Dytter du ham ned på skinnen, stopper tyngden hans toget." },
+                { "si": "Han dør, men de fem overlever. Ett liv for fem, akkurat som med spaken." },
+                { "si": "Likevel synes de fleste det er greit å dra i spaken, men galt å dytte mannen." },
+                { "si": "Thomson mente at forskjellen er at du da gjør noe direkte mot et bestemt menneske. Kan vi stole på følelsene våre?" }
+            ]
+        },
+        {
+            "id": "brodrene",
+            "lyd": "stille",
+            "kapittel": "To brødre",
+            "visual": { "type": "EtikkBrodrene" },
+            "replikker": [
+                { "si": "Tenk deg to brødre som begge hjelper sin gamle mor." },
+                { "si": "Begge vasker huset, handler mat og prater med henne. Utenfra ser det likt ut." },
+                { "si": "Den ene broren gjør det fordi han virkelig er glad i henne." },
+                { "si": "Den andre gjør det bare fordi han håper å få en større del av arven når hun dør." },
+                { "si": "Er det de gjør like mye verdt? De fleste vil si nei. Grunnen bak en handling betyr noe." },
+                { "si": "Her ser vi forskjellen på en etikk som ser på følgene, og en som ser på sinnelaget, altså det du vil inni deg, og plikten." }
+            ]
+        },
+        {
+            "id": "moral",
+            "kapittel": "Moral og etikk",
+            "visual": { "type": "EtikkVeien", "props": { "modus": "regler" } },
+            "replikker": [
+                { "si": "Moral og etikk brukes ofte om hverandre. Men i filosofien pleier man å skille dem." },
+                { "si": "Moral er reglene vi faktisk lever etter i hverdagen." },
+                { "si": "Tenk på trafikken. Moral er trafikkreglene du følger når du sitter bak rattet." },
+                { "si": "Etikk er læren om moral. Den spør hvorfor reglene er akkurat slik, og om de egentlig er gode." },
+                { "si": "Hvorfor skal man ikke lyve? Er det alltid galt å stjele, selv om barna dine sulter?" },
+                { "si": "Men dette skillet er ikke helt fast, verken blant fagfolk eller i dagligtalen." }
+            ]
+        },
+        {
+            "id": "ringen",
+            "lyd": "vind",
+            "kapittel": "Ringen",
+            "visual": { "type": "EtikkRingen", "props": { "modus": "funn" } },
+            "replikker": [
+                { "si": "I boka Staten av Platon forteller Glaukon en historie for å utfordre Sokrates." },
+                { "si": "Gjeteren Gyges passet sauer for kongen av Lydia. Etter et jordskjelv åpnet det seg en kløft i bakken." },
+                { "si": "Nede i kløften fant han en hul hest av bronse. Inni hesten lå et lik, større enn et vanlig menneske." },
+                { "si": "Det eneste liket hadde på seg, var en gullring. Gyges tok ringen med seg." }
+            ]
+        },
+        {
+            "id": "usynlig",
+            "visual": { "type": "EtikkRingen", "props": { "modus": "usynlig" } },
+            "replikker": [
+                { "si": "Når han vred på ringen, ble han helt usynlig." },
+                { "si": "Nå var han ikke bundet av lovene eller av andres blikk." },
+                { "si": "Gyges forførte dronningen, drepte kongen med hennes hjelp og tok over riket selv." },
+                { "si": "Glaukon spurte: Er vi rettferdige bare fordi vi er redde for å bli straffet?" },
+                { "si": "Historien får oss til å lure på: Sitter moralen inne i oss, eller er den en maske?" },
+                { "si": "En etisk person vil si at rettferdighet har verdi i seg selv, også når ingen ser på. Hva ville du gjort?" }
+            ]
+        },
+        {
+            "id": "blomsten",
+            "lyd": "stille",
+            "kapittel": "Det gode liv",
+            "visual": { "type": "EtikkBlomsten" },
+            "replikker": [
+                { "si": "For de gamle grekerne handlet etikk om mer enn å unngå onde ting." },
+                { "si": "Det handlet om eudaimonia. Ordet betyr å leve godt, og kalles også menneskelig blomstring." },
+                { "si": "Tenk på en kniv. En god kniv er skarp og skjærer godt. Den gjør det den er laget for." },
+                { "si": "Aristoteles spurte: Hva er et godt menneske? Et menneske som bruker fornuften godt og lever sammen med andre." },
+                { "si": "Men han mente at dygd, altså gode egenskaper, ikke er nok alene. Også helse, venner og litt velstand spiller inn." }
+            ]
+        },
+        {
+            "id": "kilder",
+            "kapittel": "Hvor kommer etikken fra?",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hvor kommer rett og galt fra?",
+                    "punkter": [
+                        { "ikon": "kirke", "tittel": "Religion", "tekst": "Mange mener: Gud har gitt oss lover, som de ti bud", "fraBeat": 1 },
+                        { "ikon": "lampe", "tittel": "Fornuften", "tekst": "Andre, som Kant: lover for alle fornuftige vesener", "fraBeat": 2 },
+                        { "ikon": "stjerne", "tittel": "Naturen", "tekst": "Noen mener: en medfødt menneskenatur gir rettigheter og plikter", "fraBeat": 3 },
+                        { "ikon": "avtale", "tittel": "Samfunnet", "tekst": "En del filosofer: moral er en avtale for å leve sammen", "fraBeat": 4 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Mennesker har funnet ulike kilder til hva som er rett og galt. Derfor diskuterer vi ofte." },
+                { "si": "Mange mener at Gud har gitt oss lover å leve etter, som de ti bud." },
+                { "si": "Andre, som filosofen Immanuel Kant, mener at vi kan tenke oss fram til lover som gjelder for alle som kan tenke fornuftig." },
+                { "si": "Noen mener at vi har en medfødt menneskenatur som gir oss rettigheter og plikter." },
+                { "si": "En del filosofer mener at moral bare er en avtale for å kunne leve sammen uten å slå hverandre ihjel." }
+            ]
+        },
+        {
+            "id": "kartet",
+            "kapittel": "Én sannhet for alle?",
+            "visual": { "type": "EtikkVerdenskart", "props": { "modus": "debatt" } },
+            "replikker": [
+                { "si": "En av de største debattene i etikken er om det finnes én sannhet for alle." },
+                { "si": "Etisk relativisme sier at hva som er riktig, kommer an på den enkelte, på gruppen eller på kulturen." },
+                { "si": "Det motsatte synet heter objektivisme. Det sier at visse handlinger er gale uansett hvor eller når de skjer." },
+                { "si": "Å pine et uskyldig barn er galt, uansett hva en kultur eller en person mener. Det gir et fast grunnlag for menneskerettighetene." },
+                { "si": "Relativismen kan forsvare toleranse, og respekt for at andre kulturer bestemmer selv." },
+                { "si": "Men en vanlig innvending er at da blir det vanskelig å si at grusomheter som Holocaust var gale, uansett hva noen mente." }
+            ]
+        },
+        {
+            "id": "balanse",
+            "visual": { "type": "EtikkVerdenskart", "props": { "modus": "balanse" } },
+            "replikker": [
+                { "si": "De fleste moderne rettssamfunn prøver å finne en balanse." },
+                { "si": "Vi respekterer at folk lever på ulike måter." },
+                { "si": "Men noen verdier skal gjelde for alle mennesker, uansett bakgrunn. Som retten til liv, og frihet fra tortur." }
+            ]
+        },
+        {
+            "id": "tre-retninger",
+            "kapittel": "Tre store retninger",
+            "visual": { "type": "EtikkSporet", "props": { "modus": "tre" } },
+            "replikker": [
+                { "si": "Filosofene har laget tre store modeller for vanskelige valg. Se på toget igjen." },
+                { "si": "Konsekvensetikk: resultatet er viktigst. Den rette handlingen gir mest mulig lykke for flest mulig mennesker." },
+                { "si": "Pliktetikk: selve handlingen og grunnen bak er viktigst. Du skal følge regler som ikke lyv, uansett hva følgene blir." },
+                { "si": "Dygdsetikk: her ser vi verken på reglene eller resultatet, men på personen som handler. Hvordan blir jeg modig, ærlig og rettferdig?" },
+                { "si": "Disse tre skal vi utforske i de neste artiklene." }
+            ]
+        },
+        {
+            "id": "hverdagen",
+            "kapittel": "Etikk i hverdagen",
+            "visual": { "type": "EtikkVeien", "props": { "modus": "valg" } },
+            "replikker": [
+                { "si": "Vi tar etiske valg hver eneste dag, ikke bare i klasserommet." },
+                { "si": "Skal jeg kjøpe det som er billig, eller det som er laget under rettferdige forhold?" },
+                { "si": "Skal jeg si sannheten, selv om det sårer en venn? Skal jeg gripe inn når noen blir mobbet?" },
+                { "si": "I framtiden blir etikken enda viktigere. Skal en selvkjørende bil drepe passasjeren eller en fotgjenger?" },
+                { "si": "Vi må også ta stilling til genredigering, og til hvordan vi deler jordas begrensede ressurser." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Det gode livet",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "I filosofien: moral er reglene vi lever etter.", "fraBeat": 0 },
+                        { "tekst": "Etikk spør hvorfor.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Resultatet, handlingen eller personen?", "fraBeat": 1 },
+                        { "tekst": "Tre måter å se på det samme valget.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Sokrates: Ikke livet i seg selv,", "fraBeat": 2 },
+                        { "tekst": "men det gode livet er det viktigste.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "I filosofien er moral ofte reglene vi lever etter. Etikk er å spørre hvorfor, og om reglene er gode." },
+                { "si": "Er det resultatet, handlingen eller personen som teller? De tre store retningene svarer ulikt." },
+                { "si": "I dialogen Kriton sier Sokrates at det ikke er livet i seg selv, men det gode livet, som er det viktigste." }
+            ]
+        }
+    ]
+}
