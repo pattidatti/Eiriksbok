@@ -5,7 +5,7 @@
   "year": "1950",
   "category": "Sosiologi",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/samfunnet-og-deg/ungdomskultur-hero.webp",
   "details": [
     "Ungdomskultur er musikken, klærne, språket og interessene unge deler med hverandre.",
     "En subkultur er en mindre gruppe med egen stil og egne regler inne i et større samfunn, for eksempel punkere, goths eller hiphopere.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/ungdomskultur-01.webp",
       "alt": "Ungdommer i ulike klesstiler i en skolegård",
       "caption": "Klær, musikk og språk forteller andre hvem vi er, og hvem vi vil høre sammen med."
     },
@@ -71,7 +71,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/ungdomskultur-02.webp",
       "alt": "Punkere med hanekam og skinnjakker på en konsert",
       "caption": "Punkerne viste med hår, klær og musikk at de ikke ville være som alle andre."
     },
@@ -126,7 +126,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/samfunnet-og-deg/ungdomskultur-03.webp",
       "alt": "Russebuss med lys og høyttalere en vårkveld",
       "caption": "Russebussen er et eksempel på at ungdomskultur også kan bli et stort marked."
     },
