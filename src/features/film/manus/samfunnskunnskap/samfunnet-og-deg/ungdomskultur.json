@@ -1,0 +1,223 @@
+{
+    "id": "ungdomskultur",
+    "tittel": "Ungdomskultur: Hvem bestemmer hva som er kult?",
+    "kilde": "/samfunnskunnskap/samfunnet-og-deg/ungdomskultur",
+    "bilde": "/images/samfunnet-og-deg/ungdomskultur-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Skala i prikkfeltet: 100 prikker står for alle ungdommene, så 73 prosent blir 73 av 100 og 81 prosent blir 81 av 100. Regnet ut fra artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-12", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "skoene",
+            "kapittel": "Skoene",
+            "lyd": "vind",
+            "visual": { "type": "UngdomskulturGate", "props": { "modus": "sko" } },
+            "replikker": [
+                { "si": "Tenk deg en helt vanlig skoledag. En dag ser du et par nye sko på noen i parallellklassen." },
+                { "si": "Uka etter har tre til fått de samme skoene." },
+                { "si": "Etter en måned ser du dem overalt. På bussen, på trening og i reklamer på telefonen." },
+                { "si": "Plutselig føles det som om du må ha dem du også." },
+                { "si": "Men hvem bestemte at akkurat disse skoene skulle være kule? Var det ungdommene selv, eller noen som tjente penger på at du kjøpte dem?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "UNGDOMSKULTUR",
+                    "undertittel": "Musikk, klær, språk og spill som unge deler",
+                    "bilde": "/images/samfunnet-og-deg/ungdomskultur-hero.webp",
+                    "sporsmal": { "tekst": "Hvem bestemmer hva som er kult?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Musikken unge hører på, klærne de går i, ordene de bruker og spillene de spiller. Alt dette kaller vi ungdomskultur." },
+                { "si": "I denne filmen skal vi finne ut når ungdom fikk sin egen kultur, og hvordan en trend reiser fra en liten gruppe til alle kjøpesentre i landet." }
+            ]
+        },
+        {
+            "id": "tenaring",
+            "kapittel": "Tenåringen",
+            "visual": { "type": "UngdomskulturTavle", "props": { "modus": "teen" } },
+            "replikker": [
+                { "si": "Ordet tenåring brukes om unge mellom 13 og 19 år." },
+                { "si": "Det er de årene som slutter på «-ten» på engelsk. Thirteen, fourteen, og helt til nineteen.", "uttale": "Det er de årene som slutter på ten på engelsk. Thirteen, fourteen, og helt til nineteen." },
+                { "si": "Unge mennesker har alltid fantes. Men ifølge Store norske leksikon vokste det først på 1950-tallet fram en egen tenåringskultur, med egen musikk og mote." },
+                { "si": "Mote var lenge noe bare de rikeste i samfunnet hadde råd til." },
+                { "si": "På 1960-tallet laget designere som Mary Quant klær for unge. Og «kle deg som du vil» ble et slagord." }
+            ]
+        },
+        {
+            "id": "subkultur",
+            "kapittel": "Subkulturer",
+            "visual": { "type": "UngdomskulturTavle", "props": { "modus": "subkultur" } },
+            "replikker": [
+                { "si": "Ungdomskultur er ikke én ting. Inni den finnes det mange mindre grupper." },
+                { "si": "Store norske leksikon forklarer en subkultur som en kultur inni en annen og større kultur. Et annet ord for det samme er delkultur." },
+                { "si": "De som hører til, deler ofte interesser, verdier, klesstil og musikksmak." }
+            ]
+        },
+        {
+            "id": "eksempler",
+            "lyd": "stille",
+            "visual": { "type": "UngdomskulturKart", "props": { "modus": "stiler" } },
+            "replikker": [
+                { "si": "Leksikonet nevner mange eksempler på subkulturer." },
+                { "si": "I England fantes teddy boys, mods, skinheads og punkere.", "uttale": "I England fantes teddy boys, mods, skinheads og pønkere." },
+                { "si": "Senere kom goth, emo og hiphop.", "uttale": "Senere kom gått, imo og hipphopp." },
+                { "si": "I Norge, Sverige og Finland vokste det fram en subkultur rundt biler. Den kaller vi rånere." }
+            ]
+        },
+        {
+            "id": "punker-raner",
+            "lyd": "vind",
+            "visual": { "type": "UngdomskulturGate", "props": { "modus": "stil" } },
+            "replikker": [
+                { "si": "Hver gruppe har sine egne kjennetegn." },
+                { "si": "En punker med grønn hanekam og en råner med en gammel amerikansk bil ser helt forskjellige ut.", "uttale": "En pønker med grønn hanekam og en råner med en gammel amerikansk bil ser helt forskjellige ut." },
+                { "si": "Men begge viser med stilen sin at de hører til en gruppe." }
+            ]
+        },
+        {
+            "id": "motkultur",
+            "lyd": "stille",
+            "visual": { "type": "UngdomskulturTavle", "props": { "modus": "motkultur" } },
+            "replikker": [
+                { "si": "Er en subkultur det samme som å være mot samfunnet? Ikke nødvendigvis." },
+                { "si": "Leksikonet skiller mellom subkultur og motkultur. En motkultur avviser de viktigste verdiene i samfunnet." },
+                { "si": "De fleste i en subkultur deler derimot mange av de samme verdiene som alle andre. De har bare sin egen stil på toppen." }
+            ]
+        },
+        {
+            "id": "birmingham",
+            "visual": { "type": "UngdomskulturKart", "props": { "modus": "birmingham" } },
+            "replikker": [
+                { "si": "På 1960- og 1970-tallet studerte en gruppe forskere i den engelske byen Birmingham ungdom fra arbeiderklassen, altså familier med vanlige arbeidsjobber." },
+                { "si": "Forskerne mente at stilen til gruppene var en form for protest mot samfunnet." },
+                { "si": "Senere fikk forskerne kritikk, blant annet for at jentene var nesten usynlige i forskningen deres." },
+                { "si": "Og for at de la for mye vekt på hvilken klasse ungdommene kom fra." }
+            ]
+        },
+        {
+            "id": "retning",
+            "kapittel": "Trendens reise",
+            "visual": { "type": "UngdomskulturTavle", "props": { "modus": "retning" } },
+            "replikker": [
+                { "si": "Det finnes to måter en trend kan spre seg på." },
+                { "si": "Den første går ovenfra og ned. Da bestemmer de rike og de store motehusene, de dyre klesmerkene, hva som er moteriktig, og resten følger etter." },
+                { "si": "Slik var det i mange hundre år. Først på 1800-tallet begynte den lavere middelklassen å kjøpe klær etter moten." },
+                { "si": "Den andre måten går nedenfra og opp. Leksikonet beskriver gatestil som klesstiler unge lager selv, og som ikke følger moten i butikkene." },
+                { "si": "Slike stiler har påvirket både de dyre motehusene og fabrikkene. Det som startet på et skateanlegg, kan ende opp på en catwalk i Paris, scenen der modeller viser fram nye klær.", "uttale": "Slike stiler har påvirket både de dyre motehusene og fabrikkene. Det som startet på et skateanlegg, kan ende opp på en kattvåkk i Paris, scenen der modeller viser fram nye klær." },
+                { "si": "I dag går reisen raskere. Butikker med rask mote, fast fashion, kopierer trender fra motevisninger og lager dem billig i store mengder.", "uttale": "I dag går reisen raskere. Butikker med rask mote, fast fesjon, kopierer trender fra motevisninger og lager dem billig i store mengder." }
+            ]
+        },
+        {
+            "id": "trendreisen",
+            "lyd": "vind",
+            "visual": { "type": "UngdomskulturGate", "props": { "modus": "reise" } },
+            "replikker": [
+                { "si": "Artikkelen følger en tenkt trend. Tre skatere i en park går med gamle, vide bukser fra en bruktbutikk." },
+                { "si": "For skaterne handler buksene om å skille seg ut, og vise at de hører til en egen gruppe." },
+                { "si": "En venn legger ut en skatevideo på nett. Videoen blir delt tusenvis av ganger." },
+                { "si": "Snart henger buksene i alle butikker. Halve klassen har dem, og til og med en lærer kommer på jobb i dem." },
+                { "si": "Da flest hadde buksene, var de minst kule for dem som startet trenden. Når læreren har samme bukser som deg, forsvinner følelsen." },
+                { "si": "Så finner skaterne noe nytt, og reisen starter på nytt." }
+            ]
+        },
+        {
+            "id": "markedet",
+            "kapittel": "Hvem tjener?",
+            "lyd": "stille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hvem tjener på det?",
+                    "punkter": [
+                        { "ikon": "penger", "tittel": "Markedet tok stilene", "tekst": "ifølge leksikonet: da ble de ikke sett som ekte", "fraBeat": 0 },
+                        { "ikon": "fabrikk", "tittel": "Hjemmelaget eller kjøpt", "tekst": "en punkjakke betyr ikke det samme", "fraBeat": 1 },
+                        { "ikon": "radio", "tittel": "Medier og musikkbransjen", "tekst": "stor makt over hvilke grupper unge samler seg i", "fraBeat": 2 },
+                        { "ikon": "snakk", "tittel": "Influensere", "tekst": "sprer mange trender på sosiale medier", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Leksikonet skriver at markedet raskt tok opp stilene til subkulturene. Da ble de ikke lenger sett på som ekte uttrykk for hvordan unge på gata levde." },
+                { "si": "En punkjakke med nagler laget for hånd betyr noe annet enn en ferdig punkjakke kjøpt på et kjøpesenter.", "uttale": "En pønkjakke med nagler laget for hånd betyr noe annet enn en ferdig pønkjakke kjøpt på et kjøpesenter." },
+                { "si": "Leksikonet peker også på at medier og musikkbransjen i dag har stor makt over hvilke grupper unge samler seg i." },
+                { "si": "I dag blir mange trender også spredt av influensere på sosiale medier." }
+            ]
+        },
+        {
+            "id": "russen",
+            "lyd": "rom",
+            "visual": { "type": "UngdomskulturGate", "props": { "modus": "russ" } },
+            "replikker": [
+                { "si": "Russefeiringen er et godt norsk eksempel på at noe som startet blant unge, kan bli til en stor bransje." },
+                { "si": "Feiringen har røtter tilbake til studentene ved universitetet i Oslo på 1800-tallet. Russeluen ble første gang brukt i Oslo i 1905." },
+                { "si": "Etter år 2000 ble russegrupper med egen russebuss en viktig del av feiringen." },
+                { "si": "På 2010-tallet vokste russemusikk fram som en egen sjanger." },
+                { "si": "I dag lages både musikken og klærne ofte av proffe firmaer. Mange bedrifter lever av å selge ting til russen, fra busser til dresser og russekort." },
+                { "si": "En tradisjon som unge eier, har altså blitt en stor forretning for voksne." }
+            ]
+        },
+        {
+            "id": "ungdata",
+            "kapittel": "I dag",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "Ungdata: over 276 000 svarte", "restEtikett": "1 figur = 1 prosent av dem som svarte", "visTall": false },
+                        { "fraBeat": 1, "total": 100, "farget": 73, "farge": "#7c3aed", "restFarge": "#94a3b8", "tittel": "73 prosent: over tre timer skjerm om dagen", "fargeEtikett": "mer enn tre timer skjerm utenom skolen", "restEtikett": "resten", "visTall": false },
+                        { "fraBeat": 2, "total": 100, "farget": 81, "farge": "#0d9488", "restFarge": "#94a3b8", "tittel": "81 prosent trener minst én gang i uka", "fargeEtikett": "trener minst én gang i uka", "restEtikett": "resten", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Hvordan ser ungdomskulturen i Norge ut nå? Ungdata er en stor spørreundersøkelse der over 276 000 ungdommer svarte mellom 2023 og 2025." },
+                { "si": "Den viser at det meste av fritiden er digital. 73 prosent brukte mer enn tre timer om dagen foran en skjerm, utenom skolen." },
+                { "si": "Men det er ikke bare skjerm. 81 prosent trener minst én gang i uka. Det er det høyeste tallet siden Ungdata startet." }
+            ]
+        },
+        {
+            "id": "glokal",
+            "visual": { "type": "UngdomskulturKart", "props": { "modus": "glokal" } },
+            "replikker": [
+                { "si": "Forskerne bruker i dag ofte andre ord enn subkultur, som livsstil, stamme og scene." },
+                { "si": "Leksikonet beskriver også glokale subkulturer. Ordet er satt sammen av global og lokal." },
+                { "si": "En gamer i Bodø kan være med i et nettsamfunn med spillere fra hele verden." },
+                { "si": "Men i friminuttet snakker gameren om spillet på sin egen dialekt. Ideen kommer fra hele verden, men gruppen gjør den til sin egen der den bor." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Velger du selv?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Likte du skoene,", "fraBeat": 0 },
+                        { "tekst": "eller hadde alle andre dem?", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Vi vil gjerne høre til.", "fraBeat": 1 },
+                        { "tekst": "Klær og musikk viser hvem vi hører sammen med.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Kultur skapes nedenfra, av ungdom selv,", "fraBeat": 2 },
+                        { "tekst": "og ovenfra, av selskaper som vil selge.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hvor startet trenden?", "fraBeat": 3 },
+                        { "tekst": "Og hvem tjener på at jeg følger den?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Tilbake til skoene fra starten. Valgte du dem fordi du likte dem, eller fordi alle andre hadde dem? Svaret er nok litt av begge deler." },
+                { "si": "Vi formes av menneskene rundt oss, også smaken vår. Vi vil gjerne høre til, og klær og musikk er en enkel måte å vise hvem vi hører sammen med." },
+                { "si": "Men det er ikke bare selskapene som bestemmer. Kultur skapes både nedenfra, av ungdom selv, og ovenfra, av selskaper som vil selge." },
+                { "si": "Neste gang du ser en ny trend, kan du spørre deg selv: Hvor startet den, og hvem tjener på at jeg følger den?" }
+            ]
+        }
+    ]
+}
