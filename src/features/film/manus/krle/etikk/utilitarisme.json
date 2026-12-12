@@ -1,0 +1,204 @@
+{
+    "id": "utilitarisme",
+    "tittel": "Utilitarisme: Størst mulig lykke for flest mulig",
+    "kilde": "/krle/etikk/utilitarisme",
+    "bilde": "/images/etikk/utilitarisme_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-12", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "tjern",
+            "kapittel": "Barnet i tjernet",
+            "lyd": "vind",
+            "visual": { "type": "UtilitarismeVerden", "props": { "modus": "tjern" } },
+            "replikker": [
+                { "si": "Tenk deg at du går forbi et tjern. Ute i vannet ser du et barn som holder på å drukne." },
+                { "si": "Du kan lett vasse ut og redde barnet. Men klærne dine blir ødelagt av gjørme." },
+                { "si": "Ville du reddet barnet? Selvfølgelig." },
+                { "si": "Filosofen Peter Singer bruker dette eksempelet for å vise at et menneskeliv er mer verdt enn ting vi eier." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "UTILITARISME",
+                    "undertittel": "Størst mulig lykke for flest mulig",
+                    "bilde": "/images/etikk/utilitarisme_hero.webp",
+                    "sporsmal": { "tekst": "Hvilket valg gir mest lykke?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Eksempelet hører til en måte å tenke om rett og galt på: utilitarisme, eller nyttemoralen." },
+                { "si": "Målet er størst mulig lykke for flest mulig. Bare konsekvensene, altså hva en handling fører til, avgjør om den er riktig." }
+            ]
+        },
+        {
+            "id": "herrer",
+            "kapittel": "Lyst og smerte",
+            "visual": { "type": "UtilitarismeVekt", "props": { "modus": "herrer" } },
+            "replikker": [
+                { "si": "Den britiske filosofen Jeremy Bentham regnes som grunnleggeren. Han levde fra 1748 til 1832." },
+                { "si": "Bentham mente at moral skulle handle om noe helt konkret: lyst og smerte. Ikke om store ideer eller religiøse regler." },
+                { "si": "Han åpner hovedverket sitt slik: Naturen har plassert menneskeheten under herredømme av to suverene herrer, smerte og lyst." }
+            ]
+        },
+        {
+            "id": "kalkyle",
+            "visual": { "type": "UtilitarismeVekt", "props": { "modus": "kalkyle" } },
+            "replikker": [
+                { "si": "Bentham mente at vi kan regne ut hvilken handling som er best, med en lystkalkyle." },
+                { "si": "Vi måler hvor sterk lykken er, og hvor lenge den varer." },
+                { "si": "Lykken og smerten valget kan ventes å gi alle som blir berørt, teller. Og nytten for hver av dem teller like mye." },
+                { "si": "Må du velge mellom to handlinger, velger du den med størst overskudd av lyst over smerte for alle samlet." }
+            ]
+        },
+        {
+            "id": "panoptikon",
+            "kapittel": "Panoptikon",
+            "lyd": "rom",
+            "visual": { "type": "UtilitarismeVerden", "props": { "modus": "panoptikon" } },
+            "replikker": [
+                { "si": "Bentham ville også endre hvordan vi bygger fengsler, skoler og fabrikker." },
+                { "si": "Han tegnet Panoptikon, en bygning der man kan se alt fra ett eneste punkt. Fangevokteren ser alle fangene på én gang." },
+                { "si": "Men fangene kan aldri vite om de blir sett akkurat nå. Derfor oppfører de seg som om de blir overvåket hele tiden." },
+                { "si": "For Bentham var dette nytte på sitt beste: mest mulig orden og disiplin, med minst mulig makt." },
+                { "si": "Senere ble Panoptikon brukt som en advarsel mot overvåkningssamfunnet." }
+            ]
+        },
+        {
+            "id": "autoikon",
+            "kapittel": "Benthams testament",
+            "lyd": "stille",
+            "visual": { "type": "UtilitarismeKart", "props": { "modus": "london" } },
+            "replikker": [
+                { "si": "I testamentet sitt bestemte Bentham hva som skulle skje med kroppen hans." },
+                { "si": "Vennen hans, kirurgen Thomas Southwood Smith, dissekerte kroppen, altså skar den opp for å undersøke den." },
+                { "si": "I dag står skjelettet utstilt ved University College London, kledd i hans egne klær og med et hode av voks. Det kalles et auto-ikon." },
+                { "si": "Bentham ønsket å være til nytte for vitenskapen, selv etter døden. Utilitarismen måler alt etter hvilken nytte det gjør." }
+            ]
+        },
+        {
+            "id": "mill",
+            "kapittel": "Ikke all lykke er lik",
+            "visual": { "type": "UtilitarismeVekt", "props": { "modus": "mill" } },
+            "replikker": [
+                { "si": "John Stuart Mill, som levde fra 1806 til 1873, bygde videre på Bentham, men var ikke like streng." },
+                { "si": "Bentham var bare opptatt av hvor mye lyst en handling ga. Mill mente at lyst også har ulik kvalitet." },
+                { "si": "Han skilte mellom lavere gleder, de kroppslige, og høyere gleder, de åndelige." },
+                { "si": "En time med god musikk og en time med god mat er ikke det samme, selv om begge er behagelige." }
+            ]
+        },
+        {
+            "id": "frihet",
+            "visual": { "type": "UtilitarismeFolk", "props": { "modus": "frihet" } },
+            "replikker": [
+                { "si": "Mill så også et problem med å bare legge sammen lykke. Da kan flertallet lett undertrykke mindretallet." },
+                { "si": "I boka Om friheten fra 1859 skrev han at hvert menneske skal få forme sitt eget liv." },
+                { "si": "Staten kan gripe inn for å hindre at folk skader hverandre, men ikke bestemme hvordan de skal leve. Det kalles skadeprinsippet." },
+                { "si": "Og det var et nytte-argument: Frihet og mangfold gjør et samfunn lykkeligere enn tvang, til slutt." }
+            ]
+        },
+        {
+            "id": "avstand",
+            "kapittel": "Avstanden",
+            "visual": { "type": "UtilitarismeKart", "props": { "modus": "verden" } },
+            "replikker": [
+                { "si": "Tilbake til tjernet og Peter Singer, den mest kjente utilitaristen i vår tid." },
+                { "si": "Poenget hans er at avstanden ikke spiller noen rolle. Det gjelder like mye om den som holder på å dø, bor i et annet land." },
+                { "si": "Singer mener derfor at vi bør gi mesteparten av pengene våre til organisasjoner som effektivt kan hindre at mennesker dør av fattigdom." },
+                { "si": "Dette er grunnlaget for effektiv altruisme: ideen om at vi bør bruke det vi har til overs der det gjør mest nytte." }
+            ]
+        },
+        {
+            "id": "omelas",
+            "kapittel": "Omelas",
+            "lyd": "vind",
+            "visual": { "type": "UtilitarismeVerden", "props": { "modus": "omelas" } },
+            "replikker": [
+                { "si": "Utilitarismen har også mørkere sider. I 1973 skrev Ursula K. Le Guin en berømt novelle om byen Omelas." },
+                { "si": "Omelas er et paradis. Folk er lykkelige, og det finnes ingen krig, ingen sult og ingen sykdom." },
+                { "si": "Men dypt nede i en mørk kjeller sitter et lite barn innesperret, i skitt og ensomhet. Barnet lider hele tiden." },
+                { "si": "Alle i byen vet om barnet. Og de vet at slippes barnet fri, forsvinner all herligheten i byen på et øyeblikk." },
+                { "si": "Novellen spør: Kan vi tro på et lykkelig samfunn som er bygd på at noen andre lider?" },
+                { "si": "En streng utilitarist vil kanskje si ja. Summen av lykke er tross alt enormt mye større enn barnets smerte. Men de fleste av oss føler en dyp urettferdighet." }
+            ]
+        },
+        {
+            "id": "praksis",
+            "kapittel": "Nytte i praksis",
+            "lyd": "stille",
+            "visual": { "type": "UtilitarismeFolk", "props": { "modus": "praksis" } },
+            "replikker": [
+                { "si": "I samfunnet tar vi utilitaristiske valg hele tiden. Tenk på et sykehus under en storulykke." },
+                { "si": "Legene må prioritere hvem som skal få behandling først. Det kalles triage." },
+                { "si": "Ofte hjelper de først dem med størst sjanse til å overleve, selv om andre må vente og kanskje lide mer." },
+                { "si": "Det samme gjelder veier: Vi velger traseen, der veien skal gå, som gir færrest ulykker og raskest reisevei for flest." },
+                { "si": "Selv om noen få huseiere må tåle støy eller flytte." }
+            ]
+        },
+        {
+            "id": "regler",
+            "kapittel": "Handling eller regel?",
+            "visual": { "type": "UtilitarismeFolk", "props": { "modus": "regler" } },
+            "replikker": [
+                { "si": "For å unngå de mest skremmende utslagene av teorien, skiller man mellom to former." },
+                { "si": "Den klassiske formen er handlingsutilitarisme. Du vurderer hver handling for seg. Gir akkurat denne løgnen mest nytte, er det riktig å lyve." },
+                { "si": "Regelutilitarismen spør heller: Hvilken regel gir det mest nytte å følge?" },
+                { "si": "Gir det mer nytte å følge regelen «lyv aldri» enn en regel som tillater løgn, er det galt å lyve, også når én løgn kunne gitt nytte." }
+            ]
+        },
+        {
+            "id": "maskin",
+            "kapittel": "Opplevelsesmaskinen",
+            "lyd": "rom",
+            "visual": { "type": "UtilitarismeVerden", "props": { "modus": "maskin" } },
+            "replikker": [
+                { "si": "Er lykke det eneste som betyr noe? Den amerikanske filosofen Robert Nozick laget et tankeeksperiment i 1974." },
+                { "si": "Tenk deg at forskere har laget en maskin som kan gi deg hvilken som helst opplevelse." },
+                { "si": "Vil du bli olympisk mester? Maskinen gjør at du tror og føler at det skjer på ekte. Du vil aldri vite at du ligger i en tank." },
+                { "si": "Ville du koblet deg til maskinen for alltid? De fleste svarer nei." },
+                { "si": "Nozick mener det er fordi vi vil gjøre ting på ekte, ikke bare ha opplevelsen av å gjøre dem. Det er et problem for den enkle utilitarismen, som måler alt i lykkefølelse." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "kapittel": "Kritikk",
+            "lyd": "stille",
+            "visual": { "type": "UtilitarismeFolk", "props": { "modus": "kritikk" } },
+            "replikker": [
+                { "si": "Regner man bare på konsekvensene, kan teorien si at løgn eller drap er tillatt, hvis det gir best resultat samlet sett." },
+                { "si": "Hater et flertall en liten minoritet, kan regnestykket havne på undertrykkelsens side. Dette kalles flertallets diktatur." },
+                                { "si": "Teorien kan også kreve for mye. Den kan gjøre det til en plikt å ofre ditt eget velvære hver gang det hjelper andre mer." },
+                { "si": "Og hvordan kan vi vite hva handlingene våre fører til om ti eller hundre år?" }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Hvilket valg gir mest lykke", "fraBeat": 0 },
+                        { "tekst": "for alle som blir berørt?", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Brukes når vi må", "fraBeat": 1 },
+                        { "tekst": "redde flest mulig liv.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Men Omelas spør:", "fraBeat": 2 },
+                        { "tekst": "Kan vi ofre en for de mange?", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Barnet i tjernet. Barnet langt unna.", "fraBeat": 3 },
+                        { "tekst": "Spiller avstanden noen rolle?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Utilitarismen spør alltid det samme: Hvilket valg gir mest lykke for alle som blir berørt?" },
+                { "si": "Den brukes når vi må redde flest mulig liv, som på sykehuset." },
+                { "si": "Men Omelas spør: Kan vi ofre et menneske for at mange andre skal få det bedre?" },
+                { "si": "Og tjernet? Du ville reddet barnet foran deg. Hva med barnet langt unna?" }
+            ]
+        }
+    ]
+}
