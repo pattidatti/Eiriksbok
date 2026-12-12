@@ -332,8 +332,8 @@ function Alfabet({ beat }: { beat: number }) {
 
 const OVERSKRIFT: Record<Modus, string[]> = {
     hverdag: ['Rette gater', 'Penger med et ansikt', 'Domstoler', 'Skole, kalender, musikk', 'Arven etter Roma'],
-    lan: ['Norsk: et germansk språk', 'Latin kom med kirken', 'Latin i hundrevis av år', 'Ren latin', 'Ord vi ikke klarer oss uten'],
-    alfabet: ['Det latinske alfabetet', 'Lånt fra grekerne', 'som lånte fra fønikerne', 'Romerne ga formen'],
+    lan: ['Norsk: et germansk språk', 'Latin kom med kirken', 'Latin i hundrevis av år', 'Ren latin', 'Ord om politikk, vitenskap, utdanning'],
+    alfabet: ['Det latinske alfabetet', 'Ideen lånt fra grekerne', 'som lånte fra fønikerne', 'Romerne ga formen'],
 };
 
 export function ArvenOrd({ beat, props }: VisualProps<{ modus: Modus }>) {

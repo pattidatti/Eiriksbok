@@ -11,15 +11,18 @@ import { Overskrift } from './Overskrift';
  * - sprak: latin fra Roma blir vulgærlatin, blander seg med språkene i hver del av riket og
  *   blir de romanske språkene
  * - veier: hovedveiene fra Roma, fra Persiabukta til Skottland (forenklet, ikke eksakte traseer)
+ * - kirke: Roma som kirkens hovedkvarter, tittelen pontifex maximus som går fra keiseren til
+ *   paven, bispedømmer med samme grenser som provinsene (skjematisk) og Vatikanet i dag
  */
 
-type Modus = 'sprak' | 'veier';
+type Modus = 'sprak' | 'veier' | 'kirke';
 type LngLat = [number, number];
 
 const B = 1600;
 const H = 900;
 const ROD = '#9f1239';
 const VEI = '#78350f';
+const GULLFARGE = '#a16207';
 
 const ROMA: LngLat = [12.5, 41.9];
 
@@ -31,6 +34,10 @@ const UTSNITT: Record<Modus, [LngLat, LngLat]> = {
     veier: [
         [-9, 26],
         [50, 58],
+    ],
+    kirke: [
+        [-10, 35],
+        [30, 53],
     ],
 };
 
@@ -146,7 +153,23 @@ export function ArvenKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                     </>
                 )}
 
-                {(modus === 'veier' || beat <= 2) && <Pin pos={roma} tekst="Roma" over={modus === 'veier'} hoved />}
+                {modus === 'kirke' && (
+                    <>
+                        <motion.circle
+                            cx={roma[0]}
+                            cy={roma[1]}
+                            initial={false}
+                            animate={{ opacity: beat === 0 ? 0.35 : 0 }}
+                            r={70}
+                            fill={GULLFARGE}
+                        />
+                        <Pin pos={roma} tekst={beat >= 4 ? 'Roma og Vatikanstaten' : 'Roma'} over hoved />
+                    </>
+                )}
+
+                {modus !== 'kirke' && (modus === 'veier' || beat <= 2) && (
+                    <Pin pos={roma} tekst="Roma" over={modus === 'veier'} hoved />
+                )}
 
                 {modus === 'sprak' && beat <= 1 && (
                     <Boble pos={roma} tekst={beat === 0 ? 'latin' : 'vulgærlatin'} />
@@ -178,9 +201,10 @@ export function ArvenKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                     style={{ left: '4%', bottom: '8%' }}
                 >
                     <div className="text-3xl font-black text-slate-900">ca. 700 år</div>
-                    <div className="text-lg font-semibold text-slate-500">fram til år 395</div>
+                    <div className="text-lg font-semibold text-slate-500">fram til år 395 e.Kr.</div>
                 </motion.div>
             )}
+            {modus === 'kirke' && <KirkeKort beat={beat} />}
             {modus === 'veier' && (
                 <div className="absolute text-sm font-semibold text-slate-600" style={{ right: '2%', bottom: '2%' }}>
                     Forenklet: noen av hovedveiene
@@ -194,6 +218,11 @@ function overskrift(modus: Modus, beat: number) {
     if (modus === 'sprak') {
         return ['Romerne snakket latin', 'Vulgærlatin: folkets språk', 'Latin blandes med språkene der', 'Egne språk', 'De romanske språkene', 'Over 900 millioner'][
             Math.min(beat, 5)
+        ];
+    }
+    if (modus === 'kirke') {
+        return ['Roma: kirkens hovedkvarter', 'Pontifex maximus', '1400-tallet: pavene tar tittelen', 'Bispedømmer', 'Vatikanet i dag'][
+            Math.min(beat, 4)
         ];
     }
     return ['Alle veier fører til Roma', 'Et nett av hovedveier', 'Fra Persiabukta til Skottland', 'Raskt og trygt'][Math.min(beat, 3)];
@@ -365,5 +394,116 @@ function Vei({
                     />
                 ))}
         </g>
+    );
+}
+
+/** Kortene i kirke-modusen: tittelen som går fra keiser til pave, provins og bispedømme, Vatikanet. */
+function KirkeKort({ beat }: { beat: number }) {
+    return (
+        <>
+            {beat === 0 && (
+                <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute px-6 py-3 rounded-2xl bg-slate-900 text-white text-3xl font-black shadow-xl"
+                    style={{ left: '4%', bottom: '8%' }}
+                >
+                    Kristendommens hovedkvarter
+                </motion.div>
+            )}
+            {(beat === 1 || beat === 2) && (
+                <div
+                    className="absolute rounded-3xl bg-white/95 shadow-xl"
+                    style={{ left: '3%', bottom: '5%', width: 470, height: 250 }}
+                >
+                    <motion.div
+                        initial={false}
+                        animate={{ left: beat === 1 ? 20 : 240 }}
+                        transition={{ duration: 1.4, ease: 'easeInOut' }}
+                        className="absolute rounded-xl text-white text-xl font-black text-center py-2"
+                        style={{ top: 16, width: 210, background: GULLFARGE }}
+                    >
+                        pontifex maximus
+                    </motion.div>
+                    <Person venstre={20} navn="keiseren" tekst="i det gamle Roma" aktiv={beat === 1} hode="krone" />
+                    <Person venstre={240} navn="paven" tekst="fra 1400-tallet" aktiv={beat === 2} hode="lue" />
+                </div>
+            )}
+            {beat === 3 && (
+                <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute rounded-3xl bg-white/95 shadow-xl px-6 py-4"
+                    style={{ left: '2%', bottom: '4%', width: 400 }}
+                >
+                    <svg viewBox="0 0 480 200" style={{ width: 352, height: 147 }}>
+                        <path d={OMRADE} transform="translate(20 20)" fill="#fecdd3" stroke={ROD} strokeWidth={4} />
+                        <text x={100} y={190} textAnchor="middle" fontSize={24} fontWeight={800} fill={ROD}>
+                            romersk provins
+                        </text>
+                        <path d="M 200 90 L 270 90" stroke="#334155" strokeWidth={6} markerEnd="url(#kirke-pil)" />
+                        <defs>
+                            <marker id="kirke-pil" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                                <path d="M 0 0 L 10 5 L 0 10 Z" fill="#334155" />
+                            </marker>
+                        </defs>
+                        <path d={OMRADE} transform="translate(290 20)" fill="#fde68a" stroke={GULLFARGE} strokeWidth={4} />
+                        <text x={370} y={190} textAnchor="middle" fontSize={24} fontWeight={800} fill={GULLFARGE}>
+                            bispedømme
+                        </text>
+                    </svg>
+                    <div className="text-xl font-bold text-slate-700 text-center">Samme grenser (skisse)</div>
+                </motion.div>
+            )}
+            {beat >= 4 && (
+                <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute px-6 py-3 rounded-2xl bg-white/95 shadow-xl text-center"
+                    style={{ left: '4%', bottom: '8%' }}
+                >
+                    <div className="text-3xl font-black text-slate-900">Vatikanet</div>
+                    <div className="text-xl font-semibold text-slate-600">latin er fortsatt kirkespråk</div>
+                </motion.div>
+            )}
+        </>
+    );
+}
+
+/** En tenkt, skjematisk grense, ikke en ekte provins. */
+const OMRADE = 'M 20 40 L 70 10 L 140 25 L 160 80 L 130 140 L 60 150 L 10 100 Z';
+
+function Person({
+    venstre,
+    navn,
+    tekst,
+    aktiv,
+    hode,
+}: {
+    venstre: number;
+    navn: string;
+    tekst: string;
+    aktiv: boolean;
+    hode: 'krone' | 'lue';
+}) {
+    return (
+        <motion.div
+            initial={false}
+            animate={{ opacity: aktiv ? 1 : 0.35 }}
+            className="absolute text-center"
+            style={{ left: venstre, top: 70, width: 210 }}
+        >
+            <svg viewBox="0 0 100 100" style={{ width: 90, height: 90, margin: '0 auto', display: 'block' }}>
+                {hode === 'krone' ? (
+                    <path d="M 30 22 L 36 8 L 44 18 L 50 4 L 56 18 L 64 8 L 70 22 Z" fill="#ca8a04" />
+                ) : (
+                    <path d="M 36 24 L 50 0 L 64 24 Z" fill="#f8fafc" stroke="#a16207" strokeWidth={3} />
+                )}
+                <circle cx={50} cy={38} r={14} fill="#f1c9a5" />
+                <path d="M 24 100 L 24 70 Q 24 54 40 54 L 60 54 Q 76 54 76 70 L 76 100 Z" fill={hode === 'krone' ? '#7f1d1d' : '#f8fafc'} stroke="#64748b" strokeWidth={2} />
+            </svg>
+            <div className="text-2xl font-black text-slate-900">{navn}</div>
+            <div className="text-lg font-semibold text-slate-600">{tekst}</div>
+        </motion.div>
     );
 }

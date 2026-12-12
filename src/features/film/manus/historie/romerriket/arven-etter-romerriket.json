@@ -4,7 +4,7 @@
     "kilde": "/historie/romerriket/arven-etter-romerriket",
     "bilde": "/images/romerriket/hero-arv.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-11-01", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-12", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
     "scener": [
         {
             "id": "hverdag",
@@ -152,7 +152,7 @@
                         {
                             "tid": "529-534",
                             "tittel": "Lovboka samles",
-                            "tekst": "ti menn, ledet av Tribonian",
+                            "tekst": "jurister, med Tribonian",
                             "ikon": "bok",
                             "fraBeat": 1
                         },
@@ -166,7 +166,7 @@
                         {
                             "tid": "Fram til 1900",
                             "tittel": "Gjaldt til 1900",
-                            "tekst": "deler av den, i Tyskland og Østerrike",
+                            "tekst": "deler av den, i Tyskland",
                             "ikon": "vekt",
                             "fraBeat": 4
                         }
@@ -188,8 +188,8 @@
                     "si": "Den kanskje viktigste arven fra Roma kan du ikke se. Det er loven. Romerne var helt besatt av orden og regler."
                 },
                 {
-                    "si": "Keiser Justinian ga ordre om en stor lovbok. Ti menn, ledet av juristen Tribonian, satte den sammen i årene 529 til 534.",
-                    "uttale": "Keiser Justinian ga ordre om en stor lovbok. Ti menn, ledet av juristen Tribonian, satte den sammen i årene fem hundre og tjueni til fem hundre og trettifire."
+                    "si": "Keiser Justinian ga ordre om en stor lovbok. En gruppe jurister, med Tribonian som en av lederne, satte den sammen i årene 529 til 534.",
+                    "uttale": "Keiser Justinian ga ordre om en stor lovbok. En gruppe jurister, med Tribonian som en av lederne, satte den sammen i årene fem hundre og tjueni til fem hundre og trettifire."
                 },
                 {
                     "si": "Lovboka heter Corpus juris civilis. En jurist er en som har lært seg lovene."
@@ -198,44 +198,22 @@
                     "si": "I middelalderen studerte de den nøye ved universitetene, særlig i Bologna i Italia."
                 },
                 {
-                    "si": "I Østerrike og Tyskland var deler av den fortsatt gjeldende lov helt fram til en ny lovbok kom i 1900."
+                    "si": "I Tyskland var deler av den fortsatt gjeldende lov helt fram til en ny sivil lovbok trådte i kraft i 1900."
                 }
             ]
         },
         {
             "id": "prinsipper",
             "visual": {
-                "type": "Punktkort",
-                "props": {
-                    "tittel": "Fra romerretten",
-                    "punkter": [
-                        {
-                            "ikon": "haer",
-                            "tittel": "Likhet for loven",
-                            "tekst": "men ikke for slavene i Roma",
-                            "fraBeat": 1
-                        },
-                        {
-                            "ikon": "skjold",
-                            "tittel": "Uskyldig til det motsatte er bevist",
-                            "tekst": "den som anklager, må bevise",
-                            "fraBeat": 2
-                        },
-                        {
-                            "ikon": "avtale",
-                            "tittel": "Dommere og advokater",
-                            "tekst": "utdannede jurister",
-                            "fraBeat": 3
-                        }
-                    ]
-                }
+                "type": "ArvenRettssal",
+                "props": {}
             },
             "replikker": [
                 {
                     "si": "Mange ideer vi tar for gitt i dag, har røtter i romerretten."
                 },
                 {
-                    "si": "Loven skal gjelde likt for alle. Men romerne fulgte det ikke selv. Slaver hadde ikke de samme rettighetene som frie borgere."
+                    "si": "Loven skal gjelde likt for alle. Men i praksis fulgte ikke romerne det selv. Slaver hadde ikke de samme rettighetene som frie borgere."
                 },
                 {
                     "si": "Du er uskyldig til det motsatte er bevist. Det er den som anklager, som må bevise. Ikke den som nekter."
@@ -287,11 +265,11 @@
                     "si": "Gå inn i Pantheon og se opp."
                 },
                 {
-                    "si": "Kuppelen er 43,3 meter på tvers. Ingen har bygd en større kuppel i murverk. Det betyr at den er støpt og murt, uten stål.",
-                    "uttale": "Kuppelen er førtitre komma tre meter på tvers. Ingen har bygd en større kuppel i murverk. Det betyr at den er støpt og murt, uten stål."
+                    "si": "Kuppelen er 43,3 meter på tvers.",
+                    "uttale": "Kuppelen er førtitre komma tre meter på tvers."
                 },
                 {
-                    "si": "Øverst er det et rundt hull. Gjennom det faller lyset ned i det store rommet."
+                    "si": "Ingen har bygd en større kuppel i murverk, altså murt opp uten stål inni."
                 }
             ]
         },
@@ -312,10 +290,10 @@
                     "si": "Det satte grenser for hvor store rom man kunne bygge."
                 },
                 {
-                    "si": "Romerne ga oss buen. Buen sender vekten utover og nedover, ned i bakken på hver side."
+                    "si": "Romerne bygde med buer. Buen fordeler vekten utover og nedover."
                 },
                 {
-                    "si": "Legg mange buer etter hverandre, så får du et hvelv, et tak formet som en bue. Det er romernes viktigste bidrag til byggekunsten."
+                    "si": "Et hvelv er et tak formet som en bue. Hvelvet er romernes viktigste bidrag til byggekunsten."
                 },
                 {
                     "si": "Slik kunne de bygge gigantiske åpne rom, og broer som tåler enorm vekt."
@@ -332,13 +310,13 @@
             },
             "replikker": [
                 {
-                    "si": "Buene bar også vannet. Romerne var mestere i å styre vannet."
+                    "si": "Romerne var også mestere i å styre vannet."
                 },
                 {
-                    "si": "En akvedukt er en vannledning. Noen steder gikk den på en bro av buer. Den kunne føre ferskvann 30 til 50 kilometer inn til byene."
+                    "si": "En akvedukt er en vannledning. Den kunne føre ferskvann 30 til 50 kilometer inn til byene."
                 },
                 {
-                    "si": "Det var tyngdekraften som gjorde jobben. Vannet rant nedover hele veien fra kilden til byen."
+                    "si": "Det var tyngdekraften som fikk vannet fram til byen."
                 }
             ]
         },
@@ -347,7 +325,7 @@
             "visual": {
                 "type": "ArvenTidslinje",
                 "props": {
-                    "tittel": "Fra romersk betong til i dag",
+                    "tittel": "Betong før og nå",
                     "farge": "#475569",
                     "punkter": [
                         {
@@ -427,14 +405,14 @@
                     "si": "Mellom byene bygde romerne veier. Alle veier fører til Roma, sier ordtaket. Det var faktisk sant."
                 },
                 {
-                    "si": "I om lag 700 år, fram til år 395, bygde de ut et nett av hovedveier.",
-                    "uttale": "I om lag sju hundre år, fram til år tre hundre og nittifem, bygde de ut et nett av hovedveier."
+                    "si": "Fram til år 395 etter Kristus brukte romerne om lag 700 år på å bygge ut et nett av hovedveier.",
+                    "uttale": "Fram til år tre hundre og nittifem etter Kristus brukte romerne om lag sju hundre år på å bygge ut et nett av hovedveier."
                 },
                 {
                     "si": "Nettet strakte seg fra Persiabukta i øst til Skottland i nord."
                 },
                 {
-                    "si": "Veiene holdt svært god kvalitet. Folk kunne reise raskt og trygt, og det bandt riket sammen, både i handel og kultur."
+                    "si": "Veiene holdt svært god kvalitet. Folk kunne reise raskt og trygt, og det bandt riket sammen, både økonomisk og kulturelt."
                 }
             ]
         },
@@ -443,43 +421,9 @@
             "kapittel": "Kirken",
             "lyd": "rom",
             "visual": {
-                "type": "ArvenTidslinje",
+                "type": "ArvenKart",
                 "props": {
-                    "tittel": "Pontifex maximus",
-                    "farge": "#a16207",
-                    "punkter": [
-                        {
-                            "tid": "Antikken",
-                            "tittel": "Øverste leder for statens religion",
-                            "tekst": "etter hvert keiserne selv",
-                            "ikon": "krone",
-                            "fraBeat": 1
-                        },
-                        {
-                            "tid": "1400-tallet",
-                            "tittel": "Pavene tar tittelen",
-                            "tekst": "knyttet til Romerriket",
-                            "ikon": "kirke",
-                            "fraBeat": 2
-                        },
-                        {
-                            "tid": "I dag",
-                            "tittel": "Vatikanet",
-                            "tekst": "latin er fortsatt kirkespråk",
-                            "ikon": "kuppel",
-                            "fraBeat": 4
-                        }
-                    ],
-                    "merknader": [
-                        {
-                            "fraBeat": 0,
-                            "tekst": "Roma: kristendommens hovedkvarter"
-                        },
-                        {
-                            "fraBeat": 3,
-                            "tekst": "Bispedømmer fulgte de romerske provinsgrensene"
-                        }
-                    ]
+                    "modus": "kirke"
                 }
             },
             "replikker": [
@@ -490,8 +434,8 @@
                     "si": "I det gamle Roma var pontifex maximus den øverste lederen for statens religion. Etter hvert bar keiserne den tittelen selv."
                 },
                 {
-                    "si": "Paven tok ikke over tittelen med en gang. Først på 1400-tallet begynte pavene å bruke den. Lærde folk i renessansen ville knytte pavens makt tettere til det praktfulle Romerriket.",
-                    "uttale": "Paven tok ikke over tittelen med en gang. Først på fjorten hundre tallet begynte pavene å bruke den. Lærde folk i renessansen ville knytte pavens makt tettere til det praktfulle Romerriket."
+                    "si": "Paven tok ikke over tittelen med en gang. Først på 1400-tallet begynte pavene å bruke den. Lærde folk på den tiden ville knytte pavens makt tettere til det praktfulle Romerriket.",
+                    "uttale": "Paven tok ikke over tittelen med en gang. Først på fjorten hundre tallet begynte pavene å bruke den. Lærde folk på den tiden ville knytte pavens makt tettere til det praktfulle Romerriket."
                 },
                 {
                     "si": "Den katolske kirken delte seg også inn i bispedømmer, altså områder med hver sin biskop. De fulgte de gamle romerske provinsgrensene."
@@ -528,11 +472,11 @@
                             "uthevet": true
                         },
                         {
-                            "tekst": "Kanskje falt ikke Romerriket.",
+                            "tekst": "Kanskje falt ikke Romerriket helt.",
                             "fraBeat": 2
                         },
                         {
-                            "tekst": "Kanskje forandret det seg til oss.",
+                            "tekst": "Kanskje forandret det seg bare til oss.",
                             "fraBeat": 2,
                             "uthevet": true
                         }
@@ -544,7 +488,7 @@
                     "si": "Mange av ordene du sier, og bokstavene du leser, har reist hit fra Roma."
                 },
                 {
-                    "si": "Når en rettssak sier at du er uskyldig til det motsatte er bevist, bruker den en idé fra romerretten."
+                    "si": "Når en domstol regner deg som uskyldig til det motsatte er bevist, bruker den en idé fra romerretten."
                 },
                 {
                     "si": "Så kanskje falt ikke Romerriket helt. Kanskje forandret det seg bare til oss."
