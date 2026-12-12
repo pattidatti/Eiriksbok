@@ -3147,6 +3147,21 @@
                 "klassereise"
               ],
               "createdDate": "2026-12-11T00:00:00Z"
+            },
+            {
+              "id": "ungdomskultur",
+              "title": "Ungdomskultur: Hvem bestemmer hva som er kult?",
+              "description": "Hvordan subkulturer og trender oppstår blant unge, og hvem som tjener på at noe blir kult.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "sosiologi",
+                "ungdomskultur",
+                "subkultur",
+                "mote",
+                "trender",
+                "russefeiring"
+              ],
+              "createdDate": "2026-12-12T00:00:00Z"
             }
           ]
         },
