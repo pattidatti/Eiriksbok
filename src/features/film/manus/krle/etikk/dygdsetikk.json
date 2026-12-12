@@ -1,0 +1,192 @@
+{
+    "id": "dygdsetikk",
+    "tittel": "Dygdsetikk: Hvem vil du være?",
+    "kilde": "/krle/etikk/dygdsetikk",
+    "bilde": "/images/etikk/dygdsetikk_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-12", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "elva",
+            "lyd": "vind",
+            "kapittel": "Ved elva",
+            "visual": { "type": "DygdsetikkVerden", "props": { "modus": "elva" } },
+            "replikker": [
+                { "si": "Tenk deg en iskald elv. Ute i vannet er det en hund." },
+                { "si": "Plutselig hopper en person uti for å redde hunden." },
+                { "si": "Hva tenker du da? At følgene blir gode? At personen fulgte en plikt?" },
+                { "si": "Sannsynligvis tenker du noe helt annet: Wow, for en modig person!" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "DYGDSETIKK",
+                    "undertittel": "Etikken om hvem du er, ikke bare hva du gjør",
+                    "bilde": "/images/etikk/dygdsetikk_hero.webp",
+                    "sporsmal": { "tekst": "Hva er det rette mennesket?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Akkurat det er kjernen i dygdsetikken." },
+                { "si": "Dygdsetikken spør ikke: Hva er den rette handlingen? Den spør: Hva er det rette mennesket?" },
+                { "si": "Den ser på karakteren til den som handler, altså hva slags person du er. Ikke på regler for riktig oppførsel." }
+            ]
+        },
+        {
+            "id": "arete",
+            "kapittel": "Arete",
+            "visual": { "type": "DygdsetikkKart", "props": { "modus": "gresk" } },
+            "replikker": [
+                { "si": "Filosofen Aristoteles mente at målet med livet ikke bare er å følge regler." },
+                { "si": "Målet er å utvikle seg til å bli et best mulig menneske." },
+                { "si": "De gode egenskapene kalte han dygder, etter det greske ordet arete." },
+                { "si": "Arete betyr opprinnelig det som får noe til å fungere godt." }
+            ]
+        },
+        {
+            "id": "mot",
+            "lyd": "vind",
+            "kapittel": "Den gylne middelvei",
+            "visual": { "type": "DygdsetikkVerden", "props": { "modus": "veien" } },
+            "replikker": [
+                { "si": "Hva vil det si å være modig? Er det å aldri være redd?" },
+                { "si": "Nei, sa Aristoteles. Den som aldri er redd, selv når faren er livstruende, er ikke modig. Han er dumdristig." },
+                { "si": "På den andre siden står den som er redd for alt. Han er feig." },
+                { "si": "Motet ligger midt imellom disse to ytterpunktene. Disse ytterpunktene kalles laster." },
+                { "si": "Dette er læren om den gylne middelvei. Dygden er balansepunktet mellom for mye og for lite." }
+            ]
+        },
+        {
+            "id": "skalaer",
+            "lyd": "stille",
+            "visual": { "type": "DygdsetikkTavle", "props": { "modus": "skalaer" } },
+            "replikker": [
+                { "si": "Det samme mønsteret gjelder flere dygder. Mot er bare én av dem." },
+                { "si": "Gir du bort for mye, er det sløseri. Gir du bort for lite, er det gjerrighet. Dygden i midten heter gavmildhet." },
+                { "si": "Sier du for mye om deg selv, er det skryt. Sier du for lite, er det selvutslettelse. I midten ligger sannferdighet." },
+                { "si": "Å være et etisk menneske handler om å styre mellom grøftene. Det er ingen matematisk formel, men en kunst som må læres gjennom erfaring." }
+            ]
+        },
+        {
+            "id": "vane",
+            "kapittel": "Du blir det du gjør",
+            "visual": { "type": "DygdsetikkTavle", "props": { "modus": "vane" } },
+            "replikker": [
+                { "si": "Hvordan blir man egentlig modig eller ærlig? Aristoteles svarte: Du blir det ved å gjøre det." },
+                { "si": "Folk blir byggmestere ved å bygge, og lyrespillere ved å spille lyre. En lyre er et gammelt strengeinstrument." },
+                { "si": "Slik blir vi rettferdige ved å gjøre rettferdige handlinger, og modige ved å gjøre modige handlinger." },
+                { "si": "Tenk på piano. I starten må du tvinge fingrene til å treffe riktig. Men øver du hver dag, går det til slutt av seg selv." },
+                { "si": "Slik er det med moral også. Første gang du sier sannheten selv om det er ubehagelig, koster det mye. Til slutt er ærligheten en del av deg." }
+            ]
+        },
+        {
+            "id": "vennskap",
+            "kapittel": "Vennskap",
+            "visual": { "type": "DygdsetikkVenner", "props": { "modus": "typer" } },
+            "replikker": [
+                { "si": "For Aristoteles var etikk ikke noe man drev med alene på en øde øy." },
+                { "si": "Mennesket er et politisk dyr, sa han. Det betyr et vesen som lever i sosialt og politisk samspill med andre." },
+                { "si": "I hovedverket sitt viet han to hele bøker til vennskap. Ingen ville valgt å leve uten venner, skrev han." },
+                { "si": "Han skilte mellom tre typer vennskap. Først det nyttige vennskapet: Dere drar nytte av hverandre, som forretningspartnere. Det varer ofte kort." },
+                { "si": "Så nytelsesvennskapet: Dere er venner fordi det er gøy, som festvenner. Det forsvinner ofte når festen er over." },
+                { "si": "Og til slutt det gode vennskapet: Dere beundrer hverandres karakter, og vil hverandre vel for den den andre er." }
+            ]
+        },
+        {
+            "id": "speil",
+            "visual": { "type": "DygdsetikkVenner", "props": { "modus": "speil" } },
+            "replikker": [
+                { "si": "Det gode vennskapet er det dygdige vennskapet. Slike venner hjelper hverandre å bli bedre mennesker." },
+                { "si": "En god venn er som et speil. Der kan du se deg selv og rette opp dine egne feil." },
+                { "si": "For en dygdsetiker er det å pleie gode relasjoner derfor en helt sentral del av å være et godt menneske." }
+            ]
+        },
+        {
+            "id": "grensen",
+            "kapittel": "Fronesis",
+            "visual": { "type": "DygdsetikkTavle", "props": { "modus": "relativ" } },
+            "replikker": [
+                { "si": "Mot ligger mellom feighet og dumdristighet. Men hvor går grensen helt nøyaktig?" },
+                { "si": "Aristoteles innrømmet at det ikke finnes en fasit som gjelder for alle." },
+                { "si": "Det som er mye mat for en turner, er lite mat for en sumobryter. Middelveien er ulik fra person til person." },
+                { "si": "For å finne balansen trenger vi fronesis. Fronesis betyr praktisk klokskap." }
+            ]
+        },
+        {
+            "id": "veiskillet",
+            "lyd": "vind",
+            "visual": { "type": "DygdsetikkVerden", "props": { "modus": "veiskille" } },
+            "replikker": [
+                { "si": "Fronesis er evnen til å lese en situasjon riktig. Den er særlig viktig der regler ikke kan gi svaret." },
+                { "si": "En person med fronesis vet ikke bare at det er galt å såre folk. Hun skjønner når en spøk går for langt." },
+                { "si": "Hun vet også hvordan sannheten kan sies på en måte som hjelper." },
+                { "si": "Fronesis kan ikke læres gjennom bøker alene. Den kommer med erfaring, og ved å se hvordan kloke mennesker handler." },
+                { "si": "Det er derfor vi ofte spør eldre og vise mennesker om råd. De har trent opp fronesis gjennom et langt liv." }
+            ]
+        },
+        {
+            "id": "eudaimonia",
+            "kapittel": "Eudaimonia",
+            "visual": { "type": "DygdsetikkVerden", "props": { "modus": "treet" } },
+            "replikker": [
+                { "si": "Hvorfor gidde å trene opp dygdene? Aristoteles mente at alle mennesker søker mot ett øverste mål: eudaimonia." },
+                { "si": "Ordet oversettes ofte med lykke. Men det handler egentlig om å leve godt, og oversettes derfor også med menneskelig blomstring." },
+                { "si": "Det er ikke den korte lykken du føler når du spiser sjokolade. Eudaimonia er noe ved et helt liv, ikke en følelse som kommer og går." },
+                { "si": "Et eiketre blomstrer når det vokser seg stort og sterkt. En kniv er god når den skjærer bra." },
+                { "si": "Et menneske lever godt når det bruker fornuften sin og lever i samspill med andre mennesker i bystaten." },
+                { "si": "Men dygd alene er ikke nok, mente Aristoteles. Også helse, venner og et minimum av velstand betyr noe for om du får leve godt." }
+            ]
+        },
+        {
+            "id": "comeback",
+            "lyd": "stille",
+            "kapittel": "Comeback",
+            "visual": { "type": "DygdsetikkKart", "props": { "modus": "comeback" } },
+            "replikker": [
+                { "si": "På 1800-tallet havnet dygdsetikken i skyggen av andre retninger." },
+                { "si": "Vestlig etikk handlet da mest om regler: Guds regler, Kants regler eller nyttens regler." },
+                { "si": "Mange filosofer syntes etikken var blitt kald. Den sa hva man skal gjøre i en krise, men ingenting om hvem man bør være i hverdagen." },
+                { "si": "På slutten av 1950-tallet dukket dygdsetikken opp igjen i engelskspråklig filosofi. Startskuddet var en artikkel av Elizabeth Anscombe fra 1958." },
+                { "si": "Senere ble boka After Virtue av Alasdair MacIntyre fra 1981 svært viktig." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "kapittel": "Kritikk",
+            "visual": { "type": "DygdsetikkTavle", "props": { "modus": "kritikk" } },
+            "replikker": [
+                { "si": "Den vanligste kritikken er at dygdsetikken gir for lite hjelp når vi står i en krise." },
+                { "si": "Står du i sporvognsproblemet, hjelper det lite å vite at du bør være modig eller rettferdig. Skal du dra i spaken eller ikke?" },
+                { "si": "Utilitarismen gir deg en kalkulator. Pliktetikken gir deg en regelbok. Dygdsetikken sier bare, mener kritikerne: Gjør det en dygdig person ville gjort." },
+                { "si": "Men hvem bestemmer det? Ofte ender man opp med å si: Se på forbildene, som Jesus, Gandhi eller Nelson Mandela." },
+                { "si": "Forsvarerne svarer at dygdsetikken faktisk gir konkrete råd, som: Gjør det som er ærlig. Gjør det som er raust." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ikke bare: Hva skal jeg gjøre?", "fraBeat": 0 },
+                        { "tekst": "Men: Hvem vil jeg være?", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Dygder trenes opp, som piano.", "fraBeat": 1 },
+                        { "tekst": "Skjønnet ditt, fronesis, må du bruke hver gang.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Ikke beslutningsmaskiner,", "fraBeat": 2 },
+                        { "tekst": "men mennesker med en historie og et fellesskap.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Dygdsetikken flytter spørsmålet. Ikke bare hva du skal gjøre, men hvem du vil være." },
+                { "si": "Dygdene må øves opp. Og i hver situasjon må du bruke ditt eget moralske skjønn, fronesis. Det kan være både frigjørende og frustrerende vanskelig." },
+                { "si": "Den minner oss på at vi ikke bare er beslutningsmaskiner, men levende mennesker med en historie, en familie og et fellesskap." }
+            ]
+        }
+    ]
+}
