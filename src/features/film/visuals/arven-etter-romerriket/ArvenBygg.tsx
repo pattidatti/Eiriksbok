@@ -468,8 +468,8 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
 }
 
 const OVERSKRIFT: Record<Modus, string[]> = {
-    betong: ['Pantheon, Roma', 'Nesten 2000 år gammel', 'Romersk betong', 'Herder i vann'],
-    kuppel: ['Hvelv og kupler', 'Se opp', '43,3 meter på tvers', 'Lyset faller inn'],
+    betong: ['Pantheon, Roma', 'Nesten 2000 år gammel', 'Romersk betong', 'Herder med vann, tåler vann'],
+    kuppel: ['Hvelv og kupler', 'Se opp', '43,3 meter på tvers', 'Ingen større i murverk'],
     bue: ['Søyler og bjelker', 'Gresk: små rom', 'Buen', 'Hvelvet', 'Store, åpne rom'],
 };
 
@@ -503,8 +503,7 @@ export function ArvenBygg({ beat, playing, props }: VisualProps<{ modus: Modus }
                 {modus === 'betong' && beat === 1 && <Kort key="b" tekst="Moderne bro: kan ruste etter 50 år" side="h" farge="#b91c1c" />}
                 {modus === 'betong' && beat === 2 && <Kort key="c" tekst="brent kalk + vulkansk aske + knust teglstein" side="v" />}
                 {modus === 'betong' && beat === 3 && <Kort key="d" tekst="+ vann = hard betong som tåler vann" side="v" farge="#1d4ed8" />}
-                {modus === 'kuppel' && beat === 2 && <Kort key="e" tekst="Største kuppel i murverk" side="v" farge="#b91c1c" />}
-                {modus === 'kuppel' && beat === 3 && <Kort key="f" tekst="Et rundt hull øverst" side="v" />}
+                {modus === 'kuppel' && beat === 3 && <Kort key="e" tekst="Største kuppel i murverk" side="v" farge="#b91c1c" />}
                 {modus === 'bue' && beat === 0 && <Kort key="g" tekst="Gresk: søyler og bjelker" side="v" />}
                 {modus === 'bue' && beat === 1 && <Kort key="g2" tekst="Søylene står tett: lite plass innenfor" side="v" farge="#b91c1c" />}
                 {modus === 'bue' && beat === 2 && <Kort key="h" tekst="Vekten går utover og nedover" side="h" farge="#b91c1c" />}

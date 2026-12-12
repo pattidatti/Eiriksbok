@@ -6,7 +6,7 @@ import { Overskrift } from './Overskrift';
  * Romersk byplan og vannforsyning, i 2D.
  * - by: byen ovenfra. Rette gater, leiren (castrum), cardo og decumanus, rutenettet med
  *   forum i krysset, og til slutt dagens by som vokser rundt
- * - akvedukt: en vannledning på buer fra kilden i åsene ned til byen, drevet av tyngdekraften
+ * - akvedukt: en vannledning (her på buer) fra kilden i åsene ned til byen, drevet av tyngdekraften
  */
 
 type Modus = 'by' | 'akvedukt';
@@ -253,7 +253,7 @@ function Akvedukt({ beat }: { beat: number }) {
             <Lapp x={KILDE.x + 60} y={KILDE.y - 70} tekst="kilden" farge={VANN} />
             <Lapp x={BYEN.x - 30} y={BYEN.y - 110} tekst="byen" farge="#78350f" />
 
-            {beat === 0 && <Lapp x={800} y={852} tekst="vannledning på buer" farge="#92400e" forsinkelse={0.4} />}
+            {beat === 0 && <Lapp x={800} y={852} tekst="akvedukt: en vannledning" farge="#92400e" forsinkelse={0.4} />}
 
             {beat >= 1 && (
                 <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
@@ -296,8 +296,8 @@ function Akvedukt({ beat }: { beat: number }) {
 }
 
 const OVERSKRIFT: Record<Modus, string[]> = {
-    by: ['Rett som piler', 'Det startet som en leir', 'To hovedgater', 'Rutenett og forum', 'Byen vokser videre'],
-    akvedukt: ['Akvedukten', 'Ferskvann langt unna', 'Bare tyngdekraften'],
+    by: ['Rett som piler', 'Ofte startet som en leir', 'To hovedgater', 'Rutenett og forum', 'Byen vokser videre'],
+    akvedukt: ['Akvedukten', 'Ferskvann 30-50 km', 'Drevet av tyngdekraften'],
 };
 
 export function ArvenByplan({ beat, props }: VisualProps<{ modus: Modus }>) {
