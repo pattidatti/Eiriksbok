@@ -1,0 +1,212 @@
+{
+    "id": "naturrett",
+    "tittel": "Naturretten: Lover som ingen har vedtatt",
+    "kilde": "/krle/etikk/naturrett",
+    "bilde": "/images/etikk/naturrett_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-13", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "oya",
+            "kapittel": "Den øde øya",
+            "lyd": "hav",
+            "visual": { "type": "NaturrettOya", "props": { "modus": "oy" } },
+            "replikker": [
+                { "si": "Tenk deg at du skyller i land på en øde øy. Her har det aldri vært mennesker før." },
+                { "si": "Det er ingen konge her, ingen politi og ingen lovbok. Finnes det lover på denne øya?" },
+                { "si": "En jurist som tror bare på vedtatte lover, sier nei. En lov finnes først når et parlament eller en konge har vedtatt den." },
+                { "si": "Men en naturrettsfilosof sier ja. Selv her er det galt å drepe en annen som har lidd skipbrudd. Det er galt å plage dyr for moro skyld." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NATURRETTEN",
+                    "undertittel": "Lover som ingen har vedtatt",
+                    "bilde": "/images/etikk/naturrett_hero.webp",
+                    "sporsmal": { "tekst": "Hvor kommer rett og galt fra?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Denne ideen heter naturretten." },
+                { "si": "Den handler om et stort spørsmål: Hvor kommer rett og galt fra? Fra politikerne, eller fra noe som er eldre enn dem?" }
+            ]
+        },
+        {
+            "id": "kilde",
+            "visual": { "type": "NaturrettLover", "props": { "modus": "kilde" } },
+            "replikker": [
+                { "si": "Naturretten sier at loven ikke kommer fra politikerne, men fra selve naturen, eller fra Gud." },
+                { "si": "Du har noen rettigheter og plikter bare fordi du er et menneske." },
+                { "si": "Det finnes altså en moralsk lov som gjelder for alle mennesker, til alle tider." },
+                { "si": "Lovene vi mennesker lager, kalles positive lover. De er bare gyldige hvis de stemmer med den høyere loven." }
+            ]
+        },
+        {
+            "id": "hensikt",
+            "kapittel": "Thomas Aquinas",
+            "visual": { "type": "NaturrettOya", "props": { "modus": "hensikt" } },
+            "replikker": [
+                { "si": "I middelalderen bygde teologen Thomas Aquinas, en som forsket på tro og Gud, videre på den greske filosofen Aristoteles, og prøvde å binde ideene hans sammen med kristen tro." },
+                { "si": "Aquinas mente at Gud skapte alt med en hensikt. Planter søker næring." },
+                { "si": "Dyr søker å få unger." },
+                { "si": "Og mennesket søker sannhet og fellesskap med andre." },
+                { "si": "Gud har gitt oss fornuft, altså evnen til å tenke. Derfor kan vi tenke oss fram til hva som er rett." }
+            ]
+        },
+        {
+            "id": "testen",
+            "lyd": "stille",
+            "visual": { "type": "NaturrettLover", "props": { "modus": "test" } },
+            "replikker": [
+                { "si": "Aquinas mente at mennesker er skapt for å leve sammen. Derfor er det riktig å være ærlig, for løgn ødelegger fellesskapet." },
+                { "si": "Aquinas hadde en test for lovene: En lov er bare gyldig hvis den er fornuftig, tjener fellesskapet og er rettferdig." },
+                { "si": "Tenk deg en lov som sier: Du kan drepe naboen din." },
+                { "si": "Den er ingen ekte lov, mente Aquinas. Den er en forvrengning, og den har ingen rett til å bestemme over oss." }
+            ]
+        },
+        {
+            "id": "huset",
+            "kapittel": "John Locke",
+            "lyd": "hav",
+            "visual": { "type": "NaturrettOya", "props": { "modus": "hus" } },
+            "replikker": [
+                { "si": "På 1600-tallet stilte den engelske filosofen John Locke et nytt spørsmål: Hva eier du egentlig?" },
+                { "si": "Du eier i alle fall din egen kropp. Ingen andre har rett til å bestemme over den." },
+                { "si": "Da eier du også arbeidet du gjør med hendene dine." },
+                { "si": "Tenk deg at du går inn i en skog som ingen eier. Du feller et tre og bygger et hus." },
+                { "si": "Hvem eier huset? Du gjør. Du har blandet arbeidet ditt med naturen, og da blir det ditt." }
+            ]
+        },
+        {
+            "id": "rettigheter",
+            "lyd": "stille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Lockes tre naturlige rettigheter",
+                    "punkter": [
+                        { "ikon": "skjold", "tittel": "Liv", "tekst": "ingen har rett til å drepe deg", "fraBeat": 1 },
+                        { "ikon": "las", "tittel": "Frihet", "tekst": "ingen har rett til å gjøre deg til slave", "fraBeat": 2 },
+                        { "ikon": "hus", "tittel": "Eiendom", "tekst": "ingen har rett til å stjele det du har skapt", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Slik kom Locke fram til tre rettigheter som du er født med, uansett hva kongen sier." },
+                { "si": "Liv: Ingen har rett til å drepe deg." },
+                { "si": "Frihet: Ingen har rett til å gjøre deg til slave." },
+                { "si": "Eiendom: Ingen har rett til å stjele det du har skapt." }
+            ]
+        },
+        {
+            "id": "revolusjon",
+            "kapittel": "Revolusjon!",
+            "visual": { "type": "NaturrettKart", "props": { "modus": "revolusjon" } },
+            "replikker": [
+                { "si": "Lockes tanker var dynamitt. Hva om kongen selv bryter naturretten, med urettferdig skatt eller fengsel uten lov og dom?" },
+                { "si": "Da har han brutt tilliten folket ga ham, mente Locke. Da kan folket fjerne ham, eller bytte ham ut." },
+                { "si": "Ideene preger den amerikanske uavhengighetserklæringen fra 1776. Den sier at alle mennesker er skapt like, med rettigheter ingen kan ta fra dem." },
+                { "si": "Naturretten var også med på å forme den amerikanske grunnloven fra 1787, og den franske menneskerettighetserklæringen fra 1789." },
+                { "si": "Uten naturretten ville vi ikke hatt ideen om menneskerettigheter som står over statens makt." }
+            ]
+        },
+        {
+            "id": "robinson",
+            "kapittel": "Robinson og Fredag",
+            "lyd": "hav",
+            "visual": { "type": "NaturrettOya", "props": { "modus": "sfaere" } },
+            "replikker": [
+                { "si": "Tilbake til øya. Robinson Crusoe er ikke alene lenger. Han møter Fredag." },
+                { "si": "De har ingen stat og ingen skrevne lover. Har Robinson rett til å drepe Fredag? Har Fredag rett til å stjele hytta til Robinson?" },
+                { "si": "Naturretten svarer nei. Allerede før de har snakket sammen, har de hver sin sone av rettigheter rundt seg." },
+                { "si": "Dette kalles den før-politiske tilstanden, livet før det finnes en stat. Vi tar rettighetene våre med oss inn i staten." },
+                { "si": "Statens jobb er å beskytte rettighetene vi allerede hadde på øya. Klarer den ikke det, kan folket bytte den ut." }
+            ]
+        },
+        {
+            "id": "birmingham",
+            "kapittel": "En urettferdig lov",
+            "lyd": "stille",
+            "visual": { "type": "NaturrettKart", "props": { "modus": "birmingham" } },
+            "replikker": [
+                { "si": "Naturretten har vært et våpen i kampen for rettferdighet. I 1963 ledet Martin Luther King en stor kampanje mot rasediskriminering i Birmingham i Alabama." },
+                { "si": "Under protestene ble han arrestert." },
+                { "si": "Åtte hvite prester i Alabama kritiserte ham offentlig for å bryte loven. Var det ikke galt av en prest å oppfordre til lovbrudd?" },
+                { "si": "King svarte med et brev fra fengselet, datert 16. april 1963." }
+            ]
+        },
+        {
+            "id": "brevet",
+            "visual": { "type": "NaturrettLover", "props": { "modus": "king" } },
+            "replikker": [
+                { "si": "King skrev at det finnes to typer lover. En rettferdig lov stemmer med den moralske loven, eller Guds lov." },
+                { "si": "En urettferdig lov passer ikke med den moralske loven. Han lånte ordene fra Thomas Aquinas." },
+                { "si": "Segregeringslovene, som holdt svarte og hvite atskilt, var urettferdige, skrev han. De gjør mennesker mindre verdt." },
+                { "si": "Den som bryter en urettferdig lov åpent, og tar straffen, viser egentlig den største respekten for loven, skrev King." },
+                { "si": "Noe kan altså være lovlig, slik slaveri en gang var, og likevel være urett." }
+            ]
+        },
+        {
+            "id": "grotius",
+            "kapittel": "Krig og slaveri",
+            "visual": { "type": "NaturrettKart", "props": { "modus": "grotius" } },
+            "replikker": [
+                { "si": "Tilbake til 1600-tallet. Religionskrigene herjer i Europa, og protestanter og katolikker dreper hverandre." },
+                { "si": "Den nederlandske juristen Hugo Grotius spør: Finnes det regler som gjelder også når vi kriger?" },
+                { "si": "Ja, mente han. Naturretten binder alle, også stater, og uansett hva man tror på. I boka si fra 1625 krevde han at volden i krig skulle holdes nede." },
+                { "si": "I 1609 skrev han at havet er fritt for alle nasjoner. Grotius kalles gjerne folkerettens far. Folkeretten er reglene mellom land." }
+            ]
+        },
+        {
+            "id": "spooner",
+            "visual": { "type": "NaturrettTidslinje" },
+            "replikker": [
+                { "si": "Ideen levde videre. På 1800-tallet i USA sa mange at slaveriet var lovlig, fordi det sto i grunnloven." },
+                { "si": "Juristen Lysander Spooner var uenig. I 1845 skrev han en bok om at slaveriet var mot grunnloven." },
+                { "si": "Noe som strider mot naturlige rettigheter, er ingen ekte lov, mente han. Derfor måtte Kongressen avskaffe slaveriet, mente han." },
+                { "si": "Spooner brukte naturretten som en slegge. Han nektet å godta at makt gir rett." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "kapittel": "Hva er naturlig?",
+            "visual": { "type": "NaturrettLover", "props": { "modus": "kritikk" } },
+            "replikker": [
+                { "si": "Kritikerne sier at det er vanskelig å bli enige om hva som er naturlig." },
+                { "si": "Aquinas mente at sex utenfor ekteskapet var galt. Men forskere som har lest ham grundig, sier at han først bestemte hva som var godt, og så kalte det naturlig." },
+                { "si": "Når vi sier naturlig i dagligtale, legger vi ofte inn våre egne meninger. I dag vil mange si at det er naturlig for noen å elske en av samme kjønn." },
+                { "si": "Filosofen Jeremy Bentham hatet naturretten. Han kalte naturlige rettigheter for tullprat på stylter." },
+                { "si": "Rettigheter blir laget av lover og staten, mente han. De er ikke noe som finnes i naturen." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Naturretten sier:", "fraBeat": 0 },
+                        { "tekst": "Du har rettigheter fordi du er et menneske.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Ikke fra staten,", "fraBeat": 1 },
+                        { "tekst": "men med deg inn i staten.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Noe kan være lovlig", "fraBeat": 2 },
+                        { "tekst": "og likevel være urett.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Kritikerne spør:", "fraBeat": 3 },
+                        { "tekst": "Hvem bestemmer hva som er naturlig?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Naturretten sier at du har rettigheter bare fordi du er et menneske." },
+                { "si": "Du får dem ikke fra staten. Du tar dem med deg inn i staten." },
+                { "si": "Derfor kan noe være lovlig, og likevel være urett. Det brukte King mot segregeringen, og Spooner mot slaveriet." },
+                { "si": "Men kritikerne har et viktig spørsmål: Hvem bestemmer hva som er naturlig?" }
+            ]
+        }
+    ]
+}
