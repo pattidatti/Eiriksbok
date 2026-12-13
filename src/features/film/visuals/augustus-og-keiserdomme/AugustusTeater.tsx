@@ -118,7 +118,7 @@ export function AugustusTeater({ beat }: VisualProps) {
                         exit={{ opacity: 0 }}
                     >
                         <div className="font-black text-amber-100" style={{ fontSize: 40 }}>
-                            Nola, 19. august år 14
+                            Nola, 19. august år 14 evt.
                         </div>
                     </motion.div>
                 )}

@@ -35,7 +35,7 @@ export function AugustusMakt({
 
 /** Punktene fra artikkelens graf «Maktbalansen i Roma». */
 const PUNKTER = [
-    { ar: -44, makt: 80, aar: '44 fvt.', tekst: 'Før Cæsar dør' },
+    { ar: -44, makt: 80, aar: 'Før Cæsar', tekst: 'Senatet har mye makt' },
     { ar: -43, makt: 40, aar: '43 fvt.', tekst: 'Tre menn deler makten' },
     { ar: -31, makt: 20, aar: '31 fvt.', tekst: 'Actium: Octavius tar kontrollen' },
     { ar: -27, makt: 10, aar: '27 fvt.', tekst: 'Augustus beholder all makt' },
@@ -59,10 +59,12 @@ function Graf({ antall, notat }: { antall: number; notat: Notat | null }) {
           : { tittel: '15. mars 44 fvt.', tekst: 'Cæsar blir drept i senatet' };
     return (
         <div className="absolute inset-0 overflow-hidden" style={{ background: '#fbf7ef' }}>
+            {antall === 0 && <Senatssalen />}
             <svg
                 viewBox="0 0 1600 900"
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid meet"
+                style={{ display: antall === 0 ? 'none' : undefined }}
             >
                 <text
                     x={800}
@@ -211,6 +213,79 @@ function Graf({ antall, notat }: { antall: number; notat: Notat | null }) {
     );
 }
 
+/**
+ * Dagen Cæsar ble drept, vist uten vold: senatssalen med benkene rundt, Cæsars stol tom
+ * og laurbærkransen hans på gulvet.
+ */
+function Senatssalen() {
+    const rader = [0, 1, 2];
+    return (
+        <svg
+            viewBox="0 0 1600 900"
+            className="absolute inset-0 w-full h-full"
+            preserveAspectRatio="xMidYMid meet"
+        >
+            <rect x={0} y={0} width={1600} height={900} fill="#e9dfcc" />
+            <rect x={0} y={600} width={1600} height={300} fill="#d8c7a6" />
+            {/* Benkene i halvsirkel rundt gulvet */}
+            {rader.map((r) => (
+                <path
+                    key={r}
+                    d={`M ${120 + r * 60} ${640 - r * 10} A ${440 - r * 60} ${380 - r * 70} 0 0 1 ${1000 - r * 60} ${640 - r * 10}`}
+                    fill="none"
+                    stroke={['#a8977a', '#bcab8d', '#cdbea2'][r]}
+                    strokeWidth={46}
+                />
+            ))}
+            {/* Søyler bak */}
+            {[200, 380, 560, 740, 920].map((x) => (
+                <rect
+                    key={x}
+                    x={x - 16}
+                    y={60}
+                    width={32}
+                    height={150}
+                    fill="#f5efe3"
+                    opacity={0.8}
+                />
+            ))}
+            {/* Den tomme stolen */}
+            <motion.g
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1 }}
+            >
+                <rect x={510} y={560} width={100} height={18} rx={4} fill="#78350f" />
+                <path
+                    d="M 520 578 L 600 650 M 600 578 L 520 650"
+                    stroke="#78350f"
+                    strokeWidth={12}
+                />
+                <text
+                    x={560}
+                    y={720}
+                    textAnchor="middle"
+                    fontSize={40}
+                    fontWeight={900}
+                    fill="#7c2d12"
+                >
+                    Cæsars plass
+                </text>
+            </motion.g>
+            {/* Kransen ligger på gulvet */}
+            <motion.g
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8, duration: 1 }}
+            >
+                <g transform="translate(800 680) scale(0.7)">
+                    <Laurbaer x={0} y={0} merke="" />
+                </g>
+            </motion.g>
+        </svg>
+    );
+}
+
 // ---------------------------------------------------------------- titler
 
 const TITLER = [
@@ -319,8 +394,10 @@ const VEKT_Y = 300;
 const ARM = 230;
 
 function Pris({ beat }: { beat: number }) {
-    // Fred veier tyngst: armen vippes ned på fred-siden.
-    const vinkel = (14 * Math.PI) / 180;
+    // Beat 0 i balanse, beat 1 (borgere) tipper mot frihet, beat 2 (undersåtter) mot fred.
+    // Positiv vinkel = fred-siden går ned.
+    const grader = beat >= 2 ? 16 : beat === 1 ? -10 : 0;
+    const vinkel = (grader * Math.PI) / 180;
     const vx = VEKT_X - ARM * Math.cos(vinkel);
     const vy = VEKT_Y + ARM * Math.sin(vinkel);
     const hx = VEKT_X + ARM * Math.cos(vinkel);
@@ -506,7 +583,7 @@ function Person({
     );
 }
 
-function Laurbaer({ x, y }: { x: number; y: number }) {
+function Laurbaer({ x, y, merke = 'Keiseren' }: { x: number; y: number; merke?: string }) {
     return (
         <g transform={`translate(${x} ${y})`}>
             {[-1, 1].map((s) =>
@@ -525,9 +602,11 @@ function Laurbaer({ x, y }: { x: number; y: number }) {
                     );
                 })
             )}
-            <text y={100} textAnchor="middle" fontSize={34} fontWeight={900} fill="#4d7c0f">
-                Keiseren
-            </text>
+            {merke && (
+                <text y={100} textAnchor="middle" fontSize={34} fontWeight={900} fill="#4d7c0f">
+                    {merke}
+                </text>
+            )}
         </g>
     );
 }

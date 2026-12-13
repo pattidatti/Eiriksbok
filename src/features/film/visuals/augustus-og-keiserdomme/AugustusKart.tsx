@@ -23,6 +23,8 @@ const GULL = '#ca8a04';
 const ROMA: LngLat = [12.5, 41.9];
 const RUBICON: LngLat = [12.4, 44.1];
 const GALLIA: LngLat = [2.4, 47];
+/** Navnet står nord for pilspissen, så pila aldri går over ordet. */
+const GALLIA_NAVN: LngLat = [2.2, 49.2];
 const ACTIUM: LngLat = [20.75, 38.95];
 const ALEXANDRIA: LngLat = [29.9, 31.2];
 
@@ -201,7 +203,7 @@ export function AugustusKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
                 {modus === 'caesar' && (
                     <>
                         {beat >= 2 && fyll(['250', '056'], '#fca5a5', 'gallia')}
-                        {beat >= 2 && <Navn ll={GALLIA} tekst="GALLIA" p={p} />}
+                        {beat >= 2 && <Navn ll={GALLIA_NAVN} tekst="GALLIA" p={p} />}
                         {beat === 1 &&
                             [
                                 [7.8, 44.4],
@@ -421,13 +423,16 @@ function Merke({
     const anker = side === 'hoyre' ? 'start' : side === 'venstre' ? 'end' : 'middle';
     return (
         <g transform={`translate(${pos[0]} ${pos[1]})`}>
+            {/* Gløden i egen gruppe: den er ikke kortet til teksten under. */}
             {glod && (
-                <motion.circle
-                    r={44}
-                    fill={GULL}
-                    animate={{ opacity: [0.25, 0.65, 0.25], scale: [1, 1.35, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                />
+                <g>
+                    <motion.circle
+                        r={44}
+                        fill={GULL}
+                        animate={{ opacity: [0.25, 0.65, 0.25], scale: [1, 1.35, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    />
+                </g>
             )}
             <circle r={13} fill={farge} stroke="#ffffff" strokeWidth={4} />
             <text
