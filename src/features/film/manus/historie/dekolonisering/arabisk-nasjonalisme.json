@@ -1,0 +1,210 @@
+{
+    "id": "arabisk-nasjonalisme",
+    "tittel": "Arabisk nasjonalisme: Drømmen om én arabisk nasjon",
+    "kilde": "/historie/dekolonisering/arabisk-nasjonalisme",
+    "bilde": "/images/dekolonisering/arabisk-nasjonalisme-hero.webp",
+    "utenforArtikkel": [
+        { "tall": "kurven", "begrunnelse": "Høyden på kurven i PanarabiskKurve følger nivåene i artikkelens egen Enhetsbarometeret (45, 30, 45, 55, 75, 90, 60, 30, 15). Den viser bare retning (sterkere/svakere), ingen tall på aksen." },
+        { "tall": "stoler", "begrunnelse": "Lang-bordet i PanarabiskBord har stoler uten tall. Bare rundbordet med 22 stoler viser et antall, og 22 står i artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-13", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "damaskus",
+            "lyd": "vind",
+            "kapittel": "Damaskus, 1958",
+            "visual": { "type": "PanarabiskKart", "props": { "modus": "union" } },
+            "replikker": [
+                { "si": "Det er februar 1958. Du står i en stor folkemengde i Damaskus, hovedstaden i Syria. Folk jubler." },
+                { "si": "Syria har nettopp slått seg sammen med Egypt. To land har blitt til ett." },
+                { "si": "Det nye landet heter Den forente arabiske republikk. Mange tror at flere arabiske land snart skal bli med." },
+                { "si": "Kanskje blir alle araberne ett folk i én stat, tenker de." },
+                { "si": "Men bare tre og et halvt år senere er drømmen knust. Syria bryter ut igjen." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Én arabisk nasjon",
+                    "undertittel": "Drømmen om at alle araberne skulle bo i én stat",
+                    "bilde": "/images/dekolonisering/arabisk-nasjonalisme-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor var det så vanskelig å få til?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er historien om arabisk nasjonalisme, drømmen om at araberne skulle bli én nasjon." },
+                { "si": "Hva drømte de om? Og hvorfor var det så vanskelig å få det til?" }
+            ]
+        },
+        {
+            "id": "drommen",
+            "kapittel": "Ett folk?",
+            "visual": { "type": "PanarabiskKart", "props": { "modus": "drommen" } },
+            "replikker": [
+                { "si": "Arabisk nasjonalisme er tanken om at alle som har arabisk som morsmål, hører til samme folk." },
+                { "si": "En nasjon er et folk som føler at de hører sammen. Ofte har de samme språk, historie og kultur." },
+                { "si": "Den formen som går lengst, kalles panarabisme. Ordet pan betyr alle." },
+                { "si": "Panarabistene ville samle araberne i én stat, fra Marokko i vest til Irak i øst." },
+                { "si": "Det var språket som skulle binde folket sammen, ikke religionen. Derfor var bevegelsen åpen for både muslimer og kristne." },
+                { "si": "Michel Aflaq, den viktigste tenkeren bak Baath-partiet i Syria, var selv kristen." }
+            ]
+        },
+        {
+            "id": "opproret",
+            "lyd": "vind",
+            "kapittel": "Opprøret",
+            "visual": { "type": "PanarabiskKart", "props": { "modus": "opproret" } },
+            "replikker": [
+                { "si": "Lenge var store deler av den arabiske verden en del av Osmanerriket, et tyrkisk storrike." },
+                { "si": "Under første verdenskrig startet Hussein ibn Ali et arabisk opprør mot osmanene. Han samarbeidet med britene." },
+                { "si": "Hussein passet på de hellige byene Mekka og Medina. Han kalte seg konge over alle arabiske land." },
+                { "si": "Men stormaktene godtok ham bare som konge over Hijaz, området rundt Mekka og Medina." },
+                { "si": "I 1924 mistet han til og med det riket, til naboen Ibn Saud. Men sønnene hans ble konger i Jordan og Irak." },
+                { "si": "Etter krigen delte Storbritannia og Frankrike opp det meste av området mellom seg. Mange arabere følte seg lurt." }
+            ]
+        },
+        {
+            "id": "kurve-start",
+            "lyd": "stille",
+            "visual": { "type": "PanarabiskKurve", "props": { "modus": "start" } },
+            "replikker": [
+                { "si": "La oss følge drømmen som en kurve. Opprøret i 1916 gjorde den sterkere. For første gang kjempet araberne samlet for et eget rike." },
+                { "si": "Da stormaktene sa nei, ble den svakere. Det store arabiske riket ble aldri noe av." },
+                { "si": "I 1945 grunnla arabiske stater Den arabiske liga, et samarbeid med hovedkontor i Kairo. Nå fikk drømmen sin første egne organisasjon." },
+                { "si": "Ligaen skulle først hjelpe arabiske land som fortsatt var kolonier, med å bli selvstendige." },
+                { "si": "I 1947 grunnla Michel Aflaq og Salah al-Din al-Bitar Baath-partiet i Syria. Baath betyr gjenfødelse." }
+            ]
+        },
+        {
+            "id": "baath",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Baath-partiet: tre mål",
+                    "punkter": [
+                        { "ikon": "avtale", "tittel": "Enhet", "tekst": "araberne er én nasjon, grensene er tegnet av andre", "fraBeat": 0 },
+                        { "ikon": "skjold", "tittel": "Frihet", "tekst": "fra utenlandske herrer", "fraBeat": 1 },
+                        { "ikon": "fabrikk", "tittel": "Sosialisme", "tekst": "staten eier de store fabrikkene og deler ut jord", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Partiet hadde tre store mål. Det første var enhet. Araberne er én nasjon, og grensene mellom landene er kunstige, tegnet av andre." },
+                { "si": "Det andre var frihet fra utenlandske herrer." },
+                { "si": "Det tredje var sosialisme. Staten skulle eie de store fabrikkene og dele ut jord til folk." }
+            ]
+        },
+        {
+            "id": "nasser",
+            "lyd": "rom",
+            "kapittel": "En ny helt",
+            "visual": { "type": "PanarabiskBord", "props": { "modus": "nasser" } },
+            "replikker": [
+                { "si": "Så kom mannen som skulle bli selve ansiktet til arabisk nasjonalisme. Gamal Abdel Nasser var offiser i Egypts hær." },
+                { "si": "I juli 1952 ledet han en gruppe offiserer som kastet kong Faruk." },
+                { "si": "Fra 1956 var Nasser Egypts president. Han tok over Suezkanalen." },
+                { "si": "Samme år angrep Storbritannia, Frankrike og Israel Egypt." },
+                { "si": "For mange arabere ble Nasser nå en helt, fordi han sto opp mot de gamle kolonimaktene." },
+                { "si": "Nasser ville at araberne skulle stå sammen, som en tredje vei mellom USA og Sovjetunionen i den kalde krigen." }
+            ]
+        },
+        {
+            "id": "union",
+            "kapittel": "Ett land av to",
+            "visual": { "type": "PanarabiskBord", "props": { "modus": "union" } },
+            "replikker": [
+                { "si": "Den 1. februar 1958 ble Egypt og Syria slått sammen til Den forente arabiske republikk.", "uttale": "Den første februar 1958 ble Egypt og Syria slått sammen til Den forente arabiske republikk." },
+                { "si": "Det var syriske ledere som tok det første steget. Men det var Nasser som ble president for hele landet." },
+                { "si": "I praksis var det Egypt som bestemte." },
+                { "si": "Nasser forbød politiske partier, også Baath-partiet i Syria. Misnøyen i Syria vokste." },
+                { "si": "Den 28. september 1961 tok offiserer i Syria makten. Syria erklærte seg selvstendig igjen.", "uttale": "Den tjueåttende september 1961 tok offiserer i Syria makten. Syria erklærte seg selvstendig igjen." }
+            ]
+        },
+        {
+            "id": "kurve-topp",
+            "lyd": "stille",
+            "visual": { "type": "PanarabiskKurve", "props": { "modus": "topp" } },
+            "replikker": [
+                { "si": "Se på kurven igjen. Etter Suez i 1956 ble drømmen mye sterkere." },
+                { "si": "Da Egypt og Syria ble ett land i 1958, var den på sitt høyeste." },
+                { "si": "Da Syria brøt ut i 1961, falt den igjen." }
+            ]
+        },
+        {
+            "id": "ledere",
+            "lyd": "rom",
+            "visual": { "type": "PanarabiskBord", "props": { "modus": "ledere" } },
+            "replikker": [
+                { "si": "Bruddet viste et problem som skulle gå igjen. Nesten alle lederne var for arabisk enhet." },
+                { "si": "Men de ville helst at sitt eget land skulle lede an. Nasser ville at Egypt skulle styre." },
+                { "si": "Senere prøvde Saddam Hussein i Irak å bli den nye lederen for bevegelsen." },
+                { "si": "Det samme prøvde Hafez al-Assad i Syria og Muammar al-Gaddafi i Libya." },
+                { "si": "Baath-partiet selv delte seg i 1966, i ett syrisk og ett irakisk parti. De to konkurrerte med hverandre." }
+            ]
+        },
+        {
+            "id": "seksdager",
+            "lyd": "vind",
+            "kapittel": "Seks dager",
+            "visual": { "type": "PanarabiskKart", "props": { "modus": "seksdager" } },
+            "replikker": [
+                { "si": "Det største slaget mot drømmen kom i juni 1967." },
+                { "si": "På bare seks dager slo Israel hærene til Egypt, Jordan og Syria. De andre arabiske landene støttet dem, men samarbeidet dårlig." },
+                { "si": "Israel tok Sinaihalvøya og Gazastripen fra Egypt." },
+                { "si": "Fra Jordan tok Israel Vestbredden og Øst-Jerusalem, og fra Syria tok Israel Golanhøydene." },
+                { "si": "For Egypt var det et enormt nederlag. Nasser sa at han ville gå av." },
+                { "si": "Men folk gikk ut i gatene og krevde at han skulle bli. Og han ble sittende." }
+            ]
+        },
+        {
+            "id": "kurve-fall",
+            "lyd": "stille",
+            "visual": { "type": "PanarabiskKurve", "props": { "modus": "fall" } },
+            "replikker": [
+                { "si": "Likevel var noe brutt. Arabisk nasjonalisme hadde lovet styrke og stolthet, men endte med tap." },
+                { "si": "Etter krigen ble palestinsk nasjonalisme sterkere, mens drømmen om én arabisk nasjon ble svakere." },
+                { "si": "Nasser døde av et hjerteinfarkt i september 1970. Etter hans død valgte Egypt en annen vei." },
+                { "si": "I 1979 inngikk Egypt fred med Israel. Da havnet Egypt utenfor den arabiske blokken." },
+                { "si": "Egypt ble utestengt fra Den arabiske liga helt fram til 1989. Panarabismen hadde mistet mye av kraften sin." }
+            ]
+        },
+        {
+            "id": "idag",
+            "lyd": "rom",
+            "kapittel": "Drømmen i dag",
+            "visual": { "type": "PanarabiskBord", "props": { "modus": "idag" } },
+            "replikker": [
+                { "si": "Drømmen forsvant ikke helt. Baath-partiet styrte Irak fram til 2003, og Syria i mange tiår." },
+                { "si": "Men da var partiet for lengst delt i to deler som konkurrerte med hverandre." },
+                { "si": "En tysk oppslagsbok peker på en annen grunn: Mange arabiske land ble avhengige av penger fra det oljerike Saudi-Arabia, som heller støttet islamske ideer." },
+                { "si": "Den arabiske liga finnes fortsatt og har 22 medlemmer. Men ligaen kan ikke bestemme over medlemslandene." },
+                { "si": "Språk, musikk, film og nyheter binder fortsatt folk sammen. Da folk protesterte i mange arabiske land i 2011, spredte protestene seg raskt fra land til land." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Å drømme om å stå sammen", "fraBeat": 0 },
+                        { "tekst": "er noe helt annet enn å dele makten.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Sterkest: med en felles motstander.", "fraBeat": 2 },
+                        { "tekst": "Sprakk: når hvert land måtte gi fra seg makt.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Historien om arabisk nasjonalisme viser at det er én ting å drømme om å stå sammen." },
+                { "si": "Og noe helt annet å dele makten." },
+                { "si": "Drømmen var sterkest når araberne hadde en felles motstander." },
+                { "si": "Den sprakk når hvert land måtte gi fra seg makt til de andre." }
+            ]
+        }
+    ]
+}
