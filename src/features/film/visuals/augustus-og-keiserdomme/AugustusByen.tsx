@@ -201,11 +201,40 @@ function Pantheon() {
                 <boxGeometry args={[5.4, 0.36, 0.02]} />
                 <meshStandardMaterial color="#a16207" emissive="#a16207" emissiveIntensity={0.25} />
             </mesh>
+            <Innskrift />
             <mesh position={[0, 5.77, 3.1]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.42]}>
                 <cylinderGeometry args={[3.9, 3.9, 2.6, 3]} />
                 <Stein />
             </mesh>
         </group>
+    );
+}
+
+/** Navnet på bjelken: lerretet har samme sideforhold som flaten (5,4 x 0,36). */
+function Innskrift() {
+    const tekstur = useMemo(() => {
+        const c = document.createElement('canvas');
+        c.width = 1500;
+        c.height = 100;
+        const g = c.getContext('2d');
+        if (g) {
+            g.fillStyle = '#a16207';
+            g.fillRect(0, 0, c.width, c.height);
+            g.fillStyle = '#fff7e6';
+            g.font = '900 78px Georgia, serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText('AGRIPPA', c.width / 2, c.height / 2 + 4);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+    }, []);
+    return (
+        <mesh position={[0, 4.6, 4.44]}>
+            <planeGeometry args={[5.4, 0.36]} />
+            <meshBasicMaterial map={tekstur} toneMapped={false} />
+        </mesh>
     );
 }
 
@@ -379,14 +408,14 @@ export function AugustusByen({ beat, playing }: VisualProps) {
         },
         {
             id: 'pantheon',
-            tekst: 'Pantheon',
+            tekst: 'Dagens Pantheon, innviet på 120-tallet',
             farge: '#a16207',
             synlig: beat === 3,
             punkt: () => v(0, 10.5, 2),
         },
         {
             id: 'innskrift',
-            tekst: 'Agrippas navn, gjentatt fra år 27 fvt.',
+            tekst: 'Agrippas navn fra år 27 fvt., skrevet på nytt',
             farge: '#a16207',
             synlig: beat === 4,
             punkt: () => v(0, 6.6, 8.4),
