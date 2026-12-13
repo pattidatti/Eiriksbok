@@ -1,0 +1,213 @@
+{
+    "id": "non-aggression",
+    "tittel": "Ikke-aggresjonsprinsippet: Er skatt det samme som tvang?",
+    "kilde": "/krle/etikk/non-aggression",
+    "bilde": "/images/etikk/non-aggression_hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-13", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "naboen",
+            "lyd": "vind",
+            "kapittel": "Naboen på døra",
+            "visual": { "type": "NapNabolag", "props": { "modus": "dora" } },
+            "replikker": [
+                { "si": "Det ringer på døra. Det er naboen din." },
+                { "si": "Han vil bygge en ny lekeplass i nabolaget, og det blir kjempefint." },
+                { "si": "Men det koster penger. Din del blir 5000 kroner." },
+                { "si": "Du sier nei. Da drar naboen fram en pistol. Betaler du ikke, låser han deg inn i kjelleren sin." },
+                { "si": "De fleste vil kalle naboen en raner og en kriminell." }
+            ]
+        },
+        {
+            "id": "uniform",
+            "visual": { "type": "NapNabolag", "props": { "modus": "uniform" } },
+            "replikker": [
+                { "si": "Men hva om naboen tar på seg en uniform og kaller seg Skatteetaten?" },
+                { "si": "Da kaller vi det skatt. Og de fleste mener det er en plikt å betale." },
+                { "si": "Ikke-aggresjonsprinsippet stiller et ubehagelig spørsmål: Hva er egentlig forskjellen?" },
+                { "si": "Hvis det er galt når naboen tar pengene med makt, hvorfor er det greit når politikere bestemmer det?" }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NAP",
+                    "undertittel": "Ikke-aggresjonsprinsippet",
+                    "bilde": "/images/etikk/non-aggression_hero.webp",
+                    "sporsmal": { "tekst": "Tilhengere mot kritikere", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Prinsippet heter ikke-aggresjonsprinsippet. Det forkortes NAP." },
+                { "si": "Aggresjon betyr her å være den som starter vold eller tvang mot andre." },
+                { "si": "Vi skal høre både tilhengerne og kritikerne." }
+            ]
+        },
+        {
+            "id": "selveierskap",
+            "kapittel": "Du eier deg selv",
+            "visual": { "type": "NapPiler", "props": { "modus": "kjede" } },
+            "replikker": [
+                { "si": "Murray Rothbard mente at all etikk må starte med ett enkelt faktum: Du eier din egen kropp." },
+                { "si": "Dette kalles selveierskap." },
+                { "si": "Eier du kroppen din, eier du også tiden og kreftene dine, mente han." },
+                { "si": "Når du jobber, bruker du tid og krefter på å lage noe, for eksempel penger eller ting." },
+                { "si": "Derfor eier du også det du har laget, mente Rothbard." }
+            ]
+        },
+        {
+            "id": "regelen",
+            "visual": { "type": "NapPiler", "props": { "modus": "regel" } },
+            "replikker": [
+                { "si": "Så kommer selve regelen. NAP sier: Ingen har rett til å bruke vold mot andres kropp eller eiendom." },
+                { "si": "Det eneste unntaket er selvforsvar." },
+                { "si": "Å være den som starter tvang mot andre, er urettferdig, sier NAP." },
+                { "si": "Derfor mener tilhengerne at staten ikke har lov til å tvinge folk til å tjene andres interesser." }
+            ]
+        },
+        {
+            "id": "staten",
+            "visual": { "type": "NapNabolag", "props": { "modus": "staten" } },
+            "replikker": [
+                { "si": "Rothbard gikk lengst av alle. Staten har monopol på å gå inn på andres eiendom, mente han. Monopol betyr at bare én har den retten." },
+                { "si": "Derfor mente Rothbard at selve staten strider mot friheten." },
+                { "si": "Et samfunn uten stat var både mulig og det eneste som passet med menneskets naturlige rettigheter, mente han." },
+                { "si": "Han fant også på et ord for dette: anarkokapitalisme. Anarki betyr samfunn uten stat." }
+            ]
+        },
+        {
+            "id": "hoppe",
+            "kapittel": "Du kan ikke nekte",
+            "visual": { "type": "NapPiler", "props": { "modus": "samtale" } },
+            "replikker": [
+                { "si": "Hans-Hermann Hoppe prøvde å bevise NAP på en dristigere måte. Han kalte det argumentasjonsetikk." },
+                { "si": "Tenk at du vil overbevise noen om at vold er greit. Da må du bruke ord og argumenter." },
+                { "si": "Du kan ikke slå dem i hodet. Da diskuterer du ikke, da slåss du." },
+                { "si": "Når to diskuterer fredelig, godtar begge at den andre styrer sin egen kropp, mener Hoppe." },
+                { "si": "Sier du da at vold er greit, motsier du deg selv, mener Hoppe. Handlingen din sier fred, men ordene dine sier vold." },
+                { "si": "Frihet er grunnlaget for all fornuftig samtale, mener Hoppe." }
+            ]
+        },
+        {
+            "id": "eiendom",
+            "lyd": "vind",
+            "kapittel": "Eiendom og konflikter",
+            "visual": { "type": "NapNabolag", "props": { "modus": "eiendom" } },
+            "replikker": [
+                { "si": "Mange tror frihet betyr å gjøre som man vil. Men ifølge NAP gjelder det bare på din egen eiendom." },
+                { "si": "Konflikter oppstår når folk krangler om hvem som har rett til å bruke noe." },
+                { "si": "Rothbard mente at tydeligere eiendomsrett løser nesten alle slike problemer." },
+                { "si": "Tenk deg en fabrikk som slipper røyk inn i lufta du puster inn." },
+                { "si": "Ifølge NAP er det ikke et miljøproblem, men et eiendomsproblem. Fabrikken sender søppel inn i lungene dine uten at du har sagt ja." },
+                { "si": "Da har du rett til å stoppe dem, akkurat som om de kastet søppel i hagen din." }
+            ]
+        },
+        {
+            "id": "bastiat",
+            "lyd": "stille",
+            "kapittel": "Lovlig plyndring",
+            "visual": { "type": "NapLov", "props": { "modus": "bastiat" } },
+            "replikker": [
+                { "si": "Vi går tilbake til Frankrike i 1850. Der skrev økonomen Frédéric Bastiat boka Loven.", "uttale": "Vi går tilbake til Frankrike i 1850. Der skrev økonomen Frederik Bastia boka Loven." },
+                { "si": "Loven skal beskytte eiendom, skrev han. Men ofte brukes den til det motsatte: å ta fra noen og gi til andre." },
+                { "si": "Han kalte det lovlig plyndring. Å plyndre betyr å rane." },
+                { "si": "Bastiat ga en enkel test. Tar loven fra noen det som er deres, og gir det til andre?" },
+                { "si": "Bruk testen hans: Du kan ikke stjele en TV i butikken. Hvorfor kan staten ta pengene dine og kjøpe en TV til naboen, for eksempel som kulturstøtte?" }
+            ]
+        },
+        {
+            "id": "nozick",
+            "kapittel": "Når slutter du å være slave?",
+            "visual": { "type": "NapSkala" },
+            "replikker": [
+                { "si": "Robert Nozick satte opp en skala. Først er du slave og må jobbe for en mester hele tiden. Han tar alt, men gir deg mat." },
+                { "si": "Så blir mesteren snillere. Nå må du bare jobbe halve tiden for ham. Resten av tiden er din egen." },
+                { "si": "Til slutt får du stemme over hva han bruker pengene dine på. Men han tar dem fortsatt." },
+                { "si": "Nozick spurte: På hvilket trinn sluttet du å være slave? De fleste vil si at du fortsatt er slave på trinn 2." },
+                { "si": "Hva er da forskjellen på det og en stat som tar 50 prosent skatt av lønna di? Nozick mente at slik skatt behandler folk som om staten eide en del av arbeidet deres." },
+                { "si": "I boka Anarki, stat og utopi fra 1974 skrev han at staten bare kan begrense det du gjør, hvis du krenker andres rettigheter. Og den har ikke uten videre rett til å kreve inn skatt." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "kapittel": "Hvem bygger veiene?",
+            "visual": { "type": "NapLov", "props": { "modus": "veier" } },
+            "replikker": [
+                { "si": "Kritikerne spør: Uten en stat som krever inn skatt, hvem skal bygge veiene? Hvem betaler for politi og sykehus? Og hvordan hjelper vi de fattige?" },
+                { "si": "Det er en kjent svakhet: Læren om selveierskap sier at ingen kan tvinges til å hjelpe andre. Da er det uklart hvem som betaler for fellesgoder, altså ting vi deler, som veier." },
+                { "si": "Nozick svarte med en nattvekterstat. Det er en minimal stat som bare beskytter innbyggernes rettigheter, og ikke gjør noe mer." }
+            ]
+        },
+        {
+            "id": "svar",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Tilhengerne av NAP svarer",
+                    "punkter": [
+                        { "ikon": "avtale", "tittel": "Frivillig samarbeid", "tekst": "i markedet, i stedet for tvang", "fraBeat": 0 },
+                        { "ikon": "fabrikk", "tittel": "Selskaper leverer", "tekst": "mat, klær, teknologi og internett", "fraBeat": 1 },
+                        { "ikon": "penger", "tittel": "Mer veldedighet", "tekst": "hvis staten ikke tok halvparten, mener de", "fraBeat": 2 },
+                        { "ikon": "snakk", "tittel": "Ingen stat med pistol", "tekst": "frie mennesker samarbeider selv, mener de", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Tilhengerne av NAP svarer at alt dette kan løses med frivillig samarbeid i markedet." },
+                { "si": "Private selskaper leverer allerede mat, klær, teknologi og internett. Det er mer innviklet enn å legge asfalt, sier de." },
+                { "si": "De mener også at folk ville gitt mye mer til veldedighet hvis staten ikke tok halvparten av inntekten vår." },
+                { "si": "Frie mennesker er kreative og omsorgsfulle, mener de. Vi trenger ingen stat med pistol for å samarbeide." }
+            ]
+        },
+        {
+            "id": "blyant",
+            "kapittel": "Jeg, en blyant",
+            "visual": { "type": "NapBlyant", "props": { "modus": "deler" } },
+            "replikker": [
+                { "si": "Men kan noe virke uten at noen planlegger det? I 1958 skrev Leonard E. Read en fortelling om en blyant.", "uttale": "Men kan noe virke uten at noen planlegger det? I 1958 skrev Leonard Read en fortelling om en blyant." },
+                { "si": "En blyant ser enkel ut. Men ingen enkeltperson i hele verden vet hvordan man lager den helt fra bunnen av." },
+                { "si": "Noen må felle et tre. Det krever en sag, som krever stål, som krever gruver." },
+                { "si": "Noen må hente grafitten, den grå stripa du skriver med. Og noen må lage malingen." }
+            ]
+        },
+        {
+            "id": "samarbeid",
+            "visual": { "type": "NapBlyant", "props": { "modus": "folk" } },
+            "replikker": [
+                { "si": "Tusenvis av mennesker lager blyanten sammen. Ingen av dem gjør det fordi de selv vil ha en blyant." },
+                { "si": "De snakker ulike språk og har ulike religioner. De har aldri møtt hverandre. Likevel samarbeider de." },
+                { "si": "Ingen satt på et kontor og ga ordre til alle disse menneskene, skrev Read." },
+                { "si": "Det er prisene som får alt til å henge sammen. Adam Smith kalte det den usynlige hånden. Dette kalles spontan orden." },
+                { "si": "Tilhengerne mener: Klarer markedet å få millioner til å lage avanserte ting, klarer det nok å bygge en vei også." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva mener du?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "NAP: Ingen får starte vold eller tvang.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Tilhengerne:", "fraBeat": 1 },
+                        { "tekst": "skatt er også tvang.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Kritikerne:", "fraBeat": 2 },
+                        { "tekst": "hvem betaler da for veier og sykehus?", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hvor går grensen", "fraBeat": 3 },
+                        { "tekst": "mellom tvang og det vi deler?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "NAP bygger på én enkel regel: Ingen får starte vold eller tvang mot andre." },
+                { "si": "Tilhengerne mener at da er også skatt tvang." },
+                { "si": "Kritikerne spør hvem som da skal betale for veier, sykehus og hjelp til fattige." },
+                { "si": "Hva mener du? Hvor går grensen mellom tvang og det vi deler?" }
+            ]
+        }
+    ]
+}
