@@ -1,5 +1,5 @@
 {
-  "buildId": 13205017116318,
+  "buildId": 200151893446196,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -2164,6 +2164,9 @@
     ],
     "apartheid-syd-afrika": [
       "content/historie/dekolonisering/apartheid-syd-afrika.json"
+    ],
+    "arabisk-nasjonalisme": [
+      "content/historie/dekolonisering/arabisk-nasjonalisme.json"
     ],
     "dekolonisering-sti": [
       "content/historie/dekolonisering/dekolonisering-sti.json"
@@ -5803,6 +5806,7 @@
     "historie/dansketiden/trelasthandelen": "content/historie/dansketiden/trelasthandelen.json",
     "historie/dekolonisering/amerikanske-borgerkrigen": "content/historie/dekolonisering/amerikanske-borgerkrigen.json",
     "historie/dekolonisering/apartheid-syd-afrika": "content/historie/dekolonisering/apartheid-syd-afrika.json",
+    "historie/dekolonisering/arabisk-nasjonalisme": "content/historie/dekolonisering/arabisk-nasjonalisme.json",
     "historie/dekolonisering/dekolonisering-sti": "content/historie/dekolonisering/dekolonisering-sti.json",
     "historie/dekolonisering/frigjoringskrigene": "content/historie/dekolonisering/frigjoringskrigene.json",
     "historie/dekolonisering/ghana-panafrikanisme": "content/historie/dekolonisering/ghana-panafrikanisme.json",

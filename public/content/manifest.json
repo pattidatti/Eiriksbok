@@ -7202,6 +7202,21 @@
               "lastUpdated": "2026-07-26T08:56:25+02:00"
             },
             {
+              "id": "arabisk-nasjonalisme",
+              "title": "Arabisk nasjonalisme: Drømmen om én arabisk nasjon",
+              "description": "Hvorfor drømte millioner av arabere om ett felles land, og hvorfor sprakk drømmen?",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "dekolonisering",
+                "midtøsten",
+                "egypt",
+                "syria",
+                "nasjonalisme",
+                "kald-krig"
+              ],
+              "createdDate": "2026-12-13T00:00:00Z"
+            },
+            {
               "id": "india",
               "title": "India: Sjelenes frigjøring",
               "description": "Gandhi, ikke-vold og den blodige delingen.",
