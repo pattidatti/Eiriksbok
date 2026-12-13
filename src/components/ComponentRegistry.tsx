@@ -137,6 +137,7 @@ const Reaksjonsruter = lazy(() => import('./content/interactive/Reaksjonsruter')
 const Kapitalfordeler = lazy(() => import('./content/interactive/Kapitalfordeler').then(m => ({ default: m.Kapitalfordeler })));
 const Generasjonsheisen = lazy(() => import('./content/interactive/Generasjonsheisen').then(m => ({ default: m.Generasjonsheisen })));
 const Trendreisen = lazy(() => import('./content/interactive/Trendreisen').then(m => ({ default: m.Trendreisen })));
+const Enhetsbarometeret = lazy(() => import('./content/interactive/Enhetsbarometeret').then(m => ({ default: m.Enhetsbarometeret })));
 const SammeBeskjed = lazy(() => import('./content/interactive/SammeBeskjed').then(m => ({ default: m.SammeBeskjed })));
 const FosenVekta = lazy(() => import('./content/interactive/FosenVekta').then(m => ({ default: m.FosenVekta })));
 const UngdomsVeivalg = lazy(() => import('./content/interactive/UngdomsVeivalg').then(m => ({ default: m.UngdomsVeivalg })));
@@ -1157,6 +1158,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     Kapitalfordeler,
     Generasjonsheisen,
     Trendreisen,
+    Enhetsbarometeret,
     FosenVekta,
     UngdomsVeivalg,
     KlageFristen,
