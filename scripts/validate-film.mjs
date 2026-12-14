@@ -65,7 +65,7 @@ const MAKS_TALTE_ORD_PER_SETNING = 30;
 
 // Prop-navn som bærer fakta. Tallene i dem må stå i artikkelen.
 const FAKTA_PROPS = new Set(['verdi', 'total', 'farget', 'reddet', 'totalt', 'plasser', 'brukt', 'dybde', 'hoyde', 'antall']);
-const ENGELSK_ERSTATNING = /\b(paa|naar|ogsaa|aar|foer|faa|goer|moete|stoerre|hoey|soer|noen gang)\b/i;
+const ENGELSK_ERSTATNING = /\b(paa|naar|ogsaa|aar|foer|faa|goer|moete|stoerre|hoey|soer)\b/i;
 
 function filmVisualer() {
     const navn = new Map();
@@ -198,6 +198,11 @@ function sjekk(fil, visualer, streng) {
             const regel = streng ? feil : adv;
             if (type === 'Punktkort' && (p.punkter ?? []).length > MAKS_PUNKTER)
                 regel.push(`${hvor}: Punktkort med ${p.punkter.length} punkter (maks ${MAKS_PUNKTER}) - vis resten med filmens egne visualer i en ny modus`);
+            // Første punkt fra beat 1 gir et kort med bare tittelen på beat 0, og vurdereren kaller det dødt.
+            // Over 50 eldre filmer gjør det, så regelen stopper bare nye filmer (uten `vurdering`) og
+            // fyller ikke forbedringskøen.
+            if (type === 'Punktkort' && (p.punkter ?? []).length && Math.min(...p.punkter.map((pk) => pk.fraBeat ?? 0)) > 0)
+                (streng && !m.vurdering ? feil : adv).push(`${hvor}: første punkt i Punktkort kommer på beat ${Math.min(...p.punkter.map((pk) => pk.fraBeat ?? 0))} - beat 0 viser et tomt kort. Gi første punkt fraBeat: 0`);
             if (type === 'Prikkfelt' && (p.steg ?? []).length > 1) {
                 // Samme tall i hvert steg (bare fargen skifter) er en død beat for eleven.
                 const like = p.steg.every((st) => st.total === p.steg[0].total && st.farget === p.steg[0].farget);
