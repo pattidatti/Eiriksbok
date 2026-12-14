@@ -1,0 +1,377 @@
+{
+  "id": "energi",
+  "title": "Energi: Fra muskelkraft til kull, olje og sol",
+  "layout": "rich",
+  "year": "1712-2025",
+  "category": "Energi",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Før 1800 kom nesten all energi fra ved, vann og muskler.",
+    "Dampmaskinen gjorde kull til drivkraften i den industrielle revolusjonen.",
+    "I 1965 tok olje over som verdens viktigste energikilde.",
+    "Ny energi har kommet i tillegg til den gamle: verden brenner mer kull i dag enn noen gang."
+  ],
+  "externalUrl": "https://snl.no/fossilt_brensel",
+  "factChecked": "2026-12-14",
+  "tags": [
+    "industrialisering",
+    "energi",
+    "kull",
+    "olje",
+    "klima",
+    "teknologi"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Tenk deg at du våkner en kald vintermorgen rundt år 1800. Det første du gjør, er å bære inn ved og fyre i ovnen. Skal kornet males, går det til en mølle som drives av en bekk. Skal noe fraktes, drar en hest eller en mann lasset. Nesten all energien du bruker, kommer fra ting som vokser: trær, gresset hesten spiser, og maten du spiser selv."
+    },
+    {
+      "type": "text",
+      "content": "I dag trykker du på en bryter, og lyset kommer. Bussen går på diesel eller strøm, og mobilen lades i veggen. Verden bruker over 30 ganger så mye energi som i 1800 (Ritchie mfl., 2020). Hvordan skjedde det? Og hvorfor er det så vanskelig å slutte med kull og olje? Det handler denne artikkelen om."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Kvinne bærer ved inn i en stue på 1800-tallet",
+      "caption": "Før kullet kom, var ved den viktigste energikilden for folk flest."
+    },
+    {
+      "type": "header",
+      "text": "Hva er energi?"
+    },
+    {
+      "type": "text",
+      "content": "Energi er det som trengs for å gjøre arbeid: å flytte noe, varme noe opp eller lage lys. Energi blir ikke borte, men den kan gå over fra én form til en annen. Når du spiser en brødskive, blir energien i maten til bevegelse i musklene dine. Når ved brenner, blir energien i treet til varme."
+    },
+    {
+      "type": "text",
+      "content": "I denne artikkelen måler vi energi i terawattimer, forkortet TWh. Det er en enhet for veldig store mengder energi. Den brukes når man regner på hvor mye energi et helt land, eller hele verden, bruker på et år."
+    },
+    {
+      "type": "header",
+      "text": "Verden før kullet"
+    },
+    {
+      "type": "text",
+      "content": "Før den industrielle revolusjonen kom kraften stort sett fra vann og muskler, og noen steder fra kull (Schrumpf mfl., 2026). Mennesker og dyr bar, dro og pløyde. Vannhjul drev møller langs elvene. Til varme og matlaging brente folk ved."
+    },
+    {
+      "type": "text",
+      "content": "I år 1800 brukte verden rundt 5 600 TWh energi fra ved og planter, men bare rundt 100 TWh fra kull (Ritchie mfl., 2020). Nesten all energi kom altså fra ting som vokser opp igjen."
+    },
+    {
+      "type": "text",
+      "content": "Det hadde en stor ulempe. Skogen vokser sakte. På 1700-tallet var det for lite trekull, altså kull laget av brent tre, til å lage nok jern (Schrumpf mfl., 2026). Den som ville lage mer jern, trengte mer skog. Skogen satte en grense for hvor mye samfunnet kunne vokse."
+    },
+    {
+      "type": "header",
+      "text": "Kullet: sollys fra millioner av år"
+    },
+    {
+      "type": "text",
+      "content": "Løsningen lå under bakken. Kull er en svart stein som brenner. Den er laget av rester etter planter som vokste i sumper og myrer for millioner av år siden. Plantene ble til torv, torven ble dekket av sand og leire, og trykk og varme gjorde den om til kull (Manum mfl., 2026). Kull, olje og gass kalles fossilt brensel, fordi de er dannet av planter og dyr som levde for svært lenge siden (Hofstad, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Du kan tenke på kull som et gammelt batteri. Plantene fanget energi fra sola mens de levde. Den energien har ligget lagret i bakken siden. Når vi brenner kullet, slipper vi løs på noen minutter energi som det tok naturen millioner av år å samle. Men et batteri kan bli tomt. Kull, olje og gass blir ikke laget på nytt i vår tid. Derfor kalles de ikke-fornybare."
+    },
+    {
+      "type": "header",
+      "text": "Dampmaskinen setter kullet i arbeid"
+    },
+    {
+      "type": "text",
+      "content": "I 1712 bygde Thomas Newcomen den første dampmaskinen som virkelig fungerte i praksis (Johnson, 2022). I 1769 fant James Watt opp en ny del til maskinen, en egen kondensator, et rom der dampen ble kjølt ned. Med den brukte maskinen mindre enn halvparten så mye damp som før (Johnson, 2022). Mer om dette kan du lese i [Dampmaskinen: oppfinnelsen som forandret alt](/historie/industriell-revolusjon/dampmaskinen)."
+    },
+    {
+      "type": "text",
+      "content": "Dampmaskinen gjorde noe nytt mulig: Nå kunne brensel som kull lage bevegelse, ikke bare varme. Før måtte fabrikkene ligge ved en elv der vannet drev hjulene. Med dampmaskinen kunne de bygges nesten hvor som helst (Schrumpf mfl., 2026). I 1783 klarte Henry Cort å lage godt jern med steinkull i stedet for trekull (Schrumpf mfl., 2026). Nå var ikke skogen grensen lenger."
+    },
+    {
+      "type": "text",
+      "content": "Den industrielle revolusjonen startet i England mellom 1760 og 1840 (Schrumpf mfl., 2026). Hvorfor det skjedde akkurat der, kan du lese om i [Hvorfor begynte det i Storbritannia?](/historie/industriell-revolusjon/storbritannia). Tallene viser hvor fort det gikk. I 1850 brukte verden rundt 570 TWh kull. I 1900 var det nesten 5 700 TWh, ti ganger så mye på 50 år (Ritchie mfl., 2020)."
+    },
+    {
+      "type": "header",
+      "text": "Olje, gass og strøm"
+    },
+    {
+      "type": "text",
+      "content": "Rundt år 1900 kom en ny energikilde for alvor: olje. Olje er flytende og lett å frakte, og den passet til motorer i biler, skip og fly. Etter andre verdenskrig vokste oljebruken svært raskt. I 1965 tok olje over som verdens viktigste energikilde. Fram til da hadde kull vært nummer én (Manum mfl., 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Samtidig kom gass, vannkraft og etter hvert atomkraft. I Norge finnes det bare kull på Svalbard, og der ble det drevet gruver fra 1916 til 2025 (Manum mfl., 2026). Til gjengjeld har Norge mange fosser. Hvordan de ga landet egen industri, kan du lese om i [Fossekraften: da Norge fikk sin egen industri](/historie/industriell-revolusjon/fossekraften). Og hvordan olje ble makt, både i Norge og i verden, finner du i [Oljealderen](/historie/norge-i-moderne-tid/oljealderen) og [Olje og makt](/historie/midtoesten/olje-og-makt)."
+    },
+    {
+      "type": "text",
+      "content": "Gå gjennom energihistorien selv. For hvert årstall skal du gjette om en gammel energikilde ble brukt mer eller mindre enn før, selv om en ny var på vei inn."
+    },
+    {
+      "type": "component",
+      "name": "Energistabelen",
+      "props": {
+        "title": "Energistabelen: verdens energibruk 1800-2025",
+        "aar": [
+          {
+            "aar": "1800",
+            "verdier": {
+              "ved": 5556,
+              "kull": 97,
+              "olje": 0,
+              "gass": 0,
+              "vannAtom": 0,
+              "solVind": 0
+            }
+          },
+          {
+            "aar": "1850",
+            "verdier": {
+              "ved": 7222,
+              "kull": 569,
+              "olje": 0,
+              "gass": 0,
+              "vannAtom": 0,
+              "solVind": 0
+            },
+            "kilde": "ved",
+            "svar": "opp",
+            "sporsmal": "Kullet begynner å vokse. Hva skjer med bruken av ved og planter fra 1800 til 1850?",
+            "forklaring": "Veden økte også. Kullet tok ikke over, det kom i tillegg."
+          },
+          {
+            "aar": "1900",
+            "verdier": {
+              "ved": 6111,
+              "kull": 5728,
+              "olje": 181,
+              "gass": 64,
+              "vannAtom": 17,
+              "solVind": 0
+            },
+            "kilde": "ved",
+            "svar": "ned",
+            "sporsmal": "Nå er kullet nesten like stort som veden. Hva skjedde med veden fra 1850 til 1900?",
+            "forklaring": "Her gikk veden faktisk ned en periode. Men se hvor mye mer energi verden bruker totalt."
+          },
+          {
+            "aar": "1950",
+            "verdier": {
+              "ved": 7500,
+              "kull": 12603,
+              "olje": 5444,
+              "gass": 2092,
+              "vannAtom": 333,
+              "solVind": 0
+            },
+            "kilde": "kull",
+            "svar": "opp",
+            "sporsmal": "Olje og gass er på vei inn. Hva skjer med kullet fra 1900 til 1950?",
+            "forklaring": "Kullbruken ble mer enn doblet, selv om oljen vokste fort."
+          },
+          {
+            "aar": "1975",
+            "verdier": {
+              "ved": 9732,
+              "kull": 18045,
+              "olje": 31997,
+              "gass": 11660,
+              "vannAtom": 2570,
+              "solVind": 164
+            },
+            "kilde": "kull",
+            "svar": "opp",
+            "sporsmal": "Nå er olje blitt den største energikilden. Hva skjer med kullet fra 1950 til 1975?",
+            "forklaring": "Kullet fortsatte å vokse, selv etter at olje tok over førsteplassen."
+          },
+          {
+            "aar": "2000",
+            "verdier": {
+              "ved": 12623,
+              "kull": 27453,
+              "olje": 42987,
+              "gass": 23994,
+              "vannAtom": 10467,
+              "solVind": 958
+            },
+            "kilde": "ved",
+            "svar": "opp",
+            "sporsmal": "Vannkraft og atomkraft vokser. Bruker verden mer eller mindre ved og planter enn i 1975?",
+            "forklaring": "Mer. Ved og planter er fortsatt en viktig energikilde for mange mennesker."
+          },
+          {
+            "aar": "2025",
+            "verdier": {
+              "ved": 12526,
+              "kull": 46120,
+              "olje": 55826,
+              "gass": 41860,
+              "vannAtom": 13102,
+              "solVind": 8432
+            },
+            "kilde": "kull",
+            "svar": "opp",
+            "sporsmal": "Sol og vind vokser raskt. Hva skjer med kullet fra 2000 til 2025?",
+            "forklaring": "Verden brenner mer kull enn noen gang før."
+          }
+        ],
+        "konklusjon": "Ny energi har nesten aldri tatt over for den gamle. Den har kommet i tillegg. Derfor er det ikke nok å bygge mer sol og vind. Den nye energien må også erstatte kull, olje og gass."
+      }
+    },
+    {
+      "type": "header",
+      "text": "Ny energi kom i tillegg"
+    },
+    {
+      "type": "text",
+      "content": "Mange tenker at energihistorien er som en stafett. Ved ga pinnen videre til kull, kull ga den videre til olje, og nå skal olje gi den videre til sol og vind. Men tallene forteller noe annet."
+    },
+    {
+      "type": "text",
+      "content": "To forskere fra USA, Richard York og Shannon Elizabeth Bell, har sett på verdens energibruk fra 1800 til 2017. De fant at ingen gammel energikilde har gått ned over lang tid fordi en ny kom til. Den nye energien kom oppå den gamle (York & Bell, 2019). Derfor mener de at vi heller bør si energitillegg enn energiovergang."
+    },
+    {
+      "type": "text",
+      "content": "Se på kullet. Olje ble den største energikilden, men kullbruken fortsatte å vokse. Ifølge York og Bell brukte verden mer enn dobbelt så mye kull i 2017 som på 1950-tallet. Verden brenner også mer enn dobbelt så mye ved og planter som i 1800 (York & Bell, 2019). I 2025 brukte verden rundt 46 000 TWh kull, mer enn noen gang før (Ritchie mfl., 2020)."
+    },
+    {
+      "type": "text",
+      "content": "Det betyr ikke at ingen land kan slutte med kull. Men for verden som helhet har ny energi så langt ført til at vi bruker mer energi til sammen. Den har ikke fått oss til å slutte med den gamle."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Kullkraftverk med røyk ved siden av vindturbiner",
+      "caption": "Gammelt og nytt side om side: verden bygger vindturbiner, men brenner samtidig mer kull enn før."
+    },
+    {
+      "type": "header",
+      "text": "Prisen vi betaler"
+    },
+    {
+      "type": "text",
+      "content": "Fossilt brensel ga oss fabrikker, biler, fly og varme hus. Men det har en pris. I 2021 kom rundt 80 prosent av energien i verden fra fossilt brensel (Hofstad, 2025). Når kull, olje og gass brenner, slipper de ut karbondioksid, CO₂. Det er en gass som holder på varmen i lufta rundt jorda. Mengden CO₂ i lufta har økt med rundt 50 prosent siden før industrien kom, og det kan føre til store klimaendringer (Hofstad, 2025). Kull er den energikilden som forurenser mest av dem vi bruker i dag (Manum mfl., 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Derfor snakker mange om det grønne skiftet. Det betyr at verden skal gå fra fossil energi til fornybar energi, som sol, vind og vann. Fornybar betyr at kilden ikke går tom. Men historien gir oss en viktig lærdom. Den nye energien må både dekke at verden bruker stadig mer energi, og samtidig presse ut kull, olje og gass (Ritchie mfl., 2020). Kommer sol og vind bare i tillegg, går ikke utslippene ned (York & Bell, 2019)."
+    },
+    {
+      "type": "header",
+      "text": "Hva lærer vi?"
+    },
+    {
+      "type": "text",
+      "content": "Energihistorien handler om hvordan mennesker lærte å bruke mye mer kraft enn musklene sine. Først fra skogen og elvene, så fra sollys som hadde ligget lagret i bakken i millioner av år. Det ga oss et liv som folk i 1800 ikke kunne drømme om. Men hver ny energikilde har lagt seg oppå de gamle. Derfor er det både så vanskelig og så viktig å klare det motsatte nå: å bytte ut, ikke bare legge til."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Solcellepark i et landskap ved solnedgang",
+      "caption": "Sol og vind vokser raskt. Spørsmålet er om de erstatter kull og olje, eller bare kommer i tillegg."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Hofstad, K. (2025). *Fossilt brensel*. Store norske leksikon. Hentet 14.12.2026 fra [snl.no](https://snl.no/fossilt_brensel)",
+          "Johnson, D. G. (2022). *Dampmaskin*. Store norske leksikon. Hentet 14.12.2026 fra [snl.no](https://snl.no/dampmaskin)",
+          "Manum, S. B., Eide, C. H., Rosvold, K. A. & Hofstad, K. (2026). *Kull*. Store norske leksikon. Hentet 14.12.2026 fra [snl.no](https://snl.no/kull)",
+          "Ritchie, H., Rosado, P. & Roser, M. (2020). *Energy production and consumption*. Our World in Data. Hentet 14.12.2026 fra [ourworldindata.org](https://ourworldindata.org/energy-production-consumption)",
+          "Schrumpf, E., Bull, E. & Tvedt, K. A. (2026). *Den industrielle revolusjon*. Store norske leksikon. Hentet 14.12.2026 fra [snl.no](https://snl.no/den_industrielle_revolusjon)",
+          "York, R. & Bell, S. E. (2019). Energy transitions or additions? Why a transition from fossil fuels requires more than the growth of renewable energy. *Energy Research & Social Science, 51*, 40–43. [https://doi.org/10.1016/j.erss.2019.01.008](https://doi.org/10.1016/j.erss.2019.01.008)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hvor kom det meste av energien fra rundt år 1800?",
+          "Hvordan ble kull dannet?",
+          "Hvorfor var dampmaskinen så viktig for bruken av kull?",
+          "Hvilket år tok olje over som verdens viktigste energikilde?"
+        ],
+        "reflekter": [
+          "Forklar hvorfor skogen satte en grense for hvor mye samfunnet kunne vokse før kullet.",
+          "Hva er forskjellen på en energiovergang og et energitillegg? Bruk et eksempel fra teksten.",
+          "Hvorfor tror du kullbruken fortsatte å vokse etter at oljen tok over førsteplassen?",
+          "Hvorfor er det ikke nok å bygge mer sol og vind for å få ned klimautslippene?"
+        ],
+        "gaaVidere": [
+          "Lag en liste over alt du brukte energi til i går. Hvilke energikilder tror du lå bak?",
+          "Diskuter i klassen: Bør rike land kutte i hvor mye energi de bruker, eller holder det å bytte til fornybar energi?",
+          "Finn ut hvor strømmen i Norge kommer fra i dag. Sammenlign med verden som helhet."
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "questions": [
+          {
+            "question": "Hva var verdens største energikilde rundt år 1800?",
+            "options": [
+              "Kull",
+              "Olje",
+              "Ved og planter",
+              "Vannkraft"
+            ],
+            "correctAnswer": 2,
+            "explanation": "I 1800 kom nesten all energi fra ved og planter. Kull var en liten del."
+          },
+          {
+            "question": "Hva er kull laget av?",
+            "options": [
+              "Rester etter planter fra for millioner av år siden",
+              "Smeltet stein fra vulkaner",
+              "Gamle havdyr som ble til is",
+              "Sand som er presset sammen"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Kull er dannet av plantedeler i sumper og myrer som ble til torv og deretter kull."
+          },
+          {
+            "question": "Hva gjorde dampmaskinen mulig for fabrikkene?",
+            "options": [
+              "De kunne bruke mindre kull",
+              "De trengte ikke lenger ligge ved en elv",
+              "De kunne drives av sol",
+              "De trengte ikke arbeidere"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Med dampmaskinen kunne fabrikkene bygges uten vannkraft i nærheten."
+          },
+          {
+            "question": "Hva mener York og Bell med et energitillegg?",
+            "options": [
+              "At energi blir dyrere",
+              "At ny energi erstatter den gamle",
+              "At ny energi kommer oppå den gamle i stedet for å erstatte den",
+              "At vi bruker mindre energi enn før"
+            ],
+            "correctAnswer": 2,
+            "explanation": "De fant at gamle energikilder fortsatte å vokse da nye kom til."
+          },
+          {
+            "question": "Hvordan har kullbruken i verden utviklet seg de siste årene?",
+            "options": [
+              "Den er nesten borte",
+              "Den er høyere enn noen gang",
+              "Den er halvert siden 2000",
+              "Den har vært lik siden 1900"
+            ],
+            "correctAnswer": 1,
+            "explanation": "I 2025 brukte verden rundt 46 000 TWh kull, mer enn noen gang før."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}

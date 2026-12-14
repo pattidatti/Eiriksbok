@@ -1,5 +1,5 @@
 {
-  "buildId": 200151893446196,
+  "buildId": 127053563055062,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -2456,6 +2456,9 @@
     ],
     "dopapirets-historie": [
       "content/historie/industriell-revolusjon/dopapirets-historie.json"
+    ],
+    "energi": [
+      "content/historie/industriell-revolusjon/energi.json"
     ],
     "fossekraften": [
       "content/historie/industriell-revolusjon/fossekraften.json"
@@ -5903,6 +5906,7 @@
     "historie/industriell-revolusjon/barnearbeid": "content/historie/industriell-revolusjon/barnearbeid.json",
     "historie/industriell-revolusjon/dampmaskinen": "content/historie/industriell-revolusjon/dampmaskinen.json",
     "historie/industriell-revolusjon/dopapirets-historie": "content/historie/industriell-revolusjon/dopapirets-historie.json",
+    "historie/industriell-revolusjon/energi": "content/historie/industriell-revolusjon/energi.json",
     "historie/industriell-revolusjon/fossekraften": "content/historie/industriell-revolusjon/fossekraften.json",
     "historie/industriell-revolusjon/industriell-revolusjon": "content/historie/industriell-revolusjon/industriell-revolusjon.json",
     "historie/industriell-revolusjon/jernbanen": "content/historie/industriell-revolusjon/jernbanen.json",
