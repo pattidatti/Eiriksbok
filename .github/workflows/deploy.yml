@@ -46,6 +46,11 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Vite går tom for minne ("heap out of memory", ca. 4 GB) under
+          # "rendering chunks" - siden har rundt 8000 moduler og 1700 innholdsfiler.
+          # Det ga feilede deployer fra 12. des 2026. Runneren har 16 GB.
+          NODE_OPTIONS: --max-old-space-size=8192
 
       - name: Upload artifact
         # v5 er den som drar med seg upload-artifact v7; eldre versjoner bruker
