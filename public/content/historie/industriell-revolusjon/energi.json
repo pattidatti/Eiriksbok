@@ -5,7 +5,7 @@
   "year": "1712-2025",
   "category": "Energi",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/industriell-revolusjon/energi-hero.webp",
   "details": [
     "Før 1800 kom nesten all energi fra ved, vann og muskler.",
     "Dampmaskinen gjorde kull til drivkraften i den industrielle revolusjonen.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/industriell-revolusjon/energi-01.webp",
       "alt": "Kvinne bærer ved inn i en stue på 1800-tallet",
       "caption": "Før kullet kom, var ved den viktigste energikilden for folk flest."
     },
@@ -242,7 +242,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/industriell-revolusjon/energi-02.webp",
       "alt": "Kullkraftverk med røyk ved siden av vindturbiner",
       "caption": "Gammelt og nytt side om side: verden bygger vindturbiner, men brenner samtidig mer kull enn før."
     },
@@ -268,7 +268,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/industriell-revolusjon/energi-03.webp",
       "alt": "Solcellepark i et landskap ved solnedgang",
       "caption": "Sol og vind vokser raskt. Spørsmålet er om de erstatter kull og olje, eller bare kommer i tillegg."
     },
