@@ -1,0 +1,228 @@
+{
+    "id": "lofthusreisingen",
+    "tittel": "Lofthusreisingen: Bonden som klaget til kongen",
+    "kilde": "/historie/dansketiden/lofthusreisingen",
+    "bilde": "/images/dansketiden/lofthusreisingen-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-14", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 20 },
+    "scener": [
+        {
+            "id": "lillesand",
+            "lyd": "vind",
+            "kapittel": "Mars 1787",
+            "visual": { "type": "LofthusBygda", "props": { "modus": "arrest" } },
+            "replikker": [
+                { "si": "Det er mars 1787. Vi er i Lillesand på Agder." },
+                { "si": "Bonden Christian Lofthus har gården sin utenfor byen. I dag er han her i Lillesand." },
+                { "si": "Plutselig blir han overfalt og tatt til fange." },
+                { "si": "Kort tid etter sitter han i lenker, på vei til Akershus festning i Christiania." },
+                { "si": "Der blir han lenket fast til en tung blokk." },
+                { "si": "Han skal aldri komme hjem igjen." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "LOFTHUSREISINGEN",
+                    "undertittel": "Bonden som klaget til kongen",
+                    "bilde": "/images/dansketiden/lofthusreisingen-hero.webp",
+                    "sporsmal": { "tekst": "Hva hadde han gjort?", "fraBeat": 0 }
+                }
+            },
+            "replikker": [
+                { "si": "Hva hadde han gjort? Han hadde ikke drept noen, og han hadde ikke stjålet." },
+                { "si": "Han hadde reist til kongen i København for å klage over hvordan bøndene ble behandlet." },
+                { "si": "Etterpå samlet han bønder på Agder og i Telemark bak klagene sine. Det ble det største bondeopprøret i Norge i hele dansketiden." }
+            ]
+        },
+        {
+            "id": "garden",
+            "lyd": "vind",
+            "kapittel": "Bonden fra Agder",
+            "visual": { "type": "LofthusBygda", "props": { "modus": "gard" } },
+            "replikker": [
+                { "si": "Christian Lofthus ble født i 1750 i Risør, på kysten av Agder. Han vokste opp uten far." },
+                { "si": "Det var en skam å være født utenfor ekteskap den gangen. Men en morbror, altså brora til mora, tok seg av ham og gjorde ham til arving." },
+                { "si": "Som 23-åring eide Lofthus sin egen gård, utenfor Lillesand." },
+                { "si": "Han var flink. Han fikk premie for gårdsdriften, og han drev også sagbruk, handel og skipsfart." },
+                { "si": "Han var sterk, og han kunne snakke så folk lyttet. Han var heller ikke redd for å si hva han mente." },
+                { "si": "Det siste skulle bli både styrken og ulykken hans." }
+            ]
+        },
+        {
+            "id": "enevelde",
+            "lyd": "stille",
+            "kapittel": "Hvorfor var bøndene sinte?",
+            "visual": { "type": "LofthusMakt", "props": { "modus": "enevelde" } },
+            "replikker": [
+                { "si": "Norge var en del av Danmark-Norge, og landet ble styrt fra København." },
+                { "si": "Kongen hadde all makt. Det kaller vi eneveldet." },
+                { "si": "Ute i bygdene var det kongens embetsmenn som bestemte. En embetsmann var en tjenestemann i staten." },
+                { "si": "En fogd krevde inn skatt. En sorenskriver var en dommer i distriktet." },
+                { "si": "Embetsmennene tok betalt for jobben de gjorde for folk. Mange bønder mente at de krevde altfor mye." }
+            ]
+        },
+        {
+            "id": "tommer",
+            "lyd": "vind",
+            "visual": { "type": "LofthusBygda", "props": { "modus": "tommer" } },
+            "replikker": [
+                { "si": "Bøndene var også sinte på kjøpmennene i Arendal." },
+                { "si": "Byene hadde privilegier, altså spesielle rettigheter som kongen hadde gitt dem." },
+                { "si": "Bøndene fikk bare selge tømmeret sitt til borgerne i byen." },
+                { "si": "Da kunne borgerne bestemme prisen, og de tok det meste av fortjenesten." },
+                { "si": "Lofthus kjente dette på kroppen. I 1782 fikk borgerne i Arendal ham dømt for å ha brutt byens privilegier." }
+            ]
+        },
+        {
+            "id": "korn",
+            "lyd": "stille",
+            "visual": { "type": "LofthusKart", "props": { "modus": "korn" } },
+            "replikker": [
+                { "si": "Det tredje problemet var kornet." },
+                { "si": "Fra 1735 var det forbudt å kjøpe korn fra andre land enn Danmark til Sør-Norge og Østlandet." },
+                { "si": "Regelen kalles kornmonopolet. Den skulle sikre de danske godseierne høye priser. Godseiere er folk som eier store gårder." },
+                { "si": "Det var ingen grense for hvor dyrt kornet kunne bli." },
+                { "si": "Når avlingene slo feil, var det de norske bøndene og arbeidsfolkene som merket det." }
+            ]
+        },
+        {
+            "id": "klage",
+            "kapittel": "Klag til kongen",
+            "visual": { "type": "LofthusMakt", "props": { "modus": "klage" } },
+            "replikker": [
+                { "si": "I dag kan voksne stemme ved valg. Alle kan starte en underskriftskampanje eller skrive i avisen." },
+                { "si": "Under eneveldet fantes det ingen slike veier. Bøndene hadde ingen folkevalgte." },
+                { "si": "Den eneste lovlige måten å klage på var å skrive til kongen i København, eller reise dit selv." }
+            ]
+        },
+        {
+            "id": "kobenhavn",
+            "visual": { "type": "LofthusKart", "props": { "modus": "kobenhavn" } },
+            "replikker": [
+                {
+                    "si": "Kongen, Christian 7., var syk og kunne ikke styre. Det var sønnen hans, den unge kronprins Frederik, som hadde makta.",
+                    "uttale": "Kongen, Christian den sjuende, var syk og kunne ikke styre. Det var sønnen hans, den unge kronprins Frederik, som hadde makta."
+                },
+                { "si": "Sommeren 1786 reiste Lofthus to ganger til København." },
+                { "si": "I juni og juli fikk han møte kronprinsen og legge fram klagene." },
+                { "si": "Kronprinsen hørte på ham. Men han ville ha bevis. Talte Lofthus virkelig for mange bønder, eller bare for seg selv?" },
+                { "si": "Lofthus tolket dette som at han hadde fått lov til å samle støtte." }
+            ]
+        },
+        {
+            "id": "bygd",
+            "lyd": "vind",
+            "kapittel": "Fra klage til opprør",
+            "visual": { "type": "LofthusBygda", "props": { "modus": "samling" } },
+            "replikker": [
+                { "si": "Lofthus reiste hjem og dro fra bygd til bygd for å samle underskrifter." },
+                { "si": "For embetsmennene på Agder var dette skremmende. Å samle bønder til møter var oppvigleri, altså å hisse folk opp mot myndighetene." },
+                { "si": "Det var forbudt, uansett hva kronprinsen hadde sagt. Myndighetene ga ordre om å arrestere Lofthus." },
+                { "si": "Men det var ikke lett å arrestere en mann som så mange stolte på. Lofthus slapp unna." },
+                { "si": "Snart var han tilbake på gården sin, og rundt ham sto flere hundre væpnede bønder." }
+            ]
+        },
+        {
+            "id": "spredning",
+            "lyd": "stille",
+            "visual": { "type": "LofthusKart", "props": { "modus": "spredning" } },
+            "replikker": [
+                { "si": "Bevegelsen spredte seg fra Agder til Telemark. Nå var det ikke lenger bare en klage. For myndighetene var det et opprør." },
+                { "si": "I København ble de redde." },
+                { "si": "I desember 1786 satte de ned en kommisjon, altså en gruppe som skulle granske klagene. Den ble kalt Lofthuskommisjonen." },
+                { "si": "Samtidig trakk de tilbake ordren om å arrestere Lofthus. Det så ut som om bøndene hadde vunnet." }
+            ]
+        },
+        {
+            "id": "kommisjonen",
+            "kapittel": "Rett, men straffet",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Kommisjonen: bøndene hadde rett i mye",
+                    "punkter": [
+                        { "ikon": "las", "tittel": "To sorenskrivere", "tekst": "mistet jobben", "fraBeat": 1 },
+                        { "ikon": "avtale", "tittel": "Nye regler", "tekst": "for hvor mye embetsmennene kunne kreve", "fraBeat": 2 },
+                        { "ikon": "penger", "tittel": "Erstatning", "tekst": "fra kjøpmennene i Arendal til bøndene", "fraBeat": 3 },
+                        { "ikon": "skip", "tittel": "1788: kornmonopolet borte", "tekst": "Lofthus-saken var med, men også andre grunner", "fraBeat": 4 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Kommisjonen fant ut at bøndene hadde rett i mye." },
+                { "si": "To sorenskrivere mistet jobben." },
+                { "si": "Det kom nye regler for hvor mye embetsmennene kunne kreve i betaling." },
+                { "si": "Og kjøpmennene i Arendal måtte betale erstatning til bøndene." },
+                { "si": "I 1788 ble kornmonopolet opphevet. Lofthus-saken var med på å få det til. Men riket hadde også for lite korn, og nye ideer om fri handel vant fram." }
+            ]
+        },
+        {
+            "id": "list",
+            "visual": { "type": "LofthusKart", "props": { "modus": "befri" } },
+            "replikker": [
+                { "si": "Men kommisjonen mente også at Lofthus var en opprørsmaker som måtte fjernes." },
+                { "si": "Den rådet myndighetene til å arrestere ham i stillhet, med list. Slik endte han i Lillesand i mars 1787, overfalt og lenket." },
+                { "si": "Bønder i Nedenes, Råbyggelaget og Telemark reiste seg for å befri ham." },
+                { "si": "Men soldatene slo opprøret ned." }
+            ]
+        },
+        {
+            "id": "dom",
+            "visual": { "type": "LofthusTid", "props": { "modus": "straff" } },
+            "replikker": [
+                { "si": "Lofthus satt i fengsel i fem år før han fikk dommen." },
+                { "si": "I 1792 ble han dømt til festningsarbeid i jern på livstid. Det betydde tvangsarbeid med lenker, resten av livet." },
+                { "si": "Tretten av tilhengerne hans fikk kortere straffer. Samtidig fikk mennene som hadde jaget Lofthus, gaver og bedre stillinger." },
+                { "si": "Christian Lofthus døde på Akershus i 1797. To år etter at han var død, godkjente Høyesterett dommen hans." }
+            ]
+        },
+        {
+            "id": "minne",
+            "kapittel": "Hvorfor husker vi ham?",
+            "visual": { "type": "LofthusTid", "props": { "modus": "minne" } },
+            "replikker": [
+                { "si": "Lofthus var ingen helgen. Han hadde et hissig temperament og havnet i mange rettssaker." },
+                { "si": "Men mange på Sørlandet så på ham som en helt. Han ble et symbol på at vanlige folk kan kreve rettferdighet, og på motstand mot styret fra Danmark." },
+                { "si": "I 2002 fikk han et minnesmerke i Lillesand." }
+            ]
+        },
+        {
+            "id": "1814",
+            "visual": { "type": "LofthusMakt", "props": { "modus": "1814" } },
+            "replikker": [
+                { "si": "Det viktigste Lofthus-saken viser, er hvor trangt det var under eneveldet." },
+                { "si": "Kravene til bøndene var ikke farlige. De ville betale rimelige gebyrer og selge varene sine fritt." },
+                { "si": "Men det fantes ingen lovlig måte å presse på for slike krav. Den som prøvde, ble en opprører." },
+                { "si": "Bare 27 år senere fikk Norge sin egen grunnlov, i 1814. Den sa blant annet at ingen kan dømmes uten etter lov, eller straffes uten etter dom." },
+                { "si": "Historikeren Georg Sverdrup skrev senere om forskjellen. Før 1814 hadde bøndenes ledere vært forbrytere. Etter 1814 ble de stortingsmenn." },
+                { "si": "Klagene som før ble kalt opprør, ble nå til politikk." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Bøndene fikk rett i mye.", "fraBeat": 0 },
+                        { "tekst": "Lofthus døde som fange.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Under eneveldet var det én lovlig vei: klag til kongen.", "fraBeat": 1 },
+                        { "tekst": "Den som samlet folk bak klagen, ble kalt opprører.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "I dag kan voksne stemme, og alle kan skrive og samle underskrifter.", "fraBeat": 2 },
+                        { "tekst": "Det som før var opprør, er nå politikk.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Lofthus fikk rett i mye av det han klaget over. Likevel døde han som fange på Akershus." },
+                { "si": "Under eneveldet var det bare én lovlig vei, å klage til kongen. Den som samlet folk bak klagen, ble kalt en opprører." },
+                { "si": "I dag kan voksne stemme, og alle kan skrive i avisen og samle underskrifter. Det som før ble kalt opprør, er nå politikk." }
+            ]
+        }
+    ]
+}
