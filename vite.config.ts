@@ -53,12 +53,19 @@ export default defineConfig(({ command }) => ({
   base: '/',
   plugins: [
     react(),
-    visualizer({
-      open: false, // Don't auto-open, we'll check the file manually
-      gzipSize: true,
-      brotliSize: true,
-      filename: 'stats.html'
-    })
+    // Bundle-statistikk (stats.html) er bare nødvendig når man analyserer bundelen.
+    // Med gzip/brotli-beregning for over 2000 chunks kostet den mye minne og tid i
+    // hvert bygg. Kjør `ANALYZE=1 npx vite build` når du trenger den.
+    ...(process.env.ANALYZE
+      ? [
+          visualizer({
+            open: false,
+            gzipSize: true,
+            brotliSize: true,
+            filename: 'stats.html',
+          }),
+        ]
+      : []),
   ],
   optimizeDeps: {
     exclude: ['@dimforge/rapier3d-compat'],
@@ -69,6 +76,8 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     chunkSizeWarningLimit: 1500,
+    // Vite gzip-beregner hver chunk bare for å skrive ut størrelser i loggen.
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         // Funksjonsform, ikke objektform. Med objektform havnet Vites
