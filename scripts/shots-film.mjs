@@ -22,7 +22,7 @@
 // HTML-boks (målt i DOM, også merkelapper over 3D-lerretet og HTML-tekst uten egen bakgrunn).
 // Loddrett SVG-tekst (rotate(-90)) måles langs sin egen linje. Den melder også en pil (`marker-end`)
 // som går gjennom SVG-tekst, og to kort (SVG-`rect` med tekst, eller HTML-bokser med bakgrunn)
-// som ligger oppå hverandre. Funnene står i overlapp.txt og
+// som ligger oppå hverandre, og et SVG-kort som stikker ut over bildekanten. Funnene står i overlapp.txt og
 // stopper skriptet. Tekst tegnet inne i WebGL ser sjekken ikke.
 //
 // 3D-scener venter til kameraet har glidd fram (se ventTilRo). Mangler sharp, lages
@@ -200,7 +200,10 @@ function finnOverlapp() {
         const langs = [0.15, 0.3, 0.7, 0.85]
             .map((f) => (loddrett ? figurOver(t, (b.left + b.right) / 2, b.top + b.height * f) : figurOver(t, b.left + b.width * f, (b.top + b.bottom) / 2)))
             .filter(Boolean);
-        const topp = midt ?? (langs.length >= 2 ? langs[0] : null);
+        // Et kort (en `rect` minst like høy som teksten) som dekker bare enden av en kartetikett,
+        // er nok: Lofthus-kortet over et stedsnavn traff ett av fire punkter og ble ikke meldt.
+        const kort = langs.find((f) => f.tagName.toLowerCase() === 'rect' && f.getBoundingClientRect().height >= b.height);
+        const topp = midt ?? (langs.length >= 2 ? langs[0] : (kort ?? null));
         if (topp) funn.push(`«${tekst.slice(0, 50)}» har en figur (${topp.tagName.toLowerCase()}) tegnet oppå seg`);
     }
     // SVG-tekst som stikker ut av kortet sitt: en `rect` (eller en `circle`/`ellipse`) med fyll
@@ -307,6 +310,13 @@ function finnOverlapp() {
         }
         // Et bånd eller felt med en liten etikett («Hungersnød» over en periode) er ikke et kort.
         if (tekst && rr.width * rr.height <= tekstFlate * 12) svgKort.push({ r, rr, tekst });
+    }
+    // Et SVG-kort som stikker ut over kanten av bildet (slagordkortet sentrert nær høyre kant).
+    // Teksten inni kan være helt synlig, så tekstsjekken over ser det ikke.
+    for (const { rr, tekst } of svgKort) {
+        const ut = Math.max(R.left - rr.left, rr.right - R.right, R.top - rr.top, rr.bottom - R.bottom);
+        const synligDel = rr.right > R.left && rr.left < R.right && rr.bottom > R.top && rr.top < R.bottom;
+        if (synligDel && ut > 4) funn.push(`kortet «${tekst}» er kuttet i bildekanten`);
     }
     // HTML-bokser med bakgrunn og tekst som ligger oppå hverandre (et lite merke i hjørnet over
     // en lang overskrift). Tekst mot tekst ser det ikke når bare boksene møtes.

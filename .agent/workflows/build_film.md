@@ -121,6 +121,9 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
   Planlegg ett lite kart og én dataviz med tall allerede i scenelista (Fosen og Eikesdalen på
   Norgeskartet, 71 mot 80 turbiner). Et innfelt `Oversiktskart` over åpningsscenen i 3D (Athen i
   Hellas) var nok til at vurdereren godtok kravet, uten en egen kartvisual.
+  Har artikkelen nesten ingen tall (en filosofiartikkel med to årstall), trekker vurdereren
+  Variasjon for «ingen dataviz» selv med en tidslinje. Planlegg en dataviz uten tall fra start:
+  en matrise eller to akser der begrepene plasseres (sofistene mot Sokrates), ikke et Punktkort.
 - **Begynn i en scene, ikke med en tittel.** Titanic åpner på havet klokka 23.38, og tittelen
   kommer i scene 2. Første setning skal sette eleven et sted.
 - **Slutt med hva det betyr.** Sluttkort med 2-4 store setninger, og den siste er uthevet.
@@ -144,6 +147,19 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
   som fakta. Skriv «Troen:» eller folket i merkelappen.
 - **Sammenligningsfilmer med to akser** (plikt eller frivillig, målet eller veien dit) blander
   dem lett til én motsetning i Sluttkortet. Hold aksene adskilt i hver setning.
+- **Et ord som betyr to ting i filmen** forklares der begge brukes. «Parlamentet» i Bordeaux var
+  en domstol, det engelske parlamentet lagde lover. Uten forklaring i begge scenene hørte eleven at
+  Montesquieu var dommer i en lovgivende forsamling.
+- **Et regelnavn i en replikk** («regelen lyv aldri gir mer nytte») smelter sammen med ordene etter
+  seg når det leses høyt. Sett navnet i anførselstegn, og la det stå sist eller foran et komma.
+- **Forfatterens kommentar til en øvelse** i artikkelen («Prøv selv ... dette er en forenkling»)
+  blir en slutning fra statistikken når filmen setter den rett etter tallene med «altså». Hold
+  kommentaren adskilt fra tallene, med artikkelen som avsender.
+- **En kilde i overskriften på et Punktkort** («Skolen, ifølge OECD») blir avsender for alle
+  punktene, også artikkelens egne slutninger. Sett kilden i `tekst` på punktene den gjelder.
+- **«I dag» er artikkelens i dag.** Har det skjedd store ting etter at artikkelen ble skrevet
+  (krigen i Gaza fra 2023), kall ikke kapitlet «I dag» uten forbehold. Skriv «Slik beskriver
+  artikkelen det» eller tidfest scenen, legg ikke til nye fakta, og meld artikkelen i rapporten.
 - **To nesten like tall om ulike ting** (Murmansk ca. 200 km fra grensa, grensa er 198 km lang)
   trenger enheten og hva tallet måler i begge replikkene, ellers hører eleven samme tall to ganger.
 - **En bildetekst i artikkelen** beskriver det ene bildet («seremonirommet er uten religiøse
@@ -204,6 +220,9 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
 - **Ord som «de fleste» og «gikk lengst» tegnes ikke som tellbare figurer eller stolper med
   lengde.** Da leser eleven et forhold (60 mot 3) som artikkelen ikke gir. Bruk en tett, utellbar
   mengde, eller ord. Det gjelder også egne visualer, ikke bare Prikkfelt.
+- **To tidspunkter for samme gruppe** (147 medlemmer i 1948, 356 i dag) tegnes ikke som en delmengde
+  av én total i Prikkfelt: det sier at alle de første fortsatt er med. Vis to tall hver for seg
+  (Tittelkort-tall), med mindre artikkelen sier at gruppen bare har vokst.
 - **Tall med ulik nevner** (30 000 gjennom Tromsø, «70 prosent av dem», 18 000 til Sør-Norge)
   tegnes ikke som deler av én helhet. Eleven regner og ser at det ikke går opp.
 - **Sammenlign med den gruppen artikkelen sammenligner med.** Sier artikkelen «resten av
@@ -227,7 +246,14 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
   mål eller ønske, sier merkelappen det («Uelands mål: ...»).
 - **Ting som hører til en hendelse, dukker opp på beaten der hendelsen skjer**, også når settingen
   er den samme. Lavvoen på Eidsvolls plass (12. november 2024) som sto der fra beat 0 («over ett år
-  med rapporten»), ble lest som en anakronisme.
+  med rapporten»), ble lest som en anakronisme. Det samme med parter: to grupper ved et bord leses
+  som partene i den avtalen stemmen nevner. Har scenen to avtaler med ulike parter (kriseforliket og
+  hovedavtalen), kommer hver part først på beaten der deres avtale nevnes.
+- **Et element som ikke endrer seg, skifter ikke farge** for å bli pekt ut. Ringen utenpå brødet
+  som ble gul for å vise «det samme som før», ble lest som at den endret seg. Pek ut med merkelapp
+  eller kontur.
+- **Personer som skal skilles, får farger fra hver sin ende av hjulet** (blå «du» og mørkeblå nabo
+  ble lest som samme person), og én person har samme farge gjennom hele filmen.
 - **En vekt tipper mot den tunge siden.** Regn ut fortegnet på bomvinkelen ut fra hvilken side
   som skal synke. En vekt som tippet feil vei sa det motsatte av stemmen, og ingen port så det.
 - **A mot B side om side:** bytter du etiketten på den ene siden på siste beat («Land med olje»
@@ -269,6 +295,8 @@ Alle tar `fraBeat`: elementet vises fra den replikken (0-basert) og ut scenen.
 
 Mangler du et ikon i `Punktkort`, kan du legge til et lucide-ikon i `IKONER` i `Punktkort.tsx` og i
 `IKONER` i `scripts/validate-film.mjs`. Det er den eneste delte endringen en film-PR får gjøre.
+Første punkt i `Punktkort` har `fraBeat: 0`; ellers viser beat 0 et tomt kort med bare tittelen,
+og `validate-film` stopper en ny film (eldre filmer får en advarsel).
 En generell visual som ikke passer, bygger du heller som filmens egen.
 
 ### 3b. Filmens egne visualer (signaturen)
@@ -404,6 +432,8 @@ streng.
     feil punkt. Regn ut endepunktet og animer `x2`/`y2` direkte.
 18. **Vilkårlige Tailwind-klasser** (`h-[15rem]`) i en ny visual-fil ble ikke laget i en
     dev-server som allerede kjørte, og boksen fikk null høyde. Bruk inline `style` for faste mål.
+    Det gjelder også vanlige farger med opasitet som ingen annen fil bruker (`bg-blue-800/90`):
+    merkelappene ble hvit tekst på hvit bakgrunn. Bruk inline `style` for bakgrunnsfarger.
 19. **Merkelapper i et stolpediagram** legges utenfor stolpeområdet, ikke oppå stolpene.
 20. **For mange ord etter faktasjekken.** Rettelser gjør replikkene lengre, og en film nær 1100
     ord går over taket. Kort ned fyllord og gjentakelser, aldri presiseringene faktasjekken ba om.
@@ -567,6 +597,26 @@ streng.
 70. **Skrifter som mangler i sky-miljøet** (devanagari) blir firkanter i skjermbildene. Tegnet om
     vises trygt som emojien U+1F549, både i SVG-tekst og i `CanvasTexture`. Se på arket når filmen
     har tegn utenfor latin, gresk og kyrillisk.
+71. **Grå undertekst på hvite kort** (`#64748b`, slate-500) er for svak på projektor. Bruk minst
+    `#475569` (slate-600).
+72. **Navn bakt inn i en figur eller hjelpekomponent** (laurbærkransen med «Keiseren», en vekt med
+    figurene `karl`/`karl2`) følger med når den brukes om en annen person: Cæsar ble «Keiseren»,
+    Karl ble 1688-kongen. Send teksten inn som prop, gi figuren en navnløs variant fra start, og
+    sjekk merkelappen mot årstallet i beaten.
+73. **En figur som holder noe rett opp over hodet** (armene ca. 165°) får tingen bak hodet sett
+    forfra, og en hvit skive bak hodet leses som en glorie. Hold armene skrått fram (ca. 130°).
+74. **Et mørkt overlegg** (`absolute inset-0` med bakgrunn) som står etter overskriftsbrikken i
+    JSX, legger seg over brikken. Sett overlegget før brikken.
+75. **Et 3D-rom bak en mur** (figurer som går inn en dør) synes ikke fra et kamera i øyehøyde. Legg
+    kameraet så høyt at sikten over murkanten treffer gulvet der figurene står.
+76. **En 3D-ting som glir inn i en annen modell** (hvalen opp slippen og «inn på dekk») ender lett
+    skjult inni den. `shots-film` tar bildet når bevegelsen er ferdig, så beaten ser tom ut. Sjekk
+    sluttposisjonen mot boksene i modellen, og stopp tingen der den synes.
+77. **Lys `emissive` på fargede 3D-objekter** (gul glød, 0,5) bleker fargen til pastell, og lyste
+    stoler ble lest som «spøkelser». Marker fokus med plassering eller en lysflekk på gulvet.
+78. **Kort og etiketter i et zoomet SVG-kart med `slice`** (utsnitt på 5-14 lengdegrader) med
+    skrift 30 ble ca. 11 px på Chromebook. Bruk minst 38 fra start, og plasser kortene ut fra den
+    endelige størrelsen, så de ikke dekker stedsnavn.
 
 ---
 
@@ -607,8 +657,9 @@ ren, står «Ingen feil.» i fila. Står samme tekst oppå seg selv, melder den 
 (et strengbytte i koden som traff to steder): sjekk at et bytte treffer nøyaktig én gang før du
 gjør det. Figurer i en gruppe med opacity 0 regnes som usynlige. Den melder også en pil
 (`marker-end`) som går gjennom SVG-tekst, to SVG-kort (en `rect` med teksten sin) som ligger
-oppå hverandre, og to HTML-bokser med bakgrunn som overlapper (et merke i hjørnet over
-overskriften). Et kort som ligger helt inni et annet (en ramme rundt kortene, et panel bak
+oppå hverandre, to HTML-bokser med bakgrunn som overlapper (et merke i hjørnet over
+overskriften), et SVG-kort som stikker ut over bildekanten, og et kort som dekker bare enden av
+en etikett. Et kort som ligger helt inni et annet (en ramme rundt kortene, et panel bak
 merkene sine) meldes ikke. HTML-tekst uten egen bakgrunn som dekkes av et HTML-kort, meldes, og
 loddrette aksetitler (rotate(-90)) måles langs sin egen linje. Rediger ikke filmens filer mens `shots-film` går: Vite laster om midt i
 kjøringen, og bildene blir en blanding av gammel og ny kode.
@@ -630,7 +681,9 @@ faktabokser, `expandable` og interaktive komponenter, også tekst som bare står
 kode, som valgene i RubiconChoice), teksten i hver scenes visual-props («Tekst i bildet») og
 teksten i koden til filmens egne visualer (også `data.ts`). Et kort med flere linjer
 (`linjer={[...]}`, `tekst: [...]`) står som én tekst med « / » mellom linjene, så faktasjekkeren
-ikke melder at et vilkår mangler når det står på linja under. Tallene i komponent-props
+ikke melder at et vilkår mangler når det står på linja under. Tittelkort-tall står slik eleven
+ser dem («ca. 30 000», «minst 70»), og korte merkelapper («Ord», «Nei») og tekst med små
+bokstaver («greit lol») er med. Tallene i komponent-props
 (punktene i en PlotGraph) og tallkonstanter i komponentkoden (`{ navn: 'Husleie', belop: 5000 }`)
 er med. Tekst i en komponent som er delt i faser eller grupper, får nøkkelen foran seg
 (`kaos: Mørke over dypet`), og kildene i artikkelens `Kildeliste` står til slutt. Styreverdier (`tone`, `farge`, hex-farger) er tatt bort. Tekst som bygges av variabler (`${tall} år`), ser den ikke.

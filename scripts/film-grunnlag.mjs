@@ -13,7 +13,8 @@
 // tallene i komponent-props (punktene i en PlotGraph) og tallkonstanter i komponentkoden.
 // Tekst under en nøkkel eller med en `id` (fasene i SkapelsesVeven) får nøkkelen foran seg, og
 // kildene i artikkelens Kildeliste står til slutt. Et kort med flere linjer (`linjer={[...]}`)
-// står som én tekst, med « / » mellom linjene.
+// står som én tekst, med « / » mellom linjene. Tittelkort-tall står slik eleven ser dem («ca. 30 000»),
+// og korte merkelapper («Ord», «Nei») og JSX-tekst med små bokstaver er med.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,20 +96,44 @@ function tekstIKode(fil) {
         }
         return hele;
     });
-    for (const m of kode.matchAll(/>([^<>{}]*\p{L}[^<>{}]*)</gu)) funn.push(m[1]);
-    for (const m of kode.matchAll(/(['"`])((?:(?!\1)[^\\\n$]){3,})\1/gu)) funn.push(m[2]);
+    // JSX-tekst (`<text>greit lol</text>`) er alltid noe eleven ser, også med små bokstaver.
+    const jsx = [];
+    for (const m of kode.matchAll(/>([^<>{}]*\p{L}[^<>{}]*)</gu)) jsx.push(m[1]);
+    // Alle strenger, også korte: en kort streng som ble hoppet over (`id: 's0'`) forskjøv parene av
+    // anførselstegn, så resten av linja (`tekst: 'Et løpsk tog'`) forsvant fra grunnlaget.
+    for (const m of kode.matchAll(/(['"`])((?:(?!\1)[^\\\n$])*)\1/gu)) funn.push(m[2]);
+    const ren = (t) => t.replace(/\s+/g, ' ').trim();
+    const ikkeKode = (t) =>
+        t.length > 1 &&
+        !FARGE.test(t) &&
+        !t.startsWith('/') &&
+        !t.startsWith('.') &&
+        // Kode som havnet mellom < og > (generics, sammenligninger), og SVG-attributter.
+        !/[;{}()=[\]&|]|=>/.test(t) &&
+        !/^xM(id|in|ax)YM/.test(t) &&
+        // Tailwind-mønstre.
+        !/(^|\s)(text|bg|px|py|mt|mb|flex|absolute|rounded|font|w|h)-/.test(t);
     return [
-        ...new Set(
-            funn
-                .map((t) => t.replace(/\s+/g, ' ').trim())
-                .filter((t) => t.length > 2 && !FARGE.test(t) && !t.startsWith('/') && !t.startsWith('.'))
-                // Kode som havnet mellom < og > (generics, sammenligninger), og SVG-attributter.
-                .filter((t) => !/[;{}()=[\]&|]|=>/.test(t) && !/^xM(id|in|ax)YM/.test(t))
-                .filter((t) => /[\p{Lu}æøå]/u.test(t) && /\p{L}{3}/u.test(t))
-                // Klasselister og identifikatorer: ingen mellomrom og ingen norsk bokstav, eller tailwind-mønstre.
-                .filter((t) => !/^[A-Za-z][A-Za-z0-9]*$/.test(t) && !/(^|\s)(text|bg|px|py|mt|mb|flex|absolute|rounded|font|w|h)-/.test(t))
-        ),
+        ...new Set([
+            ...jsx.map(ren).filter((t) => ikkeKode(t) && /\p{L}{2}/u.test(t)),
+            ...funn
+                .map(ren)
+                .filter(ikkeKode)
+                .filter((t) => (/[\p{Lu}æøå]/u.test(t) || smaaOrd(t)) && /\p{L}{2}/u.test(t))
+                // Identifikatorer (camelCase, PascalCase som `TitanicHavet`). Korte ord med stor
+                // forbokstav («Ord», «Nei», «SOLGT») er merkelapper og blir med.
+                .filter((t) => !/^[A-Za-z][A-Za-z0-9]*$/.test(t) || /^([A-Z][a-z]+|[A-Z]{2,})$/.test(t)),
+        ]),
     ];
+}
+
+// Ord i CSS-verdier med mellomrom (`'absolute flex'`, `'left center'`). Andre strenger med små
+// bokstaver og mellomrom er merkelapper («greit lol», «nytt ord») og skal med.
+const CSS_ORD = new Set(['absolute', 'relative', 'fixed', 'flex', 'grid', 'block', 'inline', 'none', 'auto', 'left', 'right', 'top', 'bottom', 'center', 'middle', 'start', 'end', 'solid', 'dashed', 'dotted', 'bold', 'normal', 'italic', 'hidden', 'visible', 'round', 'butt', 'square', 'meet', 'slice', 'linear', 'ease', 'infinite', 'alternate', 'forwards', 'both', 'transparent', 'inherit', 'serif', 'sans', 'monospace', 'nowrap', 'pointer', 'mirror']);
+/** Små bokstaver med mellomrom og uten CSS-ord: tekst eleven ser. */
+function smaaOrd(t) {
+    if (!/^\p{Ll}[\p{L}\d,.!?:' ]*$/u.test(t) || !t.includes(' ')) return false;
+    return !t.split(/[\s,.!?:]+/).some((o) => CSS_ORD.has(o));
 }
 
 /** Komponentfila til en interaktiv komponent i artikkelen, om den finnes. */
@@ -177,7 +202,18 @@ manus.scener.forEach((s, i) => {
     linjer.push(`## Scene ${i} (${s.id}${s.kapittel ? `, kapittel «${s.kapittel}»` : ''}, visual ${s.visual.type})`);
     s.replikker.forEach((r, b) => linjer.push(`${i}.${b}: ${r.si}`));
     // Merkelapper i bildet er også påstander. Faktasjekken skal se dem.
-    const ord = tekstFra(s.visual.props ?? {}).filter((t) => /\p{L}{3}/u.test(t) && !t.startsWith('/'));
+    // Tittelkort-tallene slik eleven ser dem («ca. 30 000», «minst 70»). Uten «ca.» meldte
+    // faktasjekkeren at «rundt» manglet på tall som står med «ca.» i bildet.
+    const props = s.visual.type === 'Tittelkort' && Array.isArray(s.visual.props?.tall)
+        ? {
+              ...s.visual.props,
+              tall: s.visual.props.tall.map((t) => {
+                  const foran = t.prefiks !== undefined ? t.prefiks : t.omtrent === false ? '' : 'ca.';
+                  return `${foran ? `${foran} ` : ''}${t.verdi} ${t.etikett ?? ''}`.trim();
+              }),
+          }
+        : (s.visual.props ?? {});
+    const ord = tekstFra(props).filter((t) => /\p{L}{3}/u.test(t) && !t.startsWith('/'));
     if (ord.length) linjer.push(`(Tekst i bildet: ${ord.join(' | ')})`);
     linjer.push('');
 });
