@@ -1,0 +1,226 @@
+{
+    "id": "energi",
+    "tittel": "Energi: Fra muskelkraft til kull, olje og sol",
+    "kilde": "/historie/industriell-revolusjon/energi",
+    "bilde": "/images/industriell-revolusjon/energi-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 56, "begrunnelse": "Målestokk i prikkfeltet: 1 prikk = 100 TWh, så rundt 5600 TWh fra ved og planter blir 56 prikker. Regnet ut fra artikkelen." },
+        { "tall": 57, "begrunnelse": "Målestokk i prikkfeltet: 56 prikker ved og planter pluss 1 prikk kull (rundt 100 TWh). Regnet ut fra artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-14", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+    "scener": [
+        {
+            "id": "morgen",
+            "kapittel": "Rundt år 1800",
+            "lyd": "vind",
+            "visual": { "type": "EnergiLandskap", "props": { "modus": "1800" } },
+            "replikker": [
+                { "si": "Tenk deg at du våkner en kald vintermorgen rundt år 1800." },
+                { "si": "Det første du gjør, er å bære inn ved og fyre i ovnen." },
+                { "si": "Skal kornet males, går det til en mølle. Den drives av en bekk." },
+                { "si": "Skal noe fraktes, drar en hest eller en mann lasset." },
+                { "si": "Nesten all energien du bruker, kommer fra ting som vokser: trær, gresset hesten spiser, og maten du spiser selv." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "ENERGI",
+                    "undertittel": "Fra muskelkraft til kull, olje og sol",
+                    "bilde": "/images/industriell-revolusjon/energi-hero.webp",
+                    "tall": [
+                        { "verdi": 30, "etikett": "ganger så mye energi som i 1800", "fraBeat": 2, "omtrent": false, "prefiks": "over" }
+                    ],
+                    "sporsmal": { "tekst": "Hvorfor er det så vanskelig å slutte med kull og olje?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er en film om energi." },
+                { "si": "Om hvordan mennesker tok i bruk kull, olje og sol, i tillegg til muskler, ved og vann." },
+                { "si": "I dag bruker verden over 30 ganger så mye energi som i 1800." },
+                { "si": "Hvordan skjedde det? Og hvorfor er det så vanskelig å slutte med kull og olje?" }
+            ]
+        },
+        {
+            "id": "ved-og-kull",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 56, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Energi måles i TWh. Her: 1 prikk = 100 TWh", "restEtikett": "100 TWh hver", "visTall": false },
+                        { "fraBeat": 1, "total": 56, "farget": 56, "farge": "#4d7c0f", "tittel": "1800: ved og planter, ca. 5600 TWh", "fargeEtikett": "ved og planter", "visTall": false },
+                        { "fraBeat": 2, "total": 57, "farget": 1, "farge": "#0f172a", "restFarge": "#4d7c0f", "tittel": "1800: kull, bare ca. 100 TWh", "fargeEtikett": "kull", "restEtikett": "ved og planter", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Energi er det som trengs for å gjøre arbeid: å flytte noe, varme noe opp eller lage lys. Store mengder energi måles i terawattimer, forkortet TWh.", "uttale": "Energi er det som trengs for å gjøre arbeid: å flytte noe, varme noe opp eller lage lys. Store mengder energi måles i terawattimer, forkortet T W H." },
+                { "si": "I år 1800 brukte verden rundt 5600 TWh energi fra ved og planter.", "uttale": "I år 1800 brukte verden rundt 5600 terawattimer energi fra ved og planter." },
+                { "si": "Fra kull kom bare rundt 100 TWh. Nesten all energi kom altså fra ting som vokser opp igjen.", "uttale": "Fra kull kom bare rundt 100 terawattimer. Nesten all energi kom altså fra ting som vokser opp igjen." }
+            ]
+        },
+        {
+            "id": "skogen",
+            "lyd": "vind",
+            "visual": { "type": "EnergiLandskap", "props": { "modus": "skog" } },
+            "replikker": [
+                { "si": "Men det hadde en stor ulempe. Skogen vokser sakte." },
+                { "si": "For å lage jern trengte man trekull, altså kull laget av brent tre." },
+                { "si": "På 1700-tallet var det for lite trekull til å lage nok jern. Den som ville ha mer jern, trengte mer skog." },
+                { "si": "Skogen satte en grense for hvor mye samfunnet kunne vokse." }
+            ]
+        },
+        {
+            "id": "kull",
+            "kapittel": "Kullet",
+            "lyd": "stille",
+            "visual": { "type": "EnergiKull", "props": { "modus": "dannelse" } },
+            "replikker": [
+                { "si": "Løsningen lå under bakken. Kull er en svart stein som brenner." },
+                { "si": "For millioner av år siden vokste det planter i sumper og myrer." },
+                { "si": "Restene av plantene ble til torv." },
+                { "si": "Torven ble dekket av sand og leire." },
+                { "si": "Trykk og varme gjorde den om til kull." },
+                { "si": "Kull, olje og gass kalles fossilt brensel. De er dannet av planter og dyr som levde for svært lenge siden." }
+            ]
+        },
+        {
+            "id": "batteri",
+            "visual": { "type": "EnergiKull", "props": { "modus": "batteri" } },
+            "replikker": [
+                { "si": "Du kan tenke på kull som et gammelt batteri." },
+                { "si": "Plantene fanget energi fra sola mens de levde." },
+                { "si": "Den energien har ligget lagret i bakken siden." },
+                { "si": "Når vi brenner kullet, slipper vi løs på noen minutter energi som det tok naturen millioner av år å samle." },
+                { "si": "Men et batteri kan bli tomt. Kull, olje og gass blir ikke laget på nytt i vår tid. Derfor kalles de ikke-fornybare." }
+            ]
+        },
+        {
+            "id": "dampmaskin",
+            "kapittel": "Dampmaskinen",
+            "lyd": "rom",
+            "visual": { "type": "EnergiDampmaskin" },
+            "replikker": [
+                { "si": "I 1712 bygde Thomas Newcomen den første dampmaskinen som virkelig fungerte i praksis." },
+                { "si": "Maskinen brukte damp til å lage bevegelse." },
+                { "si": "I 1769 fant James Watt opp en ny del: en egen kondensator. Det er et rom der dampen blir kjølt ned." },
+                { "si": "Med den brukte maskinen mindre enn halvparten så mye damp som før." },
+                { "si": "Nå kunne brensel som kull lage bevegelse, ikke bare varme." }
+            ]
+        },
+        {
+            "id": "fabrikk",
+            "lyd": "vind",
+            "visual": { "type": "EnergiLandskap", "props": { "modus": "fabrikk" } },
+            "replikker": [
+                { "si": "Før måtte fabrikkene ligge ved en elv, der vannet drev hjulene." },
+                { "si": "Med dampmaskinen kunne de bygges nesten hvor som helst." },
+                { "si": "I 1783 klarte Henry Cort å lage godt jern med steinkull i stedet for trekull." },
+                { "si": "Nå var ikke skogen grensen lenger." }
+            ]
+        },
+        {
+            "id": "england",
+            "lyd": "stille",
+            "visual": { "type": "EnergiKart", "props": { "modus": "england" } },
+            "replikker": [
+                { "si": "Den industrielle revolusjonen startet i England, mellom 1760 og 1840." },
+                { "si": "Tallene viser hvor fort det gikk. I 1850 brukte hele verden rundt 570 TWh kull.", "uttale": "Tallene viser hvor fort det gikk. I 1850 brukte hele verden rundt 570 terawattimer kull." },
+                { "si": "I 1900 var det nesten 5700 TWh. Det er ti ganger så mye på 50 år.", "uttale": "I 1900 var det nesten 5700 terawattimer. Det er ti ganger så mye på 50 år." }
+            ]
+        },
+        {
+            "id": "olje",
+            "kapittel": "Olje, gass og strøm",
+            "visual": { "type": "EnergiStabel", "props": { "modus": "olje" } },
+            "replikker": [
+                { "si": "Rundt år 1900 kom en ny energikilde for alvor: olje." },
+                { "si": "Olje er flytende og lett å frakte. Den passet til motorer i biler, skip og fly." },
+                { "si": "Etter andre verdenskrig vokste oljebruken svært raskt." },
+                { "si": "I 1965 tok olje over som verdens viktigste energikilde. Fram til da hadde kull vært nummer én. I de samme årene kom også gass, vannkraft og etter hvert atomkraft." }
+            ]
+        },
+        {
+            "id": "norge",
+            "visual": { "type": "EnergiKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "Og Norge? Her finnes det bare kull på Svalbard." },
+                { "si": "Der ble det drevet kullgruver fra 1916 til 2025." },
+                { "si": "Til gjengjeld har Norge mange fosser. De ga landet egen industri." }
+            ]
+        },
+        {
+            "id": "stafett",
+            "kapittel": "Stafett eller tillegg?",
+            "visual": { "type": "EnergiStabel", "props": { "modus": "stafett" } },
+            "replikker": [
+                { "si": "Mange tenker at energihistorien er som en stafett. Ved gir pinnen videre til kull, kull gir den til olje, og olje skal gi den til sol og vind." },
+                { "si": "Men tallene forteller noe annet." },
+                { "si": "To forskere fra USA, Richard York og Shannon Elizabeth Bell, har sett på verdens energibruk fra 1800 til 2017." },
+                { "si": "De fant at ingen gammel energikilde har gått ned over lang tid fordi en ny kom til. Den nye energien kom oppå den gamle." },
+                { "si": "Derfor mener de at vi heller bør si energitillegg enn energiovergang." }
+            ]
+        },
+        {
+            "id": "kull-i-dag",
+            "visual": { "type": "EnergiStabel", "props": { "modus": "kull" } },
+            "replikker": [
+                { "si": "Se på kullet. Olje ble den største energikilden, men kullbruken fortsatte å vokse." },
+                { "si": "Ifølge York og Bell brukte verden mer enn dobbelt så mye kull i 2017 som på 1950-tallet." },
+                { "si": "Verden brenner også mer enn dobbelt så mye ved og planter som i 1800." },
+                { "si": "Og i 2025 brukte verden rundt 46 000 TWh kull. Det er mer enn noen gang før.", "uttale": "Og i 2025 brukte verden rundt 46 000 terawattimer kull. Det er mer enn noen gang før." }
+            ]
+        },
+        {
+            "id": "pris",
+            "kapittel": "Prisen vi betaler",
+            "visual": { "type": "EnergiKull", "props": { "modus": "co2" } },
+            "replikker": [
+                { "si": "Fossilt brensel ga oss fabrikker, biler, fly og varme hus. Men det har en pris." },
+                { "si": "I 2021 kom rundt 80 prosent av energien i verden fra fossilt brensel." },
+                { "si": "Når kull, olje og gass brenner, slipper de ut karbondioksid, CO₂. Det er en gass som holder på varmen i lufta rundt jorda.", "uttale": "Når kull, olje og gass brenner, slipper de ut karbondioksid, C O to. Det er en gass som holder på varmen i lufta rundt jorda." },
+                { "si": "Mengden CO₂ i lufta har økt med rundt 50 prosent siden før industrien kom. Det kan føre til store klimaendringer.", "uttale": "Mengden C O to i lufta har økt med rundt 50 prosent siden før industrien kom. Det kan føre til store klimaendringer." },
+                { "si": "Og kull er den energikilden som forurenser mest av dem vi bruker i dag." }
+            ]
+        },
+        {
+            "id": "skifte",
+            "lyd": "vind",
+            "visual": { "type": "EnergiLandskap", "props": { "modus": "skifte" } },
+            "replikker": [
+                { "si": "Derfor snakker mange om det grønne skiftet. Verden skal gå fra fossil energi til fornybar energi, som sol, vind og vann." },
+                { "si": "Fornybar betyr at kilden ikke går tom." },
+                { "si": "Men historien gir oss en lærdom. Den nye energien må dekke at verden bruker stadig mer energi." },
+                { "si": "Og samtidig må den presse ut kull, olje og gass." },
+                { "si": "Kommer sol og vind bare i tillegg, går ikke utslippene ned." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva lærer vi?",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Mye mer kraft enn musklene våre.", "fraBeat": 0 },
+                        { "tekst": "Først skog og elver.", "fraBeat": 1 },
+                        { "tekst": "Så sollys lagret i bakken.", "fraBeat": 1 },
+                        { "tekst": "Hver ny energikilde la seg oppå de gamle.", "fraBeat": 2 },
+                        { "tekst": "Nå må vi bytte ut, ikke bare legge til.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Energihistorien handler om hvordan mennesker lærte å bruke mye mer kraft enn musklene sine." },
+                { "si": "Først fra skogen og elvene, så fra sollys som hadde ligget lagret i bakken i millioner av år." },
+                { "si": "Men hver ny energikilde har lagt seg oppå de gamle." },
+                { "si": "Derfor er det både vanskelig og viktig å klare det motsatte nå: å bytte ut, ikke bare legge til." }
+            ]
+        }
+    ]
+}
