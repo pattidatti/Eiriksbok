@@ -278,11 +278,11 @@ function Konsuler({ beat }: { beat: number }) {
                                 </marker>
                             </defs>
                             <Bue x={560} y={700} />
-                            <Tekst x={560} y={780} storrelse={32}>
+                            <Tekst x={560} y={790} storrelse={40}>
                                 buer
                             </Tekst>
                             <Kloakk x={1040} y={690} />
-                            <Tekst x={1040} y={780} storrelse={32}>
+                            <Tekst x={1040} y={790} storrelse={40}>
                                 kloakker
                             </Tekst>
                         </Inn>
@@ -540,7 +540,7 @@ function Stender({ beat }: { beat: number }) {
                         <Tekst x={1280} y={282} farge={LILLA} storrelse={32}>
                             noen få gamle slekter
                         </Tekst>
-                        <Tekst x={1280} y={326} storrelse={28} vekt={700}>
+                        <Tekst x={1280} y={328} storrelse={32} vekt={700}>
                             født inn i dem
                         </Tekst>
                     </Inn>

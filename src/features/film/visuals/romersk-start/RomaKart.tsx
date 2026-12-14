@@ -612,7 +612,7 @@ function Zama({ beat, p }: { beat: number; p: P }) {
     return (
         <>
             <By p={p} ll={ROMA} navn="Roma" farge={ROD} dx={-22} dy={12} anker="end" />
-            <By p={p} ll={KARTAGO} navn="Kartago" farge={BLA} dx={22} dy={-14} anker="start" />
+            <By p={p} ll={KARTAGO} navn="Kartago" farge={BLA} dx={-22} dy={-16} anker="end" />
             {beat >= 1 && <Legioner p={p} />}
             {beat >= 2 && (
                 <motion.path

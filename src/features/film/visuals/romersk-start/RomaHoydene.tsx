@@ -789,8 +789,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                     <Palisader synlig={beat === 2} />
                     <Bat synlig={beat === 3} playing={playing} />
                     <Fellesskap synlig={beat >= 4} />
-                    {beat >= 1 &&
-                        beat <= 2 &&
+                    {beat === 1 &&
                         HOYDER.map((h, i) => (
                             <Html
                                 key={i}
@@ -913,7 +912,7 @@ const TEKSTER: Record<Modus, (string | null)[]> = {
     ],
     cannae: [
         'Cannae, 216 fvt.',
-        'Tradisjonen sier 80 000 romere',
+        'Tradisjonen: ca. 80 000 romere',
         'De beste soldatene på fløyene',
         'Midten trekker seg bakover',
         'Romerne er omringet',
