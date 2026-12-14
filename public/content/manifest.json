@@ -6144,6 +6144,21 @@
               ],
               "createdDate": "2026-10-02T03:19:06+02:00",
               "lastUpdated": "2026-10-02T08:43:54+02:00"
+            },
+            {
+              "id": "energi",
+              "title": "Energi: Fra muskelkraft til kull, olje og sol",
+              "description": "Hvordan verden gikk fra ved og muskler til kull, olje og sol - og hvorfor ny energi har kommet i tillegg til den gamle.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "industrialisering",
+                "energi",
+                "kull",
+                "olje",
+                "klima",
+                "teknologi"
+              ],
+              "createdDate": "2026-12-14T00:00:00Z"
             }
           ]
         },
