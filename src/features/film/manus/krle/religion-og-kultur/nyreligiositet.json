@@ -1,0 +1,257 @@
+{
+    "id": "nyreligiositet",
+    "tittel": "Nyreligiøsitet: Tro på egne vilkår",
+    "kilde": "/krle/religion-og-kultur/nyreligiositet",
+    "bilde": "/images/placeholder.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Målestokk i prikkfeltet: 100 figurer står for hele befolkningen, så prosentene kan vises som figurer." }
+    ],
+    "vurdering": { "dato": "2026-12-15", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "messa",
+            "lyd": "rom",
+            "kapittel": "Messa",
+            "visual": { "type": "NyreligiositetMessa", "props": { "modus": "messe" } },
+            "replikker": [
+                { "si": "Tenk deg et stort lokale fullt av boder." },
+                { "si": "I én bod kan du kjøpe krystaller som skal gi deg ro." },
+                { "si": "I neste bod trekker en dame tarotkort og forteller hva som venter deg." },
+                { "si": "Litt lenger bort lærer noen bort yoga. En mann tilbyr healing: han sier at han sender energi inn i kroppen din med hendene." },
+                { "si": "Ingen sier at du må tro på alt. Du går rundt og velger det du liker." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NYRELIGIØSITET",
+                    "undertittel": "Tro på egne vilkår",
+                    "sporsmal": { "tekst": "Hvem bestemmer hva du skal tro?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Slike messer finnes i mange norske byer. De passer ikke inn i boksene kristendom, islam eller buddhisme." },
+                { "si": "Forskere kaller det nyreligiøsitet." },
+                { "si": "Hva er det, og hvorfor vil mange som driver med det, ikke kalle det religion?" }
+            ]
+        },
+        {
+            "id": "kilder",
+            "kapittel": "Hva er det?",
+            "visual": { "type": "NyreligiositetTavle", "props": { "modus": "kilder" } },
+            "replikker": [
+                { "si": "Ifølge Store norske leksikon er nyreligiøsitet et samlenavn på nye former for religion i Vesten fra slutten av 1800-tallet. Noen er faste organisasjoner, andre er løse og personlige." },
+                { "si": "Leksikonet ordner bevegelsene etter hvor ideene kommer fra. Hare Krishna kommer fra indisk religion. Der står en guru, en åndelig mester, i sentrum." },
+                { "si": "Noen kommer fra kristendommen, som Jehovas vitner og Siste Dagers Hellige." },
+                { "si": "Bahá'í kommer fra islam. Wicca, moderne åsatro og nysjamanisme henter ideer fra gamle førkristne religioner og naturreligion." },
+                { "si": "Teosofisk samfunn bygger på hemmelig kunnskap, det som kalles okkultisme." },
+                { "si": "Bahá'í og Jehovas vitner er i dag så store at mange regner dem som egne religioner. Men de startet som nye bevegelser." }
+            ]
+        },
+        {
+            "id": "teosofer",
+            "kapittel": "Fra teosofer til hippier",
+            "visual": { "type": "NyreligiositetKart", "props": { "modus": "1875" } },
+            "replikker": [
+                { "si": "Mange regner 1875 som startpunktet. Det året ble Teosofisk samfunn grunnlagt i USA." },
+                { "si": "En av lederne var Helena Blavatsky. Hun blir ofte kalt mor til hele bevegelsen." },
+                { "si": "De nye bevegelsene var et alternativ til kristendommen." },
+                { "si": "De var også en protest mot tanken om at bare det naturvitenskapen kan måle, er virkelig." }
+            ]
+        },
+        {
+            "id": "chicago",
+            "visual": { "type": "NyreligiositetKart", "props": { "modus": "1893" } },
+            "replikker": [
+                { "si": "I 1893 var det en stor religionskongress i Chicago." },
+                { "si": "Der holdt den indiske munken Swami Vivekananda en tale." },
+                { "si": "Han gjorde sterkt inntrykk." },
+                { "si": "Senere kom flere lærere fra India til Vesten, med ideer fra hinduismen." }
+            ]
+        },
+        {
+            "id": "bolgen",
+            "visual": { "type": "NyreligiositetTavle", "props": { "modus": "bolge" } },
+            "replikker": [
+                { "si": "Den store bølgen kom på 1960- og 1970-tallet. Det var tiden for motkulturen, da mange unge gjorde opprør mot samfunnet." },
+                { "si": "Mange som først hadde vært opptatt av politikk, søkte seg nå mot åndelige veier." },
+                { "si": "Hare Krishna og meditasjonsbevegelsen Transcendental meditasjon spredte seg til Vesten og tilpasset indiske tradisjoner til livet her." },
+                { "si": "På 1980-tallet ble mye til en bransje, med kurs, bøker og terapier. I Norge kom Alternativt nettverk." },
+                { "si": "Flere begynte å lage sin egen tro, med biter fra mange steder. Det kalles ofte New Age." }
+            ]
+        },
+        {
+            "id": "tidsalder",
+            "kapittel": "New Age",
+            "visual": { "type": "NyreligiositetTavle", "props": { "modus": "tidsalder" } },
+            "replikker": [
+                { "si": "New Age er engelsk og betyr omtrent ny tidsalder." },
+                { "si": "Navnet kommer fra astrologien, læren om at stjernene og planetene påvirker livene våre." },
+                { "si": "Ifølge denne ideen er historien delt inn i perioder på rundt 2000 år." },
+                { "si": "De siste 2000 årene, kristendommens tid, kalles Fiskenes tidsalder." },
+                { "si": "Rundt årtusenskiftet skulle Vannmannens tidsalder ta over, en ny tid der mennesker skulle tenke mer helhetlig." }
+            ]
+        },
+        {
+            "id": "plukk",
+            "lyd": "rom",
+            "visual": { "type": "NyreligiositetMessa", "props": { "modus": "plukk" } },
+            "replikker": [
+                { "si": "New Age har ingen felles organisasjon, ingen leder og ingen hellig bok som alle følger." },
+                { "si": "Det er hver enkelt som bestemmer over sin egen åndelige utvikling." },
+                { "si": "Folk henter ideer fra østlig meditasjon, gamle europeiske tradisjoner og sjamanisme, og setter dem sammen på nye måter." },
+                { "si": "Vanlige ting å drive med er astrologi, tarot, healing og alternative behandlinger." },
+                { "si": "Noen bruker kvantefysikk, læren om de aller minste delene i naturen, som bevis for at alt henger sammen." },
+                { "si": "Da er det lurt å spørre hva fysikerne selv sier." }
+            ]
+        },
+        {
+            "id": "butikk",
+            "kapittel": "Selvbetjeningsbutikken",
+            "visual": { "type": "NyreligiositetMessa", "props": { "modus": "butikk" } },
+            "replikker": [
+                { "si": "Store norske leksikon sammenligner nyreligiøsitet med en selvbetjeningsbutikk." },
+                { "si": "I en vanlig kirke, moské eller synagoge er det en lære, en hellig bok og ledere som sier hva som er riktig." },
+                { "si": "I nyreligiøsiteten tar du med deg det som virker for deg, for eksempel yoga, en kur eller en meditasjon." },
+                { "si": "Og resten lar du ligge." }
+            ]
+        },
+        {
+            "id": "kraft",
+            "lyd": "stille",
+            "visual": { "type": "NyreligiositetTavle", "props": { "modus": "kraft" } },
+            "replikker": [
+                { "si": "Mange tror at det finnes en guddommelig kraft inni hvert menneske." },
+                { "si": "De mener at man kan lære metoder for å slippe den fri." },
+                { "si": "Derfor liker mange ikke ordet religion. De sier heller spiritualitet, åndelighet eller selvutvikling." },
+                { "si": "For dem høres religion ut som noe gammeldags med faste regler." }
+            ]
+        },
+        {
+            "id": "matrise",
+            "kapittel": "Hvem bestemmer?",
+            "visual": { "type": "NyreligiositetFolk", "props": { "modus": "matrise" } },
+            "replikker": [
+                { "si": "Men er nytt alltid fritt og gammelt alltid strengt? La oss plassere noen mennesker." },
+                { "si": "Jonas følger det presten og læren sier. Amir ber slik Koranen og tradisjonen beskriver." },
+                { "si": "Sara trekker et tarotkort og bruker det hvis det føles riktig. Eva gjør yoga, har krystaller og tar det som funker for henne." },
+                { "si": "Mari bor i et Hare Krishna-tempel, en ny bevegelse. Men der bestemmer mesteren og reglene, ikke Mari." },
+                { "si": "Ole er medlem av Den norske kirke, men tror også at han har levd før. Han setter selv sammen troen sin." },
+                { "si": "Grensen går altså ikke mellom gamle og nye religioner. Den går mellom å følge noe utenfor seg selv og å stole på sin egen følelse." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "Norge i dag",
+            "visual": { "type": "NyreligiositetKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "I Norge skjer det meste av nyreligiøsiteten utenfor faste trossamfunn." },
+                { "si": "Men noen har startet egne organisasjoner. Holistisk forbund kom i 2002. Holistisk betyr helhetlig." },
+                { "si": "Sjamanistisk forbund ble stiftet i 2012 og hadde rundt 460 medlemmer i 2024." },
+                { "si": "Forbundet holder egne vielser, navnefester, konfirmasjoner og begravelser." },
+                { "si": "Medlemmene ser naturen som levende og er opptatt av Moder Jord. De bruker også runebomma, den samiske trommen." },
+                { "si": "Disse organisasjonene er små. Til sammenligning teller SSB over 775 000 nordmenn i alle tros- og livssynssamfunn utenfor Den norske kirke til sammen." }
+            ]
+        },
+        {
+            "id": "kirken",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        {
+                            "fraBeat": 0,
+                            "total": 100,
+                            "farget": 85,
+                            "farge": "#b45309",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "1994: 85 prosent medlem i Den norske kirke",
+                            "fargeEtikett": "medlem i Den norske kirke",
+                            "restEtikett": "ikke medlem",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 1,
+                            "total": 100,
+                            "farget": 62,
+                            "farge": "#b45309",
+                            "restFarge": "#cbd5e1",
+                            "tittel": "2024: 62 prosent medlem i Den norske kirke",
+                            "fargeEtikett": "medlem i Den norske kirke",
+                            "restEtikett": "ikke medlem",
+                            "visTall": false
+                        },
+                        {
+                            "fraBeat": 2,
+                            "total": 100,
+                            "farget": 62,
+                            "farge": "#b45309",
+                            "restFarge": "#64748b",
+                            "tittel": "Meldt seg ut betyr ikke nødvendigvis nyreligiøs",
+                            "fargeEtikett": "medlem i Den norske kirke",
+                            "restEtikett": "ikke medlem: ikke nødvendigvis nyreligiøs",
+                            "visTall": false
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "I 1994 var 85 prosent av befolkningen medlem av Den norske kirke." },
+                { "si": "I 2024 var det 62 prosent." },
+                { "si": "Men det betyr ikke at alle som har meldt seg ut, har blitt nyreligiøse." }
+            ]
+        },
+        {
+            "id": "hvem",
+            "kapittel": "Hvem er de nyåndelige?",
+            "visual": { "type": "NyreligiositetFolk", "props": { "modus": "hvem" } },
+            "replikker": [
+                { "si": "Forskerne Pål Ketil Botvar og Ann Kristin Gresaker sendte spørreskjema til rundt 500 personer rundt Alternativt nettverk." },
+                { "si": "Resultatet var kanskje ikke det du ville gjette. Sju av ti var kvinner." },
+                { "si": "Gjennomsnittsalderen var 50 år. I en lignende undersøkelse fra 1999 var den 38 år." },
+                { "si": "Unge var det få av." }
+            ]
+        },
+        {
+            "id": "typer",
+            "visual": { "type": "NyreligiositetFolk", "props": { "modus": "typer" } },
+            "replikker": [
+                { "si": "Forskerne skiller mellom to typer. Søkerne leter etter noe stødig å bygge hele livet på." },
+                { "si": "Shopperne er mer opptatt av hva de selv får ut av det her og nå." },
+                { "si": "For noen er nyåndelighet et alternativ til kirken. Andre kombinerer begge deler." },
+                { "si": "Noen forskere har ment at kirkene vil tømmes mens nyåndeligheten vokser." },
+                { "si": "Men Botvar og Gresaker fant lite som tyder på at det er særlig vanlig å bytte fra et kirkelig til et nyåndelig miljø." },
+                { "si": "Endringen skjer heller i det stille. Folk på alle sider blir mer opptatt av egne erfaringer og egne valg." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Før bestemte ofte foreldrene, presten eller tradisjonen.", "fraBeat": 0 },
+                        { "tekst": "I dag er det mer opp til hver enkelt.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Det gir frihet,", "fraBeat": 1 },
+                        { "tekst": "men også et ansvar for å tenke selv.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Hvem bestemmer her? Hva er bevisene?", "fraBeat": 2 },
+                        { "tekst": "Hva får personen ut av det?", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Forstå hvorfor folk gjør det,", "fraBeat": 3 },
+                        { "tekst": "uten å le av dem, og uten å tro på alt.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Før var det ofte foreldrene, presten eller tradisjonen som bestemte hva du skulle tro. I dag er det mer opp til hver enkelt." },
+                { "si": "Det gir frihet, men også et ansvar for å tenke selv." },
+                { "si": "Har du en venn som leser horoskopet? Spør: Hvem bestemmer her, hva er bevisene, og hva får personen ut av det?" },
+                { "si": "Da kan du forstå hvorfor folk gjør det, uten å le av dem og uten å tro på alt." }
+            ]
+        }
+    ]
+}
