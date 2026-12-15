@@ -1,0 +1,238 @@
+{
+  "id": "landssvikoppgjoret",
+  "tittel": "Landssvikoppgjøret: Da Norge dømte sine egne",
+  "kilde": "/historie/andre-verdenskrig/landssvikoppgjoret",
+  "bilde": "/images/andre-verdenskrig/landssvikoppgjoret-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-15", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "fred",
+      "kapittel": "Våren 1945",
+      "lyd": "vind",
+      "visual": { "type": "LandssvikSal", "props": { "modus": "gate" } },
+      "replikker": [
+        { "si": "Det er våren 1945. Krigen er over, og folk jubler i gatene." },
+        { "si": "Flaggene vaier igjen, og fangene kommer hjem." },
+        { "si": "Men midt i festen står et vanskelig spørsmål." },
+        { "si": "Hva skal Norge gjøre med de nordmennene som hjalp tyskerne i fem år?" },
+        { "si": "Mange er sinte. De vil ha hevn." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "LANDSSVIKOPPGJØRET",
+          "undertittel": "Da Norge dømte sine egne",
+          "bilde": "/images/andre-verdenskrig/landssvikoppgjoret-hero.webp",
+          "tall": [
+            { "verdi": 46085, "etikett": "nordmenn straffet", "fraBeat": 2, "omtrent": false },
+            { "verdi": 25, "etikett": "henrettet", "fraBeat": 2, "tone": "rod", "omtrent": false }
+          ],
+          "sporsmal": { "tekst": "Var oppgjøret rettferdig?", "fraBeat": 3 }
+        }
+      },
+      "replikker": [
+        { "si": "Svaret ble landssvikoppgjøret, også kalt rettsoppgjøret." },
+        { "si": "Landssvik betyr å svike sitt eget land. For eksempel ved å hjelpe en fiende som har tatt over landet." },
+        { "si": "46 085 nordmenn ble straffet. 25 av dem ble henrettet, altså drept som straff." },
+        { "si": "I denne filmen ser vi hvordan oppgjøret foregikk, og hvorfor folk fortsatt diskuterer om det var rettferdig." }
+      ]
+    },
+    {
+      "id": "hvem",
+      "kapittel": "Hvem var landssvikerne?",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Hvem ble straffet?",
+          "punkter": [
+            { "ikon": "stjerne", "tittel": "Medlemmer av NS", "tekst": "partiet til Quisling: de fleste", "fraBeat": 0 },
+            { "ikon": "skjold", "tittel": "Hjalp tysk politi", "tekst": "jaktet på motstandsfolk", "fraBeat": 1 },
+            { "ikon": "penger", "tittel": "Tjente på tyskerne", "tekst": "økonomisk landssvik", "fraBeat": 2 },
+            { "ikon": "las", "tittel": "Ulike straffer", "tekst": "alle kunne straffes, men svært ulikt", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "De fleste som ble straffet, hadde vært med i Nasjonal Samling, forkortet NS. NS var partiet til Vidkun Quisling, og det styrte landet sammen med tyskerne." },
+        { "si": "Noen jobbet for det tyske sikkerhetspolitiet og hjalp til med å jakte på motstandsfolk." },
+        { "si": "Andre solgte varer eller arbeid til tyskerne og tjente godt på det. Det kalles økonomisk landssvik." },
+        { "si": "Alle disse gruppene kunne straffes. Men straffene ble svært forskjellige." }
+      ]
+    },
+    {
+      "id": "london",
+      "kapittel": "Lovene fra London",
+      "visual": { "type": "LandssvikKart", "props": { "modus": "london" } },
+      "replikker": [
+        { "si": "Under krigen satt den norske regjeringen i London. Den var i eksil. Det betyr at den måtte styre landet sitt fra utlandet." },
+        { "si": "Derfra laget regjeringen regler for hvordan landssvikerne skulle straffes når krigen var over." },
+        { "si": "Den viktigste regelen kom 15. desember 1944. Den het landssvikanordningen." }
+      ]
+    },
+    {
+      "id": "tilbake",
+      "visual": { "type": "LandssvikKort" },
+      "replikker": [
+        { "si": "Den mest omstridte delen av reglene handlet om NS." },
+        { "si": "Regjeringen bestemte at det var straffbart å ha vært medlem av NS etter 9. april 1940. Det var dagen tyskerne gikk inn i Norge." },
+        { "si": "Problemet var at det ikke var forbudt å være med i NS da folk meldte seg inn." },
+        { "si": "Loven fikk det juristene kaller tilbakevirkende kraft. Den straffet noe som var lovlig da det skjedde." },
+        { "si": "Ingen andre land i Vest-Europa som var okkupert av Tyskland, gjorde noe lignende." }
+      ]
+    },
+    {
+      "id": "tall",
+      "kapittel": "Oppgjøret i tall",
+      "visual": { "type": "LandssvikTrakt", "props": { "modus": "trakt" } },
+      "replikker": [
+        { "si": "Så kom oppgjøret. Politiet etterforsket 92 805 saker." },
+        { "si": "46 085 av dem endte med straff." },
+        { "si": "Det var 30 002 menn og 16 083 kvinner." },
+        { "si": "Rundt 17 000 havnet i fengsel." },
+        { "si": "80 av dem fikk fengsel på livstid." },
+        { "si": "Mange av de andre fikk bot og mistet rettigheter i samfunnet. Ofte skjedde det med et forelegg: en straff som de som anklager, foreslår. Godtar den tiltalte straffen, slipper saken en lang rettssak." }
+      ]
+    },
+    {
+      "id": "dodsstraff",
+      "kapittel": "Dødsstraffen kom tilbake",
+      "visual": { "type": "LandssvikTidslinje", "props": { "modus": "dodsstraff" } },
+      "replikker": [
+        { "si": "Norge hadde ikke henrettet noen i fredstid siden 1876." },
+        { "si": "I straffeloven fra 1902 var dødsstraffen tatt bort." },
+        { "si": "Men i oktober 1941 innførte regjeringen i London dødsstraff igjen." },
+        { "si": "Det skjedde etter at tyskerne hadde skutt to nordmenn, Viggo Hansteen og Rolf Wickstrøm. Nå skulle de verste forræderne, de som hadde sveket landet, kunne straffes med livet." }
+      ]
+    },
+    {
+      "id": "quisling",
+      "lyd": "rom",
+      "visual": { "type": "LandssvikSal", "props": { "modus": "quisling" } },
+      "replikker": [
+        { "si": "Den mest kjente saken var mot Vidkun Quisling selv." },
+        { "si": "Han ble dømt til døden 10. september 1945." },
+        { "si": "Quisling anket, altså ba om at en høyere domstol skulle se på saken. Men Høyesterett avviste anken hans." },
+        { "si": "24. oktober 1945 ble Quisling skutt på Akershus festning i Oslo." }
+      ]
+    },
+    {
+      "id": "henrettet",
+      "lyd": "stille",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            { "fraBeat": 0, "total": 30, "farget": 30, "farge": "#475569", "tittel": "30 nordmenn dømt til døden", "fargeEtikett": "dømt til døden" },
+            { "fraBeat": 1, "total": 30, "farget": 25, "farge": "#b91c1c", "restFarge": "#cbd5e1", "tittel": "25 ble henrettet", "fargeEtikett": "henrettet", "restEtikett": "ikke henrettet" },
+            { "fraBeat": 2, "total": 25, "farget": 22, "farge": "#1e3a8a", "restFarge": "#b45309", "tittel": "Hvem var de 25?", "fargeEtikett": "i tysk eller norsk politi", "restEtikett": "NS-politikere" },
+            { "fraBeat": 3, "total": 22, "farget": 10, "farge": "#7f1d1d", "restFarge": "#1e3a8a", "tittel": "Rinnanbanden i Trøndelag", "fargeEtikett": "i Rinnanbanden", "restEtikett": "andre i politiet" }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Til sammen ble 30 nordmenn dømt til døden." },
+        { "si": "25 av dem ble henrettet." },
+        { "si": "Tre av dem var NS-politikere. 22 hadde jobbet for det tyske hemmelige politiet eller det norske statspolitiet." },
+        { "si": "Ti av disse 22 var med i den beryktede Rinnanbanden i Trøndelag. Beryktet betyr kjent for noe ondt." }
+      ]
+    },
+    {
+      "id": "mildere",
+      "kapittel": "Mildere med tiden",
+      "visual": { "type": "LandssvikTidslinje", "props": { "modus": "mildere" } },
+      "replikker": [
+        { "si": "Like etter krigen var sinnet stort, og straffene var harde." },
+        { "si": "Etter noen år hadde folk roet seg. De samme handlingene ga nå mildere straff." },
+        { "si": "Historikeren Øystein Sørensen skriver om noen som ble henrettet i 1945 og 1946. De ville neppe fått dødsdom om saken kom opp i 1948." },
+        { "si": "To personer som hadde gjort omtrent det samme, kunne altså få helt ulik straff. Bare fordi saken kom opp på ulike tidspunkt." },
+        { "si": "Den siste som ble skutt, var NS-ministeren Ragnar Skancke, 28. august 1948. I 1950 tok Stortinget bort dødsstraffen i fredstid igjen." },
+        { "si": "De siste som hadde fått livstid, kom ut av fengselet i 1957." }
+      ]
+    },
+    {
+      "id": "tyskerjenter",
+      "kapittel": "Straffet uten dom",
+      "lyd": "rom",
+      "visual": { "type": "LandssvikSal", "props": { "modus": "tom" } },
+      "replikker": [
+        { "si": "En gruppe ble behandlet på en måte som Norge senere har skammet seg over." },
+        { "si": "Mellom 40 000 og 50 000 norske kvinner hadde et forhold til en tysk soldat under krigen. Folk kalte dem tyskerjenter." },
+        { "si": "Det var ikke forbudt i noen lov å ha en tysk kjæreste." },
+        { "si": "Likevel ble flere tusen kvinner satt i leir det første året etter freden. Uten rettssak og uten dom." },
+        { "si": "Mange fikk håret klippet av foran sinte folkemengder." }
+      ]
+    },
+    {
+      "id": "sendt",
+      "lyd": "stille",
+      "visual": { "type": "LandssvikKart", "props": { "modus": "tyskland" } },
+      "replikker": [
+        { "si": "Det gikk også ut over kvinner som hadde giftet seg med en tysker." },
+        { "si": "De mistet det norske statsborgerskapet. Statsborgerskap betyr at du hører til et land og har rettigheter der." },
+        { "si": "Så ble de sendt ut av Norge, til Tyskland." }
+      ]
+    },
+    {
+      "id": "unnskyldning",
+      "visual": { "type": "LandssvikTidslinje", "props": { "modus": "unnskyldning" } },
+      "replikker": [
+        { "si": "Over 70 år senere, i 2018, ba statsminister Erna Solberg om unnskyldning på vegne av regjeringen." },
+        { "si": "Hun sa at norske myndigheter brøt med rettsstatens grunnprinsipp: Ingen skal straffes uten dom eller dømmes uten lov." },
+        { "si": "En rettsstat er et land der staten selv må følge lovene. Der kan ingen straffes uten en rettferdig rettssak." }
+      ]
+    },
+    {
+      "id": "rettferdig",
+      "kapittel": "Var det rettferdig?",
+      "visual": { "type": "LandssvikTrakt", "props": { "modus": "rettferdig" } },
+      "replikker": [
+        { "si": "Folk har vært uenige om oppgjøret helt siden 1945. I 1950 spurte noen 150 jurister i Oslo, folk utdannet i lov og rett, hva de mente." },
+        { "si": "63 svarte at oppgjøret var godt nok. 64 sa at det ikke var godt nok, og 22 visste ikke." },
+        { "si": "Selv ekspertene var altså delt nesten på midten." },
+        { "si": "Kritikerne pekte blant annet på at mange som hadde tjent store penger på tyskerne, slapp unna." },
+        { "si": "Bare 3262 personer ble dømt for økonomisk landssvik. Det var bare rundt en femdel av dem som ble etterforsket." },
+        { "si": "Mange syntes det var urettferdig at vanlige partimedlemmer ble straffet, mens rike forretningsfolk gikk fri." }
+      ]
+    },
+    {
+      "id": "nodvendig",
+      "lyd": "vind",
+      "visual": { "type": "LandssvikSal", "props": { "modus": "ordnet" } },
+      "replikker": [
+        { "si": "Andre mener at oppgjøret var nødvendig." },
+        { "si": "Etter fem år med okkupasjon var folk så sinte at mange kunne ha tatt loven i egne hender." },
+        { "si": "Men domstolene tok sakene." },
+        { "si": "Slik fikk Norge et ordnet oppgjør, i stedet for hevn i gatene." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva lærer vi?",
+      "lyd": "stille",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Det er vanskelig å være rettferdig", "fraBeat": 0 },
+            { "tekst": "når sinnet er stort.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "En rettsstat blir testet", "fraBeat": 1 },
+            { "tekst": "når den skal behandle dem folk liker minst.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Det var nettopp der", "fraBeat": 2 },
+            { "tekst": "Norge sviktet tyskerjentene.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Landssvikoppgjøret viser hvor vanskelig det er å være rettferdig når sinnet er stort." },
+        { "si": "Det viser også at en rettsstat blir testet når den skal behandle dem folk liker minst." },
+        { "si": "Det var nettopp der Norge sviktet tyskerjentene." }
+      ]
+    }
+  ]
+}
