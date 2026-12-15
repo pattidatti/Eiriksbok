@@ -778,8 +778,9 @@ function JorvikScene({ beat, playing }: { beat: number; playing: boolean }) {
                 <boxGeometry args={[2.4, 0.5, 18]} />
                 <meshStandardMaterial color="#6b4a2a" flatShading />
             </mesh>
+            {/* Vikingskipene hører til 867, ikke til høymiddelalderen (beat 2-3) */}
             {[-2, 5, 12].map((z, i) => (
-                <group key={i} visible={beat >= 1}>
+                <group key={i} visible={beat === 1}>
                     <GlideSkip
                         skrog={skrog}
                         mal={beat >= 1 ? v(15.5, 0.05, z) : v(15.5, 0.05, z - 60)}

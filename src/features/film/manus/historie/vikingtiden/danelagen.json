@@ -4,7 +4,7 @@
     "kilde": "/historie/vikingtiden/danelagen",
     "bilde": "/images/lessons/vikingtiden/danelagen.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-11-06", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-15", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
     "scener": [
         {
             "id": "ankomst",
@@ -60,19 +60,8 @@
         },
         {
             "id": "seier",
-            "lyd": "stille",
-            "visual": {
-                "type": "Punktkort",
-                "props": {
-                    "tittel": "Fra seier til fred",
-                    "punkter": [
-                        { "ikon": "haer", "tittel": "Seier ved Edington", "tekst": "mai 878", "fraBeat": 0 },
-                        { "ikon": "stjerne", "tittel": "Guthrum blir døpt", "tekst": "og blir kristen", "fraBeat": 1 },
-                        { "ikon": "hus", "tittel": "Guthrum slår seg ned", "tekst": "i East Anglia", "fraBeat": 2 },
-                        { "ikon": "avtale", "tittel": "Fred med en grense", "tekst": "rundt 880", "fraBeat": 3 }
-                    ]
-                }
-            },
+            "lyd": "vind",
+            "visual": { "type": "DanelagenFred" },
             "replikker": [
                 { "si": "I mai 878 møtte Alfred vikinghæren i slaget ved Edington. Og Alfred vant." },
                 { "si": "Vikinghøvdingen Guthrum var slått. Han lot seg døpe. Det betyr at han ble kristen." },
@@ -82,6 +71,7 @@
         },
         {
             "id": "deling",
+            "lyd": "stille",
             "kapittel": "To England",
             "visual": { "type": "DanelagenKart", "props": { "modus": "deling" } },
             "replikker": [
@@ -107,9 +97,9 @@
             "id": "jorvik",
             "visual": { "type": "DanelagenLandskap", "props": { "modus": "jorvik" } },
             "replikker": [
-                { "si": "En av de viktigste byene var York. Vikingene kalte den Jorvik." },
-                { "si": "Fra 867 var Jorvik et hovedsentrum i Danelagen." },
-                { "si": "Senere, i tiden vi kaller høymiddelalderen, var York trolig den største byen i hele England." },
+                { "si": "En av de viktigste byene var York. Den gang het byen Jorvik." },
+                { "si": "Fra 867 var Jorvik et hovedsentrum, et viktig midtpunkt, i Danelagen." },
+                { "si": "Senere, etter vikingtiden, i det vi kaller høymiddelalderen, var York trolig den største byen i hele England." },
                 { "si": "Byen ble også et sentrum for handel med ull." }
             ]
         },
@@ -167,7 +157,7 @@
                 { "si": "Først kom Svein Tjugeskjegg. Så kom sønnen hans, Knut den mektige." },
                 { "si": "Knut ble konge i England i 1016 og i Danmark i 1018." },
                 { "si": "Fra 1028 var han også konge i Norge. Han var konge i alle tre landene fram til 1035." },
-                { "si": "Knut styrte et rike rundt hele Nordsjøen. For en kort tid var England midtpunktet i et skandinavisk storrike." }
+                { "si": "Knut styrte et rike rundt Nordsjøen. For en kort tid var England midtpunktet i et skandinavisk storrike." }
             ]
         },
         {

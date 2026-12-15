@@ -93,7 +93,7 @@ export function DanelagenTidslinje({ beat }: VisualProps) {
                 <Tekst
                     x={B / 2}
                     y={165}
-                    tekst="engelske konger tar Danelagen tilbake på 900-tallet"
+                    tekst="engelske konger tar Danelagen tilbake, litt etter litt"
                     farge="#57534e"
                     storrelse={30}
                 />

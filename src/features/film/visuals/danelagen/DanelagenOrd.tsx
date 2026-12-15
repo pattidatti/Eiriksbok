@@ -6,7 +6,8 @@ import type { VisualProps } from '../../types';
  * Språket i Danelagen.
  *
  *  - smelting: gammelengelsk og norrønt, to like språk som smelter sammen, og East Midland
- *  - ord:      engelske hverdagsord med nordisk opphav, i tre grupper, og så grammatikken
+ *  - ord:      engelske hverdagsord med nordisk opphav, i tre grupper, så grammatikken,
+ *              og til slutt tomme plasser der ordene sto
  */
 
 type Modus = 'smelting' | 'ord';
@@ -92,18 +93,16 @@ function Boble({
             animate={{ opacity: synlig ? 0.92 : 0, x }}
             transition={{ type: 'spring', stiffness: 60, damping: 16 }}
         >
-            <motion.div
-                className="flex flex-col items-center"
-                animate={{ opacity: visTekst ? 1 : 0 }}
-                transition={{ duration: 0.4 }}
-            >
-                <div className="font-black" style={{ fontSize: 34 }}>
-                    {tekst}
+            {visTekst && (
+                <div className="flex flex-col items-center">
+                    <div className="font-black" style={{ fontSize: 34 }}>
+                        {tekst}
+                    </div>
+                    <div className="font-semibold opacity-90" style={{ fontSize: 20 }}>
+                        {under}
+                    </div>
                 </div>
-                <div className="font-semibold opacity-90" style={{ fontSize: 20 }}>
-                    {under}
-                </div>
-            </motion.div>
+            )}
         </motion.div>
     );
 }
@@ -288,8 +287,8 @@ function Ordene({ beat }: { beat: number }) {
         beat <= 3
             ? { tekst: 'Engelske ord med nordisk opphav' }
             : beat === 4
-              ? { tekst: 'Også noen småord og endinger på ord' }
-              : { tekst: 'Uten vikingene: et annet engelsk' };
+              ? { tekst: 'Forskere mener: også noen småord og endinger' }
+              : { tekst: 'Uten vikingene: ganske annerledes engelsk' };
     return (
         <>
             <Overskrift tekst={overskrift.tekst} />
@@ -299,7 +298,9 @@ function Ordene({ beat }: { beat: number }) {
             >
                 {GRUPPER.map((g) => {
                     const vis = beat >= g.fraBeat;
-                    const fokus = beat === g.fraBeat || beat === 5;
+                    const fokus = beat === g.fraBeat;
+                    // Siste beat: ordene blir tomme, stiplede plasser. Slik ville det sett ut uten dem.
+                    const borte = beat === 5;
                     return (
                         <motion.div
                             key={g.tittel}
@@ -323,20 +324,22 @@ function Ordene({ beat }: { beat: number }) {
                                         key={o}
                                         initial={{ opacity: 0, scale: 0.6 }}
                                         animate={{
-                                            opacity: vis ? 1 : 0,
-                                            scale: vis ? (fokus ? 1.05 : 1) : 0.6,
+                                            opacity: vis ? (borte ? 0.55 : 1) : 0,
+                                            scale: vis ? (fokus && !borte ? 1.05 : 1) : 0.6,
                                         }}
                                         transition={{
-                                            delay: vis ? i * 0.25 : 0,
+                                            delay: vis ? i * (borte ? 0.12 : 0.25) : 0,
                                             type: 'spring',
                                             stiffness: 220,
                                             damping: 18,
                                         }}
-                                        className="rounded-xl font-black text-white"
+                                        className="rounded-xl font-black"
                                         style={{
-                                            background: g.farge,
+                                            background: borte ? 'transparent' : g.farge,
+                                            color: borte ? 'transparent' : '#ffffff',
+                                            border: `3px ${borte ? 'dashed' : 'solid'} ${g.farge}`,
                                             fontSize: 26,
-                                            padding: '4px 12px',
+                                            padding: '1px 9px',
                                         }}
                                     >
                                         {o}
@@ -347,6 +350,17 @@ function Ordene({ beat }: { beat: number }) {
                     );
                 })}
             </div>
+            {beat === 5 && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 1.4, duration: 0.6 }}
+                    className="absolute text-center font-black text-stone-900"
+                    style={{ left: 0, right: 0, top: 440, fontSize: 30 }}
+                >
+                    Tenk deg engelsk uten disse ordene
+                </motion.div>
+            )}
             {beat === 4 && (
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
