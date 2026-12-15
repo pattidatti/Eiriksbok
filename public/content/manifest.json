@@ -3116,7 +3116,7 @@
                 "ungdom"
               ],
               "createdDate": "2026-12-09T01:07:57.471Z",
-              "lastUpdated": "2026-12-09T01:08:01.472Z"
+              "lastUpdated": "2026-12-09T07:34:39+01:00"
             },
             {
               "id": "klasse-i-norge",
@@ -3131,7 +3131,8 @@
                 "Bourdieu",
                 "utdanning"
               ],
-              "createdDate": "2026-12-10T00:00:00Z"
+              "createdDate": "2026-12-10T02:28:04+01:00",
+              "lastUpdated": "2026-12-10T07:33:31+01:00"
             },
             {
               "id": "sosial-mobilitet",
@@ -3146,7 +3147,8 @@
                 "utdanning",
                 "klassereise"
               ],
-              "createdDate": "2026-12-11T00:00:00Z"
+              "createdDate": "2026-12-11T02:15:32+01:00",
+              "lastUpdated": "2026-12-11T07:34:48+01:00"
             },
             {
               "id": "ungdomskultur",
@@ -3161,7 +3163,8 @@
                 "trender",
                 "russefeiring"
               ],
-              "createdDate": "2026-12-12T00:00:00Z"
+              "createdDate": "2026-12-12T02:19:04+01:00",
+              "lastUpdated": "2026-12-12T07:33:39+01:00"
             }
           ]
         },
@@ -6158,7 +6161,8 @@
                 "klima",
                 "teknologi"
               ],
-              "createdDate": "2026-12-14T00:00:00Z"
+              "createdDate": "2026-12-14T02:20:16+01:00",
+              "lastUpdated": "2026-12-14T07:33:24+01:00"
             }
           ]
         },
@@ -7229,7 +7233,8 @@
                 "nasjonalisme",
                 "kald-krig"
               ],
-              "createdDate": "2026-12-13T00:00:00Z"
+              "createdDate": "2026-12-13T02:22:38+01:00",
+              "lastUpdated": "2026-12-13T07:32:44+01:00"
             },
             {
               "id": "india",
@@ -11118,6 +11123,21 @@
               ],
               "createdDate": "2026-06-12T03:23:20+02:00",
               "lastUpdated": "2026-08-27T05:48:15+02:00"
+            },
+            {
+              "id": "nyreligiositet",
+              "title": "Nyreligiøsitet: Tro på egne vilkår",
+              "description": "Fra teosofi og New Age til tarot og sjamanisme: nye former for tro der hver enkelt ofte bestemmer selv.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "religion",
+                "nyreligiøsitet",
+                "new age",
+                "spiritualitet",
+                "religiøst mangfold"
+              ],
+              "createdDate": "2026-12-15T01:08:28.199Z",
+              "lastUpdated": "2026-12-15T01:09:13.355Z"
             }
           ]
         },

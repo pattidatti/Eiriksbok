@@ -1,5 +1,5 @@
 {
-  "buildId": 127053563055062,
+  "buildId": 62874390683784,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3634,6 +3634,9 @@
     "mat-og-religion": [
       "content/krle/religion-og-kultur/mat-og-religion.json"
     ],
+    "nyreligiositet": [
+      "content/krle/religion-og-kultur/nyreligiositet.json"
+    ],
     "religion-i-medier": [
       "content/krle/religion-og-kultur/religion-i-medier.json"
     ],
@@ -6300,6 +6303,7 @@
     "krle/religion/sikhisme/skapelse": "content/krle/religion/sikhisme/skapelse/artikkel.json",
     "krle/religion-og-kultur/hoytider-og-kultur": "content/krle/religion-og-kultur/hoytider-og-kultur.json",
     "krle/religion-og-kultur/mat-og-religion": "content/krle/religion-og-kultur/mat-og-religion.json",
+    "krle/religion-og-kultur/nyreligiositet": "content/krle/religion-og-kultur/nyreligiositet.json",
     "krle/religion-og-kultur/religion-i-medier": "content/krle/religion-og-kultur/religion-i-medier.json",
     "krle/religion-og-kultur/symboler-og-klaer": "content/krle/religion-og-kultur/symboler-og-klaer.json",
     "krle/sammenligning/bonn": "content/krle/sammenligning/bonn.json",
