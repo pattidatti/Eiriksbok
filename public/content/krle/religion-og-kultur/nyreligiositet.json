@@ -5,7 +5,7 @@
   "year": "1875",
   "category": "Religion og kultur",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/religion-og-kultur/nyreligiositet-hero.webp",
   "details": [
     "Nyreligiøsitet er nye former for religion som har vokst fram i Vesten fra slutten av 1800-tallet.",
     "New Age betyr «ny tidsalder» og har ingen felles leder eller hellig bok.",
@@ -33,7 +33,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/religion-og-kultur/nyreligiositet-01.webp",
       "alt": "Alternativmesse med boder, krystaller og tarotkort",
       "caption": "På en alternativmesse kan du gå fra bod til bod og velge det du vil prøve."
     },
@@ -85,7 +85,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/religion-og-kultur/nyreligiositet-02.webp",
       "alt": "Unge hippier som mediterer i en park på 1960-tallet",
       "caption": "På 1960- og 1970-tallet søkte mange unge i Vesten etter nye åndelige svar."
     },
@@ -205,7 +205,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/religion-og-kultur/nyreligiositet-03.webp",
       "alt": "Ung person som mediterer alene på et fjell i soloppgang",
       "caption": "Mange som driver med nyåndelighet, vil heller kalle det selvutvikling enn religion."
     },
