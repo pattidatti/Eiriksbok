@@ -458,6 +458,37 @@ function ErobringLag({ beat, p, pt }: { beat: number; p: GeoProjection; pt: Pt }
             <Pil d={kurve(p, HAVET)} farge="#0f172a" synlig />
             <Spiss fra={hav[hav.length - 2]} til={hav[hav.length - 1]} farge="#0f172a" synlig />
             <Merke xy={pt([3.6, 54.15])} tekst="Hæren, 865" storrelse={36} />
+            {/* Ivar Beinlause: ett skjold over hæren fra beat 1 */}
+            {[0].map((dx, i) => (
+                <motion.g
+                    key={dx}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: beat >= 1 ? 1 : 0 }}
+                    transition={{ delay: beat >= 1 ? 0.3 + i * 0.25 : 0, duration: 0.5 }}
+                >
+                    <circle
+                        cx={pt([3.6 + dx, 55.15])[0]}
+                        cy={pt([3.6 + dx, 55.15])[1]}
+                        r={26}
+                        fill="#b91c1c"
+                        stroke="#ffffff"
+                        strokeWidth={6}
+                    />
+                    <circle
+                        cx={pt([3.6 + dx, 55.15])[0]}
+                        cy={pt([3.6 + dx, 55.15])[1]}
+                        r={8}
+                        fill="#fde68a"
+                    />
+                </motion.g>
+            ))}
+            <Merke
+                xy={pt([3.6, 54.72])}
+                tekst="Ivar Beinlause, en av lederne"
+                farge="#7f1d1d"
+                storrelse={32}
+                synlig={beat >= 1}
+            />
 
             {RIKER.map((r) => (
                 <Merke
@@ -634,7 +665,7 @@ function NordsjoLag({ beat, pt }: { beat: number; pt: Pt }) {
                 synlig={beat >= 3}
             />
             <Merke
-                xy={pt([4.4, 54.1])}
+                xy={pt([6.2, 54.5])}
                 tekst="Svein, så Knut"
                 farge="#0f172a"
                 storrelse={32}
@@ -696,6 +727,33 @@ function SluttLag({ beat, pt }: { beat: number; pt: Pt }) {
                 dy={48}
                 synlig={beat >= 1}
             />
+            <motion.circle
+                cx={pt(STAMFORD)[0]}
+                cy={pt(STAMFORD)[1]}
+                r={44}
+                fill="none"
+                stroke="#b91c1c"
+                strokeWidth={7}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: beat >= 2 ? 0.9 : 0 }}
+                transition={{ duration: 0.7 }}
+            />
+            <Merke
+                xy={pt([0.7, 55.05])}
+                tekst="Mange ser slaget som"
+                farge="#334155"
+                storrelse={32}
+                anker="start"
+                synlig={beat >= 2}
+            />
+            <Merke
+                xy={pt([0.7, 54.72])}
+                tekst="slutten på vikingtiden"
+                farge="#7f1d1d"
+                storrelse={36}
+                anker="start"
+                synlig={beat >= 2}
+            />
             <Prikk xy={pt(HASTINGS)} farge="#0f172a" synlig={beat >= 3} r={18} />
             <Merke xy={pt(HASTINGS)} tekst="Hastings" storrelse={38} dy={-42} synlig={beat >= 3} />
             <Merke
@@ -727,7 +785,7 @@ function Kort({ modus, beat }: { modus: Modus; beat: number }) {
         if (beat === 0) innhold = { tittel: 'Freden rundt 880', tekst: 'England deles i to' };
         if (beat === 1) innhold = { tittel: 'Wessex i sørvest' };
         if (beat === 2) innhold = { tittel: 'Danelagen i nordøst' };
-        if (beat >= 3) innhold = { tittel: 'Egne skikker og egne lover' };
+        if (beat >= 3) innhold = { tittel: 'Egne lover i mange saker' };
     }
     if (modus === 'nordsjo') {
         if (beat === 0)
