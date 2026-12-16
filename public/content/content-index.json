@@ -1,5 +1,5 @@
 {
-  "buildId": 62874390683784,
+  "buildId": 270192495582131,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3847,6 +3847,9 @@
     "tegnsetting": [
       "content/norsk/grammatikk/tegnsetting.json"
     ],
+    "modernismen": [
+      "content/norsk/litteraturhistorie/modernismen.json"
+    ],
     "nasjonalromantikken": [
       "content/norsk/litteraturhistorie/nasjonalromantikken.json"
     ],
@@ -6374,6 +6377,7 @@
     "norsk/eksamen/skriftlig": "content/norsk/eksamen/skriftlig.json",
     "norsk/grammatikk/setningsanalyse": "content/norsk/grammatikk/setningsanalyse.json",
     "norsk/grammatikk/tegnsetting": "content/norsk/grammatikk/tegnsetting.json",
+    "norsk/litteraturhistorie/modernismen": "content/norsk/litteraturhistorie/modernismen.json",
     "norsk/litteraturhistorie/nasjonalromantikken": "content/norsk/litteraturhistorie/nasjonalromantikken.json",
     "norsk/litteraturhistorie/ny-realismen": "content/norsk/litteraturhistorie/ny-realismen.json",
     "norsk/litteraturhistorie/ny-romantikken": "content/norsk/litteraturhistorie/ny-romantikken.json",

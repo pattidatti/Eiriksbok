@@ -652,6 +652,20 @@
                 "historie"
               ],
               "lastUpdated": "2026-08-09T23:53:52+02:00"
+            },
+            {
+              "id": "modernismen",
+              "title": "Modernismen: Da diktene brøt reglene",
+              "description": "Hvordan forfattere fra Obstfelder til Rolf Jacobsen brøt med rim og fast takt for å skildre en verden i fart.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "litteraturhistorie",
+                "modernisme",
+                "lyrikk",
+                "fri vers",
+                "rolf jacobsen"
+              ],
+              "createdDate": "2026-12-16T00:00:00Z"
             }
           ]
         },
