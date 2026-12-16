@@ -1,0 +1,297 @@
+{
+    "id": "store-nordiske-krig",
+    "tittel": "Den store nordiske krig: Da Karl XII ville ta Norge",
+    "kilde": "/historie/dansketiden/store-nordiske-krig",
+    "bilde": "/images/dansketiden/store-nordiske-krig-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 1000, "begrunnelse": "Målestokk i prikkfeltet: 1000 prikker er Armfeldts 10 000 soldater, én prikk er ti soldater." },
+        { "tall": 427, "begrunnelse": "Prikkfeltet: 4273 døde av 10 000, med én prikk per ti soldater." },
+        { "tall": 250, "begrunnelse": "Prikkfeltet: rundt 2500 frøs i hjel, med én prikk per ti soldater." }
+    ],
+    "vurdering": { "dato": "2026-12-16", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "morgen",
+            "lyd": "hav",
+            "kapittel": "Juli 1716",
+            "visual": { "type": "NordiskKrigFjord", "props": { "modus": "morgen" } },
+            "replikker": [
+                { "si": "Det er juli 1716. 29 svenske skip ligger i en trang fjord, like nord for Strömstad." },
+                { "si": "Lasterommene er fulle av kanoner, krutt og utstyr." },
+                { "si": "De skal bare noen få mil videre, til den svenske kongens hær ved Svinesund." },
+                { "si": "Men ut av morgendisen kommer sju dansk-norske krigsskip." },
+                { "si": "Sjefen om bord er en 25 år gammel mann fra Trondheim. Han heter Tordenskiold." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "KARL XII MOT NORGE",
+                    "undertittel": "Den store nordiske krig, 1700-1721",
+                    "bilde": "/images/dansketiden/store-nordiske-krig-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan kunne sju skip stoppe en hel hær?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Noen timer senere er den svenske flåten tatt eller brent." },
+                {
+                    "si": "Dagen etter gir kong Karl XII av Sverige ordre om å trekke hele hæren sin ut av Norge.",
+                    "uttale": "Dagen etter gir kong Karl den tolvte av Sverige ordre om å trekke hele hæren sin ut av Norge."
+                },
+                { "si": "Hvordan kunne sju skip stoppe en hel hær?" },
+                { "si": "Svaret handler om mat, krutt og transport." }
+            ]
+        },
+        {
+            "id": "norden",
+            "kapittel": "Kampen om Norden",
+            "visual": { "type": "NordiskKrigKart", "props": { "modus": "norden" } },
+            "replikker": [
+                { "si": "Rundt år 1700 var Sverige det sterkeste landet i Norden." },
+                { "si": "Svenskene hadde tatt store landområder rundt Østersjøen, blant annet fra Danmark-Norge." },
+                { "si": "I 1700 gikk tre naboer til angrep på Sverige samtidig: Danmark-Norge, Russland og Polen-Sachsen." },
+                { "si": "Det ble starten på Den store nordiske krig. Den varte i 21 år, fra 1700 til 1721." },
+                { "si": "Etter hvert kom også Preussen og Hannover med mot Sverige." }
+            ]
+        },
+        {
+            "id": "lykken-snur",
+            "visual": { "type": "NordiskKrigTidslinje", "props": { "modus": "start" } },
+            "replikker": [
+                {
+                    "si": "Først gikk det strålende for svenskene. Kongen deres, Karl XII, var bare 18 år, men en dyktig og dristig leder i krig.",
+                    "uttale": "Først gikk det strålende for svenskene. Kongen deres, Karl den tolvte, var bare 18 år, men en dyktig og dristig leder i krig."
+                },
+                { "si": "Ved Narva i 1700 slo han en russisk hær som var fire ganger så stor som hans egen." },
+                { "si": "Danmark-Norge ble tvunget til å slutte fred allerede samme år." },
+                {
+                    "si": "I 1709 tapte Karl XII et avgjørende slag mot den russiske tsaren Peter den store, ved Poltava i det som i dag er Ukraina.",
+                    "uttale": "I 1709 tapte Karl den tolvte et avgjørende slag mot den russiske tsaren Peter den store, ved Poltava i det som i dag er Ukraina."
+                },
+                { "si": "Da så Danmark-Norge sin sjanse og gikk inn i krigen igjen. Denne gangen ble landet med helt til 1720." }
+            ]
+        },
+        {
+            "id": "felttoget",
+            "kapittel": "Felttoget i 1716",
+            "visual": { "type": "NordiskKrigKart", "props": { "modus": "felttog" } },
+            "replikker": [
+                { "si": "Etter Poltava var Sverige i trøbbel." },
+                {
+                    "si": "Karl XII kunne ikke nå København over land.",
+                    "uttale": "Karl den tolvte kunne ikke nå København over land."
+                },
+                { "si": "Men Norge lå rett ved siden av, med en lang grense gjennom skog og fjell. Derfor angrep han der." },
+                { "si": "I 1716 startet han et felttog inn i Norge. Et felttog er når en hær marsjerer inn i et annet land." },
+                { "si": "Han tok Kristiania, som i dag heter Oslo, men klarte ikke å holde byen. Festninger som Akershus gjorde det vanskelig å komme lenger." }
+            ]
+        },
+        {
+            "id": "kanonene",
+            "visual": { "type": "NordiskKrigForsyning", "props": { "modus": "linje" } },
+            "replikker": [
+                { "si": "For å ta en festning trengte en hær tunge kanoner." },
+                { "si": "Slike kanoner er nesten umulige å dra gjennom skog og på dårlige veier." },
+                { "si": "Det lureste var å sende dem med skip langs kysten." },
+                {
+                    "si": "Derfor ventet Karl XII med hæren ved Svinesund på en svensk transportflåte. Hele planen sto og falt på at skipene kom fram.",
+                    "uttale": "Derfor ventet Karl den tolvte med hæren ved Svinesund på en svensk transportflåte. Hele planen sto og falt på at skipene kom fram."
+                },
+                { "si": "Dette kaller vi en forsyningslinje: veien som mat, våpen og utstyr går fra hjemlandet og fram til soldatene." }
+            ]
+        },
+        {
+            "id": "tordenskiold",
+            "kapittel": "Tordenskiold",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "TORDENSKIOLD",
+                    "undertittel": "Peter Jansen Wessel, født i Trondheim i 1690",
+                    "bilde": "/images/dansketiden/store-nordiske-krig-03.webp",
+                    "tall": [{ "verdi": 25, "etikett": "år gammel da han fikk navnet", "fraBeat": 2, "omtrent": false }],
+                    "sporsmal": { "tekst": "Tordenskiold betyr omtrent «tordenskjold»", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Mannen som stoppet planen, het egentlig Peter Jansen Wessel. Han ble født i Trondheim i 1690." },
+                { "si": "Han gikk inn i marinen, altså krigsflåten, som ung, og ble kjent for å være modig og dristig." },
+                { "si": "I 1715, bare 25 år gammel, fikk han et adelsnavn: Tordenskiold." },
+                { "si": "Navnet betyr omtrent «tordenskjold». I dag står det statuer av ham både i Norge og Danmark." }
+            ]
+        },
+        {
+            "id": "slaget",
+            "lyd": "hav",
+            "kapittel": "Slaget i Dynekilen",
+            "visual": { "type": "NordiskKrigFjord", "props": { "modus": "slaget" } },
+            "replikker": [
+                {
+                    "si": "Den 8. juli 1716 fant Tordenskiold den svenske transportflåten i Dynekilen, en smal fjord i Bohuslän.",
+                    "uttale": "Den åttende juli 1716 fant Tordenskiold den svenske transportflåten i Dynekilen, en smal fjord i Bohuslän."
+                },
+                { "si": "Han hadde sju skip. Svenskene hadde 29." },
+                { "si": "Men mange av de svenske skipene var lasteskip, ikke krigsskip." },
+                { "si": "Likevel angrep Tordenskiold, inne i den trange fjorden." },
+                { "si": "Kampen varte i rundt fem timer." }
+            ]
+        },
+        {
+            "id": "fangsten",
+            "visual": { "type": "NordiskKrigFjord", "props": { "modus": "etter" } },
+            "replikker": [
+                { "si": "Etterpå hadde Tordenskiold tatt krigsskipet Stenbocken, fem galeier og fem lasteskip fulle av krigsutstyr." },
+                { "si": "En galei er et lavt krigsskip som kan ros med årer når vinden er dårlig." },
+                { "si": "Tre andre svenske skip sank eller brant." },
+                { "si": "På dansk-norsk side døde 19 mann, og 57 ble såret." }
+            ]
+        },
+        {
+            "id": "retretten",
+            "lyd": "stille",
+            "kapittel": "Seier uten landslag",
+            "visual": { "type": "NordiskKrigForsyning", "props": { "modus": "brutt" } },
+            "replikker": [
+                {
+                    "si": "Karl XII hadde fortsatt tusenvis av soldater i Norge.",
+                    "uttale": "Karl den tolvte hadde fortsatt tusenvis av soldater i Norge."
+                },
+                { "si": "Ingen hadde slått hæren hans i et stort slag på land." },
+                { "si": "Likevel ga han dagen etter ordre om å trekke hele hæren tilbake over Svinesund." },
+                { "si": "Uten kanonene og forsyningene fra sjøen hadde felttoget ingen mening." },
+                { "si": "Tordenskiold hadde vunnet over en hel hær uten å møte den." }
+            ]
+        },
+        {
+            "id": "nytt-forsok",
+            "kapittel": "1718: Et nytt forsøk",
+            "visual": { "type": "NordiskKrigKart", "props": { "modus": "1718" } },
+            "replikker": [
+                {
+                    "si": "Karl XII ga ikke opp. I 1718 kom han tilbake med en enda større styrke, rundt 40 000 mann til sammen.",
+                    "uttale": "Karl den tolvte ga ikke opp. I 1718 kom han tilbake med en enda større styrke, rundt 40 000 mann til sammen."
+                },
+                { "si": "Én hær gikk mot Fredriksten festning i Halden." },
+                { "si": "En annen hær, under general Carl Gustaf Armfeldt, gikk inn i Trøndelag. Den hadde rundt 10 000 soldater, mange av dem fra Finland." },
+                { "si": "De marsjerte inn i Norge i august 1718 og nådde fram til Trondheim i midten av november." },
+                { "si": "Men byen var godt forsvart, og hæren manglet mat. Armfeldt ga opp angrepet." }
+            ]
+        },
+        {
+            "id": "fredriksten",
+            "lyd": "vind",
+            "kapittel": "Fredriksten",
+            "visual": { "type": "NordiskKrigFredriksten" },
+            "replikker": [
+                {
+                    "si": "Den 11. desember 1718 var Karl XII ved Fredriksten. Svenskene lå rundt festningen for å tvinge den til å gi seg.",
+                    "uttale": "Den ellevte desember 1718 var Karl den tolvte ved Fredriksten. Svenskene lå rundt festningen for å tvinge den til å gi seg."
+                },
+                { "si": "Der ble han truffet av en kule og døde." },
+                {
+                    "si": "Etter den gamle kalenderen som ble brukt da, var datoen 30. november.",
+                    "uttale": "Etter den gamle kalenderen som ble brukt da, var datoen trettiende november."
+                },
+                { "si": "Hvem som skjøt, har folk kranglet om i over 300 år. Kom kula fra festningen, eller fra en av hans egne menn?" },
+                { "si": "Mange har ment at han ble myrdet. Men nyere forskning, som har sett på terrenget og hvordan kula må ha gått, avviser ideen om mord." }
+            ]
+        },
+        {
+            "id": "fjellet",
+            "kapittel": "Dødsmarsjen",
+            "visual": { "type": "NordiskKrigKart", "props": { "modus": "fjellet" } },
+            "replikker": [
+                { "si": "Da Armfeldt fikk vite at kongen var død, bestemte han seg for å gå hjem." },
+                { "si": "Han tok den korteste veien, over fjellet, midt på vinteren." },
+                { "si": "Soldatene hadde lite mat og dårlige klær, og det var bitende kaldt." }
+            ]
+        },
+        {
+            "id": "dodsmarsjen",
+            "lyd": "vind",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "prikk",
+                    "steg": [
+                        { "fraBeat": 0, "total": 1000, "farget": 0, "restFarge": "#94a3b8", "tittel": "Armfeldts hær: ca. 10 000 soldater", "restEtikett": "soldater", "visTall": false },
+                        { "fraBeat": 1, "total": 1000, "farget": 427, "farge": "#1e293b", "restFarge": "#cbd5e1", "tittel": "4273 døde", "fargeEtikett": "døde", "restEtikett": "overlevde", "visTall": false },
+                        { "fraBeat": 2, "total": 427, "farget": 250, "farge": "#60a5fa", "restFarge": "#1e293b", "tittel": "Av de døde: rundt 2500 frøs i hjel på fjellet", "fargeEtikett": "frøs i hjel", "restEtikett": "andre som døde", "visTall": false },
+                        { "fraBeat": 3, "total": 1000, "farget": 250, "farge": "#60a5fa", "restFarge": "#cbd5e1", "tittel": "Dødsmarsjen: rundt 2500 frøs i hjel", "fargeEtikett": "frøs i hjel på fjellet", "restEtikett": "resten av hæren", "visTall": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Armfeldt gikk inn i Norge med rundt 10 000 soldater." },
+                { "si": "4273 av de 10 000 soldatene døde." },
+                { "si": "Rundt 2500 av dem frøs i hjel på fjellet." },
+                { "si": "Dette kaller vi i dag karolinernes dødsmarsj. Karolinerne var navnet på soldatene til Karl XII.", "uttale": "Dette kaller vi i dag karolinernes dødsmarsj. Karolinerne var navnet på soldatene til Karl den tolvte." }
+            ]
+        },
+        {
+            "id": "folket",
+            "lyd": "stille",
+            "kapittel": "Folket betalte",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hva kostet krigen for folk i Norge?",
+                    "punkter": [
+                        { "ikon": "haer", "tittel": "Soldater fra gårdene", "tekst": "ifølge Ola Teige: ca. 20 prosent av mennene i Bergen stift født 1681-1700", "fraBeat": 0 },
+                        { "ikon": "hus", "tittel": "Gårder uten arbeidsfolk", "tekst": "enker og gamle uten hjelp", "fraBeat": 1 },
+                        { "ikon": "penger", "tittel": "Ekstraskatter", "tekst": "per hode, og på parykker, hester og tjenestefolk", "fraBeat": 2 },
+                        { "ikon": "hest", "tittel": "Folk nær grensa", "tekst": "mat, hester, soldater i huset, krav fra svenskene", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det var vanlige folk som betalte mest. Se på mennene i Bergen stift, på Vestlandet, som var født mellom 1681 og 1700. Historikeren Ola Teige har regnet ut at rundt 20 prosent av dem ble tatt ut som soldater." },
+                { "si": "Det betydde gårder uten arbeidsfolk, og enker og gamle uten hjelp." },
+                { "si": "Samtidig kom store ekstraskatter fra kongen i København: en skatt per hode, og skatt på parykker, hester og tjenestefolk." },
+                { "si": "Folk nær grensa fikk det tyngst. De måtte skaffe mat og hester og ha soldater boende hos seg. Den som nektet svenskene mat, kunne få gården brent, men oftest tok de bare mat, fôr og penger." }
+            ]
+        },
+        {
+            "id": "slutten",
+            "kapittel": "Slutten på en stormakt",
+            "visual": { "type": "NordiskKrigTidslinje", "props": { "modus": "slutt" } },
+            "replikker": [
+                {
+                    "si": "Etter at Karl XII døde, ville ingen i Sverige fortsette krigen mot Norge.",
+                    "uttale": "Etter at Karl den tolvte døde, ville ingen i Sverige fortsette krigen mot Norge."
+                },
+                { "si": "Danmark-Norge og Sverige sluttet fred i Frederiksborg i 1720, og året etter var hele krigen over." },
+                { "si": "Sverige var ikke lenger en stormakt, et land med makt langt utenfor egne grenser. Russland ble den nye stormakten i nord." },
+                { "si": "For Norge var dette den lengste krigen landet noen gang har vært med i, og den som tok flest liv." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Kanskje den dyktigste hærføreren i Norden.", "fraBeat": 0 },
+                        { "tekst": "Men han tapte i Norge når forsyningene sviktet.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Skipene i Dynekilen.", "fraBeat": 1 },
+                        { "tekst": "Maten og veien hjem i Trøndelag.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "En hær i et fremmed land er ikke sterkere", "fraBeat": 2 },
+                        { "tekst": "enn veien som forsyner den.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                {
+                    "si": "Karl XII var kanskje den dyktigste hærføreren i Norden. Men han tapte i Norge hver gang forsyningene sviktet.",
+                    "uttale": "Karl den tolvte var kanskje den dyktigste hærføreren i Norden. Men han tapte i Norge hver gang forsyningene sviktet."
+                },
+                { "si": "Da skipene ble tatt i Dynekilen. Og da hæren i Trøndelag manglet mat og vei hjem." },
+                { "si": "En hær i et fremmed land er ikke sterkere enn veien som forsyner den." }
+            ]
+        }
+    ]
+}
