@@ -5,7 +5,7 @@
   "year": "1890-1970",
   "category": "Litteraturhistorie",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/litteraturhistorie/modernismen-hero.webp",
   "ingress": "Rim, fast takt og vakre bilder av fjorden. Slik skulle et dikt være. Så kom en gruppe forfattere som brøt alle reglene, og mange mente det var rent tull.",
   "details": [
     "Modernismen er perioden ca. 1890-1970, og en måte å skrive på som bryter med faste regler",
@@ -23,7 +23,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/modernismen-01.webp",
       "alt": "Travel bygate med trikk og folk rundt 1900",
       "caption": "Byene vokste raskt rundt 1900. Mange forfattere følte at de gamle diktreglene ikke passet til det nye livet."
     },
@@ -130,7 +130,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/modernismen-02.webp",
       "alt": "Radiostudio på 1950-tallet med to menn ved mikrofon",
       "caption": "I 1955 møttes de to sidene i en radiodebatt på NRK."
     },
@@ -172,7 +172,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/modernismen-03.webp",
       "alt": "Ung person leser diktbok på en benk i byen",
       "caption": "Modernistene ga oss friheten til å skrive dikt uten rim. Den friheten bruker poeter fortsatt i dag."
     },
