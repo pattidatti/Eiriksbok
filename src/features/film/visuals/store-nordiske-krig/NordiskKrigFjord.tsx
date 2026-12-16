@@ -80,7 +80,7 @@ function malFor(modus: Modus, beat: number, i: number): Mal {
     }
     const [x, z] = svenskPlass(i);
     if (modus === 'etter' && beat >= 2 && s.utfall === 'senket') {
-        return { x, y: -1.3, z, krenging: 0.28 };
+        return { x, y: -0.55, z, krenging: 0.5 };
     }
     return { x, y: 0, z, krenging: 0 };
 }
@@ -114,7 +114,8 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
             case 2:
                 return { pos: v(-14, 46, 24), se: v(-22, 0, 0) };
             case 3:
-                return { pos: v(40, 9, 3), se: v(-4, 1, 0) };
+                // Fra siden og litt over, så krutrøyken ikke står mellom kameraet og skipene.
+                return { pos: v(16, 20, 30), se: v(-6, 0, 0) };
             default:
                 return { pos: v(12, 26, 36), se: v(-10, 0, 0) };
         }
@@ -123,9 +124,11 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
         case 0:
             return { pos: v(6, 24, 28), se: v(-16, 0, 0) };
         case 1:
-            return { pos: v(-8.5, 5, -12.5), se: v(-12.9, 0.5, -3.8) };
+            // Over vannet i fjorden, med galeiene i den ytre raden.
+            return { pos: v(-3, 10, 7), se: v(-17, 0.4, -3.8) };
         case 2:
-            return { pos: v(-10, 8, 14), se: v(-18, 0, 0) };
+            // Halvtotalt over de tre som sank eller brant.
+            return { pos: v(-6, 13, 13), se: v(-19, 0, 0) };
         default:
             return { pos: v(30, 16, 28), se: v(-8, 0, 0) };
     }
@@ -319,14 +322,17 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
             }
         }
 
-        // Ringer rundt lasteskipene (slaget, beat 2).
-        const visRinger = modus === 'slaget' && beat === 2;
-        LASTE.forEach((i, k) => {
+        // Ringer rundt lasteskipene (slaget, beat 2), og rundt de fem galeiene som ble tatt (etter, beat 1).
+        // Det er færre galeier enn ringer: de ringene som ikke brukes, krympes bort.
+        const visRinger = (modus === 'slaget' && beat === 2) || (modus === 'etter' && beat === 1);
+        const ringSkip = modus === 'etter' ? GALEI.slice(0, 5) : LASTE;
+        LASTE.forEach((_, k) => {
             if (!ringer.current) return;
-            const c = naa.current[i];
+            const i = ringSkip[k];
+            const c = naa.current[i ?? 0];
             o.position.set(c.x, 0.06, c.z);
             o.rotation.set(-Math.PI / 2, 0, 0);
-            const sk = visRinger ? Math.min(1, t * 2) : 0.0001;
+            const sk = visRinger && i !== undefined ? Math.min(1, t * 2) : 0.0001;
             o.scale.set(sk, sk, sk);
             o.updateMatrix();
             ringer.current.setMatrixAt(k, o.matrix);
@@ -339,7 +345,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                 if (!ild.current) return;
                 const c = naa.current[i];
                 const flakk = 0.8 + Math.sin(totalTid.current * 9 + f * 2 + k) * 0.2;
-                o.position.set(c.x - 1 + f, Math.max(0.2, c.y + 1.1), c.z + (f - 1) * 0.2);
+                o.position.set(c.x - 1 + f, c.y + 1.3, c.z + (f - 1) * 0.2);
                 o.rotation.set(0, 0, 0);
                 const sk = visIld ? flakk : 0.0001;
                 o.scale.set(sk, sk * 1.6, sk);
@@ -358,7 +364,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                 const fase = ((totalTid.current * 0.35 + j * 0.37 + k * 0.5) % 1 + 1) % 1;
                 o.position.set(c.x - 2 + fase * 1.5, 1.0 + fase * 1.4, c.z + (k === 0 ? 1.6 : -1.6) * (1 + fase));
                 o.rotation.set(0, 0, 0);
-                const sk = visRoyk ? 0.6 + fase * 1.2 : 0.0001;
+                const sk = visRoyk ? 0.4 + fase * 0.8 : 0.0001;
                 o.scale.set(sk, sk, sk);
                 o.updateMatrix();
                 royk.current.setMatrixAt(j * 2 + k, o.matrix);
@@ -519,7 +525,10 @@ export function NordiskKrigFjord({ beat, playing, props }: VisualProps<{ modus: 
                     />
                 )}
                 {modus === 'etter' && beat === 1 && (
-                    <Kort key="galei" linjer={['Galei:', 'lavt krigsskip', 'kan ros med årer', 'når vinden er dårlig']} farge="#334155" />
+                    <Kort key="galei" linjer={['Gul ring: galei', 'lavt krigsskip', 'kan ros med årer', 'når vinden er dårlig']} farge="#334155" />
+                )}
+                {modus === 'etter' && beat === 2 && (
+                    <Kort key="senket" linjer={['3 skip', 'sank eller brant']} farge="#ea580c" />
                 )}
                 {modus === 'etter' && beat === 3 && (
                     <motion.div
@@ -546,7 +555,7 @@ export function NordiskKrigFjord({ beat, playing, props }: VisualProps<{ modus: 
                         [21, 64.5],
                     ]}
                     etikett={modus === 'morgen' ? 'Dynekilen og Svinesund' : 'Dynekilen'}
-                    plassering="nede-venstre"
+                    plassering={modus === 'morgen' ? 'nede-hoyre' : 'nede-venstre'}
                 />
             )}
         </div>
