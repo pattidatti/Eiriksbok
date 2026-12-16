@@ -1,0 +1,213 @@
+{
+    "id": "modernismen",
+    "tittel": "Modernismen: Da diktene brøt reglene",
+    "kilde": "/norsk/litteraturhistorie/modernismen",
+    "bilde": "/images/placeholder.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-16", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "digte",
+            "lyd": "regn",
+            "kapittel": "Året 1893",
+            "visual": { "type": "ModernismenDikt", "props": { "modus": "digte" } },
+            "replikker": [
+                { "si": "Tenk deg at det er 1893. Du sitter ved vinduet og åpner en helt ny diktsamling." },
+                { "si": "Du venter rim, fast takt og vakre bilder av fjell og fjord. Slik skulle et dikt være." },
+                { "si": "I stedet får du korte, ujevne linjer. De handler om en by, om regn og om en ung mann som ikke helt vet hvor han hører hjemme." },
+                { "si": "Avisa Aftenposten var ikke imponert. Den skrev at større tull aldri var blitt gitt ut i landet." },
+                { "si": "Boka het Digte, og den var skrevet av Sigbjørn Obstfelder." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "MODERNISMEN",
+                    "undertittel": "Da diktene brøt reglene, ca. 1890 til 1970",
+                    "sporsmal": { "tekst": "Kunst eller tull?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Boka var et av de første tegnene på noe nytt i norsk litteratur: modernismen." },
+                { "si": "Modernismen er en periode i litteraturen, fra omtrent 1890 til 1970." },
+                { "si": "Men ordet brukes også om en måte å skrive på. En modernistisk tekst bryter reglene leserne var vant til." },
+                { "si": "Hvorfor gjorde forfatterne det? Og var det kunst, eller bare tull?" }
+            ]
+        },
+        {
+            "id": "fart",
+            "kapittel": "En verden i fart",
+            "visual": { "type": "ModernismenBy", "props": { "modus": "by" } },
+            "replikker": [
+                { "si": "Se for deg verden rundt år 1900. Folk flytter fra gårdene og inn til byene." },
+                { "si": "Tog, fabrikker og elektrisk lys gjør hverdagen raskere og mer bråkete. Etter hvert kommer biler og fly også." },
+                { "si": "Mange bor tett sammen med tusenvis av mennesker de ikke kjenner." },
+                { "si": "Så kommer første verdenskrig, som ryster hele Europa." },
+                { "si": "I 1931 skrev litteraturforskeren Haakon Bugge Mahrt at tiden var preget av uophørlige forandringer. Det betyr forandringer som aldri stopper." },
+                { "si": "Modernistene mente at en slik verden ikke kunne beskrives med de gamle formene. Hvis livet føles oppstykket og rotete, hvorfor skulle diktet være pent og ryddig?" }
+            ]
+        },
+        {
+            "id": "innsiden",
+            "lyd": "stille",
+            "visual": { "type": "ModernismenHode", "props": { "modus": "innsiden" } },
+            "replikker": [
+                { "si": "Modernistene reagerte mot to retninger som kom før dem." },
+                { "si": "Romantikken syntes de var for søtladen og innadvendt. Søtladen betyr altfor søt, og innadvendt betyr mest opptatt av egne følelser." },
+                { "si": "Realismen syntes de bare så på overflaten av folk og samfunn." },
+                { "si": "Modernistene ville heller vise hvordan det kjennes å være et menneske inni hodet sitt, med tanker som hopper fra det ene til det andre." }
+            ]
+        },
+        {
+            "id": "kjennetegn",
+            "kapittel": "Kjennetegn",
+            "visual": { "type": "ModernismenHode", "props": { "modus": "kjennetegn" } },
+            "replikker": [
+                { "si": "Store norske leksikon peker på flere trekk som går igjen i modernistiske tekster." },
+                { "si": "Handlingen er brutt opp. Historien hopper i tid og følger ikke en rett linje fra start til slutt." },
+                { "si": "Personene vises bit for bit. Du får ikke en hel beskrivelse, men glimt av tanker og følelser." },
+                { "si": "Språket ligner vanlig hverdagsprat, men bildene kan være vanskelige å forstå med en gang." },
+                { "si": "Og temaene er ofte byen, maskinene og følelsen av å være ensom og fremmed i mengden." }
+            ]
+        },
+        {
+            "id": "fri-vers",
+            "visual": { "type": "ModernismenDikt", "props": { "modus": "friVers" } },
+            "replikker": [
+                { "si": "Mange modernistiske dikt har verken rim eller fast rytme. Det kalles fri vers." },
+                { "si": "Se på et gammelt dikt. Der er det takten og rimet som bestemmer hvor hver linje slutter." },
+                { "si": "I fri vers bestemmer poeten selv hvor linja skal slutte." },
+                { "si": "Linja slutter der poeten vil at du skal ta en pause." }
+            ]
+        },
+        {
+            "id": "europa",
+            "kapittel": "Europa går foran",
+            "visual": { "type": "ModernismenKart", "props": { "modus": "europa" } },
+            "replikker": [
+                { "si": "Modernismen startet ikke i Norge. De mest kjente modernistiske verkene kom ut i Europa i 1920-årene." },
+                { "si": "I 1922 ga James Joyce ut romanen Ulysses. Samme år kom diktet The Waste Land av poeten Eliot." },
+                { "si": "Virginia Woolf skrev Mrs. Dalloway i 1925, og Franz Kafka skrev Prosessen.", "uttale": "Virginia Woolf skrev Missis Dalloway i 1925, og Frans Kafka skrev Prosessen." },
+                { "si": "Disse forfatterne kalles høymodernismen. Det er den mest typiske modernismen, fra omtrent 1915 til 1930." },
+                { "si": "Bøkene forklarer ikke alt. Du må selv jobbe for å finne meningen. Mange syntes det var irriterende, andre syntes det var spennende." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "De første norske sporene",
+            "visual": { "type": "ModernismenKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "Men i Norge kom de første modernistiske trekkene allerede på 1890-tallet." },
+                { "si": "Knut Hamsuns roman Sult og diktene til Sigbjørn Obstfelder og Kristofer Uppdal regnes som tidlige spor." },
+                { "si": "Denne tida kaller vi også nyromantikken. De to retningene i litteraturen henger tett sammen." }
+            ]
+        },
+        {
+            "id": "obstfelder",
+            "visual": { "type": "ModernismenHode", "props": { "modus": "munch" } },
+            "replikker": [
+                { "si": "Obstfelder levde fra 1866 til 1900. I Digte finner vi dikt som Jeg ser, Regn og Byen." },
+                { "si": "Han skrev på fri vers, ofte i jeg-form, der diktet snakker som jeg. Diktene handler om hva som skjer inni et menneske." },
+                { "si": "Diktene hans blir ofte sett som litteraturens svar på maleriene til Edvard Munch." },
+                { "si": "Maleriene er ekspresjonistiske. Det betyr at kunstneren viser følelser og indre uro, mer enn hvordan ting ser ut utenpå." }
+            ]
+        },
+        {
+            "id": "jord-og-jern",
+            "lyd": "vind",
+            "kapittel": "Rolf Jacobsen",
+            "visual": { "type": "ModernismenBy", "props": { "modus": "jordOgJern" } },
+            "replikker": [
+                { "si": "I 1933 kom Rolf Jacobsen med sin første diktsamling, Jord og jern." },
+                { "si": "Han var den første som tok teknologien inn i norsk lyrikk. Lyrikk betyr dikt." },
+                { "si": "Boka har to deler. Den første handler om landskap, den andre om industri og maskiner." },
+                { "si": "Jacobsen sa selv at han ville sammenligne naturen og teknikken. Han var mest opptatt av hva de hadde felles." }
+            ]
+        },
+        {
+            "id": "gravemaskiner",
+            "visual": { "type": "ModernismenBy", "props": { "modus": "gravemaskin" } },
+            "replikker": [
+                { "si": "Jacobsen skrev enkelt, nesten som om han snakket til deg." },
+                { "si": "Men han ga maskinene ansikt og munn, som om de var levende vesener." },
+                { "si": "I diktet Landskap med gravemaskiner fra 1954 er den første linja: De spiser av skogene mine." },
+                { "si": "Her er gravemaskinene blitt sultne dyr som eter seg inn i naturen." },
+                { "si": "Hans siste store samling, Nattåpent fra 1985, ble den mest solgte diktboka i Norge etter krigen." }
+            ]
+        },
+        {
+            "id": "etter-krigen",
+            "lyd": "stille",
+            "kapittel": "Etter krigen",
+            "visual": { "type": "ModernismenKart", "props": { "modus": "brekke" } },
+            "replikker": [
+                { "si": "Etter andre verdenskrig ble modernismen for alvor tydelig i Norge." },
+                { "si": "Johan Borgen og Tarjei Vesaas skrev romaner som var klart modernistiske. Poeter som Claes Gill, Paal Brekke og Gunvor Hofmo fornyet diktene." },
+                { "si": "Paal Brekke ga ut diktsamlingen Skyggefektning i 1949." },
+                { "si": "Samme år oversatte han Eliots The Waste Land til norsk, med tittelen Det golde landet." },
+                { "si": "På 1950-tallet var Brekke den ledende norske modernisten." }
+            ]
+        },
+        {
+            "id": "tungetale",
+            "lyd": "rom",
+            "kapittel": "Tungetale eller kunst?",
+            "visual": { "type": "ModernismenDebatt", "props": { "modus": "debatt" } },
+            "replikker": [
+                { "si": "Ikke alle likte de nye diktene. I 1953 reiste poeten Arnulf Øverland rundt med foredraget Tungetale fra parnasset." },
+                { "si": "Tungetale er når noen snakker lyder ingen forstår. Øverland mente at mye modernistisk kunst var nettopp det: meningsløst snakk." },
+                { "si": "Høsten 1954 skrev André Bjerke i VG om Erling Christies første bok. Han skrev: Billedbruken er det rene kaos." },
+                { "si": "Paal Brekke svarte og forsvarte Christie. Han mente diktene viste sammenhenger som et vanlig, praktisk blikk ikke får øye på." },
+                { "si": "I januar 1955 møttes Øverland og Claes Gill i en radiodebatt på NRK. Den het: Modernismen, tungetale eller kunst?" }
+            ]
+        },
+        {
+            "id": "gill",
+            "visual": { "type": "ModernismenDikt", "props": { "modus": "assosiasjon" } },
+            "replikker": [
+                { "si": "Gill forklarte at bildene i modernistiske dikt følger en assosiativ logikk." },
+                { "si": "Det betyr at ett bilde fører til det neste, slik tanker gjør." },
+                { "si": "Ikke slik et regnestykke gjør." },
+                { "si": "Ingen vant klart den gangen. Men senere har litteraturforskere vært kritiske til hvordan Øverland og Bjerke brukte sin store makt i debatten." }
+            ]
+        },
+        {
+            "id": "profil",
+            "lyd": "stille",
+            "kapittel": "Slutten på en epoke",
+            "visual": { "type": "ModernismenDebatt", "props": { "modus": "tid" } },
+            "replikker": [
+                { "si": "På 1960-tallet kom en ny gruppe unge forfattere. De ble kalt Profil-kretsen." },
+                { "si": "Poeter som Jan Erik Vold og Einar Økland, og Dag Solstad, som skrev romaner, fornyet modernismen enda en gang." },
+                { "si": "Etter 1970 var modernismen ikke lenger den store retningen i litteraturen." },
+                { "si": "I dag lever modernistiske, realistiske og romantiske måter å skrive på side om side." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Arven",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Et dikt uten rim.", "fraBeat": 0 },
+                        { "tekst": "En roman som hopper i tid.", "fraBeat": 0 },
+                        { "tekst": "Sporene etter modernistene.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "En ny og rask verden", "fraBeat": 1 },
+                        { "tekst": "trengte en ny måte å skrive på.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Noen kalte det tull.", "fraBeat": 2 },
+                        { "tekst": "Friheten bruker poeter fortsatt i dag.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Når du leser et dikt uten rim, eller en roman som hopper fram og tilbake i tid, ser du sporene etter modernistene." },
+                { "si": "De mente at en ny og rask verden trengte en ny måte å skrive på." },
+                { "si": "Noen kalte det tull. Men friheten til å skrive dikt uten rim, den bruker poeter fortsatt i dag." }
+            ]
+        }
+    ]
+}
