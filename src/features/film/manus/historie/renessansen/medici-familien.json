@@ -1,0 +1,216 @@
+{
+  "id": "medici-familien",
+  "tittel": "Medici-familien: Bankfolkene som kjøpte renessansen",
+  "kilde": "/historie/renessansen/medici-familien",
+  "bilde": "/images/renessansen/medici-familien-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-16", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "domkirken",
+      "lyd": "rom",
+      "kapittel": "Påskemessen",
+      "visual": { "type": "MediciFirenze", "props": { "modus": "domkirke" } },
+      "replikker": [
+        { "si": "Det er påske i 1478. Vi står i domkirken i Firenze, en by i Italia. Kirken er full av folk." },
+        { "si": "Inne i kirken står to unge brødre, Lorenzo og Giuliano. De hører til familien Medici." },
+        { "si": "Plutselig trekker flere menn fram kniver. Giuliano blir drept foran alteret." },
+        { "si": "Lorenzo blir såret, men han klarer å komme seg unna." },
+        { "si": "Bak planen står Pazzi, en familie som var rivaler av Medici. Og paven i Roma støtter dem." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "MEDICI",
+          "undertittel": "Bankfolkene som kjøpte renessansen",
+          "bilde": "/images/renessansen/medici-familien-hero.webp",
+          "sporsmal": { "tekst": "Hvorfor ville noen drepe dem midt i en kirke?", "fraBeat": 1 }
+        }
+      },
+      "replikker": [
+        { "si": "Medici-familien var ikke konger. Ingen av dem hadde en krone. De var bankfolk." },
+        { "si": "Så hvorfor ville noen drepe dem midt i en kirke? Svaret er at pengene deres ga dem mer makt enn noen andre i byen. Og de brukte pengene på kunst som forandret Europa." }
+      ]
+    },
+    {
+      "id": "italia",
+      "lyd": "stille",
+      "kapittel": "En by full av penger",
+      "visual": { "type": "MediciKart", "props": { "modus": "italia" } },
+      "replikker": [
+        { "si": "Tiden vi er i, kaller vi renessansen. Ordet betyr gjenfødelse." },
+        { "si": "Folk fikk ny interesse for kunst og kunnskap fra oldtidens Hellas og Roma." },
+        { "si": "Renessansen startet i Italia tidlig på 1400-tallet. Og det meste skjedde her, i Firenze." },
+        { "si": "Firenze var ikke et kongerike. Byen var en republikk, en stat der innbyggerne selv valgte hvem som skulle styre." }
+      ]
+    },
+    {
+      "id": "banken",
+      "visual": { "type": "MediciBanken", "props": { "modus": "veksling" } },
+      "replikker": [
+        { "si": "Men i praksis var det de rike handelsfamiliene som hadde mest å si. Mange tjente penger på tøy og silke, eller på å låne ut penger." },
+        { "si": "Giovanni de' Medici drev en stor bank. Der kunne folk låne penger." },
+        { "si": "Og de kunne bytte mynter fra én by eller ett land til mynter fra et annet." },
+        { "si": "Giovanni fikk mye støtte blant vanlige borgere. Da han døde i 1429, arvet sønnen Cosimo både banken og makten." }
+      ]
+    },
+    {
+      "id": "paven",
+      "kapittel": "Cosimo",
+      "visual": { "type": "MediciBanken", "props": { "modus": "paven" } },
+      "replikker": [
+        { "si": "Cosimo de' Medici gjorde banken enda større." },
+        { "si": "En av de viktigste kundene var selve kirken. Medici-banken passet på pengene til paven." },
+        { "si": "Det ga store inntekter. Cosimo ble regnet som den rikeste mannen i sin tid." }
+      ]
+    },
+    {
+      "id": "arrest",
+      "lyd": "vind",
+      "visual": { "type": "MediciFirenze", "props": { "modus": "byen" } },
+      "replikker": [
+        { "si": "Så mye penger skapte fiender. Andre rike familier syntes Cosimo var blitt for mektig." },
+        { "si": "De fikk ham arrestert. Cosimo satt fanget i rådhuset og kunne ha blitt henrettet." },
+        { "si": "Men han betalte bestikkelser, altså hemmelige penger til folk med makt. Han slapp unna med å bli kastet ut av byen." },
+        { "si": "I løpet av et år vant tilhengerne hans makten tilbake gjennom valget. Cosimo kunne vende hjem." }
+      ]
+    },
+    {
+      "id": "loddposen",
+      "lyd": "stille",
+      "visual": { "type": "MediciLoddposen" },
+      "replikker": [
+        { "si": "Fra 1434 var Cosimo den virkelige herren i Firenze. Likevel hadde han ingen offisiell tittel." },
+        { "si": "Byen beholdt sine gamle regler for valg. Hvordan gikk det an?" },
+        { "si": "I Firenze trakk man lodd om hvem som skulle få de viktigste vervene. Navnene lå i en pose." },
+        { "si": "Cosimo og vennene hans passet på at bare navn de kunne stole på, lå i posen." },
+        { "si": "Utenfra så alt ut som før. Men det var Medici som bestemte." }
+      ]
+    },
+    {
+      "id": "kunst",
+      "lyd": "vind",
+      "kapittel": "Penger blir kunst",
+      "visual": { "type": "MediciFirenze", "props": { "modus": "kunst" } },
+      "replikker": [
+        { "si": "Cosimo brukte en stor del av formuen sin på kunst, bygninger og bøker." },
+        { "si": "Han betalte kjente kunstnere, som arkitekten Brunelleschi og billedhuggeren Donatello." },
+        { "si": "Han samlet håndskrevne bøker. Samlingen ble starten på et berømt bibliotek i Firenze." },
+        { "si": "Og på landstedet sitt lot han filosofen Ficino lede en skole der de studerte den greske filosofen Platon." }
+      ]
+    },
+    {
+      "id": "aere",
+      "lyd": "stille",
+      "visual": { "type": "MediciBanken", "props": { "modus": "aere" } },
+      "replikker": [
+        { "si": "Hvorfor gjorde han det? Mye tyder på at Cosimo virkelig elsket kunst. Men gavene var også smart politikk." },
+        { "si": "En rik bankmann som bare samler penger, blir misunnet." },
+        { "si": "En som gir byen vakre kirker og kunst, blir beundret. Folk visste hvem som hadde betalt." },
+        { "si": "Pengene ble til ære, og æren ble til makt. En slik rik giver kaller vi en mesen." },
+        { "si": "Da Cosimo døde, ga Firenze ham tittelen Pater Patriae. Det betyr fedrelandets far." }
+      ]
+    },
+    {
+      "id": "napoli",
+      "kapittel": "Lorenzo den prektige",
+      "visual": { "type": "MediciKart", "props": { "modus": "napoli" } },
+      "replikker": [
+        { "si": "Cosimos sønnesønn Lorenzo ble leder for familien i 1469. Det var han som overlevde angrepet i domkirken." },
+        { "si": "Etter angrepet var paven en fiende av Firenze, og byen var i en farlig krise." },
+        { "si": "Da gjorde Lorenzo noe dristig. Han reiste helt alene til kong Ferdinand av Napoli." },
+        { "si": "Besøket løste krisen. Etter dette kunne ingen i byen utfordre makten til Medici." }
+      ]
+    },
+    {
+      "id": "kunstnerne",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Lorenzo, «den prektige»",
+          "punkter": [
+            { "ikon": "lampe", "tittel": "Skrev dikt selv", "tekst": "gavmild mot kunstnere og lærde", "fraBeat": 0 },
+            { "ikon": "stjerne", "tittel": "Sandro Botticelli", "tekst": "maler, fikk hjelp av Lorenzo", "fraBeat": 1 },
+            { "ikon": "stjerne", "tittel": "Leonardo da Vinci", "tekst": "ung, fikk hjelp av Lorenzo", "fraBeat": 2 },
+            { "ikon": "hus", "tittel": "Michelangelo", "tekst": "tenåring, bodde i Lorenzos hus", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Lorenzo fikk tilnavnet il Magnifico, den prektige. Han skrev dikt selv, og han var gavmild mot kunstnere." },
+        { "si": "Blant dem han hjalp, var maleren Sandro Botticelli." },
+        { "si": "Og en ung Leonardo da Vinci." },
+        { "si": "Han tok også en tenåring ved navn Michelangelo inn i sitt eget hus." }
+      ]
+    },
+    {
+      "id": "prisen",
+      "visual": { "type": "MediciBanken", "props": { "modus": "lorenzo" } },
+      "replikker": [
+        { "si": "Men det hadde en pris. Lorenzo brukte penger på kunst, fester og gaver til politiske venner." },
+        { "si": "Samtidig gikk banken dårligere og dårligere. Formuen forsvant i luksus og gaver." },
+        { "si": "Lorenzo døde i 1492. To år senere, i 1494, ble familien kastet ut av Firenze." }
+      ]
+    },
+    {
+      "id": "paver",
+      "kapittel": "Paver og hertuger",
+      "visual": { "type": "MediciTidslinje", "props": { "modus": "paver" } },
+      "replikker": [
+        { "si": "Men historien om Medici sluttet ikke der." },
+        { "si": "Lorenzo hadde sørget for at sønnen Giovanni ble kardinal, en av kirkens høyeste ledere. Da var han bare 14 år." },
+        { "si": "I 1513 ble Giovanni pave, med navnet Leo 10.", "uttale": "I femten-tretten ble Giovanni pave, med navnet Leo den tiende." },
+        { "si": "Familien kom tilbake til makten i Firenze. Alt i alt fikk kirken fire paver fra Medici-familien." }
+      ]
+    },
+    {
+      "id": "avlat",
+      "visual": { "type": "MediciTidslinje", "props": { "modus": "avlat" } },
+      "replikker": [
+        { "si": "Pave Leo var glad i kunst, som faren. Han støttet malere som Rafael og Michelangelo." },
+        { "si": "Kirken trengte penger til den nye Peterskirken i Roma. Derfor solgte den avlat." },
+        { "si": "Avlat var brev som skulle forkorte straffen for synder etter døden." },
+        { "si": "Nettopp dette fikk munken Martin Luther til å protestere i 1517. Slik ble en Medici-pave en av gnistene som startet reformasjonen." }
+      ]
+    },
+    {
+      "id": "uffizi",
+      "lyd": "vind",
+      "kapittel": "Arven",
+      "visual": { "type": "MediciFirenze", "props": { "modus": "uffizi" } },
+      "replikker": [
+        { "si": "På 1500-tallet ble familien storhertuger av Toscana, altså fyrster over et helt område i Italia." },
+        { "si": "De styrte Firenze fra 1434 til 1737. Bare to korte ganger var de kastet ut av byen." },
+        { "si": "I 1737 ga den siste av Medici-familien hele kunstsamlingen til staten i Toscana." },
+        { "si": "Samlingen ble grunnlaget for Uffizi, i dag et av verdens største kunstmuseer. Navnet kommer av det italienske ordet for kontor." },
+        { "si": "Her henger blant annet Botticellis berømte malerier Venus' fødsel og Våren." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "lyd": "stille",
+      "kapittel": "Hva kjøper pengene?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Medici kjøpte ikke bare skjønnhet.", "fraBeat": 0 },
+            { "tekst": "De kjøpte venner, respekt og makt. Uten krone.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "I dag gir selskaper penger til idrett og museer.", "fraBeat": 1 },
+            { "tekst": "Gavmildhet, eller også bedre rykte og mer innflytelse?", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Neste gang du ser en logo på en drakt:", "fraBeat": 2 },
+            { "tekst": "Hva kjøper egentlig pengene?", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Det er lett å tenke at Medici bare var snille kunstelskere. Men de kjøpte venner, respekt og makt, uten noen gang å sette på seg en krone." },
+        { "si": "I dag gir rike personer og store selskaper penger til idrettslag, museer og konserter. Det kan være gavmildhet. Men det kan også gi et bedre rykte og mer innflytelse." },
+        { "si": "Så når du ser en logo på en fotballdrakt, kan du spørre det samme som folk i Firenze kanskje gjorde: Hva kjøper egentlig pengene?" }
+      ]
+    }
+  ]
+}
