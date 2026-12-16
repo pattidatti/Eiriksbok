@@ -8,7 +8,7 @@
         { "tall": 427, "begrunnelse": "Prikkfeltet: 4273 døde av 10 000, med én prikk per ti soldater." },
         { "tall": 250, "begrunnelse": "Prikkfeltet: rundt 2500 frøs i hjel, med én prikk per ti soldater." }
     ],
-    "vurdering": { "dato": "2026-12-16", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-16", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 5, "sum": 22 },
     "scener": [
         {
             "id": "morgen",

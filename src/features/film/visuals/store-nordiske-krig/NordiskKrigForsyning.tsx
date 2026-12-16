@@ -212,7 +212,7 @@ export function NordiskKrigForsyning({ beat, props }: VisualProps<{ modus: Modus
                         <Kanon x={520} y={380} vinkel={18} />
                         <Kryss x={640} y={330} />
                         <text x={560} y={540} textAnchor="middle" fontSize={34} fontWeight={800} fill={ROD}>
-                            Tunge kanoner sitter fast
+                            Nesten umulig å dra
                         </text>
                     </Inn>
                 )}
@@ -305,7 +305,7 @@ export function NordiskKrigForsyning({ beat, props }: VisualProps<{ modus: Modus
                     <>
                         <Kryss x={620} y={810} r={30} />
                         <text x={620} y={760} textAnchor="middle" fontSize={34} fontWeight={800} fill={ROD}>
-                            Flåten tatt i Dynekilen
+                            Flåten tatt eller brent i Dynekilen
                         </text>
                     </>
                 )}
