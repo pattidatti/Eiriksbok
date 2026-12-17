@@ -1,0 +1,261 @@
+{
+  "id": "filmmusikk",
+  "title": "Filmmusikk: Musikken som forteller deg hva du skal føle",
+  "layout": "rich",
+  "year": "1895 - i dag",
+  "category": "Musikk og samfunn",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Selv stumfilmene ble vist med musikk, ofte spilt av en pianist i salen",
+    "Et ledemotiv er en kort melodi som hører til en person, et sted eller en følelse",
+    "Det samme filmklippet kan få helt ulik mening når du bytter musikk"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Tenk deg en scene i en film: En person går langs en gang og stopper foran en lukket dør. Det er alt som skjer. Spiller filmen en rask og lys melodi, venter du kanskje en overraskelsesfest bak døra. Hører du en dyp brumming og skurrende fioliner, holder du pusten. Bildet er det samme, men du ser for deg to helt ulike historier. Det er musikken som har bestemt hva du skal føle."
+    },
+    {
+      "type": "text",
+      "content": "Store norske leksikon forklarer filmmusikk enkelt: Det er musikk som følger med når en film blir vist (Nergaard, 2025). Den kan være skrevet spesielt for filmen, eller den kan være en sang som allerede fantes. I denne artikkelen skal du lære hvordan filmmusikken ble til, hvilke verktøy komponistene bruker, og hvorfor det er lurt å vite når musikken prøver å styre deg."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Pianist spiller til stumfilm i mørk kinosal",
+      "caption": "På stumfilmens tid satt det ofte en pianist eller et lite orkester i salen og spilte til bildene."
+    },
+    {
+      "type": "header",
+      "text": "Stumfilmen var aldri stum"
+    },
+    {
+      "type": "text",
+      "content": "De første filmene hadde ikke lyd på selve filmstrimmelen. Likevel var det nesten aldri stille i kinosalen. Da brødrene Lumière viste film for publikum i Paris i 1895, spilte en pianist til bildene (Nergaard, 2025). Senere kunne det være alt fra én pianist eller organist til et helt orkester, avhengig av hvor stor og rik kinoen var."
+    },
+    {
+      "type": "text",
+      "content": "Musikken hadde også en praktisk jobb. Filmframviseren surret og skramlet, og musikken druknet den irriterende lyden (Ridderstrøm, 2024). Rundt 1910 begynte filmselskapene å sende med lister over hvilke musikkstykker som passet til hver scene, slik at musikerne visste når de skulle spille noe spennende og når de skulle spille noe rolig (Nergaard, 2025)."
+    },
+    {
+      "type": "header",
+      "text": "Lydfilmen kommer"
+    },
+    {
+      "type": "text",
+      "content": "I 1927 kom filmen The Jazz Singer fra Warner Brothers. Den regnes som den første ekte lydfilmen, der publikum hørte skuespillerne snakke og synge (Nergaard, 2025). Rundt 1930 ble det vanlig å ta opp musikken på et eget lydspor og blande den inn i filmen etterpå (Nergaard, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Fra rundt 1930 til 1950 hadde de store filmstudioene i Hollywood faste regler for hvordan musikk skulle brukes. Musikken fylte omtrent 40 prosent av lydbildet i en film, og den fulgte ofte bildene tett (Nergaard, 2025). Komponisten Max Steiner blir regnet som den som la grunnlaget for denne stilen, særlig med musikken til King Kong fra 1933. I King Kong spilte musikken nesten uten pause og hjalp publikum å skifte mellom ømhet og villskap (Ridderstrøm, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Senere prøvde komponistene nye lyder. Science fiction-filmen Forbidden Planet fra 1956 var den første spillefilmen der all musikken var elektronisk (Nergaard, 2025). Komponisten Bernard Herrmann laget musikk til flere av Alfred Hitchcocks spenningsfilmer, blant annet Psycho."
+    },
+    {
+      "type": "header",
+      "text": "Hører personene i filmen musikken?"
+    },
+    {
+      "type": "text",
+      "content": "Filmforskere deler filmmusikk i to hovedtyper. Det første spørsmålet er enkelt: Kan personene i filmen høre musikken? Hvis svaret er ja, kalles det diegetisk musikk. Diegese betyr filmens egen verden. Et eksempel er når en person skrur på radioen, eller når et band spiller på en fest i filmen (Ridderstrøm, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Hvis det bare er du som tilskuer som hører musikken, kalles det ikke-diegetisk musikk. Helten i en actionfilm hører ikke trommene som dundrer mens hun løper. Den musikken er der bare for deg. Det er denne typen musikk som oftest skal forsterke det du føler (Nergaard, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Den ikke-diegetiske musikken kan igjen gjøre to ting. Den kan passe til bildet, for eksempel dramatisk musikk når noe dramatisk skjer. Eller den kan gå på tvers av bildet. Tenk deg en voldsom slåsskamp med rolig og vakker musikk under. Da skurrer det, og du begynner å tenke over det du ser (Ridderstrøm, 2024). Les mer om hvordan styrke og tempo former uttrykket i artikkelen om [dynamikk og uttrykk](/musikk/komposisjon/dynamikk-og-uttrykk)."
+    },
+    {
+      "type": "component",
+      "name": "Lydsporbytteren",
+      "props": {
+        "title": "Lydsporbytteren: Samme bilde, fire historier"
+      }
+    },
+    {
+      "type": "header",
+      "text": "Ledemotivet: En melodi som er et navneskilt"
+    },
+    {
+      "type": "text",
+      "content": "Et av de viktigste verktøyene i filmmusikken er ledemotivet. Et ledemotiv er en kort melodi eller lyd som hører til en bestemt person, et sted eller en følelse. Hver gang personen dukker opp, kommer melodien tilbake. Ledemotivet kan også endre seg litt underveis, for eksempel bli langsommere eller mørkere, men du kjenner det likevel igjen (Ridderstrøm, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Ideen er eldre enn filmen. Den tyske komponisten Richard Wagner lot bestemte melodier følge bestemte personer i operaene sine. Filmkomponistene lånte grepet. Har filmen først koblet en melodi til en morder, holder det senere å spille melodien. Da skjønner du at morderen er i nærheten, selv om du ikke ser ham (Ridderstrøm, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Du kjenner sikkert noen ledemotiver allerede. I Star Wars hører Darth Vader sammen med den tunge marsjmusikken The Imperial March. I haifilmen Jaws fra 1975, som heter Haisommer på norsk, varsler musikken at haien er på vei (Ridderstrøm, 2024). Ofte er det falsk alarm. Musikken lover et angrep som bare av og til kommer, og derfor sitter publikum på nåler hele filmen. Vil du vite mer om hvorfor korte melodier setter seg fast, kan du lese om [melodi og hook](/musikk/komposisjon/melodi-og-hook)."
+    },
+    {
+      "type": "header",
+      "text": "Triksene i verktøykassa"
+    },
+    {
+      "type": "text",
+      "content": "Filmkomponister har mange flere knep. Ridderstrøm (2024) beskriver blant annet disse:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Musikk som følger hver bevegelse. Disney brukte dette i de tidlige Mikke Mus-filmene på 1930-tallet, og det kalles derfor mickey mousing.",
+        "Plukking på strengene til fioliner og celloer, som ofte brukes for å lage en skummel stemning i skrekkfilmer.",
+        "En skurrende akkord på et viktig øyeblikk. I Hitchcocks film Suspicion fra 1941 spiller orkesteret en slik akkord når en mann gir kona si et glass melk. Publikum tror melken er forgiftet, men det viser seg at mistanken er feil.",
+        "Stillhet. Når musikken plutselig forsvinner, må du konsentrere deg om bildet, og spenningen kan bli nesten ikke til å holde ut."
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Det siste eksempelet viser noe viktig: Musikk kan lure deg. Den kan få deg til å tro at noe farlig skal skje, og så skjer det ikke. Komponisten bruker forventningene dine som et verktøy. Mye av dette handler om valget mellom dur og moll, som du kan lese mer om i artikkelen om [tonearter og skalaer](/musikk/grunnleggende/tonearter-og-skalaer)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Komponist dirigerer orkester foran stort filmlerret",
+      "caption": "Med lydfilmen kunne orkestermusikk tas opp og legges inn i selve filmen."
+    },
+    {
+      "type": "header",
+      "text": "Forskerne testet: Samme mann, tre lydspor"
+    },
+    {
+      "type": "text",
+      "content": "Hvor mye betyr musikken egentlig for hvordan vi forstår en scene? Forskeren Alessandro Ansani ved Roma Tre-universitetet i Italia og kollegaene hans testet dette i 2020 (Young, 2020). 118 personer så et klipp på under to minutter. I klippet går en mann sakte bortover en gang, ser ut av noen høye vinduer og går ut av bildet. Det skjer ingenting dramatisk."
+    },
+    {
+      "type": "text",
+      "content": "Deltakerne hørte enten bare lyden fra rommet, et urolig orkesterstykke av Rakhmaninov, eller et rolig og litt trist jazzstykke på piano. De som hørte jazz, kjente mer medfølelse med mannen og trodde oftere at han tenkte på et godt minne. De som hørte orkesterstykket, trodde oftere at mannen planla noe (Young, 2020). Mannen, gangen og vinduene var helt like. Bare musikken var byttet ut."
+    },
+    {
+      "type": "header",
+      "text": "Når musikken styrer hvem du heier på"
+    },
+    {
+      "type": "text",
+      "content": "Musikkforskeren Kristina Klungnes ved Universitetet i Oslo mener at musikk og lyd i filmer og TV-serier kan få oss til å forsvare onde handlinger (Pileberg, 2026). Hun bruker en scene fra TV-serien The Last of Us som eksempel. Der skjer det noe voldelig på et sykehus, men musikken under er rolig cellomusikk som kan vekke tristhet og medfølelse. Resultatet kan bli at du føler med den som gjør noe galt."
+    },
+    {
+      "type": "text",
+      "content": "Klungnes peker også på at vi er vant til å koble elektronisk musikk til monstre og det ukjente, mens akustisk musikk, for eksempel cello, føles mer kjent og menneskelig (Pileberg, 2026). I Stranger Things brukes musikk fra 1980-tallet både for å vise hvilken tid serien foregår i, og for å gi håp midt i alt det skumle. Musikken gjør altså mye mer enn å pynte på bildet."
+    },
+    {
+      "type": "header",
+      "text": "Norsk filmmusikk"
+    },
+    {
+      "type": "text",
+      "content": "Norge har også sine filmkomponister. Egil Monn-Iversen regnes som en av de viktigste, og han laget blant annet musikken til filmen Olsenbanden fra 1969. I de senere tiårene har også pop- og jazzmusikere skrevet filmmusikk, blant dem Magne Furuholmen og John Erik Kaada (Nergaard, 2025). Skal du lage en egen film på skolen, kan du lese om [hvordan du lager en kortfilm](/norsk/skrivehjelp/hvordan-lage-kortfilm) og tenke over hvilken musikk som skal fortelle historien."
+    },
+    {
+      "type": "text",
+      "content": "Neste gang du ser en film eller en serie, kan du prøve et lite eksperiment: Legg merke til når musikken starter og stopper, og spør deg selv hva den vil at du skal føle. Det betyr ikke at du må slutte å kose deg. Forskeren Nanette Nielsen sier det slik: «Vi skal ikke analysere bort magien. La det virke.» (Pileberg, 2026). Men når du vet hvordan trikset fungerer, er det du som bestemmer."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ungdommer ser film på kino med popkorn",
+      "caption": "Musikken i en film virker ofte uten at vi legger merke til den."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Nergaard, K. (2025). *Filmmusikk*. Store norske leksikon. Hentet 17.12.2026 fra [snl.no/filmmusikk](https://snl.no/filmmusikk)",
+          "Pileberg, S. (2026). *Musikk på film og TV: – Det er en form for manipulasjon*. Universitetet i Oslo. Hentet 17.12.2026 fra [uio.no](https://www.uio.no/forskning/forskningsnytt/artikler/2026/musikk-pa-film-og-tv.html)",
+          "Ridderstrøm, H. (2024). *Filmmusikk og filmlyd*. Litteratur- og medieleksikon, OsloMet. Hentet 17.12.2026 fra [litteraturogmedieleksikon.no](https://www.litteraturogmedieleksikon.no/gallery/filmmusikk_og_lyd.pdf)",
+          "Young, E. (2020). *Film soundtracks shape our impressions of a character's personality and thoughts*. The British Psychological Society. Hentet 17.12.2026 fra [bps.org.uk](https://bps.org.uk/research-digest/film-soundtracks-shape-our-impressions-characters-personality-and-thoughts)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hvorfor var det nesten aldri stille i kinosalen på stumfilmens tid? Nevn to grunner.",
+          "Hvilken film regnes som den første ekte lydfilmen, og hvilket år kom den?",
+          "Forklar forskjellen på diegetisk og ikke-diegetisk musikk med dine egne ord.",
+          "Hva er et ledemotiv? Gi ett eksempel fra artikkelen."
+        ],
+        "reflekter": [
+          "I forskningen fra Italia endret folk mening om mannen i gangen bare fordi musikken ble byttet. Hvorfor tror du musikk påvirker oss så sterkt?",
+          "Musikken i Jaws varsler ofte et haiangrep som ikke kommer. Hvorfor kan falsk alarm gjøre en film mer spennende?",
+          "Kristina Klungnes mener musikk kan få oss til å forsvare onde handlinger. Er du enig? Begrunn svaret ditt.",
+          "Tenk på en film eller serie du har sett. Hvilken scene husker du best, og hva gjorde musikken i den scenen?"
+        ],
+        "gaaVidere": [
+          "Finn et kort filmklipp uten dialog. Se det to ganger med to ulike sanger under. Skriv ned hvordan opplevelsen endret seg.",
+          "Lag et ledemotiv: Velg en person du kjenner godt, og finn på en kort melodi på fire til seks toner som passer til personen. Forklar valgene dine.",
+          "Diskuter i gruppe: Bør filmskapere fortelle publikum når de bruker musikk for å styre følelsene deres?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv",
+        "questions": [
+          {
+            "question": "Hva skjedde da brødrene Lumière viste film i Paris i 1895?",
+            "options": [
+              "Filmen hadde innspilt tale",
+              "En pianist spilte til bildene",
+              "Publikum satt i helt stillhet",
+              "Et rockeband spilte live"
+            ],
+            "correctAnswer": "En pianist spilte til bildene"
+          },
+          {
+            "question": "Hva er diegetisk musikk?",
+            "options": [
+              "Musikk som bare tilskueren hører",
+              "Musikk som er helt elektronisk",
+              "Musikk som personene i filmen også kan høre",
+              "Musikk som spilles etter at filmen er slutt"
+            ],
+            "correctAnswer": "Musikk som personene i filmen også kan høre"
+          },
+          {
+            "question": "Hva er et ledemotiv?",
+            "options": [
+              "Den første scenen i en film",
+              "En kort melodi som hører til en person, et sted eller en følelse",
+              "En liste over musikk som sendes til kinoene",
+              "Navnet på komponisten i rulleteksten"
+            ],
+            "correctAnswer": "En kort melodi som hører til en person, et sted eller en følelse"
+          },
+          {
+            "question": "Hva fant forskerne ut da de viste samme klipp med ulik musikk?",
+            "options": [
+              "Musikken gjorde ingen forskjell",
+              "Folk husket bare musikken og ikke bildet",
+              "Folk fikk ulikt inntrykk av mannen avhengig av musikken",
+              "Alle likte jazzversjonen best"
+            ],
+            "correctAnswer": "Folk fikk ulikt inntrykk av mannen avhengig av musikken"
+          },
+          {
+            "question": "Hvilken norsk komponist laget musikken til filmen Olsenbanden fra 1969?",
+            "options": [
+              "Edvard Grieg",
+              "Egil Monn-Iversen",
+              "Magne Furuholmen",
+              "Max Steiner"
+            ],
+            "correctAnswer": "Egil Monn-Iversen"
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
