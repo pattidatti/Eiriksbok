@@ -61,13 +61,17 @@ const MISJON: LngLat[] = [
     [5.8, 61.2],
     [8.8, 61.6],
     [10.6, 63.0],
-    [12.8, 65.8],
+];
+/** Motstand: noen få røde merker, ikke et antall eller bestemte steder. */
+const MOTSTAND: LngLat[] = [
+    [9.6, 61.4],
+    [11.2, 63.0],
+    [14.4, 65.4],
 ];
 const STORMENN: LngLat[] = [
     [10.7, 59.9],
     [6.2, 60.9],
     [10.4, 63.4],
-    [13.3, 66.2],
 ];
 
 export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>) {
@@ -108,7 +112,7 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
     const fyll = (id: number) => {
         if (id === ID.norge) {
             if (modus === 'knut' && beat === 3) return '#d6d3d1';
-            if (modus === 'tryggvason' && beat >= 5) return '#fca5a5';
+            if (modus === 'tryggvason' && beat >= 5) return '#fcd34d';
             return '#fde7c7';
         }
         if (modus === 'handel' && beat >= 1 && KRISTNE.has(id)) return '#facc15';
@@ -162,7 +166,7 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
 
                 {modus === 'tryggvason' && (
                     <>
-                        <Etikett punkt={p([13.2, 61.2])} tekst="Norge" synlig={beat === 0 || beat === 2} />
+                        <Etikett punkt={p([13.2, 61.2])} tekst="Norge" synlig={beat === 0} />
                         {beat === 0 && (
                             <motion.path
                                 d={`M ${p([9.3, 63.6])[0] - 40} ${p([9.3, 63.6])[1]} l 0 -40 l 20 18 l 20 -30 l 20 30 l 20 -18 l 0 40 Z`}
@@ -188,7 +192,7 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                 </motion.g>
                             ))}
                         {beat === 2 && (
-                            <g transform="translate(70 300)">
+                            <g transform="translate(40 330)">
                                 {['dåp', 'faste', 'begravelse'].map((t, i) => (
                                     <motion.g
                                         key={t}
@@ -196,9 +200,9 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.5, delay: 0.3 + i * 0.6 }}
                                     >
-                                        <rect x={i * 190} y={0} width={170} height={150} rx={18} fill="#ffffff" stroke="#92400e" strokeWidth={4} />
-                                        <Ikon type={i} x={i * 190 + 85} y={58} />
-                                        <text x={i * 190 + 85} y={130} textAnchor="middle" fontSize={26} fontWeight={800} fill="#0f172a">
+                                        <rect x={i * 235} y={0} width={220} height={190} rx={20} fill="#ffffff" stroke="#92400e" strokeWidth={4} />
+                                        <Ikon type={i} x={i * 235 + 110} y={74} />
+                                        <text x={i * 235 + 110} y={166} textAnchor="middle" fontSize={34} fontWeight={800} fill="#0f172a">
                                             {t}
                                         </text>
                                     </motion.g>
@@ -223,20 +227,22 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                 transition={{ duration: 4, ease: 'easeInOut' }}
                             />
                         )}
-                        {beat >= 5 && (
-                            <motion.rect
-                                x={0}
-                                y={0}
-                                width={B}
-                                height={H}
-                                fill="none"
-                                stroke="#b91c1c"
-                                strokeWidth={18}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 0.7 }}
-                                transition={{ duration: 1.5, delay: 2.5 }}
-                            />
-                        )}
+                        {beat >= 5 &&
+                            MOTSTAND.map((m, i) => (
+                                <motion.circle
+                                    key={i}
+                                    cx={p(m)[0]}
+                                    cy={p(m)[1]}
+                                    r={16}
+                                    fill="#dc2626"
+                                    stroke="#fff"
+                                    strokeWidth={4}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.6, delay: 2 + i * 0.6 }}
+                                />
+                            ))}
+                        <Etikett punkt={p([17.2, 64.6])} tekst="motstand" farge="#b91c1c" anker="start" synlig={beat >= 5} />
                     </>
                 )}
 
@@ -252,12 +258,11 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                 strokeWidth={3}
                             />
                         )}
-                        {beat >= 1 &&
-                            beat <= 2 &&
+                        {beat === 1 &&
                             STORMENN.map((m, i) => (
                                 <Mynt key={i} fra={p(DANMARK)} til={p(m)} forsinkelse={i * 0.5} />
                             ))}
-                        {beat >= 1 && beat <= 2 && (
+                        {beat === 1 && (
                             <Etikett punkt={p([-3, 60.6])} tekst="engelske sølvmynter" farge="#475569" synlig />
                         )}
                         {beat === 2 && (
@@ -271,7 +276,7 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                         {beat === 3 && (
                             <g>
                                 <motion.path
-                                    d={`M ${p([11, 63.2])[0]} ${p([11, 63.2])[1]} Q ${p([17, 66])[0]} ${p([17, 66])[1]} ${p([24, 64])[0]} ${p([24, 64])[1]}`}
+                                    d={`M ${p([11, 63.2])[0]} ${p([11, 63.2])[1]} Q ${p([14, 65.4])[0]} ${p([14, 65.4])[1]} ${p([17.5, 64.6])[0]} ${p([17.5, 64.6])[1]}`}
                                     fill="none"
                                     stroke="#475569"
                                     strokeWidth={8}
@@ -280,9 +285,9 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                     animate={{ pathLength: 1 }}
                                     transition={{ duration: 1.6 }}
                                 />
-                                <Etikett punkt={p([19, 67.4])} tekst="jaget ut" farge="#475569" synlig />
+                                <Etikett punkt={p([18, 66.4])} tekst="jaget ut" farge="#475569" synlig />
                                 <motion.path
-                                    d={`M ${p([24, 62.6])[0]} ${p([24, 62.6])[1]} Q ${p([17, 61.8])[0]} ${p([17, 61.8])[1]} ${p([11.6, 63.4])[0]} ${p([11.6, 63.4])[1]}`}
+                                    d={`M ${p([17.5, 62.4])[0]} ${p([17.5, 62.4])[1]} Q ${p([14.5, 62])[0]} ${p([14.5, 62])[1]} ${p([11.6, 63.4])[0]} ${p([11.6, 63.4])[1]}`}
                                     fill="none"
                                     stroke="#991b1b"
                                     strokeWidth={8}
@@ -291,7 +296,7 @@ export function KristningenKart({ beat, props }: VisualProps<{ modus?: Modus }>)
                                     animate={{ pathLength: 1 }}
                                     transition={{ duration: 1.6, delay: 2.2 }}
                                 />
-                                <Etikett punkt={p([19.5, 61.2])} tekst="tilbake i 1030" farge="#991b1b" synlig />
+                                <Etikett punkt={p([18.5, 60.6])} tekst="tilbake i 1030" farge="#991b1b" synlig />
                             </g>
                         )}
                         {beat >= 4 && (

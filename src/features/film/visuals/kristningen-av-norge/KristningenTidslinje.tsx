@@ -152,7 +152,7 @@ function Merke({
                     x={x}
                     y={AKSE_Y - hoyde - 16}
                     textAnchor="middle"
-                    fontSize={28}
+                    fontSize={32}
                     fontWeight={700}
                     fill={GRA}
                     stroke="#f6f1e4"
@@ -215,8 +215,8 @@ function Myte({ beat }: { beat: number }) {
                 y={AKSE_Y + 110}
                 tekst="Skisse: båndet viser ikke nøyaktig start og slutt"
                 anker="end"
-                farge={GRA}
-                storrelse={24}
+                farge={MORK}
+                storrelse={32}
                 vekt={700}
                 synlig={beat >= 2}
             />
@@ -380,7 +380,7 @@ function Slutt({ beat }: { beat: number }) {
             <Tekst
                 x={hastings + 16}
                 y={660}
-                tekst="fransk ridderkultur"
+                tekst="fransk-preget ridderkultur"
                 anker="start"
                 farge={BLA}
                 storrelse={30}
@@ -398,7 +398,7 @@ function Trell({ beat }: { beat: number }) {
     const midt = (topp + bunn) / 2;
     // Treller: tykt bånd som smalner av og er borte ved 1274. Leilendinger vokser fram.
     const trellBand = `M ${x(1000)} ${topp} L ${x(1080)} ${topp} C ${x(1150)} ${topp} ${x(1190)} ${midt - 40} ${x(1200)} ${midt - 20} C ${x(1230)} ${midt} ${x(1260)} ${midt - 4} ${x(1274)} ${midt} L ${x(1000)} ${midt} Z`;
-    const leilendingBand = `M ${x(1000)} ${midt + 10} L ${x(1000)} ${bunn - 70} C ${x(1100)} ${bunn - 70} ${x(1150)} ${bunn - 170} ${x(1200)} ${midt + 40} C ${x(1240)} ${midt + 10} ${x(1270)} ${midt + 10} ${x(1300)} ${midt + 10} Z`;
+    const leilendingBand = `M ${x(1000)} ${midt + 10} L ${x(1000)} ${midt + 24} C ${x(1100)} ${midt + 30} ${x(1200)} ${bunn - 110} ${x(1300)} ${bunn - 110} L ${x(1300)} ${midt + 10} Z`;
     return (
         <>
             <Tekst x={B / 2} y={100} tekst="Trelldommen forsvinner" storrelse={58} />
@@ -421,12 +421,11 @@ function Trell({ beat }: { beat: number }) {
             />
             <Tekst
                 x={x(1010)}
-                y={midt + 75}
+                y={midt + 72}
                 tekst="leilendinger: leide jorda"
-                farge="#fff"
+                farge="#166534"
                 storrelse={32}
                 anker="start"
-                halo={false}
                 synlig={beat >= 3}
             />
 
@@ -453,8 +452,8 @@ function Trell({ beat }: { beat: number }) {
                 y={AKSE_Y + 110}
                 tekst="Skisse: bare årstallene er ekte"
                 anker="start"
-                farge={GRA}
-                storrelse={24}
+                farge={MORK}
+                storrelse={32}
                 vekt={700}
             />
         </>
