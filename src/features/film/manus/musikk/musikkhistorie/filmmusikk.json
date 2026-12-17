@@ -1,0 +1,221 @@
+{
+    "id": "filmmusikk",
+    "tittel": "Filmmusikk: Musikken som forteller deg hva du skal føle",
+    "kilde": "/musikk/musikkhistorie/filmmusikk",
+    "bilde": "/images/musikkhistorie/filmmusikk-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-17", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "dora",
+            "lyd": "rom",
+            "visual": { "type": "FilmmusikkGangen", "props": { "modus": "dor" } },
+            "replikker": [
+                { "si": "Tenk deg en scene i en film. En person går langs en gang og stopper foran en lukket dør." },
+                { "si": "Nå spiller filmen en rask og lys melodi. Venter det en overraskelsesfest bak døra?" },
+                { "si": "Samme gang, samme dør. Men nå hører du en dyp brumming og skurrende fioliner. Du holder pusten." },
+                { "si": "Bildet er helt likt, men du ser for deg to ulike historier. Musikken har bestemt hva du skal føle." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "FILMMUSIKK",
+                    "undertittel": "Musikken som forteller deg hva du skal føle",
+                    "bilde": "/images/musikkhistorie/filmmusikk-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan styrer musikken deg?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er filmmusikk." },
+                { "si": "Store norske leksikon forklarer det slik: musikk som følger med når en film blir vist." },
+                { "si": "Den kan være skrevet bare for filmen, eller være en sang som allerede fantes." },
+                { "si": "Du skal se hvordan den ble til, hvilke triks komponistene bruker, og hvorfor det er lurt å vite når musikken styrer deg." }
+            ]
+        },
+        {
+            "id": "stumfilm",
+            "kapittel": "Stumfilmen var aldri stum",
+            "visual": { "type": "FilmmusikkLydspor", "props": { "modus": "stumfilm" } },
+            "replikker": [
+                { "si": "Paris, 1895. Brødrene Lumière viser film for publikum, men det er ingen lyd på selve filmen." },
+                { "si": "Likevel er det ikke stille i salen. En pianist spiller til bildene." },
+                { "si": "Senere kunne det være alt fra én pianist til et helt orkester. Det kom an på hvor stor og rik kinoen var." },
+                { "si": "Musikken hadde også en praktisk jobb. Filmframviseren, maskinen som viste filmen, surret og skramlet. Musikken druknet lyden." },
+                { "si": "Rundt 1910 begynte filmselskapene å sende med lister over musikk som passet til hver scene. Da visste musikerne når de skulle spille noe spennende eller rolig." }
+            ]
+        },
+        {
+            "id": "lydfilm",
+            "kapittel": "Lydfilmen kommer",
+            "visual": { "type": "FilmmusikkLydspor", "props": { "modus": "lydfilm" } },
+            "replikker": [
+                { "si": "Så, i 1927, kom filmen The Jazz Singer fra Warner Brothers." },
+                { "si": "Den regnes som den første ekte lydfilmen. Nå hørte publikum skuespillerne snakke og synge." },
+                { "si": "Rundt 1930 ble det vanlig å ta opp musikken på et eget lydspor og blande den inn etterpå." }
+            ]
+        },
+        {
+            "id": "hollywood",
+            "visual": { "type": "FilmmusikkLydspor", "props": { "modus": "hollywood" } },
+            "replikker": [
+                { "si": "Fra rundt 1930 til 1950 hadde de store filmstudioene i Hollywood faste regler for musikken." },
+                { "si": "Musikken fylte omtrent 40 prosent av lydbildet, alt du hører i en film." },
+                { "si": "Og musikken fulgte ofte bildene tett." },
+                { "si": "Komponisten Max Steiner regnes som den som la grunnlaget for stilen, særlig med musikken til King Kong fra 1933." },
+                { "si": "I King Kong spilte musikken nesten uten pause. Den hjalp publikum å skifte mellom ømhet og villskap." },
+                { "si": "Senere kom nye lyder. Forbidden Planet fra 1956 ble den første spillefilmen der all musikken var elektronisk." }
+            ]
+        },
+        {
+            "id": "diegese",
+            "lyd": "rom",
+            "kapittel": "Hører personene musikken?",
+            "visual": { "type": "FilmmusikkGangen", "props": { "modus": "radio" } },
+            "replikker": [
+                { "si": "Filmforskere deler filmmusikk i to typer. Første spørsmål: Kan personene i filmen høre musikken?" },
+                { "si": "Her skrur personen på radioen og hører musikken." },
+                { "si": "Det kalles diegetisk musikk. Diegese betyr filmens egen verden." },
+                { "si": "Hører bare du som tilskuer musikken, kalles den ikke-diegetisk musikk." },
+                { "si": "Helten i en actionfilm hører ikke trommene som dundrer mens hun løper. Den musikken er bare for deg." }
+            ]
+        },
+        {
+            "id": "tvers",
+            "lyd": "stille",
+            "visual": { "type": "FilmmusikkLydspor", "props": { "modus": "tvers" } },
+            "replikker": [
+                { "si": "Musikken som bare du hører, kan gjøre to ting." },
+                { "si": "Den kan passe til bildet. Noe dramatisk skjer, og musikken er dramatisk." },
+                { "si": "Eller den kan gå på tvers av bildet. Tenk deg en voldsom slåsskamp med rolig og vakker musikk under." },
+                { "si": "Da skurrer det. Og du begynner å tenke over det du ser." }
+            ]
+        },
+        {
+            "id": "ledemotiv",
+            "kapittel": "Ledemotivet",
+            "visual": { "type": "FilmmusikkNoter", "props": { "modus": "ledemotiv" } },
+            "replikker": [
+                { "si": "Et av de viktigste verktøyene er ledemotivet: en kort melodi som hører til en person, et sted eller en følelse." },
+                { "si": "Tenk på det som et navneskilt i musikk. Hver gang personen dukker opp, kommer melodien." },
+                { "si": "Melodien kan endre seg litt, for eksempel bli langsommere eller mørkere. Men du kjenner den likevel igjen." },
+                { "si": "Ideen er eldre enn filmen. Den tyske komponisten Richard Wagner lot bestemte melodier følge personer i operaene sine." },
+                { "si": "Filmkomponistene lånte ideen." }
+            ]
+        },
+        {
+            "id": "morder",
+            "lyd": "rom",
+            "visual": { "type": "FilmmusikkGangen", "props": { "modus": "morder" } },
+            "replikker": [
+                { "si": "Tenk deg at filmen har koblet en melodi til en morder." },
+                { "si": "Senere holder det å spille melodien. Gangen er tom." },
+                { "si": "Du ser ham ikke. Men du skjønner at morderen er i nærheten." }
+            ]
+        },
+        {
+            "id": "kjente",
+            "lyd": "stille",
+            "visual": { "type": "FilmmusikkNoter", "props": { "modus": "kjente" } },
+            "replikker": [
+                { "si": "Du kjenner sikkert noen ledemotiver. I Star Wars hører Darth Vader sammen med den tunge marsjen The Imperial March." },
+                { "si": "I haifilmen Jaws fra 1975, Haisommer på norsk, varsler musikken at haien er på vei." },
+                { "si": "Ofte er det falsk alarm. Musikken lover et angrep som bare av og til kommer." },
+                { "si": "Derfor sitter publikum på nåler hele filmen." }
+            ]
+        },
+        {
+            "id": "verktoy",
+            "kapittel": "Triksene i verktøykassa",
+            "visual": { "type": "FilmmusikkNoter", "props": { "modus": "verktoy" } },
+            "replikker": [
+                { "si": "Filmkomponister har flere knep. Ett er musikk som følger hver bevegelse." },
+                { "si": "Disney brukte det i de tidlige Mikke Mus-filmene på 1930-tallet. Derfor kalles det mickey mousing." },
+                { "si": "Et annet knep er å plukke på strengene til fioliner og celloer. Det gir ofte skummel stemning i skrekkfilmer." },
+                { "si": "Eller en skurrende akkord, flere toner samtidig, på et viktig øyeblikk. I Hitchcocks film Suspicion fra 1941 kommer den når en mann gir kona si et glass melk." },
+                { "si": "Publikum tror melken er forgiftet, men mistanken er feil. Musikk kan lure deg." },
+                { "si": "Og så er det stillhet. Når musikken plutselig forsvinner, må du se på bildet, og spenningen kan bli nesten ikke til å holde ut." }
+            ]
+        },
+        {
+            "id": "forsok",
+            "lyd": "rom",
+            "kapittel": "Forskerne testet",
+            "visual": { "type": "FilmmusikkGangen", "props": { "modus": "forsok" } },
+            "replikker": [
+                { "si": "I 2020 testet forskeren Alessandro Ansani og kollegaene hans dette, ved Roma Tre-universitetet i Italia." },
+                { "si": "118 personer så et klipp på under to minutter." },
+                { "si": "I klippet går en mann sakte bortover en gang, ser ut av noen høye vinduer og går ut av bildet." },
+                { "si": "Det skjer ingenting dramatisk. Men deltakerne hørte ulik musikk." }
+            ]
+        },
+        {
+            "id": "resultat",
+            "lyd": "stille",
+            "visual": { "type": "FilmmusikkNoter", "props": { "modus": "forsok" } },
+            "replikker": [
+                { "si": "Noen hørte bare lyden fra rommet. Noen hørte et urolig orkesterstykke av Rakhmaninov. Andre hørte et rolig og litt trist jazzstykke på piano." },
+                { "si": "De som hørte jazz, kjente mer medfølelse med mannen. De trodde oftere at han tenkte på et godt minne." },
+                { "si": "De som hørte orkesterstykket, trodde oftere at mannen planla noe." },
+                { "si": "Mannen, gangen og vinduene var helt like. Bare musikken var byttet ut." }
+            ]
+        },
+        {
+            "id": "heier",
+            "kapittel": "Hvem heier du på?",
+            "visual": { "type": "FilmmusikkSkala", "props": {} },
+            "replikker": [
+                { "si": "Musikkforskeren Kristina Klungnes ved Universitetet i Oslo mener at musikk kan få oss til å forsvare onde handlinger." },
+                { "si": "Hun viser til en scene i TV-serien The Last of Us. Noe voldelig skjer på et sykehus, men musikken under er rolig cellomusikk." },
+                { "si": "Musikken kan vekke tristhet og medfølelse, og du kan ende opp med å føle med den som gjør noe galt." },
+                { "si": "Klungnes sier også at vi er vant til å koble elektronisk musikk til monstre og det ukjente. Akustisk musikk, spilt på instrumenter som cello, føles mer kjent og menneskelig." },
+                { "si": "I Stranger Things viser musikk fra 1980-tallet når serien foregår. Den gir også håp midt i det skumle." }
+            ]
+        },
+        {
+            "id": "norsk",
+            "kapittel": "Norsk filmmusikk",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Norske filmkomponister",
+                    "punkter": [
+                        { "ikon": "stjerne", "tittel": "Egil Monn-Iversen", "tekst": "Regnes som en av de viktigste. Laget musikken til Olsenbanden (1969)", "fraBeat": 0 },
+                        { "ikon": "radio", "tittel": "Furuholmen og Kaada", "tekst": "Blant pop- og jazzmusikerne som har skrevet filmmusikk", "fraBeat": 1 },
+                        { "ikon": "lampe", "tittel": "Din egen film", "tekst": "Hvilken musikk skal fortelle historien?", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Norge har også sine filmkomponister. Egil Monn-Iversen regnes som en av de viktigste. Han laget blant annet musikken til Olsenbanden fra 1969." },
+                { "si": "Senere har også pop- og jazzmusikere skrevet filmmusikk, blant dem Magne Furuholmen og John Erik Kaada." },
+                { "si": "Lager du en egen film på skolen, kan du tenke over hvilken musikk som skal fortelle historien." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Neste gang",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Legg merke til når musikken starter og stopper.", "fraBeat": 0 },
+                        { "tekst": "Hva vil musikken at jeg skal føle?", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Nanette Nielsen: «Vi skal ikke analysere bort magien. La det virke.»", "fraBeat": 2 },
+                        { "tekst": "Men når du vet hvordan trikset virker,", "fraBeat": 3 },
+                        { "tekst": "er det du som bestemmer.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Neste gang du ser en film eller serie, kan du prøve et eksperiment. Legg merke til når musikken starter og stopper." },
+                { "si": "Og spør deg selv: Hva vil musikken at jeg skal føle?" },
+                { "si": "Du trenger ikke slutte å kose deg. Forskeren Nanette Nielsen sier: Vi skal ikke analysere bort magien. La det virke." },
+                { "si": "Men når du vet hvordan trikset fungerer, er det du som bestemmer." }
+            ]
+        }
+    ]
+}
