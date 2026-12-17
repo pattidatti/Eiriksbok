@@ -1,0 +1,222 @@
+{
+    "id": "thranebevegelsen",
+    "tittel": "Thranebevegelsen: Da husmennene krevde stemmerett",
+    "kilde": "/historie/norge-i-moderne-tid/thranebevegelsen",
+    "bilde": "/images/norge-i-moderne-tid/thranebevegelsen-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 1000, "begrunnelse": "Målestokk i bildet: én bunke = 1000 aviser, så 6000 er 6 bunker og 21 000 er 21 bunker. Regnet ut fra artikkelen." }
+    ],
+    "vurdering": { "dato": "2026-12-17", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "brevet",
+            "kapittel": "Brevet",
+            "lyd": "rom",
+            "visual": { "type": "ThraneSal", "props": { "modus": "brev" } },
+            "replikker": [
+                { "si": "Det er mai 1850. Kong Oscar 1 får et brev som er annerledes enn alle andre.", "uttale": "Det er mai 1850. Kong Oscar den første får et brev som er annerledes enn alle andre." },
+                { "si": "Det er en bønn om forandring." },
+                { "si": "Under teksten står navnene til nesten 13 000 menn. Navn etter navn etter navn." },
+                { "si": "De fleste er husmenn, jordarbeidere og arbeidere i byene." },
+                { "si": "Og nesten ingen av dem har lov til å stemme ved valg." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "THRANEBEVEGELSEN",
+                    "undertittel": "Da husmennene krevde stemmerett",
+                    "bilde": "/images/norge-i-moderne-tid/thranebevegelsen-hero.webp",
+                    "tall": [{ "verdi": 30000, "etikett": "medlemmer", "fraBeat": 2 }],
+                    "sporsmal": { "tekst": "Hvorfor endte det i fengsel?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Bak brevet sto en ung mann fra Christiania, som Oslo het da. Han het Marcus Thrane." },
+                { "si": "På bare to og et halvt år bygde han opp den første store folkebevegelsen i Norges historie." },
+                { "si": "Den ble kalt Thranebevegelsen. Medlemmene ble kalt thranitter, og de ble rundt 30 000." },
+                { "si": "I denne filmen skal vi se hva de ville, og hvorfor det endte i fengsel." }
+            ]
+        },
+        {
+            "id": "stemmerett",
+            "kapittel": "Hvem fikk stemme?",
+            "lyd": "stille",
+            "visual": { "type": "ThraneBygda", "props": { "modus": "stemmerett" } },
+            "replikker": [
+                { "si": "Grunnloven fra 1814 ga Norge et Storting som folket valgte. Men ikke alle fikk være med å velge." },
+                { "si": "Bare menn over 25 år kunne få stemme. Embetsmenn fikk det, altså statens egne tjenestemenn, som prester og dommere." },
+                { "si": "Bønder som eide egen gård, fikk stemme. Det fikk også bønder som leide en hel gård som sto i skattelistene, og handelsmenn i byene." },
+                { "si": "Kvinner fikk ikke stemme i det hele tatt. Det skjedde først i 1913." },
+                { "si": "Og den gruppen som slet mest, sto helt utenfor." }
+            ]
+        },
+        {
+            "id": "husmann",
+            "lyd": "vind",
+            "visual": { "type": "ThraneBygda", "props": { "modus": "husmann" } },
+            "replikker": [
+                { "si": "Det gjaldt særlig husmennene. En husmann leide et lite hus, kanskje med litt jord, av en bonde." },
+                { "si": "Som betaling måtte han jobbe på bondens gård." },
+                { "si": "Han hadde ingen skriftlig kontrakt. Bonden kunne kaste ham ut når han ville." },
+                { "si": "Ble husmannen syk, eller gammel og svak, kunne hele familien miste hjemmet sitt." }
+            ]
+        },
+        {
+            "id": "paris",
+            "kapittel": "Gnisten",
+            "lyd": "stille",
+            "visual": { "type": "ThraneKart", "props": { "modus": "europa" } },
+            "replikker": [
+                { "si": "Våren 1848 skjer det noe som setter fart i hele Europa." },
+                { "si": "I februar gjør folket i Paris opprør. Det blir starten på opprør i flere land, der folk krever stemmerett og bedre kår." },
+                { "si": "Marcus Thrane er da redaktør for avisen Drammens Adresse. Han lar seg rive med av det som skjer i Frankrike." },
+                { "si": "Han skriver om stemmerett for alle, og om bedre forhold for vanlige folk." },
+                { "si": "I desember 1848 starter han den første arbeiderforeningen, i Drammen. I mars 1849 kommer en forening i Christiania." }
+            ]
+        },
+        {
+            "id": "spredning",
+            "visual": { "type": "ThraneKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "Så går det fort. Thrane reiser rundt på Østlandet og holder møter." },
+                { "si": "Han oppfordrer folk til å starte egne foreninger og velge sine egne ledere." },
+                { "si": "Snart finnes det foreninger på hele Østlandet, på Vestlandet og i store deler av Trøndelag." },
+                { "si": "Etter to og et halvt år har de rundt 30 000 medlemmer. Det er litt færre enn alle som stemte ved stortingsvalget høsten 1850." },
+                { "si": "Tenk deg det: nesten like mange som hele velgerskaren. Men de fleste av dem hadde ingen stemme selv." }
+            ]
+        },
+        {
+            "id": "avisa",
+            "kapittel": "Mer enn møter",
+            "visual": { "type": "ThraneAvisa", "props": { "modus": "avis" } },
+            "replikker": [
+                { "si": "Foreningene var mer enn politiske møter. De startet bibliotek, sparebanker, teatergrupper og søndagsskole for voksne." },
+                { "si": "Våren 1850 fikk alle medlemmene et eksemplar av Grunnloven. Da kunne de selv lese hvilke rettigheter de hadde." },
+                { "si": "Det viktigste verktøyet var avisa Arbeider-Foreningernes Blad. Den kom ut hver uke fra mai 1849." },
+                { "si": "Da den var på sitt største, hadde den 6000 abonnenter, altså folk som fikk den fast." },
+                { "si": "Men den ble trykt i hele 21 000 eksemplarer." },
+                { "si": "Mye av plassen gikk til brev fra arbeiderne selv. For første gang kunne en husmann skrive i avisa hva han mente." }
+            ]
+        },
+        {
+            "id": "krav",
+            "kapittel": "Ti krav",
+            "visual": { "type": "ThraneDokument", "props": { "modus": "krav" } },
+            "replikker": [
+                { "si": "Thranittenes viktigste aksjon var petisjonen til kongen. En petisjon er et skriftlig krav med mange underskrifter." },
+                { "si": "Petisjonen hadde ti krav. Ett av dem var allmenn stemmerett for menn, altså at alle voksne menn skulle få stemme." },
+                { "si": "Regjeringen skulle se grundig på hvordan husmennene hadde det. Og barna til vanlige folk skulle få bedre skoler." },
+                { "si": "Fattige og rike skulle behandles likt i rettssakene. Og tollen på korn skulle bort, så maten ble billigere." },
+                { "si": "Alle, ikke bare de fattigste, skulle måtte gjøre militærtjeneste." },
+                { "si": "Kravene var forsiktige. Thrane sa at han ville fjerne fattigdommen, ikke rikdommen." }
+            ]
+        },
+        {
+            "id": "nei",
+            "lyd": "rom",
+            "visual": { "type": "ThraneSal", "props": { "modus": "nei" } },
+            "replikker": [
+                { "si": "Høsten 1850 kom svaret. Kongen sa nei til alle de ti kravene." },
+                { "si": "Stortinget sa også nei." },
+                {
+                    "si": "Komiteen som behandlet saken, skrev om «det Tomme og Uholdbare i de umodne Friheds- og Lighedsbegreber».",
+                    "uttale": "Komiteen som behandlet saken, skrev om det tomme og uholdbare i de umodne frihets- og likhetsbegrepene."
+                },
+                { "si": "Med vanlige ord: politikerne mente at tankene om frihet og likhet var barnslige og ikke til å stole på." }
+            ]
+        },
+        {
+            "id": "lilletinget",
+            "kapittel": "Lilletinget",
+            "visual": { "type": "ThraneSal", "props": { "modus": "lilletinget" } },
+            "replikker": [
+                { "si": "Men foreningene ga ikke opp. I 1851 samlet de 79 utsendinger, altså folk som foreningene sendte, til et eget møte i Christiania." },
+                { "si": "Møtet var bare noen kvartaler fra Stortinget. Folk kalte det Lilletinget, fordi det lignet et lite storting." },
+                { "si": "Derfra prøvde de å påvirke stortingsrepresentantene." },
+                { "si": "Men Stortinget ville ikke engang ta imot utsendingene deres." }
+            ]
+        },
+        {
+            "id": "arrest",
+            "kapittel": "Fengselet",
+            "lyd": "stille",
+            "visual": { "type": "ThraneTid", "props": { "modus": "fengsel" } },
+            "replikker": [
+                { "si": "Frustrasjonen vokste. Noen utsendinger sa at det nesten var revolusjon hjemme, altså et opprør for å velte makthaverne." },
+                { "si": "Det var nok for myndighetene. Den sjuende juli 1851 ble Marcus Thrane arrestert. Mange andre ledere ble også tatt." },
+                { "si": "Politiet avhørte flere hundre mennesker. De ville finne ut om foreningene hadde vedtatt å gjøre revolusjon." },
+                { "si": "Våren 1854 falt dommen: 149 medlemmer ble dømt." },
+                { "si": "I 1855 kom saken til Høyesterett. Thrane ble dømt til fire år på tukthus, et fengsel med hardt arbeid." },
+                { "si": "Da hadde han allerede sittet fire år i varetekt, altså fengslet mens han ventet på dommen." }
+            ]
+        },
+        {
+            "id": "oppdiktet",
+            "visual": { "type": "ThraneDokument", "props": { "modus": "protokoll" } },
+            "replikker": [
+                { "si": "Høyesterett mente at Lilletinget hadde vedtatt en revolusjon." },
+                { "si": "Men historikere har senere funnet ut at et slikt vedtak aldri fantes." },
+                { "si": "Historikeren Mona Ringvej kaller det «en oppdiktet forbrytelse». Dommen bygde altså på noe som aldri skjedde." }
+            ]
+        },
+        {
+            "id": "knust",
+            "kapittel": "Knust",
+            "visual": { "type": "ThraneAvisa", "props": { "modus": "knust" } },
+            "replikker": [
+                { "si": "Myndighetene nøyde seg ikke med å fengsle lederne." },
+                { "si": "De satte inn annonser i avisene: Den som raskt meldte seg ut av foreningene, skulle ikke bli registrert av politiet." },
+                { "si": "Samtidig hjalp de til med å starte nye arbeiderforeninger, ledet av prester og andre embetsmenn." },
+                { "si": "Der fikk arbeiderne låne bøker og spare penger. Men de fikk ikke snakke politikk." }
+            ]
+        },
+        {
+            "id": "amerika",
+            "kapittel": "Til Amerika",
+            "visual": { "type": "ThraneKart", "props": { "modus": "amerika" } },
+            "replikker": [
+                { "si": "Da Thrane slapp ut, var bevegelsen hans nesten borte." },
+                { "si": "Kona hans, Josephine, døde i 1862. Året etter reiste han til USA, slik mange tusen andre nordmenn gjorde på den tiden." },
+                { "si": "Han fortsatte å skrive politiske aviser der borte." },
+                { "si": "Han døde i Eau Claire i Wisconsin i 1890.", "uttale": "Han døde i O Kler i Wisconsin i 1890." }
+            ]
+        },
+        {
+            "id": "tapte",
+            "kapittel": "Tapte de?",
+            "visual": { "type": "ThraneTid", "props": { "modus": "lang" } },
+            "replikker": [
+                { "si": "På kort sikt tapte thranittene alt." },
+                { "si": "Allmenn stemmerett for menn kom først i 1898, nesten 50 år senere." },
+                { "si": "Men bevegelsen viste noe nytt. Vanlige arbeidsfolk kunne organisere seg, velge egne ledere, gi ut egen avis og stille krav til makta." },
+                { "si": "Senere arbeiderbevegelser og fagforeninger bygde videre på den samme tanken: Sammen står vi sterkere enn hver for oss." },
+                { "si": "I dag har alle norske borgere over 18 år stemmerett, både kvinner og menn, rike og fattige." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "På kort sikt: ingen krav oppfylt.", "fraBeat": 0 },
+                        { "tekst": "Lederne i fengsel.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Men vanlige folk gikk sammen", "fraBeat": 1 },
+                        { "tekst": "og stilte krav til makta.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Stemmeretten falt ikke ned fra himmelen.", "fraBeat": 2 },
+                        { "tekst": "Noen betalte en høy pris for å kreve den.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "På kort sikt tapte thranittene. Ingen krav ble oppfylt, og lederne havnet i fengsel." },
+                { "si": "Men de viste at vanlige folk kunne gå sammen og stille krav til makta." },
+                { "si": "Stemmeretten falt ikke ned fra himmelen. Marcus Thrane og de 30 000 thranittene betalte en høy pris for å kreve den." }
+            ]
+        }
+    ]
+}
