@@ -5,7 +5,7 @@
   "year": "1895 - i dag",
   "category": "Musikk og samfunn",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/musikkhistorie/filmmusikk-hero.webp",
   "details": [
     "Selv stumfilmene ble vist med musikk, ofte spilt av en pianist i salen",
     "Et ledemotiv er en kort melodi som hører til en person, et sted eller en følelse",
@@ -22,7 +22,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/filmmusikk-01.webp",
       "alt": "Pianist spiller til stumfilm i mørk kinosal",
       "caption": "På stumfilmens tid satt det ofte en pianist eller et lite orkester i salen og spilte til bildene."
     },
@@ -116,7 +116,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/filmmusikk-02.webp",
       "alt": "Komponist dirigerer orkester foran stort filmlerret",
       "caption": "Med lydfilmen kunne orkestermusikk tas opp og legges inn i selve filmen."
     },
@@ -158,7 +158,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/filmmusikk-03.webp",
       "alt": "Ungdommer ser film på kino med popkorn",
       "caption": "Musikken i en film virker ofte uten at vi legger merke til den."
     },
