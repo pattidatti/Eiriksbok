@@ -1,0 +1,270 @@
+{
+    "id": "d-dagen",
+    "tittel": "D-dagen: Invasjonen i Normandie",
+    "kilde": "/historie/andre-verdenskrig/d-dagen",
+    "bilde": "/images/andre-verdenskrig/d-dagen-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-17", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "natt",
+            "lyd": "vind",
+            "kapittel": "Værmeldingen",
+            "visual": { "type": "DdagenTid", "props": { "modus": "natt" } },
+            "replikker": [
+                { "si": "Det er natt til fjerde juni 1944. I England sitter en mann bøyd over værkart." },
+                { "si": "Han heter James Stagg, og han er meteorolog, en som forutsier været." },
+                { "si": "Ute blåser det kraftig. Snart skal han fortelle general Dwight D. Eisenhower hva været blir." },
+                { "si": "Svaret hans avgjør om over 150 000 soldater skal sette seg i båtene, eller vente." },
+                { "si": "Et feil svar kan koste tusenvis av liv." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "D-DAGEN",
+                    "undertittel": "Invasjonen i Normandie, 6. juni 1944",
+                    "bilde": "/images/andre-verdenskrig/d-dagen-hero.webp",
+                    "tall": [
+                        { "verdi": 156000, "etikett": "soldater i land", "fraBeat": 2, "omtrent": false },
+                        { "verdi": 5, "etikett": "strender", "fraBeat": 2, "omtrent": false }
+                    ],
+                    "sporsmal": { "tekst": "Hvordan klarte de det?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er historien om D-dagen, den sjette juni 1944." },
+                { "si": "Soldater fra USA, Storbritannia, Canada og flere land gikk i land i Normandie, i Nord-Frankrike." },
+                { "si": "Til sammen gikk 156 000 soldater i land, på fem strender." },
+                { "si": "Hvordan klarte de det? Svaret handler om vær, tidevann og en bløff." }
+            ]
+        },
+        {
+            "id": "fronter",
+            "kapittel": "To fronter",
+            "visual": { "type": "DdagenKart", "props": { "modus": "fronter" } },
+            "replikker": [
+                { "si": "Sommeren 1944 kontrollerte Tyskland fortsatt Frankrike og store deler av Vest-Europa." },
+                { "si": "I øst kjempet Sovjetunionen mot Tyskland, og etter nederlaget ved Stalingrad var tyskerne på vei tilbake." },
+                { "si": "En front er der to hærer møtes og kjemper. Et angrep fra vest ville gi Tyskland to fronter samtidig." },
+                { "si": "Planen fikk kodenavnet Operasjon Overlord. Overfarten over Den engelske kanal het Operasjon Neptun." },
+                { "si": "Øverste sjef var den amerikanske generalen Dwight D. Eisenhower." }
+            ]
+        },
+        {
+            "id": "vollen",
+            "lyd": "hav",
+            "kapittel": "Muren langs kysten",
+            "visual": { "type": "DdagenStranda", "props": { "modus": "vollen" } },
+            "replikker": [
+                { "si": "Tyskerne visste at et angrep ville komme. De visste bare ikke hvor." },
+                { "si": "Langs kysten hadde de bygd Atlanterhavsvollen, en lang rekke med bunkere, kanoner og hindringer." },
+                { "si": "Bunkere er tykke betongbygg der soldater kan skyte fra i dekning." },
+                { "si": "Den tyske generalen Erwin Rommel mente at angriperne måtte stoppes allerede på stranden." },
+                { "si": "Derfor lot han legge ut seks millioner miner og 500 000 store kors av tre og metall på strendene." },
+                { "si": "Korsene skulle rive opp bunnen på båtene som kom inn." }
+            ]
+        },
+        {
+            "id": "tidevann",
+            "kapittel": "Tre ting måtte klaffe",
+            "visual": { "type": "DdagenStranda", "props": { "modus": "tidevann" } },
+            "replikker": [
+                { "si": "Eisenhower kunne ikke velge hvilken som helst dag. Tre ting måtte passe samtidig." },
+                { "si": "For det første trengte han fullmåne, så flyene og fallskjermsoldatene så noe om natta." },
+                { "si": "For det andre trengte han lavvann like etter soloppgang." },
+                { "si": "Ved lavvann lå hindringene tørt på stranden, så soldatene kunne se dem og komme seg rundt." },
+                { "si": "For det tredje måtte været være rolig. Sterk vind kunne velte båtene, og lave skyer skjulte målene for flyene." },
+                { "si": "Bare noen få dager, femte til sjuende juni, passet både månen og tidevannet." }
+            ]
+        },
+        {
+            "id": "utsatt",
+            "lyd": "vind",
+            "kapittel": "Utsatt ett døgn",
+            "visual": { "type": "DdagenTid", "props": { "modus": "kalender" } },
+            "replikker": [
+                { "si": "Invasjonen var planlagt til femte juni. Men været ble verre og verre." },
+                { "si": "Stagg ledet en gruppe britiske og amerikanske meteorologer. I uka før fulgte åtte værskip med på været ute i Atlanterhavet." },
+                { "si": "Den fjerde juni utsatte Eisenhower invasjonen ett døgn." },
+                { "si": "Samme natt kom Stagg med nye nyheter: Det så ut til å bli et kort opphold i uværet den sjette juni. Eisenhower bestemte seg for å gå." },
+                { "si": "Nordmannen Sverre Petterssen hjalp også til. Han brukte metoder fra Bergensskolen, en norsk måte å forutsi været på." },
+                { "si": "Valget var riktig. Den nittende juni kom en kraftig storm over Kanalen, som varte i flere dager." }
+            ]
+        },
+        {
+            "id": "calais",
+            "lyd": "stille",
+            "kapittel": "Den store bløffen",
+            "visual": { "type": "DdagenKart", "props": { "modus": "calais" } },
+            "replikker": [
+                { "si": "Den korteste veien fra England til Frankrike går over til Pas-de-Calais." },
+                { "si": "Derfor ventet tyskerne at angrepet ville komme der." },
+                { "si": "De allierte gjorde alt for at tyskerne skulle fortsette å tro det. Bløffen fikk kodenavnet Operasjon Fortitude." },
+                { "si": "En del av bløffen, Fortitude Nord, skulle få tyskerne til å tro at de allierte også ville angripe Norge." },
+                { "si": "Da ville tyskerne holde soldatene sine i Norge, i stedet for å sende dem til Frankrike." }
+            ]
+        },
+        {
+            "id": "spokelseshaer",
+            "visual": { "type": "DdagenStranda", "props": { "modus": "haer" } },
+            "replikker": [
+                { "si": "I Sørøst-England bygde de allierte opp en hær som ikke fantes." },
+                { "si": "Den besto av tusenvis av falske stridsvogner og fly, mange av dem oppblåsbare, og falske bygninger." },
+                { "si": "Den amerikanske generalen George S. Patton, som tyskerne hadde stor respekt for, ble sjef for spøkelseshæren." },
+                { "si": "Falske radiomeldinger hørtes ut som ekte soldater som snakket sammen." },
+                { "si": "De allierte brukte også dobbeltagenter: spioner som later som de jobber for fienden, men sender falske opplysninger." },
+                { "si": "Den spanske dobbeltagenten Juan Pujol García lurte tyskerne så godt at de ga ham en tysk medalje, Jernkorset." }
+            ]
+        },
+        {
+            "id": "natten",
+            "kapittel": "Natten før",
+            "visual": { "type": "DdagenKart", "props": { "modus": "natten" } },
+            "replikker": [
+                { "si": "Rundt midnatt natt til sjette juni hoppet 13 000 amerikanske fallskjermsoldater ut over Normandie." },
+                { "si": "Samtidig landet 6000 britiske soldater med fallskjerm og glidefly nær den østligste stranden." },
+                { "si": "De skulle sikre sidene, så tyskerne ikke kunne angripe strendene fra siden." },
+                { "si": "Rundt 120 000 franske motstandsfolk saboterte veier og jernbaner. Å sabotere betyr å ødelegge noe med vilje." },
+                { "si": "Hos tyskerne var det kaos. Rommel og flere andre sjefer var borte fra hovedkvarteret. Hitler sov, og ingen turte å vekke ham." },
+                { "si": "Da han våknet, ventet han fire og en halv time før han ga lov til å sende de viktigste reservene, styrkene som sto klare bak fronten. Mange tyske ledere trodde Normandie bare var et angrep for å lure dem." }
+            ]
+        },
+        {
+            "id": "strender",
+            "lyd": "hav",
+            "kapittel": "Fem strender",
+            "visual": { "type": "DdagenKart", "props": { "modus": "strender" } },
+            "klokke": [null, null, null, "06.30", "07.25"],
+            "replikker": [
+                { "si": "Om morgenen sjette juni krysset rundt 7000 skip Kanalen. 11 000 fly støttet angrepet fra lufta." },
+                { "si": "Strendene hadde kodenavn: Utah, Omaha, Gold, Juno og Sword." },
+                { "si": "Amerikanerne tok Utah og Omaha, britene Gold og Sword, og kanadierne Juno." },
+                { "si": "Klokka 06.30 gikk de første amerikanerne i land.", "uttale": "Klokka halv sju gikk de første amerikanerne i land." },
+                { "si": "På de britiske og kanadiske strendene startet det mellom 07.25 og 07.45.", "uttale": "På de britiske og kanadiske strendene startet det mellom fem på halv åtte og kvart på åtte." }
+            ]
+        },
+        {
+            "id": "omaha",
+            "visual": { "type": "DdagenStranda", "props": { "modus": "omaha" } },
+            "replikker": [
+                { "si": "Omaha ble det verste stedet, av tre grunner." },
+                { "si": "Bombene som skulle knuse det tyske forsvaret, bommet." },
+                { "si": "Bak stranden reiste det seg bratte klipper." },
+                { "si": "Og tyskerne hadde nettopp fått inn erfarne soldater der." }
+            ]
+        },
+        {
+            "id": "tap",
+            "lyd": "stille",
+            "visual": {
+                "type": "Andeler",
+                "props": {
+                    "tittel": "Drept eller såret",
+                    "kilde": "Store norske leksikon",
+                    "rader": [
+                        { "etikett": "Utah", "reddet": 197, "totalt": 23000, "fraBeat": 0, "farge": "#2563eb" },
+                        { "etikett": "Omaha", "reddet": 3000, "totalt": 24000, "fraBeat": 1, "farge": "#b91c1c" }
+                    ],
+                    "sammenlign": {
+                        "fraBeat": 2,
+                        "tittel": "Utah mot Omaha",
+                        "etter": "drept eller såret",
+                        "venstre": { "etikett": "Utah", "reddet": 197, "totalt": 23000, "farge": "#2563eb" },
+                        "hoyre": { "etikett": "Omaha (ca.)", "reddet": 3000, "totalt": 24000, "farge": "#b91c1c" }
+                    }
+                }
+            },
+            "replikker": [
+                { "si": "På Utah gikk det bra. Av 23 000 soldater ble 197 drept eller såret." },
+                { "si": "På Omaha ble rundt 3000 av 24 000 soldater drept eller såret." },
+                { "si": "Nesten like mange gikk i land på de to strendene. Men tapene på Omaha var mange ganger større." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "Nordmenn på D-dagen",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Norge på D-dagen",
+                    "punkter": [
+                        { "ikon": "stjerne", "tittel": "To jagerskvadroner", "tekst": "Spitfire-fly over strendene", "fraBeat": 0 },
+                        { "ikon": "skjold", "tittel": "Ti marinefartøy", "tekst": "norske krigsskip", "fraBeat": 1 },
+                        { "ikon": "skip", "tittel": "43 handelsskip", "tekst": "fraktet soldater og forsyninger", "fraBeat": 2 },
+                        { "ikon": "vann", "tittel": "Jageren Svenner sank", "tekst": "32 av 230 mann om bord omkom", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Norge var med. To norske jagerskvadroner fløy Spitfire-fly over strendene." },
+                { "si": "Ti norske marinefartøy var også med." },
+                { "si": "Det var også 43 norske handelsskip, som fraktet soldater og forsyninger." },
+                { "si": "Den norske jageren Svenner, et raskt krigsskip, ble angrepet av tyske torpedobåter utenfor Normandie og sank. Av 230 mann om bord omkom 32." }
+            ]
+        },
+        {
+            "id": "sommer",
+            "kapittel": "Etter D-dagen",
+            "visual": { "type": "DdagenTid", "props": { "modus": "sommer" } },
+            "replikker": [
+                { "si": "Ved solnedgang var 132 500 soldater og 2000 stridsvogner kommet i land." },
+                { "si": "Seks dager senere var 300 000 soldater på plass i et brohode, et lite område på fiendens side å bygge videre fra." },
+                { "si": "Så fulgte Slaget om Normandie. To kunstige havner skulle hjelpe skipene å losse, men stormen den nittende juni skadet dem hardt." },
+                { "si": "Byen Cherbourg ble tatt 27. juni, og Caen 9. juli." },
+                { "si": "I august ble store tyske styrker fanget i en lomme ved Falaise. Slaget om Normandie varte til 19. august." },
+                { "si": "Den 25. august 1944 ble Paris frigjort." }
+            ]
+        },
+        {
+            "id": "prisen",
+            "lyd": "rom",
+            "kapittel": "Prisen",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Prisen",
+                    "undertittel": "Normandie, sommeren 1944",
+                    "sporsmal": { "tekst": "Titusenvis av soldater døde, på begge sider", "fraBeat": 0 },
+                    "tall": [
+                        { "verdi": 19890, "etikett": "franske sivile drept i kampene", "fraBeat": 1, "tone": "rod" },
+                        { "verdi": 15000, "etikett": "sivile døde i bombingen før invasjonen", "fraBeat": 2, "tone": "rod", "omtrent": false }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Prisen var høy. Titusenvis av soldater døde på begge sider." },
+                { "si": "Rundt 19 890 franske sivile, vanlige folk som ikke var soldater, ble drept i kampene." },
+                { "si": "Og 15 000 hadde allerede dødd i bombingen før invasjonen." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "lyd": "stille",
+            "kapittel": "Hvorfor lyktes det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ikke bare flest soldater og skip.", "fraBeat": 0 },
+                        { "tekst": "Riktig dag. Riktig sted.", "fraBeat": 1 },
+                        { "tekst": "En bløff som lurte tyskerne.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Gått 5. juni? Ventet til stormen?", "fraBeat": 2 },
+                        { "tekst": "Da kunne alt endt annerledes.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Mai 1945:", "fraBeat": 3 },
+                        { "tekst": "Tyskland gir opp krigen.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "D-dagen lyktes ikke bare fordi de allierte hadde flest soldater og skip." },
+                { "si": "Den lyktes fordi mange ting klaffet: riktig dag, riktig sted, og en bløff som fikk tyskerne til å vente på feil sted." },
+                { "si": "Hadde Eisenhower gått femte juni, eller ventet til stormen kom, kunne alt endt annerledes." },
+                { "si": "Mindre enn et år senere, i mai 1945, ga Tyskland opp krigen." }
+            ]
+        }
+    ]
+}
