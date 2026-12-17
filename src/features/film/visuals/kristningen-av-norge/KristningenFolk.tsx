@@ -238,7 +238,7 @@ function Likemenn({ beat }: { beat: number }) {
                 d="M 740 150 L 860 150 L 960 470 L 640 470 Z"
                 fill="#fde68a"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: utvalgt ? 0.55 : 0 }}
+                animate={{ opacity: utvalgt ? (beat >= 3 ? 0.8 : 0.55) : 0 }}
                 transition={{ duration: 1.2 }}
             />
             <motion.rect
@@ -259,8 +259,8 @@ function Likemenn({ beat }: { beat: number }) {
                         y={konge && utvalgt ? BAKKE - 220 : BAKKE}
                         farge={konge ? '#9a3412' : FARGER[i]}
                         krone={konge}
-                        skala={!konge && utvalgt ? 0.85 : 1}
-                        opacity={!konge && utvalgt ? 0.6 : 1}
+                        skala={!konge && utvalgt ? (beat >= 3 ? 0.68 : 0.85) : 1}
+                        opacity={!konge && utvalgt ? (beat >= 3 ? 0.45 : 0.6) : 1}
                     />
                 );
             })}
@@ -276,7 +276,7 @@ function Likemenn({ beat }: { beat: number }) {
                 />
             ))}
             <Tekst x={B / 2} y={BAKKE + 80} tekst="kongen sto fremst" storrelse={34} synlig={beat <= 1} />
-            <Tekst x={B / 2} y={BAKKE + 80} tekst="kongen over alle de andre" farge={ROD} storrelse={34} synlig={beat >= 3} />
+            <Tekst x={B / 2} y={BAKKE + 80} tekst="kongen valgt av Gud" farge={ROD} storrelse={34} synlig={beat >= 3} />
         </>
     );
 }
@@ -306,8 +306,8 @@ function Lov({ beat }: { beat: number }) {
                 x={B / 2}
                 y={155}
                 tekst="en gang i 1020-årene, kanskje i 1024"
-                farge={GRA}
-                storrelse={30}
+                farge={MORK}
+                storrelse={36}
                 vekt={700}
                 synlig={beat >= 1}
             />
@@ -325,7 +325,7 @@ function Lov({ beat }: { beat: number }) {
                     opacity={ting && !(beat >= 2 && i >= 2) ? 1 : 0}
                 />
             ))}
-            <Tekst x={B / 2} y={BAKKE + 80} tekst="bøndene på tinget" farge={GRA} storrelse={30} vekt={700} synlig={beat === 1} />
+            <Tekst x={B / 2} y={BAKKE + 80} tekst="bøndene på tinget" farge={MORK} storrelse={38} vekt={700} synlig={beat === 1} />
 
             {/* Lovrullen */}
             <motion.g initial={{ opacity: 0 }} animate={{ opacity: beat >= 2 ? 1 : 0 }} transition={{ duration: 0.8 }}>

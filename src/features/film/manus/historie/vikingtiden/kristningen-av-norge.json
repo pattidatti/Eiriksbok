@@ -4,7 +4,7 @@
     "kilde": "/historie/vikingtiden/kristningen-av-norge",
     "bilde": "/images/lessons/vikingtiden/kristningen.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-11-07", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-17", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
     "scener": [
         {
             "id": "svolder",
@@ -148,7 +148,7 @@
             "visual": { "type": "KristningenHav", "props": { "modus": "nidaros" } },
             "replikker": [
                 { "si": "Året etter tok de liket hans opp av graven." },
-                { "si": "Kirken erklærte ham hellig. Liket ble lagt i et skrin, en kostbar kiste, på høyalteret i Klemenskirken i Nidaros." },
+                { "si": "Kirken erklærte ham hellig. Liket ble lagt i et skrin, en slags kiste, på høyalteret i Klemenskirken i Nidaros." },
                 { "si": "Folk knyttet mirakler til levningene hans. Selv fiendene hans angret." },
                 { "si": "Nidaros ble Norges kirkelige hovedstad. Tapet på Stiklestad ble en seier for den nye troen." }
             ]
@@ -164,7 +164,7 @@
                 { "si": "Da prøvde Harald Hardråde å erobre England. Han og mange av hirden, kongens egne krigere, falt ved Stamford Bridge 25. september 1066." },
                 { "si": "Store norske leksikon kaller ham den siste store vikingkongen." },
                 { "si": "Bare tre uker senere, 14. oktober, tapte den engelske kongen Harald Godvinsson mot Vilhelm av Normandie, i slaget ved Hastings." },
-                { "si": "Normandie var grunnlagt av vikinger. Men Vilhelm kom med en fransk ridderkultur. Det markerte slutten på tiden da nordboerne dominerte." }
+                { "si": "Normandie var grunnlagt av vikinger. Men Vilhelm kom med en ridderkultur preget av Frankrike. Det markerte slutten på tiden da nordboerne dominerte." }
             ]
         },
         {
@@ -186,7 +186,7 @@
                 "props": {
                     "tittel": "Mer som endret seg",
                     "punkter": [
-                        { "ikon": "avtale", "tittel": "Bøker og latin", "tekst": "prestene kom med skriftkultur", "fraBeat": 1 },
+                        { "ikon": "avtale", "tittel": "Bøker og latin", "tekst": "prestene kom med skriftkultur", "fraBeat": 0 },
                         { "ikon": "skjold", "tittel": "En sterk stat", "tekst": "kongen og kirken støttet hverandre", "fraBeat": 2 },
                         { "ikon": "hus", "tittel": "Strengere for kvinner", "tekst": "mer styrt av menn", "fraBeat": 3 }
                     ]
@@ -207,7 +207,7 @@
                 "props": {
                     "setninger": [
                         { "tekst": "Ikke ett sverdslag.", "fraBeat": 0 },
-                        { "tekst": "Et par hundre år.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Antakelig et par hundre år.", "fraBeat": 0, "uthevet": true },
                         { "tekst": "Først handel og korsmerker.", "fraBeat": 1 },
                         { "tekst": "Så konger, lover og tvang.", "fraBeat": 1, "uthevet": true },
                         { "tekst": "Et tap på Stiklestad.", "fraBeat": 2 },

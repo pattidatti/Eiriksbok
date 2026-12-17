@@ -178,7 +178,7 @@ function Svolder({ beat, playing }: { beat: number; playing: boolean }) {
             <group rotation={[0, 0.3, 0]}>
                 <Langskip seil="#f8fafc" stripe="#b91c1c" seilRef={seil} />
                 {beat === 1 && (
-                    <Html position={[0, 9, 0]} center zIndexRange={[10, 0]}>
+                    <Html position={[0, -1.6, 0]} center zIndexRange={[10, 0]}>
                         <div className="px-4 py-2 rounded-xl bg-white/95 shadow-xl text-2xl font-black text-slate-900 whitespace-nowrap">
                             Olav Tryggvason
                         </div>
@@ -550,8 +550,8 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
         <>
             <color ref={himmel} attach="background" args={[bakgrunn]} />
             <fog attach="fog" args={[kveld ? '#e49a7a' : '#c7d6e2', modus === 'svolder' ? 50 : 60, modus === 'svolder' ? 170 : 220]} />
-            <ambientLight intensity={kveld ? 0.85 : 0.7} />
-            <hemisphereLight args={[kveld ? '#fbbf8a' : '#e0f2fe', '#1e3a5f', 0.5]} />
+            <ambientLight intensity={kveld ? 1.3 : 0.7} />
+            <hemisphereLight args={[kveld ? '#fde3c4' : '#e0f2fe', kveld ? '#6b7f95' : '#1e3a5f', kveld ? 1.2 : 0.5]} />
             <directionalLight ref={sol} position={kveld ? [-40, 14, -20] : [30, 50, 25]} intensity={1.5} color={kveld ? '#ffb17a' : '#fff6e5'} />
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
                 <planeGeometry args={[700, 700]} />
