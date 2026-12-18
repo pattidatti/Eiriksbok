@@ -1,0 +1,216 @@
+{
+    "id": "slaget-om-storbritannia",
+    "tittel": "Slaget om Storbritannia: De få mot de mange",
+    "kilde": "/historie/andre-verdenskrig/slaget-om-storbritannia",
+    "bilde": "/images/andre-verdenskrig/slaget-om-storbritannia-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-18", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "gresset",
+            "lyd": "vind",
+            "kapittel": "Sommeren 1940",
+            "visual": { "type": "StorbritanniaFlyplass", "props": { "modus": "flyplass" } },
+            "replikker": [
+                { "si": "Sommeren 1940. En ung pilot, kanskje 20 år gammel, sitter i gresset ved en flyplass i Sør-England." },
+                { "si": "Flyet hans, en Spitfire, står klart noen meter unna." },
+                { "si": "Plutselig ringer telefonen i brakka. Noen roper." },
+                { "si": "Minutter senere er han i lufta, på vei mot en sverm av tyske bombefly." },
+                { "si": "Han har aldri sett dem. Likevel vet noen på bakken nøyaktig hvor de kommer." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "SLAGET OM STORBRITANNIA",
+                    "undertittel": "De få mot de mange. Offisielt 10. juli til 31. oktober 1940",
+                    "bilde": "/images/andre-verdenskrig/slaget-om-storbritannia-hero.webp",
+                    "sporsmal": { "tekst": "Hva avgjorde slaget?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er Slaget om Storbritannia: luftkampene mellom det tyske og det britiske flyvåpenet." },
+                { "si": "Ifølge den offisielle datoen varte slaget fra 10. juli til 31. oktober 1940." },
+                { "si": "Og det ble avgjort av mer enn modige piloter. Men av hva?" }
+            ]
+        },
+        {
+            "id": "alene",
+            "lyd": "stille",
+            "visual": { "type": "StorbritanniaKart", "props": { "modus": "europa" } },
+            "replikker": [
+                { "si": "Våren 1940 gikk det svært fort for Hitler. Den 10. mai angrep Tyskland Frankrike, Nederland, Belgia og Luxembourg." },
+                { "si": "De brøt gjennom på bare noen dager." },
+                { "si": "Rundt 338 000 britiske og franske soldater ble reddet over havet fra stranda ved Dunkerque. Men de måtte la nesten alle våpnene ligge." },
+                { "si": "Den 25. juni 1940 ga Frankrike opp." },
+                { "si": "Nå sto Storbritannia alene. Mange tyske ledere trodde britene ville be om fred." },
+                { "si": "Men statsminister Winston Churchill nektet. Allerede 4. juni hadde han sagt i en tale: Vi overgir oss aldri." }
+            ]
+        },
+        {
+            "id": "sjoloven",
+            "lyd": "hav",
+            "visual": { "type": "StorbritanniaFlyplass", "props": { "modus": "kanalen" } },
+            "replikker": [
+                { "si": "Hitler ga derfor ordre om å forberede en invasjon: et angrep der soldater går i land fra havet." },
+                { "si": "Planen fikk kodenavnet Seelöwe, som betyr Sjøløve.", "uttale": "Planen fikk kodenavnet Se-løve, som betyr Sjøløve." },
+                { "si": "Tyskerne samlet over 1000 elvelektere, båter laget for elver, og andre båter i havnene ved Den engelske kanal." },
+                { "si": "Men det var et stort problem: Den britiske marinen var mye sterkere enn den tyske." },
+                { "si": "Skulle soldatene komme trygt over, måtte Tyskland først eie lufta." },
+                { "si": "Det kalles luftherredømme: så stor kontroll over himmelen at fienden ikke klarer å stoppe deg." }
+            ]
+        },
+        {
+            "id": "styrke",
+            "lyd": "stille",
+            "kapittel": "Få fly",
+            "visual": { "type": "StorbritanniaStolper", "props": { "modus": "styrke" } },
+            "replikker": [
+                { "si": "Det tyske flyvåpenet, Luftwaffe, ble ledet av Hermann Göring." },
+                { "si": "I begynnelsen av juli 1940 hadde Luftwaffe rundt 2790 fly klare i Frankrike, Norge og Danmark." },
+                { "si": "Av dem var 1300 bombefly." },
+                { "si": "Det britiske flyvåpenet, RAF, hadde bare 640 jagerfly i jagerflystyrken sin." },
+                { "si": "De fleste var av typene Hurricane og Spitfire." }
+            ]
+        },
+        {
+            "id": "patrulje",
+            "visual": { "type": "StorbritanniaKjede", "props": { "modus": "patrulje" } },
+            "replikker": [
+                { "si": "Med så få fly kunne ikke britene ha jagerfly i lufta over hele kysten hele tiden." },
+                { "si": "Et fly som flyr rundt og leter, bruker opp drivstoffet og må lande." },
+                { "si": "Kommer angrepet et annet sted, er flyet ikke der." },
+                { "si": "Britenes store spørsmål var derfor: Klarer vi å sende flyene til rett sted i rett tid?" }
+            ]
+        },
+        {
+            "id": "radar",
+            "lyd": "vind",
+            "kapittel": "Varslingskjeden",
+            "visual": { "type": "StorbritanniaFlyplass", "props": { "modus": "radar" } },
+            "replikker": [
+                { "si": "Svaret var et system oppkalt etter sjefen for jagerflystyrken, Hugh Dowding." },
+                { "si": "Poenget var at jagerflyene bare skulle ta av når tyske fly faktisk var på vei." },
+                { "si": "Første ledd var radar. En radar sender ut radiobølger." },
+                { "si": "Treffer bølgene et fly, kommer et ekko tilbake. Tiden ekkoet bruker, viser hvor langt unna flyet er." },
+                { "si": "Mange av dem som satt ved radarskjermene, var unge kvinner fra flyvåpenet." }
+            ]
+        },
+        {
+            "id": "chain-home",
+            "lyd": "stille",
+            "visual": { "type": "StorbritanniaKart", "props": { "modus": "kjeden" } },
+            "replikker": [
+                { "si": "Langs sør- og østkysten hadde britene bygd en rekke radarstasjoner, kalt Chain Home.", "uttale": "Langs sør- og østkysten hadde britene bygd en rekke radarstasjoner, kalt Tsjein Hom." },
+                { "si": "De kunne se fly opptil rundt 320 kilometer unna, lenge før de nådde kysten." },
+                { "si": "Andre ledd var filterrommet i hovedkvarteret Bentley Priory. Hit kom meldinger fra mange radarstasjoner samtidig.", "uttale": "Andre ledd var filterrommet i hovedkvarteret Bentli Praieri. Hit kom meldinger fra mange radarstasjoner samtidig." },
+                { "si": "Her ble de satt sammen til ett bilde av hvor flyene var, og hvor de skulle." }
+            ]
+        },
+        {
+            "id": "kjeden",
+            "visual": { "type": "StorbritanniaKjede", "props": { "modus": "kjeden" } },
+            "replikker": [
+                { "si": "Systemet var en kjede. Hvert ledd ga beskjed videre til det neste." },
+                { "si": "Fra filterrommet gikk beskjeden til tredje ledd, sektorstasjonene." },
+                { "si": "De fikk vite hvor angrepet kom, og sendte skvadronene sine av gårde. En skvadron er en gruppe jagerfly som flyr sammen." }
+            ]
+        },
+        {
+            "id": "blind",
+            "visual": { "type": "StorbritanniaKjede", "props": { "modus": "blind" } },
+            "replikker": [
+                { "si": "Men radaren hadde en svakhet. Stasjonene så ut over havet." },
+                { "si": "Når de tyske flyene hadde krysset kysten, forsvant de ut av syne for radaren." },
+                { "si": "Fly som fløy veldig lavt over havet, var også vanskelige å oppdage." },
+                { "si": "Derfor fantes et fjerde ledd: frivillige observatører på bakken med kikkert og telefon. De meldte fra om hvert fly de så." },
+                { "si": "Tyskerne forsto ikke hvor viktig kjeden var. Mastene var lette å se, men vanskelige å ødelegge med bomber, og ble som regel reparert raskt." },
+                { "si": "Til slutt skal Göring ha sagt at det var tvilsomt om det var noen vits i å angripe radarstasjonene mer, for ingen var satt ut av spill." }
+            ]
+        },
+        {
+            "id": "orneangrepet",
+            "kapittel": "Ørneangrepet",
+            "visual": { "type": "StorbritanniaKart", "props": { "modus": "angrep" } },
+            "replikker": [
+                { "si": "Den 13. august 1940 startet den store tyske offensiven, Adlerangriff. Det betyr Ørneangrepet.", "uttale": "Den 13. august 1940 startet den store tyske offensiven, Adler-angriff. Det betyr Ørneangrepet." },
+                { "si": "Målet var å knuse RAF ved å bombe flyplasser, flyfabrikker og radarstasjoner." },
+                { "si": "Slutten av august og begynnelsen av september ble de tyngste ukene for britene. Nesten hver dag kom tyske bombefly mot flyplassene." },
+                { "si": "Slaget hadde også en norsk side. Den 15. august tok 63 tyske bombefly og 21 jagerfly av fra Sola flyplass utenfor Stavanger." },
+                { "si": "De skulle angripe Nord-England. Men britisk radar så dem, og jagerfly ble sendt rett mot dem." },
+                { "si": "Av 154 fly fra Norge og Danmark den dagen gikk 20 tapt. Etterpå ble flyene der nesten ikke brukt mer i slaget." }
+            ]
+        },
+        {
+            "id": "skiftet",
+            "kapittel": "Et skifte",
+            "visual": { "type": "StorbritanniaKart", "props": { "modus": "skiftet" } },
+            "replikker": [
+                { "si": "I begynnelsen av september endret Hitler måten å angripe på. Etter at britiske fly hadde bombet Berlin, ga han ordre om å bombe London og andre byer." },
+                { "si": "Den 7. september 1940 kom et stort angrep mot London. Det var starten på Blitzen, bombingen av britiske byer." },
+                { "si": "Blitzen varte til mai 1941. I alt ble 43 381 sivile drept og 50 856 hardt skadet." },
+                { "si": "For sivile var Blitzen forferdelig. Men for RAF ble det en pause. Bombene falt på byene, ikke på flyplassene, og britene fikk tid til å reparere basene." }
+            ]
+        },
+        {
+            "id": "femtende",
+            "visual": { "type": "StorbritanniaStolper", "props": { "modus": "overdrevet" } },
+            "replikker": [
+                { "si": "Den 15. september 1940 regnes ofte som den avgjørende dagen." },
+                { "si": "Aviser påsto at rundt 180 tyske fly var skutt ned." },
+                { "si": "Etter krigen viste det seg at det riktige tallet var 60." },
+                { "si": "Britene mistet 26 jagerfly samme dag." },
+                { "si": "Begge sider overdrev altså skaden de gjorde på fienden." }
+            ]
+        },
+        {
+            "id": "tapene",
+            "kapittel": "Så få, så mange",
+            "visual": { "type": "StorbritanniaStolper", "props": { "modus": "tap" } },
+            "replikker": [
+                { "si": "Den 17. september utsatte Hitler invasjonen på ubestemt tid. Luftwaffe hadde ikke vunnet kontroll over himmelen." },
+                { "si": "Totalt mistet RAF 678 jagerfly i slaget. Luftwaffe mistet 1099 fly." },
+                { "si": "Britene hadde en fordel: De kjempet over eget land. En pilot som ble skutt ned og overlevde, kom ofte raskt tilbake." }
+            ]
+        },
+        {
+            "id": "de-faa",
+            "lyd": "vind",
+            "visual": { "type": "StorbritanniaFlyplass", "props": { "modus": "defaa" } },
+            "replikker": [
+                { "si": "Britenes største problem var mangel på erfarne piloter. De fleste var svært unge, og få var eldre enn 22 år." },
+                { "si": "Frivillige fra mange land var med, særlig fra Polen og Tsjekkoslovakia." },
+                { "si": "Norske jagerflygere var ikke klare ennå. De første kom fra treningsleiren Little Norway i Canada våren 1941.", "uttale": "Norske jagerflygere var ikke klare ennå. De første kom fra treningsleiren Littl Nårvei i Canada våren 1941." },
+                { "si": "Den 20. august 1940 hyllet Churchill pilotene i en tale: Aldri har så mange skyldt så meget til så få." },
+                { "si": "De få ble siden et kallenavn på pilotene i slaget." }
+            ]
+        },
+        {
+            "id": "betydning",
+            "lyd": "stille",
+            "kapittel": "Hvorfor var det viktig?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Historikerne er ikke helt enige om hvor farlig invasjonen var.", "fraBeat": 0 },
+                        { "tekst": "Men Storbritannia kjempet videre,", "fraBeat": 1 },
+                        { "tekst": "og folk i de okkuperte landene fikk nytt håp.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Hitler vendte seg mot Sovjetunionen i 1941.", "fraBeat": 2 },
+                        { "tekst": "Flest fly vinner ikke alltid.", "fraBeat": 3 },
+                        { "tekst": "Den som vet hvor fienden kommer, kan bruke de få flyene der de trengs mest.", "fraBeat": 4, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Historikere er ikke helt enige om hvor farlig invasjonen var. Mange tyske offiserer tvilte på at den kunne gjennomføres." },
+                { "si": "Men alle er enige om én ting: Når Storbritannia kjempet videre, fikk folk i de okkuperte landene nytt håp." },
+                { "si": "Så angrep Hitler Sovjetunionen 22. juni 1941. Da ble britene og Sovjetunionen allierte, og senere kom USA med." },
+                { "si": "Den viktigste lærdommen er kanskje denne: Den som har flest fly, vinner ikke alltid." },
+                { "si": "Britene vant fordi de visste hvor fienden kom, og brukte de få flyene der de trengtes mest." }
+            ]
+        }
+    ]
+}
