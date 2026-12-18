@@ -1,0 +1,266 @@
+{
+  "id": "krigen-i-stillehavet",
+  "tittel": "Krigen i Stillehavet: Fra Pearl Harbor til Hiroshima",
+  "kilde": "/historie/andre-verdenskrig/krigen-i-stillehavet",
+  "bilde": "/images/andre-verdenskrig/krigen-i-stillehavet-hero.webp",
+  "utenforArtikkel": [
+    { "tall": 3, "begrunnelse": "Regnet ut fra artikkelen: 18 skip senket eller skadet, 15 reparert. Står som tall i forklaringen til prikkfeltet." }
+  ],
+  "vurdering": { "dato": "2026-12-18", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "morgen",
+      "kapittel": "Pearl Harbor",
+      "lyd": "hav",
+      "visual": { "type": "StillehavetHav", "props": { "modus": "havn" } },
+      "replikker": [
+        { "si": "Det er tidlig søndag morgen på Hawaii, midt ute i Stillehavet." },
+        { "si": "I marinebasen Pearl Harbor ligger de store amerikanske slagskipene side om side." },
+        { "si": "Så dukker det opp fly på himmelen, flere og flere." },
+        { "si": "Det er japanske fly, og de går rett mot skipene." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "KRIGEN I STILLEHAVET",
+          "undertittel": "Fra Pearl Harbor til Hiroshima",
+          "bilde": "/images/andre-verdenskrig/krigen-i-stillehavet-hero.webp",
+          "tall": [
+            { "verdi": 188, "etikett": "amerikanske fly ødelagt", "fraBeat": 1, "omtrent": false },
+            { "verdi": 2335, "etikett": "soldater og sjøfolk drept", "fraBeat": 2, "omtrent": false, "tone": "rod" },
+            { "verdi": 68, "etikett": "sivile døde", "fraBeat": 2, "omtrent": false, "tone": "rod" },
+            { "verdi": 64, "etikett": "japanske døde", "fraBeat": 2, "omtrent": false }
+          ],
+          "sporsmal": { "tekst": "Hvordan vinner man en krig på verdens største hav?", "fraBeat": 3 }
+        }
+      },
+      "replikker": [
+        { "si": "Det er 7. desember 1941. Japan har sendt seks hangarskip over havet, og 359 fly angriper." },
+        { "si": "Alle de åtte slagskipene i havna blir truffet. 188 amerikanske fly blir ødelagt, de fleste før de rekker å lette." },
+        { "si": "2335 amerikanske soldater og sjøfolk blir drept, og 68 sivile dør. Japan mister 64 mann." },
+        { "si": "Dette er starten på krigen i Stillehavet. Hvordan vinner man en krig på verdens største hav?" }
+      ]
+    },
+    {
+      "id": "hvorfor",
+      "kapittel": "Hvorfor angrep Japan?",
+      "lyd": "stille",
+      "visual": { "type": "StillehavetKart", "props": { "modus": "olje" } },
+      "replikker": [
+        { "si": "Men hvorfor angrep Japan? Mye av svaret handler om olje." },
+        { "si": "Japan hadde lite olje og andre råvarer, altså stoffer som fabrikker og krigsskip trenger." },
+        { "si": "I flere tiår hadde Japan bygget et imperium i Asia, et stort rike av erobrede områder." },
+        { "si": "USA likte ikke at Japan ble stadig sterkere, og sluttet å selge olje til Japan. Et slikt handelsforbud kalles en embargo." },
+        { "si": "Japan trengte råvarene i Sørøst-Asia, men fryktet at den amerikanske flåten i Stillehavet ville stoppe dem." },
+        { "si": "Planen i Tokyo ble å slå ut den amerikanske flåten med ett slag, før USA rakk å slå tilbake." }
+      ]
+    },
+    {
+      "id": "hullet",
+      "lyd": "hav",
+      "visual": { "type": "StillehavetHav", "props": { "modus": "hangarskip" } },
+      "replikker": [
+        { "si": "Men planen hadde et hull. Det hadde med hangarskip å gjøre." },
+        { "si": "Et hangarskip er et krigsskip med en lang, flat flystripe på dekket. Det er en flytende flyplass." },
+        { "si": "De tre amerikanske hangarskipene var ute på havet den morgenen." },
+        { "si": "Derfor ble de ikke truffet." }
+      ]
+    },
+    {
+      "id": "skipene",
+      "lyd": "stille",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            {
+              "fraBeat": 0,
+              "total": 18,
+              "farget": 18,
+              "farge": "#dc2626",
+              "tittel": "18 skip senket eller skadet",
+              "fargeEtikett": "senket eller skadet",
+              "visTall": false
+            },
+            {
+              "fraBeat": 1,
+              "total": 18,
+              "farget": 15,
+              "farge": "#0d9488",
+              "restFarge": "#dc2626",
+              "tittel": "15 reparert og i tjeneste igjen",
+              "fargeEtikett": "reparert og i tjeneste igjen",
+              "restEtikett": "ikke satt i tjeneste igjen"
+            }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Under angrepet ble 18 amerikanske skip senket eller skadet." },
+        { "si": "Men 15 av dem ble reparert og satt i tjeneste igjen. Japan hadde ikke slått ut flåten." }
+      ]
+    },
+    {
+      "id": "verdenskrig",
+      "visual": { "type": "StillehavetTid", "props": { "modus": "1941" } },
+      "replikker": [
+        { "si": "Dagen etter angrepet erklærte USA krig mot Japan." },
+        { "si": "Den 11. desember erklærte Tyskland krig mot USA." },
+        { "si": "Nå var krigen i Europa og krigen i Asia blitt én verdenskrig." }
+      ]
+    },
+    {
+      "id": "seire",
+      "kapittel": "Et halvt år med seire",
+      "visual": { "type": "StillehavetKart", "props": { "modus": "rike" } },
+      "replikker": [
+        { "si": "I månedene etter Pearl Harbor gikk det fort for Japan." },
+        { "si": "I løpet av et halvt år erobret japanerne Filippinene, Hongkong og Malayahalvøya." },
+        { "si": "De tok også mange øyer i Stillehavet, og kom så nær Australia at landet følte seg truet." },
+        { "si": "Japan hadde fått et rike over en enorm del av kloden. Men et så stort rike var også vanskelig å forsvare." },
+        { "si": "Hver øy måtte ha soldater, mat og ammunisjon, og alt måtte fraktes med skip." }
+      ]
+    },
+    {
+      "id": "midway",
+      "kapittel": "Midway",
+      "lyd": "hav",
+      "visual": { "type": "StillehavetHav", "props": { "modus": "midway" } },
+      "replikker": [
+        { "si": "Krigen i Stillehavet var en ny slags krig på havet. Før var slagskipene med kanonene de viktigste." },
+        { "si": "Nå gjorde flyene jobben. Et fly fra et hangarskip kunne angripe et skip langt bortenfor horisonten." },
+        { "si": "I juni 1942 prøvde Japan å ta den lille amerikanske øya Midway, midt i Stillehavet." },
+        { "si": "Det gikk helt galt. Amerikanske fly fra hangarskip senket fire japanske hangarskip." },
+        { "si": "Det var USAs første store seier mot Japan. Etter Midway var det USA og de allierte som angrep." }
+      ]
+    },
+    {
+      "id": "hopping",
+      "kapittel": "Øyhopping",
+      "lyd": "stille",
+      "visual": { "type": "StillehavetKart", "props": { "modus": "hopping" } },
+      "replikker": [
+        { "si": "Stillehavet er verdens største hav. Fly måtte lande og fylle drivstoff etter et stykke." },
+        { "si": "For å angripe Japan trengte amerikanerne flyplasser som lå nær nok. Og flyplasser trenger land, altså øyer." },
+        { "si": "Men mange av øyene var sterkt forsvart. Å ta alle ville kostet år og mange tusen liv." },
+        { "si": "Løsningen ble øyhopping: Amerikanerne hoppet over de sterkt forsvarte øyene, og tok øyer med svakere forsvar." },
+        { "si": "Den japanske festningen Rabaul ble ikke angrepet direkte. Den ble avskåret, mens amerikanerne rykket videre." }
+      ]
+    },
+    {
+      "id": "marianene",
+      "visual": { "type": "StillehavetKart", "props": { "modus": "fram" } },
+      "replikker": [
+        { "si": "Den første store landkampen var på øya Guadalcanal fra august 1942, og den varte i et halvt år." },
+        { "si": "Kampene stoppet Japans forsøk på å kutte forbindelsen til Australia og New Zealand." },
+        { "si": "Derfra gikk veien videre gjennom Salomonøyene, Gilbertøyene, Marshalløyene og Marianene." },
+        { "si": "Sommeren 1944 tok amerikanerne Marianene. Herfra kunne de nye, store B-29-bombeflyene nå fram til Japan." },
+        { "si": "Nå kunne japanske byer bombes fra lufta." }
+      ]
+    },
+    {
+      "id": "dorstokken",
+      "kapittel": "Ved Japans dørstokk",
+      "visual": { "type": "StillehavetTid", "props": { "modus": "1945" } },
+      "replikker": [
+        { "si": "Jo nærmere Japan amerikanerne kom, jo hardere ble kampene." },
+        { "si": "Iwo Jima er en liten vulkanøy med en viktig flyplass. Amerikanerne gikk i land 19. februar 1945." },
+        { "si": "Japan hadde rundt 20 000 soldater der. Kampene varte i mer enn fem uker, og 6821 amerikanere ble drept." },
+        { "si": "Den 1. april 1945 gikk amerikanerne i land på Okinawa, en stor øy sør for Japans hovedøyer. Slaget varte til juni." },
+        { "si": "Rundt 12 000 amerikanere og rundt 90 000 japanske soldater ble drept." },
+        { "si": "Verst gikk det ut over folket på øya. Kanskje så mange som 150 000 sivile fra Okinawa døde." }
+      ]
+    },
+    {
+      "id": "kamikaze",
+      "lyd": "hav",
+      "visual": { "type": "StillehavetHav", "props": { "modus": "okinawa" } },
+      "replikker": [
+        { "si": "Rundt Okinawa brukte Japan et nytt og grusomt våpen: kamikaze." },
+        { "si": "En kamikaze-flyger styrte flyet sitt med vilje rett inn i et fiendtlig skip. Han visste at han skulle dø." },
+        { "si": "Japan sendte nesten 2000 slike selvmordsangrep mot flåten ved Okinawa. 26 skip ble senket og 164 skadet." },
+        { "si": "Kamikaze viste hvor desperat Japan var blitt, og hva amerikanerne kunne vente seg ved en landgang på selve Japan." }
+      ]
+    },
+    {
+      "id": "hiroshima",
+      "kapittel": "Atombombene",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "HIROSHIMA",
+          "undertittel": "6. august 1945",
+          "bilde": "/images/andre-verdenskrig/krigen-i-stillehavet-03.webp",
+          "tall": [
+            { "verdi": 70000, "etikett": "døde med én gang", "fraBeat": 2, "tone": "rod" },
+            { "verdi": 140000, "etikett": "døde innen slutten av året", "fraBeat": 2, "tone": "rod" },
+            { "verdi": 80000, "etikett": "døde med én gang, annet anslag", "fraBeat": 3 }
+          ],
+          "sporsmal": { "tekst": "80 til 90 prosent av byen ble ødelagt", "fraBeat": 1 }
+        }
+      },
+      "klokke": ["08.15", null, null, null],
+      "replikker": [
+        {
+          "si": "Klokka 8.15 om morgenen 6. august 1945 slapp et amerikansk fly en atombombe over byen Hiroshima.",
+          "uttale": "Klokka kvart over åtte om morgenen, sjette august 1945, slapp et amerikansk fly en atombombe over byen Hiroshima."
+        },
+        { "si": "En atombombe får kraften sin fra å splitte atomer. 80 til 90 prosent av Hiroshima ble ødelagt." },
+        { "si": "Rundt 70 000 mennesker døde med én gang. Ved slutten av året hadde rundt 140 000 dødd av bomben." },
+        { "si": "Kildene gir litt ulike tall. Store norske leksikon skriver et annet sted at rundt 80 000 døde med én gang. Tall fra krig er ofte anslag, ikke nøyaktige tellinger." }
+      ]
+    },
+    {
+      "id": "slutten",
+      "visual": { "type": "StillehavetTid", "props": { "modus": "august" } },
+      "replikker": [
+        { "si": "Tre dager senere, 9. august, falt en ny atombombe over Nagasaki. Samme dag gikk Sovjetunionen til krig mot Japan." },
+        { "si": "Den 14. august bestemte Japan seg for å kapitulere, altså gi opp. Dagen etter ble det kunngjort." },
+        { "si": "Den 2. september 1945 ble overgivelsen undertegnet om bord på slagskipet USS Missouri." },
+        { "si": "Da var andre verdenskrig endelig over." }
+      ]
+    },
+    {
+      "id": "debatt",
+      "kapittel": "Var bombene nødvendige?",
+      "visual": { "type": "StillehavetSyn" },
+      "replikker": [
+        { "si": "Var atombombene nødvendige? Historikere har kranglet om det siden krigen sluttet." },
+        { "si": "Én gruppe mener ja. En landgang på Japan ville kostet enda flere liv, både amerikanske og japanske. Se bare på Okinawa, sier de." },
+        { "si": "Ifølge dette synet valgte president Harry Truman bombene for å få slutt på krigen fort." },
+        { "si": "En annen gruppe mener nei. De peker på at Japan var svekket og nær ved å gi opp." },
+        { "si": "Kanskje kunne krigen sluttet hvis USA hadde lovet at keiseren fikk bli sittende. Noen mener det var Sovjetunionens angrep som fikk Japan til å gi opp." },
+        { "si": "Begge sider bruker ekte fakta, men legger vekt på ulike ting. Det viktige er å forstå hvorfor de er uenige." }
+      ]
+    },
+    {
+      "id": "laerdom",
+      "kapittel": "Hva betyr det?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Desember 1941 til september 1945.", "fraBeat": 0 },
+            { "tekst": "En krig om avstand.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Den som hadde fly nær nok,", "fraBeat": 1 },
+            { "tekst": "kunne slå til.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Bak strategien: enorme lidelser,", "fraBeat": 2 },
+            { "tekst": "aller mest for sivile.", "fraBeat": 2, "uthevet": true },
+            { "tekst": "Hele andre verdenskrig:", "fraBeat": 3 },
+            { "tekst": "minst 70 millioner døde.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Krigen i Stillehavet varte fra desember 1941 til september 1945. Det var en krig om avstand." },
+        { "si": "Flyene fra hangarskipene og flyplassene på øyene var nøkkelen. Den som hadde fly nær nok, kunne slå til." },
+        { "si": "Men bak strategien ligger enorme lidelser, for soldater på begge sider og aller mest for sivile." },
+        { "si": "Minst 70 millioner mennesker mistet livet i andre verdenskrig til sammen." }
+      ]
+    }
+  ]
+}
