@@ -5,7 +5,7 @@
     "year": "Fra antikken til i dag",
     "category": "Etikk i hverdagen",
     "readTime": "9 min lesning",
-    "heroImage": "/images/placeholder.webp",
+    "heroImage": "/images/etikk/etikk-pa-nett-hero.webp",
     "details": [
         "På nett ser du ikke ansiktet til mottakeren, og det gjør det lettere å være slem",
         "42 prosent av norske 13 til 18-åringer har fått stygge kommentarer på nett det siste året",
@@ -22,7 +22,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/etikk-pa-nett-01.webp",
             "alt": "Tenåring i mørkt rom med mobilen lyst opp",
             "caption": "Sekundet før du trykker send er et etisk øyeblikk."
         },
@@ -105,7 +105,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/etikk-pa-nett-02.webp",
             "alt": "Mobilskjerm med kommentarfelt fullt av meldinger",
             "caption": "Den gylne regel er flere tusen år gammel, men passer godt i et kommentarfelt."
         },
@@ -147,7 +147,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/etikk-pa-nett-03.webp",
             "alt": "Venner som ler sammen mens de ser på en mobil",
             "caption": "Etikk på nett handler også om å sende de gode meldingene."
         },
