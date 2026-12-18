@@ -543,7 +543,7 @@ function Sirkler({ beat }: { beat: number }) {
                 <Etikett
                     x={1165}
                     y={640}
-                    tekst="Ikke hver fisk"
+                    tekst="Ikke hver fisk mest"
                     under="men at elva har laks"
                     farge="#0e7490"
                     anker="start"
@@ -555,7 +555,7 @@ function Sirkler({ beat }: { beat: number }) {
                     x={CX}
                     y={790}
                     tekst="Uenige om hvem som teller"
-                    under="ikke om fakta"
+                    under="trenger ikke være uenige om fakta"
                     farge="#6d28d9"
                     str={40}
                 />
@@ -576,7 +576,7 @@ const OVERSKRIFT: Record<Modus, string[]> = {
         'Tre slags avstand',
         'Tre slags avstand',
         'Tre slags avstand',
-        'Den som betaler, kan ikke si fra',
+        'Når den som betaler, ikke kan si fra',
     ],
     verdi: [
         'To slags verdi',

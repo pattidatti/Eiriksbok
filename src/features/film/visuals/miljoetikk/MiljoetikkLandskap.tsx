@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
+import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { BunnKort, Overskrift } from './felles';
 import { damp, tilfeldig } from './verktoy';
@@ -410,7 +411,7 @@ const OVERSKRIFT: Record<Modus, string[]> = {
     aksjon: [
         'Mardøla, Eikesdalen, 1970',
         'Vannet skal til et kraftverk',
-        'Aksjonistene setter seg i veien',
+        'Demonstrantene setter seg i veien',
         'Arbeidet står stille',
         'Kraftverket sto ferdig i 1975',
     ],
@@ -427,7 +428,7 @@ const OVERSKRIFT: Record<Modus, string[]> = {
         'Arne Næss',
         'To slags miljøvern',
         'To slags miljøvern',
-        'Ikke et bevis, men en følelse',
+        'Næss: Ikke et bevis, men en følelse',
     ],
 };
 
@@ -463,8 +464,8 @@ function Kort({ modus, beat }: { modus: Modus; beat: number }) {
             return (
                 <BunnKort id="tapte">
                     <Merke
-                        tittel="Aksjonistene tapte"
-                        tekst="men aksjonen ble starten på en lang debatt"
+                        tittel="Demonstrantene tapte"
+                        tekst="men aksjonen startet en debatt om vannkraft som fortsatt pågår"
                         farge="#334155"
                     />
                 </BunnKort>
@@ -592,6 +593,21 @@ export function MiljoetikkLandskap({ beat, playing, props }: VisualProps<{ modus
             </Canvas>
             <Overskrift tekst={linjer[Math.min(beat, linjer.length - 1)]} />
             <Kort modus={modus} beat={beat} />
+            {modus === 'aksjon' && (
+                <Oversiktskart
+                    utsnitt={[
+                        [7.7, 62.3],
+                        [8.7, 62.8],
+                    ]}
+                    omrade={[
+                        [3, 57.5],
+                        [31, 71.5],
+                    ]}
+                    etikett="Eikesdalen i Norge"
+                    plassering="nede-venstre"
+                    synlig={beat === 0}
+                />
+            )}
         </div>
     );
 }
