@@ -1,0 +1,233 @@
+{
+    "id": "etikk-pa-nett",
+    "tittel": "Etikk på nett: Ordene dine treffer noen",
+    "kilde": "/krle/etikk/etikk-pa-nett",
+    "bilde": "/images/placeholder.webp",
+    "utenforArtikkel": [
+        { "tall": 100, "begrunnelse": "Målestokk i prikkfeltet: 100 figurer, så prosentene kan telles." },
+        { "tall": 33, "begrunnelse": "En tredjedel av de 100 figurene i prikkfeltet (artikkelen: «en tredjedel»). Tallet vises ikke." }
+    ],
+    "vurdering": { "dato": "2026-12-18", "viser": 4, "lesbart": 4, "variasjon": 3, "forstaelig": 4, "tro": 5, "sum": 20 },
+    "scener": [
+        {
+            "id": "kveld",
+            "kapittel": "Sekundet før send",
+            "lyd": "rom",
+            "visual": { "type": "EtikkNettRommet", "props": { "modus": "kveld" } },
+            "replikker": [
+                { "si": "Det er sent på kvelden. Du ligger i senga og scroller." },
+                { "si": "Under en video ser du et innlegg fra en du ikke liker." },
+                { "si": "Fingrene skriver av seg selv: noe frekt og morsomt, som sikkert får mange likerklikk." },
+                { "si": "Tommelen svever over send-knappen." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "ETIKK PÅ NETT",
+                    "undertittel": "Ordene dine treffer noen",
+                    "sporsmal": { "tekst": "Hva er rett, og hva er galt?", "fraBeat": 1 },
+                    "tall": [{ "verdi": 10, "etikett": "ord i en melding", "fraBeat": 2, "omtrent": false }]
+                }
+            },
+            "replikker": [
+                { "si": "I sekundet før du trykker, skjer det noe etisk." },
+                { "si": "Etikk er å tenke gjennom hva som er rett og galt. Ikke bare i store valg om krig og fred." },
+                { "si": "Det gjelder også en melding på ti ord." }
+            ]
+        },
+        {
+            "id": "plakat",
+            "visual": { "type": "EtikkNettSpredning", "props": { "modus": "plakat" } },
+            "replikker": [
+                { "si": "Norske journalister har hatt en egen regel for dette i 90 år." },
+                { "si": "Den siste setningen i Vær varsom-plakaten, journalistenes regler, har stått uendret siden 1936." },
+                { "si": "Den lyder: Ord og bilder er mektige våpen. Misbruk dem ikke!" },
+                { "si": "I dag kan nesten alle sende ord og bilder til hundrevis av mennesker på et øyeblikk, med mobilen." },
+                { "si": "Da gjelder setningen kanskje oss alle." }
+            ]
+        },
+        {
+            "id": "bremser",
+            "kapittel": "Bremsene forsvinner",
+            "lyd": "rom",
+            "visual": { "type": "EtikkNettRommet", "props": { "modus": "ansikt" } },
+            "replikker": [
+                { "si": "Mange sier ting på nett som de aldri ville sagt til noen ansikt til ansikt." },
+                { "si": "Den amerikanske psykologen John Suler kalte det the online disinhibition effect." },
+                { "si": "Det betyr omtrent at nettet tar bort bremsene våre: alt som vanligvis får oss til å holde igjen." },
+                { "si": "Det kan gå begge veier. Noen tør å fortelle om ting de skammer seg over." },
+                { "si": "Andre blir frekkere og mer aggressive enn vanlig." }
+            ]
+        },
+        {
+            "id": "tre-ting",
+            "visual": { "type": "EtikkNettRommet", "props": { "modus": "skjerm" } },
+            "replikker": [
+                { "si": "Suler pekte på seks ting. Tre av dem er lette å kjenne igjen." },
+                { "si": "Du er anonym. Ingen vet hvem du er, så ordene føles ikke som dine." },
+                { "si": "Du er usynlig. Du ser ikke at hun blir lei seg, og hun ser ikke at du smiler." },
+                { "si": "Og svaret kommer senere. Du kan skrive, legge fra deg mobilen og gå." },
+                { "si": "Det betyr ikke at nettet gjør folk onde. Men skjermen tar bort små signaler som stopper oss, som et sårt blikk." }
+            ]
+        },
+        {
+            "id": "tall",
+            "kapittel": "Hvor vanlig er det?",
+            "lyd": "stille",
+            "visual": {
+                "type": "Prikkfelt",
+                "props": {
+                    "figur": "person",
+                    "steg": [
+                        { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "Medietilsynet: tenk deg 100 tenåringer", "restEtikett": "tenåringer", "visTall": false },
+                        { "fraBeat": 1, "total": 100, "farget": 42, "farge": "#ea580c", "restFarge": "#cbd5e1", "tittel": "42 av 100: stygge kommentarer siste år", "fargeEtikett": "fikk stygge kommentarer", "restEtikett": "fikk ikke det" },
+                        { "fraBeat": 2, "total": 100, "farget": 33, "farge": "#7c3aed", "restFarge": "#cbd5e1", "tittel": "En tredjedel: stengt ute, trusler eller bilder", "fargeEtikett": "opplevde minst én av tingene", "restEtikett": "resten", "visTall": false },
+                        { "fraBeat": 3, "total": 100, "farget": 23, "farge": "#dc2626", "restFarge": "#cbd5e1", "tittel": "23 av 100 sier de er mobbet på nett", "fargeEtikett": "mobbet på nett", "restEtikett": "resten" }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Medietilsynet spør hvert annet år tusenvis av norske barn og unge om livet på nett." },
+                { "si": "I undersøkelsen fra 2024 gjaldt det 13 til 18-åringene. 42 prosent svarte at noen hadde skrevet stygge kommentarer til dem på nett det siste året." },
+                { "si": "En tredjedel hadde opplevd minst én av disse tingene: å bli stengt ute fra en gruppe, eller å få trusler. Eller at noen la ut bilder av dem mot deres vilje, eller sendte videre noe de hadde delt." },
+                { "si": "23 prosent sa at de var blitt mobbet på nett. Og jo yngre tenåringene var, jo flere hadde opplevd slike ting." }
+            ]
+        },
+        {
+            "id": "reaksjon",
+            "visual": { "type": "EtikkNettSpredning", "props": { "modus": "kjede" } },
+            "replikker": [
+                { "si": "Over halvparten av dem som fikk stygge kommentarer, svarte at de ikke brydde seg." },
+                { "si": "Men 21 prosent ble lei seg, og 16 prosent ble sinte. Dobbelt så mange jenter som gutter sa at de ble lei seg." },
+                { "si": "Flest svarte at de ikke gjorde noe." },
+                { "si": "Men mange av dem som skrev sitt eget svar, fortalte at de skrev noe stygt tilbake." },
+                { "si": "Slik kan én frekk melding bli til mange." }
+            ]
+        },
+        {
+            "id": "briller",
+            "kapittel": "Tre briller og en regel",
+            "visual": { "type": "EtikkNettBriller", "props": { "modus": "tre" } },
+            "replikker": [
+                { "si": "I etikken finnes det tre store måter å tenke på, som tre par briller." },
+                { "si": "Konsekvensbrillene spør: Hva skjer etterpå, og hvem blir berørt? Målet er mest godt og minst vondt for alle." },
+                { "si": "Pliktbrillene spør: Ville du at alle skulle gjøre det samme? Og behandler du den andre som et menneske, ikke bare som en vits?" },
+                { "si": "Dygdsbrillene spør: Hva slags person blir du av dette? Dygdsetikken mener at vi blir det vi gjør." }
+            ]
+        },
+        {
+            "id": "klassebilde",
+            "visual": { "type": "EtikkNettBriller", "props": { "modus": "bilde" } },
+            "replikker": [
+                { "si": "Tenk på et flaut klassebilde av en venn." },
+                { "si": "Med konsekvensbrillene ser du at bildet kan spres til mange, og ikke hentes tilbake." },
+                { "si": "Med pliktbrillene ser du at du ikke ville likt at andre gjorde det samme mot deg." },
+                { "si": "Med dygdsbrillene ser du at du ikke vil være en som ler av vennene sine bak ryggen deres." }
+            ]
+        },
+        {
+            "id": "gylden",
+            "visual": { "type": "EtikkNettRegel", "props": { "modus": "gylden" } },
+            "replikker": [
+                { "si": "Lenge før mobilen fantes det en enkel huskeregel: Behandle andre slik du selv vil bli behandlet." },
+                { "si": "Den kalles den gylne regel, og den finnes i mange religioner og livssyn." },
+                { "si": "Den jødiske læreren Hillel sa det som et forbud: Det du ikke vil at andre skal gjøre mot deg, skal du heller ikke gjøre mot andre." },
+                { "si": "I Det nye testamentet står regelen som en oppfordring: Det du vil at andre skal gjøre mot deg, skal du også gjøre mot dem." },
+                { "si": "Den finnes også i hinduismens fortelling Mahabharata. Buddha gjorde den til en grunnstein i læren sin, og mange humanister bruker den." }
+            ]
+        },
+        {
+            "id": "kritikk",
+            "visual": { "type": "EtikkNettRegel", "props": { "modus": "kritikk" } },
+            "replikker": [
+                { "si": "Den gylne regel passer godt for nettet. Spørsmålet «ville jeg likt å få denne meldingen selv?» tar to sekunder." },
+                { "si": "Men kritikere sier at mennesker er ulike og har ulike behov." },
+                { "si": "Det du selv synes er greit, er ikke alltid greit for andre." },
+                { "si": "En spøk du tåler godt, kan treffe en annen mye hardere." }
+            ]
+        },
+        {
+            "id": "loven",
+            "kapittel": "Loven og redaktøren",
+            "visual": { "type": "EtikkNettRegel", "props": { "modus": "gulv" } },
+            "replikker": [
+                { "si": "De fleste stygge kommentarer er ikke ulovlige. Men noen ord går over en grense der loven griper inn." },
+                { "si": "Paragraf 185 i straffeloven forbyr hatefulle ytringer: å true, håne eller spre hat mot noen, for eksempel på grunn av hudfarge eller religion.", "uttale": "Paragraf hundre og åttifem i straffeloven forbyr hatefulle ytringer: å true, håne eller spre hat mot noen, for eksempel på grunn av hudfarge eller religion." },
+                { "si": "Den som gjør det offentlig, kan straffes med fengsel i opptil tre år." },
+                { "si": "Paragraf 267 a forbyr å dele krenkende eller tydelig private bilder og videoer av andre. Straffen kan bli fengsel i opptil ett år.", "uttale": "Paragraf to hundre og sekstisju a forbyr å dele krenkende eller tydelig private bilder og videoer av andre. Straffen kan bli fengsel i opptil ett år." },
+                { "si": "Men loven er bare et gulv. Den sier hva du ikke får lov til, ikke hva som er bra." },
+                { "si": "Det er lovlig å skrive «du er så dårlig, bare slutt». Men det betyr ikke at det er rett. Etikken starter der loven slutter." }
+            ]
+        },
+        {
+            "id": "redaktor",
+            "visual": { "type": "EtikkNettSpredning", "props": { "modus": "redaktor" } },
+            "replikker": [
+                { "si": "Journalister kan ikke publisere hva som helst. I dag har Vær varsom-plakaten 42 punkter." },
+                { "si": "Bryter en avis reglene, kan den som blir rammet, klage til Pressens Faglige Utvalg. Bryter avisen god presseskikk, må den selv publisere kritikken." },
+                { "si": "Du har ingen slike regler når du poster i en gruppechat." },
+                { "si": "Men du har like mye makt som en liten avis. Du når mange på et øyeblikk, og det du legger ut, kan bli liggende for alltid." },
+                { "si": "Derfor kan det lønne seg å tenke som en redaktør: den som bestemmer hva som skal publiseres." }
+            ]
+        },
+        {
+            "id": "sporsmal",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Fire spørsmål før du trykker send",
+                    "punkter": [
+                        { "ikon": "snakk", "tittel": "Ansikt til ansikt?", "tekst": "Ville jeg sagt dette ansikt til ansikt?", "fraBeat": 0 },
+                        { "ikon": "radio", "tittel": "Hvem kan se det?", "tekst": "Og hvem kan sende det videre?", "fraBeat": 1 },
+                        { "ikon": "avtale", "tittel": "Ville jeg likt den?", "tekst": "Ville jeg likt å få meldingen selv?", "fraBeat": 2 },
+                        { "ikon": "stjerne", "tittel": "Stolt om en uke?", "tekst": "Kommer jeg til å være stolt av dette?", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Fire spørsmål før du trykker send. Ville jeg sagt dette ansikt til ansikt?" },
+                { "si": "Hvem kan se dette, og hvem kan sende det videre?" },
+                { "si": "Ville jeg likt å få denne meldingen selv?" },
+                { "si": "Og kommer jeg til å være stolt av dette om en uke?" }
+            ]
+        },
+        {
+            "id": "gode",
+            "kapittel": "De gode ordene",
+            "lyd": "rom",
+            "visual": { "type": "EtikkNettRommet", "props": { "modus": "gode" } },
+            "replikker": [
+                { "si": "Etikk på nett handler ikke bare om å la være å være slem. Det motsatte er like viktig." },
+                { "si": "Den samme usynligheten som gjør det lett å såre, gjør det også lett å glemme å si noe fint." },
+                { "si": "Mange tenker bra jobba om en venn som holdt en nervøs fremføring. Få skriver det." },
+                { "si": "Bak hvert brukernavn sitter et menneske, med en mage som knyter seg, eller et smil som sprer seg." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ord og bilder er mektige våpen.", "fraBeat": 0 },
+                        { "tekst": "Makten virker begge veier.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Tommelen svever over send-knappen.", "fraBeat": 1 },
+                        { "tekst": "Spør deg selv:", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Gjør meldingen dagen til mottakeren", "fraBeat": 2 },
+                        { "tekst": "bedre eller verre?", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det er dette Vær varsom-plakaten mener med at ord er mektige våpen. Og makten virker begge veier." },
+                { "si": "Neste gang tommelen svever over send-knappen, spør deg selv:" },
+                { "si": "Gjør denne meldingen dagen til mottakeren bedre eller verre?" }
+            ]
+        }
+    ]
+}
