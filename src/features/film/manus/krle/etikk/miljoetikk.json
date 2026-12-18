@@ -4,7 +4,7 @@
     "kilde": "/krle/etikk/miljoetikk",
     "bilde": "/images/etikk/miljoetikk-hero.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-11-20", "viser": 4, "lesbart": 4, "variasjon": 3, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-18", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
     "scener": [
         {
             "id": "aksjon",
@@ -55,7 +55,7 @@
                 { "si": "Tre ting gjør slike valg vanskelige. Først avstand i rom: Den som blir rammet, bor ofte langt fra den som bestemmer." },
                 { "si": "Så avstand i tid: Virkningen kommer kanskje om femti år." },
                 { "si": "Og avstand i art: Den som taper, kan være en fugleart, en elv eller en skog." },
-                { "si": "Den som betaler prisen, er ikke her, er ikke født ennå, eller kan ikke si fra. Da er det lett å glemme dem." }
+                { "si": "Når den som betaler prisen ikke er her, ikke er født ennå eller ikke kan si fra, er det lett å glemme dem." }
             ]
         },
         {
@@ -156,7 +156,7 @@
                 "props": {
                     "tittel": "Miljøet i norsk lov",
                     "punkter": [
-                        { "ikon": "las", "tittel": "Miljøparagrafen, 1992", "tekst": "i dag Grunnloven § 112", "fraBeat": 0 },
+                        { "ikon": "las", "tittel": "Grunnloven § 112", "tekst": "kom inn i 1992, kalles ofte miljøparagrafen", "fraBeat": 0 },
                         { "ikon": "vann", "tittel": "Alle har rett til et sunt miljø", "tekst": "og en natur der mangfoldet tas vare på", "fraBeat": 1 },
                         { "ikon": "kvinne", "tittel": "Alle = alle mennesker", "tekst": "naturen vernes mest for vår skyld", "fraBeat": 2 },
                         { "ikon": "skjold", "tittel": "Naturmangfoldloven, 2009", "tekst": "bruk og vern, nå og i framtiden, også for samisk kultur", "fraBeat": 3 }
@@ -164,10 +164,10 @@
                 }
             },
             "replikker": [
-                { "si": "Norge har skrevet miljøet inn i Grunnloven. Miljøparagrafen kom inn i 1992. I dag er det paragraf 112." },
+                { "si": "Norge har skrevet miljøet inn i Grunnloven. Paragraf 112 kom inn i 1992. Den kalles ofte miljøparagrafen." },
                 { "si": "Den sier at alle har rett til et sunt miljø, og til en natur der mangfoldet blir tatt vare på." },
                 { "si": "Men retten går til alle, altså mennesker. Naturen vernes først og fremst for vår skyld. Det er ganske antroposentrisk." },
-                { "si": "Naturmangfoldloven fra 2009 går lenger. Naturen skal tas vare på gjennom bærekraftig bruk og vern, nå og i framtiden, også som grunnlag for samisk kultur." }
+                { "si": "Naturmangfoldloven fra 2009 går et stykke lenger. Naturen skal tas vare på gjennom bærekraftig bruk og vern, nå og i framtiden, også som grunnlag for samisk kultur." }
             ]
         },
         {
@@ -202,8 +202,8 @@
         {
             "id": "dom",
             "visual": {
-                "type": "MiljoetikkFosen",
-                "props": { "modus": "dom" }
+                "type": "MiljoetikkFosensaken",
+                "props": {}
             },
             "replikker": [
                 { "si": "I oktober 2021 slo Høyesterett, Norges øverste domstol, enstemmig fast at tillatelsene var ugyldige." },

@@ -275,7 +275,7 @@ const TRINN = [
         fra: 2,
         farge: '#7c3aed',
     },
-    { tekst: 'Ikke vent og se', under: 'når skaden ikke kan repareres', fra: 3, farge: '#b91c1c' },
+    { tekst: 'Ikke vent og se', under: 'når det du risikerer, ikke kan repareres', fra: 3, farge: '#b91c1c' },
 ];
 
 function Forevar({ beat }: { beat: number }) {

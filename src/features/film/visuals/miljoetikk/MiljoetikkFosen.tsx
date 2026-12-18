@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
+import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { BunnKort, Overskrift } from './felles';
 import { damp, tilfeldig } from './verktoy';
@@ -9,9 +10,10 @@ import { damp, tilfeldig } from './verktoy';
 /**
  * Fosen (3D): snødekte fjell ved kysten. Roan (71 turbiner) ligger til venstre, Storheia (80)
  * til høyre, og reinen beiter i fjellet mellom dem. Rotorene står i xy-planet og vender mot +z.
+ * Dommen og avtalene etterpå vises i MiljoetikkFosensaken (tidslinja).
  */
 
-type Modus = 'turbiner' | 'dom';
+type Modus = 'turbiner';
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -89,34 +91,30 @@ function lagRein() {
 
 const TARN = 3.2;
 
-function kameraFor(modus: Modus, beat: number, t: number) {
-    if (modus === 'turbiner') {
-        switch (beat) {
-            case 0:
-                return { pos: v(-6 + t * 0.3, 22, 62), se: v(0, 4, -8) };
-            case 1:
-            case 2:
-                return { pos: v(0, 34, 66), se: v(0, 4, -8) };
-            case 3:
-                return { pos: v(28, 14, 22), se: v(18, 9, -12) };
-            default:
-                return { pos: v(-2, 9, 34), se: v(-6, 3, 8) };
-        }
-    }
+const FOSEN: [[number, number], [number, number]] = [
+    [9.4, 63.5],
+    [10.8, 64.2],
+];
+const NORGE: [[number, number], [number, number]] = [
+    [3, 57.5],
+    [31, 71.5],
+];
+
+function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
+            return { pos: v(-6 + t * 0.3, 22, 62), se: v(0, 4, -8) };
         case 1:
-            return { pos: v(-12, 18, 52), se: v(-6, 5, -4) };
         case 2:
-            return { pos: v(8, 14, 36), se: v(-6, 2, 8) };
+            return { pos: v(0, 34, 66), se: v(0, 4, -8) };
         case 3:
-            return { pos: v(-12, 18, 44), se: v(-14, 1, 8) };
+            return { pos: v(28, 14, 22), se: v(18, 9, -12) };
         default:
-            return { pos: v(0, 30, 64), se: v(0, 4, -6) };
+            return { pos: v(-6, 12, 46), se: v(-8, 5, 0) };
     }
 }
 
-function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: boolean }) {
+function Scene({ beat, playing }: { beat: number; playing: boolean }) {
     const { camera } = useThree();
     const terreng = useMemo(() => lagTerreng(), []);
     const turbiner = useMemo(() => lagTurbiner(), []);
@@ -134,8 +132,8 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
     const vinkel = useRef(0);
     const o = useMemo(() => new THREE.Object3D(), []);
 
-    const vekstMal = modus === 'dom' || beat >= 2 ? 1 : 0;
-    const visRein = modus === 'dom' || beat >= 4;
+    const vekstMal = beat >= 2 ? 1 : 0;
+    const visRein = beat >= 4;
 
     useFrame((_, rawDt) => {
         const dt = playing ? Math.min(rawDt, 0.05) : 0;
@@ -171,7 +169,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
         if (nav.current) nav.current.instanceMatrix.needsUpdate = true;
         if (blad.current) blad.current.instanceMatrix.needsUpdate = true;
 
-        const k = kameraFor(modus, beat, beatTid.current);
+        const k = kameraFor(beat, beatTid.current);
         const a = forste.current ? 1 : 1 - Math.exp(-1.3 * dt);
         forste.current = false;
         camera.position.lerp(k.pos, a);
@@ -232,8 +230,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                 <meshStandardMaterial color="#334155" />
             </instancedMesh>
 
-            {modus === 'turbiner' &&
-                beat === 1 &&
+            {beat === 1 &&
                 [ROAN, STORHEIA].map((s) => (
                     <mesh
                         key={s.x}
@@ -284,15 +281,6 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                         <boxGeometry args={[0.12, 0.45, 0.6]} />
                         <meshStandardMaterial color="#e7dcc8" />
                     </instancedMesh>
-                    {modus === 'dom' && beat === 3 && (
-                        <mesh
-                            position={[-26, hoyde(-26, 14) + 0.8, 14]}
-                            rotation={[-Math.PI / 2, 0, 0]}
-                        >
-                            <torusGeometry args={[7, 0.45, 6, 40]} />
-                            <meshBasicMaterial color="#16a34a" />
-                        </mesh>
-                    )}
                 </>
             )}
         </>
@@ -306,13 +294,6 @@ const OVERSKRIFT: Record<Modus, string[]> = {
         'Roan og Storheia',
         'Strøm uten klimagasser',
         'Vinterbeite for reinen',
-    ],
-    dom: [
-        'Høyesterett, oktober 2021',
-        'Høyesterett: Brudd på retten til egen kultur',
-        'Turbinene ble stående',
-        'Avtaler: 2023 og mars 2024',
-        'Godt mot godt',
     ],
 };
 
@@ -332,99 +313,44 @@ function Merke({ tittel, tekst, farge }: { tittel: string; tekst?: string; farge
     );
 }
 
-function Kort({ modus, beat }: { modus: Modus; beat: number }) {
-    if (modus === 'turbiner') {
-        if (beat === 0)
-            return (
-                <BunnKort id="godt">
-                    <div className="flex gap-4">
-                        <Merke tittel="Sjelden natur mot penger" farge="#64748b" />
-                        <Merke tittel="Godt mot godt" farge="#0f766e" />
-                    </div>
-                </BunnKort>
-            );
-        if (beat === 1)
-            return (
-                <BunnKort id="steder">
-                    <Merke tittel="To vindkraftverk" tekst="Roan og Storheia" farge="#0369a1" />
-                </BunnKort>
-            );
-        if (beat === 2)
-            return (
-                <BunnKort id="tall">
-                    <div className="flex gap-6">
-                        <Merke tittel="Roan, 2019" tekst="71 turbiner" farge="#0369a1" />
-                        <Merke tittel="Storheia, 2020" tekst="80 turbiner" farge="#0369a1" />
-                    </div>
-                </BunnKort>
-            );
-        if (beat === 3)
-            return (
-                <BunnKort id="klima">
-                    <Merke tittel="Vindkraft" tekst="strøm uten klimagasser" farge="#15803d" />
-                </BunnKort>
-            );
-        if (beat === 4)
-            return (
-                <BunnKort id="rein">
-                    <Merke
-                        tittel="Sørsamisk reindrift"
-                        tekst="her finner reinen mat om vinteren"
-                        farge="#92400e"
-                    />
-                </BunnKort>
-            );
-        return null;
-    }
+function Kort({ beat }: { beat: number }) {
     if (beat === 0)
         return (
-            <BunnKort id="ugyldig">
-                <Merke
-                    tittel="Tillatelsene er ugyldige"
-                    tekst="Høyesterett var enstemmig"
-                    farge="#b91c1c"
-                />
+            <BunnKort id="godt">
+                <div className="flex gap-4">
+                    <Merke tittel="Sjelden natur mot penger" farge="#64748b" />
+                    <Merke tittel="Godt mot godt" farge="#0f766e" />
+                </div>
             </BunnKort>
         );
     if (beat === 1)
         return (
-            <BunnKort id="art27">
-                <Merke
-                    tittel="Artikkel 27 i en FN-avtale"
-                    tekst="reindriftssamenes rett til å leve ut sin egen kultur"
-                    farge="#b91c1c"
-                />
+            <BunnKort id="steder">
+                <Merke tittel="To vindkraftverk" tekst="Roan og Storheia" farge="#0369a1" />
             </BunnKort>
         );
     if (beat === 2)
         return (
-            <BunnKort id="protest">
-                <Merke
-                    tittel="Protester"
-                    tekst="demonstranter sperret inngangene til flere departementer"
-                    farge="#334155"
-                />
+            <BunnKort id="tall">
+                <div className="flex gap-6">
+                    <Merke tittel="Roan, 2019" tekst="71 turbiner" farge="#0369a1" />
+                    <Merke tittel="Storheia, 2020" tekst="80 turbiner" farge="#0369a1" />
+                </div>
             </BunnKort>
         );
     if (beat === 3)
         return (
-            <BunnKort id="avtale">
-                <Merke
-                    tittel="Avtaler"
-                    tekst="erstatning og nye beiteområder (grønn ring: tenkt plass)"
-                    farge="#15803d"
-                />
+            <BunnKort id="klima">
+                <Merke tittel="Vindkraft" tekst="strøm uten klimagasser" farge="#15803d" />
             </BunnKort>
         );
     return (
-        <BunnKort id="mot">
-            <div className="flex gap-4 items-center">
-                <Merke tittel="Klimaet" tekst="strøm uten klimagasser" farge="#0369a1" />
-                <div className="text-3xl font-black text-slate-800 px-3 py-2 rounded-xl bg-white/90">
-                    mot
-                </div>
-                <Merke tittel="Reindriften" tekst="en levemåte i hundrevis av år" farge="#92400e" />
-            </div>
+        <BunnKort id="rein">
+            <Merke
+                tittel="Sørsamisk reindrift"
+                tekst="her finner reinen mat om vinteren"
+                farge="#92400e"
+            />
         </BunnKort>
     );
 }
@@ -443,10 +369,25 @@ export function MiljoetikkFosen({ beat, playing, props }: VisualProps<{ modus?: 
                 dpr={dpr}
                 camera={{ fov: 42, position: [0, 30, 60], far: 400 }}
             >
-                <Scene modus={modus} beat={beat} playing={playing} />
+                <Scene beat={beat} playing={playing} />
             </Canvas>
             <Overskrift tekst={linjer[Math.min(beat, linjer.length - 1)]} />
-            <Kort modus={modus} beat={beat} />
+            <Kort beat={beat} />
+            {/* Beat 0 har to kort nederst, beat 1 en lang overskrift: kartet bytter hjørne. */}
+            <Oversiktskart
+                utsnitt={FOSEN}
+                omrade={NORGE}
+                etikett="Fosen i Norge"
+                plassering="oppe-venstre"
+                synlig={beat === 0}
+            />
+            <Oversiktskart
+                utsnitt={FOSEN}
+                omrade={NORGE}
+                etikett="Fosen i Norge"
+                plassering="nede-venstre"
+                synlig={beat === 1}
+            />
         </div>
     );
 }
