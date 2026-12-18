@@ -1,5 +1,5 @@
 {
-  "buildId": 179612613687363,
+  "buildId": 114166178982953,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3175,6 +3175,9 @@
     "dyreetikk": [
       "content/krle/etikk/dyreetikk.json"
     ],
+    "etikk-pa-nett": [
+      "content/krle/etikk/etikk-pa-nett.json"
+    ],
     "etikk-intro": [
       "content/krle/etikk/intro.json"
     ],
@@ -6156,6 +6159,7 @@
     "kompetansemal/samfunnsfag-10-trinn.json/samfunnsfag-10-trinn": "content/kompetansemal/samfunnsfag-10-trinn.json",
     "krle/etikk/dygdsetikk": "content/krle/etikk/dygdsetikk.json",
     "krle/etikk/dyreetikk": "content/krle/etikk/dyreetikk.json",
+    "krle/etikk/etikk-pa-nett": "content/krle/etikk/etikk-pa-nett.json",
     "krle/etikk/intro": "content/krle/etikk/intro.json",
     "krle/etikk/kunstig-intelligens-og-etikk": "content/krle/etikk/kunstig-intelligens-og-etikk.json",
     "krle/etikk/miljoetikk": "content/krle/etikk/miljoetikk.json",

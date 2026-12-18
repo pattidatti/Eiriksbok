@@ -11712,6 +11712,21 @@
               ],
               "createdDate": "2026-09-15T04:02:39+02:00",
               "lastUpdated": "2026-09-27T07:40:26+02:00"
+            },
+            {
+              "id": "etikk-pa-nett",
+              "title": "Etikk på nett: Ordene dine treffer noen",
+              "description": "Hvorfor er det lettere å være slem på nett, og hvordan kan tre etiske briller og den gylne regel hjelpe deg før du trykker send?",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "etikk",
+                "nettvett",
+                "sosiale medier",
+                "kommunikasjon",
+                "den gylne regel",
+                "ytringsfrihet"
+              ],
+              "createdDate": "2026-12-18T00:00:00Z"
             }
           ]
         }

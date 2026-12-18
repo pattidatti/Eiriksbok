@@ -1,0 +1,263 @@
+{
+    "id": "etikk-pa-nett",
+    "title": "Etikk på nett: Ordene dine treffer noen",
+    "layout": "rich",
+    "year": "Fra antikken til i dag",
+    "category": "Etikk i hverdagen",
+    "readTime": "9 min lesning",
+    "heroImage": "/images/placeholder.webp",
+    "details": [
+        "På nett ser du ikke ansiktet til mottakeren, og det gjør det lettere å være slem",
+        "42 prosent av norske 13 til 18-åringer har fått stygge kommentarer på nett det siste året",
+        "Tre etiske briller og den gylne regel kan hjelpe deg å tenke før du trykker send"
+    ],
+    "content": [
+        {
+            "type": "text",
+            "content": "Det er sent på kvelden. Du ligger i senga og scroller. Under en video ser du et innlegg fra en du ikke liker, og fingrene skriver av seg selv: noe frekt, noe morsomt, noe som sikkert får mange likerklikk. Tommelen svever over send-knappen.\n\nI det sekundet før du trykker, skjer det noe etisk. Etikk handler om å tenke gjennom hva som er rett og galt, og det gjelder ikke bare store valg om krig og fred. Det gjelder også en melding på ti ord."
+        },
+        {
+            "type": "text",
+            "content": "Norske journalister har hatt en egen regel for dette i 90 år. Den siste setningen i Vær varsom-plakaten, journalistenes etiske regler, har stått uendret siden 1936: «Ord og bilder er mektige våpen. Misbruk dem ikke!» (Orgeret, 2024). I dag har nesten alle en mobil som kan publisere ord og bilder til hundrevis av mennesker på et øyeblikk. Da gjelder setningen kanskje oss alle."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Tenåring i mørkt rom med mobilen lyst opp",
+            "caption": "Sekundet før du trykker send er et etisk øyeblikk."
+        },
+        {
+            "type": "header",
+            "text": "Hvorfor er det lettere å være slem på nett?"
+        },
+        {
+            "type": "text",
+            "content": "Mange sier ting på nett som de aldri ville sagt til noen ansikt til ansikt. Den amerikanske psykologen John Suler kalte dette «the online disinhibition effect» (Suler, 2004). Det betyr omtrent at nettet tar bort bremsene våre. Bremsene er alt som vanligvis får oss til å holde igjen. På nett holder mange mindre igjen enn ellers. Det kan gå begge veier: Noen tør å fortelle om ting de skammer seg over, mens andre blir frekkere og mer aggressive enn de pleier å være."
+        },
+        {
+            "type": "text",
+            "content": "Suler pekte på seks ting som virker sammen (Suler, 2004). Tre av dem er lette å kjenne igjen fra hverdagen:"
+        },
+        {
+            "type": "list",
+            "items": [
+                "Du er anonym: Ingen vet hvem du er, så det føles som om ordene ikke hører til deg.",
+                "Du er usynlig: Du ser ikke ansiktet til den du skriver til. Du ser ikke at hun blir lei seg, og hun ser ikke at du smiler.",
+                "Svaret kommer senere: Du trenger ikke stå i det når den andre reagerer. Du kan skrive, legge fra deg mobilen og gå."
+            ]
+        },
+        {
+            "type": "text",
+            "content": "Det betyr ikke at nettet gjør folk onde. Suler mente at hvor mye vi slipper oss løs, også avhenger av hvem vi er som personer (Suler, 2004). Men det betyr at vi må tenke litt ekstra. Skjermen tar bort mange av de små signalene som vanligvis stopper oss, som et sårt blikk eller en stille klasse."
+        },
+        {
+            "type": "header",
+            "text": "Hvor vanlig er det?"
+        },
+        {
+            "type": "text",
+            "content": "Medietilsynet spør hvert annet år tusenvis av norske barn og unge om livet deres på nett. I undersøkelsen fra 2024 svarte 42 prosent av 13 til 18-åringene at noen hadde skrevet stygge kommentarer til dem på nett det siste året. En tredjedel hadde opplevd minst én av disse tingene: å bli stengt ute fra en gruppe, å få trusler, at noen la ut bilder eller videoer av dem mot deres vilje, eller at noe de hadde delt ble sendt videre. 23 prosent sa at de var blitt mobbet på nett (Medietilsynet, 2024). Jo yngre tenåringene var, jo flere hadde opplevd slike ting."
+        },
+        {
+            "type": "text",
+            "content": "Over halvparten av dem som fikk stygge kommentarer, svarte at de ikke brydde seg. Men 21 prosent ble lei seg og 16 prosent ble sinte. Dobbelt så mange jenter som gutter sa at de ble lei seg (Medietilsynet, 2024). Når de ble spurt hva de gjorde, svarte flest at de ikke gjorde noe. Mange av dem som skrev sitt eget svar, fortalte at de skrev noe stygt tilbake. Slik kan én frekk melding bli til mange."
+        },
+        {
+            "type": "header",
+            "text": "Tre etiske briller"
+        },
+        {
+            "type": "text",
+            "content": "I etikken finnes det tre store måter å tenke på. Du kan se på dem som tre par briller. Hvert par får deg til å legge merke til noe nytt ved den samme meldingen."
+        },
+        {
+            "type": "list",
+            "items": [
+                "Konsekvensbrillene: Hva skjer etterpå, og hvem blir berørt? Dette er tankegangen i [utilitarismen](/krle/etikk/utilitarisme), som sier at det rette er det som gir mest godt og minst vondt for alle.",
+                "Pliktbrillene: Finnes det regler du bør følge uansett? [Pliktetikken](/krle/etikk/pliktetikk) spør om du ville at alle skulle gjøre det samme, og om du behandler den andre som et menneske, ikke bare som en vits.",
+                "Dygdsbrillene: Hva slags person blir du av å gjøre dette? [Dygdsetikken](/krle/etikk/dygdsetikk) mener at vi blir det vi gjør. Den som ofte er raus, blir en raus person."
+            ]
+        },
+        {
+            "type": "text",
+            "content": "Tenk på et flaut klassebilde av en venn. Med konsekvensbrillene ser du at bildet kan spres til mange og ikke kan hentes tilbake. Med pliktbrillene ser du at du ikke ville likt at andre gjorde det samme mot deg. Med dygdsbrillene ser du at du ikke vil være en som ler av vennene sine når de ikke er der. Prøv selv i oppgaven under."
+        },
+        {
+            "type": "component",
+            "name": "ForDuSender",
+            "props": {}
+        },
+        {
+            "type": "header",
+            "text": "Den gylne regel: gammel visdom for nye skjermer"
+        },
+        {
+            "type": "text",
+            "content": "Lenge før det fantes mobiler, hadde mennesker en enkel huskeregel for hvordan vi skal behandle hverandre. Den kalles den gylne regel, og den sier at du skal behandle andre slik du selv vil bli behandlet (Groth, 2024). Regelen finnes i mange religioner og livssyn."
+        },
+        {
+            "type": "text",
+            "content": "Den jødiske læreren Hillel sa det som et forbud: Det du ikke vil at andre skal gjøre mot deg, skal du heller ikke gjøre mot andre. I Det nye testamentet står regelen som en oppfordring: Det du vil at andre skal gjøre mot deg, skal du også gjøre mot dem (Matteus 7,12). Regelen finnes også i hinduismens store fortelling Mahabharata, og Buddha gjorde den til en grunnstein i læren sin. Mange humanister bruker den også som rettesnor (Groth, 2024). Du kan lese mer om hvordan religionene ser på rett og galt i artikkelen om [etikk og leveregler](/krle/sammenligning/etikk-og-leveregler)."
+        },
+        {
+            "type": "text",
+            "content": "Den gylne regel passer godt for nettet. Spørsmålet «ville jeg likt å få denne meldingen selv?» tar bare to sekunder. Men regelen har også kritikere. Mennesker er ulike og har ulike behov, så det du selv synes er greit, er ikke alltid greit for andre (Groth, 2024). En spøk du tåler godt, kan treffe en annen mye hardere."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Mobilskjerm med kommentarfelt fullt av meldinger",
+            "caption": "Den gylne regel er flere tusen år gammel, men passer godt i et kommentarfelt."
+        },
+        {
+            "type": "header",
+            "text": "Når ord blir ulovlige"
+        },
+        {
+            "type": "text",
+            "content": "De fleste stygge kommentarer er ikke ulovlige. Men noen ganger går ord over en grense der loven griper inn. Straffeloven paragraf 185 forbyr hatefulle ytringer. Det betyr å true eller håne noen, eller å spre hat mot dem, på grunn av for eksempel hudfarge, religion, seksuell orientering, kjønnsidentitet eller funksjonsnedsettelse. Den som gjør det offentlig, kan straffes med fengsel i opptil tre år (Straffeloven, 2005, § 185)."
+        },
+        {
+            "type": "text",
+            "content": "Paragraf 267 a handler om bilder og film. Det er forbudt å dele bilder eller videoer av andre som er krenkende eller tydelig private, for eksempel av noen som blir slått, ydmyket eller er i en svært sårbar situasjon. Straffen kan bli fengsel i opptil ett år (Straffeloven, 2005, § 267 a)."
+        },
+        {
+            "type": "text",
+            "content": "Men loven er bare et gulv. Den sier hva du ikke får lov til, ikke hva som er bra. Det er fullt lovlig å skrive «du er så dårlig, bare slutt» til noen, men det betyr ikke at det er rett. Etikken starter der loven slutter. I samfunnskunnskap kan du lese mer om grensen mellom å være forsiktig og å være feig i artikkelen [Ytringsvett vs ytringsmot](/samfunnskunnskap/mennesket-kultur-samfunn/ytringsvett-vs-ytringsmot)."
+        },
+        {
+            "type": "header",
+            "text": "Tenk som en redaktør"
+        },
+        {
+            "type": "text",
+            "content": "Journalister kan ikke publisere hva som helst. Norsk Presseforbund vedtok Vær varsom-plakaten første gang i 1936, og i dag har den 42 punkter (Orgeret, 2024). Ett av dem sier at en person som blir anklaget for noe alvorlig, skal få svare i samme sak. Hvis en avis bryter reglene, kan hvem som helst som blir rammet, klage til Pressens Faglige Utvalg. Bryter avisen god presseskikk, må den selv publisere kritikken (Orgeret, 2024)."
+        },
+        {
+            "type": "text",
+            "content": "Du har ingen slike regler når du poster i en gruppechat. Men du har like mye makt som en liten avis: Du kan nå mange mennesker på et øyeblikk, og det du legger ut, kan bli liggende for alltid. Derfor kan det lønne seg å tenke som en redaktør, altså den som bestemmer hva som skal publiseres."
+        },
+        {
+            "type": "component",
+            "name": "FactBox",
+            "props": {
+                "title": "Fire spørsmål før du trykker send",
+                "content": "1. Ville jeg sagt dette ansikt til ansikt? 2. Hvem kan se dette, og hvem kan sende det videre? 3. Ville jeg likt å få denne meldingen selv? 4. Kommer jeg til å være stolt av dette om en uke?"
+            }
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Venner som ler sammen mens de ser på en mobil",
+            "caption": "Etikk på nett handler også om å sende de gode meldingene."
+        },
+        {
+            "type": "header",
+            "text": "Etikk er også de gode ordene"
+        },
+        {
+            "type": "text",
+            "content": "Det er lett å tenke at etikk på nett bare handler om å la være å være slem. Men det motsatte er like viktig. Den samme usynligheten som gjør det lett å såre, gjør det også lett å glemme å si noe fint. Mange tenker «bra jobba» om en venn som holdt en nervøs fremføring, men få skriver det."
+        },
+        {
+            "type": "text",
+            "content": "Bak hvert brukernavn sitter et menneske med en mage som knyter seg eller et smil som sprer seg. Det er det Vær varsom-plakaten mener med at ord er mektige våpen. Makten virker begge veier. Neste gang tommelen svever over send-knappen, kan du spørre deg selv: Gjør denne meldingen dagen til mottakeren bedre eller verre?"
+        },
+        {
+            "type": "component",
+            "name": "Kildeliste",
+            "props": {
+                "sources": [
+                    "Groth, B. (2024). *Den gylne regel*. Store norske leksikon. Hentet 18.12.2026 fra [snl.no/den_gylne_regel](https://snl.no/den_gylne_regel)",
+                    "Medietilsynet. (2024). *Barn og medier 2024: Delrapport om skadelig innhold, seksuelle kommentarer og nakenbilder på nett*. Medietilsynet/Verian. Hentet 18.12.2026 fra [medietilsynet.no](https://medietilsynet.no/globalassets/publikasjoner/barn-og-medier-undersokelser/2024/delrapport-2-bom---delrapport-om-skadelig-innhold-seksuelle-kommentarer-og-nakenbilder-pa-nett.pdf)",
+                    "Orgeret, K. S. (2024). *Vær varsom-plakaten*. Store norske leksikon. Hentet 18.12.2026 fra [snl.no/Vær_varsom-plakaten](https://snl.no/V%C3%A6r_varsom-plakaten)",
+                    "Straffeloven. (2005). *Lov om straff* (LOV-2005-05-20-28), § 185 og § 267 a. Lovdata. Hentet 18.12.2026 fra [lovdata.no/lov/2005-05-20-28](https://lovdata.no/lov/2005-05-20-28)",
+                    "Suler, J. (2004). The online disinhibition effect. *CyberPsychology & Behavior, 7*(3), 321-326. [doi.org/10.1089/1094931041291295](https://doi.org/10.1089/1094931041291295)"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Oppgaver",
+            "props": {
+                "forstaa": [
+                    "Hvilken setning har stått uendret i Vær varsom-plakaten siden 1936?",
+                    "Hva mente John Suler med at nettet tar bort bremsene våre? Forklar med dine egne ord, og nevn to av grunnene han pekte på.",
+                    "Hvor mange prosent av 13 til 18-åringene hadde fått stygge kommentarer på nett det siste året, ifølge Medietilsynet?",
+                    "Hva sier den gylne regel? Nevn to religioner eller livssyn der du finner den."
+                ],
+                "reflekter": [
+                    "Velg én av situasjonene i «Før du sender». Forklar hvordan konsekvensbrillene, pliktbrillene og dygdsbrillene gir deg ulike grunner til å tenke deg om.",
+                    "Mange som får stygge kommentarer, skriver noe stygt tilbake. Hvorfor tror du det skjer, og hva kan være et bedre svar?",
+                    "Kritikere sier at den gylne regel ikke alltid virker, fordi mennesker er ulike. Gi et eksempel fra nettet der dette stemmer.",
+                    "Artikkelen sier at loven er «bare et gulv». Hva menes med det? Er du enig?"
+                ],
+                "gaaVidere": [
+                    "Lag en «Vær varsom-plakat» for klassechatten deres med fem punkter. Begrunn hvert punkt med en av de tre etiske brillene.",
+                    "Diskuter i grupper: Bør det være lov å være anonym på nett? Finn argumenter både for og mot.",
+                    "Skriv en kort melding til noen du kjenner som du vet ville blitt glad for å få den. Hvordan føltes det å sende den?"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Quiz",
+            "props": {
+                "title": "Test deg selv",
+                "questions": [
+                    {
+                        "question": "Hva handler John Sulers «online disinhibition effect» om?",
+                        "options": [
+                            "At internett går tregere om kvelden",
+                            "At folk holder mindre igjen på nett enn ansikt til ansikt",
+                            "At alle på nett må bruke ekte navn",
+                            "At unge bruker mindre tid på mobilen"
+                        ],
+                        "correctAnswer": "At folk holder mindre igjen på nett enn ansikt til ansikt"
+                    },
+                    {
+                        "question": "Hvor stor andel av 13 til 18-åringene hadde fått stygge kommentarer på nett det siste året (Medietilsynet, 2024)?",
+                        "options": [
+                            "12 prosent",
+                            "23 prosent",
+                            "42 prosent",
+                            "75 prosent"
+                        ],
+                        "correctAnswer": "42 prosent"
+                    },
+                    {
+                        "question": "Hvilke briller spør «Hva slags person blir jeg av å gjøre dette?»",
+                        "options": [
+                            "Konsekvensbrillene",
+                            "Pliktbrillene",
+                            "Dygdsbrillene",
+                            "Lovbrillene"
+                        ],
+                        "correctAnswer": "Dygdsbrillene"
+                    },
+                    {
+                        "question": "Hva sier den gylne regel?",
+                        "options": [
+                            "Behandle andre slik du selv vil bli behandlet",
+                            "Gjør alltid det flertallet mener",
+                            "Si alltid sannheten, uansett hva det koster",
+                            "Øye for øye, tann for tann"
+                        ],
+                        "correctAnswer": "Behandle andre slik du selv vil bli behandlet"
+                    },
+                    {
+                        "question": "Hva handler straffeloven § 267 a om?",
+                        "options": [
+                            "Å kopiere musikk ulovlig",
+                            "Å dele krenkende eller private bilder av andre",
+                            "Å lyve i en skoleoppgave",
+                            "Å bruke mobil i timen"
+                        ],
+                        "correctAnswer": "Å dele krenkende eller private bilder av andre"
+                    }
+                ]
+            }
+        }
+    ],
+    "timeline": []
+}
