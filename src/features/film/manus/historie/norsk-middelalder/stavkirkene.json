@@ -1,0 +1,221 @@
+{
+  "id": "stavkirkene",
+  "tittel": "Stavkirkene: kirkene som ikke råtnet",
+  "kilde": "/historie/norsk-middelalder/stavkirkene",
+  "bilde": "/images/norsk-middelalder/stavkirkene-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-19", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+  "scener": [
+    {
+      "id": "regn",
+      "lyd": "regn",
+      "kapittel": "Regnet",
+      "visual": { "type": "StavkirkeBygget", "props": { "modus": "regn" } },
+      "replikker": [
+        { "si": "Det regner i Lærdal. Nede i dalen står en kirke av tre og tar imot regnet." },
+        { "si": "Taket er dekket av spon, tynne trefliser, svarte av tjære. Ingen har byttet ut veggene." },
+        {
+          "si": "Tømmeret i kirken ble felt vinteren 1180 til 1181, og kirken ble reist like etter.",
+          "uttale": "Tømmeret i kirken ble felt vinteren elleve hundre og åtti til elleve hundre og åttien, og kirken ble reist like etter."
+        },
+        { "si": "Den har stått gjennom svartedauden, gjennom reformasjonen og gjennom to verdenskriger." },
+        { "si": "Det har regnet her i over åtte hundre år. Kirken står ennå." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "STAVKIRKENE",
+          "undertittel": "Kirkene som ikke råtnet",
+          "bilde": "/images/norsk-middelalder/stavkirkene-hero.webp",
+          "sporsmal": { "tekst": "Hvorfor står de fortsatt?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Dette er en stavkirke. Og den burde egentlig ikke stå der." },
+        { "si": "Treverk råtner. Legg en planke på bakken i hagen, kom tilbake om ti år, og den er borte." },
+        { "si": "Nesten alt annet av tre fra middelalderen, som hus, brygger og redskaper, er for lengst blitt til jord. Likevel står disse kirkene. Hvorfor?" }
+      ]
+    },
+    {
+      "id": "antall",
+      "lyd": "stille",
+      "kapittel": "Kirkene som forsvant",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            { "fraBeat": 0, "total": 750, "farget": 0, "restFarge": "#cbd5e1", "tittel": "Hvor mange fantes det?", "restEtikett": "ingen førte liste", "visTall": false },
+            { "fraBeat": 1, "total": 750, "farget": 750, "farge": "#92400e", "tittel": "Store norske leksikon: minst 750", "fargeEtikett": "én stavkirke i middelalderen", "visTall": false },
+            { "fraBeat": 2, "total": 750, "farget": 28, "farge": "#92400e", "restFarge": "#e2e8f0", "tittel": "I dag står 28 igjen", "fargeEtikett": "står igjen", "restEtikett": "borte", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Hvor mange stavkirker fantes det? Ingen førte liste, så forskerne må gjette ut fra gamle brev og hvor mange sogn det fantes." },
+        { "si": "Store norske leksikon anslår at det stod minst 750 stavkirker i Norge. Kanskje langt flere." },
+        { "si": "I dag står 28 igjen. Det er under fire prosent av det laveste anslaget. Resten er borte." }
+      ]
+    },
+    {
+      "id": "stavverk",
+      "lyd": "vind",
+      "kapittel": "Hva er en stavkirke?",
+      "visual": { "type": "StavkirkeBygget", "props": { "modus": "stavverk" } },
+      "replikker": [
+        { "si": "Hva er egentlig en stavkirke? Navnet kommer fra stavene, de tykke stolpene som står rett opp og bærer hele bygget." },
+        { "si": "Nederst ligger svillene. Det er kraftige bjelker som ligger ned og danner en ramme." },
+        { "si": "Opp fra svillene reiser stavene seg." },
+        { "si": "På toppen binder en ny liggende bjelke stavene sammen." },
+        { "si": "Mellom stavene skyves tynnere planker ned i spor, som bokser i en bokhylle." },
+        { "si": "Utenpå tak og vegger kommer sponen, lag på lag, som en regnfrakk." }
+      ]
+    },
+    {
+      "id": "laft",
+      "lyd": "stille",
+      "visual": { "type": "StavkirkeSnitt", "props": { "modus": "laft" } },
+      "replikker": [
+        { "si": "En stavkirke er altså ikke en tømmerhytte." },
+        { "si": "I et laftet hus ligger stokkene ned, oppå hverandre, og bærer vekten selv." },
+        { "si": "I en stavkirke står plankene på høykant, og de bærer nesten ingenting. All tyngden hviler på stavene." },
+        { "si": "Derfor kunne stavkirkene bli høye og luftige, mens et laftehus måtte holde seg lavt." }
+      ]
+    },
+    {
+      "id": "jord",
+      "kapittel": "Hemmeligheten",
+      "visual": { "type": "StavkirkeSnitt", "props": { "modus": "jord" } },
+      "replikker": [
+        { "si": "De aller eldste trekirkene i Norge var ikke stavkirker. Det var stolpekirker, med stolpene gravd rett ned i bakken." },
+        { "si": "Det er en rask og sterk måte å bygge på. Den har bare én feil: Jorda er våt." },
+        { "si": "En stolpe nede i fuktig jord råtner akkurat der fukten er." },
+        { "si": "Bygget synker, heller og faller til slutt." },
+        { "si": "I dag finner arkeologene disse kirkene bare som mørke flekker i bakken, hullene etter stolpene. Ikke én står igjen." }
+      ]
+    },
+    {
+      "id": "fundament",
+      "lyd": "regn",
+      "visual": { "type": "StavkirkeBygget", "props": { "modus": "fundament" } },
+      "replikker": [
+        { "si": "Så kom løsningen, og den var nesten for enkel. Først et fundament av stein." },
+        { "si": "Oppå steinene la byggmesterne en ramme av sviller." },
+        { "si": "Stavene ble satt på rammen, ikke ned i jorda." },
+        { "si": "Nå rørte ingen del av treverket bakken. Det fikk slutt på råteproblemet." },
+        { "si": "Derfor kunne kirkene bygges både høye og varige." }
+      ]
+    },
+    {
+      "id": "treet",
+      "lyd": "vind",
+      "visual": { "type": "StavkirkeSnitt", "props": { "modus": "tre" } },
+      "replikker": [
+        { "si": "Fundamentet var én del av svaret. Selve treet var en annen. Byggmesterne brukte malmfuru, furu som er tung av harpiks." },
+        { "si": "De ringet barken av stammen, eller kappet toppen." },
+        { "si": "Så lot de treet stå og tørke på rot i flere år før de felte det. Mens treet sakte døde, fylte det seg med harpiks." },
+        { "si": "Harpiks er klissete og vanntett. Den tetter veden fra innsiden." },
+        { "si": "Utenpå kom sponen, tusenvis av små trefliser lagt som skjell på en fisk og smurt inn med tjære. Regnet rant av." },
+        { "si": "Under, inni og utenpå. Tre ganger ble vannet holdt unna treverket." }
+      ]
+    },
+    {
+      "id": "kart",
+      "lyd": "stille",
+      "kapittel": "Urnes og Heddal",
+      "visual": { "type": "StavkirkeKart" },
+      "replikker": [
+        { "si": "Nå skal vi se på tre av kirkene. Borgund, kirken i regnet, står i Lærdal." },
+        { "si": "Ved Lustrafjorden i Sogn står Urnes stavkirke. Den er den eldste vi har." },
+        { "si": "Årringene i tømmeret viser at trærne ble felt vintrene fra 1129 til 1132. Kirken ble reist tidlig på 1130-tallet." },
+        { "si": "Urnes står på UNESCOs verdensarvliste. Det er lista over steder som er så verdifulle at hele menneskeheten har ansvar for dem." },
+        { "si": "Og i Telemark står Heddal, den største av dem alle. Vi kommer tilbake til den." }
+      ]
+    },
+    {
+      "id": "portal",
+      "visual": { "type": "StavkirkeSnitt", "props": { "modus": "portal" } },
+      "replikker": [
+        { "si": "Det merkeligste ved Urnes er nordportalen, døra på nordsiden. Den er eldre enn kirken selv." },
+        { "si": "Utskjæringene er fra en tidligere kirke på samme sted, fra rundt 1070 til 1080. De ble brukt på nytt da den nye kirken ble reist." },
+        { "si": "I portalen slynger lange dyr seg i kamp, flettet inn i hverandre. Mønsteret har gitt navn til en hel kunststil: Urnesstilen." },
+        { "si": "Dette er dyrene fra vikingtidens kunst. Håndverkerne hadde lært faget av folk som skar drager på stevnene, de høye endene av skipene." },
+        { "si": "Den gamle troen var ute, men hendene som gjorde arbeidet, var de samme." }
+      ]
+    },
+    {
+      "id": "storst",
+      "lyd": "rom",
+      "visual": { "type": "StavkirkeBygget", "props": { "modus": "storst" } },
+      "replikker": [
+        { "si": "Heddal stavkirke er den største. Kirkerommet er omtrent åtte meter bredt og tjue meter langt." },
+        { "si": "Tårnet strekker seg nesten tjuefem meter opp fra bakken." },
+        { "si": "Inne i midtrommet, den høye midtdelen, står tjue staver og bærer taket. Det er som å stå i en skog der trærne er blitt til en bygning." },
+        { "si": "Borgund er den best bevarte. Den har tak over tak i sju nivåer, og dragehoder som stikker ut fra mønet, toppen av taket." },
+        { "si": "Fordi Borgund er så lite forandret, ble den brukt som modell da andre stavkirker skulle settes i stand igjen." }
+      ]
+    },
+    {
+      "id": "loven",
+      "lyd": "stille",
+      "kapittel": "Loven fra 1851",
+      "visual": { "type": "StavkirkeLoven" },
+      "replikker": [
+        { "si": "Kirkene overlevde pest, reformasjon og over seks hundre år med regn. Det som nesten tok knekken på dem, var en lov." },
+        { "si": "I 1851 vedtok Stortinget en kirkelov. Nye kirker skulle ha plass til 30 prosent av dem som bodde i sognet, området kirken hørte til." },
+        { "si": "Folketallet vokste raskt. En stavkirke var liten, aldri ment for mer enn en håndfull familier." },
+        { "si": "Fra 1851 til 1900 ble over 600 nye kirker reist. Mange ble bygd der en gammel kirke først var revet." },
+        { "si": "Slik forsvant de fleste av dem som fortsatt stod. Ikke i brann eller storm, men fordi bygda trengte flere benkerader og valgte det billigste." }
+      ]
+    },
+    {
+      "id": "eiere",
+      "kapittel": "Redningen",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            { "fraBeat": 0, "total": 28, "farget": 0, "restFarge": "#92400e", "tittel": "28 stavkirker står igjen", "restEtikett": "stavkirker" },
+            { "fraBeat": 1, "total": 28, "farget": 1, "farge": "#15803d", "restFarge": "#cbd5e1", "tittel": "Urnes: eid av foreningen siden 1881", "fargeEtikett": "Urnes", "restEtikett": "andre", "visTall": false },
+            { "fraBeat": 2, "total": 28, "farget": 8, "farge": "#15803d", "restFarge": "#cbd5e1", "tittel": "Fortidsminneforeningen eier 8 av 28", "fargeEtikett": "eid av foreningen", "restEtikett": "andre eiere" },
+            { "fraBeat": 3, "total": 28, "farget": 28, "farge": "#b45309", "tittel": "2001 til 2015: alle 28 satt i stand", "fargeEtikett": "satt i stand av Riksantikvaren", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "At vi har 28 igjen, skyldes blant annet en forening. Fortidsminneforeningen ble startet i 1844 av kunstnere, blant dem maleren Johan Christian Dahl." },
+        { "si": "Da kirkene begynte å falle, kjøpte foreningen noen av dem. Urnes har foreningen eid siden 1881." },
+        { "si": "I dag eier foreningen åtte av de 28 stavkirkene." },
+        { "si": "Fra 2001 til 2015 gikk Riksantikvaren gjennom alle de 28. Tak, vegger og kirkekunst ble satt i stand, så kirkene kan stå videre." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Ingen pyramider. Ingen katedraler som de store i Europa.", "fraBeat": 0 },
+            { "tekst": "Men furu, satt sammen så klokt at vannet aldri slapp til.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Dragehodene og portalene er vakre.", "fraBeat": 1 },
+            { "tekst": "Men de er pynt.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "En kjedelig bjelke nederst.", "fraBeat": 2 },
+            { "tekst": "Det som avgjorde, var svillen.", "fraBeat": 2, "uthevet": true },
+            { "tekst": "Et rom bygd av folk som levde", "fraBeat": 3 },
+            { "tekst": "før Snorre skrev sagaene sine.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Norge har ingen pyramider og ingen gotiske katedraler av stein på størrelse med de store i Europa. Det vi har, er furu satt sammen så klokt at vannet aldri slapp til." },
+        { "si": "Det er lett å tro at det er utskjæringene som gjør kirkene verdt å ta vare på. Dragehodene og portalene er vakre, men de er pynt." },
+        { "si": "Det som faktisk avgjorde, var svillen. En kjedelig bjelke nederst, som ingen turist tar bilde av." },
+        { "si": "Den er grunnen til at du kan gå inn i et rom bygd av mennesker som levde før Snorre skrev sagaene sine." }
+      ]
+    }
+  ]
+}
