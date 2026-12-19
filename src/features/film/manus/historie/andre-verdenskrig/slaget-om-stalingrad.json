@@ -1,0 +1,227 @@
+{
+  "id": "slaget-om-stalingrad",
+  "tittel": "Slaget om Stalingrad: Fellen utenfor byen",
+  "kilde": "/historie/andre-verdenskrig/slaget-om-stalingrad",
+  "bilde": "/images/andre-verdenskrig/slaget-om-stalingrad-hero.webp",
+  "utenforArtikkel": [
+    { "tall": 910, "begrunnelse": "Målestokk i prikkfeltet: én prikk er 100 soldater, så 910 prikker er de rundt 91 000 som overga seg (Cartwright i artikkelen)." },
+    { "tall": 50, "begrunnelse": "Målestokk i prikkfeltet: 50 prikker er de rundt 5000 som kom hjem igjen (Cartwright i artikkelen)." }
+  ],
+  "vurdering": { "dato": "2026-12-19", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+  "scener": [
+    {
+      "id": "volga",
+      "lyd": "ild",
+      "kapittel": "Over Volga",
+      "visual": { "type": "StalingradVolga", "props": { "modus": "kryssing" } },
+      "replikker": [
+        { "si": "Det er høsten 1942. En liten båt legger ut fra østbredden av elva Volga." },
+        { "si": "Om bord sitter soldater som aldri har sett byen på den andre siden. Foran dem brenner Stalingrad." },
+        { "si": "Tyske fly går over elva, og båtene er lette mål." },
+        { "si": "De som kommer over, blir sendt rett inn i ruinene." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "STALINGRAD",
+          "undertittel": "Fellen utenfor byen. Sommeren 1942 til februar 1943",
+          "bilde": "/images/andre-verdenskrig/slaget-om-stalingrad-hero.webp",
+          "sporsmal": { "tekst": "Hvor ble slaget egentlig avgjort?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Dette er slaget om Stalingrad. Det varte fra sommeren 1942 til februar 1943." },
+        { "si": "Det regnes som et av de store vendepunktene i andre verdenskrig." },
+        { "si": "Men historien har en overraskelse. Slaget ble ikke avgjort inne i byen, der kampene var hardest. Det ble avgjort på slettene utenfor, der nesten ingen så etter." }
+      ]
+    },
+    {
+      "id": "blau",
+      "lyd": "stille",
+      "kapittel": "En by med et farlig navn",
+      "visual": { "type": "StalingradKart", "props": { "modus": "blau" } },
+      "replikker": [
+        { "si": "Sommeren 1942 startet Tyskland et stort angrep, en offensiv, mot Sovjetunionen." },
+        { "si": "Planen het Fall Blau, som betyr operasjon blå. Men målet var ikke Stalingrad." },
+        { "si": "Målet var oljefeltene ved Baku, i dagens Aserbajdsjan. Tyskland manglet olje til stridsvogner og fly." },
+        { "si": "Stalingrad lå på veien, langs elva Volga. Først ville tyskerne bare sikre området rundt byen, så angrepet sørover mot oljen ikke kunne trues fra siden." },
+        { "si": "Men 23. juli 1942 grep Adolf Hitler inn. Han delte styrkene i to: Den ene delen skulle videre mot oljen, den andre skulle ta Stalingrad." }
+      ]
+    },
+    {
+      "id": "navnet",
+      "visual": { "type": "StalingradTo", "props": { "modus": "navn" } },
+      "replikker": [
+        { "si": "Hvorfor ville Hitler ha akkurat denne byen? En del av svaret ligger i navnet." },
+        { "si": "Byen var oppkalt etter Josef Stalin, diktatoren som styrte Sovjetunionen." },
+        { "si": "For Hitler ville det å knuse Stalins by være et slag mot hele landets kampvilje." },
+        { "si": "Stalin så det på samme måte. Han ga ordre om at byen skulle holdes til siste mann." },
+        { "si": "Dermed hadde begge diktatorene gjort en by til et spørsmål om ære." }
+      ]
+    },
+    {
+      "id": "bombing",
+      "lyd": "ild",
+      "kapittel": "Kampen om hvert hus",
+      "visual": { "type": "StalingradVolga", "props": { "modus": "ruiner" } },
+      "replikker": [
+        { "si": "Angrepet på selve byen begynte 23. august 1942, med en enorm bombing fra luften. Tyskerne satte inn over 1200 fly." },
+        { "si": "Gjennom september og oktober tok den tyske 6. armé det meste av byen. Den ble ledet av general Friedrich Paulus." },
+        { "si": "Men de sovjetiske soldatene ga seg ikke. De holdt fast i noen få områder langs elva." }
+      ]
+    },
+    {
+      "id": "tett",
+      "visual": { "type": "StalingradVolga", "props": { "modus": "tett" } },
+      "replikker": [
+        { "si": "Forsvaret av byen ble ledet av Vasilij Tsjujkov, sjefen for den sovjetiske 62. armé." },
+        { "si": "Han fant en uvanlig måte å kjempe på. Soldatene hans holdt seg tett inntil tyskerne." },
+        { "si": "Da kunne ikke de tyske flyene bombe uten å treffe sine egne." },
+        { "si": "Han delte også soldatene i små stormgrupper på 50 til 100 mann, som selv fikk bestemme hvordan de skulle kjempe." },
+        { "si": "Hele tiden kom nye soldater over Volga for å fylle hullene. Byen skulle ikke vinnes. Den skulle bare ikke tapes." }
+      ]
+    },
+    {
+      "id": "flanker",
+      "lyd": "stille",
+      "kapittel": "Fellen på flankene",
+      "visual": { "type": "StalingradKart", "props": { "modus": "flanker" } },
+      "replikker": [
+        { "si": "Mens alle så mot byen, la tre sovjetiske generaler en helt annen plan: Zjukov, Vasilevskij og Voronov." },
+        { "si": "De hadde sett noe viktig. Tyskerne hadde samlet sine beste soldater inne i Stalingrad." },
+        { "si": "Nord og sør for byen var fronten holdt av rumenske armeer. Romania var alliert med Tyskland." },
+        { "si": "Men de rumenske soldatene hadde dårligere utstyr og var svakere enn de tyske." }
+      ]
+    },
+    {
+      "id": "pilen",
+      "visual": { "type": "StalingradPil", "props": {} },
+      "replikker": [
+        { "si": "Sidene nord og sør for byen kalles flankene. En flanke er siden av en hær." },
+        { "si": "Tenk deg en lang pil som peker inn mot byen. Spissen er sterk, men sidene er tynne." },
+        { "si": "Planen var å slå gjennom begge sidene samtidig, bak ryggen på tyskerne, og møtes på den andre siden." },
+        { "si": "Det kalles en knipetangmanøver. De to angrepene klemmer sammen, som armene på en knipetang." }
+      ]
+    },
+    {
+      "id": "uranus",
+      "visual": { "type": "StalingradKart", "props": { "modus": "uranus" } },
+      "replikker": [
+        { "si": "Den 19. november 1942 startet Den røde armé, Sovjetunionens hær, operasjon Uranus." },
+        { "si": "Sovjetiske styrker krysset elva Don nordvest for byen. De angrep den rumenske 3. armé." },
+        { "si": "Dagen etter kom et nytt angrep sør for byen. De rumenske linjene brøt sammen." },
+        { "si": "Den 23. november møttes de to sovjetiske armene ved Kalatsj, rundt 100 kilometer vest for Stalingrad." },
+        { "si": "Inne i ringen satt rundt 250 000 soldater. Den 6. armé kom for å fange en by, og nå var den selv fanget." }
+      ]
+    },
+    {
+      "id": "luftbro",
+      "kapittel": "Luftbroen som aldri holdt",
+      "visual": { "type": "StalingradLuftbro", "props": {} },
+      "replikker": [
+        { "si": "Hva skulle tyskerne gjøre? Paulus kunne prøve å kjempe seg ut, eller bli der han var." },
+        { "si": "Hitler bestemte: 6. armé skulle ikke trekke seg ut av Stalingrad." },
+        { "si": "I stedet skulle fly frakte inn mat, ammunisjon og drivstoff. Det kalles en luftbro, fordi veiene på bakken er stengt." },
+        { "si": "Hermann Göring, sjefen for det tyske flyvåpenet, lovet 300 tonn forsyninger hver dag. Men hæren trengte 750 til 800 tonn om dagen." },
+        { "si": "I snitt kom det fram rundt 120 tonn." },
+        { "si": "Store norske leksikon kaller planen urealistisk. Soldatene i ringen begynte å sulte, og vinteren kom." }
+      ]
+    },
+    {
+      "id": "unnsetning",
+      "visual": { "type": "StalingradKart", "props": { "modus": "unnsetning" } },
+      "replikker": [
+        { "si": "Den 12. desember prøvde en tysk styrke å slå seg gjennom til Stalingrad utenfra." },
+        { "si": "Den kom nærmere enn 50 kilometer fra ringen, men ikke lenger." },
+        { "si": "Et nytt sovjetisk angrep tvang tyskerne til å snu." },
+        { "si": "Etter det var det ingen hjelp på vei." }
+      ]
+    },
+    {
+      "id": "marskalk",
+      "lyd": "vind",
+      "kapittel": "Feltmarskalken",
+      "visual": { "type": "StalingradVolga", "props": { "modus": "vinter" } },
+      "replikker": [
+        { "si": "Tyskerne sa nei til et tilbud om å overgi seg. Den 10. januar 1943 satte det siste sovjetiske angrepet inn." },
+        { "si": "Den 31. januar forfremmet Hitler Paulus til feltmarskalk, den høyeste graden i hæren." },
+        { "si": "Ingen tysk feltmarskalk hadde noen gang overgitt seg. Hitler regnet med at Paulus heller ville ta livet av seg enn å bli den første." },
+        { "si": "Paulus gjorde det motsatte. Samme dag overga han seg." },
+        { "si": "Den 2. februar 1943 la de siste tyske soldatene ned våpnene." }
+      ]
+    },
+    {
+      "id": "fanger",
+      "lyd": "stille",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            { "fraBeat": 0, "total": 910, "farget": 0, "restFarge": "#64748b", "tittel": "Én kilde: rundt 91 000 overga seg", "restEtikett": "tyske soldater som overga seg", "visTall": false },
+            { "fraBeat": 1, "total": 910, "farget": 50, "farge": "#0d9488", "restFarge": "#cbd5e1", "tittel": "Én kilde: bare rundt 5000 kom hjem", "fargeEtikett": "kom hjem igjen", "restEtikett": "kom aldri hjem", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Ifølge én kilde overga rundt 91 000 tyske soldater seg de siste dagene. Hver prikk her er 100 soldater." },
+        { "si": "Bare rundt 5000 av dem kom noen gang hjem igjen. Andre kilder gir andre tall." }
+      ]
+    },
+    {
+      "id": "kilder",
+      "visual": { "type": "StalingradTo", "props": { "modus": "kilder" } },
+      "replikker": [
+        { "si": "Hvor mange som døde, er vanskelig å si nøyaktig. Kildene gir ulike tall." },
+        { "si": "Store norske leksikon oppgir at rundt 140 000 tyske og rumenske soldater ble drept." },
+        { "si": "Britannica, et stort engelskspråklig leksikon, anslår over 800 000 på tysk side. Men da teller de også sårede, fanger og savnede." },
+        { "si": "Slik er det ofte med tall fra krig. De er anslag, og de avhenger av hva man teller med." }
+      ]
+    },
+    {
+      "id": "vendepunkt",
+      "kapittel": "Vendepunktet",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Etter Stalingrad",
+          "punkter": [
+            { "ikon": "haer", "tittel": "Sovjet angriper", "tekst": "Tyskland må forsvare seg", "fraBeat": 0 },
+            { "ikon": "vann", "tittel": "Oljen er reddet", "tekst": "Sovjetunionen beholder Kaukasus", "fraBeat": 1 },
+            { "ikon": "stjerne", "tittel": "Nytt mot", "tekst": "for de allierte og motstanden, også i Norge", "fraBeat": 2 },
+            { "ikon": "fabrikk", "tittel": "«Total krig»", "tekst": "nazistene: hele Tyskland skal jobbe for krigen", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Etter Stalingrad var det Sovjetunionen som angrep, og Tyskland som forsvarte seg. Tyskerne fikk aldri mer initiativet, altså makten til å bestemme hvor og når kampene skjer." },
+        { "si": "Sovjetunionen beholdt oljen i Kaukasus." },
+        { "si": "Nyheten ga mot til de allierte, og til motstandsbevegelsene i landene Tyskland hadde okkupert, også i Norge." },
+        { "si": "I Tyskland innførte nazistene det de kalte total krig. Hele samfunnet skulle jobbe for krigen. Krigen varte i over to år til." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Hitler stirret seg blind på én by.", "fraBeat": 0 },
+            { "tekst": "Mens sidene sto åpne.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Forsvarerne holdt byen akkurat lenge nok.", "fraBeat": 2 },
+            { "tekst": "Slaget ble avgjort der fienden var svakest.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Stalingrad blir ofte fortalt som en historie om mot i ruinene. Men lærdommen er like mye en annen. Hitler stirret seg blind på én by, fordi navnet betydde mye for ham." },
+        { "si": "Mens han sendte stadig flere soldater inn i gatekampene, lot han sidene stå åpne." },
+        { "si": "De sovjetiske forsvarerne holdt byen akkurat lenge nok." },
+        { "si": "Og det avgjørende slaget skjedde der fienden var svakest. Byen heter i dag Volgograd." }
+      ]
+    }
+  ]
+}
