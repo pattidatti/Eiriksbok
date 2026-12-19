@@ -291,8 +291,8 @@ function Lykke({ beat }: { beat: number }) {
             <Tekst x={700} y={110} str={44} farge="#1e1b4b" vis={beat === 0}>
                 Utilitarismen: mest mulig lykke i sum
             </Tekst>
-            <Tekst x={700} y={110} str={44} farge="#b91c1c" vis={beat === 1 || beat === 2}>
-                Rawls: flertallet kan ofre et mindretall
+            <Tekst x={700} y={110} str={40} farge="#b91c1c" vis={beat === 1 || beat === 2}>
+                Rawls advarte: flertallet kan ofre et mindretall
             </Tekst>
             <Tekst x={700} y={110} str={44} farge="#4c1d95" vis={beat === 3}>
                 Bak sløret: hva om du er der?
@@ -345,7 +345,7 @@ function Lykke({ beat }: { beat: number }) {
                 />
             </Vis>
             {/* Lykkemåleren */}
-            <g opacity={beat >= 4 ? 0.35 : 1}>
+            <g>
                 <rect
                     x={1350}
                     y={200}
