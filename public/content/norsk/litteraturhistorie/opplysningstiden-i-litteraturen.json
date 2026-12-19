@@ -5,7 +5,7 @@
   "year": "1688-1789",
   "category": "Litteraturhistorie",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/litteraturhistorie/opplysningstiden-i-litteraturen-hero.webp",
   "ingress": "En full bonde våkner i en baronseng. En student overbeviser moren sin om at hun er en stein. På 1700-tallet brukte Ludvig Holberg latter for å lære folk å tenke selv.",
   "details": [
     "Opplysningstiden (ca. 1688-1789) satte fornuft og vitenskap over tradisjon",
@@ -23,7 +23,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/opplysningstiden-i-litteraturen-01.webp",
       "alt": "Bonde våkner forvirret i en fin himmelseng",
       "caption": "Jeppe våkner i baronens seng og skjønner ingenting. Er han våken, eller drømmer han?"
     },
@@ -108,7 +108,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/opplysningstiden-i-litteraturen-02.webp",
       "alt": "Ung student i kappe diskuterer ivrig med bønder",
       "caption": "Erasmus kommer hjem til bygda og vil vinne hver eneste diskusjon."
     },
@@ -162,7 +162,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/litteraturhistorie/opplysningstiden-i-litteraturen-03.webp",
       "alt": "Teaterscene med skuespillere i 1700-tallskostymer",
       "caption": "Holbergs komedier blir fortsatt satt opp på teatre i Norge og Danmark."
     },
