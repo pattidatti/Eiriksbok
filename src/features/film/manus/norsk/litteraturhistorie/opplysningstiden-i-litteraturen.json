@@ -1,0 +1,259 @@
+{
+    "id": "opplysningstiden-i-litteraturen",
+    "tittel": "Opplysningstiden: Latter som skulle gjøre folk klokere",
+    "kilde": "/norsk/litteraturhistorie/opplysningstiden-i-litteraturen",
+    "bilde": "/images/placeholder.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-19", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "seng",
+            "lyd": "rom",
+            "kapittel": "Baronens seng",
+            "visual": { "type": "OpplysningJeppe", "props": { "modus": "seng" } },
+            "replikker": [
+                { "si": "Tenk deg at du våkner i en myk seng med silkelaken." },
+                { "si": "Tjenere bukker for deg og kaller deg nådige herre." },
+                { "si": "Men i går kveld lå du full i en grøft. Nå tror alle at du er baron." },
+                { "si": "Bonden heter Jeppe, og han er hovedperson i en av de mest kjente komediene på dansk-norsk." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "OPPLYSNINGSTIDEN",
+                    "undertittel": "Latter som skulle gjøre folk klokere, ca. 1688 til 1789",
+                    "sporsmal": { "tekst": "Hvordan kan latter gjøre folk klokere?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Forfatteren var Ludvig Holberg fra Bergen. Han ville få folk til å le, men også til å tenke." },
+                { "si": "Holberg levde i opplysningstiden, som vanligvis regnes fra 1688 til den franske revolusjonen i 1789." },
+                { "si": "I denne filmen skal du se hvorfor latter ble så viktig." }
+            ]
+        },
+        {
+            "id": "lys",
+            "kapittel": "Lys over mørket",
+            "visual": { "type": "OpplysningLys", "props": { "modus": "lys" } },
+            "replikker": [
+                { "si": "Å opplyse betyr å kaste lys over noe som er mørkt." },
+                { "si": "Før var kirken, gamle tradisjoner og eldgamle bøker de viktigste kildene til sannhet." },
+                { "si": "Nå skulle folk bruke sin egen fornuft, altså evnen til å tenke klart og logisk." },
+                { "si": "De nye idealene ble vitenskap, fornuft, frihet og toleranse, altså å godta at andre tror og mener noe annet." },
+                { "si": "Forfatterne ville at bøkene skulle gjøre leserne klokere. En god tekst skulle både underholde og lære bort." }
+            ]
+        },
+        {
+            "id": "bergen",
+            "kapittel": "Gutten fra Bergen",
+            "lyd": "hav",
+            "visual": { "type": "OpplysningKart", "props": { "modus": "bergen" } },
+            "replikker": [
+                { "si": "Ludvig Holberg ble født i Bergen i 1684." },
+                { "si": "Han gikk på Latinskolen i Bergen. Da den brant i 1702, reiste han til København for å studere." },
+                { "si": "På den tiden var Norge og Danmark ett rike, og København var hovedstaden." },
+                { "si": "Holberg reiste også mye. Han bodde i Oxford og London." },
+                { "si": "Han besøkte Nederland, Tyskland, Paris og Roma, og møtte nye ideer, bøker og teater." }
+            ]
+        },
+        {
+            "id": "sprak",
+            "lyd": "stille",
+            "visual": { "type": "OpplysningLys", "props": { "modus": "sprak" } },
+            "replikker": [
+                { "si": "Etter hvert ble Holberg professor i København. De lærde skrev vanligvis på latin, et språk bare de utdannede forsto." },
+                { "si": "Men Holberg skrev mest på dansk. Da nådde han mange flere lesere." },
+                { "si": "Hans skriftspråk er også en del av bakgrunnen for norsk skriftspråk i dag." }
+            ]
+        },
+        {
+            "id": "teater",
+            "lyd": "rom",
+            "kapittel": "Et nytt teater",
+            "visual": { "type": "OpplysningTeater", "props": { "modus": "teater" } },
+            "replikker": [
+                { "si": "Tidlig på 1720-tallet åpnet et nytt teater i gaten Lille Grønnegade i København." },
+                { "si": "Holberg skrev komedier til det, altså skuespill som skal få publikum til å le." },
+                { "si": "Han lærte mye av den franske komedieforfatteren Molière." }
+            ]
+        },
+        {
+            "id": "komedier",
+            "lyd": "stille",
+            "visual": { "type": "OpplysningTid", "props": { "modus": "komedier" } },
+            "replikker": [
+                { "si": "Fram til 1727 ble hele 26 av komediene hans spilt der." },
+                { "si": "Komedien om Jeppe kom i den aller første sesongen, i 1722." }
+            ]
+        },
+        {
+            "id": "satire",
+            "visual": { "type": "OpplysningLys", "props": { "modus": "satire" } },
+            "replikker": [
+                { "si": "Holberg ville moralisere, altså vise folk hva som er rett og galt. Men han brukte ikke pekefinger. Han brukte satire." },
+                { "si": "Satire betyr å gjøre narr av dumskap, grådighet eller maktmisbruk ved å overdrive det." },
+                { "si": "Da ler publikum, og de kjenner seg igjen." },
+                { "si": "Holberg blander ofte ironi og alvor. Ironi er å si noe annet enn det man mener, ofte det motsatte. Derfor kan latteren bli litt sår." }
+            ]
+        },
+        {
+            "id": "jeppe",
+            "lyd": "vind",
+            "kapittel": "Jeppe på Bjerget",
+            "visual": { "type": "OpplysningJeppe", "props": { "modus": "kro" } },
+            "replikker": [
+                { "si": "Jeppe er en fattig bonde som drikker." },
+                { "si": "Kona hans, Nille, sender ham til byen etter såpe." },
+                { "si": "Men på veien går han innom kroa og drikker opp pengene." },
+                { "si": "Baronen finner ham sovende i veikanten og bestemmer seg for å lage en spøk." },
+                { "si": "Tjenerne legger Jeppe i baronens seng og kler ham i fine klær." }
+            ]
+        },
+        {
+            "id": "tyrann",
+            "lyd": "rom",
+            "visual": { "type": "OpplysningJeppe", "props": { "modus": "tyrann" } },
+            "replikker": [
+                { "si": "Da Jeppe våkner, later alle som om han er baron. Først er han forvirret." },
+                { "si": "Men det tar ikke lang tid før han blir sjefete." },
+                { "si": "Han vil ha fogden og fogdens sju barn hengt. En fogd var en tjenestemann som styrte for kongen eller godseieren." },
+                { "si": "Til slutt blir Jeppe lagt tilbake på møkkhaugen." },
+                { "si": "Når han får vite at alt var en spøk, sniker han seg skamfull bort." }
+            ]
+        },
+        {
+            "id": "moral",
+            "lyd": "stille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Hva vil stykket si?",
+                    "punkter": [
+                        { "ikon": "skjold", "tittel": "Baronens moral", "tekst": "det er lett å bli en tyrann", "fraBeat": 0 },
+                        { "ikon": "stjerne", "tittel": "Store norske leksikon", "tekst": "enkle folk som plutselig får makt, kan bli tyranner", "fraBeat": 1 },
+                        { "ikon": "hus", "tittel": "Bønder og adel", "tekst": "adelen eide jorda, bøndene var fattige", "fraBeat": 2 },
+                        { "ikon": "snakk", "tittel": "Mange lesere i dag", "tekst": "Jeppe er ødelagt av krig og alkohol", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Baronen avslutter med en moral: Det er lett å bli en tyrann, en hersker som misbruker makten." },
+                { "si": "Store norske leksikon sier at stykket advarer mot at enkle folk som plutselig får makt, kan bli tyranner." },
+                { "si": "Men stykket viser også forskjellen mellom fattige bønder og adelen som eide jorda." },
+                { "si": "I dag leser mange Jeppe som en mann som er ødelagt av krig og alkohol." }
+            ]
+        },
+        {
+            "id": "erasmus",
+            "lyd": "rom",
+            "kapittel": "Erasmus Montanus",
+            "visual": { "type": "OpplysningTeater", "props": { "modus": "erasmus" } },
+            "replikker": [
+                { "si": "En annen kjent komedie er Erasmus Montanus, skrevet trolig i 1722 eller 1723." },
+                { "si": "Rasmus Berg er en bondesønn som kommer hjem til bygda etter å ha studert i København." },
+                { "si": "Nå kaller han seg det latinske navnet Erasmus Montanus, og han liker å vise hvor mye han kan." },
+                { "si": "Erasmus elsker å disputere, altså å vinne diskusjoner med kunstige argumenter." }
+            ]
+        },
+        {
+            "id": "stein",
+            "lyd": "stille",
+            "visual": { "type": "OpplysningLys", "props": { "modus": "slutning" } },
+            "replikker": [
+                { "si": "Han lurer til og med moren sin til å tro at hun er en stein." },
+                { "si": "Slik går det: En stein kan ikke fly. Mor kan ikke fly." },
+                { "si": "Altså er mor en stein. Det høres logisk ut, men er helt feil." },
+                { "si": "Steiner, kuer og mødre kan ikke fly. Det gjør dem ikke til det samme." }
+            ]
+        },
+        {
+            "id": "jorda",
+            "lyd": "rom",
+            "visual": { "type": "OpplysningTeater", "props": { "modus": "jorda" } },
+            "replikker": [
+                { "si": "Men Erasmus har også rett i noe viktig. Han sier at jorda er rund." },
+                { "si": "Bygda er sikker på at den er flat. Familien til kjæresten Lisbed krever at han gir seg, og forlovelsen blir brutt." },
+                { "si": "Til slutt blir Erasmus lurt inn i hæren. For å slippe ut gir han opp at jorda er rund." },
+                { "si": "Publikum i København visste godt at jorda er rund. Derfor er det bygda som tar feil." },
+                { "si": "Holberg ler altså av begge: den lærde som misbruker kunnskapen, og bygda som holder fast på gamle ideer bare fordi de alltid har trodd det." }
+            ]
+        },
+        {
+            "id": "todelt",
+            "kapittel": "Mer enn komedier",
+            "visual": { "type": "OpplysningTid", "props": { "modus": "todelt" } },
+            "replikker": [
+                { "si": "Holberg mente også at kvinner er like kloke som menn. Det skrev han allerede i 1722." },
+                { "si": "Og han ville ha tanke- og religionsfrihet." },
+                { "si": "Men han var ikke opprører. Et samfunn med konge, adel og bønder mente han var nesten naturlig." },
+                { "si": "Og han tvilte på at vanlige folk kunne tenke godt selv. Han var et barn av opplysningstiden, men også av sin egen tid." }
+            ]
+        },
+        {
+            "id": "selskab",
+            "kapittel": "Wessel og Norske Selskab",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "NORSKE SELSKAB",
+                    "undertittel": "En klubb for nordmenn i København, startet 1772",
+                    "tall": [{ "verdi": 120, "etikett": "medlemmer på det meste", "fraBeat": 1 }]
+                }
+            },
+            "replikker": [
+                { "si": "I 1772 startet nordmenn i København en klubb for litteratur og kjærlighet til fedrelandet: Norske Selskab." },
+                { "si": "Klubben hadde på det meste rundt 120 medlemmer, og 10 til 12 av dem skrev dikt." }
+            ]
+        },
+        {
+            "id": "wessel",
+            "lyd": "rom",
+            "visual": { "type": "OpplysningTeater", "props": { "modus": "parodi" } },
+            "replikker": [
+                { "si": "Den mest kjente var Johan Herman Wessel, født i Vestby i 1742." },
+                { "si": "I 1772 kom skuespillet hans Kjærlighed uden Strømper, altså Kjærlighet uten strømper." },
+                { "si": "Stykket er en parodi, altså en etterligning som gjør narr av noe kjent. Her er det tragedien, høytidelige stykker der helter dør for ære og kjærlighet." },
+                { "si": "Wessel hentet stoff fra tragedier av blant andre franskmannen Voltaire. Stykket ble spilt på Det Kongelige Teater i 1773." },
+                { "si": "Wessel skrev også fortellingen Smeden og Bageren. Den har gitt oss uttrykket å rette baker for smed." },
+                { "si": "Det betyr å straffe en uskyldig for det en annen har gjort." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Fra fornuft til følelser",
+            "visual": { "type": "OpplysningTid", "props": { "modus": "slutt" } },
+            "replikker": [
+                { "si": "Norske Selskab ble oppløst i 1813. Da var en ny tid på vei: romantikken." },
+                { "si": "Nå ble følelser, natur og det nasjonale viktigere enn fornuft og regler." },
+                { "si": "Men ideene levde videre. I 1814 kom trykkefriheten, retten til å gi ut tekster uten sensur, inn i den norske grunnloven." },
+                { "si": "Og Holberg blir fortsatt spilt på teatre i dag." }
+            ]
+        },
+        {
+            "id": "sporsmal",
+            "kapittel": "Spørsmålene lever",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Holbergs spørsmål er ikke gamle.", "fraBeat": 0 },
+                        { "tekst": "Hva skjer når noen får makt de ikke er vant til?", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Er den med flest fine ord den som har rett?", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Tør vi si det vi vet er sant, når alle andre mener noe annet?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Spørsmålene Holberg stilte, er ikke gamle." },
+                { "si": "Hva skjer når noen får makt de ikke er vant til?" },
+                { "si": "Er den som har flest fine ord, den som har rett?" },
+                { "si": "Og tør vi si det vi vet er sant, når alle rundt oss mener noe annet?" }
+            ]
+        }
+    ]
+}
