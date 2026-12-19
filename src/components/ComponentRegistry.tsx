@@ -10,6 +10,7 @@ const TimelineComponent = lazy(() => import('./TimelineComponent').then(m => ({ 
 const PlotGraph = lazy(() => import('./PlotGraph').then(m => ({ default: m.PlotGraph })));
 const QuoteBlock = lazy(() => import('./QuoteBlock').then(m => ({ default: m.QuoteBlock })));
 const DiktBryter = lazy(() => import('./content/interactive/DiktBryter').then(m => ({ default: m.DiktBryter })));
+const ErasmusSlutninger = lazy(() => import('./content/interactive/ErasmusSlutninger').then(m => ({ default: m.ErasmusSlutninger })));
 const Kildeliste = lazy(() => import('./Kildeliste').then(m => ({ default: m.Kildeliste })));
 const Comparison = lazy(() => import('./Comparison').then(m => ({ default: m.Comparison })));
 const WritingFix = lazy(() => import('./WritingFix').then(m => ({ default: m.WritingFix })));
@@ -651,6 +652,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     PlotGraph,
     QuoteBlock,
     DiktBryter,
+    ErasmusSlutninger,
     Kildeliste,
     DhammaEllerSverd,
     Kildekjeden,

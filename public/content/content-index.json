@@ -1,5 +1,5 @@
 {
-  "buildId": 114166178982953,
+  "buildId": 46945108571630,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3871,6 +3871,9 @@
     "nyromantikken-sti": [
       "content/norsk/litteraturhistorie/nyromantikken-sti.json"
     ],
+    "opplysningstiden-i-litteraturen": [
+      "content/norsk/litteraturhistorie/opplysningstiden-i-litteraturen.json"
+    ],
     "realismen-sti": [
       "content/norsk/litteraturhistorie/realismen-sti.json"
     ],
@@ -6391,6 +6394,7 @@
     "norsk/litteraturhistorie/ny-romantikken": "content/norsk/litteraturhistorie/ny-romantikken.json",
     "norsk/litteraturhistorie/nyrealismen-sti": "content/norsk/litteraturhistorie/nyrealismen-sti.json",
     "norsk/litteraturhistorie/nyromantikken-sti": "content/norsk/litteraturhistorie/nyromantikken-sti.json",
+    "norsk/litteraturhistorie/opplysningstiden-i-litteraturen": "content/norsk/litteraturhistorie/opplysningstiden-i-litteraturen.json",
     "norsk/litteraturhistorie/realismen-sti": "content/norsk/litteraturhistorie/realismen-sti.json",
     "norsk/litteraturhistorie/realismen": "content/norsk/litteraturhistorie/realismen.json",
     "norsk/litteraturhistorie/romantikken-sti": "content/norsk/litteraturhistorie/romantikken-sti.json",
