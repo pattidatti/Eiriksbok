@@ -182,10 +182,125 @@ function Usa({ beat, p }: { beat: number; p: (ll: LngLat) => [number, number] })
     );
 }
 
-function Norge({ beat }: { beat: number }) {
-    // Nettet henger i havet vest for Norge, godt unna kysten.
-    const sx = 470;
-    const sy = 560;
+function Skole({ x, y }: { x: number; y: number }) {
+    return (
+        <g>
+            <rect
+                x={x - 60}
+                y={y - 30}
+                width={120}
+                height={70}
+                fill="#fde68a"
+                stroke="#92400e"
+                strokeWidth={4}
+            />
+            <path
+                d={`M ${x - 72} ${y - 28} L ${x} ${y - 78} L ${x + 72} ${y - 28} Z`}
+                fill="#b45309"
+            />
+            <rect x={x - 14} y={y + 6} width={28} height={34} fill="#92400e" />
+            <line x1={x} y1={y - 78} x2={x} y2={y - 120} stroke="#334155" strokeWidth={4} />
+            <path
+                d={`M ${x} ${y - 120} L ${x + 36} ${y - 110} L ${x} ${y - 100} Z`}
+                fill="#dc2626"
+            />
+        </g>
+    );
+}
+
+function Sykehus({ x, y }: { x: number; y: number }) {
+    return (
+        <g>
+            <rect
+                x={x - 55}
+                y={y - 45}
+                width={110}
+                height={90}
+                rx={8}
+                fill="#ffffff"
+                stroke="#0f766e"
+                strokeWidth={4}
+            />
+            <rect x={x - 10} y={y - 30} width={20} height={60} fill="#dc2626" />
+            <rect x={x - 30} y={y - 10} width={60} height={20} fill="#dc2626" />
+        </g>
+    );
+}
+
+function Mynter({ x, y }: { x: number; y: number }) {
+    return (
+        <g>
+            {[0, 1, 2, 3].map((i) => (
+                <ellipse
+                    key={i}
+                    cx={x}
+                    cy={y + 30 - i * 18}
+                    rx={42}
+                    ry={14}
+                    fill="#facc15"
+                    stroke="#a16207"
+                    strokeWidth={3}
+                />
+            ))}
+        </g>
+    );
+}
+
+function Bok({ x, y }: { x: number; y: number }) {
+    return (
+        <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
+            <rect x={x - 150} y={y - 200} width={300} height={400} rx={10} fill="#1e3a8a" />
+            <text
+                x={x}
+                y={y - 90}
+                textAnchor="middle"
+                fontSize={40}
+                fontWeight={800}
+                fill="#ffffff"
+                style={FONT}
+            >
+                Rettferdig-
+            </text>
+            <text
+                x={x}
+                y={y - 40}
+                textAnchor="middle"
+                fontSize={40}
+                fontWeight={800}
+                fill="#ffffff"
+                style={FONT}
+            >
+                hetens teori
+            </text>
+            <text
+                x={x}
+                y={y + 60}
+                textAnchor="middle"
+                fontSize={38}
+                fontWeight={700}
+                fill="#bfdbfe"
+                style={FONT}
+            >
+                1971
+            </text>
+            <text
+                x={x}
+                y={y + 150}
+                textAnchor="middle"
+                fontSize={34}
+                fontWeight={800}
+                fill="#ffffff"
+                style={FONT}
+            >
+                John Rawls
+            </text>
+        </motion.g>
+    );
+}
+
+function Norge({ beat, p }: { beat: number; p: (ll: LngLat) => [number, number] }) {
+    // Nettet spennes ut under Norge. Spørsmålene står i havet vest for kysten.
+    const [sx, sy] = p([10, 63.2]);
     const overskrift = [
         'Rawls sitt spørsmål i hverdagen',
         'Skolen',
@@ -194,33 +309,39 @@ function Norge({ beat }: { beat: number }) {
     ][Math.min(beat, 3)];
     return (
         <>
+            {beat === 0 && <Bok x={420} y={480} />}
             {beat >= 1 && beat <= 2 && (
-                <Kort
-                    x={470}
-                    y={250}
-                    tekst="Skal skolen være gratis?"
-                    str={36}
-                    farge="#ffffff"
-                    kant="#4338ca"
-                    tekstFarge="#312e81"
-                />
+                <g opacity={beat === 2 ? 0.45 : 1}>
+                    <Skole x={90} y={330} />
+                    <Kort
+                        x={490}
+                        y={320}
+                        tekst="Skal skolen være gratis?"
+                        str={32}
+                        farge="#ffffff"
+                        kant="#4338ca"
+                        tekstFarge="#312e81"
+                    />
+                </g>
             )}
             {beat === 2 && (
                 <>
+                    <Sykehus x={85} y={520} />
                     <Kort
-                        x={1190}
-                        y={600}
+                        x={490}
+                        y={520}
                         tekst="Hjelp til syke uansett lommebok?"
-                        str={34}
+                        str={30}
                         farge="#ffffff"
                         kant="#0f766e"
                         tekstFarge="#134e4a"
                     />
+                    <Mynter x={85} y={700} />
                     <Kort
-                        x={1190}
-                        y={720}
+                        x={490}
+                        y={700}
                         tekst="Hvor mye skatt for de rikeste?"
-                        str={34}
+                        str={30}
                         farge="#ffffff"
                         kant="#ca8a04"
                         tekstFarge="#713f12"
@@ -233,37 +354,37 @@ function Norge({ beat }: { beat: number }) {
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.8 }}
                 >
-                    {/* Et nett som fanger den som faller */}
+                    {/* Et nett under Norge som fanger den som faller */}
                     <path
-                        d={`M ${sx - 220} ${sy + 60} Q ${sx} ${sy + 200} ${sx + 220} ${sy + 60}`}
+                        d={`M ${sx - 260} ${sy + 60} Q ${sx} ${sy + 230} ${sx + 260} ${sy + 60}`}
                         stroke="#0f766e"
                         strokeWidth={8}
                         fill="#99f6e4"
-                        fillOpacity={0.4}
+                        fillOpacity={0.45}
                     />
-                    {[-160, -80, 0, 80, 160].map((d) => (
+                    {[-190, -95, 0, 95, 190].map((d) => (
                         <line
                             key={d}
                             x1={sx + d}
                             y1={sy + 60}
                             x2={sx + d * 0.8}
-                            y2={sy + 60 + (140 - Math.abs(d) * 0.5)}
+                            y2={sy + 60 + (165 - Math.abs(d) * 0.5)}
                             stroke="#0f766e"
                             strokeWidth={4}
                         />
                     ))}
                     <line
-                        x1={sx - 220}
+                        x1={sx - 260}
                         y1={sy + 60}
-                        x2={sx - 220}
+                        x2={sx - 260}
                         y2={sy - 40}
                         stroke="#0f766e"
                         strokeWidth={8}
                     />
                     <line
-                        x1={sx + 220}
+                        x1={sx + 260}
                         y1={sy + 60}
-                        x2={sx + 220}
+                        x2={sx + 260}
                         y2={sy - 40}
                         stroke="#0f766e"
                         strokeWidth={8}
@@ -273,11 +394,11 @@ function Norge({ beat }: { beat: number }) {
                         animate={{ y: 0 }}
                         transition={{ type: 'spring', stiffness: 60, damping: 9 }}
                     >
-                        <Figur x={sx} y={sy + 150} farge="#be123c" skala={0.7} />
+                        <Figur x={sx} y={sy + 170} farge="#be123c" skala={0.7} />
                     </motion.g>
                     <Kort
-                        x={sx}
-                        y={sy - 120}
+                        x={430}
+                        y={sy - 140}
                         tekst="Fanger opp dem som faller"
                         str={34}
                         farge="#0f766e"
@@ -319,7 +440,7 @@ export function RettferdighetKart({ beat, props }: VisualProps<{ modus?: Modus }
                 <g style={{ willChange: 'transform' }}>
                     <Land geographies={geographies} sti={sti} hjem={HJEMLAND[modus]} />
                 </g>
-                {modus === 'usa' ? <Usa beat={beat} p={p} /> : <Norge beat={beat} />}
+                {modus === 'usa' ? <Usa beat={beat} p={p} /> : <Norge beat={beat} p={p} />}
             </svg>
             {modus === 'usa' && (
                 <Oversiktskart

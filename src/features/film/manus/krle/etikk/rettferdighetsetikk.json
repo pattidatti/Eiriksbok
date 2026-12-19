@@ -4,7 +4,7 @@
   "kilde": "/krle/etikk/rettferdighetsetikk",
   "bilde": "/images/etikk/rettferdighetsetikk-hero.webp",
   "utenforArtikkel": [],
-  "vurdering": { "dato": "2026-12-02", "viser": 4, "lesbart": 3, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+  "vurdering": { "dato": "2026-12-19", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
   "scener": [
     {
       "id": "kaka",
@@ -32,7 +32,7 @@
             { "verdi": 400000, "etikett": "solgte bøker", "fraBeat": 2, "prefiks": "over" },
             { "verdi": 30, "etikett": "språk", "fraBeat": 2, "prefiks": "nesten" }
           ],
-          "sporsmal": { "tekst": "Kan et helt samfunn deles som kaka?", "fraBeat": 3 }
+          "sporsmal": { "tekst": "Kan vi bygge et samfunn slik vi deler kaka?", "fraBeat": 3 }
         }
       },
       "replikker": [
@@ -156,7 +156,7 @@
         { "si": "Ikke alle er enige med Rawls. Den kanskje sterkeste motstanden kom fra filosofen Robert Nozick." },
         { "si": "I boka Anarki, stat og utopi fra 1974 skrev han at staten bør være så liten som mulig." },
         { "si": "Den skal bare beskytte folk mot vold, tyveri og svindel." },
-        { "si": "Nozick mente at har du tjent pengene dine ærlig, eier du dem fullt og helt. Da har staten ingen rett til å ta dem fra deg med tvang, selv om hensikten er god." },
+        { "si": "Nozick mente at har du tjent pengene dine ærlig, eier du dem fullt og helt. Da har staten ingen rett til å ta dem fra deg med tvang for å gi dem til andre, selv om hensikten er god." },
         { "si": "For Nozick og andre libertarianere er Rawls sitt differanseprinsipp derfor et problem. Det krever at samfunnet omfordeler, altså flytter fra dem som har mest til dem som har minst." },
         { "si": "Rawls og Nozick er uenige om hvor grensen går. Men begge er opptatt av å ta det enkelte mennesket på alvor." }
       ]

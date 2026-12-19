@@ -363,7 +363,7 @@ function Samfunn({ modus, beat, playing }: { modus: Modus; beat: number; playing
         // «Tenk på alle»: hele samfunnet lyser opp.
         if (amb.current) {
             const alle = modus === 'posisjon' && beat === 3;
-            const m = alle ? 1.5 : mal ? 0.45 : 0.85;
+            const m = alle ? 1.5 : mal ? 0.6 : 0.85;
             amb.current.intensity = damp(amb.current.intensity, m, 2.5, dt) || m;
         }
     });
@@ -374,10 +374,10 @@ function Samfunn({ modus, beat, playing }: { modus: Modus; beat: number; playing
 
     return (
         <>
-            <color attach="background" args={['#4a4468']} />
-            <fog attach="fog" args={['#4a4468', 26, 60]} />
+            <color attach="background" args={['#a49dc9']} />
+            <fog attach="fog" args={['#a49dc9', 30, 70]} />
             <ambientLight ref={amb} intensity={0.85} color="#e4dcff" />
-            <hemisphereLight args={['#c7bfff', '#2f2a44', 0.6]} />
+            <hemisphereLight args={['#e4dfff', '#4a4468', 1.4]} />
             <directionalLight position={[-6, 14, 8]} intensity={1.1} color="#fff3dc" />
 
             {/* Grunnen samfunnet står på, og din lille plattform */}
@@ -456,7 +456,7 @@ function Samfunn({ modus, beat, playing }: { modus: Modus; beat: number; playing
 
             <Slor
                 synlig={slorSynlig}
-                tetthet={modus === 'sloret' && beat >= 3 ? 0.4 : 0.72}
+                tetthet={modus === 'sloret' && beat >= 3 ? 0.32 : 0.6}
                 playing={playing}
             />
 

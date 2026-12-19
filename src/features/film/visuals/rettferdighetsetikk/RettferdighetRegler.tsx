@@ -55,7 +55,7 @@ function Tavle({
                 </Tekst>
             )}
             {undertittel && (
-                <Tekst x={x + 165} y={308} str={28} vekt={600} anker="start" farge="#475569">
+                <Tekst x={x + 165} y={308} str={32} vekt={600} anker="start" farge="#475569">
                     {undertittel}
                 </Tekst>
             )}
@@ -283,7 +283,7 @@ function Stige({ beat }: { beat: number }) {
                 farge="#0f172a"
                 vis={beat === 0}
             >
-                Alle har like mye
+                Hvis alle har like mye
             </Tekst>
             <Kort x={340} y={BUNN - 560} tekst="Lege eller ingeniør" str={30} vis={beat >= 1} />
             <Vis vis={beat === 4}>
@@ -371,7 +371,7 @@ function Stige({ beat }: { beat: number }) {
                     fill="#15803d"
                     style={FONT}
                 >
-                    Lov
+                    Bare lov
                 </text>
                 <text
                     x={1295}
@@ -449,9 +449,9 @@ function Stige({ beat }: { beat: number }) {
                 x={800}
                 y={880}
                 textAnchor="middle"
-                fontSize={24}
+                fontSize={30}
                 fontWeight={600}
-                fill="#64748b"
+                fill="#475569"
                 style={FONT}
             >
                 Skisse: stolpene viser ingen ekte tall
@@ -569,19 +569,28 @@ function Nozick({ beat }: { beat: number }) {
                 ))}
             </Vis>
             <Vis vis={beat >= 3}>
-                <Figur x={220} y={740} farge="#9a3412" skala={0.9} />
+                <Figur x={150} y={740} farge="#9a3412" skala={0.9} />
                 {[0, 1, 2, 3].map((i) => (
-                    <Mynt key={i} x={330} y={720 - i * 22} r={26} />
+                    <Mynt key={i} x={240} y={720 - i * 22} r={26} />
                 ))}
-                <text x={390} y={650} fontSize={31} fontWeight={800} fill="#7c2d12" style={FONT}>
-                    Tjent ærlig: dine
-                </text>
-                <text x={390} y={690} fontSize={31} fontWeight={800} fill="#7c2d12" style={FONT}>
-                    Ingen tvang fra
-                </text>
-                <text x={390} y={730} fontSize={31} fontWeight={800} fill="#7c2d12" style={FONT}>
-                    staten
-                </text>
+                {[
+                    'Tjent ærlig:',
+                    'pengene er dine.',
+                    'Staten får ikke ta dem',
+                    'for å gi til andre.',
+                ].map((t, i) => (
+                    <text
+                        key={t}
+                        x={295}
+                        y={650 + i * 36}
+                        fontSize={30}
+                        fontWeight={800}
+                        fill="#7c2d12"
+                        style={FONT}
+                    >
+                        {t}
+                    </text>
+                ))}
             </Vis>
 
             <Vis vis={beat >= 4}>
