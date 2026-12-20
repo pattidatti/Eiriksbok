@@ -508,7 +508,13 @@ Feiler denne: IKKE publiser. Gå tilbake til Jobb 2d, hent flere kilder og legg 
 
 ```bash
 npm run build 2>&1 | tail -30
+npm run lint 2>&1 | tail -30
 ```
+
+Lint er en egen port: deploy-workflowen kjører `npm run lint` og stopper hele nettsiden på én feil
+(20. des 2026 sto siden stille et døgn på `react-hooks/set-state-in-effect` i en ny
+signaturkomponent). Ikke kall `setState` direkte i en `useEffect`; regn heller ut verdien under
+rendring. PR-en blir stoppet av auto-merge hvis lint er rød, så fiks før du åpner den.
 
 Hvis TypeScript-feil: les og fiks dem. Vanlige feil i nye signaturkomponenter: manglende type på props, ubrukte imports, feil Framer Motion-API.
 

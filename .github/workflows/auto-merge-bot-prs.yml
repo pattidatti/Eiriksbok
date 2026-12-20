@@ -24,7 +24,7 @@ on:
   # Når den er ferdig, prøver vi igjen med en gang i stedet for å vente på neste
   # schedule - ellers ble en PR som var grønn etter ventevinduet stående til natta.
   workflow_run:
-    workflows: ['Mikrospill-audit']
+    workflows: ['Mikrospill-audit', 'Lint PR']
     types: [completed]
   schedule:
     - cron: '20 1 * * *'   # rett etter daily-content (01:00 UTC)
@@ -155,6 +155,43 @@ jobs:
             if [ "$AUDIT" = "PENDING" ]; then
               echo "PR #$PR: audit fortsatt ikke ferdig - prøver igjen ved neste kjøring"
               echo "::endgroup::"; continue
+            fi
+
+            # Lint-port: rører PR-en kode (src/ eller lint-oppsettet), SKAL jobben
+            # «Lint» (lint-pr.yml) være grønn før merge. Deploy kjører samme lint og
+            # stopper hele nettsiden på én feil (20. des 2026 sto siden stille et døgn
+            # fordi en ny komponent slapp gjennom uten at lint var kjørt på PR-en).
+            # «Ingen sjekk ennå» betyr da «venter», ikke «fritt fram». Rene
+            # innholds-PR-er (JSON, bilder) trenger ikke lint og merges som før.
+            CODEFILES=$(gh pr view "$PR" --repo "$REPO" --json files -q '.files[].path' 2>/dev/null \
+              | grep -cE '^(src/|eslint\.config|package(-lock)?\.json$)' || true)
+            if [ "${CODEFILES:-0}" -gt 0 ]; then
+              LINT="NONE"
+              for i in $(seq 1 24); do
+                CHECKS=$(gh pr checks "$PR" --repo "$REPO" 2>/dev/null || true)
+                LINTLINES=$(printf '%s\n' "$CHECKS" | grep -E '^Lint([[:space:]]|$)' || true)
+                if [ -z "$LINTLINES" ]; then
+                  LINT="PENDING"
+                elif printf '%s\n' "$LINTLINES" | grep -qiE '(^|[[:space:]])fail'; then
+                  LINT="FAILURE"
+                elif printf '%s\n' "$LINTLINES" | grep -qiE '(^|[[:space:]])(pending|queued|in_progress|expected)'; then
+                  LINT="PENDING"
+                else
+                  LINT="SUCCESS"
+                fi
+                echo "PR #$PR: lint=$LINT (forsøk $i)"
+                [ "$LINT" != "PENDING" ] && break
+                sleep 30
+              done
+              if [ "$LINT" = "FAILURE" ]; then
+                gh pr comment "$PR" --repo "$REPO" --body \
+                  "Auto-merge venter: sjekken Lint er rød. Åpne Lint-jobben på denne PR-en, les feilen, fiks den og push til branchen. Da merges PR-en automatisk når Lint er grønn. Uten denne porten ville deploy stoppet og hele nettsiden stått stille."
+                echo "PR #$PR: lint rød - varslet, hopper over"; echo "::endgroup::"; continue
+              fi
+              if [ "$LINT" = "PENDING" ]; then
+                echo "PR #$PR: lint ikke ferdig - prøver igjen ved neste kjøring"
+                echo "::endgroup::"; continue
+              fi
             fi
 
             # Direkte squash-merge (IKKE --auto). Verifiser at den faktisk ble merget.

@@ -59,6 +59,43 @@ jobs:
         with:
           path: ./dist
 
+  # Varsler når bygget eller deployen feiler. Uten dette sto siden stille et helt
+  # døgn (20. des 2026) før noen så det. Én åpen issue om gangen: ny feil
+  # kommenterer på den, og første grønne deploy lukker den.
+  varsle:
+    name: Varsle om feil
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    if: ${{ always() }}
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Åpne eller oppdater issue ved feil
+        if: ${{ needs.build.result == 'failure' || needs.deploy.result == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          TITLE="Deploy feiler på main"
+          NUM=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number // empty')
+          BODY="Deploy av \`${SHA:0:8}\` feilet. Nettsiden viser fortsatt forrige vellykkede versjon.\n\nLogg: $RUN_URL\n\nVanligste årsak er lint (\`npm run lint\`) eller byggefeil (\`npm run build\`)."
+          if [ -z "$NUM" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$(printf "$BODY")"
+          else
+            gh issue comment "$NUM" --repo "$GITHUB_REPOSITORY" --body "$(printf "$BODY")"
+          fi
+
+      - name: Lukk åpen issue når deploy er grønn
+        if: ${{ needs.build.result == 'success' && needs.deploy.result == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for NUM in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"Deploy feiler på main" in:title' --json number -q '.[].number'); do
+            gh issue close "$NUM" --repo "$GITHUB_REPOSITORY" --comment "Deploy er grønn igjen." --reason completed
+          done
+
   # Deployment job
   deploy:
     environment:
