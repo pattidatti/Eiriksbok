@@ -1,0 +1,249 @@
+{
+    "id": "benin-riket",
+    "tittel": "Benin-riket: Platene som var et arkiv",
+    "kilde": "/historie/afrikanske-riker/benin-riket",
+    "bilde": "/images/afrikanske-riker/benin-riket-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-20", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+    "scener": [
+        {
+            "id": "fest",
+            "lyd": "vind",
+            "kapittel": "Januar 1897",
+            "visual": { "type": "BeninPalass", "props": { "modus": "fest" } },
+            "replikker": [
+                { "si": "Det er januar 1897, i Benin City, hovedstaden i et rike i Vest-Afrika." },
+                { "si": "En britisk tjenestemann vil ha et møte med kongen her. Han heter James Phillips." },
+                { "si": "Men kongen ber ham vente noen uker. Det pågår nemlig en stor høstfest for yams." },
+                { "si": "Yams er en rotfrukt og selve livsgrunnlaget i riket. Under festen kan ikke kongen ta imot fremmede." },
+                { "si": "Phillips bryr seg ikke om beskjeden og drar mot byen likevel." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "BENIN-RIKET",
+                    "undertittel": "Platene som var et arkiv",
+                    "bilde": "/images/afrikanske-riker/benin-riket-hero.webp",
+                    "tall": [
+                        { "verdi": 160, "etikett": "museer har gjenstander fra Benin i dag", "fraBeat": 1 }
+                    ],
+                    "sporsmal": { "tekst": "Hvem skal eie dem?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Det valget satte i gang en kjede av hendelser. Den endte med at byen brant." },
+                { "si": "Derfor står tusenvis av kunstverk fra Vest-Afrika i dag spredt på rundt 160 museer." },
+                { "si": "Dette er historien om riket som laget dem, og om hvorfor folk fortsatt krangler om dem over 125 år senere." }
+            ]
+        },
+        {
+            "id": "to-benin",
+            "lyd": "stille",
+            "kapittel": "To Benin",
+            "visual": { "type": "BeninKart", "props": { "modus": "toBenin" } },
+            "replikker": [
+                { "si": "Først en ting som er lett å blande. I dag finnes det et land i Afrika som heter Benin." },
+                { "si": "Det landet het Dahomey helt fram til 1975. Det ligger vest for Nigeria." },
+                { "si": "Kongeriket Benin lå lenger øst, i dagens sørlige Nigeria, og ble styrt av edo-folket." },
+                { "si": "To steder, nesten samme navn, men helt ulik historie." }
+            ]
+        },
+        {
+            "id": "oba",
+            "lyd": "vind",
+            "kapittel": "Obaens rike",
+            "visual": { "type": "BeninPalass", "props": { "modus": "oba" } },
+            "replikker": [
+                { "si": "Ifølge muntlige fortellinger kom kongefamilien fra byen Ile-Ife, hjemstedet til yoruba-folket." },
+                { "si": "Herskeren i Benin ble kalt oba. Det er det samme ordet som yorubaene bruker om konge." },
+                { "si": "Obaen var både politisk leder og religiøs skikkelse. Folket mente han knyttet de levende sammen med forfedrene." },
+                { "si": "På 1400-tallet var Benin den største staten ved Guineabukta, langs kysten av Vest-Afrika." },
+                { "si": "Europeerne beskrev hovedstaden som den mest utviklede storbyen de fant i denne delen av Afrika." },
+                { "si": "Byen hadde brede gater og et stort kongepalass. Ved hoffet var det håndverkere, soldater og embetsmenn, folk som styrte for obaen." }
+            ]
+        },
+        {
+            "id": "portugal",
+            "lyd": "stille",
+            "kapittel": "Portugiserne kommer",
+            "visual": { "type": "BeninKart", "props": { "modus": "portugal" } },
+            "replikker": [
+                { "si": "På 1400-tallet seilte portugiserne sørover langs kysten av Vest-Afrika." },
+                { "si": "De nådde Øvre Guinea i 1471, og munningen av Kongo-elva i 1483." },
+                { "si": "I 1472 kom portugisiske handelsmenn fram til Benin." },
+                { "si": "Men de fikk ingen kontroll over riket. Obaen bestemte hvem som fikk handle, hvor de fikk bo og hva de fikk kjøpe." }
+            ]
+        },
+        {
+            "id": "handel",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "Dette ble handlet",
+                    "punkter": [
+                        { "ikon": "penger", "tittel": "Elfenben og pepper", "fraBeat": 0 },
+                        { "ikon": "avtale", "tittel": "Tøy, metaller, glassperler", "fraBeat": 0 },
+                        { "ikon": "skip", "tittel": "Mennesker", "tekst": "Benin solgte slaver, som mange kyststater i Vest-Afrika", "fraBeat": 1 },
+                        { "ikon": "stjerne", "tittel": "Messing", "tekst": "europeerne hadde det med seg", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Det ble handlet med elfenben, pepper, tøy, metaller og glassperler." },
+                { "si": "Og med mennesker. Benin solgte slaver til europeiske kjøpmenn, slik mange kyststater i Vest-Afrika gjorde." },
+                { "si": "Europeerne hadde også med seg messing. I Benin ble metallet til noe helt annet enn de hadde tenkt." }
+            ]
+        },
+        {
+            "id": "arkiv",
+            "lyd": "rom",
+            "kapittel": "Et arkiv i metall",
+            "visual": { "type": "BeninPalass", "props": { "modus": "arkiv" } },
+            "replikker": [
+                { "si": "Ved hoffet arbeidet laug av håndverkere: grupper som hadde enerett på et fag, og lærte det videre fra far til sønn." },
+                { "si": "Metallstøperne lagde tusenvis av figurer og flate plater, stort sett mellom 1400-tallet og 1800-tallet." },
+                { "si": "Vi kaller dem gjerne Benin-bronsene. Men det er litt feil, for de aller fleste er laget av messing, ikke bronse." },
+                { "si": "Platene hang på søylene og veggene i kongepalasset. De var mer enn pynt." },
+                { "si": "De var rikets arkiv. En plate kunne vise en bestemt oba, et slag, en seremoni eller et besøk." },
+                { "si": "Edo-folket skrev ikke historien ned i bøker. De støpte den i metall og hengte den opp så alle kunne se den." }
+            ]
+        },
+        {
+            "id": "plate",
+            "lyd": "stille",
+            "visual": { "type": "BeninPlate", "props": { "modus": "plate" } },
+            "replikker": [
+                { "si": "La oss se nærmere på platene. Noen viser hvem som var oba, og hvem som sto rundt ham." },
+                { "si": "Andre viser krigere og hærførere som hadde vunnet slag." },
+                { "si": "Noen viser portugisiske handelsmenn med hatt og hellebard, et langt spyd med en øks på toppen." },
+                { "si": "Se på størrelsen. Obaen er nesten alltid størst, og han står midt på platen." },
+                { "si": "Jo mindre en figur er, jo lavere plass i samfunnet har personen. Platen viser altså ikke bare hva som skjedde, men hvem som hadde makt." }
+            ]
+        },
+        {
+            "id": "stoping",
+            "kapittel": "Slik ble en plate til",
+            "visual": { "type": "BeninPlate", "props": { "modus": "stoping" } },
+            "replikker": [
+                { "si": "Metallstøperne brukte en teknikk som kalles voksutsmelting. Først formet de hele motivet i bivoks." },
+                { "si": "Så pakket de voksmodellen inn i leire, og lot leira tørke." },
+                { "si": "Deretter varmet de opp formen. Voksen smeltet og rant ut gjennom små kanaler." },
+                { "si": "Da sto det igjen et hulrom med nøyaktig samme form som voksmodellen. Inn i det helte de flytende messing." },
+                { "si": "Når metallet hadde stivnet, måtte leirformen knuses for å få platen ut. Formen kunne bare brukes én gang." },
+                { "si": "Derfor er hver eneste plate fra Benin en original. Ødelegger du en, er den borte for godt." }
+            ]
+        },
+        {
+            "id": "angrep",
+            "lyd": "vind",
+            "kapittel": "Møtet som ikke kunne vente",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Januar 1897",
+                    "undertittel": "Følget: tjenestemenn, handelsmenn og lokale bærere",
+                    "tall": [
+                        { "verdi": 8, "etikett": "tjenestemenn", "fraBeat": 1, "omtrent": false },
+                        { "verdi": 2, "etikett": "handelsmenn", "fraBeat": 1, "omtrent": false }
+                    ],
+                    "sporsmal": { "tekst": "Ga obaen ordre om angrepet?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Tilbake til Phillips. Da følget hans nærmet seg byen, ble det angrepet av en styrke fra Benin." },
+                { "si": "Følget besto av åtte tjenestemenn, to handelsmenn og lokale bærere. Phillips og de fleste i følget ble drept." },
+                { "si": "Forskere mener i dag at obaen ikke hadde gitt ordre om angrepet." }
+            ]
+        },
+        {
+            "id": "straff",
+            "lyd": "ild",
+            "kapittel": "Februar 1897",
+            "visual": { "type": "BeninPalass", "props": { "modus": "straff" } },
+            "replikker": [
+                { "si": "Britene svarte med det de selv kalte en straffeekspedisjon." },
+                { "si": "I februar 1897 rykket flere tusen soldater inn, over tre uker." },
+                { "si": "Landsbyer ble ødelagt, og mange mennesker ble drept. Hellige steder ble skadet med vilje." },
+                { "si": "Obaen Ovonramwen ble tatt til fange. Han ble sendt i eksil, altså tvunget bort, til byen Calabar." },
+                { "si": "Kongepalasset brant." },
+                { "si": "Så ble palasset tømt, og gjenstandene ført til Storbritannia som krigsbytte." }
+            ]
+        },
+        {
+            "id": "bytte",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Krigsbytte",
+                    "undertittel": "Kildene oppgir ulike tall",
+                    "bilde": "/images/afrikanske-riker/benin-riket-02.webp",
+                    "tall": [
+                        { "verdi": 2500, "etikett": "gjenstander, ifølge Store norske leksikon", "fraBeat": 1, "prefiks": "over" },
+                        { "verdi": 2000, "etikett": "plater og skulpturer, andre anslag", "fraBeat": 1 }
+                    ],
+                    "sporsmal": { "tekst": "Ut av landet på noen uker", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Hvor mange gjenstander ble tatt? Kildene oppgir litt ulike tall." },
+                { "si": "Ifølge Store norske leksikon ble det funnet godt over 2500 gjenstander i bronse og elfenben. Andre anslag sier nærmere 2000 plater og skulpturer." },
+                { "si": "Uansett tall: Hundrevis av år med historie forsvant ut av landet i løpet av noen uker." }
+            ]
+        },
+        {
+            "id": "museer",
+            "kapittel": "Hvor er platene i dag?",
+            "visual": { "type": "BeninKart", "props": { "modus": "verden" } },
+            "replikker": [
+                { "si": "Mange av gjenstandene ble solgt til kjøpere i Tyskland og USA. Pengene hjalp til å betale for ekspedisjonen." },
+                { "si": "I dag er de spredt over hele verden, på rundt 160 museer og andre institusjoner." },
+                { "si": "British Museum i London har over 900. Det er den største samlingen." },
+                { "si": "Museet viser til en britisk lov fra 1963. Den gjør det vanskelig for dem å gi fra seg gjenstander." },
+                { "si": "I 2022 startet prosjektet Digital Benin, hos et museum i Hamburg. Målet er å samle alt på ett sted, på nett." },
+                { "si": "Nettstedet har så langt samlet 5304 gjenstander fra 139 institusjoner i 21 land." }
+            ]
+        },
+        {
+            "id": "hjem",
+            "kapittel": "Kommer de hjem?",
+            "visual": { "type": "BeninKart", "props": { "modus": "hjem" } },
+            "replikker": [
+                { "si": "Noe har begynt å skje. I 2022 inngikk Tyskland en avtale om å overføre over tusen gjenstander til Nigeria." },
+                { "si": "Smithsonian-museene i USA ga tilbake 29 gjenstander i 2024." },
+                { "si": "I 2025 bestemte Nederland seg for å levere tilbake til sammen 119 gjenstander." },
+                { "si": "Kulturministeren i Nederland sa at landet slik hjelper til å rette opp en historisk urett." },
+                { "si": "Men i Nigeria har folk vært uenige om hvem som skal eie dem: staten, delstaten der Benin City ligger, eller kongehuset i Benin." },
+                { "si": "I 2023 slo daværende president Muhammadu Buhari fast at obaen Ewuare II er den rettmessige eieren.", "uttale": "I 2023 slo daværende president Muhammadu Buhari fast at obaen Ewuare den andre er den rettmessige eieren." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hvorfor er dette viktig?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Afrika uten stater og historie?", "fraBeat": 0 },
+                        { "tekst": "Benin viser at det er feil.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "En storby, et hoff med håndverkere,", "fraBeat": 1 },
+                        { "tekst": "og støping på høyde med det beste i Europa.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Platene var rikets arkiv:", "fraBeat": 2 },
+                        { "tekst": "måten Benin husket seg selv på.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hvem har rett til å fortelle", "fraBeat": 3 },
+                        { "tekst": "en historie?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Noen trodde lenge at Afrika sør for Sahara ikke hadde stater, kunst eller historie før europeerne kom. Benin viser at det er feil." },
+                { "si": "Her var det en hovedstad europeerne kalte imponerende, et hoff med egne håndverkere, og støping på høyde med det beste i Europa på samme tid." },
+                { "si": "Men platene var mer enn kunst. De var måten Benin husket seg selv på. Da de ble spredt over hele verden, mistet edo-folket oversikten over sin egen fortid." },
+                { "si": "Derfor handler debatten om mer enn ting av verdi. Den handler om hvem som har rett til å fortelle en historie." }
+            ]
+        }
+    ]
+}
