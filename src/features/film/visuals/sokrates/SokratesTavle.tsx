@@ -17,11 +17,11 @@ const TITLER: Record<Modus, string[]> = {
         'Sokrates sa: den viseste i Aten',
         'Sokrates mente: de andre trodde de visste',
         'Sokrates: visste at han ikke visste',
-        'Et kjent sitat',
+        'Et kjent utsagn om Sokrates',
     ],
     lykke: [
         'Hvordan lever vi et godt liv?',
-        'Sokrates: alle ønsker det som er godt for seg selv',
+        'Sokrates: dypest sett ønsker alle det gode for seg selv',
         'Mange tror: dette gir lykke',
         'Sokrates: ta vare på sjelen',
     ],
@@ -314,20 +314,64 @@ function Pil({ x1, x2, y, farge }: { x1: number; x2: number; y: number; farge: s
 }
 
 function Dygd({ beat }: { beat: number }) {
-    const demp = (b: number) => (beat > b ? 0.35 : 1);
+    const demp = (b: number) => (beat > b ? 0.55 : 1);
     return (
         <g>
+            <Vis vis={beat === 0}>
+                {/* Kunnskap: en åpen bok */}
+                <g transform="translate(480, 560)">
+                    <path
+                        d="M -150 -70 Q -75 -100 0 -70 L 0 90 Q -75 60 -150 90 Z"
+                        fill="#ffffff"
+                        stroke={BLAA}
+                        strokeWidth={6}
+                    />
+                    <path
+                        d="M 150 -70 Q 75 -100 0 -70 L 0 90 Q 75 60 150 90 Z"
+                        fill="#ffffff"
+                        stroke={BLAA}
+                        strokeWidth={6}
+                    />
+                    {[-30, 0, 30].map((y) => (
+                        <g key={y}>
+                            <line
+                                x1={-125}
+                                y1={y}
+                                x2={-25}
+                                y2={y - 8}
+                                stroke="#93c5fd"
+                                strokeWidth={6}
+                            />
+                            <line
+                                x1={25}
+                                y1={y - 8}
+                                x2={125}
+                                y2={y}
+                                stroke="#93c5fd"
+                                strokeWidth={6}
+                            />
+                        </g>
+                    ))}
+                </g>
+                {/* Et godt menneske: en som hjelper en annen */}
+                <Figur x={1040} y={800} farge={GRONN} skala={0.9} />
+                <Figur x={1220} y={800} farge="#7a5c8e" skala={0.75} />
+                <path
+                    d="M 1130 640 C 1130 610 1095 605 1095 632 C 1095 655 1130 670 1130 690 C 1130 670 1165 655 1165 632 C 1165 605 1130 610 1130 640 Z"
+                    fill={ROD}
+                />
+            </Vis>
             <motion.g initial={false} animate={{ opacity: demp(0) }}>
-                <Etikett x={480} y={250} tekst="Viden = kunnskap" farge={BLAA} />
-                <Etikett x={1120} y={250} tekst="Dygd = å være et godt menneske" farge={GRONN} />
+                <Etikett x={480} y={230} tekst="Viden = kunnskap" farge={BLAA} />
+                <Etikett x={1120} y={230} tekst="Dygd = en god egenskap" farge={GRONN} />
             </motion.g>
             <Vis vis={beat >= 1}>
                 <motion.g initial={false} animate={{ opacity: demp(1) }}>
-                    <Etikett x={500} y={420} tekst="Vet hva som er rett" farge={GRONN} />
-                    <Pil x1={760} x2={990} y={420} farge={GRONN} />
+                    <Etikett x={500} y={380} tekst="Vet hva som er rett" farge={GRONN} />
+                    <Pil x1={760} x2={990} y={380} farge={GRONN} />
                     <Etikett
                         x={1190}
-                        y={420}
+                        y={380}
                         tekst="Gjør det rette"
                         farge={GRONN}
                         forsinkelse={0.9}
@@ -338,16 +382,16 @@ function Dygd({ beat }: { beat: number }) {
                 <motion.g initial={false} animate={{ opacity: demp(2) }}>
                     <Etikett
                         x={470}
-                        y={590}
+                        y={530}
                         tekst="Tror feilaktig: bra for meg"
                         str={34}
                         farge={ROD}
                     />
-                    <Pil x1={860} x2={1040} y={590} farge={ROD} />
-                    <Etikett x={1190} y={590} tekst="Gjør ondt" farge={ROD} forsinkelse={0.9} />
+                    <Pil x1={860} x2={1040} y={530} farge={ROD} />
+                    <Etikett x={1190} y={530} tekst="Gjør ondt" farge={ROD} forsinkelse={0.9} />
                     <text
                         x={800}
-                        y={690}
+                        y={620}
                         textAnchor="middle"
                         fontSize={36}
                         fontWeight={800}
@@ -360,7 +404,7 @@ function Dygd({ beat }: { beat: number }) {
             <Vis vis={beat >= 3}>
                 <Etikett
                     x={800}
-                    y={760}
+                    y={710}
                     tekst="Sokrates: visdom er den viktigste dygden"
                     str={40}
                     farge={GULL}
@@ -368,7 +412,7 @@ function Dygd({ beat }: { beat: number }) {
                 />
                 <text
                     x={800}
-                    y={860}
+                    y={785}
                     textAnchor="middle"
                     fontSize={34}
                     fontWeight={800}

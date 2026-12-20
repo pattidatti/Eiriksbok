@@ -16,7 +16,7 @@ type Modus = 'klegg' | 'elenchos' | 'jordmor';
 const TITLER: Record<Modus, string[]> = {
     klegg: [
         'Atens klegg',
-        'Sokrates: borgerne er altfor sikre',
+        'Sokrates: mange borgere er altfor sikre',
         'Spørsmålene stikker',
         'Hvordan bør vi leve?',
     ],
