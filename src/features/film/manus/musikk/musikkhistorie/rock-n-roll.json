@@ -1,0 +1,240 @@
+{
+    "id": "rock-n-roll",
+    "tittel": "Rock'n'roll: Musikken som blandet svart og hvitt",
+    "kilde": "/musikk/musikkhistorie/rock-n-roll",
+    "bilde": "/images/musikkhistorie/rock-n-roll-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-20", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "radio",
+            "lyd": "rom",
+            "kapittel": "To kanaler",
+            "visual": { "type": "RockRadio", "props": { "modus": "radio" } },
+            "replikker": [
+                { "si": "Tenk deg at du er 15 år og bor i en by i USA, tidlig på 1950-tallet. Du skrur på radioen." },
+                { "si": "På én kanal spiller de tunge trommer og et piano som ruller fram og tilbake." },
+                { "si": "På en annen kanal synger en mann om kjærlighet og lengsel, med fele og gitar bak seg." },
+                { "si": "Kanalene høres ut som to forskjellige verdener. Den ene musikken ble laget av svarte amerikanere, den andre mest av hvite." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "ROCK'N'ROLL",
+                    "undertittel": "Musikken som blandet svart og hvitt",
+                    "bilde": "/images/musikkhistorie/rock-n-roll-hero.webp",
+                    "sporsmal": { "tekst": "Hvorfor ble voksne redde for den?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Noen få år senere begynte unge musikere å blande de to verdenene." },
+                { "si": "Resultatet fikk navnet rock'n'roll." },
+                { "si": "Den ble lyden av en ny gruppe i samfunnet: tenåringene." },
+                { "si": "I denne filmen ser du hvor rocken kom fra, hvorfor voksne ble redde for den, og hva som skjedde i Norge." }
+            ]
+        },
+        {
+            "id": "navnet",
+            "lyd": "stille",
+            "visual": { "type": "RockNavn" },
+            "replikker": [
+                { "si": "Den første kanalen spilte rhythm and blues. Men det het ikke musikken fra starten." },
+                { "si": "Før ble musikk laget av svarte artister sortert under navnet «rasemusikk»." },
+                { "si": "Etter andre verdenskrig ble det navnet sett på som krenkende, altså sårende." },
+                { "si": "På 1940-tallet begynte det amerikanske hitlistebladet Billboard å bruke et nytt navn: rhythm and blues." },
+                { "si": "Det ble et fellesnavn for populærmusikk laget av og for afroamerikanere. To viktige tidlige artister var Louis Jordan og Big Joe Turner." }
+            ]
+        },
+        {
+            "id": "nord",
+            "visual": { "type": "RockKart", "props": { "modus": "nord" } },
+            "replikker": [
+                { "si": "Mange svarte musikere hadde flyttet fra landsbygda i sørstatene til store industribyer lenger nord." },
+                { "si": "Der spilte de på trange, bråkete steder. Musikken ble høyere og hardere." },
+                { "si": "Det var også dyrt å betale mange musikere. Derfor krympet mange band." },
+                { "si": "Igjen sto det vi i dag tenker på som et vanlig rockeband: elgitar, bass, trommer og sang." }
+            ]
+        },
+        {
+            "id": "country",
+            "visual": { "type": "RockKart", "props": { "modus": "country" } },
+            "replikker": [
+                { "si": "Den andre kanalen spilte country, folkemusikken i USA. Røttene ligger mest i Europa." },
+                { "si": "Innvandrere fra Storbritannia og Irland tok med seg sanger og danser over havet." },
+                { "si": "Med tiden kom instrumenter som fele, banjo, mandolin og gitar til." },
+                { "si": "Country var musikken mange hvite amerikanere vokste opp med." }
+            ]
+        },
+        {
+            "id": "jim-crow",
+            "lyd": "vind",
+            "visual": { "type": "RockRadio", "props": { "modus": "grense" } },
+            "replikker": [
+                { "si": "Det var ikke tilfeldig at stilene levde hver for seg." },
+                { "si": "I sørstatene skilte lover svarte og hvite fra hverandre. De ble kalt Jim Crow-lovene." },
+                { "si": "Det gjaldt skoler, busser og tog, sykehus, badestrender og parker. Også kinoer og restauranter holdt dem atskilt." },
+                { "si": "Musikken ble sortert på samme måte, med egne hitlister for svarte artister." },
+                { "si": "Men lyden på radioen kunne ingen lov stoppe." }
+            ]
+        },
+        {
+            "id": "backbeat",
+            "lyd": "stille",
+            "kapittel": "Slaget på 2 og 4",
+            "visual": { "type": "RockTakt" },
+            "replikker": [
+                { "si": "Hva fikk folk ut på dansegulvet? En viktig del av svaret heter backbeat." },
+                { "si": "Trommeslageren slår ekstra hardt på det andre og det fjerde slaget, i en takt med fire slag. Da blir musikken lettere å danse til." },
+                {
+                    "si": "Prøv selv: Tell «en, TO, tre, FIRE», og klapp bare på to og fire. Kjenner du at kroppen vil bevege seg?",
+                    "uttale": "Prøv selv: Tell en, to, tre, fire, og klapp bare på to og fire. Kjenner du at kroppen vil bevege seg?"
+                },
+                { "si": "Backbeat fantes i jazz, gospel og rhythm and blues allerede på 1930-tallet." },
+                { "si": "Countrymusikere hadde et lignende triks. De slo hånden mot strengene på bassen eller gitaren, så det ble et klapp på to og fire." },
+                { "si": "Begge hadde altså noe felles før de møttes." }
+            ]
+        },
+        {
+            "id": "blanding",
+            "lyd": "vind",
+            "kapittel": "Kanalene møtes",
+            "visual": { "type": "RockRadio", "props": { "modus": "blanding" } },
+            "replikker": [
+                { "si": "Og så møttes de to kanalene." },
+                { "si": "I 1950-årene oppsto rock'n'roll som en blanding av de hvites country og de svartes rhythm and blues." },
+                { "si": "Navnet rock'n'roll ble også brukt om rhythm and blues, så svart musikk ble lettere å selge til hvite tenåringer." },
+                { "si": "Samme musikk, nytt navn, nytt publikum." }
+            ]
+        },
+        {
+            "id": "stjernene",
+            "lyd": "stille",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "De første rockestjernene",
+                    "punkter": [
+                        { "ikon": "stjerne", "tittel": "Mange var svarte", "tekst": "Chuck Berry, Bo Diddley, Fats Domino, Little Richard", "fraBeat": 0 },
+                        { "ikon": "stjerne", "tittel": "Hvite artister kom også", "tekst": "Jerry Lee Lewis, Gene Vincent", "fraBeat": 1 },
+                        { "ikon": "penger", "tittel": "Plateselskapene", "tekst": "tjente store penger", "fraBeat": 2 },
+                        { "ikon": "snakk", "tittel": "Kritikk", "tekst": "plateselskapene tjente på kulturarven til svarte artister", "fraBeat": 3 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Mange av de første rockestjernene var svarte. Chuck Berry, Bo Diddley, Fats Domino og Little Richard hørte til de viktigste." },
+                { "si": "Samtidig kom hvite artister som Jerry Lee Lewis og Gene Vincent." },
+                { "si": "Plateselskapene tjente store penger." },
+                { "si": "De fikk kritikk for å tjene på kulturarven til svarte artister. Kulturarv er det en gruppe har skapt og ført videre." }
+            ]
+        },
+        {
+            "id": "studio",
+            "lyd": "rom",
+            "kapittel": "Et studio i Memphis",
+            "visual": { "type": "RockStudio", "props": { "modus": "rockabilly" } },
+            "replikker": [
+                { "si": "Et av de viktigste stedene i historien var et lite studio i Memphis, i sørstatene. Det hørte til plateselskapet Sun Records." },
+                { "si": "Her lagde unge, hvite musikere en stil som het rockabilly. Navnet blander rock og hillbilly, et gammelt ord for country fra landsbygda." },
+                { "si": "Gitaristen Carl Perkins beskrev rockabilly som «countrymusikk med et beat»." },
+                { "si": "Produsenten Sam Phillips la mye ekko på sangstemmen. Tekstene handlet mest om jenter, biler og klær." },
+                { "si": "De første bandene spilte på akustisk gitar og kontrabass, også kalt ståbass. Bassisten slo strengene så de klasket mot treverket." },
+                { "si": "Senere kom den lyse, klirrende elgitaren, som kalles twang." }
+            ]
+        },
+        {
+            "id": "elvis",
+            "visual": { "type": "RockStudio", "props": { "modus": "elvis" } },
+            "replikker": [
+                { "si": "I 1954 spilte en ung sanger inn sangen «That's All Right» i dette studioet. Han het Elvis Presley." },
+                { "si": "Store norske leksikon kaller den en av de mest innflytelsesrike hendelsene i rockens historie, altså en som påvirket mye." },
+                { "si": "Elvis hadde lært å synge og stå på scenen av svarte rhythm and blues-artister. Det blandet han med country." },
+                { "si": "Så gikk han over til det store plateselskapet RCA. Med «Heartbreak Hotel» i 1956 slo han gjennom over hele verden." },
+                { "si": "Leksikonet kaller ham popmusikkens første superstjerne." }
+            ]
+        },
+        {
+            "id": "tenaringen",
+            "lyd": "stille",
+            "kapittel": "Tenåringen blir født",
+            "visual": { "type": "RockRadio", "props": { "modus": "kafe" } },
+            "replikker": [
+                { "si": "Hvorfor ble rocken så stor akkurat da? En del av svaret er penger." },
+                { "si": "Økonomien gikk godt, og en ny ungdomskultur vokste fram. Rocken ble en del av den." },
+                { "si": "Plateselskapene ville ha flere unge idoler å selge gjennom TV og film." },
+                { "si": "Plateselskaper, radio, discjockeyer som reiste rundt og spilte plater, og den elektriske mikrofonen spredte musikken raskt." },
+                { "si": "Nå hadde ungdommene sin egen musikk, og mange foreldre likte den ikke. Det var kanskje en del av poenget." }
+            ]
+        },
+        {
+            "id": "oslo",
+            "kapittel": "Rocken kommer til Norge",
+            "visual": { "type": "RockKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "I 1956 kom den amerikanske filmen «Rock Around the Clock» på kino." },
+                { "si": "Ungdom i flere europeiske land hadde allerede laget bråk etter visningene." },
+                { "si": "Da filmen kom til Oslo i september 1956, ventet mange det samme der. Og det skjedde." },
+                { "si": "Ungdommer løp ned Torggata, satte fyr på søppelkasser og veltet biler. Politiet brukte hester for å spre dem, og mange ble tatt med til politistasjonen." },
+                { "si": "Nyttårsaften 1956 kom filmen til Kristiansand. Også der ble det bråk, og ungdommer veltet en politibil." }
+            ]
+        },
+        {
+            "id": "skylden",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "Hvem hadde skylden?",
+                    "undertittel": "Oslo, september 1956",
+                    "bilde": "/images/musikkhistorie/rock-n-roll-03.webp",
+                    "sporsmal": { "tekst": "Bråk delvis fordi så mange ventet bråk?", "fraBeat": 3 }
+                }
+            },
+            "replikker": [
+                { "si": "Men hvem hadde skylden? Få pekte på selve musikken." },
+                { "si": "Forskeren Odd Skjønne Skårberg har undersøkt saken. Han mener journalistene var med på å skape forventningen om bråk." },
+                { "si": "Et vitne har fortalt at fotografer ba ungdommene danse og lage uro, for å få gode bilder." },
+                { "si": "Opptøyene skjedde altså delvis fordi så mange ventet dem." }
+            ]
+        },
+        {
+            "id": "arven",
+            "kapittel": "Arven",
+            "visual": { "type": "RockTidslinje" },
+            "replikker": [
+                { "si": "Snart fikk Norge egne rockestjerner. Rocke-Pelle, som egentlig het Per Hartvig, gjorde den første norske rockeinnspillingen i 1958." },
+                { "si": "Snart fulgte Per «Elvis» Granberg, Roald Stensby og Jan Rohde." },
+                { "si": "Rockabillyens storhetstid var kort. Den varte fra 1954 til 1958, og toppåret var 1956." },
+                { "si": "Men rocken forsvant ikke. I Norge var den en av de viktigste formene for populærmusikk gjennom hele 1950- og 1960-tallet." },
+                { "si": "Ungdomskulturen fra rock'n'roll vokste videre og ble en del av ungdomsopprøret i 1968." }
+            ]
+        },
+        {
+            "id": "laerdom",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Musikken krysset grenser", "fraBeat": 0 },
+                        { "tekst": "som mennesker ikke fikk krysse.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "I sørstatene: ikke samme skole.", "fraBeat": 1 },
+                        { "tekst": "Men musikken møttes på radioen.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Det har skjedd igjen,", "fraBeat": 2 },
+                        { "tekst": "for eksempel med hiphop.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Hør på en låt som blander to stiler:", "fraBeat": 3 },
+                        { "tekst": "Hvilke to radiokanaler møtes her?", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Rock'n'roll oppsto fordi musikk krysset grenser som mennesker ikke fikk krysse." },
+                { "si": "I sørstatene kunne ikke svarte og hvite gå på samme skole. Men på radioen og på dansegulvet møttes musikken deres." },
+                { "si": "Det samme har skjedd igjen senere, for eksempel da hiphop vokste fram og spredte seg over verden." },
+                { "si": "Neste gang du hører en låt som blander to stiler, kan du spørre: Hvilke to radiokanaler møtes her?" }
+            ]
+        }
+    ]
+}
