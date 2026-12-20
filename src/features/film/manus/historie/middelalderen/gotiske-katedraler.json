@@ -1,0 +1,199 @@
+{
+  "id": "gotiske-katedraler",
+  "tittel": "Gotiske katedraler: Stein og glass mot himmelen",
+  "kilde": "/historie/middelalderen/gotiske-katedraler",
+  "bilde": "/images/middelalderen/gotiske-katedraler-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-20", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "inne",
+      "lyd": "rom",
+      "kapittel": "Inne i katedralen",
+      "visual": { "type": "KatedralKirke", "props": { "modus": "inne" } },
+      "replikker": [
+        { "si": "Tenk deg at du står inne i en enorm kirke. Taket er så høyt at det forsvinner i halvmørket langt der oppe." },
+        { "si": "Rundt deg strekker steinsøyler seg mot himmelen, som stammer i en skog." },
+        { "si": "Gjennom veggene faller lyset inn i røde, blå og gylne striper. Det er farget av enorme glassvinduer." },
+        { "si": "Folk i middelalderen bodde ellers i lave, mørke hus. For dem må det ha vært som å gå inn i en annen verden." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "GOTISKE KATEDRALER",
+          "undertittel": "Stein og glass mot himmelen",
+          "bilde": "/images/middelalderen/gotiske-katedraler-hero.webp",
+          "tall": [{ "verdi": 800, "etikett": "år har mange av dem stått", "fraBeat": 1, "prefiks": "over", "omtrent": false }],
+          "sporsmal": { "tekst": "Hvordan fikk de steinen til å stå så høyt?", "fraBeat": 2 }
+        }
+      },
+      "replikker": [
+        { "si": "Slike store kirker kaller vi gotiske katedraler." },
+        { "si": "Mange av dem har stått i over 800 år, og de står fortsatt." },
+        { "si": "Men hvordan klarte folk i middelalderen å få stein til å reise seg så høyt? Og hvorfor ville de det?" }
+      ]
+    },
+    {
+      "id": "romansk",
+      "lyd": "vind",
+      "kapittel": "Et tak av stein",
+      "visual": { "type": "KatedralKirke", "props": { "modus": "romansk" } },
+      "replikker": [
+        { "si": "Før gotikken bygde man kirker i romansk stil." },
+        { "si": "De hadde tykke, tunge murer og små vinduer. Kirkene var solide, men mørke og lave." },
+        { "si": "Byggmesterne ville ha tak av stein i stedet for tre. En grunn var at stein ikke brenner." }
+      ]
+    },
+    {
+      "id": "trykk",
+      "lyd": "stille",
+      "visual": { "type": "KatedralSnitt", "props": { "modus": "trykk" } },
+      "replikker": [
+        { "si": "Men et hvelv av stein er tungt. Et hvelv er et buet tak av stein." },
+        { "si": "Og det presser ikke bare rett ned. Det presser også utover, til sidene, og prøver å skyve murene fra hverandre." },
+        { "si": "Løsningen i romansk tid var enkel: Bygg murene så tykke og lave at de klarer å holde igjen." },
+        { "si": "Men da ble det lite plass til vinduer, og rommet ble mørkt." }
+      ]
+    },
+    {
+      "id": "saint-denis",
+      "kapittel": "Saint-Denis",
+      "visual": { "type": "KatedralKart", "props": { "modus": "start" } },
+      "replikker": [
+        { "si": "Så, rundt år 1140, skjer det noe nytt i Frankrike." },
+        { "si": "Abbeden Suger, lederen av et kloster, bygger om koret i klosterkirken Saint-Denis, like utenfor Paris. Koret er delen av kirka der alteret står." },
+        { "si": "For første gang setter han sammen tre nye byggegrep." },
+        { "si": "Den nye stilen sprer seg over Europa, helt fram til rundt år 1500." }
+      ]
+    },
+    {
+      "id": "spissbuen",
+      "kapittel": "Tre grep",
+      "visual": { "type": "KatedralSnitt", "props": { "modus": "buer" } },
+      "replikker": [
+        { "si": "Det første grepet er spissbuen." },
+        { "si": "Den runde buen fra romansk tid dytter mye av vekten sin utover, mot sidene." },
+        { "si": "En spissbue er laget av to buer som møtes i en spiss på toppen. Den leder tyngden mer rett nedover." },
+        { "si": "Da blir ikke murene under skjøvet like hardt til siden." },
+        { "si": "Med spissbuer var det også lettere å bygge buer i ulik bredde, men like høye." }
+      ]
+    },
+    {
+      "id": "ribbehvelvet",
+      "visual": { "type": "KatedralSnitt", "props": { "modus": "ribber" } },
+      "replikker": [
+        { "si": "Det andre grepet er ribbehvelvet." },
+        { "si": "I stedet for et jevnt, massivt steintak bygde man et rammeverk av tynne steinribber." },
+        { "si": "Feltene mellom ribbene fylte man med lettere stein." },
+        { "si": "Ribbene virket som et skjelett. De samlet vekten fra hele taket og førte den ned i noen få punkter." },
+        { "si": "Nå trengte man bare å støtte kirka der ribbene endte, ikke langs hele muren." }
+      ]
+    },
+    {
+      "id": "strebebuen",
+      "lyd": "vind",
+      "kapittel": "Strebebuen",
+      "visual": { "type": "KatedralKirke", "props": { "modus": "strebe" } },
+      "replikker": [
+        { "si": "Men presset utover forsvant ikke. Det ble bare samlet i noen få punkter." },
+        { "si": "Det tredje grepet er strebesystemet. Utenfor kirka reiste byggmesterne kraftige pilarer, kalt strebepilarer." },
+        { "si": "Fra hvert punkt der hvelvet presset på muren, spente de en bue over til pilaren. Den kalles en strebebue." },
+        { "si": "Strebebuen fanget opp presset fra hvelvet og førte det trygt ned i bakken gjennom pilaren." }
+      ]
+    },
+    {
+      "id": "glass",
+      "visual": { "type": "KatedralKirke", "props": { "modus": "glass" } },
+      "replikker": [
+        { "si": "Resultatet var forbløffende. Nå trengte ikke selve muren å holde igjen presset lenger." },
+        { "si": "Muren kunne bli tynn og høy. Man kunne skjære store hull i den og sette inn glass." },
+        { "si": "Katedralene vokste mot himmelen, med vegger som nesten var mer glass enn stein." }
+      ]
+    },
+    {
+      "id": "vinduet",
+      "lyd": "rom",
+      "kapittel": "En preken i lys",
+      "visual": { "type": "KatedralSnitt", "props": { "modus": "vindu" } },
+      "replikker": [
+        { "si": "For byggmesterne og prestene handlet ikke dette bare om teknikk. Lyset hadde en dypere mening." },
+        { "si": "Håndverkerne laget enorme vinduer av farget glass. Bildene i glasset fortalte historier fra Bibelen." },
+        { "si": "De fleste kunne ikke lese, men de kunne se." },
+        { "si": "Når sola skinte gjennom glasset og fylte rommet med lys, skulle det minne folk om Gud og løfte tankene oppover." },
+        { "si": "Katedralen var en preken bygget i stein og glass. En preken er en tale om troen." }
+      ]
+    },
+    {
+      "id": "byggetid",
+      "lyd": "stille",
+      "kapittel": "Over hundre år",
+      "visual": { "type": "KatedralTid", "props": { "modus": "generasjoner" } },
+      "replikker": [
+        { "si": "En katedral var også datidens mest krevende teknologi." },
+        { "si": "Å reise en kunne ta over hundre år." },
+        { "si": "Byggmesteren som begynte, visste at verken han eller barna hans ville få se kirka ferdig." },
+        { "si": "Steinhoggere, glassmestere, smeder og tusenvis av arbeidere jobbet i generasjoner på det samme bygget." }
+      ]
+    },
+    {
+      "id": "nidaros-kart",
+      "kapittel": "Nidarosdomen",
+      "visual": { "type": "KatedralKart", "props": { "modus": "nidaros" } },
+      "replikker": [
+        { "si": "Norge fikk også sin egen store gotiske katedral: Nidarosdomen i Trondheim." },
+        { "si": "Den ble reist over graven til Olav den hellige. Han var kongen som falt i slaget på Stiklestad i 1030." },
+        { "si": "Olav ble erklært hellig, og pilegrimer strømmet til graven hans. Pilegrimer er folk som reiser til et hellig sted for å be." },
+        { "si": "Da trengtes det en stor kirke for å ta imot dem." }
+      ]
+    },
+    {
+      "id": "nidaros-bygget",
+      "visual": { "type": "KatedralTid", "props": { "modus": "nidaros" } },
+      "replikker": [
+        { "si": "Nidarosdomen ble bygd fra rundt 1150 til 1300. Trolig var den ferdig omkring 1320." },
+        { "si": "Den er over 100 meter lang og er den største middelalderbygningen i Norge." },
+        { "si": "Det er også den eneste norske kirka som fullt ut brukte strebesystemet med strebebuer." },
+        { "si": "Inne i den åttekantede delen, oktogonen, sto skrinet med Olavs levninger." },
+        { "si": "Kirka ble kroningskirke for de norske kongene. Også i dag blir Norges konger velsignet der." }
+      ]
+    },
+    {
+      "id": "navnet",
+      "kapittel": "Et skjellsord",
+      "visual": { "type": "KatedralTid", "props": { "modus": "navn" } },
+      "replikker": [
+        { "si": "Men hvorfor heter stilen egentlig gotisk?" },
+        { "si": "Da renessansen kom noen hundre år senere, syntes mange kunstnere at middelalderens byggverk var stygge og rotete." },
+        { "si": "Kunsthistorikeren Giorgio Vasari kalte stilen barbarisk, like grov som goterne." },
+        { "si": "Goterne var et gammelt folkeslag som hadde herjet i Romerriket. Navnet gotisk var altså ment som et skjellsord." },
+        { "si": "Navnet ble hengende ved. Men i dag har det mistet den negative klangen." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva forteller de?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Stein som presser utover.", "fraBeat": 0 },
+            { "tekst": "Tre grep som styrte kreftene.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Middelalderen: mørk og fattig?", "fraBeat": 1 },
+            { "tekst": "Noe av det vakreste mennesker har laget.", "fraBeat": 2, "uthevet": true },
+            { "tekst": "Kirka var midtpunktet i livet.", "fraBeat": 3 },
+            { "tekst": "Katedralen viste det.", "fraBeat": 3, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Byggmesterne gjorde ikke murene tyngre. De styrte kreftene dit de ville ha dem." },
+        { "si": "Vi tenker ofte på middelalderen som en mørk og fattig tid." },
+        { "si": "Likevel bygde folk den gangen noe av det mest oppfinnsomme og vakre menneskehånden har laget." },
+        { "si": "Kirka var midtpunktet i livet. Og katedralen viste det på den mest storslåtte måten som fantes." }
+      ]
+    }
+  ]
+}
