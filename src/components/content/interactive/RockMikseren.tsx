@@ -98,10 +98,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
     const rnbOn = active.backbeat || active.piano;
     const countryOn = active.bass || active.gitar;
     const isRock = rnbOn && countryOn;
-
-    useEffect(() => {
-        if (isRock && phase !== 'complete') setPhase('complete');
-    }, [isRock, phase]);
+    const shownPhase: Phase = isRock ? 'complete' : phase;
 
     const buildInstruments = (): Instruments => {
         const kick = new Tone.MembraneSynth({
@@ -211,7 +208,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
         activeRef.current = next;
         setActive(next);
         setLastToggled(id);
-        if (phase === 'idle') setPhase('active');
+        if (shownPhase === 'idle') setPhase('active');
         if (!playing) await startAudio();
     };
 
@@ -219,7 +216,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
         if (playing) {
             stopAudio();
         } else {
-            if (phase === 'idle') setPhase('active');
+            if (shownPhase === 'idle') setPhase('active');
             await startAudio();
         }
     };
