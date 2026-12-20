@@ -1,5 +1,5 @@
 {
-  "buildId": 46945108571630,
+  "buildId": 39354778128727,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3770,6 +3770,9 @@
     "protestmusikk": [
       "content/musikk/musikkhistorie/protestmusikk.json"
     ],
+    "rock-n-roll": [
+      "content/musikk/musikkhistorie/rock-n-roll.json"
+    ],
     "streaming-og-opphavsrett": [
       "content/musikk/musikkhistorie/streaming-og-opphavsrett.json"
     ],
@@ -6361,6 +6364,7 @@
     "musikk/musikkhistorie/jazzens-fodsel": "content/musikk/musikkhistorie/jazzens-fodsel.json",
     "musikk/musikkhistorie/joik": "content/musikk/musikkhistorie/joik.json",
     "musikk/musikkhistorie/protestmusikk": "content/musikk/musikkhistorie/protestmusikk.json",
+    "musikk/musikkhistorie/rock-n-roll": "content/musikk/musikkhistorie/rock-n-roll.json",
     "musikk/musikkhistorie/streaming-og-opphavsrett": "content/musikk/musikkhistorie/streaming-og-opphavsrett.json",
     "musikk/oppslag/akkordbank": "content/musikk/oppslag/akkordbank.json",
     "musikk/oppslag/latskriver": "content/musikk/oppslag/latskriver.json",

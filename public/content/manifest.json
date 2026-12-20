@@ -12137,6 +12137,22 @@
               ],
               "createdDate": "2026-12-17T01:10:32.937Z",
               "lastUpdated": "2026-12-17T07:35:03+01:00"
+            },
+            {
+              "id": "rock-n-roll",
+              "title": "Rock'n'roll: Musikken som blandet svart og hvitt",
+              "description": "Hvordan svart rhythm and blues og hvit country ble blandet til rock'n'roll på 1950-tallet, og hva som skjedde da rocken kom til Norge.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "musikk",
+                "rock",
+                "rock'n'roll",
+                "rhythm and blues",
+                "country",
+                "ungdomskultur",
+                "usa"
+              ],
+              "createdDate": "2026-12-20T00:00:00Z"
             }
           ]
         },
