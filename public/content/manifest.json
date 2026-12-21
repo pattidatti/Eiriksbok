@@ -12153,6 +12153,21 @@
                 "usa"
               ],
               "createdDate": "2026-12-20T00:00:00Z"
+            },
+            {
+              "id": "elektronisk-musikk",
+              "title": "Elektronisk musikk: Fra strøm til dansegulv",
+              "description": "Fra thereminen og Moog-synthen til Kraftwerk, techno og Kygo: slik ble strøm til musikk, og slik former en synth lyd.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "musikk",
+                "elektronisk musikk",
+                "synthesizer",
+                "techno",
+                "edm",
+                "teknologi"
+              ],
+              "createdDate": "2026-12-21T00:00:00Z"
             }
           ]
         },

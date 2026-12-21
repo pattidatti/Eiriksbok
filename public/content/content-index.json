@@ -1,5 +1,5 @@
 {
-  "buildId": 39354778128727,
+  "buildId": 240803552649883,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3749,6 +3749,9 @@
     "tekstskriving": [
       "content/musikk/komposisjon/tekstskriving.json"
     ],
+    "elektronisk-musikk": [
+      "content/musikk/musikkhistorie/elektronisk-musikk.json"
+    ],
     "filmmusikk": [
       "content/musikk/musikkhistorie/filmmusikk.json"
     ],
@@ -6357,6 +6360,7 @@
     "musikk/komposisjon/lat-struktur": "content/musikk/komposisjon/lat-struktur.json",
     "musikk/komposisjon/melodi-og-hook": "content/musikk/komposisjon/melodi-og-hook.json",
     "musikk/komposisjon/tekstskriving": "content/musikk/komposisjon/tekstskriving.json",
+    "musikk/musikkhistorie/elektronisk-musikk": "content/musikk/musikkhistorie/elektronisk-musikk.json",
     "musikk/musikkhistorie/filmmusikk": "content/musikk/musikkhistorie/filmmusikk.json",
     "musikk/musikkhistorie/folkemusikk": "content/musikk/musikkhistorie/folkemusikk.json",
     "musikk/musikkhistorie/gamle-toner-nye-stemmer": "content/musikk/musikkhistorie/gamle-toner-nye-stemmer.json",
