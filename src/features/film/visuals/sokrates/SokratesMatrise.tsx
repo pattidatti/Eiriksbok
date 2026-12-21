@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
-import { B, H, PAPIR, BLEKK, ROD, BLAA, GRONN, GULL } from './felles2d';
+import { B, H, BLEKK, ROD, BLAA, GRONN, GULL } from './felles2d';
 import { Etikett, Figur, Overskrift, Vis } from './SokratesDeler';
 
 /**
@@ -114,12 +114,24 @@ export function SokratesMatrise({ beat }: VisualProps) {
                   { x: 820, y: GY2 - 20 },
               ];
     return (
-        <div className="absolute inset-0" style={{ background: PAPIR }}>
+        <div className="absolute inset-0" style={{ background: '#fdfdfb' }}>
             <svg
                 viewBox={`0 0 ${B} ${H}`}
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid meet"
             >
+                {/* Rutepapir: matrisen er et diagram, ikke en scene */}
+                <defs>
+                    <pattern
+                        id="sokrates-ruter"
+                        width={50}
+                        height={50}
+                        patternUnits="userSpaceOnUse"
+                    >
+                        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#dbe4ee" strokeWidth={2} />
+                    </pattern>
+                </defs>
+                <rect x={0} y={0} width={B} height={H} fill="url(#sokrates-ruter)" />
                 {/* Ruter som tones når de får mening */}
                 <motion.rect
                     x={GX0}
@@ -277,9 +289,9 @@ export function SokratesMatrise({ beat }: VisualProps) {
                             x={(GX1 + GX2) / 2}
                             y={GY1 + 215}
                             textAnchor="middle"
-                            fontSize={30}
-                            fontWeight={600}
-                            fill="#475569"
+                            fontSize={34}
+                            fontWeight={700}
+                            fill={BLEKK}
                         >
                             ingenting er sant for alle
                         </text>
