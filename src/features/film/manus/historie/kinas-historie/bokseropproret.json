@@ -1,0 +1,228 @@
+{
+    "id": "bokseropproret",
+    "tittel": "Bokseropprøret: Da Kina reiste seg mot de fremmede",
+    "kilde": "/historie/kinas-historie/bokseropproret",
+    "bilde": "/images/kinas-historie/bokseropproret-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-21", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
+    "scener": [
+        {
+            "id": "natt",
+            "lyd": "vind",
+            "kapittel": "Natten",
+            "visual": { "type": "BokserBeijing", "props": { "modus": "natt" } },
+            "replikker": [
+                { "si": "Det er en sommernatt i 1900. Vi er i Beijing, hovedstaden i Kina, og byen ligger i mørke." },
+                { "si": "Bak en mur av sandsekker, veltede kjerrer og dører som er revet løs, sitter en gruppe utlendinger." },
+                { "si": "De er utsendinger fra Storbritannia, Tyskland, Russland, Japan og en rekke andre land. Nå er de stengt inne i sitt eget nabolag." },
+                { "si": "Utenfor står tusenvis av unge kinesiske menn, bokserne. De vil ha de fremmede ut av landet sitt." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "BOKSEROPPRØRET",
+                    "undertittel": "Da Kina reiste seg mot de fremmede",
+                    "bilde": "/images/kinas-historie/bokseropproret-hero.webp",
+                    "tall": [
+                        { "verdi": 2, "etikett": "år varte opprøret", "fraBeat": 1, "omtrent": false, "prefiks": "under" }
+                    ],
+                    "sporsmal": { "tekst": "Hvordan ble den fremmede makten sterkere?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Dette er historien om bokseropprøret i Kina." },
+                { "si": "Opprøret varte i under to år." },
+                { "si": "Men da det var over, hadde utlendingene mer makt over Kina enn de hadde hatt før. Hvordan kunne det skje?" }
+            ]
+        },
+        {
+            "id": "riket",
+            "lyd": "stille",
+            "kapittel": "Et rike som raknet",
+            "visual": { "type": "BokserKart", "props": { "modus": "riket" } },
+            "replikker": [
+                { "si": "På slutten av 1800-tallet ble Kina styrt av Qing-dynastiet, en familie av keisere." },
+                { "si": "Keiserfamilien kom fra Mandsjuria, nord for Kina. Styret bygde på at kineserne sto under mandsjuene, folket derfra." },
+                { "si": "Men styret var svakt. Etter to opiumskriger mot Storbritannia måtte Kina åpne havnene sine for utenlandsk handel." },
+                { "si": "I 1895 tapte Kina enda en krig, denne gangen mot nabolandet Japan." }
+            ]
+        },
+        {
+            "id": "krav",
+            "visual": { "type": "BokserKart", "props": { "modus": "krav" } },
+            "replikker": [
+                { "si": "Etter det nederlaget kom stormaktene for alvor. Stormaktene var de sterkeste landene i verden." },
+                { "si": "De krevde egne havnebyer, egne jernbaner og egne områder der kinesiske lover ikke gjaldt." },
+                { "si": "Mange kinesere var redde for at landet skulle bli delt opp mellom de fremmede maktene." },
+                { "si": "Slik Afrika ble delt opp mellom stormaktene i de samme årene." }
+            ]
+        },
+        {
+            "id": "reform",
+            "visual": {
+                "type": "Punktkort",
+                "props": {
+                    "tittel": "1898: omtrent som Japan",
+                    "punkter": [
+                        { "ikon": "hus", "tittel": "Moderne skoler", "tekst": "reformvennenes plan", "fraBeat": 0 },
+                        { "ikon": "haer", "tittel": "En moderne hær", "tekst": "reformvennenes plan", "fraBeat": 1 },
+                        { "ikon": "avtale", "tittel": "Et moderne styre", "tekst": "reformvennenes plan", "fraBeat": 1 },
+                        { "ikon": "las", "tittel": "Ci Xi slår det ned", "tekst": "og setter keiseren i fengsel", "fraBeat": 2 }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "I 1898 prøvde noen kinesiske reformvenner å gjøre noe med det. De ville blant annet modernisere skolene." },
+                { "si": "De ville også modernisere hæren og styret, omtrent slik Japan hadde gjort." },
+                { "si": "Men keiserinnen Ci Xi, som i praksis styrte landet, slo ned forsøket. Hun satte keiseren i fengsel." }
+            ]
+        },
+        {
+            "id": "navn",
+            "kapittel": "Bokserne",
+            "visual": { "type": "BokserNavn" },
+            "replikker": [
+                {
+                    "si": "Da var den fredelige veien stengt. Det som kom året etter, kom nedenfra: en bevegelse som het yihequan på kinesisk.",
+                    "uttale": "Da var den fredelige veien stengt. Det som kom året etter, kom nedenfra: en bevegelse som het i-hø-tsjuan på kinesisk."
+                },
+                { "si": "Navnet betyr omtrent rettferdighetens og harmoniens never." },
+                { "si": "Medlemmene trente kampsport. Derfor kalte utlendingene dem boxers, altså boksere. Det norske navnet bokserne kommer derfra." },
+                { "si": "Bokserne var unge, fattige og sinte. Nord i Kina hadde det vært hungersnød, og mange hadde mistet alt." }
+            ]
+        },
+        {
+            "id": "mal",
+            "visual": { "type": "BokserMal", "props": { "modus": "mal" } },
+            "replikker": [
+                { "si": "Sinnet deres samlet seg om noen få mål. Først: all makt og påvirkning fra andre land skulle bort fra Kina." },
+                { "si": "Misjonærene skulle ut. Misjonærer er folk som reiser til et annet land for å spre sin egen religion." },
+                { "si": "Kinesere som hadde blitt kristne, ble sett på som svikere." },
+                { "si": "Og kravene fra utlandet om havner, jernbaner og penger skulle stanses." },
+                { "si": "Hvorfor gikk det så hardt ut over misjonærene? De var de utlendingene folk flest faktisk møtte. De bodde ute i landsbyene, ikke i havnebyene." },
+                { "si": "De hadde ofte ekstra beskyttelse fra hjemlandet sitt. For en fattig bonde ble misjonæren selve ansiktet på den fremmede makten." }
+            ]
+        },
+        {
+            "id": "spredning",
+            "lyd": "stille",
+            "kapittel": "Beleiringen",
+            "visual": { "type": "BokserKart", "props": { "modus": "spredning" } },
+            "replikker": [
+                { "si": "Uroen begynte i provinsen Shandong. I 1899 ble en britisk misjonær drept der, og volden spredte seg." },
+                { "si": "Våren 1900 vokste bevegelsen raskt. Den rettet seg mot alt som var fremmed." },
+                { "si": "I juni 1900 sendte stormaktene en styrke fra havnebyen Tianjin. Den skulle redde utsendingene deres i Beijing." },
+                { "si": "Men styrken kom seg ikke fram, og måtte snu." },
+                { "si": "Kort etter ble den tyske utsendingen drept i Beijing. Bokserne omringet hele området der utsendingene bodde." },
+                { "si": "Opprøret spredte seg til store deler av Kina. Men de verste massakrene skjedde i nordøst." }
+            ]
+        },
+        {
+            "id": "beleiring",
+            "lyd": "vind",
+            "visual": { "type": "BokserBeijing", "props": { "modus": "beleiring" } },
+            "replikker": [
+                { "si": "Området het gesandtskapskvartalet. Det var den delen av byen der de utenlandske utsendingene bodde og arbeidet." },
+                { "si": "Inn hit hadde også kinesiske kristne flyktet." },
+                { "si": "Nå var alle stengt inne, og det varte i nesten to måneder." },
+                { "si": "Bak barrikadene måtte de innestengte holde stand mens bokserne angrep." }
+            ]
+        },
+        {
+            "id": "befrielse",
+            "visual": { "type": "BokserBeijing", "props": { "modus": "befrielse" } },
+            "replikker": [
+                { "si": "Stormaktene satte sammen en ny og mye større internasjonal hær, og sendte den mot hovedstaden." },
+                { "si": "Den fjortende august 1900 brøt styrken seg inn i Beijing." },
+                { "si": "Soldatene satte utlendingene fri. Så plyndret de byen, og tok med seg det de ville ha." },
+                { "si": "Bokserne hadde tapt. Men det var byen og befolkningen som betalte for tapet." }
+            ]
+        },
+        {
+            "id": "munthe",
+            "visual": { "type": "BokserKart", "props": { "modus": "munthe" } },
+            "replikker": [
+                { "si": "En nordmann var med i den internasjonale styrken. Johan Munthe ble født i Bergen i 1864." },
+                { "si": "Han bodde det meste av livet sitt i Kina." },
+                { "si": "Da opprøret brøt ut, dro han til Tianjin og meldte seg frivillig til den internasjonale styrken." },
+                { "si": "Munthe og den russiske generalen Vasiljevskij var blant de første som brøt gjennom portene i Beijing." },
+                { "si": "Han fikk flere medaljer, og ble senere rådgiver for Kinas første president. Munthe døde i Beijing i 1935." }
+            ]
+        },
+        {
+            "id": "regningen",
+            "lyd": "rom",
+            "kapittel": "Regningen",
+            "visual": { "type": "BokserRegning", "props": { "modus": "regning" } },
+            "replikker": [
+                { "si": "Den sjuende september 1901 ble fredsavtalen skrevet under i Beijing. Bokserorganisasjonen ble forbudt." },
+                { "si": "Det tyngste kravet sto i artikkel 6. Kina skulle betale 450 millioner tael sølv i erstatning, altså som betaling for skadene." },
+                { "si": "Et tael var en kinesisk vektenhet for sølv. Så dette var en enorm mengde sølv." },
+                { "si": "I tillegg kom fire prosent rente i året. Rente er en ekstra sum du betaler så lenge du skylder penger." },
+                { "si": "Og nedbetalingen skulle vare helt til slutten av 1940. Regningen skulle vare i nesten førti år." }
+            ]
+        },
+        {
+            "id": "tollen",
+            "visual": { "type": "BokserRegning", "props": { "modus": "tollen" } },
+            "replikker": [
+                { "si": "For å være sikre på å få pengene, tok stormaktene kontroll over inntektene fra den kinesiske tollen. Toll er en avgift på varer som kommer inn i landet." },
+                { "si": "Landet som hadde gjort opprør mot utenlandsk styring, fikk utlendinger til å styre en del av statskassa si." },
+                { "si": "Flere av landene slettet riktignok resten av gjelden på 1920-tallet." },
+                { "si": "Men da hadde skaden alt skjedd." }
+            ]
+        },
+        {
+            "id": "motsatt",
+            "lyd": "stille",
+            "visual": { "type": "BokserMal", "props": { "modus": "motsatt" } },
+            "replikker": [
+                { "si": "Se på fire ting bokserne ville, og hva de fikk." },
+                { "si": "De ville jage de fremmede soldatene ut. Etterpå fikk stormaktene rett til egne soldater langs veien mellom Beijing og havet." },
+                { "si": "De ville holde Beijing på kinesiske hender. I stedet ble byen tatt og plyndret." },
+                { "si": "De ville slippe å betale mer til utlendingene. I stedet fikk Kina en regning som skulle vare til 1940." },
+                { "si": "Og de ville at bevegelsen skulle vokse seg sterk. I stedet ble den forbudt." },
+                { "si": "Alle disse fire ønskene endte med det motsatte. Opprøret som skulle gjøre Kina fritt, ga stormaktene mer makt over landet." }
+            ]
+        },
+        {
+            "id": "arhundre",
+            "kapittel": "Hva betyr det?",
+            "visual": { "type": "BokserRegning", "props": { "modus": "arhundre" } },
+            "replikker": [
+                { "si": "Bokseropprøret ble det siste store forsøket på å redde keiserriket ved å kaste ut de fremmede." },
+                { "si": "Det mislyktes. Elleve år senere falt Qing-dynastiet." },
+                { "si": "Senere kom en lang borgerkrig, som til slutt gjorde Kina til en kommunistisk stat." },
+                { "si": "I Kina kalles årene fra opiumskrigene til 1949 for ydmykelsens århundre. Å bli ydmyket er å bli gjort liten og skamfull." },
+                { "si": "Når kinesiske ledere i dag sier at landet aldri mer skal la seg presse av andre, er det denne tiden de viser til." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "De som døde i tusentall,", "fraBeat": 0 },
+                        { "tekst": "var ikke stormaktenes utsendinger.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Det var kinesiske kristne, misjonærer i landsbyene", "fraBeat": 1 },
+                        { "tekst": "og vanlige folk i Beijing.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Et opprør mot urett", "fraBeat": 2 },
+                        { "tekst": "kan ramme de svakeste hardest.", "fraBeat": 2, "uthevet": true },
+                        { "tekst": "Vil du forstå Kina som supermakt?", "fraBeat": 3 },
+                        { "tekst": "Da må du kjenne sommeren 1900.", "fraBeat": 3, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Hvem led mest? De som døde i tusentall, var ikke stormaktenes utsendinger." },
+                { "si": "Det var kinesiske kristne, misjonærer i landsbyene og vanlige folk i Beijing." },
+                { "si": "Et opprør mot urett kan ramme de svakeste hardest. Og det er ikke alltid de som startet uretten, som betaler for den." },
+                { "si": "Den som vil forstå Kina som supermakt, må kjenne sommeren 1900." }
+            ]
+        }
+    ]
+}
