@@ -4,7 +4,7 @@
     "kilde": "/krle/filosofi/sokrates",
     "bilde": "/images/filosofi/sokrates_hero.webp",
     "utenforArtikkel": [],
-    "vurdering": { "dato": "2026-12-20", "viser": 4, "lesbart": 4, "variasjon": 3, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "vurdering": { "dato": "2026-12-21", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 5, "sum": 21 },
     "scener": [
         {
             "id": "torget",
@@ -52,9 +52,9 @@
             "visual": { "type": "SokratesTavle", "props": { "modus": "viseste" } },
             "replikker": [
                 { "si": "Sokrates sa at han var den viseste i Aten." },
-                { "si": "Ikke fordi han visste så mye. Han mente at de andre trodde de visste mye." },
+                { "si": "Ikke fordi han visste så mye. Han mente at de andre ikke var klar over hva de selv ikke visste." },
                 { "si": "Men han mente at han var den eneste som visste at han ikke visste. Han var klar over sin egen uvitenhet." },
-                { "si": "Det jeg vet, er at jeg ingenting vet. Slik lyder et kjent utsagn som folk knytter til Sokrates." }
+                { "si": "Et kjent utsagn som folk knytter til Sokrates, lyder slik: Det jeg vet, er at jeg ingenting vet." }
             ]
         },
         {
@@ -118,17 +118,17 @@
                 { "si": "Den mest kjente påstanden hans om hvordan vi bør leve, er at viden er dygd. Viden betyr kunnskap, og dygd betyr en god egenskap, noe som gjør et menneske godt." },
                 { "si": "Det betyr at hvis du virkelig vet hva som er rett, så gjør du også det rette." },
                 { "si": "Ingen gjør ondt med vilje, mente Sokrates. De gjør det fordi de feilaktig tror at det vil være bra for dem." },
-                { "si": "For Sokrates var derfor visdom, eller innsikt, den viktigste dygden av alle. Dette synet kalles ofte etisk intellektualisme." }
+                { "si": "For Sokrates var derfor visdom, eller innsikt, den viktigste dygden av alle. Dette synet kalles ofte etisk intellektualisme: at det gode kommer av å vite." }
             ]
         },
         {
             "id": "anklagen",
             "kapittel": "Rettssaken",
-            "visual": { "type": "SokratesTidslinje", "props": { "modus": "anklage" } },
+            "visual": { "type": "SokratesKart", "props": {} },
             "replikker": [
                 { "si": "Atens ledere så på Sokrates som en farlig provokatør, en som skapte uro." },
                 { "si": "Han lærte de unge å stille kritiske spørsmål. Det mente lederne truet ordenen i samfunnet." },
-                { "si": "Aten hadde tapt peloponneskrigen. Etter nederlaget trengte byen noen å skylde på." },
+                { "si": "Aten hadde tapt en krig, peloponneskrigen. Etter nederlaget trengte byen noen å skylde på." },
                 { "si": "I 399 før Kristus ble Sokrates anklaget. Han skulle ha ført ungdommen på villspor, og han skulle ha fornektet gudene." }
             ]
         },
@@ -173,7 +173,7 @@
                 "props": {
                     "setninger": [
                         { "tekst": "Ingen bøker. Ingen skole. Ingen betaling.", "fraBeat": 0 },
-                        { "tekst": "Mest kjent for spørsmålene.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Kjent for spørsmålene.", "fraBeat": 0, "uthevet": true },
                         { "tekst": "Sokrates: å vite at du ikke vet", "fraBeat": 1 },
                         { "tekst": "er det første steget mot visdom.", "fraBeat": 1, "uthevet": true },
                         { "tekst": "Sokrates' mål: ikke ferdige svar, men", "fraBeat": 2 },
@@ -184,7 +184,7 @@
                 }
             },
             "replikker": [
-                { "si": "Sokrates skrev ingen bøker, bygde ingen skole og tok aldri betalt. Han var mest kjent for spørsmålene sine." },
+                { "si": "Sokrates skrev ingen bøker, bygde ingen skole og tok aldri betalt. Han var kjent for spørsmålene sine." },
                 { "si": "Han mente at det første steget mot visdom er å innse at du ikke vet." },
                 { "si": "Målet hans var ikke ferdige svar, men at du skal tenke selv." },
                 { "si": "Så neste gang du er helt sikker på noe, spør som Sokrates: Hvordan vet jeg egentlig det?" }

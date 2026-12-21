@@ -1,7 +1,13 @@
 import { motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
-import { B, H, PAPIR, BLEKK, ROD, BLAA, GRONN, GULL } from './felles2d';
+import { B, H, BLEKK, ROD, BLAA, GRONN, GULL } from './felles2d';
+
+/** Tavla: mørk grønn flate med krittfarger, så den skiller seg fra papiret i de andre 2D-scenene. */
+const TAVLE = '#24443a';
+const KRITT = '#f8fafc';
+const KRITT_GRONN = '#a7f3d0';
+const KRITT_ROD = '#fca5a5';
 import { Etikett, Figur, Overskrift, Vis } from './SokratesDeler';
 
 /**
@@ -15,9 +21,9 @@ type Modus = 'viseste' | 'lykke' | 'dygd';
 const TITLER: Record<Modus, string[]> = {
     viseste: [
         'Sokrates sa: den viseste i Aten',
-        'Sokrates mente: de andre trodde de visste',
+        'Sokrates: de andre ser ikke sin egen uvitenhet',
         'Sokrates: visste at han ikke visste',
-        'Et kjent utsagn om Sokrates',
+        'Et kjent utsagn knyttet til Sokrates',
     ],
     lykke: [
         'Hvordan lever vi et godt liv?',
@@ -37,13 +43,29 @@ export function SokratesTavle({ beat, props }: VisualProps<{ modus?: Modus }>) {
     const modus: Modus = props.modus ?? 'viseste';
     const tittel = TITLER[modus][Math.min(beat, 3)];
     return (
-        <div className="absolute inset-0" style={{ background: PAPIR }}>
+        <div className="absolute inset-0" style={{ background: '#6b4a2e' }}>
             <svg
                 viewBox={`0 0 ${B} ${H}`}
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid meet"
             >
-                <rect x={0} y={800} width={B} height={100} fill="#e5d8bd" />
+                {/* Treramme og tavleflate */}
+                <rect x={0} y={0} width={B} height={H} fill="#6b4a2e" />
+                <rect x={24} y={20} width={B - 48} height={780} rx={10} fill={TAVLE} />
+                <rect
+                    x={24}
+                    y={20}
+                    width={B - 48}
+                    height={780}
+                    rx={10}
+                    fill="none"
+                    stroke="#4a3220"
+                    strokeWidth={6}
+                />
+                {/* Krittlista nederst */}
+                <rect x={0} y={800} width={B} height={100} fill="#8a6440" />
+                <rect x={180} y={812} width={70} height={14} rx={7} fill={KRITT} />
+                <rect x={300} y={814} width={44} height={12} rx={6} fill="#fde68a" />
                 {modus === 'viseste' && <Viseste beat={beat} />}
                 {modus === 'lykke' && <Lykke beat={beat} />}
                 {modus === 'dygd' && <Dygd beat={beat} />}
@@ -60,7 +82,7 @@ export function SokratesTavle({ beat, props }: VisualProps<{ modus?: Modus }>) {
 const ANDRE = [
     { x: 230, farge: '#2f5d8a' },
     { x: 500, farge: '#9a3b2e' },
-    { x: 1100, farge: '#5b7f4a' },
+    { x: 1100, farge: '#b7791f' },
     { x: 1370, farge: '#7a5c8e' },
 ];
 
@@ -181,7 +203,7 @@ function Viseste({ beat }: { beat: number }) {
 function Lykke({ beat }: { beat: number }) {
     return (
         <g>
-            <Figur x={800} y={800} farge="#3f6f6a" skala={1.3} />
+            <Figur x={800} y={800} farge="#c2763a" skala={1.3} />
             <Vis vis={beat === 0}>
                 <text
                     x={800}
@@ -189,7 +211,7 @@ function Lykke({ beat }: { beat: number }) {
                     textAnchor="middle"
                     fontSize={110}
                     fontWeight={900}
-                    fill={BLAA}
+                    fill={KRITT}
                 >
                     ?
                 </text>
@@ -198,7 +220,7 @@ function Lykke({ beat }: { beat: number }) {
                 <motion.path
                     d="M 880 560 Q 1040 430 1130 400"
                     fill="none"
-                    stroke={GRONN}
+                    stroke={KRITT_GRONN}
                     strokeWidth={10}
                     strokeLinecap="round"
                     initial={{ pathLength: 0 }}
@@ -241,7 +263,7 @@ function Lykke({ beat }: { beat: number }) {
                 <motion.path
                     d="M 1060 450 Q 920 560 850 650"
                     fill="none"
-                    stroke={GRONN}
+                    stroke={KRITT_GRONN}
                     strokeWidth={8}
                     strokeLinecap="round"
                     initial={{ pathLength: 0 }}
@@ -314,7 +336,7 @@ function Pil({ x1, x2, y, farge }: { x1: number; x2: number; y: number; farge: s
 }
 
 function Dygd({ beat }: { beat: number }) {
-    const demp = (b: number) => (beat > b ? 0.55 : 1);
+    const demp = (b: number) => (beat > b ? 0.75 : 1);
     return (
         <g>
             <Vis vis={beat === 0}>
@@ -354,7 +376,7 @@ function Dygd({ beat }: { beat: number }) {
                     ))}
                 </g>
                 {/* Et godt menneske: en som hjelper en annen */}
-                <Figur x={1040} y={800} farge={GRONN} skala={0.9} />
+                <Figur x={1040} y={800} farge="#3b82c4" skala={0.9} />
                 <Figur x={1220} y={800} farge="#7a5c8e" skala={0.75} />
                 <path
                     d="M 1130 640 C 1130 610 1095 605 1095 632 C 1095 655 1130 670 1130 690 C 1130 670 1165 655 1165 632 C 1165 605 1130 610 1130 640 Z"
@@ -368,7 +390,7 @@ function Dygd({ beat }: { beat: number }) {
             <Vis vis={beat >= 1}>
                 <motion.g initial={false} animate={{ opacity: demp(1) }}>
                     <Etikett x={500} y={380} tekst="Vet hva som er rett" farge={GRONN} />
-                    <Pil x1={760} x2={990} y={380} farge={GRONN} />
+                    <Pil x1={760} x2={990} y={380} farge={KRITT_GRONN} />
                     <Etikett
                         x={1190}
                         y={380}
@@ -387,24 +409,26 @@ function Dygd({ beat }: { beat: number }) {
                         str={34}
                         farge={ROD}
                     />
-                    <Pil x1={860} x2={1040} y={530} farge={ROD} />
+                    <Pil x1={860} x2={1040} y={530} farge={KRITT_ROD} />
                     <Etikett x={1190} y={530} tekst="Gjør ondt" farge={ROD} forsinkelse={0.9} />
-                    <text
-                        x={800}
-                        y={620}
-                        textAnchor="middle"
-                        fontSize={36}
-                        fontWeight={800}
-                        fill={BLEKK}
-                    >
-                        Sokrates: ikke med vilje, men av uvitenhet
-                    </text>
+                    {beat === 2 && (
+                        <text
+                            x={800}
+                            y={620}
+                            textAnchor="middle"
+                            fontSize={36}
+                            fontWeight={800}
+                            fill={KRITT}
+                        >
+                            Sokrates: ikke med vilje, men av uvitenhet
+                        </text>
+                    )}
                 </motion.g>
             </Vis>
             <Vis vis={beat >= 3}>
                 <Etikett
                     x={800}
-                    y={710}
+                    y={680}
                     tekst="Sokrates: visdom er den viktigste dygden"
                     str={40}
                     farge={GULL}
@@ -412,13 +436,13 @@ function Dygd({ beat }: { beat: number }) {
                 />
                 <text
                     x={800}
-                    y={785}
+                    y={756}
                     textAnchor="middle"
-                    fontSize={34}
+                    fontSize={38}
                     fontWeight={800}
-                    fill={BLEKK}
+                    fill={KRITT}
                 >
-                    Synet kalles etisk intellektualisme
+                    Synet kalles etisk intellektualisme: det gode kommer av å vite
                 </text>
             </Vis>
         </g>

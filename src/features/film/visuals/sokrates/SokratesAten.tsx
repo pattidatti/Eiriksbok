@@ -213,7 +213,7 @@ const TITLER: Record<Modus, string[]> = {
         'Han holder fast på det han mener',
         'Giftbegeret',
         'De siste ordene',
-        'Et tegn på respekt for loven?',
+        'Sett som et tegn på respekt for loven',
     ],
 };
 

@@ -318,7 +318,7 @@ function Elenchos({ beat }: { beat: number }) {
 function Trapp() {
     const trinn = [
         { x: 540, y: 640, tekst: '1. Innse at du ikke vet', farge: GRONN, aktiv: true },
-        { x: 800, y: 470, tekst: 'Tenke videre', farge: GRA, aktiv: false },
+        { x: 800, y: 470, tekst: '...', farge: GRA, aktiv: false },
         { x: 1060, y: 300, tekst: 'Visdom', farge: GULL, aktiv: false },
     ];
     return (

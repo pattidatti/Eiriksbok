@@ -1,30 +1,25 @@
 import { motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
-import { B, H, PAPIR, BLEKK, ROD, BLAA, GULL, GRA, GRONN } from './felles2d';
+import { B, H, BLEKK, ROD, BLAA, GULL, GRA, GRONN } from './felles2d';
+
+/** Lys, kald stein: tidslinja skal ikke se ut som papiret i samtale-scenene. */
+const MARMOR = '#e6eaf0';
 import { Etikett, Overskrift, Vis } from './SokratesDeler';
 
 /**
  * Tidslinja over Sokrates' liv, i riktig målestokk mellom de to årstallene artikkelen gir
- * (ca. 470 og 399 f.Kr.). «anklage»: veien fram mot anklagen i 399. Nederlaget i krigen har
- * ikke eget årstall i artikkelen, så det står som et kort over slutten av linja, uten merke
- * på aksen. «platon»: Sokrates' linje stopper i 399, og Platons linje fører arbeidet videre
+ * (ca. 470 og 399 f.Kr.). «platon»: Sokrates' linje stopper i 399, og Platons linje fører arbeidet videre
  * (uten årstall, de står ikke i artikkelen).
  */
 
-type Modus = 'anklage' | 'platon';
+type Modus = 'platon';
 
 const X0 = 200;
 const X1 = 1060;
 const Y = 560;
 
 const TITLER: Record<Modus, string[]> = {
-    anklage: [
-        'Atens ledere: en farlig provokatør',
-        'Han lærte de unge å spørre',
-        'Aten tapte krigen',
-        '399 før Kristus: anklaget',
-    ],
     platon: [
         'Platon: rystet av dommen',
         'Platon fører arbeidet videre',
@@ -34,17 +29,35 @@ const TITLER: Record<Modus, string[]> = {
 };
 
 export function SokratesTidslinje({ beat, props }: VisualProps<{ modus?: Modus }>) {
-    const modus: Modus = props.modus ?? 'anklage';
+    const modus: Modus = props.modus ?? 'platon';
     const tittel = TITLER[modus][Math.min(beat, 3)];
     return (
-        <div className="absolute inset-0" style={{ background: PAPIR }}>
+        <div className="absolute inset-0" style={{ background: MARMOR }}>
             <svg
                 viewBox={`0 0 ${B} ${H}`}
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid meet"
             >
-                <Akse platon={modus === 'platon'} />
-                {modus === 'anklage' ? <Anklage beat={beat} /> : <Platon beat={beat} />}
+                <defs>
+                    <pattern
+                        id="sokrates-meander"
+                        width={64}
+                        height={48}
+                        patternUnits="userSpaceOnUse"
+                    >
+                        <path
+                            d="M 4 42 L 4 6 L 52 6 L 52 34 L 20 34 L 20 20 L 38 20 M 52 42 L 64 42"
+                            fill="none"
+                            stroke="#8b6b3d"
+                            strokeWidth={5}
+                        />
+                    </pattern>
+                </defs>
+                {/* Gresk bord nederst: tidslinja står på stein, ikke papir */}
+                <rect x={0} y={826} width={B} height={74} fill="#cfd6e0" />
+                <rect x={0} y={840} width={B} height={48} fill="url(#sokrates-meander)" />
+                <Akse platon />
+                <Platon beat={beat} />
             </svg>
             <Flate>
                 <Overskrift tekst={tittel} />
@@ -84,86 +97,6 @@ function Akse({ platon }: { platon: boolean }) {
             >
                 Sokrates' liv
             </text>
-        </g>
-    );
-}
-
-function Ung({ x }: { x: number }) {
-    return (
-        <g transform={`translate(${x}, ${Y - 60})`}>
-            <path d="M -22 0 L -14 -80 L 14 -80 L 22 0 Z" fill="#3f6f6a" />
-            <circle cx={0} cy={-100} r={20} fill="#e0b48c" stroke="#7c2d12" strokeWidth={2} />
-            <text x={0} y={-132} textAnchor="middle" fontSize={44} fontWeight={900} fill={BLAA}>
-                ?
-            </text>
-        </g>
-    );
-}
-
-function Anklage({ beat }: { beat: number }) {
-    return (
-        <g>
-            <Vis vis={beat === 0}>
-                <Etikett x={630} y={300} tekst="Atens ledere: Sokrates skaper uro" farge={ROD} />
-            </Vis>
-            <Vis vis={beat === 1}>
-                {[520, 640, 760].map((x) => (
-                    <Ung key={x} x={x} />
-                ))}
-                <Etikett
-                    x={640}
-                    y={230}
-                    tekst="Lederne: truer ordenen i samfunnet"
-                    str={30}
-                    farge={ROD}
-                    forsinkelse={0.8}
-                />
-            </Vis>
-            <Vis vis={beat === 2}>
-                <Etikett x={960} y={250} tekst="Nederlag i peloponneskrigen" farge={BLEKK} />
-                <Etikett
-                    x={960}
-                    y={360}
-                    tekst="Aten vil ha noen å skylde på"
-                    str={30}
-                    farge={ROD}
-                    forsinkelse={0.7}
-                />
-                <line
-                    x1={990}
-                    y1={395}
-                    x2={990}
-                    y2={Y - 60}
-                    stroke={BLEKK}
-                    strokeWidth={4}
-                    strokeDasharray="10 10"
-                />
-            </Vis>
-            <Vis vis={beat >= 3}>
-                <circle cx={X1} cy={Y - 31} r={30} fill={ROD}>
-                    <animate
-                        attributeName="r"
-                        values="26;36;26"
-                        dur="1.8s"
-                        repeatCount="indefinite"
-                    />
-                </circle>
-                <Etikett
-                    x={560}
-                    y={720}
-                    tekst="Anklage: ført ungdommen på villspor"
-                    str={30}
-                    farge={ROD}
-                />
-                <Etikett
-                    x={1130}
-                    y={810}
-                    tekst="Anklage: fornektet gudene"
-                    str={30}
-                    farge={ROD}
-                    forsinkelse={0.6}
-                />
-            </Vis>
         </g>
     );
 }
