@@ -14,6 +14,11 @@ import type { Utsnitt } from './useFilmVerden';
  * et område rundt utsnittet: ti ganger så bredt for små utsnitt, men høyst 60 lengdegrader
  * (40 breddegrader) bredere. Før var det alltid ti ganger, og et utsnitt på 23 lengdegrader
  * (østkysten av USA) ga en oversikt på 230° som krysset datolinja og viste Eurasia.
+ *
+ * Standardstørrelsen (200x140, etikett 13 px) er en støtte for et kart som allerede forteller
+ * hvor vi er. Skal oversikten bære en beat alene (over en 3D-scene uten annet kart), bruk
+ * `stor`: 320x224 med etikett på 20 px. Begge vurderingene av Benin-filmen leste den lille som
+ * uleselig.
  */
 
 type Plassering = 'nede-venstre' | 'nede-hoyre' | 'oppe-venstre' | 'oppe-hoyre';
@@ -25,8 +30,8 @@ const PLASS: Record<Plassering, string> = {
     'oppe-hoyre': 'right-[2.5%] top-[4%]',
 };
 
-const B = 200;
-const H = 140;
+const LITEN = { B: 200, H: 140, etikett: 13, strek: 2.5 };
+const STOR = { B: 320, H: 224, etikett: 20, strek: 3.5 };
 
 function rundt(u: Utsnitt): Utsnitt {
     const [[v, s], [o, n]] = u;
@@ -46,6 +51,7 @@ export const Oversiktskart = memo(function Oversiktskart({
     plassering = 'nede-venstre',
     synlig = true,
     etikett,
+    stor = false,
 }: {
     utsnitt: Utsnitt;
     omrade?: Utsnitt;
@@ -53,7 +59,10 @@ export const Oversiktskart = memo(function Oversiktskart({
     synlig?: boolean;
     /** Navn under kartet, f.eks. «Nord-Europa». */
     etikett?: string;
+    /** Større variant (320x224, etikett 20 px) når oversikten bærer beaten alene. */
+    stor?: boolean;
 }) {
+    const { B, H, etikett: skrift, strek } = stor ? STOR : LITEN;
     const { geographies } = useAtlasWorld();
     const flate = omrade ?? rundt(utsnitt);
     const { proj, sti } = useMemo(() => {
@@ -71,7 +80,7 @@ export const Oversiktskart = memo(function Oversiktskart({
             ]);
         return { proj: p, sti: geoPath(p) };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [flate.flat().join(',')]);
+    }, [flate.flat().join(','), B, H]);
     const land = useMemo(() => geographies.map((g) => sti(g as never) ?? ''), [geographies, sti]);
 
     const a = proj(utsnitt[0]) ?? [0, 0];
@@ -102,7 +111,7 @@ export const Oversiktskart = memo(function Oversiktskart({
                             height={h + 6}
                             fill="none"
                             stroke="#dc2626"
-                            strokeWidth={2.5}
+                            strokeWidth={strek}
                             rx={2}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: [0, 1, 0.4, 1] }}
@@ -110,7 +119,12 @@ export const Oversiktskart = memo(function Oversiktskart({
                         />
                     </svg>
                     {etikett && (
-                        <div className="pt-1 text-center text-[13px] font-bold text-slate-600">{etikett}</div>
+                        <div
+                            className="pt-1 text-center font-bold text-slate-600"
+                            style={{ fontSize: skrift }}
+                        >
+                            {etikett}
+                        </div>
                     )}
                 </motion.div>
             )}

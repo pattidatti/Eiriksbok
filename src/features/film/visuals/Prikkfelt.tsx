@@ -18,6 +18,13 @@ interface Steg {
      * «99 folket i området» ikke ser ut som en ny påstand.
      */
     visTall?: boolean;
+    /**
+     * Hvor de fargede figurene står. Standard er de første (`start`). Tre spørsmål fra samme
+     * undersøkelse (42 %, en tredjedel, 23 %) som alle farger de første figurene, ser ut som
+     * delmengder av hverandre. Gi ulike spørsmål hver sin plass: `slutt` (de siste) eller
+     * `spredt` (fast spredning, ulik for hvert steg).
+     */
+    fyllFra?: 'start' | 'slutt' | 'spredt';
 }
 
 interface Props {
@@ -58,6 +65,24 @@ export function Prikkfelt({ beat, props }: VisualProps<Props>) {
     }, []);
     const prikker = useMemo(() => Array.from({ length: maks }, (_, i) => i), [maks]);
     const rest = steg.total - steg.farget;
+    // Plassen hver figur har i fargerekkefølgen. `spredt` stokker med et fast frø per steg, så
+    // bildet er likt fra kjøring til kjøring, men ulikt fra steg til steg.
+    const fyllFra = steg.fyllFra ?? 'start';
+    const n = steg.total;
+    const kim = steg.fraBeat * 7919 + 17;
+    const rang = useMemo(() => {
+        if (fyllFra !== 'spredt') return null;
+        const tilfeldig = (i: number) => {
+            const x = Math.sin((i + 1) * 12.9898 + kim * 78.233) * 43758.5453;
+            return x - Math.floor(x);
+        };
+        const ut = new Array<number>(n);
+        Array.from({ length: n }, (_, i) => i)
+            .sort((a, b) => tilfeldig(a) - tilfeldig(b))
+            .forEach((i, r) => (ut[i] = r));
+        return ut;
+    }, [fyllFra, n, kim]);
+    const plass = (i: number) => (rang ? rang[i] : fyllFra === 'slutt' ? n - 1 - i : i);
 
     return (
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50 to-sky-50 flex flex-col">
@@ -84,7 +109,7 @@ export function Prikkfelt({ beat, props }: VisualProps<Props>) {
                     const cx = x0 + (i % kol) * celle + celle / 2;
                     const cy = y0 + Math.floor(i / kol) * celle + celle / 2;
                     const synlig = montert && i < steg.total;
-                    const farget = montert && i < steg.farget;
+                    const farget = montert && i < steg.total && plass(i) < steg.farget;
                     const farge = farget
                         ? (steg.farge ?? '#2563eb')
                         : (steg.restFarge ?? '#cbd5e1');

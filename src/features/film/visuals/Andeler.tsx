@@ -1,6 +1,29 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { VisualProps } from '../types';
+import { formatTall } from './format';
 import { TelleTall } from './shared';
+
+/**
+ * Små andeler forsvinner når de rundes: 197 av 23 000 er 0,86 %, og «1 %» er en avrunding
+ * opp, mens en stolpe på under 1 % blir en usynlig strek. Under 1 % står det derfor «under 1 %»,
+ * over 99 % (men ikke alle) «over 99 %», og stolpen får en minste bredde.
+ */
+function Prosent({ andel, telle = false }: { andel: number; telle?: boolean }) {
+    if (andel > 0 && andel < 0.01) return <>under 1 %</>;
+    if (andel > 0.99 && andel < 1) return <>over 99 %</>;
+    const verdi = Math.round(andel * 100);
+    return (
+        <>
+            {telle ? <TelleTall verdi={verdi} /> : verdi}
+            {' %'}
+        </>
+    );
+}
+
+/** Stolpebredden i prosent: aldri smalere enn 1,5 % når andelen er over null. */
+function bredde(andel: number) {
+    return andel > 0 ? Math.max(andel * 100, 1.5) : 0;
+}
 
 interface Rad {
     etikett: string;
@@ -83,17 +106,16 @@ export function Andeler({ beat, props }: VisualProps<Props>) {
                                             className="absolute inset-y-0 left-0 rounded-xl"
                                             style={{ background: r.farge }}
                                             initial={{ width: 0 }}
-                                            animate={{ width: vis ? `${andel * 100}%` : 0 }}
+                                            animate={{ width: vis ? `${bredde(andel)}%` : 0 }}
                                             transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
                                         />
                                     </div>
                                     <div className="w-[24%] text-xl md:text-3xl font-black tabular-nums text-slate-900">
                                         {vis ? (
                                             <>
-                                                <TelleTall verdi={Math.round(andel * 100)} />
-                                                {' %'}
-                                                <span className="block text-sm md:text-lg font-semibold text-slate-500">
-                                                    {r.reddet} av {r.totalt}
+                                                <Prosent andel={andel} telle />
+                                                <span className="block text-sm md:text-lg font-semibold text-slate-600">
+                                                    {formatTall(r.reddet)} av {formatTall(r.totalt)}
                                                 </span>
                                             </>
                                         ) : null}
@@ -138,23 +160,23 @@ function Ring({
                     transform="rotate(-90 150 150)"
                     strokeDasharray={omkrets}
                     initial={{ strokeDashoffset: omkrets }}
-                    animate={{ strokeDashoffset: omkrets * (1 - andel) }}
+                    animate={{ strokeDashoffset: omkrets * (1 - bredde(andel) / 100) }}
                     transition={{ duration: 2, delay: forsinkelse, ease: [0.16, 1, 0.3, 1] }}
                 />
                 <text
                     x={150}
-                    y={168}
+                    y={andel < 0.01 || (andel > 0.99 && andel < 1) ? 162 : 168}
                     textAnchor="middle"
-                    fontSize={64}
+                    fontSize={andel < 0.01 || (andel > 0.99 && andel < 1) ? 36 : 64}
                     fontWeight={900}
                     fill="#0f172a"
                 >
-                    {Math.round(andel * 100)} %
+                    <Prosent andel={andel} />
                 </text>
             </svg>
             <div className="text-2xl md:text-3xl font-black text-slate-900 mt-2">{rad.etikett}</div>
-            <div className="text-lg md:text-xl font-semibold text-slate-500">
-                {rad.reddet} av {rad.totalt}
+            <div className="text-lg md:text-xl font-semibold text-slate-600">
+                {formatTall(rad.reddet)} av {formatTall(rad.totalt)}
                 {etter ? ` ${etter}` : ''}
             </div>
         </div>

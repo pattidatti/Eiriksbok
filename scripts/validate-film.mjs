@@ -250,6 +250,8 @@ function sjekk(fil, visualer, streng) {
             if (type === 'Prikkfelt')
                 for (const st of p.steg ?? []) {
                     if (st.farget > st.total) feil.push(`${hvor}: Prikkfelt farget > total`);
+                    if (st.fyllFra !== undefined && !['start', 'slutt', 'spredt'].includes(st.fyllFra))
+                        feil.push(`${hvor}: Prikkfelt-steget «${st.tittel}» har ukjent fyllFra «${st.fyllFra}» (start, slutt eller spredt)`);
                     // Uten tall er etiketten alt eleven ser i forklaringen.
                     if (st.visTall === false && ((st.farget > 0 && !st.fargeEtikett) || (st.total > st.farget && !st.restEtikett)))
                         feil.push(`${hvor}: Prikkfelt-steget «${st.tittel}» har visTall: false, men mangler fargeEtikett/restEtikett`);
