@@ -531,6 +531,7 @@ const KarlstadForhandling = lazy(() => import('./content/interactive/KarlstadFor
 const KommaRedder = lazy(() => import('./content/interactive/KommaRedder').then(m => ({ default: m.KommaRedder })));
 const DynamicsPlayground = lazy(() => import('./content/interactive/DynamicsPlayground').then(m => ({ default: m.DynamicsPlayground })));
 const SamplingLab = lazy(() => import('./content/interactive/SamplingLab').then(m => ({ default: m.SamplingLab })));
+const SynthVerksted = lazy(() => import('./content/interactive/SynthVerksted').then(m => ({ default: m.SynthVerksted })));
 const BaptismComparator = lazy(() => import('./content/interactive/BaptismComparator').then(m => ({ default: m.BaptismComparator })));
 const PinseNasjoner = lazy(() => import('./content/interactive/PinseNasjoner').then(m => ({ default: m.PinseNasjoner })));
 const TradisjonEllerNytt = lazy(() => import('./content/interactive/TradisjonEllerNytt').then(m => ({ default: m.TradisjonEllerNytt })));
@@ -1047,6 +1048,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     KommaRedder,
     DynamicsPlayground,
     SamplingLab,
+    SynthVerksted,
     BaptismComparator,
     PinseNasjoner,
     TradisjonEllerNytt,

@@ -1,0 +1,286 @@
+{
+  "id": "elektronisk-musikk",
+  "title": "Elektronisk musikk: Fra strøm til dansegulv",
+  "layout": "rich",
+  "year": "1920",
+  "category": "Musikk og teknologi",
+  "readTime": "10 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Elektronisk musikk er musikk som er laget eller bearbeidet med elektronisk utstyr",
+    "Thereminen fra 1920 og Moog-synthen fra 1964 var viktige oppfinnelser",
+    "En synth former lyd med bølge, filter og envelope",
+    "Fra Kraftwerk og techno til Kygo og Alan Walker"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "I 2015 la en norsk tenåring ut en låt på nettet. Han hadde lært seg å lage musikk på datamaskinen ved å se kurs på YouTube. Låten het «Faded», og artisten var Alan Walker. Den ble en viral hit, og den ble den første norske låten som passerte én milliard strømminger på Spotify (Holen, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Hvordan kan én person med en datamaskin lage en lyd som fyller dansegulv over hele verden? Svaret er en historie på over hundre år. Den handler om oppfinnere som ville lage lyd av strøm, komponister som tok opp tog og dører på bånd, og et tysk band som laget popmusikk med maskiner. I denne artikkelen følger du veien fra de første rare instrumentene til musikken du hører på telefonen i dag."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ung produsent med hodetelefoner foran en datamaskin med lydprogram",
+      "caption": "I dag kan én person med en datamaskin lage en hel låt. Slik var det ikke for hundre år siden."
+    },
+    {
+      "type": "header",
+      "text": "Hva er elektronisk musikk?"
+    },
+    {
+      "type": "text",
+      "content": "Elektronisk musikk er musikk som er laget eller bearbeidet med elektronisk utstyr (Rudi, 2024). Med bearbeidet menes at lyden blir endret etterpå, for eksempel gjort lysere, mørkere, raskere eller lagt i sløyfe. Lyden kan tas opp analogt, altså på bånd eller med strøm som svinger i takt med lyden, eller digitalt, som tall i en datamaskin."
+    },
+    {
+      "type": "text",
+      "content": "Siden 1990-tallet har det meste av lydarbeidet blitt digitalt. Likevel lager mange fortsatt elektronisk musikk med gammelt, analogt utstyr, fordi de liker lyden (Rudi, 2024). Det betyr at elektronisk musikk ikke er én sjanger. Det er en måte å lage lyd på, og den finnes i alt fra konsertsalen til klubben."
+    },
+    {
+      "type": "header",
+      "text": "Musikk du spiller uten å ta på"
+    },
+    {
+      "type": "text",
+      "content": "Et av de første elektroniske instrumentene ser ut som en liten kasse med to antenner. Det heter theremin, etter den russiske fysikeren Leon Theremin som laget det. Instrumentet ble vist fram første gang i 1920 (Weium, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Det rare med thereminen er at du ikke tar på den. Du beveger den ene hånden mot en rett antenne for å styre hvor lys eller mørk tonen er. Den andre hånden beveger du ved en antenne formet som en ring for å styre hvor sterk lyden er (Weium, 2024). Det ser nesten ut som du trollbinder lyden ut av lufta."
+    },
+    {
+      "type": "header",
+      "text": "Alle lyder kan bli musikk"
+    },
+    {
+      "type": "text",
+      "content": "Etter andre verdenskrig fant noen komponister nye verktøy på et uventet sted: i radiostudioene. Der fantes båndopptakere og annet utstyr som kunne ta opp, klippe og endre lyd (Rudi, 2024). Krigen hadde satt fart på mye ny teknologi, noe du kan lese mer om i artikkelen om [teknologien under andre verdenskrig](/historie/andre-verdenskrig/teknologi)."
+    },
+    {
+      "type": "text",
+      "content": "Den franske komponisten og ingeniøren Pierre Schaeffer startet et eksperimentstudio ved fransk radio i 1944. Han mente at alle slags lyder kunne ha en plass i musikken, ikke bare lyden fra fioliner og pianoer. I 1948 holdt han en konsert med verket Cinq études de bruits, som betyr «fem studier av støy» (Rudi, 2025). Her var musikken bygd av lyder som var tatt opp på forhånd. Han kalte det konkret musikk, fordi musikken startet med ekte, konkrete lyder i stedet for noter på et ark."
+    },
+    {
+      "type": "text",
+      "content": "Andre gikk motsatt vei. I Köln i Tyskland laget Herbert Eimert og fysikeren Werner Meyer-Eppler et studio der lyden ble skapt helt fra bunnen av med elektronikk. Komponisten Karlheinz Stockhausen ble med, og her kunne de styre nøyaktig hvor lys en tone var, hvordan den låt og hvor lenge den varte (Rudi, 2024). I Skandinavia var den danske komponisten Else Marie Pade først ute med konkret musikk. Hennes mest kjente verk er Symphonie magnétophonique fra 1957 til 1958 (Rudi, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Tanken om å bygge musikk av lyder som allerede finnes, dukket opp igjen flere tiår senere. Da [hip-hop-produsentene](/musikk/musikkhistorie/hip-hop) klippet ut biter av gamle plater og la dem i sløyfe, gjorde de noe som ligner på det Schaeffer prøvde i radiostudioet."
+    },
+    {
+      "type": "header",
+      "text": "Synthesizeren: et instrument som lager lyd av strøm"
+    },
+    {
+      "type": "text",
+      "content": "Ordet synthesizer, ofte bare kalt synth, ble brukt første gang i 1956. Da beskrev det en enorm maskin som het RCA Electronic Music Synthesizer Mark I. Den brukte tolv stemmegafler og ble styrt av en papirrull (Almås, 2026). Det var ikke akkurat noe du kunne ta med deg på øvingslokalet."
+    },
+    {
+      "type": "text",
+      "content": "Det endret seg med amerikaneren Robert Moog. Han ble født i New York i 1934 og bygde sin første theremin allerede i 1949, etter en oppskrift i et blad. Som student solgte han 1000 byggesett for theremin fra leiligheten sin (Lemelson-MIT Program, u.å.). I 1964 laget Moog og komponisten Herbert Deutsch et instrument som ble spilt fra et keyboard, og der strøm styrte både tonen og styrken (Almås, 2026). Med Moog gikk synthen fra å være en maskin på størrelse med et rom til å bli et instrument som ble solgt i musikkbutikker (Lemelson-MIT Program, u.å.)."
+    },
+    {
+      "type": "text",
+      "content": "Et album med musikken til Johann Sebastian Bach, spilt inn helt på Moog-synther, gjorde at instrumentet fikk innpass i popmusikken (Lemelson-MIT Program, u.å.). I 1970 kom Minimoog, en av de første kompakte synthene, og den preget musikken i lang tid (Almås, 2026)."
+    },
+    {
+      "type": "header",
+      "text": "Slik lager en synth lyd"
+    },
+    {
+      "type": "text",
+      "content": "Hvordan kan et instrument uten strenger eller luft lage lyd? Alt starter med en oscillator. Det er en del som lager svingninger i strømmen, og svingningene blir til lydbølger når de sendes ut gjennom en høyttaler (Almås, 2026). Svingningene kan ha ulik form. En sinusbølge er rund og myk. En firkantbølge og en sagtannbølge har skarpe kanter, og det gir mange lyse ekstratoner som gjør lyden fyldigere og mer skarp."
+    },
+    {
+      "type": "text",
+      "content": "Så kommer filteret. Et vanlig filter tar bort de lyseste delene av lyden, slik at den blir mykere og rundere (Almås, 2026). Tenk på det som å legge en pute over en høyttaler. Til slutt bestemmer en envelope hvordan lyden endrer seg over tid (Almås, 2026). Den avgjør for eksempel om lyden smeller rett på, som en tromme, eller glir sakte inn, som en fiolin. Moog-synthen var den første som brukte en slik styring med fire knapper (Lemelson-MIT Program, u.å.)."
+    },
+    {
+      "type": "text",
+      "content": "Prøv selv. Med bare tre valg kan du lage helt ulike lyder."
+    },
+    {
+      "type": "component",
+      "name": "SynthVerksted",
+      "props": {
+        "title": "Synth-verkstedet"
+      }
+    },
+    {
+      "type": "text",
+      "content": "Merket du det? En fet bass og en myk drømmeklang kommer fra de samme byggeklossene. Det er dette som gjør synthen så kraftig: du er ikke låst til lyden av ett instrument. Du former lyden selv."
+    },
+    {
+      "type": "header",
+      "text": "Maskinmusikk fra Düsseldorf"
+    },
+    {
+      "type": "text",
+      "content": "I 1970 startet Ralf Hütter og Florian Schneider gruppen Kraftwerk i Düsseldorf i Tyskland. Gjennombruddet kom med albumet Autobahn i 1974, og senere kom album som The Man-Machine i 1978 og Computer World i 1981 (Bergan, 2026). Kraftwerk var en elektronikagruppe. I stedet for gitarer brukte de blant annet Moog-synther (Almås, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Gruppen har blitt sentral for all pop og dansemusikk, og den har påvirket artister som Depeche Mode og mange hiphopartister (Bergan, 2026)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Fire musikere står bak hver sin synth på en scene med neonlys",
+      "caption": "Kraftwerk gjorde maskinlyden til sitt varemerke, og påvirket både pop, dansemusikk og hip-hop."
+    },
+    {
+      "type": "header",
+      "text": "Fra Detroit til dansegulvet"
+    },
+    {
+      "type": "text",
+      "content": "Musikken fra Kraftwerk reiste over Atlanterhavet. I Detroit i USA lyttet unge produsenter til den og til annen elektronisk musikk fra Europa. Midt på 1980-tallet skapte Juan Atkins, Derrick May og Kevin Saunderson en ny sjanger: techno (Solberg, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Techno er musikk i firedelt takt, vanligvis med et tempo på mellom 120 og 150 slag i minuttet. Den er stort sett uten sang og bygger på en jevn basstromme på hvert slag, det som kalles four-on-the-floor (Solberg, 2026). Hvis du vil forstå hva takt og tempo er, kan du lese artikkelen om [takt og rytme](/musikk/grunnleggende/takt-og-rytme). Techno ble populær over hele verden på 1990-tallet. Sjangre som house og trance deler den samme grunnrytmen (Solberg, 2026)."
+    },
+    {
+      "type": "header",
+      "text": "Norge på EDM-kartet"
+    },
+    {
+      "type": "text",
+      "content": "EDM står for electronic dance music, altså elektronisk dansemusikk. Her har norske artister fått en stor plass."
+    },
+    {
+      "type": "text",
+      "content": "Kyrre Gørvell-Dahll fra Fana i Bergen er bedre kjent som Kygo. Han ble en internasjonal EDM-stjerne, særlig med stilen som kalles tropisk house. Musikken hans spredte seg gjennom Spotify, SoundCloud og YouTube (Solberg, 2025). I 2015 vant han Spellemannprisen for årets låt med «Stole the Show». Året etter spilte han på avslutningen av OL i Rio, og i 2022 spilte han for 31 000 mennesker på Ullevaal Stadion (Solberg, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Historien om Kygo og Alan Walker viser hvor mye som har endret seg. Pierre Schaeffer trengte et radiostudio. Moog-synthen kostet mye og var stor. I dag kan en tenåring laste ned et program og lære seg resten på YouTube (Holen, 2025). Samtidig har strømmetjenestene endret hvordan musikere tjener penger, noe du kan lese om i artikkelen om [strømming og opphavsrett](/musikk/musikkhistorie/streaming-og-opphavsrett)."
+    },
+    {
+      "type": "header",
+      "text": "Elektronisk lyd er overalt"
+    },
+    {
+      "type": "text",
+      "content": "Mot slutten av 1990-tallet kom synther som bare finnes som program på en datamaskin (Almås, 2026). I dag er elektronisk lyd vanlig i nesten all medieproduksjon, fra reklame til spill. Musikere innen EDM, hip-hop og pop bruker de samme elektroniske verktøyene (Rudi, 2024). Når du hører en poplåt på radioen, er det ganske sannsynlig at bassen, trommene og noen av lydflatene er laget i en datamaskin."
+    },
+    {
+      "type": "text",
+      "content": "Det betyr ikke at alt er gjort av maskinen. Noen må fortsatt velge bølgen, skru på filteret og bestemme hvordan låten skal bygges opp. Hvis du vil prøve å lage din egen låt, gir artikkelen om [låtstruktur](/musikk/komposisjon/lat-struktur) deg et godt sted å starte. Elektronisk musikk handler om å forme strøm til lyd, og den som former lyden, er fortsatt et menneske."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Festivalpublikum med hendene i været foran en scene med lys og DJ-pult",
+      "caption": "Fra en kasse med to antenner i 1920 til festivalscener: elektronisk musikk har reist langt på hundre år."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Almås, K. (2026). *Synthesizer*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/synthesizer](https://snl.no/synthesizer)",
+          "Bergan, J. V. (2026). *Kraftwerk*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/Kraftwerk](https://snl.no/Kraftwerk)",
+          "Holen, Ø. (2025). *Alan Walker*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/Alan_Walker](https://snl.no/Alan_Walker)",
+          "Lemelson-MIT Program. (u.å.). *Robert Moog*. Massachusetts Institute of Technology. Hentet 21.12.2026 fra [lemelson.mit.edu/resources/robert-moog](https://lemelson.mit.edu/resources/robert-moog)",
+          "Rudi, J. (2024). *Elektronisk musikk*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/elektronisk_musikk](https://snl.no/elektronisk_musikk)",
+          "Rudi, J. (2025). *Pierre Schaeffer*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/Pierre_Schaeffer](https://snl.no/Pierre_Schaeffer)",
+          "Solberg, R. T. (2025). *Kygo*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/Kygo](https://snl.no/Kygo)",
+          "Solberg, R. T. (2026). *Techno*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/techno](https://snl.no/techno)",
+          "Weium, F. (2024). *Theremin*. Store norske leksikon. Hentet 21.12.2026 fra [snl.no/theremin](https://snl.no/theremin)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva er elektronisk musikk, ifølge artikkelen? Forklar forskjellen på analog og digital lyd.",
+          "Hvordan spiller man theremin, og når ble instrumentet vist fram første gang?",
+          "Hva mente Pierre Schaeffer med konkret musikk, og hvilke lyder kunne bli musikk?",
+          "Hvilke tre deler i en synth former lyden, og hva gjør hver av dem?"
+        ],
+        "reflekter": [
+          "Moog-synthen gikk fra å være en maskin på størrelse med et rom til et instrument i musikkbutikken. Hvorfor tror du det var så viktig for musikken at instrumentet ble mindre og billigere?",
+          "Kraftwerk var et tysk band, men techno oppsto i Detroit. Forklar hvordan musikk kan reise og bli til noe nytt et annet sted.",
+          "Alan Walker lærte seg å produsere gjennom YouTube-kurs. Hva er fordelene og ulempene med at alle kan lage musikk på en datamaskin?",
+          "I Synth-verkstedet laget du tre ulike lyder med de samme knappene. Hva lærte det deg om hvordan elektronisk lyd blir til?"
+        ],
+        "gaaVidere": [
+          "Finn en låt du liker og lytt etter lyder som kan være laget med en synth eller en datamaskin. Beskriv lydene med ordene bølge, filter og start.",
+          "Diskuter i grupper: Er en låt laget helt på datamaskin like mye «ekte» musikk som en låt spilt av et band? Begrunn svaret.",
+          "Bruk et gratis musikkprogram eller en nettbasert trommemaskin og lag en kort technorytme med basstromme på hvert slag i takten."
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "questions": [
+          {
+            "question": "Hva er spesielt med instrumentet theremin?",
+            "options": [
+              "Det har 88 tangenter",
+              "Det spilles uten at du tar på det",
+              "Det ble laget av Robert Moog",
+              "Det kan bare spille trommelyder"
+            ],
+            "correct": 1,
+            "explanation": "Thereminen spilles uten direkte berøring. Den ene hånden styrer tonehøyden og den andre styrken."
+          },
+          {
+            "question": "Hva gjorde Pierre Schaeffer med konkret musikk?",
+            "options": [
+              "Han skrev musikk bare for orgel",
+              "Han bygde musikk av lyder som var tatt opp på forhånd",
+              "Han fant opp den første gitaren",
+              "Han startet bandet Kraftwerk"
+            ],
+            "correct": 1,
+            "explanation": "Schaeffer mente at alle slags lyder kunne bli musikk, og bygde verk av innspilte lyder. Konserten i 1948 regnes som starten."
+          },
+          {
+            "question": "Hva gjør filteret i en synth?",
+            "options": [
+              "Det bestemmer tempoet i låten",
+              "Det tar bort de lyseste delene av lyden, slik at den blir mykere",
+              "Det lager selve svingningene i strømmen",
+              "Det spiller inn lyden på bånd"
+            ],
+            "correct": 1,
+            "explanation": "Oscillatoren lager svingningene. Et lowpass-filter demper de lyse delene og gir en mykere, rundere lyd."
+          },
+          {
+            "question": "Hvor oppsto techno?",
+            "options": [
+              "I Düsseldorf på 1970-tallet",
+              "I Bergen på 2010-tallet",
+              "I Detroit midt på 1980-tallet",
+              "I Paris i 1948"
+            ],
+            "correct": 2,
+            "explanation": "Techno oppsto i Detroit midt på 1980-tallet, inspirert av blant andre Kraftwerk."
+          },
+          {
+            "question": "Hvilken norsk artist ble den første som passerte én milliard strømminger på Spotify med én låt?",
+            "options": [
+              "Kygo med «Stole the Show»",
+              "Alan Walker med «Faded»",
+              "Karpe med «Heisann Montebello»",
+              "a-ha med «Take On Me»"
+            ],
+            "correct": 1,
+            "explanation": "Alan Walkers «Faded» fra 2015 ble den første norske låten som passerte én milliard strømminger på Spotify."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
