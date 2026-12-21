@@ -1,0 +1,225 @@
+{
+  "id": "kusj-og-nubia",
+  "tittel": "Kusj: Da Nubia styrte Egypt",
+  "kilde": "/historie/afrikanske-riker/kusj-og-nubia",
+  "bilde": "/images/afrikanske-riker/kusj-og-nubia-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": { "dato": "2026-12-21", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "nordover",
+      "lyd": "vind",
+      "visual": { "type": "KusjKart", "props": { "modus": "piye" } },
+      "replikker": [
+        { "si": "Det er rundt år 727 før vår tid. En hær marsjerer nordover langs elva Nilen." },
+        { "si": "I mange hundre år hadde faraoene i Egypt sendt soldater motsatt vei, sørover, for å hente gull, tre og fanger." },
+        { "si": "Nå går hæren mot nord, fra byen Napata langt sør i dagens Sudan." },
+        { "si": "Kongen heter Piye. Han er på vei for å ta Egypt." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "KUSJ",
+          "undertittel": "Da Nubia styrte Egypt",
+          "bilde": "/images/afrikanske-riker/kusj-og-nubia-hero.webp",
+          "tall": [
+            { "verdi": 1200, "etikett": "år: så lenge Kusj varte", "fraBeat": 1, "prefiks": "over", "omtrent": false },
+            { "verdi": 1100, "etikett": "år: Norge som samlet rike", "fraBeat": 2 }
+          ],
+          "sporsmal": { "tekst": "Hvordan kunne Kusj styre Egypt?", "fraBeat": 3 }
+        }
+      },
+      "replikker": [
+        { "si": "Riket til Piye het Kusj." },
+        { "si": "Det er et av de eldste og største rikene i Afrikas historie. Kusj varte i over 1200 år." },
+        { "si": "Norge har vært ett samlet rike i rundt 1100 år." },
+        { "si": "Likevel har få hørt om Kusj. Hvordan kunne et rike sør for Egypt ende opp med å styre Egypt?" }
+      ]
+    },
+    {
+      "id": "nubia",
+      "kapittel": "Hvor lå Kusj?",
+      "visual": { "type": "KusjKart", "props": { "modus": "nubia" } },
+      "replikker": [
+        { "si": "Området langs Nilen sør for Egypt heter Nubia. I dag ligger det meste av det i Sudan." },
+        { "si": "Her er det ørken. Men langs Nilen er det en grønn stripe med jord som kan dyrkes." },
+        { "si": "Elva renner nordover mot Middelhavet. Men vinden blåser som oftest sørover." },
+        { "si": "Du kan flyte nordover med strømmen og seile sørover med vinden. Nilen ble en motorvei begge veier." },
+        { "si": "Og Kusj lå nærmest gullet. Gruvene i ørkenen sør for Egypt var blant oldtidens rikeste." },
+        { "si": "Kusj hadde også elfenbein, ibenholt, et svart og hardt treslag, og husdyr. Og Kusj kontrollerte handelsveiene sørfra." }
+      ]
+    },
+    {
+      "id": "kerma",
+      "kapittel": "Kerma",
+      "visual": { "type": "KusjLandskap", "props": { "modus": "kerma" } },
+      "replikker": [
+        { "si": "Den første hovedstaden i Kusj het Kerma. Byen ble anlagt omkring 2500 før vår tid." },
+        { "si": "Kerma var ingen landsby. Her var det templer, verksteder og store gravplasser." },
+        { "si": "Midt i byen sto en kjempestor bygning av leirstein. Arkeologene kaller den deffufa." },
+        { "si": "Mellom 1750 og 1550 før vår tid var Kusj på sitt sterkeste, og en ekte fare for Egypt." },
+        { "si": "Og deffufaen? Den står fortsatt i dag." }
+      ]
+    },
+    {
+      "id": "erobret",
+      "lyd": "stille",
+      "kapittel": "Under Egypt",
+      "visual": { "type": "KusjTid", "props": { "modus": "makt" } },
+      "replikker": [
+        { "si": "En periode var Egypt svakt og splittet. Da gikk kongene i Kerma sammen med Egypts fiender i nord." },
+        { "si": "Det gikk ikke ustraffet. Rundt 1500 før vår tid slo Egypt tilbake for fullt." },
+        { "si": "Egypterne erobret Nubia. Kusj ble en egyptisk provins, altså en del av Egypt, i omtrent fem hundre år." }
+      ]
+    },
+    {
+      "id": "barkal",
+      "lyd": "vind",
+      "visual": { "type": "KusjLandskap", "props": { "modus": "barkal" } },
+      "replikker": [
+        { "si": "De fem hundre årene forandret Kusj. Egyptiske guder, templer og skrifttegn ble en del av livet i Nubia." },
+        { "si": "Sønner av kongene i Kusj ble sendt til Egypt for å vokse opp der." },
+        { "si": "Guden Amon, som egypterne dyrket, fikk et stort tempel ved fjellet Jebel Barkal, nær Napata. Stedet ble regnet som hellig." },
+        { "si": "Men kusjittene kopierte ikke alt. De beholdt egne guder ved siden av Amon, egne gravskikker og egne konger." },
+        { "si": "Rundt år 1000 før vår tid ble Egypt svakt igjen. Da sto Kusj klar, og kjente Egypt innenfra." }
+      ]
+    },
+    {
+      "id": "faraoene",
+      "lyd": "stille",
+      "kapittel": "De svarte faraoene",
+      "visual": { "type": "KusjKart", "props": { "modus": "dynasti" } },
+      "replikker": [
+        { "si": "Rundt 750 før vår tid rev Kusj seg løs og samlet seg rundt byen Napata." },
+        { "si": "Så gikk de nordover. Kong Piye erobret Nedre Egypt, den nordligste delen ved Middelhavet." },
+        { "si": "Ifølge World History Encyclopedia fikk de beseirede kongene beholde tronene, så lenge de godtok Piye som sjef." },
+        { "si": "Nå styrte konger fra Kusj Egypt som faraoer. De kalles det 25. dynastiet, og et dynasti er en rekke konger fra samme slekt." },
+        { "si": "De styrte fra omkring 722 til 655 før vår tid. Riket gikk fra Middelhavet til langt inn i dagens Sudan." },
+        { "si": "Historikere kaller dem gjerne de svarte faraoene. Et rike Egypt en gang hadde styrt, styrte nå Egypt." }
+      ]
+    },
+    {
+      "id": "assyrerne",
+      "kapittel": "Assyrerne kommer",
+      "visual": { "type": "KusjKart", "props": { "modus": "assyria" } },
+      "replikker": [
+        { "si": "Men i Midtøsten vokste Assyria fram, en militærmakt med noe kusjittene manglet: våpen av jern." },
+        { "si": "Assyrerne angrep Egypt flere ganger: i 671, i 667 og i 664 til 663 før vår tid." },
+        { "si": "I 671 slo assyrerkongen Asarhaddon farao Taharqa fra Kusj." },
+        { "si": "Til slutt ble kusjittene drevet tilbake til Nubia. Tiden som herskere over Egypt var over, etter omtrent sytti år." },
+        { "si": "Men riket Kusj var ikke over. Det skulle vare i nesten syv hundre år til." },
+        { "si": "Etter hvert flyttet kongene hovedstaden sørover til Meroë, omtrent 200 kilometer nordøst for dagens Khartoum." }
+      ]
+    },
+    {
+      "id": "ovnen",
+      "lyd": "ild",
+      "kapittel": "Byen som levde av jern",
+      "visual": { "type": "KusjOvn", "props": {} },
+      "replikker": [
+        { "si": "Ved Meroë var det lettere å få tak i to ting kongene trengte: jernmalm og trær til trekull." },
+        { "si": "En jernovn er laget av leire. Du varmer malmen sammen med glødende trekull, til jernet klumper seg sammen." },
+        { "si": "Uten skog får du ikke trekull. Og uten trekull får du ikke jern." },
+        { "si": "Meroë hadde begge deler og ble et av oldtidens store jernsentre." },
+        { "si": "Rundt byen ligger det fortsatt store hauger av slagg. Slagg er avfallet fra smelteovnene." }
+      ]
+    },
+    {
+      "id": "meroe",
+      "lyd": "stille",
+      "visual": { "type": "KusjLandskap", "props": { "modus": "meroe" } },
+      "replikker": [
+        { "si": "På sitt største bodde det rundt 25 000 mennesker innenfor bymuren i Meroë." },
+        { "si": "Der lå kongepalasser, et stort tempel for guden Amon og mindre templer." },
+        { "si": "Det fantes til og med et kongelig bad i gresk-romersk stil." },
+        { "si": "Varer fra Meroë er funnet både i Romerriket og i India." }
+      ]
+    },
+    {
+      "id": "pyramider",
+      "lyd": "vind",
+      "kapittel": "Flere pyramider enn Egypt",
+      "visual": { "type": "KusjLandskap", "props": { "modus": "pyramider" } },
+      "replikker": [
+        { "si": "De fleste tenker på Egypt når de hører ordet pyramide. Men det er Sudan som har flest." },
+        { "si": "Ved Meroë ligger over 90 pyramider på tre gravplasser. Det er verdens største samling av pyramider." },
+        { "si": "Den nordlige gravplassen har restene av over 30 kongelige pyramider. Den sørlige har over 60 mindre og eldre." },
+        { "si": "Pyramidene her er mye mindre og brattere enn de egyptiske. Mange er 6 til 30 meter høye." },
+        { "si": "Foran mange står en liten bygning, der de etterlatte kunne legge igjen gaver til den døde." },
+        { "si": "De er også mye yngre. Pyramidene ved Giza ble bygd rundt 2500 før vår tid, de ved Meroë mer enn to tusen år senere." }
+      ]
+    },
+    {
+      "id": "skrift",
+      "lyd": "stille",
+      "kapittel": "Egen skrift, egne dronninger",
+      "visual": { "type": "KusjKandake", "props": {} },
+      "replikker": [
+        { "si": "I Meroë-tiden sluttet kusjittene å skrive med egyptiske hieroglyfer, altså bildetegn." },
+        { "si": "De laget sitt eget skriftspråk, meroittisk. Det har et alfabet på 23 bokstaver." },
+        { "si": "Vi vet hvordan tegnene uttales, men ikke hva de fleste ordene betyr. Meroittisk er ennå ikke tydet." },
+        { "si": "Kusj hadde også mektige kvinnelige herskere, kalt kandake. Flere av dem styrte riket selv." },
+        { "si": "Den mest kjente er Amanirenas. Hun ledet krigen mot Romerriket." },
+        { "si": "Hun forhandlet fram fred med keiser Augustus. Romerne fikk ikke Kusj." }
+      ]
+    },
+    {
+      "id": "slutten",
+      "kapittel": "Hvorfor tok det slutt?",
+      "visual": {
+        "type": "Punktkort",
+        "props": {
+          "tittel": "Kusj svekkes på 300-tallet",
+          "punkter": [
+            { "ikon": "skip", "tittel": "Aksum tar handelen", "tekst": "mot Rødehavet. Aksum lå der Etiopia og Eritrea er i dag", "fraBeat": 0 },
+            { "ikon": "penger", "tittel": "Romerriket svekkes", "tekst": "en viktig kunde var selv i nedgang", "fraBeat": 1 },
+            { "ikon": "fabrikk", "tittel": "Skogen brukt opp", "tekst": "trekull til jernovnene rundt Meroë", "fraBeat": 2 },
+            { "ikon": "stjerne", "tittel": "Aksum blir storriket", "tekst": "Kusj faller sammen rundt midten av 300-tallet", "fraBeat": 3 }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "På 300-tallet etter vår tid begynte Kusj å slite. Riket Aksum, der Etiopia og Eritrea ligger i dag, tok over handelen mot Rødehavet." },
+        { "si": "Romerriket, en viktig kunde, var selv i nedgang." },
+        { "si": "Og Meroë hadde brukt opp mye av skogen rundt byen, til trekull for jernovnene." },
+        { "si": "Rundt midten av 300-tallet falt riket sammen. Det nye storriket i området ble Aksum." }
+      ]
+    },
+    {
+      "id": "begge-veier",
+      "lyd": "stille",
+      "kapittel": "Begge veier",
+      "visual": { "type": "KusjTid", "props": { "modus": "begge" } },
+      "replikker": [
+        { "si": "Men Nubia forsvant ikke. På 500-tallet ble området kristent, med tre kristne kongedømmer langs Nilen." },
+        { "si": "En gammel påstand sier at Afrika sør for Sahara ikke hadde stater, byer eller skrift før europeerne kom." },
+        { "si": "Kusj viser tydelig at påstanden er feil. Her var det byer, egen skrift, stor jernindustri og handel med Roma og India." },
+        { "si": "Og langs Nilen gikk makten begge veier, i flere runder. Egypt formet Kusj, og Kusj styrte Egypt." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Egypt styrte Kusj.", "fraBeat": 0 },
+            { "tekst": "Senere styrte Kusj Egypt.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Et rike i over 1200 år,", "fraBeat": 1 },
+            { "tekst": "som etter hvert fikk egen skrift og jern.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Hvem lærte av hvem?", "fraBeat": 2 },
+            { "tekst": "Det kommer an på hvilket århundre du ser på.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Egypt styrte Kusj i omtrent fem hundre år. Senere styrte Kusj Egypt." },
+        { "si": "Kusj var et afrikansk rike i over 1200 år, som etter hvert fikk egen skrift og stor jernproduksjon." },
+        { "si": "Så hvem lærte av hvem? Det kommer helt an på hvilket århundre du ser på." }
+      ]
+    }
+  ]
+}
