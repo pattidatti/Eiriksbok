@@ -1,28 +1,46 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { sporLesetid } from '../lib/analytics';
+import { sidenokkel, sporLesetid } from '../lib/analytics';
 
+// Under dette er det et feilklikk. Over taket er det en fane noen har gått fra.
+const MINST_MS = 5000;
+const MEST_MS = 30 * 60 * 1000;
+
+/**
+ * Måler hvor lenge siden faktisk er synlig. Kalles ett sted (AppRoot). Sender
+ * når eleven går videre, bytter fane eller lukker siden.
+ */
 export const useReadingTime = () => {
-    const location = useLocation();
-    // Settes av effecten under; Date.now() skal ikke kalles under render.
-    const startTimeRef = useRef<number>(0);
+    const { pathname } = useLocation();
 
     useEffect(() => {
-        startTimeRef.current = Date.now();
-        const currentPath = location.pathname;
+        if (!sidenokkel(pathname)) return;
 
-        return () => {
-            const duration = Date.now() - startTimeRef.current;
+        let start = document.visibilityState === 'visible' ? Date.now() : null;
+        let samlet = 0;
+        let sendt = false;
 
-            // Bare målinger som betyr noe: over 5 sekunder (ikke et feilklikk)
-            // og under 4 timer (ikke en fane som sto åpen over natten).
-            if (duration > 5000 && duration < 14400000) {
-                // Målingen skrives først her, altså kun når eleven faktisk har
-                // lest lenge nok. Ved navigasjon i appen rekker den lazy
-                // firebase-importen å løse seg; lukker eleven fanen, går
-                // hendelsen tapt - slik den alltid har gjort.
-                sporLesetid(currentPath, duration);
-            }
+        const stopp = () => {
+            if (start !== null) samlet += Date.now() - start;
+            start = null;
+            if (samlet <= MINST_MS) return;
+            sporLesetid(pathname, Math.min(samlet, MEST_MS), sendt);
+            sendt = true;
+            samlet = 0;
         };
-    }, [location.pathname]);
+        const fortsett = () => {
+            if (start === null && document.visibilityState === 'visible') start = Date.now();
+        };
+        const byttet = () => (document.visibilityState === 'visible' ? fortsett() : stopp());
+
+        document.addEventListener('visibilitychange', byttet);
+        window.addEventListener('pagehide', stopp);
+        window.addEventListener('pageshow', fortsett);
+        return () => {
+            document.removeEventListener('visibilitychange', byttet);
+            window.removeEventListener('pagehide', stopp);
+            window.removeEventListener('pageshow', fortsett);
+            stopp();
+        };
+    }, [pathname]);
 };

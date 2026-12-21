@@ -14,7 +14,6 @@ import { TopicContentRenderer } from '../components/content/TopicContentRenderer
 import { useUserHistory } from '../hooks/useUserHistory';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { PageSkeleton } from '../components/Skeleton';
-import { useAnalytics } from '../hooks/useAnalytics';
 import { TopicPrintView } from '../components/TopicPrintView';
 import { toolIcon } from '../utils/toolIcon';
 
@@ -83,9 +82,6 @@ export const TopicPage: React.FC = () => {
         }
     }, [currentTopic, subTopicId, subjectId, addToHistory]);
 
-    // Analytics: Track topic view
-    const analyticsPath = `${subjectId}/${topicId}${subTopicId ? `/${subTopicId}` : ''}`;
-    useAnalytics(topicId ? analyticsPath : undefined);
 
     if (isLoading) return <PageSkeleton />;
     if (!subjectData || !currentTopic) return <div className="p-8 text-center text-slate-500">Laster emne...</div>;

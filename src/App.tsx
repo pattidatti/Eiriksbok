@@ -91,11 +91,15 @@ const LesesalPage = React.lazy(routeFactories.LesesalPage);
 
 import { WorkstationLayout } from './components/workstation/WorkstationLayout';
 import { usePresence } from './hooks/usePresence';
+import { useAnalytics } from './hooks/useAnalytics';
+import { useReadingTime } from './hooks/useReadingTime';
 import { createBrowserRouter, RouterProvider, ScrollRestoration } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 
 const AppRoot = () => {
   usePresence();
+  useAnalytics();
+  useReadingTime();
   return (
     <LayoutProvider>
       <GlossaryProvider>

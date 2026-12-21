@@ -16,8 +16,6 @@ import type { DetectiveCase } from '../components/content/interactive/detective/
 import { useUserHistory } from '../hooks/useUserHistory';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useGlobalTimeline } from '../hooks/useGlobalTimeline';
-import { useAnalytics } from '../hooks/useAnalytics';
-import { useReadingTime } from '../hooks/useReadingTime';
 import { useArticleReadTracker } from '../features/progress/useArticleReadTracker';
 import { useLayout } from '../context/LayoutContext';
 import { LearningPathErrorState } from '../components/content/LearningPathErrorState';
@@ -64,10 +62,7 @@ export const LessonPage: React.FC<{ lessonIdOverride?: string }> = ({ lessonIdOv
     // Global Timeline Hook
     const { events: globalTimelineEvents } = useGlobalTimeline();
 
-    // Analytics: Track view
     const analyticsPath = `${subjectId}/${topicId}${subTopicId ? `/${subTopicId}` : ''}/${lessonId}`;
-    useAnalytics(lessonId ? analyticsPath : undefined);
-    useReadingTime();
 
     // «Min læring»: artikkel regnes som lest etter åpnet + minimumstid.
     // Stier, verktøy og detektivsaker spores av sine egne fullføringspunkter.

@@ -25,6 +25,26 @@ tegning.
 
 ---
 
+## Hvem telles
+
+Bare ekte besøk på `bok.haaland.de` (`src/lib/skalMales.ts`). Lokal utvikling,
+automatiserte og hodeløse nettlesere og kjente roboter hoppes over. Åpne siden med
+`?maaling=av` for å holde egen enhet utenfor (`?maaling=paa` slår på igjen).
+
+Tall fra før denne porten ble publisert inneholder roboter og testkjøringer.
+Dashbordet regner derfor alt fra `NULLPUNKT` (`src/pages/admin/stats/nullpunkt.ts`),
+ut fra dagsbøttene. Publiseres endringen senere enn den datoen, flytt den.
+
+Visninger og lesetid måles på alle ruter unntatt `/admin`. Lesetid teller bare
+mens siden er synlig, høyst 30 minutter om gangen.
+
+Tellerne kan skrives av hvem som helst. Det hindres ikke av porten over.
+
+Dagsbøttene har i tillegg `sider`, `timer`, `enheter`, `nettlesere`, `quiz`,
+`film` og `utenTreff`.
+
+---
+
 ## Datastrukturen i Firebase
 
 | Sti | Form | Skrives av |

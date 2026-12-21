@@ -147,7 +147,7 @@ export const Oversikt: React.FC<Props> = ({ raa, serie, dager, siderader, vindu 
 
                 <Kort
                     tittel="Mest lest"
-                    hjelp="Totalt, siden målingen startet"
+                    hjelp="Totalt, siden nullpunktet 22.12.2026"
                     handling={
                         <span className="text-xs text-slate-400">Se «Innhold» for hele listen</span>
                     }

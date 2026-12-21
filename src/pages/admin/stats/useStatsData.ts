@@ -13,7 +13,6 @@ import {
     byggFilmrader,
     byggSideregister,
     byggSiderader,
-    dagsnokkel,
     sisteDager,
     tomStats,
     type DagPunkt,
@@ -21,9 +20,9 @@ import {
     type RaaStats,
     type SideRad,
 } from './statsModel';
+import { fraNullpunkt, NULLPUNKT } from './nullpunkt';
 
-// Hvor langt tilbake dagsbøttene hentes. 120 dager dekker et skoleår-halvår
-// uten å dra ned hele historikken på hver visning.
+// Hvor mange dager trendene tegner.
 const DAGER_TILBAKE = 120;
 
 // Søkeloggen er en push-liste som bare vokser. Panelene bruker den til «siste
@@ -44,7 +43,8 @@ export interface StatsData {
 
 export const useStatsData = (): StatsData => {
     const { data: manifest } = useManifest();
-    const [raa, setRaa] = useState<RaaStats>(tomStats);
+    const [alt, setRaa] = useState<RaaStats>(tomStats);
+    const raa = useMemo(() => fraNullpunkt(alt), [alt]);
     const [laster, setLaster] = useState(true);
 
     useEffect(() => {
@@ -55,30 +55,15 @@ export const useStatsData = (): StatsData => {
             }));
         };
 
-        // Dagsbøttene begrenses på nøkkel ('YYYY-MM-DD' sorterer kronologisk),
-        // slik at et par års historikk ikke lastes ned for å tegne 30 dager.
-        const fra = new Date();
-        fra.setDate(fra.getDate() - DAGER_TILBAKE);
-        const dagligQuery = query(
-            ref(db, 'analytics/daily'),
-            orderByKey(),
-            startAt(dagsnokkel(fra))
-        );
+        // Totalene summeres fra dagsbøttene, så alt fra nullpunktet må hentes.
+        const dagligQuery = query(ref(db, 'analytics/daily'), orderByKey(), startAt(NULLPUNKT));
 
         const abonnementer = [
-            onValue(ref(db, 'analytics/views'), (snap) => {
-                sett('views')(snap);
+            onValue(dagligQuery, (snap) => {
+                sett('daily')(snap);
                 setLaster(false);
             }),
-            onValue(dagligQuery, sett('daily')),
             onValue(ref(db, 'analytics/reading_time'), sett('readingTime')),
-            onValue(ref(db, 'analytics/clock'), sett('clock')),
-            onValue(ref(db, 'analytics/devices'), sett('devices')),
-            onValue(ref(db, 'analytics/browsers'), sett('browsers')),
-            onValue(ref(db, 'analytics/activity'), sett('activity')),
-            onValue(ref(db, 'analytics/quiz'), sett('quiz')),
-            onValue(ref(db, 'analytics/film'), sett('film')),
-            onValue(ref(db, 'analytics/zero_hits'), sett('zeroHits')),
             onValue(ref(db, 'analytics/unique_users'), sett('uniqueUsers')),
             onValue(ref(db, 'analytics/active_users'), sett('activeUsers')),
             onValue(

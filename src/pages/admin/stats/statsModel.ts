@@ -13,6 +13,8 @@ export interface LesetidMaling {
     duration: number;
     timestamp?: number;
     path?: string;
+    /** Senere bit av et besøk som allerede er talt. */
+    fortsettelse?: boolean;
 }
 
 export interface DagRad {
@@ -26,6 +28,14 @@ export interface DagRad {
     subjects?: Record<string, number>;
     kinds?: Record<string, number>;
     fagAktivitet?: Record<string, number>;
+    // Brukes av fraNullpunkt til å bygge totalene.
+    sider?: Record<string, number>;
+    timer?: Record<string, number>;
+    enheter?: Record<string, number>;
+    nettlesere?: Record<string, number>;
+    quiz?: Record<string, QuizRad>;
+    film?: Record<string, FilmMaling>;
+    utenTreff?: Record<string, NullTreff>;
 }
 
 export interface UniqueUser {
@@ -288,9 +298,9 @@ export const byggSiderader = (
             ...info,
             noekkel,
             visninger: raa.views[noekkel] ?? 0,
-            okter: okter.length,
+            okter: okter.filter((o) => !o.fortsettelse).length,
             totalTid,
-            snittTid: okter.length ? totalTid / okter.length : 0,
+            snittTid: totalTid / (okter.filter((o) => !o.fortsettelse).length || 1),
             quizForsok: forsok,
             quizSnitt: forsok > 0 ? (quiz?.poengSum ?? 0) / 100 / forsok : null,
         };

@@ -17,6 +17,8 @@
 // docs/STATISTIKK.md. Nye stier må også åpnes i database.rules.json.
 
 import { getFirebase } from './firebaseLazy';
+import { skalMales } from './skalMales';
+import { DATABASE_URL } from './databaseUrl';
 
 const ANON_ID_KEY = 'gravity_anon_id';
 const BESOK_DAG_KEY = 'gravity_besok_dag';
@@ -24,6 +26,18 @@ const BESOK_DAG_KEY = 'gravity_besok_dag';
 /** Firebase-nøkler tåler ikke `.`, `#`, `$`, `[`, `]` eller `/`. */
 export const safeKey = (raw: string): string =>
     raw.replace(/^\//, '').replace(/[^a-zA-Z0-9-_]/g, '_').slice(0, 200);
+
+/**
+ * Nøkkelen en rute telles under, eller null for sider som ikke skal telles.
+ * Pin-en i Quiz Battle er ny hver runde og fjernes.
+ */
+export const sidenokkel = (sti: string): string | null => {
+    const ren = sti
+        .replace(/^\/+|\/+$/g, '')
+        .replace(/^(quiz-battle\/(?:play|host))\/.*$/, '$1');
+    if (ren === 'admin' || ren.startsWith('admin/')) return null;
+    return ren ? safeKey(ren) : 'forsiden';
+};
 
 /** 'YYYY-MM-DD' i lokal tid - samme dagsbegrep som progresjonssystemet. */
 export const dagsnokkel = (d: Date = new Date()): string => {
@@ -105,7 +119,7 @@ const incr = (n: number): Markor => ({ [INCR]: n });
 const erMarkor = (v: Verdi): v is Markor => typeof v === 'object' && v !== null && INCR in v;
 
 const skriv = (oppdatering: Record<string, Verdi>): void => {
-    if (Object.keys(oppdatering).length === 0) return;
+    if (!skalMales() || Object.keys(oppdatering).length === 0) return;
     void getFirebase()
         .then(({ db, ref, update, increment }) => {
             const ferdig: Record<string, unknown> = {};
@@ -126,33 +140,48 @@ export const sporVisning = (id: string, sti: string): void => {
     skriv({
         [`views/${safeKey(id)}`]: incr(1),
         [`daily/${dag}/views`]: incr(1),
+        [`daily/${dag}/sider/${safeKey(id)}`]: incr(1),
+        [`daily/${dag}/timer/${naa.getHours()}`]: incr(1),
         [`daily/${dag}/subjects/${fagFraSti(sti)}`]: incr(1),
         [`clock/${naa.getDay()}/${naa.getHours()}`]: incr(1),
     });
 };
 
-/** Lesetid i millisekunder for én side. Kalles av useReadingTime. */
-export const sporLesetid = (sti: string, varighet: number): void => {
+/**
+ * Lesetid i millisekunder for én side. Kalles av useReadingTime, ofte idet fanen
+ * skjules eller lukkes. Derfor REST med `keepalive`, som nettleseren fullfører
+ * selv om siden forsvinner. `fortsettelse` merker senere biter av samme besøk,
+ * så de ikke telles som nye lesinger.
+ */
+export const sporLesetid = (sti: string, varighet: number, fortsettelse = false): void => {
+    if (!skalMales()) return;
     const dag = dagsnokkel();
-    void getFirebase()
-        .then(({ db, ref, push, update, serverTimestamp, increment }) =>
-            Promise.all([
-                push(ref(db, `analytics/reading_time/${safeKey(sti)}`), {
-                    duration: varighet,
-                    timestamp: serverTimestamp(),
-                    path: sti,
-                }),
-                update(ref(db, 'analytics'), {
-                    [`daily/${dag}/readMs`]: increment(varighet),
-                    [`daily/${dag}/readSessions`]: increment(1),
-                }),
-            ])
-        )
-        .catch(() => {});
+    const send = (adresse: string, sporring: string, innhold: unknown) =>
+        void fetch(`${DATABASE_URL}/analytics${adresse}.json${sporring}`, {
+            method: 'POST',
+            body: JSON.stringify(innhold),
+            keepalive: true,
+        }).catch(() => {});
+    const pluss = (n: number) => ({ '.sv': { increment: n } });
+
+    send(`/reading_time/${safeKey(sti) || 'forsiden'}`, '', {
+        duration: varighet,
+        timestamp: { '.sv': 'timestamp' },
+        path: sti,
+        ...(fortsettelse && { fortsettelse: true }),
+    });
+    // POST med overstyring i stedet for PATCH: PATCH krever en forhåndsforespørsel,
+    // og den kan gå tapt når siden lukkes.
+    send('', '?x-http-method-override=PATCH', {
+        [`daily/${dag}/readMs`]: pluss(varighet),
+        ...(!fortsettelse && { [`daily/${dag}/readSessions`]: pluss(1) }),
+    });
 };
 
 /** Én gang per døgn per enhet: dagens unike besøkende + enhetsfordeling. */
 export const sporDagensBesok = (): void => {
+    // Før dagsmerket settes, ellers regnes dagen som talt uten å være det.
+    if (!skalMales()) return;
     const dag = dagsnokkel();
     let sisteDag: string | null = null;
     try {
@@ -171,6 +200,8 @@ export const sporDagensBesok = (): void => {
     skriv({
         [`daily/${dag}/besok/${safeKey(getAnonId())}`]: 1,
         [`devices/${enhetsklasse(ua)}`]: incr(1),
+        [`daily/${dag}/enheter/${enhetsklasse(ua)}`]: incr(1),
+        [`daily/${dag}/nettlesere/${safeKey(nettleser(ua))}`]: incr(1),
         [`browsers/${safeKey(nettleser(ua))}`]: incr(1),
     });
 };
@@ -204,8 +235,13 @@ export const sporQuiz = (quizId: string, score: number): void => {
     const oppdatering: Record<string, Verdi> = {
         [`quiz/${noekkel}/forsok`]: incr(1),
         [`quiz/${noekkel}/poengSum`]: incr(Math.round(score * 100)),
+        [`daily/${dagsnokkel()}/quiz/${noekkel}/forsok`]: incr(1),
+        [`daily/${dagsnokkel()}/quiz/${noekkel}/poengSum`]: incr(Math.round(score * 100)),
     };
-    if (score === 1) oppdatering[`quiz/${noekkel}/perfekte`] = incr(1);
+    if (score === 1) {
+        oppdatering[`quiz/${noekkel}/perfekte`] = incr(1);
+        oppdatering[`daily/${dagsnokkel()}/quiz/${noekkel}/perfekte`] = incr(1);
+    }
     skriv(oppdatering);
 };
 
@@ -215,7 +251,7 @@ export const sporQuiz = (quizId: string, score: number): void => {
  */
 export const sporSok = (query: string, resultsCount: number, type: 'text' | 'tag'): void => {
     const rensket = query.trim().slice(0, 200);
-    if (rensket.length < 3) return;
+    if (rensket.length < 3 || !skalMales()) return;
     const dag = dagsnokkel();
 
     void getFirebase()
@@ -227,6 +263,8 @@ export const sporSok = (query: string, resultsCount: number, type: 'text' | 'tag
                 const n = safeKey(rensket.toLowerCase().replace(/\s+/g, '_'));
                 if (n) {
                     oppdatering[`zero_hits/${n}/antall`] = increment(1);
+                    oppdatering[`daily/${dag}/utenTreff/${n}/antall`] = increment(1);
+                    oppdatering[`daily/${dag}/utenTreff/${n}/query`] = rensket;
                     oppdatering[`zero_hits/${n}/query`] = rensket;
                     oppdatering[`zero_hits/${n}/sist`] = serverTimestamp();
                 }
@@ -272,6 +310,10 @@ export const sporFilm = (sti: string, h: FilmHendelse): void => {
     } else if (h.antall > 0) {
         o[`film/${noekkel}/quizForsok`] = incr(1);
         o[`film/${noekkel}/quizPoengSum`] = incr(Math.round((h.riktige / h.antall) * 100));
+    }
+    // Samme tellere per dag, så dashbordet kan regne fra nullpunktet.
+    for (const [bane, verdi] of Object.entries(o)) {
+        if (bane.startsWith('film/')) o[`daily/${dag}/${bane}`] = verdi;
     }
     skriv(o);
 };
