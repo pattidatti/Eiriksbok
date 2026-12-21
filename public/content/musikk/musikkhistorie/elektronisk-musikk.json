@@ -5,7 +5,7 @@
   "year": "1920",
   "category": "Musikk og teknologi",
   "readTime": "10 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/musikkhistorie/elektronisk-musikk-hero.webp",
   "details": [
     "Elektronisk musikk er musikk som er laget eller bearbeidet med elektronisk utstyr",
     "Thereminen fra 1920 og Moog-synthen fra 1964 var viktige oppfinnelser",
@@ -23,7 +23,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/elektronisk-musikk-01.webp",
       "alt": "Ung produsent med hodetelefoner foran en datamaskin med lydprogram",
       "caption": "I dag kan én person med en datamaskin lage en hel låt. Slik var det ikke for hundre år siden."
     },
@@ -128,7 +128,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/elektronisk-musikk-02.webp",
       "alt": "Fire musikere står bak hver sin synth på en scene med neonlys",
       "caption": "Kraftwerk gjorde maskinlyden til sitt varemerke, og påvirket både pop, dansemusikk og hip-hop."
     },
@@ -174,7 +174,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/musikkhistorie/elektronisk-musikk-03.webp",
       "alt": "Festivalpublikum med hendene i været foran en scene med lys og DJ-pult",
       "caption": "Fra en kasse med to antenner i 1920 til festivalscener: elektronisk musikk har reist langt på hundre år."
     },
