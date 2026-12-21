@@ -1,0 +1,205 @@
+{
+    "id": "elektronisk-musikk",
+    "tittel": "Elektronisk musikk: Fra strøm til dansegulv",
+    "kilde": "/musikk/musikkhistorie/elektronisk-musikk",
+    "bilde": "/images/musikkhistorie/elektronisk-musikk-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-21", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "faded",
+            "lyd": "rom",
+            "kapittel": "Én låt",
+            "visual": { "type": "ElektroniskRom", "props": { "modus": "soverom" } },
+            "replikker": [
+                { "si": "Det er 2015. En norsk tenåring sitter foran datamaskinen sin." },
+                { "si": "Han har lært seg å lage musikk ved å se kurs på YouTube." },
+                { "si": "Nå legger han ut en låt på nettet. Den heter «Faded»." },
+                { "si": "Låten blir en viral hit og spres fra person til person på nettet. Den blir den første norske låten som passerer én milliard strømminger på Spotify." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "ELEKTRONISK MUSIKK",
+                    "undertittel": "Fra strøm til dansegulv",
+                    "bilde": "/images/musikkhistorie/elektronisk-musikk-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan kan én person med en datamaskin fylle dansegulv?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Artisten var Alan Walker." },
+                { "si": "Men hvordan kan én person med en datamaskin lage lyd som fyller dansegulv over hele verden? Svaret er en historie på over hundre år." }
+            ]
+        },
+        {
+            "id": "hva",
+            "kapittel": "Hva er det?",
+            "visual": { "type": "ElektroniskBolge", "props": { "modus": "analog" } },
+            "replikker": [
+                { "si": "Elektronisk musikk er musikk som er laget eller bearbeidet med elektronisk utstyr." },
+                { "si": "Bearbeidet betyr at lyden blir endret etterpå. Den kan bli lysere, mørkere, raskere eller lagt i sløyfe." },
+                { "si": "Lyden kan tas opp analogt. Da svinger strømmen i takt med lyden, eller lyden legges på bånd." },
+                { "si": "Eller den kan tas opp digitalt, som tall i en datamaskin." },
+                { "si": "Siden 1990-tallet har det meste blitt digitalt. Men mange bruker fortsatt analogt utstyr, fordi de liker lyden." },
+                { "si": "Elektronisk musikk er altså ikke én sjanger. Det er en måte å lage lyd på." }
+            ]
+        },
+        {
+            "id": "theremin",
+            "lyd": "rom",
+            "kapittel": "Uten å ta på",
+            "visual": { "type": "ElektroniskRom", "props": { "modus": "theremin" } },
+            "replikker": [
+                { "si": "Et av de første elektroniske instrumentene ser ut som en liten kasse med to antenner." },
+                { "si": "Det heter theremin, etter den russiske fysikeren Leon Theremin. Det ble vist fram første gang i 1920." },
+                { "si": "Det rare er at du ikke tar på det. Den ene hånden beveger seg mot en rett antenne. Den styrer hvor lys eller mørk tonen er." },
+                { "si": "Den andre hånden beveger seg ved en antenne formet som en ring. Den styrer hvor sterk lyden er." },
+                { "si": "Det ser nesten ut som du trollbinder lyden ut av lufta." }
+            ]
+        },
+        {
+            "id": "schaeffer",
+            "kapittel": "Alle lyder",
+            "visual": { "type": "ElektroniskRom", "props": { "modus": "bandstudio" } },
+            "replikker": [
+                { "si": "Etter andre verdenskrig fant noen komponister nye verktøy i radiostudioene." },
+                { "si": "Der fantes båndopptakere. Med dem kunne de ta opp lyd, klippe den og endre den." },
+                { "si": "Den franske komponisten Pierre Schaeffer startet et eksperimentstudio ved fransk radio i 1944. Han mente at alle slags lyder kunne bli musikk, ikke bare fioliner og pianoer." },
+                { "si": "I 1948 holdt han en konsert med verket «Cinq études de bruits», som betyr fem studier av støy. Musikken var bygd av lyder som var tatt opp på forhånd.", "uttale": "I 1948 holdt han en konsert med verket Sank etyd de bry, som betyr fem studier av støy. Musikken var bygd av lyder som var tatt opp på forhånd." },
+                { "si": "Han kalte det konkret musikk. Musikken startet med ekte lyder, ikke med noter på et ark." },
+                { "si": "Flere tiår senere klippet hip-hop-produsenter biter av gamle plater og la dem i sløyfe. Det ligner på det Schaeffer prøvde." }
+            ]
+        },
+        {
+            "id": "koln",
+            "lyd": "stille",
+            "visual": { "type": "ElektroniskKart", "props": { "modus": "europa" } },
+            "replikker": [
+                { "si": "Andre gikk motsatt vei. I Köln i Tyskland bygde Herbert Eimert og fysikeren Werner Meyer-Eppler et studio." },
+                { "si": "Der ble lyden laget helt fra bunnen av med elektronikk, ikke tatt opp fra virkeligheten." },
+                { "si": "Komponisten Karlheinz Stockhausen ble med. Nå kunne de styre nøyaktig hvor lys en tone var, hvordan den låt og hvor lenge den varte." },
+                { "si": "Schaeffer begynte med ekte lyder. Köln laget lyden av strøm." },
+                { "si": "I Skandinavia var den danske komponisten Else Marie Pade først ute med konkret musikk. Hennes mest kjente verk er «Symphonie magnétophonique», fra 1957 til 1958." }
+            ]
+        },
+        {
+            "id": "rca",
+            "lyd": "rom",
+            "kapittel": "Synthen",
+            "visual": { "type": "ElektroniskRom", "props": { "modus": "moog" } },
+            "replikker": [
+                { "si": "Ordet synthesizer, ofte bare synth, ble brukt første gang i 1956. Det beskrev en enorm maskin." },
+                { "si": "Den brukte tolv stemmegafler og ble styrt av en papirrull." },
+                { "si": "Amerikaneren Robert Moog bygde sin første theremin i 1949. Som student solgte han 1000 byggesett for theremin fra leiligheten sin." },
+                { "si": "I 1964 laget Moog og komponisten Herbert Deutsch et instrument du spilte fra et keyboard. Strøm styrte både tonen og styrken." },
+                { "si": "Med Moog ble synthen et instrument du kunne kjøpe i en musikkbutikk." },
+                { "si": "I 1970 kom Minimoog, en av de første kompakte synthene. Den preget musikken i lang tid." }
+            ]
+        },
+        {
+            "id": "oscillator",
+            "lyd": "stille",
+            "kapittel": "Slik lager en synth lyd",
+            "visual": { "type": "ElektroniskBolge", "props": { "modus": "oscillator" } },
+            "replikker": [
+                { "si": "Hvordan kan et instrument uten strenger eller luft lage lyd? Alt starter med en oscillator." },
+                { "si": "Oscillatoren lager svingninger i strømmen. Når svingningene sendes ut gjennom en høyttaler, blir de til lydbølger." },
+                { "si": "Svingningene kan ha ulik form. En sinusbølge er rund og myk." },
+                { "si": "En firkantbølge og en sagtannbølge har skarpe kanter. Det gir mange lyse ekstratoner, og lyden blir fyldigere og skarpere." }
+            ]
+        },
+        {
+            "id": "filter",
+            "visual": { "type": "ElektroniskBolge", "props": { "modus": "filter" } },
+            "replikker": [
+                { "si": "Så kommer filteret. Et vanlig filter tar bort de lyseste delene av lyden, så den blir mykere og rundere." },
+                { "si": "Tenk på det som å legge en pute over en høyttaler." },
+                { "si": "Til slutt kommer envelopen. Den bestemmer hvordan lyden endrer seg over tid." },
+                { "si": "Smeller lyden rett på, som en tromme? Eller glir den sakte inn, som en fiolin?" },
+                { "si": "Moog-synthen var den første som brukte en slik styring, med fire knapper." },
+                { "si": "En fet bass og en myk drømmeklang kommer fra de samme byggeklossene. Du former lyden selv." }
+            ]
+        },
+        {
+            "id": "kraftwerk",
+            "kapittel": "Maskinmusikk",
+            "visual": { "type": "ElektroniskKart", "props": { "modus": "kraftwerk" } },
+            "replikker": [
+                { "si": "I 1970 startet Ralf Hütter og Florian Schneider gruppen Kraftwerk i Düsseldorf i Tyskland." },
+                { "si": "Gjennombruddet kom med albumet «Autobahn» i 1974. Senere kom «The Man-Machine» i 1978 og «Computer World» i 1981." },
+                { "si": "I stedet for gitarer brukte de blant annet Moog-synther." },
+                { "si": "Kraftwerk har blitt viktige for all pop og dansemusikk. De har påvirket Depeche Mode og mange hiphopartister." }
+            ]
+        },
+        {
+            "id": "detroit",
+            "kapittel": "Techno",
+            "visual": { "type": "ElektroniskKart", "props": { "modus": "atlanter" } },
+            "replikker": [
+                { "si": "Musikken fra Kraftwerk reiste over Atlanterhavet." },
+                { "si": "I Detroit i USA lyttet unge produsenter til den, og til annen elektronisk musikk fra Europa." },
+                { "si": "Midt på 1980-tallet skapte Juan Atkins, Derrick May og Kevin Saunderson en ny sjanger: techno." }
+            ]
+        },
+        {
+            "id": "takt",
+            "visual": { "type": "ElektroniskTakt" },
+            "replikker": [
+                { "si": "Techno er musikk i firedelt takt. Det betyr fire slag i hver takt." },
+                { "si": "Tempoet er vanligvis mellom 120 og 150 slag i minuttet." },
+                { "si": "Den er stort sett uten sang. Den bygger på en jevn basstromme på hvert eneste slag. Det kalles four-on-the-floor." },
+                { "si": "Techno ble populær over hele verden på 1990-tallet. Sjangre som house og trance deler den samme grunnrytmen." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "Norge på kartet",
+            "visual": { "type": "ElektroniskKart", "props": { "modus": "norge" } },
+            "replikker": [
+                { "si": "EDM står for electronic dance music, altså elektronisk dansemusikk. Her har norske artister fått en stor plass." },
+                { "si": "Kyrre Gørvell-Dahll fra Fana i Bergen er bedre kjent som Kygo. Han ble en EDM-stjerne, særlig med stilen tropisk house." },
+                { "si": "Musikken hans spredte seg gjennom Spotify, SoundCloud og YouTube." },
+                { "si": "I 2015 vant han Spellemannprisen for årets låt med «Stole the Show». Året etter spilte han på avslutningen av OL i Rio." },
+                { "si": "I 2022 spilte han for 31 000 mennesker på Ullevaal Stadion." }
+            ]
+        },
+        {
+            "id": "i-dag",
+            "kapittel": "Overalt",
+            "visual": { "type": "ElektroniskBolge", "props": { "modus": "program" } },
+            "replikker": [
+                { "si": "Pierre Schaeffer trengte et radiostudio. Moog-synthen var stor og kostet mye." },
+                { "si": "Mot slutten av 1990-tallet kom synther som bare finnes som program på en datamaskin." },
+                { "si": "I dag kan en tenåring laste ned et program og lære seg resten på YouTube." },
+                { "si": "Hører du en poplåt på radioen, er det ganske sannsynlig at bassen, trommene og noen av lydflatene, lydene som ligger i bakgrunnen, er laget i en datamaskin." },
+                { "si": "Men maskinen gjør ikke alt. Noen må fortsatt velge bølgen, skru på filteret og bestemme hvordan låten skal bygges opp." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Hva betyr det?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Fra en kasse med to antenner", "fraBeat": 0 },
+                        { "tekst": "til festivalscener.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Ikke én sjanger,", "fraBeat": 1 },
+                        { "tekst": "men en måte å lage lyd på.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Strøm blir til lyd.", "fraBeat": 2 },
+                        { "tekst": "Men den som former lyden, er fortsatt et menneske.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "På hundre år har elektronisk musikk reist fra en liten kasse med to antenner til festivalscener." },
+                { "si": "Den er ikke én sjanger. Den er en måte å lage lyd på, fra konsertsalen til klubben." },
+                { "si": "Elektronisk musikk handler om å forme strøm til lyd. Og den som former lyden, er fortsatt et menneske." }
+            ]
+        }
+    ]
+}
