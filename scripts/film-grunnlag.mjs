@@ -31,7 +31,7 @@ const artikkel = JSON.parse(fs.readFileSync(path.join(ROT, 'public/content', `${
 // Styreverdier, ikke tekst eleven ser. Faktasjekkeren meldte `tone: "rod"` som en merkelapp.
 // `name` er ikke med: i komponent-props er det ofte fagordet selv (ShotTypeExplorer: «Totalbilde»),
 // og uten det trodde faktasjekkeren at artikkelens fagord var nye.
-const STYRE_PROPS = ['fraBeat', 'src', 'image', 'bilde', 'icon', 'ikon', 'type', 'id', 'link', 'url', 'color', 'modus', 'farge', 'restFarge', 'tone', 'figur', 'omtrent', 'visTall', 'uthevet', 'lyd', 'side', 'variant'];
+const STYRE_PROPS = ['fraBeat', 'src', 'image', 'bilde', 'icon', 'ikon', 'type', 'id', 'link', 'url', 'color', 'modus', 'farge', 'restFarge', 'tone', 'figur', 'omtrent', 'visTall', 'uthevet', 'lyd', 'side', 'variant', 'fyllFra'];
 const FARGE = /^(#[0-9a-f]{3,8}|rgba?\(.*\)|hsla?\(.*\))$/i;
 
 /** Tekst ut av en innholdsblokk, også fra komponent-props (faktabokser, tidslinjer). */
@@ -218,15 +218,26 @@ manus.scener.forEach((s, i) => {
     linjer.push('');
 });
 // Filmens egne visualer har ofte overskrifter, kort og merkelapper i koden (eller i en data.ts).
-// Faktasjekken skal se dem også. Mappa heter som filmens id.
-const egenMappe = path.join(ROT, 'src/features/film/visuals', manus.id);
-if (fs.existsSync(egenMappe)) {
-    const brukte = new Set(manus.scener.map((s) => s.visual.type));
+// Faktasjekken skal se dem også. Mappa heter ofte som filmens id, men ikke alltid
+// (`opplysningstiden/` for filmen `opplysningstiden-i-litteraturen`): da falt hele delen bort, og
+// faktasjekkeren måtte lese koden selv. Finn derfor mappene ut fra visualene manuset bruker.
+const VISUALS = path.join(ROT, 'src/features/film/visuals');
+const brukte = new Set(manus.scener.map((s) => s.visual.type));
+const egneMapper = new Set();
+if (fs.existsSync(path.join(VISUALS, manus.id))) egneMapper.add(manus.id);
+for (const d of fs.readdirSync(VISUALS, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    if ([...brukte].some((v) => fs.existsSync(path.join(VISUALS, d.name, `${v}.tsx`)))) egneMapper.add(d.name);
+}
+if (egneMapper.size) {
     const deler = [];
-    for (const f of fs.readdirSync(egenMappe).filter((f) => /\.tsx?$/.test(f)).sort()) {
-        const navn = f.replace(/\.tsx?$/, '');
-        const t = tekstIKode(path.join(egenMappe, f));
-        if (t.length) deler.push(`- ${f}${brukte.has(navn) ? '' : ' (hjelpefil)'}: ${t.join(' | ')}`);
+    for (const mappe of [...egneMapper].sort()) {
+        for (const f of fs.readdirSync(path.join(VISUALS, mappe)).filter((f) => /\.tsx?$/.test(f)).sort()) {
+            const navn = f.replace(/\.tsx?$/, '');
+            const t = tekstIKode(path.join(VISUALS, mappe, f));
+            const vis = egneMapper.size > 1 ? `${mappe}/${f}` : f;
+            if (t.length) deler.push(`- ${vis}${brukte.has(navn) ? '' : ' (hjelpefil)'}: ${t.join(' | ')}`);
+        }
     }
     if (deler.length)
         linjer.push(

@@ -262,34 +262,62 @@ function finnOverlapp() {
     // ble kuttet av pila). Linja prøves med punkter langs hele lengden.
     // Dempede bakgrunnsnavn (et stort «KINA» under rutene på kartet) skal rutene gå over.
     const svgTekst = bokser.filter(({ node }) => node.parentElement?.closest('text') && synlighet(node.parentElement) >= 0.7);
-    for (const pil of rot.querySelectorAll('svg [marker-end]')) {
-        if (!(pil instanceof SVGGeometryElement) || getComputedStyle(pil).stroke === 'none' || synlighet(pil) < 0.5) continue;
-        const ctm = pil.getScreenCTM();
+    /** Tekst med hvit kontur rundt bokstavene (`paint-order: stroke`) tåler en strek under seg. */
+    const harKontur = (node) => {
+        const t = node.parentElement?.closest('text');
+        if (!t) return false;
+        const cs = getComputedStyle(t);
+        return cs.stroke !== 'none' && parseFloat(cs.strokeWidth) >= 2 && cs.paintOrder.startsWith('stroke');
+    };
+    /**
+     * Tekstene en strek går synlig gjennom. Ingenting fylt mellom streken og teksten: en pil som
+     * ender under kortet teksten står på, er dekket av kortet. `minTreff` er hvor mange punkter
+     * langs streken som må treffe teksten.
+     */
+    const gjennom = (el, { minTreff = 1, konturHjelper = false } = {}) => {
+        const ctm = el.getScreenCTM();
         let lengde = 0;
         try {
-            lengde = pil.getTotalLength();
+            lengde = el.getTotalLength();
         } catch {
-            continue;
+            return [];
         }
-        if (!ctm || !(lengde > 0)) continue;
-        const truffet = new Set();
+        if (!ctm || !(lengde > 0)) return [];
+        const treff = new Map();
         for (let l = 0; l <= lengde; l += Math.max(2, lengde / 120)) {
-            const pt = pil.getPointAtLength(l).matrixTransform(ctm);
+            const pt = el.getPointAtLength(l).matrixTransform(ctm);
             for (const { tekst, node, b } of svgTekst) {
-                if (truffet.has(tekst) || pil.contains(node)) continue;
+                if (el.contains(node) || (konturHjelper && harKontur(node))) continue;
                 const inn = b.height * 0.2;
                 if (!(pt.x > b.left + 2 && pt.x < b.right - 2 && pt.y > b.top + inn && pt.y < b.bottom - inn)) continue;
-                // Pila må synes der: ingenting fylt mellom pila og teksten. En pil som ender under
-                // kortet teksten står på, er dekket av kortet.
                 const stabel = document.elementsFromPoint(pt.x, pt.y);
-                const iPil = stabel.indexOf(pil);
+                const iPil = stabel.indexOf(el);
                 const iTekst = stabel.findIndex((e) => e.contains(node));
                 if (iPil < 0 || iTekst < 0) continue;
                 if (iPil < iTekst || stabel.slice(iTekst + 1, iPil).every((e) => !(e instanceof SVGGeometryElement) || getComputedStyle(e).fill === 'none'))
-                    truffet.add(tekst);
+                    treff.set(tekst, (treff.get(tekst) ?? 0) + 1);
             }
         }
-        for (const t of truffet) funn.push(`en pil går gjennom «${t.slice(0, 50)}»`);
+        return [...treff].filter(([, n]) => n >= minTreff).map(([t]) => t);
+    };
+    for (const pil of rot.querySelectorAll('svg [marker-end]')) {
+        if (!(pil instanceof SVGGeometryElement) || getComputedStyle(pil).stroke === 'none' || synlighet(pil) < 0.5) continue;
+        for (const t of gjennom(pil)) funn.push(`en pil går gjennom «${t.slice(0, 50)}»`);
+    }
+    // En vanlig strek uten pil (en stiplet grenselinje, en forsyningsstrek, en kurve) som krysser
+    // en merkelapp uten kontur. Vurdereren fant fire slike i Den store nordiske krig. Lange,
+    // rette akser og rutenett (`line` langs x eller y) er med vilje, og tynne eller svake streker
+    // (gradnett) leses ikke som brudd i teksten.
+    for (const el of rot.querySelectorAll('svg line, svg path, svg polyline')) {
+        if (!(el instanceof SVGGeometryElement) || el.hasAttribute('marker-end') || el.closest('text, marker, clipPath, mask, defs')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.stroke === 'none' || !/^(none|rgba\(.*,\s*0\))$/.test(cs.fill)) continue;
+        const ctm = el.getScreenCTM();
+        const skala = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+        if (parseFloat(cs.strokeWidth) * skala < 1.5 || parseFloat(cs.strokeOpacity) * synlighet(el) < 0.5) continue;
+        const rr = el.getBoundingClientRect();
+        if (el.tagName.toLowerCase() === 'line' && (rr.width < 2 || rr.height < 2) && (rr.width > R.width * 0.4 || rr.height > R.height * 0.4)) continue;
+        for (const t of gjennom(el, { minTreff: 2, konturHjelper: true })) funn.push(`en strek (${el.tagName.toLowerCase()}) går gjennom «${t.slice(0, 50)}» - stopp streken før merkelappen, eller gi teksten hvit kontur (paint-order: stroke)`);
     }
     // To SVG-kort som ligger oppå hverandre («Revidert nasjonalbudsjett» over «Vedtatt» i en
     // tidslinje). Et kort er en fylt `rect` med en tekst etter seg i samme gruppe som står inni den.
@@ -309,7 +337,10 @@ function finnOverlapp() {
             tekstFlate += tb.width * tb.height;
         }
         // Et bånd eller felt med en liten etikett («Hungersnød» over en periode) er ikke et kort.
-        if (tekst && rr.width * rr.height <= tekstFlate * 12) svgKort.push({ r, rr, tekst });
+        // Et kort som er rotert (en lapp hengt skjevt opp i en bunke), får gå litt inn i naboen.
+        const m = r.getScreenCTM();
+        const rotert = !!m && Math.abs(m.b) > 0.01 * Math.abs(m.a);
+        if (tekst && rr.width * rr.height <= tekstFlate * 12) svgKort.push({ r, rr, tekst, rotert });
     }
     // Et SVG-kort som stikker ut over kanten av bildet (slagordkortet sentrert nær høyre kant).
     // Teksten inni kan være helt synlig, så tekstsjekken over ser det ikke.
@@ -340,10 +371,26 @@ function finnOverlapp() {
                 if (inni(a.rr, c.rr) || inni(c.rr, a.rr)) continue;
                 const w = Math.min(a.rr.right, c.rr.right) - Math.max(a.rr.left, c.rr.left);
                 const h = Math.min(a.rr.bottom, c.rr.bottom) - Math.max(a.rr.top, c.rr.top);
-                // SVG-kort som så vidt går inn i hverandre (lapper hengt opp i en bunke) er med vilje.
-                // En HTML-brikke som bare så vidt dekker en overskrift, er det ikke.
+                // SVG-kort som så vidt går inn i hverandre (lapper hengt skjevt opp i en bunke) er med
+                // vilje. Rette kort er det ikke: to tidslinjekort som gikk 5 % inn i hverandre
+                // (Landssvikoppgjøret) slapp gjennom med grensen 10 %. En HTML-brikke som bare så
+                // vidt dekker en overskrift, er heller ikke med vilje.
+                const grense = andel && !a.rotert && !c.rotert ? 0.01 : andel;
                 const minste = Math.min(a.rr.width * a.rr.height, c.rr.width * c.rr.height);
-                if (w > 4 && h > 4 && (w * h) / minste > andel) funn.push(`kortet «${a.tekst}» ligger oppå kortet «${c.tekst}»`);
+                if (w > 4 && h > 4 && (w * h) / minste > grense) {
+                    funn.push(`kortet «${a.tekst}» ligger oppå kortet «${c.tekst}»`);
+                    continue;
+                }
+                // To rette SVG-kort kant i kant (under 4 px luft, langs mer enn halve kortet) leses
+                // som ett kort. Vurdereren fant det på arket, porten gjorde ikke.
+                // Like store ruter side om side er en tabell eller matrise, og de skal stå tett.
+                const likeRuter = Math.abs(a.rr.width - c.rr.width) < 1.5 && Math.abs(a.rr.height - c.rr.height) < 1.5;
+                if (liste === svgKort && !a.rotert && !c.rotert && !likeRuter) {
+                    const kortest = (x, y) => Math.min(x, y) * 0.5;
+                    const kantX = w > -4 && w <= 4 && h > kortest(a.rr.height, c.rr.height);
+                    const kantY = h > -4 && h <= 4 && w > kortest(a.rr.width, c.rr.width);
+                    if (kantX || kantY) funn.push(`kortet «${a.tekst}» står kant i kant med kortet «${c.tekst}» (under 4 px luft)`);
+                }
             }
         }
     }
@@ -363,6 +410,9 @@ page.on('console', (m) => {
     const t = m.text();
     // Firebase/nett i sandkassen er ikke filmens feil.
     if (/firebase|ERR_CERT|net::|Failed to load resource|WebSocket/i.test(t)) return;
+    // Kommer fra nettleseren eller dev-serveren, ikke filmen: samme scener var rene ved neste
+    // kjøring (Krigen i Stillehavet).
+    if (/Permissions policy violation: unload/i.test(t)) return;
     feil.push(`konsoll: ${t.slice(0, 200)}`);
 });
 
