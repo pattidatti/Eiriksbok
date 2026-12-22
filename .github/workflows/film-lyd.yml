@@ -57,7 +57,9 @@ jobs:
             src/features/film/manus
             scripts/film-lyd
             cloudflare/lyd-worker
-          fetch-depth: 1
+          # Hele historikken: de nyeste manusene får lyd først. Filinnholdet hentes bare for
+          # mappene over, så dette koster lite.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v5
         if: env.STOPP != '1'

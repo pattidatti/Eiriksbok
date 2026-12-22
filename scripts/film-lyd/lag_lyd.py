@@ -15,7 +15,7 @@ For hvert manus i `src/features/film/manus/<fag>/<emne>/<id>.json`:
 4. Kontrollerer hver replikk mot manuset. Mangler det mye, forkastes opptaket og filmen
    beholder lyden den har. Etter to forkastede forsøk prøves den ikke igjen før manuset endres.
 
-Filmer uten lyd tas før filmer med lyd fra en eldre stemme. Når døgnkvoten er brukt opp,
+Filmer uten lyd tas før filmer med lyd fra en eldre stemme, og de nyeste filmene først. Når døgnkvoten er brukt opp,
 stopper jobben uten feil og fortsetter neste døgn.
 
 Bøtta (alt lastes opp med wrangler):
@@ -159,6 +159,25 @@ def finn_manus(manusmappe: Path) -> list[tuple[str, dict]]:
     for fil in sorted(manusmappe.rglob('*.json')):
         nokkel = fil.relative_to(manusmappe).with_suffix('').as_posix()
         ut.append((nokkel, json.loads(fil.read_text(encoding='utf-8'))))
+    return ut
+
+
+def lagt_til(manusmappe: Path) -> dict[str, int]:
+    """Nøkkel -> når manuset kom inn i git. Tomt uten historikk; da blir rekkefølgen alfabetisk."""
+    try:
+        logg = subprocess.run(
+            ['git', 'log', '--no-renames', '--diff-filter=A', '--relative', '--name-only', '--format=@%ct', '--', '.'],
+            cwd=manusmappe, capture_output=True, text=True, check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    ut: dict[str, int] = {}
+    tid = 0
+    for linje in logg.splitlines():
+        if linje.startswith('@'):
+            tid = int(linje[1:])
+        elif linje.endswith('.json'):
+            ut.setdefault(linje.removesuffix('.json'), tid)
     return ut
 
 
@@ -558,8 +577,13 @@ def main() -> None:
             and antall_forkast(n, avtrykk) < MAKS_FORKAST
         ):
             mangler.append((n, m))
-    # Filmer uten lyd først, så de som bare har lyd fra en eldre stemme.
-    mangler.sort(key=lambda x: (x[0] in oversikt['filmer'], antall_forkast(x[0], fingeravtrykk(replikker(x[1])))))
+    # Filmer uten lyd først, så de som bare har lyd fra en eldre stemme. Nye filmer før gamle.
+    tid = lagt_til(MANUS)
+    mangler.sort(key=lambda x: (
+        x[0] in oversikt['filmer'],
+        antall_forkast(x[0], fingeravtrykk(replikker(x[1]))),
+        -tid.get(x[0], 0),
+    ))
 
     if a.bare_telle:
         for n, _ in mangler:
