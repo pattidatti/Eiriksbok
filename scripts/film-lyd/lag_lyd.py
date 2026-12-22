@@ -6,23 +6,23 @@ viser lyden til filmspilleren (`src/features/film/useFilmNarrator.ts`).
 
 For hvert manus i `src/features/film/manus/<fag>/<emne>/<id>.json`:
 
-1. Regner ut et fingeravtrykk av alt som påvirker lyden (stemme, tempo, pauser, replikkene).
-   Står samme fingeravtrykk i `filmer.json` i bøtta, hoppes filmen over.
-2. Leser hver replikk med Google Chirp 3 HD (Algieba), én forespørsel per replikk.
-3. Kontrollerer hver replikk med Nasjonalbibliotekets norske Whisper. Avviker det Whisper hører
-   fra manuset, lages replikken på nytt én gang. Avviker den fortsatt, beholdes det beste
-   forsøket og replikken listes under `avvik`, så et menneske kan lytte.
-4. Setter replikkene sammen til ÉN mp3 per film, med pausene filmen skal ha, og en json med
-   start og slutt for hver replikk. Filmspilleren følger tidene i json-en.
+1. Regner ut et fingeravtrykk av alt som påvirker lyden (modell, stemme, regi, pauser,
+   replikkene). Står samme fingeravtrykk i `filmer.json` i bøtta, hoppes filmen over.
+2. Leser HELE filmen i ett kall til Gemini TTS. Gratisnivået gir 10 kall i døgnet, så ett kall
+   per film er grensen for hvor mange filmer som får lyd per døgn.
+3. Finner start og slutt for hver replikk med Nasjonalbibliotekets norske Whisper. Opptaket
+   klippes ikke; bare ved sceneskift skyves det inn stillhet så pausen blir minst ett sekund.
+4. Kontrollerer hver replikk mot manuset. Mangler det mye, forkastes opptaket og filmen
+   beholder lyden den har. Etter to forkastede forsøk prøves den ikke igjen før manuset endres.
+
+Filmer uten lyd tas før filmer med lyd fra en eldre stemme. Når døgnkvoten er brukt opp,
+stopper jobben uten feil og fortsetter neste døgn.
 
 Bøtta (alt lastes opp med wrangler):
     film/<fag>/<emne>/<id>-<avtrykk>.mp3   lyden, fingeravtrykk i navnet (kan caches for alltid)
     film/<fag>/<emne>/<id>.json            tidene, og hvilken mp3 som gjelder
     filmer.json                            oversikt med fingeravtrykk for alle filmer
-    kvote.json                             privat: tegn sendt til Google per måned
-
-Sikring mot regning: jobben stopper før `kvote.json` passerer MAKS_TEGN_PER_MND (gratiskvoten
-for Chirp 3 HD er 1 million tegn i måneden).
+    forkastet.json                         filmer der kontrollen har stoppet opptaket
 
 Bruk:
     python scripts/film-lyd/lag_lyd.py                       # lag det som mangler
@@ -30,8 +30,7 @@ Bruk:
     python scripts/film-lyd/lag_lyd.py --film historie/industriell-revolusjon/titanic --tving
     python scripts/film-lyd/lag_lyd.py --mappe /tmp/lyd      # lokal test: mappe i stedet for R2
 
-Miljø: GOOGLE_TTS_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. GOOGLE_TTS_REFERER bare for
-lokal testing med en nettleser-låst nøkkel.
+Miljø: GEMINI_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 """
 
 from __future__ import annotations
@@ -39,6 +38,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import difflib
 import hashlib
 import io
 import json
@@ -58,19 +58,28 @@ MANUS = REPO / 'src' / 'features' / 'film' / 'manus'
 BOTTE = 'eiriksbok-lyd'
 
 # Alt som påvirker lyden står her. Endres noe, får alle filmer nytt fingeravtrykk og lages på nytt.
-STEMME = 'nb-NO-Chirp3-HD-Algieba'
-TEMPO = 0.95  # 1.1 var for raskt for 14-åringer (eieren 2026-10-09)
-PAUSE_REPLIKK = 0.8
+MODELL = 'gemini-3.8-flash-lite-tts'
+STEMME = 'Algieba'
+# Gemini leser teksten ordrett. Regien må ligge i eget felt, ellers leses den høyt.
+REGI = (
+    'warm, engaged Norwegian documentary narrator for teenagers, calm pace, clear pronunciation, '
+    'suspense when something happens'
+)
+PAUSE_REPLIKK = 0.8  # brukes ikke i opptaket, men skiller replikk fra scene i `replikker()`
 PAUSE_SCENE = 1.4
-FORMATVERSJON = 1
+MIN_SCENEPAUSE = 1.0
+FORMATVERSJON = 2
 
 RATE = 24000
-MP3_BITRATE = '40k'
-MAKS_TEGN_PER_MND = 800_000
-AVVIK_GRENSE = 0.12  # andel tegn Whisper hører annerledes enn manuset (CER)
+MP3_BITRATE = '64k'
+AVVIK_GRENSE = 0.12  # andel tegn Whisper hører annerledes enn manuset (CER): meldes
+# Forkast opptaket når en replikk i praksis mangler, eller mange replikker avviker.
+FORKAST_REPLIKK = 0.5
+FORKAST_ANDEL = 0.1
+MAKS_FORKAST = 2
 WHISPER = 'NbAiLab/nb-whisper-medium'
 
-TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize'
+TTS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 
 
 # ---------- lager ----------
@@ -171,83 +180,103 @@ def replikker(manus: dict) -> list[dict]:
 def fingeravtrykk(rs: list[dict]) -> str:
     grunnlag = {
         'versjon': FORMATVERSJON,
+        'modell': MODELL,
         'stemme': STEMME,
-        'tempo': TEMPO,
+        'regi': REGI,
         'bitrate': MP3_BITRATE,
         'replikker': [[r['tekst'], r['pause']] for r in rs],
     }
     return hashlib.sha256(json.dumps(grunnlag, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-# ---------- kvote ----------
-
-
-class Kvote:
-    def __init__(self):
-        self.data: dict = {}
-
-    @staticmethod
-    def mnd() -> str:
-        return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m')
-
-    def brukt(self) -> int:
-        return self.data.get(self.mnd(), 0)
-
-    def bruk(self, tegn: int) -> None:
-        self.data[self.mnd()] = self.brukt() + tegn
-
-
-KVOTE = Kvote()
+def filmtekst(rs: list[dict]) -> str:
+    """Hele filmen som én tekst, med blank linje mellom scenene."""
+    ut = ''
+    for r in rs:
+        ut += r['tekst'] + ('\n\n' if r['pause'] == PAUSE_SCENE else ' ')
+    return ut.strip()
 
 
 # ---------- stemme ----------
 
 
+class KvoteBrukt(Exception):
+    """Døgnkvoten på gratisnivået er brukt opp."""
+
+
+class Forkastet(Exception):
+    """Opptaket holder ikke mål."""
+
+
+def finn_lyd(svar) -> str | None:
+    """Base64-lyden ligger et stykke ned i svaret."""
+    if isinstance(svar, dict):
+        data = svar.get('data')
+        if isinstance(data, str) and len(data) > 1000:
+            return data
+        svar = list(svar.values())
+    if isinstance(svar, list):
+        for x in svar:
+            funnet = finn_lyd(x)
+            if funnet:
+                return funnet
+    return None
+
+
 def tts(tekst: str) -> bytes:
     """Rå 16-bit PCM, mono, 24 kHz."""
-    nokkel = os.environ.get('GOOGLE_TTS_KEY', '').strip()
+    nokkel = os.environ.get('GEMINI_API_KEY', '').strip()
     if not nokkel:
-        sys.exit('GOOGLE_TTS_KEY mangler.')
+        sys.exit('GEMINI_API_KEY mangler.')
     kropp = json.dumps(
         {
-            'input': {'text': tekst},
-            'voice': {'languageCode': 'nb-NO', 'name': STEMME},
-            'audioConfig': {
-                'audioEncoding': 'LINEAR16',
-                'sampleRateHertz': RATE,
-                'speakingRate': TEMPO,
-            },
+            'model': MODELL,
+            'input': [
+                {
+                    'type': 'user_input',
+                    'content': [
+                        {
+                            'type': 'text',
+                            'text': tekst,
+                            'annotations': [{'type': 'speech_metadata', 'style': REGI}],
+                        }
+                    ],
+                }
+            ],
+            'response_format': {'type': 'audio'},
+            'generation_config': {'speech_config': [{'voice': STEMME}]},
         }
     ).encode()
     hoder = {'Content-Type': 'application/json', 'x-goog-api-key': nokkel}
-    if os.environ.get('GOOGLE_TTS_REFERER'):
-        hoder['Referer'] = os.environ['GOOGLE_TTS_REFERER']
     for forsok in range(4):
         try:
             req = urllib.request.Request(TTS_URL, data=kropp, headers=hoder)
-            with urllib.request.urlopen(req, timeout=60) as svar:
+            with urllib.request.urlopen(req, timeout=600) as svar:
                 data = json.loads(svar.read())
             break
         except urllib.error.HTTPError as e:
-            melding = e.read().decode(errors='replace')[:400]
+            melding = e.read().decode(errors='replace')[:600]
+            if e.code == 429 and 'per day' in melding:
+                raise KvoteBrukt(melding) from None
             if e.code in (429, 500, 503) and forsok < 3:
-                time.sleep(5 * (forsok + 1))
+                time.sleep(30 * (forsok + 1))
                 continue
-            sys.exit(f'Google TTS svarte {e.code}: {melding}')
-        except urllib.error.URLError:
+            sys.exit(f'Gemini TTS svarte {e.code}: {melding}')
+        except (urllib.error.URLError, TimeoutError):
             if forsok < 3:
-                time.sleep(5 * (forsok + 1))
+                time.sleep(10 * (forsok + 1))
                 continue
             raise
-    KVOTE.bruk(len(tekst))
-    wav = base64.b64decode(data['audioContent'])
-    with wave.open(io.BytesIO(wav)) as w:
+    lyd = finn_lyd(data)
+    if not lyd:
+        raise Forkastet(f'Gemini svarte uten lyd: {json.dumps(data)[:300]}')
+    with wave.open(io.BytesIO(base64.b64decode(lyd))) as w:
         assert w.getframerate() == RATE and w.getnchannels() == 1 and w.getsampwidth() == 2
         return w.readframes(w.getnframes())
 
 
 def trim(pcm: bytes) -> bytes:
-    """Kutter stillhet før og etter talen, med litt luft igjen, så tidene blir presise."""
+    """Kutter stillhet før og etter talen, med litt luft igjen, før Whisper får hver replikk."""
     import numpy as np
 
     a = np.frombuffer(pcm, dtype=np.int16)
@@ -284,17 +313,32 @@ def normaliser(tekst: str) -> str:
     return re.sub(r'\s+', ' ', t).strip()
 
 
-def hor(pcm: bytes) -> str:
+def til_16k(pcm: bytes):
     import numpy as np
 
     a = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
-    # 24 kHz -> 16 kHz for Whisper.
     x = np.linspace(0, len(a) - 1, int(len(a) * 16000 / RATE))
-    a16 = np.interp(x, np.arange(len(a)), a).astype(np.float32)
+    return np.interp(x, np.arange(len(a)), a).astype(np.float32)
+
+
+def hor(pcm: bytes) -> str:
     segs, _ = whisper().transcribe(
-        a16, language='no', beam_size=5, condition_on_previous_text=False
+        til_16k(pcm), language='no', beam_size=5, condition_on_previous_text=False
     )
     return ' '.join(s.text.strip() for s in segs)
+
+
+def hor_ord(pcm: bytes) -> list[tuple[str, float, float]]:
+    """(ord, start, slutt) for hele opptaket."""
+    segs, _ = whisper().transcribe(
+        til_16k(pcm),
+        language='no',
+        beam_size=5,
+        condition_on_previous_text=False,
+        word_timestamps=True,
+        vad_filter=True,
+    )
+    return [(o.word, o.start, o.end) for s in segs for o in s.words]
 
 
 def avvik(fasit: str, hort: str) -> float:
@@ -306,6 +350,92 @@ def avvik(fasit: str, hort: str) -> float:
     return float(jiwer.cer(f, h))
 
 
+# ---------- tider ----------
+
+VINDU = RATE // 100  # 10 ms
+STILLE_RMS = 250
+
+
+def pauser(rms, fra: int, til: int) -> list[tuple[int, int]]:
+    """(lengde, midtpunkt) i 10 ms-vinduer for stille partier mellom `fra` og `til`."""
+    ut = []
+    start = None
+    for p in range(max(0, fra), min(til, len(rms)) + 1):
+        stille = p < min(til, len(rms)) and rms[p] < STILLE_RMS
+        if stille and start is None:
+            start = p
+        if not stille and start is not None:
+            ut.append((p - start, (start + p) // 2))
+            start = None
+    return ut
+
+
+def finn_grenser(a, rs: list[dict], ordliste: list[tuple[str, float, float]]) -> list[int]:
+    """Sample-grensene mellom replikkene: len(rs) + 1 tall, fra 0 til len(a)."""
+    import numpy as np
+
+    hort_ord, hort_i = [], []
+    for i, (o, _, _) in enumerate(ordliste):
+        for t in normaliser(o).split():
+            hort_ord.append(t)
+            hort_i.append(i)
+    fasit_ord, fasit_replikk = [], []
+    for i, r in enumerate(rs):
+        for t in normaliser(r['tekst']).split():
+            fasit_ord.append(t)
+            fasit_replikk.append(i)
+    treff: list[list[int]] = [[] for _ in rs]
+    like = difflib.SequenceMatcher(None, fasit_ord, hort_ord, autojunk=False).get_matching_blocks()
+    for b in like:
+        for k in range(b.size):
+            treff[fasit_replikk[b.a + k]].append(hort_i[b.b + k])
+    uten = [i for i, t in enumerate(treff) if not t]
+    if uten:
+        raise Forkastet(f'fant ikke replikk {uten[:5]} i opptaket')
+
+    rms = np.array(
+        [np.sqrt(np.mean(a[i : i + VINDU].astype(float) ** 2)) for i in range(0, len(a) - VINDU, VINDU)]
+    )
+    grenser = [0]
+    for i in range(len(rs) - 1):
+        # Midt i den lengste stillheten mellom siste ord i denne og første ord i neste.
+        fra = int(ordliste[max(treff[i])][1] * 100)
+        til = int(ordliste[min(treff[i + 1])][1] * 100) + 30
+        funnet = pauser(rms, fra, til)
+        midt = max(funnet)[1] if funnet else til - 32
+        grenser.append(max(midt * VINDU, grenser[-1] + VINDU))
+    grenser.append(len(a))
+    return grenser
+
+
+def kontroller(a, rs: list[dict], grenser: list[int]) -> list[tuple[float, str]]:
+    """(avvik, hørt) per replikk. Flytter grenser som er satt på feil pause."""
+    import numpy as np
+
+    rms = np.array(
+        [np.sqrt(np.mean(a[i : i + VINDU].astype(float) ** 2)) for i in range(0, len(a) - VINDU, VINDU)]
+    )
+
+    def lytt(i: int, fra: int, til: int) -> tuple[float, str]:
+        hort = hor(trim(a[fra:til].tobytes()))
+        return avvik(rs[i]['tekst'], hort), hort
+
+    res = [lytt(i, grenser[i], grenser[i + 1]) for i in range(len(rs))]
+    for i in range(len(rs) - 1):
+        naa = res[i][0] + res[i + 1][0]
+        if max(res[i][0], res[i + 1][0]) <= AVVIK_GRENSE:
+            continue
+        funnet = pauser(rms, grenser[i] // VINDU + 50, grenser[i + 2] // VINDU - 50)
+        kandidater = sorted((p for p in funnet if p[0] >= 12), reverse=True)[:8]
+        for _, midt in kandidater:
+            g = midt * VINDU
+            forste, andre = lytt(i, grenser[i], g), lytt(i + 1, g, grenser[i + 2])
+            if forste[0] + andre[0] < naa:
+                naa = forste[0] + andre[0]
+                grenser[i + 1], res[i], res[i + 1] = g, forste, andre
+    return res
+
+
 # ---------- film ----------
 
 
@@ -313,46 +443,59 @@ def lag_film(nokkel: str, manus: dict, sjekk: bool) -> tuple[dict, bytes]:
     import numpy as np
 
     rs = replikker(manus)
-    biter: list[bytes] = []
-    tider = []
-    funn = []
-    t = 0.0
-    for i, r in enumerate(rs):
-        pcm = trim(tts(r['tekst']))
-        if sjekk:
-            hort = hor(pcm)
-            feil = avvik(r['tekst'], hort)
-            if feil > AVVIK_GRENSE:
-                pcm2 = trim(tts(r['tekst']))
-                hort2 = hor(pcm2)
-                feil2 = avvik(r['tekst'], hort2)
-                if feil2 < feil:
-                    pcm, hort, feil = pcm2, hort2, feil2
-            if feil > AVVIK_GRENSE:
-                funn.append({'indeks': i, 'tekst': r['tekst'], 'hort': hort, 'avvik': round(feil, 3)})
-        lengde = len(pcm) / 2 / RATE
-        tider.append({'tekst': r['tekst'], 'start': round(t, 3), 'slutt': round(t + lengde, 3)})
-        biter.append(pcm)
-        stille = int(r['pause'] * RATE)
-        biter.append(np.zeros(stille, dtype=np.int16).tobytes())
-        t += lengde + stille / RATE
-        merk = f'  AVVIK {funn[-1]["avvik"]}' if funn and funn[-1]['indeks'] == i else ''
-        print(f'  {i + 1}/{len(rs)}{merk}', flush=True)
+    a = np.frombuffer(tts(filmtekst(rs)), dtype=np.int16)
+    grenser = finn_grenser(a, rs, hor_ord(a.tobytes()))
 
-    avtrykk = fingeravtrykk(rs)
+    funn = []
+    if sjekk:
+        for i, (feil, hort) in enumerate(kontroller(a, rs, grenser)):
+            if feil > AVVIK_GRENSE:
+                funn.append({'indeks': i, 'tekst': rs[i]['tekst'], 'hort': hort, 'avvik': round(feil, 3)})
+                print(f'  AVVIK {feil:.3f} replikk {i + 1}', flush=True)
+        verst = max((f['avvik'] for f in funn), default=0)
+        if verst > FORKAST_REPLIKK or len(funn) > FORKAST_ANDEL * len(rs):
+            raise Forkastet(f'{len(funn)} av {len(rs)} replikker avviker, verste {verst}')
+
+    # Første og siste hørbare sample i hver replikk, i opptaket slik det er.
+    spenn = []
+    for i in range(len(rs)):
+        over = np.nonzero(np.abs(a[grenser[i] : grenser[i + 1]].astype(int)) > 400)[0]
+        if len(over) == 0:
+            raise Forkastet(f'replikk {i + 1} er stille')
+        spenn.append((grenser[i] + int(over[0]), grenser[i] + int(over[-1])))
+
+    # Skyv inn stillhet ved sceneskift. Selve talen røres ikke.
+    biter, tider = [], []
+    kopiert = lagt_til = 0
+    for i, r in enumerate(rs):
+        if i and rs[i - 1]['pause'] == PAUSE_SCENE:
+            ekstra = max(0, int(MIN_SCENEPAUSE * RATE) - (spenn[i][0] - spenn[i - 1][1]))
+            biter += [a[kopiert : grenser[i]], np.zeros(ekstra, dtype=np.int16)]
+            kopiert = grenser[i]
+            lagt_til += ekstra
+        tider.append(
+            {
+                'tekst': r['tekst'],
+                'start': round((spenn[i][0] + lagt_til) / RATE, 3),
+                'slutt': round((spenn[i][1] + lagt_til) / RATE, 3),
+            }
+        )
+    biter.append(a[kopiert:])
+    lyd = np.concatenate(biter)
+
     data = {
         'versjon': FORMATVERSJON,
-        'hash': avtrykk,
+        'hash': fingeravtrykk(rs),
+        'modell': MODELL,
         'stemme': STEMME,
-        'tempo': TEMPO,
         'lyd': '',  # settes under, når lyden er kodet
-        'varighet': round(t, 3),
+        'varighet': round(len(lyd) / RATE, 3),
         'laget': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'kontrollert': sjekk,
         'replikker': tider,
         'avvik': funn,
     }
-    mp3 = kod_mp3(b''.join(biter))
+    mp3 = kod_mp3(lyd.tobytes())
     # Filnavnet følger innholdet i lydfila, ikke manuset: samme manus lest på nytt gir litt
     # annen lyd og andre tider. Med nytt navn kan nettleseren cache lyden for alltid uten å
     # blande gammel lyd med nye tider.
@@ -401,11 +544,22 @@ def main() -> None:
         if not alle:
             sys.exit(f'Fant ikke manus for {a.film}')
 
-    mangler = [
-        (n, m)
-        for n, m in alle
-        if a.tving or oversikt['filmer'].get(n, {}).get('hash') != fingeravtrykk(replikker(m))
-    ]
+    forkastet = les_json(lager, 'forkastet.json', {})
+
+    def antall_forkast(n: str, avtrykk: str) -> int:
+        f = forkastet.get(n, {})
+        return f.get('antall', 0) if f.get('hash') == avtrykk else 0
+
+    mangler = []
+    for n, m in alle:
+        avtrykk = fingeravtrykk(replikker(m))
+        if a.tving or (
+            oversikt['filmer'].get(n, {}).get('hash') != avtrykk
+            and antall_forkast(n, avtrykk) < MAKS_FORKAST
+        ):
+            mangler.append((n, m))
+    # Filmer uten lyd først, så de som bare har lyd fra en eldre stemme.
+    mangler.sort(key=lambda x: (x[0] in oversikt['filmer'], antall_forkast(x[0], fingeravtrykk(replikker(x[1])))))
 
     if a.bare_telle:
         for n, _ in mangler:
@@ -416,22 +570,20 @@ def main() -> None:
         print('All filmlyd er oppdatert.')
         return
 
-    KVOTE.data = les_json(lager, 'kvote.json', {})
-    for nokkel, manus in mangler:
-        tegn = sum(len(r['tekst']) for r in replikker(manus))
-        # Plass til at hver replikk kan lages på nytt én gang i verste fall.
-        if KVOTE.brukt() + tegn * 2 > MAKS_TEGN_PER_MND:
-            print(
-                f'STOPP: {KVOTE.brukt()} tegn brukt i {KVOTE.mnd()}. {nokkel} ({tegn} tegn) '
-                f'kunne passert grensen på {MAKS_TEGN_PER_MND}. Prøver igjen neste måned.'
-            )
-            break
-        print(f'{nokkel}: {tegn} tegn', flush=True)
+    for nr, (nokkel, manus) in enumerate(mangler):
+        print(f'{nokkel}: {len(filmtekst(replikker(manus)))} tegn', flush=True)
         try:
             data, mp3 = lag_film(nokkel, manus, sjekk=not a.uten_sjekk)
-        finally:
-            # Tegnene er brukt hos Google uansett om filmen ble ferdig.
-            skriv_json(lager, 'kvote.json', KVOTE.data)
+        except KvoteBrukt:
+            print(f'STOPP: døgnkvoten er brukt opp. {len(mangler) - nr} filmer venter til neste døgn.')
+            break
+        except Forkastet as e:
+            avtrykk = fingeravtrykk(replikker(manus))
+            antall = antall_forkast(nokkel, avtrykk) + 1
+            forkastet[nokkel] = {'hash': avtrykk, 'antall': antall, 'grunn': str(e)}
+            skriv_json(lager, 'forkastet.json', forkastet)
+            print(f'  FORKASTET ({antall}. gang): {nokkel}: {e}', flush=True)
+            continue
 
         # Rekkefølgen betyr noe: mp3 først, så tidsfila som peker på den. Da finnes det aldri
         # en tidsfil som peker på en mp3 som ikke er lastet opp ennå.
