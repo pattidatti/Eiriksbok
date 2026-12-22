@@ -31,7 +31,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (beat === 0) return { pos: v(4 - s * 0.15, 3.2, 17), se: v(0, 2.6, 0) };
     if (beat === 1) return { pos: v(0, 4.6, 36), se: v(0, 5.2, 0) };
     if (beat === 2) return { pos: v(15, 5, 27), se: v(8, 4, 0) };
-    if (beat === 3) return { pos: v(-7, 4, 19), se: v(-1, 3.2, 0) };
+    if (beat === 3) return { pos: v(6.5, 3.4, 15), se: v(4.6, 2.4, 0) };
     return { pos: v(0, 9, 46), se: v(0, 0.5, 0) };
 }
 
@@ -178,6 +178,25 @@ function Teltplass({ playing, beat }: { playing: boolean; beat: number }) {
     );
 }
 
+/** Talerstol med mikrofoner, når staten beklager. Statens egen plass er ikke navngitt. */
+function Talerstol() {
+    const g = useSamlet(() => [
+        { g: boks(1.1, 1.25, 0.7), farge: '#8a5a34', p: [5.6, 0.63, 5.2] },
+        { g: boks(1.35, 0.12, 0.95), farge: '#b98451', p: [5.6, 1.3, 5.2], r: [0.15, 0, 0] },
+        { g: boks(0.75, 0.5, 0.04), farge: '#e9eef2', p: [5.6, 0.8, 5.57] },
+        ...[-0.3, 0, 0.3].flatMap((x): Del[] => [
+            { g: sylinder(0.025, 0.025, 0.5, 8), farge: '#1e293b', p: [5.6 + x, 1.6, 5.35] },
+            { g: sylinder(0.07, 0.07, 0.18, 12), farge: '#1e293b', p: [5.6 + x, 1.9, 5.35] },
+        ]),
+        ...flytt(person({ farge: '#27303f', lue: '#5d4630' }), [5.6, 0.25, 4.4], 0, 1.1),
+    ]);
+    return (
+        <mesh geometry={g}>
+            <meshLambertMaterial vertexColors emissive="#3a3a3a" emissiveIntensity={0.4} />
+        </mesh>
+    );
+}
+
 /** Ett departement: en kontorblokk med dobbel dør og trapp. */
 const BLOKKER = [
     { x: 0, b: 13, h: 12, farge: '#9fa9b5' },
@@ -250,13 +269,14 @@ function Departementer({ beat }: { beat: number }) {
             <mesh geometry={glass}>
                 <meshBasicMaterial vertexColors />
             </mesh>
-            {/* Avtalene kom senere: da er aksjonen over. */}
-            {beat < 4 && (
+            {beat === 3 && <Talerstol />}
+            {/* Artikkelen sier ikke hvor staten beklaget, så demonstrantene er ikke med der. */}
+            {beat < 3 && (
                 <mesh geometry={forst}>
                     <meshLambertMaterial vertexColors emissive="#3a3a3a" emissiveIntensity={0.4} />
                 </mesh>
             )}
-            {beat >= 1 && beat < 4 && (
+            {beat >= 1 && beat < 3 && (
                 <mesh geometry={flere}>
                     <meshLambertMaterial vertexColors />
                 </mesh>
@@ -394,7 +414,7 @@ function DepInfo({ beat }: { beat: number }) {
         );
     if (beat === 3)
         return (
-            <Kort key="d3" side="hoyre" under="at det hadde tatt så lang tid">
+            <Kort key="d3" under="at det hadde tatt så lang tid">
                 Staten beklaget
             </Kort>
         );

@@ -10,7 +10,7 @@ const SKRIFT = 'Georgia, "Times New Roman", serif';
 
 const BOKER = [
     { aar: '1987', navn: 'Sameloven', farge: '#2450a4', b: 560 },
-    { aar: '1988', navn: 'Grunnloven', farge: '#a8772f', b: 590 },
+    { aar: '1988', navn: 'Paragraf i Grunnloven', farge: '#a8772f', b: 680 },
     { aar: '1989', navn: 'Sametinget', farge: '#0f766e', b: 550 },
     { aar: '2005', navn: 'Finnmarksloven', farge: '#6d3f86', b: 600 },
 ];
@@ -312,9 +312,9 @@ function ToMal() {
             <Tekst x={1180} y={130} fs={58}>
                 Fornybar energi
             </Tekst>
-            <rect x={530} y={764} width={540} height={92} rx={20} fill="#0f172a" />
+            <rect x={480} y={764} width={640} height={92} rx={20} fill="#0f172a" />
             <Tekst x={800} y={826} fs={46} farge="#ffffff">
-                De samme områdene
+                Ofte de samme områdene
             </Tekst>
         </g>
     );

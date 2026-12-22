@@ -343,11 +343,19 @@ const BRUK = [
     { navn: 'Jakt', ll: [25.5, 69.95] as LngLat },
 ];
 
+const IKKE_ALT: [LngLat, number, number][] = [
+    [[22.6, 69.2], 26, 20],
+    [[25.3, 70.25], 30, 18],
+    [[24.2, 68.95], 24, 18],
+    [[28.6, 70.45], 34, 20],
+    [[29.6, 69.55], 18, 22],
+];
+
 function Grunnen({ beat }: { beat: number }) {
     const { geographies, sti, p } = useKart('finnmark');
     const norge = geographies.find((g) => String((g as { id?: unknown }).id) === NORGE_ID);
     const pts = FINNMARK.map((ll) => p(ll).join(',')).join(' ');
-    const midt = p([25.4, 69.6]);
+    const midt = p([24.0, 69.5]);
     return (
         <Lerret>
             <defs>
@@ -366,7 +374,22 @@ function Grunnen({ beat }: { beat: number }) {
                     }}
                     transition={{ duration: 1.2 }}
                 />
+                {/* «Det meste», ikke alt: noen felt står åpne. Plassene er bare en skisse. */}
+                {(beat === 1 || beat >= 3) &&
+                    IKKE_ALT.map(([ll, rx, ry]) => (
+                        <ellipse
+                            key={ll[0]}
+                            cx={p(ll)[0]}
+                            cy={p(ll)[1]}
+                            rx={rx}
+                            ry={ry}
+                            fill="#f1e3c2"
+                        />
+                    ))}
             </g>
+            {(beat === 1 || beat === 3) && (
+                <Stedsnavn x={60} y={840} tekst="Skisse: ikke nøyaktige felt" fs={36} />
+            )}
             {beat === 0 && (
                 <>
                     <motion.text
@@ -396,7 +419,7 @@ function Grunnen({ beat }: { beat: number }) {
                 <SvgKort
                     x={1150}
                     y={740}
-                    linjer={['Staten: Det meste er vårt', 'I hundre år']}
+                    linjer={['Staten regnet det meste', 'som sitt i hundre år']}
                     kant={BLA}
                     fs={46}
                 />

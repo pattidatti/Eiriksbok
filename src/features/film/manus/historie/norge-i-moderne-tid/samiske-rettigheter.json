@@ -6,7 +6,7 @@
     "utenforArtikkel": [
         { "tall": 500, "begrunnelse": "Målestokk i bildet: én figur er 500 personer i valgmanntallet. Regnet ut fra artikkelens 5 505 og 25 676. Tallet 500 står også i artikkelen, om dagene etter Fosen-dommen." }
     ],
-    "vurdering": { "dato": "2026-12-22", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 3, "sum": 19 },
+    "vurdering": { "dato": "2026-12-22", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
     "scener": [
         {
             "id": "teltet",
@@ -61,7 +61,7 @@
             "lyd": "vind",
             "visual": { "type": "SamerettElva", "props": { "modus": "aksjon" } },
             "replikker": [
-                { "si": "Sommeren 1979 satte demonstrantene seg i veien for maskinene. Arbeidet stanset for en stund." },
+                { "si": "Sommeren 1979 satte demonstrantene seg i veien for maskinene. Slik stanset de anleggsarbeidet." },
                 { "si": "Dette kalles sivil ulydighet. Du bryter en lov med vilje, helt åpent, og du tar straffen." },
                 { "si": "Slik vil du vise at loven eller vedtaket er urettferdig." },
                 { "si": "Vinteren 1981 kom nye aksjoner. Flere sultestreiket, fra 24. januar til 25. februar." }
@@ -82,7 +82,7 @@
             "kapittel": "Spørsmålet",
             "visual": { "type": "SamerettSvar" },
             "replikker": [
-                { "si": "Men la oss gå tilbake til midt i konflikten. Bildene av sultestreikende samer gikk verden rundt." },
+                { "si": "Men la oss gå tilbake til midt i konflikten. Bildene av de sultestreikende foran Stortinget gikk verden rundt." },
                 { "si": "Norge fikk spørsmål fra utlandet: Hvordan behandler dere urfolket deres?" },
                 { "si": "Nå måtte staten svare på noe den hadde unngått i over hundre år: Har samene egne rettigheter i Norge?" },
                 { "si": "Den 10. oktober 1980 satte regjeringen ned Samerettsutvalget. Det var en gruppe som skulle finne svaret." },
@@ -108,7 +108,7 @@
                 { "si": "Tinget bestemmer selv over egne midler til samisk språk, kultur, opplæring og næring." },
                 { "si": "I saker som betyr mye for samene, må staten rådføre seg med Sametinget. Det vil si å spørre om råd." },
                 { "si": "Men Sametinget har ikke vetorett. Det kan altså ikke stoppe et vedtak Stortinget eller regjeringen vil ha gjennom." },
-                { "si": "Bare de som står i valgmanntallet, kan stemme. Det er frivillig å melde seg inn. I 1989 sto 5 505 personer der. I 2025 var det 25 676." }
+                { "si": "Bare de som står i valgmanntallet, kan stemme, og det er frivillig å melde seg inn. I 1989 sto 5 505 personer der. I 2025 var det 25 676." }
             ]
         },
         {
@@ -119,7 +119,7 @@
                 { "si": "Men ett spørsmål sto igjen: Hvem eier fjellet, viddene og elvene i Finnmark?" },
                 { "si": "I hundre år hadde staten regnet det meste som sitt." },
                 { "si": "Samerettsutvalget mente det ikke var så enkelt. Folk hadde brukt de samme områdene til reindrift, fiske og jakt lenger enn noen kan huske." },
-                { "si": "I 2005 kom finnmarksloven. Den flyttet det aller meste av grunnen over til Finnmarkseiendommen, som ofte kalles FeFo." },
+                { "si": "I 2005 kom finnmarksloven. Den flyttet eierskapet til det aller meste av grunnen i Finnmark over til Finnmarkseiendommen, som ofte kalles FeFo." },
                 { "si": "FeFo har et styre på seks, og alle må bo i Finnmark. Fylkestinget velger tre, og Sametinget velger tre." }
             ]
         },

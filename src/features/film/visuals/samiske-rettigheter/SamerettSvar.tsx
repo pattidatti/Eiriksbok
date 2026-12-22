@@ -317,7 +317,7 @@ export function SamerettSvar({ beat }: VisualProps) {
                             fill="#334155"
                             fontFamily={SKRIFT}
                         >
-                            Samenes rettsstilling
+                            Svaret fra utvalget
                         </text>
                         <motion.text
                             x={-330}
@@ -366,6 +366,35 @@ export function SamerettSvar({ beat }: VisualProps) {
                             </motion.g>
                         ))}
                     </Ark>
+                )}
+                {beat === 1 && (
+                    <motion.g
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 1.6, duration: 0.6 }}
+                    >
+                        <rect
+                            x={250}
+                            y={176}
+                            width={1100}
+                            height={108}
+                            rx={18}
+                            fill="#fffdf6"
+                            stroke="#c62828"
+                            strokeWidth={5}
+                        />
+                        <text
+                            x={800}
+                            y={247}
+                            fontSize={50}
+                            fontWeight={700}
+                            textAnchor="middle"
+                            fill="#7f1d1d"
+                            fontFamily={SKRIFT}
+                        >
+                            Hvordan behandler dere urfolket deres?
+                        </text>
+                    </motion.g>
                 )}
                 {beat <= 1 && (
                     <text

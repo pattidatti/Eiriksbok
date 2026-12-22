@@ -172,15 +172,8 @@ function Grensen({ over }: { over: boolean }) {
                 animate={{ width: over ? 1130 : 800 }}
                 transition={{ duration: 2.2, ease: 'easeInOut', delay: 0.3 }}
             />
-            <line
-                x1={1030}
-                y1={360}
-                x2={1030}
-                y2={600}
-                stroke="#ffffff"
-                strokeWidth={12}
-                strokeDasharray="22 14"
-            />
+            <line x1={1030} y1={360} x2={1030} y2={600} stroke="#ffffff" strokeWidth={24} />
+            <line x1={1030} y1={364} x2={1030} y2={600} stroke="#0f172a" strokeWidth={12} />
         </g>
     );
 }
@@ -231,7 +224,13 @@ export function SamerettDommen({ beat }: VisualProps) {
                 {beat === 3 && (
                     <>
                         <Grensen over={false} />
-                        <SvgKort x={400} y={330} linjer={['Inngrepet']} kant="#e0a21b" fs={42} />
+                        <SvgKort
+                            x={400}
+                            y={330}
+                            linjer={['Inngrepet i beitet']}
+                            kant="#e0a21b"
+                            fs={42}
+                        />
                         <SvgKort
                             x={1030}
                             y={730}
@@ -249,6 +248,17 @@ export function SamerettDommen({ beat }: VisualProps) {
                 {beat >= 4 && (
                     <>
                         <Grensen over />
+                        <text
+                            x={260}
+                            y={502}
+                            fontSize={44}
+                            fontWeight={800}
+                            fill="#ffffff"
+                            fontFamily="Inter, sans-serif"
+                        >
+                            Inngrepet i beitet
+                        </text>
+                        <SvgKort x={1030} y={318} linjer={['Grensen']} kant="#0f172a" fs={42} />
                         <SvgKort
                             x={410}
                             y={270}
