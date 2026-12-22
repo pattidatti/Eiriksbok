@@ -1,0 +1,243 @@
+{
+  "id": "slaveriets-avskaffelse",
+  "tittel": "Slaveriets avskaffelse: forbudet som tok hundre år",
+  "kilde": "/historie/kolonialisering/slaveriets-avskaffelse",
+  "bilde": "/images/kolonialisering/slaveriets-avskaffelse-hero.webp",
+  "utenforArtikkel": [
+    { "tall": 125, "begrunnelse": "Regnet ut fra artikkelen: 12,5 millioner vist som prikker på hundre tusen hver." },
+    { "tall": "hundre", "begrunnelse": "Målestokken i prikkfeltet: hver prikk er hundre tusen mennesker." },
+    { "tall": "tusen", "begrunnelse": "Målestokken i prikkfeltet: hver prikk er hundre tusen mennesker." },
+    { "tall": 20, "begrunnelse": "Regnet ut fra artikkelen: rundt to millioner døde, vist som 20 prikker på hundre tusen hver." },
+    { "tall": 30, "begrunnelse": "Regnet ut fra artikkelen: over 30 000 av rundt 100 000, vist som 30 av 100 figurer." }
+  ],
+  "vurdering": { "dato": "2026-12-22", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+  "scener": [
+    {
+      "id": "havna",
+      "kapittel": "Kappløpet",
+      "lyd": "hav",
+      "visual": { "type": "AvskaffelseHavna", "props": { "modus": "kapplop" } },
+      "replikker": [
+        { "si": "Vi står ved kaia i en havn i Europa. Det er 1802, og skipene går tettere enn noen gang." },
+        { "si": "Snart blir det forbudt for dansk-norske skip å frakte slavebundne mennesker over Atlanteren." },
+        { "si": "Slavebundne betyr mennesker som ble eid av andre. De fikk ikke bestemme over sitt eget liv." },
+        { "si": "Forbudet begynner å gjelde 1. januar 1803. Kjøpmennene vet hva som kommer, og de skynder seg.",
+          "uttale": "Forbudet begynner å gjelde første januar atten hundre og tre. Kjøpmennene vet hva som kommer, og de skynder seg." },
+        { "si": "I de ti årene før forbudet fraktet dansk-norske skip over 30 000 mennesker. Det er flere enn noen gang før." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {
+        "type": "Tittelkort",
+        "props": {
+          "tittel": "Slaveriets avskaffelse",
+          "undertittel": "Forbudet som tok nesten hundre år",
+          "bilde": "/images/kolonialisering/slaveriets-avskaffelse-hero.webp",
+          "tall": [
+            { "verdi": 96, "etikett": "år fra første vedtak mot handelen til Brasil", "fraBeat": 2, "omtrent": false }
+          ],
+          "sporsmal": { "tekst": "Hvorfor tok det så lang tid?", "fraBeat": 3 }
+        }
+      },
+      "replikker": [
+        { "si": "Danmark-Norge var det første landet i Europa som forbød å frakte slavebundne mennesker over Atlanteren." },
+        { "si": "Det høres ut som en god dag. Men et forbud på papiret er ikke det samme som frihet." },
+        { "si": "Slaveriet ble avskaffet land for land. Fra det første vedtaket mot slavehandelen i København til Brasil avskaffet slaveriet, gikk det 96 år." },
+        { "si": "Hvorfor tok det så lang tid? Og hvorfor ble det verre før det ble bedre?" }
+      ]
+    },
+    {
+      "id": "overfarten",
+      "kapittel": "Hva skulle avskaffes?",
+      "lyd": "stille",
+      "visual": { "type": "AvskaffelseKart", "props": { "modus": "overfarten" } },
+      "replikker": [
+        { "si": "Hva var det egentlig som skulle avskaffes? Vi starter i Vest-Afrika." },
+        { "si": "Mellom 1450 og 1850 ble minst 12,5 millioner mennesker fraktet herfra og over Atlanteren.",
+          "uttale": "Mellom fjorten hundre og femti og atten hundre og femti ble minst tolv og en halv millioner mennesker fraktet herfra og over Atlanteren." },
+        { "si": "Overfarten kunne ta to til tre måneder." },
+        { "si": "Portugal startet handelen på 1400-tallet. Spania, Frankrike, Nederland, Danmark-Norge og Sverige var alle med." },
+        { "si": "På 1700-tallet sto Storbritannia alene for rundt 40 prosent av all denne frakten." }
+      ]
+    },
+    {
+      "id": "dode",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "prikk",
+          "steg": [
+            { "fraBeat": 0, "total": 125, "farget": 0, "restFarge": "#64748b", "tittel": "Minst 12,5 millioner fraktet", "restEtikett": "én prikk: hundre tusen mennesker", "visTall": false },
+            { "fraBeat": 1, "total": 125, "farget": 20, "farge": "#dc2626", "restFarge": "#64748b", "tittel": "Rundt to millioner døde underveis", "fargeEtikett": "døde underveis", "restEtikett": "overlevde overfarten", "visTall": false, "fyllFra": "spredt" }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Tenk deg at hver prikk er hundre tusen mennesker. Da trenger vi 125 prikker." },
+        { "si": "Rundt to millioner av dem døde underveis. Mange nektet å spise eller tok sitt eget liv." }
+      ]
+    },
+    {
+      "id": "oppror",
+      "kapittel": "Presset",
+      "visual": { "type": "AvskaffelseKart", "props": { "modus": "oppror" } },
+      "replikker": [
+        { "si": "Det er lett å tro at slaveriet tok slutt fordi noen i Europa ombestemte seg. Men det første og hardeste presset kom fra de slavebundne selv." },
+        { "si": "På Haiti gjorde de opprør i 1791. De kjempet seg fram til sin egen stat." },
+        { "si": "Førti år senere, første juledag 1831, la de slavebundne på Jamaica ned arbeidet. De krevde bedre forhold." },
+        { "si": "Streiken ble ledet av predikanten Samuel Sharpe. Den vokste til at titusener angrep og brente plantasjer." },
+        { "si": "Britiske soldater slo ned opprøret og henrettet lederne. Men nyheten nådde London, og den gjorde inntrykk." },
+        { "si": "Ifølge Britannica var opprøret med på å presse fram loven som avskaffet slaveriet i 1833." }
+      ]
+    },
+    {
+      "id": "bevis",
+      "lyd": "rom",
+      "visual": { "type": "AvskaffelseParlament", "props": { "modus": "bevis" } },
+      "replikker": [
+        { "si": "Presset kom også fra Storbritannia. I 1787 gikk en liten gruppe briter sammen i en forening med ett mål: å stanse slavehandelen." },
+        { "si": "Blant dem var Thomas Clarkson, Granville Sharp og William Wilberforce." },
+        { "si": "Det viktigste de gjorde, var kanskje også det kjedeligste. De samlet bevis." },
+        { "si": "De reiste til havnebyene, snakket med sjøfolk og skrev ned hva som faktisk skjedde om bord." },
+        { "si": "De sendte lister med underskrifter til parlamentet. Mange som skrev under, hadde ikke stemmerett. Det var den eneste måten de kunne bli hørt på." }
+      ]
+    },
+    {
+      "id": "stemmer",
+      "visual": { "type": "AvskaffelseParlament", "props": { "modus": "stemmer" } },
+      "replikker": [
+        { "si": "William Wilberforce la saken fram i parlamentet, igjen og igjen." },
+        { "si": "Han tapte gang på gang. I 1791 falt forslaget hans med 163 mot 88 stemmer." },
+        { "si": "Det gikk rundt tjue år fra han begynte, til han vant." },
+        { "si": "Da seieren kom i 1807, var den ikke knapp. Forbudet mot slavehandel ble vedtatt med 283 mot 16 stemmer." }
+      ]
+    },
+    {
+      "id": "norge",
+      "kapittel": "Norge var med",
+      "lyd": "hav",
+      "visual": { "type": "AvskaffelseHavna", "props": { "modus": "norge" } },
+      "replikker": [
+        { "si": "Norge var ingen tilskuer. Til sammen ble rundt 100 000 mennesker fraktet på dansk-norske skip." },
+        { "si": "Ni av dem som styrte slavefortene i Vest-Afrika, var nordmenn. Fortene var handelsstasjoner med murer, der mennesker ble holdt innelåst til skipene kom." },
+        { "si": "Norske havner solgte saltet sild og tørrfisk. Den ble brukt som mat til de slavebundne." },
+        { "si": "I Bergen, Trondheim og Halden sto sukkerraffinerier. Der ble sukkeret fra plantasjene gjort ferdig." },
+        { "si": "Og på mannskapslistene til slaveskipet Fredensborg står det også norske navn." }
+      ]
+    },
+    {
+      "id": "frist",
+      "lyd": "stille",
+      "visual": { "type": "AvskaffelseSpor", "props": { "modus": "frist" } },
+      "replikker": [
+        { "si": "Tilbake til København. I 1792 vedtok Danmark-Norge at slavehandelen skulle ta slutt. Men vedtaket ga ti års frist." },
+        { "si": "Tanken var at plantasjene skulle få tid til å stille om. Det som skjedde, var det motsatte." },
+        { "si": "Eierne kjøpte så mange mennesker de kunne, mens det fortsatt var lov." },
+        { "si": "I tiåret fram til 1803 ble over 30 000 mennesker fraktet til koloniene. Det er dobbelt så mange som i tiåret før." }
+      ]
+    },
+    {
+      "id": "tredjedel",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            { "fraBeat": 0, "total": 100, "farget": 0, "restFarge": "#94a3b8", "tittel": "150 år: rundt 100 000 på dansk-norske skip", "restEtikett": "én figur: tusen mennesker", "visTall": false },
+            { "fraBeat": 1, "total": 100, "farget": 30, "farge": "#b91c1c", "restFarge": "#94a3b8", "tittel": "Omtrent en tredjedel på bare ti år", "fargeEtikett": "de ti siste årene før forbudet", "restEtikett": "resten av de 150 årene", "visTall": false, "fyllFra": "slutt" }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Se på alle de 150 årene under ett. Hver figur er tusen mennesker. Dansk-norske skip fraktet rundt 100 000." },
+        { "si": "Omtrent en tredjedel av dem ble fraktet de ti siste årene før forbudet. Kjøpmennene skyndte seg å frakte så mange de kunne før forbudet." }
+      ]
+    },
+    {
+      "id": "handel",
+      "visual": { "type": "AvskaffelseSpor", "props": { "modus": "handel" } },
+      "replikker": [
+        { "si": "Og forbudet gjaldt bare handelen. Det gjaldt ikke eierskapet." },
+        { "si": "Selve slaveriet i Dansk Vestindia, koloniene i Karibia, ble ikke avskaffet før i 1848." },
+        { "si": "Et menneske som var eid 31. desember 1802, var fortsatt eid dagen etter.",
+          "uttale": "Et menneske som var eid trettiførste desember atten hundre og to, var fortsatt eid dagen etter." }
+      ]
+    },
+    {
+      "id": "britisk",
+      "kapittel": "Land for land",
+      "visual": { "type": "AvskaffelseSpor", "props": { "modus": "britisk" } },
+      "replikker": [
+        { "si": "Storbritannia forbød slavehandelen i 1807. Loven stanset transporten, men de som alt var eid, ble ikke fri." },
+        { "si": "I 1833 kom loven som avskaffet selve slaveriet i de britiske koloniene." },
+        { "si": "Men loven ga en overgangstid. De frigjorte måtte arbeide videre for de gamle eierne i fire til seks år." },
+        { "si": "Wilberforce rakk så vidt å oppleve at loven ble vedtatt. Den gikk gjennom Underhuset, den delen av parlamentet han satt i, 26. juli 1833. Han døde tre dager senere.",
+          "uttale": "Wilberforce rakk så vidt å oppleve at loven ble vedtatt. Den gikk gjennom Underhuset, den delen av parlamentet han satt i, tjuesjette juli atten hundre og trettitre. Han døde tre dager senere." }
+      ]
+    },
+    {
+      "id": "land",
+      "visual": { "type": "AvskaffelseKart", "props": { "modus": "land" } },
+      "replikker": [
+        { "si": "Så kom de andre landene, ett etter ett. Danmark og Frankrike avskaffet slaveriet i koloniene sine i 1848." },
+        { "si": "Nederland fulgte etter i 1863." },
+        { "si": "I USA tok det en borgerkrig som kostet rundt 600 000 liv, før slaveriet ble forbudt i hele landet i 1865." },
+        { "si": "Brasil var sist av de store, i 1888. Da var det gått 96 år siden det første vedtaket mot slavehandelen i København." }
+      ]
+    },
+    {
+      "id": "etter",
+      "kapittel": "Loven var ikke friheten",
+      "visual": { "type": "AvskaffelseKart", "props": { "modus": "etter" } },
+      "replikker": [
+        { "si": "Her kommer det som overrasker de fleste. 1800-tallet er århundret med alle forbudene." },
+        { "si": "Men på 1800-tallet ble likevel rundt fire millioner mennesker fraktet over Atlanteren." },
+        { "si": "Forbudene gjaldt noen land, ikke alle. Der mange nok ville kjøpe, fortsatte skipene å gå." },
+        { "si": "Cuba ble verdens ledende sukkerprodusent, med rundt 370 000 slavebundne mennesker midt på århundret." },
+        { "si": "I Øst-Afrika vokste slavehandelen kraftig etter 1838. Rundt 1,5 millioner mennesker ble solgt der i løpet av århundret.",
+          "uttale": "I Øst-Afrika vokste slavehandelen kraftig etter atten hundre og trettiåtte. Rundt halvannen million mennesker ble solgt der i løpet av århundret." },
+        { "si": "Og friheten som kom, var ofte lite verdt. Mange måtte arbeide for de samme folkene, på jord de ikke eide, for lønn de ikke kunne forhandle om." }
+      ]
+    },
+    {
+      "id": "idag",
+      "kapittel": "Slaveri i dag",
+      "visual": {
+        "type": "Prikkfelt",
+        "props": {
+          "figur": "person",
+          "steg": [
+            { "fraBeat": 0, "total": 50, "farget": 0, "restFarge": "#94a3b8", "tittel": "2021: rundt 50 millioner i moderne slaveri", "restEtikett": "én figur: én million mennesker", "visTall": false },
+            { "fraBeat": 1, "total": 50, "farget": 28, "farge": "#b45309", "restFarge": "#7c3aed", "tittel": "Tvangsarbeid og tvangsekteskap", "fargeEtikett": "28 millioner i tvangsarbeid", "restEtikett": "22 millioner i tvangsekteskap", "visTall": false }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "I dag er slaveri forbudt i alle land i verden. Likevel viser FN-sambandet til tall fra arbeidsorganisasjonen ILO: rundt 50 millioner mennesker levde i moderne slaveri i 2021." },
+        { "si": "Det betyr at noen utnytter et menneske som ikke kan si nei eller gå sin vei. 28 millioner var i tvangsarbeid, og 22 millioner i tvangsekteskap." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "Et forbud på papiret", "fraBeat": 0 },
+            { "tekst": "er en begynnelse, ikke en slutt.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Ingen ga friheten bort.", "fraBeat": 1 },
+            { "tekst": "Det første og hardeste presset kom fra de slavebundne selv.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Loven tok et steg.", "fraBeat": 2 },
+            { "tekst": "Virkeligheten tok et kortere ett.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "Et forbud på papiret er en begynnelse, ikke en slutt." },
+        { "si": "Ingen ga friheten bort. Det første og hardeste presset kom fra de slavebundne selv." },
+        { "si": "Hver gang loven tok et steg, tok virkeligheten et kortere ett. Den avstanden finnes fortsatt i dag." }
+      ]
+    }
+  ]
+}
