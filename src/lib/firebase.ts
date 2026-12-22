@@ -1,11 +1,12 @@
 import { initializeApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 import { getAuth } from "firebase/auth";
+import { DATABASE_URL } from "./databaseUrl";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDCO1pb9TqjM1vn1alm3xFA_2vfcgyyD-k",
     authDomain: "eiriksbok.firebaseapp.com",
-    databaseURL: "https://eiriksbok-default-rtdb.europe-west1.firebasedatabase.app",
+    databaseURL: DATABASE_URL,
     projectId: "eiriksbok",
     storageBucket: "eiriksbok.firebasestorage.app",
     messagingSenderId: "1060758227538",

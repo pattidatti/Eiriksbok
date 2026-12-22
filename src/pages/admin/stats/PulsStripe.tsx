@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ref, onValue, query, orderByKey, startAt } from 'firebase/database';
 import { db } from '../../../lib/firebase';
 import { dagsnokkel, formatTall, formatTid, sisteDager, type DagRad } from './statsModel';
+import { NULLPUNKT } from './nullpunkt';
 import { Sparkline } from './charts';
 import { SERIE_1, SERIE_2 } from './chartTokens';
 
@@ -30,7 +31,7 @@ export const PulsStripe: React.FC = () => {
 
         const av1 = onValue(ref(db, 'analytics/active_users'), (snap) => setAktive(snap.size));
         const av2 = onValue(
-            query(ref(db, 'analytics/daily'), orderByKey(), startAt(dagsnokkel(fra))),
+            query(ref(db, 'analytics/daily'), orderByKey(), startAt([dagsnokkel(fra), NULLPUNKT].sort()[1])),
             (snap) => setDaglig((snap.val() as Record<string, DagRad>) ?? {})
         );
 

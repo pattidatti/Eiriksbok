@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { getFirebase } from '../lib/firebaseLazy';
 import { useLocation } from 'react-router-dom';
 import { getAnonId, sporDagensBesok } from '../lib/analytics';
+import { skalMales } from '../lib/skalMales';
 
 const ANON_ID_KEY = 'gravity_anon_id';
 
@@ -11,6 +12,8 @@ export const usePresence = () => {
     const lastSeenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
+        if (!skalMales()) return;
+
         // Samme anonyme id som resten av målingen bruker.
         const hadde = (() => {
             try {

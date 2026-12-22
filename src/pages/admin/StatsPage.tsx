@@ -68,7 +68,7 @@ export const StatsPage: React.FC = () => {
                     </div>
 
                     {/* Tidsvindu gjelder alt som måles per dag. Totaler (som
-                        «mest lest») er alltid hele historikken, og sier det. */}
+                        «mest lest») gjelder alt siden nullpunktet, og sier det. */}
                     <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
                         {VINDUER.map((v) => (
                             <button
