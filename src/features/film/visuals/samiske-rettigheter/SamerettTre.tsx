@@ -132,13 +132,13 @@ export function SamerettTre({ beat }: VisualProps) {
                 <Merke
                     x={X[1]}
                     aar="1988"
-                    linjer={['Grunnloven', 'en paragraf om samene']}
+                    linjer={['Grunnloven', 'en paragraf om samene', '(i dag § 108)']}
                     vis={beat >= 1}
                 />
                 <Merke
                     x={X[2]}
                     aar="1989"
-                    linjer={['Sametinget', 'åpnet i Karasjok']}
+                    linjer={['Sametinget', 'kong Olav åpner det', 'i Karasjok']}
                     vis={beat >= 2}
                 />
             </svg>
@@ -285,17 +285,14 @@ function Ting({ x }: { x: number }) {
                 fill="none"
             />
             <rect x={-54} y={430} width={108} height={64} rx={6} fill="#fdf6e3" />
-            <text
-                x={0}
-                y={476}
-                fontSize={34}
-                fontWeight={800}
-                textAnchor="middle"
-                fill="#5b3a12"
-                fontFamily={SKRIFT}
-            >
-                1989
-            </text>
+            {/* Kongekrone: det var kong Olav som åpnet tinget. */}
+            <path
+                d="M -30 484 L -36 446 L -17 464 L 0 438 L 17 464 L 36 446 L 30 484 Z"
+                fill="#e8b54a"
+                stroke="#8a6414"
+                strokeWidth={3}
+                strokeLinejoin="round"
+            />
         </g>
     );
 }

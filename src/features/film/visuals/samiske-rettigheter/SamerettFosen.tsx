@@ -257,7 +257,7 @@ export function SamerettFosen({ beat, playing, props }: VisualProps<{ modus?: Mo
                 </Kort>
             )}
             {modus === 'beite' && beat === 3 && (
-                <Kort key="b3" side="hoyre" kant="#c62828" under="Turbinene tok beitet vi trenger">
+                <Kort key="b3" side="hoyre" kant="#c62828" under="Turbinene tok beitet de trengte">
                     Reineierne mente:
                 </Kort>
             )}

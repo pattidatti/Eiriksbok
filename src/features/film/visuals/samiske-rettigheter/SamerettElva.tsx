@@ -61,14 +61,14 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'plan') {
         if (beat === 0) return { pos: v(12 - s * 0.5, 21, 50), se: v(0, 2, -8) };
         if (beat === 1) return { pos: v(4, 17, 30), se: v(0, 3, -10) };
-        if (beat === 2) return { pos: v(-12, 25, 32), se: v(6, 4, -10) };
+        if (beat === 2) return { pos: v(-15, 28, 39), se: v(0, 4, -6) };
         return { pos: v(-9 - s * 0.15, 13, 31), se: v(-21, 9.6, 15) };
     }
     if (modus === 'aksjon') {
         if (beat === 0) return { pos: v(28.5 - s * 0.2, 13.5, 33), se: v(21, 10, 14) };
         if (beat === 1) return { pos: v(17, 11.8, 28.5), se: v(21, 10, 16) };
         if (beat === 2) return { pos: v(10, 19, 38), se: v(18, 8, 8) };
-        return { pos: v(9, 14.5, 36), se: v(20, 10.2, 15) };
+        return { pos: v(5, 23, 40), se: v(6, 7, -6) };
     }
     if (beat === 0) return { pos: v(8, 20, 40), se: v(0, 3, -10) };
     if (beat === 1) return { pos: v(-7, 17, 32), se: v(1, 4, -10) };
@@ -193,11 +193,11 @@ function Dam({ modus, beat, playing }: { modus: Modus; beat: number; playing: bo
             {(bygd || skisseVann) && (
                 <mesh ref={vann} geometry={magasin}>
                     <meshLambertMaterial
-                        color="#3d86b8"
-                        emissive="#1d5a86"
+                        color={skisseVann ? '#9adcf7' : '#3d86b8'}
+                        emissive={skisseVann ? '#4aa3cc' : '#1d5a86'}
                         emissiveIntensity={0.45}
                         transparent
-                        opacity={skisseVann ? 0.62 : 0.96}
+                        opacity={skisseVann ? 0.8 : 0.96}
                     />
                 </mesh>
             )}
@@ -205,15 +205,15 @@ function Dam({ modus, beat, playing }: { modus: Modus; beat: number; playing: bo
     );
 }
 
-/** Elva: en flate med lyse striper som driver nedover. */
+/** Elva: en flate med små krusninger på tvers. Striper på langs så ut som veimerking. */
 function Elv({ playing, sno }: { playing: boolean; sno: boolean }) {
     const ref = useRef<THREE.Group>(null);
     const t = useRef(0);
     useFrame((_, dt) => {
         if (playing) t.current += Math.min(dt, 0.05);
         ref.current?.children.forEach((c, i) => {
-            const z = -70 + ((t.current * 3.2 + i * 8.7) % 125);
-            c.position.set(elvX(z) + (fro(i) - 0.5) * 4, 0.06, z);
+            const z = -70 + ((t.current * 3.2 + i * 3.1) % 125);
+            c.position.set(elvX(z) + (fro(i) - 0.5) * 6.4, 0.06, z);
         });
     });
     return (
@@ -227,14 +227,70 @@ function Elv({ playing, sno }: { playing: boolean; sno: boolean }) {
                 />
             </mesh>
             <group ref={ref}>
-                {Array.from({ length: 14 }, (_, i) => (
+                {Array.from({ length: 40 }, (_, i) => (
                     <mesh key={i} rotation={[-Math.PI / 2, 0, 0]}>
-                        <planeGeometry args={[0.22, 3]} />
-                        <meshBasicMaterial color="#cfe8f5" transparent opacity={0.6} />
+                        <planeGeometry args={[0.6 + fro(i + 70) * 1.1, 0.13]} />
+                        <meshBasicMaterial color="#cfe8f5" transparent opacity={0.45} />
                     </mesh>
                 ))}
             </group>
         </>
+    );
+}
+
+/** Sidebekker på vidda, for å vise hva et vassdrag er. Lagt oppå terrenget. */
+const BEKKER: [number, number][][] = [
+    [
+        [40, -28],
+        [31, -19],
+        [23, -14],
+        [15, -9],
+        [8, -3],
+        [2, 1],
+    ],
+    [
+        [-44, -22],
+        [-33, -14],
+        [-24, -10],
+        [-15, -5],
+        [-8, 1],
+        [-2, 4],
+    ],
+    [
+        [38, 14],
+        [29, 10],
+        [20, 13],
+        [12, 17],
+        [4, 21],
+    ],
+];
+function Bekker() {
+    const g = useMemo(() => {
+        const p: number[] = [];
+        for (const pkt of BEKKER) {
+            const kurve = new THREE.CatmullRomCurve3(pkt.map(([x, z]) => v(x, 0, z)));
+            const n = 70;
+            const kant = (i: number, s: number) => {
+                const c = kurve.getPoint(i / n);
+                const r = kurve.getTangent(i / n);
+                const b = 0.5 + (i / n) * 0.5;
+                const x = c.x - r.z * s * b;
+                const z = c.z + r.x * s * b;
+                return [x, Math.max(hoyde(x, z), hoyde(c.x, c.z)) + 0.3, z];
+            };
+            for (let i = 0; i < n; i++) {
+                const [a, b, c, d] = [kant(i, -1), kant(i, 1), kant(i + 1, -1), kant(i + 1, 1)];
+                p.push(...a, ...b, ...c, ...b, ...d, ...c);
+            }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+        return geo;
+    }, []);
+    return (
+        <mesh geometry={g}>
+            <meshBasicMaterial color="#5aa6d6" side={THREE.DoubleSide} />
+        </mesh>
     );
 }
 
@@ -280,11 +336,11 @@ function Vei({
     );
 }
 
-function Flokk() {
+function Flokk({ cx = -21, cz = 14 }: { cx?: number; cz?: number }) {
     const g = useSamlet(() =>
         Array.from({ length: 13 }, (_, i) => {
-            const x = -21 + (fro(i + 60) - 0.5) * 15;
-            const z = 14 + (fro(i + 160) - 0.5) * 15;
+            const x = cx + (fro(i + 60) - 0.5) * 15;
+            const z = cz + (fro(i + 160) - 0.5) * 15;
             return flytt(rein(i % 3 !== 0), [x, hoyde(x, z + 0) - 0.02, z], fro(i + 9) * 6, 0.95);
         }).flat()
     );
@@ -350,12 +406,16 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
             <Terreng sno={sno} />
             <Elv playing={playing} sno={sno} />
             <Dam modus={modus} beat={beat} playing={playing} />
+            {modus === 'plan' && beat === 0 && <Bekker />}
             {modus === 'plan' && <Flokk />}
+            {/* Rein på begge sider av veien: den skjærer gjennom beitet. */}
+            {modus === 'plan' && beat === 2 && <Flokk cx={27} cz={2} />}
             {modus === 'plan' && beat === 2 && <Vei fra={34} til={-5} farge="#dc2626" skisse />}
             {modus === 'aksjon' && (
                 <Vei fra={40} til={-5} farge={beat < 3 ? '#a58c68' : '#c3ccd6'} />
             )}
-            {modus === 'aksjon' && <Aksjon />}
+            {/* Vinteren 1981: artikkelen sier ikke hvor aksjonene var, så vidda står tom. */}
+            {modus === 'aksjon' && beat < 3 && <Aksjon />}
             {modus === 'dam' && beat >= 1 && <Vei fra={40} til={-5} farge="#a58c68" />}
         </>
     );
@@ -368,7 +428,12 @@ const OVERSKRIFT: Record<Modus, string[]> = {
         'Motstanderne: reindrifta rammes',
         'Reindrift',
     ],
-    aksjon: ['Sommeren 1979', 'Sivil ulydighet', 'Hvorfor gjøre det?', 'Vinteren 1981'],
+    aksjon: [
+        'Sommeren 1979',
+        'Sivil ulydighet',
+        'Hvorfor gjøre det?',
+        'Vinteren 1981: nye aksjoner',
+    ],
     dam: ['Desember 1980', '1982', '1987: Alta-dammen åpner'],
 };
 
@@ -398,6 +463,12 @@ export function SamerettElva({ beat, playing, props }: VisualProps<{ modus?: Mod
 function Info({ modus, beat }: { modus: Modus; beat: number }) {
     const rod = '#c62828';
     if (modus === 'plan') {
+        if (beat === 0)
+            return (
+                <Kort key="p0" side="hoyre" under="elva, sidebekkene og vannene">
+                    Et vassdrag:
+                </Kort>
+            );
         if (beat === 1)
             return (
                 <Kort key="p1" kant={rod} under="Slik kan en dam stenge elva">
@@ -406,7 +477,7 @@ function Info({ modus, beat }: { modus: Modus; beat: number }) {
             );
         if (beat === 2)
             return (
-                <Kort key="p2" side="hoyre" kant={rod} under="Blått bak dammen: oppdemmet vann">
+                <Kort key="p2" kant={rod} under="Lyseblått: oppdemmet vann">
                     Rødt: anleggsvei og dam
                 </Kort>
             );
@@ -531,8 +602,39 @@ function Kalender() {
                     </div>
                 </motion.div>
             ))}
-            <div className="text-2xl font-bold text-slate-700" style={{ order: 1 }}>
-                sultestreik til
+            <div className="text-3xl font-black text-slate-900" style={{ order: 1 }}>
+                til
+            </div>
+            <div className="text-center" style={{ order: -1, marginRight: 10 }}>
+                {/* En tom tallerken med kniv og gaffel. */}
+                <svg width={150} height={84} viewBox="0 0 150 84" className="mx-auto">
+                    <ellipse
+                        cx={75}
+                        cy={44}
+                        rx={40}
+                        ry={36}
+                        fill="#eef2f6"
+                        stroke="#64748b"
+                        strokeWidth={4}
+                    />
+                    <ellipse
+                        cx={75}
+                        cy={44}
+                        rx={25}
+                        ry={22}
+                        fill="#ffffff"
+                        stroke="#b6c0cc"
+                        strokeWidth={3}
+                    />
+                    <path
+                        d="M 18 80 V 34 M 9 8 V 26 Q 9 36 18 36 Q 27 36 27 26 V 8 M 18 8 V 34 M 132 80 V 8 Q 118 22 122 46 H 132"
+                        fill="none"
+                        stroke="#475569"
+                        strokeWidth={5}
+                        strokeLinecap="round"
+                    />
+                </svg>
+                <div className="text-3xl font-black text-slate-900">Sultestreik</div>
             </div>
         </div>
     );

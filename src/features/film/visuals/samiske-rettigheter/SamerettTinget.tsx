@@ -100,7 +100,9 @@ export function SamerettTinget({ beat }: VisualProps) {
             ? { x: 800, y: 640, s: 1.2 }
             : beat === 1
               ? { x: 440, y: 620, s: 0.86 }
-              : { x: 400, y: 600, s: 0.72 };
+              : beat === 2
+                ? { x: 400, y: 600, s: 0.72 }
+                : { x: 580, y: 600, s: 0.72 };
     return (
         <div className="absolute inset-0 overflow-hidden" style={{ background: '#e4ecdf' }}>
             <svg
@@ -129,7 +131,7 @@ export function SamerettTinget({ beat }: VisualProps) {
                 {beat === 2 && <Radforing />}
                 {beat === 3 && <Vedtak />}
                 {beat >= 2 && beat <= 3 && (
-                    <Tekst x={400} y={730}>
+                    <Tekst x={salen.x} y={730}>
                         Sametinget
                     </Tekst>
                 )}
@@ -212,18 +214,18 @@ function Radforing() {
                 Staten
             </Tekst>
             <Boble
-                x={1000}
-                y={180}
+                x={1140}
+                y={190}
                 tekst="Hva mener dere?"
-                spiss={1180}
+                spiss={1240}
                 forsinkelse={0.4}
                 kant="#65748a"
             />
             <Boble
-                x={600}
-                y={272}
+                x={400}
+                y={265}
                 tekst="Vårt råd er ..."
-                spiss={440}
+                spiss={400}
                 forsinkelse={1.8}
                 kant="#2450a4"
             />
@@ -284,20 +286,31 @@ function Vedtak() {
         <>
             <Staten />
             <Boble
-                x={400}
+                x={580}
                 y={235}
                 tekst="Vi sier nei"
-                spiss={400}
+                spiss={580}
                 forsinkelse={0.3}
                 kant="#2450a4"
             />
             <Tekst x={1240} y={730}>
                 Stortinget og regjeringen
             </Tekst>
+            <motion.path
+                d="M 1020 655 H 170 M 196 635 L 168 655 L 196 675"
+                fill="none"
+                stroke="#0f172a"
+                strokeWidth={8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.6, duration: 0.8 }}
+            />
             <motion.g
                 initial={{ x: 1240, y: 480, opacity: 0 }}
-                animate={{ x: 830, y: 480, opacity: 1 }}
-                transition={{ duration: 2, delay: 0.4, ease: 'easeInOut' }}
+                animate={{ x: 150, y: 480, opacity: 1 }}
+                transition={{ duration: 3, delay: 0.6, ease: 'easeInOut' }}
             >
                 <rect
                     x={-105}
