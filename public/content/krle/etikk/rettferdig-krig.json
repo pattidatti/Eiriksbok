@@ -1,0 +1,273 @@
+{
+    "id": "rettferdig-krig",
+    "title": "Rettferdig krig: Kan krig noen gang være rett?",
+    "layout": "rich",
+    "year": "Fra antikken til i dag",
+    "category": "Etikk og samfunn",
+    "readTime": "10 min lesning",
+    "heroImage": "/images/placeholder.webp",
+    "details": [
+        "Tradisjonen om rettferdig krig sier at krig av og til kan være tillatt, men bare med strenge regler",
+        "Seks krav må være oppfylt før en krig kan starte, og fem regler gjelder under krigen",
+        "Pasifister mener at det ikke finnes noen rettferdig krig"
+    ],
+    "content": [
+        {
+            "type": "text",
+            "content": "Året er 1859. Ved landsbyen Solferino i Nord-Italia har to hærer nettopp kjempet et blodig slag. En sveitsisk forretningsmann som heter Henry Dunant, er i området. Han ser de sårede soldatene som ligger igjen, og begynner å hjelpe dem (International Committee of the Red Cross [ICRC], 2010).\n\nDet Dunant så, slapp ham ikke. Tre år senere, i 1862, ga han ut en bok om det, og han ba politikere i mange land om å lage regler som kunne beskytte dem som blir rammet av krig. Den tanken ligger bak et av de vanskeligste spørsmålene i etikken: Kan krig noen gang være rett? Og hvis det finnes kriger som er rette, finnes det da også regler for hvordan de skal føres?"
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Sårede soldater i en kirke etter et slag på 1800-tallet",
+            "caption": "Henry Dunant hjalp sårede soldater etter slaget ved Solferino i 1859."
+        },
+        {
+            "type": "header",
+            "text": "Tre svar på et vanskelig spørsmål"
+        },
+        {
+            "type": "text",
+            "content": "Når folk diskuterer om krig kan være rett, havner de ofte i én av tre leirer. Du kan tenke på dem som tre svar på det samme spørsmålet."
+        },
+        {
+            "type": "list",
+            "items": [
+                "Aldri: Pasifister mener at forholdet mellom land skal bygge på ikkevold. De fleste pasifister mener at det ikke finnes noe som heter en rettferdig krig (Berg mfl., 2022). Ordet kommer fra latin og betyr omtrent «fredsskapende».",
+                "Moral gjelder ikke i krig: Noen mener at krig bare handler om makt og om å vinne. Da blir spørsmål om rett og galt uviktige. Dette kalles ofte realpolitikk.",
+                "Noen ganger, men med strenge regler: Tradisjonen om rettferdig krig sier at krig av og til kan være moralsk tillatt, men at både beslutningen om å gå til krig og måten krigen føres på, må følge moralske regler (Sagdahl, 2022)."
+            ]
+        },
+        {
+            "type": "text",
+            "content": "Denne artikkelen handler mest om det tredje svaret. Det er en tradisjon, altså en måte å tenke på som mange har bygd videre på gjennom 1600 år. Den har påvirket både kristen etikk, filosofi og lovene som gjelder for krig i dag."
+        },
+        {
+            "type": "header",
+            "text": "Fra Augustin til i dag"
+        },
+        {
+            "type": "text",
+            "content": "Mange regner kirkefaren [Augustin](/krle/filosofi/augustin) som grunnleggeren av tradisjonen, selv om han bygde på tanker fra greske og romerske filosofer (Sagdahl, 2022). Augustin levde fra 354 til 430 og var biskop i byen Hippo i Nord-Afrika fra 395. Hans store bok Guds stat var et forsvar mot dem som mente at kristendommen hadde skylden for at Romerriket gikk tilbake. Han skrev ferdig den siste delen mens vandalene beleiret byen hans, altså omringet den med en hær (Flottorp mfl., 2026). Spørsmålet om når kristne kunne forsvare seg med våpen, var altså ikke teori for ham."
+        },
+        {
+            "type": "text",
+            "content": "I middelalderen bygde [Thomas Aquinas](/krle/filosofi/aquinas) videre på Augustin, og noen av reglene ble en del av den katolske kirkens lære. I renessansen brukte spanjolen Francisco de Vitoria tankene til å kritisere hvordan spanjolene brukte vold mot urfolk i Amerika. Den nederlandske juristen Hugo Grotius levde gjennom de blodige religionskrigene i Europa. Han ville lage regler som skulle gjelde for alle folk og alle stater, uansett religion (Sagdahl, 2022)."
+        },
+        {
+            "type": "text",
+            "content": "I vår tid er den amerikanske filosofen Michael Walzer en av de viktigste stemmene. Boka hans Just and Unjust Wars, som betyr «rettferdige og urettferdige kriger», har formet mye av debatten (Sagdahl, 2022)."
+        },
+        {
+            "type": "header",
+            "text": "Seks krav før en krig kan starte"
+        },
+        {
+            "type": "text",
+            "content": "Tradisjonen deler reglene i to grupper. Den første gruppen har et latinsk navn, jus ad bellum, som betyr «retten til å gå til krig». Disse reglene retter seg mot politikerne som bestemmer om landet skal gå til krig. Det er seks krav (Sagdahl, 2022):"
+        },
+        {
+            "type": "list",
+            "items": [
+                "Rettferdig grunn: Det må finnes en god grunn, for eksempel å beskytte uskyldige sivile.",
+                "Rett hensikt: Lederne må faktisk handle på grunn av den gode grunnen, og ikke ha en skjult plan, som å ta land fra andre.",
+                "Rett myndighet: Det må være lovlige ledere som bestemmer, og de må gjøre det åpent og på riktig måte.",
+                "Siste utvei: Alle fornuftige fredelige løsninger må være prøvd først, uten at de har virket.",
+                "Håp om å lykkes: Det må være rimelig sjanse for å nå målet.",
+                "Forholdsmessighet: Skaden krigen gjør, kan ikke være større enn det gode den skal oppnå."
+            ]
+        },
+        {
+            "type": "text",
+            "content": "Det viktigste å forstå er at alle kravene må være oppfylt samtidig. En krig kan ha en god grunn og likevel være feil, for eksempel hvis den ikke har noe håp om å lykkes. Da kan den gjøre vondt verre. Prøv selv med tre oppdiktede land."
+        },
+        {
+            "type": "component",
+            "name": "RettferdigKrigTest",
+            "props": {}
+        },
+        {
+            "type": "header",
+            "text": "Regler midt i krigen"
+        },
+        {
+            "type": "text",
+            "content": "Den andre gruppen regler heter jus in bello, som betyr «rett i krig». De retter seg mot offiserer og soldater, og handler om hvordan krigen skal føres. Selv i en rettferdig krig er ikke alt lov. Tradisjonen har fem prinsipper (Sagdahl, 2022):"
+        },
+        {
+            "type": "list",
+            "items": [
+                "Skille mellom soldater og sivile: Soldater kan angripes, men sivile skal ikke være mål.",
+                "Militær nødvendighet: En handling er bare tillatt hvis den hjelper til å nå målet med krigen.",
+                "Forholdsmessighet: Volden må ikke være større enn det målet krever.",
+                "Ingen onde midler: Noen våpen og handlinger er alltid forbudt, som kjemiske og biologiske våpen, folkemord og voldtekt.",
+                "Rettferdig behandling av krigsfanger: Soldater som har overgitt seg, skal behandles skikkelig."
+            ]
+        },
+        {
+            "type": "text",
+            "content": "Her blir det vanskelig. Hva om et angrep på en fiendtlig hærleir også treffer sivile som bor i nærheten? Tradisjonen godtar vanligvis at sivile kan bli skadet som en uønsket bivirkning, så lenge de ikke er selve målet. Dette kalles læren om dobbel virkning (Sagdahl, 2022). Mange synes det er en farlig unnskyldning, fordi de sivile er like døde uansett hva soldatene hadde tenkt."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Hjelpearbeidere med Røde Kors-merke bærer en båre",
+            "caption": "Genèvekonvensjonene beskytter sårede, krigsfanger og sivile."
+        },
+        {
+            "type": "header",
+            "text": "Fra tanker til lover"
+        },
+        {
+            "type": "text",
+            "content": "Mange av disse tankene står i dag i internasjonale lover. Den første Genèvekonvensjonen kom i 1864. Den slo fast at hærer må ta seg av sårede soldater, uansett hvilken side de hører til (ICRC, 2010). Henry Dunant fikk den første Nobels fredspris i 1901 for arbeidet sitt (ICRC, 2010)."
+        },
+        {
+            "type": "text",
+            "content": "Etter andre verdenskrig ble reglene mye sterkere. I 1949 kom fire nye Genèvekonvensjoner. De beskytter sårede og syke soldater på land, sårede og skipbrudne på sjøen, krigsfanger og sivile i krig. I 2020 hadde 196 stater sluttet seg til dem (Helgesen & Cooper, 2025). Det er nesten alle land i verden."
+        },
+        {
+            "type": "text",
+            "content": "Reglene for når land får gå til krig, ble også strengere. [FN](/samfunnskunnskap/ideer-og-verdenssyn/fn) ble grunnlagt i 1945, og FN-pakten trådte i kraft 24. oktober det året. Der står det at «alle medlemsstater er forpliktet til å avstå fra trusler om eller bruk av makt mot andre stater» (Knudsen & FN-sambandet, 2025). Med andre ord: Å angripe et annet land er i utgangspunktet forbudt."
+        },
+        {
+            "type": "text",
+            "content": "Men legg merke til at det som er lovlig, og det som er moralsk rett, ikke alltid er det samme. Ord som «forholdsmessighet» kan bety litt forskjellige ting i lovene og i filosofien (Sagdahl, 2022)."
+        },
+        {
+            "type": "header",
+            "text": "To kriger, to vurderinger"
+        },
+        {
+            "type": "text",
+            "content": "Tradisjonen brukes fortsatt når folk diskuterer ekte kriger. Sagdahl (2022) trekker frem to eksempler fra Irak. I 1991 drev en gruppe land ledet av USA irakiske styrker ut av nabolandet Kuwait, som Irak hadde invadert. Bakkekrigen ble regnet med å ta 32 dager, men var over på 100 timer."
+        },
+        {
+            "type": "text",
+            "content": "I 2003 invaderte USA, Storbritannia og flere andre land Irak. De sa at de ville fjerne masseødeleggelsesvåpen, altså våpen som kan drepe svært mange mennesker på én gang, og styrte lederen Saddam Hussein. De fikk ikke støtte fra FN, og ifølge Sagdahl (2022) var krigen derfor ulovlig etter folkeretten, altså lovene som gjelder mellom land. Det ble aldri funnet noen masseødeleggelsesvåpen. Her kan du bruke kriteriene selv: Var grunnen god nok? Var det den egentlige grunnen? Var krigen virkelig siste utvei?"
+        },
+        {
+            "type": "header",
+            "text": "Kritikken fra pasifistene"
+        },
+        {
+            "type": "text",
+            "content": "Pasifistene mener at hele tanken om rettferdig krig er farlig. Når det finnes en liste over hva som gjør en krig «rett», kan ledere alltid finne en måte å si at listen er oppfylt. Atomvåpnene gjorde spørsmålet enda mer alvorlig, fordi en atomkrig kan få katastrofale følger (Berg mfl., 2022)."
+        },
+        {
+            "type": "text",
+            "content": "Pasifistene har også vist at fredelig kamp kan virke. [Mahatma Gandhi](/historie/dekolonisering/india) ledet kampen for Indias selvstendighet med ikkevold, og sivil ulydighet, å bryte regler med vilje men uten vold for å protestere, er fortsatt et viktig verktøy for mange (Berg mfl., 2022). Mange pasifister har nektet å avtjene verneplikt. Den norske fredsforskeren Johan Galtung mente at fred er mer enn at det ikke er krig. Han snakket også om strukturell vold, altså urettferdighet som er bygd inn i samfunnet (Berg mfl., 2022)."
+        },
+        {
+            "type": "text",
+            "content": "Tilhengerne av rettferdig krig svarer at det ikke alltid finnes en fredelig vei. Hvis et land blir angrepet og sivile blir drept, kan det å la være å forsvare seg også være et valg med store konsekvenser. Her møtes to måter å tenke etikk på. [Utilitarismen](/krle/etikk/utilitarisme) spør hva som gir minst lidelse totalt. [Pliktetikken](/krle/etikk/pliktetikk) spør om det finnes ting vi aldri kan gjøre mot et annet menneske, uansett hva det fører til."
+        },
+        {
+            "type": "image",
+            "src": "/images/placeholder.webp",
+            "alt": "Fredsdemonstranter med bannere i en bygate",
+            "caption": "Pasifister mener at fredelig kamp og ikkevold er den eneste rette veien."
+        },
+        {
+            "type": "text",
+            "content": "Henry Dunant prøvde ikke å stoppe alle kriger. Han prøvde å gjøre dem litt mindre grusomme. Tradisjonen om rettferdig krig gjør noe av det samme: Den sier ikke at krig er bra. Den sier at selv i det verste mennesker gjør mot hverandre, finnes det grenser."
+        },
+        {
+            "type": "component",
+            "name": "Kildeliste",
+            "props": {
+                "sources": [
+                    "Berg, O. T., Sagdahl, M. S. & Thorsen, D. E. (2022). *Pasifisme*. Store norske leksikon. Hentet 22.12.2026 fra [snl.no/pasifisme](https://snl.no/pasifisme)",
+                    "Flottorp, H., Halvorsen, P. B. & Stensvold, A. (2026). *Augustin av Hippo*. Store norske leksikon. Hentet 22.12.2026 fra [snl.no/Augustin_av_Hippo](https://snl.no/Augustin_av_Hippo)",
+                    "Helgesen, J. E. & Cooper, C. G. (2025). *Genèvekonvensjonene*. Store norske leksikon. Hentet 22.12.2026 fra [snl.no/Genèvekonvensjonene](https://snl.no/Gen%C3%A8vekonvensjonene)",
+                    "International Committee of the Red Cross. (2010). *Founding and early years of the ICRC (1863-1914)*. ICRC. Hentet 22.12.2026 fra [icrc.org](https://www.icrc.org/en/document/founding-and-early-years-icrc-1863-1914)",
+                    "Knudsen, O. F. & FN-sambandet. (2025). *FN-pakten*. Store norske leksikon. Hentet 22.12.2026 fra [snl.no/FN-pakten](https://snl.no/FN-pakten)",
+                    "Sagdahl, M. S. (2022). *Rettferdig krig*. Store norske leksikon. Hentet 22.12.2026 fra [snl.no/rettferdig_krig](https://snl.no/rettferdig_krig)"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Oppgaver",
+            "props": {
+                "forstaa": [
+                    "Hva gjorde Henry Dunant etter slaget ved Solferino i 1859, og hva førte det til?",
+                    "Hva er de tre svarene folk ofte gir på spørsmålet om krig kan være rett?",
+                    "Hva er forskjellen på jus ad bellum og jus in bello?",
+                    "Nevn tre av de seks kravene som må være oppfylt før en krig kan kalles rettferdig."
+                ],
+                "reflekter": [
+                    "I saken om lille Tora er grunnen god, men krigen er likevel ikke rettferdig. Forklar hvorfor med dine egne ord.",
+                    "Læren om dobbel virkning godtar at sivile kan bli skadet hvis de ikke er selve målet. Hvorfor mener noen at dette er en farlig unnskyldning?",
+                    "Bruk kriteriene på Irak-krigen i 2003. Hvilke krav mener du var oppfylt, og hvilke var det ikke? Begrunn svaret.",
+                    "Pasifistene sier at ledere alltid kan finne en måte å si at kravene er oppfylt. Er du enig? Hva kan gjøre kriteriene vanskeligere å misbruke?"
+                ],
+                "gaaVidere": [
+                    "Diskuter i grupper: Er det noen gang rett å gå til krig? Del klassen i pasifister og tilhengere av rettferdig krig, og finn de beste argumentene for begge sider.",
+                    "Skriv en kort tekst der du forklarer for en yngre elev hvorfor det finnes regler for hvordan krig skal føres, selv om krig i seg selv er grusomt.",
+                    "Finn en nyhetssak om en konflikt i verden i dag. Hvilke av kriteriene diskuteres i saken, selv om ordene ikke brukes?"
+                ]
+            }
+        },
+        {
+            "type": "component",
+            "name": "Quiz",
+            "props": {
+                "title": "Test deg selv",
+                "questions": [
+                    {
+                        "question": "Hvem regnes ofte som grunnleggeren av tradisjonen om rettferdig krig?",
+                        "options": [
+                            "Augustin",
+                            "Henry Dunant",
+                            "Mahatma Gandhi",
+                            "Michael Walzer"
+                        ],
+                        "correctAnswer": "Augustin"
+                    },
+                    {
+                        "question": "Hva betyr kravet «siste utvei»?",
+                        "options": [
+                            "At krigen må vare så kort som mulig",
+                            "At alle fornuftige fredelige løsninger må være prøvd først",
+                            "At bare det sterkeste landet kan starte krig",
+                            "At krigen må vinnes på siste forsøk"
+                        ],
+                        "correctAnswer": "At alle fornuftige fredelige løsninger må være prøvd først"
+                    },
+                    {
+                        "question": "Hvilken gruppe regler handler om hvordan soldater skal oppføre seg i krigen?",
+                        "options": [
+                            "Jus ad bellum",
+                            "Jus in bello",
+                            "Realpolitikk",
+                            "Pasifisme"
+                        ],
+                        "correctAnswer": "Jus in bello"
+                    },
+                    {
+                        "question": "Hva slo den første Genèvekonvensjonen fra 1864 fast?",
+                        "options": [
+                            "At krig var forbudt",
+                            "At hærer må ta seg av sårede soldater, uansett side",
+                            "At alle land måtte bli med i FN",
+                            "At atomvåpen var ulovlige"
+                        ],
+                        "correctAnswer": "At hærer må ta seg av sårede soldater, uansett side"
+                    },
+                    {
+                        "question": "Hva mener de fleste pasifister om rettferdig krig?",
+                        "options": [
+                            "At det bare gjelder forsvarskriger",
+                            "At det ikke finnes noen rettferdig krig",
+                            "At alle kriger er rettferdige",
+                            "At bare FN kan avgjøre det"
+                        ],
+                        "correctAnswer": "At det ikke finnes noen rettferdig krig"
+                    }
+                ]
+            }
+        }
+    ],
+    "timeline": []
+}
