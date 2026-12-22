@@ -5,7 +5,7 @@
     "year": "Fra antikken til i dag",
     "category": "Etikk og samfunn",
     "readTime": "10 min lesning",
-    "heroImage": "/images/placeholder.webp",
+    "heroImage": "/images/etikk/rettferdig-krig-hero.webp",
     "details": [
         "Tradisjonen om rettferdig krig sier at krig av og til kan være tillatt, men bare med strenge regler",
         "Seks krav må være oppfylt før en krig kan starte, og fem regler gjelder under krigen",
@@ -18,7 +18,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/rettferdig-krig-01.webp",
             "alt": "Sårede soldater i en kirke etter et slag på 1800-tallet",
             "caption": "Henry Dunant hjalp sårede soldater etter slaget ved Solferino i 1859."
         },
@@ -110,7 +110,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/rettferdig-krig-02.webp",
             "alt": "Hjelpearbeidere med Røde Kors-merke bærer en båre",
             "caption": "Genèvekonvensjonene beskytter sårede, krigsfanger og sivile."
         },
@@ -164,7 +164,7 @@
         },
         {
             "type": "image",
-            "src": "/images/placeholder.webp",
+            "src": "/images/etikk/rettferdig-krig-03.webp",
             "alt": "Fredsdemonstranter med bannere i en bygate",
             "caption": "Pasifister mener at fredelig kamp og ikkevold er den eneste rette veien."
         },
