@@ -1,6 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
+import { Bakteppe, type Utsnitt } from '../../stil/Bakteppe';
+import { Overskrift } from '../../stil/Plakat';
+import { Stov } from '../../stil/Luft';
+import { TelleTall } from '../shared';
 
 /**
  * Den britiske foreningen og parlamentet. To moduser:
@@ -13,23 +17,70 @@ type Modus = 'bevis' | 'stemmer';
 
 const B = 1600;
 const H = 900;
-const BAKGRUNN = '#16382a';
+const BILDE = '/images/kolonialisering/slaveriets-avskaffelse-hero.webp';
+const UTSNITT: Record<Modus, Utsnitt[]> = {
+    bevis: [
+        { x: 50, y: 40, zoom: 1.02, morke: 0.3 },
+        { x: 68, y: 40, zoom: 1.3, morke: 0.55 },
+        { x: 30, y: 62, zoom: 1.35, morke: 0.55 },
+        { x: 30, y: 62, zoom: 1.45, morke: 0.62 },
+        { x: 28, y: 78, zoom: 1.7, morke: 0.12 },
+    ],
+    stemmer: [
+        { x: 50, y: 40, zoom: 1.25, morke: 0.45 },
+        { x: 50, y: 30, zoom: 1.2, morke: 0.72 },
+        { x: 25, y: 35, zoom: 1.4, morke: 0.6 },
+        { x: 50, y: 30, zoom: 1.12, morke: 0.72 },
+    ],
+};
+
+/** Hva scenen heter på hver beat. */
+function overskrift(modus: Modus, beat: number) {
+    const alle =
+        modus === 'bevis'
+            ? [
+                  '1787: en forening med ett mål',
+                  'Blant dem',
+                  'De samlet bevis',
+                  'De samlet bevis',
+                  'Underskrifter til parlamentet',
+              ]
+            : [
+                  'Wilberforce legger fram saken',
+                  '1791: forslaget faller',
+                  'Tap etter tap',
+                  '1807: forbudet vedtatt',
+              ];
+    return alle[Math.min(beat, alle.length - 1)];
+}
 const PAPIR = '#f6efdf';
 const BLEKK = '#1e293b';
 const FOR = '#2dd4bf';
 const MOT = '#cbd5e1';
 
-export function AvskaffelseParlament({ beat, props }: VisualProps<{ modus?: Modus }>) {
+export function AvskaffelseParlament({ beat, playing, props }: VisualProps<{ modus?: Modus }>) {
     const modus: Modus = props?.modus ?? 'bevis';
+    const svg = useRef<SVGSVGElement>(null);
+    useEffect(() => {
+        if (playing) svg.current?.unpauseAnimations();
+        else svg.current?.pauseAnimations();
+    }, [playing]);
     return (
-        <div className="absolute inset-0 overflow-hidden" style={{ background: BAKGRUNN }}>
+        <div className="absolute inset-0 overflow-hidden">
+            <Bakteppe
+                bilde={BILDE}
+                utsnitt={UTSNITT[modus][Math.min(beat, UTSNITT[modus].length - 1)]}
+            />
+            <Stov playing={playing} />
             <svg
+                ref={svg}
                 viewBox={`0 0 ${B} ${H}`}
                 className="absolute inset-0 w-full h-full"
                 preserveAspectRatio="xMidYMid meet"
             >
                 {modus === 'bevis' ? <Bevis beat={beat} /> : <Stemmer beat={beat} />}
             </svg>
+            <Overskrift tekst={overskrift(modus, beat)} />
         </div>
     );
 }
@@ -43,25 +94,6 @@ function Inn({ children, forsinkelse = 0 }: { children: ReactNode; forsinkelse?:
         >
             {children}
         </motion.g>
-    );
-}
-
-function Overskrift({ tekst }: { tekst: string }) {
-    return (
-        <motion.text
-            key={tekst}
-            x={B / 2}
-            y={110}
-            textAnchor="middle"
-            fontSize={58}
-            fontWeight={900}
-            fill="#fef3c7"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-        >
-            {tekst}
-        </motion.text>
     );
 }
 
@@ -82,17 +114,6 @@ function Bevis({ beat }: { beat: number }) {
     const navn = ['Thomas Clarkson', 'Granville Sharp', 'William Wilberforce'];
     return (
         <>
-            <Overskrift
-                tekst={
-                    beat === 0
-                        ? '1787: en forening med ett mål'
-                        : beat === 1
-                          ? 'Blant dem'
-                          : beat <= 3
-                            ? 'De samlet bevis'
-                            : 'Underskrifter til parlamentet'
-                }
-            />
             {beat === 0 && (
                 <Inn>
                     <rect x={430} y={260} width={740} height={420} rx={18} fill={PAPIR} />
@@ -133,7 +154,12 @@ function Bevis({ beat }: { beat: number }) {
                 navn.map((n, i) => {
                     const x = 330 + i * 470;
                     return (
-                        <Inn key={n} forsinkelse={i * 0.4}>
+                        <motion.g
+                            key={n}
+                            initial={{ opacity: 0, y: 40 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.9, ease: 'easeOut', delay: i * 0.7 }}
+                        >
                             <rect
                                 x={x - 200}
                                 y={240}
@@ -142,7 +168,27 @@ function Bevis({ beat }: { beat: number }) {
                                 rx={20}
                                 fill={PAPIR}
                             />
-                            <Silhuett x={x} y={430} farge="#64748b" />
+                            <rect
+                                x={x - 182}
+                                y={258}
+                                width={364}
+                                height={434}
+                                rx={12}
+                                fill="none"
+                                stroke="#c9a14a"
+                                strokeWidth={5}
+                            />
+                            <ellipse cx={x} cy={392} rx={104} ry={112} fill="#2c3a52" />
+                            <ellipse
+                                cx={x}
+                                cy={392}
+                                rx={104}
+                                ry={112}
+                                fill="none"
+                                stroke="#c9a14a"
+                                strokeWidth={8}
+                            />
+                            <Silhuett x={x} y={430} farge="#e9ddc0" />
                             <text
                                 x={x}
                                 y={560}
@@ -163,7 +209,7 @@ function Bevis({ beat }: { beat: number }) {
                             >
                                 {n.split(' ')[1]}
                             </text>
-                        </Inn>
+                        </motion.g>
                     );
                 })}
             {(beat === 2 || beat === 3) && <Notatbok beat={beat} />}
@@ -210,9 +256,32 @@ function Notatbok({ beat }: { beat: number }) {
                         strokeLinecap="round"
                         initial={{ pathLength: 0 }}
                         animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.7, delay: 0.4 + i * 0.45 }}
+                        transition={{ duration: 0.45, delay: (beat === 3 ? 1.9 : 0.4) + i * 0.4 }}
                     />
                 ))}
+                <motion.g
+                    initial={{ x: 1055, y: 350 }}
+                    animate={{
+                        x: Array.from({ length: linjer }, () => [1055, 1400]).flat(),
+                        y: Array.from({ length: linjer }, (_, i) => [
+                            350 + i * 62,
+                            350 + i * 62,
+                        ]).flat(),
+                    }}
+                    transition={{
+                        duration: linjer * 0.4,
+                        delay: beat === 3 ? 1.9 : 0.4,
+                        ease: 'linear',
+                    }}
+                >
+                    <path
+                        d="M 0 0 C 10 -60 60 -120 130 -140 C 115 -80 70 -30 0 0 Z"
+                        fill="#fffaf0"
+                        stroke="#8a6d3b"
+                        strokeWidth={3}
+                    />
+                    <line x1={0} y1={0} x2={100} y2={-105} stroke="#8a6d3b" strokeWidth={3} />
+                </motion.g>
             </Inn>
             {beat === 2 && (
                 <Inn forsinkelse={0.3}>
@@ -243,23 +312,49 @@ function Notatbok({ beat }: { beat: number }) {
                 <>
                     {[0, 1, 2].map((i) => {
                         const y = 280 + i * 210;
+                        const start = i * 0.9;
+                        const bane = `M 420 ${y - 10} C 600 ${y - 10} 760 500 960 500`;
                         return (
-                            <Inn key={i} forsinkelse={i * 0.35}>
+                            <Inn key={i} forsinkelse={start}>
                                 <Havn x={250} y={y} />
                                 <motion.path
-                                    d={`M 420 ${y - 10} C 600 ${y - 10} 760 ${500} 960 ${500}`}
+                                    d={bane}
                                     fill="none"
                                     stroke="#fef3c7"
-                                    strokeWidth={4}
+                                    strokeWidth={3}
                                     strokeLinecap="round"
+                                    opacity={0.6}
                                     initial={{ pathLength: 0 }}
                                     animate={{ pathLength: 1 }}
-                                    transition={{ duration: 1.2, delay: 0.5 + i * 0.35 }}
+                                    transition={{ duration: 0.8, delay: start + 0.3 }}
                                 />
+                                <circle r={10} fill="#ffd98a" opacity={0}>
+                                    <animateMotion
+                                        dur="1.2s"
+                                        begin={`indefinite`}
+                                        path={bane}
+                                        ref={(a) => {
+                                            (a as SVGAnimationElement | null)?.beginElementAt(
+                                                start + 0.8
+                                            );
+                                        }}
+                                    />
+                                    <animate
+                                        attributeName="opacity"
+                                        values="0;1;1;0"
+                                        dur="1.2s"
+                                        begin="indefinite"
+                                        ref={(a) => {
+                                            (a as SVGAnimationElement | null)?.beginElementAt(
+                                                start + 0.8
+                                            );
+                                        }}
+                                    />
+                                </circle>
                             </Inn>
                         );
                     })}
-                    <Inn forsinkelse={1.5}>
+                    <Inn forsinkelse={3.2}>
                         <rect x={70} y={790} width={890} height={74} rx={16} fill={PAPIR} />
                         <text
                             x={515}
@@ -307,104 +402,13 @@ function Havn({ x, y }: { x: number; y: number }) {
 }
 
 function Liste() {
-    const rader = 9;
     return (
-        <>
-            <Inn>
-                <motion.g
-                    initial={{ scaleY: 0.2 }}
-                    animate={{ scaleY: 1 }}
-                    transition={{ duration: 1.4, ease: 'easeOut' }}
-                    style={{ transformOrigin: '420px 200px' }}
-                >
-                    <rect x={170} y={200} width={500} height={640} rx={10} fill={PAPIR} />
-                    <text
-                        x={420}
-                        y={262}
-                        textAnchor="middle"
-                        fontSize={40}
-                        fontWeight={900}
-                        fill={BLEKK}
-                    >
-                        Underskrifter
-                    </text>
-                    {Array.from({ length: rader }, (_, i) => (
-                        <path
-                            key={i}
-                            d={`M ${220 + (i % 3) * 14} ${330 + i * 54} q 20 -22 40 0 t 40 0 q 10 -16 30 -4 t ${40 + (i % 4) * 12} 2`}
-                            fill="none"
-                            stroke={BLEKK}
-                            strokeWidth={3.5}
-                            strokeLinecap="round"
-                        />
-                    ))}
-                </motion.g>
-            </Inn>
-            <Inn forsinkelse={1}>
-                <path
-                    d="M 700 520 L 930 520"
-                    stroke="#fef3c7"
-                    strokeWidth={8}
-                    strokeLinecap="round"
-                />
-                <path d="M 905 494 L 945 520 L 905 546 Z" fill="#fef3c7" />
-                <Parlamentsbygg x={1200} y={560} />
-                <text
-                    x={1200}
-                    y={740}
-                    textAnchor="middle"
-                    fontSize={44}
-                    fontWeight={800}
-                    fill="#fef3c7"
-                >
-                    Parlamentet
-                </text>
-            </Inn>
-            <Inn forsinkelse={1.8}>
-                <rect x={620} y={780} width={960} height={80} rx={16} fill={PAPIR} />
-                <text
-                    x={1100}
-                    y={834}
-                    textAnchor="middle"
-                    fontSize={38}
-                    fontWeight={800}
-                    fill={BLEKK}
-                >
-                    Mange som skrev under, hadde ikke stemmerett
-                </text>
-            </Inn>
-        </>
-    );
-}
-
-function Parlamentsbygg({ x, y }: { x: number; y: number }) {
-    return (
-        <g>
-            <rect x={x - 200} y={y - 120} width={400} height={120} fill="#d6c7a1" />
-            {Array.from({ length: 7 }, (_, i) => (
-                <rect
-                    key={i}
-                    x={x - 180 + i * 54}
-                    y={y - 100}
-                    width={22}
-                    height={60}
-                    fill="#7c6a46"
-                />
-            ))}
-            <rect x={x + 130} y={y - 250} width={60} height={130} fill="#d6c7a1" />
-            <path
-                d={`M ${x + 125} ${y - 250} L ${x + 160} ${y - 300} L ${x + 195} ${y - 250} Z`}
-                fill="#7c6a46"
-            />
-            <circle
-                cx={x + 160}
-                cy={y - 210}
-                r={18}
-                fill="#fef3c7"
-                stroke="#7c6a46"
-                strokeWidth={4}
-            />
-        </g>
+        <Inn forsinkelse={1.2}>
+            <rect x={250} y={770} width={1100} height={84} rx={16} fill={PAPIR} />
+            <text x={800} y={826} textAnchor="middle" fontSize={38} fontWeight={800} fill={BLEKK}>
+                Mange som skrev under, hadde ikke stemmerett
+            </text>
+        </Inn>
     );
 }
 
@@ -426,13 +430,15 @@ function Prikker({
             {Array.from({ length: n }, (_, i) => (
                 <motion.circle
                     key={i}
-                    cx={x0 + (i % kol) * avstand}
-                    cy={300 + Math.floor(i / kol) * avstand}
                     r={9}
                     fill={farge}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3, delay: Math.min(1.6, i * 0.006) }}
+                    initial={{
+                        cx: x0 + (i % kol) * avstand,
+                        cy: 316 + Math.floor(i / kol) * avstand,
+                        opacity: 0,
+                    }}
+                    animate={{ cy: 300 + Math.floor(i / kol) * avstand, opacity: 1 }}
+                    transition={{ duration: 0.5, delay: Math.min(1.8, i * 0.006) }}
                 />
             ))}
         </g>
@@ -449,21 +455,26 @@ function Stemmer({ beat }: { beat: number }) {
               : null;
     return (
         <>
-            <Overskrift
-                tekst={
-                    beat === 0
-                        ? 'Wilberforce legger fram saken'
-                        : beat === 1
-                          ? '1791: forslaget faller'
-                          : beat === 2
-                            ? 'Tap etter tap'
-                            : '1807: forbudet vedtatt'
-                }
-            />
             <g opacity={beat === 2 ? 0.25 : 1}>
-                <rect x={150} y={270} width={530} height={400} rx={18} fill="#1f4d39" />
-                <rect x={920} y={270} width={530} height={400} rx={18} fill="#1f4d39" />
-                <rect x={740} y={330} width={120} height={300} rx={10} fill="#a16207" />
+                <rect
+                    x={150}
+                    y={270}
+                    width={530}
+                    height={400}
+                    rx={18}
+                    fill="rgba(10,16,26,0.66)"
+                    stroke="rgba(253,246,227,0.22)"
+                />
+                <rect
+                    x={920}
+                    y={270}
+                    width={530}
+                    height={400}
+                    rx={18}
+                    fill="rgba(10,16,26,0.66)"
+                    stroke="rgba(253,246,227,0.22)"
+                />
+                <rect x={796} y={300} width={8} height={340} rx={4} fill="#e8b54a" />
             </g>
             <text x={415} y={730} textAnchor="middle" fontSize={44} fontWeight={800} fill={FOR}>
                 For forslaget
@@ -498,6 +509,7 @@ function Stemmer({ beat }: { beat: number }) {
                     </text>
                 </Inn>
             )}
+
             {tall && (
                 <g key={tall.ar}>
                     <Prikker n={tall.for} x0={187} farge={FOR} />
@@ -511,7 +523,7 @@ function Stemmer({ beat }: { beat: number }) {
                             fontWeight={900}
                             fill={FOR}
                         >
-                            {tall.for}
+                            <TelleTall verdi={tall.for} varighet={2.4} />
                         </text>
                         <text
                             x={1185}
@@ -521,7 +533,7 @@ function Stemmer({ beat }: { beat: number }) {
                             fontWeight={900}
                             fill={MOT}
                         >
-                            {tall.mot}
+                            <TelleTall verdi={tall.mot} varighet={2} />
                         </text>
                     </Inn>
                 </g>

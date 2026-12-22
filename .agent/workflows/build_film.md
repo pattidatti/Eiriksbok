@@ -312,6 +312,11 @@ Bildet er også en påstand. Eleven teller, måler og sammenligner det som står
 
 ## 3. Visualene
 
+**Utseende.** Filmen skal være vakker og rolig, som en god dokumentar. Bruk himmelen, vannet,
+bakteppet og overskriften i `src/features/film/stil/`, og la artikkelbildet være bakteppe der det
+passer. Bevegelse skal vise det stemmen sier akkurat nå, én ting om gangen, og stoppe når poenget
+er vist. Resten ligger nesten stille. En film-PR endrer ingenting i `stil/`.
+
 ### 3a. Generelle (gjenbruk dem)
 
 Alle tar `fraBeat`: elementet vises fra den replikken (0-basert) og ut scenen.
@@ -385,25 +390,35 @@ Velg det artikkelen handler om **og som kan vises**:
 - **Et snitt eller en mekanisme i SVG:** hvordan noe virker (skottene, en dampmaskin, en
   demning, et parlament).
 
-**Mal for en 3D-visual** (kopier strukturen fra `visuals/titanic/TitanicHavet.tsx`):
+**Mal for en 3D-visual** (se `visuals/slaveriets-avskaffelse/AvskaffelseHavna.tsx`):
 
 ```tsx
-export function DdagenStranda({ beat, playing, props }: VisualProps<{ modus: string }>) {
-    const dpr = useMemo<[number, number]>(() => (guessTier().tier === 'lav' ? [1, 1] : [1, 1.5]), []);
+export function DdagenStranda({ beat, playing }: VisualProps<{ modus: string }>) {
     return (
         <div className="absolute inset-0">
-            <Canvas
-                resize={{ offsetSize: true }}
-                dpr={dpr}
-                camera={{ fov: 42, position: [20, 8, 30] }}
-            >
+            <Canvas flat resize={{ offsetSize: true }} dpr={[1, 1.25]} camera={{ fov: 42 }}>
                 <Scene beat={beat} playing={playing} />
             </Canvas>
+            <Overskrift tekst={OVERSKRIFT[beat]} />
             {/* Merkelapper og tall som DOM over lerretet, ikke som 3D-tekst */}
         </div>
     );
 }
+
+function Scene({ beat, playing }: { beat: number; playing: boolean }) {
+    useBeatKamera(beat, playing, kameraFor); // stil/kamera.ts
+    return (
+        <>
+            <Himmel /> {/* himmel, tåke og lys. stil/Natur.tsx, også Hav og Kontaktskygge */}
+            <Hav playing={playing} />
+        </>
+    );
+}
 ```
+
+Ting med mange faste deler (skip, hus, fort) slås sammen til én geometri med `useSamlet` i
+`stil/former.ts`, ellers går det tregt på Chromebook. `stil/Liv.tsx` har gynging, flagg, skum,
+røyk og måker.
 
 - **`resize={{ offsetSize: true }}` er påbudt.** Filmen tegnes alltid minst 1000 px bred og
   skaleres ned som et bilde på mobil (`Lerret` i `FilmPage.tsx`). Uten flagget måler lerretet
@@ -411,16 +426,12 @@ export function DdagenStranda({ beat, playing, props }: VisualProps<{ modus: str
   px/rem-størrelser; ikke `vw`/`vh` (bruk `cqw`/`cqh` om noe skal følge bildets størrelse).
 - **Beat-klokke:** i `useFrame`: `const dt = playing ? Math.min(delta, 0.05) : 0`; nullstill
   `beatTid` når `beat` skifter. Alt animeres ut fra `(beat, beatTid)`. På pause fryser bildet.
-- **Kamera per beat:** en funksjon `kameraFor(beat, t) -> { pos, se }`, og kameraet glir dit
-  (`lerp` med `1 - exp(-1.3 * dt)`). Første bilde hopper rett dit.
+- **Kamera per beat:** `useBeatKamera` glir til målet `kameraFor(beat, t) -> { pos, se }`.
 - **Overganger skal tåle hopp.** Eleven kan hoppe rett til beat 3 uten å ha sett beat 0-2. Bruk
   dempet glidning mot et mål for hver beat, ikke hendelser som må ha skjedd før.
-- **`<color attach="background">` og `<fog attach="fog">`** i JSX, rett under `Canvas` (eller
-  øverst i `Scene`), aldri inni en `<group>`: da festes de til gruppa, himmelen får standardfargen
-  (mørk), og ingen port melder det. Med flere moduser: legg dem én gang med farge per modus. Endre
-  aldri `scene` fra `useThree()` direkte (lint stopper det).
-- Chromebook: ingen skygger, ingen postprosessering, under ca. 150 mesher, instanser for mange
-  like ting.
+- **Bakgrunn og lys** kommer fra `<Himmel />`. Endre aldri `scene` fra `useThree()` direkte.
+- Chromebook: ingen ekte skygger, ingen postprosessering, under ca. 80 mesher (slå sammen med
+  `useSamlet`, eller bruk instanser).
 
 **DOM-visualer med faste mål** (kort, sjekklister) legges i `<Flate>` fra `visuals/shared.tsx`:
 en flate på 1000x562 som skaleres til hele bildet. Uten den havner visualen i hjørnet når

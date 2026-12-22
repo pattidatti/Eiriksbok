@@ -1,10 +1,14 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AnimatePresence, motion } from 'framer-motion';
-import { guessTier } from '../../../../components/microgames/kit/quality';
+import { motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { Overskrift } from '../../stil/Plakat';
+import { Hav, Himmel, Kontaktskygge, Skyer } from '../../stil/Natur';
+import { boks, flate, kjegle, sylinder, useSamlet, type Del } from '../../stil/former';
+import { useBeatKamera } from '../../stil/kamera';
+import { Duver, Flagg, Maker, Royk, Skum } from '../../stil/Liv';
 
 /**
  * En havn i Europa rundt 1800, i 3D. To moduser:
@@ -40,7 +44,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(-30, 14, 34), se: v(0, 1, 2) };
         case 1:
-            return { pos: v(46, 7, 28), se: v(62, 1.5, 10) };
+            return { pos: v(43, 10, 34), se: v(62, 4.2, 10) };
         case 2:
             return { pos: v(-20, 5, 12), se: v(-13, 1.5, -1) };
         case 3:
@@ -117,11 +121,30 @@ function useSkrog() {
     }, []);
 }
 
+/** Et seil som buler i vinden. */
+function useSeil() {
+    return useMemo(() => {
+        const g = new THREE.PlaneGeometry(1, 1, 8, 6);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+            const x = p.getX(i);
+            const y = p.getY(i);
+            p.setZ(i, 0.28 * (1 - 4 * x * x) * (1 - 2 * y * y));
+        }
+        g.computeVertexNormals();
+        return g;
+    }, []);
+}
+
 function Skip({
     mal,
     skrog,
     navn,
+    playing,
+    nr,
 }: {
+    playing: boolean;
+    nr: number;
     mal: SkipMal;
     skrog: THREE.ExtrudeGeometry;
     navn?: boolean;
@@ -129,6 +152,59 @@ function Skip({
     const ref = useRef<THREE.Group>(null);
     const [start] = useState(mal);
     const forste = useRef(true);
+    const seil = useSeil();
+    const kropp = useSamlet(() => {
+        const d: Del[] = [
+            { g: skrog, farge: '#6d4126' },
+            { g: boks(8.4, 0.12, 2.2), farge: '#c8a06a', p: [0.2, 1.25, 0] },
+            { g: boks(1.8, 1.4, 2.4), farge: '#7d4c2b', p: [-3.2, 2, 0] },
+            { g: sylinder(0.05, 0.1, 2.6, 5), farge: '#4a3222', p: [5.4, 1.9, 0], r: [0, 0, -1.2] },
+        ];
+        for (const z of [-1.23, 1.23])
+            d.push({
+                g: boks(8.6, 0.22, 0.08),
+                farge: '#e3b355',
+                p: [0.25, 1.05, z],
+                r: [0, 0, -0.044],
+            });
+        [-2.2, 0.4, 2.8].forEach((x, i) => {
+            d.push({ g: sylinder(0.07, 0.13, 6.4, 5), farge: '#4a3222', p: [x, 4.2, 0] });
+            for (const [y, h, b] of [
+                [3.5, 1.9, 2.9 - i * 0.3],
+                [5.6, 1.5, 2.2 - i * 0.2],
+            ])
+                d.push({
+                    g: sylinder(0.05, 0.05, b + 0.3, 4),
+                    farge: '#4a3222',
+                    p: [x + 0.12, y + h / 2 + 0.05, 0],
+                    r: [Math.PI / 2, 0, 0],
+                });
+        });
+        return d;
+    });
+    const alleSeil = useSamlet(() =>
+        [-2.2, 0.4, 2.8].flatMap((x, i) =>
+            [
+                [3.5, 1.9, 2.9 - i * 0.3],
+                [5.6, 1.5, 2.2 - i * 0.2],
+            ].map(([y, h, b]): Del => ({
+                g: seil,
+                farge: '#fbf1da',
+                p: [x + 0.14, y, 0],
+                r: [0, Math.PI / 2, 0],
+                s: [b, h, 1.5],
+            }))
+        )
+    );
+    const lys = useSamlet(() =>
+        [-1.22, 1.22].map((z): Del => ({
+            g: boks(1.2, 0.35, 0.04),
+            farge: '#ffd27a',
+            p: [-3.2, 2.15, z],
+        }))
+    );
+
+    const kjolvann = useRef<THREE.Group>(null);
     useFrame((_, rawDt) => {
         const g = ref.current;
         if (!g) return;
@@ -141,55 +217,146 @@ function Skip({
         const s = damp(g.scale.x, mal.synlig ? 1 : 0.001, 3 * k, dt);
         g.scale.setScalar(s);
         g.visible = s > 0.02;
+        const fart = Math.hypot(mal.pos[0] - g.position.x, mal.pos[2] - g.position.z);
+        if (kjolvann.current) kjolvann.current.visible = fart > 0.6;
     });
     return (
         <group ref={ref} position={start.pos} rotation={[0, start.rot, 0]}>
-            <mesh geometry={skrog}>
-                <meshStandardMaterial color="#5b3a22" flatShading />
-            </mesh>
-            <mesh position={[0.2, 1.25, 0]}>
-                <boxGeometry args={[8.4, 0.12, 2.2]} />
-                <meshStandardMaterial color="#b08a5a" />
-            </mesh>
-            {/* Akterkastell */}
-            <mesh position={[-3.2, 2.0, 0]}>
-                <boxGeometry args={[1.8, 1.4, 2.4]} />
-                <meshStandardMaterial color="#6b4428" />
-            </mesh>
-            {[-2.2, 0.4, 2.8].map((x, i) => (
-                <group key={x} position={[x, 0, 0]}>
-                    <mesh position={[0, 4.2, 0]}>
-                        <cylinderGeometry args={[0.09, 0.12, 6.4, 6]} />
-                        <meshStandardMaterial color="#3f2a1d" />
-                    </mesh>
-                    <mesh position={[0, 4.4 - i * 0.2, 0]}>
-                        <boxGeometry args={[0.08, 2.4 - i * 0.2, 2.6 - i * 0.3]} />
+            <Skum playing={playing} pos={[0.3, 0.06, 0]} bredde={11.5} dybde={4.4} />
+            <group ref={kjolvann} visible={false}>
+                {[0, 1, 2].map((i) => (
+                    <Skum
+                        key={i}
+                        playing={playing}
+                        pos={[-6.5 - i * 3.2, 0.07, 0]}
+                        bredde={5.5}
+                        dybde={2.6 + i * 1.3}
+                    />
+                ))}
+            </group>
+            <Duver playing={playing} fase={nr * 1.9}>
+                <Kontaktskygge pos={[0.2, 0.03, 0]} bredde={13} dybde={5.5} styrke={0.6} />
+                <mesh geometry={kropp}>
+                    <meshLambertMaterial vertexColors />
+                </mesh>
+                <mesh geometry={alleSeil}>
+                    <meshLambertMaterial
+                        vertexColors
+                        emissive="#6b5a3c"
+                        emissiveIntensity={0.25}
+                        side={THREE.DoubleSide}
+                    />
+                </mesh>
+                <mesh geometry={lys}>
+                    <meshBasicMaterial vertexColors />
+                </mesh>
+                {[-2.2, 0.4, 2.8].map((x) => (
+                    <Flagg
+                        key={x}
+                        playing={playing}
+                        pos={[x + 0.05, 7.5, 0]}
+                        bredde={1.5}
+                        hoyde={0.34}
+                    />
+                ))}
+                {navn && (
+                    <mesh position={[-3.2, 2.1, 1.22]}>
+                        <boxGeometry args={[1.6, 0.5, 0.04]} />
                         <meshStandardMaterial color="#f4efe2" />
                     </mesh>
-                </group>
-            ))}
-            {navn && (
-                <mesh position={[-3.2, 2.1, 1.22]}>
-                    <boxGeometry args={[1.6, 0.5, 0.04]} />
-                    <meshStandardMaterial color="#f4efe2" />
-                </mesh>
-            )}
+                )}
+            </Duver>
         </group>
     );
 }
 
-function Hus({ x, z, b, h, farge }: { x: number; z: number; b: number; h: number; farge: string }) {
+/** Saltak: et trekantprisme med møne på tvers av kaia. */
+function useTak() {
+    return useMemo(() => {
+        const s = new THREE.Shape();
+        s.moveTo(-0.56, 0);
+        s.lineTo(0, 0.55);
+        s.lineTo(0.56, 0);
+        const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false });
+        g.translate(0, 0, -0.5);
+        return g;
+    }, []);
+}
+
+const HUS = [
+    { x: -15, z: -6, b: 5, h: 4, farge: '#d8c4a0' },
+    { x: -8, z: -7, b: 5, h: 5, farge: '#c9a77c' },
+    { x: -1, z: -6, b: 5, h: 4.4, farge: '#e2d2b5' },
+    { x: 5, z: -7, b: 4, h: 5.4, farge: '#b99a72' },
+];
+
+/** Husene, åsene bak, pælene langs kaia og tønnene. Alt står stille og er slått sammen. */
+function Havneland() {
+    const tak = useTak();
+    const faste = useSamlet(() => {
+        const d: Del[] = [];
+        for (const { x, z, b, h, farge } of HUS) {
+            d.push({ g: boks(b, h, 4), farge, p: [x, 1.2 + h / 2, z] });
+            d.push({ g: tak, farge: '#a4452f', p: [x, 1.2 + h, z], s: [b, b * 0.8, 4.5] });
+            d.push({
+                g: boks(0.55, 1.3, 0.55),
+                farge: '#7a3a2a',
+                p: [x + b * 0.24, 1.2 + h + b * 0.36, z - 0.6],
+            });
+        }
+        for (let i = 0; i < 15; i++)
+            d.push({
+                g: sylinder(0.24, 0.28, 1.9, 6),
+                farge: '#5a4330',
+                p: [-21 + i * 3, 0.75, 1.15],
+            });
+        for (const [x, z] of [
+            [-19, 0],
+            [-18, -0.4],
+            [15, 0],
+            [16.1, -0.2],
+            [17, 0.3],
+        ])
+            d.push({ g: sylinder(0.4, 0.4, 1.1, 8), farge: '#9a6a36', p: [x, 1.75, z] });
+        const kuppel = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+        for (const [x, z, r, h, farge] of [
+            [-34, -44, 30, 11, '#6f8f6a'],
+            [8, -56, 40, 16, '#7d9a86'],
+            [46, -48, 26, 9, '#6f8f6a'],
+        ] as const)
+            d.push({ g: kuppel, farge, p: [x, 0, z], s: [r, h, r * 0.5] });
+        return d;
+    });
+    const vinduer = useSamlet(() =>
+        HUS.flatMap(({ x, z, b, h }) => {
+            const d: Del[] = [{ g: flate(0.85, 1.3), farge: '#4a2f20', p: [x, 1.85, z + 2.02] }];
+            for (let r = 0; r < Math.floor((h - 1.2) / 1.3); r++)
+                for (const k of [-1, 0, 1])
+                    d.push({
+                        g: flate(0.6, 0.75),
+                        farge: (r + k) % 2 ? '#ffd98a' : '#3d5566',
+                        p: [x + k * b * 0.29, 3.3 + r * 1.3, z + 2.02],
+                    });
+            return d;
+        })
+    );
     return (
-        <group position={[x, 1.2, z]}>
-            <mesh position={[0, h / 2, 0]}>
-                <boxGeometry args={[b, h, 4]} />
-                <meshStandardMaterial color={farge} />
+        <>
+            <mesh geometry={faste}>
+                <meshLambertMaterial vertexColors />
             </mesh>
-            <mesh position={[0, h, 0]} rotation={[0, 0, Math.PI / 4]}>
-                <boxGeometry args={[b * 0.72, b * 0.72, 4.1]} />
-                <meshStandardMaterial color="#7f3b2a" />
+            <mesh geometry={vinduer}>
+                <meshBasicMaterial vertexColors />
             </mesh>
-        </group>
+            {HUS.map(({ x, z, b }) => (
+                <Kontaktskygge
+                    key={x}
+                    pos={[x + 0.8, 1.23, z + 0.8]}
+                    bredde={b * 1.9}
+                    dybde={7.5}
+                />
+            ))}
+        </>
     );
 }
 
@@ -279,92 +446,123 @@ function Fisk({ synlig }: { synlig: boolean }) {
     );
 }
 
-/** Et slavefort på en strand i Vest-Afrika: hvite murer med tårn, og palmer. Ingen mennesker. */
-function Fort() {
+function Palme({ x, z, h, playing }: { x: number; z: number; h: number; playing: boolean }) {
+    const stamme = useSamlet(() => [
+        { g: sylinder(0.16, 0.32, h, 6), farge: '#8a6538', p: [0, h / 2, 0], r: [0, 0, -0.07] },
+    ]);
+    const krone = useSamlet(() => {
+        const blad = new THREE.SphereGeometry(1, 6, 4);
+        return Array.from({ length: 7 }, (_, i): Del => {
+            const a = (i / 7) * Math.PI * 2;
+            return {
+                g: blad,
+                farge: i % 2 ? '#2f7d3a' : '#469446',
+                p: [Math.cos(a) * 1.3, -0.15, -Math.sin(a) * 1.3],
+                r: [0, a, -0.35],
+                s: [1.6, 0.09, 0.45],
+            };
+        });
+    });
+    return (
+        <group position={[x, 0.7, z]}>
+            <mesh geometry={stamme}>
+                <meshLambertMaterial vertexColors />
+            </mesh>
+            <group position={[h * 0.035, h, 0]}>
+                <Duver playing={playing} fase={x}>
+                    <mesh geometry={krone}>
+                        <meshLambertMaterial vertexColors />
+                    </mesh>
+                </Duver>
+            </group>
+        </group>
+    );
+}
+
+/** Et slavefort på kysten i Vest-Afrika: hvitkalkede murer, tårn og kanoner. Ingen mennesker. */
+function Fort({ playing }: { playing: boolean }) {
+    const faste = useSamlet(() => {
+        const mur = '#f3ead2';
+        const d: Del[] = [
+            { g: sylinder(1, 1.08, 0.8, 32), farge: '#e8c988', p: [0, 0.3, 0], s: [18, 1, 12] },
+            { g: boks(14, 3, 8.6), farge: mur, p: [0, 2.2, 0] },
+            { g: boks(6, 2.6, 3.4), farge: '#efe4c8', p: [0, 4.9, -1] },
+            {
+                g: kjegle(2.7, 1.5, 4),
+                farge: '#a4452f',
+                p: [0, 6.6, -1],
+                r: [0, Math.PI / 4, 0],
+                s: [1.6, 1, 1],
+            },
+            { g: sylinder(0.07, 0.07, 3, 5), farge: '#4a3222', p: [0, 8.6, -1] },
+        ];
+        const tind = boks(0.55, 0.55, 0.55);
+        for (let x = -7; x <= 7.01; x += 14 / 12)
+            for (const z of [-4.3, 4.3]) d.push({ g: tind, farge: mur, p: [x, 3.95, z] });
+        for (let z = -3.1; z < 3.7; z += 1.2)
+            for (const x of [-7, 7]) d.push({ g: tind, farge: mur, p: [x, 3.95, z] });
+        for (const x of [-7, 7])
+            for (const z of [-4.3, 4.3]) {
+                d.push({ g: sylinder(1.5, 1.8, 4.8, 14), farge: mur, p: [x, 3.1, z] });
+                d.push({ g: kjegle(1.8, 1.6, 14), farge: '#a4452f', p: [x, 6.2, z] });
+            }
+        for (const x of [-4.5, -1.8, 1.8, 4.5])
+            d.push({
+                g: sylinder(0.2, 0.3, 1.8, 8),
+                farge: '#2a2a2e',
+                p: [x, 1.1, 6],
+                r: [Math.PI / 2 - 0.08, 0, 0],
+            });
+        return d;
+    });
+    const apninger = useSamlet(() => [
+        { g: flate(1.5, 2), farge: '#3a2a1c', p: [0, 1.7, 4.32] },
+        ...[-5, -3, 3, 5].map((x): Del => ({
+            g: flate(0.45, 0.75),
+            farge: '#4a3a2a',
+            p: [x, 2.5, 4.32],
+        })),
+        ...[-2, -0.7, 0.7, 2].map((x): Del => ({
+            g: flate(0.6, 0.9),
+            farge: '#3d5566',
+            p: [x, 5, 0.72],
+        })),
+    ]);
     return (
         <group position={[62, 0, 8]}>
-            <mesh position={[0, 0.3, 0]}>
-                <boxGeometry args={[30, 0.8, 18]} />
-                <meshStandardMaterial color="#e5cf98" />
+            <mesh geometry={faste}>
+                <meshLambertMaterial vertexColors />
             </mesh>
-            {[
-                [0, -4, 14, 0.8],
-                [0, 4, 14, 0.8],
-                [-7, 0, 0.8, 8.8],
-                [7, 0, 0.8, 8.8],
-            ].map(([x, z, b, d], i) => (
-                <mesh key={i} position={[x, 2.2, z]}>
-                    <boxGeometry args={[b, 3.2, d]} />
-                    <meshStandardMaterial color="#f5f1e6" />
-                </mesh>
-            ))}
-            {[
-                [-7, -4],
-                [7, -4],
-                [-7, 4],
-                [7, 4],
-            ].map(([x, z], i) => (
-                <mesh key={`t${i}`} position={[x, 3, z]}>
-                    <boxGeometry args={[2.2, 4.8, 2.2]} />
-                    <meshStandardMaterial color="#ebe5d4" />
-                </mesh>
-            ))}
-            <mesh position={[0, 3.2, -1]}>
-                <boxGeometry args={[5, 3.8, 3]} />
-                <meshStandardMaterial color="#e7e0cc" />
+            <mesh geometry={apninger}>
+                <meshBasicMaterial vertexColors />
             </mesh>
-            {[
-                [-12, 3],
-                [11, -3],
-                [12.5, 2],
-            ].map(([x, z], i) => (
-                <group key={`p${i}`} position={[x, 0.6, z]}>
-                    <mesh position={[0, 2.4, 0]} rotation={[0, 0, 0.12]}>
-                        <cylinderGeometry args={[0.15, 0.22, 4.8, 6]} />
-                        <meshStandardMaterial color="#7a5a35" />
-                    </mesh>
-                    <mesh position={[0.3, 4.9, 0]} scale={[1.8, 0.5, 1.8]}>
-                        <sphereGeometry args={[1, 12, 8]} />
-                        <meshStandardMaterial color="#2f7d3a" />
-                    </mesh>
-                </group>
-            ))}
+            <Skum playing={playing} pos={[0, 0.08, 0]} bredde={46} dybde={31} />
+            <Kontaktskygge pos={[1.5, 0.72, 1.5]} bredde={24} dybde={15} />
+            <Flagg playing={playing} pos={[0.05, 9.7, -1]} bredde={2.4} hoyde={1.2} />
+            <Palme x={-13} z={3} h={6.5} playing={playing} />
+            <Palme x={-11} z={-4} h={4.8} playing={playing} />
+            <Palme x={12} z={-3} h={5.8} playing={playing} />
+            <Palme x={13.5} z={3} h={4.4} playing={playing} />
         </group>
     );
 }
 
 function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: boolean }) {
     const skrog = useSkrog();
-    const beatTid = useRef(0);
-    const forrige = useRef(-1);
-    const se = useRef(new THREE.Vector3());
-    const forste = useRef(true);
-    useFrame(({ camera }, rawDt) => {
-        const dt = playing ? Math.min(rawDt, 0.05) : 0;
-        if (beat !== forrige.current) {
-            forrige.current = beat;
-            beatTid.current = 0;
-        }
-        beatTid.current += dt;
-        const m = kameraFor(modus, beat, beatTid.current);
-        const k = forste.current ? 1 : 1 - Math.exp(-1.3 * dt);
-        forste.current = false;
-        camera.position.lerp(m.pos, k);
-        se.current.lerp(m.se, k);
-        camera.lookAt(se.current);
-    });
+    useBeatKamera(beat, playing, (b, t) => kameraFor(modus, b, t));
     const skip = skipFor(modus, beat);
     return (
         <>
-            <color attach="background" args={['#cfe3f1']} />
-            <fog attach="fog" args={['#cfe3f1', 70, 160]} />
-            <hemisphereLight args={['#ffffff', '#6b7f8f', 1.5]} />
-            <directionalLight position={[20, 30, 15]} intensity={1.4} />
-            {/* Havet */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0, 30]}>
-                <planeGeometry args={[220, 160]} />
-                <meshStandardMaterial color="#4f8fb8" emissive="#1e4d6e" emissiveIntensity={0.35} />
-            </mesh>
+            <Himmel />
+            <Skyer />
+            <Hav playing={playing} />
+            <Havneland />
+            <Maker
+                playing={playing}
+                midt={modus === 'norge' && beat === 1 ? [58, 9, 8] : [-2, 9, 5]}
+            />
+            <Royk playing={playing} pos={[-13.8, 8.2, -6.6]} />
+            <Kontaktskygge pos={[0, 0.04, 1.6]} bredde={52} dybde={4} styrke={0.7} />
             {/* Kaia og land bak */}
             <mesh position={[0, 0.6, -1]}>
                 <boxGeometry args={[44, 1.2, 4]} />
@@ -372,17 +570,20 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
             </mesh>
             <mesh position={[0, 0.5, -14]}>
                 <boxGeometry args={[60, 1, 22]} />
-                <meshStandardMaterial color="#9aa57f" />
+                <meshStandardMaterial color="#8fa468" />
             </mesh>
-            <Hus x={-15} z={-6} b={5} h={4} farge="#d8c4a0" />
-            <Hus x={-8} z={-7} b={5} h={5} farge="#c9a77c" />
-            <Hus x={-1} z={-6} b={5} h={4.4} farge="#e2d2b5" />
-            <Hus x={5} z={-7} b={4} h={5.4} farge="#b99a72" />
             {modus === 'norge' && <Raffineri synlig={beat >= 3} />}
             {modus === 'norge' && <Fisk synlig={beat >= 2} />}
-            {modus === 'norge' && beat === 1 && <Fort />}
+            {modus === 'norge' && beat === 1 && <Fort playing={playing} />}
             {skip.map((m, i) => (
-                <Skip key={i} mal={m} skrog={skrog} navn={modus === 'norge' && i === 1} />
+                <Skip
+                    key={i}
+                    nr={i}
+                    playing={playing}
+                    mal={m}
+                    skrog={skrog}
+                    navn={modus === 'norge' && i === 1}
+                />
             ))}
         </>
     );
@@ -407,37 +608,18 @@ const OVERSKRIFT: Record<Modus, string[]> = {
 
 export function AvskaffelseHavna({ beat, playing, props }: VisualProps<{ modus?: Modus }>) {
     const modus: Modus = props?.modus ?? 'kapplop';
-    const dpr = useMemo<[number, number]>(
-        () => (guessTier().tier === 'lav' ? [1, 1] : [1, 1.5]),
-        []
-    );
     const tittel = OVERSKRIFT[modus][Math.min(beat, 4)];
     return (
         <div className="absolute inset-0">
             <Canvas
+                flat
                 resize={{ offsetSize: true }}
-                dpr={dpr}
+                dpr={[1, 1.25]}
                 camera={{ fov: 42, position: [-30, 13, 34] }}
             >
                 <Scene modus={modus} beat={beat} playing={playing} />
             </Canvas>
-            <div
-                className="absolute inset-x-0 flex justify-center pointer-events-none"
-                style={{ top: '5%' }}
-            >
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={tittel}
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="px-6 py-2 rounded-2xl shadow-xl text-3xl font-black"
-                        style={{ background: 'rgba(15,23,42,0.88)', color: '#f8fafc' }}
-                    >
-                        {tittel}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
+            <Overskrift tekst={tittel} />
             <Info modus={modus} beat={beat} />
         </div>
     );
