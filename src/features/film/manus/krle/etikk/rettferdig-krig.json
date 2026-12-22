@@ -1,0 +1,291 @@
+{
+    "id": "rettferdig-krig",
+    "tittel": "Rettferdig krig: Kan krig noen gang være rett?",
+    "kilde": "/krle/etikk/rettferdig-krig",
+    "bilde": "/images/placeholder.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-22", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "solferino",
+            "kapittel": "Solferino",
+            "lyd": "vind",
+            "visual": {
+                "type": "RettferdigKrigSolferino",
+                "props": {
+                    "modus": "slag"
+                }
+            },
+            "replikker": [
+                { "si": "Året er 1859. Vi står ved landsbyen Solferino i Nord-Italia." },
+                { "si": "To hærer har nettopp kjempet et blodig slag her. Sårede soldater ligger igjen." },
+                { "si": "En sveitsisk forretningsmann som heter Henry Dunant, er i området. Han ser de sårede." },
+                { "si": "Han går ikke videre. Han begynner å hjelpe dem." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "lyd": "stille",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "RETTFERDIG KRIG",
+                    "undertittel": "Henry Dunant ga ut en bok om Solferino i 1862",
+                    "sporsmal": {
+                        "tekst": "Kan krig noen gang være rett?",
+                        "fraBeat": 1
+                    }
+                }
+            },
+            "replikker": [
+                { "si": "Det Dunant så, slapp ham ikke. I 1862 ga han ut en bok om det, og ba politikere i mange land lage regler som beskytter dem som rammes av krig." },
+                { "si": "Det leder til et av de vanskeligste spørsmålene i etikken: Kan krig noen gang være rett?" }
+            ]
+        },
+        {
+            "id": "tre-svar",
+            "kapittel": "Tre svar",
+            "visual": {
+                "type": "RettferdigKrigVeier",
+                "props": {
+                    "modus": "tre"
+                }
+            },
+            "replikker": [
+                { "si": "Folk som diskuterer dette, havner ofte i én av tre leirer." },
+                { "si": "Det første svaret er: aldri. Pasifister mener at forholdet mellom land skal bygge på ikkevold. Ordet kommer fra latin og betyr omtrent fredsskapende." },
+                { "si": "Det andre svaret er at moral ikke gjelder i krig. Noen mener at krig bare handler om makt og om å vinne. Det kalles ofte realpolitikk." },
+                { "si": "Det tredje svaret er: noen ganger, men med strenge regler. Det er tradisjonen om rettferdig krig." }
+            ]
+        },
+        {
+            "id": "tradisjonen",
+            "kapittel": "Fra Augustin",
+            "lyd": "stille",
+            "visual": {
+                "type": "RettferdigKrigKart",
+                "props": {
+                    "modus": "tradisjon"
+                }
+            },
+            "replikker": [
+                { "si": "Tradisjonen har vokst i 1600 år. Mange regner kirkefaren Augustin som grunnleggeren. Fra 395 var han biskop i byen Hippo i Nord-Afrika." },
+                { "si": "Han skrev ferdig den siste delen av boka Guds stat mens vandalene beleiret byen, altså omringet den med en hær. Når kristne kunne forsvare seg med våpen, var ikke teori for ham." },
+                { "si": "I middelalderen bygde Thomas Aquinas videre. Senere brukte spanjolen Francisco de Vitoria tankene mot spanjolenes vold mot urfolk i Amerika." },
+                { "si": "Den nederlandske juristen Hugo Grotius levde gjennom blodige religionskriger. Han ville ha regler for alle stater, uansett religion." },
+                { "si": "I vår tid er den amerikanske filosofen Michael Walzer en viktig stemme." }
+            ]
+        },
+        {
+            "id": "seks-krav",
+            "kapittel": "Før krigen",
+            "visual": {
+                "type": "RettferdigKrigTavle",
+                "props": {
+                    "modus": "krav"
+                }
+            },
+            "replikker": [
+                { "si": "Reglene deles i to grupper. Den første heter jus ad bellum, latin for retten til å gå til krig. Den gjelder politikerne." },
+                { "si": "Det er seks krav. Det må finnes en rettferdig grunn, som å beskytte uskyldige sivile. Og lederne må ha rett hensikt: handle på grunn av den gode grunnen, uten en skjult plan, som å ta land." },
+                { "si": "Lovlige ledere må bestemme, åpent og på riktig måte. Og krigen må være siste utvei: Alle fornuftige fredelige løsninger må være prøvd først, uten at de har virket." },
+                { "si": "Det må være håp om å lykkes. Og skaden krigen gjør, kan ikke være større enn det gode den skal oppnå. Det kalles forholdsmessighet." },
+                { "si": "Og alle seks må være oppfylt samtidig." }
+            ]
+        },
+        {
+            "id": "tre-land",
+            "visual": {
+                "type": "RettferdigKrigTavle",
+                "props": {
+                    "modus": "test"
+                }
+            },
+            "replikker": [
+                { "si": "Prøv kravene på tre oppdiktede land." },
+                { "si": "Varnia blir angrepet. Landet ba om samtaler først, og nasjonalforsamlingen vedtar å forsvare seg. Alle seks kravene er oppfylt." },
+                { "si": "Brakia vil ha oljen til nabolandet. Presidenten bestemmer alene og har ikke prøvd samtaler. Brakia vinner trolig, men fem av seks krav svikter." },
+                { "si": "Lille Tora vil verne sivile i nabolandet og har forhandlet lenge. Grunnen er god, men Tora har få soldater, og ingen hjelper." },
+                { "si": "Uten håp om å lykkes kan krigen gjøre vondt verre. Da svikter også forholdsmessigheten." }
+            ]
+        },
+        {
+            "id": "i-krigen",
+            "kapittel": "Under krigen",
+            "lyd": "vind",
+            "visual": {
+                "type": "RettferdigKrigSolferino",
+                "props": {
+                    "modus": "leir"
+                }
+            },
+            "replikker": [
+                { "si": "Den andre gruppen heter jus in bello, rett i krig. Den gjelder offiserer og soldater." },
+                { "si": "Selv i en rettferdig krig er ikke alt lov. Soldater kan angripes, men sivile skal ikke være mål." },
+                { "si": "En handling er bare lov hvis den hjelper til å nå målet med krigen. Og volden må ikke være større enn målet krever." },
+                { "si": "Noe er alltid forbudt, som kjemiske og biologiske våpen, folkemord og voldtekt." },
+                { "si": "Og soldater som har overgitt seg, skal behandles skikkelig som krigsfanger." }
+            ]
+        },
+        {
+            "id": "dobbel",
+            "visual": {
+                "type": "RettferdigKrigSolferino",
+                "props": {
+                    "modus": "dobbel"
+                }
+            },
+            "replikker": [
+                { "si": "Her blir det vanskelig. Hva om et angrep på en fiendtlig hærleir også treffer sivile som bor like ved?" },
+                { "si": "Tradisjonen godtar vanligvis at sivile kan bli skadet som en uønsket bivirkning, så lenge de ikke er selve målet." },
+                { "si": "Dette kalles læren om dobbel virkning." },
+                { "si": "Mange synes det er en farlig unnskyldning. De sivile er like døde, uansett hva soldatene hadde tenkt." }
+            ]
+        },
+        {
+            "id": "geneve",
+            "kapittel": "Fra tanker til lover",
+            "lyd": "stille",
+            "visual": {
+                "type": "RettferdigKrigSolferino",
+                "props": {
+                    "modus": "telt"
+                }
+            },
+            "replikker": [
+                { "si": "Mange av tankene står nå i internasjonale lover." },
+                { "si": "Den første Genèvekonvensjonen kom i 1864. Den sa at hærer må ta seg av sårede soldater, uansett hvilken side de hører til." },
+                { "si": "I 1901 fikk Dunant den første Nobels fredspris for arbeidet sitt." },
+                { "si": "Etter andre verdenskrig kom fire nye Genèvekonvensjoner, i 1949. De beskytter sårede og syke på land, sårede og skipbrudne på sjøen, krigsfanger og sivile." },
+                { "si": "I 2020 hadde 196 stater sluttet seg til dem, nesten alle land i verden." }
+            ]
+        },
+        {
+            "id": "fn",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "FN-PAKTEN",
+                    "undertittel": "24. oktober 1945",
+                    "sporsmal": {
+                        "tekst": "Lovlig er ikke alltid det samme som rett",
+                        "fraBeat": 2
+                    }
+                }
+            },
+            "replikker": [
+                { "si": "Reglene for når land får gå til krig, ble også strengere. FN-pakten trådte i kraft 24. oktober 1945." },
+                { "si": "Der står det at medlemmene ikke skal true med eller bruke makt mot andre stater. Å angripe et annet land er altså i utgangspunktet forbudt." },
+                { "si": "Men det som er lovlig, er ikke alltid det samme som det som er moralsk rett." }
+            ]
+        },
+        {
+            "id": "kuwait",
+            "kapittel": "To kriger",
+            "visual": {
+                "type": "RettferdigKrigKart",
+                "props": {
+                    "modus": "kuwait"
+                }
+            },
+            "replikker": [
+                { "si": "Tradisjonen brukes også om ekte kriger, som to i Irak." },
+                { "si": "Irak hadde invadert nabolandet Kuwait. I 1991 drev en gruppe land ledet av USA de irakiske styrkene ut igjen." },
+                { "si": "Bakkekrigen ble regnet med å ta 32 dager. Den var over på 100 timer." }
+            ]
+        },
+        {
+            "id": "irak",
+            "visual": {
+                "type": "RettferdigKrigKart",
+                "props": {
+                    "modus": "irak"
+                }
+            },
+            "replikker": [
+                { "si": "I 2003 invaderte USA, Storbritannia og flere andre land Irak." },
+                { "si": "De sa at de ville fjerne masseødeleggelsesvåpen, altså våpen som kan drepe svært mange på én gang, og styrte lederen Saddam Hussein." },
+                { "si": "De fikk ikke støtte fra FN. Ifølge Store norske leksikon var krigen derfor ulovlig etter lovene som gjelder mellom land." },
+                { "si": "Det ble aldri funnet noen masseødeleggelsesvåpen." },
+                { "si": "Bruk kravene selv: Var grunnen god nok, og var den den egentlige? Var krigen siste utvei?" }
+            ]
+        },
+        {
+            "id": "misbruk",
+            "kapittel": "Pasifistene",
+            "visual": {
+                "type": "RettferdigKrigTavle",
+                "props": {
+                    "modus": "misbruk"
+                }
+            },
+            "replikker": [
+                { "si": "Pasifistene mener at hele tanken om rettferdig krig er farlig." },
+                { "si": "Finnes det en liste over hva som gjør en krig rett, sier de, kan ledere alltid finne en måte å si at den er oppfylt." },
+                { "si": "Atomvåpnene gjorde spørsmålet enda mer alvorlig, mener pasifistene. En atomkrig kan få katastrofale følger." }
+            ]
+        },
+        {
+            "id": "ikkevold",
+            "visual": {
+                "type": "RettferdigKrigVeier",
+                "props": {
+                    "modus": "ikkevold"
+                }
+            },
+            "replikker": [
+                { "si": "Pasifistene har vist at fredelig kamp kan virke. Mahatma Gandhi ledet kampen for Indias selvstendighet med ikkevold." },
+                { "si": "Sivil ulydighet betyr å bryte regler med vilje, men uten vold, for å protestere. Mange pasifister har også nektet å avtjene verneplikt." },
+                { "si": "Den norske fredsforskeren Johan Galtung mente at fred er mer enn at det ikke er krig." },
+                { "si": "Han snakket også om strukturell vold: urettferdighet som er bygd inn i samfunnet." }
+            ]
+        },
+        {
+            "id": "to-sporsmal",
+            "visual": {
+                "type": "RettferdigKrigVeier",
+                "props": {
+                    "modus": "to"
+                }
+            },
+            "replikker": [
+                { "si": "Tilhengerne svarer at det ikke alltid finnes en fredelig vei. Blir et land angrepet og sivile drept, kan det å ikke forsvare seg også være et valg med store følger." },
+                { "si": "Her møtes to måter å tenke etikk på. Utilitarismen spør: Hva gir minst lidelse totalt?" },
+                { "si": "Pliktetikken spør: Finnes det ting vi aldri kan gjøre mot et annet menneske, uansett hva det fører til?" }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        {
+                            "tekst": "Dunant prøvde ikke å stoppe alle kriger.",
+                            "fraBeat": 0
+                        },
+                        {
+                            "tekst": "Han prøvde å gjøre dem litt mindre grusomme.",
+                            "fraBeat": 1
+                        },
+                        {
+                            "tekst": "Tradisjonen sier ikke at krig er bra.",
+                            "fraBeat": 2
+                        },
+                        {
+                            "tekst": "Tradisjonen: selv i krig finnes det grenser.",
+                            "fraBeat": 3,
+                            "uthevet": true
+                        }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Henry Dunant prøvde ikke å stoppe alle kriger." },
+                { "si": "Han prøvde å gjøre dem litt mindre grusomme." },
+                { "si": "Tradisjonen gjør noe av det samme. Den sier ikke at krig er bra." },
+                { "si": "Den sier at selv i det verste mennesker gjør mot hverandre, finnes det grenser." }
+            ]
+        }
+    ]
+}
