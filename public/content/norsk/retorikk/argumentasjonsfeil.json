@@ -1,0 +1,274 @@
+{
+  "id": "argumentasjonsfeil",
+  "title": "Argumentasjonsfeil: Slik avslører du dårlige argumenter",
+  "layout": "rich",
+  "year": "Fra antikken til i dag",
+  "category": "Retorikk",
+  "readTime": "8 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "En argumentasjonsfeil er når grunnen ikke støtter påstanden",
+    "Personangrep, stråmann og avsporing bommer på saken",
+    "Du kan være helt uenig og likevel saklig"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "En student kommer hjem til foreldrene sine på landet. Han har lært å diskutere på universitetet, og nå vil han vise seg fram. Han sier til moren sin at han kan gjøre henne om til en stein. Så begynner han: En stein kan ikke fly. Du kan ikke fly. Altså er du en stein. Moren begynner å gråte. Hun synes allerede at beina kjennes kalde (Holberg, 1731/2004)."
+    },
+    {
+      "type": "text",
+      "content": "Studenten heter Erasmus Montanus og er hovedpersonen i en komedie av Ludvig Holberg. Stykket kom ut i 1731, og det gjør blant annet narr av folk som bruker lærdommen sin til å snakke andre rundt (Undheim, 2025). Moren vet jo at hun ikke er en stein. Men hun klarer ikke å si hva som er galt med det sønnen sier. Det er den ferdigheten du skal få i denne artikkelen."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ung student peker belærende mot sin gråtende mor i en bondestue",
+      "caption": "Erasmus «beviser» at moren er en stein. Hun kjenner at noe er galt, men finner ikke feilen."
+    },
+    {
+      "type": "header",
+      "text": "Når grunnen ikke holder"
+    },
+    {
+      "type": "text",
+      "content": "Et argument er en påstand med en grunn. «Vi bør få lengre friminutt» er en påstand. «Fordi vi følger bedre med etter en pause» er grunnen. En argumentasjonsfeil er når grunnen ikke støtter påstanden, selv om det høres slik ut. I filosofien kalles det en feilslutning: Det du ender opp med å si, følger ikke av det du startet med (Tjønneland, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Se på Erasmus igjen. Det stemmer at steiner ikke kan fly. Det stemmer at moren ikke kan fly. Men at to ting har én ting til felles, betyr ikke at de er det samme. En sykkel kan heller ikke fly, og den er ikke en stein. Begge grunnene er sanne, og likevel er konklusjonen helt feil."
+    },
+    {
+      "type": "text",
+      "content": "Folk har samlet på slike feil lenge. Den greske filosofen [Aristoteles](/krle/filosofi/aristoteles) gikk gjennom tretten av dem i en bok om falske motbevis (Hansen, 2024). Flere av knepene han skrev om, brukes fortsatt i dag (Svare, 2026)."
+    },
+    {
+      "type": "header",
+      "text": "Tre svar som bommer på saken"
+    },
+    {
+      "type": "text",
+      "content": "Den første gruppen feil dukker opp når noen svarer på et argument. Tenk på svaret som en pil. Et godt svar treffer det den andre faktisk sa. Men mange piler flyr et helt annet sted."
+    },
+    {
+      "type": "text",
+      "content": "Et personangrep treffer den som snakker. «Du er jo bare 14 år, hva vet du om skatt?» Her får vi vite hvor gammel noen er, men ingenting om skatt. På latin heter det argumentum ad hominem, som betyr et argument som handler om mennesket (Alnes, 2025). En vanlig variant er «du gjør det jo selv!». Hvis en som røyker sier at røyking er farlig, blir ikke rådet feil av at hen røyker (Dowden, u.å.)."
+    },
+    {
+      "type": "text",
+      "content": "En stråmann er en mening som den andre aldri har hatt. Du gir motstanderen din en mening hen ikke har, og så går du løs på den (Nilstun, 2026). Ordet betyr også et fugleskremsel av strå, og et fugleskremsel er lett å velte. Én sier: «Vi bør ha færre biler i byen.» En annen svarer: «Vil du forby alle biler? Hvordan skal folk komme seg på jobb?» Men ingen foreslo å forby alle biler (Holmen & Bentzen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "En avsporing skifter tema. Du spør hvorfor broren din ikke har ryddet kjøkkenet, og han svarer at du glemte å gå ut med hunden i går. Kanskje har han rett om hunden. Men kjøkkenet er fortsatt like rotete, og nå snakker dere om noe annet."
+    },
+    {
+      "type": "text",
+      "content": "Nå er det din tur. Les hva de to sier, og finn ut hvor pilen lander."
+    },
+    {
+      "type": "component",
+      "name": "ArgumentBlinken",
+      "props": {
+        "title": "Hva treffer svaret?"
+      }
+    },
+    {
+      "type": "header",
+      "text": "Fire grunner som ikke holder"
+    },
+    {
+      "type": "text",
+      "content": "Den andre gruppen feil ligger i selve grunnen. Her er det ingen som svarer feil. Det er argumentet i seg selv som har et hull."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Slik kjenner du dem igjen",
+        "content": "1. **Falskt valg:** Du får bare to muligheter, selv om det finnes flere.\n2. **Flertallet:** Noe skal være sant fordi mange mener det.\n3. **Forhastet årsak:** B kom etter A, så A må ha skylden.\n4. **Sirkel:** Grunnen er bare påstanden en gang til."
+      }
+    },
+    {
+      "type": "text",
+      "content": "Et falskt valg stenger dører som egentlig er åpne. «Enten gir du penger til miljøgruppa vår, eller så er du for å ødelegge naturen.» Men du kan være glad i naturen uten å gi penger til akkurat dem (Dowden, u.å.). Spør alltid: Finnes det en tredje mulighet?"
+    },
+    {
+      "type": "text",
+      "content": "Å vise til flertallet er å si at noe er sant fordi mange mener det (Svare, 2026). I komedien til Holberg er folk på hjemstedet til Erasmus enige om at jorda er flat (Undheim, 2025). De er mange, og de tar feil. Det er lett å bli med når alle andre mener det samme, og det kan du lese mer om i artikkelen om [flokkmentalitet](/samfunnskunnskap/mennesket-kultur-samfunn/flokkmentalitet)."
+    },
+    {
+      "type": "text",
+      "content": "En forhastet årsak ser slik ut: «Jeg hadde på meg de røde sokkene, og vi vant. Sokkene gir flaks!» At noe skjer etterpå, betyr ikke at det skjedde på grunn av det første. Forskere passer på det samme når de ser på tall. To ting kan øke samtidig fordi en tredje ting påvirker begge (Dahlum & Grønmo, 2025). Det selges mer is om sommeren, og flere bader. Men isen får ikke folk til å bade. Det er varmen som gjør begge deler."
+    },
+    {
+      "type": "text",
+      "content": "I en sirkel går argumentet rundt og biter seg i halen. «Denne appen er best, fordi ingen andre apper er bedre.» Det høres ut som en grunn, men det er samme påstand med nye ord. Den som gjør dette, bruker det som skulle bevises, som bevis (Store norske leksikon, 2024)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Elever diskuterer rundt et bord i et klasserom",
+      "caption": "I en god diskusjon svarer du på det den andre faktisk sa."
+    },
+    {
+      "type": "header",
+      "text": "Ikke rop «feil!» for fort"
+    },
+    {
+      "type": "text",
+      "content": "Det er fristende å gå på jakt etter feil hos alle andre. Men vær forsiktig. Noen ganger er det helt greit å snakke om personen. I en rettssak kan en advokat si at et vitne har løyet i retten før. Da er det viktig å vite, fordi hele saken handler om vi kan stole på det vitnet sier (Alnes, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Det er heller ikke feil å vise til mange, hvis de mange har undersøkt saken grundig. Det er forskjell på «alle i klassen tror det» og «de fleste som forsker på dette, har kommet fram til det samme». Og hvis du sier at noen gjør en argumentasjonsfeil, er det du som må forklare hvorfor (Dowden, u.å.). Det holder ikke å rope «stråmann!» og gå."
+    },
+    {
+      "type": "text",
+      "content": "Husk også at en dårlig grunn ikke gjør påstanden usann. Hvis noen sier at jorda er rund «fordi alle sier det», er grunnen svak. Jorda er rund likevel."
+    },
+    {
+      "type": "header",
+      "text": "Slik blir du en saklig motstander"
+    },
+    {
+      "type": "text",
+      "content": "Etter andre verdenskrig spurte mange hvorfor så mange mennesker hadde latt seg lure av diktatorene i Tyskland og Italia. Et svar var at folk måtte lære å tenke kritisk. I Norge skrev filosofen Arne Næss en lærebok med seks regler for en ryddig diskusjon, og flere generasjoner studenter brukte den (Svare, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Reglene hans kan kortes ned til noen enkle råd du kan bruke i klasserommet, i kommentarfeltet og når du skriver et [debattinnlegg](/norsk/tekstsjangre/debattinnlegg):"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Hold deg til saken, og la personen være i fred.",
+        "Gjenta det den andre mener så rettferdig at hen selv ville nikket.",
+        "Bruk ord som er så tydelige at ingen kan misforstå dem.",
+        "Fortell alt som er viktig, også det som ikke passer for deg.",
+        "Ikke bruk skjellsord eller hån."
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Det andre rådet er kanskje det vanskeligste. Prøv å si: «Hvis jeg forstår deg rett, mener du at ...» før du svarer. Da er det nesten umulig å lage en stråmann. Du trenger ikke være snill mot argumentet etterpå. Du kan være helt uenig. Men pilen din treffer det den skal. Når du skal [drøfte](/norsk/skrivehjelp/hvordan-drofte) i en tekst, er det akkurat dette læreren ser etter."
+    },
+    {
+      "type": "text",
+      "content": "Og hva kunne moren til Erasmus ha svart? Kanskje bare dette: «En stein kan ikke fly. Det kan ikke du heller, Rasmus. Er du også en stein?»"
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "To ungdommer håndhilser vennlig etter en debatt på en scene",
+      "caption": "Du kan være helt uenig med noen og likevel behandle både personen og argumentet ordentlig."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Alnes, J. H. (2025). *Argumentum ad hominem*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/argumentum_ad_hominem](https://snl.no/argumentum_ad_hominem)",
+          "Dahlum, S. & Grønmo, S. (2025). *Kausalitet*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/kausalitet](https://snl.no/kausalitet)",
+          "Dowden, B. (u.å.). *Fallacies*. Internet Encyclopedia of Philosophy. Hentet 23.12.2026 fra [iep.utm.edu/fallacy](https://iep.utm.edu/fallacy/)",
+          "Hansen, H. (2024). *Fallacies*. Stanford Encyclopedia of Philosophy. Hentet 23.12.2026 fra [plato.stanford.edu/entries/fallacies](https://plato.stanford.edu/entries/fallacies/)",
+          "Holberg, L. (2004). *Comedies by Holberg* (O. J. Campbell & F. Schenck, overs.). Project Gutenberg. (Erasmus Montanus først utgitt 1731). Hentet 23.12.2026 fra [gutenberg.org/ebooks/5749](https://www.gutenberg.org/ebooks/5749)",
+          "Holmen, S. J. & Bentzen, M. M. (2026). *Stråmandsargument*. Lex. Hentet 23.12.2026 fra [lex.dk/stråmandsargument](https://lex.dk/str%C3%A5mandsargument)",
+          "Nilstun, C. (2026). *Stråmann*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/stråmann](https://snl.no/str%C3%A5mann)",
+          "Store norske leksikon. (2024). *Sirkelbevis*. Hentet 23.12.2026 fra [snl.no/sirkelbevis](https://snl.no/sirkelbevis)",
+          "Svare, H. (2026). *Saklighet*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/saklighet](https://snl.no/saklighet)",
+          "Tjønneland, E. (2024). *Feilslutning*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/feilslutning](https://snl.no/feilslutning)",
+          "Undheim, I. H. (2025). *Erasmus Montanus*. Store norske leksikon. Hentet 23.12.2026 fra [snl.no/Erasmus_Montanus](https://snl.no/Erasmus_Montanus)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva er en argumentasjonsfeil?",
+          "Hvordan «beviser» Erasmus Montanus at moren hans er en stein?",
+          "Hva er forskjellen på et personangrep, en stråmann og en avsporing?",
+          "Hva er et falskt valg? Bruk eksempelet fra teksten."
+        ],
+        "reflekter": [
+          "Forklar med egne ord hva som er galt i det Erasmus sier, selv om begge grunnene hans er sanne.",
+          "Hvorfor er det lettere å angripe en stråmann enn det den andre egentlig mener?",
+          "Når kan det være riktig å snakke om personen og ikke bare om saken? Finn et eget eksempel.",
+          "Hvorfor tror du argumentasjonsfeil ofte virker på dem som hører på?"
+        ],
+        "gaaVidere": [
+          "Finn et kommentarfelt, en reklame eller en debatt. Finn to argumentasjonsfeil, og forklar hvorfor de er feil. Ikke skriv navnet på vanlige folk.",
+          "Skriv en kort dialog der to venner krangler om mobil i skolen og bruker minst tre argumentasjonsfeil. Skriv den så på nytt, slik at begge er saklige.",
+          "Jobb to og to med en sak dere er uenige om. Før du svarer, må du gjenta det den andre mener til hen sier «ja, det er det jeg mener». Hva skjer med diskusjonen?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv: argumentasjonsfeil",
+        "questions": [
+          {
+            "question": "«Skolen bør ha gratis frukt.» «Så du vil at skolen skal betale all maten vår?» Hva slags feil er svaret?",
+            "options": [
+              "Personangrep",
+              "Sirkel",
+              "Stråmann",
+              "Forhastet årsak"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Den første snakket bare om frukt. Svaret går løs på en mening ingen har kommet med."
+          },
+          {
+            "question": "Hva er galt når Erasmus sier at moren er en stein?",
+            "options": [
+              "At to ting har én ting til felles, betyr ikke at de er det samme",
+              "Steiner kan egentlig fly",
+              "Han angriper moren som person",
+              "Moren sier at hun er enig"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Både moren og steinen mangler evnen til å fly, men det gjør dem ikke til samme ting."
+          },
+          {
+            "question": "«Jeg spiste pannekaker før prøven og fikk toppkarakter. Pannekaker gjør meg smart!» Hvilken feil er dette?",
+            "options": [
+              "Falskt valg",
+              "Forhastet årsak",
+              "Avsporing",
+              "Å vise til flertallet"
+            ],
+            "correctAnswer": 1,
+            "explanation": "At karakteren kom etter pannekakene, betyr ikke at den kom på grunn av dem."
+          },
+          {
+            "question": "Når kan det være greit å snakke om personen i en diskusjon?",
+            "options": [
+              "Når du er sint",
+              "Når personen er yngre enn deg",
+              "Aldri, uansett hva saken er",
+              "Når saken handler om vi kan stole på det personen sier"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Et vitne som har løyet i retten før, er et godt eksempel. Da er det viktig for saken om vitnet er til å stole på."
+          },
+          {
+            "question": "Hva er et godt knep for ikke å lage en stråmann?",
+            "options": [
+              "Snakke høyere enn den andre",
+              "Gjenta det den andre mener med egne ord før du svarer",
+              "Skifte tema",
+              "Spørre hvor mange som er enige med deg"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Når du først sjekker at du har forstått den andre, svarer du på det hen faktisk mener."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
