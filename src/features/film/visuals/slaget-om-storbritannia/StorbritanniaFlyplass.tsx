@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
 import { StorbritanniaBrikke } from './StorbritanniaBrikke';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Slaget om Storbritannia i 3D, bygd av enkle former:
@@ -73,7 +74,7 @@ function avgang(t: number) {
 }
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const s = t * 0.25;
+    const s = rolig(t) * 0.25;
     if (modus === 'flyplass') {
         switch (beat) {
             case 0:

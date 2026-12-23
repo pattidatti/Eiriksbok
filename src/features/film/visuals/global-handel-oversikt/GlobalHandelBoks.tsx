@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { CONTAINERFARGER, damp, frø, useKamera, v } from './felles3d';
 import { Merkelapp } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Containeren i 3D, i to moduser.
@@ -28,7 +29,7 @@ const STABEL = 24;
 function kameraBoks(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(8 - t * 0.2, 4, 9), se: v(0, 1.3, 0) };
+            return { pos: v(8 - rolig(t) * 0.2, 4, 9), se: v(0, 1.3, 0) };
         case 1:
             return { pos: v(15, 10, 17), se: v(0, 2, -6) };
         case 2:
@@ -43,7 +44,7 @@ function kameraBoks(beat: number, t: number) {
 function kameraKran(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-4 + t * 0.2, 7, 17), se: v(-5, 2.5, 0) };
+            return { pos: v(-4 + rolig(t) * 0.2, 7, 17), se: v(-5, 2.5, 0) };
         case 1:
             return { pos: v(-1, 8, 18), se: v(-2, 3, 0) };
         case 2:

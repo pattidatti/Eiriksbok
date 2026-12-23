@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Høysletta i Sør-Afrika, bygd av enkle former. «garden»: en boergård der soldatene
@@ -967,7 +968,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'garden') {
         switch (beat) {
             case 0:
-                return { pos: v(-3 + t * 0.2, 10, 27), se: v(-4, 1, -3) };
+                return { pos: v(-3 + rolig(t) * 0.2, 10, 27), se: v(-4, 1, -3) };
             case 1:
                 return { pos: v(26, 7, 18), se: v(6, 2, -2) };
             case 2:
@@ -975,7 +976,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(14, 6, 19), se: v(2, 1.8, 0) };
             default:
-                return { pos: v(50, 10 + t * 0.1, -54), se: v(0, 2, 0) };
+                return { pos: v(50, 10 + rolig(t) * 0.1, -54), se: v(0, 2, 0) };
         }
     }
     if (modus === 'blokkhus') {
@@ -991,7 +992,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 4:
                 return { pos: v(-10, 95, 96), se: v(0, 0, -4) };
             default:
-                return { pos: v(-62 + t * 1.1, 7, 16), se: v(-30 + t * 1.1, 2, -5) };
+                return { pos: v(-62 + rolig(t) * 1.1, 7, 16), se: v(-30 + rolig(t) * 1.1, 2, -5) };
         }
     }
     if (modus === 'leir') {

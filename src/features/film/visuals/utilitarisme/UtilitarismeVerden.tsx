@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D-scenene i filmen om utilitarisme.
@@ -22,13 +23,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'tjern') {
         switch (beat) {
             case 0:
-                return { pos: v(15 - t * 0.25, 8, 21), se: v(0, 0.4, 3) };
+                return { pos: v(15 - rolig(t) * 0.25, 8, 21), se: v(0, 0.4, 3) };
             case 1:
                 return { pos: v(8, 4, 11), se: v(0.6, 0.4, 1.5) };
             case 2:
                 return { pos: v(9, 3.2, 15), se: v(3, 0.9, 7) };
             default:
-                return { pos: v(-4 + t * 0.15, 3.4, 16), se: v(2.5, 1, 7) };
+                return { pos: v(-4 + rolig(t) * 0.15, 3.4, 16), se: v(2.5, 1, 7) };
         }
     }
     if (modus === 'panoptikon') {
@@ -44,7 +45,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(14, 18, 14), se: v(0, 1, 0) };
             default: {
-                const a = 2.2 + t * 0.05;
+                const a = 2.2 + rolig(t) * 0.05;
                 return { pos: v(Math.sin(a) * 22, 9, Math.cos(a) * 22), se: v(0, 3, 0) };
             }
         }
@@ -52,7 +53,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'omelas') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.3, 14, 34), se: v(0, 3, 0) };
+                return { pos: v(30 - rolig(t) * 0.3, 14, 34), se: v(0, 3, 0) };
             case 1:
                 return { pos: v(9, 5, 14), se: v(0, 1.5, 0) };
             case 2:

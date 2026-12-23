@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v } from './felles3d';
 import { Merkelapper } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Blyanten fra «Jeg, en blyant» (Leonard E. Read, 1958).
@@ -26,7 +27,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     if (modus === 'deler') {
         switch (beat) {
             case 0:
-                return { pos: v(1.5 - t * 0.1, 4.6, 7.5), se: v(0, 3.5, 0) };
+                return { pos: v(1.5 - rolig(t) * 0.1, 4.6, 7.5), se: v(0, 3.5, 0) };
             case 1:
                 return { pos: v(-3, 5.4, 6.5), se: v(0, 3.4, 0) };
             case 2:
@@ -37,7 +38,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     }
     switch (beat) {
         case 0:
-            return { pos: v(Math.sin(t * 0.04) * 6, 17, 25), se: v(0, 0, 0) };
+            return { pos: v(Math.sin(rolig(t) * 0.04) * 6, 17, 25), se: v(0, 0, 0) };
         case 1:
             return { pos: v(16, 21, 18), se: v(0, 0, 0) };
         case 2:

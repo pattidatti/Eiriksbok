@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { ELDRE, YNGRE, runeSti, type Rune } from './runer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tingene norrønt ble skrevet på, i 3D.
@@ -30,7 +31,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'bok') {
         switch (beat) {
             case 0:
-                return { pos: v(4.6 - t * 0.12, 2.8, 5.2 - t * 0.12), se: v(0, 1.1, 0) };
+                return { pos: v(4.6 - rolig(t) * 0.12, 2.8, 5.2 - rolig(t) * 0.12), se: v(0, 1.1, 0) };
             case 1:
                 return { pos: v(0.6, 2.7, 2.4), se: v(-0.2, BORD_Y, 0) };
             case 2:
@@ -47,13 +48,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(-0.9, 2.5, 2.4), se: v(0.2, BORD_Y + 0.1, 0) };
             default:
-                return { pos: v(3.0 + t * 0.05, 2.6, 3.6), se: v(0, 1.0, 0) };
+                return { pos: v(3.0 + rolig(t) * 0.05, 2.6, 3.6), se: v(0, 1.0, 0) };
         }
     }
     // Runesteinen. Steinen står i origo, forsiden mot +z.
     switch (beat) {
         case 0: {
-            const a = 0.9 - t * 0.05;
+            const a = 0.9 - rolig(t) * 0.05;
             return { pos: v(Math.sin(a) * 6.5, 2.0, Math.cos(a) * 6.5), se: v(0, 1.4, 0) };
         }
         case 1:

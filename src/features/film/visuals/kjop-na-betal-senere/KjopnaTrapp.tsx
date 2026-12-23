@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Trappa fra glemt regning til inkasso, i 3D. Fakturaen (200 kroner) er en blå stabel med
@@ -60,7 +61,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'oversikt') {
-        if (beat === 0) return { pos: v(-14 + t * 0.15, 5, 11), se: v(-9, 1.4, 0) };
+        if (beat === 0) return { pos: v(-14 + rolig(t) * 0.15, 5, 11), se: v(-9, 1.4, 0) };
         return { pos: v(-4 + Math.min(t, 8) * 0.2, 9, 22), se: v(0, 2.2, 0) };
     }
     const tilst = tilstand(modus, beat);
@@ -69,10 +70,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     const topp = sum(tilst.lag) * SKALA;
     // Sara venter: kameraet ser mot neste trinn, inkasso.
     if (modus === 'varsel' && beat >= 3) {
-        return { pos: v(x - 2 + t * 0.12, h + 5, 15), se: v(TRINN[3].x, TRINN[3].h + 0.5, 0) };
+        return {
+            pos: v(x - 2 + rolig(t) * 0.12, h + 5, 15),
+            se: v(TRINN[3].x, TRINN[3].h + 0.5, 0),
+        };
     }
     return {
-        pos: v(x - 9 + t * 0.12, h + topp * 0.55 + 4.5, 15 + topp * 1.5),
+        pos: v(x - 9 + rolig(t) * 0.12, h + topp * 0.55 + 4.5, 15 + topp * 1.5),
         se: v(x + 1.2, h + topp * 0.5, 0),
     };
 }

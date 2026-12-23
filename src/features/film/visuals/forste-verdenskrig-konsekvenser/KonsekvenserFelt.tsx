@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Slagmarken etter krigen, bygd av enkle former.
@@ -60,22 +61,22 @@ function kameraFor(modus: Modus) {
         if (modus === 'stilt') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-4 + t * 0.15, 2.4, 16), se: v(0, 2, -6) };
+                    return { pos: v(-4 + rolig(t) * 0.15, 2.4, 16), se: v(0, 2, -6) };
                 case 1:
-                    return { pos: v(-12 + t * 0.25, 9, 24), se: v(0, 0, 4) };
+                    return { pos: v(-12 + rolig(t) * 0.25, 9, 24), se: v(0, 0, 4) };
                 default:
-                    return { pos: v(0, 14, 32 - t * 0.2), se: v(0, 1, -2) };
+                    return { pos: v(0, 14, 32 - rolig(t) * 0.2), se: v(0, 1, -2) };
             }
         }
         switch (beat) {
             case 0:
-                return { pos: v(-7 + t * 0.15, 5 + t * 0.1, 7), se: v(-7, 0.4, -2) };
+                return { pos: v(-7 + rolig(t) * 0.15, 5 + rolig(t) * 0.1, 7), se: v(-7, 0.4, -2) };
             case 1:
-                return { pos: v(7 + t * 0.1, 4.6, 9), se: v(7, 2.6, 0) };
+                return { pos: v(7 + rolig(t) * 0.1, 4.6, 9), se: v(7, 2.6, 0) };
             case 2:
-                return { pos: v(14 + t * 0.1, 3.2, 8), se: v(14, 1, 0) };
+                return { pos: v(14 + rolig(t) * 0.1, 3.2, 8), se: v(14, 1, 0) };
             default:
-                return { pos: v(21 + t * 0.1, 3.2, 8), se: v(21, 1, 0) };
+                return { pos: v(21 + rolig(t) * 0.1, 3.2, 8), se: v(21, 1, 0) };
         }
     };
 }

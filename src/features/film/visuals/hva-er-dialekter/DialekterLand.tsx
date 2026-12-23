@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Landet som former stemmen, i 3D.
@@ -25,7 +26,7 @@ function frø(n: number) {
 }
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const sakte = t * 0.12;
+    const sakte = rolig(t) * 0.12;
     if (modus === 'leir') {
         if (beat === 0) return { pos: v(-4 + sakte, 7, 17), se: v(0, 1.4, -1) };
         if (beat === 4) return { pos: v(0, 6, 17), se: v(0, 2.4, -1.5) };

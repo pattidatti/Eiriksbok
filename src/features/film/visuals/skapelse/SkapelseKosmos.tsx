@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kosmos i 3D, i fire modus:
@@ -34,11 +35,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'natt') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 2.5, 14), se: v(0, 10 + t * 0.3, -30) };
+                return { pos: v(0, 2.5, 14), se: v(0, 10 + rolig(t) * 0.3, -30) };
             case 1:
-                return { pos: v(-4, 3, 13), se: v(-8 + t * 0.6, 22, -30) };
+                return { pos: v(-4, 3, 13), se: v(-8 + rolig(t) * 0.6, 22, -30) };
             default:
-                return { pos: v(10, 8 + t * 0.2, 26), se: v(0, 10, -20) };
+                return { pos: v(10, 8 + rolig(t) * 0.2, 26), se: v(0, 10, -20) };
         }
     }
     if (modus === 'ord') {
@@ -50,9 +51,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(4, 5, 22), se: v(0, 6, 0) };
             case 3:
-                return { pos: v(-6 + t * 0.4, 7, 18), se: v(0, 6, 0) };
+                return { pos: v(-6 + rolig(t) * 0.4, 7, 18), se: v(0, 6, 0) };
             default:
-                return { pos: v(10 - t * 0.4, 9, 15), se: v(0, 6, 0) };
+                return { pos: v(10 - rolig(t) * 0.4, 9, 15), se: v(0, 6, 0) };
         }
     }
     if (modus === 'ring') {
@@ -64,7 +65,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(4, 9, 18), se: v(0, 0, 0) };
             case 3:
-                return { pos: v(-3 + t * 0.3, 6, 17), se: v(0, 0, 0) };
+                return { pos: v(-3 + rolig(t) * 0.3, 6, 17), se: v(0, 0, 0) };
             default:
                 return { pos: v(0, 12, 22), se: v(0, 4, 0) };
         }
@@ -73,13 +74,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(0, 0, 12), se: v(0, 0, 0) };
         case 1:
-            return { pos: v(0, 2, 22 + t * 1.2), se: v(0, 0, 0) };
+            return { pos: v(0, 2, 22 + rolig(t) * 1.2), se: v(0, 0, 0) };
         case 2:
             return { pos: v(8, 4, 34), se: v(0, 0, 0) };
         case 3:
             return { pos: v(-10, 6, 36), se: v(0, 0, 0) };
         default:
-            return { pos: v(0, 10, 44 + t * 0.6), se: v(0, 0, 0) };
+            return { pos: v(0, 10, 44 + rolig(t) * 0.6), se: v(0, 0, 0) };
     }
 }
 

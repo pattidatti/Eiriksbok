@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Lapp } from './felles';
 import { damp, frø, glatt, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Babylon i 3D: tempelet (gudens hus) og zigguraten ved siden av.
@@ -35,7 +36,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'tempel') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-2 + t * 0.15, 9, 30), se: v(-6, 3, 0) };
+                    return { pos: v(-2 + rolig(t) * 0.15, 9, 30), se: v(-6, 3, 0) };
                 case 1:
                     return { pos: v(14, 15, 42), se: v(4, 2, 8) };
                 case 2:
@@ -57,7 +58,7 @@ function kameraFor(modus: Modus) {
                 case 3:
                     return { pos: v(5.5, 12.6, 5), se: v(0, 9.6, ZIG_Z) };
                 default:
-                    return { pos: v(-20 + t * 0.2, 9, 32), se: v(0, 5, ZIG_Z) };
+                    return { pos: v(-20 + rolig(t) * 0.2, 9, 32), se: v(0, 5, ZIG_Z) };
             }
         }
         if (modus === 'fest') {

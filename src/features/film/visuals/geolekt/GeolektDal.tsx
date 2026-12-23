@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En dal i 3D der isoglossene er lysende linjer på bakken.
@@ -32,7 +33,7 @@ const GRONN = '#16a34a';
 const LILLA = '#7c3aed';
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const sakte = t * 0.15;
+    const sakte = rolig(t) * 0.15;
     switch (modus) {
         case 'innsamling':
             if (beat <= 1) return { pos: v(-6 + sakte, 22, 36), se: v(0, 0, 0) };

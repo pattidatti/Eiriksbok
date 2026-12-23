@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Den øde øya i 3D, filmens tankeeksperiment.
@@ -31,7 +32,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'oy') {
         switch (beat) {
             case 0:
-                return { pos: v(18 - t * 0.4, 9, 30 - t * 0.5), se: v(1, 0.5, 2) };
+                return { pos: v(18 - rolig(t) * 0.4, 9, 30 - rolig(t) * 0.5), se: v(1, 0.5, 2) };
             case 1:
                 return { pos: v(-10, 4, 18), se: v(2, 1, 2) };
             case 2:
@@ -43,7 +44,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'hensikt') {
         switch (beat) {
             case 0:
-                return { pos: v(-16 + t * 0.3, 10, 26), se: v(0, 1, 0) };
+                return { pos: v(-16 + rolig(t) * 0.3, 10, 26), se: v(0, 1, 0) };
             case 1:
                 return { pos: v(3.5, 2.2, 10.5), se: v(1.5, 1.4, 5.5) };
             case 2:
@@ -76,7 +77,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(1, 13, 18), se: v(1.5, 0, 3.5) };
         case 3:
-            return { pos: v(-14 + t * 0.3, 12, 22), se: v(1, 0, 2) };
+            return { pos: v(-14 + rolig(t) * 0.3, 12, 22), se: v(1, 0, 2) };
         default:
             return { pos: v(1, 24, 22), se: v(1.5, 0, 2) };
     }

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Speilsalen i Versailles, bygd av enkle former: speil på den ene veggen, vinduer på den
@@ -35,13 +36,13 @@ function kameraFor(modus: Modus) {
         if (modus === 'forhandling') {
             switch (beat) {
                 case 0:
-                    return { pos: v(0, 4.6, 7.6 - t * 0.5), se: v(0, 1.6, -14) };
+                    return { pos: v(0, 4.6, 7.6 - rolig(t) * 0.5), se: v(0, 1.6, -14) };
                 case 1:
                     return { pos: v(-3.5, 3.4, -2.5), se: v(-1.2, 1.3, -8) };
                 case 2:
                     return { pos: v(3.2, 3.4, -3), se: v(0.8, 1.3, -8) };
                 default:
-                    return { pos: v(0.4, 2.7, 1.5 - t * 0.1), se: v(0, 1, 7.4) };
+                    return { pos: v(0.4, 2.7, 1.5 - rolig(t) * 0.1), se: v(0, 1, 7.4) };
             }
         }
         switch (beat) {
@@ -52,7 +53,7 @@ function kameraFor(modus: Modus) {
             case 2:
                 return { pos: v(3.6, 3.6, 8), se: v(0, 1.1, 3.4) };
             default:
-                return { pos: v(4.2, 5 + t * 0.1, 8), se: v(0, 1.8, 3) };
+                return { pos: v(4.2, 5 + rolig(t) * 0.1, 8), se: v(0, 1.8, 3) };
         }
     };
 }

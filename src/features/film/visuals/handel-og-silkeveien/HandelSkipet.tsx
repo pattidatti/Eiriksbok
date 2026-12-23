@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Det romerske kornskipet i 3D, i fire moduser. Kysten, elvemunningen med Ostia og Roma
@@ -54,13 +55,13 @@ function kamera(modus: Modus) {
             return { pos: v(10, 24, z + 30), se: v(0, 0, -40) };
         }
         if (modus === 'elv') {
-            if (beat === 0) return { pos: v(46 - t * 0.3, 58, 44), se: v(0, 0, -40) };
+            if (beat === 0) return { pos: v(46 - rolig(t) * 0.3, 58, 44), se: v(0, 0, -40) };
             if (beat === 1) return { pos: v(-34, 22, 30), se: v(-8, 0, -8) };
             if (beat === 2) return { pos: v(-1, 8, 17), se: v(-4, 1, 1) };
-            return { pos: v(18, 15, 8 - t * 0.6), se: v(0, 0, -26 - t * 0.8) };
+            return { pos: v(18, 15, 8 - rolig(t) * 0.6), se: v(0, 0, -26 - rolig(t) * 0.8) };
         }
         if (modus === 'havn') {
-            if (beat === 0) return { pos: v(-52 + t * 0.4, 30, 32), se: v(-18, 0, -14) };
+            if (beat === 0) return { pos: v(-52 + rolig(t) * 0.4, 30, 32), se: v(-18, 0, -14) };
             if (beat === 1) return { pos: v(-27, 7, 6), se: v(-20, 1, -11) };
             if (beat === 2) return { pos: v(-1, 6, 15), se: v(-8, 1.5, 3) };
             return { pos: v(-46, 34, 22), se: v(-18, 0, -14) };

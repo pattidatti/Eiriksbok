@@ -7,6 +7,7 @@ import { TitanicSkip } from './TitanicSkip';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 type Modus = 'kollisjon' | 'storrelse' | 'synker';
 
@@ -26,7 +27,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'kollisjon') {
         switch (beat) {
             case 0:
-                return { pos: v(22 - t * 0.6, 8 + t * 0.1, 30 - t * 0.4), se: v(0, 2, 0) };
+                return { pos: v(22 - rolig(t) * 0.6, 8 + rolig(t) * 0.1, 30 - rolig(t) * 0.4), se: v(0, 2, 0) };
             case 1:
                 return {
                     pos: v(-15 + Math.min(t, 10) * 2.2, 2.6, 8.5),
@@ -43,11 +44,11 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'storrelse') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 1.2, 6, 20), se: v(0, 2, 0) };
+                return { pos: v(26 - rolig(t) * 1.2, 6, 20), se: v(0, 2, 0) };
             case 1:
                 return { pos: v(0, 46, 26), se: v(0, 0, 6) };
             case 2:
-                return { pos: v(-10 + t * 0.8, 9, 15), se: v(0, 2.5, 0) };
+                return { pos: v(-10 + rolig(t) * 0.8, 9, 15), se: v(0, 2.5, 0) };
             default:
                 return { pos: v(-16, 9, 19), se: v(2, 4, 0) };
         }
@@ -56,11 +57,11 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         case 0:
             return { pos: v(24, 4, -26), se: v(0, 1, 0) };
         case 1:
-            return { pos: v(-8, 14 + t * 0.3, -30), se: v(0, 4, 0) };
+            return { pos: v(-8, 14 + rolig(t) * 0.3, -30), se: v(0, 4, 0) };
         case 2:
             return { pos: v(-26, 2.2, -24), se: v(2, Math.max(-2, 2 - t * 0.4), 0) };
         default:
-            return { pos: v(-18, 3 + t * 0.4, -26), se: v(0, 0, 0) };
+            return { pos: v(-18, 3 + rolig(t) * 0.4, -26), se: v(0, 0, 0) };
     }
 }
 

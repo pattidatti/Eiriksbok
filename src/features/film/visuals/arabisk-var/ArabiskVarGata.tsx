@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Gata i Sidi Bouzid, i 3D.
@@ -50,7 +51,7 @@ function kamera(modus: Modus) {
         if (modus === 'kveld') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-6 + t * 0.2, 3, 9), se: v(0, 1, 0) };
+                    return { pos: v(-6 + rolig(t) * 0.2, 3, 9), se: v(0, 1, 0) };
                 case 1:
                     return { pos: v(3.5, 2.6, 5), se: v(0, 0.9, 0) };
                 case 2:
@@ -61,7 +62,7 @@ function kamera(modus: Modus) {
         }
         switch (beat) {
             case 0:
-                return { pos: v(-14 + t * 0.3, 6, 15), se: v(2, 1, -2) };
+                return { pos: v(-14 + rolig(t) * 0.3, 6, 15), se: v(2, 1, -2) };
             case 1:
                 return { pos: v(-5, 3.2, 8), se: v(0, 1.2, 0) };
             case 2:

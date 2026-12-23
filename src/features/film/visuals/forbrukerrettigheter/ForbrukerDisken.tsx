@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Butikken i 3D. Fire moduser:
@@ -289,12 +290,12 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(3.6, 3.2, 5.2), se: v(0.2, 1.3, 0) };
             default:
-                return { pos: v(-2.6 - t * 0.05, 2.7, 4.6), se: v(-0.3, 1.6, -0.6) };
+                return { pos: v(-2.6 - rolig(t) * 0.05, 2.7, 4.6), se: v(-0.3, 1.6, -0.6) };
         }
     }
     if (modus === 'lov') {
         if (beat === 0) return { pos: v(0, 3.2, 4.4), se: v(0, 1.2, 0) };
-        return { pos: v(0.3, 2.7, 6 + t * 0.04), se: v(0, 2.1, 0) };
+        return { pos: v(0.3, 2.7, 6 + rolig(t) * 0.04), se: v(0, 2.1, 0) };
     }
     if (modus === 'gulv') {
         switch (beat) {

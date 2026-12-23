@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En kinesisk landsby i 1958: seks hus rundt et tun, åkre bak husene og skog på åsene.
@@ -46,13 +47,13 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'jern') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.5, 16, 40), se: v(0, 1, -6) };
+                return { pos: v(30 - rolig(t) * 0.5, 16, 40), se: v(0, 1, -6) };
             case 1:
                 return { pos: v(16, 9, 20), se: v(1, 1, -2) };
             case 2:
                 return { pos: v(9, 6, 16), se: v(0, 2, 6) };
             default:
-                return { pos: v(-10 + t * 0.2, 4, 6), se: v(-9, 1.5, HUS_Z) };
+                return { pos: v(-10 + rolig(t) * 0.2, 4, 6), se: v(-9, 1.5, HUS_Z) };
         }
     }
     if (modus === 'kollektiv') {
@@ -62,7 +63,7 @@ function kamera(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(0, 46, -6), se: v(0, 0, -30) };
             case 2:
-                return { pos: v(8 + t * 0.4, 50, -4), se: v(0, 0, -30) };
+                return { pos: v(8 + rolig(t) * 0.4, 50, -4), se: v(0, 0, -30) };
             default:
                 return { pos: v(24, 26, 14), se: v(0, 0, -22) };
         }
@@ -87,9 +88,9 @@ function kamera(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(10, 7, 14), se: v(0, 2, HUS_Z) };
         case 3:
-            return { pos: v(-20, 30, 50 + t * 0.4), se: v(0, 0, -12) };
+            return { pos: v(-20, 30, 50 + rolig(t) * 0.4), se: v(0, 0, -12) };
         default:
-            return { pos: v(0, 60, 80 + t * 0.4), se: v(0, 0, -16) };
+            return { pos: v(0, 60, 80 + rolig(t) * 0.4), se: v(0, 0, -16) };
     }
 }
 

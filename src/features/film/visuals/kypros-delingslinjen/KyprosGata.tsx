@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Nicosia med den grønne linjen. Sonen går langs z-aksen (x = 0) og er SONE meter bred.
@@ -104,7 +105,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'sone') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 72, 46 - t * 0.3), se: v(0, 0, -4) };
+                return { pos: v(0, 72, 46 - rolig(t) * 0.3), se: v(0, 0, -4) };
             case 1:
                 return { pos: v(-7, 18, 4), se: v(2, 0, -6) };
             case 2:

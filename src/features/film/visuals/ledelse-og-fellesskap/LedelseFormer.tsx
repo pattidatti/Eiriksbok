@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { VisualProps } from '../../types';
 import { Oversiktskart } from '../../kart/Oversiktskart';
 import { damp, useBeatKlokke, useDpr, v3 } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Maktens form i 3D: noder (mennesker eller råd) og streker mellom dem, med piler som viser
@@ -477,7 +478,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
         dt.current = d;
         const t = klokke(beat, d);
         const mal = v3(...bilde.kamera.pos);
-        mal.x += Math.sin(t * 0.3) * 0.6;
+        mal.x += Math.sin(rolig(t) * 0.3) * 0.6;
         const f = forste.current ? 1 : 1 - Math.exp(-1.3 * d);
         forste.current = false;
         camera.position.lerp(mal, f);

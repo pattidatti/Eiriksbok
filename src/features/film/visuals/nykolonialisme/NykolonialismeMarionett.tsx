@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et nytt, fritt land vist som en leder på en scene, med folket foran. Over ham henger et
@@ -34,12 +35,12 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 function kamera(m: Modus, b: number, t: number) {
     if (m === 'flagg') {
-        if (b === 0) return { pos: v(-1 + t * 0.15, 7.5, 14), se: v(-2.5, 4.5, 0) };
+        if (b === 0) return { pos: v(-1 + rolig(t) * 0.15, 7.5, 14), se: v(-2.5, 4.5, 0) };
         if (b === 1) return { pos: v(0, 4, 21), se: v(0, 3, 0) };
         if (b === 2) return { pos: v(4, 8.5, 16), se: v(0, 5, 0) };
         return { pos: v(0, 9, 20), se: v(0, 7.5, 0) };
     }
-    if (m === 'verktoy') return { pos: v(-2 + t * 0.12, 8, 19), se: v(0, 7, 0) };
+    if (m === 'verktoy') return { pos: v(-2 + rolig(t) * 0.12, 8, 19), se: v(0, 7, 0) };
     if (b <= 1) return { pos: v(0, 8, 19), se: v(0, 7, 0) };
     if (b === 2) return { pos: v(3, 6.5, 15), se: v(0, 4, 0) };
     return { pos: v(-4, 7, 18), se: v(0, 6, 0) };

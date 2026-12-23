@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vektskåla i 1917 og 1918. Ententen til venstre, Sentralmaktene til høyre.
@@ -51,9 +52,9 @@ function kameraFor(beat: number, t: number) {
         case 2:
             return { pos: v(1.5, 5.8, 13.5), se: v(1.2, 3, 0) };
         case 3:
-            return { pos: v(-0.6 + t * 0.03, 6, 15), se: v(-0.3, 3, 0) };
+            return { pos: v(-0.6 + rolig(t) * 0.03, 6, 15), se: v(-0.3, 3, 0) };
         default:
-            return { pos: v(Math.sin(t * 0.2) * 1, 6, 14.5), se: v(0, 3, 0) };
+            return { pos: v(Math.sin(rolig(t) * 0.2) * 1, 6, 14.5), se: v(0, 3, 0) };
     }
 }
 

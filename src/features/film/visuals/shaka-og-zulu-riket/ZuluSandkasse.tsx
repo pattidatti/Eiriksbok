@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Overskrift } from './kartFelles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sandkassa: et modellbord med fjellet Isandlwana, den britiske leiren og brikker for
@@ -124,7 +125,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'leir') {
         switch (beat) {
             case 0:
-                return { pos: v(44 - t * 0.4, 20, 46), se: v(-8, 4, -4) };
+                return { pos: v(44 - rolig(t) * 0.4, 20, 46), se: v(-8, 4, -4) };
             case 1:
                 return { pos: v(22, 9, 26), se: v(4, 1, 4) };
             case 2:
@@ -149,7 +150,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'slag') {
         switch (beat) {
             case 0:
-                return { pos: v(44 - t * 0.4, 20, 46), se: v(-8, 4, -4) };
+                return { pos: v(44 - rolig(t) * 0.4, 20, 46), se: v(-8, 4, -4) };
             case 1:
                 return { pos: v(46, 34, 66), se: v(26, 0, 18) };
             case 2:
@@ -166,7 +167,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         case 1:
             return { pos: v(30, 30, 40), se: v(10, 0, 8) };
         default:
-            return { pos: v(0, 58, 34 - t * 0.2), se: v(0, 0, 0) };
+            return { pos: v(0, 58, 34 - rolig(t) * 0.2), se: v(0, 0, 0) };
     }
 }
 

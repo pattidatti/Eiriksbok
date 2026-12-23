@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En by i 3D, bygd av enkle klosser. Fire moduser:
@@ -49,7 +50,7 @@ const HUS_FARGER = ['#dc2626', '#2563eb', '#16a34a', '#ca8a04', '#9333ea', '#089
 /* ---------- kamera ---------- */
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const sakte = t * 0.12;
+    const sakte = rolig(t) * 0.12;
     switch (modus) {
         case 'buss':
             if (beat === 0) return { pos: v(9 - sakte, 6, 17), se: v(0, 1.6, 0) };

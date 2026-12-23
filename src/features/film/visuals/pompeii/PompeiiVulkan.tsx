@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vesuv og byene ved foten i 3D. «morgen»: en rolig by under et grønt fjell. «utbrudd»:
@@ -23,23 +24,23 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'morgen') {
         switch (beat) {
             case 0:
-                return { pos: v(46 - t * 0.8, 16, 52), se: v(4, 3, 2) };
+                return { pos: v(46 - rolig(t) * 0.8, 16, 52), se: v(4, 3, 2) };
             case 1:
-                return { pos: v(26 + t * 0.3, 6, 24), se: v(15, 1, 8) };
+                return { pos: v(26 + rolig(t) * 0.3, 6, 24), se: v(15, 1, 8) };
             case 2:
-                return { pos: v(-6 + t * 0.4, 9, 22), se: v(0, 5, 0) };
+                return { pos: v(-6 + rolig(t) * 0.4, 9, 22), se: v(0, 5, 0) };
             default:
-                return { pos: v(10 - t * 0.6, 12, 46), se: v(2, 5, 0) };
+                return { pos: v(10 - rolig(t) * 0.6, 12, 46), se: v(2, 5, 0) };
         }
     }
     if (modus === 'utbrudd') {
         switch (beat) {
             case 0:
-                return { pos: v(30, 14 + t * 0.6, 62), se: v(0, 22, 0) };
+                return { pos: v(30, 14 + rolig(t) * 0.6, 62), se: v(0, 22, 0) };
             case 1:
                 return { pos: v(-20, 20, 72), se: v(0, 28, 0) };
             default:
-                return { pos: v(-50 + t * 0.4, 16, 80), se: v(0, 24, 0) };
+                return { pos: v(-50 + rolig(t) * 0.4, 16, 80), se: v(0, 24, 0) };
         }
     }
     if (modus === 'askeregn') {
@@ -49,7 +50,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(22, 3.5, 17), se: v(15, 1.2, 8) };
             case 2:
-                return { pos: v(34 + t * 0.2, 10, 30), se: v(10, 3, 4) };
+                return { pos: v(34 + rolig(t) * 0.2, 10, 30), se: v(10, 3, 4) };
             default:
                 return { pos: v(27, 6.5, 20), se: v(15, 0.8, 8) };
         }

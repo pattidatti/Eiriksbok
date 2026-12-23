@@ -14,6 +14,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke, Merke } from './Brikke';
 import { damp, FARGE, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bygg som sier noe med det de har, og med det de ikke har.
@@ -39,9 +40,9 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'bahai') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.3, 22, 34), se: v(0, 4, 0) };
+                return { pos: v(30 - rolig(t) * 0.3, 22, 34), se: v(0, 4, 0) };
             case 1: {
-                const a = 0.75 + t * 0.03;
+                const a = 0.75 + rolig(t) * 0.03;
                 return { pos: v(Math.sin(a) * 42, 20, Math.cos(a) * 42), se: v(-9, 4, 0) };
             }
             case 2:
@@ -55,7 +56,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'sdh') {
         switch (beat) {
             case 0:
-                return { pos: v(22, 10, 26 - t * 0.2), se: v(0, 8, 2) };
+                return { pos: v(22, 10, 26 - rolig(t) * 0.2), se: v(0, 8, 2) };
             case 1:
                 return { pos: v(-20, 8, 26), se: v(4, 5, 0) };
             default:
@@ -66,11 +67,11 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
         case 0:
             return { pos: v(-4, 5, 16), se: v(-12, 4, 0) };
         case 1:
-            return { pos: v(-8, 5, 11 - t * 0.1), se: v(-12, 4.5, 0) };
+            return { pos: v(-8, 5, 11 - rolig(t) * 0.1), se: v(-12, 4.5, 0) };
         case 2:
             return { pos: v(-2, 7, 20), se: v(-10, 4, 0) };
         case 3:
-            return { pos: v(10, 7, 22 - t * 0.2), se: v(4, 3, 0) };
+            return { pos: v(10, 7, 22 - rolig(t) * 0.2), se: v(4, 3, 0) };
         default:
             return { pos: SAL.clone().add(v(0, 3.2, 9.5)), se: SAL.clone().add(v(0, 3.2, -6)) };
     }

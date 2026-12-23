@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
 import { BorgerkrigenFigurer as Figurer, type Plass } from './BorgerkrigenFigurer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Domstolen som dømte kongen, januar 1649. En lang sal med 135 dommerplasser i
@@ -34,11 +35,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'dommere') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 9 - t * 0.1, 26 - t * 0.5), se: v(0, 3, -18) };
+                return { pos: v(0, 9 - rolig(t) * 0.1, 26 - rolig(t) * 0.5), se: v(0, 3, -18) };
             case 1:
-                return { pos: v(0, 5.5, -4 - t * 0.2), se: v(0, 3.4, -24) };
+                return { pos: v(0, 5.5, -4 - rolig(t) * 0.2), se: v(0, 3.4, -24) };
             case 2:
-                return { pos: v(9 - t * 0.2, 6.5, -9), se: v(-2, 3, -24) };
+                return { pos: v(9 - rolig(t) * 0.2, 6.5, -9), se: v(-2, 3, -24) };
             default:
                 return { pos: v(2.6, 3.2, -14.8), se: v(0, 2.6, BRADSHAW_Z) };
         }
@@ -51,9 +52,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(0, 3.0, BRADSHAW_Z + 4.4), se: v(0, 2.6, BRADSHAW_Z) };
         case 3:
-            return { pos: v(2.4, 2.5, KONGE_Z - 3.4 + t * 0.1), se: v(0, 1.7, KONGE_Z) };
+            return { pos: v(2.4, 2.5, KONGE_Z - 3.4 + rolig(t) * 0.1), se: v(0, 1.7, KONGE_Z) };
         default:
-            return { pos: v(5, 3, KONGE_Z + 3 + t * 0.25), se: v(0, 1.6, KONGE_Z) };
+            return { pos: v(5, 3, KONGE_Z + 3 + rolig(t) * 0.25), se: v(0, 1.6, KONGE_Z) };
     }
 }
 

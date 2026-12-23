@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Det kenyanske høylandet i 3D, med Mount Kenya i bakgrunnen. «skog»: natt i skogen der
@@ -32,13 +33,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'skog') {
         switch (beat) {
             case 0:
-                return { pos: v(-50 + t * 0.4, 16, 70), se: v(10, 18, -160) };
+                return { pos: v(-50 + rolig(t) * 0.4, 16, 70), se: v(10, 18, -160) };
             case 1:
                 return { pos: v(7, 3.2, 10), se: v(0, 1.6, 0) };
             case 2:
-                return { pos: v(-4 - t * 0.12, 2.2, 6), se: v(0, 1.8, 0) };
+                return { pos: v(-4 - rolig(t) * 0.12, 2.2, 6), se: v(0, 1.8, 0) };
             default:
-                return { pos: v(0, 38 + t * 0.4, 75), se: v(0, 0, -40) };
+                return { pos: v(0, 38 + rolig(t) * 0.4, 75), se: v(0, 0, -40) };
         }
     }
     if (modus === 'jord') {
@@ -50,7 +51,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(-10, 150, 125), se: v(-10, 0, -5) };
             default:
-                return { pos: v(70 - t * 0.6, 12, 60), se: v(45, 2, 10) };
+                return { pos: v(70 - rolig(t) * 0.6, 12, 60), se: v(45, 2, 10) };
         }
     }
     switch (beat) {
@@ -61,7 +62,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(0, 16, 48), se: v(0, 2, -70) };
         case 3:
-            return { pos: v(-36 + t * 0.2, 9, -12), se: v(-22, 7, -22) };
+            return { pos: v(-36 + rolig(t) * 0.2, 9, -12), se: v(-22, 7, -22) };
         default:
             return { pos: v(70, 34, 70), se: v(0, 0, 0) };
     }

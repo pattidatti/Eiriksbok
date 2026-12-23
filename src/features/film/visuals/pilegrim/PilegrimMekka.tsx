@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { frø, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Hajj i 3D. Kaba står midt på en stor, lys plass, og mengden går rundt den mot klokka.
@@ -37,11 +38,11 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'aapning') {
         switch (beat) {
             case 0:
-                return { pos: v(190 - t * 1.2, 110, 210), se: v(0, 0, 0) };
+                return { pos: v(190 - rolig(t) * 1.2, 110, 210), se: v(0, 0, 0) };
             case 1:
-                return { pos: v(120, 60, 120 - t * 0.8), se: v(0, 2, 0) };
+                return { pos: v(120, 60, 120 - rolig(t) * 0.8), se: v(0, 2, 0) };
             case 2:
-                return { pos: v(34 + t * 0.3, 13, 44), se: v(0, 8, 0) };
+                return { pos: v(34 + rolig(t) * 0.3, 13, 44), se: v(0, 8, 0) };
             default:
                 return { pos: v(-80, 70, 120), se: v(0, 4, 0) };
         }
@@ -51,7 +52,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
             case 0:
                 return { pos: v(10, 200, 170), se: v(0, 0, 0) };
             case 1:
-                return { pos: v(140, 55, -70 + t * 0.8), se: v(0, 4, 0) };
+                return { pos: v(140, 55, -70 + rolig(t) * 0.8), se: v(0, 4, 0) };
             case 2:
                 return { pos: v(24, 10, 30), se: v(0, 7, 0) };
             case 3:

@@ -5,6 +5,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp } from './damp';
 import { Overskrift } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bekken i fjellet (3D).
@@ -38,7 +39,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'stein') {
         switch (beat) {
             case 0:
-                return { pos: v(15 - t * 0.3, 6, 12), se: v(3, 0, 0) };
+                return { pos: v(15 - rolig(t) * 0.3, 6, 12), se: v(3, 0, 0) };
             case 1:
                 return { pos: v(9, 2.6, 5), se: v(3.2, 0.2, 0) };
             case 2:

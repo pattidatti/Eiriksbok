@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { Lapp } from './felles';
 import { damp, useKamera, v } from './felles3d';
 import { Figur, Merke, Soyle } from './Figurer3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Domssalen i dødsriket i 3D: vekten av gull, hjertet og fjæren, Anubis, Thoth, Osiris på
@@ -63,7 +64,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'sal') {
             switch (beat) {
                 case 0:
-                    return { pos: v(0, 5, 17 - t * 0.25), se: v(0, 3, -4) };
+                    return { pos: v(0, 5, 17 - rolig(t) * 0.25), se: v(0, 3, -4) };
                 case 1:
                     return { pos: v(0, 3.3, 5.2), se: v(0, 2.5, 0) };
                 case 2:

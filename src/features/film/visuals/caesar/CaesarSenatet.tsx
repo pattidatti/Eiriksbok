@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { TelleTall } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
 import { CaesarFigurer } from './CaesarFigurer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Senatet i Roma: senatorer i hvite togaer på benker i en halvsirkel, og en stol foran.
@@ -44,7 +45,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'frykt') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 6.5, -1.5 + t * 0.1), se: v(0, 1.5, 10) };
+                return { pos: v(0, 6.5, -1.5 + rolig(t) * 0.1), se: v(0, 1.5, 10) };
             case 1:
                 return { pos: v(-11, 5, 1), se: v(4, 1.8, 9) };
             case 2:
@@ -56,16 +57,16 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'diktator') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 3.2, 6.5 - t * 0.1), se: v(0, 2.6, STOL_Z) };
+                return { pos: v(0, 3.2, 6.5 - rolig(t) * 0.1), se: v(0, 2.6, STOL_Z) };
             case 1:
                 return { pos: v(7, 6, 10), se: v(0, 2, STOL_Z) };
             default:
-                return { pos: v(0, 9, 16 - t * 0.2), se: v(0, 1.8, STOL_Z) };
+                return { pos: v(0, 9, 16 - rolig(t) * 0.2), se: v(0, 1.8, STOL_Z) };
         }
     }
     switch (beat) {
         case 0:
-            return { pos: v(0, 10, 19 - t * 0.2), se: v(0, 1, 0) };
+            return { pos: v(0, 10, 19 - rolig(t) * 0.2), se: v(0, 1, 0) };
         case 1:
             return { pos: v(6, 3.2, 3), se: v(2, 1.5, STOL_Z) };
         case 2:
@@ -76,7 +77,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 se: v(BRUTUS_POS.x, 1.2, BRUTUS_POS.z),
             };
         default:
-            return { pos: v(0, 3.4, 4.5 - t * 0.15), se: v(0, 1, STOL_Z) };
+            return { pos: v(0, 3.4, 4.5 - rolig(t) * 0.15), se: v(0, 1, STOL_Z) };
     }
 }
 

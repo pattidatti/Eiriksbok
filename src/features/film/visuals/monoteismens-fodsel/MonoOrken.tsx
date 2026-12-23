@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Lapp } from './felles';
 import { damp, frø, glatt, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tre steder i 3D:
@@ -33,7 +34,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'krukka') {
             switch (beat) {
                 case 0:
-                    return { pos: v(15 - t * 0.15, 6, 19), se: v(0, 1.5, 0) };
+                    return { pos: v(15 - rolig(t) * 0.15, 6, 19), se: v(0, 1.5, 0) };
                 case 1:
                     return { pos: v(5, 2.4, 7.5), se: v(1.6, 1.1, 2) };
                 case 2:
@@ -58,7 +59,7 @@ function kameraFor(modus: Modus) {
         }
         switch (beat) {
             case 0:
-                return { pos: v(40 + t * 0.15, 9, 34), se: v(40, 3, 3) };
+                return { pos: v(40 + rolig(t) * 0.15, 9, 34), se: v(40, 3, 3) };
             case 1:
                 return { pos: v(40, 7, 29), se: v(40, 1.8, 7) };
             case 2:

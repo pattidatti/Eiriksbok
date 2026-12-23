@@ -16,6 +16,7 @@ import {
     useKamera,
     v,
 } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stavkirken i 3D, bygd av enkle former.
@@ -548,7 +549,7 @@ function Regn({
 /* ------------------------------------------------------------------ kamera */
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const s = t * 0.3;
+    const s = rolig(t) * 0.3;
     if (modus === 'regn') {
         switch (beat) {
             case 0:

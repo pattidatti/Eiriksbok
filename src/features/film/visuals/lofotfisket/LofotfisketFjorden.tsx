@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Lofoten i 3D, vinter. To steder:
@@ -31,10 +32,10 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     switch (modus) {
         case 'slaget':
             return [
-                { pos: v(72 - t * 0.8, 26, 28), se: v(-10, 2, 0) },
+                { pos: v(72 - rolig(t) * 0.8, 26, 28), se: v(-10, 2, 0) },
                 { pos: v(29, 9, 1), se: v(12, 0.5, 0) },
                 { pos: v(-14, 16, 0), se: v(-48, 2, 0) },
-                { pos: v(58 - t * 0.6, 16, 20), se: v(8, 0, 0) },
+                { pos: v(58 - rolig(t) * 0.6, 16, 20), se: v(8, 0, 0) },
                 { pos: v(-12, 20, 8), se: v(-40, 1, 0) },
             ][Math.min(beat, 4)];
         case 'dampskip':
@@ -51,13 +52,13 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
                 { pos: v(40, 22, 2), se: v(-14, 0, 0) },
                 { pos: v(60, 5, 6), se: v(44, 2, -8) },
                 { pos: v(34, 4, 2), se: v(46, 2, -9) },
-                { pos: v(62 + t * 0.4, 30, 32), se: v(30, 0, -4) },
+                { pos: v(62 + rolig(t) * 0.4, 30, 32), se: v(30, 0, -4) },
             ][Math.min(beat, 3)];
         case 'hjell':
             return [
                 { pos: v(-7, 3, -4.5), se: v(-10, 0.6, -11) },
                 { pos: v(0, 7, 6), se: v(-16, 2.5, -18) },
-                { pos: v(-25 + t * 0.3, 3.6, -7), se: v(-16, 3, -18) },
+                { pos: v(-25 + rolig(t) * 0.3, 3.6, -7), se: v(-16, 3, -18) },
                 { pos: v(-11, 3.3, -10.2), se: v(-11.6, 3, -14) },
             ][Math.min(beat, 3)];
     }

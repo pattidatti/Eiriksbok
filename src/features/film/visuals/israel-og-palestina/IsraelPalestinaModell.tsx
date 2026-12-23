@@ -7,6 +7,7 @@ import { geoContains } from 'd3-geo';
 import { useFilmVerden } from '../../kart/useFilmVerden';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Landet som et bordmodell-kart i 3D, i tre modus:
@@ -180,11 +181,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'landet') {
         switch (beat) {
             case 0:
-                return { pos: v(-34 + t * 0.4, 16, 10), se: v(2, 0, 0) };
+                return { pos: v(-34 + rolig(t) * 0.4, 16, 10), se: v(2, 0, 0) };
             case 1:
                 return { pos: v(-4, 12, 16), se: v(1.5, 0, -4) };
             case 2:
-                return { pos: v(-16, 24, 22 - t * 0.2), se: v(1, 0, 2) };
+                return { pos: v(-16, 24, 22 - rolig(t) * 0.2), se: v(1, 0, 2) };
             default:
                 return { pos: v(-18, 12, 12), se: v(1.5, 2, 0) };
         }
@@ -202,7 +203,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 4:
                 return { pos: v(-6, 15, -2), se: v(6, 0, -13) };
             default:
-                return { pos: v(-6 + t * 0.2, 80, 40), se: v(-4, 0, 6) };
+                return { pos: v(-6 + rolig(t) * 0.2, 80, 40), se: v(-4, 0, 6) };
         }
     }
     switch (beat) {
@@ -213,7 +214,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(-14, 18, 10), se: v(2, 0, 0) };
         case 3:
-            return { pos: v(-9 + t * 0.15, 13, 10), se: v(2.5, 0, 0) };
+            return { pos: v(-9 + rolig(t) * 0.15, 13, 10), se: v(2.5, 0, 0) };
         default:
             return { pos: v(-12, 14, 9), se: v(3, 0, -1) };
     }

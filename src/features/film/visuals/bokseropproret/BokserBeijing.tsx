@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Gesandtskapskvartalet i Beijing, sommeren 1900. Ingen vold vises: bare barrikaden,
@@ -27,7 +28,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'natt') {
             switch (beat) {
                 case 0:
-                    return { pos: v(24 - t * 0.3, 18, 44), se: v(0, 0, 6) };
+                    return { pos: v(24 - rolig(t) * 0.3, 18, 44), se: v(0, 0, 6) };
                 case 1:
                     return { pos: v(4, 4.5, -1.5), se: v(0, 1, 7) };
                 case 2:

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Suezkanalen i 3D: en blå stripe gjennom ørkenen, med hav i hver ende.
@@ -37,11 +38,11 @@ function skipMål(beat: number, t: number) {
 function kameraKanal(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-30 + t * 0.5, 3.5, 11), se: v(-17 + t * 0.6, 1.2, 0) };
+            return { pos: v(-30 + rolig(t) * 0.5, 3.5, 11), se: v(-17 + rolig(t) * 0.6, 1.2, 0) };
         case 1:
             return { pos: v(0, 52, 46), se: v(0, 0, -2) };
         case 2:
-            return { pos: v(-6 + t * 0.2, 4.5, 11), se: v(2 + t * 0.3, 1.2, 0) };
+            return { pos: v(-6 + rolig(t) * 0.2, 4.5, 11), se: v(2 + rolig(t) * 0.3, 1.2, 0) };
         default:
             return { pos: v(24, 8, -15), se: v(13, 1.5, 3) };
     }
@@ -50,13 +51,13 @@ function kameraKanal(beat: number, t: number) {
 function kameraFn(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-22 + t * 0.3, 6, -2), se: v(-8, 1, FN_LINJE) };
+            return { pos: v(-22 + rolig(t) * 0.3, 6, -2), se: v(-8, 1, FN_LINJE) };
         case 1:
             return { pos: v(10, 4, -7), se: v(4, 1.5, FN_LINJE) };
         case 2:
             return { pos: v(0, 44, 10), se: v(0, 0, -18) };
         default:
-            return { pos: v(-28 + t * 0.4, 18, -2), se: v(0, 0, -19) };
+            return { pos: v(-28 + rolig(t) * 0.4, 18, -2), se: v(0, 0, -19) };
     }
 }
 

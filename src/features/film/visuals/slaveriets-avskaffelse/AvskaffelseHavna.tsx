@@ -7,7 +7,7 @@ import { Teller } from '../shared';
 import { Overskrift } from '../../stil/Plakat';
 import { Hav, Himmel, Kontaktskygge, Skyer } from '../../stil/Natur';
 import { boks, flate, kjegle, sylinder, useSamlet, type Del } from '../../stil/former';
-import { useBeatKamera } from '../../stil/kamera';
+import { useBeatKamera, rolig } from '../../stil/kamera';
 import { Duver, Flagg, Maker, Royk, Skum } from '../../stil/Liv';
 
 /**
@@ -29,7 +29,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kapplop') {
         switch (beat) {
             case 0:
-                return { pos: v(-30 + t * 0.5, 13, 34), se: v(0, 1, 2) };
+                return { pos: v(-30 + rolig(t) * 0.5, 13, 34), se: v(0, 1, 2) };
             case 1:
                 return { pos: v(-6, 7, 28), se: v(0, 2, 3) };
             case 2:

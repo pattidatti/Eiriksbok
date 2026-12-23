@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useBeatKamera, useMerkelapper, v, type KameraMal, type Merkelapp } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Roma bygges om: byen av teglstein blir en by av marmor (beat 1), akvedukten, badet og
@@ -294,9 +295,9 @@ function Arbeidere({ synlig, playing }: { synlig: boolean; playing: boolean }) {
 function kameraFor(beat: number, t: number): KameraMal {
     switch (beat) {
         case 0:
-            return { pos: v(30 - t * 0.6, 20, 34), se: v(0, 0, -2) };
+            return { pos: v(30 - rolig(t) * 0.6, 20, 34), se: v(0, 0, -2) };
         case 1:
-            return { pos: v(-28 + t * 0.5, 16, 30), se: v(0, 1, -2) };
+            return { pos: v(-28 + rolig(t) * 0.5, 16, 30), se: v(0, 1, -2) };
         case 2:
             return { pos: v(-34, 14, 26), se: v(-14, 2, -12) };
         case 3:

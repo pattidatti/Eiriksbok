@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke, Merke } from './Brikke';
 import { damp, FARGE, JA, NEI, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et langt bord dekket til fest, med de samme rettene i alle modusene. Ringen under hver rett
@@ -101,19 +102,19 @@ function kamera(modus: Modus, beat: number, rawT: number): Mal {
     if (modus === 'aapning') {
         switch (beat) {
             case 0:
-                return { pos: v(-4 + t * 0.25, 4, 7), se: v(-2 + t * 0.25, 1, 0) };
+                return { pos: v(-4 + rolig(t) * 0.25, 4, 7), se: v(-2 + rolig(t) * 0.25, 1, 0) };
             case 1:
                 return { pos: v(-3, 3.4, 5.2), se: v(-4.5, 1.1, 0) };
             case 2:
                 return { pos: v(-4.5, 3.4, 5.2), se: v(-6, 1.1, 0) };
             default:
-                return { pos: v(-0.3 + t * 0.04, 5.4, 9), se: v(-0.3, 0.9, 0.3) };
+                return { pos: v(-0.3 + rolig(t) * 0.04, 5.4, 9), se: v(-0.3, 0.9, 0.3) };
         }
     }
     if (modus === 'kosher') {
         switch (beat) {
             case 0:
-                return { pos: v(-1.5 + t * 0.12, 5.6, 9.6), se: v(0, 0.9, 0.4) };
+                return { pos: v(-1.5 + rolig(t) * 0.12, 5.6, 9.6), se: v(0, 0.9, 0.4) };
             case 1:
                 return oversikt;
             case 2:
@@ -129,7 +130,7 @@ function kamera(modus: Modus, beat: number, rawT: number): Mal {
     if (modus === 'halal') {
         switch (beat) {
             case 0:
-                return { pos: v(1.5 - t * 0.12, 5.6, 9.6), se: v(0, 0.9, 0.4) };
+                return { pos: v(1.5 - rolig(t) * 0.12, 5.6, 9.6), se: v(0, 0.9, 0.4) };
             case 1:
                 return { pos: v(0, 4.6, 8.4), se: v(0, 1, 0.3) };
             case 2:

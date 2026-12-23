@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En romersk leiegård (insula) i 3D. «gate»: en trang gate mellom høye hus, og en bøtte med
@@ -33,7 +34,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'gate') {
         switch (beat) {
             case 0:
-                return { pos: v(-20 + t * 0.5, 1.8, 8), se: v(8, 4, 8) };
+                return { pos: v(-20 + rolig(t) * 0.5, 1.8, 8), se: v(8, 4, 8) };
             case 1:
                 return { pos: v(-7, 1.8, 9), se: v(1, 11, 4) };
             case 2:
@@ -45,19 +46,19 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'domus') {
         switch (beat) {
             case 0:
-                return { pos: v(-16 + t * 0.3, 20, 24), se: v(-16, 1, 0) };
+                return { pos: v(-16 + rolig(t) * 0.3, 20, 24), se: v(-16, 1, 0) };
             case 1:
                 return { pos: v(-15, 17, 13), se: v(-16, 1, -1) };
             case 2:
                 return { pos: v(-6, 9, 36), se: v(0, 7, 0) };
             default:
-                return { pos: v(18 - t * 0.2, 7, 28), se: v(8, 8, 0) };
+                return { pos: v(18 - rolig(t) * 0.2, 7, 28), se: v(8, 8, 0) };
         }
     }
     if (modus === 'etasjer') {
         switch (beat) {
             case 0:
-                return { pos: v(12 - t * 0.3, 9, 32), se: v(0, 7.5, 0) };
+                return { pos: v(12 - rolig(t) * 0.3, 9, 32), se: v(0, 7.5, 0) };
             case 1:
                 return { pos: v(3, 4, 15), se: v(-0.5, 1.6, 0) };
             case 2:

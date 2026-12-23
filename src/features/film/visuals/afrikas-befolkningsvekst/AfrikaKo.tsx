@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Køen fra artikkelen i 3D: hele landet stilt opp etter alder, yngst først.
@@ -170,20 +171,20 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     switch (modus) {
         case 'norge':
             if (beat === 0) return { pos: v(0, 16, 26), se: v(0, 0, 0) };
-            if (beat === 1) return { pos: v(-24 + t * 0.4, 5, 14), se: v(-6, 0.7, 0) };
+            if (beat === 1) return { pos: v(-24 + rolig(t) * 0.4, 5, 14), se: v(-6, 0.7, 0) };
             if (beat === 2) return { pos: v(3, 4.5, 11), se: v(0, 0.8, 0) };
             return { pos: v(0, 7, 21), se: v(0, 0.8, 0) };
         case 'niger':
-            if (beat === 0) return { pos: v(-2 + t * 0.3, 7, 22), se: v(0, 0.6, 0) };
+            if (beat === 0) return { pos: v(-2 + rolig(t) * 0.3, 7, 22), se: v(0, 0.6, 0) };
             if (beat === 1) return { pos: v(-14, 4.5, 12), se: v(-8, 0.5, 0) };
             if (beat === 2) return { pos: v(3, 4.5, 11), se: v(0, 0.7, 0) };
             return { pos: v(-3, 8, 21), se: v(-3, 0.5, 0) };
         case 'familie':
             if (beat <= 1) return { pos: v(1.5, 6, 11), se: v(0, 0.6, 0) };
             if (beat === 2) return { pos: v(-1.5, 6, 11), se: v(0, 0.6, 0) };
-            return { pos: v(0, 11 + t * 0.15, 19), se: v(0, 0, 2.5) };
+            return { pos: v(0, 11 + rolig(t) * 0.15, 19), se: v(0, 0, 2.5) };
         default:
-            if (beat === 0) return { pos: v(-16 + t * 0.3, 4.5, 11), se: v(-8, 0.6, 0) };
+            if (beat === 0) return { pos: v(-16 + rolig(t) * 0.3, 4.5, 11), se: v(-8, 0.6, 0) };
             if (beat === 2) return { pos: v(14, 4.5, 11), se: v(12, 0.6, 0) };
             if (beat === 4) return { pos: v(0, 7, 20), se: v(0, 0.2, 0) };
             return { pos: v(-4, 5.5, 15), se: v(-1, 0.6, 0) };

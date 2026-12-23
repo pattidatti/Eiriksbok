@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To nabolag i Belfast med en mur midt i mellom. Muren går langs z-aksen (x = 0), med en
@@ -97,7 +98,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kveld') {
         switch (beat) {
             case 0:
-                return { pos: v(-5, 2.4, 28 - t * 0.35), se: v(0, 3, 0) };
+                return { pos: v(-5, 2.4, 28 - rolig(t) * 0.35), se: v(0, 3, 0) };
             case 1:
                 return { pos: v(-6, 2.6, 10), se: v(0, 6.5, -6) };
             case 2:
@@ -105,7 +106,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(0, 34, 30), se: v(0, 0, -2) };
             default:
-                return { pos: v(0, 26, 24 - t * 0.2), se: v(0, 0, -4) };
+                return { pos: v(0, 26, 24 - rolig(t) * 0.2), se: v(0, 0, -4) };
         }
     }
     if (modus === 'bygging') {
@@ -113,7 +114,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(-7, 3.2, 12), se: v(0, 1, 2) };
             case 1:
-                return { pos: v(-7.5, 4, 15 - t * 0.2), se: v(0, 1, 0) };
+                return { pos: v(-7.5, 4, 15 - rolig(t) * 0.2), se: v(0, 1, 0) };
             case 2:
                 return { pos: v(-7, 4.5, 16), se: v(0, 2, 0) };
             case 3:
@@ -131,12 +132,12 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(12, 24, 24), se: v(6, 0, -2) };
             default:
-                return { pos: v(0, 44, 28 + t * 0.2), se: v(0, 0, -6) };
+                return { pos: v(0, 44, 28 + rolig(t) * 0.2), se: v(0, 0, -6) };
         }
     }
     switch (beat) {
         case 0:
-            return { pos: v(-5, 3, 26 - t * 0.3), se: v(0, 4, -10) };
+            return { pos: v(-5, 3, 26 - rolig(t) * 0.3), se: v(0, 4, -10) };
         case 1:
             return { pos: v(14, 22, -2), se: v(0, 2, -30) };
         case 2:

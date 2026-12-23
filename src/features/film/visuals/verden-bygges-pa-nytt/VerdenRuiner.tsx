@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En bombet by sommeren 1945, bygd av enkle bokser: hus uten tak, vegger som står
@@ -179,13 +180,13 @@ function Folk({ synlig, playing }: { synlig: boolean; playing: boolean }) {
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(30 - t * 0.6, 34, 34 - t * 0.3), se: v(0, 0, -6) };
+            return { pos: v(30 - rolig(t) * 0.6, 34, 34 - rolig(t) * 0.3), se: v(0, 0, -6) };
         case 1:
-            return { pos: v(0.8, 2.8, 26 - t * 0.5), se: v(-3, 3, 8 - t * 0.5) };
+            return { pos: v(0.8, 2.8, 26 - rolig(t) * 0.5), se: v(-3, 3, 8 - rolig(t) * 0.5) };
         case 2:
-            return { pos: v(1.5, 3.6, 30 - t * 0.6), se: v(0, 1.2, 8 - t * 0.6) };
+            return { pos: v(1.5, 3.6, 30 - rolig(t) * 0.6), se: v(0, 1.2, 8 - rolig(t) * 0.6) };
         default:
-            return { pos: v(-14, 34 + t * 0.6, 44), se: v(0, 0, -12) };
+            return { pos: v(-14, 34 + rolig(t) * 0.6, 44), se: v(0, 0, -12) };
     }
 }
 

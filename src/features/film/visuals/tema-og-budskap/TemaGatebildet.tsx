@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bildet som filmen tolker, i 3D, i tre modus:
@@ -31,13 +32,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'regn') {
         switch (beat) {
             case 0:
-                return { pos: v(9 - t * 0.15, 4.5, 13), se: v(0, 1, 0) };
+                return { pos: v(9 - rolig(t) * 0.15, 4.5, 13), se: v(0, 1, 0) };
             case 1:
                 return { pos: v(3.2, 2.2, 5), se: v(0, 1.1, 0) };
             case 2:
-                return { pos: v(-2.6 + t * 0.05, 1.5, 3.8), se: v(0, 1.1, 0) };
+                return { pos: v(-2.6 + rolig(t) * 0.05, 1.5, 3.8), se: v(0, 1.1, 0) };
             default:
-                return { pos: v(-10 + t * 0.2, 6, 15), se: v(0, 1, 0) };
+                return { pos: v(-10 + rolig(t) * 0.2, 6, 15), se: v(0, 1, 0) };
         }
     }
     if (modus === 'skole') {
@@ -47,7 +48,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(13, 3, 9), se: v(9, 1.2, 2) };
             case 2:
-                return { pos: v(15 - t * 0.2, 7, 18), se: v(2, 1, 0) };
+                return { pos: v(15 - rolig(t) * 0.2, 7, 18), se: v(2, 1, 0) };
             default:
                 return { pos: v(11.5, 1.8, 5.5), se: v(9, 1.4, 2) };
         }
@@ -58,9 +59,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 1:
             return { pos: v(1.4, 2.6, 7.5), se: v(0, 3.2, -8) };
         case 2:
-            return { pos: v(-3.5, 2.5, 9), se: v(5, 11 + t * 0.15, -8) };
+            return { pos: v(-3.5, 2.5, 9), se: v(5, 11 + rolig(t) * 0.15, -8) };
         default:
-            return { pos: v(4, 34 + t * 0.4, 18), se: v(0, 0, 0) };
+            return { pos: v(4, 34 + rolig(t) * 0.4, 18), se: v(0, 0, 0) };
     }
 }
 

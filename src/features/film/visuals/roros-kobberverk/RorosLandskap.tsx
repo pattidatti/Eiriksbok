@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rørosvidda i 3D: bergstaden med smeltehytta, gruvefjellet Storwartz, skogen rundt og
@@ -31,13 +32,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'vinter') {
         switch (beat) {
             case 0:
-                return { pos: v(-40 + t * 0.6, 22, 70), se: v(10, 2, 0) };
+                return { pos: v(-40 + rolig(t) * 0.6, 22, 70), se: v(10, 2, 0) };
             case 1:
                 return { pos: v(118, 9, 58), se: v(78, 1, 72) };
             case 2:
-                return { pos: v(64 - t * 0.3, 4.5, 82), se: v(76, 1.2, 66) };
+                return { pos: v(64 - rolig(t) * 0.3, 4.5, 82), se: v(76, 1.2, 66) };
             default:
-                return { pos: v(34, 10, 40 - t * 0.3), se: v(4, 3, 0) };
+                return { pos: v(34, 10, 40 - rolig(t) * 0.3), se: v(4, 3, 0) };
         }
     }
     if (modus === 'gruve') {
@@ -45,7 +46,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(96, 16, -18), se: v(70, 6, -55) };
             case 1:
-                return { pos: v(80 - t * 0.2, 6, -12), se: v(70, 2.5, -31) };
+                return { pos: v(80 - rolig(t) * 0.2, 6, -12), se: v(70, 2.5, -31) };
             case 2:
                 return { pos: v(40, 30, 10), se: v(66, 4, -48) };
             case 3:
@@ -62,7 +63,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 return { pos: v(44, 7, 40), se: v(30, 2, 25) };
             case 2:
             case 3:
-                return { pos: v(-10 + t * 0.5, 80, 100), se: v(6, 0, 0) };
+                return { pos: v(-10 + rolig(t) * 0.5, 80, 100), se: v(6, 0, 0) };
             case 4:
                 return { pos: v(26, 12, 30), se: v(4, 7, 0) };
             default:
@@ -73,7 +74,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(-150, 30, 140), se: v(-70, 0, 55) };
         case 1:
-            return { pos: v(-92 + t * 0.4, 5, 72), se: v(-70, 1, 55) };
+            return { pos: v(-92 + rolig(t) * 0.4, 5, 72), se: v(-70, 1, 55) };
         case 2:
             return { pos: v(-88, 4, 72), se: v(-66, 1.2, 55) };
         case 3:

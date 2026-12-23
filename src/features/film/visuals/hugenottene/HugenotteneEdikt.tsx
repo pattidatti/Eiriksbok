@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Ediktet i Nantes som en ting på et bord: et pergament med kongens segl, og kronen som
@@ -102,17 +103,18 @@ function målFor(modus: Modus, beat: number): Mål {
 
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'rettighet' && beat >= 3)
-        return { pos: v(5 - t * 0.2, 7, 17), se: v(0, 4.5, -2) };
+        return { pos: v(5 - rolig(t) * 0.2, 7, 17), se: v(0, 4.5, -2) };
     if (modus === 'rettighet' && beat === 0) return { pos: v(-3, 5, 9), se: v(1, 1, 0) };
-    if (modus === 'svakhet' && beat >= 1) return { pos: v(7 - t * 0.2, 6, 14), se: v(0, 5, 0) };
+    if (modus === 'svakhet' && beat >= 1)
+        return { pos: v(7 - rolig(t) * 0.2, 6, 14), se: v(0, 5, 0) };
     if (modus === 'tatt') {
         return beat === 0
             ? { pos: v(2.5, 6.5, 6.5), se: v(1.6, 0.2, 2.2) }
-            : { pos: v(-4 + t * 0.2, 9, 10), se: v(0, 0.5, 0) };
+            : { pos: v(-4 + rolig(t) * 0.2, 9, 10), se: v(0, 0.5, 0) };
     }
     if (modus === 'gitt' && beat === 1) return { pos: v(3.5, 7, 7.5), se: v(1.6, 0, 1.6) };
     if (modus === 'gitt' && beat >= 3) return { pos: v(0, 13, 15), se: v(0, 0, 0) };
-    return { pos: v(-5 + t * 0.2, 8, 10), se: v(0, 1, 0) };
+    return { pos: v(-5 + rolig(t) * 0.2, 8, 10), se: v(0, 1, 0) };
 }
 
 /** En krone av en ring og fem takker. */

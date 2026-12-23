@@ -32,3 +32,11 @@ export function useBeatKamera(
         camera.lookAt(se.current);
     });
 }
+
+/**
+ * Tid for kamerabevegelser: starter i samme fart som `t` og bremser mykt til ro ved `ro`.
+ * Bruk `rolig(t) * 0.4` i stedet for `t * 0.4`, så kameraet aldri driver eller svaier videre.
+ */
+export function rolig(t: number, ro = 6) {
+    return ro * (1 - Math.exp(-t / ro));
+}

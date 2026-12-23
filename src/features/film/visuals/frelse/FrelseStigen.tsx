@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { TRADISJONER, TRINN, plassPaTrinn, type Tradisjon } from './data';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Frelsens stige i 3D: fem trinn fra «gjort for deg» øverst (i lyset) til «gjort av deg»
@@ -285,7 +286,7 @@ function Gave({ synlig }: { synlig: boolean }) {
 }
 
 function kameraFor(f: Fokus, t: number): { pos: THREE.Vector3; se: THREE.Vector3 } {
-    const drift = Math.sin(t * 0.3) * 1.2;
+    const drift = Math.sin(rolig(t) * 0.3) * 1.2;
     if (f.ende === 'topp') {
         return {
             pos: new THREE.Vector3(3 + drift, trinnY(0) + 2.5, 16),

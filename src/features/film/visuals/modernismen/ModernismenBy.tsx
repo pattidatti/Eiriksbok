@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
 import { Brikke, Kort } from './Brikke';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Ett landskap rundt 1900: gård, fjell og skog til venstre, by og fabrikk til høyre.
@@ -25,7 +26,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'by') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-34 + t * 0.3, 20, 36), se: v(-8, 0, 2) };
+                    return { pos: v(-34 + rolig(t) * 0.3, 20, 36), se: v(-8, 0, 2) };
                 case 1:
                     return { pos: v(34, 15, 38), se: v(10, 3, 0) };
                 case 2:
@@ -33,7 +34,7 @@ function kameraFor(modus: Modus) {
                 case 3:
                     return { pos: v(0, 26, 46), se: v(4, 0, -2) };
                 default:
-                    return { pos: v(-14 + t * 0.25, 13, 34), se: v(10, 3, -2) };
+                    return { pos: v(-14 + rolig(t) * 0.25, 13, 34), se: v(10, 3, -2) };
             }
         }
         if (modus === 'jordOgJern') {

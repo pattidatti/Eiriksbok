@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stedene i filmen om Sannhets- og forsoningskommisjonen, i 3D.
@@ -182,7 +183,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kjokken') {
         switch (beat) {
             case 0:
-                return { pos: v(7 - t * 0.12, 5.5, 9), se: v(-0.5, 1.6, 0) };
+                return { pos: v(7 - rolig(t) * 0.12, 5.5, 9), se: v(-0.5, 1.6, 0) };
             case 1:
                 return { pos: v(3.2, 4.6, 6.6), se: v(-0.8, 2.2, 0) };
             case 2:
@@ -212,7 +213,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'skole') {
         switch (beat) {
             case 0:
-                return { pos: v(16 - t * 0.2, 10, 26), se: v(2, 1.5, -6) };
+                return { pos: v(16 - rolig(t) * 0.2, 10, 26), se: v(2, 1.5, -6) };
             case 1:
                 return { pos: v(6, 5, 12), se: v(0, 2, 0) };
             case 2:

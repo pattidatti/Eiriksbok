@@ -6,6 +6,7 @@ import type { VisualProps } from '../../types';
 import { Lapp } from './felles';
 import { damp, frø, useKamera, v } from './felles3d';
 import { Figur, Merke } from './Figurer3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tempelet og palasset ved Nilen i 3D.
@@ -55,7 +56,7 @@ function kameraFor(modus: Modus) {
                 case 3:
                     return { pos: v(6, 6.5, 13), se: v(0, 1.5, 0) };
                 default:
-                    return { pos: v(-6 + t * 0.2, 15, 30), se: v(6, 1, -5) };
+                    return { pos: v(-6 + rolig(t) * 0.2, 15, 30), se: v(6, 1, -5) };
             }
         }
         switch (beat) {

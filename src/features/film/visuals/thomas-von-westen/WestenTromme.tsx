@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Den samiske trommen i 3D. Tre moduser:
@@ -32,21 +33,21 @@ const KAMERA: Record<Modus, (beat: number, t: number) => Mål> = {
     tro: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(15 - t * 0.2, 7, 22), se: v(1, 2, 0) };
+                return { pos: v(15 - rolig(t) * 0.2, 7, 22), se: v(1, 2, 0) };
             case 1:
-                return { pos: v(6 + t * 0.15, 5, 16), se: v(12, 2, -10) };
+                return { pos: v(6 + rolig(t) * 0.15, 5, 16), se: v(12, 2, -10) };
             case 2:
                 return { pos: v(-1, 11, 25), se: v(-1, 2, -12) };
             case 3:
                 return { pos: v(6, 3, 14), se: v(-16, 12, -50) };
             default:
-                return { pos: v(3.3, 4.6 - t * 0.04, 6.4), se: v(3, 1.2, 3) };
+                return { pos: v(3.3, 4.6 - rolig(t) * 0.04, 6.4), se: v(3, 1.2, 3) };
         }
     },
     innsamling: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(8.5 - t * 0.1, 4.2, 10), se: v(3, 0.6, 3) };
+                return { pos: v(8.5 - rolig(t) * 0.1, 4.2, 10), se: v(3, 0.6, 3) };
             case 1:
                 return { pos: v(6, 3.2, 6.8), se: v(4.3, 0.5, 3.3) };
             case 2:
@@ -54,17 +55,17 @@ const KAMERA: Record<Modus, (beat: number, t: number) => Mål> = {
             case 3:
                 return { pos: v(12, 6, 10), se: v(24, 2.5, -20) };
             default:
-                return { pos: v(-2, 20 + t * 0.1, 38), se: v(8, 0, -10) };
+                return { pos: v(-2, 20 + rolig(t) * 0.1, 38), se: v(8, 0, -10) };
         }
     },
     brann: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(-1 + t * 0.1, 3.6, 10), se: v(0, 3.2, -2) };
+                return { pos: v(-1 + rolig(t) * 0.1, 3.6, 10), se: v(0, 3.2, -2) };
             case 1:
                 return { pos: v(3, 3.8, 9.5), se: v(0, 3.2, -2) };
             case 2:
-                return { pos: v(0, 15, 48 - t * 0.3), se: v(0, 4, 0) };
+                return { pos: v(0, 15, 48 - rolig(t) * 0.3), se: v(0, 4, 0) };
             case 3:
                 return { pos: v(-4, 5, 14), se: v(0, 3.4, -1) };
             default:

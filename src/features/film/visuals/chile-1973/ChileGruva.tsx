@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, lerretTekstur, tegnChile, tegnUsa, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kobbergruva i Chile: et dagbrudd i trapper der lastebiler kjører i ring, en vei til havna
@@ -54,13 +55,13 @@ function kamera(modus: Modus) {
         if (modus === 'gruve') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-14 + t * 0.4, 16, 34), se: v(0, -4, 0) };
+                    return { pos: v(-14 + rolig(t) * 0.4, 16, 34), se: v(0, -4, 0) };
                 case 1:
                     return { pos: v(3, 3, 5), se: v(-8, -7, -5) };
                 case 2:
                     return { pos: v(34, 7, 12), se: v(21, 4, -6) };
                 case 3:
-                    return { pos: v(36 + t * 0.8, 9, 26), se: v(62 + t * 1.2, 1, 2) };
+                    return { pos: v(36 + rolig(t) * 0.8, 9, 26), se: v(62 + rolig(t) * 1.2, 1, 2) };
                 default:
                     return { pos: v(-6, 46, 62), se: v(8, -2, 0) };
             }
@@ -69,7 +70,7 @@ function kamera(modus: Modus) {
             switch (beat) {
                 case 0:
                 case 1:
-                    return { pos: v(-10 + t * 0.3, 15, 36), se: v(2, -3, 0) };
+                    return { pos: v(-10 + rolig(t) * 0.3, 15, 36), se: v(2, -3, 0) };
                 case 2:
                     return { pos: v(34, 7, 12), se: v(21, 4, -6) };
                 default:
@@ -81,9 +82,9 @@ function kamera(modus: Modus) {
                 case 0:
                     return { pos: v(4, 5, 8), se: v(-8, -7, -5) };
                 case 1:
-                    return { pos: v(-6, 46, 62 + t * 0.4), se: v(4, -2, 0) };
+                    return { pos: v(-6, 46, 62 + rolig(t) * 0.4), se: v(4, -2, 0) };
                 default:
-                    return { pos: v(-30 + t * 0.4, 20, 44), se: v(0, -2, 0) };
+                    return { pos: v(-30 + rolig(t) * 0.4, 20, 44), se: v(0, -2, 0) };
             }
         }
         switch (beat) {
@@ -91,7 +92,7 @@ function kamera(modus: Modus) {
                 return { pos: v(30, 12, 32), se: v(50, 0, 0) };
             case 1:
             case 2:
-                return { pos: v(-6, 46 + t * 0.3, 62), se: v(4, -2, 0) };
+                return { pos: v(-6, 46 + rolig(t) * 0.3, 62), se: v(4, -2, 0) };
             case 3:
                 return { pos: v(34, 7, 12), se: v(21, 4, -6) };
             default:

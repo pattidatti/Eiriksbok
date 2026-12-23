@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke, Merke } from './Brikke';
 import { damp, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tegnene i 3D, bygd av enkle former.
@@ -32,29 +33,29 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'henrettelse') {
         switch (beat) {
             case 0:
-                return { pos: v(16 - t * 0.2, 4.5, 24), se: v(0, 4.5, 0) };
+                return { pos: v(16 - rolig(t) * 0.2, 4.5, 24), se: v(0, 4.5, 0) };
             case 1:
-                return { pos: v(7, 5, 12 - t * 0.1), se: v(0, 6, 0) };
+                return { pos: v(7, 5, 12 - rolig(t) * 0.1), se: v(0, 6, 0) };
             case 2:
                 return { pos: v(-12, 4, 22), se: v(0, 5, 0) };
             case 3:
                 return { pos: v(16, 5, 24), se: v(0, 3.5, 0) };
             default:
                 return {
-                    pos: SMYKKE.clone().add(v(Math.sin(t * 0.15) * 1.5, 0.5, 9)),
+                    pos: SMYKKE.clone().add(v(Math.sin(rolig(t) * 0.15) * 1.5, 0.5, 9)),
                     se: SMYKKE.clone().add(v(0, 0.2, 0)),
                 };
         }
     }
     if (modus === 'former') {
-        if (beat <= 1) return { pos: v(0, 4.2, 15 - t * 0.15), se: v(0, 3.6, 0) };
+        if (beat <= 1) return { pos: v(0, 4.2, 15 - rolig(t) * 0.15), se: v(0, 3.6, 0) };
         return { pos: v(0, 4.4, 17.5), se: v(0, 3.4, 0) };
     }
     switch (beat) {
         case 0:
             return { pos: v(-8, 6.5, 8.5), se: v(-8, 1, 0) };
         case 1:
-            return { pos: v(-5.5, 4, 7 - t * 0.1), se: v(-8, 1.2, 0) };
+            return { pos: v(-5.5, 4, 7 - rolig(t) * 0.1), se: v(-8, 1.2, 0) };
         case 2:
             return { pos: v(3, 4.2, 12), se: v(3, 4, 0) };
         case 3:

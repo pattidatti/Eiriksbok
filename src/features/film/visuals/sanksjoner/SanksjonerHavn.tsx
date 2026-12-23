@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './felles';
 import { damp, myk, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Landet under press, i 3D: en flyplass, en liten by og en havn.
@@ -658,7 +659,7 @@ function VannOgApotek({ brutt }: { brutt: boolean }) {
 
 function kameraFor(modus: Modus) {
     return (beat: number, t: number) => {
-        const glid = t * 0.15;
+        const glid = rolig(t) * 0.15;
         if (modus === 'flyplass') {
             switch (beat) {
                 case 0:

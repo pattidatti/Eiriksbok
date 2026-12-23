@@ -6,6 +6,7 @@ import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { BunnKort, Overskrift } from './felles';
 import { damp, tilfeldig } from './verktoy';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Dalen med fossen (3D). Dalen går langs z-aksen, fossen faller utfor bakveggen ved z = -30.
@@ -81,7 +82,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'aksjon') {
         switch (beat) {
             case 0:
-                return { pos: v(5 - t * 0.2, 6, 34), se: v(0, 10, -28) };
+                return { pos: v(5 - rolig(t) * 0.2, 6, 34), se: v(0, 10, -28) };
             case 1:
                 return { pos: v(-6, 5, 19), se: v(4, 1, 15) };
             case 2:
@@ -96,7 +97,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(-8, 5, 28), se: v(22, 9, 8) };
             case 1:
-                return { pos: v(-6 + t * 0.2, 8, 36), se: v(20, 8, 0) };
+                return { pos: v(-6 + rolig(t) * 0.2, 8, 36), se: v(20, 8, 0) };
             default:
                 return { pos: v(0, 16, 54), se: v(2, 6, -2) };
         }

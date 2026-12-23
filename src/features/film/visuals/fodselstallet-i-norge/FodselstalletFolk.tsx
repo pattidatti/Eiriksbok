@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Mennesker som små figurer i 3D. «start»: kvinner med barna sine i 2009 og 2023.
@@ -171,18 +172,18 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function kameraFor(modus: Modus, beat: number, t: number) {
     switch (modus) {
         case 'start':
-            if (beat === 0) return { pos: v(-2 + t * 0.25, 6, 13), se: v(0, 0.6, 1) };
-            if (beat === 3) return { pos: v(0, 14 + t * 0.2, 32), se: v(0, 0, 1) };
+            if (beat === 0) return { pos: v(-2 + rolig(t) * 0.25, 6, 13), se: v(0, 0.6, 1) };
+            if (beat === 3) return { pos: v(0, 14 + rolig(t) * 0.2, 32), se: v(0, 0, 1) };
             return { pos: v(beat === 1 ? -1 : 1, 8, 24), se: v(0, 0.8, 1) };
         case 'erstatning':
-            if (beat === 0) return { pos: v(-2 + t * 0.3, 8, 27), se: v(0, 1, -2) };
+            if (beat === 0) return { pos: v(-2 + rolig(t) * 0.3, 8, 27), se: v(0, 1, -2) };
             if (beat === 3) return { pos: v(0, 14, 30), se: v(0, 0, 1) };
             if (beat === 2) return { pos: v(3, 12, 31), se: v(3, 0.5, 0) };
             return { pos: v(1, 9, 27), se: v(0, 0.5, 0) };
         case 'under':
             if (beat === 0) return { pos: v(0, 12, 22), se: v(0, 0, -3) };
             if (beat === 2) return { pos: v(6, 14, 27), se: v(1, 0, 0) };
-            return { pos: v(0, 18 + t * 0.2, 26), se: v(0, 0, 0) };
+            return { pos: v(0, 18 + rolig(t) * 0.2, 26), se: v(0, 0, 0) };
         default:
             if (beat === 0) return { pos: v(-2, 9, 20), se: v(-2, 1, 0) };
             if (beat === 1) return { pos: v(4, 11, 27), se: v(3, 1, 0) };

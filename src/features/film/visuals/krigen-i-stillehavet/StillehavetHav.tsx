@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Havet i Stillehavsfilmen (3D):
@@ -55,7 +56,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'havn') {
         switch (beat) {
             case 0:
-                return { pos: v(46 - t * 0.6, 24, 46), se: v(0, 0, -4) };
+                return { pos: v(46 - rolig(t) * 0.6, 24, 46), se: v(0, 0, -4) };
             case 1:
                 return {
                     pos: v(-30 + Math.min(t, 12) * 1.2, 4.5, 11),
@@ -70,7 +71,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'okinawa') {
         switch (beat) {
             case 0:
-                return { pos: v(40 - t * 0.5, 16, 44), se: v(0, 2, -6) };
+                return { pos: v(40 - rolig(t) * 0.5, 16, 44), se: v(0, 2, -6) };
             case 1:
                 return { pos: v(16, 8, 18), se: v(-16, 9, -24) };
             case 2:
@@ -84,7 +85,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 0:
                 return { pos: v(40, 26, 50), se: v(0, 5, -4) };
             case 1:
-                return { pos: v(150 + t * 0.4, 7, 70), se: v(140, 1, 60) };
+                return { pos: v(150 + rolig(t) * 0.4, 7, 70), se: v(140, 1, 60) };
             case 2:
                 return { pos: v(186, 22, 102), se: v(148, 0, 72) };
             default:
@@ -93,7 +94,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     }
     switch (beat) {
         case 0:
-            return { pos: v(-22 + t * 0.4, 5, 58), se: v(-44, 2, 38) };
+            return { pos: v(-22 + rolig(t) * 0.4, 5, 58), se: v(-44, 2, 38) };
         case 1:
             return { pos: v(52, 7, 46), se: v(22, 5, 18) };
         case 2:

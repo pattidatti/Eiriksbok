@@ -13,6 +13,7 @@ import {
 } from './NavFigur';
 import { damp, tilSkjerm, useBeatTid, v3 } from './navFelles3d';
 import { NavMerke, NavOverskrift } from './NavFelles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Nav-kontoret i 3D.
@@ -106,7 +107,7 @@ function kameraInne(modus: 'ko' | 'luker') {
         if (modus === 'ko') {
             switch (beat) {
                 case 0:
-                    return { pos: v3(4 - t * 0.2, 6, 14), se: v3(-2, 1, 1) };
+                    return { pos: v3(4 - rolig(t) * 0.2, 6, 14), se: v3(-2, 1, 1) };
                 case 1:
                     return { pos: v3(3.4, 2.6, 6.6), se: v3(1.2, 1.4, 2.4) };
                 case 2:
@@ -308,7 +309,7 @@ function byggMaal(i: number, beat: number, t: number) {
 
 function kameraUte(beat: number, t: number): KameraMaal {
     if (beat === 0) return { pos: v3(0, 9, 22), se: v3(0, 1.5, 0) };
-    if (beat === 1) return { pos: v3(-1 + t * 0.2, 5, 22), se: v3(0, 3, 0) };
+    if (beat === 1) return { pos: v3(-1 + rolig(t) * 0.2, 5, 22), se: v3(0, 3, 0) };
     if (beat === 2) return { pos: v3(3, 5, 26), se: v3(2.6, 3, 0) };
     return { pos: v3(2.6, 4, 22), se: v3(2.6, 3, 0) };
 }

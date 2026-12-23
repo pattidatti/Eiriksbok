@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D for rettsstat-filmen.
@@ -38,14 +39,14 @@ const REGLER = [
 
 function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'dora') {
-        if (beat === 0) return { pos: v(16 - t * 0.3, 5.5, 22), se: v(0, 1.8, 3) };
+        if (beat === 0) return { pos: v(16 - rolig(t) * 0.3, 5.5, 22), se: v(0, 1.8, 3) };
         if (beat === 1) return { pos: v(7, 3.2, 15), se: v(-0.5, 1.6, 4) };
         return { pos: v(3.6, 2.6, 8.3), se: v(-0.2, 1.4, 2.5) };
     }
     if (modus === 'celle') {
         if (beat === 0) return { pos: v(0, 3.4, 8.5), se: v(0, 1.6, -1) };
         if (beat === 1) return { pos: v(-1.2, 2.6, 4.2), se: v(2.9, 2.2, -0.6) };
-        return { pos: v(0, 4 + t * 0.05, 9 + t * 0.12), se: v(0, 1.4, -1) };
+        return { pos: v(0, 4 + rolig(t) * 0.05, 9 + rolig(t) * 0.12), se: v(0, 1.4, -1) };
     }
     if (modus === 'soyler') {
         if (beat === 0 || beat >= 5) return { pos: v(0, 4.2, 17.5), se: v(0, 3.2, 0) };

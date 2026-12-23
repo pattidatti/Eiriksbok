@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useBeatKamera, useMerkelapper, v, type KameraMal, type Merkelapp } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sjøslaget ved Actium i 3D. Odden ligger i nord, flåten til Antonius og Kleopatra langs
@@ -82,7 +83,7 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
     if (modus === 'for') {
         switch (beat) {
             case 0:
-                return { pos: v(34 - t * 0.5, 14, 38), se: v(0, 0, -2) };
+                return { pos: v(34 - rolig(t) * 0.5, 14, 38), se: v(0, 0, -2) };
             case 1:
                 return {
                     pos: v(-26 + Math.min(t, 10) * 1.8, 3.2, 4),
@@ -103,7 +104,7 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
             case 1:
                 return { pos: v(18, 5, 18), se: v(4, 1.5, 7) };
             default:
-                return { pos: v(-14 + t * 0.5, 4, 10), se: v(2, 0.8, -1) };
+                return { pos: v(-14 + rolig(t) * 0.5, 4, 10), se: v(2, 0.8, -1) };
         }
     }
     switch (beat) {

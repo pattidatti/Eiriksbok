@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Isfjell-teorien i 3D: en liten topp over vannet og en enorm kropp under. Etter den første
@@ -29,7 +30,7 @@ const ISFJELL_X = 7;
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'overflate') {
         // Fra siden, innenfor havblokkens forkant: da skjuler vannflaten resten av isfjellet.
-        if (beat === 0) return { pos: v(-46 + t * 0.4, 3.5, 16), se: v(ISFJELL_X, 1.5, 0) };
+        if (beat === 0) return { pos: v(-46 + rolig(t) * 0.4, 3.5, 16), se: v(ISFJELL_X, 1.5, 0) };
         if (beat === 1)
             return { pos: v(-20 + Math.min(t, 8) * 0.5, 2.8, 12), se: v(ISFJELL_X, 2, 0) };
     }

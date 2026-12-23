@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Roma i 3D: bymuren, husene og Jupiter-tempelet.
@@ -34,9 +35,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'port') {
         switch (beat) {
             case 0:
-                return { pos: v(4 - t * 0.3, 5, 50), se: v(0, 3, 18) };
+                return { pos: v(4 - rolig(t) * 0.3, 5, 50), se: v(0, 3, 18) };
             case 1:
-                return { pos: v(-34 + t * 0.4, 24, 40), se: v(0, 1, 0) };
+                return { pos: v(-34 + rolig(t) * 0.4, 24, 40), se: v(0, 1, 0) };
             case 2:
                 return { pos: v(16, 6, 44), se: v(0, 2, 26) };
             case 3:
@@ -48,7 +49,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'tempel') {
         switch (beat) {
             case 0:
-                return { pos: v(32 - t * 0.4, 20, 34), se: v(0, 2, 0) };
+                return { pos: v(32 - rolig(t) * 0.4, 20, 34), se: v(0, 2, 0) };
             case 1:
                 return { pos: v(13, 8, 15), se: v(0, 5, -2) };
             case 2:
@@ -59,7 +60,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 return { pos: v(28, 26, 28), se: v(0, 3, 0) };
         }
     }
-    if (beat === 0) return { pos: v(16 - t * 0.3, 6, 17), se: v(0, 3, -2) };
+    if (beat === 0) return { pos: v(16 - rolig(t) * 0.3, 6, 17), se: v(0, 3, -2) };
     return { pos: v(-14, 5, 15), se: v(-1, 1.5, 0) };
 }
 

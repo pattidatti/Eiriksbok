@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * TV-studioet der de to politikerne krangler, bygd av enkle former.
@@ -36,7 +37,7 @@ const KAR_D = 2.2;
 const KAR_H = 1.4;
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const drift = t * 0.08;
+    const drift = rolig(t) * 0.08;
     if (modus === 'debatt') {
         switch (beat) {
             case 0:

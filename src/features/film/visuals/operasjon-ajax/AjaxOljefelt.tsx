@@ -6,6 +6,7 @@ import { Crown, House } from 'lucide-react';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Oljefeltet i Iran, bygd av enkle former: pumper som nikker, et rør ned til havna,
@@ -53,11 +54,11 @@ function kamera(modus: Modus) {
         if (modus === 'olje') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-38 + t * 0.5, 13, 34), se: v(-8, 2, 0) };
+                    return { pos: v(-38 + rolig(t) * 0.5, 13, 34), se: v(-8, 2, 0) };
                 case 1:
-                    return { pos: v(-9 - t * 0.15, 5, 16), se: v(-16, 3, 4) };
+                    return { pos: v(-9 - rolig(t) * 0.15, 5, 16), se: v(-16, 3, 4) };
                 case 2:
-                    return { pos: v(4 + t * 0.4, 9, 24), se: v(26, 2, 0) };
+                    return { pos: v(4 + rolig(t) * 0.4, 9, 24), se: v(26, 2, 0) };
                 default:
                     return { pos: v(-4, 26, 46), se: v(4, 0, 0) };
             }
@@ -77,14 +78,14 @@ function kamera(modus: Modus) {
                 case 3:
                     return { pos: v(-10, 6, 20), se: v(-16, 2, 0) };
                 default:
-                    return { pos: v(-6, 28, 48 + t * 0.3), se: v(4, 0, 0) };
+                    return { pos: v(-6, 28, 48 + rolig(t) * 0.3), se: v(4, 0, 0) };
             }
         }
         switch (beat) {
             case 0:
             case 1:
             case 2:
-                return { pos: v(-20 + t * 0.3, 11, 34), se: v(0, 2, 0) };
+                return { pos: v(-20 + rolig(t) * 0.3, 11, 34), se: v(0, 2, 0) };
             case 3:
                 return { pos: v(12, 12, 36), se: v(32, 1, 0) };
             default:

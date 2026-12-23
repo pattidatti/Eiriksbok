@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rommene i «Sult», bygd av enkle former. Stua der han møter Ylajali (møtet, synsvinkelen
@@ -61,7 +62,7 @@ function plasser(modus: Modus, beat: number): { han: Plass; hun: Plass } {
 
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'motet') {
-        if (beat === 0) return { pos: v(-0.5 + t * 0.05, 2.6, 8.5), se: v(-0.5, 1.2, 0) };
+        if (beat === 0) return { pos: v(-0.5 + rolig(t) * 0.05, 2.6, 8.5), se: v(-0.5, 1.2, 0) };
         if (beat === 1) return { pos: v(-0.6, 1.9, 3.6), se: v(-2.4, 1.45, 0.6) };
         if (beat === 2) return { pos: v(-1.6, 2.0, 5.2), se: v(-3.9, 1.0, 1.2) };
         return { pos: v(-2.6, 1.85, 3.6), se: v(-4.2, 1.5, 1.4) };

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { glatt, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Byen i 3D, der ungdomskulturen skjer. Fire moduser:
@@ -634,11 +635,11 @@ function kameraFor(modus: Modus) {
         if (modus === 'sko') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-2.5 + t * 0.06, 3.2, 7.5), se: v(-5.5, 0.6, 1.5) };
+                    return { pos: v(-2.5 + rolig(t) * 0.06, 3.2, 7.5), se: v(-5.5, 0.6, 1.5) };
                 case 1:
                     return { pos: v(-1, 4.2, 9), se: v(-5.2, 0.6, 1.6) };
                 case 2:
-                    return { pos: v(0 + t * 0.08, 9, 16), se: v(-0.5, 1, 0) };
+                    return { pos: v(0 + rolig(t) * 0.08, 9, 16), se: v(-0.5, 1, 0) };
                 case 3:
                     return { pos: v(4.2, 2.6, 9.8), se: v(1, 0.8, 5.2) };
                 default:
@@ -648,7 +649,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'stil') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-0.5 + t * 0.06, 4.5, 12), se: v(0, 1, 0.5) };
+                    return { pos: v(-0.5 + rolig(t) * 0.06, 4.5, 12), se: v(0, 1, 0.5) };
                 case 1:
                     return { pos: v(0, 2.8, 8.5), se: v(0.4, 1.0, 1.2) };
                 default:
@@ -658,7 +659,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'reise') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-1.5 + t * 0.06, 3.2, 8.5), se: v(-5.2, 0.9, 1.8) };
+                    return { pos: v(-1.5 + rolig(t) * 0.06, 3.2, 8.5), se: v(-5.2, 0.9, 1.8) };
                 case 1:
                     return { pos: v(-2.6, 2.4, 6.6), se: v(-5.2, 1.0, 2.4) };
                 case 2:
@@ -668,13 +669,13 @@ function kameraFor(modus: Modus) {
                 case 4:
                     return { pos: v(-4.5, 3.6, 11), se: v(-3.0, 1.0, 2.6) };
                 default:
-                    return { pos: v(0 + t * 0.06, 7, 15.5), se: v(1, 1, 0) };
+                    return { pos: v(0 + rolig(t) * 0.06, 7, 15.5), se: v(1, 1, 0) };
             }
         }
         // russ
         switch (beat) {
             case 0:
-                return { pos: v(-2 + t * 0.08, 5, 15), se: v(0, 1.8, 0) };
+                return { pos: v(-2 + rolig(t) * 0.08, 5, 15), se: v(0, 1.8, 0) };
             case 1:
                 return { pos: v(-4, 4, 11), se: v(-7, 1.8, -1.5) };
             case 2:

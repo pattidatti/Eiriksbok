@@ -7,6 +7,7 @@ import { Flate } from '../shared';
 import type { VisualProps } from '../../types';
 import { Overskrift, Vis } from './felles';
 import { damp, overskriftFor, useKamera, v } from './hjelp';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D. Fire moduser:
@@ -546,7 +547,7 @@ function Frontfag({ beat, playing }: { beat: number; playing: boolean }) {
 
 function kameraFor(modus: Modus) {
     return (beat: number, t: number) => {
-        const sakte = Math.sin(t * 0.15) * 0.6;
+        const sakte = Math.sin(rolig(t) * 0.15) * 0.6;
         if (modus === 'bygg' || modus === 'sag') {
             const naer = modus === 'sag' && beat >= 2;
             return {

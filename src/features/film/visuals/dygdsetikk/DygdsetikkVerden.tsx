@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D-scenene i filmen om dygdsetikk.
@@ -21,13 +22,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'elva') {
         switch (beat) {
             case 0:
-                return { pos: v(14 - t * 0.2, 7, 16), se: v(0, 0, 0) };
+                return { pos: v(14 - rolig(t) * 0.2, 7, 16), se: v(0, 0, 0) };
             case 1:
                 return { pos: v(9, 4.5, 13), se: v(-0.5, 0.2, 2) };
             case 2:
                 return { pos: v(5, 3, 7.5), se: v(0.4, -0.2, 0.5) };
             default:
-                return { pos: v(-6 + t * 0.15, 3.6, 13.5), se: v(0, 0.8, 5.6) };
+                return { pos: v(-6 + rolig(t) * 0.15, 3.6, 13.5), se: v(0, 0.8, 5.6) };
         }
     }
     if (modus === 'veien') {
@@ -41,7 +42,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(0, 9, 10), se: v(0, 1.5, -4) };
             default:
-                return { pos: v(0, 16, 14 - t * 0.2), se: v(0, 0, -10) };
+                return { pos: v(0, 16, 14 - rolig(t) * 0.2), se: v(0, 0, -10) };
         }
     }
     if (modus === 'veiskille') {
@@ -54,7 +55,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(-5, 4, 9), se: v(-0.8, 1, -2) };
             default:
-                return { pos: v(0.5, 3, 7.5 - t * 0.1), se: v(-1.4, 1.2, -5) };
+                return { pos: v(0.5, 3, 7.5 - rolig(t) * 0.1), se: v(-1.4, 1.2, -5) };
         }
     }
     switch (beat) {
@@ -67,7 +68,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(12, 6, 16), se: v(1.4, 2.6, 1) };
         case 4: {
-            const a = 0.7 + t * 0.04;
+            const a = 0.7 + rolig(t) * 0.04;
             return { pos: v(Math.sin(a) * 26, 13, Math.cos(a) * 26), se: v(0, 2, 0) };
         }
         default:

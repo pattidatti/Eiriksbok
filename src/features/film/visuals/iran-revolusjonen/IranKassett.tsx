@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kassettbåndene som veltet en konge. Ett bånd blir spilt inn ved en mikrofon i Frankrike,
@@ -45,17 +46,17 @@ function kassettPos(beat: number) {
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-29 - t * 0.12, 6, 9), se: v(-35, 2, 0) };
+            return { pos: v(-29 - rolig(t) * 0.12, 6, 9), se: v(-35, 2, 0) };
         case 1:
-            return { pos: v(-20 + t * 0.5, 9, 20), se: v(-14, 1.5, 0) };
+            return { pos: v(-20 + rolig(t) * 0.5, 9, 20), se: v(-14, 1.5, 0) };
         case 2:
-            return { pos: v(-6 + t * 0.4, 18, 34), se: v(16, 0, 0) };
+            return { pos: v(-6 + rolig(t) * 0.4, 18, 34), se: v(16, 0, 0) };
         case 3:
-            return { pos: v(4 + t * 0.4, 34, 54), se: v(18, 0, -2) };
+            return { pos: v(4 + rolig(t) * 0.4, 34, 54), se: v(18, 0, -2) };
         case 4:
             return { pos: v(3, 5.5, 12), se: v(1.5, 2.4, 2) };
         default:
-            return { pos: v(-30 - t * 0.3, 52, 74), se: v(14, 0, -4) };
+            return { pos: v(-30 - rolig(t) * 0.3, 52, 74), se: v(14, 0, -4) };
     }
 }
 

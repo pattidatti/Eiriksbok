@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Svindelfilmens 3D-verden: små hus, et bankhvelv og en skålvekt, flat-shaded. Fire moduser:
@@ -370,7 +371,7 @@ function Hvelv({ beat, playing }: { beat: number; playing: boolean }) {
 function kameraHvelv(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(13 - t * 0.15, 7, 20), se: v(0, 3, 0) };
+            return { pos: v(13 - rolig(t) * 0.15, 7, 20), se: v(0, 3, 0) };
         case 1:
             return { pos: v(8, 8, 24), se: v(0, 5.5, 0) };
         case 2:
@@ -526,7 +527,7 @@ function Muldyr({ beat, playing }: { beat: number; playing: boolean }) {
 function kameraMuldyr(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(6 - t * 0.1, 6, 18), se: v(0, 3.4, 0) };
+            return { pos: v(6 - rolig(t) * 0.1, 6, 18), se: v(0, 3.4, 0) };
         case 1:
             return { pos: v(0, 11, 26), se: v(0, 1.5, -1) };
         case 2:
@@ -586,7 +587,7 @@ function Kjede({ playing }: { playing: boolean }) {
 }
 
 function kameraKjede(beat: number, t: number) {
-    if (beat === 0) return { pos: v(-1 + t * 0.1, 15, 32), se: v(0, 1.5, -3) };
+    if (beat === 0) return { pos: v(-1 + rolig(t) * 0.1, 15, 32), se: v(0, 1.5, -3) };
     return { pos: v(0, 17, 25), se: v(0, -3.5, -3) };
 }
 
@@ -770,7 +771,7 @@ function Vekt({ beat, playing }: { beat: number; playing: boolean }) {
 }
 
 function kameraVekt(beat: number, t: number) {
-    if (beat === 0) return { pos: v(-3 - t * 0.1, 6, 17), se: v(-2, 4.2, 0) };
+    if (beat === 0) return { pos: v(-3 - rolig(t) * 0.1, 6, 17), se: v(-2, 4.2, 0) };
     if (beat >= 4) return { pos: v(1.5, 8.5, 18), se: v(1, 5, 0) };
     if (beat === 3) return { pos: v(4.5, 8.5, 17), se: v(3.5, 5.6, 0) };
     return { pos: v(4.5, 7.5, 15), se: v(3.5, 5, 0) };

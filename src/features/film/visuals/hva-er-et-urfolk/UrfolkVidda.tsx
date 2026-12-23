@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vidda i Sápmi, i 3D, og fotballbanen som artikkelen bruker som bilde.
@@ -148,7 +149,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'vidda') {
         switch (beat) {
             case 0:
-                return { pos: v(15 - t * 0.2, 3.4, 17), se: v(-1, 1.2, 0) };
+                return { pos: v(15 - rolig(t) * 0.2, 3.4, 17), se: v(-1, 1.2, 0) };
             case 1:
                 return { pos: v(26, 30, 54), se: v(0, 0, -8) };
             case 2:
@@ -194,7 +195,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(-16, 3.2, 20), se: v(-4, 1.8, 12.5) };
         default:
-            return { pos: v(10, 40 + t * 0.3, 70), se: v(0, 0, -30) };
+            return { pos: v(10, 40 + rolig(t) * 0.3, 70), se: v(0, 0, -30) };
     }
 }
 

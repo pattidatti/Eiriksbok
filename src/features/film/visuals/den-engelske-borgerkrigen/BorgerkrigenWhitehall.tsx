@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
 import { BorgerkrigenFigurer as Figurer, type Plass } from './BorgerkrigenFigurer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Whitehall i London, 30. januar 1649: Banqueting House, skafottet foran huset og
@@ -21,16 +22,16 @@ type Modus = 'skafott' | 'ord';
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'ord') {
         return beat === 0
-            ? { pos: v(-1.8 + t * 0.1, 6.3, -3.4), se: v(0, 5.7, -8) }
-            : { pos: v(8 - t * 0.2, 2.9, 15), se: v(0, 5.4, -8) };
+            ? { pos: v(-1.8 + rolig(t) * 0.1, 6.3, -3.4), se: v(0, 5.7, -8) }
+            : { pos: v(8 - rolig(t) * 0.2, 2.9, 15), se: v(0, 5.4, -8) };
     }
     switch (beat) {
         case 0:
-            return { pos: v(44 - t * 0.8, 30 - t * 0.3, 58), se: v(0, 4, -6) };
+            return { pos: v(44 - rolig(t) * 0.8, 30 - rolig(t) * 0.3, 58), se: v(0, 4, -6) };
         case 1:
-            return { pos: v(-2 + t * 0.3, 10, 26 - t * 0.4), se: v(0, 7, -12) };
+            return { pos: v(-2 + rolig(t) * 0.3, 10, 26 - rolig(t) * 0.4), se: v(0, 7, -12) };
         case 2:
-            return { pos: v(14 - t * 0.3, 2.9, 16), se: v(-2, 3.5, -6) };
+            return { pos: v(14 - rolig(t) * 0.3, 2.9, 16), se: v(-2, 3.5, -6) };
         case 3:
             return { pos: v(1.5, 6.4, -3.2), se: v(0, 5.6, -8) };
         default:

@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Havna i Hambantota på Sri Lanka.
@@ -28,7 +29,7 @@ const STABEL = v(-13, 0.5, -3);
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-14 + t * 0.4, 10, 26), se: v(0, 1, 0) };
+            return { pos: v(-14 + rolig(t) * 0.4, 10, 26), se: v(0, 1, 0) };
         case 1:
             return { pos: v(13, 9, 20), se: v(-1, 2, 0) };
         case 2:

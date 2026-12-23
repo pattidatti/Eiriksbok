@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et lite sted langs kysten i 3D. «nedlegging»: fabrikken ved kaia, møtet, lysene som slukkes
@@ -99,11 +100,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'nedlegging') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.5, 16, 52), se: v(0, 3, 0) };
+                return { pos: v(30 - rolig(t) * 0.5, 16, 52), se: v(0, 3, 0) };
             case 1:
                 return { pos: v(10, 7, 26), se: v(0, 3, 2) };
             case 2:
-                return { pos: v(-10 + t * 0.3, 22, 62), se: v(0, 2, 14) };
+                return { pos: v(-10 + rolig(t) * 0.3, 22, 62), se: v(0, 2, 14) };
             default:
                 return { pos: v(40, 48, 100), se: v(58, 0, 6) };
         }
@@ -112,7 +113,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(0, 24, 66), se: v(0, 2, 14) };
         case 1:
-            return { pos: v(-30 + t * 0.4, 30, 70), se: v(0, 0, 10) };
+            return { pos: v(-30 + rolig(t) * 0.4, 30, 70), se: v(0, 0, 10) };
         case 2:
             return { pos: v(6, 8, 28), se: v(-1, 2, 4) };
         case 3:
@@ -120,7 +121,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 4:
             return { pos: v(0, 24, 66), se: v(0, 2, 14) };
         default:
-            return { pos: v(-20, 46 + t * 0.4, 92), se: v(10, 0, 10) };
+            return { pos: v(-20, 46 + rolig(t) * 0.4, 92), se: v(10, 0, 10) };
     }
 }
 

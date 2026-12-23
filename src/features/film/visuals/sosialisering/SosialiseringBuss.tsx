@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { glatt, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bussen i 3D, sett ovenfra uten tak. Tre moduser:
@@ -474,7 +475,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'ko') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-4 + t * 0.08, 5.5, 11), se: v(2.5, 1, 0.5) };
+                    return { pos: v(-4 + rolig(t) * 0.08, 5.5, 11), se: v(2.5, 1, 0.5) };
                 case 1:
                     return { pos: v(-1.5, 3.4, 7), se: v(3, 1.2, 0.3) };
                 case 2:
@@ -499,7 +500,7 @@ function kameraFor(modus: Modus) {
         }
         switch (beat) {
             case 0:
-                return { pos: v(-9 + t * 0.1, 10, 8), se: v(1, 0, 0) };
+                return { pos: v(-9 + rolig(t) * 0.1, 10, 8), se: v(1, 0, 0) };
             case 1:
                 return { pos: v(11, 5.5, 7), se: v(5, 0.6, 0.6) };
             case 2:

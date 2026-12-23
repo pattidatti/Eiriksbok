@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Overskrift } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Yin og yang (3D): et fjell der sola lyser på sørsiden, mens nordsiden ligger i skygge.
@@ -28,7 +29,7 @@ const OVERSKRIFT = [
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(20 - t * 0.4, 9, 20), se: v(0, 3, 0) };
+            return { pos: v(20 - rolig(t) * 0.4, 9, 20), se: v(0, 3, 0) };
         case 1:
         case 2:
             return { pos: v(26, 7, 0), se: v(0, 3.5, 0) };

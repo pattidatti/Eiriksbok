@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et lite fiskevær i Finnmark, bygd av enkle former. Samme bygd i tre scener:
@@ -92,40 +93,40 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kai') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.5, 16 - t * 0.15, 42 - t * 0.3), se: v(0, 2, -3) };
+                return { pos: v(30 - rolig(t) * 0.5, 16 - rolig(t) * 0.15, 42 - rolig(t) * 0.3), se: v(0, 2, -3) };
             case 1:
-                return { pos: v(-6 + t * 0.1, 3.2, 16.5), se: v(1, 1.4, 10.5) };
+                return { pos: v(-6 + rolig(t) * 0.1, 3.2, 16.5), se: v(1, 1.4, 10.5) };
             case 2:
                 return { pos: v(9, 5, 40), se: v(-1, 2.5, 0) };
             case 3:
-                return { pos: v(7 - t * 0.1, 6, 31), se: v(1, 3, -5) };
+                return { pos: v(7 - rolig(t) * 0.1, 6, 31), se: v(1, 3, -5) };
             default:
-                return { pos: v(-30 + t * 0.4, 18, 40), se: v(0, 2, -4) };
+                return { pos: v(-30 + rolig(t) * 0.4, 18, 40), se: v(0, 2, -4) };
         }
     }
     if (modus === 'brentjord') {
         switch (beat) {
             case 0:
-                return { pos: v(-30 + t * 0.5, 14, 30), se: v(0, 2, -3) };
+                return { pos: v(-30 + rolig(t) * 0.5, 14, 30), se: v(0, 2, -3) };
             case 1:
                 return { pos: v(0, 32, 34), se: v(-1, 0, -3) };
             case 2:
                 return { pos: v(-6, 17, 32), se: v(-5, 0, 2) };
             default:
-                return { pos: v(22 - t * 0.3, 12, 30), se: v(0, 1, -4) };
+                return { pos: v(22 - rolig(t) * 0.3, 12, 30), se: v(0, 1, -4) };
         }
     }
     switch (beat) {
         case 0:
-            return { pos: v(24 - t * 0.3, 10, 30), se: v(0, 1, -3) };
+            return { pos: v(24 - rolig(t) * 0.3, 10, 30), se: v(0, 1, -3) };
         case 1:
-            return { pos: v(4 + t * 0.15, 11, 31), se: v(0, 1, 4) };
+            return { pos: v(4 + rolig(t) * 0.15, 11, 31), se: v(0, 1, 4) };
         case 2:
             return { pos: v(0, 17, 33), se: v(0, 1, -3) };
         case 3:
-            return { pos: v(-5 + t * 0.15, 11, 25), se: v(-4, 1.5, 0) };
+            return { pos: v(-5 + rolig(t) * 0.15, 11, 25), se: v(-4, 1.5, 0) };
         default:
-            return { pos: v(-30 + t * 0.4, 18, 38), se: v(0, 2, -4) };
+            return { pos: v(-30 + rolig(t) * 0.4, 18, 38), se: v(0, 2, -4) };
     }
 }
 

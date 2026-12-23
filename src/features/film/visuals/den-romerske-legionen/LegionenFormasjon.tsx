@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Legionen i 3D, bygd av enkle klosser. Fire moduser:
@@ -189,7 +190,7 @@ function kameraFor(modus: Modus, beat: number, t: number, T: number): Kamera {
             case 2:
                 return { pos: v(hode + 8, 1.7, 4.5), se: v(hode - 4, 1.3, 0) };
             default:
-                return { pos: v(38 - t * 0.3, 10, 24), se: v(24, 0.5, 0) };
+                return { pos: v(38 - rolig(t) * 0.3, 10, 24), se: v(24, 0.5, 0) };
         }
     }
     if (modus === 'trening') {

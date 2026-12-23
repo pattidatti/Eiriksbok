@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { VisualProps } from '../../types';
 import { Himmel, Kontaktskygge, Skyer } from '../../stil/Natur';
-import { useBeatKamera } from '../../stil/kamera';
+import { useBeatKamera, rolig } from '../../stil/kamera';
 import { Overskrift } from '../../stil/Plakat';
 import { boks, sylinder, useSamlet, type Del } from '../../stil/former';
 import {
@@ -71,7 +71,7 @@ const SOLDAT: Figurmal = {
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-3 - t * 0.12, 3.2, 3), se: v(-15, 3, -21) };
+            return { pos: v(-3 - rolig(t) * 0.12, 3.2, 3), se: v(-15, 3, -21) };
         case 1:
             return { pos: v(-6.4, 2.7, 0.4), se: v(-6.7, 1.35, -6.2) };
         case 2:

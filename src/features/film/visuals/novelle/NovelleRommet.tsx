@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rommet i novellen: et lite kjøkken en regnfull kveld, bygd som en scene uten forvegg.
@@ -32,11 +33,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(1.5, 3.4, 10.5), se: v(1.2, 1.8, -1.5) };
             case 1:
-                return { pos: v(3.4 - t * 0.04, 2.4, 3.6), se: v(3.1, 1.8, -3) };
+                return { pos: v(3.4 - rolig(t) * 0.04, 2.4, 3.6), se: v(3.1, 1.8, -3) };
             case 2:
                 return { pos: v(-0.6, 2.3, 4.2), se: v(-0.6, 1.3, 0.3) };
             default:
-                return { pos: v(0.5, 4.2, 11.5 + t * 0.05), se: v(0, 1.6, -1) };
+                return { pos: v(0.5, 4.2, 11.5 + rolig(t) * 0.05), se: v(0, 1.6, -1) };
         }
     }
     if (modus === 'hylle') {
@@ -45,7 +46,10 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'dor') {
         switch (beat) {
             case 0:
-                return { pos: v(0.8, 3.8 - t * 0.08, 11 - t * 0.35), se: v(0.4, 1.6, -1) };
+                return {
+                    pos: v(0.8, 3.8 - rolig(t) * 0.08, 11 - rolig(t) * 0.35),
+                    se: v(0.4, 1.6, -1),
+                };
             case 1:
                 return { pos: v(-1.2, 2.2, 5.2), se: v(-0.9, 1.4, 0.4) };
             case 2:
@@ -53,12 +57,12 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(0.8, 3.8, 11), se: v(0.4, 1.6, -1) };
             default:
-                return { pos: v(-0.4, 2.0, 4.4 - t * 0.05), se: v(-0.9, 1.5, 0.4) };
+                return { pos: v(-0.4, 2.0, 4.4 - rolig(t) * 0.05), se: v(-0.9, 1.5, 0.4) };
         }
     }
     switch (beat) {
         case 0:
-            return { pos: v(2.3 - t * 0.03, 1.9, 2.1), se: v(1.0, 1.4, -0.1) };
+            return { pos: v(2.3 - rolig(t) * 0.03, 1.9, 2.1), se: v(1.0, 1.4, -0.1) };
         case 1:
             return { pos: v(2.6, 2.3, 3.4), se: v(0.5, 1.5, -0.1) };
         case 2:

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, myk, useKamera, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Jerusalem en morgen, i 3D. Byen er flate tak og smale gater. Huset i midten er åpent
@@ -386,11 +387,11 @@ function kameraFor(modus: Modus) {
         if (modus === 'morgen') {
             switch (beat) {
                 case 0:
-                    return { pos: v(30 - t * 0.6, 18, 42), se: v(0, 2, 2) };
+                    return { pos: v(30 - rolig(t) * 0.6, 18, 42), se: v(0, 2, 2) };
                 case 1:
-                    return { pos: v(0.5, 3.2, 12.5 - t * 0.1), se: v(0, 1.4, -0.6) };
+                    return { pos: v(0.5, 3.2, 12.5 - rolig(t) * 0.1), se: v(0, 1.4, -0.6) };
                 case 2:
-                    return { pos: v(10 + t * 0.2, 7, 17), se: v(0, 2, 0) };
+                    return { pos: v(10 + rolig(t) * 0.2, 7, 17), se: v(0, 2, 0) };
                 case 3:
                     return { pos: v(0, 3.0, 9.5), se: v(0, 1.6, -0.6) };
                 default:
@@ -417,7 +418,7 @@ function kameraFor(modus: Modus) {
             case 2:
                 return { pos: v(4.5, 4, 11.5), se: v(0, 2.4, 5) };
             default:
-                return { pos: v(0, 28 + t * 0.4, 62), se: v(0, 0, 16) };
+                return { pos: v(0, 28 + rolig(t) * 0.4, 62), se: v(0, 0, 16) };
         }
     };
 }

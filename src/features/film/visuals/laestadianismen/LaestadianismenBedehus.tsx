@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bygda i Nord-Troms en vintermørk ettermiddag, i 3D: bedehuset med lys i vinduene, kirka,
@@ -148,7 +149,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'vinter') {
         switch (beat) {
             case 0:
-                return { pos: v(5 - t * 0.15, 4.5, 21), se: v(0, 2.2, 0) };
+                return { pos: v(5 - rolig(t) * 0.15, 4.5, 21), se: v(0, 2.2, 0) };
             case 1:
                 return { pos: inn(0, 9, 9.5), se: inn(0, 0, -2.6) };
             case 2:

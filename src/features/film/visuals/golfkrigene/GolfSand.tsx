@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Ørkenen ved Kuwait sett ovenfra i 3D: grensene, Persiabukta, oljetårn og stridsvogner.
@@ -85,9 +86,9 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'invasjon') {
         switch (beat) {
             case 0:
-                return { pos: v(-9 + t * 0.15, 3.2, 5), se: v(0, 0.6, -6) };
+                return { pos: v(-9 + rolig(t) * 0.15, 3.2, 5), se: v(0, 0.6, -6) };
             case 1:
-                return { pos: v(11 - t * 0.3, 5, 9), se: v(1, 0, -2) };
+                return { pos: v(11 - rolig(t) * 0.3, 5, 9), se: v(1, 0, -2) };
             case 2:
                 return { pos: v(5, 24, 21), se: v(0, 0, 1.5) };
             default:
@@ -98,7 +99,7 @@ function kamera(modus: Modus, beat: number, t: number) {
         switch (beat) {
             case 0:
             case 3:
-                return { pos: v(10 - t * 0.2, 20, 26), se: v(-13, 0, -22) };
+                return { pos: v(10 - rolig(t) * 0.2, 20, 26), se: v(-13, 0, -22) };
             case 1:
                 return { pos: v(6, 15, 17), se: v(0, 0, 1) };
             default:

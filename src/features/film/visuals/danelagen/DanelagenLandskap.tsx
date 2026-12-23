@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Danelagen i 3D, fire steder:
@@ -36,10 +37,10 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
     if (modus === 'ankomst') {
         if (beat === 0) return { pos: v(-34, 9, 26), se: v(40, 1, 0) };
         if (beat === 1) return { pos: v(10, 34, 62), se: v(40, 0, 0) };
-        return { pos: v(18 + t * 0.2, 13, 34), se: v(-24, 1, 0) };
+        return { pos: v(18 + rolig(t) * 0.2, 13, 34), se: v(-24, 1, 0) };
     }
     if (modus === 'myra') {
-        if (beat === 0) return { pos: v(-10 + t * 0.4, 34, 64), se: v(0, 0, 0) };
+        if (beat === 0) return { pos: v(-10 + rolig(t) * 0.4, 34, 64), se: v(0, 0, 0) };
         if (beat === 1) return { pos: v(26, 12, 30), se: v(0, 1, 0) };
         if (beat === 2) return { pos: v(11, 5, 13), se: v(0, 1.2, 0) };
         if (beat === 3) return { pos: v(9, 7, 11), se: v(0, 3.4, 0) };
@@ -49,7 +50,7 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
         if (beat === 0) return { pos: v(-4, 16, 38), se: v(0, 1, 0) };
         if (beat === 1) return { pos: v(-24, 12, 26), se: v(-10, 0, 4) };
         if (beat === 2) return { pos: v(26, 12, 26), se: v(14, 1, -4) };
-        return { pos: v(0, 90 + t * 0.5, 70), se: v(0, 0, -10) };
+        return { pos: v(0, 90 + rolig(t) * 0.5, 70), se: v(0, 0, -10) };
     }
     if (beat === 0) return { pos: v(-36, 26, 46), se: v(0, 0, 0) };
     if (beat === 1) return { pos: v(36, 16, 30), se: v(10, 0, 3) };

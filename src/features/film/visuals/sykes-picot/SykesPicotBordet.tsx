@@ -8,6 +8,7 @@ import type { GeoFeature } from '../../../../components/atlas/useAtlasWorld';
 import { useFilmVerden } from '../../kart/useFilmVerden';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bordet der Midtøsten ble delt, i 3D. Et kart over Midtøsten uten grenser ligger på et bord.
@@ -91,7 +92,7 @@ function kamera(modus: Modus) {
         if (modus === 'tegn') {
             switch (beat) {
                 case 0:
-                    return { pos: v(0, 10 - t * 0.25, 9 - t * 0.2), se: v(0, 0, 0) };
+                    return { pos: v(0, 10 - rolig(t) * 0.25, 9 - rolig(t) * 0.2), se: v(0, 0, 0) };
                 case 1:
                     return { pos: v(0, 7, 15), se: v(0, 1.5, -2) };
                 case 2:
@@ -99,13 +100,13 @@ function kamera(modus: Modus) {
                 case 3:
                     return { pos: v(1.5, 7.5, 6.5), se: v(1, 0, -0.6) };
                 default:
-                    return { pos: v(0, 14 + t * 0.2, 11), se: v(0, 0, 0) };
+                    return { pos: v(0, 14 + rolig(t) * 0.2, 11), se: v(0, 0, 0) };
             }
         }
         if (modus === 'deling') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-9 + t * 0.3, 6, 13), se: v(0, 1.2, -2) };
+                    return { pos: v(-9 + rolig(t) * 0.3, 6, 13), se: v(0, 1.2, -2) };
                 case 1:
                     return { pos: v(1.5, 7.5, 6.5), se: v(1, 0, -0.6) };
                 case 2:
@@ -123,7 +124,7 @@ function kamera(modus: Modus) {
             case 2:
                 return { pos: v(-7, 8, 12), se: v(0, 0.5, -1) };
             default:
-                return { pos: v(0, 15, 6 + t * 0.2), se: v(0, 0, 0) };
+                return { pos: v(0, 15, 6 + rolig(t) * 0.2), se: v(0, 0, 0) };
         }
     };
 }

@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
 import { damp, frø, MALING } from './felles';
 import { TrommenOverskrift } from './TrommenOverskrift';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Trommen i 3D. «monter»: trommen bak glass i et tysk museum, med et skilt som ikke sier
@@ -29,19 +30,22 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'monter' || modus === 'hjemme') {
         switch (beat) {
             case 0:
-                return { pos: v(4.2 - t * 0.08, 2.6, 6.4 - t * 0.1), se: v(0, 1.25, 0) };
+                return {
+                    pos: v(4.2 - rolig(t) * 0.08, 2.6, 6.4 - rolig(t) * 0.1),
+                    se: v(0, 1.25, 0),
+                };
             case 1:
                 return { pos: v(2.6, 2.1, 4.6), se: v(0.9, 1.2, 0) };
             case 2:
                 return { pos: v(-0.2, 3.2, 3.6), se: v(0, 1.3, 0) };
             default:
-                return { pos: v(-3.2 + t * 0.06, 2.4, 5.6), se: v(0.2, 1.3, 0) };
+                return { pos: v(-3.2 + rolig(t) * 0.06, 2.4, 5.6), se: v(0.2, 1.3, 0) };
         }
     }
     if (modus === 'skinn') {
         switch (beat) {
             case 0:
-                return { pos: v(2.6 - t * 0.05, 1.5, 2.6), se: v(0, 0, 0) };
+                return { pos: v(2.6 - rolig(t) * 0.05, 1.5, 2.6), se: v(0, 0, 0) };
             case 1:
             case 2:
                 return { pos: v(0.1, 2.9, 0.75), se: v(0, 0, 0.05) };

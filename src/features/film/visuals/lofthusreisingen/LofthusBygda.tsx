@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { avstandTilKurve, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Agder-kysten i 3D: Lillesand, Arendal og Risør ved havet, Lofthus' gård like utenfor
@@ -688,7 +689,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'arrest') {
         switch (beat) {
             case 0:
-                return { pos: v(L.x - 14 + t * 0.4, 20, L.z + 52), se: v(L.x, 1, L.z - 2) };
+                return { pos: v(L.x - 14 + rolig(t) * 0.4, 20, L.z + 52), se: v(L.x, 1, L.z - 2) };
             case 1:
                 return { pos: v(B.x + 6, 5, B.z + 9), se: v(B.x, 1.3, B.z) };
             case 2:
@@ -701,7 +702,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 return { pos: v(K.x + 4, 3.4, K.z + 7), se: v(K.x + 0.6, 0.6, K.z) };
             default:
                 return {
-                    pos: v(K.x + 6, 3.6, K.z + 11 + t * 0.12),
+                    pos: v(K.x + 6, 3.6, K.z + 11 + rolig(t) * 0.12),
                     se: v(K.x + 0.4, 0.6, K.z - 1),
                 };
         }
@@ -711,7 +712,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         switch (beat) {
             case 0:
                 return {
-                    pos: v(RISOR.x - 10 + t * 0.3, 16, RISOR.z + 42),
+                    pos: v(RISOR.x - 10 + rolig(t) * 0.3, 16, RISOR.z + 42),
                     se: v(RISOR.x, 1, RISOR.z - 3),
                 };
             case 1:
@@ -730,7 +731,10 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         const A = ARENDAL;
         switch (beat) {
             case 0:
-                return { pos: v(A.x - 6 + t * 0.3, 16, A.z + 40), se: v(A.x + 2, 1, A.z - 2) };
+                return {
+                    pos: v(A.x - 6 + rolig(t) * 0.3, 16, A.z + 40),
+                    se: v(A.x + 2, 1, A.z - 2),
+                };
             case 1:
                 return { pos: v(A.x, 36, A.z + 44), se: v(A.x + 2, 0, A.z - 4) };
             case 2:

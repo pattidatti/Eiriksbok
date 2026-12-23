@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
 import { CaesarFigurer } from './CaesarFigurer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Elva Rubicon en januardag år 49 fvt. Cæsar står ved bredden, legionen hans bak ham,
@@ -28,21 +29,21 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'elva') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.3, 12, 24), se: v(0, 0, 2) };
+                return { pos: v(26 - rolig(t) * 0.3, 12, 24), se: v(0, 0, 2) };
             case 1:
                 return { pos: v(-9, 4, 1.2), se: v(0, 1.4, 12) };
             case 2:
-                return { pos: v(0.9, 3.0, 9.5 - t * 0.15), se: v(0, 3, ROMA_Z) };
+                return { pos: v(0.9, 3.0, 9.5 - rolig(t) * 0.15), se: v(0, 3, ROMA_Z) };
             case 3:
                 return { pos: v(15, 14, 22), se: v(0, 0, 3) };
             default:
-                return { pos: v(20 - t * 0.3, 2.4, 0.4), se: v(-10, 0.4, 0) };
+                return { pos: v(20 - rolig(t) * 0.3, 2.4, 0.4), se: v(-10, 0.4, 0) };
         }
     }
     if (modus === 'valg') {
-        if (beat === 0) return { pos: v(18 - t * 0.3, 2.6, 0.6), se: v(-10, 0.5, 0) };
-        if (beat === 1) return { pos: v(1.5, 4.5, -12 + t * 0.1), se: v(0, 1.5, 8) };
-        return { pos: v(16 - t * 0.15, 8, 18), se: v(0, 0.5, 7) };
+        if (beat === 0) return { pos: v(18 - rolig(t) * 0.3, 2.6, 0.6), se: v(-10, 0.5, 0) };
+        if (beat === 1) return { pos: v(1.5, 4.5, -12 + rolig(t) * 0.1), se: v(0, 1.5, 8) };
+        return { pos: v(16 - rolig(t) * 0.15, 8, 18), se: v(0, 0.5, 7) };
     }
     switch (beat) {
         case 0:
@@ -50,7 +51,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 1:
             return { pos: v(-1.2, 1.5, 1.6), se: TERNING_VEC };
         default:
-            return { pos: v(26 - t * 0.2, 10, 8), se: v(0, 0, -4) };
+            return { pos: v(26 - rolig(t) * 0.2, 10, 8), se: v(0, 0, -4) };
     }
 }
 const TERNING_VEC = v(TERNING[0], 0.3, TERNING[2]);

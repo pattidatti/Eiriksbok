@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
 import { DU, MOTTAKER, damp } from './verktoy';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To rom i et dukkehus, med en vegg mellom. Til venstre bor du (grønn), til høyre mottakeren
@@ -26,11 +27,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kveld') {
         switch (beat) {
             case 0:
-                return { pos: v(0.6 - t * 0.08, 3.6, 5.2), se: v(-2.0, 0.9, -1.6) };
+                return { pos: v(0.6 - rolig(t) * 0.08, 3.6, 5.2), se: v(-2.0, 0.9, -1.6) };
             case 1:
                 return { pos: v(-1.2, 2.6, 2.6), se: v(-2.3, 1.0, -1.7) };
             default:
-                return { pos: v(-1.5 - t * 0.03, 2.3, 1.9), se: v(-2.5, 1.0, -1.8) };
+                return { pos: v(-1.5 - rolig(t) * 0.03, 2.3, 1.9), se: v(-2.5, 1.0, -1.8) };
         }
     }
     if (modus === 'ansikt') {

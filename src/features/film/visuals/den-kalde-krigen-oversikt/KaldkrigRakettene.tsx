@@ -4,6 +4,7 @@ import { Html, QuadraticBezierLine } from '@react-three/drei';
 import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Terrorbalansen i 3D: to landflater, USA i vest og Sovjetunionen i øst, med rakettene som
@@ -26,20 +27,20 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kapplop') {
         switch (beat) {
             case 0:
-                return { pos: v(-14 + t * 0.2, 9, 24), se: v(-12, 1.5, 0) };
+                return { pos: v(-14 + rolig(t) * 0.2, 9, 24), se: v(-12, 1.5, 0) };
             case 1:
-                return { pos: v(14 - t * 0.2, 9, 24), se: v(12, 1.5, 0) };
+                return { pos: v(14 - rolig(t) * 0.2, 9, 24), se: v(12, 1.5, 0) };
             case 2:
-                return { pos: v(0, 20 + t * 0.3, 34), se: v(0, 0, 0) };
+                return { pos: v(0, 20 + rolig(t) * 0.3, 34), se: v(0, 0, 0) };
             default:
-                return { pos: v(-4 + t * 0.3, 10, 46), se: v(0, 4, 0) };
+                return { pos: v(-4 + rolig(t) * 0.3, 10, 46), se: v(0, 4, 0) };
         }
     }
     switch (beat) {
         case 0:
             return { pos: v(0, 17, 36), se: v(0, 2, 0) };
         case 1:
-            return { pos: v(4 - t * 0.3, 12, 30), se: v(0, 2, 0) };
+            return { pos: v(4 - rolig(t) * 0.3, 12, 30), se: v(0, 2, 0) };
         case 2:
             return { pos: v(0, 26, 42), se: v(0, 0, 0) };
         default:

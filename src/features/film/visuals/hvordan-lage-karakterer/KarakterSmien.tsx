@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Karaktersmien i 3D: et verksted med en esse som gløder, og en figur på arbeidsbenken
@@ -37,13 +38,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'papir') {
         switch (beat) {
             case 0:
-                return { pos: v(0.3, 2.2, 4.2 - t * 0.05), se: v(0, 2, 0) };
+                return { pos: v(0.3, 2.2, 4.2 - rolig(t) * 0.05), se: v(0, 2, 0) };
             case 1:
                 return { pos: v(4.2, 2.1, 0.15), se: v(0, 2, 0) };
             case 2:
                 return { pos: v(-2.5, 2.5, 3.8), se: v(0, 1.9, 0) };
             default:
-                return { pos: v(3 + t * 0.03, 3.4, 7.5), se: v(-0.6, 1.6, -1) };
+                return { pos: v(3 + rolig(t) * 0.03, 3.4, 7.5), se: v(-0.6, 1.6, -1) };
         }
     }
     if (modus === 'overflate') {
@@ -57,7 +58,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(-0.75, 2.05, 1.7), se: v(-0.41, 1.86, 0.05) };
             default:
-                return { pos: v(1.8 - t * 0.04, 2.3, 3.6), se: v(0, 1.95, 0) };
+                return { pos: v(1.8 - rolig(t) * 0.04, 2.3, 3.6), se: v(0, 1.95, 0) };
         }
     }
     if (modus === 'skygge') {
@@ -82,7 +83,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(3, 2.4, 3.9), se: v(1.5, 1.95, 0) };
         default:
-            return { pos: v(1.1, 2.9, 5.6 + t * 0.04), se: v(1.1, 1.9, 0) };
+            return { pos: v(1.1, 2.9, 5.6 + rolig(t) * 0.04), se: v(1.1, 1.9, 0) };
     }
 }
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sørishavet i 3D: kokeriet (den flytende fabrikken), hvalbåtene og isfjellene.
@@ -29,39 +30,39 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'apning') {
         switch (beat) {
             case 0:
-                return { pos: v(70 - t * 1.2, 26, 90 - t * 1.0), se: v(0, 0, 0) };
+                return { pos: v(70 - rolig(t) * 1.2, 26, 90 - rolig(t) * 1.0), se: v(0, 0, 0) };
             case 1:
-                return { pos: v(-38 + t * 0.4, 4, 52), se: v(-46, 8, 18) };
+                return { pos: v(-38 + rolig(t) * 0.4, 4, 52), se: v(-46, 8, 18) };
             case 2:
-                return { pos: v(30 - t * 0.8, 9, 26), se: v(0, 3, 0) };
+                return { pos: v(30 - rolig(t) * 0.8, 9, 26), se: v(0, 3, 0) };
             case 3:
                 return { pos: v(34, 6, 38), se: v(14, 1, 18) };
             default:
-                return { pos: v(-4 + t * 0.3, 8, 18), se: v(6, 4, 0) };
+                return { pos: v(-4 + rolig(t) * 0.3, 8, 18), se: v(6, 4, 0) };
         }
     }
     if (modus === 'kokeri') {
         switch (beat) {
             case 0:
-                return { pos: v(34 - t * 0.9, 7, 26), se: v(0, 3, 0) };
+                return { pos: v(34 - rolig(t) * 0.9, 7, 26), se: v(0, 3, 0) };
             case 1:
                 return { pos: v(-6, 22, 30), se: v(0, 3, 0) };
             case 2:
                 return { pos: v(8, 14, 13), se: v(-2, 3, 0) };
             default:
-                return { pos: v(60 + t * 1.2, 30, 70), se: v(0, 2, 0) };
+                return { pos: v(60 + rolig(t) * 1.2, 30, 70), se: v(0, 2, 0) };
         }
     }
     if (modus === 'slipp') {
         switch (beat) {
             case 0:
-                return { pos: v(-50 + t * 0.6, 12, 30), se: v(-8, 3, 0) };
+                return { pos: v(-50 + rolig(t) * 0.6, 12, 30), se: v(-8, 3, 0) };
             case 1:
                 return { pos: v(-31, 6, 10), se: v(-13, 4.2, 0) };
             case 2:
                 return { pos: v(-26, 13, 14), se: v(-10, 3, 0) };
             default:
-                return { pos: v(-20 - t * 1.0, 28, 52), se: v(4, 2, 0) };
+                return { pos: v(-20 - rolig(t) * 1.0, 28, 52), se: v(4, 2, 0) };
         }
     }
     switch (beat) {

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Jernbanestasjonen i 3D. Sergej (en oppdiktet flyktning) går fra luke til luke.
@@ -62,7 +63,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'uten') {
         switch (beat) {
             case 0:
-                return { pos: v(-11 - t * 0.2, 5.5, -2), se: v(-25, 2.2, 6) };
+                return { pos: v(-11 - rolig(t) * 0.2, 5.5, -2), se: v(-25, 2.2, 6) };
             case 1:
                 return { pos: v(-34, 4, 13), se: v(-4, 2, -3) };
             case 2:
@@ -70,7 +71,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(5, 5, 12), se: v(5, 3.4, -4) };
             default:
-                return { pos: v(2, 26 + t * 0.4, 36), se: v(0, 0, -1) };
+                return { pos: v(2, 26 + rolig(t) * 0.4, 36), se: v(0, 0, -1) };
         }
     }
     switch (beat) {

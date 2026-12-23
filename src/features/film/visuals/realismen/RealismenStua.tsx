@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et fint borgerhus en kveld i en norsk by, bygd som et dukkehus.
@@ -26,13 +27,13 @@ function kameraFor(modus: Modus) {
         if (modus === 'fasade') {
             switch (beat) {
                 case 0:
-                    return { pos: v(15 - t * 0.25, 7, 27), se: v(-1, 3, 0) };
+                    return { pos: v(15 - rolig(t) * 0.25, 7, 27), se: v(-1, 3, 0) };
                 case 1:
-                    return { pos: v(4 - t * 0.1, 3.4, 12.5), se: v(-0.5, 2.8, 4) };
+                    return { pos: v(4 - rolig(t) * 0.1, 3.4, 12.5), se: v(-0.5, 2.8, 4) };
                 case 2:
                     return { pos: v(-4, 6.5, 16), se: v(-16, 6.5, -12) };
                 default:
-                    return { pos: v(-2.6, 2.9, 9.5 - t * 0.08), se: v(-3, 2.8, 4) };
+                    return { pos: v(-2.6, 2.9, 9.5 - rolig(t) * 0.08), se: v(-3, 2.8, 4) };
             }
         }
         if (modus === 'innsyn') {
@@ -46,7 +47,7 @@ function kameraFor(modus: Modus) {
                 case 3:
                     return { pos: v(0, 3.4, 15), se: v(0, 2.4, 0) };
                 default:
-                    return { pos: v(0, 3.1, 10.5 - t * 0.12), se: v(0, 2.2, -2) };
+                    return { pos: v(0, 3.1, 10.5 - rolig(t) * 0.12), se: v(0, 2.2, -2) };
             }
         }
         switch (beat) {

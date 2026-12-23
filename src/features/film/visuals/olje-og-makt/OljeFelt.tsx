@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Oljefeltet i 3D: boretårn og pumper i ørkenen, et rør som går til kaia, og et tankskip.
@@ -37,9 +38,9 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'ventil') {
         switch (beat) {
             case 0:
-                return { pos: v(44 - t * 0.5, 10, 28), se: v(22, 4, 0) };
+                return { pos: v(44 - rolig(t) * 0.5, 10, 28), se: v(22, 4, 0) };
             case 1:
-                return { pos: v(8 - t * 0.9, 7, 17), se: v(-26, 1, 0) };
+                return { pos: v(8 - rolig(t) * 0.9, 7, 17), se: v(-26, 1, 0) };
             case 2:
                 return { pos: v(5.5, 5.5, 7.5), se: v(0, 2.4, 0) };
             case 3:
@@ -53,7 +54,7 @@ function kamera(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(40, 13, 32), se: v(8, 2, 0) };
             case 1:
-                return { pos: v(2 - t * 0.4, 11, 24), se: v(8, 1, 0) };
+                return { pos: v(2 - rolig(t) * 0.4, 11, 24), se: v(8, 1, 0) };
             case 2:
                 return { pos: v(-30, 7, 15), se: v(-44, 2, 0) };
             default:

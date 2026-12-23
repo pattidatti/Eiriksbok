@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Normandie i 3D.
@@ -30,7 +31,7 @@ function kameraFor(modus: Modus, beat: number, t: number, rolloX: number) {
     if (modus === 'seinen') {
         switch (beat) {
             case 0:
-                return { pos: v(48 - t * 0.5, 16, 26), se: v(10, 0, 0) };
+                return { pos: v(48 - rolig(t) * 0.5, 16, 26), se: v(10, 0, 0) };
             case 1:
                 return { pos: v(26, 5.5, 14), se: v(8, 1, 0) };
             case 2:
@@ -42,7 +43,7 @@ function kameraFor(modus: Modus, beat: number, t: number, rolloX: number) {
     if (modus === 'rollo') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 3.4, 9 - t * 0.12), se: v(0, 2.6, 0) };
+                return { pos: v(0, 3.4, 9 - rolig(t) * 0.12), se: v(0, 2.6, 0) };
             case 1:
                 return { pos: v(-7, 4.5, 9), se: v(0, 2, 0) };
             case 2:
@@ -67,7 +68,7 @@ function kameraFor(modus: Modus, beat: number, t: number, rolloX: number) {
     }
     switch (beat) {
         case 0:
-            return { pos: v(14, 4.5, 22 - t * 0.3), se: v(0, 1.5, 6) };
+            return { pos: v(14, 4.5, 22 - rolig(t) * 0.3), se: v(0, 1.5, 6) };
         case 1:
             return { pos: v(-30, 20, 40), se: v(0, 0, -10) };
         case 2:

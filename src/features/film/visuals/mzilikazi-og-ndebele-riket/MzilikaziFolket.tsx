@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Kort, Overskrift } from './felles';
 import { fro } from './fro';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Folket på vandring, som brikker på en savanne. Brikker, ikke mennesker: ingen kamp vises,
@@ -175,7 +176,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'raid') {
         switch (beat) {
             case 0:
-                return { pos: v(46 - t * 0.2, 12, 38), se: v(14, 1, 6) };
+                return { pos: v(46 - rolig(t) * 0.2, 12, 38), se: v(14, 1, 6) };
             case 1:
                 return { pos: v(18, 34, 46), se: v(-12, 0, -10) };
             case 2:
@@ -191,7 +192,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 0:
                 return { pos: v(0, 74, 72), se: v(0, 0, -2) };
             case 1: {
-                const a = 0.9 + t * 0.02;
+                const a = 0.9 + rolig(t) * 0.02;
                 return { pos: v(Math.cos(a) * 80, 52, Math.sin(a) * 80), se: v(0, 0, 0) };
             }
             case 2: {

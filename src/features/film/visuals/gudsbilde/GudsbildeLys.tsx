@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { damp, REGNBUE, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Lys i 3D, i tre modus:
@@ -54,7 +55,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(2, 6, 20), se: v(4, 3, 0) };
             default:
-                return { pos: v(-2 + t * 0.15, 12, 30), se: v(2, 2, 0) };
+                return { pos: v(-2 + rolig(t) * 0.15, 12, 30), se: v(2, 2, 0) };
         }
     }
     if (modus === 'telle') {
@@ -67,7 +68,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(0, 9, 22), se: v(0, 2, 0) };
             case 4:
-                return { pos: v(Math.sin(t * 0.08) * 10, 11, 20), se: v(0, 2, 0) };
+                return { pos: v(Math.sin(rolig(t) * 0.08) * 10, 11, 20), se: v(0, 2, 0) };
             default:
                 return { pos: v(0, 7, 17), se: v(0, 2.5, 0) };
         }
@@ -82,7 +83,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(-1, 12, 36), se: v(-1, 2, 0) };
         default:
-            return { pos: v(-3 + t * 0.15, 17, 40), se: v(-1, 1, 0) };
+            return { pos: v(-3 + rolig(t) * 0.15, 17, 40), se: v(-1, 1, 0) };
     }
 }
 

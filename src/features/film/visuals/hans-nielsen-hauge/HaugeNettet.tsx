@@ -6,6 +6,7 @@ import { BookX } from 'lucide-react';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Hauges nettverk som et landskap av gårder. Samme landskap i fire scener: åkeren i Tune
@@ -89,9 +90,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'aker') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.4, 14 - t * 0.1, 30), se: v(3, 1, 3) };
+                return { pos: v(26 - rolig(t) * 0.4, 14 - rolig(t) * 0.1, 30), se: v(3, 1, 3) };
             case 1:
-                return { pos: v(11 + t * 0.1, 3.2, 14), se: v(6, 1.4, 7) };
+                return { pos: v(11 + rolig(t) * 0.1, 3.2, 14), se: v(6, 1.4, 7) };
             case 2:
                 return { pos: v(15, 5.5, 19), se: v(6, 3.2, 7) };
             default:
@@ -104,13 +105,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(0, 52, 48), se: v(0, 0, -4) };
             case 1:
-                return { pos: v(32 - t * 0.4, 34, 44), se: v(0, 0, -4) };
+                return { pos: v(32 - rolig(t) * 0.4, 34, 44), se: v(0, 0, -4) };
             case 2:
                 return { pos: v(g.x + 7, 4.5, g.z + 10), se: v(g.x, 1.4, g.z) };
             case 3:
-                return { pos: v(-30 + t * 0.3, 30, 42), se: v(0, 0, -4) };
+                return { pos: v(-30 + rolig(t) * 0.3, 30, 42), se: v(0, 0, -4) };
             default:
-                return { pos: v(0, 60 - t * 0.3, 42), se: v(0, 0, -6) };
+                return { pos: v(0, 60 - rolig(t) * 0.3, 42), se: v(0, 0, -6) };
         }
     }
     if (modus === 'fengsel') {
@@ -121,7 +122,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(11, 12, 20), se: v(0, 4, 0) };
             case 2:
-                return { pos: v(-14 + t * 0.2, 9, 18), se: v(0, 5, 0) };
+                return { pos: v(-14 + rolig(t) * 0.2, 9, 18), se: v(0, 5, 0) };
             default:
                 return { pos: v(0, 48, 46), se: v(0, 0, -4) };
         }
@@ -131,13 +132,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(0, 48, 46), se: v(0, 0, -4) };
         case 1:
-            return { pos: v(30 - t * 0.3, 32, 42), se: v(0, 0, -4) };
+            return { pos: v(30 - rolig(t) * 0.3, 32, 42), se: v(0, 0, -4) };
         case 2:
             return { pos: v(g.x + 6, 22, g.z + 30), se: v(g.x + 6, 0, g.z - 4) };
         case 3:
             return { pos: v(-12, 32, 26), se: v(22, 0, -18) };
         default:
-            return { pos: v(4, 66 - t * 0.3, 52), se: v(4, 0, -8) };
+            return { pos: v(4, 66 - rolig(t) * 0.3, 52), se: v(4, 0, -8) };
     }
 }
 

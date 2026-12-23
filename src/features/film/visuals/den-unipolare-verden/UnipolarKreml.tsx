@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kreml en vinterkveld, bygd av enkle former: den røde muren, et tårn med stjerne, og den
@@ -29,7 +30,7 @@ function flaggHoyde(beat: number, t: number) {
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(7 - t * 0.25, 4.5, 24), se: v(-1, 5, -8) };
+            return { pos: v(7 - rolig(t) * 0.25, 4.5, 24), se: v(-1, 5, -8) };
         case 1:
             return { pos: v(1.5, 9.2, 1), se: v(-2.2, 9.4, -12) };
         case 2: {
@@ -37,7 +38,7 @@ function kamera(beat: number, t: number) {
             return { pos: v(2.5, y + 0.3, 1.5), se: v(-2.2, y, -12) };
         }
         default:
-            return { pos: v(0, 7, 30 - t * 0.3), se: v(0, 4, -7) };
+            return { pos: v(0, 7, 30 - rolig(t) * 0.3), se: v(0, 4, -7) };
     }
 }
 

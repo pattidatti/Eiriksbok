@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Overskrift } from './Overskrift';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Romersk byggekunst i 3D.
@@ -28,9 +29,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'betong') {
         switch (beat) {
             case 0:
-                return { pos: v(-34 + t * 0.6, 12, 46), se: v(0, 9, 0) };
+                return { pos: v(-34 + rolig(t) * 0.6, 12, 46), se: v(0, 9, 0) };
             case 1:
-                return { pos: v(30 - t * 0.4, 10, 40), se: v(0, 9, 0) };
+                return { pos: v(30 - rolig(t) * 0.4, 10, 40), se: v(0, 9, 0) };
             default:
                 return { pos: v(-12, 15, 60), se: v(0, 4, 20) };
         }
@@ -57,7 +58,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(26, 12, 26), se: v(9, 5, -6) };
         default:
-            return { pos: v(9.5 - t * 0.15, 2.6, 9), se: v(9, 4.2, -8) };
+            return { pos: v(9.5 - rolig(t) * 0.15, 2.6, 9), se: v(9, 4.2, -8) };
     }
 }
 

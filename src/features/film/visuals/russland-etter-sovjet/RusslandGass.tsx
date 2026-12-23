@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Gassen som pressmiddel, i 3D: et snødekt landskap en vinterkveld. Til høyre gassfeltet i
@@ -55,9 +56,9 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'ror') {
         switch (beat) {
             case 0:
-                return { pos: v(52 - t * 0.3, 10, 24), se: v(38, 5, 0) };
+                return { pos: v(52 - rolig(t) * 0.3, 10, 24), se: v(38, 5, 0) };
             case 1:
-                return { pos: v(22 - t * 0.6, 24, 44), se: v(-4, 0, 0) };
+                return { pos: v(22 - rolig(t) * 0.6, 24, 44), se: v(-4, 0, 0) };
             case 2:
                 return { pos: v(-18, 10, 30), se: v(-38, 2, 2) };
             default:

@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './felles';
 import { myk, useKamera, v, type KameraMal } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Samfunnet som et hus med fem etasjer og en heis på siden. Fire moduser:
@@ -243,17 +244,17 @@ function Kyst() {
 
 const KAMERA: Record<Modus, KameraMal> = {
     kyst: (beat, t) => {
-        if (beat <= 1) return { pos: v(-6 - t * 0.05, 4.2, 10), se: v(-12.5, 1.4, 0.5) };
+        if (beat <= 1) return { pos: v(-6 - rolig(t) * 0.05, 4.2, 10), se: v(-12.5, 1.4, 0.5) };
         if (beat === 2) return { pos: v(-2, 9, 29), se: v(-3, 7.2, 0) };
         return { pos: v(-3, 9.5, 32), se: v(-3.5, 7.4, 0) };
     },
     etasjer: (beat, t) => {
-        if (beat === 0) return { pos: v(-2 + t * 0.08, 6.5, 25), se: v(0.5, 6.2, 0) };
+        if (beat === 0) return { pos: v(-2 + rolig(t) * 0.08, 6.5, 25), se: v(0.5, 6.2, 0) };
         return { pos: v(0.5, 6.5, 25), se: v(0.5, 6.2, 0) };
     },
-    klissete: (_b, t) => ({ pos: v(-1 + t * 0.05, 6.5, 25), se: v(0, 6.2, 0) }),
+    klissete: (_b, t) => ({ pos: v(-1 + rolig(t) * 0.05, 6.5, 25), se: v(0, 6.2, 0) }),
     generasjoner: (beat, t) => {
-        if (beat <= 1) return { pos: v(-1 + t * 0.06, 6.5, 25), se: v(0.5, 6.2, 0) };
+        if (beat <= 1) return { pos: v(-1 + rolig(t) * 0.06, 6.5, 25), se: v(0.5, 6.2, 0) };
         return { pos: v(0, 4.2, 18), se: v(0, 3.4, 0) };
     },
 };

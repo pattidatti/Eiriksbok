@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { lerretTekstur, useKamera, v, type Kameramål } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stua med fjernsynet, i tre modus. TV-skjermen viser det stemmen forteller.
@@ -20,8 +21,8 @@ type Modus = 'verden' | 'tet' | 'senere';
 const KAMERA: Kameramål = (beat, t) => {
     const nær = beat % 2 === 1;
     return nær
-        ? { pos: v(1.2, 3.1, 5.2 + t * 0.05), se: v(0, 2.6, -3.6) }
-        : { pos: v(-1.8 + t * 0.05, 3.4, 6.0), se: v(0, 2.2, -3.2) };
+        ? { pos: v(1.2, 3.1, 5.2 + rolig(t) * 0.05), se: v(0, 2.6, -3.6) }
+        : { pos: v(-1.8 + rolig(t) * 0.05, 3.4, 6.0), se: v(0, 2.2, -3.2) };
 };
 
 const ROM: Record<Modus, { vegg: string; gulv: string; sofa: string }> = {

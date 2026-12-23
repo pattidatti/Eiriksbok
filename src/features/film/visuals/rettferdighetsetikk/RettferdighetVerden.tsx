@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Filmens 3D-verden. «kaka»: to venner ved et bord, den ene deler kakestykket og den andre
@@ -24,7 +25,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     if (modus === 'kaka') {
         switch (beat) {
             case 0:
-                return { pos: v(6 - t * 0.12, 4.2, 7), se: v(0, 1.2, 0) };
+                return { pos: v(6 - rolig(t) * 0.12, 4.2, 7), se: v(0, 1.2, 0) };
             case 1:
                 return { pos: v(-3.2, 3.6, 4.6), se: v(0, 1.4, 0) };
             case 2:
@@ -38,7 +39,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     if (modus === 'fotball') {
         switch (beat) {
             case 0:
-                return { pos: v(-4 + t * 0.4, 16, 26), se: v(0, 0, 0) };
+                return { pos: v(-4 + rolig(t) * 0.4, 16, 26), se: v(0, 0, 0) };
             case 1:
                 return { pos: v(0, 10, 22), se: v(0, 0, 0) };
             case 2:
@@ -64,7 +65,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     // posisjon
     switch (beat) {
         case 0:
-            return { pos: v(13 - t * 0.2, 9, 14), se: v(0, 1.5, -5) };
+            return { pos: v(13 - rolig(t) * 0.2, 9, 14), se: v(0, 1.5, -5) };
         case 1:
             return { pos: v(-2.6, 3.2, 10.5), se: v(0, 2, 5) };
         case 2:

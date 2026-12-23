@@ -6,6 +6,7 @@ import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { KameraRigg, Merke, Person, type KameraMal } from './Felles3D';
 import { damp, FARGE, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Uka som sju klosser i 3D. En dag som er annerledes, løftes opp.
@@ -67,11 +68,11 @@ function kamera(modus: Modus, beat: number, t: number): KameraMal {
     if (modus === 'sondag') {
         switch (beat) {
             case 0:
-                return { pos: v(-2 + t * 0.15, 6, 15), se: v(0, 1, 0) };
+                return { pos: v(-2 + rolig(t) * 0.15, 6, 15), se: v(0, 1, 0) };
             case 1:
                 return { pos: v(3.5, 4.5, 12), se: v(4.5, 2, 0) };
             default:
-                return { pos: v(10, 4.2, 8.5 - t * 0.1), se: v(6.6, 2.4, 0) };
+                return { pos: v(10, 4.2, 8.5 - rolig(t) * 0.1), se: v(6.6, 2.4, 0) };
         }
     }
     if (modus === 'tre') {
@@ -83,7 +84,7 @@ function kamera(modus: Modus, beat: number, t: number): KameraMal {
             case 2:
                 return { pos: v(1.2, 4.8, 9), se: v(2.2, 2, 0) };
             case 3:
-                return { pos: v(-1 + t * 0.1, 7, 15.5), se: v(1.5, 1.4, 0) };
+                return { pos: v(-1 + rolig(t) * 0.1, 7, 15.5), se: v(1.5, 1.4, 0) };
             default:
                 return { pos: v(10, 6.5, 11), se: v(4, 2.2, 0) };
         }
@@ -96,7 +97,7 @@ function kamera(modus: Modus, beat: number, t: number): KameraMal {
         case 2:
             return { pos: v(-2.8, 6.2, 6.2), se: v(0, 3.9, 0) };
         default:
-            return { pos: v(0 + t * 0.2, 10, 24), se: v(0, 1.5, -5) };
+            return { pos: v(0 + rolig(t) * 0.2, 10, 24), se: v(0, 1.5, -5) };
     }
 }
 

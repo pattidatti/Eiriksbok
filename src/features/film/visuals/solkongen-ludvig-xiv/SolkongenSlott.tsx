@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Versailles i 3D. Fire moduser:
@@ -505,25 +506,25 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'morgen') {
         switch (beat) {
             case 0:
-                return { pos: v(-36 + t * 0.6, 22 - t * 0.2, 62), se: v(14, 2, 0) };
+                return { pos: v(-36 + rolig(t) * 0.6, 22 - rolig(t) * 0.2, 62), se: v(14, 2, 0) };
             case 1:
-                return { pos: v(24 - t * 0.25, 5.5, 9 - t * 0.15), se: v(6, 2.4, 0) };
+                return { pos: v(24 - rolig(t) * 0.25, 5.5, 9 - rolig(t) * 0.15), se: v(6, 2.4, 0) };
             case 2:
-                return { pos: v(0.5, 4.4, 409.5 - t * 0.1), se: v(0, 1.6, 397) };
+                return { pos: v(0.5, 4.4, 409.5 - rolig(t) * 0.1), se: v(0, 1.6, 397) };
             default:
-                return { pos: v(-3.5 + t * 0.08, 3.6, 409), se: v(0, 1.4, 397.5) };
+                return { pos: v(-3.5 + rolig(t) * 0.08, 3.6, 409), se: v(0, 1.4, 397.5) };
         }
     }
     if (modus === 'vekst') {
         switch (beat) {
             case 0:
-                return { pos: v(18, 7, 20 - t * 0.2), se: v(4, 2, 0) };
+                return { pos: v(18, 7, 20 - rolig(t) * 0.2), se: v(4, 2, 0) };
             case 1:
-                return { pos: v(52 - t * 0.4, 34, 78), se: v(-6, 0, 0) };
+                return { pos: v(52 - rolig(t) * 0.4, 34, 78), se: v(-6, 0, 0) };
             case 2:
-                return { pos: v(-26, 9, 34 - t * 0.4), se: v(-1, 4, 4) };
+                return { pos: v(-26, 9, 34 - rolig(t) * 0.4), se: v(-1, 4, 4) };
             default:
-                return { pos: v(36 + t * 0.3, 48, 84), se: v(-4, 0, 0) };
+                return { pos: v(36 + rolig(t) * 0.3, 48, 84), se: v(-4, 0, 0) };
         }
     }
     if (modus === 'speil') {
@@ -535,7 +536,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 return { pos: v(x, 3.8, -397), se: v(x + 5, 4.2, -404.7) };
             }
             default:
-                return { pos: v(14 - t * 0.4, 7, -396.5), se: v(-12, 2, -401) };
+                return { pos: v(14 - rolig(t) * 0.4, 7, -396.5), se: v(-12, 2, -401) };
         }
     }
     switch (beat) {

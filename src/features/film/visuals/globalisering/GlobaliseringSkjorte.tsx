@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Overskrift, Skilt } from './felles';
 import { damp, tekstFor, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * T-skjorta i 3D, i fire moduser.
@@ -90,7 +91,7 @@ function tekstFlate(linjer: { tekst: string; px: number }[], bakgrunn: string, f
 
 function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'lapp') {
-        if (beat === 0) return { pos: v(1.5 - t * 0.1, 0.8, 10.5), se: v(0, 0.2, 0) };
+        if (beat === 0) return { pos: v(1.5 - rolig(t) * 0.1, 0.8, 10.5), se: v(0, 0.2, 0) };
         if (beat === 1) return { pos: v(0.4, 2.0, 3.6), se: v(0, 1.45, 0) };
         if (beat === 2) return { pos: v(-4, 4, 22), se: v(-5, 0.5, 0) };
         return { pos: v(1.2, 0.4, 10), se: v(0.6, 0, 0) };
@@ -102,7 +103,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'press') return { pos: v(0, 0.8, 12.5), se: v(0, 0.3, 0) };
     // deling
     if (beat === 2) return { pos: v(-2.2, 1.1, 4.6), se: v(-2.2, 0.9, 0) };
-    return { pos: v(0, 0.3, 10.5 + t * 0.05), se: v(0, 0, 0) };
+    return { pos: v(0, 0.3, 10.5 + rolig(t) * 0.05), se: v(0, 0, 0) };
 }
 
 /** Bredden på feltene som andel av skjorta: [syerskene, resten, butikken]. */

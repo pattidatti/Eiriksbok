@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Steinura der bjørnen ble lagt. «ura»: lia på Senja og hulrommet under en stor stein, og
@@ -29,11 +30,11 @@ function kameraFor(modus: Modus) {
         if (modus === 'ura') {
             switch (beat) {
                 case 0:
-                    return { pos: v(16 - t * 0.3, 8, 22), se: v(0, 1.5, -3) };
+                    return { pos: v(16 - rolig(t) * 0.3, 8, 22), se: v(0, 1.5, -3) };
                 case 1:
-                    return { pos: v(6.5 - t * 0.12, 3.6, 9), se: v(0, 1, 0) };
+                    return { pos: v(6.5 - rolig(t) * 0.12, 3.6, 9), se: v(0, 1, 0) };
                 default:
-                    return { pos: v(0.4, 1.15, 3.6 - t * 0.04), se: v(0, 0.35, 0) };
+                    return { pos: v(0.4, 1.15, 3.6 - rolig(t) * 0.04), se: v(0, 0.35, 0) };
             }
         }
         if (modus === 'lag') {
@@ -49,14 +50,14 @@ function kameraFor(modus: Modus) {
                 case 1:
                     return { pos: v(0.3, 1.5, 3.6), se: v(0, 0.35, 0) };
                 default:
-                    return { pos: v(5 - t * 0.1, 3.6, 10), se: v(0, 2.6, -1) };
+                    return { pos: v(5 - rolig(t) * 0.1, 3.6, 10), se: v(0, 2.6, -1) };
             }
         }
         switch (beat) {
             case 0:
-                return { pos: v(24 - t * 0.3, 14, 30), se: v(0, 0, 0) };
+                return { pos: v(24 - rolig(t) * 0.3, 14, 30), se: v(0, 0, 0) };
             case 1:
-                return { pos: v(-20 + t * 0.2, 12, 24), se: v(0, 0, 0) };
+                return { pos: v(-20 + rolig(t) * 0.2, 12, 24), se: v(0, 0, 0) };
             case 2:
                 return { pos: v(6, 3.4, 10), se: v(0, 0.8, 0) };
             default:

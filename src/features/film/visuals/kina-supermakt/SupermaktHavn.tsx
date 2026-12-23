@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kina sett ovenfra: havna ved sjøen, fabrikkene bak, byen, landsbygda og kraftverkene.
@@ -29,13 +30,13 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'havn') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.4, 14, 34), se: v(0, 5, 8) };
+                return { pos: v(30 - rolig(t) * 0.4, 14, 34), se: v(0, 5, 8) };
             case 1:
                 return { pos: v(10, 11, 24), se: v(0, 3, 10) };
             case 2:
                 return { pos: v(-40, 44, 62), se: v(0, 0, -16) };
             default:
-                return { pos: v(56 + t * 0.6, 20, 58), se: v(26, 2, 22) };
+                return { pos: v(56 + rolig(t) * 0.6, 20, 58), se: v(26, 2, 22) };
         }
     }
     if (modus === 'by') {
@@ -43,13 +44,13 @@ function kamera(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(-78, 24, 8), se: v(-54, 0, -40) };
             case 1:
-                return { pos: v(-74 + t * 0.3, 30, 4), se: v(-54, 0, -42) };
+                return { pos: v(-74 + rolig(t) * 0.3, 30, 4), se: v(-54, 0, -42) };
             case 2:
                 return { pos: v(-20, 48, 18), se: v(-14, 0, -48) };
             case 3:
                 return { pos: v(62, 16, -8), se: v(0, 7, -40) };
             default:
-                return { pos: v(0, 72, 56 + t * 0.4), se: v(-6, 0, -44) };
+                return { pos: v(0, 72, 56 + rolig(t) * 0.4), se: v(-6, 0, -44) };
         }
     }
     switch (beat) {
