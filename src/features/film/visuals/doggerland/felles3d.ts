@@ -211,15 +211,15 @@ export function dyrDeler({ h, farge, mork, gevir, tykk, lav }: Dyremal): Del[] {
             deler.push(
                 stang(
                     rot,
-                    [rot[0] + h * 0.05, rot[1] + h * 0.03, s * h * 0.24],
-                    h * 0.035,
+                    [rot[0] + h * 0.05, rot[1] + h * 0.03, s * h * 0.32],
+                    h * 0.05,
                     horn,
-                    h * 0.028
+                    h * 0.042
                 ),
                 stang(
-                    [rot[0] + h * 0.05, rot[1] + h * 0.03, s * h * 0.24],
-                    [rot[0] + h * 0.22, rot[1] + h * 0.15, s * h * 0.2],
-                    h * 0.028,
+                    [rot[0] + h * 0.05, rot[1] + h * 0.03, s * h * 0.32],
+                    [rot[0] + h * 0.22, rot[1] + h * 0.26, s * h * 0.34],
+                    h * 0.042,
                     horn,
                     h * 0.006
                 )

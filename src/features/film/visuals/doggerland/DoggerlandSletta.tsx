@@ -6,7 +6,7 @@ import { Hav, Himmel, Skyer } from '../../stil/Natur';
 import { Royk } from '../../stil/Liv';
 import { useBeatKamera } from '../../stil/kamera';
 import { Overskrift } from '../../stil/Plakat';
-import { boks, slaSammen, sylinder, useSamlet, type Del } from '../../stil/former';
+import { slaSammen, sylinder, useSamlet, type Del } from '../../stil/former';
 import {
     damp,
     dyrDeler,
@@ -52,6 +52,9 @@ const FALL = 0.05;
 const hoyde = (x: number, z: number) =>
     x * FALL + Math.sin(x * 0.21 + z * 0.13) * 0.12 + Math.sin(z * 0.3) * 0.06;
 
+/** Havnivået på bestefars tid, med kysten rett ved fiskeplassen. */
+const BESTEFAR = -0.66;
+
 function havniva(modus: Modus, beat: number) {
     if (modus === 'livet') return -0.35;
     return [-0.35, -0.3, 0.42, 0.62][beat];
@@ -79,7 +82,7 @@ function kamera(modus: Modus) {
             case 0:
                 return { pos: v(1, 5, 18), se: v(1.5, 0.8, 0) };
             case 1:
-                return { pos: v(-3, 7, 19), se: v(-4.4, 0, 0) };
+                return { pos: v(-5, 7.5, 20), se: v(-5.8, 0, 0) };
             case 2:
                 return { pos: v(11, 8.5, 23), se: v(11, 0.4, 0) };
             default:
@@ -129,7 +132,7 @@ const DYR: { navn: string; mal: Dyremal; pos: [number, number]; yaw: number; hoy
     },
     {
         navn: 'Urokse',
-        mal: { h: 1.8, farge: '#3a2a22', mork: '#241914', gevir: 'horn', tykk: 0.34, lav: true },
+        mal: { h: 1.8, farge: '#6b4a35', mork: '#4a3225', gevir: 'horn', tykk: 0.34, lav: true },
         pos: [25.6, -1],
         yaw: -0.4,
         hoy: 2.75,
@@ -214,14 +217,21 @@ function strandDeler(): Del[] {
     for (let i = 0; i < 46; i++) {
         const x = -5.2 + tilfeldig(i) * 3.6;
         const z = 3 + tilfeldig(i + 40) * 6;
-        const s = 0.09 + tilfeldig(i + 80) * 0.07;
-        d.push({
-            g: new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
-            farge: i % 3 ? '#fbf3e2' : '#8593a3',
-            p: [x, hoyde(x, z), z],
-            r: [0, tilfeldig(i + 5) * 6, 0],
-            s: [s * 1.5, s, s],
-        });
+        const s = 0.16 + tilfeldig(i + 80) * 0.08;
+        // Skjell: en vifte med ribber, som ligger litt på skrå.
+        const a = tilfeldig(i + 5) * 6;
+        for (let k = -3; k <= 3; k++)
+            d.push({
+                g: new THREE.SphereGeometry(1, 8, 6),
+                farge: (i + k) % 2 ? '#fbf3e2' : i % 3 ? '#e6c9a8' : '#8593a3',
+                p: [
+                    x + Math.cos(a + k * 0.28) * s * 0.6,
+                    hoyde(x, z) + 0.05,
+                    z - Math.sin(a + k * 0.28) * s * 0.6,
+                ],
+                r: [0, a + k * 0.28, 0],
+                s: [s * 0.7, s * 0.3, s * 0.17],
+            });
     }
     return d;
 }
@@ -360,18 +370,35 @@ const fiskeplass = (): Del[] =>
         };
     });
 
-/** Sporet etter leiren som sto lenger vest: ildsted og stolper. */
+/** Stiplet strek der vannkanten gikk på bestefars tid. */
+const gammelKystlinje = (): Del[] =>
+    Array.from({ length: 15 }, (_, i): Del => {
+        const z = -16 + i * 1.6;
+        let x = -20;
+        while (hoyde(x, z) < BESTEFAR) x += 0.1;
+        return {
+            g: sylinder(0.07, 0.07, 1, 8),
+            farge: '#fff3cf',
+            p: [x, -0.2, z],
+            r: [Math.PI / 2, 0, 0],
+        };
+    });
+
+/** Sporet etter leiren som sto lenger vest: ildsted og nakne teltstenger som møtes i toppen. */
 function gammelLeir(): Del[] {
     const d = balDeler().slice(0, 9);
     for (const [x, z] of TELT)
-        for (let i = 0; i < 5; i++) {
-            const a = (i / 5) * 6.28;
-            d.push({
-                g: boks(0.1, 1.5, 0.1),
-                farge: '#4a3524',
-                p: [x + Math.cos(a) * 1.1, 0.55, z + Math.sin(a) * 1.1],
-                r: [0.1, 0, 0.12],
-            });
+        for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            d.push(
+                stang(
+                    [x + Math.cos(a) * 1.6, 0, z + Math.sin(a) * 1.6],
+                    [x - Math.cos(a) * 0.25, 3, z - Math.sin(a) * 0.25],
+                    0.06,
+                    '#4a3524',
+                    0.045
+                )
+            );
         }
     return d;
 }
@@ -391,16 +418,19 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
     const dyr = useMemo(() => DYR.map((d) => slaSammen(dyrDeler(d.mal))), []);
     const staker = useSamlet(fiskeplass);
     const gammel = useSamlet(gammelLeir);
+    const gammelKyst = useSamlet(gammelKystlinje);
     const hav = useRef<THREE.Group>(null);
     const forste = useRef(true);
     const mal = havniva(modus, beat);
     const start = modus === 'generasjoner' ? havniva(modus, Math.max(0, beat - 1)) : mal;
-    useBeatTid(beat, playing, (_, dt) => {
+    useBeatTid(beat, playing, (t, dt) => {
         const g = hav.current;
         if (!g) return;
         if (forste.current) g.position.y = start;
         forste.current = false;
-        g.position.y = damp(g.position.y, mal, 0.9, dt);
+        // Bestefars tid: havet står først ved fiskeplassen, og stiger så forbi den.
+        const bestefar = modus === 'generasjoner' && beat === 1 && t < 2.2;
+        g.position.y = damp(g.position.y, bestefar ? BESTEFAR : mal, bestefar ? 3 : 1.1, dt);
     });
     const lx = leirX(modus, beat);
     const batX = modus === 'livet' ? -3.4 : [-3.6, -3.6, 10.6, 14][beat];
@@ -470,14 +500,14 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                     <Klump g={strand} />
                     <Klump g={sel} pos={[-4.6, hoyde(-4.6, 4.2), 4.2]} yaw={-0.5} />
                     <Klump g={sel} pos={[-3.4, hoyde(-3.4, 1.6), 1.6]} yaw={-2.4} s={0.9} />
-                    <Klump g={fangst} pos={[-2.2, hoyde(-2.2, 6.4) + 0.1, 6.4]} />
-                    <Merke pos={[-0.6, 0.35, 7]} farge="#334155">
+                    <Klump g={fangst} pos={[-2.2, hoyde(-2.2, 6.4) + 0.06, 6.4]} s={0.62} />
+                    <Merke pos={[-1, 0.3, 6.8]} farge="#334155">
                         Fisk
                     </Merke>
                     <Merke pos={[-4.4, 1.35, 4.2]} farge="#334155">
                         Sel
                     </Merke>
-                    <Merke pos={[-1.2, 0.5, 4.6]} farge="#334155">
+                    <Merke pos={[-1.7, 0.55, 4.3]} farge="#334155">
                         Skjell
                     </Merke>
                 </>
@@ -498,7 +528,15 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
             )}
             {modus === 'generasjoner' && (
                 <>
-                    <Klump g={staker} />
+                    {beat >= 1 && <Klump g={staker} />}
+                    {beat === 1 && (
+                        <>
+                            <Klump g={gammelKyst} />
+                            <Merke pos={[-9.4, 0.1, 8.2]} farge="#7c2d12">
+                                Kysten på bestefars tid
+                            </Merke>
+                        </>
+                    )}
                     {(beat === 1 || beat === 3) && (
                         <Merke
                             pos={[beat === 3 ? -9.4 : -10, beat === 3 ? 3.4 : 2.9, 0]}
@@ -509,7 +547,7 @@ function Scene({ modus, beat, playing }: { modus: Modus; beat: number; playing: 
                     )}
                     {beat >= 2 && <Klump g={gammel} pos={[2.5, hoyde(2.5, 0), 0]} />}
                     {beat >= 2 && (
-                        <Merke pos={[2.8, beat === 3 ? 5.4 : 3.9, 0]} farge="#334155">
+                        <Merke pos={[2.8, beat === 3 ? 5.4 : 4.4, 0]} farge="#334155">
                             Den gamle leiren
                         </Merke>
                     )}

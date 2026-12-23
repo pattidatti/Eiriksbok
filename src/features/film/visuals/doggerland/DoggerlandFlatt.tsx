@@ -8,12 +8,12 @@ import { SvgKort, Tegning, Tittel, Vis } from './felles';
  */
 
 /** Havnivå per beat (y på flaten). */
-const HAV = [700, 640, 640, 560];
+const HAV = [718, 694, 694, 662];
 const FARGE = '#c2410c';
 
-// Bratt kyst: fra (330, 800) til (560, 210). Flat kyst: fra (860, 730) til (1600, 540).
+// Bratt kyst: fra (330, 800) til (560, 210). Flat kyst: fra (860, 730) til (1600, 655).
 const bratt = (y: number) => 330 + ((800 - y) / 590) * 230;
-const flat = (y: number) => 860 + ((730 - y) / 190) * 740;
+const flat = (y: number) => 860 + ((730 - y) / 75) * 740;
 
 function Hus({ x, y }: { x: number; y: number }) {
     return (
@@ -60,12 +60,12 @@ export function DoggerlandFlatt({ beat }: VisualProps) {
                 strokeWidth={5}
             />
             <path d="M 560 210 L 660 180 L 770 190 V 216 L 660 206 L 552 236 Z" fill="#7fa650" />
-            <path d="M 830 860 V 738 L 860 730 L 1600 540 V 860 Z" fill="#a5814f" />
-            <path d="M 830 738 L 860 730 L 1600 540 V 566 L 860 756 L 830 764 Z" fill="#7fa650" />
+            <path d="M 830 860 V 733 L 860 730 L 1600 655 V 860 Z" fill="#a5814f" />
+            <path d="M 830 733 L 860 730 L 1600 655 V 681 L 860 756 L 830 759 Z" fill="#7fa650" />
             <rect x={770} y={130} width={60} height={770} fill="#fffdf7" />
             <rect x={0} y={856} width={1600} height={44} fill="#fffdf7" />
             <Hus x={690} y={186} />
-            <Hus x={flat(595)} y={595} />
+            <Hus x={flat(675)} y={675} />
             {/* Den gamle vannkanten */}
             <Vis vis={beat >= 1}>
                 <line
