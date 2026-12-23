@@ -1,0 +1,215 @@
+{
+    "id": "doggerland",
+    "tittel": "Doggerland: Landet under Nordsjøen",
+    "kilde": "/historie/menneskets-tidlige-historie/doggerland",
+    "bilde": "/images/menneskets-tidlige-historie/doggerland-hero.webp",
+    "utenforArtikkel": [
+        { "tall": 30, "begrunnelse": "Lengden på en vanlig linjal, brukt som sammenligning med kroken på 293 millimeter." },
+        { "tall": 20, "begrunnelse": "Regnet ut fra artikkelen: 9 millimeter i året i 25 år er 22,5 centimeter, altså litt over 20. Samme regnestykke som i komponenten DenLangsommeFlommen." },
+        { "tall": 25, "begrunnelse": "Ett hakk på spaken i komponenten DenLangsommeFlommen i artikkelen er 25 år." },
+        { "tall": 22, "begrunnelse": "9 millimeter i året i 25 år er 22,5 centimeter (DenLangsommeFlommen)." }
+    ],
+    "vurdering": { "dato": "2026-12-23", "viser": 3, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 19 },
+    "scener": [
+        {
+            "id": "fangsten",
+            "lyd": "hav",
+            "kapittel": "Fangsten",
+            "visual": { "type": "DoggerlandTraler" },
+            "replikker": [
+                { "si": "Vi er ute på Nordsjøen. En fiskebåt drar et stort garn etter seg. Det kalles en trål." },
+                { "si": "Nå kommer trålen opp av vannet. Den er full av fisk." },
+                { "si": "Men mellom fisken ligger det noe rart. En tann, på størrelse med en knyttneve." },
+                { "si": "Den kommer ikke fra et dyr som lever i havet. Det er tannen til en mammut." },
+                { "si": "Hvordan havnet den her? Forklaringen er villere enn du tror. Der båten ligger og fisker, var det en gang tørt land." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "DOGGERLAND",
+                    "undertittel": "Landet under Nordsjøen",
+                    "bilde": "/images/menneskets-tidlige-historie/doggerland-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan kan et helt land bli borte?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                { "si": "Landet kalles Doggerland." },
+                { "si": "Her bodde det mennesker i steinalderen. I dag ligger alt under havet." },
+                { "si": "Hvordan kan et helt land bli borte, uten at noen ser det skje?" }
+            ]
+        },
+        {
+            "id": "landet",
+            "lyd": "stille",
+            "kapittel": "Landet",
+            "visual": { "type": "DoggerlandKart", "props": { "modus": "storst" } },
+            "replikker": [
+                { "si": "Dette er Nordsjøen i dag. Det er bare vann mellom England og Danmark." },
+                { "si": "Men under siste istid var enorme mengder vann frosset til is. Derfor lå havet mye lavere enn nå." },
+                { "si": "Store deler av Nordsjøen var tørt land. På det største strakte det seg fra østkysten av England til Nederland, Nord-Tyskland og Danmark." },
+                { "si": "Da var Doggerland like stort som Storbritannia er i dag." },
+                { "si": "Mellom Doggerland og Norge lå det en dyp renne i havet. Den heter Norskerenna." }
+            ]
+        },
+        {
+            "id": "livet",
+            "lyd": "vind",
+            "visual": { "type": "DoggerlandSletta", "props": { "modus": "livet" } },
+            "replikker": [
+                { "si": "Tenk deg at du går i land her, etter at isen er borte. Rundt deg vokser det furu, bjørk og hassel." },
+                { "si": "Elver renner gjennom landskapet. I innsjøer og myrer kan folk fiske og fange fugl." },
+                { "si": "Her går hjort, elg, villsvin og urokse. Uroksen var en stor, vill okse." },
+                { "si": "Men den viktigste maten fant folk trolig ved kysten: skjell, sel og fisk." },
+                { "si": "De som bodde her, var jegere og samlere. De dyrket ikke jorda. De levde av det naturen ga." }
+            ]
+        },
+        {
+            "id": "funn",
+            "lyd": "stille",
+            "kapittel": "Bevisene",
+            "visual": { "type": "DoggerlandFunn" },
+            "replikker": [
+                { "si": "Hvordan vet vi dette? I over hundre år har fiskere fått opp ting fra havbunnen, som knokler av mammut." },
+                { "si": "De har også fått opp redskaper av flint og bein." },
+                { "si": "Et redskap av hvalbein er pyntet. Det er datert til 9 500 år før nåtid. Det betyr omtrent så mange år siden." },
+                { "si": "Forskere har til og med funnet biter av storfeknokler med mønstre risset inn. Det er kunst." }
+            ]
+        },
+        {
+            "id": "stigning",
+            "kapittel": "Millimeter for millimeter",
+            "visual": { "type": "DoggerlandStigning" },
+            "replikker": [
+                { "si": "Så hva skjedde med landet? Isen smeltet, og vannet rant tilbake i havet." },
+                { "si": "Fra 11 000 til 3 000 år før nåtid steg verdenshavet 37,7 meter.", "uttale": "Fra elleve tusen til tre tusen år før nåtid steg verdenshavet trettisju komma sju meter." },
+                { "si": "Det høres voldsomt ut. Men det tok 8 000 år. Fordelt på alle årene blir det under fem millimeter i året." }
+            ]
+        },
+        {
+            "id": "linjal",
+            "visual": { "type": "DoggerlandLinjal" },
+            "replikker": [
+                { "si": "Se for deg linjalen i pennalet ditt. Så lite steg havet i et vanlig år." },
+                { "si": "I to perioder gikk det fortere. Rundt 10 300 år før nåtid steg havet nesten ni millimeter i året." },
+                { "si": "Rundt 8 300 år før nåtid var farten 8,1 millimeter i året.", "uttale": "Rundt åtte tusen tre hundre år før nåtid var farten åtte komma en millimeter i året." },
+                { "si": "Selv når det gikk fortest, ble det bare litt over 20 centimeter på 25 år. Det er omtrent til midt på leggen din." }
+            ]
+        },
+        {
+            "id": "flatt",
+            "visual": { "type": "DoggerlandFlatt" },
+            "replikker": [
+                { "si": "Hvordan kan noe så lite ta et helt land? Se på disse to kystene." },
+                { "si": "Havet stiger like mye begge steder. På den bratte kysten flytter vannkanten seg nesten ikke." },
+                { "si": "Men Doggerland var et lavland. Der flyttet kysten seg langt innover for hver meter havet steg." },
+                { "si": "Og havet fortsatte å stige. Etter tusen år var forskjellen enorm." }
+            ]
+        },
+        {
+            "id": "generasjoner",
+            "lyd": "hav",
+            "kapittel": "Leiren som flyttet",
+            "visual": { "type": "DoggerlandSletta", "props": { "modus": "generasjoner" } },
+            "replikker": [
+                { "si": "Hvordan var det å leve midt i dette? Tenk deg en jeger som bor her, ved kysten." },
+                { "si": "Han husker at bestefaren hadde en fiskeplass lenger vest. Nå ligger den ute i sjøen." },
+                { "si": "Årene går. Barnebarnet flytter leiren litt lenger øst, akkurat som faren hadde gjort." },
+                { "si": "Ingen av dem våknet en morgen til at landet var borte. Verden var bare litt mindre enn den hadde vært før." }
+            ]
+        },
+        {
+            "id": "krymper",
+            "lyd": "stille",
+            "visual": { "type": "DoggerlandKart", "props": { "modus": "krymper" } },
+            "replikker": [
+                { "si": "Men sett ovenfra ser vi det tydelig. Bit for bit forsvinner landet." },
+                { "si": "Til slutt sto bare de høyeste delene igjen." },
+                { "si": "Doggerbanken, midt i Nordsjøen, lå høyt og holdt lenge. For rundt 7 800 år siden ble også den oversvømt." },
+                { "si": "Folkene levde videre på kystene rundt, i det som i dag er England, Danmark, Nederland og Norge." }
+            ]
+        },
+        {
+            "id": "skredet",
+            "lyd": "storm",
+            "kapittel": "Bølgen",
+            "visual": { "type": "DoggerlandSkred" },
+            "replikker": [
+                { "si": "Men vi må litt tilbake i tid. Midt i denne langsomme historien skjedde det noe brått. Vi er utenfor Sunnmøre, for rundt 8 150 år siden." },
+                { "si": "Her faller havbunnen bratt ned mot dyphavet. Den bakken kalles kontinentalskråningen." },
+                { "si": "Plutselig løsner en enorm del av den. Mellom 2 400 og 3 200 kubikkilometer fjell og løsmasse raser ut." },
+                { "si": "Det kalles Storeggaskredet, og det er et av de største skredene vi kjenner til. Det satte i gang en tsunami, en kjempebølge." }
+            ]
+        },
+        {
+            "id": "bolgen",
+            "visual": { "type": "DoggerlandKart", "props": { "modus": "bolge" } },
+            "replikker": [
+                { "si": "Spor etter bølgen er funnet langs norskekysten, helt fra Bømlo til Nordkapp." },
+                { "si": "Den satte også spor lenger vest, blant annet på Shetland, på Færøyene og i Skottland." },
+                { "si": "Sporene ligger fra tre til tjue meter høyere enn havet sto den gangen." }
+            ]
+        },
+        {
+            "id": "kjernen",
+            "lyd": "stille",
+            "kapittel": "Hva tok Doggerland?",
+            "visual": { "type": "DoggerlandKjerne" },
+            "replikker": [
+                { "si": "Lenge trodde mange at det var bølgen som tok Doggerland. Et helt land, slukt av én kjempebølge. Det er en god historie." },
+                { "si": "Så undersøkte britiske forskere borekjerner. Det er lange sylindere av sand og jord, boret rett opp av havbunnen." },
+                { "si": "Ved det britiske fastlandet var bølgen sjelden høyere enn fire meter. Og landskapet kom seg igjen etterpå." },
+                { "si": "Det som til slutt tok de siste restene, var havet. Det fortsatte å stige, sakte, lenge etter bølgen." }
+            ]
+        },
+        {
+            "id": "norge",
+            "kapittel": "Veien til Norge",
+            "visual": { "type": "DoggerlandKart", "props": { "modus": "veien" } },
+            "replikker": [
+                { "si": "Doggerland betydde mye for Norge. De første som kom hit etter istiden, kom trolig nordover gjennom dette landskapet." },
+                { "si": "Båtene deres var ikke laget for åpent hav. De holdt seg tett på land, og unna den dype Norskerenna." },
+                { "si": "Da Doggerland ble borte, forsvant veien nordover langs land. Nå lå Norge for enden av en sjøvei." }
+            ]
+        },
+        {
+            "id": "arkivet",
+            "lyd": "rom",
+            "kapittel": "Arkivet på havbunnen",
+            "visual": { "type": "DoggerlandBunn" },
+            "replikker": [
+                { "si": "Boplassene ligger fortsatt der folk forlot dem, bare under vann." },
+                { "si": "På grunt vann ved Hummervikholmen i Søgne, på Sørlandet, fant dykkere en hodeskalle og beinrester etter to, kanskje tre mennesker." },
+                { "si": "De er rundt 8 600 år gamle. Det er de eldste daterte menneskerestene vi har i Norge." },
+                { "si": "Beina viser at over 80 prosent av maten deres kom fra havet." },
+                { "si": "Utenfor Vest-Agder har arkeologer funnet en krok av bein. Den er 293 millimeter, nesten så lang som en linjal på 30 centimeter." },
+                { "si": "Nå leter norske forskere videre sør i Nordsjøen, på 50 til 70 meters dyp. De bruker fjernstyrte undervannsfarkoster." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "kapittel": "Hva lærer vi?",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Ikke på én dag.", "fraBeat": 0 },
+                        { "tekst": "Millimeter for millimeter.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "En brå katastrofe er lett å fortelle om.", "fraBeat": 1 },
+                        { "tekst": "En langsom endring er vanskeligere.", "fraBeat": 1, "uthevet": true },
+                        { "tekst": "Ikke spør bare hva som er den beste historien.", "fraBeat": 2 },
+                        { "tekst": "Spør hva kildene viser.", "fraBeat": 2, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Doggerland forsvant ikke på én dag. Det forsvant millimeter for millimeter." },
+                { "si": "En brå katastrofe er lettere å fortelle om enn en langsom endring. Derfor blir den ofte fortalt, selv når den er feil." },
+                { "si": "Så neste gang du hører en god historie: Spør hva kildene faktisk viser." }
+            ]
+        }
+    ]
+}
