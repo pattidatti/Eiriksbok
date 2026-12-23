@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import { TelleTall } from '../shared';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Keisernes Roma i 3D, fire steder:
@@ -295,11 +296,11 @@ function GylneHus() {
 function brannKamera(beat: number, t: number): KameraMal {
     switch (beat) {
         case 0:
-            return { pos: v(18 - t * 0.4, 16, 34), se: v(-4, 2, 4) };
+            return { pos: v(18 - rolig(t) * 0.4, 16, 34), se: v(-4, 2, 4) };
         case 1:
             return { pos: v(34, 30, 40), se: v(-2, 0, 0) };
         case 2:
-            return { pos: v(10 + Math.sin(t * 0.2) * 3, 9, 26), se: v(-6, 2, 4) };
+            return { pos: v(10 + Math.sin(rolig(t) * 0.2) * 3, 9, 26), se: v(-6, 2, 4) };
         case 3:
             return { pos: v(6, 13, 30), se: v(-6, 3, 4) };
         default:
@@ -496,11 +497,11 @@ function Forum() {
 function soyleKamera(beat: number, t: number): KameraMal {
     switch (beat) {
         case 0:
-            return { pos: v(18 - t * 0.5, 22, 40), se: v(-10, 2, -2) };
+            return { pos: v(18 - rolig(t) * 0.5, 22, 40), se: v(-10, 2, -2) };
         case 1:
             return { pos: v(34, 14, 34), se: v(SOYLE.x, 13, SOYLE.z) };
         case 2: {
-            const a = 0.6 + t * 0.32;
+            const a = 0.6 + rolig(t) * 0.32;
             const h = Math.min(4 + t * 1.6, 24);
             return {
                 pos: v(SOYLE.x + Math.cos(a) * 9, h + 1, SOYLE.z + Math.sin(a) * 9),

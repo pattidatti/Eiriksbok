@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Byen i 3D, i to modus:
@@ -66,13 +67,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'natt') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.5, 13, 30), se: v(0, 1, 0) };
+                return { pos: v(26 - rolig(t) * 0.5, 13, 30), se: v(0, 1, 0) };
             case 1:
                 return { pos: v(16, 8, 22), se: v(0, 2, 0) };
             case 2:
                 return { pos: v(10, 9, 24), se: v(0, 1, 0) };
             default:
-                return { pos: v(-14 + t * 0.4, 12, 26), se: v(0, 0, 0) };
+                return { pos: v(-14 + rolig(t) * 0.4, 12, 26), se: v(0, 0, 0) };
         }
     }
     switch (beat) {
@@ -83,7 +84,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(-12, 12, 28), se: v(0, 0, 0) };
         default:
-            return { pos: v(14 - t * 0.3, 11, 28), se: v(0, 1, 0) };
+            return { pos: v(14 - rolig(t) * 0.3, 11, 28), se: v(0, 1, 0) };
     }
 }
 

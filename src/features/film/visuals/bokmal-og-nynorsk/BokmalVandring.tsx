@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Ivar Aasen på vandring i et vestlandsdal, i 3D.
@@ -53,14 +54,14 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'bygg') {
         switch (beat) {
             case 0:
-                return { pos: v(-6 + t * 0.15, 9, 22), se: v(0, 2, -2) };
+                return { pos: v(-6 + rolig(t) * 0.15, 9, 22), se: v(0, 2, -2) };
             case 1:
                 return { pos: v(6, 6, 15), se: v(0, 2.2, 0) };
             case 2:
             case 3:
                 return { pos: v(3.5, 6.5, 10), se: v(0, 3.4, 0) };
             default:
-                return { pos: v(-4 - t * 0.1, 7, 13), se: v(0, 3, 0) };
+                return { pos: v(-4 - rolig(t) * 0.1, 7, 13), se: v(0, 3, 0) };
         }
     }
     const [x, z] = stiPunkt(aasenS(beat, t));

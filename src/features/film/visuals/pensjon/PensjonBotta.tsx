@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import { Flate } from '../shared';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Pensjonsbøtta i 3D. Tre kraner renner inn i én bøtte, og en tapp nederst drypper ut.
@@ -173,7 +174,7 @@ function tilstand(modus: Modus, beat: number): Tilstand {
 
 function kamera(modus: Modus) {
     return (beat: number, t: number) => {
-        const sakte = Math.sin(t * 0.15) * 0.6;
+        const sakte = Math.sin(rolig(t) * 0.15) * 0.6;
         if (modus === 'avis') {
             if (beat === 0) return { pos: v(-3 + sakte * 0.3, 4.5, 9), se: v(-4, 1.2, 0) };
             if (beat === 1) return { pos: v(1.5 + sakte, 6.5, 15), se: v(1.6, 2.6, 0) };

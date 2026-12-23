@@ -6,6 +6,7 @@ import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { KameraRigg, Merke, Person, type KameraMal } from './Felles3D';
 import { damp, FARGE, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tre steder i 3D der høytidene lever.
@@ -25,13 +26,13 @@ function kamera(modus: Modus, beat: number, t: number): KameraMal {
     if (modus === 'lag') {
         switch (beat) {
             case 0:
-                return { pos: v(0.5 + t * 0.12, 5, 13), se: v(0, 1.4, 0) };
+                return { pos: v(0.5 + rolig(t) * 0.12, 5, 13), se: v(0, 1.4, 0) };
             case 1:
                 return { pos: v(-1.5, 7.5, 5), se: v(-1.4, 3.2, -2) };
             case 2:
                 return { pos: v(2.4, 7.5, 5), se: v(1.8, 3.2, -2) };
             default:
-                return { pos: v(-9, 7.5, 12 + t * 0.15), se: v(0, 1.8, 0) };
+                return { pos: v(-9, 7.5, 12 + rolig(t) * 0.15), se: v(0, 1.8, 0) };
         }
     }
     if (modus === 'hus') {
@@ -43,14 +44,14 @@ function kamera(modus: Modus, beat: number, t: number): KameraMal {
             case 2:
                 return { pos: v(-1, 3.4, 4.6), se: v(0, 1.1, 0) };
             default:
-                return { pos: v(9 - t * 0.2, 7, 15), se: v(2, 1.5, -4) };
+                return { pos: v(9 - rolig(t) * 0.2, 7, 15), se: v(2, 1.5, -4) };
         }
     }
     switch (beat) {
         case 0:
             return { pos: v(0, 5, 17), se: v(0, 2, 0) };
         case 1:
-            return { pos: v(-2 + t * 0.2, 5, 15), se: v(0, 2.2, 0) };
+            return { pos: v(-2 + rolig(t) * 0.2, 5, 15), se: v(0, 2.2, 0) };
         case 2:
             return { pos: v(-9, 3.6, 8.5), se: v(-9, 1.3, 1.5) };
         case 3:

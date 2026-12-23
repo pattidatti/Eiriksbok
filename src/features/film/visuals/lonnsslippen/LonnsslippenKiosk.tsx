@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kiosken ved stranda i 3D. Fire moduser:
@@ -333,7 +334,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'sommer') {
         switch (beat) {
             case 0:
-                return { pos: v(-6 + t * 0.15, 4.5, 15), se: v(0, 1.8, 0) };
+                return { pos: v(-6 + rolig(t) * 0.15, 4.5, 15), se: v(0, 1.8, 0) };
             case 1:
                 return { pos: v(1.5, 3.2, 8), se: v(2.4, 2, 0) };
             case 2:
@@ -349,7 +350,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 1:
                 return { pos: v(-0.6, 4.2, 14.5), se: v(0.6, 2.6, 0.5) };
             default:
-                return { pos: v(-1, 4.6, 15 + t * 0.1), se: v(0.2, 2.4, 0.5) };
+                return { pos: v(-1, 4.6, 15 + rolig(t) * 0.1), se: v(0.2, 2.4, 0.5) };
         }
     }
     if (modus === 'trekk') {

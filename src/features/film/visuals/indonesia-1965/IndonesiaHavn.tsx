@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rikdommen i Indonesia som en øy i 3D: oljetårn, skog, et fjell med gull og kobber og en
@@ -38,14 +39,14 @@ const SKIP = [
 function kamera(modus: Modus, beat: number, t: number) {
     const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     if (modus === 'stengt') {
-        if (beat === 0) return { pos: v(-26 + t * 0.4, 14, 26), se: v(0, 2, 0) };
+        if (beat === 0) return { pos: v(-26 + rolig(t) * 0.4, 14, 26), se: v(0, 2, 0) };
         if (beat === 1) return { pos: v(-6, 20, 64), se: v(0, 0, 16) };
-        return { pos: v(24 - t * 0.3, 24, 62), se: v(0, 0, 12) };
+        return { pos: v(24 - rolig(t) * 0.3, 24, 62), se: v(0, 0, 12) };
     }
     if (beat === 0) return { pos: v(-6, 20, 64), se: v(0, 0, 16) };
-    if (beat === 1) return { pos: v(-20 + t * 0.3, 11, 30), se: v(0, 1, 8) };
+    if (beat === 1) return { pos: v(-20 + rolig(t) * 0.3, 11, 30), se: v(0, 1, 8) };
     if (beat === 2) return { pos: v(13, 13, 15), se: v(6, 5, -5) };
-    return { pos: v(-30 + t * 0.4, 22, 34), se: v(0, 2, 2) };
+    return { pos: v(-30 + rolig(t) * 0.4, 22, 34), se: v(0, 2, 2) };
 }
 
 /** Dempet glidning mot et mål: tåler at eleven hopper rett til en beat. */

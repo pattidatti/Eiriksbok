@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Verdenstreet Yggdrasil i 3D, med rikene rundt det. «treet»: asketreet som alltid er grønt.
@@ -28,11 +29,11 @@ function kameraFor(modus: Modus): Mål {
         if (modus === 'treet') {
             switch (beat) {
                 case 0:
-                    return { pos: v(6 + t * 0.1, 1.6, 9), se: v(0, 13, 0) };
+                    return { pos: v(6 + rolig(t) * 0.1, 1.6, 9), se: v(0, 13, 0) };
                 case 1:
-                    return { pos: v(16 - t * 0.2, 9, 24), se: v(0, 12, 0) };
+                    return { pos: v(16 - rolig(t) * 0.2, 9, 24), se: v(0, 12, 0) };
                 default: {
-                    const a = 0.7 + t * 0.03;
+                    const a = 0.7 + rolig(t) * 0.03;
                     return { pos: v(Math.sin(a) * 46, 14, Math.cos(a) * 46), se: v(0, 5, 0) };
                 }
             }
@@ -44,7 +45,7 @@ function kameraFor(modus: Modus): Mål {
                 case 1:
                     return { pos: v(9, ASGARD_Y + 3, 16), se: v(0, ASGARD_Y, 0) };
                 case 2:
-                    return { pos: v(10 - t * 0.15, 6, 13), se: v(0, 0.5, 0) };
+                    return { pos: v(10 - rolig(t) * 0.15, 6, 13), se: v(0, 0.5, 0) };
                 case 3:
                     return { pos: v(0, 30, 36), se: v(0, -1, 0) };
                 default:
@@ -64,7 +65,7 @@ function kameraFor(modus: Modus): Mål {
                 case 4:
                     return { pos: v(30, 16, 40), se: v(0, 4, 0) };
                 default:
-                    return { pos: v(3 + t * 0.1, 5, 13), se: v(-4, 0.8, 3) };
+                    return { pos: v(3 + rolig(t) * 0.1, 5, 13), se: v(-4, 0.8, 3) };
             }
         }
         switch (beat) {

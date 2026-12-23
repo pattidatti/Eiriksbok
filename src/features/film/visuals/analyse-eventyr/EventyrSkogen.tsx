@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Eventyrskogen i 3D: gården, stien inn i skogen, de tre brødrene og trollet. Alle figurene
@@ -141,7 +142,7 @@ function stillingFor(modus: Modus, beat: number, t: number): Stilling {
 
 function kameraFor(modus: Modus, beat: number, t: number, s: Stilling) {
     if (modus === 'apning') {
-        if (beat === 0) return { pos: v(9 - t * 0.3, 5, 24), se: v(0, 1.8, 11) };
+        if (beat === 0) return { pos: v(9 - rolig(t) * 0.3, 5, 24), se: v(0, 1.8, 11) };
         if (beat === 1) {
             const z = s.pos.per.z;
             return { pos: v(3.2, 3.4, z + 8), se: v(0, 1.8, z - 7) };

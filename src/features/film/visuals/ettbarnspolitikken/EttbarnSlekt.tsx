@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Familier som små figurer i 3D.
@@ -157,10 +158,10 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function kameraFor(modus: Modus, beat: number, t: number) {
     switch (modus) {
         case 'klasse':
-            if (beat === 0) return { pos: v(-4 + t * 0.3, 13, 20), se: v(0, 0, 0) };
+            if (beat === 0) return { pos: v(-4 + rolig(t) * 0.3, 13, 20), se: v(0, 0, 0) };
             if (beat === 1) return { pos: v(2, 6, 11), se: v(0, 0.6, 2) };
             if (beat === 2) return { pos: v(0, 5, 14), se: v(0, 1.2, 0.5) };
-            return { pos: v(0, 24 + t * 0.3, 30), se: v(0, 0, -8) };
+            return { pos: v(0, 24 + rolig(t) * 0.3, 30), se: v(0, 0, -8) };
         case 'regler':
             if (beat === 0) return { pos: v(-9, 6, 13), se: v(-9, 1.4, 0) };
             if (beat === 1) return { pos: v(-6, 8, 16), se: v(-9, 2.4, -1) };

@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { Brikke, Lapp } from './felles';
 import { FARGE } from './farger';
 import { damp, fro, useKamera, v, type KameraMal } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Klasse i 3D. Fire moduser:
@@ -245,7 +246,7 @@ const hjemKamera: KameraMal = (beat, t) => {
         case 3:
             return { pos: v(3.9, 3.6, 7.2), se: v(3.9, 1.3, -0.8) };
         default:
-            return { pos: v(0, 5.4 + t * 0.03, 11.6), se: v(0, 1.2, -0.3) };
+            return { pos: v(0, 5.4 + rolig(t) * 0.03, 11.6), se: v(0, 1.2, -0.3) };
     }
 };
 
@@ -352,8 +353,8 @@ function Kake({ beat }: { beat: number }) {
 }
 
 const lagKamera: KameraMal = (beat, t) => {
-    if (beat >= 3) return { pos: v(0, 7.5, 12.5 - t * 0.05), se: v(0, 1.6, 0) };
-    return { pos: v(0, 9 + t * 0.03, 11), se: v(0, 0, 0) };
+    if (beat >= 3) return { pos: v(0, 7.5, 12.5 - rolig(t) * 0.05), se: v(0, 1.6, 0) };
+    return { pos: v(0, 9 + rolig(t) * 0.03, 11), se: v(0, 0, 0) };
 };
 
 /* ---------- familier: like mye penger, ulik kultur og kontakter ---------- */
@@ -448,7 +449,7 @@ function Familie({
 
 const familieKamera: KameraMal = (beat, t) => {
     if (beat >= 3) return { pos: v(0, 7.6, 15.5), se: v(0, 1.4, 0) };
-    return { pos: v(0, 7 + t * 0.03, 14.5), se: v(0, 0.8, 0) };
+    return { pos: v(0, 7 + rolig(t) * 0.03, 14.5), se: v(0, 0.8, 0) };
 };
 
 /* ---------- skole: hjem og skole ---------- */
@@ -560,7 +561,7 @@ function SkoleScene({ beat }: { beat: number }) {
 
 const skoleKamera: KameraMal = (beat, t) => {
     if (beat === 4) return { pos: v(1, 9, 15), se: v(0.5, 0.8, -1) };
-    return { pos: v(0, 8.5 + t * 0.03, 14), se: v(0, 0.8, -0.8) };
+    return { pos: v(0, 8.5 + rolig(t) * 0.03, 14), se: v(0, 0.8, -0.8) };
 };
 
 /* ---------- felles ---------- */

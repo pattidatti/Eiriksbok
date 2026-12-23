@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke, Kort, Merke } from './Brikke';
 import { damp, FARGE, steg, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et vanlig ungdomsrom en kveld, der religionen gjemmer seg i tingene.
@@ -41,9 +42,9 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'kveld') {
         switch (beat) {
             case 0:
-                return { pos: v(6.2 - t * 0.08, 4.6, 9.2), se: v(0, 2, -3) };
+                return { pos: v(6.2 - rolig(t) * 0.08, 4.6, 9.2), se: v(0, 2, -3) };
             case 1:
-                return { pos: v(1, 2.7, 1.2 - t * 0.04), se: v(1, 2.5, -5.8) };
+                return { pos: v(1, 2.7, 1.2 - rolig(t) * 0.04), se: v(1, 2.5, -5.8) };
             case 2:
                 return { pos: v(4.2, 3.4, 3.6), se: TELEFON };
             case 3:
@@ -55,10 +56,10 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'flom') {
         switch (beat) {
             case 0:
-                return { pos: v(2.6, 3.0, 2.2 - t * 0.05), se: v(1, 2.6, -5.8) };
+                return { pos: v(2.6, 3.0, 2.2 - rolig(t) * 0.05), se: v(1, 2.6, -5.8) };
             case 1:
                 return {
-                    pos: F.clone().add(v(10 - t * 0.1, 5.5, 12)),
+                    pos: F.clone().add(v(10 - rolig(t) * 0.1, 5.5, 12)),
                     se: F.clone().add(v(0, 2, 0)),
                 };
             case 2:

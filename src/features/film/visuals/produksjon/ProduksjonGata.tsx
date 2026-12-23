@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Overskrift } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En liten by i 3D. To moduser:
@@ -52,9 +53,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'gata') {
         switch (beat) {
             case 0:
-                return { pos: v(-12 - t * 0.2, 6, 13), se: v(-17, 3, -3) };
+                return { pos: v(-12 - rolig(t) * 0.2, 6, 13), se: v(-17, 3, -3) };
             case 1:
-                return { pos: v(0, 14, 34 + t * 0.3), se: v(-1, 2, -4) };
+                return { pos: v(0, 14, 34 + rolig(t) * 0.3), se: v(-1, 2, -4) };
             case 2:
                 return { pos: v(-3, 4.5, 9), se: v(-5, 2.2, -2) };
             case 3:
@@ -62,7 +63,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 4:
                 return { pos: v(17, 5, 10), se: v(15, 3.5, -3) };
             default:
-                return { pos: v(-1 + t * 0.2, 15, 33), se: v(-1, 3, -4) };
+                return { pos: v(-1 + rolig(t) * 0.2, 15, 33), se: v(-1, 3, -4) };
         }
     }
     switch (beat) {

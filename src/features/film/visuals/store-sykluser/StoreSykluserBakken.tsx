@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stormaktene som åser i et landskap. «stafett»: kronen går fra Nederland til
@@ -361,15 +362,15 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'stafett') {
         switch (beat) {
             case 0:
-                return { pos: v(-24 - t * 0.3, 12, 36), se: v(-31, 9, 0) };
+                return { pos: v(-24 - rolig(t) * 0.3, 12, 36), se: v(-31, 9, 0) };
             case 1:
                 return { pos: v(-20, 16, 48), se: v(-20, 9, 0) };
             case 2:
-                return { pos: v(-6 - t * 0.3, 13, 38), se: v(-11, 9, 0) };
+                return { pos: v(-6 - rolig(t) * 0.3, 13, 38), se: v(-11, 9, 0) };
             case 3:
                 return { pos: v(2, 17, 52), se: v(2, 10, 0) };
             default:
-                return { pos: v(0, 20 + t * 0.2, 66), se: v(0, 7, 0) };
+                return { pos: v(0, 20 + rolig(t) * 0.2, 66), se: v(0, 7, 0) };
         }
     }
     if (modus === 'utfordrer') {
@@ -377,17 +378,17 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 0:
                 return { pos: v(10, 16, 54), se: v(8, 7, 0) };
             case 1:
-                return { pos: v(6 - t * 0.3, 14, 40), se: v(6, 9, 0) };
+                return { pos: v(6 - rolig(t) * 0.3, 14, 40), se: v(6, 9, 0) };
             case 2:
                 return { pos: v(4, 14, 56), se: v(4, 5, 0) };
             default:
-                return { pos: v(8 + t * 0.3, 15, 54), se: v(8, 6, 0) };
+                return { pos: v(8 + rolig(t) * 0.3, 15, 54), se: v(8, 6, 0) };
         }
     }
     if (modus === 'faser') {
         switch (beat) {
             case 0:
-                return { pos: v(-4 + t * 0.3, 18, 68), se: v(0, 7, 0) };
+                return { pos: v(-4 + rolig(t) * 0.3, 18, 68), se: v(0, 7, 0) };
             case 1:
                 return { pos: v(-12, 12, 52), se: v(-8, 8, 0) };
             case 2:
@@ -406,7 +407,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         case 2:
             return { pos: v(12, 13, 54), se: v(12, 7, 0) };
         default:
-            return { pos: v(14 + t * 0.3, 12, 56), se: v(14, 6, 0) };
+            return { pos: v(14 + rolig(t) * 0.3, 12, 56), se: v(14, 6, 0) };
     }
 }
 

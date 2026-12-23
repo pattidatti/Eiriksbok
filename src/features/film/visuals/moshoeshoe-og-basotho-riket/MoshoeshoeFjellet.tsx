@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Kort, Overskrift } from './felles';
 import { frø } from './fro';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Thaba Bosiu som modell: et flatt fjell med sju stier opp, kilder og hytter på toppen.
@@ -163,7 +164,7 @@ interface Kamera {
 
 function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     const sving = (r: number, y: number, a0: number, se: THREE.Vector3) => {
-        const a = a0 + t * 0.03;
+        const a = a0 + rolig(t) * 0.03;
         return { pos: v(Math.cos(a) * r, y, Math.sin(a) * r), se };
     };
     if (modus === 'fanger') {

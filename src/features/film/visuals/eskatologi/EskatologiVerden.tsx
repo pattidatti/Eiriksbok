@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En liten verden i 3D: ei øy i havet med fjell og skog. «leirbal»: mennesker rundt et bål
@@ -167,15 +168,15 @@ interface Kamera {
 
 function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'leirbal') {
-        if (beat === 0) return { pos: v(4 + t * 0.15, 2.4, 8.5), se: v(0, 0.8, 3) };
+        if (beat === 0) return { pos: v(4 + rolig(t) * 0.15, 2.4, 8.5), se: v(0, 0.8, 3) };
         if (beat === 1) return { pos: v(3, 1.8, 9), se: v(14, 12, -30) };
-        return { pos: v(26, 13 + t * 0.2, 30), se: v(0, 1, 0) };
+        return { pos: v(26, 13 + rolig(t) * 0.2, 30), se: v(0, 1, 0) };
     }
     if (modus === 'vinter') {
-        if (beat === 0) return { pos: v(28 - t * 0.5, 14, 26), se: v(0, 1, 0) };
+        if (beat === 0) return { pos: v(28 - rolig(t) * 0.5, 14, 26), se: v(0, 1, 0) };
         if (beat === 1) return { pos: v(-8, 6, 22), se: v(0, 6, -20) };
         if (beat === 2) return { pos: v(18, 9, 18), se: v(0, 0.5, 0) };
-        return { pos: v(-20, 11 + t * 0.2, 22), se: v(0, 1, 0) };
+        return { pos: v(-20, 11 + rolig(t) * 0.2, 22), se: v(0, 1, 0) };
     }
     if (modus === 'kaos') {
         if (beat <= 1) return { pos: v(0, 4, 26), se: v(0, 13, -40) };
@@ -184,7 +185,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         return { pos: v(26, 12, 34), se: v(0, 6, -6) };
     }
     if (beat === 0) return { pos: v(26, 10, 30), se: v(0, 0, 0) };
-    if (beat === 1) return { pos: v(-16 + t * 0.4, 9, 22), se: v(-1, 2, -3) };
+    if (beat === 1) return { pos: v(-16 + rolig(t) * 0.4, 9, 22), se: v(-1, 2, -3) };
     if (beat === 2) return { pos: v(8, 3.2, 10), se: v(4, 1, 2) };
     if (beat === 3) return { pos: v(6.2, 1.6, 4.6), se: v(4.2, 0.9, 1.8) };
     return { pos: v(30, 16, 30), se: v(0, 1, 0) };

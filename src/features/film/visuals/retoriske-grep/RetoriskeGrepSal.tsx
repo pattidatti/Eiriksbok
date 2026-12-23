@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Talerens sal i 3D. Fire moduser:
@@ -62,11 +63,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'apning') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 7 - t * 0.12, 17 - t * 0.35), se: v(0, 1.4, -3) };
+                return { pos: v(0, 7 - rolig(t) * 0.12, 17 - rolig(t) * 0.35), se: v(0, 1.4, -3) };
             case 1:
                 return { pos: v(5, 3.6, 4), se: v(0, 1.9, -5.5) };
             case 2:
-                return { pos: v(6.5 - t * 0.15, 4, 9), se: v(0, 1.3, -2) };
+                return { pos: v(6.5 - rolig(t) * 0.15, 4, 9), se: v(0, 1.3, -2) };
             case 3:
                 return { pos: v(-8, 6, 7), se: v(0, 1.2, -1.5) };
             default:
@@ -76,7 +77,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'churchill') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 10 - t * 0.15, 15), se: v(0, 0.4, 0) };
+                return { pos: v(0, 10 - rolig(t) * 0.15, 15), se: v(0, 0.4, 0) };
             case 1:
                 return { pos: v(-0.5, 5.2, 10.5), se: v(-1, 1.1, 0) };
             case 2:

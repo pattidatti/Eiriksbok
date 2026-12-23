@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En dampmaskin med vippebjelke, sett fra siden i 3D: kjelen med ilden, sylinderen,
@@ -272,7 +273,7 @@ function Lapp({
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(9 - t * 0.2, 6.5, 19), se: v(0.6, 3.6, 0) };
+            return { pos: v(9 - rolig(t) * 0.2, 6.5, 19), se: v(0.6, 3.6, 0) };
         case 1:
             return { pos: v(-1, 4.6, 12.5), se: v(-3.4, 2.2, 0) };
         case 2:

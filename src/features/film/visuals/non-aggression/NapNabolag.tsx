@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, inn, v } from './felles3d';
 import { Merkelapper } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Nabolaget i filmen om NAP. Tre hus på hver sin tomt langs en vei.
@@ -27,7 +28,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     if (modus === 'dora') {
         switch (beat) {
             case 0:
-                return { pos: v(5.5 - t * 0.1, 3.2, 8.5), se: v(0, 1.4, 0.8) };
+                return { pos: v(5.5 - rolig(t) * 0.1, 3.2, 8.5), se: v(0, 1.4, 0.8) };
             case 1:
                 return { pos: v(4, 7, 18), se: v(-2.5, 0.5, 5) };
             case 2:
@@ -53,7 +54,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kam {
     if (modus === 'staten') {
         switch (beat) {
             case 0:
-                return { pos: v(-2 + t * 0.15, 22, 21), se: v(0, 0, -5) };
+                return { pos: v(-2 + rolig(t) * 0.15, 22, 21), se: v(0, 0, -5) };
             case 1:
                 return { pos: v(2, 17, 15), se: v(0, 1, -7) };
             case 2:

@@ -13,6 +13,7 @@ import {
 } from './NavFigur';
 import { damp, tilSkjerm, useBeatTid, v3 } from './navFelles3d';
 import { NavMerke, NavOverskrift } from './NavFelles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sikkerhetsnettet i 3D.
@@ -261,7 +262,7 @@ const NETT_MERKER: MerkeData[] = [
 ];
 
 function kameraNett(beat: number, t: number): KameraMaal {
-    if (beat === 0) return { pos: v3(-6 + t * 0.3, 8.5, 13), se: v3(-1, 3, 0) };
+    if (beat === 0) return { pos: v3(-6 + rolig(t) * 0.3, 8.5, 13), se: v3(-1, 3, 0) };
     if (beat === 1) return { pos: v3(5, 11, 12), se: v3(2.2, 3.4, 0) };
     if (beat === 2) return { pos: v3(9, 5, 11), se: v3(2.7, 2.6, 0) };
     return { pos: v3(7, 6, 13), se: v3(1, 2.2, 0) };
@@ -414,7 +415,7 @@ function trampolineMerker(beat: number): MerkeData[] {
 }
 
 function kameraTrampoline(beat: number, t: number): KameraMaal {
-    if (beat === 0) return { pos: v3(-4 + t * 0.3, 7, 13), se: v3(2, 1.6, 0) };
+    if (beat === 0) return { pos: v3(-4 + rolig(t) * 0.3, 7, 13), se: v3(2, 1.6, 0) };
     if (beat === 1) return { pos: v3(-1, 2.4, 10.5), se: v3(1.5, 0.9, 0) };
     if (beat === 2) return { pos: v3(0, 7, 12.5), se: v3(2.5, 0.8, 0) };
     return { pos: v3(-1, 6.5, 14), se: v3(3, 2.6, 0) };

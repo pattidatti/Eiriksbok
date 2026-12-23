@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { andel, damp, useKamera, v } from './felles';
 import { Figur } from './Figur';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et teater fra 1700-tallet i 3D: scene med ramme, teppe som glir til side, rampelys og
@@ -25,7 +26,7 @@ const PUBLIKUM_PER_RAD = 9;
 function kameraFor(modus: Modus) {
     return (beat: number, t: number) => {
         // Totalbilde fra bak i salen, med publikum i forgrunnen.
-        const sal = { pos: v(0, 6.5, 19 - t * 0.1), se: v(0, 2.6, -1) };
+        const sal = { pos: v(0, 6.5, 19 - rolig(t) * 0.1), se: v(0, 2.6, -1) };
         // Nært på scenen.
         const naer = { pos: v(0, 4.4, 9.5), se: v(0, 2.6, -1.5) };
         // Fra scenen og ut mot salen: publikum sett forfra.

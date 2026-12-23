@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Tegnsettingens verden i 3D. Fire moduser:
@@ -140,7 +141,7 @@ function kameraFor(modus: Modus, beat: number, t: number, bx: number) {
         if (modus === 'bord') {
             switch (beat) {
                 case 0:
-                    return { pos: v(0.4, 3.4 - t * 0.05, 7 - t * 0.2), se: v(0, 1.4, -1) };
+                    return { pos: v(0.4, 3.4 - rolig(t) * 0.05, 7 - rolig(t) * 0.2), se: v(0, 1.4, -1) };
                 case 1:
                     return { pos: v(1.3, 2.3, 3.4), se: v(0, 1.8, -1.3) };
                 case 2:

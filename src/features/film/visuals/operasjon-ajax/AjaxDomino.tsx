@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bakslaget som dominobrikker. Seks brikker står på rad, fra kuppet i 1953 til fiendskapet.
@@ -39,7 +40,7 @@ function vinkelFor(i: number, beat: number) {
 }
 
 function kamera(beat: number, t: number) {
-    if (beat === 0) return { pos: v(x0 - 12 + t * 0.2, 7, 11), se: v(x0 + 4, 2, 0) };
+    if (beat === 0) return { pos: v(x0 - 12 + rolig(t) * 0.2, 7, 11), se: v(x0 + 4, 2, 0) };
     const siste = BRIKKER.length - 1;
     // Siste beat: kameraet står bak enden av rekka og ser «Fiender» forfra, med rekka som har falt bak.
     if (beat >= siste) {

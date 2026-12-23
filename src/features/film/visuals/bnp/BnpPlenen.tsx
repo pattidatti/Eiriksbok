@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To hus med hver sin plen i 3D. «plen»: du klipper naboens plen for 200 kroner (teller i
@@ -63,15 +64,15 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'plen') {
         switch (beat) {
             case 0:
-                return { pos: v(-2 - t * 0.3, 7, 24), se: v(NABO_X, 2, 3) };
+                return { pos: v(-2 - rolig(t) * 0.3, 7, 24), se: v(NABO_X, 2, 3) };
             case 1:
                 return { pos: v(NABO_X + 10, 9, 22), se: v(NABO_X, 0.5, 7) };
             case 2:
-                return { pos: v(0, 15 + t * 0.3, 34), se: v(-4, 1, 4) };
+                return { pos: v(0, 15 + rolig(t) * 0.3, 34), se: v(-4, 1, 4) };
             case 3:
                 return { pos: v(HJEM_X - 9, 9, 22), se: v(HJEM_X, 0.5, 7) };
             default:
-                return { pos: v(4 + t * 0.3, 16, 36), se: v(2, 1, 4) };
+                return { pos: v(4 + rolig(t) * 0.3, 16, 36), se: v(2, 1, 4) };
         }
     }
     switch (beat) {
@@ -80,7 +81,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 1:
             return { pos: v(4, 11, 30), se: v(NABO_X + 2, 2, 6) };
         case 2:
-            return { pos: v(NABO_X + 9 - t * 0.3, 6, 18), se: v(NABO_X, 3, 0) };
+            return { pos: v(NABO_X + 9 - rolig(t) * 0.3, 6, 18), se: v(NABO_X, 3, 0) };
         default:
             return { pos: v(0, 14, 34), se: v(-4, 2, 3) };
     }

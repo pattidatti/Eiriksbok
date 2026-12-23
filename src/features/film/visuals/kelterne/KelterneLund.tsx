@@ -4,7 +4,7 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { VisualProps } from '../../types';
 import { Himmel, Kontaktskygge } from '../../stil/Natur';
-import { useBeatKamera } from '../../stil/kamera';
+import { useBeatKamera, rolig } from '../../stil/kamera';
 import { Overskrift } from '../../stil/Plakat';
 import { boks, sylinder, useSamlet, type Del } from '../../stil/former';
 import {
@@ -132,7 +132,7 @@ function kamera(modus: Modus) {
         if (modus === 'druide') {
             switch (beat) {
                 case 0:
-                    return { pos: v(2.6 - t * 0.05, 2, 6.4), se: v(-0.4, 0.95, 0.4) };
+                    return { pos: v(2.6 - rolig(t) * 0.05, 2, 6.4), se: v(-0.4, 0.95, 0.4) };
                 case 1:
                     return { pos: v(3.4, 1.5, 9.5), se: v(-1, 3.7, -3) };
                 case 2:

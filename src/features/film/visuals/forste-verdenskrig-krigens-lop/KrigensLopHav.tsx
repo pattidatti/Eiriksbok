@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Krigen til sjøs i 3D. Ingen mennesker, bare skip.
@@ -123,13 +124,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'blokade') {
         switch (beat) {
             case 0:
-                return { pos: v(28 - t * 0.6, 9, 24), se: v(4, 0, 0) };
+                return { pos: v(28 - rolig(t) * 0.6, 9, 24), se: v(4, 0, 0) };
             case 1:
                 return { pos: v(10, 16, 30), se: v(-14, 0, 0) };
             case 2:
                 return { pos: v(16, 9, 26), se: v(32, 0, 0) };
             case 3:
-                return { pos: v(18 - t * 0.3, 14, 30), se: v(34, 0, -2) };
+                return { pos: v(18 - rolig(t) * 0.3, 14, 30), se: v(34, 0, -2) };
             default:
                 return { pos: v(8, 46, 46), se: v(10, 0, 0) };
         }
@@ -142,7 +143,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(-6, 12, 28), se: v(-14, 0, 0) };
         default:
-            return { pos: v(-2 + t * 0.4, 18, 34), se: v(-6, 0, 0) };
+            return { pos: v(-2 + rolig(t) * 0.4, 18, 34), se: v(-6, 0, 0) };
     }
 }
 

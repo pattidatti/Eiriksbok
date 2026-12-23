@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Shenzhen i 3D, sett fra nord mot grensa og Hongkong.
@@ -94,24 +95,24 @@ function kamera(modus: Modus, beat: number, t: number) {
     if (modus === 'grenseby') {
         switch (beat) {
             case 0:
-                return { pos: v(40 - t * 0.6, 30, 72), se: v(0, 0, 0) };
+                return { pos: v(40 - rolig(t) * 0.6, 30, 72), se: v(0, 0, 0) };
             case 1:
                 return { pos: v(-16, 11, 38), se: v(-4, 1, 10) };
             case 2:
                 return { pos: v(22, 10, 8), se: v(4, 1, -26) };
             default:
-                return { pos: v(0, 58, 84 + t * 0.4), se: v(0, 0, -6) };
+                return { pos: v(0, 58, 84 + rolig(t) * 0.4), se: v(0, 0, -6) };
         }
     }
     switch (beat) {
         case 0:
             return { pos: v(-18, 24, 58), se: v(-52, 2, 12) };
         case 1:
-            return { pos: v(52 - t * 0.5, 36, 72), se: v(0, 8, 8) };
+            return { pos: v(52 - rolig(t) * 0.5, 36, 72), se: v(0, 8, 8) };
         case 2:
             return { pos: v(64, 9, 3), se: v(10, 2, 13) };
         case 3:
-            return { pos: v(0, 75, 115 + t * 0.4), se: v(0, 6, 0) };
+            return { pos: v(0, 75, 115 + rolig(t) * 0.4), se: v(0, 6, 0) };
         default:
             return { pos: v(72, 42, 86), se: v(0, 16, 10) };
     }

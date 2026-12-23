@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et landskap i skumring med to veier, i fire modus:
@@ -38,7 +39,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(12, 6.5, 19), se: v(20, 0.5, 5) };
             default:
-                return { pos: v(4 + t * 0.15, 13, 36), se: v(4, 0, 6) };
+                return { pos: v(4 + rolig(t) * 0.15, 13, 36), se: v(4, 0, 6) };
         }
     }
     if (modus === 'former') {

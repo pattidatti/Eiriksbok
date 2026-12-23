@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { QIBLA_GRADER } from './data';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To mennesker ute en morgen. Den ene står på et bønneteppe og vender seg mot Mekka
@@ -324,7 +325,7 @@ interface Mal {
 const SIDE = v(QIBLA.z, 0, -QIBLA.x); // vinkelrett på qibla
 
 function kamera(modus: Modus, beat: number, t: number): Mal {
-    const vid = { pos: v(-7.5 - t * 0.1, 3.2, -5.5), se: v(2.2, 1.3, 0.8) };
+    const vid = { pos: v(-7.5 - rolig(t) * 0.1, 3.2, -5.5), se: v(2.2, 1.3, 0.8) };
     if (modus === 'aapning' || modus === 'innover') {
         if (beat === 0) return vid;
         if (beat === 1)
@@ -348,13 +349,13 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
         return {
             pos: BUDDHIST.clone()
                 .addScaledVector(B_FRAM, 5.2)
-                .add(v(0, 2.6 + t * 0.02, 0))
+                .add(v(0, 2.6 + rolig(t) * 0.02, 0))
                 .addScaledVector(B_SIDE, 1.2),
             se: BUDDHIST.clone().add(v(0, 0.6, 0)),
         };
     }
     if (modus === 'sol') {
-        if (beat === 0) return { pos: v(-4, 2.6, -8 - t * 0.08), se: v(0, 1.4, 0) };
+        if (beat === 0) return { pos: v(-4, 2.6, -8 - rolig(t) * 0.08), se: v(0, 1.4, 0) };
         return { pos: v(0, 9, -98), se: v(0, 17, 10) };
     }
     // kropp

@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To torg i 3D der folk samlet seg. Folkemengden er instanser som fyller plassen og blir borte.
@@ -37,7 +38,7 @@ function kamera(sted: Sted) {
         if (sted === 'pearl') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-36 + t * 0.4, 22, 38), se: v(0, 2, 0) };
+                    return { pos: v(-36 + rolig(t) * 0.4, 22, 38), se: v(0, 2, 0) };
                 case 1:
                     return { pos: v(14, 9, 22), se: v(0, 2, 0) };
                 case 2:
@@ -50,7 +51,7 @@ function kamera(sted: Sted) {
         }
         switch (beat) {
             case 0:
-                return { pos: v(-40 + t * 0.4, 24, 38), se: v(0, 0, 0) };
+                return { pos: v(-40 + rolig(t) * 0.4, 24, 38), se: v(0, 0, 0) };
             case 1:
                 return { pos: v(0, 48, 34), se: v(0, 0, 0) };
             case 2:

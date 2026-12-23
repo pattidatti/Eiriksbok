@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Dynekilen i juli 1716, i 3D: en trang fjord med 29 svenske skip og sju dansk-norske
@@ -94,9 +95,9 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
     if (modus === 'morgen') {
         switch (beat) {
             case 0:
-                return { pos: v(42 - t * 0.8, 20, 32), se: v(-18, 0, 0) };
+                return { pos: v(42 - rolig(t) * 0.8, 20, 32), se: v(-18, 0, 0) };
             case 1:
-                return { pos: v(-6.2 - t * 0.05, 4.0, 1.4), se: v(-10.8, 1.0, 0) };
+                return { pos: v(-6.2 - rolig(t) * 0.05, 4.0, 1.4), se: v(-10.8, 1.0, 0) };
             case 2:
                 return { pos: v(-52, 13, 20), se: v(-14, 0, 0) };
             case 3:

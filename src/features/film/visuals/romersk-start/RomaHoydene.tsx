@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Roma i 3D, bygd av enkle former. Fire moduser:
@@ -669,7 +670,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         const k = bredd(0.4, -1, 5);
         switch (beat) {
             case 0:
-                return { pos: v(k.x - 2 + t * 0.15, 3.2, k.z - 6), se: v(-6.6, 0, -3) };
+                return { pos: v(k.x - 2 + rolig(t) * 0.15, 3.2, k.z - 6), se: v(-6.6, 0, -3) };
             case 1: {
                 const p = ELV.getPointAt(0.22 + Math.min(t, 9) * 0.03);
                 return { pos: v(p.x - 6, 3.6, p.z - 3), se: v(p.x, 0, p.z) };
@@ -679,7 +680,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
                 return { pos: v(p.x - 5.5, 2.8, p.z + 3.5), se: v(p.x, 0.4, p.z) };
             }
             default:
-                return { pos: v(-12, 9 + t * 0.15, 14), se: v(0.8, 0.8, 2.8) };
+                return { pos: v(-12, 9 + rolig(t) * 0.15, 14), se: v(0.8, 0.8, 2.8) };
         }
     }
     if (modus === 'hoydene') {
@@ -705,7 +706,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 1:
                 return { pos: v(-4, 6, 10), se: v(1.5, 1, 1.5) };
             case 2:
-                return { pos: v(-6 + t * 0.3, 20, 18), se: v(8, 0, -6) };
+                return { pos: v(-6 + rolig(t) * 0.3, 20, 18), se: v(8, 0, -6) };
             default:
                 return { pos: v(-4, 18, 16), se: v(6, 0, -5) };
         }

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { frø, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et dalføre i 3D med gård, bekk, mølle og skog. Fire moduser:
@@ -668,7 +669,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === '1800') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.3, 14, 40), se: v(2, 1, -4) };
+                return { pos: v(26 - rolig(t) * 0.3, 14, 40), se: v(2, 1, -4) };
             case 1:
                 return { pos: v(9, 5.5, 15), se: v(1.5, 1.6, 1) };
             case 2:
@@ -684,7 +685,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'skog') {
         switch (beat) {
             case 0:
-                return { pos: v(14 - t * 0.3, 16, 30), se: v(-24, 0, -30) };
+                return { pos: v(14 - rolig(t) * 0.3, 16, 30), se: v(-24, 0, -30) };
             case 1:
                 return { pos: v(-4, 6.5, 0), se: v(-10, 1, -12) };
             default:

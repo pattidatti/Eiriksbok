@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, lerretTekstur, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bananlandet i Guatemala: en plantasje med rader av bananplanter, en stor flate med ubrukt jord,
@@ -65,19 +66,19 @@ function kamera(modus: Modus) {
         if (modus === 'plantasje') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-36 + t * 0.6, 6, 44), se: v(-26, 2, 20) };
+                    return { pos: v(-36 + rolig(t) * 0.6, 6, 44), se: v(-26, 2, 20) };
                 case 1:
-                    return { pos: v(14 + t * 0.4, 8, 14), se: v(-6 + t * 1.2, 1, 0) };
+                    return { pos: v(14 + rolig(t) * 0.4, 8, 14), se: v(-6 + rolig(t) * 1.2, 1, 0) };
                 case 2:
                     return { pos: v(32, 10, 20), se: v(52, 2, 0) };
                 default:
-                    return { pos: v(-12, 66 + t * 0.3, 74), se: v(2, 0, -6) };
+                    return { pos: v(-12, 66 + rolig(t) * 0.3, 74), se: v(2, 0, -6) };
             }
         }
         if (modus === 'blekksprut') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-14 + t * 0.4, 58, 76), se: v(2, 0, -6) };
+                    return { pos: v(-14 + rolig(t) * 0.4, 58, 76), se: v(2, 0, -6) };
                 case 1:
                     return { pos: v(-4, 92, 34), se: v(-2, 0, -10) };
                 case 2:
@@ -92,18 +93,18 @@ function kamera(modus: Modus) {
             switch (beat) {
                 case 0:
                 case 1:
-                    return { pos: v(-8 + t * 0.4, 48, 26), se: v(-2, 0, -24) };
+                    return { pos: v(-8 + rolig(t) * 0.4, 48, 26), se: v(-2, 0, -24) };
                 case 2:
                     return { pos: v(-34, 26, 2), se: v(-8, 0, -28) };
                 default:
-                    return { pos: v(-2, 62 + t * 0.3, 30), se: v(-2, 0, -26) };
+                    return { pos: v(-2, 62 + rolig(t) * 0.3, 30), se: v(-2, 0, -26) };
             }
         }
         switch (beat) {
             case 0:
                 return { pos: v(-8, 44, 24), se: v(-2, 0, -24) };
             default:
-                return { pos: v(-14 + t * 0.3, 50, 70), se: v(0, 6, -14) };
+                return { pos: v(-14 + rolig(t) * 0.3, 50, 70), se: v(0, 6, -14) };
         }
     };
 }

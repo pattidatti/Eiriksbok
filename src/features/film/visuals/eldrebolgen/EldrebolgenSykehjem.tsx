@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sykehjemmet i en liten kommune, bygd av enkle former.
@@ -26,7 +27,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'start') {
         switch (beat) {
             case 0:
-                return { pos: v(14 - t * 0.3, 6, 20), se: v(0, 1.5, 0) };
+                return { pos: v(14 - rolig(t) * 0.3, 6, 20), se: v(0, 1.5, 0) };
             case 1:
                 return { pos: v(9, 4.5, 19), se: v(0, 1, 5) };
             case 2:
@@ -34,7 +35,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(5, 3, 11), se: v(0, 1.2, 3.5) };
             default:
-                return { pos: v(0, 26 + t * 0.6, 42 + t * 0.6), se: v(0, 0, -4) };
+                return { pos: v(0, 26 + rolig(t) * 0.6, 42 + rolig(t) * 0.6), se: v(0, 0, -4) };
         }
     }
     switch (beat) {

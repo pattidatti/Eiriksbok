@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D: himmelen over riket.
@@ -26,20 +27,20 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'sol') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 4, 30 - t * 0.2), se: v(4, 6, -20) };
+                return { pos: v(0, 4, 30 - rolig(t) * 0.2), se: v(4, 6, -20) };
             case 1:
                 return { pos: v(-6, 3, 22), se: v(0, 15, -30) };
             case 2:
-                return { pos: v(26 - t * 0.3, 16, 26), se: v(0, 2, -4) };
+                return { pos: v(26 - rolig(t) * 0.3, 16, 26), se: v(0, 2, -4) };
             case 3:
                 return { pos: v(0, 3.5, 20), se: v(0, 10, -18) };
             default:
-                return { pos: v(-18 + t * 0.3, 12, 22), se: v(0, 2, -6) };
+                return { pos: v(-18 + rolig(t) * 0.3, 12, 22), se: v(0, 2, -6) };
         }
     }
     switch (beat) {
         case 0:
-            return { pos: v(34 - t * 0.3, 14, 26), se: v(0, 0, 0) };
+            return { pos: v(34 - rolig(t) * 0.3, 14, 26), se: v(0, 0, 0) };
         case 1:
             return { pos: v(0, 26, 44), se: v(0, 0, -2) };
         case 2:
@@ -47,7 +48,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(-4, 4, -38), se: v(0, 14, 10) };
         default:
-            return { pos: v(7, 3.2, -7 - t * 0.1), se: v(0, 1.2, -19) };
+            return { pos: v(7, 3.2, -7 - rolig(t) * 0.1), se: v(0, 1.2, -19) };
     }
 }
 

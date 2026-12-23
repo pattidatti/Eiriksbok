@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stranda i 3D: kioskene som selger is. Tre modus: én kiosk alene (monopol), en ny kiosk
@@ -67,13 +68,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'alene') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.4, 9, 30), se: v(0, 1.5, 2) };
+                return { pos: v(26 - rolig(t) * 0.4, 9, 30), se: v(0, 1.5, 2) };
             case 1:
                 return { pos: v(7, 4.5, 15), se: v(-5, 2, 1) };
             case 2:
                 return { pos: v(-1.5, 3.4, 10.5), se: v(-5, 2.6, 1) };
             default:
-                return { pos: v(10, 30 + t * 0.5, 46), se: v(-3, 0, 2) };
+                return { pos: v(10, 30 + rolig(t) * 0.5, 46), se: v(-3, 0, 2) };
         }
     }
     if (modus === 'to') {
@@ -81,7 +82,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return { pos: v(20, 10, 26), se: v(0, 1.5, 6) };
             case 1:
-                return { pos: v(2 - t * 0.2, 13, 30), se: v(0, 1, 6) };
+                return { pos: v(2 - rolig(t) * 0.2, 13, 30), se: v(0, 1, 6) };
             case 2:
                 return { pos: v(-0.5, 3.6, 10.5), se: v(-5, 2.4, 1) };
             default:
@@ -92,13 +93,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 0:
             return { pos: v(0, 26, 46), se: v(0, 0, 6) };
         case 1:
-            return { pos: v(-20 + t * 0.4, 9, 24), se: v(-6, 2, 6) };
+            return { pos: v(-20 + rolig(t) * 0.4, 9, 24), se: v(-6, 2, 6) };
         case 2:
             return { pos: v(10, 12, 32), se: v(10, 1, 6) };
         case 3:
             return { pos: v(14, 9, 22), se: v(9, 1.5, 4) };
         default:
-            return { pos: v(-4 + t * 0.3, 30, 52), se: v(0, 0, 6) };
+            return { pos: v(-4 + rolig(t) * 0.3, 30, 52), se: v(0, 0, 6) };
     }
 }
 

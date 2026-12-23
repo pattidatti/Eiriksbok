@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fetialen ved grensen. Grensen går langs x-aksen ved z = 0: Roma ligger på +z, naboen på -z.
@@ -32,15 +33,15 @@ function fro(n: number) {
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(9 - t * 0.15, 4.5, 15 - t * 0.3), se: v(0, 1.2, 2) };
+            return { pos: v(9 - rolig(t) * 0.15, 4.5, 15 - rolig(t) * 0.3), se: v(0, 1.2, 2) };
         case 1:
             return { pos: v(4.6, 2.1, 5.2), se: v(0, 1.6, 1.2) };
         case 2:
-            return { pos: v(-11, 5, 11 + t * 0.1), se: v(0, 3, -3) };
+            return { pos: v(-11, 5, 11 + rolig(t) * 0.1), se: v(0, 3, -3) };
         case 3:
             return { pos: v(8, 3.6, 4.5), se: v(0, 2, -2) };
         default:
-            return { pos: v(13 + t * 0.2, 11, 17 + t * 0.2), se: v(0, 0, -3) };
+            return { pos: v(13 + rolig(t) * 0.2, 11, 17 + rolig(t) * 0.2), se: v(0, 0, -3) };
     }
 }
 

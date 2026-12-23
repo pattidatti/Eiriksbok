@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Oljepengenes reise i 3D. Fire moduser:
@@ -644,13 +645,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'plattform') {
         switch (beat) {
             case 0:
-                return { pos: v(26 - t * 0.5, 9, 26), se: v(0, 5, 0) };
+                return { pos: v(26 - rolig(t) * 0.5, 9, 26), se: v(0, 5, 0) };
             case 1:
                 return { pos: v(14, 8, 12), se: v(1, 6, 0) };
             case 2:
                 return { pos: v(-6, 16, 30), se: v(0, 6, -30) };
             default:
-                return { pos: v(0, 50 + t * 0.4, 40), se: v(0, 0, -40) };
+                return { pos: v(0, 50 + rolig(t) * 0.4, 40), se: v(0, 0, -40) };
         }
     }
     if (modus === 'kilder') {
@@ -664,7 +665,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(8, 22, 38), se: v(4, 3, 5) };
             default:
-                return { pos: v(Math.sin(t * 0.06) * 6, 32, 42), se: v(2, 2, 2) };
+                return { pos: v(Math.sin(rolig(t) * 0.06) * 6, 32, 42), se: v(2, 2, 2) };
         }
     }
     if (modus === 'verden') {
@@ -676,7 +677,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(18, 10, 18), se: v(9, 1, 5) };
             default:
-                return { pos: v(Math.sin(t * 0.07) * 4, 34, 36), se: v(3, 0, 0) };
+                return { pos: v(Math.sin(rolig(t) * 0.07) * 4, 34, 36), se: v(3, 0, 0) };
         }
     }
     switch (beat) {
@@ -687,7 +688,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 2:
             return { pos: v(5, 9, 17), se: v(4, 2, 1.5) };
         default:
-            return { pos: v(Math.sin(t * 0.08) * 4, 13, 21), se: v(1, 2, 0) };
+            return { pos: v(Math.sin(rolig(t) * 0.08) * 4, 13, 21), se: v(1, 2, 0) };
     }
 }
 

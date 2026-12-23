@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Dominoeffekten i 3D: en rad dominobrikker på et bord.
@@ -53,11 +54,11 @@ function kamera(beat: number, t: number) {
     const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     switch (beat) {
         case 0:
-            return { pos: v(-22 + t * 0.3, 7, 13), se: v(-1, 2, 0) };
+            return { pos: v(-22 + rolig(t) * 0.3, 7, 13), se: v(-1, 2, 0) };
         case 1:
             return { pos: v(-18, 2.2, 3.5), se: v(-4, 1.6, 0) };
         case 2:
-            return { pos: v(-16 + t * 0.3, 5, 10), se: v(-3, 1.5, 0) };
+            return { pos: v(-16 + rolig(t) * 0.3, 5, 10), se: v(-3, 1.5, 0) };
         case 3:
             return { pos: v(-6, 3.4, 8.5), se: v(3.5, 2.8, 0) };
         default:

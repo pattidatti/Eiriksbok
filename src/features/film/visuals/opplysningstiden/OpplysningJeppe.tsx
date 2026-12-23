@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { andel, useKamera, v } from './felles';
 import { Figur } from './Figur';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Jeppe på Bjerget i 3D.
@@ -35,7 +36,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'seng') {
             switch (beat) {
                 case 0:
-                    return { pos: v(2.6, 3.4, 4.6 - t * 0.05), se: v(-0.4, 1.1, -1.4) };
+                    return { pos: v(2.6, 3.4, 4.6 - rolig(t) * 0.05), se: v(-0.4, 1.1, -1.4) };
                 case 1:
                     return { pos: v(0.5, 3.2, 8.5), se: v(0, 1.3, -1) };
                 case 2:

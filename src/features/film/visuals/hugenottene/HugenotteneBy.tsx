@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
 import { Figurer, type Plass } from './figurer';
+import { rolig } from '../../stil/kamera';
 
 /**
  * To byer i 3D. Paris i august 1572: en gate pyntet til bryllup, som blir tom og mørk.
@@ -173,13 +174,16 @@ function Paris({ beat, playing }: { beat: number; playing: boolean }) {
         (b, t) => {
             switch (b) {
                 case 0:
-                    return { pos: v(24 - t * 0.5, 30, 52), se: v(0, 4, -10) };
+                    return { pos: v(24 - rolig(t) * 0.5, 30, 52), se: v(0, 4, -10) };
                 case 1:
-                    return { pos: v(-3, 7 + t * 0.15, 4 - t * 0.3), se: v(0, 12, -36) };
+                    return {
+                        pos: v(-3, 7 + rolig(t) * 0.15, 4 - rolig(t) * 0.3),
+                        se: v(0, 12, -36),
+                    };
                 case 2:
-                    return { pos: v(4 - t * 0.3, 3.2, 22), se: v(-1, 4, 0) };
+                    return { pos: v(4 - rolig(t) * 0.3, 3.2, 22), se: v(-1, 4, 0) };
                 default:
-                    return { pos: v(18, 34 - t * 0.2, 48), se: v(0, 2, -6) };
+                    return { pos: v(18, 34 - rolig(t) * 0.2, 48), se: v(0, 2, -6) };
             }
         },
         beat,
@@ -328,16 +332,16 @@ function LaRochelle({
         (b, t) => {
             if (modus === 'murby') {
                 return b === 0
-                    ? { pos: v(30 - t * 0.6, 34, 52), se: v(0, 2, -8) }
-                    : { pos: v(-38 + t * 0.3, 16, 14), se: v(-10, 3, -12) };
+                    ? { pos: v(30 - rolig(t) * 0.6, 34, 52), se: v(0, 2, -8) }
+                    : { pos: v(-38 + rolig(t) * 0.3, 16, 14), se: v(-10, 3, -12) };
             }
             switch (b) {
                 case 0:
-                    return { pos: v(-30 + t * 0.4, 24, 44), se: v(0, 5, -2) };
+                    return { pos: v(-30 + rolig(t) * 0.4, 24, 44), se: v(0, 5, -2) };
                 case 1:
-                    return { pos: v(34 - t * 0.4, 30, 40), se: v(0, 2, -10) };
+                    return { pos: v(34 - rolig(t) * 0.4, 30, 40), se: v(0, 2, -10) };
                 default:
-                    return { pos: v(16 - t * 0.2, 16, 14), se: v(2, 3, -10) };
+                    return { pos: v(16 - rolig(t) * 0.2, 16, 14), se: v(2, 3, -10) };
             }
         },
         beat,

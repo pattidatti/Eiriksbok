@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Inflasjon i 3D. Fire moduser:
@@ -56,14 +57,14 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'kasse') {
         switch (beat) {
             case 0:
-                return { pos: v(-3 + t * 0.12, 4.2, 7.5), se: v(-0.6, 1.8, 0) };
+                return { pos: v(-3 + rolig(t) * 0.12, 4.2, 7.5), se: v(-0.6, 1.8, 0) };
             case 1:
                 return { pos: v(3.2, 3.6, 6.4), se: v(1.2, 2.2, 0) };
             case 2:
                 return { pos: v(0.5, 6.5, 8.6), se: v(0, 1.6, 0.4) };
             default:
                 return {
-                    pos: v(Math.sin(t * 0.15) * 7, 5, Math.cos(t * 0.15) * 9),
+                    pos: v(Math.sin(rolig(t) * 0.15) * 7, 5, Math.cos(rolig(t) * 0.15) * 9),
                     se: v(0, 1.8, 0),
                 };
         }
@@ -71,7 +72,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'million') {
         switch (beat) {
             case 0:
-                return { pos: v(16 - t * 0.3, 9, 20), se: v(0, 1.5, 0) };
+                return { pos: v(16 - rolig(t) * 0.3, 9, 20), se: v(0, 1.5, 0) };
             case 1:
                 return { pos: v(0, 8.5, 19), se: v(0, 1.5, 2) };
             case 2:
@@ -93,7 +94,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 3:
                 return { pos: v(5, 5, 8), se: v(1.5, 1.8, 0) };
             default:
-                return { pos: v(Math.sin(t * 0.12) * 4, 6.5, 10), se: v(0.8, 1.6, 0) };
+                return { pos: v(Math.sin(rolig(t) * 0.12) * 4, 6.5, 10), se: v(0.8, 1.6, 0) };
         }
     }
     switch (beat) {
@@ -104,7 +105,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         case 2:
             return { pos: v(3, 7, 15), se: v(1, 3, 0) };
         default:
-            return { pos: v(Math.sin(t * 0.15) * 6, 6.5, 14), se: v(0, 3, 0) };
+            return { pos: v(Math.sin(rolig(t) * 0.15) * 6, 6.5, 14), se: v(0, 3, 0) };
     }
 }
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { HtBrikke } from './HtBrikke';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bøker og reglene rundt dem, i 3D.
@@ -76,13 +77,13 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'kveld') {
         switch (beat) {
             case 0:
-                return { pos: v(-4 + t * 0.15, 3.2, 6.5), se: v(0, 0.8, 0) };
+                return { pos: v(-4 + rolig(t) * 0.15, 3.2, 6.5), se: v(0, 0.8, 0) };
             case 1:
                 return { pos: v(0.9, 2.5, 4.8), se: v(-0.7, 1.4, 0.6) };
             case 2:
                 return { pos: v(3.4, 4.4, 8.6), se: v(5.6, 0.9, -0.6) };
             case 3:
-                return { pos: v(-12.6 + t * 0.1, 2.9, 3.4), se: v(-10.8, 0.9, 0.1) };
+                return { pos: v(-12.6 + rolig(t) * 0.1, 2.9, 3.4), se: v(-10.8, 0.9, 0.1) };
             default:
                 return { pos: v(-1.5, 10, 15), se: v(-1.5, 0.4, -1) };
         }
@@ -103,7 +104,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     }
     switch (beat) {
         case 0:
-            return { pos: v(1.5 + t * 0.1, 6.5, 8.5), se: v(1.8, 0.8, -4.5) };
+            return { pos: v(1.5 + rolig(t) * 0.1, 6.5, 8.5), se: v(1.8, 0.8, -4.5) };
         case 1:
             return { pos: v(1.5, 7, 8), se: v(1.8, 0.6, -4.5) };
         case 2:

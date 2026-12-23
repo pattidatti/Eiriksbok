@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bygda i 3D: en liten rød skole, butikken, husene langs dalen og veien ut mot byen i det
@@ -65,11 +66,11 @@ function kameraFor(modus: Modus, beat: number, t: number, bx: number | null) {
     if (modus === 'skolen') {
         switch (beat) {
             case 0:
-                return { pos: v(-60 + t * 0.8, 30, 80), se: v(0, 2, 0) };
+                return { pos: v(-60 + rolig(t) * 0.8, 30, 80), se: v(0, 2, 0) };
             case 1:
                 return { pos: v(-4, 10, 26), se: v(-2, 1.5, 3) };
             case 2:
-                return { pos: v(10 - t * 0.2, 5, 24), se: v(0, 3.5, -2) };
+                return { pos: v(10 - rolig(t) * 0.2, 5, 24), se: v(0, 3.5, -2) };
             default:
                 return { pos: v(-20, 8, 30), se: v(0, 2.5, 0) };
         }
@@ -95,7 +96,7 @@ function kameraFor(modus: Modus, beat: number, t: number, bx: number | null) {
             case 2:
                 return { pos: v(-30, 10, 30), se: v(-10, 2, -1) };
             default:
-                return { pos: v(-90 - t * 0.5, 60, 110), se: v(0, 0, 0) };
+                return { pos: v(-90 - rolig(t) * 0.5, 60, 110), se: v(0, 0, 0) };
         }
     }
     switch (beat) {

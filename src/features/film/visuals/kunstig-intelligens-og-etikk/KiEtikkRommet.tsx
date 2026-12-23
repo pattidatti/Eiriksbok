@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rommene i 3D. «turing»: du skriver med noen bak en vegg, et menneske eller en maskin.
@@ -23,7 +24,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'turing') {
         switch (beat) {
             case 0:
-                return { pos: v(8 - t * 0.15, 6.5, 9.5), se: v(0, 0.9, -0.8) };
+                return { pos: v(8 - rolig(t) * 0.15, 6.5, 9.5), se: v(0, 0.9, -0.8) };
             case 1:
                 return { pos: v(2.2, 3.2, 8.2), se: v(0, 1.4, 3.4) };
             case 2:
@@ -34,7 +35,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     }
     switch (beat) {
         case 0:
-            return { pos: v(10 - t * 0.15, 5.5, 13), se: v(0, 1.2, 0) };
+            return { pos: v(10 - rolig(t) * 0.15, 5.5, 13), se: v(0, 1.2, 0) };
         case 1:
             return { pos: v(-4, 10, 8), se: v(-1, 0.4, 0) };
         case 2:
@@ -42,7 +43,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(0, 8, 13), se: v(0, 0.8, 0) };
         default: {
-            const a = 0.4 + t * 0.05;
+            const a = 0.4 + rolig(t) * 0.05;
             return { pos: v(Math.sin(a) * 16, 9, Math.cos(a) * 16), se: v(0, 1, 0) };
         }
     }

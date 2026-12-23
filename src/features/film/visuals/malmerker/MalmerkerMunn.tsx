@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Munnen sett fra siden, som et snitt i 3D. «tjukkl»: tunga bøyer seg bakover og
@@ -287,7 +288,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'tjukkl') {
         switch (beat) {
             case 0:
-                return { pos: v(3.5 - t * 0.08, 1.6, 10.5), se: v(0, -0.1, 0) };
+                return { pos: v(3.5 - rolig(t) * 0.08, 1.6, 10.5), se: v(0, -0.1, 0) };
             case 1:
                 return { pos: v(5.5, 1.2, 10), se: v(-1.3, -0.1, 0) };
             case 2:

@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { damp, FARGE, useBeatTid, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fire steder i 3D der maten møter troen.
@@ -27,19 +28,19 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'grill') {
         switch (beat) {
             case 0:
-                return { pos: v(11 - t * 0.25, 7, 14), se: v(0, 1, 0) };
+                return { pos: v(11 - rolig(t) * 0.25, 7, 14), se: v(0, 1, 0) };
             case 1:
                 return { pos: v(-6, 4.5, 9), se: v(0.5, 1.2, 1.5) };
             case 2:
                 return { pos: v(5, 2.5, 6.2), se: v(2.3, 1.5, 2.4) };
             default:
-                return { pos: v(7.5 - t * 0.15, 3.6, 10), se: v(1.6, 1.4, 2) };
+                return { pos: v(7.5 - rolig(t) * 0.15, 3.6, 10), se: v(1.6, 1.4, 2) };
         }
     }
     if (modus === 'ku') {
         switch (beat) {
             case 0:
-                return { pos: v(9 - t * 0.2, 4, 10), se: v(0, 1.2, 0) };
+                return { pos: v(9 - rolig(t) * 0.2, 4, 10), se: v(0, 1.2, 0) };
             case 1:
                 return { pos: v(-2, 2.6, 7.5), se: v(0.6, 1, 0.5) };
             case 2:
@@ -47,7 +48,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
             case 3:
                 return { pos: v(-7, 4, 8), se: v(-2.6, 1, 1.5) };
             default:
-                return { pos: v(0, 7, 15 - t * 0.2), se: v(-1, 1, 0) };
+                return { pos: v(0, 7, 15 - rolig(t) * 0.2), se: v(-1, 1, 0) };
         }
     }
     if (modus === 'kantine') {
@@ -64,7 +65,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     }
     switch (beat) {
         case 0:
-            return { pos: v(0, 8, 11 - t * 0.2), se: v(0, 0.8, 0) };
+            return { pos: v(0, 8, 11 - rolig(t) * 0.2), se: v(0, 0.8, 0) };
         case 1:
             return { pos: v(-5.5, 4, 5.5), se: v(-1.6, 1.3, -1) };
         case 2:
@@ -72,7 +73,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
         case 3:
             return { pos: v(0, 6.5, 6.5), se: v(0, 0.8, 0) };
         default:
-            return { pos: v(0, 7, 9.5 - t * 0.15), se: v(0, 0.9, 0) };
+            return { pos: v(0, 7, 9.5 - rolig(t) * 0.15), se: v(0, 0.9, 0) };
     }
 }
 

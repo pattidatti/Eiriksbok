@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { VisualProps } from '../../types';
 import { Himmel, Skyer } from '../../stil/Natur';
-import { useBeatKamera } from '../../stil/kamera';
+import { useBeatKamera, rolig } from '../../stil/kamera';
 import { Overskrift } from '../../stil/Plakat';
 import { boks, sylinder, useSamlet, type Del } from '../../stil/former';
 import {
@@ -70,7 +70,7 @@ const HOVDING: Figurmal = {
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-3 + t * 0.15, 7.5, 27), se: v(-1, 4.6, 0) };
+            return { pos: v(-3 + rolig(t) * 0.15, 7.5, 27), se: v(-1, 4.6, 0) };
         case 1:
             return { pos: v(-0.4, 2.7, 11), se: v(0.7, 1.5, 1.5) };
         case 2:

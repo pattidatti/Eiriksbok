@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { FARGE, damp, frø, useKamera, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Firenze i 3D, bygd av enkle former.
@@ -29,9 +30,9 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'domkirke') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 9, 17 - t * 0.2), se: v(0, 1, -8) };
+                return { pos: v(0, 9, 17 - rolig(t) * 0.2), se: v(0, 1, -8) };
             case 1:
-                return { pos: v(0, 4.2, -2 - t * 0.08), se: v(0, 1.1, -12) };
+                return { pos: v(0, 4.2, -2 - rolig(t) * 0.08), se: v(0, 1.1, -12) };
             case 2:
                 return { pos: v(3.5, 3.6, -4.5), se: v(1, 0.8, -11.5) };
             case 3:
@@ -43,7 +44,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'byen') {
         switch (beat) {
             case 0:
-                return { pos: v(4 - t * 0.2, 36, 34), se: v(0, 0, -3) };
+                return { pos: v(4 - rolig(t) * 0.2, 36, 34), se: v(0, 0, -3) };
             case 1:
                 return { pos: v(15, 11, 11), se: v(4, 3, -1) };
             case 2:
@@ -67,7 +68,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     switch (beat) {
         case 0:
         case 1:
-            return { pos: v(2, 50, 42 - t * 0.2), se: v(0, 0, -3) };
+            return { pos: v(2, 50, 42 - rolig(t) * 0.2), se: v(0, 0, -3) };
         case 2:
             return { pos: v(15, 12, 17), se: v(4, 1.5, 3.5) };
         default:

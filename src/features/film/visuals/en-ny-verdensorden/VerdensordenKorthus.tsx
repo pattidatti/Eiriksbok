@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useBeatTid, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Finanskrisen som et korthus av boliglån.
@@ -75,9 +76,9 @@ function kamera(modus: Modus) {
         if (modus === 'krise') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-2 + t * 0.2, 6, 17), se: v(0, 2, 3) };
+                    return { pos: v(-2 + rolig(t) * 0.2, 6, 17), se: v(0, 2, 3) };
                 case 1:
-                    return { pos: v(9 - t * 0.4, 8, 15), se: v(0, 3.5, 0) };
+                    return { pos: v(9 - rolig(t) * 0.4, 8, 15), se: v(0, 3.5, 0) };
                 case 2:
                     return { pos: v(4, 5.5, 11), se: v(0, 4, TARN_Z) };
                 case 3:
@@ -94,7 +95,7 @@ function kamera(modus: Modus) {
             case 2:
                 return { pos: v(-7, 6, 14), se: v(0, 3, 1) };
             default:
-                return { pos: v(0, 11, 24 + t * 0.3), se: v(0, 3, 0) };
+                return { pos: v(0, 11, 24 + rolig(t) * 0.3), se: v(0, 3, 0) };
         }
     };
 }

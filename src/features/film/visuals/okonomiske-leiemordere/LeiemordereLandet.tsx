@@ -6,6 +6,7 @@ import { Briefcase, Calculator, Shirt } from 'lucide-react';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Petrolia, et lite oppdiktet land med olje, sett som en øy i havet.
@@ -67,23 +68,23 @@ function røde(m: Modus, b: number) {
 function kamera(m: Modus) {
     return (b: number, t: number) => {
         if (m === 'ankomst') {
-            if (b === 0) return { pos: v(-14 + t * 0.5, 42, 62), se: v(0, 0, 0) };
+            if (b === 0) return { pos: v(-14 + rolig(t) * 0.5, 42, 62), se: v(0, 0, 0) };
             if (b === 1) return { pos: v(48, 11, 26), se: v(20, 0, 0) };
             return { pos: v(36, 5.5, 4), se: v(27, 1.8, -1.5) };
         }
         if (m === 'lan') {
             if (b === 0) return { pos: v(20, 12, 20), se: v(3, 1, -1) };
-            if (b === 1) return { pos: v(26 + t * 0.3, 18, 30), se: v(18, 0, 2) };
+            if (b === 1) return { pos: v(26 + rolig(t) * 0.3, 18, 30), se: v(18, 0, 2) };
             if (b === 2) return { pos: v(-20, 14, 40), se: v(6, 2, 8) };
             return { pos: v(-24, 10, -2), se: v(-5, 4.5, 3) };
         }
         if (m === 'gjeld') {
             if (b === 0) return { pos: v(-26, 12, -4), se: v(-5, 6, 3) };
             if (b === 1) return { pos: v(24, 20, 34), se: v(2, 3, 0) };
-            if (b === 2) return { pos: v(4 + t * 0.3, 32, 46), se: v(8, 0, -6) };
+            if (b === 2) return { pos: v(4 + rolig(t) * 0.3, 32, 46), se: v(8, 0, -6) };
             return { pos: v(-46, 17, 12), se: v(-20, 3, -5) };
         }
-        if (b === 0) return { pos: v(-12 + t * 0.4, 42, 62), se: v(0, 0, 0) };
+        if (b === 0) return { pos: v(-12 + rolig(t) * 0.4, 42, 62), se: v(0, 0, 0) };
         if (b === 1) return { pos: v(-34, 13, 28), se: v(-17, 3, 6) };
         if (b === 2) return { pos: v(-14, 20, 40), se: v(-8, 2, 9) };
         return { pos: v(30, 11, 20), se: v(11, 1, 1) };

@@ -8,6 +8,7 @@ import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { Overskrift, Skilt } from './felles';
 import { damp, frø, tekstFor, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rana Plaza i 3D, i to moduser. Ingen mennesker vises.
@@ -32,7 +33,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'sprekker') {
         switch (beat) {
             case 0:
-                return { pos: v(24 - t * 0.3, 9, 30), se: v(0, 5, 0) };
+                return { pos: v(24 - rolig(t) * 0.3, 9, 30), se: v(0, 5, 0) };
             case 1:
                 return { pos: v(12, 7, 22), se: v(0, 6, 0) };
             case 2:
@@ -49,9 +50,9 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(-20, 8, 26), se: v(0, 1.5, 0) };
         case 4:
-            return { pos: v(0, 6, 30 + t * 0.2), se: v(0, 1.5, 0) };
+            return { pos: v(0, 6, 30 + rolig(t) * 0.2), se: v(0, 1.5, 0) };
         default:
-            return { pos: v(24 - t * 0.2, 10, 30), se: v(0, 2, 0) };
+            return { pos: v(24 - rolig(t) * 0.2, 10, 30), se: v(0, 2, 0) };
     }
 }
 

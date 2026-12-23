@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * En gate en fredag kveld. Tre venner på fortauet, en politibil med blålys og to politifolk.
@@ -61,7 +62,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
     if (modus === 'stopp') {
         switch (beat) {
             case 0:
-                return { pos: v(4 - t * 0.15, 4.2, 18), se: v(-3.5, 1, 4) };
+                return { pos: v(4 - rolig(t) * 0.15, 4.2, 18), se: v(-3.5, 1, 4) };
             case 1:
                 return { pos: v(-0.5, 2.8, 13), se: v(-2, 1.1, 3) };
             case 2:
@@ -76,7 +77,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
         switch (beat) {
             case 0:
             case 1:
-                return { pos: v(0.5 + t * 0.08, 3.6, 15.5), se: v(4.6, 1.3, 4.5) };
+                return { pos: v(0.5 + rolig(t) * 0.08, 3.6, 15.5), se: v(4.6, 1.3, 4.5) };
             case 2:
                 return { pos: v(-2, 2.4, 11), se: v(4.2, 1.6, 5.5) };
             case 3:

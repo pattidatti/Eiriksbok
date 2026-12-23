@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Containerskipet og verdenshandelen. Beat 0: skipet kommer mot en tollbom (WTO, 1995).
@@ -35,13 +36,13 @@ function antallContainere(beat: number, t: number) {
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-24 + t * 0.4, 7, 18), se: v(-10, 1.5, 0) };
+            return { pos: v(-24 + rolig(t) * 0.4, 7, 18), se: v(-10, 1.5, 0) };
         case 1:
             return { pos: v(-4, 8, 22), se: v(0, 2, 0) };
         case 2:
             return { pos: v(8, 13, 26), se: v(16, 2, -9) };
         case 3:
-            return { pos: v(28 - t * 0.3, 10, 18), se: v(16, 2, -8) };
+            return { pos: v(28 - rolig(t) * 0.3, 10, 18), se: v(16, 2, -8) };
         default:
             return { pos: v(2, 15, 30), se: v(15, 2, -4) };
     }

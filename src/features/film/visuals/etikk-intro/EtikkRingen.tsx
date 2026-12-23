@@ -5,6 +5,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, v, type Merke } from './felles';
 import { Merkelapper } from './Merkelapper';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Gyges-ringen i 3D, slik Glaukon forteller den i Platons Staten. «funn»: gjeteren med sauene,
@@ -24,7 +25,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'funn') {
         switch (beat) {
             case 0: {
-                const a = 0.3 + t * 0.03;
+                const a = 0.3 + rolig(t) * 0.03;
                 return { pos: v(-14 + Math.sin(a) * 16, 7, Math.cos(a) * 16), se: v(-12, 1, 0) };
             }
             case 1:

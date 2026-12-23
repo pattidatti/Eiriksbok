@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Sametinget i 3D.
@@ -148,7 +149,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'bygget') {
         switch (beat) {
             case 0:
-                return { pos: v(4 - t * 0.25, 6, 40), se: v(1, 4, 0) };
+                return { pos: v(4 - rolig(t) * 0.25, 6, 40), se: v(1, 4, 0) };
             case 1:
                 return { pos: v(22, 6, 26), se: v(4, 3.5, 2) };
             default:
@@ -178,7 +179,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: b(9, 12, 19), se: b(1.5, 2, 0) };
             default:
-                return { pos: b(0, 9, 15 - t * 0.15), se: b(0, 2.5, 0) };
+                return { pos: b(0, 9, 15 - rolig(t) * 0.15), se: b(0, 2.5, 0) };
         }
     }
     switch (beat) {

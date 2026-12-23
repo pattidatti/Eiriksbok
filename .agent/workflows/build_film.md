@@ -431,8 +431,9 @@ røyk og måker.
   `kameraFor(beat, t) -> { pos, se }`. Hver bevegelse skal ha en hensikt: vise noe nytt, gå rolig
   nærmere det stemmen snakker om, eller følge noe som flytter seg. Skjer det noe dramatisk, kan
   det flytte seg raskt. Ellers står det stille, og flere replikker kan dele samme utsnitt. Aldri
-  svai (`Math.sin` på kameraet), kretsing eller drift som aldri stopper (`t * 0.3` uten
-  `Math.min`). Ta `useBeatKamera` fra `stil/kamera.ts`, ikke skriv en egen.
+  svai fram og tilbake, og aldri drift eller kretsing som ikke stopper: skriv `rolig(t) * 0.3`, ikke
+  `t * 0.3`. Unntaket er når kameraet følger noe som flytter seg; bruk da samme klokke som det.
+  Ta `useBeatKamera` og `rolig` fra `stil/kamera.ts`, ikke skriv en egen.
 - **Overganger skal tåle hopp.** Eleven kan hoppe rett til beat 3 uten å ha sett beat 0-2. Bruk
   dempet glidning mot et mål for hver beat, ikke hendelser som må ha skjedd før.
 - **Bakgrunn og lys** kommer fra `<Himmel />`. Endre aldri `scene` fra `useThree()` direkte.

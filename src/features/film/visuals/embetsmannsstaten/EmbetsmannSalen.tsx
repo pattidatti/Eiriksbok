@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { BONDE, EMBETSMANN } from './farger';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stortingssalen i Christiania, bygd av enkle former. Fire rader med benker i en halvsirkel,
@@ -85,16 +86,16 @@ function regjeringMal(modus: Modus, beat: number): RegMal {
 }
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const oversikt = { pos: v(-t * 0.25, 13 + t * 0.05, 23 - t * 0.2), se: v(0, 1, -5) };
+    const oversikt = { pos: v(-rolig(t) * 0.25, 13 + rolig(t) * 0.05, 23 - rolig(t) * 0.2), se: v(0, 1, -5) };
     if (modus === 'valg') {
         switch (beat) {
             case 0:
-                return { pos: v(8 - t * 0.4, 9, 20 - t * 0.2), se: v(0, 1.5, -6) };
+                return { pos: v(8 - rolig(t) * 0.4, 9, 20 - rolig(t) * 0.2), se: v(0, 1.5, -6) };
             case 1:
             case 2:
                 return oversikt;
             default:
-                return { pos: v(-13 + t * 0.15, 7, 9), se: v(-5, 1.2, -7) };
+                return { pos: v(-13 + rolig(t) * 0.15, 7, 9), se: v(-5, 1.2, -7) };
         }
     }
     if (modus === 'regjering') {
@@ -102,7 +103,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 0:
                 return oversikt;
             case 1:
-                return { pos: v(2.5 + t * 0.05, 4.2, 14), se: v(9, 1.6, 4) };
+                return { pos: v(2.5 + rolig(t) * 0.05, 4.2, 14), se: v(9, 1.6, 4) };
             case 2:
                 return { pos: v(3, 5.5, 15), se: v(9, 3, 4) };
             default:

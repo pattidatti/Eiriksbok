@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vikingtiden i 3D, fire steder:
@@ -32,13 +33,13 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
     if (modus === 'lindisfarne') {
         switch (beat) {
             case 0:
-                return { pos: v(-16 + t * 0.3, 7, 17), se: v(-3, 2, 0) };
+                return { pos: v(-16 + rolig(t) * 0.3, 7, 17), se: v(-3, 2, 0) };
             case 1:
                 return { pos: v(-8, 10, 22), se: v(38, 1, 0) };
             case 2:
                 return { pos: v(36, 7, 20), se: v(12, 1, 0) };
             default:
-                return { pos: v(-36, 34 + t * 0.3, 46), se: v(8, 0, 0) };
+                return { pos: v(-36, 34 + rolig(t) * 0.3, 46), se: v(8, 0, 0) };
         }
     }
     if (modus === 'dannevirke') {
@@ -74,7 +75,7 @@ function kameraFor(modus: Modus, beat: number, t: number): KameraMal {
         case 3:
             return { pos: v(SAMSO_X, 46, 30), se: v(SAMSO_X, 0, 0) };
         default:
-            return { pos: v(SAMSO_X - 20, 58 + t * 0.3, 52), se: v(SAMSO_X, 0, 0) };
+            return { pos: v(SAMSO_X - 20, 58 + rolig(t) * 0.3, 52), se: v(SAMSO_X, 0, 0) };
     }
 }
 

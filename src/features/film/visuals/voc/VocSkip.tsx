@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Et VOC-skip i 3D, bygd av enkle former. Fire modus:
@@ -30,7 +31,7 @@ function kameraFor(modus: Modus, beat: number, t: number, skipX: number): Kamera
     if (modus === 'hjem') {
         switch (beat) {
             case 0:
-                return { pos: v(skipX - 30 + t * 0.3, 9, 32), se: v(skipX + 4, 4, 0) };
+                return { pos: v(skipX - 30 + rolig(t) * 0.3, 9, 32), se: v(skipX + 4, 4, 0) };
             case 1:
                 return { pos: v(skipX + 20, 5, 15), se: v(skipX, 4, 0) };
             case 2:
@@ -42,7 +43,7 @@ function kameraFor(modus: Modus, beat: number, t: number, skipX: number): Kamera
     if (modus === 'oy') {
         switch (beat) {
             case 0:
-                return { pos: v(-10 + t * 0.4, 22, 62), se: v(0, 2, 0) };
+                return { pos: v(-10 + rolig(t) * 0.4, 22, 62), se: v(0, 2, 0) };
             case 1:
                 return { pos: v(-2, 9, 22), se: v(-4, 4, 6) };
             default:
@@ -59,7 +60,7 @@ function kameraFor(modus: Modus, beat: number, t: number, skipX: number): Kamera
         case 1:
             return { pos: v(-14, 6, 20), se: v(10, 3, -8) };
         default:
-            return { pos: v(-28 + t * 0.3, 10, 30), se: v(2, 3, 0) };
+            return { pos: v(-28 + rolig(t) * 0.3, 10, 30), se: v(2, 3, 0) };
     }
 }
 

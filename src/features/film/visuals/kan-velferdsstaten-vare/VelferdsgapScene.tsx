@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import { Flate } from '../shared';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Velferdsgapet i 3D. Fire moduser som ser helt ulike ut:
@@ -785,7 +786,7 @@ function Soyler({ s, playing }: { s: SoyleTilstand; playing: boolean }) {
 
 function kamera(modus: Modus) {
     return (beat: number, t: number) => {
-        const sakte = Math.sin(t * 0.15) * 0.6;
+        const sakte = Math.sin(rolig(t) * 0.15) * 0.6;
         if (modus === 'velferd') {
             if (beat === 0) return { pos: v(sakte, 14, 19), se: v(0, 1, -2) };
             return { pos: v(sakte, 12, 18), se: v(0, 2, -2.5) };

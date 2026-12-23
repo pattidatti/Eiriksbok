@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, halvmaneForm, trekantForm, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Bussen i 3D. «bussen»: åpningen, skaut, kors i kjede og turban. «klaer»: kameraet går fra
@@ -73,15 +74,15 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'bussen') {
         switch (beat) {
             case 0:
-                return { pos: v(2.8 - t * 0.02, 1.6, -0.25), se: v(1.5, 1.3, -1.2) };
+                return { pos: v(2.8 - rolig(t) * 0.02, 1.6, -0.25), se: v(1.5, 1.3, -1.2) };
             case 1:
                 return { pos: v(2.6, 1.35, 0.25), se: v(1.5, 1.05, -0.75) };
             case 2:
                 return { pos: v(5.9, 1.9, 1.15), se: v(4.6, 1.7, 0.05) };
             case 3:
-                return { pos: v(-2.8 + t * 0.05, 4.3, 4.9), se: v(2.6, 1.0, -0.5) };
+                return { pos: v(-2.8 + rolig(t) * 0.05, 4.3, 4.9), se: v(2.6, 1.0, -0.5) };
             default:
-                return { pos: v(-7 - t * 0.1, 6.2, 7.5), se: v(0.5, 0.6, -0.2) };
+                return { pos: v(-7 - rolig(t) * 0.1, 6.2, 7.5), se: v(0.5, 0.6, -0.2) };
         }
     }
     if (modus === 'klaer') {

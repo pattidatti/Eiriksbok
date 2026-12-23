@@ -7,6 +7,7 @@ import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { Brikke } from './felles';
 import { fro, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * FN-salen i 3D. Generalforsamlingen stemmer 2. mars 2022: 141 for, 5 mot, 35 avsto.
@@ -58,7 +59,7 @@ function stemmer(): ('for' | 'mot' | 'avsto')[] {
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(0, 7 + t * 0.1, 19), se: v(0, 1, -2) };
+            return { pos: v(0, 7 + rolig(t) * 0.1, 19), se: v(0, 1, -2) };
         case 1:
             return { pos: v(-9, 5, 14), se: v(0, 1, -1) };
         case 2:

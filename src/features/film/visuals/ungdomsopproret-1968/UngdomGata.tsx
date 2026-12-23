@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, lerretTekstur, tegnSkilt, useKamera, v, type Kameramål } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Gata i 1968, i tre modus. Ingen vold vises, bare folk som står, går og holder skilt.
@@ -20,19 +21,19 @@ const KAMERA: Record<Modus, Kameramål> = {
     paris: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(-6 + t * 0.4, 9, 46), se: v(0, 6, 0) };
+                return { pos: v(-6 + rolig(t) * 0.4, 9, 46), se: v(0, 6, 0) };
             case 1:
                 return { pos: v(-26, 5, 30), se: v(-22, 4, 14) };
             case 2:
                 return { pos: v(26, 26, 70), se: v(16, 4, -10) };
             default:
-                return { pos: v(44, 20, 34 + t * 0.3), se: v(34, 5, -24) };
+                return { pos: v(44, 20, 34 + rolig(t) * 0.3), se: v(34, 5, -24) };
         }
     },
     hippie: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(0, 7, 44 + t * 0.2), se: v(0, 4, 0) };
+                return { pos: v(0, 7, 44 + rolig(t) * 0.2), se: v(0, 4, 0) };
             case 1:
                 return { pos: v(10, 4, 26), se: v(2, 2, 10) };
             case 2:
@@ -46,7 +47,7 @@ const KAMERA: Record<Modus, Kameramål> = {
     blindern: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(-30 + t * 0.4, 22, 62), se: v(0, 4, 0) };
+                return { pos: v(-30 + rolig(t) * 0.4, 22, 62), se: v(0, 4, 0) };
             case 1:
                 return { pos: v(-14, 10, 46), se: v(-4, 3, 12) };
             case 2:

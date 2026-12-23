@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vinteren 1944-1945: de som gjemte seg. En dal i mørketida med en hule i fjellet,
@@ -16,15 +17,15 @@ import { damp, frø, useKamera, v } from './felles3d';
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(26 - t * 0.4, 12, 34), se: v(0, 3, -4) };
+            return { pos: v(26 - rolig(t) * 0.4, 12, 34), se: v(0, 3, -4) };
         case 1:
-            return { pos: v(-2 + t * 0.35, 4.5, 15), se: v(0, 2.2, 0) };
+            return { pos: v(-2 + rolig(t) * 0.35, 4.5, 15), se: v(0, 2.2, 0) };
         case 2:
-            return { pos: v(10, 7 + t * 0.1, 26), se: v(-2, 6, -8) };
+            return { pos: v(10, 7 + rolig(t) * 0.1, 26), se: v(-2, 6, -8) };
         case 3:
             return { pos: v(1.8, 2.2, 7.2), se: v(0, 1.4, 1.4) };
         default:
-            return { pos: v(-6, 9 + t * 0.2, 30), se: v(4, 5, 50) };
+            return { pos: v(-6, 9 + rolig(t) * 0.2, 30), se: v(4, 5, 50) };
     }
 }
 

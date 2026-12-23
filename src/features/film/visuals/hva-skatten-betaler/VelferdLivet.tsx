@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Livsveien i 3D: en vei gjennom livet med sykehus, barnehage, skole, arbeidsplass og
@@ -419,13 +420,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'livet') {
         switch (beat) {
             case 0:
-                return { pos: v(-6 + t * 0.15, 13, 24), se: v(-1, 1.5, -2) };
+                return { pos: v(-6 + rolig(t) * 0.15, 13, 24), se: v(-1, 1.5, -2) };
             case 1:
                 return { pos: v(-11, 6, 11), se: v(-15, 2.4, -3) };
             case 2:
                 return { pos: v(9.5, 9, 21), se: v(9.5, 2.6, -3) };
             default:
-                return { pos: v(-1 + Math.sin(t * 0.1) * 6, 15, 26), se: v(-1, 1.5, -2) };
+                return { pos: v(-1 + Math.sin(rolig(t) * 0.1) * 6, 15, 26), se: v(-1, 1.5, -2) };
         }
     }
     if (modus === 'former') {

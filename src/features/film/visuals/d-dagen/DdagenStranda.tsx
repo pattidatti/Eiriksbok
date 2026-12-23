@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, sandY, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kysten i Normandie i 3D, bygd av enkle former: Atlanterhavsvollen med bunkere og kors
@@ -34,7 +35,7 @@ const MINER: [number, number][] = Array.from({ length: 26 }, (_, i) => [
 const BUNKER_X = [-24, -12, 0, 12, 24];
 
 function kameraFor(modus: Modus, beat: number, t: number) {
-    const s = t * 0.25;
+    const s = rolig(t) * 0.25;
     if (modus === 'vollen') {
         switch (beat) {
             case 0:

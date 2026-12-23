@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, fro, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stalingrad sett fra Volga i 3D. Elva går fra venstre til høyre, byen ligger på vestbredden
@@ -69,7 +70,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'kryssing') {
         switch (beat) {
             case 0:
-                return { pos: v(9 - t * 0.2, 3.2, 17), se: v(0, 1, 2) };
+                return { pos: v(9 - rolig(t) * 0.2, 3.2, 17), se: v(0, 1, 2) };
             case 1:
                 return { pos: v(13, 7, 24), se: v(0, 2.5, -16) };
             case 2:
@@ -81,7 +82,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'ruiner') {
         switch (beat) {
             case 0:
-                return { pos: v(-4 + t * 0.2, 26, 30), se: v(0, 2, -22) };
+                return { pos: v(-4 + rolig(t) * 0.2, 26, 30), se: v(0, 2, -22) };
             case 1:
                 return { pos: v(0, 46, 12), se: v(0, 0, -22) };
             default:

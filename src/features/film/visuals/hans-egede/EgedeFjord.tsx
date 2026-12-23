@@ -6,6 +6,7 @@ import { Bed, BookOpen, Church, Crown, Mail, Ship } from 'lucide-react';
 import { Oversiktskart } from '../../kart/Oversiktskart';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vestkysten av Grønland i 3D: skipet ved Håbets Havn, tre skip fra Bergen, ruinene etter
@@ -34,15 +35,15 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'ankomst') {
         switch (beat) {
             case 0:
-                return { pos: v(34 - t * 0.5, 9, 34), se: v(0, 3, -6) };
+                return { pos: v(34 - rolig(t) * 0.5, 9, 34), se: v(0, 3, -6) };
             case 1:
                 return { pos: v(9, 4.2, 12), se: v(2, 2.4, 2) };
             case 2:
-                return { pos: v(-4, 6, 16), se: v(-30 - t * 0.6, 8, -60) };
+                return { pos: v(-4, 6, 16), se: v(-30 - rolig(t) * 0.6, 8, -60) };
             case 3:
                 return { pos: v(0, 40, 46), se: v(0, 0, -20) };
             default:
-                return { pos: v(46, 7, -8 + t * 0.2), se: RUINER.clone().add(v(0, 1, 0)) };
+                return { pos: v(46, 7, -8 + rolig(t) * 0.2), se: RUINER.clone().add(v(0, 1, 0)) };
         }
     }
     if (modus === 'ruiner') {
@@ -54,7 +55,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 2:
                 return { pos: RUINER.clone().add(v(-12, 6, 14)), se: RUINER.clone().add(v(0, 0.5, 0)) };
             default:
-                return { pos: RUINER.clone().add(v(-24 - t * 0.6, 20, 28)), se: RUINER.clone().add(v(-10, 0, -10)) };
+                return { pos: RUINER.clone().add(v(-24 - rolig(t) * 0.6, 20, 28)), se: RUINER.clone().add(v(-10, 0, -10)) };
         }
     }
     if (modus === 'godthab') {
@@ -66,7 +67,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
             case 2:
                 return { pos: GODTHAB.clone().add(v(26, 22, 34)), se: GODTHAB.clone() };
             default:
-                return { pos: GODTHAB.clone().add(v(12 - t * 0.4, 6, 16)), se: GODTHAB.clone().add(v(0, 1.5, 0)) };
+                return { pos: GODTHAB.clone().add(v(12 - rolig(t) * 0.4, 6, 16)), se: GODTHAB.clone().add(v(0, 1.5, 0)) };
         }
     }
     switch (beat) {
@@ -77,7 +78,7 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
         case 2:
             return { pos: GODTHAB.clone().add(v(34, 10, 46)), se: GODTHAB.clone().add(v(10, 1, 26)) };
         default:
-            return { pos: v(-20, 10, 70 + t * 0.6), se: v(-44, 3, 30) };
+            return { pos: v(-20, 10, 70 + rolig(t) * 0.6), se: v(-44, 3, 30) };
     }
 }
 

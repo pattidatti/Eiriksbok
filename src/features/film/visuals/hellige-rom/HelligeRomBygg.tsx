@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './Brikke';
 import { frø, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fire hellige rom i 3D, bygd av enkle former.
@@ -31,35 +32,35 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
     if (modus === 'moske') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 2.6, 15 - t * 0.15), se: v(0, 1.2, 0) };
+                return { pos: v(0, 2.6, 15 - rolig(t) * 0.15), se: v(0, 1.2, 0) };
             case 1:
-                return { pos: v(5, 3.2, 7), se: v(-12, 4.2, 1 - t * 0.2) };
+                return { pos: v(5, 3.2, 7), se: v(-12, 4.2, 1 - rolig(t) * 0.2) };
             case 2:
-                return { pos: v(5, 3.6, 5 - t * 0.15), se: v(-12, 5, -1) };
+                return { pos: v(5, 3.6, 5 - rolig(t) * 0.15), se: v(-12, 5, -1) };
             default:
-                return { pos: v(0, 4.6, 12 - t * 0.2), se: v(0, 2.6, -16) };
+                return { pos: v(0, 4.6, 12 - rolig(t) * 0.2), se: v(0, 2.6, -16) };
         }
     }
     if (modus === 'ikonostas') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 3.2, 15 - t * 0.2), se: v(0, 4.4, -6) };
+                return { pos: v(0, 3.2, 15 - rolig(t) * 0.2), se: v(0, 4.4, -6) };
             case 1:
-                return { pos: v(0, 4.6, 5.5 - t * 0.1), se: v(0, 4.6, -6) };
+                return { pos: v(0, 4.6, 5.5 - rolig(t) * 0.1), se: v(0, 4.6, -6) };
             case 2:
                 return { pos: v(20, 15, 8), se: v(0, 1.5, -6) };
             default:
-                return { pos: v(-7 + t * 0.3, 4.2, 3), se: v(2, 4.6, -6) };
+                return { pos: v(-7 + rolig(t) * 0.3, 4.2, 3), se: v(2, 4.6, -6) };
         }
     }
     if (modus === 'tempel') {
         switch (beat) {
             case 0:
-                return { pos: v(84 - t * 0.4, 38, 54), se: v(14, 2, 0) };
+                return { pos: v(84 - rolig(t) * 0.4, 38, 54), se: v(14, 2, 0) };
             case 1:
                 return { pos: v(64, 3.5, 7), se: v(44, 8, 0) };
             case 2:
-                return { pos: v(28 - t * 0.3, 3, 0), se: v(2, 2.4, 0) };
+                return { pos: v(28 - rolig(t) * 0.3, 3, 0), se: v(2, 2.4, 0) };
             case 3:
                 return { pos: v(7, 2.4, 0), se: v(-6, 1.8, 0) };
             default:
@@ -70,7 +71,7 @@ function kamera(modus: Modus, beat: number, t: number): Mal {
         case 0:
             return { pos: v(46, 22, 48), se: v(-10, 4, -8) };
         case 1:
-            return { pos: v(27, 8, 27 - t * 0.3), se: v(0, 7, 0) };
+            return { pos: v(27, 8, 27 - rolig(t) * 0.3), se: v(0, 7, 0) };
         case 2:
             return { pos: v(0, 76, 16), se: v(0, 0, -2) };
         default:

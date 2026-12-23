@@ -7,6 +7,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Brikke } from './felles';
 import { damp, fro, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Kjeden av hendelser fram mot krigen, i 3D. Lenkene er årstall; den som handler nå, gløder.
@@ -52,7 +53,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'grense') {
         switch (beat) {
             case 0:
-                return { pos: v(-16 + t * 0.5, 9, 18), se: v(0, 0, 0) };
+                return { pos: v(-16 + rolig(t) * 0.5, 9, 18), se: v(0, 0, 0) };
             case 1:
                 return { pos: v(6, 4, 9), se: v(0, 0.5, -3) };
             case 2:
@@ -61,17 +62,21 @@ function kameraFor(modus: Modus, beat: number, t: number) {
                 return { pos: v(0, 26, 12), se: v(0, 0, -2) };
         }
     }
-    if (modus === '1991' && beat === 0) return { pos: v(8 + t * 0.2, 6.5, 21), se: v(8, 1.8, 0) };
+    if (modus === '1991' && beat === 0)
+        return { pos: v(8 + rolig(t) * 0.2, 6.5, 21), se: v(8, 1.8, 0) };
     const x = lenkeX(fokus(modus, beat));
     if (modus === '1991') {
-        if (beat <= 2) return { pos: v(x + 3, 4.5, 11 - t * 0.15), se: v(x, 2.6, 0) };
+        if (beat <= 2) return { pos: v(x + 3, 4.5, 11 - rolig(t) * 0.15), se: v(x, 2.6, 0) };
         return { pos: v(x + 4, 3.2, 10), se: v(x + 1.5, 1.2, 2) };
     }
     if (modus === '1994')
-        return { pos: v(x + 3.5, 3.6 + (beat === 2 ? -1 : 0), 9 - t * 0.12), se: v(x, 1.4, 0) };
+        return {
+            pos: v(x + 3.5, 3.6 + (beat === 2 ? -1 : 0), 9 - rolig(t) * 0.12),
+            se: v(x, 1.4, 0),
+        };
     if (beat === 2) return { pos: v(x + 3, 6, 11), se: v(x, 0.5, 3) };
     if (beat === 4) return { pos: v(x, 5, 15), se: v(x, 1, 0) };
-    return { pos: v(x + 3, 3.8, 9.5 - t * 0.12), se: v(x, 1, 0) };
+    return { pos: v(x + 3, 3.8, 9.5 - rolig(t) * 0.12), se: v(x, 1, 0) };
 }
 
 function Lenke({

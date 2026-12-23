@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * FN-salen, bygd av enkle former. Bak: 51 pulter i tre buer, ett land hver, med en lampe
@@ -49,24 +50,24 @@ function kameraFor(modus: Modus) {
         if (modus === 'generalforsamling') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-6 + t * 0.5, 15, 24), se: v(0, 1, -8) };
+                    return { pos: v(-6 + rolig(t) * 0.5, 15, 24), se: v(0, 1, -8) };
                 case 1:
-                    return { pos: v(2.5, 4.2, 13 - t * 0.15), se: v(0, 2, -4) };
+                    return { pos: v(2.5, 4.2, 13 - rolig(t) * 0.15), se: v(0, 2, -4) };
                 case 2:
-                    return { pos: v(-18 + t * 0.4, 11, 10), se: v(0, 1, -9) };
+                    return { pos: v(-18 + rolig(t) * 0.4, 11, 10), se: v(0, 1, -9) };
                 default:
-                    return { pos: v(4, 7, 12 - t * 0.2), se: v(0, 0.8, 0.5) };
+                    return { pos: v(4, 7, 12 - rolig(t) * 0.2), se: v(0, 0.8, 0.5) };
             }
         }
         switch (beat) {
             case 0:
-                return { pos: v(0, 6, 10 - t * 0.15), se: v(0, 1.2, -1.5) };
+                return { pos: v(0, 6, 10 - rolig(t) * 0.15), se: v(0, 1.2, -1.5) };
             case 1:
                 return { pos: v(0, 17, 17), se: v(0, 0, -6) };
             case 2:
-                return { pos: v(14 - t * 0.3, 13, 15), se: v(0, 0.5, -7) };
+                return { pos: v(14 - rolig(t) * 0.3, 13, 15), se: v(0, 0.5, -7) };
             case 3:
-                return { pos: v(-3 + t * 0.3, 4.6, 8), se: v(0, 1.5, -1.5) };
+                return { pos: v(-3 + rolig(t) * 0.3, 4.6, 8), se: v(0, 1.5, -1.5) };
             default:
                 return { pos: v(0, 5.2, 8.5), se: v(0, 3.2, -1.5) };
         }

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Skattepotten i 3D. Tre moduser:
@@ -390,11 +391,11 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'butikk') {
         switch (beat) {
             case 0:
-                return { pos: v(-1.5 + t * 0.08, 5, 10), se: v(-0.4, 1.8, 0) };
+                return { pos: v(-1.5 + rolig(t) * 0.08, 5, 10), se: v(-0.4, 1.8, 0) };
             case 1:
                 return { pos: v(4.5, 4.6, 7.5), se: v(1.8, 1.8, 0) };
             case 2:
-                return { pos: v(7, 11, 12 + t * 0.15), se: v(0, 2, -7) };
+                return { pos: v(7, 11, 12 + rolig(t) * 0.15), se: v(0, 2, -7) };
             default:
                 return { pos: v(-7, 10, 12), se: v(0, 2, -6) };
         }
@@ -408,7 +409,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 2:
                 return { pos: v(0, 17, 23), se: v(0, 1, 2) };
             default:
-                return { pos: v(Math.sin(t * 0.08) * 22, 15, Math.cos(t * 0.08) * 22), se: v(0, 1.5, 0) };
+                return { pos: v(Math.sin(rolig(t) * 0.08) * 22, 15, Math.cos(rolig(t) * 0.08) * 22), se: v(0, 1.5, 0) };
         }
     }
     switch (beat) {

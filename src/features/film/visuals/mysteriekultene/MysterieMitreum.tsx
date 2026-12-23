@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Mitreet: et lite rom under en gate i Roma. Gata ligger øverst, en trapp går ned, og nede
@@ -33,7 +34,7 @@ function kameraFor(modus: Modus) {
         if (modus === 'ned') {
             switch (beat) {
                 case 0:
-                    return { pos: v(0.5, 9 - t * 0.1, 22), se: v(0, -0.5, 4) };
+                    return { pos: v(0.5, 9 - rolig(t) * 0.1, 22), se: v(0, -0.5, 4) };
                 case 1:
                     return { pos: v(0, 2.4, 7.4), se: v(0, -5, 0.6) };
                 case 2:
@@ -55,7 +56,7 @@ function kameraFor(modus: Modus) {
                 case 3:
                     return { pos: v(0, -4.4, -8.2), se: v(0, -3.8, -13) };
                 default:
-                    return { pos: v(0.4, -4.3, -7.4 - t * 0.04), se: v(0, -3.8, -13) };
+                    return { pos: v(0.4, -4.3, -7.4 - rolig(t) * 0.04), se: v(0, -3.8, -13) };
             }
         }
         switch (beat) {
@@ -66,7 +67,7 @@ function kameraFor(modus: Modus) {
             case 2:
                 return { pos: v(0, -4.6, -9.5), se: v(0, -3.6, 2) };
             default:
-                return { pos: v(0.5, 9 - t * 0.1, 22), se: v(0, -0.5, 4) };
+                return { pos: v(0.5, 9 - rolig(t) * 0.1, 22), se: v(0, -0.5, 4) };
         }
     };
 }

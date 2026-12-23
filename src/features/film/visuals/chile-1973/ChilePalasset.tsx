@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, lerretTekstur, tegnChile, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Presidentpalasset i hovedstaden, morgenen 11. september 1973. Ingen mennesker vises.
@@ -23,13 +24,13 @@ const RØYK = 26;
 function kamera(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-8 + t * 0.6, 7, 42 - t * 0.3), se: v(0, 4, 0) };
+            return { pos: v(-8 + rolig(t) * 0.6, 7, 42 - rolig(t) * 0.3), se: v(0, 4, 0) };
         case 1:
             return { pos: v(34, 22, 46), se: v(0, 2, 0) };
         case 2:
             return { pos: v(16, 10, 34), se: v(0, 9, 0) };
         default:
-            return { pos: v(-30, 34, 64 + t * 0.5), se: v(0, 4, 0) };
+            return { pos: v(-30, 34, 64 + rolig(t) * 0.5), se: v(0, 4, 0) };
     }
 }
 

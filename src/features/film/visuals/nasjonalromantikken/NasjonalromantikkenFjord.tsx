@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useBeatTid, useKamera, v } from './felles';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fjorden i 3D: bratte fjell, en foss, en gård på ei fjellhylle og vannet nedenfor.
@@ -33,13 +34,13 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'fjord') {
         switch (beat) {
             case 0:
-                return { pos: v(0, 12 + t * 0.1, 70 - t * 0.4), se: v(0, 12, -60) };
+                return { pos: v(0, 12 + rolig(t) * 0.1, 70 - rolig(t) * 0.4), se: v(0, 12, -60) };
             case 1:
                 return { pos: v(-6, 7, -2), se: v(FOSS_X, 14, FOSS_Z) };
             case 2:
                 return { pos: v(4, 18, 30), se: v(13, 13, 10) };
             default:
-                return { pos: v(-4, 34 + t * 0.2, 46), se: v(0, 32, -90) };
+                return { pos: v(-4, 34 + rolig(t) * 0.2, 46), se: v(0, 32, -90) };
         }
     }
     if (modus === 'bonde') {
@@ -53,7 +54,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(14, 22, 44), se: v(-6, 8, -20) };
             default:
-                return { pos: v(2 - t * 0.05, 12, 18), se: v(GARD.x, GARD.y + 2, GARD.z) };
+                return { pos: v(2 - rolig(t) * 0.05, 12, 18), se: v(GARD.x, GARD.y + 2, GARD.z) };
         }
     }
     if (modus === 'brudeferd') {

@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { useBeatTid, useKamera, v } from './felles3d';
 import { HUD, ORANSJE } from './farger';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Rollefilmens 3D-verden. Fire moduser:
@@ -667,7 +668,7 @@ function andreFor(modus: Modus): Person[] {
 function kameraFor(modus: Modus) {
     return (beat: number, t: number) => {
         if (modus === 'byen') {
-            if (beat === 0) return { pos: v(-2 + t * 0.15, 21, 27), se: v(0, 0, -0.5) };
+            if (beat === 0) return { pos: v(-2 + rolig(t) * 0.15, 21, 27), se: v(0, 0, -0.5) };
             if (beat <= 3) {
                 const x = STEDER[beat - 1];
                 return { pos: v(x + 1.8, 4.6, 8.2), se: v(x, 1, -0.6) };

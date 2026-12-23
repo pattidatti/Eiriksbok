@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { damp, frø, useKamera, v, type KameraMål } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vestfronten i 3D: et flatt, ødelagt landskap med to grøftesystemer rett overfor
@@ -439,19 +440,19 @@ const KAMERA: Record<Modus, KameraMål> = {
     morgen: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(7 - t * 0.25, 2.6, 4.5), se: v(-2, 0.2, -20) };
+                return { pos: v(7 - rolig(t) * 0.25, 2.6, 4.5), se: v(-2, 0.2, -20) };
             case 1:
-                return { pos: v(2.5, 2.1, 1.2 - t * 0.05), se: v(0, 0.3, -10) };
+                return { pos: v(2.5, 2.1, 1.2 - rolig(t) * 0.05), se: v(0, 0.3, -10) };
             case 2:
-                return { pos: v(-2 - t * 0.2, 2.6, -1.2), se: v(-9, 0, -8) };
+                return { pos: v(-2 - rolig(t) * 0.2, 2.6, -1.2), se: v(-9, 0, -8) };
             default:
-                return { pos: v(16, 13 + t * 0.2, 18), se: v(0, 0, -6) };
+                return { pos: v(16, 13 + rolig(t) * 0.2, 18), se: v(0, 0, -6) };
         }
     },
     linjer: (beat, t) => {
         switch (beat) {
             case 0:
-                return { pos: v(0 + t * 0.2, 22, 22), se: v(0, 0, -2) };
+                return { pos: v(0 + rolig(t) * 0.2, 22, 22), se: v(0, 0, -2) };
             case 1:
                 return { pos: v(2, 25, 30), se: v(0, 0, 4) };
             case 2:
@@ -459,9 +460,9 @@ const KAMERA: Record<Modus, KameraMål> = {
             case 3:
                 return { pos: v(-14, 28, 32), se: v(-6, 0, 8) };
             case 4:
-                return { pos: v(26, 12, -4 + t * 0.1), se: v(0, 0, -7) };
+                return { pos: v(26, 12, -4 + rolig(t) * 0.1), se: v(0, 0, -7) };
             default:
-                return { pos: v(5 - t * 0.15, 2.4, -1.4), se: v(-4, 0.5, -12) };
+                return { pos: v(5 - rolig(t) * 0.15, 2.4, -1.4), se: v(-4, 0.5, -12) };
         }
     },
     natt: (beat, t) => {
@@ -478,7 +479,7 @@ const KAMERA: Record<Modus, KameraMål> = {
             case 4:
                 return { pos: v(13, 2.6, 2), se: v(0, 0.5, -18) };
             default:
-                return { pos: v(0, 10 + t * 0.4, 20 + t * 0.3), se: v(0, 0, -10) };
+                return { pos: v(0, 10 + rolig(t) * 0.4, 20 + rolig(t) * 0.3), se: v(0, 0, -10) };
         }
     },
     jul: (beat, t) => {
@@ -486,13 +487,13 @@ const KAMERA: Record<Modus, KameraMål> = {
             case 0:
                 return { pos: v(10, 5, 10), se: v(0, 0, -7) };
             case 1:
-                return { pos: v(12, 3, 3 - t * 0.1), se: v(0, 0.6, -7) };
+                return { pos: v(12, 3, 3 - rolig(t) * 0.1), se: v(0, 0.6, -7) };
             case 2:
                 return { pos: v(5, 1.9, -2.2), se: v(0, 0.7, -7) };
             case 3:
                 return { pos: v(0, 26, -2), se: v(0, 0, -7.5) };
             default:
-                return { pos: v(-12, 9 + t * 0.2, 16), se: v(0, 0, -7) };
+                return { pos: v(-12, 9 + rolig(t) * 0.2, 16), se: v(0, 0, -7) };
         }
     },
 };

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Mao-filmens 3D-scener.
@@ -28,28 +29,32 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'port') {
         switch (beat) {
             case 0:
-                return { pos: v(-8 + t * 0.5, 9 + t * 0.15, 62 - t * 0.9), se: v(0, 7, 0) };
+                return {
+                    pos: v(-8 + rolig(t) * 0.5, 9 + rolig(t) * 0.15, 62 - rolig(t) * 0.9),
+                    se: v(0, 7, 0),
+                };
             case 1:
-                return { pos: v(4 - t * 0.1, 10.5, 15), se: v(0, 8.8, 3) };
+                return { pos: v(4 - rolig(t) * 0.1, 10.5, 15), se: v(0, 8.8, 3) };
             case 2:
                 return { pos: v(-16, 5, 44), se: v(0, 9, 24) };
             default:
-                return { pos: v(t * 0.15, 19, 10), se: v(0, 1, 42) };
+                return { pos: v(rolig(t) * 0.15, 19, 10), se: v(0, 1, 42) };
         }
     }
     if (modus === 'landet') {
-        if (beat === 0) return { pos: v(-30 + t * 0.8, 9, 34), se: v(-6 + t * 0.8, 0, 0) };
+        if (beat === 0)
+            return { pos: v(-30 + rolig(t) * 0.8, 9, 34), se: v(-6 + rolig(t) * 0.8, 0, 0) };
         return { pos: v(0, 72, 62), se: v(0, 0, -6) };
     }
     switch (beat) {
         case 0:
-            return { pos: v(-16 + t * 0.5, 5, 18), se: v(0, 0, 0) };
+            return { pos: v(-16 + rolig(t) * 0.5, 5, 18), se: v(0, 0, 0) };
         case 1:
             return { pos: v(10, 13, 20), se: v(0, 0, -6) };
         case 2:
             return { pos: v(0, 27, 13), se: v(0, 0, 6) };
         default:
-            return { pos: v(14 - t * 0.3, 8, 15), se: v(0, 0, -1) };
+            return { pos: v(14 - rolig(t) * 0.3, 8, 15), se: v(0, 0, -1) };
     }
 }
 

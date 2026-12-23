@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Flate } from '../shared';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Stortingssalen i 3D, bygd av enkle klosser. Fire moduser:
@@ -436,13 +437,16 @@ function kameraFor(modus: Modus, beat: number, t: number): Kamera {
     if (modus === 'talen') {
         switch (beat) {
             case 0:
-                return { pos: v(-2 + t * 0.25, 7.5, 15 - t * 0.3), se: v(0, 1.5, -3) };
+                return {
+                    pos: v(-2 + rolig(t) * 0.25, 7.5, 15 - rolig(t) * 0.3),
+                    se: v(0, 1.5, -3),
+                };
             case 1:
                 return { pos: v(3.2, 3.2, 3.4), se: v(0, 1.8, -3.8) };
             case 2:
                 return { pos: v(1.1, 2.9, -0.6), se: v(0, 1.4, -3.2) };
             default:
-                return { pos: v(-4 + t * 0.2, 4.2, 7.5), se: v(0, 1.8, -4) };
+                return { pos: v(-4 + rolig(t) * 0.2, 4.2, 7.5), se: v(0, 1.8, -4) };
         }
     }
     if (modus === 'makt') {

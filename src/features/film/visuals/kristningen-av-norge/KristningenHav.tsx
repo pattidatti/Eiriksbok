@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * 3D-scenene i kristningsfilmen.
@@ -25,7 +26,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
     if (modus === 'svolder') {
         switch (beat) {
             case 0:
-                return { pos: v(30 - t * 0.5, 9, 34 - t * 0.4), se: v(0, 1.5, 0) };
+                return { pos: v(30 - rolig(t) * 0.5, 9, 34 - rolig(t) * 0.4), se: v(0, 1.5, 0) };
             case 1:
                 return { pos: v(20, 8, 22), se: v(0, 1.5, 0) };
             case 2:
@@ -33,7 +34,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
             case 3:
                 return { pos: v(13, 5, 13), se: v(0, 1.2, 0) };
             default:
-                return { pos: v(4, 62 + t * 0.6, 14), se: v(0, 0, 0) };
+                return { pos: v(4, 62 + rolig(t) * 0.6, 14), se: v(0, 0, 0) };
         }
     }
     if (modus === 'bygging') {
@@ -41,7 +42,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
             case 0:
                 return { pos: v(14, 7, 10), se: v(0, 2, -5) };
             case 1:
-                return { pos: v(-12 + t * 0.6, 8, 12), se: v(0, 3, -5) };
+                return { pos: v(-12 + rolig(t) * 0.6, 8, 12), se: v(0, 3, -5) };
             case 2:
                 return { pos: v(0, 26, 30), se: v(0, 0, -12) };
             default:
@@ -56,7 +57,7 @@ function kameraFor(modus: Modus, beat: number, t: number): { pos: THREE.Vector3;
         case 2:
             return { pos: v(-22, 14, 22), se: v(0, 3, -8) };
         default:
-            return { pos: v(0, 46 + t * 0.4, 40), se: v(0, 0, -10) };
+            return { pos: v(0, 46 + rolig(t) * 0.4, 40), se: v(0, 0, -10) };
     }
 }
 

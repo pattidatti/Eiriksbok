@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Huset i 3D en kveld under krigen. «dora»: huset, familien i kjelleren (bakken blir
@@ -24,7 +25,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
     if (modus === 'dora') {
         switch (beat) {
             case 0:
-                return { pos: v(16 - t * 0.35, 6.5, 22 - t * 0.4), se: v(0, 2.2, 0) };
+                return { pos: v(16 - rolig(t) * 0.35, 6.5, 22 - rolig(t) * 0.4), se: v(0, 2.2, 0) };
             case 1:
                 return { pos: v(6, 1.6, 10.5), se: v(0, -1.8, 0) };
             case 2:
@@ -32,7 +33,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
             case 3:
                 return { pos: v(3.2, 2.5, 10), se: v(0, 1.8, 3) };
             default:
-                return { pos: v(-2 + t * 0.2, 9, 21), se: v(0, 0.5, 0) };
+                return { pos: v(-2 + rolig(t) * 0.2, 9, 21), se: v(0, 0.5, 0) };
         }
     }
     switch (beat) {
@@ -45,7 +46,7 @@ function kameraFor(modus: Modus, beat: number, t: number) {
         case 3:
             return { pos: v(4, 8, 19), se: v(-1, 1, 1) };
         default: {
-            const a = 0.5 + t * 0.06;
+            const a = 0.5 + rolig(t) * 0.06;
             return { pos: v(Math.sin(a) * 20, 8, Math.cos(a) * 20), se: v(0, 1.5, 0) };
         }
     }

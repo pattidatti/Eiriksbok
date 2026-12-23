@@ -6,6 +6,7 @@ import { Oversiktskart } from '../../kart/Oversiktskart';
 import type { VisualProps } from '../../types';
 import { BunnKort, Overskrift } from './felles';
 import { damp, tilfeldig } from './verktoy';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fosen (3D): snødekte fjell ved kysten. Roan (71 turbiner) ligger til venstre, Storheia (80)
@@ -103,7 +104,7 @@ const NORGE: [[number, number], [number, number]] = [
 function kameraFor(beat: number, t: number) {
     switch (beat) {
         case 0:
-            return { pos: v(-6 + t * 0.3, 22, 62), se: v(0, 4, -8) };
+            return { pos: v(-6 + rolig(t) * 0.3, 22, 62), se: v(0, 4, -8) };
         case 1:
         case 2:
             return { pos: v(0, 34, 66), se: v(0, 4, -8) };

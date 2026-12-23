@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motion } from 'framer-motion';
 import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Vikingskipene i øst, i 3D, i fire moduser:
@@ -482,9 +483,9 @@ function useKamera(mal: (beat: number, t: number) => Mal, beat: number, playing:
 }
 
 function kameraMiklagard(beat: number, t: number): Mal {
-    if (beat === 0) return { pos: v(20 - t * 0.3, 7, 50), se: v(0, 3, -16) };
+    if (beat === 0) return { pos: v(20 - rolig(t) * 0.3, 7, 50), se: v(0, 3, -16) };
     if (beat === 1) return { pos: v(-34, 9, 16), se: v(0, 4, -18) };
-    if (beat === 2) return { pos: v(0 + t * 0.4, 78, 34), se: v(0, 0, -38) };
+    if (beat === 2) return { pos: v(0 + rolig(t) * 0.4, 78, 34), se: v(0, 0, -38) };
     return { pos: v(HIPPO[0] + 6, 26, HIPPO[1] + 30), se: v(HIPPO[0], 0, HIPPO[1]) };
 }
 
@@ -540,7 +541,7 @@ const GALEIER: [number, number][] = [
 const FLAMMER = 44;
 
 function kameraAngrep(beat: number, t: number): Mal {
-    if (beat === 0) return { pos: v(34 - t * 0.4, 13, 58), se: v(0, 2, 8) };
+    if (beat === 0) return { pos: v(34 - rolig(t) * 0.4, 13, 58), se: v(0, 2, 8) };
     if (beat === 1) return { pos: v(20, 6, 18), se: v(0, 1.5, 4) };
     if (beat === 2) return { pos: v(-30, 9, 32), se: v(0, 1, 12) };
     if (beat === 3) return { pos: v(0, 34, 56), se: v(0, 0, 4) };
@@ -666,7 +667,7 @@ function Hjem({ beat, playing }: { beat: number; playing: boolean }) {
     }, []);
     useKamera(
         (b: number, t: number) => {
-            if (b === 0) return { pos: v(16 - t * 0.3, 5, 20), se: v(0, 1.8, 0) };
+            if (b === 0) return { pos: v(16 - rolig(t) * 0.3, 5, 20), se: v(0, 1.8, 0) };
             if (b === 1) return { pos: v(4, 3.2, 15), se: v(0, 1.2, 0) };
             if (b === 2) return { pos: v(-18, 7, 6), se: v(60, 5, 0) };
             return { pos: v(44, 9, 18), se: v(66, 1.5, -1) };

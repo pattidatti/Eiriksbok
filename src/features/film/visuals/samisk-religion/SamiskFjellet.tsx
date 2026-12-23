@@ -6,6 +6,7 @@ import { guessTier } from '../../../../components/microgames/kit/quality';
 import type { VisualProps } from '../../types';
 import { Teller } from '../shared';
 import { damp, frø, useKamera, v } from './felles3d';
+import { rolig } from '../../stil/kamera';
 
 /**
  * Fjellet i Nord-Norge en junidag. «fjell»: lavvuen og åndene i landskapet. «sieidi»:
@@ -26,11 +27,11 @@ function kameraFor(modus: Modus) {
         if (modus === 'fjell') {
             switch (beat) {
                 case 0:
-                    return { pos: v(-4 + t * 0.25, 9, 40), se: v(-4, 8, -30) };
+                    return { pos: v(-4 + rolig(t) * 0.25, 9, 40), se: v(-4, 8, -30) };
                 case 1:
-                    return { pos: v(6 - t * 0.2, 4, 12), se: v(0, 2.6, 0) };
+                    return { pos: v(6 - rolig(t) * 0.2, 4, 12), se: v(0, 2.6, 0) };
                 default:
-                    return { pos: v(4 - t * 0.2, 6, 26), se: v(-3, 3, -6) };
+                    return { pos: v(4 - rolig(t) * 0.2, 6, 26), se: v(-3, 3, -6) };
             }
         }
         if (modus === 'sieidi') {
@@ -38,34 +39,37 @@ function kameraFor(modus: Modus) {
                 case 0:
                     return { pos: v(4, 7, 24), se: v(-6, 3, -4) };
                 case 1:
-                    return { pos: v(-2 - t * 0.2, 6, 16), se: v(-10, 3, -6) };
+                    return { pos: v(-2 - rolig(t) * 0.2, 6, 16), se: v(-10, 3, -6) };
                 default:
                     if (beat === 3)
-                        return { pos: v(-10.6 + t * 0.08, 2.4, 1.6), se: v(-12.6, 0.6, -3.6) };
-                    return { pos: v(-8 + t * 0.12, 3.2, 3.5), se: v(-14, 1.6, -6.5) };
+                        return {
+                            pos: v(-10.6 + rolig(t) * 0.08, 2.4, 1.6),
+                            se: v(-12.6, 0.6, -3.6),
+                        };
+                    return { pos: v(-8 + rolig(t) * 0.12, 3.2, 3.5), se: v(-14, 1.6, -6.5) };
             }
         }
         if (modus === 'siida') {
             switch (beat) {
                 case 0:
-                    return { pos: v(10 - t * 0.2, 9, 22), se: v(0, 1.5, 0) };
+                    return { pos: v(10 - rolig(t) * 0.2, 9, 22), se: v(0, 1.5, 0) };
                 case 1:
-                    return { pos: v(3.4, 3.6, 10.5 + t * 0.08), se: v(0, 1.3, 3.8) };
+                    return { pos: v(3.4, 3.6, 10.5 + rolig(t) * 0.08), se: v(0, 1.3, 3.8) };
                 case 2:
                     return { pos: v(-6, 5, 16), se: v(4, 1.5, -6) };
                 default:
-                    return { pos: v(-3.2 + t * 0.12, 3.8, 11), se: v(0, 1.3, 4) };
+                    return { pos: v(-3.2 + rolig(t) * 0.12, 3.8, 11), se: v(0, 1.3, 4) };
             }
         }
         switch (beat) {
             case 0:
-                return { pos: v(16 - t * 0.2, 4, 0), se: v(9, 1.6, -14) };
+                return { pos: v(16 - rolig(t) * 0.2, 4, 0), se: v(9, 1.6, -14) };
             case 1:
                 return { pos: v(13, 3, -5), se: v(9, 1.8, -14) };
             case 2:
                 return { pos: v(16, 4.5, -3), se: v(10, 2.2, -13) };
             default:
-                return { pos: v(18 - t * 0.15, 4.5, -3), se: v(12, 1.6, -11.5) };
+                return { pos: v(18 - rolig(t) * 0.15, 4.5, -3), se: v(12, 1.6, -11.5) };
         }
     };
 }
