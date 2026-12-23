@@ -1,0 +1,211 @@
+{
+    "id": "argumentasjonsfeil",
+    "tittel": "Argumentasjonsfeil: Slik avslører du dårlige argumenter",
+    "kilde": "/norsk/retorikk/argumentasjonsfeil",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-23", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+    "scener": [
+        {
+            "id": "stein",
+            "kapittel": "Moren som ble en stein",
+            "lyd": "rom",
+            "visual": { "type": "FeilTeater", "props": { "modus": "stein" } },
+            "replikker": [
+                { "si": "En student kommer hjem til foreldrene sine på landet. Han har lært å diskutere på universitetet, og nå vil han vise seg fram." },
+                { "si": "Han sier til moren sin at han kan gjøre henne om til en stein." },
+                { "si": "Så begynner han: En stein kan ikke fly. Du kan ikke fly." },
+                { "si": "Altså er du en stein!" },
+                { "si": "Moren begynner å gråte. Hun synes allerede at beina kjennes kalde." }
+            ]
+        },
+        {
+            "id": "stykket",
+            "visual": { "type": "FeilTeater", "props": { "modus": "stykket" } },
+            "replikker": [
+                { "si": "Dette er fra et teaterstykke av Ludvig Holberg. Studenten heter Erasmus Montanus." },
+                { "si": "Stykket kom ut i 1731. Det gjør blant annet narr av folk som bruker lærdommen sin til å snakke andre rundt." },
+                { "si": "Vi vet jo at hun ikke er en stein. Men moren klarer ikke å si hva som er galt." },
+                { "si": "Det skal du lære nå: å avsløre argumentasjonsfeil." }
+            ]
+        },
+        {
+            "id": "argument",
+            "kapittel": "Når grunnen ikke holder",
+            "lyd": "stille",
+            "visual": { "type": "FeilBygg" },
+            "replikker": [
+                { "si": "Et argument er en påstand med en grunn. «Vi bør få lengre friminutt» er en påstand." },
+                { "si": "«Fordi vi følger bedre med etter en pause» er grunnen. Den skal holde påstanden oppe." },
+                { "si": "En argumentasjonsfeil er når grunnen ikke støtter påstanden, selv om det høres slik ut." },
+                { "si": "I filosofien kalles det en feilslutning. Det du ender opp med å si, følger ikke av det du startet med." }
+            ]
+        },
+        {
+            "id": "ikkefly",
+            "visual": { "type": "FeilMengde" },
+            "replikker": [
+                { "si": "Se på Erasmus igjen. Det stemmer at steiner ikke kan fly, og det stemmer at moren ikke kan fly." },
+                { "si": "Men at to ting har én ting til felles, betyr ikke at de er det samme." },
+                { "si": "En sykkel kan heller ikke fly, og den er ikke en stein." },
+                { "si": "Begge grunnene er sanne. Likevel er konklusjonen, det han ender med, helt feil." }
+            ]
+        },
+        {
+            "id": "person",
+            "kapittel": "Svar som bommer",
+            "lyd": "vind",
+            "visual": { "type": "FeilBane", "props": { "modus": "person" } },
+            "replikker": [
+                { "si": "Noen feil dukker opp når vi svarer hverandre. Tenk på svaret som en pil. Et godt svar treffer det den andre faktisk sa." },
+                { "si": "Men mange piler flyr et helt annet sted. Et personangrep treffer den som snakker." },
+                { "si": "«Du er jo bare 14 år, hva vet du om skatt?» Her får vi vite hvor gammel noen er, men ingenting om skatt." },
+                { "si": "På latin heter det argumentum ad hominem: et argument som handler om mennesket." },
+                { "si": "En vanlig variant er: «Du gjør det jo selv!» Men hvis en som røyker, sier at røyking er farlig, blir ikke rådet feil av det." }
+            ]
+        },
+        {
+            "id": "straamann",
+            "visual": { "type": "FeilBane", "props": { "modus": "straamann" } },
+            "replikker": [
+                { "si": "En stråmann er en mening som den andre aldri har hatt. Du gir motstanderen en falsk mening, og så går du løs på den." },
+                { "si": "Ordet betyr også et fugleskremsel av strå. Det er lett å velte." },
+                { "si": "Én sier: «Vi bør ha færre biler i byen.»" },
+                { "si": "En annen svarer: «Vil du forby alle biler?» Pilen går rett i stråmannen." },
+                { "si": "Men ingen foreslo å forby alle biler. Det egentlige forslaget har ingen svart på." }
+            ]
+        },
+        {
+            "id": "avsporing",
+            "lyd": "stille",
+            "visual": { "type": "FeilSpor" },
+            "replikker": [
+                { "si": "Svaret kan også være en avsporing. Da skifter noen tema, som et tog som tar feil spor." },
+                { "si": "Du spør broren din hvorfor han ikke har ryddet kjøkkenet." },
+                { "si": "Han svarer at du glemte å gå ut med hunden i går." },
+                { "si": "Kanskje har han rett om hunden. Men kjøkkenet er fortsatt like rotete." }
+            ]
+        },
+        {
+            "id": "prov",
+            "kapittel": "Hvor lander pilen?",
+            "lyd": "vind",
+            "visual": { "type": "FeilBane", "props": { "modus": "prov" } },
+            "replikker": [
+                { "si": "Nå er det din tur. Amina sier: «Vi bør få lengre friminutt, fordi vi følger bedre med etter en pause.»" },
+                { "si": "Jonas svarer: «Det sier du bare fordi du er lat!» Hvor lander pilen?" },
+                { "si": "Den treffer personen. Jonas snakker om Amina, ikke om friminuttene." },
+                { "si": "Kasper sier: «Vi må få bruke mobilen i timen, fordi vi trenger den til å regne.»" },
+                { "si": "Live svarer: «Den grunnen holder ikke. Vi har jo kalkulator på skolemaskinen.» Hva treffer hun?" },
+                { "si": "Hun treffer saken! Live er streng, men hun svarer på akkurat den grunnen Kasper ga." }
+            ]
+        },
+        {
+            "id": "dorer",
+            "kapittel": "Grunner med hull i",
+            "lyd": "rom",
+            "visual": { "type": "FeilDorer" },
+            "replikker": [
+                { "si": "Andre feil ligger i selve grunnen. Den første heter falskt valg: Du får bare to muligheter, selv om det finnes flere." },
+                { "si": "«Enten gir du penger til miljøgruppa vår, eller så er du for å ødelegge naturen.»" },
+                { "si": "Men du kan være glad i naturen uten å gi penger til akkurat dem. Det falske valget stengte en dør som egentlig er åpen." },
+                { "si": "Spør alltid: Finnes det en tredje mulighet?" }
+            ]
+        },
+        {
+            "id": "flertallet",
+            "visual": { "type": "FeilTeater", "props": { "modus": "flat" } },
+            "replikker": [
+                { "si": "Den neste feilen er å vise til flertallet. Da sier du at noe er sant fordi mange mener det." },
+                { "si": "I stykket til Holberg er folk på hjemstedet til Erasmus enige om at jorda er flat. De er mange, og de tar feil." },
+                { "si": "Men det er ikke feil å vise til mange, hvis de mange har undersøkt saken grundig." },
+                { "si": "Og husk: En dårlig grunn gjør ikke påstanden usann. «Jorda er rund fordi alle sier det» er en svak grunn. Jorda er rund likevel." }
+            ]
+        },
+        {
+            "id": "arsak",
+            "lyd": "stille",
+            "visual": { "type": "FeilArsak" },
+            "replikker": [
+                { "si": "«Jeg hadde på meg de røde sokkene, og vi vant. Sokkene gir flaks!» Det er en forhastet årsak." },
+                { "si": "At noe skjer etterpå, betyr ikke at det skjedde på grunn av det første." },
+                { "si": "To ting kan også øke samtidig. Om sommeren selges det mer is, og flere bader." },
+                { "si": "Men isen får ikke folk til å bade." },
+                { "si": "Det er varmen som gjør begge deler. En tredje ting påvirker de to andre." }
+            ]
+        },
+        {
+            "id": "sirkel",
+            "visual": { "type": "FeilSirkel" },
+            "replikker": [
+                { "si": "Den siste feilen er sirkelen. Da går argumentet rundt og biter seg i halen." },
+                { "si": "«Denne appen er best.» Hvorfor det? «Fordi ingen andre apper er bedre.»" },
+                { "si": "Det høres ut som en grunn, men det er samme påstand med nye ord." }
+            ]
+        },
+        {
+            "id": "vitne",
+            "kapittel": "Ikke rop «feil!» for fort",
+            "lyd": "vind",
+            "visual": { "type": "FeilBane", "props": { "modus": "vitne" } },
+            "replikker": [
+                { "si": "Nå er det fristende å gå på jakt etter feil hos alle andre. Men vær forsiktig." },
+                { "si": "Noen ganger er det helt greit å snakke om personen. I en rettssak kan en advokat si at et vitne har løyet i retten før." },
+                { "si": "Det er viktig å vite, fordi hele saken handler om vi kan stole på det vitnet sier." },
+                { "si": "Og sier du at noen gjør en feil, må du forklare hvorfor. Det holder ikke å rope «stråmann!» og gå." }
+            ]
+        },
+        {
+            "id": "kart",
+            "kapittel": "Helt uenig og helt saklig",
+            "lyd": "stille",
+            "visual": { "type": "FeilKart" },
+            "replikker": [
+                { "si": "Folk har samlet på slike feil lenge. Den greske filosofen Aristoteles gikk gjennom tretten av dem i en bok om falske motbevis." },
+                { "si": "Etter andre verdenskrig spurte mange hvorfor så mange mennesker hadde latt seg lure av diktatorene i Tyskland og Italia." },
+                { "si": "Et svar var at folk måtte lære å tenke kritisk. I Norge skrev filosofen Arne Næss en lærebok." },
+                { "si": "Den hadde seks regler for en ryddig diskusjon, og flere generasjoner studenter brukte den." }
+            ]
+        },
+        {
+            "id": "melding",
+            "visual": { "type": "FeilMelding" },
+            "replikker": [
+                { "si": "Reglene kan kortes ned til noen enkle råd. La oss bruke dem på denne kommentaren." },
+                { "si": "Hold deg til saken, og la personen være i fred. Ikke bruk skjellsord eller hån." },
+                { "si": "Gjenta det den andre mener så rettferdig at hen selv ville nikket. Da er det nesten umulig å lage en stråmann." },
+                { "si": "Bruk ord som er så tydelige at ingen kan misforstå dem." },
+                { "si": "Fortell alt som er viktig, også det som ikke passer for deg." }
+            ]
+        },
+        {
+            "id": "svar",
+            "kapittel": "Et mulig svar",
+            "lyd": "rom",
+            "visual": { "type": "FeilTeater", "props": { "modus": "svar" } },
+            "replikker": [
+                { "si": "Hva kunne moren til Erasmus ha svart?" },
+                { "si": "Kanskje bare dette: «En stein kan ikke fly. Det kan ikke du heller, Rasmus.»" },
+                { "si": "«Er du også en stein?»" }
+            ]
+        },
+        {
+            "id": "slutt",
+            "lyd": "stille",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Du kan være helt uenig", "fraBeat": 0 },
+                        { "tekst": "og likevel saklig.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Svar på det den andre faktisk sa.", "fraBeat": 1 },
+                        { "tekst": "Da treffer pilen.", "fraBeat": 1, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Du trenger ikke være snill mot argumentet. Du kan være helt uenig, og likevel saklig." },
+                { "si": "Men svar på det den andre faktisk sa. Da treffer pilen det den skal." }
+            ]
+        }
+    ]
+}
