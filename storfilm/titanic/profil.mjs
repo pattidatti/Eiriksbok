@@ -1,0 +1,1 @@
+import fs from 'fs'; let s = fs.readFileSync('render.mjs', 'utf8'); const i = s.indexOf('const inn ='); fs.writeFileSync('.p.mjs', s.slice(0, i) + "for (const t of arg[0].split(',').map(Number)) console.log(JSON.stringify(await p.evaluate((t) => window.profil(t), t))); await b.close(); srv.close();");

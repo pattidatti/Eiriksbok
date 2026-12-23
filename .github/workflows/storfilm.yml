@@ -1,0 +1,116 @@
+name: Storfilm
+
+# Rendrer en ferdig film (storfilm/filmer/<film>/) uten skjermkort, delt på mange maskiner,
+# og legger videoen i R2-bøtta `eiriksbok-lyd` under video/<film>/. Video havner aldri i repoet.
+# Startes ved å endre storfilm/rendre.json på en gren som heter storfilm*, eller for hånd.
+
+on:
+  push:
+    branches: ['storfilm*']
+    paths: ['storfilm/rendre.json']
+  workflow_dispatch:
+
+concurrency:
+  group: storfilm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      film: ${{ steps.p.outputs.film }}
+      n: ${{ steps.p.outputs.n }}
+      antall: ${{ steps.p.outputs.antall }}
+      biter: ${{ steps.p.outputs.biter }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - id: p
+        run: python3 storfilm/motor/plan.py >> "$GITHUB_OUTPUT"
+
+  lyd:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { FILM: '${{ needs.plan.outputs.film }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q -r storfilm/motor/krav.txt && pip install -q --no-deps tinysoundfont==0.3.7
+      - uses: actions/cache@v4
+        with: { path: ~/orkester, key: musescore-general-1 }
+      - name: Orkester og stemme
+        run: |
+          mkdir -p ~/orkester
+          [ -s ~/orkester/mg.sf2 ] || curl -fsSL --retry 3 -o ~/orkester/mg.sf2 https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
+          curl -fsSL --retry 3 -o stemme.mp3 "$(python3 storfilm/motor/plan.py --stemme)"
+      - name: Lag lyden
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/filmer/$FILM/lyd.py stemme.mp3 ~/orkester/mg.sf2 miks.wav
+      - uses: actions/upload-artifact@v4
+        with: { name: miks, path: miks.wav, retention-days: 3, compression-level: 0 }
+
+  bilde:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: true
+      # Fire plasser står fri til de andre jobbene i repoet (filmlyd, auto-merge).
+      max-parallel: 16
+      matrix:
+        bit: ${{ fromJSON(needs.plan.outputs.biter) }}
+    env: { UTEN_GPU: '1' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Three.js, Chromium og ffmpeg
+        run: |
+          npm install --silent --no-audit --no-fund --prefix ~/nm three@0.181.2 playwright@1.61.1
+          ln -s ~/nm/node_modules node_modules
+          sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg > /dev/null
+          npx --prefix ~/nm playwright install --with-deps chromium-headless-shell > /dev/null
+      - name: Rendre ${{ matrix.bit.fra }}-${{ matrix.bit.til }} s
+        run: node storfilm/motor/render.mjs ${{ needs.plan.outputs.film }} film ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4 --n ${{ needs.plan.outputs.n }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'bit-${{ matrix.bit.nr }}', path: '${{ matrix.bit.nr }}.mp4', retention-days: 3, compression-level: 0 }
+
+  monter:
+    needs: [plan, lyd, bilde]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FILM: ${{ needs.plan.outputs.film }}
+      ANTALL: ${{ needs.plan.outputs.antall }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: pip install -q -r storfilm/motor/krav.txt
+      - uses: actions/download-artifact@v5
+        with: { path: inn }
+      - name: Sett sammen
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/motor/monter.py $FILM inn inn/miks/miks.wav ut
+      - uses: actions/upload-artifact@v4
+        with: { name: ferdig, path: "ut/film-*.mp4\nut/tekst.*", retention-days: 7, compression-level: 0 }
+      - name: Last opp til R2
+        run: |
+          for f in film-1080.mp4 film-720.mp4 film-720-med-tekst.mp4 tekst.vtt; do
+            case $f in *.mp4) t=video/mp4;; *) t='text/vtt; charset=utf-8';; esac
+            npx --yes wrangler@4 r2 object put "eiriksbok-lyd/video/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
+          done
