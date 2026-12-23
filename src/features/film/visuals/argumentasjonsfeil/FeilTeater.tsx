@@ -39,30 +39,17 @@ const TITLER: Record<Modus, string[]> = {
     svar: ['Hva kunne moren ha svart?', 'Et mulig svar', '«Er du også en stein?»'],
 };
 
-const kameraFor = (modus: Modus) => (beat: number, t: number) => {
-    const glid = Math.min(t, 8) * 0.05;
+const kameraFor = (modus: Modus) => (beat: number) => {
     if (modus === 'stein') {
-        if (beat === 0) return { pos: v(-1.5 + glid, 2.4, 9.6), se: v(-0.3, 1.5, 0) };
-        if (beat === 1) return { pos: v(1.2, 2.1, 7.6), se: v(0, 1.45, 0) };
-        if (beat === 2) return { pos: v(0, 2.2, 8.2), se: v(0, 0.95, 0) };
-        if (beat === 3) return { pos: v(-0.4, 2, 7.6), se: v(0.4, 0.85, 0) };
+        if (beat < 4) return { pos: v(0, 2.2, 8.6), se: v(0, 1.2, 0) };
         return { pos: v(0.4, 1.7, 5.4), se: v(1.4, 1.15, 0.6) };
     }
     if (modus === 'stykket') {
-        if (beat === 0) return { pos: v(0, 3 + glid, 17.5), se: v(0, 2.3, 0) };
-        if (beat === 1) return { pos: v(0, 3.2, 18), se: v(0, 2.3, 0) };
         if (beat === 2) return { pos: v(0.4, 1.95, 5.6), se: v(1.2, 1.55, 0.6) };
-        return { pos: v(0, 3, 16.5), se: v(0, 2.4, 0) };
+        return { pos: v(0, 3, 17), se: v(0, 2.3, 0) };
     }
-    if (modus === 'flat') {
-        if (beat === 0) return { pos: v(-0.6 + glid, 2.6, 9.4), se: v(0, 1.7, 0) };
-        if (beat === 1) return { pos: v(0, 3.4, 9), se: v(0, 1.9, 0) };
-        if (beat === 2) return { pos: v(0.6, 2.4, 8.8), se: v(0, 1.1, 0) };
-        return { pos: v(0, 2.3, 8.8), se: v(0, 1.5, 0) };
-    }
-    if (beat === 0) return { pos: v(-0.6, 1.95, 7), se: v(0.5, 1.45, 0.4) };
-    if (beat === 1) return { pos: v(-0.3, 2.1, 7.4), se: v(0, 1.75, 0.4) };
-    return { pos: v(-0.1, 2.1, 7), se: v(-0.6, 1.35, 0.4) };
+    if (modus === 'flat') return { pos: v(0, 2.7, 9.2), se: v(0, 1.6, 0) };
+    return { pos: v(-0.3, 2.05, 7.2), se: v(0, 1.5, 0.4) };
 };
 
 function sceneDeler(): Del[] {
@@ -554,14 +541,14 @@ export function FeilTeater({ beat, playing, props }: VisualProps<{ modus: Modus 
             <Flate>
                 {modus === 'stein' && (beat === 2 || beat === 3) && (
                     <>
-                        <Kort x={40} y={455} b={300} hvem="Grunn 1" farge="#27518c">
+                        <Kort x={40} y={420} b={300} hvem="Grunn 1" farge="#27518c">
                             En stein kan ikke fly
                         </Kort>
-                        <Kort x={360} y={455} b={280} hvem="Grunn 2" farge="#27518c" forsinkelse={1.2}>
+                        <Kort x={360} y={420} b={280} hvem="Grunn 2" farge="#27518c" forsinkelse={1.2}>
                             Du kan ikke fly
                         </Kort>
                         {beat === 3 && (
-                            <Kort x={660} y={455} b={300} hvem="Altså" farge="#b4232f">
+                            <Kort x={660} y={420} b={300} hvem="Altså" farge="#b4232f">
                                 Du er en stein
                             </Kort>
                         )}
@@ -605,10 +592,10 @@ export function FeilTeater({ beat, playing, props }: VisualProps<{ modus: Modus 
                 )}
                 {modus === 'flat' && beat === 2 && (
                     <>
-                        <Kort x={40} y={425} b={400} hvem="Svak grunn" farge="#b4232f">
+                        <Kort x={40} y={395} b={400} hvem="Svak grunn" farge="#b4232f">
                             «Alle i klassen tror det»
                         </Kort>
-                        <Kort x={470} y={425} b={490} hvem="Bedre grunn" farge="#0f766e" forsinkelse={0.8}>
+                        <Kort x={470} y={395} b={490} hvem="Bedre grunn" farge="#0f766e" forsinkelse={0.8}>
                             «De fleste som forsker på dette, har kommet fram til det»
                         </Kort>
                     </>

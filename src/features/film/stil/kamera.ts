@@ -25,16 +25,10 @@ export function useBeatKamera(
         }
         tid.current += dt;
         const m = mal(beat, tid.current);
-        const k = forste.current ? 1 : 1 - Math.exp(-1.3 * dt);
+        const k = forste.current ? 1 : 1 - Math.exp(-0.8 * dt);
         forste.current = false;
         camera.position.lerp(m.pos, k);
         se.current.lerp(m.se, k);
         camera.lookAt(se.current);
-        // Håndholdt: kameraet svaier så vidt, så bildet aldri står helt stille.
-        const s = performance.now() / 1000;
-        if (playing) {
-            camera.translateX(Math.sin(s * 0.5) * 0.04);
-            camera.translateY(Math.sin(s * 0.73) * 0.025);
-        }
     });
 }

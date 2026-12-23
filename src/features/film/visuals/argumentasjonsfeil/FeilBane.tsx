@@ -59,31 +59,19 @@ const TITLER: Record<Modus, string[]> = {
     vitne: ['Vær forsiktig', 'Et vitne i retten', 'Her er personen viktig for saken', 'Forklar hvorfor'],
 };
 
-const kameraFor = (modus: Modus) => (beat: number, t: number) => {
-    const glid = Math.min(t, 8) * 0.06;
-    const alt = { pos: v(3.2, 3.6, 19.5), se: v(3.2, 1.3, 0) };
+const kameraFor = (modus: Modus) => (beat: number) => {
+    // Kameraet flytter seg bare når stemmen peker på noe annet. Ellers står det stille.
     if (modus === 'person') {
-        if (beat === 0) return { pos: v(3 - glid, 2.8, 9.5), se: v(0, 1.7, 0) };
-        if (beat === 1) return { pos: v(-1.6, 3, 13), se: v(-3, 1.6, 0) };
-        if (beat === 2) return { pos: v(-2.2, 2.6, 11.5), se: v(-3, 1.1, 0) };
-        if (beat === 3) return { pos: v(-5 + glid, 2.2, 6.4), se: v(-5, 1.6, 0) };
-        return { pos: v(-3.6, 2.8, 12), se: v(-3, 1.1, 0) };
+        if (beat === 0) return { pos: v(0, 2.8, 11), se: v(0, 1.6, 0) };
+        return { pos: v(-3, 2.8, 12), se: v(-3, 1.3, 0) };
     }
     if (modus === 'straamann') {
-        if (beat === 0) return { pos: v(4.4 + glid, 1.9, 7.4), se: v(5.4, 1.5, 0) };
-        if (beat === 1) return { pos: v(9.6, 2.6, 7), se: v(6, 0.9, -0.4) };
-        if (beat === 2) return { pos: v(1.2 - glid, 2.4, 8), se: v(0, 1.3, 0) };
-        if (beat === 3) return { pos: v(3.6, 2.9, 12), se: v(3, 1.1, 0) };
-        return { pos: v(1.6, 2.8, 11), se: v(2.4, 1.1, 0) };
+        if (beat < 2) return { pos: v(6.6, 2.3, 7.8), se: v(6.6, 1.2, 0) };
+        return { pos: v(2.6, 2.9, 12.5), se: v(2.6, 1.1, 0) };
     }
-    if (modus === 'prov') {
-        if (beat === 0 || beat === 3) return { pos: v(1.5 - glid, 2.6, 8.6), se: v(0, 1, 0) };
-        if (beat === 1 || beat === 4) return alt;
-        if (beat === 2) return { pos: v(-4, 2.6, 10), se: v(-4, 1.1, 0) };
-        return { pos: v(-1.6, 2.4, 8.4), se: v(0, 1.1, 0) };
-    }
+    if (modus === 'prov') return { pos: v(-0.6, 2.9, 13.8), se: v(-0.6, 1.1, 0) };
     if (beat === 0) return { pos: v(3.2, 3, 16.5), se: v(3.1, 1.5, 0) };
-    if (beat === 1) return { pos: v(-4.6 + glid, 2.3, 7.8), se: v(-5, 1.1, 0) };
+    if (beat === 1) return { pos: v(-4.6, 2.3, 7.8), se: v(-5, 1.1, 0) };
     if (beat === 2) return { pos: v(1.4, 2.4, 8.6), se: v(0, 1.3, 0) };
     return { pos: v(6.6, 2.4, 8.6), se: v(6, 1.1, 0) };
 };
@@ -405,7 +393,7 @@ function Tekster({ modus, beat }: { modus: Modus; beat: number }) {
     switch (n) {
         case 'person-2':
             return (
-                <Kort x={180} y={440} b={640} farge={LILLA} str={28}>
+                <Kort x={180} y={405} b={640} farge={LILLA} str={28}>
                     «Du er jo bare 14 år, hva vet du om skatt?»
                 </Kort>
             );
@@ -418,10 +406,10 @@ function Tekster({ modus, beat }: { modus: Modus; beat: number }) {
         case 'person-4':
             return (
                 <>
-                    <Kort x={60} y={440} b={400} hvem="Svaret" farge={LILLA}>
+                    <Kort x={60} y={405} b={400} hvem="Svaret" farge={LILLA}>
                         «Du gjør det jo selv!»
                     </Kort>
-                    <Kort x={520} y={440} b={420} hvem="Rådet" farge={GRONN} forsinkelse={0.8}>
+                    <Kort x={520} y={405} b={420} hvem="Rådet" farge={GRONN} forsinkelse={0.8}>
                         Røyking er farlig
                     </Kort>
                 </>
@@ -434,82 +422,82 @@ function Tekster({ modus, beat }: { modus: Modus; beat: number }) {
             );
         case 'straamann-2':
             return (
-                <Kort x={220} y={440} b={560} hvem="Én sier" farge={GRONN} str={28}>
+                <Kort x={220} y={405} b={560} hvem="Én sier" farge={GRONN} str={28}>
                     «Vi bør ha færre biler i byen.»
                 </Kort>
             );
         case 'straamann-3':
             return (
                 <>
-                    <Kort x={40} y={440} b={500} hvem="Én sier" farge={GRONN}>
+                    <Kort x={40} y={405} b={500} hvem="Én sier" farge={GRONN}>
                         «Vi bør ha færre biler i byen.»
                     </Kort>
-                    <Kort x={570} y={440} b={390} hvem="En annen svarer" farge={ROD}>
+                    <Kort x={570} y={405} b={390} hvem="En annen svarer" farge={ROD}>
                         «Vil du forby alle biler?»
                     </Kort>
                 </>
             );
         case 'straamann-4':
             return (
-                <Kort x={60} y={440} b={560} hvem="Ingen har svart på dette" farge={GRONN} str={28}>
+                <Kort x={60} y={405} b={560} hvem="Ingen har svart på dette" farge={GRONN} str={28}>
                     «Vi bør ha færre biler i byen.»
                 </Kort>
             );
         case 'prov-0':
             return (
-                <Kort x={130} y={425} b={740} hvem="Amina" farge={GRONN}>
+                <Kort x={130} y={405} b={740} hvem="Amina" farge={GRONN}>
                     «Vi bør få lengre friminutt, fordi vi følger bedre med etter en pause.»
                 </Kort>
             );
         case 'prov-1':
             return (
-                <Kort x={240} y={440} b={520} hvem="Jonas" farge={ROD}>
+                <Kort x={240} y={405} b={520} hvem="Jonas" farge={ROD}>
                     «Det sier du bare fordi du er lat!»
                 </Kort>
             );
         case 'prov-2':
             return (
-                <Kort x={240} y={440} b={520} hvem="Jonas snakker om Amina" farge={LILLA}>
+                <Kort x={240} y={405} b={520} hvem="Jonas snakker om Amina" farge={LILLA}>
                     «Det sier du bare fordi du er lat!»
                 </Kort>
             );
         case 'prov-3':
             return (
-                <Kort x={130} y={425} b={740} hvem="Kasper" farge={GRONN}>
+                <Kort x={130} y={405} b={740} hvem="Kasper" farge={GRONN}>
                     «Vi må få bruke mobilen i timen, fordi vi trenger den til å regne.»
                 </Kort>
             );
         case 'prov-4':
             return (
-                <Kort x={180} y={425} b={640} hvem="Live" farge="#1d4ed8">
+                <Kort x={180} y={405} b={640} hvem="Live" farge="#1d4ed8">
                     «Den grunnen holder ikke. Vi har jo kalkulator på skolemaskinen.»
                 </Kort>
             );
         case 'prov-5':
             return (
-                <Kort x={180} y={425} b={640} hvem="Live svarer på grunnen til Kasper" farge={GRONN}>
+                <Kort x={180} y={405} b={640} hvem="Live svarer på grunnen til Kasper" farge={GRONN}>
                     «Den grunnen holder ikke. Vi har jo kalkulator på skolemaskinen.»
                 </Kort>
             );
         case 'vitne-1':
             return (
-                <Kort x={240} y={440} b={520} hvem="Advokaten" farge={LILLA}>
+                <Kort x={240} y={405} b={520} hvem="Advokaten" farge={LILLA}>
                     Vitnet har løyet i retten før
                 </Kort>
             );
         case 'vitne-2':
             return (
-                <Kort x={240} y={440} b={520} hvem="Saken" farge={GRONN} str={28}>
+                <Kort x={240} y={405} b={520} hvem="Saken" farge={GRONN} str={28}>
                     Kan vi stole på det vitnet sier?
                 </Kort>
             );
         case 'vitne-3':
             return (
                 <>
-                    <Kort x={60} y={430} b={400} hvem="Ikke nok" farge={ROD} str={30}>
+                    <Kort x={60} y={405} b={400} hvem="Ikke nok" farge={ROD} str={30}>
                         «Stråmann!»
                     </Kort>
-                    <Kort x={490} y={430} b={450} hvem="Bedre" farge={GRONN} str={26} forsinkelse={0.9}>
+                    <Kort x={490} y={405} b={450} hvem="Bedre" farge={GRONN} str={26} forsinkelse={0.9}>
                         Forklar hvorfor svaret bommer
                     </Kort>
                 </>
