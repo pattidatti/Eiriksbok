@@ -5,7 +5,7 @@
   "year": "Fra antikken til i dag",
   "category": "Retorikk",
   "readTime": "8 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/retorikk/argumentasjonsfeil-hero.webp",
   "details": [
     "En argumentasjonsfeil er når grunnen ikke støtter påstanden",
     "Personangrep, stråmann og avsporing bommer på saken",
@@ -22,7 +22,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/retorikk/argumentasjonsfeil-01.webp",
       "alt": "Ung student peker belærende mot sin gråtende mor i en bondestue",
       "caption": "Erasmus «beviser» at moren er en stein. Hun kjenner at noe er galt, men finner ikke feilen."
     },
@@ -159,7 +159,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/retorikk/argumentasjonsfeil-03.webp",
       "alt": "To ungdommer håndhilser vennlig etter en debatt på en scene",
       "caption": "Du kan være helt uenig med noen og likevel behandle både personen og argumentet ordentlig."
     },
