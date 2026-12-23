@@ -500,6 +500,7 @@ const Lydsporbytteren = lazy(() => import('./content/interactive/Lydsporbytteren
 const RockMikseren = lazy(() => import('./content/interactive/RockMikseren').then(m => ({ default: m.RockMikseren })));
 const ForDuSender = lazy(() => import('./content/interactive/ForDuSender').then(m => ({ default: m.ForDuSender })));
 const RettferdigKrigTest = lazy(() => import('./content/interactive/RettferdigKrigTest').then(m => ({ default: m.RettferdigKrigTest })));
+const ArgumentBlinken = lazy(() => import('./content/interactive/ArgumentBlinken').then(m => ({ default: m.ArgumentBlinken })));
 const ProgresjonAnalysator = lazy(() => import('./content/interactive/ProgresjonAnalysator').then(m => ({ default: m.ProgresjonAnalysator })));
 const SoloSammenligner = lazy(() => import('./content/interactive/SoloSammenligner').then(m => ({ default: m.SoloSammenligner })));
 const AkkordskiftePraksis = lazy(() => import('./content/interactive/AkkordskiftePraksis').then(m => ({ default: m.AkkordskiftePraksis })));
@@ -1018,6 +1019,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     RockMikseren,
     ForDuSender,
     RettferdigKrigTest,
+    ArgumentBlinken,
     ProgresjonAnalysator,
     SoloSammenligner,
     AkkordskiftePraksis,

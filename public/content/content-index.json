@@ -1,5 +1,5 @@
 {
-  "buildId": 169381460079589,
+  "buildId": 195811644413351,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -3913,6 +3913,9 @@
     "verb": [
       "content/norsk/ordklasser/verb.json"
     ],
+    "argumentasjonsfeil": [
+      "content/norsk/retorikk/argumentasjonsfeil.json"
+    ],
     "grunnleggende-retorikk": [
       "content/norsk/retorikk/grunnleggende-retorikk.json"
     ],
@@ -6417,6 +6420,7 @@
     "norsk/ordklasser/pronomen": "content/norsk/ordklasser/pronomen.json",
     "norsk/ordklasser/substantiv": "content/norsk/ordklasser/substantiv.json",
     "norsk/ordklasser/verb": "content/norsk/ordklasser/verb.json",
+    "norsk/retorikk/argumentasjonsfeil": "content/norsk/retorikk/argumentasjonsfeil.json",
     "norsk/retorikk/grunnleggende-retorikk": "content/norsk/retorikk/grunnleggende-retorikk.json",
     "norsk/retorikk/retoriske-grep": "content/norsk/retorikk/retoriske-grep.json",
     "norsk/setningsoppbygging/niva-1-grunnmuren": "content/norsk/setningsoppbygging/niva-1-grunnmuren.json",

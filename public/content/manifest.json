@@ -376,6 +376,19 @@
               ],
               "createdDate": "2026-05-28T21:08:14+02:00",
               "lastUpdated": "2026-08-11T05:48:48+02:00"
+            },
+            {
+              "id": "argumentasjonsfeil",
+              "title": "Argumentasjonsfeil: Slik avslører du dårlige argumenter",
+              "description": "Stråmann, personangrep, falskt valg og flere feil du møter i debatter, og hvordan du selv holder deg saklig.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "retorikk",
+                "språk",
+                "argumentasjon",
+                "debatt"
+              ],
+              "createdDate": "2026-12-23T00:00:00Z"
             }
           ]
         },
