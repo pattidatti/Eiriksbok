@@ -15,12 +15,9 @@ import { damp, useBeatTid, v } from './felles3d';
 
 const TITLER = ['Falskt valg', 'Bare to muligheter?', 'En tredje dør', 'Finnes det en tredje mulighet?'];
 
-const kamera = (beat: number, t: number) => {
-    const glid = Math.min(t, 8) * 0.06;
-    if (beat === 0) return { pos: v(-1.6 + glid, 2.3, 11), se: v(0, 2.1, 0) };
-    if (beat === 1) return { pos: v(0, 2.2, 10), se: v(0, 2.2, 0) };
-    if (beat === 2) return { pos: v(1.2, 2.3, 9.5), se: v(0, 2.2, 0) };
-    return { pos: v(0, 2.1, 6.4 - glid * 3), se: v(0, 1.9, -4) };
+const kamera = (beat: number) => {
+    if (beat < 3) return { pos: v(0, 2.3, 10.5), se: v(0, 2.1, 0) };
+    return { pos: v(0, 2.1, 6.4), se: v(0, 1.9, -4) };
 };
 
 const X = [-4, 0, 4];

@@ -101,6 +101,7 @@ film»-knappen i artikkelen dukker opp av seg selv. Rør ikke de delte filene i 
 - **12-16 scener, 550-1100 ord** (4-7 minutter med stemme). Titanic: 15 scener, 930 ord.
 - **Bildet skal endre seg på hver beat.** Noe nytt dukker opp, noe flytter seg, et tall teller
   opp. En beat der bildet står stille mens stemmen snakker, er en død beat.
+  Endringen skal skje i motivet. Kameraflytting alene teller ikke.
 - **Ny visual minst hvert 40. sekund.** Bytt mellom 3D, kart, data og store setninger.
 - **Samme visual i høyst 4 scener, høyst 3 på rad, og høyst ett Punktkort.** (Tittelkort og
   Sluttkort teller ikke.) `validate-film` stopper filmen som bryter det. Fire kartscener på rad
@@ -426,7 +427,12 @@ røyk og måker.
   px/rem-størrelser; ikke `vw`/`vh` (bruk `cqw`/`cqh` om noe skal følge bildets størrelse).
 - **Beat-klokke:** i `useFrame`: `const dt = playing ? Math.min(delta, 0.05) : 0`; nullstill
   `beatTid` når `beat` skifter. Alt animeres ut fra `(beat, beatTid)`. På pause fryser bildet.
-- **Kamera per beat:** `useBeatKamera` glir til målet `kameraFor(beat, t) -> { pos, se }`.
+- **Kameraet filmer som i en dokumentar.** `useBeatKamera` glir til målet
+  `kameraFor(beat, t) -> { pos, se }`. Hver bevegelse skal ha en hensikt: vise noe nytt, gå rolig
+  nærmere det stemmen snakker om, eller følge noe som flytter seg. Skjer det noe dramatisk, kan
+  det flytte seg raskt. Ellers står det stille, og flere replikker kan dele samme utsnitt. Aldri
+  svai (`Math.sin` på kameraet), kretsing eller drift som aldri stopper (`t * 0.3` uten
+  `Math.min`). Ta `useBeatKamera` fra `stil/kamera.ts`, ikke skriv en egen.
 - **Overganger skal tåle hopp.** Eleven kan hoppe rett til beat 3 uten å ha sett beat 0-2. Bruk
   dempet glidning mot et mål for hver beat, ikke hendelser som må ha skjedd før.
 - **Bakgrunn og lys** kommer fra `<Himmel />`. Endre aldri `scene` fra `useThree()` direkte.
