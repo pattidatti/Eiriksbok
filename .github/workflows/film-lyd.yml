@@ -32,7 +32,6 @@ concurrency:
 
 permissions:
   contents: read
-  issues: write
 
 env:
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -109,26 +108,4 @@ jobs:
 
       - name: Lag lyd
         if: env.STOPP != '1' && steps.telle.outputs.mangler != '0' && env.GEMINI_API_KEY != ''
-        # pipefail: uten den svelger `| tee` feilen, og jobben blir grønn selv om lyden feiler.
-        run: |
-          set -o pipefail
-          python scripts/film-lyd/lag_lyd.py ${{ steps.telle.outputs.args }} \
-            | tee logg.txt
-
-      # Avvik (Whisper hørte noe annet enn manuset) og forkastede opptak meldes på issue #495.
-      # Kvotestopp er normalt og meldes ikke.
-      - name: Meld avvik
-        if: always() && hashFiles('logg.txt') != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if grep -qE 'AVVIK|FORKASTET' logg.txt; then
-            {
-              echo "**Filmlyd $(date -u +%F):** Whisper hørte noe annet enn manuset i noen replikker. Lytt på replikkene; er uttalen feil, skriv \`uttale\` i manuset, så lages lyden på nytt."
-              echo
-              echo '```'
-              cat logg.txt
-              echo '```'
-            } > melding.md
-            gh issue comment 495 --repo "$GITHUB_REPOSITORY" --body-file melding.md
-          fi
+        run: python scripts/film-lyd/lag_lyd.py ${{ steps.telle.outputs.args }}
