@@ -1,0 +1,260 @@
+{
+    "id": "kelterne",
+    "tittel": "Kelterne: Folket som lot andre skrive historien",
+    "kilde": "/historie/jordbruk-og-sivilisasjoner/kelterne",
+    "bilde": "/images/jordbruk-og-sivilisasjoner/kelterne-hero.webp",
+    "vurdering": { "dato": "2026-12-23", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "alesia",
+            "lyd": "vind",
+            "kapittel": "Overgivelsen",
+            "visual": { "type": "KelterneAlesia" },
+            "replikker": [
+                { "si": "Det er høsten 52 før vår tidsregning, i det som i dag er Frankrike. En mann rir ut av byen Alesia." },
+                {
+                    "si": "Han heter Vercingetorix. Han har samlet de galliske stammene til et stort opprør mot Roma.",
+                    "uttale": "Han heter Versingetoriks. Han har samlet de galliske stammene til et stort opprør mot Roma."
+                },
+                { "si": "Nå er det over. Foran ham venter den romerske hærføreren Julius Caesar." },
+                {
+                    "si": "Vercingetorix legger ned våpnene sine og overgir seg.",
+                    "uttale": "Versingetoriks legger ned våpnene sine og overgir seg."
+                },
+                { "si": "Hvem skrev om krigen? Det gjorde Caesar, mannen som vant." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "KELTERNE",
+                    "undertittel": "Folket som lot andre skrive historien",
+                    "bilde": "/images/jordbruk-og-sivilisasjoner/kelterne-hero.webp",
+                    "sporsmal": { "tekst": "Hvordan blir vi kjent med dem?", "fraBeat": 2 }
+                }
+            },
+            "replikker": [
+                {
+                    "si": "Vercingetorix var galler. Gallerne bodde omtrent der Frankrike er i dag, og de var keltere.",
+                    "uttale": "Versingetoriks var galler. Gallerne bodde omtrent der Frankrike er i dag, og de var keltere."
+                },
+                { "si": "Kelterne levde i Europa i jernalderen og i romersk tid." },
+                { "si": "Hvordan kan vi bli kjent med et folk når andre skrev historien deres?" }
+            ]
+        },
+        {
+            "id": "utbredelse",
+            "lyd": "stille",
+            "kapittel": "Et folk uten grenser",
+            "visual": { "type": "KelterneKart", "props": { "modus": "stammer" } },
+            "replikker": [
+                { "si": "På det meste bodde det folk som snakket keltisk helt fra dagens Tyrkia i øst ..." },
+                { "si": "... til Spania og De britiske øyer i vest." },
+                { "si": "Men de var aldri ett rike med én konge. De var mange stammer, noen små og noen store." },
+                { "si": "Hver stamme hadde sin egen høvding, og noen ganger en dronning." },
+                { "si": "Det som bandt dem sammen, var språket, håndverket og gudene. Ikke en grense på et kart." }
+            ]
+        },
+        {
+            "id": "perioder",
+            "visual": { "type": "KelterneTid", "props": { "modus": "perioder" } },
+            "replikker": [
+                {
+                    "si": "Historikerne deler kelternes tid i to. Først kom Hallstatt-tida, fra rundt 1100 til rundt 500 før vår tidsregning. Den har navn etter et gravfelt i Østerrike.",
+                    "uttale": "Historikerne deler kelternes tid i to. Først kom Hallstatt-tida, fra rundt elleve hundre til rundt fem hundre før vår tidsregning. Den har navn etter et gravfelt i Østerrike."
+                },
+                {
+                    "si": "Så kom La Tène-tida, fra 400-tallet. Den varte fram til romerne erobret Gallia, rundt år 50 før vår tidsregning.",
+                    "uttale": "Så kom La Ten-tida, fra fire hundre-tallet. Den varte fram til romerne erobret Gallia, rundt år femti før vår tidsregning."
+                },
+                { "si": "Det var da kelterne var sterkest. De spredte seg fra området nord for Alpene og helt ut til De britiske øyer." }
+            ]
+        },
+        {
+            "id": "salt",
+            "lyd": "rom",
+            "kapittel": "Salt, jern og sølv",
+            "visual": { "type": "KelterneGruve" },
+            "replikker": [
+                { "si": "Rikdommen deres kom ikke først og fremst fra krig. Den kom fra salt." },
+                { "si": "I gruver nord for Alpene hakket de ut salt, og det ble solgt over hele Europa." },
+                { "si": "Tenk deg en vinter uten kjøleskap. Kjøtt og fisk råtner. Men legger du maten i salt, kan du spare på den." },
+                { "si": "Den som hadde saltet, hadde altså makt over vintermaten." }
+            ]
+        },
+        {
+            "id": "stil",
+            "lyd": "stille",
+            "visual": { "type": "KelterneStil" },
+            "replikker": [
+                {
+                    "si": "Med rikdommen kom kunsten. På stedet La Tène i Sveits gravde arkeologer fram en mengde våpen og redskaper.",
+                    "uttale": "Med rikdommen kom kunsten. På stedet La Ten i Sveits gravde arkeologer fram en mengde våpen og redskaper."
+                },
+                { "si": "Stilen er lett å kjenne igjen. Se på linjene. De bølger og krøller seg." },
+                { "si": "Dyr og mennesker er laget med enkle former. Ofte er de pyntet med emalje, farget glass som er smeltet fast på metallet." },
+                { "si": "Denne stilen spredte seg helt til Irland, og til Pyreneene, fjellene mellom Frankrike og Spania." }
+            ]
+        },
+        {
+            "id": "jern",
+            "lyd": "ild",
+            "visual": { "type": "KelterneSmie" },
+            "replikker": [
+                { "si": "Kelterne var også dyktige jernsmeder." },
+                { "si": "Kunsten å lage jern spredte seg nordover. Den kom trolig til Norden fra kelterne." },
+                { "si": "Og det gjorde trolig ordet også. Ordet jern!" },
+                { "si": "Tenk på det neste gang du sier jernbane: Ordet jern er trolig et lån som er over to tusen år gammelt." }
+            ]
+        },
+        {
+            "id": "kjelen",
+            "lyd": "stille",
+            "visual": { "type": "KelterneKjele" },
+            "replikker": [
+                { "si": "I 1891 ble det funnet noe stort i en myr ved Ålborg i Danmark." },
+                { "si": "Det var Gundestrupkjelen, laget av hamrede sølvplater. Åpningen er 72 centimeter bred." },
+                {
+                    "si": "Figurene på platene stikker ut fra sølvet. Forskerne knytter en av dem til den keltiske guden Cernunnos.",
+                    "uttale": "Figurene på platene stikker ut fra sølvet. Forskerne knytter en av dem til den keltiske guden Kernunnos."
+                },
+                { "si": "Kjelen er trolig keltisk arbeid. Den kom sannsynligvis nordover gjennom handel, eller som en gave mellom høvdinger." },
+                { "si": "Ingen skrev en linje om den. Den bare lå der, i myra, i nesten to tusen år." }
+            ]
+        },
+        {
+            "id": "druider",
+            "lyd": "vind",
+            "kapittel": "Folket som ikke skrev",
+            "visual": { "type": "KelterneLund", "props": { "modus": "druide" } },
+            "replikker": [
+                { "si": "Kelterne i Gallia og på De britiske øyer hadde sine egne prester. De ble kalt druider." },
+                { "si": "Navnet betyr kanskje eikekjenner, eller den vise." },
+                { "si": "En druide var mer enn prest. Han ledet ofringene, han dømte i rettssaker, og han underviste de unge." },
+                { "si": "Druidene lærte bort at sjelen ikke dør, men kanskje går videre til noen andre." }
+            ]
+        },
+        {
+            "id": "muntlig",
+            "visual": { "type": "KelterneLund", "props": { "modus": "muntlig" } },
+            "replikker": [
+                { "si": "Og her ligger nøkkelen til hele historien: Druidene brukte ikke skrevne tekster." },
+                { "si": "Alt de kunne, gikk fra munn til øre, fra lærer til elev." },
+                { "si": "Grekerne og romerne skrev. Kelterne kjente også til skrift, men de brukte den ikke til å fortelle om seg selv." },
+                { "si": "Derfor forsvant kunnskapen deres den dagen de siste druidene døde." }
+            ]
+        },
+        {
+            "id": "kampen",
+            "lyd": "stille",
+            "visual": { "type": "KelterneKamp" },
+            "replikker": [
+                {
+                    "si": "Det meste vi vet om druidene, kommer fra Julius Caesar. Han hadde snakket med en gallisk druide som het Divitiacus.",
+                    "uttale": "Det meste vi vet om druidene, kommer fra Julius Caesar. Han hadde snakket med en gallisk druide som het Divitsiakus."
+                },
+                { "si": "Men Caesar var i krig med gallerne mens han samlet opplysninger om dem." },
+                { "si": "Tenk deg at laget ditt har spilt kamp. Den eneste som skriver om kampen, er motstanderlaget." },
+                { "si": "Ville du stolt på alt som sto der?" }
+            ]
+        },
+        {
+            "id": "krig",
+            "kapittel": "Roma mot kelterne",
+            "visual": { "type": "KelterneKart", "props": { "modus": "krig" } },
+            "replikker": [
+                {
+                    "si": "Romerne hadde møtt kelterne lenge før Caesar. I år 390 før vår tidsregning plyndret keltiske krigere selve Roma.",
+                    "uttale": "Romerne hadde møtt kelterne lenge før Caesar. I år tre hundre og nitti før vår tidsregning plyndret keltiske krigere selve Roma."
+                },
+                {
+                    "si": "I år 279 før vår tidsregning angrep keltiske krigere tempelbyen Delfi i Hellas.",
+                    "uttale": "I år to hundre og syttini før vår tidsregning angrep keltiske krigere tempelbyen Delfi i Hellas."
+                },
+                { "si": "Greske og romerske forfattere kalte dem modige helt til det ufornuftige. Det var ros, men også en advarsel." },
+                { "si": "Mellom 58 og 51 før vår tidsregning erobret Caesar hele Gallia. Det er dagens Frankrike, deler av Belgia og alpeområdet." }
+            ]
+        },
+        {
+            "id": "muren",
+            "visual": { "type": "KelterneMur" },
+            "replikker": [
+                { "si": "I boka si beskriver Caesar også fiendens murer. De var bygd av tømmer og stein, lag på lag." },
+                { "si": "Steinen vernet muren mot ild." },
+                { "si": "Treverket vernet den mot rambukken, en tung stokk som angriperne slo mot muren." },
+                { "si": "Bjelkene var opptil tolv meter lange, skrev Caesar, og bandt hele muren sammen på innsiden." },
+                { "si": "Slik virker armert betong også, altså betong med stål inni. To materialer dekker hverandres svakheter." }
+            ]
+        },
+        {
+            "id": "borte",
+            "lyd": "vind",
+            "kapittel": "Da kelterne ble borte",
+            "visual": { "type": "KelterneLandsby" },
+            "replikker": [
+                { "si": "Etter erobringen gikk det fort. I løpet av få generasjoner begynte folk i Gallia å snakke latin, språket til romerne." },
+                { "si": "De bygde romerske hus og ba til romerske guder. Etter hvert forsvant også druidene." },
+                { "si": "Fram mot år 100 etter vår tidsregning kom de aller fleste keltiske områdene under romersk styre." }
+            ]
+        },
+        {
+            "id": "sprak",
+            "lyd": "stille",
+            "visual": { "type": "KelterneKart", "props": { "modus": "sprak" } },
+            "replikker": [
+                { "si": "Men i utkanten av Europa lever keltiske språk fortsatt i dag." },
+                { "si": "Irsk på Irland, og skotsk-gælisk i Skottland." },
+                { "si": "Walisisk i Wales, og bretonsk i Bretagne, helt vest i Frankrike." }
+            ]
+        },
+        {
+            "id": "munker",
+            "lyd": "rom",
+            "visual": { "type": "KelterneMunk" },
+            "replikker": [
+                { "si": "I disse områdene begynte kristne munker, fra 500-tallet etter vår tidsregning, å skrive ned de gamle fortellingene om helter, konger og ånder." },
+                { "si": "Munkene er en viktig grunn til at vi kjenner fortellingene om kong Arthur." },
+                { "si": "Men munkene var kristne, og fortellingene kom fra en tid da folk trodde på helt andre guder." },
+                { "si": "Noe tok de med. Noe lot de være å ta med. Vi vet ikke hva som falt bort." }
+            ]
+        },
+        {
+            "id": "kilder",
+            "lyd": "stille",
+            "kapittel": "Hvem kan vi stole på?",
+            "visual": { "type": "KelterneTid", "props": { "modus": "kilder" } },
+            "replikker": [
+                { "si": "Så hvem kan vi stole på? Caesar var der selv, men han var fienden." },
+                { "si": "Munkene skrev flere hundre år etter at kelterne mistet makten." },
+                { "si": "Sølvkjelen er trolig fra kelternes egen tid, og den prøver ikke å overbevise noen. Men ingen skrev ned hva figurene betyr." }
+            ]
+        },
+        {
+            "id": "spor",
+            "visual": { "type": "KelterneSpor" },
+            "replikker": [
+                { "si": "Kelterne etterlot seg gravfelt, sølvkjeler, halsringer, murrester og ord som fortsatt lever." },
+                { "si": "Resten må vi lese i tekster som fiender skrev, eller som munker skrev mange hundre år senere." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "visual": {
+                "type": "Sluttkort",
+                "props": {
+                    "setninger": [
+                        { "tekst": "Den som skriver, bestemmer", "fraBeat": 0 },
+                        { "tekst": "hvordan du blir husket.", "fraBeat": 0, "uthevet": true },
+                        { "tekst": "Hvem skriver om vår tid?", "fraBeat": 1, "uthevet": true }
+                    ]
+                }
+            },
+            "replikker": [
+                { "si": "Den som skriver, bestemmer hvordan du blir husket." },
+                { "si": "Så hvem skriver historien om vår tid?" }
+            ]
+        }
+    ]
+}
