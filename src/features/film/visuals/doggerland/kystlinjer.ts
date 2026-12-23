@@ -2,18 +2,19 @@ import type { LngLat } from '../../kart/grenser';
 
 /**
  * Omtrentlige kystlinjer for Doggerland. Tegnet for filmen, ikke målt: artikkelen gir hvilke
- * land området strakte seg mellom, og at Doggerbanken holdt lenge. Kartet merkes «omtrentlig».
+ * land området strakte seg mellom, at det var like stort som Storbritannia, og at Doggerbanken
+ * holdt lenge. STORST er tilpasset så arealet utenfor dagens land er ca. 216 000 km². Kartet merkes «omtrentlig».
  * Polygonene går inn over dagens land, som tegnes oppå.
  */
 export const STORST: LngLat[] = [
-    [-2.2, 55.5],
-    [-0.6, 55.9],
-    [0.8, 56.5],
-    [2.2, 57],
-    [3.8, 57.15],
-    [5.4, 56.95],
-    [6.8, 56.9],
-    [8.6, 57],
+    [-2.2, 54.9],
+    [-0.8, 54.95],
+    [0.8, 55.4],
+    [2.2, 55.85],
+    [3.8, 56.05],
+    [5.4, 55.95],
+    [6.8, 55.95],
+    [8.6, 56.4],
     [9.6, 56],
     [9.6, 54],
     [8.6, 52.8],
@@ -48,7 +49,7 @@ export const MIDTEN: LngLat[] = [
     [0.6, 52.6],
 ];
 
-/** De høyeste delene: Doggerbanken og smale striper langs dagens kyster. */
+/** Den høyeste delen, som holdt lengst. */
 export const BANKEN: LngLat[] = [
     [1, 54.35],
     [1.7, 54.85],
@@ -58,27 +59,6 @@ export const BANKEN: LngLat[] = [
     [4.4, 55],
     [3.3, 54.65],
     [2, 54.25],
-];
-export const OSTKYST: LngLat[] = [
-    [4, 52.4],
-    [4.6, 53.4],
-    [5.9, 53.9],
-    [7.2, 54.2],
-    [7.8, 54.9],
-    [7.9, 55.7],
-    [9, 55.8],
-    [9.4, 54],
-    [8.6, 52.8],
-    [6, 52],
-];
-export const VESTKYST: LngLat[] = [
-    [0.1, 53.1],
-    [0.8, 53.35],
-    [1.6, 53.25],
-    [2.1, 52.8],
-    [2, 52.2],
-    [1.2, 52.2],
-    [0.4, 52.6],
 ];
 
 /** Norskerenna, fra vest for Vestlandet og rundt Sørlandet. */
@@ -91,6 +71,19 @@ export const RENNA: LngLat[] = [
     [6.5, 57.7],
     [7.8, 57.75],
     [8.8, 58.1],
+];
+
+/** Trolig vei nordover: gjennom Doggerland og videre tett langs kysten. Tenkt rute. */
+export const NORDOVER: LngLat[] = [
+    [3, 52.6],
+    [4.6, 53.3],
+    [6.2, 54.3],
+    [6.9, 55.3],
+    [7.2, 56.3],
+    [7.9, 57.05],
+    [9.2, 57.75],
+    [10.5, 57.95],
+    [10.7, 58.75],
 ];
 
 /** Kysten bølgen er sporet langs, fra Bømlo til Nordkapp. */

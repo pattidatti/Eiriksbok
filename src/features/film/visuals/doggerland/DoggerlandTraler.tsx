@@ -32,9 +32,9 @@ function kamera(beat: number, t: number) {
         case 1:
             return { pos: v(-15, 6, 12), se: v(-7, 2.2, 0) };
         case 2:
-            return { pos: v(-4.6, 4.7, 5.2), se: v(-3.3, 1.5, 0) };
+            return { pos: v(-3.7, 3.7, 3.7), se: v(-2.8, 1.5, 0.35) };
         case 3:
-            return { pos: v(-3.3, 3.25, 2.35), se: v(-2.9, 1.8, 0.5) };
+            return { pos: v(-2.85, 2.5, 1.75), se: v(-2.72, 1.62, 0.5) };
         default:
             return { pos: v(-20, 5.5, 34), se: v(0, -5.5, -4) };
     }
@@ -125,19 +125,46 @@ function dekkfisk(): Del[] {
 function tannDeler(): Del[] {
     const d: Del[] = [
         // Kronen: en høy kloss med ovalt tverrsnitt og flat tyggeflate.
-        { g: sylinder(0.5, 0.43, 0.44, 36), farge: '#8a6238', s: [1, 1, 0.46] },
+        { g: sylinder(0.5, 0.4, 0.74, 36), farge: '#a0713f', p: [0, -0.15, 0], s: [1, 1, 0.46] },
         { g: sylinder(0.47, 0.49, 0.05, 36), farge: '#5b3b22', p: [0, 0.24, 0], s: [1, 1, 0.46] },
     ];
     for (let i = 0; i < 9; i++) {
         const x = -0.36 + i * 0.09;
         const halv = 0.46 * 0.47 * Math.sqrt(1 - (x / 0.49) ** 2);
-        d.push({ g: boks(0.045, 0.02, halv * 2 * 0.94), farge: '#f3e3bd', p: [x, 0.272, 0] });
+        d.push({
+            g: boks(0.045, 0.02, halv * 2 * 0.94),
+            farge: '#f3e3bd',
+            p: [x, 0.268 + 0.018 * Math.sin(i * 2.3), 0],
+            r: [0, 0.12 * Math.sin(i * 1.7), 0],
+        });
         // Ribbene fortsetter ned langs siden.
         for (const k of [1, -1])
-            d.push({ g: boks(0.03, 0.4, 0.02), farge: '#a77b4d', p: [x, 0.01, k * halv * 0.97] });
+            d.push({
+                g: boks(0.034, 0.62, 0.03),
+                farge: '#e3cb9c',
+                p: [x * 0.95, -0.09, k * halv * 0.94],
+            });
     }
     for (const x of [-0.27, 0, 0.27])
-        d.push(stang([x, -0.18, 0], [x - 0.09, -0.42, 0], 0.13, '#6d4a2c', 0.05));
+        d.push(stang([x, -0.42, 0], [x - 0.16, -1.02, 0.03], 0.15, '#6d4a2c', 0.035));
+    return d;
+}
+
+/** En knyttet arbeidshanske, som mål på hvor stor tanna er. */
+function hanskeDeler(): Del[] {
+    const k = new THREE.SphereGeometry(1, 24, 16);
+    const d: Del[] = [
+        { g: k, farge: '#e2762b', p: [0, 0.2, 0], s: [0.2, 0.17, 0.19] },
+        stang([0, 0.18, -0.12], [0, 0.17, -0.42], 0.14, '#1f2f3d', 0.16, 20),
+        stang([0.14, 0.16, 0.02], [0.02, 0.13, 0.19], 0.06, '#c9601c', 0.055, 14),
+    ];
+    for (let i = 0; i < 4; i++) {
+        const x = -0.135 + i * 0.09;
+        d.push(
+            { g: k, farge: '#ef8a3c', p: [x, 0.27, 0.12], s: [0.05, 0.065, 0.09] },
+            { g: k, farge: '#e2762b', p: [x, 0.17, 0.17], s: [0.048, 0.08, 0.06] }
+        );
+    }
     return d;
 }
 
@@ -176,10 +203,12 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
     const pose = useSamlet(posDeler);
     const paaDekk = useSamlet(dekkfisk);
     const tann = useSamlet(tannDeler);
+    const hanske = useSamlet(hanskeDeler);
     const vaier = useSamlet(() =>
         [1.2, -1.2].map((z) => stang([-6.9, 6, z], [-15, -0.4, z * 2.2], 0.06, '#334155'))
     );
     const land = useMemo(() => slaSammen(landDeler()), []);
+    const kant = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(56, -BUNN, 58)), []);
     const posRef = useRef<THREE.Group>(null);
     const tannRef = useRef<THREE.Group>(null);
     const flate = useRef<THREE.MeshBasicMaterial>(null);
@@ -187,8 +216,8 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
         if (posRef.current)
             posRef.current.position.y = beat === 0 ? -3 : -3 + 6.4 * glatt(t, 0.4, 3.6);
         if (tannRef.current)
-            tannRef.current.rotation.y = beat === 3 ? 0.2 - glatt(t, 0.3, 4) * 0.55 : 0.2;
-        if (flate.current) flate.current.opacity = 0.96 - 0.72 * glatt(t, 0.4, 3);
+            tannRef.current.rotation.y = beat === 3 ? -0.45 - glatt(t, 0.3, 4) * 0.35 : -0.45;
+        if (flate.current) flate.current.opacity = 0.96 - 0.36 * glatt(t, 0.4, 3);
     });
     return (
         <>
@@ -201,8 +230,21 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
                     <group position={[0, BUNN, 0]}>
                         <Klump g={land} />
                     </group>
-                    <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
-                        <planeGeometry args={[240, 150]} />
+                    {/* Havet i dag som en gjennomsiktig blokk, så både flata og dybden synes */}
+                    <mesh position={[0, BUNN / 2, -22]} renderOrder={2}>
+                        <boxGeometry args={[56, -BUNN, 58]} />
+                        <meshBasicMaterial
+                            color="#2f86a3"
+                            transparent
+                            opacity={0.3}
+                            depthWrite={false}
+                        />
+                    </mesh>
+                    <lineSegments position={[0, BUNN / 2, -22]} geometry={kant}>
+                        <lineBasicMaterial color="#e4f6fb" />
+                    </lineSegments>
+                    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -22]} renderOrder={3}>
+                        <planeGeometry args={[56, 58]} />
                         <meshBasicMaterial
                             ref={flate}
                             color="#2f86a3"
@@ -235,15 +277,29 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
                 {(beat === 2 || beat === 3) && (
                     <>
                         <Klump g={paaDekk} />
-                        <group ref={tannRef} position={[-2.9, DEKK + 0.45, 0.5]}>
-                            <Klump g={tann} s={beat === 2 ? 1.15 : 1.25} />
+                        <group ref={tannRef} position={[-3.02, DEKK + 0.24, 0.5]}>
+                            {/* Ligger på siden, så både tyggeflata og røttene synes */}
+                            <group rotation={[0.1, 0, -1.05]}>
+                                <Klump g={tann} s={0.46} />
+                            </group>
                         </group>
+                        {beat === 3 && (
+                            <Merke pos={[-3.12, DEKK, 0.83]} farge="#4a2f1b">
+                                Mammuttann
+                            </Merke>
+                        )}
+                        {beat === 3 && (
+                            <Merke pos={[-2.4, DEKK, 0.83]} farge="#9a4a12">
+                                En knyttet hanske
+                            </Merke>
+                        )}
+                        <Klump g={hanske} pos={[-2.42, DEKK + 0.02, 0.5]} yaw={0.35} />
                     </>
                 )}
             </Duver>
             {beat === 4 && (
                 <>
-                    <Merke pos={[10.5, 1.9, 6]} farge="#155e75">
+                    <Merke pos={[15, 1.6, 6]} farge="#155e75">
                         Havet i dag
                     </Merke>
                     <Merke pos={[12, BUNN + 4, 6]} farge="#3f6212">
@@ -262,6 +318,57 @@ export function DoggerlandTraler({ beat, playing }: VisualProps) {
                 <Scene beat={beat} playing={playing} />
             </Canvas>
             <Overskrift tekst={OVERSKRIFT[beat]} />
+            {beat === 0 && <Tralsnitt />}
         </div>
+    );
+}
+
+/** Snitt under båten: nota som slepes gjennom vannet, og fisken som havner i den. */
+function Tralsnitt() {
+    return (
+        <svg
+            viewBox="0 0 560 310"
+            className="absolute rounded-2xl shadow-xl"
+            style={{ right: 18, bottom: 18, width: 430, height: 238, background: '#cfe6ee' }}
+        >
+            <rect y={84} width={560} height={226} fill="#2f7f9b" />
+            <rect y={276} width={560} height={34} fill="#b59b6c" />
+            <path d="M 400 62 H 520 L 506 96 H 414 Z" fill="#1f5f86" />
+            <rect x={452} y={34} width={40} height={28} fill="#f3efe4" />
+            <path
+                d="M 404 64 L 262 150 M 404 64 L 262 256"
+                stroke="#1e293b"
+                strokeWidth={4}
+                fill="none"
+            />
+            <path
+                d="M 262 144 L 90 184 Q 46 204 90 224 L 262 262 Z"
+                fill="#1f8a63"
+                fillOpacity={0.45}
+                stroke="#bff0d8"
+                strokeWidth={4}
+            />
+            <path
+                d="M 220 154 V 252 M 176 164 V 243 M 132 174 V 233 M 262 180 L 84 194 M 262 222 L 84 214"
+                stroke="#bff0d8"
+                strokeWidth={2.5}
+            />
+            {[
+                [106, 204],
+                [142, 192],
+                [148, 218],
+                [190, 204],
+                [312, 196],
+                [336, 226],
+            ].map(([x, y]) => (
+                <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+                    <ellipse rx={15} ry={6} fill="#e2e8f0" />
+                    <path d="M 12 0 L 24 -7 V 7 Z" fill="#e2e8f0" />
+                </g>
+            ))}
+            <text x={176} y={130} textAnchor="middle" fontSize={34} fontWeight={800} fill="#fffdf7">
+                Trål
+            </text>
+        </svg>
     );
 }

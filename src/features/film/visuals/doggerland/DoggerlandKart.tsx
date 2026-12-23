@@ -4,7 +4,7 @@ import { geoArea, geoConicConformal, geoPath, type GeoPath, type GeoProjection }
 import type { VisualProps } from '../../types';
 import { rammePunkter, type LngLat } from '../../kart/grenser';
 import { useFilmVerden, type Utsnitt } from '../../kart/useFilmVerden';
-import { BANKEN, ISEN, MIDTEN, NORSKEKYST, OSTKYST, RENNA, STORST, VESTKYST } from './kystlinjer';
+import { BANKEN, ISEN, MIDTEN, NORDOVER, NORSKEKYST, RENNA, STORST } from './kystlinjer';
 import { SvgKort, Vis } from './felles';
 
 /**
@@ -151,8 +151,6 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
             storst: myk(p, STORST),
             midten: myk(p, MIDTEN),
             banken: myk(p, BANKEN),
-            ost: myk(p, OSTKYST),
-            vest: myk(p, VESTKYST),
             renna: linje(p, RENNA),
             kyst: linje(p, NORSKEKYST),
         }),
@@ -222,8 +220,6 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                             />
                         )}
                         <Flekk d={former.banken} vis={modus === 'krymper' && beat === 1} />
-                        <Flekk d={former.ost} vis={modus === 'krymper' && beat === 1} blass />
-                        <Flekk d={former.vest} vis={modus === 'krymper' && beat === 1} blass />
                         <Flekk d={former.midten} vis={modus === 'krymper' && beat === 0} />
                         {modus === 'krymper' && beat === 0 ? (
                             <motion.path
@@ -236,7 +232,11 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                 transition={{ duration: 2.6, delay: 1.6 }}
                             />
                         ) : (
-                            <Flekk d={former.storst} vis={stort} />
+                            <Flekk
+                                d={former.storst}
+                                vis={stort || (modus === 'storst' && beat === 1)}
+                                blass={!stort}
+                            />
                         )}
                     </>
                 )}
@@ -262,6 +262,21 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                                 stroke="#7fb0d0"
                                 strokeWidth={9}
                             />
+                            {/* Sprekker i isen, så den ikke leses som en sky */}
+                            {[0.82, 0.62, 0.42].map((s) => (
+                                <path
+                                    key={s}
+                                    d={myk(p, ISEN)}
+                                    fill="none"
+                                    stroke="#a9cbe0"
+                                    strokeWidth={4 / s}
+                                    transform={`translate(${xy([14, 63]).join(' ')}) scale(${s}) translate(${xy(
+                                        [14, 63]
+                                    )
+                                        .map((n) => -n)
+                                        .join(' ')})`}
+                                />
+                            ))}
                             <SvgKort
                                 x={1240}
                                 y={215}
@@ -273,6 +288,12 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                         </Vis>
                         <Vis vis={beat === 3}>
                             <path d={gb} fill="#d98e2b" stroke="#8a5310" strokeWidth={4} />
+                            <Sammenlign
+                                gb={gb}
+                                doggerland={former.storst}
+                                land={geographies}
+                                sti={sti}
+                            />
                         </Vis>
                         <Vis vis={beat === 0 || beat === 2 || beat === 4}>
                             <Navn p={p} sted={[-1.5, 52.4]} tekst="England" />
@@ -288,7 +309,7 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                         <Vis vis={beat >= 2}>
                             <Navn
                                 p={p}
-                                sted={[3.9, 54.7]}
+                                sted={[4, 54.4]}
                                 tekst="Doggerland"
                                 str={48}
                                 farge="#2f4a16"
@@ -457,12 +478,12 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                 {modus === 'veien' && (
                     <>
                         <Navn p={p} sted={[9, 60.4]} tekst="Norge" />
-                        <Navn p={p} sted={[9.4, 56]} tekst="Danmark" />
+                        <Navn p={p} sted={[10.3, 55.9]} tekst="Danmark" />
                         <Navn p={p} sted={[-1.8, 53.4]} tekst="England" />
                         <Vis vis={beat <= 1}>
                             <Navn
                                 p={p}
-                                sted={[3.6, 54.6]}
+                                sted={[beat === 0 ? 2.5 : 3.6, beat === 0 ? 54.5 : 54]}
                                 tekst="Doggerland"
                                 str={48}
                                 farge="#2f4a16"
@@ -470,28 +491,28 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                         </Vis>
                         <Vis vis={beat === 0}>
                             <motion.path
-                                d={`M ${xy([5.6, 55.2]).join(' ')} L ${xy([6.6, 56.6]).join(' ')}`}
+                                d={linje(p, NORDOVER)}
                                 fill="none"
                                 stroke="#7c2d12"
-                                strokeWidth={26}
+                                strokeWidth={14}
                                 strokeLinecap="round"
                                 initial={{ pathLength: 0 }}
                                 animate={{ pathLength: 1 }}
-                                transition={{ duration: 1.6 }}
+                                transition={{ duration: 3 }}
                             />
                             <motion.path
-                                d="M -40 22 L 0 -46 L 40 22 Z"
-                                transform={`translate(${xy([6.65, 56.7]).join(' ')}) rotate(20)`}
+                                d="M -30 16 L 0 -40 L 30 16 Z"
+                                transform={`translate(${xy([10.7, 58.75]).join(' ')}) rotate(4) scale(0.8)`}
                                 fill="#7c2d12"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                transition={{ delay: 1.4 }}
+                                transition={{ delay: 2.8 }}
                             />
                             <SvgKort
                                 x={xy([2.4, 58.5])[0]}
                                 y={xy([2.4, 58.5])[1]}
-                                b={330}
-                                linjer={['Trolig vei', 'nordover']}
+                                b={430}
+                                linjer={['Trolig vei nordover', '(tenkt rute)']}
                                 str={36}
                                 farge="#7c2d12"
                             />
@@ -511,14 +532,17 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                             />
                             <Rute
                                 d={linje(p, [
-                                    [1.6, 56.95],
-                                    [3.2, 57.35],
-                                    [5, 57.35],
-                                    [6.6, 57.1],
-                                    [7.8, 57.15],
+                                    [0.6, 55.7],
+                                    [2.4, 56.25],
+                                    [4.4, 56.4],
+                                    [6.4, 56.4],
+                                    [7.8, 57.05],
+                                    [9.2, 57.75],
+                                    [10.5, 57.95],
+                                    [10.7, 58.75],
                                 ])}
                             />
-                            <Bat x={xy([3.4, 57.35])[0]} y={xy([3.4, 57.35])[1]} />
+                            <Bat x={xy([3.6, 56.4])[0]} y={xy([3.6, 56.4])[1]} />
                         </Vis>
                         <Vis vis={beat === 2}>
                             <SvgKort
@@ -530,25 +554,25 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                             />
                             <Rute
                                 d={linje(p, [
-                                    [10.8, 57.35],
-                                    [11.4, 58],
-                                    [11, 58.6],
-                                    [10.2, 58.85],
+                                    [6.2, 55.75],
+                                    [5.8, 56.4],
+                                    [6.2, 57.1],
+                                    [6.9, 57.65],
                                 ])}
                             />
-                            <Bat x={xy([11.3, 58])[0]} y={xy([11.3, 58])[1]} />
+                            <path
+                                d="M -26 14 L 0 -36 L 26 14 Z"
+                                transform={`translate(${xy([6.95, 57.7]).join(' ')}) rotate(32)`}
+                                fill="#7c2d12"
+                            />
+                            <Bat x={xy([5.9, 56.45])[0]} y={xy([5.9, 56.45])[1]} />
                             <SvgKort
-                                x={xy([15.6, 59.3])[0]}
-                                y={xy([15.6, 59.3])[1]}
+                                x={xy([1.6, 57.5])[0]}
+                                y={xy([1.6, 57.5])[1]}
                                 b={330}
                                 linjer={['Sjøvei til Norge', '(tenkt rute)']}
                                 str={34}
                                 farge="#7c2d12"
-                            />
-                            <path
-                                d={`M ${xy([15.6, 59.3])[0] - 165} ${xy([15.6, 59.3])[1]} L ${xy([11.15, 58.62]).join(' ')}`}
-                                stroke="#7c2d12"
-                                strokeWidth={5}
                             />
                         </Vis>
                     </>
@@ -585,6 +609,76 @@ export function DoggerlandKart({ beat, props }: VisualProps<{ modus: Modus }>) {
                 )}
             </svg>
         </div>
+    );
+}
+
+/** Storbritannia og Doggerland ved siden av hverandre, i samme målestokk som kartet. */
+function Sammenlign({
+    gb,
+    doggerland,
+    land,
+    sti,
+}: {
+    gb: string;
+    doggerland: string;
+    land: unknown[];
+    sti: GeoPath;
+}) {
+    return (
+        <motion.g
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+        >
+            <defs>
+                {/* Bare den delen som er hav i dag, som på kartet */}
+                <mask
+                    id="dogger-bare-havet"
+                    maskUnits="userSpaceOnUse"
+                    x={0}
+                    y={0}
+                    width={1600}
+                    height={900}
+                >
+                    <rect width={1600} height={900} fill="#fff" />
+                    {land.map((g, i) => (
+                        <path key={i} d={sti(g as never) ?? ''} fill="#000" />
+                    ))}
+                </mask>
+            </defs>
+            <rect
+                x={1000}
+                y={125}
+                width={570}
+                height={520}
+                rx={22}
+                fill="#eaf4fa"
+                stroke="#12324a"
+                strokeWidth={5}
+            />
+            <g transform="translate(820 -10) scale(0.62)">
+                <path d={gb} fill="#d98e2b" stroke="#8a5310" strokeWidth={5} />
+            </g>
+            <g transform="translate(900 -20) scale(0.62)">
+                <path
+                    d={doggerland}
+                    fill={GRONN}
+                    stroke="#3f6212"
+                    strokeWidth={5}
+                    mask="url(#dogger-bare-havet)"
+                />
+            </g>
+            <text
+                x={1285}
+                y={618}
+                textAnchor="middle"
+                fontSize={36}
+                fontWeight={800}
+                fill="#12324a"
+            >
+                Omtrent samme størrelse
+            </text>
+        </motion.g>
     );
 }
 
@@ -643,7 +737,7 @@ function Bat({ x, y }: { x: number; y: number }) {
 /** Lite snitt som viser at havnivået faller, midt i Nordsjøen på kartet. */
 function Havsnitt() {
     return (
-        <g transform="translate(30 130)">
+        <g transform="translate(24 130) scale(0.82)">
             <rect
                 width={470}
                 height={330}
@@ -713,10 +807,12 @@ function Bolger({ midt }: { midt: [number, number] }) {
     );
 }
 
-/** Laveste og høyeste spor i samme målestokk: 3 og 20 meter. */
+/** Laveste og høyeste spor i en strandskråning, i samme målestokk som mennesket: 3 og 20 meter. */
 function Hoyder() {
     const bunn = 800;
     const m = 21;
+    /** Skråningen stiger jevnt fra vannkanten. */
+    const x = (h: number) => 1135 + h * 18;
     return (
         <g>
             <rect
@@ -729,43 +825,59 @@ function Hoyder() {
                 stroke="#12324a"
                 strokeWidth={5}
             />
-            <rect x={1022} y={bunn} width={516} height={40} fill="#5fa3c0" />
-            <text
-                x={1280}
-                y={bunn + 31}
-                textAnchor="middle"
-                fontSize={30}
-                fontWeight={700}
-                fill="#0b2536"
-            >
-                havet den gangen
-            </text>
+            <path
+                d={`M 1022 838 L ${x(0)} ${bunn} L ${x(21)} ${bunn - 21 * m} L 1538 ${bunn - 21.6 * m} V 840 H 1022 Z`}
+                fill="#a5814f"
+            />
+            <path d={`M 1003 ${bunn} H ${x(0)} L 1022 838 H 1003 Z`} fill="#5fa3c0" />
             {[
-                { x: 1130, h: 3, t: '3 meter' },
-                { x: 1400, h: 20, t: '20 meter' },
-            ].map(({ x, h, t }, i) => (
-                <g key={t}>
-                    <motion.rect
-                        x={x - 62}
-                        width={124}
-                        rx={6}
-                        fill="#c2410c"
-                        initial={{ y: bunn, height: 0 }}
-                        animate={{ y: bunn - h * m, height: h * m }}
-                        transition={{ duration: 1.2, delay: 0.3 + i * 0.5 }}
+                { h: 3, t: '3 meter' },
+                { h: 20, t: '20 meter' },
+            ].map(({ h, t }, i) => (
+                <motion.g
+                    key={t}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.7, delay: 0.3 + i * 0.8 }}
+                >
+                    <path
+                        d={`M 1040 ${bunn - h * m} H ${x(h) - 26}`}
+                        stroke="#c2410c"
+                        strokeWidth={5}
+                        strokeDasharray="12 9"
+                    />
+                    <path
+                        d={`M ${x(h - 0.8)} ${bunn - (h - 0.8) * m} L ${x(h + 0.8)} ${bunn - (h + 0.8) * m}`}
+                        stroke="#ffd98a"
+                        strokeWidth={20}
+                        strokeLinecap="round"
                     />
                     <text
-                        x={x}
+                        x={1030}
                         y={bunn - h * m - 18}
-                        textAnchor="middle"
                         fontSize={42}
                         fontWeight={800}
                         fill="#7c2d12"
                     >
                         {t}
                     </text>
-                </g>
+                </motion.g>
             ))}
+            {/* Et menneske på 1,7 meter */}
+            <g transform={`translate(${x(8)} ${bunn - 8 * m})`}>
+                <circle cy={-31} r={6} fill="#e0b08a" stroke="#3b2716" strokeWidth={2} />
+                <path d="M -7 0 L -5 -24 H 5 L 7 0 Z" fill="#3b2716" />
+            </g>
+            <text
+                x={1530}
+                y={bunn + 28}
+                textAnchor="end"
+                fontSize={30}
+                fontWeight={700}
+                fill="#fffdf7"
+            >
+                målt fra havet den gangen
+            </text>
         </g>
     );
 }

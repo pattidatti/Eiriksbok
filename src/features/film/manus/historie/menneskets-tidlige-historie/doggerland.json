@@ -92,7 +92,7 @@
             "id": "linjal",
             "visual": { "type": "DoggerlandLinjal" },
             "replikker": [
-                { "si": "Se for deg linjalen i pennalet ditt. Så lite steg havet i et vanlig år." },
+                { "si": "Se for deg de små strekene på linjalen i pennalet. Det er én millimeter mellom dem. I snitt steg havet under fem slike i året." },
                 { "si": "I to perioder gikk det fortere. Rundt 10 300 år før nåtid steg havet nesten ni millimeter i året." },
                 { "si": "Rundt 8 300 år før nåtid var farten 8,1 millimeter i året.", "uttale": "Rundt åtte tusen tre hundre år før nåtid var farten åtte komma en millimeter i året." },
                 { "si": "Selv når det gikk fortest, ble det bare litt over 20 centimeter på 25 år. Det er omtrent til midt på leggen din." }
@@ -139,7 +139,7 @@
             "replikker": [
                 { "si": "Men vi må litt tilbake i tid. Midt i denne langsomme historien skjedde det noe brått. Vi er utenfor Sunnmøre, for rundt 8 150 år siden." },
                 { "si": "Her faller havbunnen bratt ned mot dyphavet. Den bakken kalles kontinentalskråningen." },
-                { "si": "Plutselig løsner en enorm del av den. Mellom 2 400 og 3 200 kubikkilometer fjell og løsmasse raser ut." },
+                { "si": "Plutselig løsner en enorm del av den. Mellom 2 400 og 3 200 kubikkilometer fjell og løsmasse, altså løs stein, sand og jord, raser ut." },
                 { "si": "Det kalles Storeggaskredet, og det er et av de største skredene vi kjenner til. Det satte i gang en tsunami, en kjempebølge." }
             ]
         },
@@ -185,26 +185,14 @@
                 { "si": "De er rundt 8 600 år gamle. Det er de eldste daterte menneskerestene vi har i Norge." },
                 { "si": "Beina viser at over 80 prosent av maten deres kom fra havet." },
                 { "si": "Utenfor Vest-Agder har arkeologer funnet en krok av bein. Den er 293 millimeter, nesten så lang som en linjal på 30 centimeter." },
-                { "si": "Nå leter norske forskere videre sør i Nordsjøen, på 50 til 70 meters dyp. De bruker fjernstyrte undervannsfarkoster." }
+                { "si": "Nå kartlegger norske forskere havbunnen sør i Nordsjøen, på 50 til 70 meters dyp. Med fjernstyrte undervannsfarkoster leter de blant annet etter flere spor av mammut og steinaldermennesker." }
             ]
         },
         {
             "id": "slutt",
             "lyd": "stille",
             "kapittel": "Hva lærer vi?",
-            "visual": {
-                "type": "Sluttkort",
-                "props": {
-                    "setninger": [
-                        { "tekst": "Ikke på én dag.", "fraBeat": 0 },
-                        { "tekst": "Millimeter for millimeter.", "fraBeat": 0, "uthevet": true },
-                        { "tekst": "En brå katastrofe er lett å fortelle om.", "fraBeat": 1 },
-                        { "tekst": "En langsom endring er vanskeligere.", "fraBeat": 1, "uthevet": true },
-                        { "tekst": "Ikke spør bare hva som er den beste historien.", "fraBeat": 2 },
-                        { "tekst": "Spør hva kildene viser.", "fraBeat": 2, "uthevet": true }
-                    ]
-                }
-            },
+            "visual": { "type": "DoggerlandSlutt" },
             "replikker": [
                 { "si": "Doggerland forsvant ikke på én dag. Det forsvant millimeter for millimeter." },
                 { "si": "En brå katastrofe er lettere å fortelle om enn en langsom endring. Derfor blir den ofte fortalt, selv når den er feil." },

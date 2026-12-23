@@ -16,7 +16,7 @@ import { Brikke, Klump, Merke } from './felles';
  */
 
 const OVERSKRIFT = [
-    'Boplassen ligger der ennå',
+    'Boplasser ligger der ennå',
     'Hummervikholmen i Søgne',
     'Eldste daterte menneskerester i Norge',
     'Mat fra havet',
@@ -25,7 +25,7 @@ const OVERSKRIFT = [
 ];
 
 const SKALLE: P3 = [20, 0.12, 0];
-const KROK: P3 = [40, 0, 0];
+const KROK: P3 = [40.03, 0, 0];
 const FARKOST: P3 = [62, 3.2, -1];
 
 function kamera(beat: number, t: number) {
@@ -39,7 +39,7 @@ function kamera(beat: number, t: number) {
         case 3:
             return { pos: v(20.8, 1.7, 4.4), se: v(20.2, -0.35, 0) };
         case 4:
-            return { pos: v(39.95, 4, 1.7), se: v(39.95, 0.1, -0.05) };
+            return { pos: v(39.95, 5.1, 0.5), se: v(39.95, 0.1, 0.3) };
         default:
             return { pos: v(57, 4.6, 11), se: v(61, 1.9, -1) };
     }
@@ -181,6 +181,21 @@ function krokDeler(): Del[] {
     ];
 }
 
+/** Linjal på 30 centimeter i samme målestokk som kroken (293 millimeter = 3,17). */
+const CM = 3.17 / 29.3;
+function linjalDeler(): Del[] {
+    const d: Del[] = [{ g: boks(CM * 30, 0.05, 0.5), farge: '#f6c945', p: [CM * 15, 0, 0] }];
+    for (let i = 0; i <= 30; i++) {
+        const l = i % 10 === 0 ? 0.34 : i % 5 === 0 ? 0.24 : 0.14;
+        d.push({
+            g: boks(i % 10 === 0 ? 0.028 : 0.016, 0.02, l),
+            farge: '#3b2716',
+            p: [Math.min(CM * 30 - 0.015, Math.max(0.015, i * CM)), 0.03, -0.25 + l / 2],
+        });
+    }
+    return d;
+}
+
 function farkostDeler(): Del[] {
     const d: Del[] = [
         { g: boks(2.6, 0.8, 1.7), farge: '#f2b01e', p: [0, 0.75, 0] },
@@ -205,6 +220,7 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
     const boplass = useSamlet(boplassDeler);
     const skalle = useSamlet(skalleDeler);
     const krok = useSamlet(krokDeler);
+    const linjal = useSamlet(linjalDeler);
     const farkost = useMemo(() => slaSammen(farkostDeler()), []);
     const ref = useRef<THREE.Group>(null);
     useBeatTid(beat, playing, (t) => {
@@ -225,7 +241,7 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
             <Klump g={bunn} />
             <Klump g={boplass} />
             <Klump g={skalle} pos={SKALLE} yaw={0.25} />
-            <Klump g={krok} pos={KROK} />
+            <Klump g={krok} pos={KROK} s={1.03} />
             {beat === 5 && (
                 <>
                     <group ref={ref} position={FARKOST}>
@@ -256,7 +272,11 @@ function Scene({ beat, playing }: { beat: number; playing: boolean }) {
                             <meshBasicMaterial color="#ffffff" />
                         </mesh>
                     ))}
-                    <Merke pos={[40, 0.16, -1.05]} farge="#0f172a">
+                    <Klump g={linjal} pos={[38.405, 0.16, 1.12]} />
+                    <Merke pos={[39.9, 0.16, 1.66]} farge="#7a4b0c">
+                        Linjal: 30 centimeter
+                    </Merke>
+                    <Merke pos={[40, 0.16, -0.85]} farge="#0f172a">
                         293 millimeter
                     </Merke>
                 </>
