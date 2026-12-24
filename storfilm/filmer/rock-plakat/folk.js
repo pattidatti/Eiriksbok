@@ -62,12 +62,12 @@ export function felespiller(a, k, { t, x, y, s = 1, speil, mine, bein = STAA, sp
 import { hand } from './figurer.js'; const hand2 = (a, k, x, y) => hand(a, x - 34, y + 20, -0.6, 'neve', k.hud, 0.9);
 /** Sanger ved mikrofonen. */
 export function sanger(a, k, { t, x, y, s = 1, speil, mine, bein = STAA, mik = 1, gest = 0.4, len = 0 }) {
-    person(a, k, { x, y, s, speil, bein, mine, len, armer: [{ h: [-150 - gest * 60, -190 - gest * 210 + 14 * vugg(t)], t: 'apen', r: -0.2, b: 1 }, { h: [212, -330], t: 'grep', r: -0.4, b: 1 }], bak: () => 0, sist: mik ? () => { a.i({ x: 236, y: -508 }, () => T.mikrofon(a, 1160, -0.35)); hand(a, 206, -318, -0.15, 'grep', k.hud, 1); } : undefined });
+    person(a, k, { x, y, s, speil, bein, mine, len, armer: [{ h: [-318 - gest * 20, -236 - gest * 230 + 14 * vugg(t)], t: 'apen', r: 0.1, b: -1, sy: -1 }, { h: [212, -330], t: 'grep', r: -0.4, b: 1 }], bak: () => 0, sist: mik ? () => { a.i({ x: 236, y: -508 }, () => T.mikrofon(a, 1160, -0.35)); hand(a, 206, -318, -0.15, 'grep', k.hud, 1); } : undefined });
 }
 export const synge = (t, f = 0) => klem(0.35 + 0.5 * Math.sin(slag(t) * Math.PI * 0.5 + f) + 0.3 * Math.sin(slag(t) * Math.PI + f * 2), 0.12, 1);
 
 export function blaaser(a, k, { t, x, y, s = 1, speil, mine, bein = STAA, type = 'saks', len = 0, spiller = 1 }) {
     const v = spiller * vugg(t, 2) * 0.05, fl = [0.3 + 0.4 * Math.abs(vugg(t, 0.5)), 0.5, 0.2 + 0.4 * Math.abs(vugg(t, 1)), 0.5];
-    if (type === 'saks') person(a, k, { x, y, s, speil, bein, len: len + v, nikk: 0.08, mine, fremst: 0, foran: () => a.i({ x: 66, y: -494, r: 0.06 }, () => T.saksofon(a)), armer: [{ h: [112, -232], r: -0.3, t: 'spill', fl, b: -1, s: 0.95 }, { h: [104, -350], r: 2.4, t: 'spill', fl, b: 1, s: 0.95 }] });
+    if (type === 'saks') person(a, k, { x, y, s, speil, bein, len: len + v, nikk: 0.08, mine, fremst: 0, foran: () => a.i({ x: 66, y: -494, r: 0.06 }, () => T.saksofon(a)), armer: [{ h: [112, -232], r: -0.3, t: 'spill', fl, b: 1, s: 0.95 }, { h: [150, -330], r: -0.4, t: 'spill', fl, b: -1, s: 0.95 }] });
     else person(a, k, { x, y, s, speil, bein, len: len + v, nikk: -0.05, mine, fremst: 0, armer: [{ h: [150, -486], r: 0.1, t: 'grep', b: -1, s: 0.95 }, { h: [214, -478], r: -0.5, t: 'grep', b: 1, s: 0.95 }], sist: () => a.i({ x: 64, y: -496, r: -0.12 }, () => T.trompet(a)) });
 }
