@@ -1,6 +1,7 @@
 // Klostrene som ett sammenhengende glassmaleri. Kameraet går gjennom klosteret, inn i døgnhjulet, langs skriverommene, ut i hagen, opp til kartet, ned til bygda, og ut av vinduet.
-import { verksted, lagGlod } from '/stiler/glass.js'; import { folk, F } from './folk.js'; import { felles, kamera, innzoom, kl, myk, mix, sin, cos, vei } from './hjelp.js';
+import { verksted, lagGlod } from '/stiler/glass.js'; import { folk, F } from './folk.js'; import { kamera as bane, rolig } from '/motor/kamera.js'; import { felles, innzoom, kl, myk, mix, sin, cos, vei } from './hjelp.js';
 import { hjul, TIMER } from './hjul.js'; import { hus, lagRom, munk, ROS } from './hus.js'; import { skriverom, HJUL, LINJER } from './skrive.js'; import { hentKart, kart, bygd, rekka, MED } from './land.js'; import { startRuin, ruin, Q, lagLerret } from './ruin.js';
+const kamera = (P) => bane(rolig(P)); // kameraet står stille til det skal et sted
 let v, f, T, glod, a = [], e = [], SL, tid = 0, KAM = {}, L2, X2;
 const GS = .8, G0 = [7500 + 3980 * GS, -40 - 1900 * GS], HC = [600, 600], MS = 13 / 4600; let CS = {}, M0;
 export async function start() {
