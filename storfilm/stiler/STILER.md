@@ -17,6 +17,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Leire | godkjent, «skamnice» | `bl.py` (Blender) | `doggerland-leire` | dyr, forhistorie, humor. Overflaten skal stå i ro |
 | Miniatyrby | godkjent | `bl.py` (Blender) | `silkeveien-miniatyr` | byer, handel, dagligliv. Ikke prøvd i skyen |
 | Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
+| Perlemor i tre | prøve | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D |
 | Tresnitt | **aldri** | | | |
 
 Filmene er laget før kravene til tempo kom. Lær av tegningene, ikke av klippingen: plakat, trefigurer, broderi og skyggeteater klipper altfor ofte.
