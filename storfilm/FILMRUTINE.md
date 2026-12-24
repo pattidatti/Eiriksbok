@@ -4,6 +4,16 @@ Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel
 
 Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`.
 
+## 0. Artikkel
+
+Har startmeldingen ikke gitt deg en artikkel, tar du den første i køen:
+
+    node storfilm/motor/ko.mjs
+
+**Dagens artikkel går alltid først**, også foran eierens egen kø. Den regnes som ny i tre døgn, så en kjøring som feiler, ikke gjør at den blir glemt. Se `ko.mjs` for resten av rekkefølgen. Står det `ØNSKE:` på linja, er det eierens bestilling.
+
+Ta artikkelen før du gjør noe annet, så ingen andre økter lager den samme: lag grenen `claude/storfilm-<film>`, skriv artikkelstien i `storfilm/filmer/<film>/kilde.txt` og push.
+
 ## 1. Manus
 
 Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
