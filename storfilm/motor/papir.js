@@ -135,7 +135,7 @@ export class Bok {
     sett(t) {
         const ute = this.oppslag.map(() => 0); let i = 0; this.blader.forEach(([s, d], k) => { if (t >= s + d) i = k + 1; });
         this.oppslag.forEach((o) => { o.gruppe.visible = false; o.u.uRolle.value = 0; o.u.uFlat.value = 1; o.u.uLoft.value = 0; o.u.uSenk.value = 0; }); const A = this.oppslag[i], bl = this.blader[i]; A.gruppe.visible = true; A.oppd();
-        if (bl && t > bl[0]) { const q = klem((t - bl[0]) / bl[1]), B = this.oppslag[i + 1]; const e = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q), v = bland(q, e, 0.75); B.gruppe.visible = true; B.oppd(); A.u.uRolle.value = 1; B.u.uRolle.value = 2; A.u.uBlad.value = B.u.uBlad.value = v; A.u.uFlat.value = 1 - 0.93 * klem(q * 5); B.u.uFlat.value = 0.12 + 0.88 * klem((q - 0.9) * 10); A.u.uSenk.value = 0.16 * klem((q - 0.5) * 5); B.u.uSenk.value = 0.14 * (1 - klem((q - 0.35) * 5)); B.u.uLoft.value = 0.03 * (1 - klem((q - 0.97) * 33)); }
+        if (bl && t > bl[0]) { const q = klem((t - bl[0]) / bl[1]), B = this.oppslag[i + 1]; const e = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q), v = bland(q, e, 0.75); B.gruppe.visible = true; B.oppd(); A.u.uRolle.value = 1; B.u.uRolle.value = 2; A.u.uBlad.value = B.u.uBlad.value = v; A.u.uFlat.value = 1 - 0.93 * klem((q - 0.3) * 4); B.u.uFlat.value = 0.12 + 0.88 * klem((q - 0.45) * 4); A.u.uSenk.value = 0.16 * klem((q - 0.5) * 5); B.u.uSenk.value = 0.14 * (1 - klem((q - 0.35) * 5)); B.u.uLoft.value = 0.03 * (1 - klem((q - 0.97) * 33)); }
         return ute;
     }
 }
