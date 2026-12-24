@@ -19,9 +19,9 @@ Familien er papirdukker med ledd: far, mor med småbarnet, bestemor og jenta. Je
 
 ## Tall
 
-- Arbeidstid: fylles inn når rendringen er ferdig
+- Arbeidstid: rundt 25 minutter på manus, tegning, musikk og prøvebilder, og en kort runde med retting etterpå. Økta sto stille et par timer midt i, og ventingen på GitHub kommer i tillegg.
 - Tegning i 1080p uten skjermkort: 0,6 til 0,8 sekunder per bilde når fire rendringer gikk samtidig. Kravet var under 6.
-- GitHub: rendringen pågår, tallene fylles inn etterpå
+- GitHub: 2,1 til 5,0 sekunder per bilde, og 5 til 10 minutter per bit. Fra start til ferdig opplasting gikk det 38 minutter (14.10 til 14.48 UTC). Én maskin hang på installeringen av Chromium, så jeg stoppet kjøringen og kjørte den ene biten om igjen. Uten det ville det tatt rundt et kvarter. En tidligere kjøring ble avbrutt fordi jeg rettet en feil i vinduene. Filene er på 40 MB (1080p) og 12 MB (720p).
 - Lyd: musikken ligger 19,7 dB og effektene 23,5 dB under stemmen mens den snakker. Nivåene i `NIVÅ` er ikke endret.
 
 ## Fornøyd med
@@ -49,7 +49,12 @@ Familien er papirdukker med ledd: far, mor med småbarnet, bestemor og jenta. Je
 ## Ikke sjekket
 
 - Jeg kan ikke høre lyden. Den er bare målt, og talegjenkjenning på miksen fanget alle replikkene, med noen feilhørte ord.
-- Den ferdige videoen fra GitHub er ikke kontrollert ennå.
+- Den ferdige videoen fra GitHub har riktig lengde, lyd og teksting. Det er ingen hopp i bildet utenom klippene, heller ikke mellom bitene. Jeg har sett på enkeltbilder fra den, men ikke sett den avspilt med lyd.
+- Filene er lastet opp til R2 under `video/finnmark-skygge/` ifølge loggen. Jeg har ikke åpnet dem derfra.
+
+## Forslag til motoren
+
+Installeringen i `storfilm.yml` bør få en egen tidsgrense på noen minutter. Nå kan en maskin som henger, holde igjen filmen i inntil 150 minutter.
 
 ## Endret utenfor filmens mappe
 
