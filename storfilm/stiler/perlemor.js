@@ -8,7 +8,7 @@ export const tilf = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Mat
 export const farge = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 const px = Math.min(1920, +(new URLSearchParams(location.search).get('w') || 1920)), pw = Math.max(480, px), ph = Math.round((pw * 9) / 16);
 export const ren = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' }); ren.setPixelRatio(1); ren.setSize(pw, ph, false); ren.autoClear = false; ren.outputColorSpace = T.LinearSRGBColorSpace; ren.toneMapping = T.NoToneMapping;
-export const S = new T.Scene(), kamera = new T.PerspectiveCamera(30, W / H, 0.05, 3000), skyggekam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
+export const S = new T.Scene(), kamera = new T.PerspectiveCamera(30, W / H, 0.2, 3000), skyggekam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
 // ---- felles verdier
 const SK = 2048, skyggeRT = new T.WebGLRenderTarget(SK, SK, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); skyggeRT.depthTexture = new T.DepthTexture(SK, SK, T.UnsignedIntType);
 export const G = { uT: { value: 0 }, uKam: { value: V() }, uL: { value: V(0.3, 0.6, 0.4) }, uLc: { value: V(1, 1, 1) }, uTopp: { value: V() }, uHor: { value: V() }, uGlod: { value: V() }, uBunn: { value: V() }, uAmb: { value: 1 }, uTake: { value: 0.004 }, uP: { value: V(0, 1, 0) }, uPc: { value: V() }, uSm: { value: new T.Matrix4() }, uSt: { value: skyggeRT.depthTexture }, uRot: { value: new T.Vector2(1, 0) }, uSr: { value: 1 }, uHx: { value: new Float32Array(12) }, uLag: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 0, 1)) }, uBane: { value: new T.Vector4(0, 0, 0, 0) }, uVind: { value: 1 }, uHogde: { value: 1 }, uBaat: { value: new T.Vector4(0, 0, 0, 0) }, uStj: { value: 1 }, uVer: { value: 0 }, uSlor: { value: 0 } };
@@ -49,9 +49,9 @@ mat4 b=uB[int(aB.x)]*aB.z+uB[int(aB.y)]*aB.w;p=(b*vec4(p,1.)).xyz;n=mat3(b)*n;
 #ifdef HAV
 {float br=${'LAMELL'};float ix=position.x+floor(uKam.x/br);float x0=(ix+.5)*br,u=aG.x,z=position.z+floor(uKam.z/4.)*4.;vec3 h=hav(vec2(x0,z));float wx=x0+u*br*.5*.965;
  float til=h.y*.85;float prof=aG.y;vec2 q=vec2(x0,z)-uBaat.xy;float ca=cos(uBaat.z),sa=sin(uBaat.z);vec2 bq=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y);
- float under=(1.-smoothstep(6.6,8.,abs(bq.x)))*(1.-smoothstep(.28,.6,abs(abs(bq.y)-1.55)))*uBaat.w;
+ float under=(1.-smoothstep(6.6,8.,abs(bq.x)))*(1.-smoothstep(.2,.5,abs(abs(bq.y)-1.55)))*uBaat.w;
  float kjol=uBaat.w*exp(-max(0.,abs(bq.x)-8.)*.09)*.0;
- p=vec3(wx,h.x+til*(wx-x0)+prof-under*1.1+(h1(ix)-.5)*.05,z);n=normalize(vec3(-til,1.,-h.z)+vec3(normal.x*1.2,0.,0.)*1.);if(aG.z>.5)n=vec3(sign(u),0.,0.);vH=vec3(ix,u,z);vM=vec4(0.,1.,h1(ix+7.),aG.z);}
+ p=vec3(wx,h.x+til*(wx-x0)+prof+(h1(ix)-.5)*.05,z);n=normalize(vec3(-til,1.,-h.z)+vec3(normal.x*1.2,0.,0.)*1.);if(aG.z>.5)n=vec3(sign(u),0.,0.);vH=vec3(ix,u,z);vM=vec4(0.,1.,h1(ix+7.),aG.z);}
 #endif
 #ifdef INST
 mat4 m=modelMatrix*iM;vC*=iC;
@@ -71,20 +71,24 @@ vec3 regn(float x){return .5+.5*cos(6.2832*(x+vec3(.0,.36,.68)));}
 vec3 skjell(vec3 g,vec3 n,vec3 v,float fro,float paua,out float gl){vec3 q=g*1.0+fro*31.;float a=n3(q*2.1),b=n3(q*vec3(5.,5.,5.)+a*3.);float w=a*1.5+b*.5;float nv=clamp(dot(n,v),0.,1.);float fase=w*1.25+(1.-nv)*.85+dot(v,vec3(.7,.35,.5))*.5+fro;
  vec3 r=regn(fase);float lin=.5+.5*sin(w*70.+b*8.);vec3 kvit=mix(vec3(.80,.80,.74),vec3(.93,.90,.84),b);vec3 lysk=mix(kvit,r*vec3(.95,1.02,1.08),.42)*(.88+.14*lin);
  vec3 mork=mix(vec3(.006,.10,.13),r*vec3(.20,.62,.62)+vec3(.0,.05,.07),.35+.65*smoothstep(.25,.8,b))*(.45+.75*lin);gl=.75+.5*lin;return mix(lysk,mork,paua);}
-void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(uKam-vP);float av=distance(uKam,vP);vec3 g=vG;float ns=vM.x,glans=vM.y,ao=vM.w,paua=0.,glo=1.,sj=0.,bane=0.;vec3 c=vC;
+void main(){vec3 n=normalize(vN);
+#ifndef HAV
+if(!gl_FrontFacing)n=-n;
+#endif
+vec3 v=normalize(uKam-vP);float av=distance(uKam,vP);vec3 g=vG;float ns=vM.x,glans=vM.y,ao=vM.w,paua=0.,glo=1.,sj=0.,bane=0.,spd=1.;vec3 c=vC;
 #include <monster>
  vec3 trec=ns<.999?tre(g,c,vM.z):c;vec3 ks=vec3(0.);float gg=1.;if(ns>.001){ks=skjell(g,n,v,vM.z,paua,gg);ks*=mix(vec3(1),c,vC.x<.0?0.:sj);}
  vec3 alb=mix(trec,ks,ns);
  float ndl=dot(n,uL),sh=ndl>-.1?skygge(vP,n):0.;float dif=max(ndl,0.)*sh;vec3 r=reflect(-v,n);float nv=max(dot(n,v),0.);float fr=.045+.955*pow(1.-nv,5.);
  vec3 amb=mix(uBunn,mix(uHor,uTopp,.6),.5+.5*n.y)*uAmb+uHor*.18*uAmb*(1.-abs(n.y));
- vec3 lp=uP-vP;float ld=length(lp);lp/=ld;float pd=max(dot(n,lp)*.85+.15,0.)/(.35+ld*ld*.32);
+ vec3 lp=uP-vP;float ld=length(lp);lp/=ld;float pd=max(dot(n,lp)*.85+.15,0.)/(.35+ld*ld*.22);
  vec3 ut=alb*mix(1.,glo,.28)*(uLc*dif+amb*ao+uPc*pd*(.4+.6*ao));
  vec3 h=normalize(uL+v);float nh=max(dot(n,h),0.);float pw=mix(26.,190.,glans)*mix(1.,.16,ns*step(1.01,glo)),sp=pow(nh,pw)*(pw+8.)*.026;vec3 env=himmel(r)*(.35+.65*ao);
  vec3 h2v=normalize(lp+v);float sp2=pow(max(dot(n,h2v),0.),pw*.5)*(pw*.5+8.)*.022/(.35+ld*ld*.32);
  vec3 spc=(uLc*sp*sh+uPc*sp2)*mix(vec3(1.),ks*1.6,ns);
- ut+=spc*mix(.045+.4*fr,.55,ns)*glans*ao*glo;ut+=env*mix(fr*glans*.8,.30+fr*.5,ns)*mix(vec3(1.),ks*1.15,ns)*ao;
+ ut+=spc*mix(.045+.4*fr,.55,ns)*glans*ao*mix(1.,glo,spd)*mix(spd,1.,step(.999,spd));ut+=env*mix(fr*glans*.8,.30+fr*.5,ns)*mix(vec3(1.),ks*1.15,ns)*ao;
  #ifdef HAV
- ut+=(uLc*pow(nh,34.)*1.3+uLc*pow(nh,200.)*4.*step(.62,h2(floor(vP.xz*vec2(1.25,.9)))))*sh*(.12+fr)*(1.-ns*.5)*(1.-side);
+ ut+=mix(.16,1.,clamp(uStj,0.,1.))*spd*(uLc*pow(nh,34.)*1.3+uLc*pow(nh,200.)*3.*step(.62,h2(floor(vP.xz*vec2(1.25,.9)))))*sh*(.12+fr)*(1.-ns*.5)*(1.-side);
  #endif
  #ifdef EGENLYS
  ut+=ks*ns*uStj*EGENLYS;
@@ -109,30 +113,32 @@ export function lagHav({ br = 0.8, antall = 400, bredde = 620 } = {}) {
     const rekke = Array.from({ length: antall }, (_, i) => i).sort((a, b) => Math.abs(a - antall / 2) - Math.abs(b - antall / 2)); /* nærmest først, så det bak ikke tegnes to ganger */ for (const s of rekke) { const b = P.length / 3; Z.forEach((z, j) => prof.forEach(([u, y, side], k) => { P.push(s - antall * 0.5, 0, z); N.push(nx[k], 1, 0); Q.push(u, y, side); if (j && k && k !== 2 && k !== 9) { const q = b + j * np + k; ix.push(q - np - 1, q - np, q - 1, q - np, q, q - 1); } })); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aG', new T.Float32BufferAttribute(Q, 3)); g.setAttribute('aC', new T.BufferAttribute(new Float32Array(P.length), 3)); g.setAttribute('aM', new T.BufferAttribute(new Float32Array((P.length / 3) * 4), 4)); g.setIndex(ix);
     const m = mat(`
+ if(uBaat.w>.5){vec2 q=vP.xz-uBaat.xy;float ca=cos(uBaat.z),sa=sin(uBaat.z);vec2 k=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y);if(abs(abs(k.y)-1.55)<.40*(1.-pow(min(1.,abs(k.x)/9.),3.4))-.02)discard;}
  float ix=vH.x,u=vH.y,z=vH.z,side=step(.5,vM.w);vec2 w=vec2((ix+.5)*LAMELL,z);ao=mix(1.,.35,side)*(.55+.45*smoothstep(1.,.86,abs(u)));
  float L=7.+4.*h1(ix+3.),zz=z+h1(ix)*40.,pl=floor(zz/L),fz=fract(zz/L)*L;float seed=h2(vec2(ix,pl));vM.z;
  float lg=lagune(w);g=vec3(z,u*.4,ix*3.7+pl*2.3);
- c=mix(vec3(.008,.030,.060),vec3(.012,.052,.085),seed);c=mix(c,vec3(.02,.13,.15),lg);
+ c=mix(vec3(.010,.042,.082),vec3(.016,.072,.112),seed)*mix(1.5,.75,clamp(uStj,0.,1.));c=mix(c,vec3(.03,.23,.24),lg);
  float skjot=smoothstep(.05,.02,min(fz,L-fz));ao*=1.-.7*skjot;
  // skjellflak: lange linser midt på lamellen, noen tett, noen spredt
- float cl=1.7+1.3*h1(ix+11.),ci=floor(zz/cl),cf=fract(zz/cl)*2.-1.,hs=h2(vec2(ix*1.7,ci));float form=.58*(1.-cf*cf)*(.45+.8*hs);float tett=mix(.50,.97,smoothstep(.45,.75,n2(w*vec2(.045,.018)+3.)));tett=mix(tett,1.,lg);
- float kant=abs(u+(h2(vec2(ix,ci+5.))-.5)*.5)-form;float aa=clamp(av*.004,.02,.6);float fl=step(hs,tett)*(1.-side)*smoothstep(aa,-aa,kant);
+ float cl=1.7+1.3*h1(ix+11.),ci=floor(zz/cl),cf=fract(zz/cl)*2.-1.,hs=h2(vec2(ix*1.7,ci));float form=.58*(1.-cf*cf)*(.45+.8*hs);float tett=mix(.10,.44,smoothstep(.45,.75,n2(w*vec2(.045,.018)+3.)));tett=mix(tett,.6,lg);
+ float kant=abs(u+(h2(vec2(ix,ci+5.))-.5)*.5)-form;float aa=clamp(av*.004,.02,.6);float fl=mix(.5,.85,clamp(uStj,0.,1.))*(1.-.75*smoothstep(25.,110.,av))*step(hs,tett)*(1.-side)*smoothstep(aa,-aa,kant);
  // tynn sølvstripe langs kanten på enkelte lameller
- float st=step(.62,h1(ix+21.))*(1.-side)*smoothstep(aa*.6+.02,.0,abs(abs(u)-.72)-.018);
- ns=max(fl,st*.85);float fj=smoothstep(60.,260.,av);ns=mix(ns,.20,fj*(1.-side));glans=mix(.62,1.,ns);paua=mix(step(.72,h2(vec2(ix*2.1,ci)))*.9,.62,lg*.9);paua=mix(paua,.45,fj);g=mix(g,vec3(z*1.3,u,ix*2.),step(.5,ns));
+ float st=.5*step(.82,h1(ix+21.))*(1.-side)*smoothstep(aa*.6+.02,.0,abs(abs(u)-.72)-.018);
+ ns=max(fl,st*.85);float fj=smoothstep(60.,260.,av),ff=smoothstep(22.,85.,av);ao=mix(ao,.80,ff);n=normalize(mix(n,vec3(n.x*.6,1.,n.z),ff));spd=(1.-.85*ff)*mix(.45,1.,clamp(uStj,0.,1.));ns=mix(ns,.20,fj*(1.-side));glans=mix(.62,1.,ns);paua=mix(mix(.25,.9,h2(vec2(ix*2.1,ci))),.62,lg*.9);paua=mix(paua,.45,fj);g=mix(g,vec3(z*1.3,u,ix*2.),step(.5,ns));
  if(uBane.z>.001){vec2 b=abs(vec2(vP.x,z)-uBane.xy);vec2 m=vec2(52.5,34.);float r=length(b),e=.42;float k=0.;if(all(lessThan(b,m+e))){k=max(step(m.x-e,b.x),step(m.y-e,b.y));k=max(k,step(b.x,e));k=max(k,step(abs(r-9.15),e));k=max(k,step(r,.9));vec2 q=vec2(m.x-b.x,b.y);k=max(k,step(abs(q.x-16.5),e)*step(q.y,20.2));k=max(k,step(abs(q.y-20.2),e)*step(q.x,16.5));k=max(k,step(abs(q.x-5.5),e)*step(q.y,9.2));k=max(k,step(abs(q.y-9.2),e)*step(q.x,5.5));c=mix(c,vec3(.015,.10,.045),uBane.z*.75);}k*=uBane.z*(1.-side);ns=max(ns*(1.-uBane.z*.6),k);paua*=1.-k;glo=mix(glo,1.,0.);bane=k;}
- vec2 rp=vec2(n2(vec2(z*1.6,ix*3.+u*2.))-.5,n2(vec2(z*2.3+9.,ix*5.+u))-.5);n=normalize(n+vec3(rp.x,0.,rp.y)*.10*(1.-side)); if(fl>.01){vec2 k=vec2(h2(vec2(ix,ci+1.)),h2(vec2(ix+4.,ci+2.)))-.5;n=normalize(n+vec3(k.x,0.,k.y)*.55*fl*(1.-fj));} glo=1.+3.2*ns*(1.-fj)+bane*5.;
+ vec2 rp=vec2(n2(vec2(z*1.6,ix*3.+u*2.))-.5,n2(vec2(z*2.3+9.,ix*5.+u))-.5);n=normalize(n+vec3(rp.x,0.,rp.y)*.10*(1.-side)); if(fl>.01){vec2 k=vec2(h2(vec2(ix,ci+1.)),h2(vec2(ix+4.,ci+2.)))-.5;n=normalize(n+vec3(k.x,0.,k.y)*.55*fl*(1.-fj));} glo=1.+1.1*ns*(1.-fj)+bane*9.;
 `.replace('vM.z;', ''), { HAV: 1, LAMELL: br.toFixed(3) }, {}, { skygge: false }); return net(g, m);
 }
 // ---- himmelen: en dreid skål av tre. Årringene følger stjernenes baner rundt aksen (nord-sør = z).
 export function lagHimmel() {
     const g = kle(new T.SphereGeometry(1400, 48, 32)), m = new T.ShaderMaterial({ uniforms: G, side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}', fragmentShader: `${GLSL}varying vec3 vD;vec3 himmel(vec3 d){float y=max(d.y,0.);vec3 c=mix(uHor,uTopp,1.-exp(-y*3.4));float s=max(dot(normalize(vec3(d.x,d.y*.6,d.z)),normalize(vec3(uL.x,uL.y*.6,uL.z))),0.);c+=uGlod*(pow(s,6.)*.35+pow(s,40.)*.8);return mix(c,uBunn,smoothstep(.02,-.25,d.y));}
-void main(){vec3 d=normalize(vD);float a=acos(clamp(d.z,-1.,1.)),b=atan(d.y,d.x);vec2 q=vec2(a*2.,b);float n=n3(d*2.6);float r=a*46.+n*5.;float s=.5+.5*sin(r);s=s*s*(3.-2.*s);vec2 e=vec2(cos(b),sin(b));float f=n3(vec3(e*3.,a*420.)),f2=n3(vec3(e*1.6,a*120.));float ring=smoothstep(.93,1.,sin(a*30.*3.14159));vec3 c=himmel(d);c*=.70+.30*s+.22*(f-.5)+.34*(f2-.5);c*=1.-.28*ring;gl_FragColor=vec4(max(c,0.),1.);}` }); m.skygge = null; const n = net(g, m); n.renderOrder = 10; return n;
+void main(){vec3 d=normalize(vD);float a=acos(clamp(d.z,-1.,1.)),b=atan(d.y,d.x);vec2 q=vec2(a*2.,b);float n=n3(d*2.6);float r=a*46.+n*5.;float s=.5+.5*sin(r);s=s*s*(3.-2.*s);vec2 e=vec2(cos(b),sin(b));float f=n3(vec3(e*3.,a*420.)),f2=n3(vec3(e*1.6,a*120.));float ring=smoothstep(.93,1.,sin(a*30.*3.14159));vec3 c=himmel(d);float kk=mix(.5,1.,clamp(uStj,0.,1.));c*=1.+kk*(-.15+.30*(s-.5)+.22*(f-.5)+.34*(f2-.5));c*=1.-.28*ring*kk;gl_FragColor=vec4(max(c,0.),1.);}` }); m.skygge = null; const n = net(g, m); n.renderOrder = 10; return n;
 }
 /** Skive av skjell (stjerner, måne). takker > 0 gir stjerneform. */
 export function skive(r, takker = 0, dyp = 0.5, o = {}) { const P = [0, 0, 0.25 * r], N = [0, 0, 1], ix = [], k = takker ? takker * 2 : 28; for (let i = 0; i < k; i++) { const a = (i / k) * TAU, q = takker && i % 2 ? r * dyp : r; P.push(Math.cos(a) * q, Math.sin(a) * q, 0); N.push(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.85); ix.push(0, i + 1, ((i + 1) % k) + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(ix); return kle(g, { c: '#ffffff', skjell: 1, glans: 1, ...o }); }
 // ---- kamera, skygge, dybde og etterarbeid
 const fl = (w, h, t = T.HalfFloatType) => new T.WebGLRenderTarget(w, h, { type: t, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }), scRT = new T.WebGLRenderTarget(pw, ph, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), akk = fl(pw, ph), b1 = fl(pw >> 2, ph >> 2), b2 = fl(pw >> 2, ph >> 2), b3 = fl(pw >> 4, ph >> 4), b4 = fl(pw >> 4, ph >> 4);
+scRT.depthTexture = new T.DepthTexture(pw, ph, T.FloatType); // 16 bits dybde er for grovt: da flimrer havet langt unna
 const kvad = new T.Mesh(new T.PlaneGeometry(2, 2)), kvS = new T.Scene(), kvK = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); kvS.add(kvad); kvad.frustumCulled = false; const VQ = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', pass = (f, un, o = {}) => new T.ShaderMaterial({ uniforms: un, vertexShader: VQ, fragmentShader: 'varying vec2 u;' + f, depthTest: false, depthWrite: false, ...o });
 const kopi = pass('uniform sampler2D I;uniform float k;void main(){vec3 c=min(texture2D(I,u).rgb,vec3(24.));gl_FragColor=vec4(c*k,1.);}', { I: { value: null }, k: { value: 1 } }, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquation: T.AddEquation, transparent: true }), lysP = pass('uniform sampler2D I;uniform vec2 d;void main(){vec3 s=vec3(0);for(int i=0;i<4;i++)s+=texture2D(I,u+d*(vec2(mod(float(i),2.),floor(float(i)/2.))*2.-1.)).rgb;s*=.25;float l=max(s.r,max(s.g,s.b));gl_FragColor=vec4(s*smoothstep(.55,1.9,l),1.);}', { I: { value: null }, d: { value: new T.Vector2() } }), slor = pass('uniform sampler2D I;uniform vec2 d;void main(){vec3 s=vec3(0);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);s+=texture2D(I,u+d*float(i)).rgb*g;w+=g;}gl_FragColor=vec4(s/w,1.);}', { I: { value: null }, d: { value: new T.Vector2() } });
 const slutt = pass(`uniform sampler2D I,A,B;uniform float e,bl,fr;uniform vec3 to;float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
