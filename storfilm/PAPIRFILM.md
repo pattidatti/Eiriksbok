@@ -24,7 +24,7 @@ Manuset er rutinens eget og skal være ordrett: `src/features/film/manus/histori
 1. `python storfilm/motor/tidslinje.py historie/vikingtiden/asatro asatro-papir 0-5,13-18`
 2. `storfilm/motor/papir.js`: byggeklossene andre filmer kan bruke (bok, side som blar, papirklipp med kant og tykkelse, lag, splint, lys). Hold det som bare gjelder Åsatru utenfor.
 3. `storfilm/filmer/asatro-papir/film.js` og `lyd.py` (egen musikk i norrøn stemning, papirlyder når sider blas og figurer reiser seg). Behold lydnivåene i `motor/lyd.py`.
-4. `storfilm/rendre.json`: `{ "film": "asatro-papir", "stemme": "historie/vikingtiden/asatro", "biter": 16, "n": ... }`
+4. `storfilm/rendre.json`: `{ "film": "asatro-papir", "stemme": "historie/vikingtiden", "biter": 16, "n": ... }`
 
 Endre gjerne motoren hvis papiret trenger det, for eksempel enklere etterarbeid enn havet til Titanic. Titanic skal fortsatt virke.
 

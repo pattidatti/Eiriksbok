@@ -1,2 +1,9 @@
 <!doctype html><meta charset="utf8"><style>@font-face{font-family:Cor;src:url(/motor/fonter/EBG-400.woff2);font-weight:400}@font-face{font-family:Cor;src:url(/motor/fonter/EBG-500.woff2);font-weight:500}body{margin:0;background:#000}</style>
-<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">const f=new URLSearchParams(location.search).get('film');const[{start},film]=await Promise.all([import('/motor/klipperom.js'),import(`/filmer/${f}/film.js`)]);await start(film);window.klar=true;</script>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">
+const q=new URLSearchParams(location.search),film=await import(`/filmer/${q.get('film')}/film.js`);
+if(film.tegn){ // stilfilm: tegn(t) gir et ferdig lerret på 1920 x 1080
+  await Promise.all(['400 40px Cor','500 40px Cor'].map((f)=>document.fonts.load(f,'Åæø 0')));await film.start?.();
+  const w=+(q.get('w')||1920),h=Math.round(w*9/16),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.setTransform(w/1920,0,0,-h/1080,0,h); // render.mjs snur bildet tilbake
+  window.bilde=async(t,N,url)=>{g.drawImage(await film.tegn(t),0,0);await fetch(url,{method:'POST',body:g.getImageData(0,0,w,h).data});};
+}else{const{start}=await import('/motor/klipperom.js');await start(film);}
+window.klar=true;</script>

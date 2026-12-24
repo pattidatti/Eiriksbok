@@ -1,4 +1,4 @@
-"""Leser storfilm/rendre.json og deler filmen i biter til GitHub Actions. --stemme skriver adressen til opptaket."""
+"""Leser storfilm/rendre.json ("stemme" er mappa lyden ligger i, f.eks. historie/vikingtiden) og deler filmen i biter til GitHub Actions. --stemme skriver adressen til opptaket."""
 import json, sys; from pathlib import Path
 R = Path(__file__).resolve().parent.parent; o = json.load(open(R / 'rendre.json')); tl = json.load(open(R / 'filmer' / o['film'] / 'data/tidslinje.json'))
 if '--stemme' in sys.argv: print(f"https://eiriksbok-lyd.eiriksbok.workers.dev/film/{o['stemme']}/{tl['lyd']}"); sys.exit()
