@@ -1,0 +1,207 @@
+{
+  "id": "krimkrigen",
+  "tittel": "Krimkrigen: Krigen folk kunne følge i avisen",
+  "kilde": "/historie/nasjonalstatenes-tid/krimkrigen",
+  "utenforArtikkel": [
+    { "tall": 23, "begrunnelse": "Døde per 100 britiske soldater første vinter (10 989 av 47 749), fra komponenten VinterPaKrim i artikkelen." },
+    { "tall": 12, "begrunnelse": "Døde per 100 franske soldater første vinter (10 934 av 89 885), fra komponenten VinterPaKrim i artikkelen." },
+    { "tall": 20, "begrunnelse": "Døde per 100 franske soldater andre vinter (21 191 av 106 634), fra komponenten VinterPaKrim i artikkelen." },
+    { "tall": 100, "begrunnelse": "Målestokken «av 100 soldater», fra komponenten VinterPaKrim i artikkelen." }
+  ],
+  "vurdering": { "dato": "2026-12-24", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21 },
+  "scener": [
+    {
+      "id": "brevet",
+      "kapittel": "Brevet",
+      "lyd": "regn",
+      "visual": { "type": "KrimLeiren" },
+      "replikker": [
+        { "si": "November 1854. En britisk teltleir på halvøya Krim, ved Svartehavet. Regnet høljer ned." },
+        { "si": "Sersjant Frederick Newman skriver hjem: «Det er svært lite vann, og det er fullt av gjørme.»" },
+        { "si": "Ved siden av ham ligger seks døde kamerater. De er ikke skutt." },
+        { "si": "De fikk kolera, en sykdom som smitter gjennom skittent vann." },
+        { "si": "To uker etter at han sendte brevet, var Newman også død, av feber." }
+      ]
+    },
+    {
+      "id": "tittel",
+      "lyd": "stille",
+      "visual": { "type": "KrimLeiren", "props": { "modus": "tittel" } },
+      "replikker": [
+        { "si": "Newman var soldat i Krimkrigen." },
+        { "si": "Den varte fra 1853 til 1856. Folk hjemme kunne følge den tettere enn før." },
+        { "si": "De fleste som døde, døde av sykdom, ikke i kamp. Hva skjedde da folk hjemme fikk vite det?" }
+      ]
+    },
+    {
+      "id": "huset",
+      "kapittel": "Hvorfor ble det krig?",
+      "visual": { "type": "KrimHuset" },
+      "replikker": [
+        { "si": "Se for deg et gammelt hus som nesten raser sammen. Utenfor krangler naboene om hvem som skal få tomta." },
+        { "si": "Slik så stormaktene på Det osmanske riket på 1800-tallet. Det var så svakt at det ble kalt Europas syke mann." },
+        { "si": "Russland ville utvide makten sin sørover." },
+        { "si": "Storbritannia var redd for at russerne skulle true veien til India, den viktigste britiske kolonien." },
+        { "si": "Og den franske keiseren, Napoleon 3., ville vise at Frankrike var en stormakt igjen.", "uttale": "Og den franske keiseren, Napoleon den tredje, ville vise at Frankrike var en stormakt igjen." }
+      ]
+    },
+    {
+      "id": "gnisten",
+      "visual": { "type": "KrimKart", "props": { "modus": "gnisten" } },
+      "replikker": [
+        { "si": "Gnisten var en krangel om to kirker: fødselskirken i Betlehem og gravkirken i Jerusalem. Begge lå i Det osmanske riket." },
+        { "si": "Katolske og ortodokse prester kjempet om hvem som skulle bestemme der. Frankrike støttet katolikkene, og Russland støttet de ortodokse." },
+        { "si": "Frankrike presset sultanen, osmanernes hersker, til å gi katolikkene mer makt. Tsaren, Russlands hersker, ble rasende." },
+        { "si": "Han krevde å få beskytte alle ortodokse kristne i riket, tolv millioner. Så sendte han soldater inn i områder i dagens Romania og Moldova." },
+        { "si": "Osmanerne erklærte krig. I november 1853 knuste russerne den osmanske flåten ved byen Sinop." },
+        { "si": "I mars 1854 gikk Storbritannia og Frankrike også til krig mot Russland. Året etter kom kongeriket Sardinia med." }
+      ]
+    },
+    {
+      "id": "sevastopol",
+      "kapittel": "Sevastopol",
+      "visual": { "type": "KrimKyst" },
+      "replikker": [
+        { "si": "Britene og franskmennene ville ta den russiske marinebasen Sevastopol. I september 1854 gikk over 50 000 soldater i land." },
+        { "si": "De vant det første slaget, ved elva Alma. Da lå byen nesten uten forsvar." },
+        { "si": "Men de brukte tre uker på å gå rundt byen for å angripe fra sør." },
+        { "si": "Imens rakk russerne å gjøre seg klare." },
+        { "si": "Det ble en beleiring: En hær stenger en by inne og prøver å tvinge den til å gi opp." }
+      ]
+    },
+    {
+      "id": "beleiring",
+      "lyd": "vind",
+      "visual": { "type": "KrimFronten" },
+      "replikker": [
+        { "si": "Beleiringen varte i nesten et år." },
+        { "si": "Soldatene gravde skyttergraver, lange grøfter i bakken. Der lå de i kulde og gjørme." },
+        { "si": "Seksti år senere fikk hele Europa oppleve det samme, i første verdenskrig." },
+        { "si": "Mye var nytt. Britene og franskmennene hadde geværer som traff mye bedre." },
+        { "si": "Tidlig i 1855 bygde britene jernbane fra havnen til fronten, den første som ble bygd for krig." }
+      ]
+    },
+    {
+      "id": "balaklava",
+      "lyd": "stille",
+      "visual": { "type": "KrimRyttere" },
+      "replikker": [
+        { "si": "Men noe var gammelt. Ved Balaklava misforsto britiske ryttere en ordre. Rundt 600 mann red med sabler rett mot russiske kanoner." },
+        { "si": "Omtrent halvparten ble drept, skadet eller tatt til fange. Heltemot hjalp lite mot moderne våpen." }
+      ]
+    },
+    {
+      "id": "avisen",
+      "kapittel": "Krigen kommer hjem",
+      "visual": { "type": "KrimAvis" },
+      "replikker": [
+        { "si": "Før hadde generalene stort sett selv fått fortelle hvordan det gikk i krigen." },
+        { "si": "Nå reiste journalisten William Howard Russell til Krim for avisen The Times. Han skrev om soldater som frøs, sultet og lå uten hjelp." },
+        { "si": "Telegrafen sendte nyheter som korte signaler gjennom ledninger. De kom raskere fram enn med bare skip og hest." },
+        { "si": "Slike problemer var ikke nye. Det nye var at folk hjemme fikk vite om dem." },
+        { "si": "Leserne ble så sinte at den britiske regjeringen måtte gå av i 1855." }
+      ]
+    },
+    {
+      "id": "fotografen",
+      "lyd": "vind",
+      "visual": { "type": "KrimDalen" },
+      "replikker": [
+        { "si": "Våren 1855 kom fotografen Roger Fenton til Krim. På under fire måneder tok han 360 bilder." },
+        { "si": "Men bildene viste verken kamper, døde eller syke." },
+        { "si": "Kameraet var så tregt at alt som rørte seg, ble uklart. Og folk syntes ikke det passet seg å vise døde." },
+        { "si": "Fenton fikk også støtte fra regjeringen. Forlaget som betalte ham, håpet at bildene ville dempe kritikken i avisene." },
+        { "si": "Det mest kjente bildet hans finnes i to utgaver. I den ene ligger kanonkulene ved siden av veien." },
+        { "si": "I den andre ligger de strødd utover veien. Mange har spurt om Fenton flyttet dem for å gjøre bildet mer dramatisk." }
+      ]
+    },
+    {
+      "id": "lampen",
+      "kapittel": "Damen med lampen",
+      "lyd": "rom",
+      "visual": { "type": "KrimSykehus", "props": { "modus": "lampe" } },
+      "replikker": [
+        { "si": "Syke og sårede britiske soldater ble sendt over Svartehavet, til sykehuset i Scutari ved dagens Istanbul." },
+        { "si": "Høsten 1854 kom Florence Nightingale dit med 38 sykepleiere. Der krydde det av lus, og det meste manglet." },
+        { "si": "De vasket klær og sengetøy, laget bedre mat og skrev brev hjem for soldatene." },
+        { "si": "Om natten gikk hun mellom sengene med en lampe i hånden, skrev The Times. Slik fikk hun navnet «damen med lampen»." }
+      ]
+    },
+    {
+      "id": "kloakken",
+      "visual": { "type": "KrimSykehus", "props": { "modus": "kloakk" } },
+      "replikker": [
+        { "si": "Likevel fortsatte soldatene å dø. I februar 1855 var dødeligheten på sykehuset, andelen som døde, oppe i 42 prosent." },
+        { "si": "Nightingale trodde først at dårlig mat hadde skylden." },
+        { "si": "Men bygningen sto oppå en ødelagt kloakk, og lufta inne var dårlig." },
+        { "si": "I mars kom en gruppe eksperter som regjeringen hadde sendt. De fikset kloakken og sørget for frisk luft. Først da begynte tallet å synke." }
+      ]
+    },
+    {
+      "id": "vintre",
+      "kapittel": "Tallene",
+      "lyd": "stille",
+      "visual": { "type": "KrimVintre" },
+      "replikker": [
+        { "si": "Hvor mye betydde det å rydde opp? To hele hærer gjennom to vintre. Hvert felt er hundre soldater." },
+        { "si": "Den første vinteren døde rundt 23 av 100 britiske soldater, og rundt 12 av 100 franske." },
+        { "si": "Så ryddet britene opp: rene leirer, varme klær og nok mat. Den andre vinteren døde rundt 2 av 100. De store kampene var over, men ryddingen virket også." },
+        { "si": "Franskmennene gjorde ikke de samme forbedringene. Hos dem døde rundt 20 av 100, flere enn vinteren før." }
+      ]
+    },
+    {
+      "id": "diagrammet",
+      "visual": { "type": "KrimRose" },
+      "replikker": [
+        { "si": "Etter krigen brukte Nightingale tall for å forklare. Hun tegnet et rundt diagram med kakestykker." },
+        { "si": "Det var ett stykke for hver måned. Fargene viste hva soldatene døde av." },
+        { "si": "Alle kunne se at sykdom tok langt flere liv enn sår." },
+        { "si": "I 1860 åpnet hun en skole for sykepleiere i London." }
+      ]
+    },
+    {
+      "id": "freden",
+      "kapittel": "Freden",
+      "visual": { "type": "KrimKart", "props": { "modus": "freden" } },
+      "replikker": [
+        { "si": "Sevastopol falt i september 1855. Da hadde hundretusener av soldater mistet livet." },
+        { "si": "I mars 1856 ble det fred i Paris. Russland måtte blant annet love å ikke ha krigsflåte i Svartehavet." },
+        { "si": "På kartet endret krigen lite. Men den ødela vennskapet mellom Russland og Østerrike, kjernen i et samarbeid som skulle hindre store kriger." },
+        { "si": "Østerrike hadde ikke hjulpet russerne. Nå sto landet alene, og klarte ikke lenger å stoppe samlingen av Italia og Tyskland." },
+        { "si": "Også i nord merket folk krigen. I 1855 lovet Sverige-Norge aldri å gi land til Russland. Storbritannia og Frankrike lovet å beskytte grensene." }
+      ]
+    },
+    {
+      "id": "krim",
+      "kapittel": "Krim etterpå",
+      "visual": { "type": "KrimHalvoya" },
+      "replikker": [
+        { "si": "Det krangles fortsatt om Krim. Da Russland tok halvøya sent på 1700-tallet, var mer enn 80 prosent av folket der krimtatarer, et muslimsk folk." },
+        { "si": "I 1954 ble Krim flyttet fra den russiske til den ukrainske delen av Sovjetunionen." },
+        { "si": "I 2014 tok Russland halvøya med makt. Det er ikke godkjent internasjonalt, og Krim regnes fortsatt som en del av Ukraina." }
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva lærer vi?",
+      "visual": {
+        "type": "Sluttkort",
+        "props": {
+          "setninger": [
+            { "tekst": "En hær kan tape mot skittent vann", "fraBeat": 0 },
+            { "tekst": "like lett som mot en fiende.", "fraBeat": 0, "uthevet": true },
+            { "tekst": "Et bilde kan være ekte", "fraBeat": 1 },
+            { "tekst": "og likevel ikke vise hele sannheten.", "fraBeat": 1, "uthevet": true },
+            { "tekst": "Når folk får se hva krig egentlig er,", "fraBeat": 2 },
+            { "tekst": "kan de kreve at noe blir gjort.", "fraBeat": 2, "uthevet": true }
+          ]
+        }
+      },
+      "replikker": [
+        { "si": "En hær kan tape mot skittent vann like lett som mot en fiende." },
+        { "si": "Et bilde kan være ekte, og likevel ikke vise hele sannheten." },
+        { "si": "Og når folk hjemme får se hva krig egentlig er, kan de kreve at noe blir gjort." }
+      ]
+    }
+  ]
+}
