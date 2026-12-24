@@ -16,6 +16,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   plan:
@@ -25,6 +26,7 @@ jobs:
       n: ${{ steps.p.outputs.n }}
       antall: ${{ steps.p.outputs.antall }}
       biter: ${{ steps.p.outputs.biter }}
+      gjenbruk: ${{ steps.p.outputs.gjenbruk }}
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: storfilm }
@@ -61,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
-      fail-fast: true
+      fail-fast: false
       # Fire plasser står fri til de andre jobbene i repoet (filmlyd, auto-merge).
       max-parallel: 16
       matrix:
@@ -102,6 +104,10 @@ jobs:
       - run: pip install -q -r storfilm/motor/krav.txt
       - uses: actions/download-artifact@v5
         with: { path: inn }
+      - name: Hent ferdige biter fra en tidligere kjøring
+        if: needs.plan.outputs.gjenbruk != ''
+        uses: actions/download-artifact@v5
+        with: { path: inn, pattern: 'bit-*', run-id: '${{ needs.plan.outputs.gjenbruk }}', github-token: '${{ github.token }}' }
       - name: Sett sammen
         run: |
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')

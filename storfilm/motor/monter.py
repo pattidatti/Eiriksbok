@@ -3,7 +3,7 @@ import json, os, re, subprocess, sys; from pathlib import Path
 import teksting
 FF = os.environ.get('FFMPEG', 'ffmpeg'); film, biter, lyd, ut = sys.argv[1], Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4]); ut.mkdir(parents=True, exist_ok=True)
 tl = json.load(open(Path(__file__).parent.parent / 'filmer' / film / 'data/tidslinje.json')); teksting.skriv(tl, ut); t = ut / 'felt'; t.mkdir(exist_ok=True); liste = teksting.felt(tl, t)
-b = sorted(biter.rglob('[0-9][0-9][0-9].mp4')); n = int(os.environ.get('ANTALL', len(b))); assert len(b) == n, f'{len(b)} av {n} biter'
+b = sorted((x for x in biter.rglob('*.mp4') if re.fullmatch(r'\d{3}[a-h]?', x.stem)), key=lambda x: x.stem); n = int(os.environ.get('ANTALL', len(b))); assert len(b) == n, f'{len(b)} av {n} biter'
 (ut / 'biter.txt').write_text(''.join(f"file '{x.resolve()}'\n" for x in b)); H = lambda *a: subprocess.run([FF, '-loglevel', 'error', '-y', *map(str, a)], check=True)
 F = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart']; inn = ['-f', 'concat', '-safe', 0, '-i', ut / 'biter.txt', '-i', lyd]
 H(*inn, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', 21, '-maxrate', '4800k', '-bufsize', '9600k', '-tune', 'film', '-g', 96, *F, '-b:a', '192k', ut / 'film-1080.mp4')
