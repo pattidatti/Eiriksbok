@@ -74,7 +74,7 @@ const KAM = [
 ];
 function ett(t) {
     // --- 1
-    const f1 = e(2) - 0.35; reis(t, himmel, 0.5, f1 + 0.36, 1.35); reis(t, stamme, 1.1, f1 + 0.24, 1.45); krone.skala = 0.02 + 0.98 * sprett(t, 2.6, 1.1); krone.synlig = t > 2.6;
+    const f1 = e(2) - 0.35; reis(t, himmel, 0.5, f1 + 0.36, 1.35); reis(t, stamme, 1.1, f1 + 0.24, 1.45); krone.skala = 0.02 + 0.98 * sprett(t, 1.75, 1.3); krone.synlig = t > 1.75;
     greiner.forEach((g, i) => { const a = 3.2 + (i >> 1) * 0.6 + (i % 2) * 0.12, u = sprett(t, a, 1.35); g.rot = g.m * (1.55 * (1 - u) + 0.02 - 0.05 * mykere(20.4, 21.9, t)) * 1 + svai(t, 0.9, 0.006, i); g.synlig = t > a; g.skala = bland(0.35, 1, klem(u)); });
     himmel.barn.forEach((b, i) => (b.synlig = t > 1.2)); sol.rot = svai(t, 0.6, 0.12); const op = mykere(18.9, 20.6, t) - mykere(f1 - 0.1, f1 + 0.45, t); sol.dy = -4.4 * (1 - op); sol.dx = 2.4 * (1 - op); mane.dy = -4.4 * (1 - op); mane.dx = -2.4 * (1 - op); skyer[0].dx = -0.5 + t * 0.05; skyer[1].dx = 0.7 - t * 0.05;
     ekorn.dy = 3.4 * mykere(7.4, 9.4, t) - 3.0 * mykere(15.6, 17.4, t); ekorn.rot = svai(t, 9, 0.05) * (myk(7.4, 7.7, t) - myk(9.1, 9.4, t)); ekorn.synlig = t > 1.5;

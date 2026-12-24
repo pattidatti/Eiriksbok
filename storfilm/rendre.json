@@ -1,1 +1,1 @@
-{ "film": "asatro-papir", "stemme": "historie/vikingtiden", "biter": 16, "n": 9 }
+{ "film": "asatro-papir", "stemme": "historie/vikingtiden", "biter": 16, "n": 9, "gjenbruk": { "run": 51576510854, "mangler": [0, 5, 8, 9, 13, 14], "del": 3 } }
