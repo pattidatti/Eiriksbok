@@ -3,7 +3,7 @@ import { kurve, huskKurve as husk, S } from '../../stiler/skygge.js'; import { t
 const TAU = Math.PI * 2, sin = Math.sin;
 /** Vindu med sprosser. glod 0-1 er ildskjæret innenfra, lys er hvor mye av bakgrunnen som slipper gjennom når det er mørkt. */
 export function vindu(k, x, y, w, h, glod = 0, lys = 0.55, spr = [1, 2]) {
-    k.hull(S(`M${x},${y} h${w} v${h} h${-w}Z`), lys + (1 - lys) * Math.min(1, glod * 2)); if (glod > 0) { k.g.fillStyle = `rgba(255,${Math.round(150 + 50 * glod)},62,${glod})`; k.g.fill(S(`M${x},${y} h${w} v${h} h${-w}Z`)); }
+    k.ta((g) => { g.globalAlpha = lys + (1 - lys) * Math.min(1, glod * 2); g.fillRect(x, y, w, h); g.globalAlpha = 1; }); if (glod > 0.004) { k.g.globalAlpha = glod; k.g.fillStyle = `rgb(255,${Math.round(150 + 50 * glod)},62)`; k.g.fillRect(x, y, w, h); k.g.globalAlpha = 1; }
     k.g.strokeStyle = k.blekk; k.g.lineWidth = Math.max(2, w * 0.07); let d = ''; for (let i = 1; i <= spr[0]; i++) d += `M${x + (w * i) / (spr[0] + 1)},${y} v${h} `; for (let i = 1; i <= spr[1]; i++) d += `M${x},${y + (h * i) / (spr[1] + 1)} h${w} `; k.g.stroke(S(d)); k.snitt(S(`M${x - 5},${y - 5} h${w + 10} v${h + 10} h${-w - 10}Z`), 1.5, 0.75);
 }
 const panel = (k, x0, x1, y0, y1, d = 13, a = 0.28) => { let s = ''; for (let x = x0 + d; x < x1; x += d) s += `M${x},${y0} V${y1} `; k.snitt(S(s), 1.1, a); };
