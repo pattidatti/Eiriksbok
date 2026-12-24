@@ -1,0 +1,282 @@
+{
+  "id": "krimkrigen",
+  "title": "Krimkrigen: Krigen folk kunne følge i avisen",
+  "layout": "rich",
+  "year": "1853-1856",
+  "category": "Europa",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Russland tapte mot Det osmanske riket, Storbritannia, Frankrike og Sardinia.",
+    "De fleste soldatene døde av sykdom, ikke i kamp.",
+    "Aviser, telegraf og fotografier brakte krigen hjem til folk.",
+    "Krigen ødela samarbeidet som hadde holdt freden mellom stormaktene."
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "«Det er svært lite vann, og det er fullt av gjørme.» Det skrev den britiske sersjanten Frederick Newman hjem fra Krim i november 1854. Regnet høljet ned over teltet hans. Ved siden av ham lå seks døde kamerater. De var ikke skutt. De hadde fått kolera, en sykdom som smitter gjennom skittent vann. To uker etter at han sendte brevet, var Newman også død, av feber (National Army Museum, u.å.-a)."
+    },
+    {
+      "type": "text",
+      "content": "Newman var soldat i Krimkrigen. Den varte fra 1853 til 1856, og de fleste som døde, døde slik som ham: av sykdom, ikke i kamp (Tøllefsen, 2026). Samtidig var dette en krig folk hjemme kunne følge med på mye tettere enn før. Aviser, telegraf og fotografier viste dem hva som skjedde. Det førte til at en regjering falt, og at sykehus begynte å telle, vaske og lufte."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Britiske soldater i en gjørmete teltleir på Krim",
+      "caption": "Vinteren 1854-55 manglet de britiske soldatene varme klær, mat og rent vann."
+    },
+    {
+      "type": "header",
+      "text": "Hvorfor ble det krig?"
+    },
+    {
+      "type": "text",
+      "content": "Se for deg et gammelt hus som er i ferd med å rase sammen, mens naboene står utenfor og krangler om hvem som skal få tomta. Slik så stormaktene på Det osmanske riket på 1800-tallet. Osmanerne styrte fra dagens Tyrkia over store områder på Balkan, i Midtøsten og i Nord-Afrika. Men riket var blitt svakt, og det ble kalt [Europas syke mann](/historie/osmanske-riket/forfallet)."
+    },
+    {
+      "type": "text",
+      "content": "Russland ville utvide makten sin sørover. Storbritannia var redd for at russerne skulle true veien til India, den viktigste britiske kolonien. Og den franske keiseren Napoleon 3. ville vise at Frankrike var en stormakt igjen (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Gnisten var en krangel om to kirker: fødselskirken i Betlehem og gravkirken i Jerusalem. Begge lå i Det osmanske riket. Katolske og ortodokse prester hadde lenge kjempet om hvem som skulle bestemme der. Frankrike støttet katolikkene, og Russland støttet de ortodokse. I 1853 presset Frankrike sultanen til å gi katolikkene mer makt. Tsar Nikolaj 1. ble rasende. Han krevde å få beskytte alle de tolv millioner ortodokse kristne i sultanens rike, og sendte soldater inn i områder som i dag ligger i Romania og Moldova (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Osmanerne svarte med å erklære krig. Da den russiske flåten knuste den osmanske ved byen Sinop i november 1853, ble det for mye for britene og franskmennene. 28. mars 1854 gikk de også til krig mot Russland. Året etter ble kongeriket Sardinia, i dagens Italia, med på samme side (Tøllefsen, 2026)."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Krimkrigen i korte trekk",
+        "content": "Når: 1853-1856. Hvem: Russland mot Det osmanske riket, Storbritannia, Frankrike og Sardinia. Hvor: mest på halvøya Krim i Svartehavet, men også i Kaukasus, i Østersjøen og ved Stillehavet. Hvem vant: alliansen mot Russland."
+      }
+    },
+    {
+      "type": "header",
+      "text": "Beleiringen av Sevastopol"
+    },
+    {
+      "type": "text",
+      "content": "Målet til britene og franskmennene var Sevastopol, den store russiske marinebasen på Krim. Midt i september 1854 gikk over 50 000 soldater i land. De vant det første slaget, ved elven Alma. Da lå byen nesten uten forsvar. Men i stedet for å gå rett inn, brukte de tre uker på å gå rundt byen for å angripe fra sør. Imens rakk russerne å gjøre seg klare (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Dermed ble det en beleiring. Det betyr at en hær stenger en by inne og prøver å tvinge den til å gi opp. Den varte i nesten et år. Soldatene gravde skyttergraver, og de lå der i kulde og gjørme. Seksti år senere skulle hele Europa få oppleve det samme i [skyttergravene under første verdenskrig](/historie/forste-verdenskrig/skyttergravskrig)."
+    },
+    {
+      "type": "text",
+      "content": "Krigen hadde både gammelt og nytt i seg. I slaget ved Balaklava misforsto britiske ryttere en ordre. Rundt 600 mann red med sabler rett mot russiske kanoner. Omtrent halvparten ble drept, skadet eller tatt til fange (Tøllefsen, 2026). Samtidig brukte britene og franskmennene nye geværer som traff mye bedre enn de gamle. Tidlig i 1855 bygde britene også en jernbane fra havnen til fronten, den første som ble bygd for krig (Tøllefsen, 2026). Heltemot til hest hjalp lite mot moderne våpen."
+    },
+    {
+      "type": "header",
+      "text": "Krigen kommer hjem i avisen"
+    },
+    {
+      "type": "text",
+      "content": "Før hadde generalene stort sett selv fått fortelle hvordan det gikk i krigen. Nå reiste journalisten William Howard Russell til Krim for avisen The Times. Han skrev om soldater som frøs, sultet og ble liggende uten hjelp. Hærer hadde hatt slike problemer før, men nå fikk folk hjemme vite om det (National Army Museum, u.å.-a)."
+    },
+    {
+      "type": "text",
+      "content": "Telegrafen gjorde at nyheter kunne sendes gjennom ledninger som korte signaler, i stedet for bare med skip og hest. Rapportene kom raskere fram, og de virket mer til å stole på (Lommers, u.å.). Leserne ble så sinte at den britiske regjeringen måtte gå av i 1855 (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Våren 1855 kom også fotografen Roger Fenton til Krim. På under fire måneder tok han 360 bilder. Men bildene hans viste verken kamper, døde eller syke. Det var flere grunner til det. Kameraet var så tregt at alt som rørte seg, ble uklart. Folk på den tiden syntes heller ikke at det passet seg å vise døde. I tillegg fikk Fenton støtte fra regjeringen, og forlaget som betalte ham, håpet at bildene skulle dempe kritikken i avisene (Natanson, 2017)."
+    },
+    {
+      "type": "text",
+      "content": "Hans mest kjente bilde viser en øde vei full av kanonkuler. Det finnes to utgaver. I den ene ligger kulene ved siden av veien, og i den andre ligger de strødd utover den. Mange har spurt om Fenton flyttet kulene for å gjøre bildet mer dramatisk (Natanson, 2017). Et bilde kan altså være ekte og likevel ikke vise hele sannheten."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "En fotograf på 1850-tallet med stort kamera foran en hestevogn",
+      "caption": "Fenton hadde mørkerommet sitt i en vogn. Bildene måtte lages ferdige med en gang."
+    },
+    {
+      "type": "header",
+      "text": "Damen med lampen, og tallene"
+    },
+    {
+      "type": "text",
+      "content": "Syke og sårede britiske soldater ble sendt med skip over Svartehavet til sykehuset i Scutari, ved dagens Istanbul. Dit kom Florence Nightingale høsten 1854 med 38 sykepleiere (Simensen, 2026). Det krydde av lus, og det manglet det meste. De fleste pasientene var syke, ikke såret (National Army Museum, u.å.-b)."
+    },
+    {
+      "type": "text",
+      "content": "Nightingale og sykepleierne vasket klær og sengetøy, laget bedre mat og skrev brev hjem for soldatene. Om natten gikk hun mellom sengene med en lampe i hånden, skrev The Times. Slik fikk hun navnet «damen med lampen» (National Army Museum, u.å.-b)."
+    },
+    {
+      "type": "text",
+      "content": "Likevel fortsatte soldatene å dø. I februar 1855 var dødeligheten på sykehuset oppe i 42 prosent. Nightingale trodde først at dårlig mat hadde skylden. Men bygningen sto oppå en ødelagt kloakk, og luften inne var dårlig. I mars kom en gruppe eksperter som regjeringen hadde sendt. De fikset kloakken og sørget for frisk luft. Først da begynte tallet å synke (National Army Museum, u.å.-b)."
+    },
+    {
+      "type": "text",
+      "content": "Gjett selv hvor stor forskjell det kunne gjøre. Her møter du to hærer gjennom to vintre."
+    },
+    {
+      "type": "component",
+      "name": "VinterPaKrim",
+      "props": {
+        "title": "Hvor mange overlevde vinteren?"
+      }
+    },
+    {
+      "type": "text",
+      "content": "Britene lærte av den første vinteren. Franskmennene gjorde ikke de samme forbedringene, og hos dem døde det flere den andre vinteren, enda kampene om Sevastopol var over (McDonald, 2014)."
+    },
+    {
+      "type": "text",
+      "content": "Etter krigen brukte Nightingale tall for å få andre til å forstå det samme. Hun tegnet et rundt diagram delt opp som kakestykker, ett for hver måned. Fargene viste hva soldatene døde av. Alle kunne se at sykdom tok langt flere liv enn sår (National Army Museum, u.å.-b). I 1860 åpnet hun en skole for sykepleiere i London (Simensen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Nightingale var ikke den eneste. Mary Seacole fra Jamaica ville også bli sykepleier i krigen, men fikk nei. Da betalte hun reisen selv. På Krim red hun ut med medisin og mat til soldatene, ofte helt framme ved fronten (National Army Museum, u.å.-a)."
+    },
+    {
+      "type": "header",
+      "text": "Freden som førte til nye kriger"
+    },
+    {
+      "type": "text",
+      "content": "Sevastopol falt i september 1855. Da hadde hundretusener av soldater mistet livet (Tøllefsen, 2026). I mars 1856 ble det fred i Paris. Russland måtte blant annet love å ikke ha krigsflåte i Svartehavet (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "På kartet endret krigen lite. Men den ødela noe viktigere. Etter Napoleon hadde stormaktene samarbeidet for å unngå store kriger, en ordning som ble til rundt [Wienerkongressen](/historie/den-franske-revolusjon/wienerkongressen). Kjernen var vennskapet mellom Russland og Østerrike. Under Krimkrigen lot Østerrike være å hjelpe russerne, og vennskapet var over. Nå sto Østerrike alene og klarte ikke lenger å stoppe [samlingen av Italia og Tyskland](/historie/nasjonalstatenes-tid/samlingen-av-italia-og-tyskland) (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "I Russland viste nederlaget at landet lå etter. Det satte fart på store endringer, og i 1861 fikk de russiske bøndene [slutt på livegenskapet](/historie/russlands-historie/livegenskapet-i-russland). Også i nord merket folk krigen. I 1855 lovet Sverige-Norge å aldri gi fra seg land til Russland. Til gjengjeld lovet Storbritannia og Frankrike å beskytte grensene (Mardal, 2025)."
+    },
+    {
+      "type": "header",
+      "text": "Krim er fortsatt et sted det krangles om"
+    },
+    {
+      "type": "text",
+      "content": "Krim hadde ikke alltid vært russisk. Mot slutten av 1700-tallet, da Katarina den store tok halvøya, var mer enn 80 prosent av de som bodde der, krimtatarer. Det er et muslimsk folk som i dag regnes som urfolk på Krim (Holm-Hansen mfl., 2026). Krimkrigen førte også til at mange muslimer ble drevet bort fra områdene rundt Svartehavet (Tøllefsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "I 1954 ble Krim flyttet fra den russiske til den ukrainske delen av Sovjetunionen. I 2014 tok Russland halvøya med makt. Det er ikke godkjent internasjonalt, og Krim regnes fortsatt som en del av Ukraina (Holm-Hansen mfl., 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Krimkrigen viste to ting som fortsatt gjelder. En hær kan tape mot skittent vann like lett som mot en fiende. Og når folk hjemme får se hva krig egentlig er, kan de kreve at noe blir gjort."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Florence Nightingale går med lampe mellom sykesenger om natten",
+      "caption": "Nightingale er kjent for lampen, men tallene hennes betydde minst like mye."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Holm-Hansen, J., Bukkvoll, T. & Paulsen, M. (2026). *Krim*. Store norske leksikon. Hentet 24.12.2026 fra [snl.no](https://snl.no/Krim)",
+          "Lommers, S. (u.å.). *'Eye-witnessing' the war in the Crimea: telegraph vs. camera*. Inventing Europe. Hentet 24.12.2026 fra [inventingeurope.eu](https://www.inventingeurope.eu/story/eye-witnessing-the-war-in-the-crimea-telegraph-vs-camera)",
+          "Mardal, M. A. (2025). *Novembertraktaten*. Store norske leksikon. Hentet 24.12.2026 fra [snl.no](https://snl.no/Novembertraktaten)",
+          "McDonald, L. (2014). Florence Nightingale, statistics and the Crimean War. *Journal of the Royal Statistical Society: Series A*, *177*(3), 569-586. Hentet 24.12.2026 fra [cwfn.uoguelph.ca](https://cwfn.uoguelph.ca/short-papers-excerpts/nightingale-statistics-and-the-crimean-war)",
+          "Natanson, B. O. (2017). *Witness to history: Roger Fenton's photographs of the Crimean War*. Library of Congress. Hentet 24.12.2026 fra [blogs.loc.gov](https://blogs.loc.gov/picturethis/2017/03/witness-to-history-roger-fentons-photographs-of-the-crimean-war/)",
+          "National Army Museum. (u.å.-a). *Crimean War*. Hentet 24.12.2026 fra [nam.ac.uk](https://www.nam.ac.uk/explore/crimean-war)",
+          "National Army Museum. (u.å.-b). *Florence Nightingale: The Lady with the Lamp*. Hentet 24.12.2026 fra [nam.ac.uk](https://www.nam.ac.uk/explore/florence-nightingale-lady-lamp)",
+          "Simensen, A. S. (2026). *Florence Nightingale*. Store norske leksikon. Hentet 24.12.2026 fra [snl.no](https://snl.no/Florence_Nightingale)",
+          "Tøllefsen, T. O. (2026). *Krimkrigen*. Store norske leksikon. Hentet 24.12.2026 fra [snl.no](https://snl.no/Krimkrigen)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hvilke land kjempet mot hverandre i Krimkrigen?",
+          "Hva var de fleste soldatene i krigen døde av?",
+          "Hva var galt med sykehusbygningen i Scutari?",
+          "Hva handlet krangelen om de to kirkene om?"
+        ],
+        "reflekter": [
+          "Forklar hvorfor avisene kunne få en regjering til å gå av.",
+          "Gi to grunner til at fotografiene til Fenton ikke viste hvordan krigen egentlig var.",
+          "Hvorfor døde det flere franske soldater den andre vinteren, selv om de store kampene var over?",
+          "Forklar hvordan Krimkrigen gjorde det lettere å samle Italia og Tyskland."
+        ],
+        "gaaVidere": [
+          "Finn et nyhetsbilde fra en krig i dag. Hvem har tatt det, og hva tror du ligger utenfor bildet?",
+          "Skriv et brev hjem fra en soldat eller sykepleier på Krim vinteren 1854-55. Bruk minst tre fakta fra artikkelen.",
+          "Diskuter: Bør journalister få vise alt de ser i en krig?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "questions": [
+          {
+            "question": "Hva drepte flest soldater i Krimkrigen?",
+            "options": [
+              "Kanoner",
+              "Sykdom",
+              "Sabler og hester",
+              "Skipsforlis"
+            ],
+            "correctAnswer": 1,
+            "explanation": "De fleste døde av sykdommer som spredte seg på grunn av skitt og dårlige forhold."
+          },
+          {
+            "question": "Hvorfor gikk Storbritannia med i krigen?",
+            "options": [
+              "De ville ta Jerusalem",
+              "De skulle hjelpe tsaren",
+              "De var redde for at Russland skulle bli for mektig i sør",
+              "De ville samle Italia"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Britene fryktet at russerne skulle true veien til India."
+          },
+          {
+            "question": "Hva skjedde i Storbritannia etter at folk leste om forholdene på Krim?",
+            "options": [
+              "Regjeringen måtte gå av",
+              "Avisene ble forbudt",
+              "Dronningen flyktet",
+              "Landet byttet side"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Avisrapportene skapte så stort sinne at regjeringen falt i 1855."
+          },
+          {
+            "question": "Hva fikk dødeligheten på sykehuset i Scutari til å synke?",
+            "options": [
+              "Flere kanoner",
+              "At krigen tok slutt",
+              "At soldatene fikk nye uniformer",
+              "At kloakken ble fikset og luften ble bedre"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Bygningen sto oppå en ødelagt kloakk. Tallet sank først etter at ekspertene ryddet opp i mars 1855."
+          },
+          {
+            "question": "Hvorfor ble Østerrike svakere av Krimkrigen?",
+            "options": [
+              "Landet tapte slaget om Sevastopol",
+              "Landet mistet vennskapet med Russland",
+              "Landet mistet flåten sin ved Sinop",
+              "Landet måtte betale for krigen"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Østerrike lot være å hjelpe Russland og sto alene etterpå."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
