@@ -183,13 +183,13 @@ void main(){vec3 c=(s(0.,0.)*4.+(s(1.,0.)+s(-1.,0.)+s(0.,1.)+s(0.,-1.))*2.+s(1.,
 const B = [], C = []; for (let i = 1; i <= 7; i++) { B.push(maal(W >> i, H >> i)); C.push(maal(W >> i, H >> i)); }
 export const tekstLerret = document.createElement('canvas'); tekstLerret.width = W; tekstLerret.height = H;
 const tt = new T.CanvasTexture(tekstLerret); tt.colorSpace = T.NoColorSpace; tt.minFilter = T.LinearFilter; tt.generateMipmaps = false;
-const slutt = new T.ShaderMaterial({ uniforms: { a: u(null), b: u(null), tx: u(tt), eks: u(1), glod: u(0.07), svart: u(0), froe: u(0), tone: u(v3(1, 1, 1)), korn: u(1), pr: u(new T.Vector2(1 / W, 1 / H)) }, depthTest: false, vertexShader: fv,
-    fragmentShader: STOEY + `varying vec2 vU;uniform sampler2D a,b,tx;uniform float eks,glod,svart,froe,korn;uniform vec3 tone;uniform vec2 pr;
+const slutt = new T.ShaderMaterial({ uniforms: { a: u(null), b: u(null), tx: u(tt), eks: u(1), glod: u(0.07), svart: u(0), froe: u(0), tone: u(v3(1, 1, 1)), korn: u(1), papir: u(0), pr: u(new T.Vector2(1 / W, 1 / H)) }, depthTest: false, vertexShader: fv,
+    fragmentShader: STOEY + `varying vec2 vU;uniform sampler2D a,b,tx;uniform float eks,glod,svart,froe,korn,papir;uniform vec3 tone;uniform vec2 pr;
 vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 x=v*(v+.0245786)-.000090537,y=v*(.983729*v+.4329510)+.238081;v=x/y;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.);}
 void main(){vec2 q=vU-.5;float r2=dot(q,q);vec2 ca=q*r2*.0022;
  vec3 c=vec3(texture2D(a,vU-ca).r,texture2D(a,vU).g,texture2D(a,vU+ca).b);vec3 g=texture2D(b,vU).rgb;
  c=mix(c,g*vec3(1.12,.98,.9),glod);c*=eks*tone;c*=1.-r2*.85;
- c=aces(c*1.35);c=pow(c,vec3(1./2.2));
+ if(papir>.5){c=max(c,0.);c=c*(1.+c*.04)/(1.+c*.36);c*=1.12;c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.1);c=clamp(c,0.,1.);}else c=aces(c*1.35);c=pow(c,vec3(1./2.2)); // papir: mild kurve som lar fargene stå
  float l=dot(c,vec3(.3,.6,.1));float n=h1(gl_FragCoord.xy*.7313+froe*7.7)+h1(gl_FragCoord.xy*.913+froe*3.1+9.)-1.;c+=n*.016*korn*(1.-l*.7)*smoothstep(0.,.05,l+.02);
  c*=1.-svart;vec4 t=texture2D(tx,vU);c=mix(c,t.rgb,t.a);
  c+=(h1(gl_FragCoord.xy+froe)-.5)/255.;gl_FragColor=vec4(c,1.);}` });
@@ -199,18 +199,20 @@ const S = new T.Matrix4().makeScale(1, -1, 1), him = new T.Scene(); const hm = n
 const vannS = new T.Scene(); const vm = new T.Mesh(new T.PlaneGeometry(60000, 60000).rotateX(-Math.PI / 2), vannMat); vm.frustumCulled = false; vannS.add(vm);
 const HALT = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 
+/** Hvor stor del av bildetida lukkeren står åpen. Papirfilmer bruker mindre, så vippene blir skarpe. */
+export const LUKKER = { v: 0.5 };
 /** Ett bilde: `lag` er liste av {vekt, sett(t) -> {scene, kam, vann, ...}}. N delbilder legges sammen. */
 export function tegnBilde(lag, tid, N, ut) {
     renderer.setRenderTarget(ACC); renderer.setClearColor(0, 1); renderer.clear();
     let info; const n = Math.max(2, Math.round(N / lag.length)); let post = { eks: 0, glod: 0, tone: [0, 0, 0] };
     for (const { vekt, sett } of lag) for (let i = 0; i < n; i++) {
-        info = sett(tid + ((i + 0.5) / n - 0.5) * (0.5 / 24));
+        info = sett(tid + ((i + 0.5) / n - 0.5) * (LUKKER.v / 24));
         const { scene, kam } = info; const e = info.eks ?? 1;
         kamera.fov = kam.fov; kamera.position.set(...kam.pos); kamera.up.set(Math.sin(kam.rull || 0), Math.cos(kam.rull || 0), 0); kamera.lookAt(...kam.se); kamera.updateProjectionMatrix();
         kamera.projectionMatrix.elements[8] += ((HALT(i + 1, 2) - 0.5) * 2) / W; kamera.projectionMatrix.elements[9] += ((HALT(i + 1, 3) - 0.5) * 2) / H;
         kamera.updateMatrixWorld(); scene.updateMatrixWorld(true);
         U.uFroe.value = i + Math.floor(tid * 24) * 0.618 % 97; U.uPix.value = (2 * Math.tan((kam.fov * Math.PI) / 360)) / H;
-        const s = kamera.projectionMatrix.elements[5];
+        const s = kamera.projectionMatrix.elements[5]; info.foer?.(renderer, scene, kamera, i, n); // papirfilmene lager skyggekartet sitt her
         if (info.vann) {
             spk.projectionMatrix.copy(kamera.projectionMatrix); spk.projectionMatrix.elements[0] *= 0.86; spk.projectionMatrix.elements[5] *= 0.86; spk.projectionMatrixInverse.copy(spk.projectionMatrix).invert();
             spk.matrixWorldInverse.copy(kamera.matrixWorldInverse).multiply(S); spk.matrixWorld.copy(spk.matrixWorldInverse).invert();
@@ -224,7 +226,7 @@ export function tegnBilde(lag, tid, N, ut) {
         if (info.vann) renderer.render(vannS, kamera);
         renderer.render(scene, kamera);
         legg.uniforms.a.value = RT.texture; legg.uniforms.k.value = (vekt * e) / n; pass(legg, ACC, false);
-        if (i === 0) { post.glod += vekt * (info.glod ?? 0.08); post.tone = post.tone.map((x, j) => x + vekt * (info.tone ?? [1, 1, 1])[j]); }
+        if (i === 0) { slutt.uniforms.papir.value = info.papir ? 1 : 0; post.glod += vekt * (info.glod ?? 0.08); post.tone = post.tone.map((x, j) => x + vekt * (info.tone ?? [1, 1, 1])[j]); }
     }
     let k = ACC, px = [W, H];
     B.forEach((b) => { ned.uniforms.a.value = k.texture; ned.uniforms.p.value.set(1 / px[0], 1 / px[1]); pass(ned, b); k = b; px = [b.width, b.height]; });

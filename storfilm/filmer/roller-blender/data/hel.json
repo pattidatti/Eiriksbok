@@ -1,0 +1,582 @@
+{
+ "lyd": "roller-19d00ea19cb8b36e.mp3",
+ "slutt": 455.98,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Klokka er sju om kvelden. Bestemor ringer for å høre hvordan det gikk på prøven.",
+   "start": 2.0,
+   "slutt": 6.056,
+   "fra": 0.0,
+   "til": 4.056
+  },
+  {
+   "nr": 1,
+   "si": "Du svarer i hele setninger. Du sier takk, og du spør hvordan hun har det.",
+   "start": 6.856,
+   "slutt": 12.435,
+   "fra": 4.856,
+   "til": 10.435
+  },
+  {
+   "nr": 2,
+   "si": "Ti minutter senere skriver du i gruppechatten: Prøven gikk greit, lol.",
+   "start": 13.235,
+   "slutt": 17.517,
+   "fra": 11.235,
+   "til": 15.517
+  },
+  {
+   "nr": 3,
+   "si": "To timer etter det står du på fotballtrening. Der roper du her og skyt, så høyt du kan.",
+   "start": 18.317,
+   "slutt": 24.448,
+   "fra": 16.317,
+   "til": 22.448
+  },
+  {
+   "nr": 4,
+   "si": "Hvis bestemor hadde lest chatten din, ville hun kanskje tenkt at du var en helt annen person.",
+   "start": 25.248,
+   "slutt": 30.524,
+   "fra": 23.248,
+   "til": 28.524
+  },
+  {
+   "nr": 5,
+   "si": "Denne filmen handler om noe du gjør hver dag.",
+   "start": 31.924,
+   "slutt": 34.761,
+   "fra": 29.924,
+   "til": 32.761
+  },
+  {
+   "nr": 6,
+   "si": "Er du falsk når du snakker så ulikt? Eller er det noe annet som skjer?",
+   "start": 35.561,
+   "slutt": 39.727,
+   "fra": 33.561,
+   "til": 37.727
+  },
+  {
+   "nr": 7,
+   "si": "Sosiologer, de som forsker på hvordan mennesker lever sammen, sier at du spiller ulike roller.",
+   "start": 40.527,
+   "slutt": 46.391,
+   "fra": 38.527,
+   "til": 44.391
+  },
+  {
+   "nr": 8,
+   "si": "I sosiologien er en rolle alle normene og forventningene som hører til en oppgave, en plass i en gruppe eller et forhold til andre.",
+   "start": 47.791,
+   "slutt": 56.232,
+   "fra": 45.791,
+   "til": 54.232
+  },
+  {
+   "nr": 9,
+   "si": "En norm er en regel for hvordan vi skal oppføre oss. Ofte står den ikke skrevet noe sted.",
+   "start": 57.032,
+   "slutt": 62.889,
+   "fra": 55.032,
+   "til": 60.889
+  },
+  {
+   "nr": 10,
+   "si": "En forventning er det andre tror og håper at du skal gjøre.",
+   "start": 63.689,
+   "slutt": 66.596,
+   "fra": 61.689,
+   "til": 64.596
+  },
+  {
+   "nr": 11,
+   "si": "Av en lærer venter vi at hen forklarer, retter prøver og behandler elevene likt.",
+   "start": 67.396,
+   "slutt": 73.874,
+   "fra": 65.396,
+   "til": 71.874
+  },
+  {
+   "nr": 12,
+   "si": "Av en elev venter vi at hen møter opp, hører etter og gjør leksene.",
+   "start": 74.674,
+   "slutt": 79.018,
+   "fra": 72.674,
+   "til": 77.018
+  },
+  {
+   "nr": 13,
+   "si": "Ingen har gitt deg en manual for å være elev. Du har lært rollene gjennom sosialisering, ved å vokse opp sammen med andre.",
+   "start": 79.818,
+   "slutt": 87.38,
+   "fra": 77.818,
+   "til": 85.38
+  },
+  {
+   "nr": 14,
+   "si": "Du har ikke bare én rolle. Du har mange, og du bytter mellom dem flere ganger hver dag.",
+   "start": 88.78,
+   "slutt": 95.218,
+   "fra": 86.78,
+   "til": 93.218
+  },
+  {
+   "nr": 15,
+   "si": "Om morgenen hjemme er du sønn eller datter.",
+   "start": 96.018,
+   "slutt": 98.234,
+   "fra": 94.018,
+   "til": 96.234
+  },
+  {
+   "nr": 16,
+   "si": "På skolen er du elev og klassekamerat.",
+   "start": 99.034,
+   "slutt": 101.25,
+   "fra": 97.034,
+   "til": 99.25
+  },
+  {
+   "nr": 17,
+   "si": "På trening er du spiller.",
+   "start": 102.05,
+   "slutt": 103.457,
+   "fra": 100.05,
+   "til": 101.457
+  },
+  {
+   "nr": 18,
+   "si": "I butikken er du kunde. Og hos besteforeldrene dine er du barnebarn.",
+   "start": 104.257,
+   "slutt": 109.212,
+   "fra": 102.257,
+   "til": 107.212
+  },
+  {
+   "nr": 19,
+   "si": "Hver rolle har sine egne forventninger. Som elev venter læreren at du rekker opp hånda og gjør oppgavene.",
+   "start": 110.612,
+   "slutt": 117.802,
+   "fra": 108.612,
+   "til": 115.802
+  },
+  {
+   "nr": 20,
+   "si": "Som venn venter vennene at du svarer i chatten og holder på det de forteller deg.",
+   "start": 118.602,
+   "slutt": 123.084,
+   "fra": 116.602,
+   "til": 121.084
+  },
+  {
+   "nr": 21,
+   "si": "Som spiller venter treneren at du møter presis og gir alt for laget.",
+   "start": 123.884,
+   "slutt": 127.811,
+   "fra": 121.884,
+   "til": 125.811
+  },
+  {
+   "nr": 22,
+   "si": "Som barnebarn venter bestemor at du er høflig og forteller hvordan du har det.",
+   "start": 128.611,
+   "slutt": 132.771,
+   "fra": 126.611,
+   "til": 130.771
+  },
+  {
+   "nr": 23,
+   "si": "Og som kunde venter butikken at du betaler før du går ut døra.",
+   "start": 133.571,
+   "slutt": 136.927,
+   "fra": 131.571,
+   "til": 134.927
+  },
+  {
+   "nr": 24,
+   "si": "Når du bytter rolle, bytter du også måten du snakker, kler deg og oppfører deg på.",
+   "start": 138.327,
+   "slutt": 143.197,
+   "fra": 136.327,
+   "til": 141.197
+  },
+  {
+   "nr": 25,
+   "si": "En lærebok i sosiologi sier at vi oppfører oss annerledes med kolleger, med besteforeldre og på en første date.",
+   "start": 143.997,
+   "slutt": 150.464,
+   "fra": 141.997,
+   "til": 148.464
+  },
+  {
+   "nr": 26,
+   "si": "Boka skiller også mellom selve rollen og hvordan du spiller den.",
+   "start": 151.264,
+   "slutt": 155.188,
+   "fra": 149.264,
+   "til": 153.188
+  },
+  {
+   "nr": 27,
+   "si": "To elever har samme rolle. Den ene er stille og flittig. Den andre er pratsom og morsom.",
+   "start": 155.988,
+   "slutt": 163.108,
+   "fra": 153.988,
+   "til": 161.108
+  },
+  {
+   "nr": 28,
+   "si": "Rollen gir rammene. Du fyller dem med din egen personlighet.",
+   "start": 163.908,
+   "slutt": 167.768,
+   "fra": 161.908,
+   "til": 165.768
+  },
+  {
+   "nr": 29,
+   "si": "Noen ganger krever to roller forskjellige ting av deg samtidig. Det kaller sosiologer rollekonflikt.",
+   "start": 169.168,
+   "slutt": 175.064,
+   "fra": 167.168,
+   "til": 173.064
+  },
+  {
+   "nr": 30,
+   "si": "Store norske leksikon bruker en sjef i midten som eksempel. Lederen over vil ha én ting, mens de ansatte under vil ha noe helt annet.",
+   "start": 175.864,
+   "slutt": 185.426,
+   "fra": 173.864,
+   "til": 183.426
+  },
+  {
+   "nr": 31,
+   "si": "En lærebok i sosiologi gir et annet eksempel: en mor eller far med en viktig frist på jobben.",
+   "start": 186.226,
+   "slutt": 192.34,
+   "fra": 184.226,
+   "til": 190.34
+  },
+  {
+   "nr": 32,
+   "si": "Samtidig ringer skolen. Barnet er sykt og må hentes.",
+   "start": 193.14,
+   "slutt": 197.217,
+   "fra": 191.14,
+   "til": 195.217
+  },
+  {
+   "nr": 33,
+   "si": "Rollen som arbeidstaker og rollen som forelder drar i hver sin retning.",
+   "start": 198.017,
+   "slutt": 203.093,
+   "fra": 196.017,
+   "til": 201.093
+  },
+  {
+   "nr": 34,
+   "si": "Du kjenner sikkert igjen dette selv. Bestevennen din har bursdag på lørdag.",
+   "start": 204.493,
+   "slutt": 209.919,
+   "fra": 202.493,
+   "til": 207.919
+  },
+  {
+   "nr": 35,
+   "si": "Men laget ditt spiller en viktig kamp samme dag.",
+   "start": 210.719,
+   "slutt": 213.588,
+   "fra": 208.719,
+   "til": 211.588
+  },
+  {
+   "nr": 36,
+   "si": "Som venn er det ventet at du kommer i bursdagen.",
+   "start": 214.388,
+   "slutt": 216.957,
+   "fra": 212.388,
+   "til": 214.957
+  },
+  {
+   "nr": 37,
+   "si": "Som spiller er det ventet at du stiller opp for laget.",
+   "start": 217.757,
+   "slutt": 220.55,
+   "fra": 215.757,
+   "til": 218.55
+  },
+  {
+   "nr": 38,
+   "si": "Uansett hva du velger, skuffer du noen. Det vanskelige er at begge forventningene er rimelige.",
+   "start": 221.35,
+   "slutt": 227.523,
+   "fra": 219.35,
+   "til": 225.523
+  },
+  {
+   "nr": 39,
+   "si": "I små samfunn kan rollene floke seg ekstra mye inn i hverandre.",
+   "start": 228.923,
+   "slutt": 232.664,
+   "fra": 226.923,
+   "til": 230.664
+  },
+  {
+   "nr": 40,
+   "si": "Store norske leksikon nevner en lærer som også er naboen til eleven, og i tillegg fotballtreneren til eleven.",
+   "start": 233.464,
+   "slutt": 240.117,
+   "fra": 231.464,
+   "til": 238.117
+  },
+  {
+   "nr": 41,
+   "si": "Når dere møtes i butikken, hvilken rolle gjelder da?",
+   "start": 240.917,
+   "slutt": 243.813,
+   "fra": 238.917,
+   "til": 241.813
+  },
+  {
+   "nr": 42,
+   "si": "Ifølge leksikonet er slike floker vanligere i små bygder enn i store byer. I byen kjenner folk ofte hverandre fra bare én sammenheng.",
+   "start": 244.613,
+   "slutt": 253.53,
+   "fra": 242.613,
+   "til": 251.53
+  },
+  {
+   "nr": 43,
+   "si": "En av dem som tenkte mest på roller, var den kanadiske sosiologen Erving Goffman.",
+   "start": 254.93,
+   "slutt": 259.476,
+   "fra": 252.93,
+   "til": 257.476
+  },
+  {
+   "nr": 44,
+   "si": "Han levde fra nitten tjueto til nitten åttito.",
+   "start": 260.276,
+   "slutt": 263.595,
+   "fra": 258.276,
+   "til": 261.595
+  },
+  {
+   "nr": 45,
+   "si": "I nitten femtini kom boka hans om hvordan vi viser oss fram for hverandre i hverdagen.",
+   "start": 264.395,
+   "slutt": 269.04,
+   "fra": 262.395,
+   "til": 267.04
+  },
+  {
+   "nr": 46,
+   "si": "På norsk kom den i nitten syttifire, med tittelen Vårt rollespill til daglig.",
+   "start": 269.84,
+   "slutt": 273.852,
+   "fra": 267.84,
+   "til": 271.852
+  },
+  {
+   "nr": 47,
+   "si": "Goffman sammenlignet livet med en teaterscene. Når vi er sammen med andre, opptrer vi for et publikum.",
+   "start": 275.252,
+   "slutt": 281.998,
+   "fra": 273.252,
+   "til": 279.998
+  },
+  {
+   "nr": 48,
+   "si": "Han brukte to ord fra teateret. Frontstage betyr foran scenen, der publikum ser deg.",
+   "start": 282.798,
+   "slutt": 289.235,
+   "fra": 280.798,
+   "til": 287.235
+  },
+  {
+   "nr": 49,
+   "si": "Backstage betyr bak scenen. Der kan du slappe av og være uten publikum.",
+   "start": 290.035,
+   "slutt": 295.267,
+   "fra": 288.035,
+   "til": 293.267
+  },
+  {
+   "nr": 50,
+   "si": "Goffman ga et eksempel fra en restaurant.",
+   "start": 296.667,
+   "slutt": 299.005,
+   "fra": 294.667,
+   "til": 297.005
+  },
+  {
+   "nr": 51,
+   "si": "Overfor gjestene spiller servitøren én rolle. Der er hen smilende og høflig.",
+   "start": 299.805,
+   "slutt": 305.163,
+   "fra": 297.805,
+   "til": 303.163
+  },
+  {
+   "nr": 52,
+   "si": "Men på kjøkkenet, sammen med kokkene, spiller den samme servitøren en helt annen rolle.",
+   "start": 305.963,
+   "slutt": 311.617,
+   "fra": 303.963,
+   "til": 309.617
+  },
+  {
+   "nr": 53,
+   "si": "Der kan hen klage over en vanskelig gjest, eller tulle med kollegene.",
+   "start": 312.417,
+   "slutt": 316.37,
+   "fra": 310.417,
+   "til": 314.37
+  },
+  {
+   "nr": 54,
+   "si": "Goffman mente at vi hele tiden prøver å styre inntrykket andre får av oss. Vi velger klær, ord og kroppsspråk etter hvem som ser på.",
+   "start": 317.77,
+   "slutt": 327.36,
+   "fra": 315.77,
+   "til": 325.36
+  },
+  {
+   "nr": 55,
+   "si": "Klasserommet, når læreren ser på, er frontstage. Garderoben etter gymmen er mer backstage.",
+   "start": 328.16,
+   "slutt": 334.454,
+   "fra": 326.16,
+   "til": 332.454
+  },
+  {
+   "nr": 56,
+   "si": "Sosiale medier har gjort dette mer innviklet. Et bilde du legger ut, er frontstage. Det er nøye valgt for publikum.",
+   "start": 335.254,
+   "slutt": 343.435,
+   "fra": 333.254,
+   "til": 341.435
+  },
+  {
+   "nr": 57,
+   "si": "Gruppechatten med bestevennene kan føles som backstage.",
+   "start": 344.235,
+   "slutt": 347.07,
+   "fra": 342.235,
+   "til": 345.07
+  },
+  {
+   "nr": 58,
+   "si": "Helt til noen tar en skjermdump og deler den videre.",
+   "start": 347.87,
+   "slutt": 350.82,
+   "fra": 345.87,
+   "til": 348.82
+  },
+  {
+   "nr": 59,
+   "si": "Mange roller er ganske stabile over lang tid. Men de kan endre seg sakte.",
+   "start": 352.22,
+   "slutt": 357.68,
+   "fra": 350.22,
+   "til": 355.68
+  },
+  {
+   "nr": 60,
+   "si": "Store norske leksikon bruker farsrollen som eksempel. Den har endret seg mye de siste 50 årene.",
+   "start": 358.48,
+   "slutt": 364.532,
+   "fra": 356.48,
+   "til": 362.532
+  },
+  {
+   "nr": 61,
+   "si": "Det samme gjelder kjønnsroller. Det er normene og forventningene som hører til det å være gutt eller jente, mann eller kvinne.",
+   "start": 365.332,
+   "slutt": 374.082,
+   "fra": 363.332,
+   "til": 372.082
+  },
+  {
+   "nr": 62,
+   "si": "I en norsk ABC-bok fra nitten femtien syr mor, far leser avisa, og datteren leker med dukken.",
+   "start": 374.882,
+   "slutt": 381.118,
+   "fra": 372.882,
+   "til": 379.118
+  },
+  {
+   "nr": 63,
+   "si": "Siden den gang har kjønnsrollene i Norge endret seg mye. Den største endringen er at fedre bruker mye mer tid med barna sine enn før.",
+   "start": 381.918,
+   "slutt": 390.451,
+   "fra": 379.918,
+   "til": 388.451
+  },
+  {
+   "nr": 64,
+   "si": "Roller er altså ikke lover som står fast for alltid. Folk endrer dem ved å gjøre ting på en ny måte, helt til det nye blir vanlig.",
+   "start": 391.251,
+   "slutt": 400.073,
+   "fra": 389.251,
+   "til": 398.073
+  },
+  {
+   "nr": 65,
+   "si": "Tilbake til spørsmålet fra starten. Er du falsk når du snakker på én måte til bestemor og på en helt annen måte i chatten?",
+   "start": 401.473,
+   "slutt": 409.124,
+   "fra": 399.473,
+   "til": 407.124
+  },
+  {
+   "nr": 66,
+   "si": "Nei. Du gjør det alle mennesker gjør. Du tilpasser deg forventningene i hver situasjon, så samarbeidet med andre går greit.",
+   "start": 409.924,
+   "slutt": 419.383,
+   "fra": 407.924,
+   "til": 417.383
+  },
+  {
+   "nr": 67,
+   "si": "Rollene gjør hverdagen enklere. Når alle vet hva som er ventet, slipper vi å finne opp reglene på nytt hver gang.",
+   "start": 420.183,
+   "slutt": 427.134,
+   "fra": 418.183,
+   "til": 425.134
+  },
+  {
+   "nr": 68,
+   "si": "Samtidig er det du som bestemmer hvordan du spiller hver rolle. Du kan være en elev som tør å si imot, eller en spiller som heier på de nye på laget.",
+   "start": 427.934,
+   "slutt": 437.133,
+   "fra": 425.934,
+   "til": 435.133
+  },
+  {
+   "nr": 69,
+   "si": "Alle spiller roller. Det er slik samfunnet fungerer.",
+   "start": 438.533,
+   "slutt": 442.958,
+   "fra": 436.533,
+   "til": 440.958
+  },
+  {
+   "nr": 70,
+   "si": "Det viktige er ikke å slutte å spille roller, men å kjenne igjen når de krever forskjellige ting av deg.",
+   "start": 443.758,
+   "slutt": 450.113,
+   "fra": 441.758,
+   "til": 448.113
+  },
+  {
+   "nr": 71,
+   "si": "Og så ta et bevisst valg.",
+   "start": 450.913,
+   "slutt": 452.482,
+   "fra": 448.913,
+   "til": 450.482
+  }
+ ]
+}

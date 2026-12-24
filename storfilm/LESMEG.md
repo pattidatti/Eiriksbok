@@ -1,11 +1,14 @@
 # Storfilm: ferdigrendrede artikkelfilmer
 
-Målet: innholdet fra filmrutinen (manuset ordrett) med bilde, musikk og lyd på kinonivå, ferdig som video.
+Målet: innholdet fra filmrutinen med bilde, musikk og lyd på kinonivå, ferdig som video.
 Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R2, aldri i git.
 
 ## Hva eieren har sagt
 
-- Den første filmen (`titanic/`, eget stemningsmanus) var «kjedelig, men utførelsen var ekstremt god». Manuset i rutinens filmer er «svært bra». Behold det ordrett, og stram ikke inn lengden.
+- Den første filmen (`titanic/`, eget stemningsmanus) var «kjedelig, men utførelsen var ekstremt god». Manuset i rutinens filmer er «svært bra». Fra 24. desember 2026 skrives det likevel nye manus på 350-550 ord, fordi filmer på sju minutter ble slitsomme (se `FILMRUTINE.md`).
+- Den hele Roller-filmen hadde «svært god» kvalitet, men så mye klipping at eieren ble sliten. Hvite blink og fade til svart mellom scener er det mest irriterende. Åsatru var mest behagelig, fordi vi blir i én scene der ting skjer.
+- Leire var «skamnice», men en overflate som endrer seg i hvert bilde, ser kornete ut. La overflaten stå i ro.
+- Filmene skal rendres i skyen, ikke på eierens maskin.
 - Teksting er et krav. Den ligger i et eget felt under bildet, så den aldri dekker noe.
 - Musikk og effekter var for høye i forhold til stemmen, to ganger på rad. Se nivåene under.
 - Rolig kamera, og én ting i fokus om gangen.
@@ -17,9 +20,14 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 |---|---|
 | `motor/kjerne.js` | lys, vann, himmel, tåke og etterarbeid (Three.js) |
 | `motor/modeller.js`, `scener.js`, `klipperom.js` | skip, folk, rom, kart og toninger som kan gjenbrukes |
+| `motor/papir.js` | utbrettsbok: bok, side som blar, papirklipp med kant og tykkelse, slisse, splint, lampelys. Brukes av `asatro-papir` |
+| `motor/papirtegning.js` | tegneverktøy for papirklipp i SVG: strek, border, hår, blader, runer, ujevn håndstrek |
 | `motor/render.mjs` | tar ett og ett bilde i en usynlig nettleser og sender dem til ffmpeg |
 | `motor/lyd.py` | orkester, effekter, stemme og miks |
 | `motor/teksting.py`, `monter.py` | teksting, og sammensetting til tre utgaver |
+| `motor/stemme.py` | leser inn nye manus i skyen (`storfilm-stemme.yml`) |
+| `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
+| `motor/render_bl.py`, `stiler/bl.py` | Blender-filmer, også uten skjermkort |
 | `motor/plan.py`, `kontroll.py` | deler filmen i biter til skyen, og leter etter hopp mellom bilder |
 | `filmer/<film>/film.js`, `lyd.py`, `data/` | det som er eget for hver film: klipp, partitur, tidslinje |
 | `titanic/` | den første filmen, beholdt som den var |

@@ -1,0 +1,42 @@
+{
+ "lyd": "doggerland-4fa26af09611b440.mp3",
+ "slutt": 35.6,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Vi er ute på Nordsjøen. En fiskebåt drar et stort garn etter seg. Det kalles en trål.",
+   "start": 2.0,
+   "slutt": 9.062,
+   "fra": 0.005,
+   "til": 7.067
+  },
+  {
+   "nr": 1,
+   "si": "Nå kommer trålen opp av vannet. Den er full av fisk.",
+   "start": 9.649,
+   "slutt": 14.194,
+   "fra": 7.654,
+   "til": 12.199
+  },
+  {
+   "nr": 2,
+   "si": "Men mellom fisken ligger det noe rart. En tann, på størrelse med en knyttneve.",
+   "start": 16.715,
+   "slutt": 22.923,
+   "fra": 12.72,
+   "til": 18.928
+  },
+  {
+   "nr": 3,
+   "si": "Den kommer ikke fra et dyr som lever i havet. Det er tannen til en mammut.",
+   "start": 26.435,
+   "slutt": 32.104,
+   "fra": 19.44,
+   "til": 25.109
+  }
+ ],
+ "pust": {
+  "1": 2.0,
+  "2": 3.0
+ }
+}

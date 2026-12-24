@@ -1,0 +1,42 @@
+{
+ "lyd": "gotiske-katedraler-ec69930f431a97df.mp3",
+ "slutt": 35.01,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Tenk deg at du står inne i en enorm kirke. Taket er så høyt at det forsvinner i halvmørket langt der oppe.",
+   "start": 2.0,
+   "slutt": 9.546,
+   "fra": 0.002,
+   "til": 7.548
+  },
+  {
+   "nr": 1,
+   "si": "Rundt deg strekker steinsøyler seg mot himmelen, som stammer i en skog.",
+   "start": 10.305,
+   "slutt": 15.011,
+   "fra": 8.307,
+   "til": 13.013
+  },
+  {
+   "nr": 2,
+   "si": "Gjennom veggene faller lyset inn i røde, blå og gylne striper. Det er farget av enorme glassvinduer.",
+   "start": 16.749,
+   "slutt": 24.046,
+   "fra": 13.551,
+   "til": 20.848
+  },
+  {
+   "nr": 4,
+   "si": "Slike store kirker kaller vi gotiske katedraler.",
+   "start": 28.846,
+   "slutt": 31.515,
+   "fra": 29.558,
+   "til": 32.227
+  }
+ ],
+ "pust": {
+  "1": 1.2,
+  "2": 3.4
+ }
+}

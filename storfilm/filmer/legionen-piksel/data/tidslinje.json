@@ -1,0 +1,51 @@
+{
+ "lyd": "den-romerske-legionen-e1ca01adf4c82483.mp3",
+ "slutt": 39.65,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Tenk deg en lang, støvete vei i Romerriket. Rekke etter rekke med soldater marsjerer i takt.",
+   "start": 2.0,
+   "slutt": 9.06,
+   "fra": 0.0,
+   "til": 7.06
+  },
+  {
+   "nr": 1,
+   "si": "Hver soldat bærer alt han eier på ryggen.",
+   "start": 9.86,
+   "slutt": 12.825,
+   "fra": 7.86,
+   "til": 10.825
+  },
+  {
+   "nr": 2,
+   "si": "Dette er ikke en gjeng krigere som løper mot fienden mens de brøler.",
+   "start": 16.225,
+   "slutt": 19.701,
+   "fra": 11.625,
+   "til": 15.101
+  },
+  {
+   "nr": 3,
+   "si": "Det er en hær av yrkessoldater. De er like flinke til å bygge broer som til å slåss.",
+   "start": 21.501,
+   "slutt": 27.005,
+   "fra": 15.901,
+   "til": 21.405
+  },
+  {
+   "nr": 4,
+   "si": "Romas hær var delt i legioner. Dette er den romerske legionen.",
+   "start": 31.205,
+   "slutt": 36.152,
+   "fra": 22.805,
+   "til": 27.752
+  }
+ ],
+ "pust": {
+  "1": 2.6,
+  "2": 1.0,
+  "3": 2.8
+ }
+}

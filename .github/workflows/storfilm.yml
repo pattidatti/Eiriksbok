@@ -72,15 +72,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: storfilm }
+      - id: type
+        run: '[ -f storfilm/filmer/${{ needs.plan.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
+      - uses: actions/cache@v4
+        if: steps.type.outputs.blender
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - name: Rendre ${{ matrix.bit.fra }}-${{ matrix.bit.til }} s i Blender
+        if: steps.type.outputs.blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1 > /dev/null
+          mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
+          BLENDER=~/blender/blender python3 storfilm/motor/render_bl.py ${{ needs.plan.outputs.film }} ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4
       - uses: actions/setup-node@v5
+        if: '!steps.type.outputs.blender'
         with: { node-version: 22 }
       - name: Three.js, Chromium og ffmpeg
+        if: '!steps.type.outputs.blender'
         run: |
           npm install --silent --no-audit --no-fund --prefix ~/nm three@0.181.2 playwright@1.61.1
           ln -s ~/nm/node_modules node_modules
           sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg > /dev/null
           npx --prefix ~/nm playwright install --with-deps chromium-headless-shell > /dev/null
       - name: Rendre ${{ matrix.bit.fra }}-${{ matrix.bit.til }} s
+        if: '!steps.type.outputs.blender'
         run: node storfilm/motor/render.mjs ${{ needs.plan.outputs.film }} film ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4 --n ${{ needs.plan.outputs.n }}
       - uses: actions/upload-artifact@v4
         with: { name: 'bit-${{ matrix.bit.nr }}', path: '${{ matrix.bit.nr }}.mp4', retention-days: 3, compression-level: 0 }
@@ -120,3 +134,8 @@ jobs:
             case $f in *.mp4) t=video/mp4;; *) t='text/vtt; charset=utf-8';; esac
             npx --yes wrangler@4 r2 object put "eiriksbok-lyd/video/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
           done
+      # Til slutt, så videoen er lagret selv om en port er rød.
+      - name: Porter for tempo, overganger og lengde
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/motor/porter.py $FILM ut/film-720.mp4

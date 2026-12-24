@@ -8,7 +8,7 @@ def lag(kilde, valg=None):
     for i in ix:
         r = R[i]
         if forrige is not None: t += max(0, r['start'] - R[forrige]['slutt']) if i == forrige + 1 else HOPP
-        L = r['slutt'] - r['start']; ut.append(dict(nr=i, si=r['tekst'], start=round(t, 3), slutt=round(t + L, 3), fra=r['start'], til=r['slutt'])); t += L; forrige = i
+        L = r['slutt'] - r['start']; ut.append(dict(nr=i, si=r.get('si', r['tekst']), start=round(t, 3), slutt=round(t + L, 3), fra=r['start'], til=r['slutt'])); t += L; forrige = i
     return dict(lyd=d['lyd'], slutt=round(t + HALE, 2), replikker=ut)
 if __name__ == '__main__':
     ut = Path(__file__).resolve().parent.parent / 'filmer' / sys.argv[2] / 'data/tidslinje.json'; tl = lag(sys.argv[1], *sys.argv[3:4]); ut.parent.mkdir(parents=True, exist_ok=True)
