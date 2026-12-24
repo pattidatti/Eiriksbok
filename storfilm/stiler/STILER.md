@@ -14,9 +14,11 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser |
 | Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
 | Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |
-| Leire | godkjent, «skamnice» | `bl.py` (Blender) | `doggerland-leire` | dyr, forhistorie, humor. Overflaten skal stå i ro |
-| Miniatyrby | godkjent | `bl.py` (Blender) | `silkeveien-miniatyr` | byer, handel, dagligliv. Ikke prøvd i skyen |
+| Leire | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `doggerland-leire` | eieren likte den svært godt, men den tar over 45 s per bilde uten skjermkort |
+| Miniatyrby | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `silkeveien-miniatyr` | samme motor som leire, med dobbelt så mange bilder |
 | Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
 | Tresnitt | **aldri** | | | |
+
+**Ikke lag filmer i Blender.** Eieren vurderte det 2026-12-24 som bortkastet når ett bilde tar nesten et minutt. En ny stil skal tegnes i nettleseren og ta under 6 sekunder per bilde i 1080p uten skjermkort.
 
 Filmene er laget før kravene til tempo kom. Lær av tegningene, ikke av klippingen: plakat, trefigurer, broderi og skyggeteater klipper altfor ofte.
