@@ -10,10 +10,10 @@ Filmen er en skissebok fra Lofoten i 1890. Pennen tegner fjellene først, så fl
 
 | Hva | Tid |
 |---|---|
-| Fra start til ferdig film | fra 11.42 (UTC); siste rendring pågår. Rundt to timer av dette sto økta stille etter en omstart |
+| Fra start til ferdig film | 11.42 til 16.10 (UTC), fire og en halv time. Rundt to timer av dette sto økta stille etter en omstart |
 | Et bilde i 1080p i skyøkta | rundt 2 sekunder |
-| Et bilde i 1080p hos GitHub | 2,1 til 3,5 sekunder |
-| Hele filmen hos GitHub, 16 biter | 19 minutter, medregnet lyd, montering og opplasting |
+| Et bilde i 1080p hos GitHub | 2,0 til 4,0 sekunder |
+| Hele filmen hos GitHub, 16 biter | 16 minutter, medregnet lyd, montering og opplasting |
 
 Første hele kjøring brukte opptil 11,5 sekunder per bilde i kartklippene, over grensen på 6. I skyøkta var de samme klippene raske, så det syntes bare hos GitHub. Jeg antar at de brede fargestrekene langs kysten var årsaken. Nå males havet én gang og brukes om igjen, og tidene er nede på nivå med resten.
 
@@ -61,4 +61,5 @@ Musikken er nyskrevet: ett tema i to drakter, stramt og mørkt i Trollfjorden, l
 - `stiler/akvarell.js` har fått klassen `Ark`: farge, blekk, hvit dekkfarge, penn som tegner strek for strek, og overganger der fargen flyter. Stilprøven som lå der fra før, er ikke rørt. Ingenting i `motor/` er endret.
 - Unngå brede, gjennomsiktige strek langs lange kystlinjer i hvert bilde. Mal dem én gang.
 - Lås antall linjer i mønstre som beveger seg. Nota hoppet fordi antall masker ble regnet ut på nytt mens den svaiet.
+- `gjenbruk` i `rendre.json` virker bare når de gamle bitene mangler. Jeg ba om to nye biter som også fantes i den gamle kjøringen, og da stoppet monteringen («24 av 22 biter»). Forslag: la `monter.py` hoppe over gamle biter som står i `mangler`. Jeg endret ikke motoren, men rendret hele filmen på nytt.
 - Stimer og båter er tegnet på forhånd med `opptak()` og spilles av. Da er 110 fisk like raskt som tre.
