@@ -68,7 +68,7 @@ def grynt(t, g=.012):
     for j in range(3): q = np.arange(int(.13 * SR)) / SR; F.legg(t + j * .19, filt((np.sign(np.sin(2 * np.pi * 95 * q + 3 * np.sin(q * 70))) * np.sin(np.pi * q / .13))[:, None], 150, 900)[:, 0], g, .2)
 def klukkhone(t, g=.007):
     for j in range(5): q = np.arange(int(.09 * SR)) / SR; f = 620 + 160 * (j == 4); F.legg(t + j * .2, (np.sin(2 * np.pi * f * q * (1 - 1.2 * q)) + .4 * np.sin(4 * np.pi * f * q)) * np.sin(np.pi * q / .09), g, -.25)
-grynt(13.6); klukkhone(14.8); grynt(18.6, .009); klukkhone(e(1) + .4, .008)
+grynt(16.4); klukkhone(17.8); grynt(20.2, .009); klukkhone(e(1) + .4, .008)
 def ild(a, b, g): # fakkel
     for x in np.sort(F.r.uniform(a, b, int((b - a) * 9))): F.legg(x, F.slag(.03, 900, 5000, 120), F.r.uniform(.2, 1) * g, F.r.uniform(-.3, .3))
 ild(0, 7, .008); ild(24, 31, .007); ild(s(21), e(22), .004)
