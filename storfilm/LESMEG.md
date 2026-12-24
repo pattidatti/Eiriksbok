@@ -17,6 +17,8 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 |---|---|
 | `motor/kjerne.js` | lys, vann, himmel, tåke og etterarbeid (Three.js) |
 | `motor/modeller.js`, `scener.js`, `klipperom.js` | skip, folk, rom, kart og toninger som kan gjenbrukes |
+| `motor/papir.js` | utbrettsbok: bok, side som blar, papirklipp med kant og tykkelse, slisse, splint, lampelys. Brukes av `asatro-papir` |
+| `motor/papirtegning.js` | tegneverktøy for papirklipp i SVG: strek, border, hår, blader, runer, ujevn håndstrek |
 | `motor/render.mjs` | tar ett og ett bilde i en usynlig nettleser og sender dem til ffmpeg |
 | `motor/lyd.py` | orkester, effekter, stemme og miks |
 | `motor/teksting.py`, `monter.py` | teksting, og sammensetting til tre utgaver |

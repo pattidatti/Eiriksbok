@@ -199,12 +199,14 @@ const S = new T.Matrix4().makeScale(1, -1, 1), him = new T.Scene(); const hm = n
 const vannS = new T.Scene(); const vm = new T.Mesh(new T.PlaneGeometry(60000, 60000).rotateX(-Math.PI / 2), vannMat); vm.frustumCulled = false; vannS.add(vm);
 const HALT = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 
+/** Hvor stor del av bildetida lukkeren står åpen. Papirfilmer bruker mindre, så vippene blir skarpe. */
+export const LUKKER = { v: 0.5 };
 /** Ett bilde: `lag` er liste av {vekt, sett(t) -> {scene, kam, vann, ...}}. N delbilder legges sammen. */
 export function tegnBilde(lag, tid, N, ut) {
     renderer.setRenderTarget(ACC); renderer.setClearColor(0, 1); renderer.clear();
     let info; const n = Math.max(2, Math.round(N / lag.length)); let post = { eks: 0, glod: 0, tone: [0, 0, 0] };
     for (const { vekt, sett } of lag) for (let i = 0; i < n; i++) {
-        info = sett(tid + ((i + 0.5) / n - 0.5) * (0.5 / 24));
+        info = sett(tid + ((i + 0.5) / n - 0.5) * (LUKKER.v / 24));
         const { scene, kam } = info; const e = info.eks ?? 1;
         kamera.fov = kam.fov; kamera.position.set(...kam.pos); kamera.up.set(Math.sin(kam.rull || 0), Math.cos(kam.rull || 0), 0); kamera.lookAt(...kam.se); kamera.updateProjectionMatrix();
         kamera.projectionMatrix.elements[8] += ((HALT(i + 1, 2) - 0.5) * 2) / W; kamera.projectionMatrix.elements[9] += ((HALT(i + 1, 3) - 0.5) * 2) / H;
