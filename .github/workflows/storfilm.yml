@@ -2,11 +2,11 @@ name: Storfilm
 
 # Rendrer en ferdig film (storfilm/filmer/<film>/) uten skjermkort, delt på mange maskiner,
 # og legger videoen i R2-bøtta `eiriksbok-lyd` under video/<film>/. Video havner aldri i repoet.
-# Startes ved å endre storfilm/rendre.json på en gren som heter storfilm*, eller for hånd.
+# Startes ved å endre storfilm/rendre.json på en gren som heter storfilm* eller claude/storfilm* (rutiner i skyen), eller for hånd.
 
 on:
   push:
-    branches: ['storfilm*']
+    branches: ['storfilm*', 'claude/storfilm*']
     paths: ['storfilm/rendre.json']
   workflow_dispatch:
 
