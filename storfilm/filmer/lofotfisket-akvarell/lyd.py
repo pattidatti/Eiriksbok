@@ -46,7 +46,7 @@ F.sus(35, 160, .018, (0, 0), (6.0, 0), (6.9, 1), (8.9, 1), (9.4, 0), (20.8, 0), 
 def penn(a, b, ant):
     """Pennesplitt mot papir: korte, lyse skrap."""
     for t in np.sort(F.r.uniform(a, b, ant)): d = F.r.uniform(.05, .16); q = int(d * SR); x = filt(F.r.standard_normal(q), 2600, 7000); F.legg(t, x / x.std() * np.hanning(q), F.r.uniform(.003, .007), F.r.uniform(-.3, .3))
-penn(.1, 2.5, 26); penn(1.9, 3.0, 9); penn(3.6, 4.9, 9); penn(41.0, 42.6, 14); penn(57.15, 58.5, 16); penn(60.9, 61.7, 7)
+penn(.1, 2.5, 26); penn(1.9, 3.0, 9); penn(3.6, 4.9, 9); penn(41.0, 42.6, 14); penn(57.45, 58.75, 16); penn(60.9, 61.7, 7)
 def plask(t, g, p=0, d=.7): F.legg(t, F.slag(d, 350, 3400, 7), g, p); F.legg(t + .03, F.slag(d * .8, 120, 700, 8), g * .8, p)
 t, j = 23.2, 0
 while t < 31.0: plask(t, .006 + .010 * min(1, (t - 23) / 5), (-.5, .3, -.1, .5)[j % 4], .45); t += .42 if t < 27.6 else .34; j += 1
