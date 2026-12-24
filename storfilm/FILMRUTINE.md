@@ -4,6 +4,16 @@ Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel
 
 Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`.
 
+## 0. Artikkel
+
+Har startmeldingen ikke gitt deg en artikkel, tar du den første i køen:
+
+    node storfilm/motor/ko.mjs
+
+**Dagens artikkel går alltid først**, også foran eierens egen kø. Den regnes som ny i tre døgn, så en kjøring som feiler, ikke gjør at den blir glemt. Se `ko.mjs` for resten av rekkefølgen. Står det `ØNSKE:` på linja, er det eierens bestilling.
+
+Ta artikkelen før du gjør noe annet, så ingen andre økter lager den samme: lag grenen `claude/storfilm-<film>`, skriv artikkelstien i `storfilm/filmer/<film>/kilde.txt` og push.
+
 ## 1. Manus
 
 Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
@@ -16,7 +26,7 @@ Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
 - **4-7 scener**, ikke flere. En scene er et sted vi blir værende.
 
-Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
+Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
 Hent tidene når jobben er grønn:
 
@@ -42,6 +52,7 @@ Legg verktøyene for en ny stil i `stiler/<stil>.js`, et ark med seks bilder i `
 Skriv en plan først: hva ser vi i hver scene, hva skjer i bildet mens stemmen snakker, og hvordan blir den ene scenen til den neste.
 
 - **Bli i verden.** Scener glir over i hverandre inne i bildet: kameraet flytter seg, noe vokser og blir til det neste, dagen blir natt. Aldri hvitt blink. Aldri fade til svart før helt til slutt.
+- **Kameraet vet hvor det skal.** Enten står det helt stille, eller så er det på vei til noe seeren skal se. Aldri en liten bevegelse én vei og så en stor en annen vei: eieren kalte det «usikkert». La tingene i bildet leve mens kameraet hviler. Begynn bevegelsen i en pause eller når replikken nevner det nye, og bruk én bevegelse per mål. Tegnede filmer bruker `kamera()` i `motor/kamera.js`, som varsler «Kamera nøler» med tidspunkt når du rendrer. Rett alle varsler før full rendring; `rolig()` gjør nølingene om til ro.
 - **Lange innstillinger**, minst ti sekunder i snitt. Det er figurene og tingene som gir liv, ikke klippingen.
 - **Én ting i fokus om gangen**, og ro nok til å se den.
 - Overflater og materialer skal stå i ro. Bare det som beveger seg, skal endre seg.

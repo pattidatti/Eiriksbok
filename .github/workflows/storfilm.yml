@@ -32,6 +32,14 @@ jobs:
         with: { sparse-checkout: storfilm }
       - id: p
         run: python3 storfilm/motor/plan.py >> "$GITHUB_OUTPUT"
+      # Blender hentes én gang her. Laster alle maskinene ned samtidig, svarer blender.org 403.
+      - id: type
+        run: '[ -f storfilm/filmer/${{ steps.p.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
+      - uses: actions/cache@v4
+        if: steps.type.outputs.blender
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - if: steps.type.outputs.blender
+        run: mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 600 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
 
   lyd:
     needs: plan
@@ -81,7 +89,7 @@ jobs:
         if: steps.type.outputs.blender
         run: |
           sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1 > /dev/null
-          mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
+          mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 600 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
           BLENDER=~/blender/blender python3 storfilm/motor/render_bl.py ${{ needs.plan.outputs.film }} ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4
       - uses: actions/setup-node@v5
         if: '!steps.type.outputs.blender'
