@@ -28,7 +28,7 @@ Dette dokumentet gir en oversikt over hvordan Gravity Lærebok er bygget opp tek
 │   │   ├── ui/        # Grunnleggende UI-elementer (knapper, kort)
 │   │   └── ...
 │   ├── pages/         # Hovedsider (LandingPage, SubjectPage, TopicPage)
-│   ├── styles/        # CSS-filer (index.css)
+│   ├── styles/        # Temaet (tema.css)
 │   ├── App.tsx        # Hovedkomponenten og ruting
 │   └── main.tsx       # Inngangspunktet for applikasjonen
 └── ...
@@ -36,15 +36,16 @@ Dette dokumentet gir en oversikt over hvordan Gravity Lærebok er bygget opp tek
 
 ## 🔑 Nøkkelkonsepter
 
-### 1. Modern Glassmorphism Design
-Vi bruker et lett tema (`bg-slate-50`) med glassmorphism-effekter for å skape en moderne og fokusert læringsopplevelse.
-- **Farger**: Lys bakgrunn, mørk tekst, aksentfarger (Blue, Indigo) for interaksjon.
-- **Komponenter**: Bruk `ImmersiveCard` for innhold.
+### 1. Ett tema og felles byggeklosser
+Farger, fagfarger, skrift, hjørner og skygger ligger i `src/styles/tema.css`. Endrer du dem der, endres hele appen.
+- **Farger**: Bruk rollene (`text-blekk`, `text-dempet`, `bg-band`, `border-linje`, `bg-aksent`), ikke egne hex-koder. Fagfarger hentes med `getSubjectColor()`.
+- **Komponenter**: Bygg sider av `src/components/ui/`. Alle vises på `/admin/design`.
+- **Regler**: Se «Styling» i `CLAUDE.md`. `scripts/check-dead-classes.mjs` stopper klasser som viser til farger som ikke finnes.
 
 ### 2. Manifest-basert Ruting
 Hele strukturen på nettsiden (fag -> emner -> leksjoner) styres av `public/content/manifest.json`.
 - Når du legger til et nytt emne i manifestet, vil det automatisk dukke opp i navigasjonen.
-- URL-strukturen følger manifestet: `/fag/[fagId]/[emneId]/[leksjonId]`.
+- URL-strukturen følger manifestet: `/[fagId]/[emneId]/[leksjonId]`.
 
 ### 3. Innhold som Data
 Alt innhold (tekst, bilder, quiz) lagres som JSON-filer i `public/content`. Dette gjør det enkelt å redigere innhold uten å endre koden. 

@@ -5,11 +5,11 @@ Gravity er ikke bare en nettside; det er et økosystem for læring. Det er desig
 
 ---
 
-## 🎨 Designfilosofi: "Modern Glassmorphism"
-Vi følger en streng estetikk inspirert av moderne "avant-garde" UI.
-- **Lys & Immersiv**: Et lett og luftig design (`bg-slate-50`) med glassmorphism som holder fokus på innholdet.
+## 🎨 Designfilosofi: lyst, flatt og lett å finne fram i
+Alt utseende styres fra `src/styles/tema.css`, og sidene bygges av byggeklossene i `src/components/ui/`. Reglene står under «Styling» i `CLAUDE.md`, og resultatet vises på `/admin/design`.
+- **Lyst og flatt**: Hvit side, marine tekst, kobolt som aksent og egne fagfarger. Store bilder, ingen gradienter, glass eller pynteskygger.
 - **Narrativ Dybde**: Hvert emne er ikke bare en liste med artikler, men en reise med en begynnelse, midte og slutt (3-akters modellen).
-- **Usynlig UX**: Brukergrensesnittet skal føles intuitivt, responsivt og premium.
+- **Usynlig UX**: Brukergrensesnittet skal føles enkelt og raskt.
 
 ---
 
@@ -50,7 +50,7 @@ Alt innhold lagres som JSON i `public/content/`. Dette muliggjør deterministisk
 - **`manifest.json`**: Skjelettet i appen. Bestemmer ruting og hierarki (Fag -> Emne -> Leksjon).
 - **`global-timeline.json`**: "Single source of truth" for alle historiske hendelser. Alle artikler henter tidslinje-data herfra.
 - **`concepts/*.json`**: Det automatiske begrepssystemet. Ord som er definert her blir automatisk gjenkjent og lenket i artikler (Flashcards).
-- **`Rich Layout`**: Aktiveres med `"layout": "rich"` i JSON. Gir en immersiv sidebar med tidslinje, kart og nøkkelpunkter.
+- **`Rich Layout`**: Aktiveres med `"layout": "rich"` i JSON. Gir et sidefelt med innhold, nøkkelpunkter, tidslinje og les også.
 
 ---
 

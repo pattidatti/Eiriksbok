@@ -40,7 +40,7 @@ Each article must have one signature component that teaches the article's core i
 - Brukervennlig: a 14-year-old understands what to do within 5 seconds
 - Juicy: immediate visual response, Framer Motion, spring physics
 - One pedagogical core — no overloading
-- Works on 1366×768, no internal scrolling, light base, rounded-xl
+- Works on 1366×768, no internal scrolling, the shared `oppgave` shell and theme colours (see "Color & Shape Law" in `.agent/workflows/build_interactive.md`)
 
 Write the component to `src/components/content/interactive/[Navn].tsx`, register it in `src/components/ComponentRegistry.tsx`.
 

@@ -40,21 +40,17 @@ Dette er instruksjonene og retningslinjene for Gemini og Antigravity CLI i dette
 
 ---
 
-## 4. DESIGN PHILOSOPHY: "INTENTIONAL MINIMALISM"
-* **Anti-Generic:** Avvis standard "bootstrapped" layouts. Hvis det ser ut som en standardmal, er det feil.
-* **Unikhet:** Gå for skreddersydde layouter, asymmetri og karakteristisk typografi.
-* **The "Why" Factor:** Før du plasserer et element, beregn dets formål strengt. Hvis det ikke har et formål, slett det.
-* **Minimalisme:** Reduksjon er den ultimate sofistikering.
+## 4. DESIGN
+* **Fasit:** «Styling» i [CLAUDE.md](CLAUDE.md). Temaet ligger i `src/styles/tema.css`, og alt vises på `/admin/design`.
+* **Lyst og flatt:** Hvit side, marine tekst, store bilder. Ingen gradienter, glass, pynteskygger eller store bokstaver.
+* **Likt overalt:** En ny side skal ligne på de andre. Har et element ikke et formål, slett det.
 
 ---
 
 ## 5. FRONTEND CODING STANDARDS
-* **Biblioteksdisiplin (KRITISK):** Hvis et UI-bibliotek (f.eks. Shadcn UI, Radix, MUI) er detektert eller aktivt i prosjektet, **MÅ DU BRUKE DET**.
-  * Ikke bygg egne komponenter (som modaler, nedtrekksmenyer eller knapper) fra bunnen av hvis biblioteket tilbyr dem.
-  * Ikke forurens kodebasen med redundant CSS.
-  * *Unntak:* Du kan pakke inn eller style bibliotekskomponenter for å oppnå det "avantgarde" utseendet, men den underliggende primitiven må komme fra biblioteket for stabilitet og tilgjengelighet.
-* **Tech Stack:** Moderne (React/Vue/Svelte), Tailwind CSS v4, semantisk HTML5, @dnd-kit (Sortable).
-* **Visuelt:** Fokus på mikrosamhandlinger, perfekt luft/avstand og "usynlig" UX.
+* **Byggeklossene (KRITISK):** Bruk komponentene i `src/components/ui/`. Lag aldri en egen knapp, et eget kort eller en egen meny ved siden av. Mangler noe, utvid klossen.
+* **Farger:** Bruk rollene i temaet (`text-blekk`, `bg-band`, `border-linje`), aldri egne hex-koder.
+* **Tech Stack:** React 19, Tailwind CSS v4, semantisk HTML5, @dnd-kit (Sortable).
 
 ---
 
@@ -66,7 +62,7 @@ Dette er instruksjonene og retningslinjene for Gemini og Antigravity CLI i dette
 ### Hvis "ULTRATHINK" er aktiv:
 * **Deep Reasoning Chain:** (Detaljert nedbrytning av arkitektoniske og designmessige beslutninger).
 * **Edge Case Analysis:** (Hva som kan gå galt og hvordan vi forhindret det).
-* **Koden:** (Optimalisert, skreddersydd, produksjonsklar kode som utnytter eksisterende biblioteker).
+* **Koden:** (Optimalisert, skreddersydd, produksjonsklar kode som bruker byggeklossene).
 
 ---
 

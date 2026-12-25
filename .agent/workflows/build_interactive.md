@@ -11,7 +11,7 @@ Bruk denne skillet når du skal lage en ny interaktiv læringskomponent til arti
 ## Design Law — Ikke forhandlingsbart
 
 ### 1. Lys bakgrunn alltid
-- Base: `bg-white` eller `bg-slate-50`. **Aldri** `bg-slate-900`, `bg-gray-900` eller andre mørke baser som default.
+- Base: `bg-side` (hvit), med `bg-band` for flater inni. **Aldri** `bg-slate-900`, `bg-gray-900` eller andre mørke baser som default.
 - Komponenten har ikke sin egen mørk-modus — den arver omgivelsene.
 
 ### 2. Én pedagogisk kjerne
@@ -46,15 +46,18 @@ to sider mot hverandre), ikke pynte.
 | Ramme | `oppgave` (kant, hjørner og bakgrunn) |
 | Topp | `oppgave-topp` med `oppgave-tittel` og `oppgave-under` |
 | Flate inni oppgaven | `bg-band rounded-rad` |
-| Kort og valg inni | `border border-slate-200 rounded-xl` |
+| Kort og valg inni | `border-2 border-linje rounded-rad`, valgt: `border-blekk bg-valgt` |
+| Tekst | `text-blekk`, forklaringer `text-dempet`. Minst `text-under` (15 px) |
+| Fokus | `focus-ring` på alt som kan trykkes |
 | Skygge, gradient, glass | Ikke bruk |
 | Ikon ved tittelen, STORE BOKSTAVER | Ikke bruk |
-| Primær CTA | `bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2` |
-| Sekundær CTA | `bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-4 py-2` |
-| Suksess-tilstand | `bg-emerald-50 border-emerald-200 text-emerald-700` |
-| Feil-tilstand | `bg-rose-50 border-rose-200 text-rose-700` |
-| Nøytral info | `bg-blue-50 border-blue-200 text-blue-700` |
-| Ikoner | Lucide React |
+| Primær CTA | `<Button>` fra `src/components/ui/Button` |
+| Sekundær CTA | `<Button variant="rolig">` |
+| Skrivefelt, valg, faner | `TextField`, `Choices`, `SelectField`, `Tabs` fra `src/components/ui/` |
+| Suksess-tilstand | `bg-emerald-50 text-emerald-900 rounded-rad` |
+| Feil-tilstand | `bg-rose-50 text-rose-900 rounded-rad` |
+| Nøytral info | `bg-band text-blekk rounded-rad` |
+| Ikoner | Lucide React, bare der de forklarer noe |
 | Animasjoner | Framer Motion **kun** — ikke CSS transitions for state-endringer |
 
 ---
@@ -63,7 +66,7 @@ to sider mot hverandre), ikke pynte.
 
 ```
 ┌───────────────────────────────────────┐
-│ [Ikon] Komponenttittel / Mål          │  ← Lys header, klar hensikt
+│ Komponenttittel / Mål                 │  ← Lys header, klar hensikt
 ├───────────────────────────────────────┤
 │                                       │
 │  [Primær interaksjonsflate]           │  ← Kjerneaktiviteten
@@ -75,7 +78,7 @@ to sider mot hverandre), ikke pynte.
 └───────────────────────────────────────┘
 ```
 
-- **Header**: Ikon (Lucide) + tittel + én-linje-beskrivelse av hva eleven skal gjøre
+- **Header**: Tittel + én-linje-beskrivelse av hva eleven skal gjøre
 - **Interaksjonsflate**: Kjernen. Ingen distraksjoner rundt den.
 - **Feedback-sone**: Alltid til stede i DOM-et. Vis en nøytral placeholder-tekst når ingen feedback ennå.
 - **Kontrollrad**: Primær CTA til venstre, "Tilbakestill"-knapp til høyre.
@@ -112,7 +115,7 @@ Bruk en `type State = 'idle' | 'active' | 'complete'` union type — aldri en l�
 ```tsx
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconName } from 'lucide-react';
+import { Button } from '../../ui/Button';
 
 interface [KomponentNavn]Props {
     title?: string;
@@ -152,7 +155,7 @@ export function [KomponentNavn]({ title = 'Standard tittel', ...props }: [Kompon
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="mx-6 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"
+                        className="mx-6 mb-4 rounded-rad bg-emerald-50 px-4 py-3 text-emerald-900"
                     >
                         {/* Feedback-tekst */}
                     </motion.div>
@@ -161,18 +164,10 @@ export function [KomponentNavn]({ title = 'Standard tittel', ...props }: [Kompon
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <button
-                    onClick={() => setPhase('complete')}
-                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
-                >
-                    Bekreft / Send
-                </button>
-                <button
-                    onClick={handleReset}
-                    className="text-dempet hover:text-blekk text-sm transition-colors"
-                >
+                <Button onClick={() => setPhase('complete')}>Bekreft / Send</Button>
+                <Button variant="rolig" onClick={handleReset}>
                     Tilbakestill
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -203,6 +198,8 @@ const [KomponentNavn] = lazy(() =>
 
 ## Valideringsliste — Sjekkpunkter før du er ferdig
 
+- [ ] Skallet `oppgave` og knappene fra `src/components/ui/` er brukt, ingen egne hex-koder
+- [ ] `node scripts/check-dead-classes.mjs` er grønn
 - [ ] Lyst tema — ingen `bg-slate-900` eller annen mørk base
 - [ ] Lyspære-øyeblikket er definert og tydelig i UX
 - [ ] Fem-sekunders-regelen bestås — ingen instruksjonsskjerm nødvendig

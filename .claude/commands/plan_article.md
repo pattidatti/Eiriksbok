@@ -38,7 +38,7 @@ Hver artikkel skal ha **én signaturkomponent** — en interaktiv komponent som 
 - Oversiktlig: én pedagogisk kjerne, ingen overlessing.
 - Gøy: umiddelbar visuell respons. Framer Motion for state-endringer, juicy suksessanimasjon ved fullføring.
 - Lærerik: eleven sitter igjen med en konkret innsikt etter interaksjonen.
-- Visuelt: lys base, rounded-xl, Lucide-ikoner. Ingen mørk default-bakgrunn.
+- Visuelt: følger «Color & Shape Law» i `.agent/workflows/build_interactive.md`: det felles skallet `oppgave`, temaets farger, ingen skygge, gradient eller glass, ingen store bokstaver. Ingen mørk default-bakgrunn.
 - Ingen intern scrolling. Fungerer på 1366×768 (Chromebook-baseline).
 
 **Standard: lag ny komponent.** Les hele `.agent/workflows/build_interactive.md` og følg den slavisk. Skriv komponenten til `src/components/content/interactive/[Navn].tsx`, registrer i `src/components/ComponentRegistry.tsx`, og bruk i artikkel-JSON som `{ "type": "component", "name": "[Navn]", "props": { ... } }`.

@@ -192,7 +192,7 @@ Når du har funnet en gyldig kandidat i det første faget i `fagrekkefolge` som 
 
 Hvis både Lag 1 og Lag 2 er uttomte: forsøk å identifisere et samfunnsfaglig, etisk, kulturelt eller historisk tema som er relevant for norsk ungdomsskole og som ikke er dekket i Eiriksbok ennå. Fagprioritet: følg `fagrekkefolge`. Er den ikke tilgjengelig: samfunnskunnskap > krle > historie. Sjekk at temaet ikke allerede finnes under et annet navn OG at slugifisert tema-navn ikke er i `inflight['slugs']`.
 
-Hvis du oppretter et helt nytt topic: legg det til i manifest.json under riktig subject med et nytt topic-objekt (id, title, lessons: []).
+Hvis du oppretter et helt nytt topic: legg det til i manifest.json under riktig subject med et nytt topic-objekt (id, title, lessons: []). Legg også emne-id-en inn i riktig gruppe under `topicGroups` på faget, ellers havner emnet under «Flere emner» i sidemenyen.
 
 Uansett hvilket lag du fant kandidaten i: noter subject, topic, lesson-id, tittel og begrunnelse før du går videre.
 
@@ -241,7 +241,7 @@ Hver artikkel skal ha én **signaturkomponent** - en interaktiv komponent som un
 - Oversiktlig: én pedagogisk kjerne, ingen overlessing. Følger lyspære-regelen i `.agent/workflows/build_interactive.md`.
 - Gøy: interaksjon med umiddelbar visuell respons. Framer Motion for state-endringer, juicy suksessanimasjon ved fullføring.
 - Lærerik: knytter direkte til artikkelens kjernepoeng. Eleven sitter igjen med en konkret innsikt etter interaksjonen.
-- Visuelt: følger Color & Shape Law i build_interactive.md (lys base, rounded-xl, Lucide-ikoner). Ingen mørk default-bakgrunn.
+- Visuelt: følger «Color & Shape Law» i `.agent/workflows/build_interactive.md`: det felles skallet `oppgave`, temaets farger, ingen skygge, gradient eller glass, ingen store bokstaver. Ingen mørk default-bakgrunn.
 - Ingen intern scrolling. Fungerer på 1366x768 (Chromebook-baseline).
 
 **Standard: lag ny komponent.** Før du skriver den, les hele `.agent/workflows/build_interactive.md` og følg den slavisk.

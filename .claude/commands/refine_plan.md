@@ -21,8 +21,8 @@ Analyze the plan implementation details against the following vectors:
 - **State Management**: Is state local where it should be global, or vice versa?
 - **Effect Efficiency**: Are there potential infinite loops or heavy re-renders?
 
-### 2. User Experience (UX) & Aesthetics ("Avant-Garde")
-- **Visuals**: Does the plan explicitly mention "Avant-Garde" styling (glassmorphism, micro-interactions, gradients)?
+### 2. User Experience (UX) & Look
+- **Visuals**: Does the plan use the building blocks in `src/components/ui/` and the theme roles from "Styling" in `CLAUDE.md`? No gradients, glass or own button styles.
 - **Feedback**: Do buttons have loading states? Do inputs have error states?
 - **Animation**: Are transitions planned?
 - **Mobile**: Is the layout responsive?

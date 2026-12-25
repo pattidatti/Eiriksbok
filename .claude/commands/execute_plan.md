@@ -6,7 +6,7 @@ description: Executes the next step of the implementation plan with rigorous ver
     *   **Read State:**
         *   Read `task.md` to find the *First Unchecked Item*.
         *   Read `implementation_plan.md` to understand the technical details for that item.
-        *   **CRITICAL:** If the task involves UI/CSS/Components, read `.agent/user_rules` to load "Avant-Garde" styling constraints.
+        *   **CRITICAL:** If the task involves UI/CSS/Components, read the "Styling" section in `CLAUDE.md` and use the building blocks in `src/components/ui/`.
     *   **Dependency Check:**
         *   Briefly check if the *previous* task in `task.md` is marked `[x]`. If not, warn the user or halt.
 
