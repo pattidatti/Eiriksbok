@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { PhilosophyQuest, DialogueChoice, PhilosophyAxis } from '../../../../data/philosophy/types';
+import type {
+    PhilosophyQuest,
+    DialogueChoice,
+    PhilosophyAxis,
+} from '../../../../data/philosophy/types';
 import { AXIS_LABELS, AXIS_DESCRIPTIONS } from '../../../../data/philosophy/types';
-import { Sparkles, MessageSquare, ArrowRight, Brain, Zap, History, Lightbulb } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Image } from '../../../Image';
+import { Button } from '../../../ui/Button';
+import { PageTitle } from '../../../ui/Headings';
+import { ProgressBar } from '../../../ui/Stats';
 import { usePhilosophyProfile } from '../../../../hooks/usePhilosophyProfile';
 import { QuestCompletionScreen } from './QuestCompletionScreen';
 
@@ -19,15 +27,29 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
     onExit,
     onStartNextQuest,
 }) => {
-    const { profile, updateAlignment, completeQuest, questProgress, saveQuestProgress, clearQuestProgress, ACHIEVEMENTS } = usePhilosophyProfile();
+    const {
+        profile,
+        updateAlignment,
+        completeQuest,
+        questProgress,
+        saveQuestProgress,
+        clearQuestProgress,
+        ACHIEVEMENTS,
+    } = usePhilosophyProfile();
 
     // Resume from saved progress if available
     const resumed = questProgress?.questId === quest.id ? questProgress : null;
     const [currentStepId, setCurrentStepId] = useState(resumed?.stepId || quest.initialStepId);
     const [history, setHistory] = useState<string[]>(resumed?.history || []);
     const [isCompleted, setIsCompleted] = useState(false);
-    const [pendingFeedback, setPendingFeedback] = useState<{ text: string; nextStepId?: string; impact?: Partial<Record<PhilosophyAxis, number>> } | null>(null);
-    const [alignmentDelta, setAlignmentDelta] = useState<Partial<Record<PhilosophyAxis, number>> | null>(null);
+    const [pendingFeedback, setPendingFeedback] = useState<{
+        text: string;
+        nextStepId?: string;
+        impact?: Partial<Record<PhilosophyAxis, number>>;
+    } | null>(null);
+    const [alignmentDelta, setAlignmentDelta] = useState<Partial<
+        Record<PhilosophyAxis, number>
+    > | null>(null);
     const [choicesMade, setChoicesMade] = useState<DialogueChoice[]>([]);
     const [newlyEarnedAchievementIds, setNewlyEarnedAchievementIds] = useState<string[]>([]);
 
@@ -58,8 +80,8 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
         );
     }
 
-    const currentStep = quest.steps.find(s => s.id === currentStepId);
-    const currentIndex = quest.steps.findIndex(s => s.id === currentStepId);
+    const currentStep = quest.steps.find((s) => s.id === currentStepId);
+    const currentIndex = quest.steps.findIndex((s) => s.id === currentStepId);
     const totalSteps = quest.steps.length;
 
     const navigateTo = (stepId?: string) => {
@@ -71,8 +93,10 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                     ? profile.completedQuests
                     : [...profile.completedQuests, quest.id],
             };
-            const willEarn = ACHIEVEMENTS.filter(a => a.condition(futureProfile)).map(a => a.id);
-            const newOnes = willEarn.filter(id => !profile.achievements.includes(id));
+            const willEarn = ACHIEVEMENTS.filter((a) => a.condition(futureProfile)).map(
+                (a) => a.id
+            );
+            const newOnes = willEarn.filter((id) => !profile.achievements.includes(id));
             setNewlyEarnedAchievementIds(newOnes);
 
             completeQuest(quest.id, quest.rewardXp);
@@ -92,13 +116,13 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                 }
             );
         } else {
-            setHistory(prev => [...prev, currentStepId]);
+            setHistory((prev) => [...prev, currentStepId]);
             setCurrentStepId(stepId);
         }
     };
 
     const handleChoice = (choice: DialogueChoice) => {
-        setChoicesMade(prev => [...prev, choice]);
+        setChoicesMade((prev) => [...prev, choice]);
         if (choice.impact) {
             updateAlignment(choice.impact);
         }
@@ -138,8 +162,8 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                 }
                 updateAlignment(reversed);
             }
-            setChoicesMade(prev => prev.slice(0, -1));
-            setHistory(prev => prev.slice(0, -1));
+            setChoicesMade((prev) => prev.slice(0, -1));
+            setHistory((prev) => prev.slice(0, -1));
             setCurrentStepId(previousStepId);
             setPendingFeedback(null);
             setAlignmentDelta(null);
@@ -152,98 +176,55 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
         onExit?.();
     };
 
-    if (!currentStep) return (
-        <div className="flex flex-col items-center justify-center p-12 text-center text-red-500">
-            <h3 className="font-bold text-xl mb-2">Feil: Steg ikke funnet</h3>
-            <p className="font-mono bg-red-50 p-2 rounded">ID: &quot;{currentStepId}&quot;</p>
-            <button onClick={handleExit} className="mt-4 px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200 transition-colors">
-                Tilbake
-            </button>
-        </div>
-    );
+    if (!currentStep)
+        return (
+            <div className="flex flex-col items-center gap-5 py-16">
+                <PageTitle center text="Denne samtalen mangler et steg.">
+                    Noe gikk galt
+                </PageTitle>
+                <Button onClick={handleExit}>Tilbake</Button>
+            </div>
+        );
 
     const stepImage = currentStep.image || mentorImage;
 
     return (
-        <div className="max-w-5xl mx-auto min-h-[500px] flex flex-col">
-            {/* Quest Header */}
-            <header className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white overflow-hidden">
-                        {mentorImage ? (
-                            <img src={mentorImage} alt={quest.mentor} className="w-full h-full object-cover" />
-                        ) : (
-                            <Brain size={20} />
-                        )}
-                    </div>
-                    <div>
-                        <h2 className="text-base font-bold leading-tight">{quest.title}</h2>
-                        <p className="text-xs text-slate-400 font-bold">{quest.mentor}</p>
-                    </div>
+        <div className="mx-auto flex max-w-5xl flex-col gap-6 pt-1 pb-18">
+            <header className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-seksjon text-blekk">{quest.title}</h1>
+                    <p className="text-dempet">Samtale med {quest.mentor}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex gap-2">
                     {history.length > 0 && (
-                        <button
-                            onClick={goBack}
-                            className="p-2.5 rounded-xl bg-slate-50 text-slate-400 hover:text-indigo-600 transition-colors"
-                            title="Gå tilbake"
-                        >
-                            <History size={16} />
-                        </button>
+                        <Button size="liten" variant="rolig" onClick={goBack}>
+                            Forrige
+                        </Button>
                     )}
-                    <button
-                        onClick={handleExit}
-                        className="px-5 py-2 rounded-xl bg-slate-100 text-slate-500 font-bold text-xs hover:bg-slate-200 transition-colors"
-                    >
+                    <Button size="liten" variant="rolig" onClick={handleExit}>
                         Avslutt
-                    </button>
+                    </Button>
                 </div>
             </header>
 
-            {/* Progress Dots */}
-            <div className="flex items-center gap-1 mb-5">
-                {quest.steps.map((step, i) => (
-                    <div
-                        key={step.id}
-                        className={`h-1 rounded-full transition-all ${
-                            i < currentIndex ? 'bg-indigo-500 flex-1' :
-                            i === currentIndex ? 'bg-indigo-400 flex-[2]' :
-                            'bg-slate-200 flex-1'
-                        }`}
-                    />
-                ))}
-            </div>
+            <ProgressBar
+                value={(currentIndex + 1) / totalSteps}
+                label={`Steg ${currentIndex + 1} av ${totalSteps}`}
+            />
 
-            <div className="grid grid-cols-1 md:grid-cols-10 gap-5 flex-1">
-                {/* Visual Panel */}
-                <div className="md:col-span-4">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={currentStepId + '-image'}
-                            initial={{ opacity: 0, scale: 0.98 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 1.02 }}
-                            className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-black/5 group"
-                        >
-                            {stepImage && (
-                                <img
-                                    src={stepImage}
-                                    alt={quest.mentor}
-                                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000"
-                                    loading="lazy"
-                                />
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                            <div className="absolute bottom-0 left-0 right-0 p-5">
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-bold mb-2">
-                                    <Sparkles size={10} className="text-amber-400" />
-                                    <span>Filosofisk Mentor</span>
-                                </div>
-                                <p className="text-lg font-display font-bold text-white">{currentStep.speaker || quest.mentor}</p>
-                            </div>
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-10 md:gap-10">
+                <figure className="md:col-span-4">
+                    <Image
+                        src={stepImage}
+                        alt=""
+                        seed={quest.mentor}
+                        priority
+                        className="h-48 w-full rounded-bilde object-cover object-top md:h-96"
+                    />
+                    <figcaption className="mt-2.5 text-kort text-blekk">
+                        {currentStep.speaker || quest.mentor}
+                    </figcaption>
+                </figure>
 
                 {/* Dialogue Panel */}
                 <div className="md:col-span-6 flex flex-col justify-center py-1 relative">
@@ -257,7 +238,11 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                 className="absolute -top-2 left-0 right-0 z-10 flex flex-col gap-1.5 items-center"
                             >
                                 {Object.entries(alignmentDelta).map(([axis, value]) => (
-                                    <AlignmentDeltaPill key={axis} axis={axis as PhilosophyAxis} value={value} />
+                                    <AlignmentDeltaPill
+                                        key={axis}
+                                        axis={axis as PhilosophyAxis}
+                                        value={value}
+                                    />
                                 ))}
                             </motion.div>
                         )}
@@ -273,31 +258,28 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                 className="space-y-5"
                             >
                                 {/* Show delta inside feedback card */}
-                                {pendingFeedback.impact && Object.keys(pendingFeedback.impact).length > 0 && (
-                                    <div className="flex flex-col gap-1.5">
-                                        {Object.entries(pendingFeedback.impact).map(([axis, value]) => (
-                                            <AlignmentDeltaPill key={axis} axis={axis as PhilosophyAxis} value={value} />
-                                        ))}
-                                    </div>
-                                )}
-
-                                <div className="relative bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
-                                    <div className="flex items-start gap-3">
-                                        <Lightbulb size={18} className="text-indigo-500 shrink-0 mt-0.5" />
-                                        <div>
-                                            <p className="text-xs font-bold text-indigo-600 mb-1.5">Innsikt</p>
-                                            <p className="text-sm text-slate-700 leading-relaxed italic">
-                                                {pendingFeedback.text}
-                                            </p>
+                                {pendingFeedback.impact &&
+                                    Object.keys(pendingFeedback.impact).length > 0 && (
+                                        <div className="flex flex-col gap-1.5">
+                                            {Object.entries(pendingFeedback.impact).map(
+                                                ([axis, value]) => (
+                                                    <AlignmentDeltaPill
+                                                        key={axis}
+                                                        axis={axis as PhilosophyAxis}
+                                                        value={value}
+                                                    />
+                                                )
+                                            )}
                                         </div>
-                                    </div>
+                                    )}
+
+                                <div className="rounded-flate bg-band p-5 sm:p-6">
+                                    <h2 className="mb-1.5 text-kort text-blekk">Tenk over</h2>
+                                    <p className="text-lg leading-relaxed">
+                                        {pendingFeedback.text}
+                                    </p>
                                 </div>
-                                <button
-                                    onClick={dismissFeedback}
-                                    className="group w-full p-3.5 text-center rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 transition-all font-bold text-sm text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2"
-                                >
-                                    Fortsett <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                                </button>
+                                <Button onClick={dismissFeedback}>Fortsett</Button>
                             </motion.div>
                         ) : (
                             <motion.div
@@ -307,14 +289,9 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                 exit={{ opacity: 0, x: -20 }}
                                 className="space-y-5"
                             >
-                                <div className="relative">
-                                    <div className="absolute -left-3 -top-3 text-indigo-100 opacity-50">
-                                        <MessageSquare size={40} fill="currentColor" />
-                                    </div>
-                                    <p className="relative z-10 text-lg md:text-xl text-slate-800 leading-relaxed">
-                                        &ldquo;{currentStep.text}&rdquo;
-                                    </p>
-                                </div>
+                                <p className="text-xl leading-relaxed text-blekk">
+                                    «{currentStep.text}»
+                                </p>
 
                                 {/* Ett valg = ikke et reelt valg. Da rendres det som
                                     elevens svar med en fortsett-knapp, ikke som valgliste. */}
@@ -325,19 +302,17 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                         transition={{ delay: 0.15 }}
                                         className="pt-3"
                                     >
-                                        <p className="text-xs font-bold text-slate-400 mb-2">
+                                        <p className="mb-2 text-under font-bold text-dempet">
                                             Ditt svar
                                         </p>
                                         <button
                                             onClick={() => handleChoice(currentStep.choices[0])}
-                                            className="group w-full p-4 text-left rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition-all flex items-center justify-between"
+                                            className="pressable focus-ring flex w-full items-center justify-between gap-4 rounded-rad bg-blekk p-4 text-left text-white hover:bg-slate-800"
                                         >
-                                            <p className="font-bold text-sm text-white leading-snug flex-1">
+                                            <p className="flex-1 leading-snug font-bold">
                                                 {currentStep.choices[0].text}
                                             </p>
-                                            <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-white transition-all ml-3 shrink-0 group-hover:translate-x-0.5">
-                                                <ArrowRight size={16} />
-                                            </div>
+                                            <ArrowRight size={20} className="shrink-0" />
                                         </button>
                                     </motion.div>
                                 ) : (
@@ -349,14 +324,12 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ delay: 0.15 + idx * 0.08 }}
                                                 onClick={() => handleChoice(choice)}
-                                                className="group w-full p-4 text-left rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 transition-all flex items-center justify-between"
+                                                className="pressable focus-ring flex w-full items-center justify-between gap-4 rounded-rad border-2 border-linje bg-side p-4 text-left text-blekk hover:border-blekk"
                                             >
-                                                <p className="font-bold text-sm text-slate-700 group-hover:text-indigo-600 transition-colors leading-snug flex-1">
+                                                <p className="flex-1 leading-snug font-bold">
                                                     {choice.text}
                                                 </p>
-                                                <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-indigo-500 group-hover:text-white transition-all ml-3 shrink-0">
-                                                    <ArrowRight size={16} />
-                                                </div>
+                                                <ArrowRight size={20} className="shrink-0" />
                                             </motion.button>
                                         ))}
                                     </div>
@@ -366,20 +339,6 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                     </AnimatePresence>
                 </div>
             </div>
-
-            {/* Footer */}
-            <footer className="mt-6 flex items-center justify-between pt-4 border-t border-slate-100">
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5 text-indigo-600 font-bold text-sm">
-                        <Zap size={14} fill="currentColor" />
-                        <span>+{quest.rewardXp} XP</span>
-                    </div>
-                    <span className="text-slate-300">|</span>
-                    <span className="text-xs text-slate-400 font-medium">
-                        Steg {currentIndex + 1} av {totalSteps}
-                    </span>
-                </div>
-            </footer>
         </div>
     );
 };
@@ -395,17 +354,20 @@ const AlignmentDeltaPill: React.FC<AlignmentDeltaPillProps> = ({ axis, value }) 
     const description = AXIS_DESCRIPTIONS[axis];
     const positive = value > 0;
     return (
-        <div className={`flex items-baseline gap-2 px-3 py-1.5 rounded-xl border ${
-            positive
-                ? 'bg-emerald-50 border-emerald-100'
-                : 'bg-rose-50 border-rose-100'
-        }`}>
-            <span className={`text-xs font-bold shrink-0 ${
-                positive ? 'text-emerald-700' : 'text-rose-700'
-            }`}>
-                {positive ? '↑' : '↓'} {label} {positive ? '+' : ''}{value}
+        <div
+            className={`flex flex-wrap items-baseline gap-x-2 rounded-rad px-4 py-2 ${
+                positive ? 'bg-emerald-50' : 'bg-rose-50'
+            }`}
+        >
+            <span
+                className={`shrink-0 text-under font-bold ${
+                    positive ? 'text-emerald-800' : 'text-rose-800'
+                }`}
+            >
+                {positive ? '↑' : '↓'} {label} {positive ? '+' : ''}
+                {value}
             </span>
-            <span className="text-xs text-slate-600 leading-snug">{description}</span>
+            <span className="text-under text-dempet">{description}</span>
         </div>
     );
 };

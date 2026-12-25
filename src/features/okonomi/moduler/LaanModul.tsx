@@ -125,7 +125,7 @@ export function LaanModul() {
 
     if (!tilstand || !satser) {
         return (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+            <div className="flex h-64 items-center justify-center text-sm text-dempet">
                 Henter lånene dine...
             </div>
         );
@@ -159,8 +159,8 @@ export function LaanModul() {
         <div className="flex flex-col gap-2">
             <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                    <h1 className="text-xl font-bold text-slate-900">Lån og gjeld</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-xl font-bold text-blekk">Lån og gjeld</h1>
+                    <p className="text-sm text-dempet">
                         {gjeld > 0 ? (
                             <>
                                 Du skylder <Kroner verdi={gjeld} /> og betaler{' '}
@@ -171,7 +171,7 @@ export function LaanModul() {
                         )}
                     </p>
                 </div>
-                <p className="flex items-center gap-1 text-xs text-slate-500">
+                <p className="flex items-center gap-1 text-sm text-dempet">
                     Renta legges til gjelda, og neste måned regnes renta av et større beløp
                     <Forklaring begrep="Rentes rente, motsatt vei">
                         På sparekontoen jobber rentes rente for deg. På et lån jobber den mot deg:
@@ -182,7 +182,7 @@ export function LaanModul() {
                 </p>
             </header>
 
-            <div className="grid gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-2">
                     {/* Modulens hjerte. */}
                     <Kort
@@ -227,9 +227,7 @@ export function LaanModul() {
                         />
 
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] text-slate-500">
-                                Betal ekstra i måneden
-                            </span>
+                            <span className="text-[13px] text-dempet">Betal ekstra i måneden</span>
                             <input
                                 type="range"
                                 min={0}
@@ -257,7 +255,7 @@ export function LaanModul() {
                             key={ekstra}
                             initial={{ opacity: 0, y: -3 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mt-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] leading-snug text-slate-700"
+                            className="mt-1.5 rounded-mini border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[13px] leading-snug text-blekk"
                         >
                             {ekstra > 0 ? (
                                 <>
@@ -288,7 +286,7 @@ export function LaanModul() {
                                 <div className="grid grid-cols-2 gap-2">
                                     <Maate
                                         navn="Annuitet"
-                                        farge="text-indigo-700"
+                                        farge="text-aksent"
                                         forste={planAnnuitet.punkter[0]?.betalt ?? 0}
                                         renter={planAnnuitet.sumRenter}
                                         tekst="Like stor regning hele veien."
@@ -308,7 +306,7 @@ export function LaanModul() {
                                     ]}
                                     hoyde={36}
                                 />
-                                <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] leading-snug text-slate-500">
+                                <p className="mt-1 flex flex-wrap items-center gap-1 text-[13px] leading-snug text-dempet">
                                     Serielån koster{' '}
                                     <Kroner verdi={planAnnuitet.sumRenter - planSerie.sumRenter} />{' '}
                                     mindre i renter over {tid(planSerie.antallTerminer)}.
@@ -325,7 +323,7 @@ export function LaanModul() {
                         ) : (
                             <>
                                 <Gjeldkurve serier={[{ plan, farge: '#e11d48' }]} hoyde={36} />
-                                <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                                <p className="mt-1 text-[13px] leading-snug text-dempet">
                                     Kredittkortet har ingen avtalt slutt. Kurven viser hvor lenge
                                     gjelda blir liggende når du bare betaler minstebeløpet:{' '}
                                     {tid(plan.antallTerminer)}, og <Kroner verdi={plan.sumRenter} />{' '}
@@ -339,7 +337,7 @@ export function LaanModul() {
                 <div className="flex flex-col gap-2">
                     <Kort tittel="Gjelda di">
                         {laan.length === 0 ? (
-                            <p className="text-xs text-slate-500">
+                            <p className="text-sm text-dempet">
                                 Du har ingen lån. Velg et under for å se hva det ville kostet deg.
                             </p>
                         ) : (
@@ -356,7 +354,7 @@ export function LaanModul() {
                                         />
                                     ))}
                                 </div>
-                                <p className="mt-1 flex flex-wrap items-center gap-x-1 text-[11px] leading-snug text-slate-500">
+                                <p className="mt-1 flex flex-wrap items-center gap-x-1 text-[13px] leading-snug text-dempet">
                                     <Kroner verdi={renterIAr} /> i renter i året gir{' '}
                                     <Kroner verdi={skattespart} /> lavere skatt.
                                     <Forklaring begrep="Rentefradrag">
@@ -370,7 +368,7 @@ export function LaanModul() {
                             </>
                         )}
 
-                        <div className="mt-2 mb-1.5 border-t border-slate-100 pt-2 text-xs font-bold text-slate-900">
+                        <div className="mt-2 mb-1.5 border-t border-linje pt-2 text-sm font-bold text-blekk">
                             Ta opp lån
                         </div>
 
@@ -392,17 +390,17 @@ export function LaanModul() {
                             ))}
                         </div>
 
-                        <p className="mt-1.5 text-[11px] leading-snug text-slate-600">
+                        <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                             {produkt.type === 'studielan'
                                 ? studieTekst(studieValg, stipend.stipend, stipend.gjeld)
                                 : produkt.beskrivelse}
                         </p>
 
                         <div className="mt-1.5 flex items-baseline justify-between">
-                            <span className="text-lg font-bold text-slate-900">
+                            <span className="text-lg font-bold text-blekk">
                                 <Kroner verdi={belop} />
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[13px] text-dempet">
                                 {produkt.terminer > 0
                                     ? `${formaterProsent(produkt.arligRente)} rente, ${produkt.terminer} terminer`
                                     : `${formaterProsent(produkt.arligRente)} rente, ingen sluttdato`}
@@ -415,13 +413,13 @@ export function LaanModul() {
                             step={Math.max(500, Math.round(produkt.maksBelop / 200))}
                             value={belop}
                             onChange={(e) => setBelop(Number(e.target.value))}
-                            className="h-4 w-full accent-indigo-600"
+                            className="h-4 w-full accent-aksent"
                             aria-label="Hvor mye du låner"
                         />
 
                         {produkt.type === 'boliglan' && (
                             <div className="flex items-center gap-1">
-                                <span className="text-[11px] text-slate-500">Nedbetaling</span>
+                                <span className="text-[13px] text-dempet">Nedbetaling</span>
                                 <Knapp
                                     liten
                                     variant="sekundar"
@@ -465,7 +463,7 @@ export function LaanModul() {
                             </div>
                         )}
 
-                        <div className="mt-1.5 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-1 text-center">
+                        <div className="mt-1.5 grid grid-cols-3 gap-2 rounded-mini bg-band px-3 py-1 text-center">
                             <Nokkel
                                 etikett="Per måned"
                                 verdi={`${heltall(terminbelop(forhandsvisning))} kr`}
@@ -552,11 +550,11 @@ function Nokkel({
 }) {
     return (
         <div>
-            <div className="flex items-center justify-center text-[10px] uppercase tracking-wide text-slate-400">
+            <div className="flex items-center justify-center text-[13px] text-dempet">
                 {etikett}
                 {forklaring}
             </div>
-            <div className="text-sm font-bold tabular-nums text-slate-900">{verdi}</div>
+            <div className="text-sm font-bold text-blekk">{verdi}</div>
         </div>
     );
 }
@@ -578,10 +576,10 @@ function Rute({
         farge === 'rose' ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/70';
     const tekst = farge === 'rose' ? 'text-rose-700' : 'text-emerald-700';
     return (
-        <div className={`rounded-xl border px-2.5 py-1.5 ${ramme}`}>
-            <div className="text-[11px] font-semibold text-slate-600">{etikett}</div>
+        <div className={`rounded-mini border px-2.5 py-1.5 ${ramme}`}>
+            <div className="text-[13px] font-semibold text-dempet">{etikett}</div>
             <div className={`text-xl font-bold ${tekst}`}>{tidTekst}</div>
-            <div className="text-[11px] leading-snug text-slate-600">
+            <div className="text-[13px] leading-snug text-dempet">
                 {heltall(total)} kr, derav {heltall(renter)} kr renter.
             </div>
         </div>
@@ -602,14 +600,12 @@ function Maate({
     tekst: string;
 }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-2.5 py-1">
+        <div className="rounded-mini border border-linje bg-side px-2.5 py-1">
             <div className="flex items-baseline justify-between gap-2">
-                <span className={`text-[11px] font-bold ${farge}`}>{navn}</span>
-                <span className="text-sm font-semibold tabular-nums text-slate-900">
-                    {heltall(forste)} kr
-                </span>
+                <span className={`text-[13px] font-bold ${farge}`}>{navn}</span>
+                <span className="text-sm font-semibold text-blekk">{heltall(forste)} kr</span>
             </div>
-            <div className="text-[10px] leading-snug text-slate-500">
+            <div className="text-[13px] leading-snug text-dempet">
                 {heltall(renter)} kr i renter. {tekst}
             </div>
         </div>
@@ -631,8 +627,8 @@ function LaanRad({
 }) {
     return (
         <div
-            className={`flex items-center gap-2 rounded-xl border px-2.5 py-1 transition ${
-                valgt ? 'border-indigo-300 bg-indigo-50/60' : 'border-slate-200 bg-white'
+            className={`flex items-center gap-2 rounded-mini border px-2.5 py-1 transition ${
+                valgt ? 'border-blekk bg-band' : 'border-linje bg-side'
             }`}
         >
             <button
@@ -641,18 +637,18 @@ function LaanRad({
                 className="min-w-0 flex-1 text-left"
                 title="Vis nedbetalingsplanen for dette lånet"
             >
-                <span className="block truncate text-sm font-medium text-slate-800">
+                <span className="block truncate text-sm font-medium text-blekk">
                     {laan.navn}
-                    <span className="ml-1 text-[11px] font-normal text-slate-500">
+                    <span className="ml-1 text-[13px] font-normal text-dempet">
                         {formaterProsent(laan.arligRente)}
                         {laan.rentefritak ? ', rentefritt mens du studerer' : ''}
                     </span>
                 </span>
-                <span className="block text-[11px] text-slate-500">
+                <span className="block text-[13px] text-dempet">
                     {heltall(terminbelop(laan))} kr i måneden
                 </span>
             </button>
-            <span className="text-sm font-semibold text-slate-900">
+            <span className="text-sm font-semibold text-blekk">
                 <Kroner verdi={laan.restgjeld} />
             </span>
             <span className="flex shrink-0 gap-1">
@@ -698,7 +694,7 @@ function Gjeldkurve({
             viewBox="0 0 300 100"
             preserveAspectRatio="none"
             style={{ height: hoyde }}
-            className="mt-1.5 w-full rounded-lg bg-slate-50"
+            className="mt-1.5 w-full rounded-mini bg-band"
             role="img"
             aria-label="Restgjelda måned for måned"
         >

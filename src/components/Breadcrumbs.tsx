@@ -19,6 +19,8 @@ export const Breadcrumbs: React.FC = () => {
     const pathSegments = location.pathname.split('/').filter(Boolean);
     // Rett under forsiden sier toppmenyen og tittelen det samme.
     if (pathSegments.length < 2) return null;
+    // Rommene i Quiz Battle vises på storskjerm, og stien peker på sider som ikke finnes.
+    if (pathSegments[0] === 'quiz-battle') return null;
 
     // Helper to find title for an ID
     const getTitle = (id: string, index: number): string => {
@@ -28,6 +30,7 @@ export const Breadcrumbs: React.FC = () => {
         if (id === 'dagens-okt') return 'Dagens økt';
         if (id === 'gehortrening') return 'Gehørtrening';
         if (id === 'rytme') return 'Rytmetrening';
+        if (id === 'odyssey') return 'Den filosofiske odysseen';
         // Verktøyene på Øving-siden heter det samme her som der
         const tool = findPractice(`/${pathSegments.slice(0, index + 1).join('/')}`);
         if (tool) return tool.title.replace(/\u00ad/g, '');

@@ -17,7 +17,10 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
     trophy: Trophy,
 };
 
-export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> = ({ achievements, onDismiss }) => {
+export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> = ({
+    achievements,
+    onDismiss,
+}) => {
     useEffect(() => {
         if (achievements.length === 0) return;
         const burst = () => {
@@ -51,7 +54,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-blekk/60 p-4"
                 onClick={onDismiss}
             >
                 <motion.div
@@ -62,15 +65,15 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="achievement-modal-title"
-                    className="relative bg-amber-50 rounded-3xl max-w-md w-full p-8 border border-amber-200"
+                    className="relative w-full max-w-md rounded-flate bg-side p-7"
                     onClick={(e) => e.stopPropagation()}
                 >
                     <button
                         onClick={onDismiss}
-                        className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-amber-100 text-slate-400 transition-colors"
+                        className="focus-ring absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-full hover:bg-pille"
                         aria-label="Lukk"
                     >
-                        <X size={16} />
+                        <X size={20} />
                     </button>
 
                     <div className="text-center">
@@ -78,7 +81,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ rotate: -180, scale: 0 }}
                             animate={{ rotate: 0, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 200, damping: 14, delay: 0.1 }}
-                            className="inline-flex w-20 h-20 rounded-full bg-orange-500 items-center justify-center text-white mb-4"
+                            className="inline-flex w-20 h-20 rounded-full items-center justify-center bg-gul text-blekk mb-4"
                         >
                             <Trophy size={36} fill="currentColor" />
                         </motion.div>
@@ -87,9 +90,11 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ y: 10, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.3 }}
-                            className="text-xs font-bold text-amber-600 mb-1"
+                            className="mb-1 font-bold text-dempet"
                         >
-                            {achievements.length > 1 ? `${achievements.length} nye merker` : 'Nytt merke'}
+                            {achievements.length > 1
+                                ? `${achievements.length} nye merker`
+                                : 'Nytt merke'}
                         </motion.p>
 
                         <motion.h2
@@ -97,9 +102,9 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ y: 10, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.4 }}
-                            className="text-2xl font-display font-bold text-slate-900 mb-1"
+                            className="text-seksjon text-blekk"
                         >
-                            Du har låst opp!
+                            Bra tenkt!
                         </motion.h2>
                     </div>
 
@@ -112,14 +117,14 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                                     initial={{ x: -20, opacity: 0 }}
                                     animate={{ x: 0, opacity: 1 }}
                                     transition={{ delay: 0.5 + i * 0.1 }}
-                                    className="flex gap-3 items-start p-4 rounded-2xl bg-white border border-amber-100"
+                                    className="flex items-start gap-3 rounded-rad bg-band p-4"
                                 >
-                                    <div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+                                    <div className="mt-0.5 shrink-0 text-blekk">
                                         <Icon size={20} />
                                     </div>
                                     <div className="flex-1 text-left">
-                                        <h3 className="text-base font-bold text-slate-900 leading-tight">{a.title}</h3>
-                                        <p className="text-xs text-slate-500 mt-0.5 leading-snug">{a.description}</p>
+                                        <h3 className="text-kort text-blekk">{a.title}</h3>
+                                        <p className="text-under text-dempet">{a.description}</p>
                                     </div>
                                 </motion.div>
                             );
@@ -131,7 +136,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.7 }}
                         onClick={onDismiss}
-                        className="mt-6 w-full px-6 py-3 rounded-full bg-blekk text-white font-bold text-xs hover:bg-slate-800 active:scale-95 transition-all"
+                        className="focus-ring mt-6 min-h-12 w-full rounded-full bg-blekk px-6 font-bold text-white hover:bg-slate-800"
                     >
                         Fortsett
                     </motion.button>

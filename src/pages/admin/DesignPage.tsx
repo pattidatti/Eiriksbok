@@ -12,6 +12,7 @@ import { PictureLine, PictureRow, ROW_GRID } from '../../components/ui/PictureRo
 import { Pill } from '../../components/ui/Pill';
 import { SearchButton, SearchField } from '../../components/ui/SearchField';
 import { SideMenu } from '../../components/ui/SideMenu';
+import { TextField } from '../../components/ui/TextField';
 import { SplitBanner } from '../../components/ui/SplitBanner';
 import { Tabs } from '../../components/ui/Tabs';
 import { ProgressBar, Stats } from '../../components/ui/Stats';
@@ -319,6 +320,11 @@ export function DesignPage() {
                                 { id: 'norsk', label: 'Vikingtiden' },
                             ]}
                         />
+                    </div>
+                </Prove>
+                <Prove fil="TextField">
+                    <div className="max-w-md">
+                        <TextField label="Kallenavn" placeholder="Kari" />
                     </div>
                 </Prove>
                 <Prove fil="Tabs">

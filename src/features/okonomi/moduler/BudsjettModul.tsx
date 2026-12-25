@@ -104,12 +104,12 @@ export function BudsjettModul() {
         <div className="flex flex-col gap-3">
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Budsjett</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-2xl font-bold text-blekk">Budsjett</h1>
+                    <p className="text-sm text-dempet">
                         Et budsjett er ikke tall. Det er valg, og du tar dem her.
                     </p>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-dempet">
                     {fasteAndel} % av utgiftene dine er faste. Det er den delen du ikke kan kutte
                     uten å endre livet ditt.
                 </p>
@@ -118,7 +118,7 @@ export function BudsjettModul() {
             {/* Overskuddet. Aldri utenfor skjermen, aldri under en scroll. */}
             <motion.div
                 layout
-                className="grid grid-cols-3 gap-3 rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 shadow-sm"
+                className="grid grid-cols-3 gap-3 rounded-rad border border-linje bg-side px-4 py-3 "
             >
                 <Nokkeltall
                     etikett="Inn hver måned"
@@ -134,8 +134,8 @@ export function BudsjettModul() {
                             : 'Alt du bruker på de ni postene under.'
                     }
                 />
-                <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-white px-3 py-2 ring-1 ring-emerald-200">
-                    <div className="flex items-center gap-1 text-xs font-medium text-emerald-800">
+                <div className="rounded-mini bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200">
+                    <div className="flex items-center gap-1 text-sm font-medium text-emerald-800">
                         Til overs
                         <Forklaring begrep="Overskudd">
                             Overskudd er det som er igjen når alle regningene er betalt. Det er
@@ -154,17 +154,17 @@ export function BudsjettModul() {
                     >
                         <Kroner verdi={overskudd} visTegn />
                     </motion.div>
-                    <div className="text-[11px] text-slate-500">i måneden</div>
+                    <div className="text-[13px] text-dempet">i måneden</div>
                 </div>
             </motion.div>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
                 <Kort tittel="Postene dine">
                     <div className="grid gap-x-6 gap-y-1 md:grid-cols-2">
                         <div>
                             <GruppeTittel
                                 tittel="Faste utgifter"
-                                farge="text-slate-700"
+                                farge="text-blekk"
                                 hjelp="Disse må du betale hver måned uansett. Skal de ned, må du flytte, bytte forsikring eller endre noe stort."
                             />
                             {faste.map((post) => (
@@ -180,7 +180,7 @@ export function BudsjettModul() {
                         <div>
                             <GruppeTittel
                                 tittel="Variable utgifter"
-                                farge="text-indigo-700"
+                                farge="text-aksent"
                                 hjelp="Disse bestemmer du over fra måned til måned. Det er her du faktisk har et valg."
                             />
                             {variable.map((post) => (
@@ -200,10 +200,10 @@ export function BudsjettModul() {
                         da bommet «til overs» med over 40 000 kr i året på en elev
                         med forbrukslån. */}
                     {(utgifter.gjeld > 0 || deler) && (
-                        <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-3">
+                        <div className="mt-3 space-y-1.5 border-t border-linje pt-3">
                             {utgifter.gjeld > 0 && (
                                 <div className="flex items-baseline justify-between gap-2 text-sm">
-                                    <span className="flex items-center gap-1 text-slate-700">
+                                    <span className="flex items-center gap-1 text-blekk">
                                         Regninger på lån
                                         <Forklaring begrep="Regninger på lån">
                                             Renter, avdrag og gebyrer på alt du skylder. Denne
@@ -217,7 +217,7 @@ export function BudsjettModul() {
                             )}
                             {deler && (
                                 <div className="flex items-baseline justify-between gap-2 text-sm">
-                                    <span className="flex items-center gap-1 text-slate-700">
+                                    <span className="flex items-center gap-1 text-blekk">
                                         Samboeren din betaler
                                         <Forklaring begrep="Utgiftsdeling">
                                             Husleie, strøm, mat, forsikring og abonnementer deler
@@ -238,28 +238,28 @@ export function BudsjettModul() {
                 <div className="flex flex-col gap-3">
                     <Kort tittel={`Innen du er ${maalAlder}`}>
                         <div className="flex items-baseline gap-2">
-                            <PiggyBank className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+                            <PiggyBank className="h-5 w-5 text-aksent" aria-hidden="true" />
                             <motion.span
                                 key={Math.round(sluttverdi / 1000)}
                                 initial={{ y: 4, opacity: 0.5 }}
                                 animate={{ y: 0, opacity: 1 }}
                                 transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                                className="text-2xl font-bold text-slate-900"
+                                className="text-2xl font-bold text-blekk"
                             >
                                 <Kroner verdi={sluttverdi} />
                             </motion.span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
+                        <p className="mt-0.5 text-[13px] text-dempet">
                             står på konto hvis du holder dette budsjettet
                         </p>
 
                         <div
-                            className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${
+                            className={`mt-3 flex items-center gap-2 rounded-mini px-3 py-2 text-sm font-medium ${
                                 endring > 0
                                     ? 'bg-emerald-50 text-emerald-800'
                                     : endring < 0
                                       ? 'bg-rose-50 text-rose-800'
-                                      : 'bg-slate-50 text-slate-500'
+                                      : 'bg-band text-dempet'
                             }`}
                         >
                             {endring >= 0 ? (
@@ -277,11 +277,11 @@ export function BudsjettModul() {
                                 )}
                             </span>
                         </div>
-                        <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                        <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                             300 kr mindre på moro i måneden blir til mye mer over mange år, fordi
                             pengene får rente, og renta får rente.
                         </p>
-                        <div className="mt-2 border-t border-slate-100 pt-2">
+                        <div className="mt-2 border-t border-linje pt-2">
                             <FramskrivningsGraf punkter={punkter} hoyde={88} kompakt />
                         </div>
                     </Kort>
@@ -293,9 +293,7 @@ export function BudsjettModul() {
 
 function GruppeTittel({ tittel, farge, hjelp }: { tittel: string; farge: string; hjelp: string }) {
     return (
-        <div
-            className={`mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide ${farge}`}
-        >
+        <div className={`mb-1 flex items-center gap-1 text-sm font-semibold   ${farge}`}>
             {tittel}
             <Forklaring begrep={tittel}>{hjelp}</Forklaring>
         </div>
@@ -316,8 +314,8 @@ function PostRad({
     return (
         <div className="py-0.5">
             <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm text-slate-700">{navn}</span>
-                <span className="text-sm font-semibold tabular-nums text-slate-900">
+                <span className="text-sm text-blekk">{navn}</span>
+                <span className="text-sm font-semibold text-blekk">
                     <Kroner verdi={belop} />
                 </span>
             </div>
@@ -328,7 +326,7 @@ function PostRad({
                 step={STEG[id]}
                 value={Math.round(belop)}
                 onChange={(e) => onEndre(Number(e.target.value))}
-                className="w-full accent-indigo-600"
+                className="w-full accent-aksent"
                 aria-label={`${navn}, kroner per måned`}
             />
         </div>
@@ -337,19 +335,19 @@ function PostRad({
 
 function Nokkeltall({ etikett, verdi, hjelp }: { etikett: string; verdi: number; hjelp: string }) {
     return (
-        <div className="rounded-xl bg-slate-50 px-3 py-2">
-            <div className="text-xs font-medium text-slate-600">{etikett}</div>
-            <div className="text-xl font-bold leading-tight text-slate-900">
+        <div className="rounded-mini bg-band px-3 py-2">
+            <div className="text-sm font-medium text-dempet">{etikett}</div>
+            <div className="text-xl font-bold leading-tight text-blekk">
                 <Kroner verdi={verdi} />
             </div>
-            <div className="text-[11px] text-slate-500">{hjelp}</div>
+            <div className="text-[13px] text-dempet">{hjelp}</div>
         </div>
     );
 }
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Setter opp budsjettet ditt...
         </div>
     );

@@ -80,15 +80,13 @@ export function OversiktModul() {
         <div className="flex flex-col gap-2">
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">
-                        Hei, {profil.navn || 'du'}
-                    </h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-2xl font-bold text-blekk">Hei, {profil.navn || 'du'}</h1>
+                    <p className="text-sm text-dempet">
                         {profil.alder} år, {profil.yrke}. Det er {aarNaa}, og dette er økonomien din
                         akkurat nå.
                     </p>
                 </div>
-                <div className="flex items-center gap-1 text-xs text-slate-500">
+                <div className="flex items-center gap-1 text-sm text-dempet">
                     Alle tall er dine. Endre dem
                     <Forklaring begrep="Dine tall">
                         Du startet med en ferdig person, men fra nå av er dette dine tall. Gå inn i
@@ -143,12 +141,12 @@ export function OversiktModul() {
                 <motion.div
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-50 to-white px-4 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-rad border border-linje bg-band px-4 py-2.5"
                 >
-                    <p className="text-sm leading-snug text-slate-700">
-                        <span className="font-semibold text-slate-900">Klokka står stille.</span>{' '}
-                        Start den, så begynner månedene å gå: lønna kommer inn, regningene går ut,
-                        og renta legger seg på. Du kan stoppe når som helst.
+                    <p className="text-sm leading-snug text-blekk">
+                        <span className="font-semibold text-blekk">Klokka står stille.</span> Start
+                        den, så begynner månedene å gå: lønna kommer inn, regningene går ut, og
+                        renta legger seg på. Du kan stoppe når som helst.
                     </p>
                     <Knapp onClick={() => settFart(1)}>
                         <Play className="mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
@@ -161,13 +159,10 @@ export function OversiktModul() {
                 <motion.div
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-rad border border-linje bg-band px-3 py-1.5"
                 >
-                    <p className="flex items-center gap-2 text-sm text-slate-700">
-                        <PiggyBank
-                            className="h-4 w-4 shrink-0 text-indigo-600"
-                            aria-hidden="true"
-                        />
+                    <p className="flex items-center gap-2 text-sm text-blekk">
+                        <PiggyBank className="h-4 w-4 shrink-0 text-aksent" aria-hidden="true" />
                         <span>
                             Du sparer <Kroner verdi={profil.manedligSparing} /> fast hver måned. De
                             siste <Kroner verdi={ubrukt} /> blir liggende på brukskontoen.
@@ -182,11 +177,11 @@ export function OversiktModul() {
 
             <Kort tittel="Slik går det med deg">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-dempet">
                         {sluttpunkt ? (
                             <>
                                 Holder du kursen, står du med{' '}
-                                <span className="font-semibold text-indigo-700">
+                                <span className="font-semibold text-aksent">
                                     <Kroner verdi={sluttpunkt.nominelt} />
                                 </span>{' '}
                                 når du er {sluttpunkt.alder} år.
@@ -241,18 +236,16 @@ function Rute({
             ? 'text-rose-700'
             : tone === 'positiv'
               ? 'text-emerald-700'
-              : 'text-slate-900';
+              : 'text-blekk';
     return (
         <motion.div
             layout
-            className={`rounded-2xl border px-3 py-1.5 shadow-sm ${
-                fremhevet
-                    ? 'border-indigo-300 bg-gradient-to-br from-indigo-50 to-white'
-                    : 'border-slate-200 bg-white/80'
+            className={`rounded-rad border px-3 py-1.5  ${
+                fremhevet ? 'border-linje bg-band' : 'border-linje bg-side'
             }`}
         >
-            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                <span className="text-slate-400">{ikon}</span>
+            <div className="flex items-center gap-1.5 text-sm font-medium text-dempet">
+                <span className="text-dempet">{ikon}</span>
                 {etikett}
             </div>
             <motion.div
@@ -264,9 +257,9 @@ function Rute({
             >
                 <Kroner verdi={verdi} />
             </motion.div>
-            <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{hjelp}</p>
+            <p className="mt-0.5 text-[13px] leading-snug text-dempet">{hjelp}</p>
             {undertekst && (
-                <p className="mt-0.5 text-[11px] leading-snug text-indigo-700">{undertekst}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-aksent">{undertekst}</p>
             )}
         </motion.div>
     );
@@ -274,7 +267,7 @@ function Rute({
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Setter opp økonomien din...
         </div>
     );

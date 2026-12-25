@@ -102,13 +102,13 @@ export function FondModul() {
         <div className="flex flex-col gap-2.5">
             <header>
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                    <h1 className="text-2xl font-bold leading-tight text-slate-900">Fond</h1>
-                    <p className="rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] leading-snug text-amber-900">
+                    <h1 className="text-2xl font-bold leading-tight text-blekk">Fond</h1>
+                    <p className="rounded-mini bg-amber-50 px-2 py-0.5 text-[13px] leading-snug text-amber-900">
                         Kursene er laget av appen, ikke hentet fra ekte fond. Ingenting her er råd
                         om hva du bør kjøpe.
                     </p>
                 </div>
-                <p className="text-xs leading-snug text-slate-600">
+                <p className="text-sm leading-snug text-dempet">
                     Et fond er en kurv med mange aksjer. Kjøper du én andel i et fond, eier du en
                     bitteliten flis av hvert eneste selskap i kurven - de samme selskapene som
                     ligger på børsen.
@@ -121,16 +121,16 @@ export function FondModul() {
                 </p>
             </header>
 
-            <div className="grid gap-2.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-2.5">
                     <Kort
                         tittel="Fondene du kan velge"
                         undertittel="Klikk på et fond for å lese om det og kjøpe"
                         ikon={<PieChart className="h-4 w-4" />}
                     >
-                        <table className="w-full text-left text-xs">
+                        <table className="w-full text-left text-sm">
                             <thead>
-                                <tr className="text-[10px] uppercase tracking-wide text-slate-400">
+                                <tr className="text-[13px] text-dempet">
                                     <th className="pb-1 font-semibold">Fond</th>
                                     <th className="pb-1 text-center font-semibold">Risiko</th>
                                     <th className="pb-1 text-right font-semibold">Gebyr/år</th>
@@ -150,7 +150,7 @@ export function FondModul() {
                             </tbody>
                         </table>
 
-                        <p className="mt-1 flex items-center gap-1 text-[11px] leading-snug text-slate-500">
+                        <p className="mt-1 flex items-center gap-1 text-[13px] leading-snug text-dempet">
                             Gebyret er per år, på 100 000 kr
                             <Forklaring begrep="Forvaltningshonorar">
                                 Forvaltningshonorar er lønna til dem som passer på fondet. Den
@@ -184,7 +184,7 @@ export function FondModul() {
                         tittel="Det du eier"
                         handling={
                             poster.length > 0 ? (
-                                <span className="text-[11px] text-slate-500">
+                                <span className="text-[13px] text-dempet">
                                     <Kroner verdi={samletVerdi} />,{' '}
                                     <Kroner verdi={samletGevinst} visTegn />
                                 </span>
@@ -192,7 +192,7 @@ export function FondModul() {
                         }
                     >
                         {poster.length === 0 ? (
-                            <p className="text-[11px] leading-snug text-slate-500">
+                            <p className="text-[13px] leading-snug text-dempet">
                                 Du eier ingen fondsandeler ennå. Kjøper du et fond, opprettes en
                                 aksjesparekonto til deg automatisk.
                                 <Forklaring begrep="Aksjesparekonto">
@@ -207,16 +207,16 @@ export function FondModul() {
                                 {poster.map((post) => (
                                     <div
                                         key={post.fond.id}
-                                        className="rounded-xl border border-slate-200 bg-white px-2.5 py-1"
+                                        className="rounded-mini border border-linje bg-side px-2.5 py-1"
                                     >
                                         <div className="flex items-baseline justify-between gap-2">
-                                            <span className="truncate text-xs font-semibold text-slate-800">
+                                            <span className="truncate text-sm font-semibold text-blekk">
                                                 {post.fond.navn}
                                             </span>
                                             <span className="flex shrink-0 items-baseline gap-1.5">
                                                 <Kroner verdi={post.verdi} />
                                                 <span
-                                                    className={`text-[11px] font-semibold tabular-nums ${
+                                                    className={`text-[13px] font-semibold ${
                                                         post.gevinst >= 0
                                                             ? 'text-emerald-600'
                                                             : 'text-rose-600'
@@ -228,7 +228,7 @@ export function FondModul() {
                                             </span>
                                         </div>
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="truncate text-[10px] leading-tight text-slate-500">
+                                            <span className="truncate text-[13px] leading-tight text-dempet">
                                                 {formaterTall(post.andeler, 1)} andeler for{' '}
                                                 {formaterKroner(post.kostpris)}
                                             </span>
@@ -298,37 +298,35 @@ function FondRad({
         <tr
             onClick={onVelg}
             aria-selected={valgt}
-            className={`cursor-pointer border-t border-slate-100 transition-colors ${
-                valgt ? 'bg-indigo-50/80' : 'hover:bg-slate-50'
+            className={`cursor-pointer border-t border-linje transition-colors ${
+                valgt ? 'bg-band' : 'hover:bg-pille'
             }`}
         >
             <td className="py-1 pr-2">
-                <span className="block font-semibold leading-tight text-slate-800">
-                    {fond.navn}
-                </span>
-                <span className="block text-[10px] leading-tight text-slate-500">
+                <span className="block font-semibold leading-tight text-blekk">{fond.navn}</span>
+                <span className="block text-[13px] leading-tight text-dempet">
                     {FOND_KATEGORINAVN[fond.kategori]} - {fond.geografi}
                 </span>
             </td>
             <td className="py-1 text-center">
                 <Risikoprikker nivaa={fond.risiko} />
             </td>
-            <td className="py-1 text-right tabular-nums">
-                <span className="block font-semibold text-slate-800">
+            <td className="py-1 text-right">
+                <span className="block font-semibold text-blekk">
                     {Math.round(fond.forvaltningshonorar * 100000)} kr
                 </span>
-                <span className="block text-[10px] leading-tight text-slate-500">
+                <span className="block text-[13px] leading-tight text-dempet">
                     {formaterProsent(fond.forvaltningshonorar, 2)}
                 </span>
             </td>
-            <td className="py-1 pl-2 text-right tabular-nums">
-                <span className="block font-semibold leading-tight text-slate-800">
+            <td className="py-1 pl-2 text-right">
+                <span className="block font-semibold leading-tight text-blekk">
                     {kurs.toFixed(0)}
                 </span>
                 <span
-                    className={`block text-[10px] leading-tight ${
+                    className={`block text-[13px] leading-tight ${
                         endring === null
-                            ? 'text-slate-400'
+                            ? 'text-dempet'
                             : endring >= 0
                               ? 'text-emerald-600'
                               : 'text-rose-600'
@@ -350,7 +348,7 @@ function Risikoprikker({ nivaa }: { nivaa: number }) {
                 <span
                     key={i}
                     className={`h-1.5 w-1.5 rounded-full ${
-                        i <= nivaa ? 'bg-indigo-500' : 'bg-slate-200'
+                        i <= nivaa ? 'bg-aksent' : 'bg-slate-200'
                     }`}
                 />
             ))}
@@ -377,13 +375,13 @@ function Kjopsrad({
             initial={{ opacity: 0, y: -3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
-            className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-2.5 py-1.5"
+            className="mt-2 rounded-mini border border-linje bg-band px-2.5 py-1.5"
         >
-            <p className="text-[11px] leading-snug text-slate-700">
-                <span className="font-bold text-slate-900">{fond.navn}.</span> {fond.beskrivelse}
+            <p className="text-[13px] leading-snug text-blekk">
+                <span className="font-bold text-blekk">{fond.navn}.</span> {fond.beskrivelse}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-600">Kjøp for</span>
+                <span className="text-[13px] font-semibold text-dempet">Kjøp for</span>
                 {belop.map((sum, i) => (
                     <Knapp
                         key={i}
@@ -395,7 +393,7 @@ function Kjopsrad({
                         {i === 2 ? 'Alt' : `${sum} kr`}
                     </Knapp>
                 ))}
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[13px] text-dempet">
                     {ledig < 100 ? (
                         'Brukskontoen er tom.'
                     ) : (
@@ -439,17 +437,17 @@ function GebyrKort({
         <Kort
             tittel="Gebyret i kroner"
             handling={
-                <span className="flex overflow-hidden rounded-lg border border-slate-200">
+                <span className="flex overflow-hidden rounded-mini border border-linje">
                     {HORISONTER.map((aar) => (
                         <button
                             key={aar}
                             type="button"
                             aria-pressed={aar === horisont}
                             onClick={() => onHorisont(aar)}
-                            className={`px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            className={`px-1.5 py-0.5 text-[13px] font-semibold transition-colors ${
                                 aar === horisont
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-white text-slate-600 hover:bg-slate-50'
+                                    ? 'bg-blekk text-white'
+                                    : 'bg-side text-dempet hover:bg-pille'
                             }`}
                         >
                             {aar} år
@@ -458,7 +456,7 @@ function GebyrKort({
                 </span>
             }
         >
-            <p className="text-[11px] leading-snug text-slate-600">
+            <p className="text-[13px] leading-snug text-dempet">
                 Du sparer <Kroner verdi={innskudd} /> i måneden i {horisont} år, til sammen{' '}
                 <Kroner verdi={innskutt} />. Begge fondene eier de samme selskapene. Det eneste som
                 skiller dem, er prisen.
@@ -469,22 +467,15 @@ function GebyrKort({
                     fond={billig}
                     sum={billigSum}
                     andel={billigSum / maks}
-                    farge="from-emerald-400 to-emerald-600"
+                    farge="bg-emerald-500"
                 />
-                <Gebyrstolpe
-                    fond={dyrt}
-                    sum={dyrtSum}
-                    andel={dyrtSum / maks}
-                    farge="from-rose-400 to-rose-500"
-                />
+                <Gebyrstolpe fond={dyrt} sum={dyrtSum} andel={dyrtSum / maks} farge="bg-rose-500" />
             </div>
 
-            <p className="mt-2 rounded-xl bg-slate-900 px-3 py-1.5 text-xs leading-snug text-white">
+            <p className="mt-2 rounded-mini bg-slate-900 px-3 py-1.5 text-sm leading-snug text-white">
                 Det dyre fondet har tatt{' '}
-                <span className="text-base font-bold tabular-nums text-amber-300">
-                    {formaterKroner(tap)}
-                </span>{' '}
-                av pengene dine. Ingen har sendt deg en regning på dem - de er bare aldri kommet.
+                <span className="text-base font-bold text-amber-300">{formaterKroner(tap)}</span> av
+                pengene dine. Ingen har sendt deg en regning på dem - de er bare aldri kommet.
             </p>
         </Kort>
     );
@@ -503,18 +494,18 @@ function Gebyrstolpe({
 }) {
     return (
         <div>
-            <div className="flex items-baseline justify-between text-[11px]">
-                <span className="font-semibold text-slate-700">
+            <div className="flex items-baseline justify-between text-[13px]">
+                <span className="font-semibold text-blekk">
                     {fond.navn}{' '}
-                    <span className="font-normal text-slate-500">
+                    <span className="font-normal text-dempet">
                         ({formaterProsent(fond.forvaltningshonorar, 2)} i året)
                     </span>
                 </span>
                 <Kroner verdi={sum} />
             </div>
-            <div className="mt-0.5 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-0.5 h-3 w-full overflow-hidden rounded-full bg-band">
                 <motion.div
-                    className={`h-full rounded-full bg-gradient-to-r ${farge}`}
+                    className={`h-full rounded-full ${farge}`}
                     initial={false}
                     animate={{ width: `${Math.max(2, andel * 100)}%` }}
                     transition={{ type: 'spring', stiffness: 220, damping: 28 }}
@@ -552,7 +543,7 @@ function KrakkKort({
     if (!krakk) {
         return (
             <Kort tittel="Når det smeller" ikon={<TrendingDown className="h-4 w-4" />}>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-dempet">
                     Det kommer ikke noe krakk i denne simuleringen med det første.
                 </p>
             </Kort>
@@ -573,7 +564,7 @@ function KrakkKort({
             }
             ikon={<TrendingDown className="h-4 w-4" />}
         >
-            <p className="text-[11px] leading-snug text-slate-600">
+            <p className="text-[13px] leading-snug text-dempet">
                 Et krakk er en periode der nesten alle aksjer faller samtidig, gjerne et halvt år i
                 strekk. Da rammes ikke alle fond like hardt.
                 <Forklaring begrep="Spredning">
@@ -591,21 +582,21 @@ function KrakkKort({
                     const fall = Math.abs(rad.fall);
                     return (
                         <div key={f.id}>
-                            <div className="flex items-baseline justify-between text-[11px]">
-                                <span className="font-semibold text-slate-700">{f.navn}</span>
-                                <span className="font-bold tabular-nums text-rose-600">
+                            <div className="flex items-baseline justify-between text-[13px]">
+                                <span className="font-semibold text-blekk">{f.navn}</span>
+                                <span className="font-bold text-rose-600">
                                     -{formaterProsent(fall, 0)}
                                 </span>
                             </div>
-                            <div className="mt-0.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div className="mt-0.5 h-2.5 w-full overflow-hidden rounded-full bg-band">
                                 <motion.div
-                                    className="h-full rounded-full bg-gradient-to-r from-rose-300 to-rose-500"
+                                    className="h-full rounded-full bg-rose-400"
                                     initial={false}
                                     animate={{ width: `${(fall / verst) * 100}%` }}
                                     transition={{ type: 'spring', stiffness: 220, damping: 28 }}
                                 />
                             </div>
-                            <p className="mt-0.5 text-[10px] leading-tight text-slate-500">
+                            <p className="mt-0.5 text-[13px] leading-tight text-dempet">
                                 {rad.tilbakeEtterMaaneder === null
                                     ? 'Kursen var fortsatt ikke tilbake etter 15 år.'
                                     : `Tilbake der det var etter ${manedertekst(rad.tilbakeEtterMaaneder)}.`}
@@ -615,7 +606,7 @@ function KrakkKort({
                 })}
             </div>
 
-            <p className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-[11px] leading-snug text-slate-700">
+            <p className="mt-2 rounded-mini border border-linje bg-band px-2.5 py-1.5 text-[13px] leading-snug text-blekk">
                 Fallet varer rundt {KRAKK_MANEDER} måneder, men det tar mange år å hente det inn
                 igjen. Det er derfor tiden din avgjør hvor mye du tåler: trenger du pengene neste
                 år, har du tapt dem. Har du tjue år på deg, rekker fondet å komme seg - og det er da
@@ -637,7 +628,7 @@ function manedertekst(maaneder: number): string {
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Henter fondene...
         </div>
     );

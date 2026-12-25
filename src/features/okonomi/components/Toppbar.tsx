@@ -154,13 +154,13 @@ export function Toppbar({
     };
 
     return (
-        <div className="sticky top-0 z-30 -mx-3 mb-4 px-3">
+        <div className="relative z-30 mb-5 lg:sticky lg:top-16 bg-side">
             <div className="relative">
-                <div className="rounded-2xl border border-slate-200 bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur">
+                <div className="rounded-rad bg-band px-4 py-3 sm:px-5">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                         {/* Hovedtallet */}
                         <div className="min-w-0">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="text-[13px] font-semibold text-dempet">
                                 Det du eier minus det du skylder
                             </p>
                             <Kroner verdi={netto} stor tone="auto" />
@@ -169,36 +169,36 @@ export function Toppbar({
                         {/* På konto og gjeld */}
                         <div className="hidden gap-5 sm:flex">
                             <div>
-                                <p className="text-[11px] text-slate-500">På konto</p>
+                                <p className="text-[13px] text-dempet">På konto</p>
                                 <Kroner verdi={kontanter} />
                             </div>
                             <div>
-                                <p className="text-[11px] text-slate-500">Gjeld</p>
+                                <p className="text-[13px] text-dempet">Gjeld</p>
                                 <Kroner verdi={gjeld} />
                             </div>
                         </div>
 
                         {/* Klokka */}
-                        <div className="ml-auto flex items-center gap-3">
-                            <div className="text-right">
-                                <p className="text-sm font-bold capitalize text-slate-900">
+                        <div className="flex w-full flex-wrap items-center gap-x-1 gap-y-2 sm:ml-auto sm:gap-x-3 sm:w-auto sm:flex-nowrap">
+                            <div className="max-sm:w-full sm:text-right">
+                                <p className="text-sm font-bold capitalize text-blekk">
                                     {datoTekst(startAar, maaned)}
                                 </p>
-                                <p className="text-[11px] text-slate-500">Du er {alder} år</p>
+                                <p className="text-[13px] text-dempet">Du er {alder} år</p>
                             </div>
 
-                            <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+                            <div className="flex items-center gap-1 rounded-full bg-side p-1">
                                 <button
                                     type="button"
                                     title="Stopp klokka"
                                     onClick={() => onFart(0)}
-                                    className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                                         fart === 0
-                                            ? 'bg-white text-indigo-600 shadow-sm'
-                                            : 'text-slate-500 hover:text-slate-900'
+                                            ? 'bg-blekk text-white'
+                                            : 'text-dempet hover:text-blekk'
                                     }`}
                                 >
-                                    <Pause className="h-3.5 w-3.5" />
+                                    <Pause className="h-4 w-4" />
                                     <span className="sr-only">Stopp klokka</span>
                                 </button>
                                 {FARTER.map((f) => (
@@ -207,10 +207,10 @@ export function Toppbar({
                                         type="button"
                                         title={f.tittel}
                                         onClick={() => onFart(f.verdi)}
-                                        className={`h-7 rounded-lg px-2 text-xs font-bold tabular-nums transition-colors ${
+                                        className={`h-9 rounded-full px-2 text-sm font-bold sm:px-3 tabular-nums transition-colors ${
                                             fart === f.verdi
-                                                ? 'bg-white text-indigo-600 shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-900'
+                                                ? 'bg-blekk text-white'
+                                                : 'text-dempet hover:text-blekk'
                                         }`}
                                     >
                                         {f.merke}
@@ -225,13 +225,13 @@ export function Toppbar({
                                         title="Spol fram i tid"
                                         aria-expanded={spolApen}
                                         onClick={() => setSpolApen((v) => !v)}
-                                        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                                        className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                                             spolApen
-                                                ? 'bg-white text-indigo-600 shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-900'
+                                                ? 'bg-blekk text-white'
+                                                : 'text-dempet hover:text-blekk'
                                         }`}
                                     >
-                                        <FastForward className="h-3.5 w-3.5" />
+                                        <FastForward className="h-4 w-4" />
                                         <span className="sr-only">Spol fram i tid</span>
                                     </button>
 
@@ -242,9 +242,9 @@ export function Toppbar({
                                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                                                 transition={{ duration: 0.15 }}
-                                                className="absolute right-0 top-9 z-40 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                                                className="absolute right-0 top-11 z-40 w-56 rounded-mini border border-linje bg-side p-2 shadow-lg"
                                             >
-                                                <p className="px-2 pb-1.5 text-[11px] leading-snug text-slate-500">
+                                                <p className="px-2 pb-1.5 text-[13px] leading-snug text-dempet">
                                                     Klokka stopper av seg selv hvis noe viktig skjer
                                                     underveis.
                                                 </p>
@@ -258,10 +258,10 @@ export function Toppbar({
                                                                     setSpolApen(false);
                                                                     onSpolTilAlder(maal);
                                                                 }}
-                                                                className="flex items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+                                                                className="flex items-center justify-between rounded-mini px-2 py-1.5 text-left text-sm text-blekk transition-colors hover:bg-pille hover:text-blekk"
                                                             >
                                                                 Fram til jeg er {maal}
-                                                                <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                                                                <ChevronRight className="h-3.5 w-3.5 text-dempet" />
                                                             </button>
                                                         )
                                                     )}
@@ -271,10 +271,10 @@ export function Toppbar({
                                                             setSpolApen(false);
                                                             onSpolTilAlder(alder + 1);
                                                         }}
-                                                        className="flex items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+                                                        className="flex items-center justify-between rounded-mini px-2 py-1.5 text-left text-sm text-blekk transition-colors hover:bg-pille hover:text-blekk"
                                                     >
                                                         Ett år fram
-                                                        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                                                        <ChevronRight className="h-3.5 w-3.5 text-dempet" />
                                                     </button>
                                                 </div>
                                             </motion.div>
@@ -297,16 +297,16 @@ export function Toppbar({
                                 }
                                 aria-pressed={hendelserPa}
                                 onClick={() => onHendelser(!hendelserPa)}
-                                className={`flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-colors ${
+                                className={`flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold transition-colors ${
                                     hendelserPa
-                                        ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                        ? 'bg-blekk text-white'
+                                        : 'bg-side text-dempet hover:bg-valgt'
                                 }`}
                             >
                                 {hendelserPa ? (
-                                    <Zap className="h-3.5 w-3.5" />
+                                    <Zap className="h-4 w-4" />
                                 ) : (
-                                    <ZapOff className="h-3.5 w-3.5" />
+                                    <ZapOff className="h-4 w-4" />
                                 )}
                                 <span className="hidden lg:inline">Livet skjer</span>
                             </button>
@@ -316,12 +316,12 @@ export function Toppbar({
                                 title="Livet ditt så langt"
                                 aria-expanded={loggApen}
                                 onClick={() => setLoggApen((v) => !v)}
-                                className="relative flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                className="relative flex h-9 w-9 items-center justify-center rounded-full text-dempet transition-colors hover:bg-pille hover:text-blekk"
                             >
-                                <History className="h-3.5 w-3.5" />
+                                <History className="h-4 w-4" />
                                 <span className="sr-only">Livet ditt så langt</span>
                                 {kø.length > 0 && (
-                                    <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white">
+                                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-amber-500 px-1 text-[13px] font-bold text-white">
                                         {kø.length}
                                     </span>
                                 )}
@@ -331,9 +331,9 @@ export function Toppbar({
                                 type="button"
                                 title="Start på nytt med en ny person"
                                 onClick={() => setBekreftNullstill(true)}
-                                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                className="flex h-9 w-9 items-center justify-center rounded-full text-dempet transition-colors hover:bg-pille hover:text-blekk"
                             >
-                                <RotateCcw className="h-3.5 w-3.5" />
+                                <RotateCcw className="h-4 w-4" />
                                 <span className="sr-only">Start på nytt</span>
                             </button>
                         </div>
@@ -360,8 +360,8 @@ export function Toppbar({
                                     skar banneret overskriften under seg på midten,
                                     og halve setningen stakk ut nedenfor som om noe
                                     var i ferd med å rendre feil. */}
-                                <div className="bg-slate-50 pb-2 pt-2">
-                                    <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 shadow-lg">
+                                <div className="bg-side py-2">
+                                    <div className="flex items-start gap-3 rounded-mini border border-amber-200 bg-amber-50 px-3 py-2 shadow-lg">
                                         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                                         <div className="min-w-0 flex-1">
                                             <p className="text-sm font-bold text-amber-900">
@@ -372,7 +372,7 @@ export function Toppbar({
                                                     </span>
                                                 )}
                                             </p>
-                                            <p className="text-xs leading-snug text-amber-800">
+                                            <p className="text-sm leading-snug text-amber-800">
                                                 {naa.tekst}
                                             </p>
                                         </div>
@@ -380,7 +380,7 @@ export function Toppbar({
                                             <button
                                                 type="button"
                                                 onClick={() => lesFerdig(naa.id, true)}
-                                                className="rounded-lg bg-amber-500 px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-amber-400"
+                                                className="rounded-mini bg-amber-500 px-3 py-1 text-sm font-bold text-white transition-colors hover:bg-amber-400"
                                             >
                                                 {kø.length > 1 ? 'Neste' : 'Fortsett'}
                                             </button>
@@ -392,7 +392,7 @@ export function Toppbar({
                                                 <button
                                                     type="button"
                                                     onClick={() => setLoggApen(true)}
-                                                    className="text-[11px] font-semibold text-amber-700 underline decoration-amber-300 underline-offset-2 transition-colors hover:text-amber-900"
+                                                    className="text-[13px] font-semibold text-amber-700 underline decoration-amber-300 underline-offset-2 transition-colors hover:text-amber-900"
                                                 >
                                                     Les alle {kø.length} i loggen
                                                 </button>
@@ -462,12 +462,12 @@ function Logg({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 top-full z-40 mt-2 flex max-h-[min(60vh,460px)] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="absolute right-0 top-full z-40 mt-2 flex max-h-[min(60vh,460px)] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-rad border border-linje bg-side shadow-lg"
         >
-            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-linje px-4 py-3">
                 <div>
-                    <h2 className="text-sm font-bold text-slate-900">Livet ditt så langt</h2>
-                    <p className="text-xs text-slate-500">
+                    <h2 className="text-sm font-bold text-blekk">Livet ditt så langt</h2>
+                    <p className="text-sm text-dempet">
                         {milepaeler.length === 0
                             ? 'Ingenting har skjedd ennå. Start klokka.'
                             : `${milepaeler.length} ting verdt å stoppe for`}
@@ -476,23 +476,23 @@ function Logg({
                 <button
                     type="button"
                     onClick={onLukk}
-                    className="text-slate-400 transition-colors hover:text-slate-700"
+                    className="text-dempet transition-colors hover:text-blekk"
                 >
                     <X className="h-4 w-4" />
                     <span className="sr-only">Lukk loggen</span>
                 </button>
             </header>
 
-            <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
+            <ul className="min-h-0 flex-1 divide-y divide-linje overflow-y-auto">
                 {nyesteForst.map((m) => (
                     <li key={m.id} className="px-4 py-2.5">
                         <div className="flex items-baseline justify-between gap-3">
-                            <p className="text-sm font-semibold text-slate-900">{m.tittel}</p>
-                            <span className="shrink-0 text-[11px] capitalize tabular-nums text-slate-400">
+                            <p className="text-sm font-semibold text-blekk">{m.tittel}</p>
+                            <span className="shrink-0 text-[13px] capitalize tabular-nums text-dempet">
                                 {datoTekst(startAar, m.maaned)}
                             </span>
                         </div>
-                        <p className="mt-0.5 text-xs leading-snug text-slate-600">{m.tekst}</p>
+                        <p className="mt-0.5 text-sm leading-snug text-dempet">{m.tekst}</p>
                     </li>
                 ))}
             </ul>
@@ -523,17 +523,17 @@ function BekreftNullstill({
             role="dialog"
             aria-modal="true"
             aria-label="Start på nytt"
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4 "
         >
             <motion.div
                 initial={{ opacity: 0, y: 14, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-                className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+                className="w-full max-w-sm rounded-rad border border-linje bg-side p-5 shadow-lg"
             >
-                <h2 className="text-base font-bold text-slate-900">Starte på nytt?</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <h2 className="text-base font-bold text-blekk">Starte på nytt?</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-dempet">
                     Da slettes økonomien du har bygget opp til nå. Du er {alder} år i simuleringen,
                     og alt du har spart, kjøpt og valgt forsvinner. Det kan ikke angres.
                 </p>

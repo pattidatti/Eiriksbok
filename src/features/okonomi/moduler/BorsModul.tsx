@@ -47,7 +47,7 @@ const GRAF_MANEDER = 24;
 
 /** Fargene spredningsstolpen bruker, i den rekkefølgen selskapene står. */
 const ANDELSFARGER = [
-    'bg-indigo-500',
+    'bg-aksent',
     'bg-emerald-500',
     'bg-amber-500',
     'bg-sky-500',
@@ -111,8 +111,8 @@ export function BorsModul() {
     return (
         <div className="flex flex-col gap-2">
             <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                <h1 className="text-xl font-bold text-slate-900">Børs</h1>
-                <p className="flex flex-wrap items-center gap-x-1 text-xs text-slate-600">
+                <h1 className="text-xl font-bold text-blekk">Børs</h1>
+                <p className="flex flex-wrap items-center gap-x-1 text-sm text-dempet">
                     Kjøp og selg aksjer
                     <Forklaring begrep="Aksje">
                         En aksje er en liten bit av et selskap. Eier du én aksje i Orkla, eier du en
@@ -120,8 +120,8 @@ export function BorsModul() {
                         kjøpe biten din, og da stiger prisen. Går det dårlig, faller den.
                     </Forklaring>
                     i norske selskaper. Alt ligger på aksjesparekonto.
-                    <span className="ml-2 flex items-center gap-1 text-slate-500">
-                        <Wallet className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <span className="ml-2 flex items-center gap-1 text-dempet">
+                        <Wallet className="h-3.5 w-3.5 text-dempet" aria-hidden="true" />
                         Til å handle for: <Kroner verdi={ledig} />
                     </span>
                 </p>
@@ -129,14 +129,14 @@ export function BorsModul() {
 
             {/* Advarselen står øverst og alltid. Den er ikke en tooltip eleven
                 kan la være å åpne. */}
-            <p className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[10px] leading-snug text-amber-900">
+            <p className="rounded-mini border border-amber-300 bg-amber-50 px-2.5 py-1 text-[13px] leading-snug text-amber-900">
                 <span className="font-bold">Oppdiktede kurser.</span> {SIMULERT_ADVARSEL}
             </p>
 
-            <div className="grid gap-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.95fr)_minmax(0,0.95fr)]">
+            <div className="grid grid-cols-1 gap-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.95fr)_minmax(0,0.95fr)]">
                 {/* --- Kolonne 1: selskapene ---------------------------------- */}
                 <Kort tittel="Selskapene" undertittel="Trykk på en rad for å handle">
-                    <div className="flex items-center gap-1.5 border-b border-slate-200 pb-1 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                    <div className="flex items-center gap-1.5 border-b border-linje pb-1 text-[13px] font-semibold text-dempet">
                         <span className="min-w-0 flex-1">Selskap</span>
                         <span className="w-12 text-center">2 år</span>
                         <span className="flex w-[68px] items-center justify-end">
@@ -165,31 +165,29 @@ export function BorsModul() {
                                 type="button"
                                 onClick={() => velg(aksje.id)}
                                 aria-pressed={erValgt}
-                                className={`flex w-full items-center gap-1.5 rounded-md px-1 py-[3px] text-left transition-colors ${
-                                    erValgt
-                                        ? 'bg-indigo-50 ring-1 ring-indigo-300'
-                                        : 'hover:bg-slate-50'
+                                className={`flex w-full items-center gap-1.5 rounded-mini px-1 py-[3px] text-left transition-colors ${
+                                    erValgt ? 'bg-band ring-1 ring-blekk' : 'hover:bg-pille'
                                 }`}
                             >
-                                <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-slate-800">
+                                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-blekk">
                                     {aksje.navn}
-                                    <span className="ml-1.5 font-normal text-[10px] text-slate-400">
+                                    <span className="ml-1.5 font-normal text-[13px] text-dempet">
                                         {aksje.bransje}
                                     </span>
                                 </span>
                                 <Kurslinje kurve={kurve} />
-                                <span className="w-[68px] text-right text-[12px] font-semibold tabular-nums text-slate-900">
+                                <span className="w-[68px] text-right text-[13px] font-semibold text-blekk">
                                     {kursTekst(kurs)}
                                 </span>
                                 <span
-                                    className={`w-14 text-right text-[12px] font-semibold tabular-nums ${
+                                    className={`w-14 text-right text-[13px] font-semibold ${
                                         endring >= 0 ? 'text-emerald-600' : 'text-rose-600'
                                     }`}
                                 >
                                     {endring >= 0 ? '+' : ''}
                                     {formaterProsent(endring, 1)}
                                 </span>
-                                <span className="w-8 text-right text-[12px] tabular-nums text-slate-500">
+                                <span className="w-8 text-right text-[13px] text-dempet">
                                     {mitt > 0 ? mitt : '-'}
                                 </span>
                             </button>
@@ -203,7 +201,7 @@ export function BorsModul() {
                     undertittel={`${valgt.bransje} - oppdiktet kurs`}
                     handling={<Kroner verdi={aksjekurs(tilstand, valgt.id)} desimaler={2} />}
                 >
-                    <p className="line-clamp-3 text-[10px] leading-snug text-slate-600">
+                    <p className="line-clamp-3 text-[13px] leading-snug text-dempet">
                         {valgt.beskrivelse}
                     </p>
 
@@ -216,7 +214,7 @@ export function BorsModul() {
                         >
                             -
                         </Knapp>
-                        <span className="w-12 rounded-lg border border-slate-200 bg-white py-0.5 text-center text-sm font-bold tabular-nums text-slate-900">
+                        <span className="w-12 rounded-mini border border-linje bg-side py-0.5 text-center text-sm font-bold text-blekk">
                             {handel.antall}
                         </span>
                         <Knapp
@@ -286,7 +284,7 @@ export function BorsModul() {
                         </Knapp>
                     </div>
 
-                    <p className="mt-1 line-clamp-3 text-[10px] leading-snug text-slate-500">
+                    <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-dempet">
                         {!kanKjope && handel.antall > 0 ? (
                             <span className="text-rose-700">
                                 Du mangler <Kroner verdi={handel.sumKjop - ledig} /> på brukskontoen
@@ -318,10 +316,10 @@ export function BorsModul() {
                 {/* --- Kolonne 3: skyggeregnskap og beholdning ---------------- */}
                 <div className="flex flex-col gap-2">
                     <Kort tittel="Skyggeregnskapet">
-                        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5">
+                        <div className="rounded-mini border border-linje bg-band px-3 py-1.5">
                             {utsattSkatt >= 0 ? (
                                 <>
-                                    <div className="flex items-center gap-0.5 text-[10px] text-slate-600">
+                                    <div className="flex items-center gap-0.5 text-[13px] text-dempet">
                                         Du har utsatt
                                         <Forklaring begrep="Utsatt skatt">
                                             Skatt du skal betale, men ikke ennå. Pengene ligger og
@@ -335,7 +333,7 @@ export function BorsModul() {
                                 </>
                             ) : (
                                 <>
-                                    <div className="text-[10px] text-slate-600">
+                                    <div className="text-[13px] text-dempet">
                                         Tapene dine har utsatt et fradrag på
                                     </div>
                                     <Kroner verdi={-utsattSkatt} stor tone="noytral" />
@@ -343,7 +341,7 @@ export function BorsModul() {
                             )}
                         </div>
 
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-[10px] leading-snug text-slate-600">
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-[13px] leading-snug text-dempet">
                             Alt du eier ligger på en aksjesparekonto.
                             <Forklaring begrep="Aksjesparekonto (ASK)">
                                 En konto laget for aksjer og aksjefond. Så lenge pengene blir
@@ -356,7 +354,7 @@ export function BorsModul() {
                             gevinst gått rett til skatt i samme sekund som du solgte.
                         </p>
 
-                        <div className="mt-1 flex items-baseline justify-between gap-2 border-t border-slate-100 pt-1 text-[10px] text-slate-600">
+                        <div className="mt-1 flex items-baseline justify-between gap-2 border-t border-linje pt-1 text-[13px] text-dempet">
                             <span className="flex items-center gap-0.5">
                                 Gevinst du sitter på nå
                                 <Forklaring begrep="Gevinst">
@@ -371,7 +369,7 @@ export function BorsModul() {
 
                     <Kort tittel="Det du eier" undertittel={`Verdi ${Math.round(samletVerdi)} kr`}>
                         {beholdning.length === 0 ? (
-                            <p className="text-[10px] leading-snug text-slate-500">
+                            <p className="text-[13px] leading-snug text-dempet">
                                 Du eier ingen aksjer ennå. Velg et selskap i lista og kjøp så mange
                                 du vil - men husk at kurtasjen på 29 kr betales uansett hvor lite du
                                 handler for.
@@ -395,7 +393,7 @@ export function BorsModul() {
                                         />
                                     ))}
                                 </div>
-                                <p className="mb-1 line-clamp-2 text-[10px] leading-snug text-slate-500">
+                                <p className="mb-1 line-clamp-2 text-[13px] leading-snug text-dempet">
                                     {beholdning.length === 1
                                         ? `Alt du eier står i ${beholdning[0].aksje.navn}.`
                                         : `Pengene dine står i ${beholdning.length} selskaper. Det største er ${beholdning[0].aksje.navn} med ${Math.round(beholdning[0].andel * 100)} %.`}
@@ -407,16 +405,16 @@ export function BorsModul() {
                                             key={post.aksje.id}
                                             type="button"
                                             onClick={() => velg(post.aksje.id)}
-                                            className="flex items-center gap-1.5 rounded-md px-1 py-[2px] text-left transition-colors hover:bg-slate-50"
+                                            className="flex items-center gap-1.5 rounded-mini px-1 py-[2px] text-left transition-colors hover:bg-pille"
                                         >
                                             <span
                                                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${ANDELSFARGER[i % ANDELSFARGER.length]}`}
                                                 aria-hidden="true"
                                             />
-                                            <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-800">
+                                            <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-blekk">
                                                 {post.aksje.navn}
                                             </span>
-                                            <span className="w-7 text-right text-[10px] tabular-nums text-slate-500">
+                                            <span className="w-7 text-right text-[13px] text-dempet">
                                                 {post.antall}
                                             </span>
                                             <span className="w-[70px] text-right">
@@ -429,7 +427,7 @@ export function BorsModul() {
                                     ))}
                                 </div>
 
-                                <div className="mt-0.5 flex items-baseline justify-between border-t border-slate-200 pt-1 text-[11px] font-semibold text-slate-700">
+                                <div className="mt-0.5 flex items-baseline justify-between border-t border-linje pt-1 text-[13px] font-semibold text-blekk">
                                     <span>Gevinst til sammen</span>
                                     <Kroner verdi={samletGevinst} visTegn />
                                 </div>
@@ -486,7 +484,7 @@ function Kurslinje({ kurve }: { kurve: number[] }) {
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Henter kursene...
         </div>
     );

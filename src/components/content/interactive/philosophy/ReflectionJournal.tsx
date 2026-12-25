@@ -1,11 +1,12 @@
-import React from 'react';
-import { NotebookPen } from 'lucide-react';
-import { usePhilosophyProfile } from '../../../../hooks/usePhilosophyProfile';
 import { findQuestConfig } from '../../../../data/philosophy/questRegistry';
+import { usePhilosophyProfile } from '../../../../hooks/usePhilosophyProfile';
+import { Section } from '../../../ui/Headings';
 
-// Tenkedagboken: elevens egne svar på refleksjonsspørsmålene, samlet per
-// dialog. Rendres ikke i det hele tatt før det finnes minst ett svar.
-export const ReflectionJournal: React.FC = () => {
+/**
+ * Tenkedagboken: elevens egne svar på refleksjonsspørsmålene, samlet per samtale.
+ * Vises ikke før det finnes minst ett svar.
+ */
+export function ReflectionJournal() {
     const { reflections } = usePhilosophyProfile();
 
     const entries = Object.entries(reflections)
@@ -19,31 +20,22 @@ export const ReflectionJournal: React.FC = () => {
     if (entries.length === 0) return null;
 
     return (
-        <div className="oppgave p-6">
-            <div className="flex items-center gap-2 mb-1">
-                <NotebookPen size={14} className="text-indigo-500" />
-                <h3 className="oppgave-tittel">Tenkedagbok</h3>
-            </div>
-            <p className="text-xs text-slate-500 mb-4">Dine egne tanker fra dialogene.</p>
-            <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+        <Section title="Tenkedagboka di">
+            <div className="grid items-start gap-4 lg:grid-cols-2">
                 {entries.map((entry) => (
-                    <div key={entry.questId}>
-                        <p className="text-xs font-bold text-indigo-600 mb-1.5">
-                            {entry.title}
-                        </p>
-                        <div className="space-y-2">
+                    <article key={entry.questId} className="rounded-flate bg-band p-5 sm:p-6">
+                        <h3 className="mb-3 text-kort text-blekk">{entry.title}</h3>
+                        <dl className="space-y-3">
                             {entry.answers.map((r, i) => (
-                                <div key={i} className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                                    <p className="text-xs text-slate-500 italic leading-snug mb-1">
-                                        {r.q}
-                                    </p>
-                                    <p className="text-sm text-slate-700 leading-relaxed">{r.a}</p>
+                                <div key={i}>
+                                    <dt className="text-under text-dempet">{r.q}</dt>
+                                    <dd className="leading-relaxed">{r.a}</dd>
                                 </div>
                             ))}
-                        </div>
-                    </div>
+                        </dl>
+                    </article>
                 ))}
             </div>
-        </div>
+        </Section>
     );
-};
+}
