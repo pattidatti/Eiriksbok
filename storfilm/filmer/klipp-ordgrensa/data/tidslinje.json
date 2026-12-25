@@ -1,0 +1,169 @@
+{
+ "lyd": "klipp-ordgrensa-531fffd942c72850.mp3",
+ "slutt": 86.13,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Stopp! Her slipper bare norske ord inn.",
+   "start": 2.0,
+   "slutt": 4.741,
+   "fra": 0.013,
+   "til": 2.754
+  },
+  {
+   "nr": 1,
+   "si": "Men jeg er norsk! Folk sier meg hver eneste dag.",
+   "start": 5.435,
+   "slutt": 9.23,
+   "fra": 3.148,
+   "til": 6.943
+  },
+  {
+   "nr": 2,
+   "si": "Hva heter du?",
+   "start": 9.933,
+   "slutt": 10.765,
+   "fra": 7.646,
+   "til": 8.478
+  },
+  {
+   "nr": 3,
+   "si": "Jeg heter Begynne.",
+   "start": 11.41,
+   "slutt": 12.302,
+   "fra": 9.123,
+   "til": 10.015
+  },
+  {
+   "nr": 4,
+   "si": "Hm. Her står det at du er et lånord. Et ord vi har hentet fra et annet språk.",
+   "start": 12.67,
+   "slutt": 18.021,
+   "fra": 10.383,
+   "til": 15.734
+  },
+  {
+   "nr": 5,
+   "si": "Jeg kom fra tysk, gjennom dansk. Men det er flere hundre år siden!",
+   "start": 18.589,
+   "slutt": 22.446,
+   "fra": 16.302,
+   "til": 20.159
+  },
+  {
+   "nr": 6,
+   "si": "Regler er regler. Ut!",
+   "start": 22.934,
+   "slutt": 24.559,
+   "fra": 20.647,
+   "til": 22.272
+  },
+  {
+   "nr": 7,
+   "si": "Da må du kaste ut hele køen. Skrive og Biskop kom med kirken. Snekker og Trøye kom med tyske kjøpmenn.",
+   "start": 26.959,
+   "slutt": 33.791,
+   "fra": 23.272,
+   "til": 30.104
+  },
+  {
+   "nr": 8,
+   "si": "Trøye også? Men jeg går jo med trøye!",
+   "start": 34.279,
+   "slutt": 36.839,
+   "fra": 30.592,
+   "til": 33.152
+  },
+  {
+   "nr": 9,
+   "si": "Rundt tretti prosent av de norske dagligordene kommer fra språket til kjøpmennene.",
+   "start": 37.479,
+   "slutt": 41.429,
+   "fra": 33.792,
+   "til": 37.742
+  },
+  {
+   "nr": 10,
+   "si": "Da kaster jeg ut alle sammen!",
+   "start": 41.955,
+   "slutt": 43.405,
+   "fra": 38.268,
+   "til": 39.718
+  },
+  {
+   "nr": 11,
+   "si": "Greit. Men hva står det på navneskiltet ditt?",
+   "start": 44.905,
+   "slutt": 47.878,
+   "fra": 40.718,
+   "til": 43.691
+  },
+  {
+   "nr": 12,
+   "si": "Der står det Herr Klok.",
+   "start": 48.352,
+   "slutt": 50.182,
+   "fra": 44.165,
+   "til": 45.995
+  },
+  {
+   "nr": 13,
+   "si": "Herr kommer av herre, og det er et lånord. Klok er også et lånord.",
+   "start": 50.773,
+   "slutt": 55.243,
+   "fra": 46.586,
+   "til": 51.056
+  },
+  {
+   "nr": 14,
+   "si": "Så ... jeg må også ut?",
+   "start": 57.136,
+   "slutt": 59.457,
+   "fra": 51.649,
+   "til": 53.97
+  },
+  {
+   "nr": 15,
+   "si": "Nei da. Norsk har lånt ord i tusen år. Vi hører til her, begge to.",
+   "start": 60.479,
+   "slutt": 64.939,
+   "fra": 54.492,
+   "til": 58.952
+  },
+  {
+   "nr": 16,
+   "si": "Velkommen inn, Begynne.",
+   "start": 66.339,
+   "slutt": 67.641,
+   "fra": 59.952,
+   "til": 61.254
+  },
+  {
+   "nr": 17,
+   "si": "Neste! Og hva heter du?",
+   "start": 70.759,
+   "slutt": 72.516,
+   "fra": 61.772,
+   "til": 63.529
+  },
+  {
+   "nr": 18,
+   "si": "Selfie? Å nei. Kan vi ikke kalle deg Selvknips?",
+   "start": 75.013,
+   "slutt": 79.627,
+   "fra": 64.126,
+   "til": 68.74
+  }
+ ],
+ "pust": {
+  "0": 0.3,
+  "6": 1.4,
+  "10": 0.5,
+  "13": 1.3,
+  "14": 0.5,
+  "15": 0.4,
+  "16": 2.6,
+  "17": 1.9,
+  "18": 3.0
+ }
+}
