@@ -109,7 +109,9 @@ Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minut
 
     UTEN_GPU=1 python storfilm/motor/sammenlign.py <film>
 
-Nettleseren hos GitHub kan miste figurer, eller la dem henge igjen i neste scene, og portene ser det ikke alltid. Er den rød, viser `avvik.png` hvor. I skyggeteater er feilen rettet i `leggLag`. Lager du egne lag på egne lerret, kaller du `merk()` fra `stiler/skygge.js` på dem.
+Nettleseren hos GitHub har mistet figurer, og latt dem henge igjen i neste scene, uten at portene alltid så det. `motor/film.html` lar derfor prosessoren tegne alle 2D-lerreter, så du trenger ikke egne omveier i filmen. Er sammenligningen likevel rød, viser `avvik.png` hvor. Skriv det i rapporten.
+
+**Må du endre felles kode** (`motor/`, `stiler/` eller `src/`), ser du først på åpne pull requester (`gh api "repos/pattidatti/eiriksbok/pulls?state=open" -q '.[]|"\(.number) \(.title)"'`) og på `git log --oneline -10 origin/main -- storfilm src/features/film`. Holder en annen økt på med det samme, lar du være og skriver ønsket i rapporten.
 
 ## 6. Tittel og ut på nettsiden
 
