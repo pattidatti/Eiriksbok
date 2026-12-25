@@ -1,0 +1,36 @@
+{
+  "film": "kaare-verbet",
+  "tittel": "Verbet på plass to! Ti repetisjoner!",
+  "kilde": "/norsk/setningsoppbygging/niva-3-v2-regelen",
+  "varighet": 219.72,
+  "laget": "2026-12-25",
+  "utgave": "95ca1bdeba3e",
+  "kapitler": [
+    {
+      "navn": "Setningen som velter",
+      "start": 0
+    },
+    {
+      "navn": "Plass nummer to",
+      "start": 31
+    },
+    {
+      "navn": "Byttet",
+      "start": 62.6
+    },
+    {
+      "navn": "Ti på rad",
+      "start": 91.4
+    },
+    {
+      "navn": "Lille Er",
+      "start": 144.2
+    },
+    {
+      "navn": "Bjella",
+      "start": 185.1
+    }
+  ],
+  "kanal": "kaare",
+  "beskrivelse": "Kåre skal løfte ti setninger på rad uten å miste en eneste. Men når verbet står på feil plass, tipper hele stanga. Hvem redder den siste?"
+}
