@@ -24,6 +24,8 @@ export interface Film {
     laget: number;
     varighet?: number;
     kanal: Kanal;
+    /** Vises i stedet for kanalnavnet på klipp. */
+    avsender?: string;
     /** Den nye typen: ferdig video. De vises alltid foran arkivet. */
     ny: boolean;
 }
@@ -93,6 +95,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                             laget: Date.parse(v.laget) || 0,
                             varighet: v.varighet,
                             kanal: kanalTil(v),
+                            avsender: v.avsender,
                             ny: true,
                         });
                     }

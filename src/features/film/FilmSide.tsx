@@ -40,10 +40,10 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                             <Avatar kanal={kanal} className="h-12 w-12" />
                             <span>
                                 <span className="block font-bold text-slate-900 group-hover:text-indigo-700">
-                                    {kanal.navn}
+                                    {video.avsender ?? kanal.navn}
                                 </span>
                                 <span className="block text-sm text-slate-500">
-                                    {kanal.slagord}
+                                    {video.avsender ? kanal.navn : kanal.slagord}
                                 </span>
                             </span>
                         </Link>
@@ -57,6 +57,11 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                     {beskrivelse && (
                         <p className="mt-4 max-w-3xl rounded-xl bg-slate-100 px-4 py-3 leading-relaxed text-slate-700">
                             {beskrivelse}
+                        </p>
+                    )}
+                    {video.kanal === 'klipp' && (
+                        <p className="mt-3 max-w-3xl text-sm text-slate-600">
+                            Klippet er diktet opp. Det du lærer i det, står i artikkelen.
                         </p>
                     )}
                 </main>

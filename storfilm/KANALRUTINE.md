@@ -1,6 +1,6 @@
-# Oppskriften på en kanalvideo
+# Oppskriften på en kanalvideo og på klipp
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én video til en av youtuber-kanalene på `/oving/filmer`. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
+Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang to korte klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
 
 `storfilm/FILMRUTINE.md` er grunnoppskriften, og den gjelder også her. Denne fila sier bare hva som er annerledes. Der de er uenige, gjelder denne.
 
@@ -11,7 +11,7 @@ Les først: hele `docs/filmer/kanaler.md` (figurene og reglene), `storfilm/FILMR
     git fetch origin main && git checkout -B arbeid origin/main
     node storfilm/motor/kanalko.mjs
 
-Køen gir deg kanal, artikkel og tittel. **Du bytter aldri kanal.** Tittelen kan du gjøre bedre. Passer ikke artikkelen likevel, tar du neste idé i samme kanal og skriver hvorfor i rapporten.
+Svarer køen `klipp`, går du til «Klipp» nederst. Ellers gir køen deg kanal, artikkel og tittel. **Du bytter aldri kanal.** Tittelen kan du gjøre bedre. Passer ikke artikkelen likevel, tar du neste idé i samme kanal og skriver hvorfor i rapporten.
 
 - **Ny video:** velg et kort navn som begynner med kanalen, for eksempel `kaare-verbet`. Lag grenen `claude/storfilm-<film>` fra `origin/main`, skriv `storfilm/filmer/<film>/kanal.txt` (linje 1: kanalen, linje 2: artikkelstien med `/` foran) og push med en gang. Ikke lag `kilde.txt`: artikkelen skal fortsatt kunne få sin egen film.
 - **HALVFERDIG:** hent grenen, flett inn `origin/main`, legg til linja `forsøk <n>` nederst i `kanal.txt`, og fortsett der den slapp. Les `RAPPORT.md` og siste kjøring i GitHub Actions.
@@ -27,7 +27,7 @@ Som punkt 1 i FILMRUTINE, med dette i tillegg:
 - Bruk det faste grepet og den faste slutten. Lytt til forrige manus i kanalen, så vitsene ikke går igjen.
 - Alle fakta står i artikkelen. Det som er dikt, er tydelig dikt.
 
-Stemmekvoten er ti opptak i døgnet for alt: fire til artikkelfilmene, to til kanalene og to omtak. Push derfor bare et ferdig manus.
+**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett til klippet med stemme. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
 
 ## 2. Stil
 
@@ -57,3 +57,39 @@ Som punkt 5 til 7 i FILMRUTINE. Forskjellene:
 - Første video i kanalen: se at kanalen dukker opp i menyen på `/oving/filmer`, med bilde og riktig tekst.
 - Pull requesten har tittelen `kanal: <Tittel> (<kanal>)`, og ordet `eiriksbok-daily-kanal` i teksten. Da merges den av seg selv når Lint er grønn.
 - Rapporten på issue #12 heter `## Kanalvideo <dato>: <Tittel> (<kanal>)`.
+
+## Klipp
+
+YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, matlaging, værmelding, dårlige råd og folk som filmer noe de ikke skulle ha filmet. Tidsklipp er alt dette, fra alle tider. Et talkshow fra Egypt. Noen som filmet et vikingraid fra stranda. **Du finner på ideene selv.** Eksemplene er bare smaken, ikke en liste.
+
+### Finn ideen
+
+0. Se etter kommentarer fra eieren (`pattidatti`) på issue #12 med ordet «ønske» som ikke er laget ennå. De går foran.
+1. Bla i `public/content` på tvers av fag og tidsaldre, ikke bare i kjent historie. KRLE, norsk, samfunnsfag og musikk teller like mye.
+2. Skriv ti ideer på én linje hver: hva slags klipp, hvem som la det ut, hvor og når, og **hva eleven lærer**.
+3. Velg de to beste. De skal være ulike i sjanger, fag og tid, og ulike de siste klippene i køen. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
+4. Skriv de åtte andre i rapporten. De kan brukes senere.
+
+### Krav
+
+- **30 til 110 sekunder, og 60 til 230 ord.** Én idé, én ting å lære, og en slutt som sitter. Kortere er bedre.
+- `manus.json` har `"format": "klipp"`, `"kanal": "klipp"`, `"kilde"`, `"beskrivelse"` og `"avsender"`: den oppdiktede personen eller kanalen som la det ut, for eksempel «Nilen i kveld». Portene bruker da grensene for klipp.
+- `kanal.txt`: linje 1 `klipp`, linje 2 artikkelstien. Navnet på filmen begynner med `klipp-`. Ett klipp, én gren og én pull request.
+- **Ett klipp med stemme og ett uten.** Klippet uten stemme bruker ikke kvote: `"stum": true` og `"lengde"` i manuset, og hver replikk er en kort tekst med `"fra"` og `"til"`. `python storfilm/motor/stum.py <film>` lager tidslinja, og du hopper over `pust.py`, `munn.py` og `Storfilm stemme`. Det skal fortelles med bilder og lyder, som en mobilfilm, et overvåkingskamera eller en oppskrift. Velg ideen som blir bedre uten prat.
+- **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker. Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
+- `munn.py` måler hele opptaket. Bruk tallet bare på den som har replikken.
+- Faktaene står i artikkelen. Vitsen kan være at noen tar feil, men da må klippet vise hva som er riktig.
+- Virkelige personer sier bare ting artikkelen har dekning for. Er du i tvil, bruk en oppdiktet person: en kokk, en vaktmann, en kunde.
+- **Aldri spøk med ofrene.** Folkemord, slaveri, terror, overgrep og nyere katastrofer blir ikke klipp. Krig og raid kan bli det, sett på avstand, uten blod og uten å gjøre vold kult.
+- Ikke lag en kopi av et ekte program, en ekte kjendis eller en ekte logo.
+
+### Bilde og lyd
+
+- Stilen følger sjangeren. Talkshow har studio, faste kameraer og klipp mellom dem. En mobilfilm er én lang innstilling. **Hvert klipp ser ulikt ut fra det forrige.** Velg fra `storfilm/stiler/STILER.md`.
+- Reglene fra punkt 2 og 3 gjelder: ingen 3D, rolig kamera og ingen hvite blink. En mobil i hånda kan svaie, men aldri riste.
+- Pynten på skjermen (dato, seertall, kanalnavn) er liten og kort. Bare det som er morsomt eller lærer bort noe.
+- Lyden hører til stedet: publikum i studio, bølger, gate. Musikk bare når sjangeren har det.
+
+### To klipp på rad
+
+Lag det med stemme helt ferdig, med pull request, før du begynner på det uten. Rekker du bare ett, er det greit. Skriv det i rapporten. `rendre.json` kan ha `"biter": 16`. Rapporten på issue #12 heter `## Klipp <dato>: <Tittel>`.

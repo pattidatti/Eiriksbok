@@ -97,7 +97,7 @@ export function Filmkort({ film, sett, stor }: { film: Film; sett: boolean; stor
                         to={kanalLenke(film.kanal.id)}
                         className="mt-0.5 block truncate text-sm font-semibold text-slate-600 hover:text-slate-900"
                     >
-                        {film.kanal.navn}
+                        {film.avsender ?? film.kanal.navn}
                     </Link>
                     <Undertekst film={film} />
                     {stor && film.beskrivelse && (
@@ -123,7 +123,7 @@ export function FilmkortLite({ film, sett }: { film: Film; sett: boolean }) {
                     {film.tittel}
                 </h3>
                 <p className="mt-1 truncate text-sm font-semibold text-slate-600">
-                    {film.kanal.navn}
+                    {film.avsender ?? film.kanal.navn}
                 </p>
                 <Undertekst film={film} />
             </div>
