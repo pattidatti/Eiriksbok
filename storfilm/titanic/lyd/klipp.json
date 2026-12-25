@@ -1,0 +1,176 @@
+[
+{
+"id": "ett",
+"fra": 0.0,
+"til": 2.79,
+"lengde": 2.79
+},
+{
+"id": "flere",
+"fra": 3.96,
+"til": 12.16,
+"lengde": 8.2
+},
+{
+"id": "alle",
+"fra": 12.87,
+"til": 15.67,
+"lengde": 2.8
+},
+{
+"id": "natt",
+"fra": 16.94,
+"til": 22.46,
+"lengde": 5.52
+},
+{
+"id": "navn",
+"fra": 22.91,
+"til": 24.83,
+"lengde": 1.92
+},
+{
+"id": "langt",
+"fra": 25.35,
+"til": 32.77,
+"lengde": 7.42
+},
+{
+"id": "stjerner",
+"fra": 33.29,
+"til": 36.95,
+"lengde": 3.66
+},
+{
+"id": "isfjell",
+"fra": 37.58,
+"til": 39.33,
+"lengde": 1.75
+},
+{
+"id": "sent",
+"fra": 39.7,
+"til": 42.03,
+"lengde": 2.33
+},
+{
+"id": "dult",
+"fra": 42.4,
+"til": 46.57,
+"lengde": 4.17
+},
+{
+"id": "hull",
+"fra": 47.14,
+"til": 49.95,
+"lengde": 2.81
+},
+{
+"id": "rom",
+"fra": 50.43,
+"til": 59.39,
+"lengde": 8.96
+},
+{
+"id": "vegger",
+"fra": 60.3,
+"til": 67.89,
+"lengde": 7.59
+},
+{
+"id": "plass",
+"fra": 68.15,
+"til": 73.57,
+"lengde": 5.42
+},
+{
+"id": "ikkeplass",
+"fra": 74.05,
+"til": 76.44,
+"lengde": 2.39
+},
+{
+"id": "forste",
+"fra": 77.09,
+"til": 81.69,
+"lengde": 4.6
+},
+{
+"id": "ville",
+"fra": 82.68,
+"til": 91.92,
+"lengde": 9.24
+},
+{
+"id": "borte",
+"fra": 92.45,
+"til": 96.46,
+"lengde": 4.01
+},
+{
+"id": "forsvinner",
+"fra": 96.91,
+"til": 99.71,
+"lengde": 2.8
+},
+{
+"id": "dode",
+"fra": 100.48,
+"til": 103.2,
+"lengde": 2.72
+},
+{
+"id": "reddet",
+"fra": 103.78,
+"til": 105.62,
+"lengde": 1.84
+},
+{
+"id": "hvem",
+"fra": 106.22,
+"til": 108.2,
+"lengde": 1.98
+},
+{
+"id": "klasse1",
+"fra": 108.81,
+"til": 111.49,
+"lengde": 2.68
+},
+{
+"id": "klasse3",
+"fra": 112.15,
+"til": 116.96,
+"lengde": 4.81
+},
+{
+"id": "flaks",
+"fra": 117.62,
+"til": 128.44,
+"lengde": 10.82
+},
+{
+"id": "carpathia",
+"fra": 129.0,
+"til": 136.56,
+"lengde": 7.56
+},
+{
+"id": "regler",
+"fra": 137.1,
+"til": 143.11,
+"lengde": 6.01
+},
+{
+"id": "ferje",
+"fra": 143.42,
+"til": 150.29,
+"lengde": 6.87
+},
+{
+"id": "slutt",
+"fra": 151.29,
+"til": 154.71,
+"lengde": 3.42
+}
+]

@@ -1,0 +1,157 @@
+name: Storfilm
+
+# Rendrer en ferdig film (storfilm/filmer/<film>/) uten skjermkort, delt på mange maskiner,
+# og legger videoen i R2-bøtta `eiriksbok-film` under <film>/. Video havner aldri i repoet.
+# Startes ved å endre storfilm/filmer/<film>/rendre.json på grenen claude/storfilm-<film>, eller for hånd med navnet på filmen.
+
+on:
+  push:
+    branches: ['claude/storfilm-*']
+    paths: ['storfilm/filmer/*/rendre.json']
+  workflow_dispatch:
+    inputs:
+      film: { description: 'Mappenavnet under storfilm/filmer/', required: true }
+
+concurrency:
+  group: storfilm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      film: ${{ steps.f.outputs.film }}
+      n: ${{ steps.p.outputs.n }}
+      antall: ${{ steps.p.outputs.antall }}
+      biter: ${{ steps.p.outputs.biter }}
+      gjenbruk: ${{ steps.p.outputs.gjenbruk }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - id: f
+        env: { FILM: '${{ inputs.film || github.ref_name }}' }
+        run: |
+          FILM="${FILM#claude/storfilm-}"
+          [ -f "storfilm/filmer/$FILM/rendre.json" ] || { echo "::error::storfilm/filmer/$FILM/rendre.json finnes ikke. Grenen må hete claude/storfilm-<film>, med samme navn som mappa."; exit 1; }
+          echo "film=$FILM" >> "$GITHUB_OUTPUT"
+      - id: p
+        run: python3 storfilm/motor/plan.py ${{ steps.f.outputs.film }} >> "$GITHUB_OUTPUT"
+      # Blender hentes én gang her. Laster alle maskinene ned samtidig, svarer blender.org 403.
+      - id: type
+        run: '[ -f storfilm/filmer/${{ steps.f.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
+      - uses: actions/cache@v4
+        if: steps.type.outputs.blender
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - if: steps.type.outputs.blender
+        run: mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 600 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
+
+  lyd:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { FILM: '${{ needs.plan.outputs.film }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q -r storfilm/motor/krav.txt && pip install -q --no-deps tinysoundfont==0.3.7
+      - uses: actions/cache@v4
+        with: { path: ~/orkester, key: musescore-general-1 }
+      - name: Orkester og stemme
+        run: |
+          mkdir -p ~/orkester
+          [ -s ~/orkester/mg.sf2 ] || curl -fsSL --retry 3 -o ~/orkester/mg.sf2 https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
+          curl -fsSL --retry 3 -o stemme.mp3 "$(python3 storfilm/motor/plan.py $FILM --stemme)"
+      - name: Lag lyden
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/filmer/$FILM/lyd.py stemme.mp3 ~/orkester/mg.sf2 miks.wav
+      - uses: actions/upload-artifact@v4
+        with: { name: miks, path: miks.wav, retention-days: 3, compression-level: 0 }
+
+  bilde:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      # Fire plasser står fri til de andre jobbene i repoet (filmlyd, auto-merge).
+      max-parallel: 16
+      matrix:
+        bit: ${{ fromJSON(needs.plan.outputs.biter) }}
+    env: { UTEN_GPU: '1' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - id: type
+        run: '[ -f storfilm/filmer/${{ needs.plan.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
+      - uses: actions/cache@v4
+        if: steps.type.outputs.blender
+        with: { path: ~/blender, key: blender-4.5.18 }
+      - name: Rendre ${{ matrix.bit.fra }}-${{ matrix.bit.til }} s i Blender
+        if: steps.type.outputs.blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1 > /dev/null
+          mkdir -p ~/blender; [ -x ~/blender/blender ] || curl -fsSL --retry 8 --retry-all-errors --retry-max-time 600 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ --strip-components=1 -C ~/blender
+          BLENDER=~/blender/blender python3 storfilm/motor/render_bl.py ${{ needs.plan.outputs.film }} ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4
+      - uses: actions/setup-node@v5
+        if: '!steps.type.outputs.blender'
+        with: { node-version: 22 }
+      - name: Three.js, Chromium og ffmpeg
+        if: '!steps.type.outputs.blender'
+        run: |
+          npm install --silent --no-audit --no-fund --prefix ~/nm three@0.181.2 playwright@1.61.1
+          ln -s ~/nm/node_modules node_modules
+          sudo apt-get update -qq && sudo apt-get install -qq -y ffmpeg > /dev/null
+          npx --prefix ~/nm playwright install --with-deps chromium-headless-shell > /dev/null
+      - name: Rendre ${{ matrix.bit.fra }}-${{ matrix.bit.til }} s
+        if: '!steps.type.outputs.blender'
+        run: node storfilm/motor/render.mjs ${{ needs.plan.outputs.film }} film ${{ matrix.bit.fra }} ${{ matrix.bit.til }} ${{ matrix.bit.nr }}.mp4 --n ${{ needs.plan.outputs.n }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'bit-${{ matrix.bit.nr }}', path: '${{ matrix.bit.nr }}.mp4', retention-days: 3, compression-level: 0 }
+
+  monter:
+    needs: [plan, lyd, bilde]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FILM: ${{ needs.plan.outputs.film }}
+      ANTALL: ${{ needs.plan.outputs.antall }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: pip install -q -r storfilm/motor/krav.txt
+      - uses: actions/download-artifact@v5
+        with: { path: inn }
+      - name: Hent ferdige biter fra en tidligere kjøring
+        if: needs.plan.outputs.gjenbruk != ''
+        uses: actions/download-artifact@v5
+        with: { path: inn, pattern: 'bit-*', run-id: '${{ needs.plan.outputs.gjenbruk }}', github-token: '${{ github.token }}' }
+      - name: Sett sammen
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/motor/monter.py $FILM inn inn/miks/miks.wav ut
+      - uses: actions/upload-artifact@v4
+        with: { name: ferdig, path: "ut/film.mp4\nut/tekst.*\nut/plakat.jpg", retention-days: 7, compression-level: 0 }
+      - name: Last opp til R2
+        run: |
+          for f in film.mp4 tekst.vtt plakat.jpg; do
+            case $f in *.mp4) t=video/mp4;; *.jpg) t=image/jpeg;; *) t='text/vtt; charset=utf-8';; esac
+            npx --yes wrangler@4 r2 object put "eiriksbok-film/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
+          done
+      # Til slutt, så videoen er lagret selv om en port er rød.
+      - name: Porter for tempo, overganger og lengde
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          python storfilm/motor/porter.py $FILM ut/film.mp4

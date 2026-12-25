@@ -1,0 +1,38 @@
+{
+  "film": "klostrene",
+  "tittel": "Klostrene: bøkene som ble reddet",
+  "kilde": "/historie/middelalderen/klostrene",
+  "varighet": 275.24,
+  "laget": "2026-12-25",
+  "utgave": "87422213",
+  "kapitler": [
+    {
+      "navn": "Midnatt i klosteret",
+      "start": 0
+    },
+    {
+      "navn": "Livet etter regelen",
+      "start": 41.3
+    },
+    {
+      "navn": "Skriverommet",
+      "start": 75.6
+    },
+    {
+      "navn": "Hagen og gården",
+      "start": 132.6
+    },
+    {
+      "navn": "Gaver til kirken",
+      "start": 177.2
+    },
+    {
+      "navn": "Kongen tar alt",
+      "start": 208.1
+    },
+    {
+      "navn": "Ruinene i dag",
+      "start": 241.2
+    }
+  ]
+}

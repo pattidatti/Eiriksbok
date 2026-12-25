@@ -1,0 +1,25 @@
+# Stilbiblioteket
+
+Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film skal nå.
+
+**Status:** «godkjent» betyr at eieren har sett stilen og liker den. «prøve» betyr at eieren ikke har svart ennå: bruk den ikke igjen før statusen er endret.
+
+| Stil | Status | Verktøy | Se på filmen | Passer til |
+|---|---|---|---|---|
+| Papirteater (utbrettsbok) | godkjent, mest behagelig å se | `motor/papir.js`, `papirtegning.js` | `asatro-papir` | myter, eventyr, religion |
+| Glassmaleri | godkjent, «nydelig» | `glass.js` (`verksted()`) | `klostrene`, referansen for en hel film | middelalder, kirke, lys og tro |
+| Tegneserie i halvtone | godkjent | `tegneserie.js` | `ajax-tegneserie` | 1900-tallet, spioner, politikk |
+| Broderi | godkjent | `broderi.js` | `normandie-broderi` | vikinger, middelalder |
+| Skyggeteater | godkjent | `skygge.js` | `finnmark-skygge` | krig, flukt, alvor |
+| Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser |
+| Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
+| Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |
+| Leire | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `doggerland-leire` | eieren likte den svært godt, men den tar over 45 s per bilde uten skjermkort |
+| Miniatyrby | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `silkeveien-miniatyr` | samme motor som leire, med dobbelt så mange bilder |
+| Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
+| Perlemor i tre | godkjent («skamnice»), men **ikke i bruk** før den er tre ganger så rask | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D. **For treg:** rundt 19 s per bilde hos GitHub |
+| Tresnitt | **aldri** | | | |
+
+**Ikke lag filmer i Blender.** Eieren vurderte det 2026-12-24 som bortkastet når ett bilde tar nesten et minutt. En ny stil skal tegnes i nettleseren og ta under 6 sekunder per bilde i 1080p uten skjermkort.
+
+Filmene er laget før kravene til tempo kom. Lær av tegningene, ikke av klippingen: plakat, trefigurer, broderi og skyggeteater klipper altfor ofte.

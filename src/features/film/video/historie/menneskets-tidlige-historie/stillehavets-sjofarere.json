@@ -1,0 +1,38 @@
+{
+  "film": "stillehavet",
+  "tittel": "Kartet inni hodet",
+  "kilde": "/historie/menneskets-tidlige-historie/stillehavets-sjofarere",
+  "varighet": 264.74,
+  "laget": "2026-12-25",
+  "utgave": "05174ce3",
+  "kapitler": [
+    {
+      "navn": "Avreise om natta",
+      "start": 0
+    },
+    {
+      "navn": "Et enormt hav",
+      "start": 34.1
+    },
+    {
+      "navn": "Stjernene som vei",
+      "start": 75.1
+    },
+    {
+      "navn": "Bølger og fugler",
+      "start": 117.3
+    },
+    {
+      "navn": "Mot vinden",
+      "start": 153.3
+    },
+    {
+      "navn": "Hokulea",
+      "start": 187.1
+    },
+    {
+      "navn": "Kartet inni hodet",
+      "start": 236
+    }
+  ]
+}

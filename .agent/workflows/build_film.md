@@ -2,6 +2,8 @@
 description: Bygg en artikkelfilm - en artikkel fortalt som film med stemme, teksting, 2D- og 3D-grafikk. Titanic er referansen.
 ---
 
+> **Gjelder bare de eldre filmene**, som tegnes i nettleseren. Nye filmer lages etter `storfilm/FILMRUTINE.md`.
+
 # Skill: Bygg artikkelfilm
 
 En artikkelfilm er en artikkel som eleven kan **spille av**. En innspilt fortellerstemme leser et

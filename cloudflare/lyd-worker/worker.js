@@ -1,12 +1,13 @@
 /**
- * Døra inn til filmlyden i R2-bøtta `eiriksbok-lyd`.
+ * Døra inn til filmene i R2: lyden i bøtta `eiriksbok-lyd`, videoene i `eiriksbok-film`.
  *
- * Viser bare det filmspilleren trenger: `/film/...` (mp3 og tidsfiler) og `/filmer.json`.
- * Alt annet i bøtta (f.eks. `kvote.json`) er privat. Støtter Range, så eleven kan spole
+ * Viser bare det filmspilleren trenger: `/film/...` (mp3 og tidsfiler), `/filmer.json` og
+ * `/video/<film>/` (video, teksting og plakat for de ferdigrendrede filmene).
+ * Alt annet i bøttene (f.eks. `kvote.json`) er privat. Støtter Range, så eleven kan spole
  * uten å laste ned hele fila.
  */
 
-const OFFENTLIG = /^\/(film\/[a-z0-9æøå/_-]+\.(mp3|json)|filmer\.json)$/;
+const OFFENTLIG = /^\/(film\/[a-z0-9æøå/_-]+\.(mp3|json)|filmer\.json|video\/[a-z0-9-]+\/(film\.mp4|tekst\.vtt|plakat\.jpg))$/;
 
 const CORS = {
     'Access-Control-Allow-Origin': '*',
@@ -25,7 +26,11 @@ export default {
         const sti = decodeURIComponent(new URL(request.url).pathname);
         if (!OFFENTLIG.test(sti)) return new Response('Finnes ikke', { status: 404, headers: CORS });
 
-        const objekt = await env.LYD.get(sti.slice(1), {
+        const erVideo = sti.startsWith('/video/');
+        const [boette, nokkel] = erVideo
+            ? [env.FILM, sti.slice('/video/'.length)]
+            : [env.LYD, sti.slice(1)];
+        const objekt = await boette.get(nokkel, {
             range: request.headers,
             onlyIf: request.headers,
         });
@@ -38,11 +43,10 @@ export default {
         if (!hoder.has('Content-Type')) {
             hoder.set('Content-Type', sti.endsWith('.mp3') ? 'audio/mpeg' : 'application/json');
         }
-        // Lydfilene har fingeravtrykk i navnet og endres aldri. Tidsfilene kan endres.
-        hoder.set(
-            'Cache-Control',
-            sti.endsWith('.mp3') ? 'public, max-age=31536000, immutable' : 'public, max-age=300'
-        );
+        // Lydfilene har fingeravtrykk i navnet, og videoene i adressen (?u=...), så de endres
+        // aldri. Tidsfilene kan endres.
+        const fast = sti.endsWith('.mp3') || (erVideo && /[?&]u=./.test(request.url));
+        hoder.set('Cache-Control', fast ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
 
         // onlyIf slo til (If-None-Match o.l.): objektet har ingen kropp.
         if (!('body' in objekt)) return new Response(null, { status: 304, headers: hoder });

@@ -1,0 +1,50 @@
+{
+ "lyd": "operasjon-ajax-323c8ba1052ff675.mp3",
+ "slutt": 38.38,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Tenk deg et oljefelt i Iran. Pumpene går og går, i stekende sol.",
+   "start": 2.0,
+   "slutt": 7.26,
+   "fra": 0.0,
+   "til": 5.26
+  },
+  {
+   "nr": 1,
+   "si": "Under bakken ligger enorme mengder olje. Den er verdt en formue.",
+   "start": 8.06,
+   "slutt": 13.587,
+   "fra": 6.06,
+   "til": 11.587
+  },
+  {
+   "nr": 2,
+   "si": "Oljen blir hentet opp av arbeidere fra Iran. Det er de som gjør det harde arbeidet.",
+   "start": 16.787,
+   "slutt": 22.522,
+   "fra": 12.387,
+   "til": 18.122
+  },
+  {
+   "nr": 3,
+   "si": "Men oljen tilhører ikke iranerne som jobber her. Hvem eier den da?",
+   "start": 23.322,
+   "slutt": 27.964,
+   "fra": 18.922,
+   "til": 23.564
+  },
+  {
+   "nr": 4,
+   "si": "Dette er historien om Operasjon Ajax.",
+   "start": 32.564,
+   "slutt": 34.884,
+   "fra": 24.964,
+   "til": 27.284
+  }
+ ],
+ "pust": {
+  "1": 2.4,
+  "3": 3.2
+ }
+}

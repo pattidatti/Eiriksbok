@@ -1,4 +1,4 @@
-# Worker som viser filmlyden fra R2. Publiseres av .github/workflows/film-lyd.yml.
+# Worker som viser lyd og video til filmene fra R2. Publiseres av .github/workflows/lyd-worker.yml.
 name = "eiriksbok-lyd"
 main = "worker.js"
 compatibility_date = "2026-10-01"
@@ -7,3 +7,7 @@ workers_dev = true
 [[r2_buckets]]
 binding = "LYD"
 bucket_name = "eiriksbok-lyd"
+
+[[r2_buckets]]
+binding = "FILM"
+bucket_name = "eiriksbok-film"

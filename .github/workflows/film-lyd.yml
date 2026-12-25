@@ -1,14 +1,10 @@
 name: Filmlyd
 
-# Lager fortellerstemmen til artikkelfilmene og legger den i R2-bøtta `eiriksbok-lyd`
-# (scripts/film-lyd/lag_lyd.py). Workeren i cloudflare/lyd-worker/ viser lyden til
-# filmspilleren. Film-PR-er merges av auto-merge med GITHUB_TOKEN, og slike merger starter
-# ikke `on: push` - derfor starter auto-merge-bot-prs.yml denne workflowen selv etter en
-# film-merge. Timeplanen under er reserve. Uten nye manus tar en kjøring et halvt minutt.
+# Lager fortellerstemmen til de ELDRE artikkelfilmene, de som tegnes i nettleseren, og legger den i
+# R2-bøtta `eiriksbok-lyd` (scripts/film-lyd/lag_lyd.py). Startes bare for hånd: de nye filmene
+# (storfilm/) får stemme av storfilm-stemme.yml og trenger hele døgnkvoten på ti opptak.
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       film:
@@ -18,13 +14,6 @@ on:
         description: 'Lag på nytt selv om lyden er oppdatert'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - 'src/features/film/manus/**'
-      - 'scripts/film-lyd/**'
-      - 'cloudflare/lyd-worker/**'
-      - '.github/workflows/film-lyd.yml'
 
 concurrency:
   group: film-lyd
@@ -55,7 +44,6 @@ jobs:
           sparse-checkout: |
             src/features/film/manus
             scripts/film-lyd
-            cloudflare/lyd-worker
           # Hele historikken: de nyeste manusene får lyd først. Filinnholdet hentes bare for
           # mappene over, så dette koster lite.
           fetch-depth: 0
@@ -64,13 +52,6 @@ jobs:
         if: env.STOPP != '1'
         with:
           node-version: 22
-
-      # Workeren er døra inn til bøtta. Publiseres hver gang; det tar noen sekunder og
-      # holder den lik koden i repoet.
-      - name: Publiser Workeren
-        if: env.STOPP != '1'
-        working-directory: cloudflare/lyd-worker
-        run: npx --yes wrangler@4 deploy
 
       - uses: actions/setup-python@v6
         if: env.STOPP != '1'

@@ -1,0 +1,135 @@
+{
+ "tittel": "Klostrene: bøkene som ble reddet",
+ "kilde": "/historie/middelalderen/klostrene",
+ "scener": [
+  {
+   "id": "natt",
+   "kapittel": "Midnatt i klosteret",
+   "replikker": [
+    {
+     "si": "Klokka er to om natta. Det er mørkt og kaldt i sovesalen, og ingen lamper brenner."
+    },
+    {
+     "si": "Så ringer bjella."
+    },
+    {
+     "si": "Tjue menn står opp fra halmmadrassene sine. De går ned en steintrapp uten å si et ord."
+    },
+    {
+     "si": "I kirken begynner de å synge. Om noen timer skal de opp igjen."
+    },
+    {
+     "si": "Slik er det hver eneste natt i et kloster i middelalderen. Og uten slike munker ville mange gamle bøker vært borte for alltid."
+    }
+   ]
+  },
+  {
+   "id": "regelen",
+   "kapittel": "Livet etter regelen",
+   "replikker": [
+    {
+     "si": "Munkene var menn. Nonnene var kvinner, og de hadde sine egne klostre."
+    },
+    {
+     "si": "Alle lovte tre ting: å eie lite, å ikke gifte seg og å adlyde lederen sin."
+    },
+    {
+     "si": "Rundt år 525 skrev italieneren Benedikt en regel for livet i kloster. Den styrte hele døgnet."
+    },
+    {
+     "si": "Åtte ganger skulle de samles til bønn. Resten av dagen gikk til arbeid og lesing."
+    }
+   ]
+  },
+  {
+   "id": "skriverommet",
+   "kapittel": "Skriverommet",
+   "replikker": [
+    {
+     "si": "I skriveverkstedet sitter en munk med en gammel bok fra Roma. Han skriver den av for hånd, én bokstav om gangen."
+    },
+    {
+     "si": "Rommet er kaldt, for her er det ingen peis. Ild er for farlig blant alle bøkene."
+    },
+    {
+     "si": "Så ringer bjella igjen. Da må pennen ned med én gang, kanskje midt i en setning."
+    },
+    {
+     "si": "Én bok kunne ta et helt år."
+    },
+    {
+     "si": "Når den var ferdig, begynte noen på en ny. Slik gikk det, århundre etter århundre."
+    },
+    {
+     "si": "Derfor kan vi fortsatt lese mange tekster fra det gamle Hellas og Roma."
+    }
+   ]
+  },
+  {
+   "id": "storgarden",
+   "kapittel": "Hagen og gården",
+   "replikker": [
+    {
+     "si": "Utenfor lå urtehagen, med planter til medisin. Folk fra bygdene kom hit når de ble syke."
+    },
+    {
+     "si": "Munkene bakte brød, brygget øl og prøvde nye måter å dyrke jorda på."
+    },
+    {
+     "si": "Klosteret var bibliotek, sykestue, skole og storgård på én gang."
+    },
+    {
+     "si": "Norge fikk 32 klostre. Fem av dem var for kvinner."
+    },
+    {
+     "si": "En munk i Bergen hørte til samme fellesskap som en munk i Frankrike. Bøker og ideer reiste mellom dem."
+    }
+   ]
+  },
+  {
+   "id": "jorda",
+   "kapittel": "Gaver til kirken",
+   "replikker": [
+    {
+     "si": "Mange bønder ga bort jord til kirken. Til gjengjeld skulle munkene be for dem etter at de var døde."
+    },
+    {
+     "si": "Gave etter gave hopet seg opp. Rundt 1350 eide kirken omtrent 40 prosent av all jord i Norge."
+    },
+    {
+     "si": "Husker du løftet om å eie lite? Nå var klostrene rike. Og det som er rikt, er verdt å ta."
+    }
+   ]
+  },
+  {
+   "id": "kongen",
+   "kapittel": "Kongen tar alt",
+   "replikker": [
+    {
+     "si": "I 1536 bryter Norge med den katolske kirken. Alle klostrene blir stengt, og kongen tar jorda."
+    },
+    {
+     "si": "Bøkene blir spredt, solgt eller ødelagt. Mange av dem er borte for alltid."
+    },
+    {
+     "si": "Murene blir revet, og steinene havner i andre hus."
+    }
+   ]
+  },
+  {
+   "id": "i dag",
+   "kapittel": "Ruinene i dag",
+   "replikker": [
+    {
+     "si": "I dag er flere av klostrene ruiner."
+    },
+    {
+     "si": "Men når vi leser en bok fra det gamle Roma, står det en rekke munker bak den. De satt i kaldt dagslys og skrev, én linje om gangen."
+    },
+    {
+     "si": "Når én la ned pennen, tok en annen over. Hvem passer på det vi skriver i dag?"
+    }
+   ]
+  }
+ ]
+}

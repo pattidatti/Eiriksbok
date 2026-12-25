@@ -1,0 +1,42 @@
+{
+ "lyd": "handel-og-silkeveien-ce77d1b25d985964.mp3",
+ "slutt": 34.28,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Tenk deg at du står på en kai ved Middelhavet, i Romerrikets tid. Et stort seilskip glir inn mot land.",
+   "start": 2.0,
+   "slutt": 9.409,
+   "fra": 0.0,
+   "til": 7.409
+  },
+  {
+   "nr": 1,
+   "si": "Dekket er fullt av store krukker. Inni er det korn og olje, mat til en hel by.",
+   "start": 10.209,
+   "slutt": 16.42,
+   "fra": 8.209,
+   "til": 14.42
+  },
+  {
+   "nr": 4,
+   "si": "På ett og samme torg kunne du kjøpe varer fra tre kontinenter.",
+   "start": 20.62,
+   "slutt": 24.271,
+   "fra": 29.736,
+   "til": 33.387
+  },
+  {
+   "nr": 5,
+   "si": "En rik romer kunne gå kledd i silke fra Kina og krydre maten med pepper fra India.",
+   "start": 25.871,
+   "slutt": 30.775,
+   "fra": 34.187,
+   "til": 39.091
+  }
+ ],
+ "pust": {
+  "1": 2.8,
+  "4": 0.8
+ }
+}

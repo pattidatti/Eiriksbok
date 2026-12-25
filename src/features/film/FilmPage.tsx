@@ -1,6 +1,5 @@
 import {
     Suspense,
-    createContext,
     createElement,
     useCallback,
     useContext,
@@ -28,7 +27,10 @@ import {
 import type { FilmManus } from './types';
 import { useFilmNarrator, type FlatReplikk } from './useFilmNarrator';
 import { hentVisual } from './visuals';
-import { hentManus, merkSomSett } from './filmIndex';
+import { hentManus, hentVideo, merkSomSett } from './filmIndex';
+import { VideoSpiller } from './VideoSpiller';
+import { LysbildeNav, useFraSti } from './lysbildeNav';
+import type { Filmvideo } from './filmvideo';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { FilmSlutt } from './FilmSlutt';
 import { sporFilm } from '../../lib/analytics';
@@ -44,47 +46,85 @@ function lesAmbiensValg() {
     }
 }
 
+type Film = { video: Filmvideo } | { manus: FilmManus } | 'mangler';
+
 /**
- * Artikkelfilm: spiller av en artikkel som fortalt film med animasjoner, 2D/3D-
- * grafikk, teksting og nettleserens innebygde stemme.
+ * Finner filmen til en artikkel: videoen hvis den finnes, ellers den gamle filmen som tegnes i
+ * nettleseren. Kan videoen ikke lastes, brukes den gamle filmen som reserve.
+ */
+function useFilm(sti: string) {
+    const [funnet, setFunnet] = useState<{ sti: string; film: Film } | null>(null);
+    const [videofeil, setVideofeil] = useState<string | null>(null);
+    useEffect(() => {
+        let aktiv = true;
+        const finn = async (): Promise<Film> => {
+            const video = videofeil === sti ? null : await hentVideo(sti);
+            if (video) return { video };
+            const manus = await hentManus(sti);
+            return manus ? { manus } : 'mangler';
+        };
+        finn()
+            .catch((): Film => 'mangler')
+            .then((film) => aktiv && setFunnet({ sti, film }));
+        return () => {
+            aktiv = false;
+        };
+    }, [sti, videofeil]);
+    return {
+        film: funnet?.sti === sti ? funnet.film : null,
+        videofeil: videofeil === sti,
+        onVideofeil: () => setVideofeil(sti),
+    };
+}
+
+/**
+ * Artikkelfilm. Nye filmer er ferdigrendret video (VideoSpiller). De eldre er manus som
+ * tegnes i nettleseren med animasjoner, 2D/3D-grafikk, teksting og stemme (FilmSpiller).
  * Rute: /film/:subjectId/:topicId/:lessonId (og /film/:subjectId/:topicId/:subTopicId/:lessonId)
  */
 export function FilmPage() {
     const { subjectId, topicId, subTopicId, lessonId } = useParams();
     const sti = '/' + [subjectId, topicId, subTopicId, lessonId].filter(Boolean).join('/');
-    const [manus, setManus] = useState<FilmManus | null>(null);
-    const [feil, setFeil] = useState(false);
+    return <FilmVisning sti={sti} />;
+}
 
-    useEffect(() => {
-        let aktiv = true;
-        hentManus(sti)
-            .then((d) => {
-                if (!aktiv) return;
-                if (d) setManus(d);
-                else setFeil(true);
-            })
-            .catch(() => aktiv && setFeil(true));
-        return () => {
-            aktiv = false;
-        };
-    }, [sti]);
+function FilmVisning({ sti }: { sti: string }) {
+    const { film, videofeil, onVideofeil } = useFilm(sti);
+    const lysbilde = useContext(LysbildeNav);
 
-    if (feil) {
+    if (film === 'mangler') {
         return (
-            <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-slate-50 text-slate-700">
-                <p className="text-xl font-semibold">Denne artikkelen har ingen film ennå.</p>
-                <Link to={sti} className="text-indigo-600 font-bold underline">
-                    Til artikkelen
-                </Link>
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center text-slate-700">
+                <p className="text-xl font-semibold">
+                    {videofeil
+                        ? 'Filmen lot seg ikke laste. Sjekk nettet og prøv igjen.'
+                        : 'Denne artikkelen har ingen film ennå.'}
+                </p>
+                {videofeil && (
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="rounded-2xl bg-indigo-600 px-5 py-2.5 font-bold text-white hover:bg-indigo-700"
+                    >
+                        Prøv igjen
+                    </button>
+                )}
+                {lysbilde ? (
+                    <button onClick={lysbilde.neste} className="text-indigo-600 font-bold underline">
+                        Neste lysbilde
+                    </button>
+                ) : (
+                    <Link to={sti} className="text-indigo-600 font-bold underline">
+                        Til artikkelen
+                    </Link>
+                )}
             </div>
         );
     }
-    if (!manus) return <div className="fixed inset-0 bg-slate-100" />;
-    return <FilmSpiller manus={manus} />;
+    if (!film) return <div className="fixed inset-0 z-50 bg-slate-100" />;
+    if ('video' in film)
+        return <VideoSpiller key={sti} video={film.video} onFeil={onVideofeil} />;
+    return <FilmSpiller manus={film.manus} />;
 }
-
-/** Satt når filmen går som et lysbilde på projektoren: da navigerer knappene mellom lysbildene. */
-const LysbildeNav = createContext<{ forrige: () => void; neste: () => void } | null>(null);
 
 /** Filmen som et lysbilde i presentasjonsmodus (ProjectorView). */
 export function FilmLysbilde({
@@ -96,27 +136,11 @@ export function FilmLysbilde({
     forrige: () => void;
     neste: () => void;
 }) {
-    const [manus, setManus] = useState<FilmManus | null>(null);
-    useEffect(() => {
-        let aktiv = true;
-        hentManus(sti).then((d) => aktiv && setManus(d));
-        return () => {
-            aktiv = false;
-        };
-    }, [sti]);
-    if (!manus) return <div className="fixed inset-0 z-50 bg-slate-100" />;
     return (
         <LysbildeNav.Provider value={{ forrige, neste }}>
-            <FilmSpiller manus={manus} />
+            <FilmVisning sti={sti} />
         </LysbildeNav.Provider>
     );
-}
-
-/** Stien eleven kom fra (?fra=/fag/emne/sti), eller null. Bare interne stier godtas. */
-function useFraSti() {
-    const [sok] = useSearchParams();
-    const fra = sok.get('fra');
-    return fra && fra.startsWith('/') && !fra.startsWith('//') ? fra : null;
 }
 
 function FilmSpiller({ manus }: { manus: FilmManus }) {
@@ -331,7 +355,11 @@ function FilmSpiller({ manus }: { manus: FilmManus }) {
                             {!laast && f.status === 'klar' && <Startskjerm manus={manus} f={f} />}
                             {f.status === 'ferdig' && (
                                 <FilmSlutt
-                                    manus={manus}
+                                    kilde={manus.kilde}
+                                    tittel={manus.tittel}
+                                    tekst={manus.scener
+                                        .flatMap((s) => s.replikker.map((r) => r.si))
+                                        .join(' ')}
                                     fraSti={fraSti}
                                     lysbilde={lysbilde}
                                     omigjen={() => {

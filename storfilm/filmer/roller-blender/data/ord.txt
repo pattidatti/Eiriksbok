@@ -1,0 +1,72 @@
+0 2.0 2.0:Klokka 2.4:er 2.5:7 2.7:om 2.9:kvelden. 3.8:Bestemor 4.2:ringer 4.5:for 4.7:å 4.8:høre 5.0:hvordan 5.3:det 5.4:gikk 5.6:på 5.8:prøven.
+1 6.856 7.0:Du 7.1:svarer 7.7:i 7.9:hele 8.2:setninger. 9.9:Du 10.1:sier 10.2:takk, 11.0:og 11.2:du 11.4:spør 11.6:hvordan 12.0:hun 12.1:har 12.3:det.
+2 13.235 13.4:10 13.6:minutter 14.0:senere 14.4:skriver 14.8:du 14.9:i 15.0:gruppesjetten, 15.9:prøven 16.3:gikk 16.6:greit, 17.3:lol.
+3 18.317 18.5:To 18.7:timer 18.9:etter 19.2:det 19.3:står 19.5:du 19.6:på 19.7:fotballtrening. 21.6:Der 21.8:oper 22.0:du 22.2:her, 22.6:og 22.7:skjøt. 23.7:Så 23.9:høyt 24.1:du 24.2:kan.
+4 25.248 25.4:Hvis 25.6:Bestemor 26.1:hadde 26.4:lest 26.7:chatten 27.2:din, 27.9:ville 28.0:hun 28.1:kanskje 28.5:tenkt 28.8:at 28.9:du 29.1:var 29.3:en 29.5:helt 29.8:annen 30.1:person.
+5 31.924 31.9:Denne 32.4:filmen 32.8:handler 33.1:om 33.3:noe 33.6:du 33.8:gjør 34.1:hver 34.4:dag.
+6 35.561 35.7:Er 35.8:du 36.0:falsk 36.4:når 36.6:du 36.7:snakker 37.0:så 37.2:ulikt? 38.3:Eller 38.6:er 38.9:det 38.9:noe 39.1:annet 39.3:som 39.4:skjer?
+7 40.527 41.0:Sosialoger, 41.6:de 41.8:som 42.0:forsker 42.4:på 42.5:hvordan 42.8:mennesker 43.3:lever 43.6:sammen, 44.6:sier 44.8:at 44.9:du 45.1:spiller 45.4:ulike 46.0:roller.
+8 47.791 48.0:I 48.5:sosialogien 49.0:er 49.4:en 49.6:rolle 49.8:alle 50.2:normene 50.7:og 50.8:forventningene 51.6:som 51.7:hører 52.0:til 52.2:en 52.4:oppgave, 53.3:en 53.6:plass 53.8:i 54.0:en 54.2:gruppe 54.9:eller 55.2:et 55.3:forhold 55.7:til 55.9:andre.
+9 57.032 57.2:En 57.4:norm 57.6:er 57.9:en 58.1:regel 58.3:for 58.5:hvordan 58.8:vi 58.9:skal 59.1:oppføre 59.5:oss. 60.6:Ofte 61.1:står 61.3:den 61.5:ikke 61.9:skrevet 62.3:noe 62.6:sted.
+10 63.689 63.9:En 64.0:forventning 64.6:er 64.7:det 64.8:andre 65.2:tror 65.4:og 65.6:håper 65.9:at 66.0:du 66.1:skal 66.3:gjøre.
+11 67.396 67.6:Av 67.8:en 67.9:lærer 68.3:venter 68.8:vi 68.9:at 69.0:henne 69.2:forklarer, 70.1:rettere 70.4:prøver 70.9:og 71.0:behandler 71.6:elevene 72.1:likt.
+12 74.674 74.5:Av 75.0:en 75.2:elev 75.5:venter 76.1:vi 76.2:at 76.3:henne 76.5:møter 76.8:opp, 77.5:hører 77.7:rettere 78.2:og 78.3:gjør 78.5:leksene.
+13 79.818 80.0:Ingen 80.2:har 80.4:gitt 80.6:deg 80.8:en 81.0:manual 81.4:for 81.6:å 81.7:være 81.9:elev. 83.3:Du 83.4:har 83.6:lært 83.8:rollene 84.2:gjennom 84.6:sosialisering 85.5:ved 85.9:å 86.1:vokse 86.3:opp 86.6:sammen 86.9:med 87.0:andre.
+14 88.78 89.0:har 89.2:ikke 89.5:bare 89.7:én 90.1:rolle. 91.8:Du 91.8:har 92.1:mange 92.5:og 92.8:du 92.9:bytter 93.4:mellom 93.7:dem 94.0:flere 94.4:ganger 94.7:hver 94.9:dag.
+15 96.018 96.2:Om 96.3:morgenen 96.8:hjemme 97.0:er 97.1:du 97.2:sønn 97.6:eller 97.9:datter.
+16 99.034 99.1:På 99.3:skolen 99.6:er 99.8:du 99.9:elev 100.3:og 100.4:klassekammerat.
+17 102.05 102.1:På 102.3:trening 102.8:er 102.9:du 103.1:spiller.
+18 104.257 104.3:I 104.5:butikken 105.1:er 105.3:du 105.4:kunde. 107.0:Og 107.2:hos 107.4:besteforelderne 108.2:dine 108.5:er 108.7:du 108.8:barnebarn.
+19 110.612 110.8:Hver 111.1:rolle 111.5:har 111.6:sine 111.9:egne 112.3:forventninger. 113.7:Som 114.3:elev 114.7:venter 115.1:læraren 115.5:at 115.6:du 115.7:rekker 116.0:opp 116.2:hånda 116.7:og 116.9:gjør 117.2:oppgavene.
+20 118.602 118.8:Som 119.0:venn 119.6:venter 120.0:vennene 120.5:at 120.6:du 120.7:svarer 121.2:i 121.3:chatten 121.7:og 121.8:holder 122.0:på 122.2:det 122.3:de 122.5:forteller 122.9:deg.
+21 123.884 124.0:Som 124.2:spiller 124.6:venter 125.1:treneren 125.6:at 125.7:du 125.9:møter 126.2:presis 126.7:og 126.9:gir 127.0:alt 127.4:for 127.5:lage.
+22 128.611 128.8:Som 129.0:barnebarn 129.5:venter 130.0:bestemor 130.4:at 130.6:du 130.8:er 130.9:høflig 131.4:og 131.5:forteller 132.0:hvordan 132.3:du 132.5:har 132.6:det.
+23 133.571 133.7:Og 133.8:som 134.0:kunde 134.3:venter 134.8:butikken 135.3:at 135.4:du 135.6:betaler 136.0:før 136.2:du 136.3:går 136.4:ut 136.7:døra.
+24 138.327 138.5:du 138.7:bytter 139.0:rolle 139.4:bytter 139.8:du 139.9:også 140.2:måten 140.7:du 140.9:snakker, 141.8:klir 142.0:deg 142.3:og 142.5:oppfører 142.9:deg 143.0:på.
+25 143.997 144.2:En 144.3:lærebok 144.7:i 144.8:sosologi 145.5:sier 145.7:at 145.9:vi 146.1:oppfører 146.5:oss 146.8:anledes 147.3:med 147.4:kolleger, 148.2:med 148.3:besteforelder, 149.3:og 149.5:på 149.7:en 149.8:første 150.2:dat.
+26 151.264 151.4:Boket 151.9:skiller 152.3:også 152.8:mellom 153.1:selve 153.6:rollen 154.0:og 154.2:hvordan 154.5:du 154.7:spiller 154.9:den.
+27 155.988 156.1:To 156.3:elever 156.8:har 157.1:samme 157.5:rolle. 158.5:Den 158.8:ene 159.0:er 159.2:stille 159.7:og 159.9:flittig. 161.4:Den 161.6:andre 161.9:er 162.2:pratsom 162.6:og 162.8:morsom.
+28 163.908 164.0:Rollen 164.5:gir 164.8:rammene, 165.6:du 165.8:fyller 166.1:dem 166.3:med 166.5:din 166.6:egen 167.0:personlighet.
+29 169.168 169.4:Noen 169.6:ganger 169.8:krever 170.2:to 170.5:roller 170.8:forskjellig 171.3:ting 171.5:av 171.6:deg 171.8:samtidig. 172.8:Det 173.1:kaller 173.4:sosiologer 174.3:rollekonflikt.
+30 175.864 176.3:Store 176.5:norske 176.9:leksikon 177.6:bruker 178.1:en 178.3:sjef 178.6:i 178.8:midten 179.0:som 179.2:eksempel. 181.0:Lederen 181.4:over 181.7:vil 181.9:ha 182.2:en 182.4:ting, 183.1:mens 183.2:de 183.3:ansatte 183.8:under 184.1:vil 184.3:ha 184.5:noe 184.8:helt 185.1:annet.
+31 186.226 186.3:En 186.5:lærebok 187.1:i 187.2:sosologi 187.8:gir 188.0:et 188.2:annet 188.4:eksempel. 189.6:En 189.8:mor 190.1:eller 190.4:far 190.8:med 191.1:en 191.2:viktig 191.6:frist 191.8:på 192.0:jobben.
+32 193.14 193.4:Samtidig 194.0:ringer 194.4:skolen. 195.4:Barna 195.7:er 196.0:sykt 196.4:og 196.5:må 196.7:hentes.
+33 198.017 198.3:Rollen 198.8:som 199.0:arbeidstaker 199.9:og 200.1:rollen 200.6:som 200.8:forelder 201.5:drar 201.9:i 202.2:hver 202.4:sin 202.6:retning.
+34 204.493 204.7:Du 204.9:kjenner 205.3:sikkert 205.6:igjen 205.9:dette 206.2:selv. 207.8:Bestevenn 208.4:din 208.5:har 209.0:bursdag 209.4:på 209.6:lørdag,
+35 210.719 210.9:men 211.3:lage 211.6:ditt 211.8:spiller 212.1:en 212.4:viktig 212.7:kamp 212.9:samme 213.3:dag.
+36 214.388 214.6:Som 214.8:ven 215.0:er 215.2:det 215.4:ventet 215.8:at 215.9:du 216.0:kommer 216.2:i 216.4:bursdagen.
+37 217.757 217.9:Som 218.2:spiller 218.6:er 218.8:det 219.0:ventet 219.3:at 219.4:du 219.6:stiller 219.9:opp 220.0:for 220.2:lage.
+38 221.35 221.4:Uansett 222.0:hva 222.1:du 222.3:velger, 222.9:skuffer 223.2:du 223.4:noen. 224.5:Det 224.6:vanskelig 225.1:er 225.3:at 225.5:begge 225.9:forventningene 226.6:er 227.0:rimelige.
+39 228.923 229.1:I 229.2:små 229.5:samfunn 230.0:kan 230.2:rollene 230.6:flåke 231.0:seg 231.2:ekstra 231.6:mye 231.9:inn 232.2:i 232.3:hverandre.
+40 233.464 233.9:Store 234.1:norske 234.5:leksikon 235.1:nevner 235.4:en 235.6:lærer 236.1:som 236.3:også 236.6:er 236.8:naboen 237.3:til 237.5:eleven, 238.0:og 238.2:i 238.4:tillegg 238.7:fotballtreneren 239.5:til 239.7:eleven.
+41 240.917 241.0:Når 241.2:dere 241.5:møtes 241.8:i 242.0:butikken, 242.8:hvilken 243.1:rolle 243.4:gjelder?
+42 244.613 244.7:Ifølge 245.3:leksikonet 245.9:er 246.2:slike 246.6:flåker 247.1:vanligere 247.6:i 247.8:små 248.0:bygder 248.4:enn 248.6:i 248.9:store 249.0:byer. 250.3:I 250.5:byen 250.8:kjenner 251.2:folk 251.4:ofte 251.7:hverandre 252.2:fra 252.4:bare 252.7:en 253.0:sammenheng.
+43 254.93 255.1:En 255.2:av 255.4:dem 255.6:som 255.7:tenkte 256.1:mest 256.4:på 256.7:roller 256.9:var 257.2:den 257.4:kanadiske 258.0:sosiologen 258.7:Erving 259.0:Goffman.
+44 260.276 260.5:Han 260.6:levde 261.0:fra 261.2:1922 262.2:til 262.6:1982.
+45 264.395 264.6:I 264.8:1959 265.6:kom 265.8:boka 266.1:han 266.4:som 266.6:hvordan 266.9:vi 267.0:viser 267.4:oss 267.6:fram 267.8:for 268.0:hverandre 268.4:i 268.6:hverdagen.
+46 269.84 269.9:På 270.1:norsk 270.4:kom 270.6:den 270.7:i 270.9:1974 271.7:med 272.1:titlen 272.5:Vårt 272.8:rollespill 273.3:til 273.5:daglig.
+47 275.252 275.4:Goffmans 276.0:sammenlignet 276.6:livet 277.0:med 277.2:en 277.5:teaterskjene. 278.8:Når 279.4:vi 279.5:er 279.7:sammen 280.0:med 280.2:andre 280.6:optrer 281.0:vi 281.2:for 281.4:et 281.6:publikum.
+48 282.798 283.0:Han 283.1:brukte 283.5:to 283.6:ord 283.9:fra 284.1:teatret. 286.0:Frontstage 286.5:betyr 286.9:foran 287.3:scenen, 288.0:der 288.3:publikum 288.8:ser 289.0:deg.
+49 290.035 290.3:Backstage 290.7:betyr 291.2:bak 291.5:scenen, 293.0:der 293.2:kan 293.4:du 293.5:slappe 293.8:av 294.1:og 294.2:være 294.4:uten 294.8:publikum.
+50 296.667 296.9:Goffman 297.2:ga 297.5:et 297.8:eksempel 298.2:fra 298.4:en 298.6:restaurant.
+51 299.805 300.0:Overfor 300.5:gjestene 301.0:spiller 301.3:servitøren 301.9:en 302.2:rolle. 303.7:Der 303.8:er 304.0:henne 304.2:smilende 304.7:og 304.8:høflig.
+52 305.963 306.6:på 306.8:kjøkkene, 307.9:sammen 308.2:med 308.3:kokkene, 309.2:spiller 309.4:den 309.7:samme 310.0:servitøren 310.6:en 310.8:helt 311.1:annen 311.4:rolle.
+53 312.417 312.6:Der 312.8:kan 313.0:henne 313.3:klage 313.6:over 313.9:en 314.0:vanskelig 314.5:gjest 315.0:eller 315.4:tulle 315.7:med 315.9:kollegene.
+54 317.77 317.9:Goffman 318.3:mente 318.7:at 319.0:vi 319.2:hele 319.5:tiden 319.9:prøver 320.3:å 320.5:styre 320.9:inntrykket 321.5:andre 321.9:for 322.1:av 322.3:oss. 323.5:Vi 323.7:velger 324.1:klær, 325.1:ord 325.3:og 325.4:kroppsspråk 326.1:etter 326.5:hvem 326.7:som 326.9:ser 327.2:på.
+55 328.16 328.7:Klasserommet, 329.3:når 329.6:læreren 329.9:ser 330.2:på, 330.7:er 330.8:frontstage. 332.0:Garderoben 332.6:etter 332.9:gymmen 333.5:er 333.6:mer 333.9:backstage.
+56 335.254 335.7:Alle 335.9:medier 336.4:har 336.5:gjort 336.7:dette 336.9:mer 337.1:innviklet. 339.0:Et 339.1:bilde 339.4:du 339.5:legger 339.8:ut 340.1:er 340.4:frontstage. 342.0:Det 342.1:er 342.3:nøye 342.6:valgt 342.8:for 343.0:publikum.
+57 344.235 344.4:Gruppeskjetten 344.9:med 345.1:bestevennene 345.8:kan 346.1:føles 346.3:som 346.5:backstage.
+58 347.87 348.1:Helt 348.3:til 348.5:noen 348.7:tar 348.9:en 349.0:skjermdump 349.7:og 350.0:deler 350.3:den 350.5:videre.
+59 352.22 352.4:Mange 352.7:roller 353.0:er 353.3:ganske 353.7:stabile 354.2:over 354.4:lang 354.6:tid, 355.9:men 356.3:de 356.5:kan 356.8:endre 357.2:seg 357.4:sakte.
+60 358.48 358.8:Store 359.0:norske 359.4:leksikon 359.9:bruker 360.3:farsrollen 360.9:som 361.1:eksempel. 362.4:Den 362.6:har 362.8:endret 363.1:seg 363.2:mye 363.4:de 363.6:siste 363.9:50 364.2:årene.
+61 365.332 365.7:Hva 365.8:med 366.0:gjelder 366.4:kjønnsroller? 368.5:Det 368.7:er 369.2:normene 369.8:og 369.9:forventningene 370.7:som 370.9:hører 371.2:til 371.5:det 371.8:å 371.8:være 372.1:gutt 372.5:eller 372.7:jente, 373.3:mann 373.6:eller 373.8:kvinne.
+62 374.882 375.0:I 375.2:en 375.2:norsk 375.6:ABC 376.0:-bok 376.4:fra 376.6:1951 377.5:syr 377.8:mor, 378.3:far 378.6:leser 379.2:avisa 379.7:og 379.9:dattern 380.3:leker 380.6:med 380.8:duken.
+63 381.918 382.1:Siden 382.4:den 382.6:gang 382.9:har 383.5:kjønnsrollene 384.2:i 384.3:Norge 384.6:endret 385.0:seg 385.2:mye. 386.2:Den 386.4:største 386.8:endringen 387.3:er 387.4:at 387.6:federe 388.0:bruker 388.4:mye 388.7:mer 388.9:tid 389.1:med 389.3:barna 389.7:sine 389.9:enn 390.2:før.
+64 391.251 391.4:Roller 391.8:er 391.9:altså 392.3:ikke 392.5:lover 392.9:som 393.1:står 393.3:fast 393.7:for 393.9:alltid. 395.1:Folk 395.6:endrer 396.0:dem 396.2:ved 396.4:å 396.5:gjøre 396.8:ting 397.1:på 397.3:en 397.4:ny 397.6:måte, 398.7:helt 398.8:til 399.0:det 399.2:nye 399.4:blir 399.6:vanlig.
+65 401.473 401.6:Tilbake 402.1:til 402.3:spørsmålet 402.9:fra 403.2:starten. 404.8:Er 404.8:du 405.0:falsk 405.5:når 405.5:du 405.7:snakker 406.1:på 406.3:en 406.5:måte 406.8:til 407.0:bestemor 407.5:og 407.7:på 407.9:en 407.9:helt 408.2:annen 408.4:måte 408.6:i 408.8:chatten?
+66 409.924 410.6:Nei! 411.7:Du 411.9:gjør 412.3:det 412.4:alle 412.7:mennesker 413.2:gjør. 414.5:Du 414.6:tilpasser 415.2:deg 415.4:forventningen 416.0:i 416.2:hver 416.4:situasjon, 417.4:så 417.6:samarbeidet 418.3:med 418.4:andre 418.7:går 419.0:greit.
+67 420.183 420.4:Rollene 420.7:gjør 420.9:hverdagen 421.3:enklere. 422.6:Når 423.1:alle 423.4:vet 423.7:hva 423.9:som 424.0:er 424.2:ventet, 425.2:slipper 425.4:vi 425.5:å 425.6:finne 425.7:opp 425.9:reglene 426.3:på 426.5:nytt 426.7:hver 426.9:gang.
+68 427.934 428.2:Samtidig 428.6:er 428.8:det 428.8:du 429.0:som 429.2:bestemmer 429.7:hvordan 429.9:du 430.2:spiller 430.4:hver 430.6:rolle. 432.2:Du 432.3:kan 432.5:være 432.6:en 432.8:elev 433.1:som 433.4:tør 433.6:å 433.7:si 433.9:imot, 434.8:eller 435.0:en 435.3:spiller 435.5:som 435.7:heier 436.1:på 436.3:de 436.4:nye 436.6:på 436.8:lage.
+69 438.533 438.6:Alle 439.0:spiller 439.5:roller. 441.2:Det 441.4:er 441.5:slik 441.8:samfunnet 442.4:fungerer.
+70 443.758 443.8:Det 444.0:viktige 444.5:er 444.6:ikke 444.8:å 444.9:slutte 445.2:å 445.3:spille 445.5:roller, 446.9:men 447.0:å 447.2:kjenne 447.5:igjen 448.2:når 448.5:de 448.7:krever 449.1:forskjellige 449.6:ting 449.8:av 449.9:deg.
+71 450.913 451.4:ta 451.5:et 451.8:bevisst 452.2:valg.

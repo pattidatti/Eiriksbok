@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookMarked, BookOpen, Check, RotateCcw, X } from 'lucide-react';
-import type { FilmManus } from './types';
 import { renderInlineMarkdown } from '../../components/markdownUtils';
 import { sporFilm } from '../../lib/analytics';
+import { getQuizCorrectAnswer } from '../../utils/quizUtils';
+import type { QuizQuestion } from '../../types';
 
 /**
  * Sluttskjermen: tre spørsmål om det eleven nettopp så, hvilken artikkel filmen bygger
@@ -16,6 +17,7 @@ import { sporFilm } from '../../lib/analytics';
 interface QuizSporsmal {
     question: string;
     options: string[];
+    /** Plassen til det riktige svaret i options. */
     answer: number;
     explanation?: string;
 }
@@ -42,14 +44,15 @@ function lesArtikkel(data: unknown): Artikkelgrunnlag {
     return {
         tittel: a.title ?? '',
         sporsmal: Array.isArray(quiz)
-            ? (quiz as QuizSporsmal[]).filter(
-                  (q) =>
-                      typeof q?.question === 'string' &&
-                      Array.isArray(q.options) &&
-                      typeof q.answer === 'number' &&
-                      q.answer >= 0 &&
-                      q.answer < q.options.length
-              )
+            ? (quiz as QuizQuestion[])
+                  .filter((q) => typeof q?.question === 'string' && Array.isArray(q.options))
+                  .map((q) => ({
+                      question: q.question,
+                      options: q.options,
+                      explanation: q.explanation,
+                      answer: q.options.indexOf(getQuizCorrectAnswer(q)),
+                  }))
+                  .filter((q) => q.answer >= 0)
             : [],
         kilder: Array.isArray(kilder) ? (kilder as string[]).filter((k) => typeof k === 'string') : [],
     };
@@ -57,13 +60,10 @@ function lesArtikkel(data: unknown): Artikkelgrunnlag {
 
 /**
  * Velger spørsmålene filmen faktisk dekker: de der flest ord i det riktige svaret og
- * spørsmålet står i manuset. Rekkefølgen fra artikkelen beholdes.
+ * spørsmålet blir sagt i filmen. Rekkefølgen fra artikkelen beholdes.
  */
-function velgSporsmal(alle: QuizSporsmal[], manus: FilmManus, antall = ANTALL_SPORSMAL) {
-    const tekst = manus.scener
-        .flatMap((s) => s.replikker.map((r) => r.si))
-        .join(' ')
-        .toLowerCase();
+function velgSporsmal(alle: QuizSporsmal[], filmtekst: string, antall = ANTALL_SPORSMAL) {
+    const tekst = filmtekst.toLowerCase();
     const ord = (s: string) => s.toLowerCase().match(/[a-zæøå0-9]{5,}/g) ?? [];
     const poeng = alle.map((q, i) => {
         const kandidater = [...ord(q.options[q.answer]), ...ord(q.question)];
@@ -93,20 +93,26 @@ function useArtikkelgrunnlag(sti: string) {
 }
 
 export function FilmSlutt({
-    manus,
+    kilde,
+    tittel,
+    tekst,
     fraSti,
     lysbilde,
     omigjen,
 }: {
-    manus: FilmManus;
+    /** Artikkelen filmen bygger på. */
+    kilde: string;
+    tittel: string;
+    /** Alt som blir sagt i filmen. */
+    tekst: string;
     fraSti: string | null;
     lysbilde: { neste: () => void } | null;
     omigjen: () => void;
 }) {
-    const grunnlag = useArtikkelgrunnlag(manus.kilde);
+    const grunnlag = useArtikkelgrunnlag(kilde);
     const sporsmal = useMemo(
-        () => (grunnlag ? velgSporsmal(grunnlag.sporsmal, manus) : []),
-        [grunnlag, manus]
+        () => (grunnlag ? velgSporsmal(grunnlag.sporsmal, tekst) : []),
+        [grunnlag, tekst]
     );
     const [visKilder, setVisKilder] = useState(false);
 
@@ -124,7 +130,7 @@ export function FilmSlutt({
                         aria-expanded={visKilder}
                     >
                         <BookMarked className="w-4 h-4" />
-                        Bygget på artikkelen «{grunnlag.tittel || manus.tittel}»
+                        Bygget på artikkelen «{grunnlag.tittel || tittel}»
                         {grunnlag.kilder.length > 0 && ` · Kilder (${grunnlag.kilder.length})`}
                     </button>
                 )}
@@ -150,7 +156,7 @@ export function FilmSlutt({
                         )}
                     </div>
                 ) : sporsmal.length > 0 ? (
-                    <Minitest sporsmal={sporsmal} sti={manus.kilde} />
+                    <Minitest sporsmal={sporsmal} sti={kilde} />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-slate-500">
                         {grunnlag ? 'Les artikkelen for å lære mer.' : ''}
@@ -177,7 +183,7 @@ export function FilmSlutt({
                 )}
                 {!lysbilde && (
                     <Link
-                        to={manus.kilde}
+                        to={kilde}
                         className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-base font-bold shadow-lg hover:bg-indigo-700"
                     >
                         <BookOpen className="w-5 h-5" /> Les artikkelen

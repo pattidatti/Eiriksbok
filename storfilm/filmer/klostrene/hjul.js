@@ -1,0 +1,28 @@
+// Døgnhjulet: 24 timer, åtte bønner med hver sin bjelle. Klokka tolv er øverst, natta nederst. Radius 1000 rundt (0,0).
+import { F } from './folk.js'; import { PI, sin, cos, kl, myk, mix } from './hjelp.js';
+export const TIMER = [2, 3.4, 7, 9, 12, 15, 17.5, 19.4], vink = (h) => (h - 12) / 24 * 2 * PI - PI / 2;
+const seks = (a, b, r0, r1) => { const p = new Path2D(); p.arc(0, 0, r1, a, b); p.arc(0, 0, r0, b, a, true); p.closePath(); return p; };
+/** o: natt 0..1 (mørkt), time (hvor lyset står), tent (hvor mange bjeller som er tent), loft [0..1 x3], snu 0..1 (til Benedikt), skriv */
+export function hjul(v, f, T, t, o = {}) {
+    const { fl, mal, sirk, poly } = v, N = o.natt ?? 0, h = o.time;
+    v.dempet(mix(1, .42, N), () => {
+        sirk(0, 0, 1000, F.vin, 14);
+        v.hel(() => { for (let i = 0; i < 48; i++) { const a = i / 48 * 2 * PI; sirk(966 * cos(a), 966 * sin(a), 21, i % 2 ? F.gull : F.lys, 4); } });
+        for (let i = 0; i < 24; i++) { const x = i + .5, sov = x > 19.5 || x < 2, arb = x > 9 && x < 18, a = vink(i), b = vink(i + 1), c = sov ? (i % 2 ? F.natt : F.dyp) : arb ? (i % 2 ? F.gull : F.rav) : i % 2 ? F.lilla : F.plomme; let l = 0; if (h !== undefined) { let d = Math.abs(((x - h) % 24 + 36) % 24 - 12); l = Math.exp(-d * d / 1.6) * .55 * (o.viserlys ?? 1); } v.lyser(l, () => fl(seks(a, b, 622, 926), c, 8));
+            v.hel(() => { const m = vink(x), q = 700, X = q * cos(m), Y = q * sin(m); if (sov) T.stjerne(X, Y, 34, .15 + l); else if (arb) poly([[X, Y - 28], [X + 20, Y], [X, Y + 28], [X - 20, Y]], F.rubin, 4); else sirk(X, Y, 20, F.asur, 4); }); }
+        TIMER.forEach((q, i) => { const a = vink(q), x = 806 * cos(a), y = 806 * sin(a), l = kl((o.tent ?? 0) - i), sl = Math.exp(-Math.max(0, (o.tent ?? 0) - i - .4) * 1.4) * (l > .4 ? 1 : 0); v.hel(() => { sirk(x, y, 122, '#000', 0); v.dempet(o.tent === undefined ? 1 : mix(.5, 1, l), () => { v.lyser(.3 * l + .5 * sl, () => sirk(x, y, 108, i % 2 ? F.kobolt : F.rubin, 9)); T.klokke(x + 3, y - 76, 1.24, sin(t * 7 + i) * .4 * sl); }); }); });
+        sirk(0, 0, 622, F.gull, 9); v.hel(() => { for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * PI; sirk(592 * cos(a), 592 * sin(a), 17, i % 2 ? F.rubin : F.kobolt, 4); } }); sirk(0, 0, 562, '#000', 10);
+        const s = o.snu ?? 0, sx = Math.max(.012, Math.abs(cos(PI * s)));
+        v.i(0, 0, 1, 0, () => { v.g.scale(sx, 1); v.d.scale(sx, 1); v.klipp((() => { const p = new Path2D(); p.arc(0, 0, 552, 0, 7); return p; })(), () => (s < .5 ? paret : benedikt)()); });
+        if (s > .01 && s < .99) v.strek(`M0,-556 V556`, '#000', 12);
+        function paret() { T.rekt(-560, -560, 560, 1120, F.rubin, 0); T.rute(-560, -560, 560, 1120, 150, F.vin, F.rubin); T.rute(0, -560, 560, 1120, 150, F.natt, F.kobolt); fl('M-6,-560 h12 v1120 h-12 Z', F.gull, 6); f.staa(-250, 640, 3.05, { drakt: 'brun', t, h: { type: 'tonsur', haar: F.brun2, blikk: .6 }, hF: [30, -146], kors: 1, aF: { vid: 16 } }); v.i(262, 640, 1, 0, () => f.staa(0, 0, 3, { drakt: 'plomme', t: t + 2, h: { type: 'nonne', hette: '#2d2350', blikk: .6 }, hF: [30, -146], aF: { vid: 16 } }), -1);
+            const L = o.loft; if (L) [[-318, 250], [0, 352], [318, 250]].forEach(([x, y], i) => { const u = L[i]; if (u <= 0) return; v.hel(() => v.i(x, y, mix(.3, 1, myk(0, 1, u)), 0, () => { v.lyser(.35 * (1 - myk(.6, 3, u)) + .12, () => sirk(0, 0, 152, [F.gronn, F.kobolt, F.lilla][i], 11)); sirk(0, 0, 133, null, 5);
+                if (i === 0) { fl('M-80,4 H80 C78,58 46,80 0,80 C-46,80 -78,58 -80,4 Z', F.brun, 5); fl('M-80,4 C-80,-14 80,-14 80,4 C80,20 -80,20 -80,4 Z', F.brun2, 4); fl('M-46,-4 C-52,-60 46,-66 48,-4 C30,6 -30,6 -46,-4 Z', '#d99a4a', 4); mal('M-20,-40 l12,26 M4,-46 l10,30 M-60,40 C-30,56 30,56 60,40', 4, .6); }
+                if (i === 1) { for (const q of [-1, 1]) { const p = new Path2D(); p.arc(q * 50, 18, 44, 0, 7); p.arc(q * 50, 18, 27, 0, 7, true); fl(p, F.gull, 4); fl(`M${q * 50 - 15},-28 l15,-26 l15,26 l-15,12 Z`, q < 0 ? F.rubin : F.is, 3.5); } fl('M-6,-92 h12 v184 h-12 Z', F.lys, 4); }
+                if (i === 2) { v.strek('M-14,104 V-34 C-14,-104 74,-96 66,-40 C60,-6 14,-14 22,-44 C28,-60 44,-54 42,-42', '#000', 26); v.strek('M-14,104 V-34 C-14,-104 74,-96 66,-40 C60,-6 14,-14 22,-44 C28,-60 44,-54 42,-42', F.gull, 15); sirk(-14, -6, 13, F.rubin, 4); } })); }); }
+        function benedikt() { T.rute(-560, -560, 1120, 1120, 150, F.mork, F.gronn); fl('M-560,190 C-460,60 -400,-60 -300,-150 C-220,-90 -160,20 -60,90 C60,40 160,60 260,140 C380,110 480,150 560,200 V560 H-560 Z', '#3f6fb0', 8); fl('M-360,-128 h120 v-86 l-60,-54 l-60,54 Z M-240,-128 h70 v-52 h-70 Z', F.sand, 6); T.rekt(-310, -186, 24, 58, F.brun2, 3); fl('M-560,430 H560 V560 H-560 Z', F.brun, 7);
+            f.sitt(-120, 452, 2.75, { drakt: 'svart', t, h: { type: 'tonsur', haar: '#c9c4b4', skjegg: 1, gammel: 1, ned: 1 }, hF: [104, -164 + sin(t * 7) * 1.6], hB: [118, -146], aF: { holder: 1 }, ting: ([a, b]) => { fl(`M${a + 8},${b + 14} C${a + 12},${b - 20} ${a + 24},${b - 54} ${a + 46},${b - 74} C${a + 42},${b - 40} ${a + 28},${b - 10} ${a + 12},${b + 14} Z`, F.lys, 2.2); } });
+            v.hel(() => { fl('M150,452 L196,130 L236,130 L214,452 Z', F.brun2, 6); fl('M96,88 L330,-20 L346,16 L112,126 Z', F.brun, 6); fl('M112,62 L300,-26 L274,-190 L92,-96 Z', F.lys, 6); for (let i = 0; i < 6; i++) mal(`M${108 + i * 3},${-78 + i * 22} L${270 + i * 3},${-160 + i * 22}`, 5, i / 6 < (o.skriv ?? 1) ? .75 : .08); });
+            T.perler(-470, 390, 470, 390, 0, '#000', '#000', 0); v.hel(() => { fl('M-150,-520 h300 v104 h-300 Z', F.lys, 7); v.tekst('år 525', 0, -444, '500 92px Cor', .95, 'center'); }); }
+    });
+}
