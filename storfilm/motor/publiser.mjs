@@ -14,5 +14,7 @@ let utgave = ''; for (const [f, type] of [['film.mp4', 'video/mp4'], ['tekst.vtt
     const r = await fetch(`${BASE}/video/${film}/${f}?sjekk=${Date.now()}`, { headers: { Range: 'bytes=0-99' } }); if (r.status !== 206 || !(r.headers.get('content-type') || '').startsWith(type)) stopp(`${f} svarer ${r.status} ${r.headers.get('content-type')}`);
     if (f === 'film.mp4') utgave = (r.headers.get('etag') || '').replace(/[^a-z0-9]/gi, '').slice(-8); await r.arrayBuffer();
 }
-const ut = path.join(ROT, 'src/features/film/video', `${kilde}.json`); fs.mkdirSync(path.dirname(ut), { recursive: true });
-fs.writeFileSync(ut, JSON.stringify({ film, tittel: m.tittel, kilde, varighet: tl.slutt, laget: new Date().toISOString().slice(0, 10), utgave, kapitler }, null, 2) + '\n'); console.log('Skrev', path.relative(ROT, ut));
+// Videoen til en youtuber ("kanal" i manus.json) får sin egen sti, så artikkelen også kan ha en vanlig film.
+if (m.kanal && !fs.readFileSync(path.join(ROT, 'src/features/film/kanaler.ts'), 'utf8').includes(`id: '${m.kanal}'`)) stopp(`kanalen ${m.kanal} finnes ikke i kanaler.ts`);
+const ut = path.join(ROT, 'src/features/film/video', m.kanal ? `kanal/${m.kanal}/${film}.json` : `${kilde}.json`); fs.mkdirSync(path.dirname(ut), { recursive: true });
+fs.writeFileSync(ut, JSON.stringify({ film, tittel: m.tittel, kilde, varighet: tl.slutt, laget: new Date().toISOString().slice(0, 10), utgave, kapitler, ...(m.kanal && { kanal: m.kanal, beskrivelse: m.beskrivelse }) }, null, 2) + '\n'); console.log('Skrev', path.relative(ROT, ut));

@@ -1,0 +1,145 @@
+{
+  "tittel": "Jeg spiste lunsj i Pompeii",
+  "kilde": "/historie/romerriket/pompeii",
+  "kanal": "tuva",
+  "beskrivelse": "Tuva stiller mikrobølgeovnen på 79 sekunder og havner på et romersk gatekjøkken. Hva var det egentlig i krukkene, og hvordan kan vi vite det?",
+  "stemme": "Leda",
+  "regi": "cheerful young Norwegian video blogger talking to her viewers, natural and playful, clear pronunciation, slows down and becomes quiet and sincere when the volcano is mentioned",
+  "scener": [
+    {
+      "id": "mikke",
+      "kapittel": "Tuva og Mikke",
+      "replikker": [
+        {
+          "si": "Hei! Dette er Mikke. Mikke er en mikrobølgeovn. Mikke er også en tidsmaskin."
+        },
+        {
+          "si": "Jeg vet det. Jeg ble også overrasket."
+        },
+        {
+          "si": "Sånn virker det: Jeg stiller klokka på et tall, og så havner jeg i det året. I dag tar vi 79 sekunder."
+        },
+        {
+          "si": "Vi skal til år 79, og jeg har ikke spist lunsj."
+        }
+      ]
+    },
+    {
+      "id": "gata",
+      "kapittel": "En helt vanlig dag",
+      "replikker": [
+        {
+          "si": "Velkommen til Pompeii! En rik by i Romerriket, med sol, folk i gatene og et digert fjell rett bak meg."
+        },
+        {
+          "si": "Fjellet heter Vesuv. Folk her synes det er et fint fjell, med gode druer til vin."
+        },
+        {
+          "si": "Husk det fjellet. Vi kommer tilbake til det."
+        }
+      ]
+    },
+    {
+      "id": "veggene",
+      "kapittel": "Skrift på veggene",
+      "replikker": [
+        {
+          "si": "Men se på veggene! Folk har skrevet over alt."
+        },
+        {
+          "si": "Her er det kjærlighetserklæringer, vitser, dikt og rene fornærmelser. Andre driver valgkamp på husveggen."
+        },
+        {
+          "si": "Arkeologer, de som graver fram spor etter folk, har funnet over 11 000 slike tekster i byen."
+        },
+        {
+          "si": "Så ja. Kommentarfeltet er mye eldre enn internett."
+        }
+      ]
+    },
+    {
+      "id": "disken",
+      "kapittel": "Lunsj på gatekjøkkenet",
+      "replikker": [
+        {
+          "si": "Og her er grunnen til at jeg kom. Et thermopolium! Det er et romersk gatekjøkken."
+        },
+        {
+          "si": "Du går bort til disken, peker på en krukke og får varm mat med en gang."
+        },
+        {
+          "si": "På disken er det malt en hane, og ender som henger opp ned. Trolig viser bildene hva du kan få kjøpt."
+        },
+        {
+          "si": "Så, hva er det i krukkene? And. Gris. Geit. Fisk. Og snegler."
+        },
+        {
+          "si": "Noen ganger alt i samme rett."
+        },
+        {
+          "si": "Jeg smaker. For vitenskapen."
+        }
+      ]
+    },
+    {
+      "id": "bevis",
+      "kapittel": "Hvordan vi vet det",
+      "replikker": [
+        {
+          "si": "Du lurer kanskje på hvordan noen kan vite hva som var til lunsj for nesten to tusen år siden."
+        },
+        {
+          "si": "I 2020 gravde arkeologene ut et helt slikt gatekjøkken. Restene av maten lå fortsatt i krukkene."
+        },
+        {
+          "si": "Det er helt utrolig. Men maten ble bevart av en trist grunn."
+        },
+        {
+          "si": "For nå må vi snakke om fjellet."
+        }
+      ]
+    },
+    {
+      "id": "fjellet",
+      "kapittel": "Fjellet",
+      "replikker": [
+        {
+          "si": "Vesuv er en vulkan. Det vet ingen av dem jeg har møtt i dag."
+        },
+        {
+          "si": "Snart eksploderer toppen. I nesten et døgn regner det stein og aske over byen."
+        },
+        {
+          "si": "Etterpå kommer bølger av gass og aske ned fjellsiden. De er glovarme, og de er raskere enn noen kan løpe."
+        },
+        {
+          "si": "På den andre siden av bukta står en gutt på rundt 17 år og ser alt sammen. Han heter Plinius."
+        },
+        {
+          "si": "Senere skriver han ned det han så. Derfor vet vi så mye om den dagen."
+        }
+      ]
+    },
+    {
+      "id": "hjem",
+      "kapittel": "Mannen bak disken",
+      "replikker": [
+        {
+          "si": "Asken la seg som et teppe over byen, seks til syv meter tykt."
+        },
+        {
+          "si": "Den gjemte alt: husene, vitsene på veggen og krukkene på disken."
+        },
+        {
+          "si": "Når vi leser om Pompeii, tenker vi mest på den siste dagen."
+        },
+        {
+          "si": "Jeg kommer til å tenke på alle de vanlige dagene før den. På en disk, en malt hane og en som spurte om jeg ville ha mer."
+        },
+        {
+          "si": "Mikke? Vi drar hjem."
+        }
+      ]
+    }
+  ]
+}

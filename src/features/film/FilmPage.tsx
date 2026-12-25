@@ -29,6 +29,7 @@ import { useFilmNarrator, type FlatReplikk } from './useFilmNarrator';
 import { hentVisual } from './visuals';
 import { hentManus, hentVideo, merkSomSett } from './filmIndex';
 import { VideoSpiller } from './VideoSpiller';
+import { FilmSide } from './FilmSide';
 import { LysbildeNav, useFraSti } from './lysbildeNav';
 import type { Filmvideo } from './filmvideo';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
@@ -89,6 +90,7 @@ export function FilmPage() {
 }
 
 function FilmVisning({ sti }: { sti: string }) {
+    const fraSti = useFraSti();
     const { film, videofeil, onVideofeil } = useFilm(sti);
     const lysbilde = useContext(LysbildeNav);
 
@@ -113,8 +115,11 @@ function FilmVisning({ sti }: { sti: string }) {
                         Neste lysbilde
                     </button>
                 ) : (
-                    <Link to={sti} className="text-indigo-600 font-bold underline">
-                        Til artikkelen
+                    <Link
+                        to={sti.startsWith('/kanal/') ? '/oving/filmer' : sti}
+                        className="text-indigo-600 font-bold underline"
+                    >
+                        {sti.startsWith('/kanal/') ? 'Til filmene' : 'Til artikkelen'}
                     </Link>
                 )}
             </div>
@@ -122,7 +127,12 @@ function FilmVisning({ sti }: { sti: string }) {
     }
     if (!film) return <div className="fixed inset-0 z-50 bg-slate-100" />;
     if ('video' in film)
-        return <VideoSpiller key={sti} video={film.video} onFeil={onVideofeil} />;
+        // På projektoren og midt i en sti skal ingenting friste ved siden av filmen.
+        return lysbilde || fraSti ? (
+            <VideoSpiller key={sti} video={film.video} onFeil={onVideofeil} />
+        ) : (
+            <FilmSide key={sti} video={film.video} onFeil={onVideofeil} />
+        );
     return <FilmSpiller manus={film.manus} />;
 }
 

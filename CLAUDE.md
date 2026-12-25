@@ -742,6 +742,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - `docs/LEARNING_PATH_V3.md` — Læringssti v3 («Stien»): skjema, aktivitetstyper og prinsipper
 - `.agent/workflows/BUILD_GAME_GUIDE.md` — Guide for å lage nye historiske 3D-mini-spill
 - `storfilm/FILMRUTINE.md` — Artikkelfilmer som ferdig video: manus, stil, porter, rendring og levering. Følges av rutinen `eiriksbok-daily-film`. Håndverket står i `storfilm/STILFILM.md`, motoren i `storfilm/LESMEG.md`
+- `docs/filmer/kanaler.md` — Youtuber-kanalene på `/oving/filmer`: personligheter, regler og hvordan en kanalvideo lages
 - `.agent/workflows/build_film.md` — De eldre filmene (`src/features/film/manus/`), som tegnes i nettleseren
 - `.agent/workflows/plan_minigame.md` — Designfase for nytt mini-spill
 - `.agent/workflows/build_interactive.md` — Bygge ny interaktiv komponent

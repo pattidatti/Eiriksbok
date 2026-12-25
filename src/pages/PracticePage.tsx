@@ -16,7 +16,7 @@ export const PracticePage: React.FC = () => {
         {
             id: 'filmer',
             title: 'Filmer',
-            description: 'Artiklene fortalt som film, med stemme, kart og 3D. Velg fag og emne, og se hva som skjedde mens fortelleren forklarer.',
+            description: 'Se nye filmer i mange stiler, utforsk kanalene, eller finn en film om det du jobber med.',
             icon: Clapperboard,
             color: 'bg-gradient-to-br from-rose-500 to-orange-500',
             link: '/oving/filmer'

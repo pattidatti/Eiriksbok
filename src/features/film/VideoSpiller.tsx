@@ -18,7 +18,7 @@ import { useProgressStore } from '../progress/useProgressStore';
 import { merkSomSett } from './filmIndex';
 import { FilmSlutt } from './FilmSlutt';
 import { LysbildeNav, useFraSti } from './lysbildeNav';
-import { videoAdresse, type Filmvideo } from './filmvideo';
+import { filmSti, videoAdresse, type Filmvideo } from './filmvideo';
 
 type Status = 'klar' | 'spiller' | 'pause' | 'ferdig';
 
@@ -38,9 +38,19 @@ function kapittelNr(video: Filmvideo, tid: number) {
 
 /**
  * Spiller en ferdigrendret film. Tekstingen er alltid på og står i eget felt under bildet, så
- * den aldri dekker noe. `onFeil` kalles når videoen ikke kan lastes.
+ * den aldri dekker noe. `onFeil` kalles når videoen ikke kan lastes. Med `innfelt` er spilleren en
+ * del av siden (FilmSide). Ellers fyller den hele vinduet, som i stier og på projektoren.
  */
-export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () => void }) {
+export function VideoSpiller({
+    video,
+    onFeil,
+    innfelt = false,
+}: {
+    video: Filmvideo;
+    onFeil: () => void;
+    innfelt?: boolean;
+}) {
+    const sti = filmSti(video);
     const fraSti = useFraSti();
     const lysbilde = useContext(LysbildeNav);
     const rammeRef = useRef<HTMLDivElement>(null);
@@ -127,22 +137,22 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
         if (status !== 'spiller') return;
         if (!maalt.current) {
             maalt.current = new Set();
-            sporFilm(video.kilde, { type: 'start' });
+            sporFilm(sti, { type: 'start' });
         }
         if (!maalt.current.has(nr)) {
             maalt.current.add(nr);
-            sporFilm(video.kilde, { type: 'scene', scene: nr });
+            sporFilm(sti, { type: 'scene', scene: nr });
         }
-    }, [status, nr, video.kilde]);
+    }, [status, nr, sti]);
 
     const ferdig = () => {
         setStatus('ferdig');
-        merkSomSett(video.kilde);
-        sporFilm(video.kilde, { type: 'ferdig' });
+        merkSomSett(sti);
+        sporFilm(sti, { type: 'ferdig' });
         const [fag, emne] = video.kilde.replace(/^\//, '').split('/');
         useProgressStore.getState().recordActivity({
             kind: 'film-watched',
-            activityId: video.kilde.replace(/^\//, ''),
+            activityId: sti.replace(/^\//, ''),
             subjectId: fag,
             topicId: emne,
             title: video.tittel,
@@ -157,9 +167,19 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
     return (
         <div
             ref={rammeRef}
-            className="fixed inset-0 z-50 flex flex-col bg-slate-200 select-none [--reserve:13rem] [@media(max-height:500px)]:[--reserve:9.5rem]"
+            className={
+                innfelt && !fullskjerm
+                    ? 'mx-auto flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-slate-200 select-none'
+                    : 'fixed inset-0 z-50 flex flex-col bg-slate-200 select-none [--reserve:13rem] [@media(max-height:500px)]:[--reserve:9.5rem]'
+            }
+            // Hele spilleren, med tekst og knapper, skal få plass uten å rulle.
+            style={
+                innfelt && !fullskjerm
+                    ? { maxWidth: 'max(18rem, calc((100dvh - 16rem) * 16 / 9))' }
+                    : undefined
+            }
         >
-            {!fullskjerm && (
+            {!fullskjerm && !innfelt && (
                 // Liggende mobil har for lite høyde til topplinja; der går filmen foran.
                 <header className="h-12 shrink-0 [@media(max-height:500px)]:hidden flex items-center gap-3 px-3 sm:px-5 bg-white border-b border-slate-200">
                     {lysbilde ? (
@@ -185,13 +205,20 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
                 </header>
             )}
 
-            <div className="flex-1 min-h-0 flex items-center justify-center p-2">
+            <div className={
+                    innfelt && !fullskjerm
+                        ? ''
+                        : 'flex-1 min-h-0 flex items-center justify-center p-2'
+                }
+            >
                 <div
-                    className="@container flex flex-col rounded-xl shadow-2xl overflow-hidden bg-white"
+                    className={`@container flex flex-col overflow-hidden bg-white ${innfelt && !fullskjerm ? '' : 'rounded-xl shadow-2xl'}`}
                     style={{
                         width: fullskjerm
                             ? 'min(100%, calc((100dvh - 9.5rem) * 16 / 9))'
-                            : 'min(100%, calc((100dvh - var(--reserve)) * 16 / 9))',
+                            : innfelt
+                              ? '100%'
+                              : 'min(100%, calc((100dvh - var(--reserve)) * 16 / 9))',
                     }}
                 >
                     <div className="relative aspect-video overflow-hidden bg-slate-900">
@@ -255,6 +282,7 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
                         {status === 'ferdig' && (
                             <FilmSlutt
                                 kilde={video.kilde}
+                                sti={sti}
                                 tittel={video.tittel}
                                 tekst={helTekst}
                                 fraSti={fraSti}

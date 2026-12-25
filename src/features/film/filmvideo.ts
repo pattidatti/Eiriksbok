@@ -15,7 +15,17 @@ export interface Filmvideo {
     /** Fingeravtrykk av videofila. Står i adressen, så en ny utgave aldri blandes med en gammel. */
     utgave: string;
     kapitler: { navn: string; start: number }[];
+    /** Youtuberen som eier videoen (se kanaler.ts). Mangler på vanlige artikkelfilmer. */
+    kanal?: string;
+    /** Én eller to setninger under videoen. Artikkelfilmer bruker beskrivelsen fra artikkelen. */
+    beskrivelse?: string;
 }
+
+/**
+ * Stien filmen har på /film. En artikkelfilm har samme sti som artikkelen. En kanalvideo har sin
+ * egen, så en artikkel kan ha både en film og flere kanalvideoer uten at de blandes.
+ */
+export const filmSti = (v: Filmvideo) => (v.kanal ? `/kanal/${v.kanal}/${v.film}` : v.kilde);
 
 const BASE =
     (import.meta.env.VITE_FILM_LYD_BASE as string | undefined) ??

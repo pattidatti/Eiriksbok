@@ -94,6 +94,7 @@ function useArtikkelgrunnlag(sti: string) {
 
 export function FilmSlutt({
     kilde,
+    sti = kilde,
     tittel,
     tekst,
     fraSti,
@@ -102,6 +103,8 @@ export function FilmSlutt({
 }: {
     /** Artikkelen filmen bygger på. */
     kilde: string;
+    /** Filmens egen sti, når den ikke er den samme som artikkelens (kanalvideoer). */
+    sti?: string;
     tittel: string;
     /** Alt som blir sagt i filmen. */
     tekst: string;
@@ -156,7 +159,7 @@ export function FilmSlutt({
                         )}
                     </div>
                 ) : sporsmal.length > 0 ? (
-                    <Minitest sporsmal={sporsmal} sti={kilde} />
+                    <Minitest sporsmal={sporsmal} sti={sti} />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-slate-500">
                         {grunnlag ? 'Les artikkelen for å lære mer.' : ''}
