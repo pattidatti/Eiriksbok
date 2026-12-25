@@ -1,0 +1,142 @@
+{
+ "tittel": "År null: byen som ble tømt",
+ "kilde": "/historie/den-kalde-krigen/rode-khmer-kambodsja",
+ "scener": [
+  {
+   "id": "byen",
+   "kapittel": "Morgenen de vinket",
+   "replikker": [
+    {
+     "si": "Det er morgen i Phnom Penh, hovedstaden i Kambodsja. Året er 1975.",
+     "uttale": "Det er morgen i Phnom Penh, hovedstaden i Kambodsja. Året er nittensyttifem."
+    },
+    {
+     "si": "Folk står langs gatene og vinker. Inn i byen kommer unge soldater i svarte klær."
+    },
+    {
+     "si": "Det har vært borgerkrig i fem år. Nå tror mange at det endelig blir fred."
+    },
+    {
+     "si": "Noen timer senere kommer ordren. Alle må ut av byen."
+    },
+    {
+     "si": "Soldatene sier at amerikanske fly skal bombe. Folk trenger bare å være borte i tre dager."
+    }
+   ]
+  },
+  {
+   "id": "veien",
+   "kapittel": "Tre dager",
+   "replikker": [
+    {
+     "si": "Rundt to millioner mennesker går ut på veiene med det de klarer å bære. Også de syke og sårede må gå."
+    },
+    {
+     "si": "Bombene kommer aldri. Og de tre dagene blir til nesten fire år."
+    },
+    {
+     "si": "Hvorfor vil noen tømme en hel by?"
+    }
+   ]
+  },
+  {
+   "id": "null",
+   "kapittel": "Året null",
+   "replikker": [
+    {
+     "si": "Soldatene hører til Røde Khmer, en gruppe kommunister som har kjempet seg til makten."
+    },
+    {
+     "si": "I årene før var det krig i nabolandet Vietnam, og amerikanske fly bombet også i Kambodsja. Mange bønder ble rasende og sluttet seg til Røde Khmer."
+    },
+    {
+     "si": "Røde Khmer mener at byene er råtne, fulle av handel, penger og ideer fra utlandet."
+    },
+    {
+     "si": "Nå vil de slette alt og begynne på nytt. De stiller kalenderen til år null."
+    },
+    {
+     "si": "Pengene blir avskaffet. Skolene og markedene blir stengt. Religion blir forbudt."
+    }
+   ]
+  },
+  {
+   "id": "markene",
+   "kapittel": "På rismarkene",
+   "replikker": [
+    {
+     "si": "Alle skal arbeide på landet. Dagene på rismarkene er lange, og det er lite mat."
+    },
+    {
+     "si": "Familier blir splittet. Barn blir satt i egne arbeidslag, og mange blir lært opp til å melde fra om sine egne foreldre."
+    },
+    {
+     "si": "Over alle står Angkar. Det betyr organisasjonen, og ingen vet helt hvem det er."
+    },
+    {
+     "si": "Mannen som styrer, heter Pol Pot. Selv kaller han seg bare Bror nummer 1.",
+     "uttale": "Mannen som styrer, heter Pol Pot. Selv kaller han seg bare Bror nummer én."
+    },
+    {
+     "si": "Lærere, leger og munker blir drept. De som kan fransk, holder det skjult."
+    }
+   ]
+  },
+  {
+   "id": "skolen",
+   "kapittel": "Skolen som ble fengsel",
+   "replikker": [
+    {
+     "si": "I den tomme hovedstaden står en skole. Røde Khmer gjør den om til et fengsel, og klasserommene blir delt opp i små celler."
+    },
+    {
+     "si": "Rundt 17 000 mennesker blir ført inn hit. Vi vet bare om sju som kom levende ut.",
+     "uttale": "Rundt sytten tusen mennesker blir ført inn hit. Vi vet bare om sju som kom levende ut."
+    },
+    {
+     "si": "Fangene blir fotografert når de kommer. Røde Khmer fører nøye arkiv over sine egne drap."
+    },
+    {
+     "si": "Nettopp derfor kan forskere i dag telle ofrene og gi dem navn."
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "kapittel": "Én av fire",
+   "replikker": [
+    {
+     "si": "I januar 1979 tar soldater fra Vietnam hovedstaden, og Røde Khmer mister makten.",
+     "uttale": "I januar nitten syttini tar soldater fra Vietnam hovedstaden, og Røde Khmer mister makten."
+    },
+    {
+     "si": "Da er nesten to millioner mennesker døde. Det er omtrent én av fire i hele landet."
+    },
+    {
+     "si": "Mange ble henrettet. De fleste døde av sult, sykdom og utmattelse."
+    },
+    {
+     "si": "Noen ble drept fordi de var vietnamesere, eller fordi de var cham, et muslimsk folk i Kambodsja. De drapene ble dømt som folkemord."
+    },
+    {
+     "si": "Domstolen dømte tre ledere. Pol Pot døde uten å ha møtt i en rettssal."
+    }
+   ]
+  },
+  {
+   "id": "i dag",
+   "kapittel": "Skolen i dag",
+   "replikker": [
+    {
+     "si": "I dag er skolen et museum."
+    },
+    {
+     "si": "Røde Khmer sa at de ville bygge et bedre samfunn. Da ideen ikke virket, forandret de ikke ideen. De fjernet menneskene."
+    },
+    {
+     "si": "Hva svarer du når noen vil slette alt og begynne på nytt, og sier at det er verdt prisen?"
+    }
+   ]
+  }
+ ]
+}
