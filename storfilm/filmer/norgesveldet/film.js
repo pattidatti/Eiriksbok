@@ -1,5 +1,6 @@
 // Norgesveldet i broderi. Ett teppe uten klipp: tinget på Island, havet, hallen i Bergen. Kongens blå kappe foldes ut og blir kartet,
 // og på kartet sys tre runde bilder som kameraet går inn i. Steder: R = duken, K = kartet i kappen, A, B og C = de runde bildene.
+import './cpu.js';
 import { G, Deler, gruppe, linduk, skrift, former, spiss, naal, flate, strek, satin, sirkel, syForm, toem } from '/stiler/broderi.js'; import { W, H, TAU, klem, myk, bland, lerret, tilf } from '/stiler/kunst.js';
 import { noling } from '/motor/kamera.js'; import { T, paa, mann, konge, trone, hode, rundskjold, sverd, krone } from '../normandie-broderi/folk.js'; import { vann, bakke } from '../normandie-broderi/ting.js';
 import * as Q from './ting.js'; import { kart, startKart, DEL, traad, navn } from './kart.js'; import { avtalen, brevet, kirkwall, kant, RAD, ISLENDING } from './medaljong.js';

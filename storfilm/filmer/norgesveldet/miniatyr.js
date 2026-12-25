@@ -1,4 +1,5 @@
 // Kongen holder den røde tråden som riket henger i. Kroken er at han ikke hadde en eneste soldat der ute.
+import './cpu.js';
 import { G, Deler, gruppe, linduk, strek, syForm } from '/stiler/broderi.js'; import { fonter, lerret, ord, skygge } from '/motor/miniatyr.js';
 import { T, overkropp } from '../normandie-broderi/folk.js'; let duk;
 export async function start() { await fonter(); const [c, s] = linduk()[0], [b, B] = lerret(); B.scale(s, s); B.fillStyle = B.createPattern(c, 'repeat'); B.fillRect(0, 0, 1920 / s, 1080 / s); B.setTransform(1, 0, 0, 1, 0, 0); B.globalCompositeOperation = 'multiply'; B.fillStyle = '#2f62b0'; B.fillRect(0, 0, 1920, 1080); duk = b; }
