@@ -1,0 +1,29 @@
+{
+  "film": "klipp-dorkamera",
+  "tittel": "Dørkamera fanger munk med hammer",
+  "kilde": "/historie/reformasjonen/martin-luther",
+  "varighet": 64,
+  "laget": "2026-12-25",
+  "utgave": "b053a86d150e",
+  "kapitler": [
+    {
+      "navn": "Noen på døra",
+      "start": 0
+    },
+    {
+      "navn": "95 setninger",
+      "start": 13.7
+    },
+    {
+      "navn": "Duen",
+      "start": 25.5
+    },
+    {
+      "navn": "Alle leser",
+      "start": 34.5
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "Wittenberg, 31. oktober 1517. Kameraet på kirkedøra ser en sint munk komme med et papir og en hammer. Så kommer det en due.",
+  "avsender": "Slottskirken, dør 1"
+}

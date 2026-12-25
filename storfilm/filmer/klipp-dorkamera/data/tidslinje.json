@@ -1,0 +1,94 @@
+{
+ "lyd": "",
+ "slutt": 64,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "[Vind og duer på torget]",
+   "start": 1.2,
+   "slutt": 4.2,
+   "fra": 1.2,
+   "til": 4.2
+  },
+  {
+   "nr": 1,
+   "si": "Hvem er det? En munk med en hammer.",
+   "start": 5.4,
+   "slutt": 8.8,
+   "fra": 5.4,
+   "til": 8.8
+  },
+  {
+   "nr": 2,
+   "si": "Martin Luther. Munk, professor og veldig sint.",
+   "start": 9.8,
+   "slutt": 13.4,
+   "fra": 9.8,
+   "til": 13.4
+  },
+  {
+   "nr": 3,
+   "si": "Kirken selger papirer som skal slette straff for synder.",
+   "start": 14.2,
+   "slutt": 18,
+   "fra": 14.2,
+   "til": 18
+  },
+  {
+   "nr": 4,
+   "si": "Luther har 95 setninger om hvorfor det er galt.",
+   "start": 18.4,
+   "slutt": 22,
+   "fra": 18.4,
+   "til": 22
+  },
+  {
+   "nr": 5,
+   "si": "[Vingeslag! Due i veien]",
+   "start": 26,
+   "slutt": 28.4,
+   "fra": 26,
+   "til": 28.4
+  },
+  {
+   "nr": 6,
+   "si": "Spikret han dem på døra? Det vet vi ikke sikkert.",
+   "start": 29,
+   "slutt": 33,
+   "fra": 29,
+   "til": 33
+  },
+  {
+   "nr": 7,
+   "si": "Setningene er på latin. Han vil ha debatt med lærde.",
+   "start": 35,
+   "slutt": 39,
+   "fra": 35,
+   "til": 39
+  },
+  {
+   "nr": 8,
+   "si": "Men noen oversetter dem til tysk, og trykkpressene går.",
+   "start": 41,
+   "slutt": 45,
+   "fra": 41,
+   "til": 45
+  },
+  {
+   "nr": 9,
+   "si": "Etter noen uker leser folk i byer langt unna.",
+   "start": 48,
+   "slutt": 52,
+   "fra": 48,
+   "til": 52
+  },
+  {
+   "nr": 10,
+   "si": "Han ville jo bare diskutere litt.",
+   "start": 56.5,
+   "slutt": 60,
+   "fra": 56.5,
+   "til": 60
+  }
+ ]
+}

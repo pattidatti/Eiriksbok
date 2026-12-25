@@ -1,0 +1,31 @@
+{
+  "tittel": "Dørkamera fanger munk med hammer",
+  "kilde": "/historie/reformasjonen/martin-luther",
+  "kanal": "klipp",
+  "format": "klipp",
+  "stum": true,
+  "lengde": 64,
+  "avsender": "Slottskirken, dør 1",
+  "beskrivelse": "Wittenberg, 31. oktober 1517. Kameraet på kirkedøra ser en sint munk komme med et papir og en hammer. Så kommer det en due.",
+  "scener": [
+    { "id": "munken", "kapittel": "Noen på døra", "replikker": [
+      { "si": "[Vind og duer på torget]", "fra": 1.2, "til": 4.2 },
+      { "si": "Hvem er det? En munk med en hammer.", "fra": 5.4, "til": 8.8 },
+      { "si": "Martin Luther. Munk, professor og veldig sint.", "fra": 9.8, "til": 13.4 }
+    ] },
+    { "id": "tesene", "kapittel": "95 setninger", "replikker": [
+      { "si": "Kirken selger papirer som skal slette straff for synder.", "fra": 14.2, "til": 18 },
+      { "si": "Luther har 95 setninger om hvorfor det er galt.", "fra": 18.4, "til": 22 }
+    ] },
+    { "id": "due", "kapittel": "Duen", "replikker": [
+      { "si": "[Vingeslag! Due i veien]", "fra": 26, "til": 28.4 },
+      { "si": "Spikret han dem på døra? Det vet vi ikke sikkert.", "fra": 29, "til": 33 }
+    ] },
+    { "id": "spredt", "kapittel": "Alle leser", "replikker": [
+      { "si": "Setningene er på latin. Han vil ha debatt med lærde.", "fra": 35, "til": 39 },
+      { "si": "Men noen oversetter dem til tysk, og trykkpressene går.", "fra": 41, "til": 45 },
+      { "si": "Etter noen uker leser folk i byer langt unna.", "fra": 48, "til": 52 },
+      { "si": "Han ville jo bare diskutere litt.", "fra": 56.5, "til": 60 }
+    ] }
+  ]
+}
