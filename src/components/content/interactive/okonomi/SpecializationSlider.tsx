@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Users, TrendingUp } from 'lucide-react';
+import { Users } from 'lucide-react';
 
 export const SpecializationSlider: React.FC = () => {
     const [workers, setWorkers] = useState(1);
@@ -21,9 +21,9 @@ export const SpecializationSlider: React.FC = () => {
     const productionPerPerson = Math.floor(production / workers);
 
     return (
-        <div className="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200">
-            <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <TrendingUp className="w-6 h-6 text-emerald-600" />
+        <div className="oppgave p-6 md:p-8">
+            <h3 className="oppgave-tittel mb-6 flex items-center gap-2">
+                
                 Produktivitets-kalkulator
             </h3>
 
@@ -41,7 +41,7 @@ export const SpecializationSlider: React.FC = () => {
                     onChange={(e) => setWorkers(parseInt(e.target.value))}
                     className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
-                <div className="flex justify-between text-xs text-slate-400 mt-2 px-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-2 px-1">
                     <span>1 (Generalist)</span>
                     <span>10 (Spesialister)</span>
                 </div>
@@ -49,7 +49,7 @@ export const SpecializationSlider: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Visual Representation */}
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap content-start gap-1 h-[140px] overflow-hidden">
+                <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap content-start gap-1 h-[140px] overflow-hidden">
                     {Array.from({ length: workers }).map((_, i) => (
                         <motion.div
                             key={i}
@@ -62,7 +62,7 @@ export const SpecializationSlider: React.FC = () => {
                         </motion.div>
                     ))}
                     {workers > 1 && (
-                        <div className="w-full text-xs text-center text-slate-400 mt-2 italic">
+                        <div className="w-full text-xs text-center text-slate-500 mt-2 italic">
                             Hver arbeider gjør nå én spesifikk oppgave.
                         </div>
                     )}
@@ -71,14 +71,14 @@ export const SpecializationSlider: React.FC = () => {
                 {/* Stats */}
                 <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 space-y-4">
                     <div>
-                        <div className="text-xs font-bold text-emerald-600 uppercase tracking-wide">Total produksjon</div>
-                        <div className="text-3xl font-black text-emerald-800 font-mono">
+                        <div className="text-xs font-bold text-emerald-600">Total produksjon</div>
+                        <div className="text-3xl font-bold text-emerald-800 font-mono">
                             {production.toLocaleString()} <span className="text-sm font-normal text-emerald-600">knappenåler/dag</span>
                         </div>
                     </div>
 
                     <div className="pt-4 border-t border-emerald-100">
-                        <div className="text-xs font-bold text-emerald-600 uppercase tracking-wide">Per person</div>
+                        <div className="text-xs font-bold text-emerald-600">Per person</div>
                         <div className="text-xl font-bold text-emerald-700">
                             {productionPerPerson.toLocaleString()}
                             <span className="text-xs ml-1 font-normal opacity-70">

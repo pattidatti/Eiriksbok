@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Stamp, Crown, Users, ShieldQuestion, Check, X, Sparkles } from 'lucide-react';
+import { Crown, Users, ShieldQuestion, Check, X, Sparkles } from 'lucide-react';
 
 // Signaturkomponent til artikkelen om eneveldet i Danmark-Norge.
 // Lyspære-øyeblikket: eneveldet handlet ikke om at kongen ble sintere eller
@@ -105,13 +105,12 @@ export function KongensSegl({
             : 'Kongen har fått all makt. Ett klikk gir ett segl, og saken er avgjort.';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Stamp className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Prøv de samme fem befalingene i to år, og se hvor mange som går igjennom.
                     </p>
                 </div>
@@ -128,7 +127,7 @@ export function KongensSegl({
                                 onClick={() => setYear(y)}
                                 className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
                                     active
-                                        ? 'bg-indigo-50 border-indigo-300 shadow-sm'
+                                        ? 'bg-indigo-50 border-indigo-300'
                                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
@@ -160,7 +159,7 @@ export function KongensSegl({
                               ? 'bg-rose-50 border-rose-200'
                               : st === 'venter'
                                 ? 'bg-amber-50 border-amber-200'
-                                : 'bg-slate-50 border-slate-200 hover:bg-white hover:shadow-sm';
+                                : 'bg-slate-50 border-slate-200 hover:bg-white';
                     return (
                         <motion.div
                             key={`${year}-${o.id}`}
@@ -168,7 +167,7 @@ export function KongensSegl({
                             className={`rounded-xl border px-4 py-3 transition-colors ${tone}`}
                         >
                             <div className="flex items-start gap-3">
-                                <Crown className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                                <Crown className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
                                 <p className="flex-1 text-sm text-slate-700 leading-snug">
                                     «{o.text}»
                                 </p>
@@ -178,7 +177,7 @@ export function KongensSegl({
                                     {st === 'ny' && (
                                         <button
                                             onClick={() => handleOrder(o.id)}
-                                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-4 py-1.5 text-xs font-semibold transition-colors"
+                                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-1.5 text-xs font-semibold transition-colors"
                                         >
                                             Sett segl
                                         </button>
@@ -283,7 +282,7 @@ export function KongensSegl({
                         className="mx-5 sm:mx-6 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200"
                     >
                         <div className="flex items-start gap-2">
-                            <Sparkles className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                            <Sparkles className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-emerald-800 leading-relaxed">
                                 <span className="font-semibold">
                                     1650: {passed(1650)} av {orders.length}. 1670: {passed(1670)} av{' '}
@@ -302,13 +301,13 @@ export function KongensSegl({
             <div className="px-5 sm:px-6 pb-5 flex items-center justify-between gap-3">
                 <button
                     onClick={() => setYear(year === 1650 ? 1670 : 1650)}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 >
                     Bytt til {year === 1650 ? '1670' : '1650'}
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

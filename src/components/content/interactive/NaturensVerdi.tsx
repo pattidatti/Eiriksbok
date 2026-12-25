@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 
 interface Dilemma {
     id: string;
@@ -38,28 +38,28 @@ const ZONES: Zone[] = [
         line: 'Bare mennesker teller for sin egen del. Naturen er verdifull fordi vi trenger den. Dette kalles et antroposentrisk syn.',
         chip: 'bg-amber-100 text-amber-800 border-amber-200',
         dot: 'bg-amber-500',
-        bar: 'from-amber-300 to-amber-500',
+        bar: 'bg-amber-500',
     },
     {
         name: 'Mennesket først, men med grenser',
         line: 'Mennesker teller mest, men vi skal ikke ødelegge mer enn vi må. Fortsatt antroposentrisk, men med omtanke for de som kommer etter oss.',
         chip: 'bg-lime-100 text-lime-800 border-lime-200',
         dot: 'bg-lime-500',
-        bar: 'from-lime-300 to-lime-500',
+        bar: 'bg-lime-500',
     },
     {
         name: 'Alt levende teller',
         line: 'Hvert levende vesen har verdi i seg selv, ikke bare mennesker. Dette kalles et biosentrisk syn.',
         chip: 'bg-emerald-100 text-emerald-800 border-emerald-200',
         dot: 'bg-emerald-500',
-        bar: 'from-emerald-300 to-emerald-500',
+        bar: 'bg-emerald-500',
     },
     {
         name: 'Helheten teller',
         line: 'Skogen, elva og arten har verdi som helhet, ikke bare de enkelte dyrene i den. Dette kalles et økosentrisk syn.',
         chip: 'bg-teal-100 text-teal-800 border-teal-200',
         dot: 'bg-teal-500',
-        bar: 'from-teal-300 to-teal-500',
+        bar: 'bg-teal-500',
     },
 ];
 
@@ -169,13 +169,12 @@ export function NaturensVerdi({
     }, [bothSeen, value, zone.line, costLow, costHigh]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -189,7 +188,7 @@ export function NaturensVerdi({
                 <div className="relative">
                     <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                         <motion.div
-                            className={`h-full rounded-full bg-gradient-to-r ${zone.bar}`}
+                            className={`h-full rounded-full ${zone.bar}`}
                             animate={{ width: `${value}%` }}
                             transition={{ type: 'spring', stiffness: 260, damping: 30 }}
                         />
@@ -204,7 +203,7 @@ export function NaturensVerdi({
                         className="absolute inset-0 w-full h-2.5 opacity-0 cursor-pointer"
                     />
                     <motion.div
-                        className="pointer-events-none absolute top-1/2 w-6 h-6 rounded-full bg-white border-2 border-slate-300 shadow-md"
+                        className="pointer-events-none absolute top-1/2 w-6 h-6 rounded-full bg-white border-2 border-slate-300"
                         style={{ left: `calc(${value}% - 12px)`, translateY: '-50%' }}
                         animate={{ scale: value <= 4 || value >= 96 ? 1.18 : 1 }}
                         transition={{ type: 'spring', stiffness: 320, damping: 18 }}
@@ -213,7 +212,7 @@ export function NaturensVerdi({
 
                 {/* Posisjonen eleven står i akkurat nå */}
                 <div className="mt-5 flex items-center gap-2 flex-wrap">
-                    <span className="text-xs uppercase tracking-wide text-slate-400 font-semibold">
+                    <span className="text-xs text-slate-500 font-semibold">
                         Ditt syn nå
                     </span>
                     <AnimatePresence mode="wait">
@@ -315,7 +314,7 @@ export function NaturensVerdi({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors shrink-0"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors shrink-0"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

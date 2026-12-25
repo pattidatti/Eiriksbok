@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, PenLine, Shovel, CheckCircle2, RotateCcw } from 'lucide-react';
+import { PenLine, Shovel, CheckCircle2, RotateCcw } from 'lucide-react';
 
 // Lyspære: alt vi "vet" om et folk som ikke skrev selv, kommer fra andre.
 // Eleven klikker en påstand og ser to ting på én gang: hvor mange år det gikk
@@ -154,13 +154,12 @@ export function Kildeavstanden({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk en påstand om kelterne og se hvem som skrev den ned, og hvor lenge
                         etterpå.
                     </p>
@@ -179,7 +178,7 @@ export function Kildeavstanden({
                             whileTap={{ scale: 0.95 }}
                             className={`rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
                                 er
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-blekk border-indigo-600 text-white'
                                     : lest
                                       ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                       : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -200,7 +199,7 @@ export function Kildeavstanden({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         className={`text-base leading-snug ${
-                            active ? 'text-slate-800 font-medium' : 'text-slate-400 italic'
+                            active ? 'text-slate-800 font-medium' : 'text-slate-500 italic'
                         }`}
                     >
                         {active
@@ -232,7 +231,7 @@ export function Kildeavstanden({
                             style={{ left: `${pct(t.year)}%` }}
                         >
                             <div className="w-px h-2 bg-slate-300" />
-                            <div className="text-[10px] text-slate-400 -translate-x-1/2 mt-4 whitespace-nowrap">
+                            <div className="text-xs text-slate-500 -translate-x-1/2 mt-4 whitespace-nowrap">
                                 {t.label}
                             </div>
                         </div>
@@ -266,7 +265,7 @@ export function Kildeavstanden({
                     >
                         <div className="-translate-x-1/2 flex flex-col items-center">
                             <span
-                                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                                className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
                                     active?.kind === 'funn'
                                         ? 'bg-emerald-600 text-white'
                                         : 'bg-indigo-600 text-white'
@@ -407,7 +406,7 @@ export function Kildeavstanden({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

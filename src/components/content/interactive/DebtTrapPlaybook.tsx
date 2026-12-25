@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Target,
-    TrendingUp,
-    Banknote,
-    Building2,
-    AlertTriangle,
-    Scale,
-    Crosshair,
-    LogOut,
-    RotateCcw,
-    ArrowRight,
-} from 'lucide-react';
+import { Target, TrendingUp, Banknote, Building2, AlertTriangle, Scale, Crosshair, LogOut, RotateCcw, ArrowRight } from 'lucide-react';
 
 interface DebtTrapPlaybookProps {
     title?: string;
@@ -114,9 +103,9 @@ export function DebtTrapPlaybook({
     };
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Du er leiemorderen. Mål: full kontroll uten å avfyre et eneste skudd.
             </p>
 
@@ -124,7 +113,7 @@ export function DebtTrapPlaybook({
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-lg bg-slate-50 p-3">
                     <div className="mb-1.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <span className="text-xs font-semibold text-slate-500">
                             Din kontroll over Petrolia
                         </span>
                         <motion.span
@@ -138,7 +127,7 @@ export function DebtTrapPlaybook({
                     </div>
                     <div className="h-3 overflow-hidden rounded-full bg-slate-200">
                         <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-600"
+                            className="h-full rounded-full bg-rose-400"
                             initial={false}
                             animate={{ width: `${control}%` }}
                             transition={{ type: 'spring', stiffness: 120, damping: 18 }}
@@ -147,7 +136,7 @@ export function DebtTrapPlaybook({
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3">
                     <div className="mb-1.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <span className="text-xs font-semibold text-slate-500">
                             Petrolias gjeld
                         </span>
                         <motion.span
@@ -311,7 +300,7 @@ export function DebtTrapPlaybook({
                             <p className="text-sm leading-relaxed text-slate-700">{outcome.verdict}</p>
                         </div>
                         <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="text-xs font-semibold text-slate-500">
                                 Poenget
                             </p>
                             <p className="mt-1 text-sm text-slate-700">
@@ -327,14 +316,14 @@ export function DebtTrapPlaybook({
             <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" /> Start på nytt
                 </button>
                 {isMove && (
                     <button
                         onClick={() => setStep((p) => p + 1)}
-                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow transition-colors hover:bg-rose-700"
+                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
                     >
                         {step < 4 ? 'Bruk grepet' : 'Krev betaling'} <ArrowRight className="h-4 w-4" />
                     </button>

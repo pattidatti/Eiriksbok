@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sprout, CloudRain } from 'lucide-react';
+import { CloudRain } from 'lucide-react';
 
 // Lyspære-øyeblikket: poteten var det eneste som kunne mette en stor familie på
 // en bitteliten leid jordlapp. Nettopp derfor ble ett eneste sykdomsutbrudd
@@ -64,13 +64,12 @@ export function MonokulturAkeren({
               : 'Åkeren overlevde tørråten. Men i et godt år mettet den langt færre munner.';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sprout className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hvor mye av jorda du dyrker med poteter, og slipp så tørråten løs.
                     </p>
                 </div>
@@ -102,7 +101,7 @@ export function MonokulturAkeren({
                 />
                 <div className="flex justify-between mt-1">
                     {STEG.map((s) => (
-                        <span key={s} className="text-[11px] text-slate-400 tabular-nums">
+                        <span key={s} className="text-xs text-slate-500 tabular-nums">
                             {s}
                         </span>
                     ))}
@@ -131,7 +130,7 @@ export function MonokulturAkeren({
                                     duration: 0.35,
                                     delay: doed ? (i % 8) * 0.03 + Math.floor(i / 8) * 0.05 : 0,
                                 }}
-                                className="aspect-square rounded-md shadow-sm"
+                                className="aspect-square rounded-md"
                             />
                         );
                     })}
@@ -201,7 +200,7 @@ export function MonokulturAkeren({
                     type="button"
                     onClick={slippToraaten}
                     disabled={fase === 'ferdig'}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     <CloudRain className="w-4 h-4" />
                     Slipp tørråten løs
@@ -209,13 +208,13 @@ export function MonokulturAkeren({
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>
             </div>
 
-            <p className="px-6 pb-5 text-xs text-slate-400 leading-relaxed">
+            <p className="px-6 pb-5 text-xs text-slate-500 leading-relaxed">
                 Tallene er en forenklet modell laget for å vise sammenhengen. Poteten ga langt mer
                 mat per mål enn korn, og derfor levde de fattigste på Irland nesten bare av poteter.
             </p>

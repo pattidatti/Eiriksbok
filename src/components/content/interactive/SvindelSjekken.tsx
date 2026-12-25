@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    AlertTriangle,
-    CheckCircle2,
-    Gift,
-    Hand,
-    MessageSquareWarning,
-    RotateCcw,
-    ShieldCheck,
-    Timer,
-    Trophy,
-    XCircle,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Gift, Hand, RotateCcw, ShieldCheck, Timer, Trophy, XCircle } from 'lucide-react';
 
 // SvindelSjekken: eleven får fem meldinger og tilbud, én om gangen, og avgjør om hver er
 // trygg eller svindel. Etter hvert svar vises varseltegnene, merket med hvilket triks de bruker.
@@ -167,13 +156,12 @@ export function SvindelSjekken({ title = 'Svindelsjekken: Trygt eller svindel?' 
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MessageSquareWarning className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les meldingen og velg: er den trygg, eller er det svindel?
                     </p>
                 </div>
@@ -206,7 +194,7 @@ export function SvindelSjekken({ title = 'Svindelsjekken: Trygt eller svindel?' 
                     >
                         {/* Meldingen */}
                         <div>
-                            <div className="text-xs font-medium uppercase tracking-wide text-slate-400 mb-2">
+                            <div className="text-xs font-medium text-slate-500 mb-2">
                                 {melding.kanal}
                             </div>
                             <motion.div
@@ -305,7 +293,7 @@ export function SvindelSjekken({ title = 'Svindelsjekken: Trygt eller svindel?' 
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 260, damping: 12 }}
                             >
-                                <Trophy className="w-8 h-8 text-amber-500" />
+                                <Trophy className="w-8 h-8 text-amber-700" />
                             </motion.div>
                             <div>
                                 <div className="font-semibold text-slate-800">
@@ -362,7 +350,7 @@ export function SvindelSjekken({ title = 'Svindelsjekken: Trygt eller svindel?' 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {index + 1 >= MELDINGER.length ? 'Se resultatet' : 'Neste melding'}
                     </motion.button>
@@ -371,7 +359,7 @@ export function SvindelSjekken({ title = 'Svindelsjekken: Trygt eller svindel?' 
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

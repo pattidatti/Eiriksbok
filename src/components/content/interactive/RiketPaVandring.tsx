@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Footprints, RotateCcw, Sparkles, Users, X } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, Users, X } from 'lucide-react';
 
 // RiketPaVandring: eleven følger Mzilikazi og folket hans fra Zululand i 1822
 // til Matabeleland rundt 1840. Ved hvert stopp svarer eleven på hva som
@@ -167,12 +167,11 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Footprints className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg Mzilikazi fra stopp til stopp. Svar riktig, så går folket videre.
                     </p>
                 </div>
@@ -260,7 +259,7 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
                             );
                         })}
                     </svg>
-                    <p className="text-xs text-slate-400">Skisse, ikke i riktig målestokk.</p>
+                    <p className="text-xs text-slate-500">Skisse, ikke i riktig målestokk.</p>
 
                     {/* Folket */}
                     <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
@@ -296,7 +295,7 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
                             exit={{ opacity: 0, x: -24 }}
                             transition={{ duration: 0.25 }}
                         >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 mb-1">
+                            <p className="text-xs font-semibold text-indigo-600 mb-1">
                                 Stopp {steg + 1} av {STOPP.length}: {stopp.ar}, {stopp.sted}
                             </p>
                             <p className="text-slate-700 leading-relaxed mb-3">{stopp.situasjon}</p>
@@ -314,14 +313,14 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
                                             whileTap={phase === 'velg' && !erFeil ? { scale: 0.98 } : {}}
                                             animate={erFeil ? { x: [0, -6, 6, -3, 0] } : {}}
                                             transition={{ duration: 0.3 }}
-                                            className={`text-left rounded-xl border px-4 py-2.5 text-sm shadow-sm flex items-start gap-2 ${
+                                            className={`text-left rounded-xl border px-4 py-2.5 text-sm flex items-start gap-2 ${
                                                 erRiktig
                                                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                     : erFeil
-                                                      ? 'bg-rose-50 border-rose-200 text-rose-400 line-through'
+                                                      ? 'bg-rose-50 border-rose-200 text-rose-600 line-through'
                                                       : phase === 'riktig'
                                                         ? 'bg-slate-50 border-slate-200 text-slate-400'
-                                                        : 'bg-white border-slate-200 text-slate-700 hover:shadow-md hover:border-indigo-300'
+                                                        : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                             }`}
                                         >
                                             {erRiktig && <Check className="w-4 h-4 mt-0.5 shrink-0" />}
@@ -392,7 +391,7 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
                             key={`tom-${phase}`}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="px-4 py-3 text-sm text-slate-400"
+                            className="px-4 py-3 text-sm text-slate-500"
                         >
                             {phase === 'ferdig'
                                 ? 'Se på kartet: fem stopp, og nye grupper ble med underveis.'
@@ -406,7 +405,7 @@ export function RiketPaVandring({ title = 'Riket på vandring' }: RiketPaVandrin
                 <button
                     onClick={neste}
                     disabled={phase !== 'riktig'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {steg === STOPP.length - 1 ? 'Se hele reisen' : 'Videre'}
                 </button>

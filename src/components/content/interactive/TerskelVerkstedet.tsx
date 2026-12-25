@@ -88,15 +88,15 @@ export function TerskelVerkstedet({
     if (!phases.length || !rites.length) return null;
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                <p className="text-sm text-slate-600">{intro}</p>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp flex-col !gap-0">
+                <h3 className="oppgave-tittel">{title}</h3>
+                <p className="oppgave-under">{intro}</p>
             </div>
 
             {/* Ritevelger */}
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-5 py-3">
-                <span className="w-full text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:w-auto sm:pr-1">
+                <span className="w-full text-xs font-semibold text-slate-500 sm:w-auto sm:pr-1">
                     Velg rite
                 </span>
                 {rites.map((r) => {
@@ -116,7 +116,7 @@ export function TerskelVerkstedet({
                         >
                             {r.name}
                             {r.tradition ? (
-                                <span className={paa ? 'opacity-80' : 'text-slate-400'}>
+                                <span className={paa ? 'opacity-80' : 'text-slate-500'}>
                                     {' '}
                                     · {r.tradition}
                                 </span>

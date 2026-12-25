@@ -1,16 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import {
-    Layers,
-    CheckCircle2,
-    XCircle,
-    Eye,
-    EyeOff,
-    RotateCcw,
-    Sparkles,
-    GripVertical,
-} from 'lucide-react';
+import { Layers, CheckCircle2, XCircle, Eye, EyeOff, RotateCcw, Sparkles, GripVertical } from 'lucide-react';
 
 interface Slot {
     id: string;
@@ -118,10 +109,10 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
     }, [strength]);
 
     const strengthColor = useMemo(() => {
-        if (strength < 0.33) return 'from-red-400 to-orange-400';
-        if (strength < 0.66) return 'from-orange-400 to-amber-400';
-        if (strength < 1) return 'from-amber-400 to-emerald-400';
-        return 'from-emerald-400 to-emerald-500';
+        if (strength < 0.33) return 'bg-red-400';
+        if (strength < 0.66) return 'bg-orange-400';
+        if (strength < 1) return 'bg-amber-400';
+        return 'bg-emerald-500';
     }, [strength]);
 
     const handleFragmentClick = useCallback(
@@ -215,15 +206,15 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
     }, [complete, slots, getSlotFragments]);
 
     return (
-        <div className="my-8 rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-lg backdrop-blur-sm">
+        <div className="oppgave my-8 p-6">
             {/* Header */}
             <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blekk text-white">
                     <Layers size={20} />
                 </div>
                 <div>
-                    <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{context}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{context}</p>
                 </div>
             </div>
 
@@ -235,7 +226,7 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                 </div>
                 <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                     <motion.div
-                        className={`h-full rounded-full bg-gradient-to-r ${strengthColor}`}
+                        className={`h-full rounded-full ${strengthColor}`}
                         animate={{ width: `${strength * 100}%` }}
                         transition={{ type: 'spring', stiffness: 200, damping: 25 }}
                     />
@@ -269,7 +260,7 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                             >
                                 {slot.label}
                             </div>
-                            <p className="mb-2 text-xs text-slate-400">{slot.description}</p>
+                            <p className="mb-2 text-xs text-slate-500">{slot.description}</p>
                             <AnimatePresence>
                                 {slotFrags.map((f) => (
                                     <motion.div
@@ -283,7 +274,7 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                                 ))}
                             </AnimatePresence>
                             {!hasContent && !isTarget && (
-                                <p className="mt-2 text-center text-xs text-slate-300 italic">
+                                <p className="mt-2 text-center text-xs text-slate-500 italic">
                                     Plasser fragment her
                                 </p>
                             )}
@@ -308,19 +299,19 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                                 whileTap={{ scale: 0.97 }}
                                 className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-left text-sm transition-all ${
                                     selectedFragment === f.id
-                                        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 shadow-md ring-2 ring-indigo-200'
-                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:shadow-sm'
+                                        ? 'border-indigo-400 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-200'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                 }`}
                             >
                                 <GripVertical
                                     size={12}
-                                    className="shrink-0 text-slate-300"
+                                    className="shrink-0 text-slate-500"
                                 />
                                 {f.text}
                             </motion.button>
                         ))}
                         {poolFragments.length === 0 && !complete && (
-                            <p className="text-sm text-slate-400 italic">
+                            <p className="text-sm text-slate-500 italic">
                                 Alle fragmenter er plassert.
                             </p>
                         )}
@@ -357,7 +348,7 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mb-4 rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-blue-50 p-5"
+                        className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5"
                     >
                         <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-700">
                             <Sparkles size={16} />
@@ -413,9 +404,9 @@ export const ParagraphBuilder: React.FC<ParagraphBuilderProps> = ({
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="mt-6 rounded-xl bg-gradient-to-r from-blue-50 via-emerald-50 to-purple-50 p-6 text-center"
+                        className="mt-6 rounded-xl bg-band p-6 text-center"
                     >
-                        <Sparkles className="mx-auto mb-2 text-emerald-500" size={28} />
+                        <Sparkles className="mx-auto mb-2 text-emerald-700" size={28} />
                         <p className="text-lg font-semibold text-slate-800">Avsnittet er komplett!</p>
                         <p className="mt-1 text-sm text-slate-600">
                             Du har bygget et strukturert analyseavsnitt med påstand, sitat, tolkning

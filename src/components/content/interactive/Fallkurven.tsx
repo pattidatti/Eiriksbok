@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LineChart, RotateCcw, Lightbulb, Check } from 'lucide-react';
+import { RotateCcw, Lightbulb, Check } from 'lucide-react';
 
 interface Measure {
     id: string;
@@ -158,13 +158,12 @@ export function Fallkurven({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <LineChart className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -180,7 +179,7 @@ export function Fallkurven({
                             onClick={() => setActiveId(m.id)}
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                                 isActive
-                                    ? 'bg-indigo-600 text-white'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                         >
@@ -310,7 +309,7 @@ export function Fallkurven({
                         </g>
                     ))}
                 </svg>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                     Loddrett: hvor mye som er igjen, i prosent av det høyeste nivået. Vannrett: år etter Kristus.
                 </p>
             </div>
@@ -379,7 +378,7 @@ export function Fallkurven({
                                 </motion.div>
                             )}
 
-                            <p className="text-[11px] text-slate-400 leading-snug">{disclaimer}</p>
+                            <p className="text-xs text-slate-500 leading-snug">{disclaimer}</p>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -391,7 +390,7 @@ export function Fallkurven({
                     type="button"
                     onClick={handleReveal}
                     disabled={isRevealed}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
                 >
                     {isRevealed ? 'Fasit vist' : 'Vis fasit'}
                 </button>

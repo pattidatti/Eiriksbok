@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ArrowDown,
-    ArrowUp,
-    CloudHail,
-    RotateCcw,
-    Sprout,
-    Store,
-    Sun,
-    Trophy,
-    Users,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, CloudHail, RotateCcw, Sprout, Store, Sun, Trophy, Users } from 'lucide-react';
 
 // Jordbærtorget: eleven selger jordbær på torget og setter prisen selv. For høy
 // pris gir kurver som blir liggende igjen, for lav pris gir kunder som går
@@ -204,9 +194,9 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
     const tomhendte = Math.max(0, -differanse);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+            <div className="oppgave-topp">
                 <motion.div
                     key={dag.id}
                     initial={{ scale: 0.6, rotate: -20 }}
@@ -217,8 +207,8 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                     🍓
                 </motion.div>
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du selger jordbær. Dra i prisen til du har solgt alt, uten at noen
                         går tomhendte hjem.
                     </p>
@@ -236,7 +226,7 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                             animate={{ rotate: [0, -10, 10, -6, 0], scale: [1, 1.2, 1] }}
                             transition={{ duration: 0.8 }}
                         >
-                            <Trophy className="w-8 h-8 text-amber-500" />
+                            <Trophy className="w-8 h-8 text-amber-700" />
                         </motion.div>
                         <p className="font-semibold text-slate-800">
                             Du fant prisen fire dager på rad!
@@ -282,7 +272,7 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                             >
                                 <dag.Ikon className="w-6 h-6 text-indigo-500 shrink-0 mt-0.5" />
                                 <div>
-                                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                    <div className="text-xs font-semibold text-slate-500">
                                         {dag.navn} av {DAGER.length}
                                     </div>
                                     <div className="font-medium text-slate-800">{dag.hendelse}</div>
@@ -412,7 +402,7 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                                         whileHover={{ y: -2 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => handleGjett('opp')}
-                                        className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md px-4 py-4 font-medium text-slate-700"
+                                        className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-4 font-medium text-slate-700"
                                     >
                                         <ArrowUp className="w-5 h-5 text-rose-500" /> Prisen går opp
                                     </motion.button>
@@ -420,9 +410,9 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                                         whileHover={{ y: -2 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => handleGjett('ned')}
-                                        className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md px-4 py-4 font-medium text-slate-700"
+                                        className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-4 font-medium text-slate-700"
                                     >
-                                        <ArrowDown className="w-5 h-5 text-emerald-500" /> Prisen går ned
+                                        <ArrowDown className="w-5 h-5 text-emerald-700" /> Prisen går ned
                                     </motion.button>
                                 </div>
                             ) : (
@@ -481,7 +471,7 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                                             <span className="flex items-center gap-1">
                                                 {Array.from({ length: Math.min(8, Math.ceil(tomhendte / 10)) }).map((_, i) => (
                                                     <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                                                        <Users className="w-4 h-4 text-rose-400" />
+                                                        <Users className="w-4 h-4 text-rose-600" />
                                                     </motion.span>
                                                 ))}
                                                 <span className="ml-1">uten bær</span>
@@ -489,7 +479,7 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                                         )}
                                     </div>
                                     {phase === 'finn' && dag.endret && (
-                                        <p className="text-xs text-slate-400 mt-1">
+                                        <p className="text-xs text-slate-500 mt-1">
                                             Stiplet linje = {dag.endret} på en vanlig dag, da prisen var {likevektspris(DAGER[0])} kr.
                                         </p>
                                     )}
@@ -524,12 +514,12 @@ export function Jordbaertorget({ title = 'Jordbærtorget: Sett prisen' }: Jordba
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={handleNeste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {dagNr === DAGER.length - 1 ? 'Se hva du lærte' : 'Neste dag'}
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'ferdig' ? 'Ferdig!' : `${funnet.length} av ${DAGER.length} dager klare`}
                     </span>
                 )}

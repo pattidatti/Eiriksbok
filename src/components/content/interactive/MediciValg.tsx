@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Coins, Crown, Landmark, RotateCcw, Sparkles, Trophy, Users } from 'lucide-react';
+import { Coins, Crown, RotateCcw, Sparkles, Trophy, Users } from 'lucide-react';
 
 interface MediciValgProps {
     title?: string;
@@ -191,12 +191,11 @@ export function MediciValg({ title = 'Styr Firenze uten krone' }: MediciValgProp
     const chosen = picked !== null ? current.options[picked] : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Landmark className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er sjef i Medici-familien. Velg hva du gjør - og se hva pengene dine
                         kjøper.
                     </p>
@@ -213,7 +212,7 @@ export function MediciValg({ title = 'Styr Firenze uten krone' }: MediciValgProp
                             >
                                 <Icon className="w-3.5 h-3.5" />
                                 {m.label}
-                                <span className="ml-auto text-slate-400">{meters[m.key]}/10</span>
+                                <span className="ml-auto text-slate-500">{meters[m.key]}/10</span>
                             </div>
                             <div className="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
                                 <motion.div
@@ -251,7 +250,7 @@ export function MediciValg({ title = 'Styr Firenze uten krone' }: MediciValgProp
                                     const isPicked = picked === i;
                                     const reveal = picked !== null;
                                     let cls =
-                                        'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md';
+                                        'bg-white border-slate-200 hover:border-indigo-300';
                                     if (reveal && opt.medici)
                                         cls = 'bg-emerald-50 border-emerald-300';
                                     else if (isPicked) cls = 'bg-rose-50 border-rose-300';
@@ -343,7 +342,7 @@ export function MediciValg({ title = 'Styr Firenze uten krone' }: MediciValgProp
                 {!done && picked !== null ? (
                     <button
                         onClick={next}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {round + 1 < ROUNDS.length ? 'Neste valg' : 'Se resultatet'}
                     </button>
@@ -352,7 +351,7 @@ export function MediciValg({ title = 'Styr Firenze uten krone' }: MediciValgProp
                 )}
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

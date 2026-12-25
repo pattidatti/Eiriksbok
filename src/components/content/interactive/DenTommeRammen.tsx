@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Sparkles, Frame } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 // Den tomme rammen: gudsbildet i sikhismen.
 //
@@ -103,14 +103,11 @@ export function DenTommeRammen({
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-amber-100 p-2 text-amber-700">
-                    <Frame className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dette er de åtte første leddene i Mul Mantar, linja som åpner sikhenes
                         hellige bok. Trykk på ett om gangen, og se hva som skjer med bildet.
                     </p>
@@ -126,7 +123,7 @@ export function DenTommeRammen({
                         style={{ minHeight: '210px' }}
                     >
                         {hengt.length === 0 && (
-                            <p className="text-center text-sm text-slate-400">
+                            <p className="text-center text-sm text-slate-500">
                                 Rammen er tom. Heng den første beskrivelsen.
                             </p>
                         )}
@@ -141,7 +138,7 @@ export function DenTommeRammen({
                                             initial={{ opacity: 0, scale: 0.7, y: -8 }}
                                             animate={{ opacity: 1, scale: 1, y: 0 }}
                                             transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                                            className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-800 shadow-sm"
+                                            className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-800"
                                         >
                                             {l.norsk}
                                         </motion.span>
@@ -172,7 +169,7 @@ export function DenTommeRammen({
                                 key={l.id}
                                 type="button"
                                 onClick={() => heng(l.id)}
-                                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-50"
+                                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:border-amber-300 hover:bg-amber-50"
                             >
                                 <span className="block text-slate-900">{l.ord}</span>
                                 <span className="block text-xs text-slate-500">{l.norsk}</span>

@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Building2,
-    Check,
-    Coins,
-    Factory,
-    Globe2,
-    Landmark,
-    PiggyBank,
-    RotateCcw,
-    Trophy,
-    X,
-} from 'lucide-react';
+import { Building2, Check, Coins, Factory, Globe2, PiggyBank, RotateCcw, Trophy, X } from 'lucide-react';
 
 // Oljekronereisen: eleven følger én oljekrone fra feltet i Nordsjøen og hele veien tilbake
 // til statsbudsjettet. På hver stasjon velger eleven hva som skjer med pengene, og mynten
@@ -167,12 +156,11 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
     const fremdrift = ferdig ? STASJONER.length - 1 : steg;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Landmark className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg én oljekrone. Velg hva som skjer med pengene på hver stasjon.
                     </p>
                 </div>
@@ -207,7 +195,7 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
                                             ? 'bg-amber-50 border-amber-400 text-amber-600'
                                             : aktiv
                                               ? 'bg-indigo-50 border-indigo-400 text-indigo-600'
-                                              : 'bg-white border-slate-200 text-slate-400'
+                                              : 'bg-white border-slate-200 text-slate-500'
                                     }`}
                                 >
                                     {lost ? (
@@ -265,7 +253,7 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
                                                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                     : erFeil
                                                       ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md'
+                                                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300'
                                             }`}
                                         >
                                             <span>{v.tekst}</span>
@@ -313,7 +301,7 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
                                             {t}
                                         </span>
                                         {i < arr.length - 1 && (
-                                            <span className="text-slate-400">→</span>
+                                            <span className="text-slate-500">→</span>
                                         )}
                                     </motion.span>
                                 ))}
@@ -367,7 +355,7 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
                         disabled={svar !== 'riktig'}
                         className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                             svar === 'riktig'
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                ? 'bg-blekk hover:bg-slate-800 text-white'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         }`}
                     >
@@ -378,7 +366,7 @@ export function Oljekronereisen({ title = 'Oljekronas reise' }: OljekronereisenP
                 )}
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

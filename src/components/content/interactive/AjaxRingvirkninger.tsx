@@ -67,9 +67,9 @@ export function AjaxRingvirkninger({
     const current = toppled > 0 ? DOMINOES[toppled - 1] : null;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 USA vant i 1953. Men hver seier dyttet til neste brikke. Velt dem og se hvor det endte.
             </p>
 
@@ -101,18 +101,18 @@ export function AjaxRingvirkninger({
                                             ? d.win
                                                 ? 'text-emerald-600'
                                                 : 'text-rose-600'
-                                            : 'text-slate-300'
+                                            : 'text-slate-500'
                                     }`}
                                 />
                                 <span
-                                    className={`mt-1 text-[10px] font-bold leading-tight ${
-                                        isToppled ? 'text-slate-700' : 'text-slate-400'
+                                    className={`mt-1 text-xs font-bold leading-tight ${
+                                        isToppled ? 'text-slate-700' : 'text-slate-500'
                                     }`}
                                 >
                                     {d.year}
                                 </span>
                             </motion.div>
-                            <span className="mt-1.5 text-[10px] leading-tight text-slate-400">
+                            <span className="mt-1.5 text-xs leading-tight text-slate-500">
                                 {d.short}
                             </span>
                         </div>
@@ -141,7 +141,7 @@ export function AjaxRingvirkninger({
                                     <current.icon className="h-5 w-5" /> {current.headline}
                                 </span>
                                 <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
+                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                         current.win
                                             ? 'bg-emerald-200 text-emerald-800'
                                             : 'bg-rose-200 text-rose-800'
@@ -170,14 +170,14 @@ export function AjaxRingvirkninger({
             <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={() => setToppled(0)}
-                    className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" /> Start på nytt
                 </button>
                 {!atEnd ? (
                     <button
                         onClick={() => setToppled((t) => t + 1)}
-                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow transition-colors hover:bg-rose-700"
+                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
                     >
                         {toppled === 0 ? 'Velt den første brikken' : 'Velt neste brikke'}
                         <ChevronRight className="h-4 w-4" />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wheat, Sprout, Globe2, ArrowRight, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Wheat, Sprout, ArrowRight, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface ParallelleSivilisasjonerProps {
     title?: string;
@@ -55,13 +55,12 @@ export function ParallelleSivilisasjoner({
     const reset = () => setRevealed(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Globe2 className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk «Neste steg» og se hvordan de samme stegene skjedde i begge
                         verdener.
                     </p>
@@ -110,7 +109,7 @@ export function ParallelleSivilisasjoner({
                             <div
                                 className={`w-10 h-10 self-center rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                                     shown
-                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        ? 'bg-indigo-600 text-white'
                                         : 'bg-slate-100 text-slate-400'
                                 }`}
                             >
@@ -163,7 +162,7 @@ export function ParallelleSivilisasjoner({
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
-                                className="text-sm text-slate-400"
+                                className="text-sm text-slate-500"
                             >
                                 Trykk «Neste steg» for å begynne reisen fra åker til storrike.
                             </motion.p>
@@ -190,14 +189,14 @@ export function ParallelleSivilisasjoner({
                 <button
                     onClick={next}
                     disabled={done}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Neste steg
                     <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Start på nytt

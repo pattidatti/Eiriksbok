@@ -145,7 +145,7 @@ export function CableBreakSim({ title, description }: Props) {
                     )}
                 </AnimatePresence>
 
-                <p className="text-[10px] text-slate-500">
+                <p className="text-xs text-slate-500">
                     Klikk på en kabel for å simulere et brudd. Kapasitetsmåleren viser globalt internett-kapasitet.
                 </p>
             </div>

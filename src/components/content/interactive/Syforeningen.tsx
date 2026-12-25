@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Check,
-    Coins,
-    HandHeart,
-    RotateCcw,
-    Sparkles,
-    Users,
-    Vote,
-    X,
-} from 'lucide-react';
+import { Check, Coins, HandHeart, RotateCcw, Sparkles, Vote, X } from 'lucide-react';
 
 // Syforeningen: eleven følger kvinneforeningene i misjonsbevegelsen fra det første
 // møtet i Lyngdal i 1844 til kvinnene fikk stemmerett i Misjonsselskapet i 1904.
@@ -136,12 +127,11 @@ export function Syforeningen({
     const bredde = (n: number) => `${Math.max(n > 0 ? 2 : 0, (n / MAKS) * 100)}%`;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg kvinneforeningene i tre møter. Gjett svaret, og se foreningen vokse.
                     </p>
                 </div>
@@ -199,7 +189,7 @@ export function Syforeningen({
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: -20 }}
                             >
-                                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                                <p className="text-xs text-slate-500 mb-1">
                                     {stasjon.sted}, {stasjon.aar}
                                 </p>
                                 <p className="font-medium text-slate-800 mb-3">
@@ -209,7 +199,7 @@ export function Syforeningen({
                                     {stasjon.valg.map((v, i) => {
                                         const vist = phase === 'svart';
                                         const stil = !vist
-                                            ? 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                                            ? 'bg-white border-slate-200 hover:border-indigo-300'
                                             : v.riktig
                                               ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                               : i === valgt
@@ -292,12 +282,12 @@ export function Syforeningen({
                                         key={s.ferdighet}
                                         animate={{ opacity: aktiv ? 1 : 0.4, scale: aktiv ? 1 : 0.98 }}
                                         className={`flex items-center gap-2 text-sm rounded-lg px-2 py-1 ${
-                                            aktiv ? 'bg-white text-slate-800' : 'text-slate-400'
+                                            aktiv ? 'bg-white text-slate-800' : 'text-slate-500'
                                         }`}
                                     >
                                         <Ikon
                                             className={`w-4 h-4 shrink-0 ${
-                                                aktiv ? 'text-indigo-500' : 'text-slate-300'
+                                                aktiv ? 'text-indigo-500' : 'text-slate-500'
                                             }`}
                                         />
                                         {s.ferdighet}
@@ -340,7 +330,7 @@ export function Syforeningen({
                 {phase === 'svart' ? (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg >= STASJONER.length - 1 ? 'Se resultatet' : 'Neste møte'}
                     </button>

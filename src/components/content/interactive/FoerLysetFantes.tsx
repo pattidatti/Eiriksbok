@@ -1,21 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
-import {
-    Cloud,
-    Clock,
-    Droplets,
-    Globe,
-    Landmark,
-    Layers,
-    Moon,
-    Mountain,
-    RefreshCw,
-    RotateCcw,
-    Sparkles,
-    Sun,
-    Wind,
-} from 'lucide-react';
+import { Cloud, Clock, Droplets, Globe, Landmark, Layers, Moon, Mountain, RefreshCw, RotateCcw, Sparkles, Sun, Wind } from 'lucide-react';
 
 interface FoerLysetFantesProps {
     title?: string;
@@ -76,8 +62,8 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+        <div className="oppgave not-prose">
+            <div className="oppgave-topp">
                 <motion.div
                     animate={
                         phase === 'ferdig'
@@ -88,14 +74,14 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
                     className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                 >
                     {phase === 'ferdig' ? (
-                        <Sun className="w-5 h-5 text-amber-500" />
+                        <Sun className="w-5 h-5 text-amber-700" />
                     ) : (
                         <Moon className="w-5 h-5 text-indigo-500" />
                     )}
                 </motion.div>
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk bort alt som ikke fantes før skapelsen. Én ting blir igjen.
                     </p>
                 </div>
@@ -127,10 +113,10 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
                                             }}
                                             whileHover={{ y: -2 }}
                                             whileTap={{ scale: 0.93 }}
-                                            className="absolute inset-0 w-full rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md flex flex-col items-center justify-center gap-1 px-1"
+                                            className="absolute inset-0 w-full rounded-xl border border-slate-200 bg-white flex flex-col items-center justify-center gap-1 px-1"
                                         >
                                             <Ikon className="w-5 h-5 text-indigo-500" />
-                                            <span className="text-[11px] leading-tight font-medium text-slate-700 text-center">
+                                            <span className="text-xs leading-tight font-medium text-slate-700 text-center">
                                                 {ting.navn}
                                             </span>
                                         </motion.button>
@@ -156,7 +142,7 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
                                 : { duration: 0.5 }
                         }
                         whileTap={{ scale: 0.95 }}
-                        className={`h-[68px] rounded-xl border-2 flex flex-col items-center justify-center gap-1 px-1 shadow-sm ${
+                        className={`h-[68px] rounded-xl border-2 flex flex-col items-center justify-center gap-1 px-1 ${
                             phase === 'klar'
                                 ? 'border-amber-400 bg-amber-50'
                                 : 'border-indigo-300 bg-indigo-50'
@@ -164,10 +150,10 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
                     >
                         <Sparkles
                             className={`w-5 h-5 ${
-                                phase === 'klar' ? 'text-amber-500' : 'text-indigo-600'
+                                phase === 'klar' ? 'text-amber-700' : 'text-indigo-600'
                             }`}
                         />
-                        <span className="text-[11px] leading-tight font-semibold text-slate-800 text-center">
+                        <span className="text-xs leading-tight font-semibold text-slate-800 text-center">
                             Hukam
                         </span>
                     </motion.button>
@@ -221,7 +207,7 @@ export function FoerLysetFantes({ title = 'Før lyset fantes' }: FoerLysetFantes
                 <button
                     type="button"
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

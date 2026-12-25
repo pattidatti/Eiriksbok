@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, Sparkles, RotateCcw, Check } from 'lucide-react';
+import { Sparkles, RotateCcw, Check } from 'lucide-react';
 
 interface Tradisjon {
     id: string;
@@ -111,12 +111,11 @@ export function TradisjonFornyelseVever({
     const valgt = tradisjoner.find((t) => t.id === aktiv);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-rose-50">
-                <Music className="w-5 h-5 text-amber-600" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{undertittel}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{undertittel}</p>
                 </div>
                 <div className="text-xs text-slate-500 font-medium">
                     {utforsket.size} / {tradisjoner.length}
@@ -135,10 +134,10 @@ export function TradisjonFornyelseVever({
                             whileTap={{ scale: 0.97 }}
                             className={`relative rounded-xl border p-4 text-left transition-colors ${
                                 erAktiv
-                                    ? 'bg-amber-50 border-amber-300 shadow-md'
+                                    ? 'bg-amber-50 border-amber-300'
                                     : erUtforsket
                                       ? 'bg-emerald-50 border-emerald-200'
-                                      : 'bg-slate-50 border-slate-200 hover:bg-white hover:shadow-md'
+                                      : 'bg-slate-50 border-slate-200 hover:bg-white'
                             }`}
                         >
                             {erUtforsket && !erAktiv && (
@@ -164,7 +163,7 @@ export function TradisjonFornyelseVever({
                         className="mx-6 mb-6 grid md:grid-cols-2 gap-3"
                     >
                         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                            <div className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                            <div className="text-xs font-semibold text-amber-700">
                                 Tradisjon
                             </div>
                             <div className="mt-2 font-semibold text-slate-800">{valgt.navn}</div>
@@ -173,7 +172,7 @@ export function TradisjonFornyelseVever({
                             </p>
                         </div>
                         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-                            <div className="text-xs font-semibold text-indigo-700 uppercase tracking-wide flex items-center gap-1">
+                            <div className="text-xs font-semibold text-indigo-700 flex items-center gap-1">
                                 <Sparkles className="w-3 h-3" /> Fornyelse i dag
                             </div>
                             <div className="mt-2 font-semibold text-slate-800">
@@ -216,7 +215,7 @@ export function TradisjonFornyelseVever({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
                 >
                     <RotateCcw className="w-3 h-3" /> Tilbakestill
                 </button>

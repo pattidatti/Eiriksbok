@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import {
-    Hammer,
-    RotateCcw,
-    Shield,
-    ChevronRight,
-    ChevronLeft,
-    Sparkles,
-} from 'lucide-react';
+import { Hammer, RotateCcw, Shield, ChevronRight, ChevronLeft, Sparkles } from 'lucide-react';
 
 interface CharacterForgeProps {
     title?: string;
@@ -124,17 +117,16 @@ export const CharacterForge = ({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 180, damping: 22 }}
-            className="bg-slate-50 rounded-xl shadow-lg border border-slate-200 overflow-hidden my-8"
+            className="oppgave my-8"
         >
             {/* Header */}
-            <div className="p-4 flex items-center justify-between bg-slate-900">
-                <div className="flex items-center gap-2">
-                    <Hammer className="w-5 h-5 text-amber-400" />
-                    <h3 className="font-bold text-base text-white">{title}</h3>
+            <div className="oppgave-topp justify-between">
+                <div>
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
                 <button
                     onClick={reset}
-                    className="text-slate-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-slate-700"
+                    className="text-dempet hover:text-blekk transition-colors p-1.5 rounded-lg hover:bg-slate-700"
                     title="Nullstill"
                 >
                     <RotateCcw className="w-4 h-4" />
@@ -159,11 +151,11 @@ export const CharacterForge = ({
                                     ? 'bg-amber-100 text-amber-700 border border-amber-400'
                                     : active
                                       ? 'bg-indigo-50 text-indigo-700 border border-indigo-400 ring-2 ring-indigo-400/30'
-                                      : 'bg-slate-100 text-slate-400 border border-slate-200'
+                                      : 'bg-slate-100 text-slate-500 border border-slate-200'
                             } ${clickable ? 'cursor-pointer hover:bg-amber-200/60' : d ? '' : 'cursor-default'}`}
                         >
                             <span role="img">{s.icon}</span> {s.name}
-                            {d && <span className="text-amber-500 ml-0.5">&#10003;</span>}
+                            {d && <span className="text-amber-700 ml-0.5">&#10003;</span>}
                         </motion.button>
                     );
                 })}
@@ -182,7 +174,7 @@ export const CharacterForge = ({
                                 className="space-y-4"
                             >
                                 <div>
-                                    <p className="text-xs text-slate-500 uppercase tracking-wider font-medium mb-1">
+                                    <p className="text-xs text-slate-500 font-medium mb-1">
                                         Steg {currentStep + 1} av {steps.length}
                                     </p>
                                     <h4 className="text-slate-800 font-bold text-lg flex items-center gap-2">
@@ -193,7 +185,7 @@ export const CharacterForge = ({
                                     </p>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">
+                                    <label className="text-xs font-semibold text-slate-500 block mb-2">
                                         {step.fieldLabel}
                                     </label>
                                     {step.fieldType === 'select' ? (
@@ -227,7 +219,7 @@ export const CharacterForge = ({
                                         <button
                                             onClick={submitStep}
                                             disabled={!inputVal.trim()}
-                                            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-bold text-sm rounded-lg hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:shadow-lg hover:shadow-indigo-500/20"
+                                            className="flex items-center gap-2 px-5 py-2.5 bg-blekk text-white font-bold text-sm rounded-full hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                                         >
                                             <Hammer className="w-4 h-4" /> Smi{' '}
                                             <ChevronRight className="w-4 h-4" />
@@ -248,7 +240,7 @@ export const CharacterForge = ({
                                     {allDone ? (
                                         <button
                                             onClick={startTest}
-                                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 transition-all"
+                                            className="flex items-center gap-2 px-4 py-2 bg-blekk text-white font-semibold text-sm rounded-full hover:bg-slate-800 transition-all"
                                         >
                                             <Sparkles className="w-4 h-4" /> Start styrketest
                                             <ChevronRight className="w-4 h-4" />
@@ -278,12 +270,12 @@ export const CharacterForge = ({
                                 className="space-y-4"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Sparkles className="w-5 h-5 text-amber-500" />
-                                    <h4 className="text-slate-800 font-bold text-sm uppercase tracking-wider">
+                                    <Sparkles className="w-5 h-5 text-amber-700" />
+                                    <h4 className="text-slate-800 font-bold text-sm">
                                         Styrketest {testIndex + 1} av {strengthTests.length}
                                     </h4>
-                                </div>
-                                <p className="text-slate-600 text-sm italic">{test.scenario}</p>
+                    <p className="oppgave-under">{test.scenario}</p>
+                </div>
                                 <p className="text-slate-800 font-semibold text-sm">
                                     {test.question}
                                 </p>
@@ -323,7 +315,7 @@ export const CharacterForge = ({
                                             </p>
                                             <button
                                                 onClick={nextTest}
-                                                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 transition-all"
+                                                className="flex items-center gap-2 px-4 py-2 bg-blekk text-white font-semibold text-sm rounded-full hover:bg-slate-800 transition-all"
                                             >
                                                 {testIndex < strengthTests.length - 1
                                                     ? 'Neste test'
@@ -364,21 +356,21 @@ export const CharacterForge = ({
                 {/* ID Card */}
                 <motion.div
                     layout
-                    className="relative rounded-2xl border border-slate-200 bg-white shadow-sm p-5 overflow-hidden"
+                    className="relative rounded-2xl border border-slate-200 bg-white p-5 overflow-hidden"
                 >
                     {phase === 'done' && (
                         <motion.div
                             initial={{ scale: 0, rotate: -30 }}
                             animate={{ scale: 1, rotate: -12 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                            className="absolute top-3 right-3 bg-amber-400 text-amber-900 font-black text-xs px-3 py-1.5 rounded-full shadow-lg border-2 border-amber-500"
+                            className="absolute top-3 right-3 bg-amber-400 text-amber-900 font-bold text-xs px-3 py-1.5 rounded-full border-2 border-amber-500"
                         >
                             FERDIG SMIDD
                         </motion.div>
                     )}
                     <div className="flex items-center gap-2 mb-4">
-                        <Shield className="w-5 h-5 text-amber-500" />
-                        <h4 className="font-bold text-slate-800 text-sm tracking-wide uppercase">
+                        <Shield className="w-5 h-5 text-amber-700" />
+                        <h4 className="font-bold text-slate-800 text-sm">
                             Karakter-ID
                         </h4>
                     </div>
@@ -397,7 +389,7 @@ export const CharacterForge = ({
                                         {s.icon}
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                        <p className="text-xs font-semibold text-slate-500">
                                             {s.name}
                                         </p>
                                         <AnimatePresence mode="wait">
@@ -413,7 +405,7 @@ export const CharacterForge = ({
                                             ) : (
                                                 <motion.p
                                                     key="e"
-                                                    className="text-sm text-slate-400 italic mt-0.5"
+                                                    className="text-sm text-slate-500 italic mt-0.5"
                                                 >
                                                     ???
                                                 </motion.p>
@@ -429,7 +421,7 @@ export const CharacterForge = ({
                                                 stiffness: 400,
                                                 damping: 14,
                                             }}
-                                            className="text-amber-500"
+                                            className="text-amber-700"
                                         >
                                             <Hammer className="w-4 h-4" />
                                         </motion.span>

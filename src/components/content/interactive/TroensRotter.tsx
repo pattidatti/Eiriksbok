@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sprout, Church, Mountain, GitMerge, RotateCcw, Check, X } from 'lucide-react';
+import { Church, Mountain, GitMerge, RotateCcw, Check, X } from 'lucide-react';
 
 // Lyspære-øyeblikket: Etter denne interaksjonen skal eleven forstå at når en
 // religion møter en kultur, endrer begge seg - læstadianismen har røtter både i
@@ -104,13 +104,12 @@ export function TroensRotter({
     const trunkHeight = 18 + (placed / total) * 62;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sprout className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -175,13 +174,13 @@ export function TroensRotter({
                     </svg>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                         <div className="text-center">
-                            <p className="text-[11px] font-semibold text-indigo-600">Kirken</p>
+                            <p className="text-xs font-semibold text-indigo-600">Kirken</p>
                             <p className="text-lg font-bold text-slate-700 tabular-nums">
                                 {counts.kirke}
                             </p>
                         </div>
                         <div className="text-center">
-                            <p className="text-[11px] font-semibold text-amber-600">
+                            <p className="text-xs font-semibold text-amber-600">
                                 Samisk kultur
                             </p>
                             <p className="text-lg font-bold text-slate-700 tabular-nums">
@@ -189,7 +188,7 @@ export function TroensRotter({
                             </p>
                         </div>
                     </div>
-                    <p className="text-center text-[11px] text-emerald-600 font-semibold mt-1">
+                    <p className="text-center text-xs text-emerald-600 font-semibold mt-1">
                         Ble til i møtet: {counts.begge}
                     </p>
                 </div>
@@ -216,7 +215,7 @@ export function TroensRotter({
                     ) : (
                         <>
                             <div className="flex items-center justify-between mb-2">
-                                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Trekk {index + 1} av {total}
                                 </span>
                                 <div className="flex gap-1">
@@ -322,18 +321,18 @@ export function TroensRotter({
                 {phase === 'revealed' ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {index + 1 >= total ? 'Se treet' : 'Neste trekk'}
                     </button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'done' ? 'Ferdig' : 'Velg rot for trekket'}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

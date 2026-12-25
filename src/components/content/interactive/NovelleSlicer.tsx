@@ -106,17 +106,17 @@ export const NovelleSlicer = ({
         : currentWordCount <= targetWordCount * 1.15 ? 'bg-amber-400' : 'bg-red-400';
 
     return (
-        <div className="my-8 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-6 shadow-lg">
+        <div className="oppgave my-8 p-6">
             <div className="flex items-center gap-3 mb-4">
                 <Scissors className="w-6 h-6 text-rose-500" />
-                <h3 className="text-xl font-bold text-slate-800">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
 
             {/* Word count bar */}
             <div className="mb-4">
                 <div className="flex justify-between text-sm text-slate-600 mb-1">
                     <span className="font-medium">{currentWordCount} / {originalWordCount} ord</span>
-                    <span className="text-slate-400">Mål: {targetWordCount} ord</span>
+                    <span className="text-slate-500">Mål: {targetWordCount} ord</span>
                 </div>
                 <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
@@ -185,11 +185,11 @@ export const NovelleSlicer = ({
                                 className={`w-full text-left rounded-xl border p-4 transition-colors relative overflow-hidden group ${
                                     isCut
                                         ? 'bg-slate-100/50 border-slate-200 cursor-pointer hover:border-blue-300'
-                                        : 'bg-white border-slate-200 hover:border-rose-300 hover:shadow-sm cursor-pointer'
+                                        : 'bg-white border-slate-200 hover:border-rose-300 cursor-pointer'
                                 }`}
                             >
                                 <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-2 ${
-                                    isCut ? 'bg-slate-200 text-slate-400' : 'bg-violet-100 text-violet-700'
+                                    isCut ? 'bg-slate-200 text-slate-500' : 'bg-violet-100 text-violet-700'
                                 }`}>
                                     {section.label} · {section.wordCount} ord
                                 </span>
@@ -201,18 +201,18 @@ export const NovelleSlicer = ({
                                             transition={{ duration: 0.4 }}
                                             className="relative"
                                         >
-                                            <p className="text-sm text-slate-400 line-through line-clamp-1">
+                                            <p className="text-sm text-slate-500 line-through line-clamp-1">
                                                 {section.text}
                                             </p>
                                             <motion.div
                                                 initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
                                                 className="absolute top-1/2 left-0 right-0 h-0.5 bg-rose-400 origin-left"
                                             />
-                                            <Scissors className="absolute -right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-rose-400" />
+                                            <Scissors className="absolute -right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-rose-600" />
                                             <motion.span
                                                 initial={{ opacity: 0 }} animate={{ opacity: 0 }}
                                                 whileHover={{ opacity: 1 }}
-                                                className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-blue-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded px-1.5 py-0.5 shadow-sm"
+                                                className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-blue-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded px-1.5 py-0.5"
                                             >
                                                 <Undo2 className="w-3 h-3" />
                                                 Angre
@@ -255,7 +255,7 @@ export const NovelleSlicer = ({
                 {finished && (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                        className="mb-5 p-5 bg-gradient-to-br from-violet-50 to-rose-50 rounded-xl border border-violet-200"
+                        className="mb-5 p-5 bg-band rounded-xl border border-violet-200"
                     >
                         <h4 className="font-bold text-slate-800 mb-3 flex items-center gap-2">
                             <CheckCircle className="w-5 h-5 text-violet-600" />
@@ -271,7 +271,7 @@ export const NovelleSlicer = ({
                                 <div className="text-xs text-slate-500">Etter</div>
                             </div>
                             <div>
-                                <div className={`text-2xl font-bold ${qualityScore >= 60 ? 'text-violet-600' : 'text-amber-500'}`}>
+                                <div className={`text-2xl font-bold ${qualityScore >= 60 ? 'text-violet-600' : 'text-amber-700'}`}>
                                     {qualityScore}%
                                 </div>
                                 <div className="text-xs text-slate-500">Kvalitet</div>
@@ -293,7 +293,7 @@ export const NovelleSlicer = ({
                 {!finished && (
                     <button
                         onClick={handleFinish} disabled={cutIds.size === 0}
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-violet-600 text-white rounded-xl font-medium hover:bg-violet-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <CheckCircle className="w-4 h-4" />
                         Ferdig redigering

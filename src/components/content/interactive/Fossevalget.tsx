@@ -83,15 +83,12 @@ export function Fossevalget({
     const chosen = OUTCOMES.find((o) => o.id === picked) ?? null;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                    <Scale className="h-5 w-5" />
-                </span>
+            <div className="oppgave-topp">
                 <div>
-                    <h4 className="font-display text-lg font-semibold text-slate-900">{title}</h4>
-                    <p className="text-sm text-slate-600">{prompt}</p>
+                    <h4 className="oppgave-tittel">{title}</h4>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -109,8 +106,8 @@ export function Fossevalget({
                             aria-pressed={active}
                             className={`flex h-full flex-col items-start gap-2 rounded-xl border p-4 text-left transition-colors ${
                                 active
-                                    ? 'border-indigo-400 bg-indigo-50 shadow-md'
-                                    : 'border-slate-200 bg-white shadow-sm hover:bg-slate-50'
+                                    ? 'border-indigo-400 bg-indigo-50'
+                                    : 'border-slate-200 bg-white hover:bg-slate-50'
                             }`}
                         >
                             <span
@@ -129,7 +126,7 @@ export function Fossevalget({
 
             {/* Feedback-sone - alltid til stede */}
             <div className="border-t border-slate-200 bg-slate-50 px-5 py-4">
-                <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-500">
                     <span>1906</span>
                     <span className="h-px flex-1 bg-slate-300" />
                     <span>1966</span>

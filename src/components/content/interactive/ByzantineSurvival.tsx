@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Landmark, Heart, Skull, RotateCcw, Lightbulb } from 'lucide-react';
+import { Heart, Skull, RotateCcw, Lightbulb } from 'lucide-react';
 
 // ByzantineSurvival — signaturkomponent for artikkelen om Det bysantinske riket.
 //
@@ -100,13 +100,12 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Landmark className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra tidslinjen og se hvor lenge Roma faktisk levde
                     </p>
                 </div>
@@ -140,7 +139,7 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
                                     transition={{ repeat: Infinity, duration: 1.4 }}
                                     className="inline-flex"
                                 >
-                                    <Heart className="w-4 h-4 fill-emerald-500 text-emerald-500" />
+                                    <Heart className="w-4 h-4 fill-emerald-500 text-emerald-700" />
                                 </motion.span>
                                 Det romerske riket: I LIVE
                             </motion.div>
@@ -150,7 +149,7 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
                         <div className="text-2xl font-bold text-slate-800 tabular-nums">
                             {year === END ? '1453' : `${year}`}
                         </div>
-                        <div className="text-[11px] uppercase tracking-wider text-slate-400">e.Kr.</div>
+                        <div className="text-xs text-slate-500">e.Kr.</div>
                     </div>
                 </div>
 
@@ -177,7 +176,7 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
                     aria-label="Dra for å flytte deg gjennom årene fra 330 til 1453"
                     className="w-full accent-indigo-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
                     <span>330</span>
                     <span className="text-amber-600 font-semibold">476 · Vest-Roma faller</span>
                     <span>1453</span>
@@ -219,7 +218,7 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
                         animate={{ opacity: 1, y: 0 }}
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2"
                     >
-                        <Lightbulb className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                        <Lightbulb className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                         <p>
                             Roma falt ikke i 476. Den østlige halvdelen - Det bysantinske riket -
                             levde videre i nesten tusen år til. Folk der kalte seg fortsatt
@@ -231,12 +230,12 @@ export function ByzantineSurvival({ title = 'Falt Roma i 476?' }: { title?: stri
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {reachedEnd ? 'Du nådde året 1453.' : 'Dra helt til enden for å se hva som skjer.'}
                 </p>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

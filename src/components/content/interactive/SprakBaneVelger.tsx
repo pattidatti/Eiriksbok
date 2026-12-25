@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GitBranch, RotateCcw, Sparkles, ArrowRight, Check, X } from 'lucide-react';
+import { RotateCcw, ArrowRight, Check, X } from 'lucide-react';
 
 interface OrdRunde {
     norront: string;
@@ -92,12 +92,11 @@ export function SprakBaneVelger({
 
     if (fase === 'complete') {
         return (
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                    <Sparkles className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave">
+                <div className="oppgave-topp">
                     <div>
-                        <h3 className="font-semibold text-slate-800">Lyspæreøyeblikket</h3>
-                        <p className="text-sm text-slate-500">
+                        <h3 className="oppgave-tittel">Lyspæreøyeblikket</h3>
+                        <p className="oppgave-under">
                             Du fikk {riktige} av {totalt} riktige
                         </p>
                     </div>
@@ -126,7 +125,7 @@ export function SprakBaneVelger({
                 <div className="px-6 pb-5 flex items-center justify-between">
                     <button
                         onClick={handleReset}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                     >
                         <RotateCcw className="w-4 h-4" /> Prøv på nytt
                     </button>
@@ -136,25 +135,24 @@ export function SprakBaneVelger({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div className="oppgave">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
-                    <GitBranch className="w-5 h-5 text-indigo-500" />
                     <div>
-                        <h3 className="font-semibold text-slate-800">{title}</h3>
-                        <p className="text-sm text-slate-500">
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">
                             Klikk på den formen du tror er nynorsk
                         </p>
                     </div>
                 </div>
-                <div className="text-xs text-slate-400 font-medium">
+                <div className="text-xs text-slate-500 font-medium">
                     Ord {rundeIndex + 1} / {totalt}
                 </div>
             </div>
 
             <div className="p-6">
                 <div className="text-center mb-6">
-                    <div className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                    <div className="text-xs text-slate-500 mb-1">
                         Norrønt ord
                     </div>
                     <div className="text-4xl font-bold text-slate-800 mb-1">{runde.norront}</div>
@@ -231,7 +229,7 @@ export function SprakBaneVelger({
                     disabled={fase !== 'reveal'}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2 ${
                         fase === 'reveal'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -239,7 +237,7 @@ export function SprakBaneVelger({
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                 </button>

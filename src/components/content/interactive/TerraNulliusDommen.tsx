@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Check, X, Stamp, RotateCcw, Gavel } from 'lucide-react';
+import { Check, X, Stamp, RotateCcw, Gavel } from 'lucide-react';
 
 interface EvidenceItem {
     title: string;
@@ -81,13 +81,12 @@ export function TerraNulliusDommen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hvert bevis og legg det på bordet. Se så hva dommen ble.
                     </p>
                 </div>
@@ -96,7 +95,7 @@ export function TerraNulliusDommen({
             <div className="p-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
                 {/* Bevisbordet */}
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Bevis fra Australia i 1788
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -116,7 +115,7 @@ export function TerraNulliusDommen({
                                     className={`text-left rounded-xl border px-3 py-2.5 text-sm transition-colors ${
                                         isOpen
                                             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:shadow-md'
+                                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white'
                                     }`}
                                 >
                                     <span className="flex items-start gap-2">
@@ -170,7 +169,7 @@ export function TerraNulliusDommen({
 
                 {/* Den britiske testen */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Den britiske testen
                     </p>
                     <ul className="space-y-2">
@@ -257,7 +256,7 @@ export function TerraNulliusDommen({
                 {phase === 'dom1788' ? (
                     <button
                         onClick={() => setPhase('dom1992')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Gå til 1992
                     </button>
@@ -270,7 +269,7 @@ export function TerraNulliusDommen({
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

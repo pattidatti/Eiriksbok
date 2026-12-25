@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, ChevronLeft, ChevronRight, Sparkles, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles, RotateCcw } from 'lucide-react';
 
 interface Sang {
     id: string;
@@ -144,12 +144,11 @@ export function ProtestsangAnalyse({ title = 'Protestsang-analysator' }: Protest
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Music className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på de tre kortene for å avsløre hvordan sangen virker.
                     </p>
                 </div>
@@ -205,12 +204,12 @@ export function ProtestsangAnalyse({ title = 'Protestsang-analysator' }: Protest
                                         onClick={() => avsloer(slot)}
                                         className={`text-left rounded-lg border transition-all ${
                                             erAvsloert
-                                                ? 'bg-white border-slate-200 shadow-sm'
-                                                : 'bg-white/70 border-slate-300 border-dashed hover:bg-white hover:shadow-sm'
+                                                ? 'bg-white border-slate-200'
+                                                : 'bg-white/70 border-slate-300 border-dashed hover:bg-white'
                                         } p-3 min-h-[7rem]`}
                                         aria-pressed={erAvsloert}
                                     >
-                                        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        <div className="text-xs font-semibold text-slate-500">
                                             {SLOT_LABELS[slot]}
                                         </div>
                                         {erAvsloert ? (
@@ -281,7 +280,7 @@ export function ProtestsangAnalyse({ title = 'Protestsang-analysator' }: Protest
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-700 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-700 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                 </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DoorOpen, Landmark, KeyRound, Check, RotateCcw, Sparkles } from 'lucide-react';
+import { Landmark, KeyRound, Check, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: Etter denne interaksjonen skal eleven forstå at den
 // offentlige romerske religionen svarte på det store og felles, men lot det
@@ -112,19 +112,18 @@ export function ToDorerIRoma({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <DoorOpen className="w-5 h-5 text-indigo-500 mt-0.5 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
             {/* Ønskekort */}
             <div className="px-5 pt-5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Ønsker ({open.length} igjen)
                 </p>
                 <div className="flex flex-wrap gap-2 min-h-[52px]">
@@ -143,8 +142,8 @@ export function ToDorerIRoma({
                                 }}
                                 className={`text-left text-sm px-3 py-2 rounded-xl border transition-colors ${
                                     selected === w.id
-                                        ? 'bg-indigo-50 border-indigo-400 text-indigo-800 shadow-md'
-                                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:shadow-md'
+                                        ? 'bg-indigo-50 border-indigo-400 text-indigo-800'
+                                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white'
                                 }`}
                             >
                                 {w.text}
@@ -152,7 +151,7 @@ export function ToDorerIRoma({
                         ))}
                     </AnimatePresence>
                     {open.length === 0 && (
-                        <p className="text-sm text-slate-400 py-3">Alle ønskene er plassert.</p>
+                        <p className="text-sm text-slate-500 py-3">Alle ønskene er plassert.</p>
                     )}
                 </div>
             </div>
@@ -170,7 +169,7 @@ export function ToDorerIRoma({
                         >
                             <button
                                 onClick={() => handleDoor(d.id)}
-                                className={`w-full text-left rounded-xl border p-4 transition-shadow shadow-sm hover:shadow-md ${
+                                className={`w-full text-left rounded-xl border p-4 transition-shadow ${
                                     isStat
                                         ? 'bg-amber-50/70 border-amber-200'
                                         : 'bg-blue-50/70 border-blue-200'
@@ -202,13 +201,13 @@ export function ToDorerIRoma({
                                                 }}
                                                 className="flex items-start gap-1.5 text-xs bg-white/80 border border-white rounded-lg px-2 py-1.5 text-slate-700"
                                             >
-                                                <Check className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                                <Check className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0 mt-0.5" />
                                                 <span>{w.text}</span>
                                             </motion.div>
                                         ))}
                                     </AnimatePresence>
                                     {mine.length === 0 && (
-                                        <p className="text-xs text-slate-400 italic">
+                                        <p className="text-xs text-slate-500 italic">
                                             Ingen ønsker her ennå
                                         </p>
                                     )}
@@ -230,7 +229,7 @@ export function ToDorerIRoma({
                             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2"
                         >
-                            <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-500" />
+                            <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-700" />
                             <span>{insight}</span>
                         </motion.div>
                     ) : feedback ? (
@@ -268,7 +267,7 @@ export function ToDorerIRoma({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

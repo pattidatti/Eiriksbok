@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, Contrast, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Check, Contrast, Minus, Plus, RotateCcw } from 'lucide-react';
 
 // TekstensReise: fra muntlig til nedskrevet til lukket til oversatt.
 //
@@ -130,14 +130,11 @@ export function TekstensReise({
     if (!steps.length || !traditions.length) return null;
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-amber-100 p-2 text-amber-700">
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -182,7 +179,7 @@ export function TekstensReise({
                         aria-current={i === steg}
                         className={`rounded-lg px-2 py-1.5 text-center text-xs font-semibold transition-colors sm:text-sm ${
                             i === steg
-                                ? 'bg-slate-900 text-white'
+                                ? 'bg-blekk text-white'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                     >
@@ -277,7 +274,7 @@ export function TekstensReise({
                                                 />
                                             </span>
                                             <span
-                                                className={`px-1 text-[11px] leading-tight ${
+                                                className={`px-1 text-xs leading-tight ${
                                                     aktiv
                                                         ? 'font-semibold text-slate-800'
                                                         : 'text-slate-500'
@@ -301,7 +298,7 @@ export function TekstensReise({
                                     className="mt-3 rounded-md border border-slate-200 bg-white p-3"
                                 >
                                     <span
-                                        className="mb-1 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold"
+                                        className="mb-1 inline-block rounded px-1.5 py-0.5 text-xs font-semibold"
                                         style={{
                                             backgroundColor: `${t.color}1a`,
                                             color: tekstfarge,
@@ -332,7 +329,7 @@ export function TekstensReise({
                                                     <div className="h-full w-full rounded-full border border-dashed border-slate-300 bg-slate-50" />
                                                 )}
                                             </div>
-                                            <p className="mt-1 text-[11px] text-slate-500">
+                                            <p className="mt-1 text-xs text-slate-500">
                                                 {stopp?.spanLabel ?? `Omtrent ${spenn} år`}
                                             </p>
                                         </div>
@@ -353,7 +350,7 @@ export function TekstensReise({
                             <span
                                 className={`flex h-4 w-4 items-center justify-center rounded-full border ${
                                     s === 'ikke'
-                                        ? 'border-dashed border-slate-300 text-slate-400'
+                                        ? 'border-dashed border-slate-300 text-slate-500'
                                         : 'border-slate-400 text-slate-600'
                                 }`}
                             >

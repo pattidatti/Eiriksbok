@@ -77,9 +77,9 @@ const AttritionWarfare: React.FC = () => {
 
     return (
         <div className="w-full my-12 font-mono relative">
-            <div className="bg-[#2a231e] p-6 rounded-xl shadow-2xl border border-stone-800 relative overflow-hidden">
+            <div className="bg-[#2a231e] p-6 rounded-xl border border-stone-800 relative overflow-hidden">
                 {/* Vignette */}
-                <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_150px_rgba(0,0,0,0.8)] z-10" />
+                <div className="absolute inset-0 pointer-events-none z-10" />
 
                 <div className="relative z-20 grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -87,11 +87,11 @@ const AttritionWarfare: React.FC = () => {
                     <motion.div
                         ref={paperRef}
                         animate={controls}
-                        className="bg-[#fefce8] text-stone-900 p-6 rounded-sm shadow-md min-h-[300px] flex flex-col font-mono text-sm leading-relaxed"
+                        className="bg-[#fefce8] text-stone-900 p-6 rounded-sm min-h-[300px] flex flex-col font-mono text-sm leading-relaxed"
                         style={{ boxShadow: '1px 1px 15px rgba(0,0,0,0.2)' }}
                     >
                         <div className="border-b-2 border-stone-800 mb-4 pb-2 flex justify-between items-center opacity-70">
-                            <span className="uppercase tracking-widest font-bold">Feltrapport 1916</span>
+                            <span className="font-bold">Feltrapport 1916</span>
                             <Scroll className="w-5 h-5" />
                         </div>
                         <div className="flex-grow space-y-2 overflow-y-auto max-h-[250px]">
@@ -116,7 +116,7 @@ const AttritionWarfare: React.FC = () => {
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center space-x-2 text-red-400">
                                     <Skull className="w-5 h-5" />
-                                    <span className="uppercase text-xs tracking-wider">Totale Tap</span>
+                                    <span className="text-xs">Totale Tap</span>
                                 </div>
                                 <span className="text-2xl font-bold font-mono text-red-500 tabular-nums">
                                     {totalCasualties.toLocaleString()}
@@ -126,7 +126,7 @@ const AttritionWarfare: React.FC = () => {
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center space-x-2 text-green-400">
                                     <Ruler className="w-5 h-5" />
-                                    <span className="uppercase text-xs tracking-wider">Terreng Vunnet</span>
+                                    <span className="text-xs">Terreng Vunnet</span>
                                 </div>
                                 <span className="text-2xl font-bold font-mono text-green-500 tabular-nums">
                                     {totalGain} m
@@ -136,7 +136,7 @@ const AttritionWarfare: React.FC = () => {
 
                         {/* Controls */}
                         <div className="space-y-4">
-                            <label className="flex justify-between text-sm uppercase tracking-wide text-stone-400">
+                            <label className="flex justify-between text-sm text-stone-400">
                                 <span className="flex items-center gap-2"><Users className="w-4 h-4" /> Innsats</span>
                                 <span className="text-white">{troops.toLocaleString()} soldater</span>
                             </label>
@@ -154,10 +154,9 @@ const AttritionWarfare: React.FC = () => {
                             <button
                                 onClick={handleAttack}
                                 disabled={isAttacking}
-                                className={`w-full py-4 text-lg font-bold tracking-widest uppercase rounded shadow-lg transition-all transform active:scale-95
-                                    ${isAttacking
+                                className={`w-full py-4 text-lg font-bold rounded transition-all transform active:scale-95 ${isAttacking
                                         ? 'bg-stone-700 text-stone-500 cursor-not-allowed'
-                                        : 'bg-red-700 hover:bg-red-600 text-white shadow-red-900/50'
+                                        : 'bg-red-700 hover:bg-red-600 text-white'
                                     }`}
                             >
                                 {isAttacking ? '... ANGREP PÅGÅR ...' : 'IVERKSETT ANGREP'}
@@ -174,20 +173,20 @@ const AttritionWarfare: React.FC = () => {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                            className="absolute inset-0 bg-black/80"
                         />
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0, y: 20 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
-                            className="bg-white text-stone-900 p-8 rounded-lg shadow-2xl max-w-md relative z-50 text-center border-4 border-red-900"
+                            className="bg-white text-stone-900 p-8 rounded-lg max-w-md relative z-50 text-center border-4 border-red-900"
                         >
                             <TriangleAlert className="w-12 h-12 text-red-600 mx-auto mb-4" />
-                            <h3 className="text-2xl font-bold mb-2 font-serif uppercase tracking-widest text-red-900">
+                            <h3 className="text-2xl font-bold mb-2 text-red-900">
                                 Det Nytteløse Slaget
                             </h3>
                             <div className="w-16 h-1 bg-red-900 mx-auto mb-6" />
 
-                            <p className="mb-6 text-lg leading-relaxed font-serif">
+                            <p className="mb-6 text-lg leading-relaxed">
                                 Du har ofret <span className="font-bold text-red-700">{totalCasualties.toLocaleString()}</span> mennesker for totalt <span className="font-bold text-green-700">{totalGain}</span> meter.
                             </p>
 
@@ -203,7 +202,7 @@ const AttritionWarfare: React.FC = () => {
                                     setTotalGain(0);
                                     setLogs([]);
                                 }}
-                                className="bg-stone-900 text-white px-8 py-3 rounded hover:bg-stone-800 transition-colors uppercase tracking-widest font-bold text-sm"
+                                className="bg-stone-900 text-white px-8 py-3 rounded hover:bg-stone-800 transition-colors font-bold text-sm"
                             >
                                 Forstått
                             </button>

@@ -51,7 +51,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
                 onClick={onDismiss}
             >
                 <motion.div
@@ -62,7 +62,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="achievement-modal-title"
-                    className="relative bg-gradient-to-br from-amber-50 to-white rounded-3xl shadow-2xl max-w-md w-full p-8 border border-amber-200"
+                    className="relative bg-amber-50 rounded-3xl max-w-md w-full p-8 border border-amber-200"
                     onClick={(e) => e.stopPropagation()}
                 >
                     <button
@@ -78,7 +78,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ rotate: -180, scale: 0 }}
                             animate={{ rotate: 0, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 200, damping: 14, delay: 0.1 }}
-                            className="inline-flex w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 items-center justify-center text-white shadow-xl shadow-amber-500/40 mb-4"
+                            className="inline-flex w-20 h-20 rounded-full bg-orange-500 items-center justify-center text-white mb-4"
                         >
                             <Trophy size={36} fill="currentColor" />
                         </motion.div>
@@ -87,7 +87,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ y: 10, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.3 }}
-                            className="text-[10px] font-black uppercase tracking-widest text-amber-600 mb-1"
+                            className="text-xs font-bold text-amber-600 mb-1"
                         >
                             {achievements.length > 1 ? `${achievements.length} nye merker` : 'Nytt merke'}
                         </motion.p>
@@ -97,7 +97,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                             initial={{ y: 10, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ delay: 0.4 }}
-                            className="text-2xl font-display font-black text-slate-900 mb-1"
+                            className="text-2xl font-display font-bold text-slate-900 mb-1"
                         >
                             Du har låst opp!
                         </motion.h2>
@@ -118,7 +118,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                                         <Icon size={20} />
                                     </div>
                                     <div className="flex-1 text-left">
-                                        <h3 className="text-base font-black text-slate-900 leading-tight">{a.title}</h3>
+                                        <h3 className="text-base font-bold text-slate-900 leading-tight">{a.title}</h3>
                                         <p className="text-xs text-slate-500 mt-0.5 leading-snug">{a.description}</p>
                                     </div>
                                 </motion.div>
@@ -131,7 +131,7 @@ export const AchievementUnlockedModal: React.FC<AchievementUnlockedModalProps> =
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.7 }}
                         onClick={onDismiss}
-                        className="mt-6 w-full px-6 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs uppercase tracking-widest hover:bg-slate-800 active:scale-95 transition-all"
+                        className="mt-6 w-full px-6 py-3 rounded-full bg-blekk text-white font-bold text-xs hover:bg-slate-800 active:scale-95 transition-all"
                     >
                         Fortsett
                     </motion.button>

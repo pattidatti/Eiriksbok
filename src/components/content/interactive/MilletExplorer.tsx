@@ -74,12 +74,12 @@ export function MilletExplorer({
     const c = COMMUNITIES.find((x) => x.id === id)!;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-5 sm:p-6">
             <div className="mb-2 flex items-center gap-3">
                 <div className="rounded-lg bg-slate-100 p-2 text-slate-700">
                     <Users className="h-5 w-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
             <p className="mb-5 text-sm text-slate-600">
                 Riket var delt i trossamfunn - millet - der hver gruppe styrte seg selv etter egne
@@ -95,7 +95,7 @@ export function MilletExplorer({
                             key={com.id}
                             onClick={() => setId(com.id)}
                             className={`rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
-                                selected ? 'text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                selected ? 'text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                             style={selected ? { backgroundColor: com.color } : undefined}
                         >
@@ -121,7 +121,7 @@ export function MilletExplorer({
 
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-xl bg-emerald-50 p-3">
-                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                            <p className="mb-2 text-xs font-semibold text-emerald-700">
                                 Frihet
                             </p>
                             <ul className="space-y-1.5">
@@ -134,13 +134,13 @@ export function MilletExplorer({
                             </ul>
                         </div>
                         <div className="rounded-xl bg-slate-100 p-3">
-                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="mb-2 text-xs font-semibold text-slate-500">
                                 Grenser
                             </p>
                             <ul className="space-y-1.5">
                                 {c.limits.map((l) => (
                                     <li key={l} className="flex gap-2 text-sm text-slate-700">
-                                        <Minus className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                        <Minus className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                                         {l}
                                     </li>
                                 ))}

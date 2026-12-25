@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Utensils, Check, X, RotateCcw, PartyPopper } from 'lucide-react';
+import { Check, X, RotateCcw, PartyPopper } from 'lucide-react';
 
 // Lyspære-øyeblikk: Når jeg lager mat til andre, må jeg tenke på hva de kan og
 // ikke kan spise. Religiøse matregler er ekte hensyn i et fellesmåltid.
@@ -117,13 +117,12 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Utensils className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en rett, og klikk på en gjest som kan spise den.
                     </p>
                 </div>
@@ -161,7 +160,7 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
                                 {g.chips.map((c) => (
                                     <span
                                         key={c}
-                                        className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600"
+                                        className="text-xs px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600"
                                     >
                                         {c}
                                     </span>
@@ -185,7 +184,7 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
                                             key="tom"
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="text-xs text-slate-400"
+                                            className="text-xs text-slate-500"
                                         >
                                             tom tallerken
                                         </motion.span>
@@ -199,7 +198,7 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
 
             {/* Retter å velge mellom */}
             <div className="px-6 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Retter på kjøkkenet
                 </p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -215,14 +214,14 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
                                 animate={isHeld ? { y: -6 } : { y: 0 }}
                                 className={`rounded-xl border-2 p-2 flex flex-col items-center gap-1 transition ${
                                     isHeld
-                                        ? 'bg-indigo-50 border-indigo-400 shadow-md'
+                                        ? 'bg-indigo-50 border-indigo-400'
                                         : usedUp
                                           ? 'bg-emerald-50 border-emerald-200'
-                                          : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-sm'
+                                          : 'bg-white border-slate-200 hover:border-indigo-300'
                                 }`}
                             >
                                 <span className="text-2xl">{d.emoji}</span>
-                                <span className="text-[11px] text-center leading-tight text-slate-600">
+                                <span className="text-xs text-center leading-tight text-slate-600">
                                     {d.name}
                                 </span>
                             </motion.button>
@@ -281,12 +280,12 @@ export function MatGjesteBord({ title = 'Dekk bordet for gjestene' }: MatGjesteB
 
             {/* Kontrollrad */}
             <div className="px-6 py-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {Object.keys(served).length} av {GUESTS.length} gjester servert
                 </span>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

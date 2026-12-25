@@ -72,12 +72,11 @@ export function LognSpiral({ title = 'Løgnens spiral' }: { title?: string }) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-rose-50">
-                <Megaphone className="w-5 h-5 text-rose-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Du er lokal partileder. Hva rapporterer du oppover?</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Du er lokal partileder. Hva rapporterer du oppover?</p>
                 </div>
             </div>
 
@@ -151,7 +150,7 @@ export function LognSpiral({ title = 'Løgnens spiral' }: { title?: string }) {
                                 </div>
                                 <button
                                     onClick={neste}
-                                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition-colors"
+                                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blekk hover:bg-slate-800 text-white text-xs font-medium transition-colors"
                                 >
                                     {index + 1 >= RUNDER.length ? 'Se hele bildet' : 'Neste år'}
                                 </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Library, Check, X, Sparkles, ArrowRight } from 'lucide-react';
+import { Check, X, Sparkles, ArrowRight } from 'lucide-react';
 
 interface TreKurverOgFlereKanonerProps {
     title?: string;
@@ -167,12 +167,11 @@ export function TreKurverOgFlereKanoner({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Library className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en buddhistisk tradisjon og se hvilke tekster som regnes med.
                     </p>
                 </div>
@@ -188,7 +187,7 @@ export function TreKurverOgFlereKanoner({
                                 onClick={() => velg(t.id)}
                                 className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                                     aktiv
-                                        ? 'bg-indigo-600 text-white'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                 }`}
                             >
@@ -320,14 +319,14 @@ export function TreKurverOgFlereKanoner({
             <div className="px-5 pb-5 flex items-center justify-between gap-3">
                 <button
                     onClick={neste}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 >
                     Neste tradisjon
                     <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

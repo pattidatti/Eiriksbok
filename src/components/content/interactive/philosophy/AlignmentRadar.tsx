@@ -35,14 +35,14 @@ export const AlignmentRadar: React.FC<AlignmentRadarProps> = ({ alignment, compa
                         <div key={left}>
                             <div className="flex items-baseline justify-between mb-1">
                                 <span
-                                    className={`text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                                    className={`text-xs font-bold transition-colors ${
                                         leansLeft ? 'text-indigo-600' : 'text-slate-400'
                                     }`}
                                 >
                                     {AXIS_LABELS[left]}
                                 </span>
                                 <span
-                                    className={`text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                                    className={`text-xs font-bold transition-colors ${
                                         leansRight ? 'text-indigo-600' : 'text-slate-400'
                                     }`}
                                 >
@@ -53,7 +53,7 @@ export const AlignmentRadar: React.FC<AlignmentRadarProps> = ({ alignment, compa
                                 {/* Nøytral midtstrek */}
                                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-px h-3 bg-slate-300" />
                                 <motion.div
-                                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-indigo-500 border-2 border-white shadow-md"
+                                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-indigo-500 border-2 border-white"
                                     initial={false}
                                     animate={{ left: `${pos}%` }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 24 }}
@@ -65,7 +65,7 @@ export const AlignmentRadar: React.FC<AlignmentRadarProps> = ({ alignment, compa
             </div>
             <button
                 onClick={() => setShowDescriptions(!showDescriptions)}
-                className="mt-3 flex items-center gap-1.5 text-[10px] font-bold text-slate-400 hover:text-indigo-500 transition-colors mx-auto"
+                className="mt-3 flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-indigo-500 transition-colors mx-auto"
             >
                 <Info size={10} />
                 {showDescriptions ? 'Skjul forklaring' : 'Hva betyr skalaene?'}
@@ -73,7 +73,7 @@ export const AlignmentRadar: React.FC<AlignmentRadarProps> = ({ alignment, compa
             {showDescriptions && (
                 <div className="mt-3 space-y-2">
                     {AXIS_PAIRS.map(([left, right]) => (
-                        <div key={left} className="text-[10px] leading-snug">
+                        <div key={left} className="text-xs leading-snug">
                             <p>
                                 <span className="font-bold text-indigo-500">{AXIS_LABELS[left]}:</span>{' '}
                                 <span className="text-slate-500">{AXIS_DESCRIPTIONS[left]}</span>

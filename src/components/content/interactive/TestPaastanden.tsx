@@ -74,13 +74,12 @@ export function TestPaastanden({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <FlaskConical className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Stol på autoriteten, eller test det selv?
                     </p>
                 </div>
@@ -120,7 +119,7 @@ export function TestPaastanden({
                         >
                             {/* Autoritetens påstand */}
                             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 mb-4">
-                                <div className="flex items-center gap-2 text-amber-700 text-xs font-bold uppercase tracking-wide mb-1">
+                                <div className="flex items-center gap-2 text-amber-700 text-xs font-bold mb-1">
                                     <Crown className="w-4 h-4" />
                                     Det alle trodde
                                 </div>
@@ -135,7 +134,7 @@ export function TestPaastanden({
                                     <p className="text-sm text-slate-600 mb-3">{claim.experiment}</p>
                                     <button
                                         onClick={handleTest}
-                                        className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                        className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                                     >
                                         <FlaskConical className="w-4 h-4" />
                                         Gjør eksperimentet
@@ -148,7 +147,7 @@ export function TestPaastanden({
                                     transition={{ type: 'spring', stiffness: 220, damping: 18 }}
                                     className="rounded-xl border border-emerald-200 bg-emerald-50 p-4"
                                 >
-                                    <div className="flex items-center gap-2 text-emerald-700 text-xs font-bold uppercase tracking-wide mb-1">
+                                    <div className="flex items-center gap-2 text-emerald-700 text-xs font-bold mb-1">
                                         <Sparkles className="w-4 h-4" />
                                         Det eksperimentet viste
                                     </div>
@@ -190,7 +189,7 @@ export function TestPaastanden({
                 {phase === 'testing' && revealed && (
                     <button
                         onClick={handleNext}
-                        className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {isLast ? 'Se hva du oppdaget' : 'Neste påstand'}
                         <ArrowRight className="w-4 h-4" />
@@ -198,7 +197,7 @@ export function TestPaastanden({
                 )}
                 <button
                     onClick={handleReset}
-                    className="ml-auto inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="ml-auto inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

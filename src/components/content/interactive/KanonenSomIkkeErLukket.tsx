@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Check, KeyRound, Lock, Unlock, Plus } from 'lucide-react';
+import { Check, KeyRound, Lock, Unlock, Plus } from 'lucide-react';
 
 interface KanonenSomIkkeErLukketProps {
     title?: string;
@@ -73,12 +73,11 @@ export function KanonenSomIkkeErLukket({
     const manglende = NOKLER.filter((n) => !aktive[n.id]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru på nøklene du tror trengs, og trykk «Prøv å åpne».
                     </p>
                 </div>
@@ -96,7 +95,7 @@ export function KanonenSomIkkeErLukket({
                                 whileTap={{ scale: 0.98 }}
                                 className={`w-full text-left rounded-xl border p-3 transition-colors ${
                                     på
-                                        ? 'bg-emerald-50 border-emerald-200 shadow-sm'
+                                        ? 'bg-emerald-50 border-emerald-200'
                                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
@@ -132,7 +131,7 @@ export function KanonenSomIkkeErLukket({
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <span className="text-xs font-semibold text-slate-500">
                             Standardverkene
                         </span>
                         <span
@@ -184,7 +183,7 @@ export function KanonenSomIkkeErLukket({
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
-                                            className="flex items-center justify-center gap-1 text-xs text-slate-400"
+                                            className="flex items-center justify-center gap-1 text-xs text-slate-500"
                                         >
                                             <Plus className="w-3 h-3" />
                                             Plass til mer
@@ -261,14 +260,14 @@ export function KanonenSomIkkeErLukket({
                     type="button"
                     onClick={provAApne}
                     disabled={apen}
-                    className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:bg-emerald-600"
+                    className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:bg-emerald-600"
                 >
                     {apen ? 'Åpnet' : 'Prøv å åpne'}
                 </button>
                 <button
                     type="button"
                     onClick={tilbakestill}
-                    className="text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     Tilbakestill
                 </button>

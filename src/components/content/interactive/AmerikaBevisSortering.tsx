@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Check, X, Search, Ship, Stamp, RotateCcw } from 'lucide-react';
+import { Check, X, Search, Ship, Stamp, RotateCcw } from 'lucide-react';
 
 interface Claim {
     text: string;
@@ -89,13 +89,12 @@ export function AmerikaBevisSortering({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les påstanden og vei bevisene. Hvor sterk står den?
                     </p>
                 </div>
@@ -129,7 +128,7 @@ export function AmerikaBevisSortering({
                             transition={{ duration: 0.25 }}
                         >
                             <div className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-6 text-center">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Påstand {idx + 1} av {claims.length}
                                 </span>
                                 <p className="mt-2 text-lg font-semibold text-slate-800 leading-snug">
@@ -159,7 +158,7 @@ export function AmerikaBevisSortering({
                                             <span className="text-sm font-semibold leading-tight">
                                                 {v.label}
                                             </span>
-                                            <span className="text-[11px] text-slate-400 leading-tight">
+                                            <span className="text-xs text-slate-500 leading-tight">
                                                 {v.hint}
                                             </span>
                                         </motion.button>
@@ -227,7 +226,7 @@ export function AmerikaBevisSortering({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Swords, Shield, RotateCcw, ChevronRight, Trophy } from 'lucide-react';
+import { Swords, Shield, RotateCcw, ChevronRight, Trophy } from 'lucide-react';
 
 interface Dilemma {
     situation: string;
@@ -154,14 +154,13 @@ export function KarlstadForhandling() {
     const dilemma = DILEMMAS[step];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">
+                    <h3 className="oppgave-tittel">
                         Karlstad-forhandlingene 1905
                     </h3>
-                    <p className="text-sm text-slate-500">
+                    <p className="oppgave-under">
                         Kan du forhandle Norge til frihet uten krig?
                     </p>
                 </div>
@@ -207,7 +206,7 @@ export function KarlstadForhandling() {
                             </p>
                             <button
                                 onClick={handleStart}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                             >
                                 Start forhandlingene
                             </button>
@@ -221,7 +220,7 @@ export function KarlstadForhandling() {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
                         >
-                            <div className="mb-1 text-xs text-slate-400 font-medium uppercase tracking-wide">
+                            <div className="mb-1 text-xs text-slate-500 font-medium">
                                 Runde {step + 1} av {DILEMMAS.length}
                             </div>
                             <h4 className="font-semibold text-slate-800 mb-2">
@@ -254,7 +253,7 @@ export function KarlstadForhandling() {
                             </div>
                             <button
                                 onClick={handleNext}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                             >
                                 {step + 1 >= DILEMMAS.length ? 'Se resultat' : 'Neste runde'}
                                 <ChevronRight className="w-4 h-4" />
@@ -308,7 +307,7 @@ export function KarlstadForhandling() {
                 <div className="px-6 pb-5 flex items-center justify-end">
                     <button
                         onClick={handleReset}
-                        className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                        className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Prøv igjen

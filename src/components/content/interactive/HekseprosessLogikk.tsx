@@ -74,15 +74,15 @@ export const HekseprosessLogikk: React.FC<HekseprosessLogikkProps> = ({
     };
 
     return (
-        <div className="my-8 rounded-2xl border border-stone-200 bg-gradient-to-b from-amber-50/60 to-stone-50 p-5 shadow-sm md:p-7">
+        <div className="oppgave my-8 p-5 md:p-7">
             <div className="mb-5 flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                     <span className="rounded-xl bg-stone-800 p-2 text-amber-200">
                         <Gavel size={22} />
                     </span>
                     <div>
-                        <h3 className="text-lg font-semibold text-stone-800 md:text-xl">{title}</h3>
-                        <p className="text-sm text-stone-600">
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">
                             Du er forsvarer i Vardø, 1621. Klikk på et forsvar for å legge det frem
                             for retten - og se hva som skjer.
                         </p>
@@ -148,7 +148,7 @@ export const HekseprosessLogikk: React.FC<HekseprosessLogikkProps> = ({
                                         transition={{ duration: 0.35 }}
                                         className="border-t border-rose-100 bg-rose-50/40 px-4 py-3"
                                     >
-                                        <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">
+                                        <p className="text-xs font-semibold text-rose-700">
                                             Rettens tolkning
                                         </p>
                                         <p className="mt-1 text-sm text-stone-700">{d.courtTwist}</p>
@@ -172,11 +172,11 @@ export const HekseprosessLogikk: React.FC<HekseprosessLogikkProps> = ({
                         >
                             <div className="mb-2 flex items-center gap-2 text-amber-200">
                                 <Sparkles size={18} />
-                                <span className="text-xs font-semibold uppercase tracking-widest">
+                                <span className="text-xs font-semibold">
                                     Dommen er falt
                                 </span>
                             </div>
-                            <p className="text-3xl font-bold tracking-wide md:text-4xl">SKYLDIG</p>
+                            <p className="text-3xl font-bold md:text-4xl">SKYLDIG</p>
                             <p className="mt-3 text-sm leading-relaxed text-amber-50/90">
                                 Du klarte ikke å forsvare henne. Det er ikke fordi du argumenterte
                                 dårlig - det er fordi systemet var bygget slik at hvert forsvar ble

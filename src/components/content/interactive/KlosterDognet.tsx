@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock3, Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 
 // Lyspære-øyeblikket: Etter denne interaksjonen skal eleven forstå at bønnen
 // bare fylte åtte av døgnets timer i et kloster - arbeid og lesing fylte ni.
@@ -231,13 +231,12 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
     const active = selected === null ? null : HOURS[selected];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Clock3 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på en time i døgnet og se hva munkene gjorde akkurat da.
                     </p>
                 </div>
@@ -306,7 +305,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
                                     y={ty}
                                     textAnchor="middle"
                                     dominantBaseline="central"
-                                    className="fill-slate-400 text-[11px] font-semibold"
+                                    className="fill-slate-400 text-xs font-semibold"
                                     pointerEvents="none"
                                 >
                                     {pad(h)}
@@ -336,7 +335,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
                             y={CY + 18}
                             textAnchor="middle"
                             dominantBaseline="central"
-                            className="fill-slate-400 text-[11px] font-semibold"
+                            className="fill-slate-400 text-xs font-semibold"
                             pointerEvents="none"
                         >
                             {selected === null ? 'timer' : KIND_META[HOURS[selected].kind].label}
@@ -365,7 +364,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
                                 <>
                                     <div className="flex items-center gap-2 mb-1.5">
                                         <span
-                                            className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${
+                                            className={`px-2 py-0.5 rounded-full border text-xs font-bold ${
                                                 KIND_META[active.kind].chip
                                             }`}
                                         >
@@ -385,7 +384,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
 
                     {/* Timeregnskapet */}
                     <div className="mt-4 space-y-1.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <p className="text-xs font-semibold text-slate-500">
                             Timer i døgnet
                         </p>
                         {KIND_ORDER.map((kind) => (
@@ -422,7 +421,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
                             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                             className="flex items-start gap-2 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm leading-relaxed"
                         >
-                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-500" />
+                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-700" />
                             <span>
                                 Bønnen hadde åtte faste tider i døgnet. Men arbeid og lesing fylte
                                 ni timer til sammen - mer enn bønnen. Det er derfor klostrene ble
@@ -462,7 +461,7 @@ export function KlosterDognet({ title = 'Døgnet i klosteret' }: KlosterDognetPr
                 </div>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, HeartHandshake, RotateCcw, Users, X } from 'lucide-react';
+import { Check, RotateCcw, Users, X } from 'lucide-react';
 
 interface SamtykkePortenProps {
     title?: string;
@@ -220,8 +220,8 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
             if (isPicked && person.required)
                 return 'bg-emerald-50 border-emerald-300 text-emerald-800';
         }
-        if (isPicked) return 'bg-indigo-50 border-indigo-400 text-indigo-900 shadow-md';
-        return 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md';
+        if (isPicked) return 'bg-indigo-50 border-indigo-400 text-indigo-900';
+        return 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300';
     };
 
     const noteFor = (person: Person) => {
@@ -252,12 +252,11 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <HeartHandshake className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg alle som må si ja før paret kan gifte seg.
                     </p>
                 </div>
@@ -265,7 +264,7 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
 
             <div className="px-6 pt-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-slate-800">
-                    <Users className="w-4 h-4 text-slate-400" />
+                    <Users className="w-4 h-4 text-slate-500" />
                     <span className="font-semibold">{scenario.couple}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -330,7 +329,7 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
                                     transition={{ type: 'spring', stiffness: 200, damping: 20 }}
                                     className="rounded-xl border border-emerald-300 bg-white px-4 py-3"
                                 >
-                                    <p className="text-xs uppercase tracking-wide text-emerald-600">
+                                    <p className="text-xs text-emerald-600">
                                         Bruden
                                     </p>
                                     <p className="mt-1 text-slate-800">{VOW}</p>
@@ -346,7 +345,7 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
                                     }}
                                     className="rounded-xl border border-emerald-300 bg-white px-4 py-3"
                                 >
-                                    <p className="text-xs uppercase tracking-wide text-emerald-600">
+                                    <p className="text-xs text-emerald-600">
                                         Brudgommen
                                     </p>
                                     <p className="mt-1 text-slate-800">{VOW}</p>
@@ -423,7 +422,7 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
                 {phase === 'riktig' ? (
                     <button
                         onClick={next}
-                        className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                        className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                     >
                         {round === SCENARIOS.length - 1 ? 'Se mønsteret' : 'Neste par'}
                     </button>
@@ -433,14 +432,14 @@ export function SamtykkePorten({ title = 'Samtykkeporten' }: SamtykkePortenProps
                     <button
                         onClick={check}
                         disabled={picked.length === 0}
-                        className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400"
+                        className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400"
                     >
                         Be om samtykke
                     </button>
                 )}
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

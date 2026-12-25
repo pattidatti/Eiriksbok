@@ -92,9 +92,9 @@ export function SeksDagersVerket({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 md:p-6">
+        <div className="oppgave p-5 md:p-6">
             <div className="flex items-start justify-between gap-4 mb-1">
-                <h3 className="font-display font-bold text-lg text-slate-900">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
                 <button
                     type="button"
                     onClick={handleReset}
@@ -134,9 +134,9 @@ export function SeksDagersVerket({
                         >
                             <div className="flex items-center gap-2 mb-1">
                                 <Ikon
-                                    className={`w-4 h-4 shrink-0 ${erKoblet ? 'text-emerald-600' : 'text-slate-400'}`}
+                                    className={`w-4 h-4 shrink-0 ${erKoblet ? 'text-emerald-600' : 'text-slate-500'}`}
                                 />
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <span className="text-xs font-bold text-slate-500">
                                     Dag {p.romDag}
                                 </span>
                                 {erKoblet && <Check className="w-4 h-4 text-emerald-600 ml-auto" />}
@@ -162,7 +162,7 @@ export function SeksDagersVerket({
 
             <div className="flex items-center gap-2 mb-3">
                 <div className="h-px flex-1 bg-slate-200" />
-                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-medium text-slate-500">
                     fylles av
                 </span>
                 <div className="h-px flex-1 bg-slate-200" />
@@ -186,8 +186,8 @@ export function SeksDagersVerket({
                                 erKoblet
                                     ? 'bg-emerald-50 border-emerald-200 opacity-70'
                                     : erValgt
-                                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                      : 'bg-white border-slate-200 hover:bg-slate-50 shadow-sm'
+                                      ? 'bg-blekk border-indigo-600 text-white'
+                                      : 'bg-white border-slate-200 hover:bg-slate-50'
                             }`}
                         >
                             <div className="flex items-center gap-2 mb-1">
@@ -201,7 +201,7 @@ export function SeksDagersVerket({
                                     }`}
                                 />
                                 <span
-                                    className={`text-[11px] font-bold uppercase tracking-wider ${
+                                    className={`text-xs font-bold ${
                                         erValgt ? 'text-indigo-100' : 'text-slate-500'
                                     }`}
                                 >

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Utensils, Check, X, HelpCircle, Minus, RotateCcw } from 'lucide-react';
+import { Check, X, HelpCircle, Minus, RotateCcw } from 'lucide-react';
 
 // Matbordets regler: et dekket bord der hver matvare merkes for de tradisjonene
 // eleven har valgt.
@@ -146,14 +146,11 @@ export function MatbordetsRegler({
     const brukteStatuser = Object.keys(statuses);
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-amber-100 p-2 text-amber-700">
-                    <Utensils className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -161,7 +158,7 @@ export function MatbordetsRegler({
             <div className="space-y-2 border-b border-slate-200 px-5 py-3">
                 {grupper.map((g) => (
                     <div key={g.id} className="flex flex-wrap items-center gap-2">
-                        <span className="w-full text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:w-40">
+                        <span className="w-full text-xs font-semibold text-slate-500 sm:w-40">
                             {g.label}
                         </span>
                         {traditions
@@ -192,7 +189,7 @@ export function MatbordetsRegler({
             <div className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
                 {/* Bordet */}
                 <div className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3">
-                    <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-amber-800/80">
+                    <p className="mb-2 px-1 text-xs font-semibold text-amber-800/80">
                         {tableLabel}
                     </p>
                     <div className="grid items-start gap-2 sm:grid-cols-2">
@@ -206,7 +203,7 @@ export function MatbordetsRegler({
                                     aria-pressed={erValgt}
                                     className={`rounded-lg border bg-white p-2 text-left transition-shadow ${
                                         erValgt
-                                            ? 'border-slate-400 shadow-sm'
+                                            ? 'border-slate-400'
                                             : 'border-slate-200 hover:border-slate-300'
                                     }`}
                                 >
@@ -214,7 +211,7 @@ export function MatbordetsRegler({
                                         {d.name}
                                     </span>
                                     {d.hint && (
-                                        <span className="block text-[11px] text-slate-500">
+                                        <span className="block text-xs text-slate-500">
                                             {d.hint}
                                         </span>
                                     )}
@@ -234,7 +231,7 @@ export function MatbordetsRegler({
                                                         damping: 22,
                                                     }}
                                                     title={`${t.name}: ${merkelapp(dom?.status)}`}
-                                                    className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${stil.boks}`}
+                                                    className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-semibold ${stil.boks}`}
                                                     style={{ color: t.color }}
                                                 >
                                                     <Glyf
@@ -254,7 +251,7 @@ export function MatbordetsRegler({
 
                 {/* Begrunnelsene for den valgte matvaren */}
                 <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="mb-2 text-xs font-semibold text-slate-500">
                         {rett.name}
                     </p>
                     <div className="space-y-2">
@@ -288,7 +285,7 @@ export function MatbordetsRegler({
                                                     {t.name}
                                                 </span>
                                                 <span
-                                                    className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${stil.merke}`}
+                                                    className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${stil.merke}`}
                                                 >
                                                     <Glyf className="h-3 w-3" aria-hidden="true" />
                                                     {merkelapp(dom?.status)}
@@ -314,7 +311,7 @@ export function MatbordetsRegler({
                         return (
                             <span
                                 key={s}
-                                className="inline-flex items-center gap-1.5 text-[11px] text-slate-600"
+                                className="inline-flex items-center gap-1.5 text-xs text-slate-600"
                             >
                                 <span
                                     className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${stil.merke}`}

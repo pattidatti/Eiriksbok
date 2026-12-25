@@ -333,6 +333,30 @@ export function DesignPage() {
                 </Prove>
             </Section>
 
+            <Section title="Oppgaver i artikler">
+                <p className="mb-4 max-w-2xl text-dempet">
+                    Alle oppgavene deler dette skallet. Rammen, toppen og tekststørrelsene endres i
+                    src/styles/tema.css, under «Oppgavene inne i artiklene».
+                </p>
+                <div className="oppgave max-w-3xl">
+                    <div className="oppgave-topp">
+                        <div>
+                            <h3 className="oppgave-tittel">Tittel på oppgaven</h3>
+                            <p className="oppgave-under">Én linje om hva eleven skal gjøre.</p>
+                        </div>
+                    </div>
+                    <div className="p-5 sm:p-6">
+                        <div className="mb-5 rounded-rad bg-band p-4">Her er selve oppgaven.</div>
+                        <button
+                            type="button"
+                            className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                        >
+                            Sjekk svaret
+                        </button>
+                    </div>
+                </div>
+            </Section>
+
             <Section title="Artikler og stier">
                 <Prove fil="article/ArticleHeader">
                     <ArticleHeader

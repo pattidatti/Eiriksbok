@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Anchor, Coins, Clock3, RotateCcw } from 'lucide-react';
+import { Coins, Clock3, RotateCcw } from 'lucide-react';
 
 interface KrigsseilernesRegnskapProps {
     title?: string;
@@ -62,13 +62,12 @@ export function KrigsseilernesRegnskap({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Anchor className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra på hvor lenge sjømannen seilte, og se hva Norge betalte tilbake i 1972.
                     </p>
                 </div>
@@ -110,14 +109,14 @@ export function KrigsseilernesRegnskap({
                         />
                     ))}
                 </div>
-                <p className="text-xs text-slate-400 mt-2">{fartstid}</p>
+                <p className="text-xs text-slate-500 mt-2">{fartstid}</p>
 
                 {/* To kort: risikoen og oppgjøret */}
                 <div className="grid sm:grid-cols-2 gap-3 mt-5">
                     <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
                         <div className="flex items-center gap-2 mb-1">
                             <Clock3 className="w-4 h-4 text-blue-500" />
-                            <span className="text-xs font-bold uppercase tracking-wide text-blue-700">
+                            <span className="text-xs font-bold text-blue-700">
                                 Risikoen om bord
                             </span>
                         </div>
@@ -132,7 +131,7 @@ export function KrigsseilernesRegnskap({
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <div className="flex items-center gap-2 mb-1">
                             <Coins className="w-4 h-4 text-amber-600" />
-                            <span className="text-xs font-bold uppercase tracking-wide text-amber-700">
+                            <span className="text-xs font-bold text-amber-700">
                                 Utbetalt i 1972
                             </span>
                         </div>
@@ -219,13 +218,13 @@ export function KrigsseilernesRegnskap({
                 <button
                     onClick={() => setPhase('complete')}
                     disabled={maaneder === 0}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Hva skjedde etterpå?
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

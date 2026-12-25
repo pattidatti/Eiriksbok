@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Disc3, Trash2, Sparkles, RotateCcw } from 'lucide-react';
+import { Trash2, Sparkles, RotateCcw } from 'lucide-react';
 
 interface SamplingLabProps {
     title?: string;
@@ -117,12 +117,11 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-4 py-4 border-b border-slate-100 flex items-center gap-3 sm:px-6">
-                <Disc3 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg samples fra gamle plater og bygg din egen hip-hop-beat
                     </p>
                 </div>
@@ -131,7 +130,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
             <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div>
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3">
+                        <p className="text-xs font-medium text-slate-500 mb-3">
                             Platekasse
                         </p>
                         <div className="grid grid-cols-2 gap-2">
@@ -149,7 +148,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                                 ? 'opacity-30 cursor-not-allowed border-slate-200 bg-slate-50'
                                                 : selected
                                                   ? `${sample.bgColor} ${sample.borderColor} ring-2 ring-offset-1 ring-indigo-400`
-                                                  : `${sample.bgColor} ${sample.borderColor} hover:shadow-md cursor-pointer`
+                                                  : `${sample.bgColor} ${sample.borderColor} cursor-pointer`
                                         }`}
                                     >
                                         <div className="flex items-center gap-2 mb-1">
@@ -159,10 +158,10 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                             </span>
                                         </div>
                                         <p className="text-xs text-slate-500">{sample.element}</p>
-                                        <p className="text-xs text-slate-400">{sample.year}</p>
+                                        <p className="text-xs text-slate-500">{sample.year}</p>
                                         {used && (
                                             <div className="absolute inset-0 flex items-center justify-center">
-                                                <span className="text-xs font-medium text-slate-400">
+                                                <span className="text-xs font-medium text-slate-500">
                                                     Brukt
                                                 </span>
                                             </div>
@@ -184,7 +183,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                     </div>
 
                     <div>
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-3">
+                        <p className="text-xs font-medium text-slate-500 mb-3">
                             Din beat
                         </p>
                         <div className="space-y-2">
@@ -207,7 +206,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                                   : 'border-dashed border-slate-200 bg-slate-50/50'
                                         }`}
                                     >
-                                        <span className="text-xs font-medium text-slate-400 w-12 flex-shrink-0">
+                                        <span className="text-xs font-medium text-slate-500 w-12 flex-shrink-0">
                                             {label}
                                         </span>
                                         <AnimatePresence mode="wait">
@@ -228,7 +227,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                                         {sample.genre} — {sample.element}
                                                     </span>
                                                     {phase !== 'complete' && (
-                                                        <Trash2 className="w-3.5 h-3.5 text-slate-300 ml-auto hover:text-slate-500" />
+                                                        <Trash2 className="w-3.5 h-3.5 text-slate-500 ml-auto hover:text-slate-500" />
                                                     )}
                                                 </motion.div>
                                             ) : (
@@ -236,7 +235,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                                     key="empty"
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
-                                                    className="text-xs text-slate-300 italic"
+                                                    className="text-xs text-slate-500 italic"
                                                 >
                                                     {selectedSample
                                                         ? 'Klikk for å plassere'
@@ -257,7 +256,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                             />
                         </div>
-                        <p className="text-xs text-slate-400 mt-1 text-right">
+                        <p className="text-xs text-slate-500 mt-1 text-right">
                             {filledCount}/4 samples plassert
                         </p>
                     </div>
@@ -282,7 +281,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
                                     damping: 15,
                                 }}
                             >
-                                <Sparkles className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                <Sparkles className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
                             </motion.div>
                             <div>
                                 <p className="font-semibold text-emerald-800 text-sm">
@@ -304,7 +303,7 @@ export function SamplingLab({ title = 'Sampling-laboratoriet' }: SamplingLabProp
             <div className="px-4 pb-4 flex items-center justify-end sm:px-6 sm:pb-5">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

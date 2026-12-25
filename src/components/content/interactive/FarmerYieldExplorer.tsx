@@ -83,13 +83,12 @@ export function FarmerYieldExplorer({
     const handleReset = () => setIndex(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Wheat className="w-5 h-5 text-amber-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk deg gjennom tidene og se hvor mange som måtte være bønder.
                     </p>
                 </div>
@@ -107,7 +106,7 @@ export function FarmerYieldExplorer({
                                 onClick={() => setIndex(i)}
                                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                                     active
-                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                                 }`}
                             >
@@ -186,7 +185,7 @@ export function FarmerYieldExplorer({
                             <span className="text-sm font-semibold text-slate-800">
                                 {era.label}
                             </span>
-                            <span className="text-xs text-slate-400">{era.year}</span>
+                            <span className="text-xs text-slate-500">{era.year}</span>
                         </div>
                         <p className="mt-1 text-2xl font-bold text-amber-600">
                             {era.farmersLabel ?? `${era.farmers} av 10`}{' '}
@@ -218,12 +217,12 @@ export function FarmerYieldExplorer({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     {freed} av 10 var frie til andre yrker
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

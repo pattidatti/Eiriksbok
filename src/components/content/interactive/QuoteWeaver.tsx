@@ -1,15 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import {
-    Quote,
-    CheckCircle2,
-    XCircle,
-    ChevronRight,
-    BookOpen,
-    Sparkles,
-    RotateCcw,
-} from 'lucide-react';
+import { Quote, CheckCircle2, XCircle, ChevronRight, BookOpen, Sparkles, RotateCcw } from 'lucide-react';
 
 interface QuoteMethod {
     type: 'direct' | 'paraphrase' | 'woven';
@@ -174,15 +166,15 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
     const colors = COLOR_MAP[methodColor];
 
     return (
-        <div className="my-8 rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-lg backdrop-blur-sm">
+        <div className="oppgave my-8 p-6">
             {/* Header */}
             <div className="mb-6 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blekk text-white">
                     <Quote size={20} />
                 </div>
                 <div>
-                    <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Øvelse {currentExIdx + 1} av {exercises.length}
                     </p>
                 </div>
@@ -242,7 +234,7 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
                                     : 'border border-slate-200 text-slate-500 hover:bg-slate-50'
                             }`}
                         >
-                            {done && <CheckCircle2 size={14} className="text-emerald-500" />}
+                            {done && <CheckCircle2 size={14} className="text-emerald-700" />}
                             {info.label}
                         </button>
                     );
@@ -268,7 +260,7 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
                     transition={{ duration: 0.3 }}
                     className={`mb-6 rounded-xl border-2 p-4 ${
                         isMethodComplete
-                            ? `${colors.border} ${colors.bg} shadow-lg ${colors.glow}`
+                            ? `${colors.border} ${colors.bg} ${colors.glow}`
                             : 'border-dashed border-slate-300 bg-white'
                     }`}
                 >
@@ -311,7 +303,7 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
                                         ? 'border-red-300 bg-red-50 text-red-700'
                                         : selectedQuote === q && feedback?.type === 'success'
                                           ? `${colors.border} ${colors.bg} ${colors.text}`
-                                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:shadow-sm'
+                                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                 }`}
                             >
                                 &laquo;{q}&raquo;
@@ -374,7 +366,7 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
                         initial={{ opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         onClick={nextMethod}
-                        className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-md hover:shadow-lg"
+                        className="flex items-center gap-1.5 rounded-full bg-blekk px-4 py-2 text-sm font-medium text-white"
                     >
                         Neste
                         <ChevronRight size={14} />
@@ -388,9 +380,9 @@ export const QuoteWeaver: React.FC<QuoteWeaverProps> = ({
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="mt-6 rounded-xl bg-gradient-to-r from-blue-50 via-amber-50 to-emerald-50 p-6 text-center"
+                        className="mt-6 rounded-xl bg-band p-6 text-center"
                     >
-                        <Sparkles className="mx-auto mb-2 text-amber-500" size={28} />
+                        <Sparkles className="mx-auto mb-2 text-amber-700" size={28} />
                         <p className="text-lg font-semibold text-slate-800">
                             Mesterlig sitatvev!
                         </p>

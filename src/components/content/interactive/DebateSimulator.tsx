@@ -62,15 +62,12 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
     const hasWon = score >= winningScore;
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm max-w-2xl mx-auto font-sans">
+        <div className="oppgave max-w-2xl mx-auto">
             {/* Header */}
-            <div className="bg-slate-900 text-white p-4 flex items-center gap-3">
-                <div className="p-2 bg-amber-600 rounded-lg">
-                    <Gavel className="w-5 h-5 text-white" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-lg">Tinget: {topic}</h3>
-                    <p className="text-slate-400 text-xs uppercase tracking-widest font-bold">RettssakSimulator</p>
+                    <h3 className="oppgave-tittel">Tinget: {topic}</h3>
+                    <p className="oppgave-under">Velg argumentene som overbeviser retten.</p>
                 </div>
             </div>
 
@@ -78,15 +75,15 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
                 {gameState === 'intro' && (
                     <div className="text-center">
                         <div className="w-20 h-20 bg-slate-200 rounded-full mx-auto mb-4 flex items-center justify-center">
-                            <User className="w-10 h-10 text-slate-400" />
+                            <User className="w-10 h-10 text-slate-500" />
                         </div>
                         <h4 className="text-xl font-bold mb-2">Motstander: {opponentName}</h4>
                         <p className="text-slate-600 mb-6 max-w-sm mx-auto">{context}</p>
                         <button
                             onClick={() => setGameState('active')}
-                            className="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
+                            className="bg-blekk text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-colors"
                         >
-                            Start Saken
+                            Start saken
                         </button>
                     </div>
                 )}
@@ -94,8 +91,8 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
                 {gameState === 'active' && (
                     <div className="space-y-6">
                         {/* Conversation Log */}
-                        <div className="bg-white border border-slate-100 rounded-lg p-4 h-64 overflow-y-auto space-y-4 shadow-inner">
-                            {log.length === 0 && <p className="text-center text-slate-400 italic mt-20">Saken begynner...</p>}
+                        <div className="bg-white border border-slate-100 rounded-lg p-4 h-64 overflow-y-auto space-y-4">
+                            {log.length === 0 && <p className="text-center text-slate-500 italic mt-20">Saken begynner...</p>}
                             <AnimatePresence>
                                 {log.map((entry, idx) => (
                                     <motion.div
@@ -104,10 +101,8 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
                                         animate={{ opacity: 1, y: 0 }}
                                         className={`flex flex-col ${entry.type === 'player' ? 'items-end' : 'items-start'}`}
                                     >
-                                        <div className="text-xs text-slate-400 mb-1 font-bold">{entry.speaker}</div>
-                                        <div className={`
-                                            p-3 rounded-2xl max-w-[80%] text-sm
-                                            ${entry.type === 'player'
+                                        <div className="text-xs text-slate-500 mb-1 font-bold">{entry.speaker}</div>
+                                        <div className={` p-3 rounded-2xl max-w-[80%] text-sm ${entry.type === 'player'
                                                 ? 'bg-indigo-600 text-white rounded-tr-none'
                                                 : 'bg-slate-100 text-slate-800 rounded-tl-none'}
                                         `}>
@@ -120,15 +115,15 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
 
                         {/* Arguments */}
                         <div>
-                            <h5 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Velg ditt argument</h5>
+                            <h5 className="text-xs font-bold text-slate-500 mb-3">Velg ditt argument</h5>
                             <div className="space-y-2">
                                 {currentOptions.map(arg => (
                                     <button
                                         key={arg.id}
                                         onClick={() => handleArgSelect(arg)}
-                                        className="w-full text-left p-3 bg-white border border-slate-200 rounded-lg hover:border-indigo-400 hover:shadow-md transition-all flex items-center gap-3 group"
+                                        className="w-full text-left p-3 bg-white border border-slate-200 rounded-lg hover:border-indigo-400 transition-all flex items-center gap-3 group"
                                     >
-                                        <MessageSquare className="w-4 h-4 text-slate-300 group-hover:text-indigo-500" />
+                                        <MessageSquare className="w-4 h-4 text-slate-500 group-hover:text-indigo-500" />
                                         <span className="text-sm font-medium text-slate-700">{arg.text}</span>
                                     </button>
                                 ))}
@@ -141,7 +136,7 @@ export const DebateSimulator: React.FC<DebateSimulatorProps> = ({
                     <div className="text-center py-8">
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 bg-slate-50">
                             {hasWon ? (
-                                <Shield className="w-10 h-10 text-emerald-500" />
+                                <Shield className="w-10 h-10 text-emerald-700" />
                             ) : (
                                 <Gavel className="w-10 h-10 text-rose-500" />
                             )}

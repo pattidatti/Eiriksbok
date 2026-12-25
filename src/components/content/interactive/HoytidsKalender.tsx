@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CalendarDays, Church, Sparkles, Flag, RotateCcw } from 'lucide-react';
+import { Church, Sparkles, Flag, RotateCcw } from 'lucide-react';
 
 // Lyspaere-oyeblikket: etter denne interaksjonen skal eleven se at de fleste
 // fridagene og merkedagene i den norske kalenderen har religiose rotter - og at
@@ -114,13 +114,12 @@ export function HoytidsKalender({ title = 'Hvor kommer fri-dagen fra?' }: Hoytid
     const unplaced = DAYS.filter((d) => !placed[d.id]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <CalendarDays className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sorter merkedagene etter hvor de kommer fra.
                     </p>
                 </div>
@@ -148,20 +147,20 @@ export function HoytidsKalender({ title = 'Hvor kommer fri-dagen fra?' }: Hoytid
                                     onClick={() => selectDay(d.id)}
                                     className={`text-left rounded-xl border px-3.5 py-2 transition-shadow ${
                                         isSel
-                                            ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-300 shadow-md'
-                                            : 'bg-slate-50 border-slate-200 hover:shadow-md'
+                                            ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-300'
+                                            : 'bg-slate-50 border-slate-200'
                                     }`}
                                 >
                                     <span className="block text-sm font-semibold text-slate-800">
                                         {d.label}
                                     </span>
-                                    <span className="block text-[11px] text-slate-500">{d.sub}</span>
+                                    <span className="block text-xs text-slate-500">{d.sub}</span>
                                 </motion.button>
                             );
                         })}
                     </AnimatePresence>
                     {unplaced.length === 0 && (
-                        <span className="text-sm text-slate-400 py-3">
+                        <span className="text-sm text-slate-500 py-3">
                             Alle merkedagene er plassert.
                         </span>
                     )}
@@ -179,7 +178,7 @@ export function HoytidsKalender({ title = 'Hvor kommer fri-dagen fra?' }: Hoytid
                             key={b.id}
                             onClick={() => dropInBucket(b.id)}
                             className={`rounded-xl border p-3 text-left transition ${a.soft} ${
-                                selected ? `ring-2 ${a.ring} shadow-md` : 'hover:shadow-md'
+                                selected ? `ring-2 ${a.ring} ` : ''
                             }`}
                         >
                             <span className={`flex items-center gap-2 font-semibold ${a.text}`}>
@@ -191,7 +190,7 @@ export function HoytidsKalender({ title = 'Hvor kommer fri-dagen fra?' }: Hoytid
                                         key={d.id}
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
-                                        className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-white px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                                        className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-white px-2 py-0.5 text-xs font-medium text-slate-600"
                                     >
                                         <span className={`w-1.5 h-1.5 rounded-full ${a.dot}`} />
                                         {d.label}
@@ -240,12 +239,12 @@ export function HoytidsKalender({ title = 'Hvor kommer fri-dagen fra?' }: Hoytid
 
             {/* Kontrollrad */}
             <div className="px-6 py-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {Object.keys(placed).length} / {DAYS.length} plassert
                 </span>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                 </button>

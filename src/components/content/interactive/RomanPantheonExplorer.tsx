@@ -8,7 +8,7 @@ const romanGods = [
         name: 'Jupiter',
         title: 'Gudenes Konge',
         icon: <CloudLightning size={48} />,
-        color: 'from-amber-600 to-yellow-800',
+        color: 'bg-yellow-800',
         desc: 'Himmelens og tordenens gud. Han er kongen over alle guder og beskytter av staten Roma. Hans symbol er ørnen og lynkilen.',
         romanname: 'Jupiter',
         greekname: 'Zevs',
@@ -20,7 +20,7 @@ const romanGods = [
         name: 'Juno',
         title: 'Gudenes Dronning',
         icon: <Heart size={48} />,
-        color: 'from-rose-600 to-pink-800',
+        color: 'bg-pink-800',
         desc: 'Beskytter av ekteskapet og kvinner. Hun er Jupiters kone (og søster!) og Romas store beskytterinne.',
         romanname: 'Juno',
         greekname: 'Hera',
@@ -32,7 +32,7 @@ const romanGods = [
         name: 'Mars',
         title: 'Krigsguden',
         icon: <Sword size={48} />,
-        color: 'from-red-700 to-red-900',
+        color: 'bg-red-900',
         desc: 'Romas stamfar (far til Romulus og Remus). Han er ikke bare en vill drapsmaskin, men en disiplinert soldat som sikrer fred gjennom styrke.',
         romanname: 'Mars',
         greekname: 'Ares',
@@ -44,7 +44,7 @@ const romanGods = [
         name: 'Minerva',
         title: 'Visdommens Gudinne',
         icon: <BookOpen size={48} />,
-        color: 'from-blue-600 to-indigo-800',
+        color: 'bg-indigo-800',
         desc: 'Gudinne for visdom, kunst, handel og strategi. Hun ble født fullvoksen og i rustning ut av Jupiters hode.',
         romanname: 'Minerva',
         greekname: 'Athene',
@@ -56,7 +56,7 @@ const romanGods = [
         name: 'Apollo',
         title: 'Lysets og Musikkens Gud',
         icon: <Sun size={48} />,
-        color: 'from-yellow-400 to-orange-500',
+        color: 'bg-orange-500',
         desc: 'Gud for sol, lys, musikk, poesi og spådomskunst. Han er en av de få gudene som beholdt sitt greske navn i Roma.',
         romanname: 'Apollo',
         greekname: 'Apollo',
@@ -68,7 +68,7 @@ const romanGods = [
         name: 'Diana',
         title: 'Jaktens Gudinne',
         icon: <Moon size={48} />,
-        color: 'from-indigo-400 to-purple-600',
+        color: 'bg-purple-600',
         desc: 'Apollos tvillingsøster. Gudinne for månen, jakten og ville dyr. Hun beskytter også fødende kvinner.',
         romanname: 'Diana',
         greekname: 'Artemis',
@@ -80,7 +80,7 @@ const romanGods = [
         name: 'Ceres',
         title: 'Jordbrukets Gudinne',
         icon: <Wheat size={48} />,
-        color: 'from-green-600 to-emerald-800',
+        color: 'bg-emerald-800',
         desc: 'Gudinnen for kornet og innhøstingen. Ordet "frokostblanding" (cereal) kommer fra hennes navn!',
         romanname: 'Ceres',
         greekname: 'Demeter',
@@ -92,7 +92,7 @@ const romanGods = [
         name: 'Bacchus',
         title: 'Vinens Gud',
         icon: <Wine size={48} />,
-        color: 'from-purple-700 to-fuchsia-900',
+        color: 'bg-fuchsia-900',
         desc: 'Gud for vin, fest og galskap. Hans fester, kalt bacchanalier, var beryktet for å være ville og grenseløse.',
         romanname: 'Bacchus',
         greekname: 'Dionysos',
@@ -105,7 +105,7 @@ export const RomanPantheonExplorer: React.FC = () => {
     const [activeGod, setActiveGod] = useState(romanGods[0]);
 
     return (
-        <div className="w-full max-w-5xl mx-auto my-12 font-sans">
+        <div className="w-full max-w-5xl mx-auto my-12">
             <h3 className="text-3xl font-display font-bold text-center mb-8 text-slate-800">
                 Møt Det Romerske Pantheon
             </h3>
@@ -116,14 +116,14 @@ export const RomanPantheonExplorer: React.FC = () => {
                         key={god.id}
                         onClick={() => setActiveGod(god)}
                         className={`p-4 rounded-xl flex flex-col items-center gap-2 transition-all border-2 ${activeGod.id === god.id
-                            ? 'bg-slate-800 text-white shadow-xl scale-105 border-slate-800'
+                            ? 'bg-blekk text-white scale-105 border-slate-800'
                             : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-100'
                             }`}
                     >
                         <div className={`text-${activeGod.id === god.id ? 'yellow-400' : 'slate-400'} transition-colors`}>
                             {React.cloneElement(god.icon as React.ReactElement<{ size?: number }>, { size: 32 })}
                         </div>
-                        <span className="font-bold text-sm tracking-wide">{god.name}</span>
+                        <span className="font-bold text-sm">{god.name}</span>
                     </button>
                 ))}
             </div>
@@ -134,7 +134,7 @@ export const RomanPantheonExplorer: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
-                    className={`rounded-3xl p-8 md:p-12 bg-gradient-to-br ${activeGod.color} text-white shadow-2xl relative overflow-hidden ring-4 ring-white/20`}
+                    className={`rounded-3xl p-8 md:p-12 ${activeGod.color} text-white relative overflow-hidden ring-4 ring-white/20`}
                 >
                     {/* Decorative background circle */}
                     <div className="absolute -right-20 -top-20 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
@@ -143,15 +143,15 @@ export const RomanPantheonExplorer: React.FC = () => {
                         <motion.div
                             initial={{ scale: 0.8, rotate: -10 }}
                             animate={{ scale: 1, rotate: 0 }}
-                            className="p-8 bg-white/15 rounded-2xl backdrop-blur-md shadow-inner border border-white/20 shrink-0"
+                            className="p-8 bg-white/15 rounded-2xl border border-white/20 shrink-0"
                         >
                             {activeGod.icon}
                         </motion.div>
 
                         <div className="flex-1 text-center md:text-left space-y-8">
                             <div>
-                                <h2 className="text-5xl font-display font-bold mb-2 tracking-tight">{activeGod.name}</h2>
-                                <h3 className="text-xl text-yellow-200 mb-4 font-medium uppercase tracking-widest">{activeGod.title}</h3>
+                                <h2 className="text-5xl font-display font-bold mb-2">{activeGod.name}</h2>
+                                <h3 className="text-xl text-yellow-200 mb-4 font-medium">{activeGod.title}</h3>
 
                                 <p className="text-xl leading-relaxed opacity-95 font-light cursor-text">
                                     {activeGod.desc}
@@ -160,7 +160,7 @@ export const RomanPantheonExplorer: React.FC = () => {
 
                             {/* Story Section */}
                             <div className="bg-black/20 rounded-2xl p-6 border border-white/10">
-                                <h4 className="flex items-center gap-2 text-lg font-bold text-yellow-300 mb-2 uppercase tracking-wide">
+                                <h4 className="flex items-center gap-2 text-lg font-bold text-yellow-300 mb-2">
                                     <BookOpen size={20} />
                                     {activeGod.storyTitle || "Legenden"}
                                 </h4>

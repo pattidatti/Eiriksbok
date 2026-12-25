@@ -150,16 +150,16 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
     const abolishedCount = Object.values(statusMap).filter((s) => s === 'avskaffet').length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-stone-800 text-white rounded-xl flex items-center justify-center text-lg">
                         🏛️
                     </div>
                     <div>
-                        <h3 className="font-bold text-slate-900 leading-tight">{title}</h3>
-                        <p className="text-xs text-slate-500">
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">
                             Slik fjernet Mussolini Italias demokratiske pilarer - steg for steg
                         </p>
                     </div>
@@ -167,7 +167,7 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                 {stageIndex > 0 && (
                     <button
                         onClick={() => setStageIndex(0)}
-                        className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                        className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-600 transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Start på nytt
@@ -196,7 +196,7 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                                               : 'bg-slate-200 border-slate-300'
                                     }`}
                                 />
-                                <span className="text-[10px] font-semibold text-slate-600">
+                                <span className="text-xs font-semibold text-slate-600">
                                     {s.year}
                                 </span>
                             </button>
@@ -258,7 +258,7 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                                     {pillar.label}
                                 </p>
                                 <div
-                                    className={`mt-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${cfg.badge}`}
+                                    className={`mt-2 inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${cfg.badge}`}
                                 >
                                     {cfg.badgeText}
                                 </div>
@@ -268,7 +268,7 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                                         animate={{ opacity: 1 }}
                                         className="absolute inset-0 flex items-center justify-center pointer-events-none rounded-xl bg-red-900/5"
                                     >
-                                        <span className="text-red-700 text-[10px] font-black uppercase tracking-widest rotate-[-12deg] opacity-50">
+                                        <span className="text-red-700 text-xs font-bold rotate-[-12deg] opacity-50">
                                             Borte
                                         </span>
                                     </motion.div>
@@ -281,22 +281,22 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                 {/* Status-oppsummering */}
                 <div className="flex items-center gap-4 mb-5 px-4 py-3 bg-slate-50 rounded-xl border border-slate-200">
                     <div className="flex-1 text-center">
-                        <div className="text-xl font-black text-emerald-700">{freeCount}</div>
-                        <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <div className="text-xl font-bold text-emerald-700">{freeCount}</div>
+                        <div className="text-xs font-semibold text-slate-500">
                             Frie
                         </div>
                     </div>
                     <div className="w-px h-8 bg-slate-200" />
                     <div className="flex-1 text-center">
-                        <div className="text-xl font-black text-amber-600">{underAttackCount}</div>
-                        <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <div className="text-xl font-bold text-amber-600">{underAttackCount}</div>
+                        <div className="text-xs font-semibold text-slate-500">
                             Under press
                         </div>
                     </div>
                     <div className="w-px h-8 bg-slate-200" />
                     <div className="flex-1 text-center">
-                        <div className="text-xl font-black text-red-700">{abolishedCount}</div>
-                        <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <div className="text-xl font-bold text-red-700">{abolishedCount}</div>
+                        <div className="text-xs font-semibold text-slate-500">
                             Avskaffet
                         </div>
                     </div>
@@ -335,13 +335,13 @@ export function DemokratietFaller({ title = 'Demokratiet faller' }: DemokratietF
                     >
                         Forrige
                     </button>
-                    <div className="flex-1 text-center text-xs text-slate-400">
+                    <div className="flex-1 text-center text-xs text-slate-500">
                         {stageIndex + 1} av {STAGES.length}
                     </div>
                     <button
                         onClick={() => setStageIndex((i) => i + 1)}
                         disabled={isLast}
-                        className="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                        className="px-4 py-2 rounded-full text-sm font-bold bg-blekk text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                     >
                         Neste
                     </button>

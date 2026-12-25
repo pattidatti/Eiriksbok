@@ -59,8 +59,8 @@ export function DevsirmeJourney({
     const atEnd = step === STEPS.length - 1;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-4 text-lg font-bold text-slate-900">{title}</h3>
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-4">{title}</h3>
 
             {/* Stegprikker */}
             <div className="mb-5 flex items-center gap-2">
@@ -115,11 +115,11 @@ export function DevsirmeJourney({
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
                         <div className="rounded-lg bg-rose-50 p-3">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-rose-600">Tvang</p>
+                            <p className="text-xs font-semibold text-rose-600">Tvang</p>
                             <p className="mt-1 text-sm text-slate-700">{s.burden}</p>
                         </div>
                         <div className="rounded-lg bg-emerald-50 p-3">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Mulighet</p>
+                            <p className="text-xs font-semibold text-emerald-600">Mulighet</p>
                             <p className="mt-1 text-sm text-slate-700">{s.chance}</p>
                         </div>
                     </div>
@@ -129,14 +129,14 @@ export function DevsirmeJourney({
             <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={() => setStep(0)}
-                    className="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-600"
+                    className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" /> Start på nytt
                 </button>
                 {!atEnd ? (
                     <button
                         onClick={() => setStep((p) => Math.min(p + 1, STEPS.length - 1))}
-                        className="flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-amber-700"
+                        className="flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700"
                     >
                         Videre <ArrowRight className="h-4 w-4" />
                     </button>

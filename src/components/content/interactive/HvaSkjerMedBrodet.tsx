@@ -182,12 +182,11 @@ export function HvaSkjerMedBrodet({ title = 'Hva skjer med brødet?' }: HvaSkjer
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Wheat className="w-5 h-5 text-amber-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Presten har lest de samme ordene i alle fire kirkene. Klikk et syn og se hva
                         de mener har skjedd.
                     </p>
@@ -209,7 +208,7 @@ export function HvaSkjerMedBrodet({ title = 'Hva skjer med brødet?' }: HvaSkjer
                         <span className="flex items-center justify-center gap-1.5">
                             {syn.knapp}
                             {utforsket.includes(syn.id) && valgt !== syn.id && (
-                                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
                             )}
                         </span>
                     </motion.button>
@@ -347,7 +346,7 @@ export function HvaSkjerMedBrodet({ title = 'Hva skjer med brødet?' }: HvaSkjer
                                 key={sporsmal.key}
                                 className="rounded-xl border border-slate-200 bg-white px-3 py-2"
                             >
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                <p className="text-xs font-semibold text-slate-500">
                                     {sporsmal.tekst}
                                 </p>
                                 <AnimatePresence mode="wait">
@@ -376,7 +375,7 @@ export function HvaSkjerMedBrodet({ title = 'Hva skjer med brødet?' }: HvaSkjer
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
-                                            className="mt-1 text-sm text-slate-400"
+                                            className="mt-1 text-sm text-slate-500"
                                         >
                                             Velg et syn over.
                                         </motion.p>
@@ -429,13 +428,13 @@ export function HvaSkjerMedBrodet({ title = 'Hva skjer med brødet?' }: HvaSkjer
             </div>
 
             <div className="px-5 py-4 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {utforsket.length} av {SYN.length} syn utforsket
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -143,10 +143,10 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({ text, correctW
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden my-8"
+            className="oppgave my-8"
         >
-            <div className="bg-slate-50 p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <h4 className="font-bold text-slate-700">{instruction ? renderInlineMarkdown(instruction) : "Marker ordene"}</h4>
+            <div className="oppgave-topp flex-col !gap-0">
+                <h4 className="oppgave-tittel">{instruction ? renderInlineMarkdown(instruction) : "Marker ordene"}</h4>
                 {showResults && (
                     <motion.span
                         initial={{ scale: 0.8 }}
@@ -168,7 +168,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({ text, correctW
                             <button
                                 key={cat}
                                 onClick={() => setActiveCategory(cat)}
-                                className={`px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 transition-all ${isActive ? 'ring-2 ring-offset-2 ring-slate-400 shadow-sm' : 'opacity-60 hover:opacity-100'}`}
+                                className={`px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 transition-all ${isActive ? 'ring-2 ring-offset-2 ring-slate-400' : 'opacity-60 hover:opacity-100'}`}
                                 style={{ backgroundColor: isActive ? 'white' : undefined }}
                             >
                                 <div className={`w-3 h-3 rounded-full ${style.color}`}></div>
@@ -249,7 +249,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({ text, correctW
                         <button
                             onClick={checkAnswers}
                             disabled={Object.keys(selections).length === 0}
-                            className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2 shadow-sm transition-all duration-300"
+                            className="px-6 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-2 transition-all duration-300"
                         >
                             <Check className="w-4 h-4" /> Sjekk svar
                         </button>
@@ -257,7 +257,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({ text, correctW
                 ) : (
                     <button
                         onClick={reset}
-                        className="px-6 py-2 bg-slate-200 text-slate-700 rounded-lg font-medium hover:bg-slate-300 hover:shadow-md flex items-center gap-2 transition-all duration-300"
+                        className="px-6 py-2 bg-slate-200 text-slate-700 rounded-lg font-medium hover:bg-slate-300 flex items-center gap-2 transition-all duration-300"
                     >
                         <RefreshCw className="w-4 h-4" /> Prøv igjen
                     </button>

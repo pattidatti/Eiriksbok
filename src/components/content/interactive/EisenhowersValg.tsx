@@ -1,20 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Anchor,
-    CalendarDays,
-    Check,
-    Cloud,
-    CloudLightning,
-    CloudSun,
-    EyeOff,
-    MapPin,
-    Moon,
-    RotateCcw,
-    Trophy,
-    Waves,
-    X,
-} from 'lucide-react';
+import { CalendarDays, Check, Cloud, CloudLightning, CloudSun, EyeOff, MapPin, Moon, RotateCcw, Trophy, Waves, X } from 'lucide-react';
 
 interface EisenhowersValgProps {
     title?: string;
@@ -160,13 +146,12 @@ export function EisenhowersValg({ title = 'Eisenhowers valg: Planlegg D-dagen' }
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-8">
+        <div className="oppgave not-prose my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Anchor className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er Eisenhower. Ta tre valg - alle må være riktige for at invasjonen skal lykkes.
                     </p>
                 </div>
@@ -215,9 +200,9 @@ export function EisenhowersValg({ title = 'Eisenhowers valg: Planlegg D-dagen' }
                                     const isPicked = picked === i;
                                     const tone = isPicked
                                         ? o.correct
-                                            ? 'border-emerald-400 bg-emerald-50 shadow-md'
-                                            : 'border-rose-300 bg-rose-50 shadow-md'
-                                        : 'border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md';
+                                            ? 'border-emerald-400 bg-emerald-50'
+                                            : 'border-rose-300 bg-rose-50'
+                                        : 'border-slate-200 bg-slate-50 hover:bg-white';
                                     return (
                                         <motion.button
                                             key={o.label}
@@ -343,7 +328,7 @@ export function EisenhowersValg({ title = 'Eisenhowers valg: Planlegg D-dagen' }
                         initial={{ scale: 0.9, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {stepIndex === STEPS.length - 1 ? 'Gi ordre om invasjon' : 'Neste valg'}
                     </motion.button>
@@ -352,7 +337,7 @@ export function EisenhowersValg({ title = 'Eisenhowers valg: Planlegg D-dagen' }
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

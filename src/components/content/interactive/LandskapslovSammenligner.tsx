@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, RotateCcw, Crown, MapPin } from 'lucide-react';
+import { RotateCcw, Crown, MapPin } from 'lucide-react';
 
 type LandskapId = 'gulating' | 'frostating' | 'eidsivating' | 'borgarting';
 
@@ -167,12 +167,11 @@ export function LandskapslovSammenligner({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en sak, sammenlign hva de fire landskapene dømte, og se hva Magnus endret.
                     </p>
                 </div>
@@ -186,7 +185,7 @@ export function LandskapslovSammenligner({
                             onClick={() => bytteSak(idx)}
                             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                                 idx === valgtSakIdx
-                                    ? 'bg-indigo-600 text-white'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                         >
@@ -203,7 +202,7 @@ export function LandskapslovSammenligner({
             </div>
 
             <div className="px-6 pb-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+                <p className="text-xs font-semibold text-slate-500 mb-3">
                     {viserLandsloven ? 'Etter Landsloven 1274' : 'Før Landsloven (rundt 1250)'}
                 </p>
 
@@ -225,8 +224,8 @@ export function LandskapslovSammenligner({
                                         onClick={() => toggleDom(id)}
                                         className={`text-left p-3 rounded-lg border transition-all ${
                                             aapen
-                                                ? 'bg-amber-50 border-amber-300 shadow-md'
-                                                : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-sm'
+                                                ? 'bg-amber-50 border-amber-300'
+                                                : 'bg-white border-slate-200 hover:border-indigo-300'
                                         }`}
                                     >
                                         <div className="flex items-center gap-2 mb-1">
@@ -258,7 +257,7 @@ export function LandskapslovSammenligner({
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
                                                     exit={{ opacity: 0 }}
-                                                    className="text-xs text-slate-400 italic"
+                                                    className="text-xs text-slate-500 italic"
                                                 >
                                                     Klikk for å se dommen
                                                 </motion.p>
@@ -274,7 +273,7 @@ export function LandskapslovSammenligner({
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-                            className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-5 shadow-md"
+                            className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-5"
                         >
                             <div className="flex items-center gap-3 mb-3">
                                 <Crown className="w-6 h-6 text-emerald-700" />
@@ -332,7 +331,7 @@ export function LandskapslovSammenligner({
                     disabled={!alleAapne && !viserLandsloven}
                     className={`flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-colors ${
                         alleAapne || viserLandsloven
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -341,7 +340,7 @@ export function LandskapslovSammenligner({
                 </button>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

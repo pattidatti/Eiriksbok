@@ -44,11 +44,11 @@ export const HanseaticLedger: React.FC = () => {
     };
 
     return (
-        <div className="my-12 max-w-4xl mx-auto bg-[#f4f1ea] rounded-lg shadow-xl overflow-hidden border-4 border-[#5d4037] relative font-serif">
+        <div className="oppgave my-12 max-w-4xl mx-auto relative">
             {/* Header */}
-            <div className="bg-[#5d4037] p-4 border-b-2 border-[#3e2723] flex justify-between items-center text-[#eefebe]">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h3 className="text-xl font-bold tracking-wider uppercase">Nordfarergjeld</h3>
+                    <h3 className="oppgave-tittel">Nordfarergjeld</h3>
                     <div className="text-xs opacity-80 font-mono">Kontor: Bryggen, Bergen</div>
                 </div>
                 <div className="text-2xl font-mono font-bold">{year}</div>
@@ -64,11 +64,11 @@ export const HanseaticLedger: React.FC = () => {
                     {/* Status Console */}
                     <div className="flex justify-between items-end border-b-2 border-[#8d6e63] pb-4 border-dashed">
                         <div className="text-center">
-                            <div className="text-xs font-bold text-[#5d4037] uppercase mb-1">Din Fangst (kg)</div>
+                            <div className="text-xs font-bold text-[#5d4037] mb-1">Din Fangst (kg)</div>
                             <div className="text-3xl font-bold text-[#8d6e63] font-mono">{stockfishAmount}</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-xs font-bold text-[#5d4037] uppercase mb-1">Gjeld (Mark)</div>
+                            <div className="text-xs font-bold text-[#5d4037] mb-1">Gjeld (Mark)</div>
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={debt}
@@ -103,7 +103,7 @@ export const HanseaticLedger: React.FC = () => {
                     {/* Action Button */}
                     <button
                         onClick={calculateOutcome}
-                        className="w-full bg-[#5d4037] text-[#eefebe] py-4 rounded font-bold uppercase tracking-widest hover:bg-[#3e2723] transition-colors shadow-lg border-2 border-[#3e2723] flex items-center justify-center gap-2"
+                        className="w-full bg-[#5d4037] text-[#eefebe] py-4 rounded font-bold hover:bg-[#3e2723] transition-colors border-2 border-[#3e2723] flex items-center justify-center gap-2"
                     >
                         <Coins className="w-5 h-5" /> Gjør opp status (Handle)
                     </button>
@@ -120,7 +120,7 @@ export const HanseaticLedger: React.FC = () => {
                                 {lastOutcome === 'profit' ? <TrendingUp className="w-6 h-6 shrink-0" /> : <TrendingDown className="w-6 h-6 shrink-0" />}
                                 <div>
                                     <div className="font-bold font-mono text-sm mb-1">Kjøpmannens notat:</div>
-                                    <p className="italic font-serif leading-relaxed">"{message}"</p>
+                                    <p className="italic leading-relaxed">"{message}"</p>
                                     <div className="mt-2 text-xs opacity-75 font-mono">
                                         Fiskepris: {fishPrice} | Kornpris: {cornPrice}
                                     </div>

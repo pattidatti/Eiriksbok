@@ -54,12 +54,12 @@ export const HanseaticTradeMap: React.FC = () => {
     };
 
     return (
-        <div className="my-16 max-w-6xl mx-auto font-serif">
+        <div className="my-16 max-w-6xl mx-auto">
             <h3 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
                 <Navigation className="w-6 h-6 text-indigo-700" /> Hansa-nettverket
             </h3>
 
-            <div className="relative h-[600px] md:h-[700px] bg-[#e3ded1] rounded-xl overflow-hidden shadow-2xl border-8 border-[#2d241e]">
+            <div className="relative h-[600px] md:h-[700px] bg-[#e3ded1] rounded-xl overflow-hidden border-8 border-[#2d241e]">
                 {/* Scaled Wrapper for Zoom */}
                 <div className="absolute inset-0 w-full h-full transform scale-150 origin-[50%_75%] transition-transform duration-700">
                     {/* Background Map */}
@@ -83,18 +83,14 @@ export const HanseaticTradeMap: React.FC = () => {
                                 className="absolute transform -translate-x-1/2 -translate-y-1/2 group"
                                 style={{ left: `${city.x}%`, top: `${city.y}%` }}
                             >
-                                <div className={`
-                                    w-4 h-4 rounded-full border-2 transition-all duration-300 relative z-10
-                                    ${selectedCity?.id === city.id ? 'bg-red-600 border-white scale-100 shadow-lg' : 'bg-[#5d4037] border-[#d7ccc8] hover:scale-90'}
+                                <div className={` w-4 h-4 rounded-full border-2 transition-all duration-300 relative z-10 ${selectedCity?.id === city.id ? 'bg-red-600 border-white scale-100' : 'bg-[#5d4037] border-[#d7ccc8] hover:scale-90'}
                                 `}>
                                     {/* Pulse Effect */}
                                     {selectedCity?.id === city.id && (
                                         <span className="absolute -inset-2 rounded-full bg-red-500 opacity-30 animate-ping"></span>
                                     )}
                                 </div>
-                                <span className={`
-                                    absolute mt-2 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-wider bg-white/80 px-1.5 py-0.5 rounded backdrop-blur-sm whitespace-nowrap transition-colors scale-75 origin-top
-                                    ${selectedCity?.id === city.id ? 'text-red-900' : 'text-[#3e2723]'}
+                                <span className={` absolute mt-2 left-1/2 -translate-x-1/2 text-xs font-bold bg-white/80 px-1.5 py-0.5 rounded whitespace-nowrap transition-colors scale-75 origin-top ${selectedCity?.id === city.id ? 'text-red-900' : 'text-[#3e2723]'}
                                 `}>
                                     {city.name}
                                 </span>
@@ -110,12 +106,12 @@ export const HanseaticTradeMap: React.FC = () => {
                             initial={{ x: 300, opacity: 0 }}
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: 300, opacity: 0 }}
-                            className="absolute top-4 right-4 w-64 bg-[#fdfbf7] p-6 rounded shadow-xl border border-[#d7ccc8] z-20"
+                            className="absolute top-4 right-4 w-64 bg-[#fdfbf7] p-6 rounded border border-[#d7ccc8] z-20"
                         >
                             <button onClick={() => setSelectedCity(null)} className="absolute top-2 right-2 text-[#8d6e63] hover:text-[#3e2723]">×</button>
 
                             <h4 className="text-xl font-bold text-[#3e2723] mb-1">{selectedCity.name}</h4>
-                            <div className="text-xs uppercase font-bold text-[#8d6e63] border-b border-[#d7ccc8] pb-2 mb-4">{selectedCity.role}</div>
+                            <div className="text-xs font-bold text-[#8d6e63] border-b border-[#d7ccc8] pb-2 mb-4">{selectedCity.role}</div>
 
                             <div className="space-y-4">
                                 <div>
@@ -146,7 +142,7 @@ export const HanseaticTradeMap: React.FC = () => {
 
                 {/* Default Legend */}
                 {!selectedCity && (
-                    <div className="absolute bottom-4 right-4 bg-white/80 backdrop-blur px-4 py-2 rounded border border-stone-300 shadow-sm text-xs font-mono text-stone-600">
+                    <div className="absolute bottom-4 right-4 bg-white/80 px-4 py-2 rounded border border-stone-300 text-xs font-mono text-stone-600">
                         <div className="flex items-center gap-2">
                             <MapPin className="w-4 h-4 text-red-700" /> Velg en by for å se handel
                         </div>

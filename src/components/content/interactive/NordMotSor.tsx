@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Factory, Landmark, Users, RotateCcw, CheckCircle2, ArrowLeftRight } from 'lucide-react';
+import { Scale, Factory, Landmark, Users, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface Stridssporsmal {
     id: string;
@@ -80,13 +80,12 @@ export function NordMotSor({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ArrowLeftRight className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på hvert stridsspørsmål og se hvordan Nord og Sør var uenige.
                     </p>
                 </div>
@@ -105,7 +104,7 @@ export function NordMotSor({
                                 onClick={() => velg(s.id)}
                                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                                     erValgt
-                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk text-white'
                                         : erAvdekket
                                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -169,7 +168,7 @@ export function NordMotSor({
                                         {valgt.sor}
                                     </motion.p>
                                 ) : (
-                                    <p className="text-sm text-amber-400 italic">
+                                    <p className="text-sm text-amber-700 italic">
                                         Velg et stridsspørsmål over.
                                     </p>
                                 )}
@@ -204,7 +203,7 @@ export function NordMotSor({
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800"
                     >
                         <div className="flex items-start gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
                             <p className="text-sm leading-relaxed font-medium">{konklusjon}</p>
                         </div>
                     </motion.div>
@@ -215,7 +214,7 @@ export function NordMotSor({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

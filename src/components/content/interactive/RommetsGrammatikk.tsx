@@ -108,13 +108,12 @@ export function RommetsGrammatikk({
     }
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <figure className="oppgave my-8 p-4 sm:p-6">
             <figcaption className="mb-3">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <LandPlot className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-2 flex flex-wrap gap-2">
@@ -145,7 +144,7 @@ export function RommetsGrammatikk({
 
             {aktiv.orientation && (
                 <p className="mb-2 flex items-center gap-1.5 text-sm text-slate-600">
-                    <Compass className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <Compass className="h-4 w-4 text-slate-500" aria-hidden="true" />
                     <span className="font-semibold text-slate-800">Retning:</span>
                     {aktiv.orientation}
                 </p>
@@ -291,12 +290,12 @@ export function RommetsGrammatikk({
                             >
                                 <div className="mb-1 flex items-center gap-2">
                                     <span
-                                        className="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                                        className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white"
                                         style={{ backgroundColor: aktiv.color }}
                                     >
                                         {i + 1}
                                     </span>
-                                    <Ikon className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                                    <Ikon className="h-4 w-4 text-slate-500" aria-hidden="true" />
                                     <span className="text-sm font-bold text-slate-900">
                                         {rolle.label}
                                     </span>

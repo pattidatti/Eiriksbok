@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ear, RotateCcw, Check, Sparkles, MapPin } from 'lucide-react';
+import { RotateCcw, Check, Sparkles, MapPin } from 'lucide-react';
 
 interface MerkePar {
     id: string;
@@ -102,17 +102,14 @@ export function MaalmerkeMatcher({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-                    <Ear className="w-5 h-5 text-indigo-500" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
-                <div className="ml-auto text-sm font-medium text-slate-400">
+                <div className="ml-auto text-sm font-medium text-slate-500">
                     {antallRiktige}/{pairs.length}
                 </div>
             </div>
@@ -121,7 +118,7 @@ export function MaalmerkeMatcher({
             <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Venstre: eksempler */}
                 <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">
+                    <p className="text-xs font-semibold text-slate-500 mb-1">
                         Slik høres det ut
                     </p>
                     {merker.map((p) => {
@@ -138,7 +135,7 @@ export function MaalmerkeMatcher({
                                     løst
                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                         : valgt
-                                          ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-sm'
+                                          ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
                                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-200 hover:bg-white'
                                 }`}
                             >
@@ -153,7 +150,7 @@ export function MaalmerkeMatcher({
 
                 {/* Høyre: målmerker */}
                 <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">
+                    <p className="text-xs font-semibold text-slate-500 mb-1">
                         Hvilket målmerke?
                     </p>
                     {pairs.map((p) => {
@@ -237,7 +234,7 @@ export function MaalmerkeMatcher({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

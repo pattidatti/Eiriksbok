@@ -23,7 +23,7 @@ const SIDES: Side[] = [
         tagline: 'Europa kalte ham "den store" (the Magnificent)',
         icon: Swords,
         accent: '#b91c1c',
-        bg: 'from-red-50',
+        bg: 'bg-red-50',
         deeds: [
             { head: 'Wien 1529', text: 'Hæren marsjerer helt til portene av Wien - lenger inn i Europa enn noen osmansk hær før.' },
             { head: 'Beograd og Rhodos', text: 'To festninger som hadde stått imot i hundre år, faller på få år.' },
@@ -37,7 +37,7 @@ const SIDES: Side[] = [
         tagline: 'Hjemme kalte folket ham Kanuni - "Lovgiveren"',
         icon: Scale,
         accent: '#1d4ed8',
-        bg: 'from-blue-50',
+        bg: 'bg-blue-50',
         deeds: [
             { head: 'Samlet lovene', text: 'Han ordnet rikets lover (kanun) i et system som varte i 300 år etter ham.' },
             { head: 'Vern for bonden', text: 'Nye regler skulle hindre at skatteinnkrevere presset bøndene for hardt.' },
@@ -55,9 +55,9 @@ export function LawgiverOrConqueror({
     const Icon = side.icon;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-600">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Süleyman var krigeren naboene fryktet og dommeren folket elsket på samme tid. Vipp
                 mellom de to sidene av samme sultan.
             </p>
@@ -72,7 +72,7 @@ export function LawgiverOrConqueror({
                             key={s.key}
                             onClick={() => setSideKey(s.key)}
                             className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
-                                selected ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-700'
+                                selected ? 'bg-white text-slate-900' : 'text-slate-500 hover:text-slate-700'
                             }`}
                             style={selected ? { color: s.accent } : undefined}
                         >
@@ -89,7 +89,7 @@ export function LawgiverOrConqueror({
                     animate={{ opacity: 1, rotateY: 0, y: 0 }}
                     exit={{ opacity: 0, rotateY: -12, y: -10 }}
                     transition={{ duration: 0.28 }}
-                    className={`rounded-xl bg-gradient-to-b ${side.bg} to-white p-4`}
+                    className={`rounded-xl ${side.bg} p-4`}
                     style={{ borderTop: `4px solid ${side.accent}` }}
                 >
                     <div className="mb-3 flex items-center gap-2">

@@ -93,10 +93,10 @@ export function ShipmentTracker({ title, description }: Props) {
     }
 
     return (
-        <div className="my-6 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <div className="bg-blue-50 border-b border-blue-100 px-4 py-3">
-                <h4 className="font-bold text-slate-800 text-sm">{title ?? 'Hvor kommer maten din fra?'}</h4>
-                {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+        <div className="oppgave my-6">
+            <div className="oppgave-topp flex-col !gap-0">
+                <h4 className="oppgave-tittel">{title ?? 'Hvor kommer maten din fra?'}</h4>
+                {description && <p className="oppgave-under">{description}</p>}
             </div>
 
             <div className="p-4">
@@ -148,7 +148,7 @@ export function ShipmentTracker({ title, description }: Props) {
                                         className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition-all ${
                                             i <= currentStep
                                                 ? 'bg-blue-50 text-blue-800'
-                                                : 'text-slate-400'
+                                                : 'text-slate-500'
                                         }`}
                                     >
                                         <span className="text-base w-6 flex-shrink-0">{step.icon}</span>
@@ -167,7 +167,7 @@ export function ShipmentTracker({ title, description }: Props) {
                 </AnimatePresence>
 
                 {!selected && (
-                    <p className="text-center text-sm text-slate-400 py-4">
+                    <p className="text-center text-sm text-slate-500 py-4">
                         Velg en matvare for å se dens globale reise
                     </p>
                 )}

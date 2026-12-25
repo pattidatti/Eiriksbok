@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScrollText, Sparkles, RotateCcw, TrendingUp } from 'lucide-react';
+import { Sparkles, RotateCcw, TrendingUp } from 'lucide-react';
 
 // Lyspaere-oyeblikket: jo lenger unna hendelsen en kilde er skrevet, jo mer
 // "vet" den om kong Arthur. Eleven klikker seg gjennom kildene i tidsrekkefolge
@@ -109,12 +109,11 @@ export function LegendensVekst({
         .join(' ');
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -141,11 +140,11 @@ export function LegendensVekst({
                                         open
                                             ? 'bg-indigo-50 border-indigo-200'
                                             : next
-                                              ? 'bg-white border-indigo-300 shadow-sm cursor-pointer'
+                                              ? 'bg-white border-indigo-300 cursor-pointer'
                                               : 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
                                     }`}
                                 >
-                                    <span className="block text-[11px] font-bold text-indigo-600">
+                                    <span className="block text-xs font-bold text-indigo-600">
                                         {s.yearLabel}
                                     </span>
                                     <span className="block text-xs font-medium text-slate-700 leading-tight">
@@ -215,7 +214,7 @@ export function LegendensVekst({
                         </svg>
                         <div className="grid grid-cols-2 gap-2 mt-1">
                             <div className="rounded-lg bg-white border border-slate-200 px-2 py-1.5">
-                                <span className="block text-[10px] uppercase tracking-wide text-slate-400">
+                                <span className="block text-xs text-slate-500">
                                     År etter Arthur
                                 </span>
                                 <span className="text-base font-bold text-slate-800">
@@ -223,7 +222,7 @@ export function LegendensVekst({
                                 </span>
                             </div>
                             <div className="rounded-lg bg-white border border-slate-200 px-2 py-1.5">
-                                <span className="block text-[10px] uppercase tracking-wide text-slate-400">
+                                <span className="block text-xs text-slate-500">
                                     Detaljer
                                 </span>
                                 <span className="text-base font-bold text-rose-600">{details}</span>
@@ -235,13 +234,13 @@ export function LegendensVekst({
                 {/* Høyre: det vi "vet" */}
                 <div className="rounded-xl border border-slate-200 bg-white p-3 flex flex-col">
                     <div className="flex items-center gap-2 mb-2">
-                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <Sparkles className="w-4 h-4 text-amber-700" />
                         <span className="text-xs font-semibold text-slate-600">
                             Det vi «vet» om Arthur
                         </span>
                     </div>
                     {chips.length === 0 ? (
-                        <p className="text-sm text-slate-400 italic">
+                        <p className="text-sm text-slate-500 italic">
                             {baseLabel}. Foreløpig vet vi ingenting om ham.
                         </p>
                     ) : (
@@ -305,12 +304,12 @@ export function LegendensVekst({
             </div>
 
             <div className="px-5 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Kilde {Math.min(revealed, sources.length)} av {sources.length}
                 </span>
                 <button
                     onClick={() => setRevealed(0)}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

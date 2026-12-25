@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ArrowRight,
-    CheckCircle2,
-    Gavel,
-    Globe,
-    Hand,
-    RotateCcw,
-    Scale,
-    Store,
-    Trophy,
-    Undo2,
-    XCircle,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Globe, Hand, RotateCcw, Scale, Store, Trophy, Undo2, XCircle } from 'lucide-react';
 
 // KlageFristen: eleven møter fem klagesituasjoner. Hver situasjon er tegnet inn på en
 // tidslinje fra kjøpsdagen, med fristene for angrerett (14 dager), en typisk garanti (1 år)
@@ -174,7 +162,7 @@ function Tidslinje({ dager, vis }: { dager: number; vis: boolean }) {
                     style={{ left: `${m.pos}%` }}
                 >
                     <div className="w-0.5 h-3 bg-slate-400" />
-                    <span className="mt-1 text-[11px] text-slate-500 whitespace-nowrap">{m.tekst}</span>
+                    <span className="mt-1 text-xs text-slate-500 whitespace-nowrap">{m.tekst}</span>
                 </div>
             ))}
             {/* Hendelsen */}
@@ -188,7 +176,7 @@ function Tidslinje({ dager, vis }: { dager: number; vis: boolean }) {
                 <motion.div
                     animate={vis ? { scale: [1, 1.35, 1] } : { scale: 1 }}
                     transition={{ duration: 0.5 }}
-                    className="w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow"
+                    className="w-4 h-4 rounded-full bg-rose-500 border-2 border-white"
                 />
                 <div className="w-0.5 h-2 bg-rose-400" />
             </motion.div>
@@ -199,7 +187,7 @@ function Tidslinje({ dager, vis }: { dager: number; vis: boolean }) {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute left-0 right-0 top-12 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500"
+                        className="absolute left-0 right-0 top-12 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"
                     >
                         <span className="flex items-center gap-1">
                             <span className="w-2.5 h-2.5 rounded-sm bg-sky-200" /> angrerett (nett)
@@ -256,13 +244,12 @@ export function KlageFristen({ title = 'Klagefristen: Hvilken regel gjelder?' }:
     const HvorIkon = sak.hvor === 'nett' ? Globe : Store;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Gavel className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les saken, se hvor den ligger på tidslinja, og velg regelen som gjelder.
                     </p>
                 </div>
@@ -387,7 +374,7 @@ export function KlageFristen({ title = 'Klagefristen: Hvilken regel gjelder?' }:
                                                 : erValgt
                                                   ? 'border-rose-300 bg-rose-50 text-rose-700'
                                                   : phase === 'answered'
-                                                    ? 'border-slate-200 bg-white text-slate-400'
+                                                    ? 'border-slate-200 bg-white text-slate-500'
                                                     : R.farge
                                         }`}
                                     >
@@ -451,13 +438,13 @@ export function KlageFristen({ title = 'Klagefristen: Hvilken regel gjelder?' }:
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         onClick={neste}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {index + 1 >= SAKER.length ? 'Se resultatet' : 'Neste sak'}
                         <ArrowRight className="w-4 h-4" />
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'done' ? '' : 'Velg en av de tre reglene'}
                     </span>
                 )}

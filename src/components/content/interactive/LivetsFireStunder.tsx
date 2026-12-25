@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Church, Target, RotateCcw, Sparkles } from 'lucide-react';
+import { Target, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal oppdage at sekulariseringen ikke har truffet
 // hele livet likt. Færrest bruker kirken ved livets begynnelse, flest ved
@@ -90,13 +90,12 @@ export function LivetsFireStunder({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Church className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra spaken til det tallet du tror er riktig, og se fasiten.
                     </p>
                 </div>
@@ -107,10 +106,10 @@ export function LivetsFireStunder({
                 {!done ? (
                     <>
                         <div className="flex items-center justify-between gap-3 mb-1">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                            <span className="text-xs font-semibold text-indigo-500">
                                 {step + 1} av {STUNDER.length}
                             </span>
-                            <span className="text-xs font-medium text-slate-400">
+                            <span className="text-xs font-medium text-slate-500">
                                 {stund.label}
                             </span>
                         </div>
@@ -138,7 +137,7 @@ export function LivetsFireStunder({
                             <motion.div
                                 animate={{ left: `${guess}%` }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                                className="absolute top-1 -translate-x-1/2 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold tabular-nums"
+                                className="absolute top-1 -translate-x-1/2 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold tabular-nums"
                             >
                                 {guess}
                             </motion.div>
@@ -150,7 +149,7 @@ export function LivetsFireStunder({
                                     className="absolute bottom-1 left-0 w-full flex"
                                 >
                                     <span
-                                        className="text-[11px] font-bold text-emerald-800 tabular-nums pl-2"
+                                        className="text-xs font-bold text-emerald-800 tabular-nums pl-2"
                                         style={{ marginLeft: `${Math.max(0, stund.answer - 12)}%` }}
                                     >
                                         Fasit: {stund.answer}
@@ -169,7 +168,7 @@ export function LivetsFireStunder({
                             aria-label={stund.question}
                             className="w-full accent-indigo-600 disabled:opacity-40"
                         />
-                        <p className="text-xs text-slate-400 mt-1">{stund.unit}</p>
+                        <p className="text-xs text-slate-500 mt-1">{stund.unit}</p>
                     </>
                 ) : (
                     <div className="space-y-3">
@@ -262,7 +261,7 @@ export function LivetsFireStunder({
                     phase === 'guessing' ? (
                         <button
                             onClick={handleReveal}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors inline-flex items-center gap-2"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors inline-flex items-center gap-2"
                         >
                             <Target className="w-4 h-4" />
                             Vis fasiten
@@ -270,7 +269,7 @@ export function LivetsFireStunder({
                     ) : (
                         <button
                             onClick={handleNext}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {step === STUNDER.length - 1 ? 'Se alle fire' : 'Neste tall'}
                         </button>
@@ -280,7 +279,7 @@ export function LivetsFireStunder({
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

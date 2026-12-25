@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, RotateCcw, Check, X, MapPin, Trophy } from 'lucide-react';
+import { RotateCcw, Check, X, MapPin, Trophy } from 'lucide-react';
 
 interface Malmerke {
     // Ordet/uttrykket i setningen som er et målmerke (må stå ordrett i `setning`)
@@ -113,25 +113,24 @@ export function DialektDetektiv({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les setningen og gjett hvilket dialektområde den kommer fra.
                     </p>
                 </div>
                 <div className="ml-auto flex items-center gap-1.5 text-sm font-medium text-slate-500 shrink-0">
-                    <Trophy className="w-4 h-4 text-amber-500" />
+                    <Trophy className="w-4 h-4 text-amber-700" />
                     {poeng}/{runder.length}
                 </div>
             </div>
 
             {/* Interaksjonsflate */}
             <div className="p-6">
-                <div className="text-xs font-medium uppercase tracking-wide text-slate-400 mb-2">
+                <div className="text-xs font-medium text-slate-500 mb-2">
                     Setning {runde + 1} av {runder.length}
                 </div>
                 <p className="text-xl md:text-2xl font-display text-slate-800 leading-snug mb-6">
@@ -157,7 +156,7 @@ export function DialektDetektiv({
                     {omrader.map((o) => {
                         const erFasit = o.id === aktiv.fasit;
                         const erValgt = o.id === valgt;
-                        let stil = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md';
+                        let stil = 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300';
                         if (fase === 'reveal') {
                             if (erFasit) stil = 'bg-emerald-50 border-emerald-300 text-emerald-800';
                             else if (erValgt) stil = 'bg-rose-50 border-rose-300 text-rose-700';
@@ -221,7 +220,7 @@ export function DialektDetektiv({
                         animate={{ opacity: 1, scale: 1 }}
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-sm flex items-center gap-2"
                     >
-                        <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
+                        <Trophy className="w-5 h-5 text-amber-700 shrink-0" />
                         <span>
                             Ferdig! Du kjente igjen {poeng} av {runder.length} dialekter. Målmerkene er nøkkelen —
                             jo flere du lærer, jo raskere plasserer du en stemme på kartet.
@@ -235,18 +234,18 @@ export function DialektDetektiv({
                 {fase === 'reveal' && !ferdig ? (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Neste setning
                     </button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {fase === 'idle' ? 'Velg et område over' : 'Alle setningene er gjettet'}
                     </span>
                 )}
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

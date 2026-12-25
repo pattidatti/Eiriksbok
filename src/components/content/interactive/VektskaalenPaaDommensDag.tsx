@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, RotateCcw, Sparkles, Check, X } from 'lucide-react';
+import { RotateCcw, Sparkles, Check, X } from 'lucide-react';
 
 interface VektskaalenPaaDommensDagProps {
     title?: string;
@@ -153,12 +153,11 @@ export function VektskaalenPaaDommensDag({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på en handling for å legge den i skålen, og se hva armen gjør.
                     </p>
                 </div>
@@ -254,19 +253,19 @@ export function VektskaalenPaaDommensDag({
                             layout
                             onClick={() => leggPaa(g)}
                             whileTap={{ scale: 0.94 }}
-                            className="text-left text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md text-slate-700 max-w-[220px]"
+                            className="text-left text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 max-w-[220px]"
                         >
                             {g.tekst}
-                            <span className="block text-[11px] text-slate-400">vekt {g.vekt}</span>
+                            <span className="block text-xs text-slate-500">vekt {g.vekt}</span>
                         </motion.button>
                     ))}
                     {igjen.length === 0 && (
-                        <p className="text-sm text-slate-400">
+                        <p className="text-sm text-slate-500">
                             Alle handlingene er lagt på vekten.
                         </p>
                     )}
                 </div>
-                <p className="mt-3 text-[11px] leading-snug text-slate-400">
+                <p className="mt-3 text-xs leading-snug text-slate-500">
                     Tallene er bare et hjelpemiddel for å vise prinsippet. Islamsk lære har ingen
                     fast poengliste over gjerninger.
                 </p>
@@ -310,7 +309,7 @@ export function VektskaalenPaaDommensDag({
                                         className={`text-left text-sm px-4 py-3 rounded-lg border ${
                                             valgt === p.id && !p.riktig
                                                 ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:shadow-md'
+                                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white'
                                         }`}
                                     >
                                         {p.tekst}
@@ -358,7 +357,7 @@ export function VektskaalenPaaDommensDag({
             <div className="px-6 py-5 flex items-center justify-end">
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

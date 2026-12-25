@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Drum, Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 
 interface Symbol {
     id: string;
@@ -86,7 +86,7 @@ const WORLD_STYLES: Record<
 > = {
     upper: {
         label: 'Øvre verden',
-        active: 'bg-amber-500 text-white ring-4 ring-amber-200',
+        active: 'bg-amber-500 text-blekk ring-4 ring-amber-200',
         ring: 'ring-amber-200',
         discovered: 'bg-amber-100 text-amber-800 border border-amber-300',
         ringPulse: 'border-amber-400',
@@ -127,37 +127,36 @@ export function RunebommeExplorer({
     const allFound = discovered.size === SYMBOLS.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Drum className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{instruction}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{instruction}</p>
                 </div>
                 <div className="text-xs font-medium text-slate-500 bg-slate-100 rounded-full px-3 py-1">
                     {discovered.size} / {SYMBOLS.length}
                 </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4 p-6 bg-gradient-to-br from-amber-50 via-white to-indigo-50">
+            <div className="grid md:grid-cols-2 gap-4 p-6 bg-amber-50">
                 {/* Drum surface */}
                 <div className="relative aspect-square max-w-[360px] mx-auto w-full">
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-b from-amber-100 via-amber-50 to-indigo-50 border-4 border-amber-800/30 shadow-inner" />
+                    <div className="absolute inset-0 rounded-full bg-amber-100 border-4 border-amber-800/30" />
 
                     {/* World bands */}
                     <div className="absolute inset-x-4 top-[10%] h-[26%] rounded-t-full border-b border-dashed border-amber-700/40 flex items-start justify-center pt-1 pointer-events-none">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700/70">
+                        <span className="text-xs font-semibold text-amber-700/70">
                             Øvre verden
                         </span>
                     </div>
                     <div className="absolute inset-x-4 top-[38%] h-[34%] border-b border-dashed border-emerald-700/40 flex items-start justify-center pt-1 pointer-events-none">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700/70">
+                        <span className="text-xs font-semibold text-emerald-700/70">
                             Denne verden
                         </span>
                     </div>
                     <div className="absolute inset-x-4 top-[72%] h-[24%] rounded-b-full flex items-start justify-center pt-1 pointer-events-none">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-700/70">
+                        <span className="text-xs font-semibold text-indigo-700/70">
                             Underverden
                         </span>
                     </div>
@@ -176,7 +175,7 @@ export function RunebommeExplorer({
                             <motion.button
                                 key={sym.id}
                                 onClick={() => handleClick(sym)}
-                                className={`absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-xl shadow-sm transition-colors ${buttonClass}`}
+                                className={`absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-xl transition-colors ${buttonClass}`}
                                 style={{ left: `${sym.x}%`, top: `${sym.y}%` }}
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.95 }}
@@ -206,9 +205,9 @@ export function RunebommeExplorer({
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: -12 }}
                                 transition={{ duration: 0.25 }}
-                                className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex-1"
+                                className="bg-white border border-slate-200 rounded-xl p-5 flex-1"
                             >
-                                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-2">
                                     <span className="text-lg">{active.glyph}</span>
                                     <span>{WORLD_STYLES[active.world].label}</span>
                                 </div>
@@ -227,11 +226,11 @@ export function RunebommeExplorer({
                                 exit={{ opacity: 0 }}
                                 className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-5 flex-1 flex flex-col items-center justify-center text-center"
                             >
-                                <Sparkles className="w-8 h-8 text-slate-400 mb-2" />
+                                <Sparkles className="w-8 h-8 text-slate-500 mb-2" />
                                 <p className="text-sm text-slate-500">
                                     Velg et symbol på trommen.
                                 </p>
-                                <p className="text-xs text-slate-400 mt-1">
+                                <p className="text-xs text-slate-500 mt-1">
                                     Hver figur er en port mellom verdenene.
                                 </p>
                             </motion.div>
@@ -269,7 +268,7 @@ export function RunebommeExplorer({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

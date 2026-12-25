@@ -31,14 +31,14 @@ export const MythVsEvidence: React.FC<MythVsEvidenceProps> = ({
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="my-8 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-sm overflow-hidden"
+            className="oppgave my-8"
         >
-            <div className="p-6 border-b border-slate-200 bg-slate-50/80">
+            <div className="oppgave-topp">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="p-2 rounded-lg bg-slate-200/70 text-slate-700">
                         <BookOpen size={20} />
                     </div>
-                    <h3 className="font-display font-bold text-xl text-slate-900">{title}</h3>
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
                 <p className="text-slate-600 text-sm leading-relaxed">{intro}</p>
             </div>
@@ -55,7 +55,7 @@ export const MythVsEvidence: React.FC<MythVsEvidenceProps> = ({
                             <div className="p-5 bg-rose-50/60 border-r border-slate-200">
                                 <div className="flex items-center gap-2 mb-2 text-rose-700">
                                     <AlertTriangle size={16} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">
+                                    <span className="text-xs font-bold">
                                         Den populære myten
                                     </span>
                                 </div>
@@ -66,7 +66,7 @@ export const MythVsEvidence: React.FC<MythVsEvidenceProps> = ({
                             <div className="p-5 bg-emerald-50/40 relative">
                                 <div className="flex items-center gap-2 mb-2 text-emerald-700">
                                     <BookOpen size={16} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">
+                                    <span className="text-xs font-bold">
                                         Hva kildene viser
                                     </span>
                                 </div>

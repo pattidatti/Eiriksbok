@@ -77,9 +77,9 @@ export function OkonomiSkriker({
             : 'Økonomien er i fritt fall.';
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Du er USA i 1973. Du vil ikke invadere Chile - du vil kvele økonomien til militæret
                 griper inn. Skru på trykket.
             </p>
@@ -87,7 +87,7 @@ export function OkonomiSkriker({
             {/* Måler: økonomiens helse */}
             <div className="mb-5 rounded-lg bg-slate-50 p-3">
                 <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         Chiles økonomi
                     </span>
                     <motion.span
@@ -194,11 +194,11 @@ export function OkonomiSkriker({
             <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" /> Start på nytt
                 </button>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {coup
                         ? 'Kuppet er et faktum.'
                         : `Trykk: ${pressure} / ${COUP_THRESHOLD} for kupp`}

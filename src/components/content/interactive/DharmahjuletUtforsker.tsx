@@ -84,7 +84,7 @@ const CATEGORIES = {
         headerText: 'text-amber-700',
         card: 'border-amber-200 bg-amber-50/40 hover:bg-amber-50',
         cardRevealed: 'border-amber-300 bg-amber-50',
-        iconClass: 'text-amber-500',
+        iconClass: 'text-amber-700',
         insightClass: 'text-amber-600',
     },
     etikk: {
@@ -120,7 +120,7 @@ export function DharmahjuletUtforsker() {
     const reset = () => setRevealed(new Set());
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 space-y-4">
+        <div className="oppgave p-4 space-y-4">
             {/* Header row */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -134,17 +134,17 @@ export function DharmahjuletUtforsker() {
                         ☸
                     </motion.span>
                     <div>
-                        <h3 className="text-sm font-bold text-slate-800 leading-tight">
+                        <h3 className="oppgave-tittel">
                             Den åttedelte veien
                         </h3>
-                        <p className="text-xs text-slate-500">Klikk hver del for å avdekke den</p>
+                        <p className="oppgave-under">Klikk hver del for å avdekke den</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-500">{revealed.size} / 8</span>
                     <button
                         onClick={reset}
-                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-600 transition-colors"
                         title="Start på nytt"
                     >
                         <RotateCcw size={13} />
@@ -197,7 +197,7 @@ export function DharmahjuletUtforsker() {
                                             {isRevealed ? (
                                                 <CheckCircle2 size={14} className={cat.iconClass} />
                                             ) : (
-                                                <Lock size={14} className="text-slate-300" />
+                                                <Lock size={14} className="text-slate-500" />
                                             )}
                                         </div>
                                         <div className="min-w-0">
@@ -260,7 +260,7 @@ export function DharmahjuletUtforsker() {
                 )}
             </AnimatePresence>
 
-            <p className="text-[11px] text-slate-400 leading-snug">
+            <p className="text-xs text-slate-500 leading-snug">
                 Navn og inndeling følger Store norske leksikon, «Den åttedelte veien» og
                 «Buddhisme».
             </p>

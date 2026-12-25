@@ -41,13 +41,12 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Clock className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bytt mellom soltid og klokketid, og dra årstids-glidebryteren.
                     </p>
                 </div>
@@ -60,7 +59,7 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                         onClick={() => setMode('sun')}
                         className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                             mode === 'sun'
-                                ? 'bg-amber-500 text-white shadow-md'
+                                ? 'bg-amber-500 text-blekk'
                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                         }`}
                     >
@@ -71,7 +70,7 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                         onClick={() => setMode('clock')}
                         className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                             mode === 'clock'
-                                ? 'bg-indigo-600 text-white shadow-md'
+                                ? 'bg-blekk text-white'
                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                         }`}
                     >
@@ -110,7 +109,7 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                 </div>
 
                 {/* Timeskala */}
-                <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+                <div className="mt-1 flex justify-between text-xs text-slate-500">
                     <span>00</span>
                     <span>06</span>
                     <span>12</span>
@@ -122,13 +121,13 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                 <div className="mt-6">
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
                         <span className="flex items-center gap-1">
-                            <Snowflake className="w-3.5 h-3.5 text-sky-400" />
+                            <Snowflake className="w-3.5 h-3.5 text-sky-700" />
                             Vinter
                         </span>
                         <span className="font-medium text-slate-600">Årstid</span>
                         <span className="flex items-center gap-1">
                             Sommer
-                            <Flower2 className="w-3.5 h-3.5 text-emerald-500" />
+                            <Flower2 className="w-3.5 h-3.5 text-emerald-700" />
                         </span>
                     </div>
                     <input
@@ -143,7 +142,7 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                         }`}
                     />
                     {mode === 'clock' && (
-                        <p className="mt-2 text-center text-xs text-slate-400">
+                        <p className="mt-2 text-center text-xs text-slate-500">
                             I klokketid spiller årstiden ingen rolle - dagen er like lang uansett.
                         </p>
                     )}
@@ -164,7 +163,7 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
                             <span className="text-sm font-semibold text-slate-800">
                                 {mode === 'sun' ? 'Soltid' : 'Klokketid'}
                             </span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                                 {fmt(day.start)} - {fmt(day.end)}
                             </span>
                         </div>
@@ -204,14 +203,14 @@ export function ClockVsSunExplorer({ title = 'Soltid eller klokketid?' }: ClockV
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     {mode === 'sun'
                         ? 'Dra glidebryteren og se arbeidsdagen endre seg'
                         : 'Fast arbeidsdag fra 07.00 til 15.00'}
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Fingerprint, RotateCcw, CheckCircle2, HelpCircle } from 'lucide-react';
+import { RotateCcw, CheckCircle2, HelpCircle } from 'lucide-react';
 
 // Signaturkomponent for artikkelen «Hvem eier vikingene?».
 // Lyspære: et vikingsymbol forteller ikke selv hvor det kommer fra. Eleven må
@@ -181,13 +181,12 @@ export function SymbolSporet({
     const columnLabel = (id: string) => columns.find((c) => c.id === id)?.label ?? id;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Fingerprint className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{lead}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{lead}</p>
                 </div>
             </div>
 
@@ -223,7 +222,7 @@ export function SymbolSporet({
                                                 : 'bg-slate-50 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
                                         }`}
                                     >
-                                        <span className="text-[11px] font-bold uppercase tracking-wide opacity-70">
+                                        <span className="text-xs font-bold opacity-70">
                                             {columnLabel(cell.columnId)}
                                         </span>
                                         <AnimatePresence mode="wait" initial={false}>
@@ -243,7 +242,7 @@ export function SymbolSporet({
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
                                                     exit={{ opacity: 0 }}
-                                                    className="flex items-center gap-1.5 text-[13px] text-slate-400"
+                                                    className="flex items-center gap-1.5 text-[13px] text-slate-500"
                                                 >
                                                     <HelpCircle className="w-4 h-4" />
                                                     Klikk for å sjekke
@@ -252,7 +251,7 @@ export function SymbolSporet({
                                         </AnimatePresence>
                                         {isOpen && (
                                             <span
-                                                className={`mt-auto self-start rounded-full border px-2 py-0.5 text-[11px] font-bold ${style.box}`}
+                                                className={`mt-auto self-start rounded-full border px-2 py-0.5 text-xs font-bold ${style.box}`}
                                             >
                                                 {style.label}
                                             </span>
@@ -327,7 +326,7 @@ export function SymbolSporet({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

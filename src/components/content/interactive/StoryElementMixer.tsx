@@ -132,15 +132,15 @@ export const StoryElementMixer: React.FC<StoryElementMixerProps> = ({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 180, damping: 22 }}
-            className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden my-8"
+            className="oppgave my-8"
         >
             {/* Header */}
-            <div className="bg-slate-900 text-white p-4 flex items-center justify-between">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-2">
-                    <FlaskConical className="w-5 h-5 text-violet-400" />
-                    <h3 className="font-bold text-base">{title}</h3>
+                    <FlaskConical className="w-5 h-5 text-dempet" />
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
-                <button onClick={reset} className="text-slate-400 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-slate-700" title="Nullstill">
+                <button onClick={reset} className="text-dempet hover:text-blekk transition-colors p-1.5 rounded-lg hover:bg-slate-700" title="Nullstill">
                     <RotateCcw className="w-4 h-4" />
                 </button>
             </div>
@@ -153,7 +153,7 @@ export const StoryElementMixer: React.FC<StoryElementMixerProps> = ({
                 </div>
                 <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
                     <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                        className="h-full rounded-full bg-violet-500"
                         initial={{ width: 0 }}
                         animate={{ width: `${progress * 100}%` }}
                         transition={{ type: 'spring', stiffness: 120, damping: 18 }}
@@ -167,11 +167,11 @@ export const StoryElementMixer: React.FC<StoryElementMixerProps> = ({
                     {showComparison ? (
                         <motion.div key="cmp" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid md:grid-cols-2 gap-4">
                             <div>
-                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Før</div>
-                                <p className="text-slate-400 leading-relaxed line-through decoration-slate-300 text-sm">{originalText}</p>
+                                <div className="text-xs font-bold text-slate-500 mb-2">Før</div>
+                                <p className="text-slate-500 leading-relaxed line-through decoration-slate-300 text-sm">{originalText}</p>
                             </div>
                             <div>
-                                <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">Etter</div>
+                                <div className="text-xs font-bold text-emerald-600 mb-2">Etter</div>
                                 <p className="leading-relaxed text-sm text-slate-700">{renderSegments(false)}</p>
                             </div>
                         </motion.div>
@@ -198,8 +198,8 @@ export const StoryElementMixer: React.FC<StoryElementMixerProps> = ({
                                 whileTap={!used && !animatingId ? { scale: 0.97 } : {}}
                                 className={`relative p-4 rounded-xl border text-left transition-all ${
                                     used ? 'border-slate-200 bg-slate-50 opacity-50'
-                                    : busy ? 'border-violet-400 bg-violet-50 shadow-lg ring-2 ring-violet-300'
-                                    : 'border-slate-200 bg-white/70 backdrop-blur-sm hover:border-violet-300 hover:shadow-md cursor-pointer'
+                                    : busy ? 'border-violet-400 bg-violet-50 ring-2 ring-violet-300'
+                                    : 'border-slate-200 bg-white/70 hover:border-violet-300 cursor-pointer'
                                 }`}
                             >
                                 <div className="text-2xl mb-1.5">{ing.icon}</div>
@@ -230,7 +230,7 @@ export const StoryElementMixer: React.FC<StoryElementMixerProps> = ({
                     <span className="text-sm font-bold text-emerald-600">Alle ingredienser er tilsatt!</span>
                     <button
                         onClick={() => setShowComparison((v) => !v)}
-                        className="px-4 py-2 bg-slate-900 text-white rounded-lg font-medium text-sm hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5 flex items-center gap-2 transition-all duration-300"
+                        className="px-4 py-2 bg-blekk text-white rounded-full font-medium text-sm hover:bg-slate-800 flex items-center gap-2 transition-all duration-300"
                     >
                         <Eye className="w-4 h-4" />
                         {showComparison ? 'Vis tekst' : 'Sammenlign før/etter'}

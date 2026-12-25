@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Users,
-    MessageSquare,
-    Hammer,
-    Baby,
-    DoorClosed,
-    RotateCcw,
-    Sparkles,
-    Check,
-} from 'lucide-react';
+import { Users, MessageSquare, Hammer, Baby, DoorClosed, RotateCcw, Sparkles, Check } from 'lucide-react';
 
 // Lyspære: staten brukte de samme fire grepene mot alle fem nasjonale
 // minoritetene - språket, levebrødet, barna og retten til å være her - men i
@@ -205,13 +196,12 @@ export function MinoritetsMatrisen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på et folk og se hvilke grep som rammet akkurat dem.
                     </p>
                 </div>
@@ -270,7 +260,7 @@ export function MinoritetsMatrisen({
                                             <div className="flex items-center gap-2 mb-2">
                                                 <Ikon
                                                     className={`w-4 h-4 shrink-0 ${
-                                                        celle.rammet ? 'text-rose-600' : 'text-slate-400'
+                                                        celle.rammet ? 'text-rose-600' : 'text-slate-500'
                                                     }`}
                                                 />
                                                 <span
@@ -281,7 +271,7 @@ export function MinoritetsMatrisen({
                                                     {navn}
                                                 </span>
                                                 <span
-                                                    className={`ml-auto text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
+                                                    className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${
                                                         celle.rammet
                                                             ? 'bg-rose-600 text-white'
                                                             : 'bg-slate-200 text-slate-600'
@@ -307,7 +297,7 @@ export function MinoritetsMatrisen({
                             key="tom"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="mt-5 text-sm text-slate-400 italic"
+                            className="mt-5 text-sm text-slate-500 italic"
                         >
                             Velg et folk over for å se de fire grepene.
                         </motion.p>
@@ -364,7 +354,7 @@ export function MinoritetsMatrisen({
                 </div>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

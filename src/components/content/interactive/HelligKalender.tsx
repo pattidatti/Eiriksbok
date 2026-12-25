@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 // Den hellige kalenderen: et årshjul der eleven ser hvorfor noen høytider står
 // stille og andre vandrer.
@@ -193,14 +193,11 @@ export function HelligKalender({
         YTRE_RING - i * (synlige.length > 1 ? RING_SPENN / (synlige.length - 1) : 0);
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3">
-                <span className="mt-0.5 rounded-lg bg-amber-100 p-2 text-amber-700">
-                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -208,7 +205,7 @@ export function HelligKalender({
             <div className="space-y-1.5 border-b border-slate-200 px-5 py-2.5">
                 {grupper.map((g) => (
                     <div key={g.id} className="flex flex-wrap items-center gap-2">
-                        <span className="w-full text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:w-36">
+                        <span className="w-full text-xs font-semibold text-slate-500 sm:w-36">
                             {g.label}
                         </span>
                         {traditions
@@ -413,7 +410,7 @@ export function HelligKalender({
                                     </span>
                                     {t.kalender && (
                                         <span
-                                            className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                            className="ml-auto rounded-full px-2 py-0.5 text-xs font-semibold"
                                             style={{
                                                 backgroundColor: `${t.color}1a`,
                                                 color: t.color,

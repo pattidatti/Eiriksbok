@@ -245,15 +245,12 @@ export const CyprusPeaceTalks: React.FC = () => {
     const turkishOnly = turkish >= 50 && greek < 50;
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm max-w-2xl mx-auto my-6">
+        <div className="oppgave max-w-2xl mx-auto my-6">
             {/* Header */}
-            <div className="bg-[#4b9cd3] text-white px-5 py-4 flex items-center gap-3">
-                <div className="p-2 bg-white/20 rounded-lg shrink-0">
-                    <Scale className="w-5 h-5" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-base leading-tight">Forhandlingsbordet</h3>
-                    <p className="text-white/70 text-[11px] uppercase tracking-widest font-semibold">
+                    <h3 className="oppgave-tittel">Forhandlingsbordet</h3>
+                    <p className="oppgave-under">
                         FN-mekler-simulering - Annan-planen 2004
                     </p>
                 </div>
@@ -287,17 +284,17 @@ export const CyprusPeaceTalks: React.FC = () => {
                             <div>
                                 <div className="text-2xl mb-1">🏛</div>
                                 <div className="text-xs font-semibold text-slate-600">Gresk-kyprioter</div>
-                                <div className="text-xs text-slate-400">Tilfredshet: 45%</div>
+                                <div className="text-xs text-slate-500">Tilfredshet: 45%</div>
                             </div>
                             <div>
                                 <div className="text-2xl mb-1">🕌</div>
                                 <div className="text-xs font-semibold text-slate-600">Tyrkiske kyprioter</div>
-                                <div className="text-xs text-slate-400">Tilfredshet: 45%</div>
+                                <div className="text-xs text-slate-500">Tilfredshet: 45%</div>
                             </div>
                         </div>
                         <button
                             onClick={() => setPhase('negotiating')}
-                            className="bg-[#4b9cd3] text-white px-8 py-3 rounded-full font-bold hover:bg-[#3a8bc2] transition-colors shadow-md"
+                            className="bg-[#4b9cd3] text-white px-8 py-3 rounded-full font-bold hover:bg-[#3a8bc2] transition-colors"
                         >
                             Start forhandlingene
                         </button>
@@ -316,7 +313,7 @@ export const CyprusPeaceTalks: React.FC = () => {
                         >
                             {/* Progress */}
                             <div className="flex items-center justify-between mb-4">
-                                <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Sak {issueIdx + 1} av {issues.length}
                                 </span>
                                 <div className="flex gap-1">
@@ -360,7 +357,7 @@ export const CyprusPeaceTalks: React.FC = () => {
                                                     ? 'bg-[#4b9cd3]/10 border-[#4b9cd3] text-slate-800 font-medium'
                                                     : isDisabled
                                                       ? 'bg-slate-50 border-slate-100 text-slate-400'
-                                                      : 'bg-white border-slate-200 text-slate-700 hover:border-[#4b9cd3] hover:shadow-sm cursor-pointer'
+                                                      : 'bg-white border-slate-200 text-slate-700 hover:border-[#4b9cd3] cursor-pointer'
                                             }`}
                                         >
                                             {opt.text}
@@ -393,7 +390,7 @@ export const CyprusPeaceTalks: React.FC = () => {
                                 >
                                     <button
                                         onClick={advance}
-                                        className="flex items-center gap-2 bg-slate-800 text-white px-5 py-2.5 rounded-full font-bold text-sm hover:bg-slate-700 transition-colors"
+                                        className="flex items-center gap-2 bg-blekk text-white px-5 py-2.5 rounded-full font-bold text-sm hover:bg-slate-800 transition-colors"
                                     >
                                         {isLast ? 'Se resultatet' : 'Neste sak'}
                                         <ChevronRight className="w-4 h-4" />
@@ -414,7 +411,7 @@ export const CyprusPeaceTalks: React.FC = () => {
                                 }`}
                             >
                                 {bothOK ? (
-                                    <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+                                    <CheckCircle2 className="w-8 h-8 text-emerald-700" />
                                 ) : (
                                     <AlertCircle className="w-8 h-8 text-rose-500" />
                                 )}
@@ -441,7 +438,7 @@ export const CyprusPeaceTalks: React.FC = () => {
 
                         {/* Historical context */}
                         <div className="bg-slate-100 rounded-lg p-4 mb-5 border border-slate-200">
-                            <h5 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">
+                            <h5 className="text-xs font-bold text-slate-500 mb-2">
                                 Hva skjedde i virkeligheten?
                             </h5>
                             <p className="text-sm text-slate-700 leading-relaxed">

@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Landmark,
-    BookOpen,
-    ClipboardList,
-    MapPin,
-    Crown,
-    RotateCcw,
-    CheckCircle2,
-    XCircle,
-    Lightbulb,
-} from 'lucide-react';
+import { BookOpen, ClipboardList, MapPin, Crown, RotateCcw, CheckCircle2, XCircle, Lightbulb } from 'lucide-react';
 
 interface BondetingetProps {
     title?: string;
@@ -162,13 +152,12 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
     }[feedback.tone];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Landmark className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'stortinget'
                             ? 'Bruk de tre tiltakene og se hvem som får plassene i Stortinget.'
                             : 'Bøndene har vunnet Stortinget. Hvem styrer landet?'}
@@ -213,7 +202,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                         />
                     ))}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                     Bare embetsmenn og bønder er vist. Tallene for 1830 og 1833 er ekte. Hvor mye
                     hvert tiltak ga, er forenklet.
                 </p>
@@ -239,7 +228,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                                         className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-left ${
                                             ferdig
                                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                                                : 'bg-white border-slate-200 hover:shadow-md text-slate-700'
+                                                : 'bg-white border-slate-200 text-slate-700'
                                         }`}
                                     >
                                         {ferdig ? (
@@ -261,7 +250,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                             className="mt-4"
                         >
                             <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-700">
-                                <Crown className="w-4 h-4 text-amber-500" />
+                                <Crown className="w-4 h-4 text-amber-700" />
                                 Regjeringen (valgt av kongen)
                             </div>
                             <div className="flex gap-2 mb-3">
@@ -294,7 +283,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                                                     ? s.id === 'embetsmenn'
                                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                                         : 'bg-rose-50 border-rose-200 text-rose-700'
-                                                    : 'bg-white border-slate-200 text-slate-700 hover:shadow-md'
+                                                    : 'bg-white border-slate-200 text-slate-700'
                                             }`}
                                         >
                                             <span className="inline-flex items-center gap-1">
@@ -317,7 +306,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                                     transition={{ type: 'spring', stiffness: 200, damping: 14 }}
                                     className="flex gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900"
                                 >
-                                    <Lightbulb className="w-5 h-5 shrink-0 text-amber-500" />
+                                    <Lightbulb className="w-5 h-5 shrink-0 text-amber-700" />
                                     <p>
                                         Bøndene kunne vinne Stortinget, men ikke regjeringen. De
                                         fikk gjennom sakene sine der: lavere skatt og lokalt
@@ -348,7 +337,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                     <button
                         onClick={() => setPhase('regjeringen')}
                         disabled={!alleBrukt}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Se på regjeringen
                     </button>
@@ -357,7 +346,7 @@ export function Bondetinget({ title = 'Bondestortinget 1833' }: BondetingetProps
                     <button
                         onClick={() => setPhase('done')}
                         disabled={!svar}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Hva betyr dette?
                     </button>

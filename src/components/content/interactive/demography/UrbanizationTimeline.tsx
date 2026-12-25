@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Building2, Tractor, Calendar, Sun, Cloud } from 'lucide-react';
+import { Tractor, Calendar, Sun, Cloud } from 'lucide-react';
 
 export const UrbanizationTimeline = () => {
     const [year, setYear] = useState<number>(1900);
@@ -39,18 +39,18 @@ export const UrbanizationTimeline = () => {
     const current = getInterpolatedData(year);
 
     return (
-        <div className="w-full bg-white text-slate-900 rounded-2xl shadow-xl overflow-hidden font-sans border border-slate-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <div className="oppgave w-full">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h3 className="text-xl font-bold flex items-center gap-2 text-slate-800">
-                        <Building2 className="w-5 h-5 text-indigo-600" />
+                    <h3 className="oppgave-tittel flex items-center gap-2">
+                        
                         Urbanisering: Flukten til byen
                     </h3>
-                    <p className="text-slate-500 text-sm mt-1">Verdens befolkning som bor i byer</p>
+                    <p className="oppgave-under">Verdens befolkning som bor i byer</p>
                 </div>
                 <div className="text-right">
-                    <div className="text-4xl font-black text-indigo-600">{current.urban}%</div>
-                    <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Urban Andel</div>
+                    <div className="text-4xl font-bold text-indigo-600">{current.urban}%</div>
+                    <div className="text-xs text-slate-500 font-semibold">Urban Andel</div>
                 </div>
             </div>
 
@@ -63,7 +63,7 @@ export const UrbanizationTimeline = () => {
                     animate={{ rotate: 360 }}
                     transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
                 >
-                    <Sun className="w-16 h-16 text-yellow-400 fill-yellow-400 opacity-90" />
+                    <Sun className="w-16 h-16 text-yellow-700 fill-yellow-400 opacity-90" />
                 </motion.div>
 
                 {/* Cloud Decoration */}
@@ -89,8 +89,7 @@ export const UrbanizationTimeline = () => {
                                     opacity: i < current.buildings ? 1 : 0
                                 }}
                                 transition={{ type: 'spring', stiffness: 100, damping: 20 }}
-                                className={`w-full max-w-[3rem] rounded-t-md relative shadow-sm border-t border-x border-slate-300 bg-slate-100
-                                    ${i < current.buildings ? 'block' : 'hidden'}
+                                className={`w-full max-w-[3rem] rounded-t-md relative border-t border-x border-slate-300 bg-slate-100 ${i < current.buildings ? 'block' : 'hidden'}
                                 `}
                             >
                                 {/* Windows pattern */}
@@ -113,7 +112,7 @@ export const UrbanizationTimeline = () => {
                                 opacity: i * 4 < current.farms ? 1 : 0,
                                 x: i * 4 < current.farms ? 0 : -20
                             }}
-                            className="bg-white/80 p-2 rounded-full backdrop-blur-sm shadow-sm border border-emerald-100"
+                            className="bg-white/80 p-2 rounded-full border border-emerald-100"
                         >
                             <Tractor className="w-6 h-6 text-emerald-600" />
                         </motion.div>
@@ -123,7 +122,7 @@ export const UrbanizationTimeline = () => {
 
             {/* Controls */}
             <div className="p-8 bg-white">
-                <div className="flex justify-between text-xs text-slate-400 mb-2 font-mono font-medium">
+                <div className="flex justify-between text-xs text-slate-500 mb-2 font-mono font-medium">
                     <span>1800</span>
                     <span>2050</span>
                 </div>
@@ -142,9 +141,9 @@ export const UrbanizationTimeline = () => {
                         <div className="p-2 bg-indigo-50 rounded-lg border border-indigo-100">
                             <Calendar className="w-5 h-5 text-indigo-600" />
                         </div>
-                        <span className="text-3xl font-bold text-slate-800 tracking-tight">{current.y}</span>
+                        <span className="text-3xl font-bold text-slate-800">{current.y}</span>
                     </div>
-                    <div className="px-5 py-2.5 bg-slate-50 rounded-lg border border-slate-200 text-slate-600 font-medium shadow-sm">
+                    <div className="px-5 py-2.5 bg-slate-50 rounded-lg border border-slate-200 text-slate-600 font-medium">
                         {current.label}
                     </div>
                 </div>

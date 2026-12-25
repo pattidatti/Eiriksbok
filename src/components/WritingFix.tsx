@@ -19,9 +19,9 @@ export const WritingFix: React.FC<WritingFixProps> = ({ title, items = [] }) => 
     const { entries } = useGlossary();
 
     return (
-        <div className="max-w-2xl mx-auto px-4 md:px-0">
+        <div className="oppgave my-8 p-5 sm:p-6">
             {title && (
-                <h4 className="text-xl font-bold text-slate-900 mb-8">
+                <h4 className="oppgave-tittel mb-5">
                     {title}
                 </h4>
             )}
@@ -36,23 +36,23 @@ export const WritingFix: React.FC<WritingFixProps> = ({ title, items = [] }) => 
                         className="relative group"
                     >
                         {/* Container for the comparison */}
-                        <div className="grid gap-6 md:gap-8">
+                        <div className="grid gap-5">
 
                             {/* BAD EXAMPLE */}
                             <div>
-                                <h5 className="text-lg font-bold text-rose-400 mb-2 flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                                <h5 className="text-lg font-bold text-rose-700 mb-1 flex items-center gap-2">
+                                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
                                     Unngå dette
                                 </h5>
-                                <div className="text-slate-500 font-serif italic text-lg leading-relaxed whitespace-pre-wrap">
+                                <div className="text-dempet text-lg leading-relaxed whitespace-pre-wrap">
                                     {renderInlineMarkdown(item.bad, entries)}
                                 </div>
                             </div>
 
                             {/* GOOD EXAMPLE */}
                             <div>
-                                <h5 className="text-lg font-bold text-emerald-500 mb-2 flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <h5 className="text-lg font-bold text-emerald-700 mb-1 flex items-center gap-2">
+                                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
                                     Prøv heller
                                 </h5>
                                 <div className="text-slate-900 text-lg leading-relaxed font-normal whitespace-pre-wrap transition-all duration-300">
@@ -62,7 +62,7 @@ export const WritingFix: React.FC<WritingFixProps> = ({ title, items = [] }) => 
 
                             {/* EXPLANATION */}
                             {item.why && (
-                                <div className="mt-2 pt-4 border-t border-slate-50">
+                                <div className="mt-2 pt-4 border-t border-linje">
                                     <h5 className="text-lg font-bold text-slate-900 mb-1">
                                         Hvorfor?
                                     </h5>

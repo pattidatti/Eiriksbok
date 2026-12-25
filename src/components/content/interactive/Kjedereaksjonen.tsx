@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Check, X, RotateCcw, Flag } from 'lucide-react';
+import { Check, X, RotateCcw, Flag } from 'lucide-react';
 
 interface Option {
     label: string;
@@ -123,13 +123,12 @@ export function Kjedereaksjonen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Zap className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjett hvem krigen sprer seg til. Følg alliansene, ikke geografien.
                     </p>
                 </div>
@@ -138,7 +137,7 @@ export function Kjedereaksjonen({
             {/* Land-teller: alltid synlig, vokser underveis */}
             <div className="px-5 py-3 bg-slate-50 border-b border-slate-100">
                 <div className="flex items-baseline justify-between mb-2">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                    <span className="text-xs text-slate-500 font-bold">
                         Land trukket inn i krigen
                     </span>
                     <motion.span
@@ -158,7 +157,7 @@ export function Kjedereaksjonen({
                                 initial={{ opacity: 0, scale: 0.6, y: 4 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                                className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+                                className={`px-2 py-0.5 rounded-md text-xs font-medium border ${
                                     START_COUNTRIES.includes(c)
                                         ? 'bg-slate-200 border-slate-300 text-slate-600'
                                         : 'bg-rose-50 border-rose-200 text-rose-700'
@@ -181,7 +180,7 @@ export function Kjedereaksjonen({
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -12 }}
                         >
-                            <div className="text-[10px] font-mono font-bold text-indigo-500 uppercase tracking-wider mb-1">
+                            <div className="text-xs font-mono font-bold text-indigo-500 mb-1">
                                 {step.date}
                             </div>
                             <p className="text-sm text-slate-600 leading-relaxed mb-3">{step.situation}</p>
@@ -203,7 +202,7 @@ export function Kjedereaksjonen({
                                                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                                     : bad
                                                       ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md disabled:opacity-50'
+                                                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 disabled:opacity-50'
                                             }`}
                                         >
                                             <span>{opt.label}</span>
@@ -237,7 +236,7 @@ export function Kjedereaksjonen({
                                 hel region.
                             </p>
                             {misses > 0 && (
-                                <p className="text-xs text-slate-400 mt-3">
+                                <p className="text-xs text-slate-500 mt-3">
                                     Du bommet {misses} {misses === 1 ? 'gang' : 'ganger'} underveis.
                                 </p>
                             )}
@@ -279,18 +278,18 @@ export function Kjedereaksjonen({
                     <button
                         onClick={handleNext}
                         disabled={!isRight}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {idx + 1 >= steps.length ? 'Se hele kjeden' : 'Neste steg'}
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Steg {steps.length} av {steps.length}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

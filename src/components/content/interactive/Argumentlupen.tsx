@@ -104,16 +104,15 @@ export const Argumentlupen: React.FC = () => {
     };
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-violet-50 to-cyan-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Search className="w-5 h-5 text-violet-600" />
-                    <h3 className="font-display font-bold text-lg">Argumentlupen</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Argumentlupen</h3>
+                    <p className="oppgave-under">
                     Maktaktører begrunner seg på tre måter. Klassifiser sitatet - og se hvem som
                     egentlig tjener på det.
                 </p>
+                </div>
             </div>
 
             <div className="p-5">
@@ -127,7 +126,7 @@ export const Argumentlupen: React.FC = () => {
                         >
                             {/* Framdrift */}
                             <div className="flex items-center justify-between mb-3">
-                                <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Sitat {idx + 1} av {CARDS.length}
                                 </span>
                                 <span className="text-xs font-bold text-violet-600">
@@ -179,7 +178,7 @@ export const Argumentlupen: React.FC = () => {
                                                     <XCircle className="w-4 h-4 text-red-500 ml-auto" />
                                                 )}
                                             </div>
-                                            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                                            <p className="text-xs text-slate-500 mt-1 leading-snug">
                                                 {t.tell}
                                             </p>
                                         </button>
@@ -229,7 +228,7 @@ export const Argumentlupen: React.FC = () => {
                                             <div className="flex justify-end">
                                                 <button
                                                     onClick={next}
-                                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-bold hover:bg-violet-700 transition"
+                                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blekk text-white rounded-full text-sm font-bold hover:bg-slate-800 transition"
                                                 >
                                                     {idx + 1 >= CARDS.length ? 'Se oppsummering' : 'Neste sitat'}
                                                 </button>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import { RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 
 interface NavnetSomIkkeSiesProps {
     title?: string;
@@ -95,12 +95,11 @@ export function NavnetSomIkkeSies({ title = 'Navnet som ikke sies' }: NavnetSomI
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les verset høyt. Når lesingen stopper ved de fire bokstavene, velger du hva
                         du sier i stedet.
                     </p>
@@ -127,11 +126,11 @@ export function NavnetSomIkkeSies({ title = 'Navnet som ikke sies' }: NavnetSomI
                                             valgt
                                                 ? 'bg-emerald-50 border-emerald-300'
                                                 : aktiv
-                                                  ? 'bg-white border-amber-400 shadow-md'
+                                                  ? 'bg-white border-amber-400'
                                                   : 'bg-white border-amber-300'
                                         }`}
                                     >
-                                        <span className="block text-[11px] tracking-widest text-slate-400">
+                                        <span className="block text-xs text-slate-500">
                                             JHVH
                                         </span>
                                         <span
@@ -151,7 +150,7 @@ export function NavnetSomIkkeSies({ title = 'Navnet som ikke sies' }: NavnetSomI
                                     transition={{ type: 'spring', stiffness: 320, damping: 20 }}
                                     className={`px-3 py-2 rounded-lg text-lg ${
                                         aktiv
-                                            ? 'bg-indigo-600 text-white shadow-md'
+                                            ? 'bg-indigo-600 text-white'
                                             : lest
                                               ? 'text-slate-700'
                                               : 'text-slate-400'
@@ -191,7 +190,7 @@ export function NavnetSomIkkeSies({ title = 'Navnet som ikke sies' }: NavnetSomI
                                         key={valg.id}
                                         onClick={() => velg(valg)}
                                         whileTap={{ scale: 0.96 }}
-                                        className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md px-4 py-3 text-left"
+                                        className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-4 py-3 text-left"
                                     >
                                         <span className="flex items-center gap-2 font-semibold text-slate-800">
                                             <Volume2 className="w-4 h-4 text-indigo-500" />
@@ -276,13 +275,13 @@ export function NavnetSomIkkeSies({ title = 'Navnet som ikke sies' }: NavnetSomI
                 <button
                     onClick={() => setStartet(true)}
                     disabled={startet}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {ferdig ? 'Lest ferdig' : 'Les høyt'}
                 </button>
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -88,8 +88,8 @@ type Phase = 'choose' | 'feedback' | 'done';
 
 const VERDICT_META: Record<Verdict, { label: string; icon: typeof CheckCircle2; iconClass: string }> = {
     invalid: { label: 'Ugyldig forsvar', icon: XCircle, iconClass: 'text-rose-500' },
-    mitigating: { label: 'Formildende', icon: AlertCircle, iconClass: 'text-amber-500' },
-    valid: { label: 'Gyldig forsvar', icon: CheckCircle2, iconClass: 'text-emerald-500' },
+    mitigating: { label: 'Formildende', icon: AlertCircle, iconClass: 'text-amber-700' },
+    valid: { label: 'Gyldig forsvar', icon: CheckCircle2, iconClass: 'text-emerald-700' },
 };
 
 interface NurembergDefenseProps {
@@ -136,15 +136,15 @@ export function NurembergDefense({ title = 'Du er dommer i Nürnberg' }: Nurembe
     const wasCorrect = picked === current?.answer;
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-6 py-4">
+        <div className="oppgave my-8">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
                     <span className="rounded-lg bg-indigo-600 p-2 text-white">
                         <Gavel className="h-5 w-5" />
                     </span>
                     <div>
-                        <h3 className="font-semibold text-slate-800">{title}</h3>
-                        <p className="text-sm text-slate-500">
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">
                             Hør forsvaret. Avgjør om det holder etter Nürnberg-prinsippene.
                         </p>
                     </div>
@@ -224,7 +224,7 @@ export function NurembergDefense({ title = 'Du er dommer i Nürnberg' }: Nurembe
                                                 : 'border-amber-200 bg-amber-50 text-amber-800'
                                         }`}
                                     >
-                                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide">
+                                        <p className="mb-1 text-xs font-semibold">
                                             {wasCorrect ? 'Riktig dom' : 'Tribunalet er uenig'}
                                         </p>
                                         <p className="mb-2 font-semibold text-slate-800">
@@ -253,14 +253,14 @@ export function NurembergDefense({ title = 'Du er dommer i Nürnberg' }: Nurembe
                                 type="button"
                                 onClick={handleNext}
                                 disabled={phase !== 'feedback'}
-                                className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                                className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                             >
                                 {index + 1 >= CASES.length ? 'Se dommen' : 'Neste sak'}
                             </button>
                             <button
                                 type="button"
                                 onClick={handleReset}
-                                className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                                className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                             >
                                 <RotateCcw className="h-4 w-4" /> Start på nytt
                             </button>
@@ -274,10 +274,10 @@ export function NurembergDefense({ title = 'Du er dommer i Nürnberg' }: Nurembe
                         transition={{ type: 'spring', stiffness: 220, damping: 22 }}
                         className="p-6"
                     >
-                        <div className="rounded-xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-6">
+                        <div className="rounded-xl border-2 border-indigo-200 bg-band p-6">
                             <div className="mb-3 flex items-center gap-2 text-indigo-600">
                                 <Sparkles className="h-5 w-5" />
-                                <span className="text-xs font-semibold uppercase tracking-widest">
+                                <span className="text-xs font-semibold">
                                     Tribunalet er hevet
                                 </span>
                             </div>

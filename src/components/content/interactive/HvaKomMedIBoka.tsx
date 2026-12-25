@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Library, Check, Split, Ban, ScrollText, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, Split, Ban, ScrollText, RotateCcw, Sparkles } from 'lucide-react';
 
 interface HvaKomMedIBokaProps {
     title?: string;
@@ -185,12 +185,11 @@ export function HvaKomMedIBoka({ title = 'Hva kom med i boka?' }: HvaKomMedIBoka
     const igjen = SKRIFTER.filter((s) => !placed[s.id]);
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                <Library className="h-5 w-5 shrink-0 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sju skrifter som var i bruk i tidlig kristen tid. Hvor endte de opp?
                     </p>
                 </div>
@@ -210,8 +209,8 @@ export function HvaKomMedIBoka({ title = 'Hva kom med i boka?' }: HvaKomMedIBoka
                                 whileTap={{ scale: 0.96 }}
                                 className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium ${
                                     aktiv
-                                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-md'
-                                        : 'border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:bg-slate-100'
+                                        ? 'border-indigo-500 bg-blekk text-white'
+                                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                                 }`}
                             >
                                 <ScrollText className="h-4 w-4" />
@@ -255,7 +254,7 @@ export function HvaKomMedIBoka({ title = 'Hva kom med i boka?' }: HvaKomMedIBoka
 
                             <span className="mt-3 flex flex-1 flex-wrap content-start gap-2">
                                 {iHylla.length === 0 ? (
-                                    <span className="inline-block rounded-full border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-400">
+                                    <span className="inline-block rounded-full border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-500">
                                         Tom hylle
                                     </span>
                                 ) : (
@@ -263,7 +262,7 @@ export function HvaKomMedIBoka({ title = 'Hva kom med i boka?' }: HvaKomMedIBoka
                                         <motion.span
                                             key={skrift.id}
                                             layoutId={`skrift-${skrift.id}`}
-                                            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm"
+                                            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-semibold text-slate-700"
                                         >
                                             <ScrollText className="h-3.5 w-3.5" />
                                             {skrift.label}
@@ -305,7 +304,7 @@ export function HvaKomMedIBoka({ title = 'Hva kom med i boka?' }: HvaKomMedIBoka
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                             >
-                                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                             </motion.span>
                             <p className="text-sm leading-relaxed text-amber-900">
                                 Verken en enkeltperson eller et kirkemøte bestemte hva som skulle

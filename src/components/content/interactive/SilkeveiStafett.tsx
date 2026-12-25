@@ -76,12 +76,11 @@ export function SilkeveiStafett({ title = 'Silkeveien-stafetten' }: { title?: st
     const posisjon = ferdig ? 'Roma' : steg === 0 ? "Chang'an" : ETAPPER[steg - 1].til;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-sky-50">
-                <Package className="w-5 h-5 text-amber-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Send en balle silke fra Kina til Roma - ledd for ledd.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Send en balle silke fra Kina til Roma - ledd for ledd.</p>
                 </div>
             </div>
 
@@ -93,10 +92,10 @@ export function SilkeveiStafett({ title = 'Silkeveien-stafetten' }: { title?: st
                         return (
                             <div key={by} className="flex flex-col items-center flex-1 min-w-0">
                                 <MapPin
-                                    className={`w-4 h-4 ${naadd ? 'text-amber-600' : 'text-slate-300'}`}
+                                    className={`w-4 h-4 ${naadd ? 'text-amber-600' : 'text-slate-500'}`}
                                     fill={naadd ? 'currentColor' : 'none'}
                                 />
-                                <span className={`text-[10px] mt-0.5 text-center truncate w-full ${naadd ? 'text-slate-600' : 'text-slate-400'}`}>
+                                <span className={`text-xs mt-0.5 text-center truncate w-full ${naadd ? 'text-slate-600' : 'text-slate-500'}`}>
                                     {by}
                                 </span>
                             </div>
@@ -109,12 +108,12 @@ export function SilkeveiStafett({ title = 'Silkeveien-stafetten' }: { title?: st
                     <div className="flex items-center gap-2">
                         <Package className="w-5 h-5 text-amber-600" />
                         <div>
-                            <div className="text-xs uppercase tracking-wide text-slate-500">Ballen er nå i</div>
+                            <div className="text-xs text-slate-500">Ballen er nå i</div>
                             <div className="font-semibold text-slate-800">{posisjon}</div>
                         </div>
                     </div>
                     <div className="text-right">
-                        <div className="text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1 justify-end">
+                        <div className="text-xs text-slate-500 flex items-center gap-1 justify-end">
                             <Coins className="w-3.5 h-3.5" /> Pris
                         </div>
                         <motion.div

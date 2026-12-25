@@ -126,12 +126,11 @@ export function LovensSmutthull({ title = 'Lovens smutthull' }: LovensSmutthullP
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Finn ordet i hvert dokument som forklarer hvorfor amnestiet ikke reddet adelsmennene.
                     </p>
                 </div>
@@ -149,7 +148,7 @@ export function LovensSmutthull({ title = 'Lovens smutthull' }: LovensSmutthullP
                 >
                     <div className="flex items-center gap-2 mb-3">
                         <ScrollText className="w-4 h-4 text-amber-700" />
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                        <span className="text-xs font-semibold text-amber-800">
                             Amnesti-brevet — november 1520
                         </span>
                     </div>
@@ -172,7 +171,7 @@ export function LovensSmutthull({ title = 'Lovens smutthull' }: LovensSmutthullP
                 >
                     <div className="flex items-center gap-2 mb-3">
                         <AlertTriangle className="w-4 h-4 text-rose-700" />
-                        <span className="text-xs font-semibold uppercase tracking-wide text-rose-800">
+                        <span className="text-xs font-semibold text-rose-800">
                             Domsbrevet — 7. november 1520
                         </span>
                     </div>
@@ -210,7 +209,7 @@ export function LovensSmutthull({ title = 'Lovens smutthull' }: LovensSmutthullP
             </AnimatePresence>
 
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {phase === 'complete'
                         ? 'Ferdig — prøv igjen for å se hvordan ordene henger sammen.'
                         : 'To klikk avslører tyrannens triks.'}

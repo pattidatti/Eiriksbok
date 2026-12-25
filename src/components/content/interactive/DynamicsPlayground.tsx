@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { Play, RotateCcw, Sparkles } from 'lucide-react';
 
 interface DynamicsPlaygroundProps {
     title?: string;
@@ -13,7 +13,7 @@ type Phase = 'idle' | 'playing' | 'complete';
 const LEVELS: DynamicLevel[] = ['pp', 'p', 'mp', 'mf', 'f', 'ff'];
 
 const LEVEL_CONFIG: Record<DynamicLevel, { label: string; height: number; color: string; bg: string }> = {
-    pp: { label: 'Pianissimo — veldig svakt', height: 16, color: 'text-indigo-400', bg: 'bg-indigo-100' },
+    pp: { label: 'Pianissimo — veldig svakt', height: 16, color: 'text-indigo-600', bg: 'bg-indigo-100' },
     p: { label: 'Piano — svakt', height: 28, color: 'text-indigo-500', bg: 'bg-indigo-200' },
     mp: { label: 'Mezzo piano — middels svakt', height: 40, color: 'text-violet-500', bg: 'bg-violet-200' },
     mf: { label: 'Mezzo forte — middels sterkt', height: 56, color: 'text-purple-500', bg: 'bg-purple-200' },
@@ -82,12 +82,11 @@ export function DynamicsPlayground({
     const allSame = segments.every((s) => s === segments[0]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Volume2 className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{description}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{description}</p>
                 </div>
             </div>
 
@@ -113,10 +112,10 @@ export function DynamicsPlayground({
                                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                                     className={`w-10 sm:w-14 rounded-lg ${config.bg} ${
                                         isPlaying ? 'ring-2 ring-indigo-400' : ''
-                                    } group-hover:shadow-md transition-shadow cursor-pointer`}
+                                    } transition-shadow cursor-pointer`}
                                 />
                                 <span className={`text-xs font-bold ${config.color}`}>{level}</span>
-                                <span className="text-[10px] text-slate-400 leading-tight text-center w-12 sm:w-14 truncate">
+                                <span className="text-xs text-slate-500 leading-tight text-center w-12 sm:w-14 truncate">
                                     {SEGMENT_LABELS[i]}
                                 </span>
                             </button>
@@ -173,14 +172,14 @@ export function DynamicsPlayground({
                 <button
                     onClick={handlePlay}
                     disabled={phase === 'playing'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-indigo-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                 >
                     <Play className="w-4 h-4" />
                     Spill av
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-2"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-2"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

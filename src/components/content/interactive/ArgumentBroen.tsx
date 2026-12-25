@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lightbulb, RotateCcw, ChevronRight } from 'lucide-react';
+import { RotateCcw, ChevronRight } from 'lucide-react';
 
 interface ArgumentBroenProps {
     title?: string;
@@ -210,16 +210,13 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
     const bridgeWidth = beleggCorrect && forklaringCorrect ? 100 : beleggCorrect ? 50 : 0;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center">
-                        <Lightbulb className="w-5 h-5 text-indigo-600" />
-                    </div>
                     <div>
-                        <h3 className="font-semibold text-slate-800">{title}</h3>
-                        <p className="text-sm text-slate-500">Velg riktig belegg, deretter forklaring</p>
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">Velg riktig belegg, deretter forklaring</p>
                     </div>
                 </div>
                 <div className="flex gap-1">
@@ -270,7 +267,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
                     <motion.div key={roundIndex} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                         {/* Topic + Claim */}
                         <div className="px-6 pt-5 pb-3">
-                            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">
+                            <div className="text-xs font-semibold text-slate-500 mb-1">
                                 Tema: {round.topic}
                             </div>
                             <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
@@ -300,7 +297,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
                                     <div className="w-full h-1 bg-slate-100 rounded" />
                                     {/* Bridge fill */}
                                     <motion.div
-                                        className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-indigo-400 rounded"
+                                        className="absolute inset-0 bg-emerald-400 rounded"
                                         style={{ originX: 0 }}
                                         animate={{ scaleX: bridgeWidth / 100 }}
                                         transition={{ type: 'spring', stiffness: 200, damping: 25 }}
@@ -333,7 +330,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
                                     />
                                 </div>
                             </div>
-                            <div className="text-center text-xs text-slate-400 mt-1">
+                            <div className="text-center text-xs text-slate-500 mt-1">
                                 {beleggCorrect && !forklaringCorrect
                                     ? 'Nå mangler du forklaringen - broen er halvferdig'
                                     : !beleggCorrect
@@ -344,7 +341,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
 
                         {/* Belegg selection */}
                         <div className="px-6 pb-3">
-                            <div className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wide">
+                            <div className="text-xs font-semibold text-slate-500 mb-2">
                                 {phase === 'belegg' ? '1. Velg belegg (kilden)' : 'Belegg valgt'}
                             </div>
                             <div className="grid gap-2">
@@ -403,7 +400,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
                                     animate={{ opacity: 1, height: 'auto' }}
                                     className="px-6 pb-5"
                                 >
-                                    <div className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wide">
+                                    <div className="text-xs font-semibold text-slate-500 mb-2">
                                         2. Velg forklaringen (broen)
                                     </div>
                                     <div className="grid gap-2">
@@ -459,7 +456,7 @@ export function ArgumentBroen({ title = 'Bygg argumentet' }: ArgumentBroenProps)
 
                         {/* Footer nav */}
                         <div className="px-6 pb-5 flex items-center justify-between">
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                                 Runde {roundIndex + 1} av {ROUNDS.length}
                             </span>
                             {beleggCorrect && forklaringCorrect && !figureWalking && (

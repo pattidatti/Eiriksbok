@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Footprints, Wheat, Trophy, RotateCcw, Sparkles } from 'lucide-react';
+import { Footprints, Wheat, Trophy, RotateCcw, Sparkles } from 'lucide-react';
 
 type Winner = 'forager' | 'farmer' | 'tie';
 
@@ -125,15 +125,12 @@ export function FarmerVsForager({
     const active = activeId ? categories.find((c) => c.id === activeId) : null;
 
     return (
-        <div className="my-8 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
-                    <Scale className="w-5 h-5" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display font-bold text-lg text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-500 mt-0.5">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -153,7 +150,7 @@ export function FarmerVsForager({
                     <p className="text-xs text-slate-500 mb-2">Nomade · ca. 12 000 fvt</p>
                     <div className="text-2xl font-bold text-emerald-700">
                         {foragerWins}
-                        <span className="text-sm font-normal text-slate-400"> / {totalCount}</span>
+                        <span className="text-sm font-normal text-slate-500"> / {totalCount}</span>
                     </div>
                 </div>
                 <div
@@ -170,7 +167,7 @@ export function FarmerVsForager({
                     <p className="text-xs text-slate-500 mb-2">Bofast · ca. 8 000 fvt</p>
                     <div className="text-2xl font-bold text-amber-700">
                         {farmerWins}
-                        <span className="text-sm font-normal text-slate-400"> / {totalCount}</span>
+                        <span className="text-sm font-normal text-slate-500"> / {totalCount}</span>
                     </div>
                 </div>
             </div>
@@ -192,7 +189,7 @@ export function FarmerVsForager({
                                         : cat.winner === 'farmer'
                                           ? 'bg-amber-50 border-amber-200'
                                           : 'bg-slate-50 border-slate-200'
-                                    : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-sm'
+                                    : 'bg-white border-slate-200 hover:border-indigo-300'
                             } ${isActive ? 'ring-2 ring-indigo-300' : ''}`}
                         >
                             <div className="flex items-center justify-between gap-3">
@@ -211,7 +208,7 @@ export function FarmerVsForager({
                                         </div>
                                     </div>
                                 ) : (
-                                    <span className="text-xs text-slate-400">Klikk for å avsløre</span>
+                                    <span className="text-xs text-slate-500">Klikk for å avsløre</span>
                                 )}
                             </div>
                         </button>
@@ -229,7 +226,7 @@ export function FarmerVsForager({
                         exit={{ opacity: 0, y: -4 }}
                         className="mx-6 mb-4 rounded-lg bg-blue-50 border border-blue-200 p-4"
                     >
-                        <p className="text-xs uppercase tracking-wider font-bold text-blue-700 mb-2">
+                        <p className="text-xs font-bold text-blue-700 mb-2">
                             {active.label}
                         </p>
                         <div className="grid sm:grid-cols-2 gap-3 mb-3">
@@ -262,7 +259,7 @@ export function FarmerVsForager({
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                        className="mx-6 mb-5 rounded-xl bg-gradient-to-br from-amber-50 to-emerald-50 border border-amber-200 p-5"
+                        className="mx-6 mb-5 rounded-xl bg-amber-50 border border-amber-200 p-5"
                     >
                         <div className="flex items-start gap-3">
                             <Trophy className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
@@ -289,7 +286,7 @@ export function FarmerVsForager({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

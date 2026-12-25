@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Waves, RotateCcw, Check, X } from 'lucide-react';
+import { RotateCcw, Check, X } from 'lucide-react';
 
 // Lyspære-øyeblikket: etter denne interaksjonen skal eleven se at handlingen i de
 // to flomfortellingene er nesten helt lik steg for steg. Det som skiller dem, er
@@ -122,13 +122,12 @@ export function ToFlomfortellinger({
     const forrige = naa > 0 ? steg[naa - 1] : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Waves className="w-5 h-5 text-sky-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -136,13 +135,13 @@ export function ToFlomfortellinger({
             <div className="px-5 sm:px-6 pt-5">
                 <div className="rounded-xl border border-slate-200 overflow-hidden">
                     <div className="grid grid-cols-[1fr_72px_72px] bg-slate-50 border-b border-slate-200">
-                        <div className="px-3 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+                        <div className="px-3 py-2 text-xs font-semibold text-slate-500">
                             Steg i fortellingen
                         </div>
-                        <div className="px-2 py-2 text-[11px] font-bold text-amber-700 text-center leading-tight">
+                        <div className="px-2 py-2 text-xs font-bold text-amber-700 text-center leading-tight">
                             Gilgamesj
                         </div>
-                        <div className="px-2 py-2 text-[11px] font-bold text-indigo-700 text-center leading-tight">
+                        <div className="px-2 py-2 text-xs font-bold text-indigo-700 text-center leading-tight">
                             Bibelen
                         </div>
                     </div>
@@ -160,7 +159,7 @@ export function ToFlomfortellinger({
                             >
                                 <div
                                     className={`px-3 py-2 text-xs leading-snug ${
-                                        lost ? 'text-slate-700' : 'text-slate-400'
+                                        lost ? 'text-slate-700' : 'text-slate-500'
                                     }`}
                                 >
                                     {lost || i === naa ? s.tekst : 'Kommer snart'}
@@ -214,7 +213,7 @@ export function ToFlomfortellinger({
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.2 }}
                         >
-                            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">
+                            <p className="text-xs font-semibold text-slate-500 mb-1">
                                 Steg {naa + 1} av {steg.length}
                             </p>
                             <p className="text-slate-800 font-medium mb-3">{aktivt.tekst}</p>
@@ -226,7 +225,7 @@ export function ToFlomfortellinger({
                                         onClick={() => velg(v.id)}
                                         whileTap={{ scale: 0.97 }}
                                         whileHover={{ scale: 1.02 }}
-                                        className="rounded-lg border border-slate-200 bg-white hover:border-slate-300 shadow-sm px-3 py-2.5 text-sm font-medium text-slate-700"
+                                        className="rounded-lg border border-slate-200 bg-white hover:border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-700"
                                     >
                                         {v.etikett}
                                     </motion.button>
@@ -290,7 +289,7 @@ export function ToFlomfortellinger({
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="shrink-0 inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="shrink-0 inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

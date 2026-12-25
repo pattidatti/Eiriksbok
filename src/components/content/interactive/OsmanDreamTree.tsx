@@ -72,12 +72,12 @@ export function OsmanDreamTree({
     const activeBranch = BRANCHES.find((b) => b.id === active)!;
 
     return (
-        <div className="my-8 rounded-xl border border-emerald-200 bg-gradient-to-b from-emerald-50 to-white p-5 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-5 sm:p-6">
             <div className="mb-2 flex items-center gap-3">
                 <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
                     <Sprout className="h-5 w-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
             <p className="mb-5 text-sm text-slate-600">
                 Sagnet sier at Osman drømte om et tre som vokste ut av brystet hans og bredte
@@ -122,7 +122,7 @@ export function OsmanDreamTree({
                                 onClick={() => toggle(b.id)}
                                 className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-all ${
                                     active === b.id
-                                        ? 'bg-emerald-600 text-white shadow-md'
+                                        ? 'bg-emerald-600 text-white'
                                         : isGrown
                                           ? 'bg-emerald-100 text-emerald-900'
                                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -146,7 +146,7 @@ export function OsmanDreamTree({
                     transition={{ duration: 0.2 }}
                     className="mt-4 rounded-xl bg-white p-4 ring-1 ring-emerald-100"
                 >
-                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                    <span className="text-xs font-semibold text-emerald-600">
                         {activeBranch.year}
                     </span>
                     <p className="mt-1 text-sm leading-relaxed text-slate-700">{activeBranch.detail}</p>

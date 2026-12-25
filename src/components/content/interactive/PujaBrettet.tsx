@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
-import {
-    Cookie,
-    Droplets,
-    Eye,
-    Flame,
-    Flower2,
-    Music,
-    RotateCcw,
-    Sparkles,
-    Wind,
-} from 'lucide-react';
+import { Cookie, Droplets, Eye, Flame, Flower2, Music, RotateCcw, Sparkles, Wind } from 'lucide-react';
 
 interface PujaBrettetProps {
     title?: string;
@@ -102,12 +92,11 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
     const glod = 0.12 + gitt.length * 0.1;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Flame className="w-5 h-5 text-amber-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Guden er gjest hjemme hos deg. Klikk en gave om gangen og gi den bort.
                     </p>
                 </div>
@@ -115,7 +104,7 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
 
             <div className="p-5 grid gap-5 md:grid-cols-2">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Du gir
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -132,12 +121,12 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
                                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                                         erGitt
                                             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                            : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:bg-amber-50 hover:border-amber-200 hover:shadow-md'
+                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-amber-50 hover:border-amber-200'
                                     }`}
                                 >
                                     <Ikon
                                         className={`w-4 h-4 shrink-0 ${
-                                            erGitt ? 'text-emerald-600' : 'text-amber-500'
+                                            erGitt ? 'text-emerald-600' : 'text-amber-700'
                                         }`}
                                     />
                                     <span className="leading-snug">{gave.navn}</span>
@@ -151,7 +140,7 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
                 </div>
 
                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 flex flex-col items-center justify-center">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-amber-600 mb-3">
+                    <p className="text-xs font-semibold text-amber-600 mb-3">
                         Husalteret
                     </p>
                     <motion.div
@@ -236,7 +225,7 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
                         exit={{ opacity: 0, height: 0 }}
                         className="px-5 pt-3"
                     >
-                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600 mb-2 flex items-center gap-1.5">
+                        <p className="text-xs font-semibold text-emerald-600 mb-2 flex items-center gap-1.5">
                             <motion.span
                                 initial={{ scale: 0, rotate: -40 }}
                                 animate={{ scale: 1, rotate: 0 }}
@@ -284,7 +273,7 @@ export function PujaBrettet({ title = 'Puja-brettet' }: PujaBrettetProps) {
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

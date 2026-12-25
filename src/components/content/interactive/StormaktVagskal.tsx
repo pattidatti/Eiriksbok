@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Crown, Shield, RotateCcw, Sword, Flag } from 'lucide-react';
+import { Crown, Shield, RotateCcw, Sword, Flag } from 'lucide-react';
 
 interface StormaktVagskalProps {
     title?: string;
@@ -176,12 +176,11 @@ export function StormaktVagskal({
     const overstretchedFinal = phase === 'complete' && overstretched;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-white">
-                <Scale className="w-6 h-6 text-amber-600" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -332,7 +331,7 @@ export function StormaktVagskal({
             <div className="px-6 pb-5 flex items-center justify-end border-t border-slate-100 pt-3">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3 h-3" />
                     Start på nytt

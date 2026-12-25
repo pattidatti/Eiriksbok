@@ -80,37 +80,37 @@ const TIERS: Tier[] = [
 
 const COLOR: Record<string, { bar: string; ring: string; chip: string; icon: string }> = {
     amber: {
-        bar: 'from-amber-100 to-amber-200 border-amber-300',
+        bar: 'bg-amber-100 border-amber-300',
         ring: 'ring-amber-400',
         chip: 'bg-amber-50 border-amber-200 text-amber-700',
         icon: 'text-amber-600',
     },
     rose: {
-        bar: 'from-rose-100 to-rose-200 border-rose-300',
+        bar: 'bg-rose-100 border-rose-300',
         ring: 'ring-rose-400',
         chip: 'bg-rose-50 border-rose-200 text-rose-700',
         icon: 'text-rose-600',
     },
     indigo: {
-        bar: 'from-indigo-100 to-indigo-200 border-indigo-300',
+        bar: 'bg-indigo-100 border-indigo-300',
         ring: 'ring-indigo-400',
         chip: 'bg-indigo-50 border-indigo-200 text-indigo-700',
         icon: 'text-indigo-600',
     },
     sky: {
-        bar: 'from-sky-100 to-sky-200 border-sky-300',
+        bar: 'bg-sky-100 border-sky-300',
         ring: 'ring-sky-400',
         chip: 'bg-sky-50 border-sky-200 text-sky-700',
         icon: 'text-sky-600',
     },
     emerald: {
-        bar: 'from-emerald-100 to-emerald-200 border-emerald-300',
+        bar: 'bg-emerald-100 border-emerald-300',
         ring: 'ring-emerald-400',
         chip: 'bg-emerald-50 border-emerald-200 text-emerald-700',
         icon: 'text-emerald-600',
     },
     slate: {
-        bar: 'from-slate-100 to-slate-200 border-slate-300',
+        bar: 'bg-slate-100 border-slate-300',
         ring: 'ring-slate-400',
         chip: 'bg-slate-50 border-slate-200 text-slate-700',
         icon: 'text-slate-600',
@@ -143,17 +143,16 @@ export function MaktpyramidenJapan({ title = 'Maktpyramiden i føydale Japan' }:
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Castle className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hvert trinn og oppdag hvem som egentlig hadde makten.
                     </p>
                 </div>
-                <span className="ml-auto text-xs font-medium text-slate-400">
+                <span className="ml-auto text-xs font-medium text-slate-500">
                     {utforsket.size}/{TIERS.length}
                 </span>
             </div>
@@ -172,7 +171,7 @@ export function MaktpyramidenJapan({ title = 'Maktpyramiden i føydale Japan' }:
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.97 }}
                             animate={valgt === t.id ? { scale: 1.03 } : { scale: 1 }}
-                            className={`relative bg-gradient-to-b ${c.bar} border rounded-lg py-2.5 px-3 flex items-center justify-center gap-2 shadow-sm ${
+                            className={`relative ${c.bar} border rounded-lg py-2.5 px-3 flex items-center justify-center gap-2 ${
                                 valgt === t.id ? `ring-2 ${c.ring}` : ''
                             }`}
                         >
@@ -213,8 +212,8 @@ export function MaktpyramidenJapan({ title = 'Maktpyramiden i føydale Japan' }:
                                             key={i}
                                             className={`w-3.5 h-3.5 ${
                                                 i < aktiv.makt
-                                                    ? 'text-amber-500 fill-amber-400'
-                                                    : 'text-slate-300'
+                                                    ? 'text-amber-700 fill-amber-400'
+                                                    : 'text-slate-500'
                                             }`}
                                         />
                                     ))}
@@ -236,7 +235,7 @@ export function MaktpyramidenJapan({ title = 'Maktpyramiden i føydale Japan' }:
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="rounded-lg border border-dashed border-slate-200 p-4 text-sm text-slate-400 flex items-center justify-center text-center min-h-[5.5rem]"
+                            className="rounded-lg border border-dashed border-slate-200 p-4 text-sm text-slate-500 flex items-center justify-center text-center min-h-[5.5rem]"
                         >
                             Trykk på et trinn i pyramiden for å se hvor mye makt de egentlig hadde.
                         </motion.div>
@@ -277,7 +276,7 @@ export function MaktpyramidenJapan({ title = 'Maktpyramiden i føydale Japan' }:
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

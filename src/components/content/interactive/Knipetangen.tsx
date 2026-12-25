@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crosshair, Minus, Plus, RotateCcw, Play, CheckCircle2, XCircle } from 'lucide-react';
+import { Minus, Plus, RotateCcw, Play, CheckCircle2, XCircle } from 'lucide-react';
 
 interface KnipetangenProps {
     title?: string;
@@ -106,13 +106,12 @@ export function Knipetangen({ title = 'Hvor skal reservene?', reserves = 12 }: K
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crosshair className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Høsten 1942. Klikk på kartet for å fordele {reserves} reserveavdelinger. Så
                         setter du i gang angrepet.
                     </p>
@@ -300,7 +299,7 @@ export function Knipetangen({ title = 'Hvor skal reservene?', reserves = 12 }: K
                                 <div className="flex items-center justify-between">
                                     <div className="text-sm font-medium text-slate-800">
                                         {ZONE_INFO[z].navn}
-                                        <span className="block text-[11px] font-normal text-slate-500">
+                                        <span className="block text-xs font-normal text-slate-500">
                                             {ZONE_INFO[z].fiende}
                                         </span>
                                     </div>
@@ -326,7 +325,7 @@ export function Knipetangen({ title = 'Hvor skal reservene?', reserves = 12 }: K
                                         </button>
                                     </div>
                                 </div>
-                                <div className="mt-1.5 grid grid-cols-[3.5rem_1fr] gap-y-1 items-center text-[11px] text-slate-500">
+                                <div className="mt-1.5 grid grid-cols-[3.5rem_1fr] gap-y-1 items-center text-xs text-slate-500">
                                     <span>Fiende</span>
                                     <Pips count={ENEMY[z]} color="bg-slate-400" />
                                     <span>Dine</span>
@@ -390,7 +389,7 @@ export function Knipetangen({ title = 'Hvor skal reservene?', reserves = 12 }: K
                 <button
                     onClick={() => setPhase('result')}
                     disabled={phase !== 'plan' || used === 0}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
+                    className="bg-blekk hover:bg-slate-800 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
                 >
                     <Play className="w-4 h-4" /> Sett i gang angrepet
                 </button>

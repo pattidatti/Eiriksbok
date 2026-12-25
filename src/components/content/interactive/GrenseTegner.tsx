@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ruler, Users, Lock, RotateCcw } from 'lucide-react';
+import { Users, Lock, RotateCcw } from 'lucide-react';
 
 interface Folkegruppe {
     navn: string;
@@ -57,13 +57,12 @@ export function GrenseTegner({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Ruler className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra streken og se hvor mange folkegrupper den deler i to.
                     </p>
                 </div>
@@ -83,10 +82,10 @@ export function GrenseTegner({
                     />
 
                     {/* side-etiketter */}
-                    <span className="absolute top-2 left-3 text-[11px] font-semibold text-amber-700/80">
+                    <span className="absolute top-2 left-3 text-xs font-semibold text-amber-700/80">
                         Stormakt A
                     </span>
-                    <span className="absolute top-2 right-3 text-[11px] font-semibold text-rose-700/80">
+                    <span className="absolute top-2 right-3 text-xs font-semibold text-rose-700/80">
                         Stormakt B
                     </span>
 
@@ -97,7 +96,7 @@ export function GrenseTegner({
                         return (
                             <motion.div
                                 key={g.navn}
-                                className="absolute flex items-center justify-center rounded-full text-[11px] font-semibold text-white shadow-sm"
+                                className="absolute flex items-center justify-center rounded-full text-xs font-semibold text-white"
                                 style={{
                                     left: `${g.start}%`,
                                     width: `${g.end - g.start}%`,
@@ -119,7 +118,7 @@ export function GrenseTegner({
                                             initial={{ scale: 0, opacity: 0 }}
                                             animate={{ scale: 1, opacity: 1 }}
                                             exit={{ scale: 0, opacity: 0 }}
-                                            className="absolute -top-2 -right-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow"
+                                            className="absolute -top-2 -right-1 bg-rose-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full"
                                         >
                                             delt
                                         </motion.span>
@@ -144,7 +143,7 @@ export function GrenseTegner({
                 <div className="mt-5">
                     <label className="flex items-center justify-between text-sm text-slate-600 mb-1">
                         <span>Flytt grensen</span>
-                        <span className="text-slate-400">Berlinkonferansen 1884-1885</span>
+                        <span className="text-slate-500">Berlinkonferansen 1884-1885</span>
                     </label>
                     <input
                         type="range"
@@ -220,13 +219,13 @@ export function GrenseTegner({
             <div className="px-6 pb-5 flex items-center justify-between">
                 <button
                     onClick={handleLock}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Lås grensen
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

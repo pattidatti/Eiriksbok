@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    ChevronDown,
-    ChevronUp,
-    CheckCircle2,
-    Users,
-    Crown,
-    BookOpen,
-    Cross,
-    Globe2,
-    RotateCcw,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, CheckCircle2, Users, Crown, BookOpen, Cross, RotateCcw } from 'lucide-react';
 
 interface KristendomsGrenerUtforskerProps {
     title?: string;
@@ -45,7 +35,7 @@ const BRANCHES: Branch[] = [
             'Ordet katolsk betyr allmenn eller universell',
         ],
         accentColor: '#2563eb',
-        bgFrom: 'from-blue-50',
+        bgFrom: 'bg-blue-50',
         badgeClass: 'bg-blue-100 text-blue-700 border-blue-200',
         ringClass: 'ring-blue-400',
     },
@@ -64,7 +54,7 @@ const BRANCHES: Branch[] = [
             'Reformer må vedtas i konsil, der alle de selvstendige kirkene blir enige',
         ],
         accentColor: '#7c3aed',
-        bgFrom: 'from-purple-50',
+        bgFrom: 'bg-purple-50',
         badgeClass: 'bg-purple-100 text-purple-700 border-purple-200',
         ringClass: 'ring-purple-400',
     },
@@ -83,7 +73,7 @@ const BRANCHES: Branch[] = [
             'Navnet kommer av en protest på riksdagen i Speyer i 1529',
         ],
         accentColor: '#d97706',
-        bgFrom: 'from-amber-50',
+        bgFrom: 'bg-amber-50',
         badgeClass: 'bg-amber-100 text-amber-700 border-amber-200',
         ringClass: 'ring-amber-400',
     },
@@ -119,13 +109,12 @@ export function KristendomsGrenerUtforsker({
     const allSeen = seen.size === BRANCHES.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Globe2 className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på en gren for å se hvem som leder den, hvor den er utbredt og hva som
                         skiller den fra de andre.
                     </p>
@@ -150,7 +139,7 @@ export function KristendomsGrenerUtforsker({
                             <button
                                 onClick={() => toggle(branch.id)}
                                 aria-expanded={isOpen}
-                                className={`w-full flex items-center gap-3 px-4 py-3 text-left bg-gradient-to-r ${branch.bgFrom} to-white hover:to-slate-50`}
+                                className={`w-full flex items-center gap-3 px-4 py-3 text-left ${branch.bgFrom} `}
                             >
                                 <span
                                     className={`text-xs font-bold px-2.5 py-1 rounded-full border ${branch.badgeClass} shrink-0`}
@@ -161,12 +150,12 @@ export function KristendomsGrenerUtforsker({
                                     {branch.followers} kristne
                                 </span>
                                 {isSeen && (
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                                 )}
                                 {isOpen ? (
-                                    <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+                                    <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
                                 ) : (
-                                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
                                 )}
                             </button>
 
@@ -181,19 +170,19 @@ export function KristendomsGrenerUtforsker({
                                     >
                                         <div className="px-4 pb-4 pt-1 grid sm:grid-cols-2 gap-4">
                                             <div>
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">
+                                                <div className="text-xs font-semibold text-slate-500 mb-1.5">
                                                     Slik ble den til
                                                 </div>
                                                 <p className="text-sm text-slate-700">
                                                     {branch.founded}
                                                 </p>
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mt-3 mb-1.5">
+                                                <div className="text-xs font-semibold text-slate-500 mt-3 mb-1.5">
                                                     Hvem bestemmer
                                                 </div>
                                                 <p className="text-sm text-slate-700">
                                                     {branch.leader}
                                                 </p>
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mt-3 mb-1.5">
+                                                <div className="text-xs font-semibold text-slate-500 mt-3 mb-1.5">
                                                     Utbredelse
                                                 </div>
                                                 <p className="text-sm text-slate-700">
@@ -201,7 +190,7 @@ export function KristendomsGrenerUtforsker({
                                                 </p>
                                             </div>
                                             <div>
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">
+                                                <div className="text-xs font-semibold text-slate-500 mb-1.5">
                                                     Særtrekk
                                                 </div>
                                                 <ul className="flex flex-col gap-1.5">
@@ -233,13 +222,13 @@ export function KristendomsGrenerUtforsker({
 
             {/* Felles grunnlag - alltid synlig */}
             <div className="mx-4 mb-4 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2.5">
+                <div className="text-xs font-semibold text-slate-500 mb-2.5">
                     Det alle tre holder fast på
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                     {COMMON_GROUNDS.map(({ icon: Icon, text }, i) => (
                         <div key={i} className="flex items-center gap-2 text-sm text-slate-700">
-                            <Icon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                            <Icon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                             {text}
                         </div>
                     ))}
@@ -273,17 +262,17 @@ export function KristendomsGrenerUtforsker({
                         }}
                     />
                 ))}
-                <span className="text-xs text-slate-400 shrink-0">{seen.size}/3 utforsket</span>
+                <span className="text-xs text-slate-500 shrink-0">{seen.size}/3 utforsket</span>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-xs flex items-center gap-1 shrink-0"
+                    className="text-slate-500 hover:text-slate-600 text-xs flex items-center gap-1 shrink-0"
                 >
                     <RotateCcw className="w-3 h-3" />
                     Tilbakestill
                 </button>
             </div>
 
-            <p className="px-4 pb-4 text-[11px] text-slate-400">
+            <p className="px-4 pb-4 text-xs text-slate-500">
                 Tall for grenene: Store norske leksikon (2026). Den katolske kirke teller selv cirka
                 1,36 milliarder medlemmer (2020).
             </p>

@@ -69,9 +69,9 @@ export const LineChart: React.FC<LineChartProps> = ({
 
     if (normalizedData.length === 0) {
         return (
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 my-10 min-h-[100px] flex flex-col items-center justify-center">
-                <h3 className="text-sm font-bold text-slate-400 mb-2">{title}</h3>
-                <p className="text-xs text-slate-300 italic">Ingen data tilgjengelig</p>
+            <div className="oppgave p-6 my-10 min-h-[100px] flex flex-col items-center justify-center">
+                <h3 className="oppgave-tittel mb-2">{title}</h3>
+                <p className="oppgave-under">Ingen data tilgjengelig</p>
             </div>
         );
     }
@@ -142,7 +142,7 @@ export const LineChart: React.FC<LineChartProps> = ({
     };
 
     return (
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 my-10">
+        <div className="oppgave p-6 my-10">
             <Line options={options} data={chartData} />
         </div>
     );

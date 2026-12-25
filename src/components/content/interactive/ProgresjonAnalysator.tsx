@@ -32,7 +32,7 @@ const CHORDS: Record<ChordId, ChordDef> = {
         id: 'G', rootSemitone: 7, quality: 'major',
         toneNotes: ['G2', 'D3', 'G3', 'B3'],
         rootPositions: [{ si: 5, fret: 3 }, { si: 3, fret: 5 }, { si: 2, fret: 0 }, { si: 0, fret: 3 }],
-        color: { btn: 'border-amber-400 text-amber-700 hover:bg-amber-50', active: 'bg-amber-500 text-white border-amber-500', dot: 'bg-amber-500' },
+        color: { btn: 'border-amber-400 text-amber-700 hover:bg-amber-50', active: 'bg-amber-500 text-blekk border-amber-500', dot: 'bg-amber-500' },
     },
     D: {
         id: 'D', rootSemitone: 2, quality: 'major',
@@ -74,7 +74,7 @@ const CHORDS: Record<ChordId, ChordDef> = {
         id: 'A', rootSemitone: 9, quality: 'major',
         toneNotes: ['A2', 'E3', 'A3', 'C#4'],
         rootPositions: [{ si: 5, fret: 5 }, { si: 4, fret: 0 }, { si: 3, fret: 7 }, { si: 2, fret: 2 }, { si: 0, fret: 5 }],
-        color: { btn: 'border-yellow-400 text-yellow-700 hover:bg-yellow-50', active: 'bg-yellow-500 text-white border-yellow-500', dot: 'bg-yellow-500' },
+        color: { btn: 'border-yellow-400 text-yellow-700 hover:bg-yellow-50', active: 'bg-yellow-500 text-blekk border-yellow-500', dot: 'bg-yellow-500' },
     },
     Bm: {
         id: 'Bm', rootSemitone: 11, quality: 'minor',
@@ -253,13 +253,13 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
     const activePreset = PRESETS.find((p) => p.chords.join(',') === progressionKey)?.label ?? null;
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 my-6 shadow-sm">
+        <div className="oppgave p-4 my-6">
             {/* Header */}
             <div className="flex items-center gap-2 mb-3">
                 <Guitar size={20} className="text-slate-600" />
                 <div>
-                    <h3 className="font-bold text-slate-800 text-base">Progresjon-analysator</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="oppgave-tittel">Progresjon-analysator</h3>
+                    <p className="oppgave-under">
                         Sett opp akkordene dine - se grunntoner og skala
                     </p>
                 </div>
@@ -285,8 +285,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                     <button
                         key={p.label}
                         onClick={() => loadPreset(p.chords)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all
-                            ${activePreset === p.label ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:border-slate-500'}`}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${activePreset === p.label ? 'bg-blekk text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:border-slate-500'}`}
                     >
                         {p.label}
                     </button>
@@ -317,7 +316,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                 </div>
                 {progression.length < 8 && (
                     <div className="flex flex-wrap gap-1 items-center">
-                        <span className="text-xs text-slate-400 shrink-0">+ legg til:</span>
+                        <span className="text-xs text-slate-500 shrink-0">+ legg til:</span>
                         {ALL_CHORD_IDS.map((id) => (
                             <button
                                 key={id}
@@ -341,8 +340,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                         <button
                             key={`tab-${id}-${idx}`}
                             onClick={() => selectChord(idx)}
-                            className={`relative px-3 py-1.5 rounded-lg border-2 font-bold text-sm transition-all
-                                ${isActive ? c.active : c.btn}`}
+                            className={`relative px-3 py-1.5 rounded-lg border-2 font-bold text-sm transition-all ${isActive ? c.active : c.btn}`}
                         >
                             {id}
                             {explored.has(idx) && !isActive && (
@@ -417,15 +415,14 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                                                                     damping: 18,
                                                                 }}
                                                                 onClick={() => playNote(si, fret)}
-                                                                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shadow-md z-20 cursor-pointer
-                                                                    ${focusedChord.color.dot} text-white hover:scale-110 transition-transform active:scale-90`}
+                                                                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold z-20 cursor-pointer ${focusedChord.color.dot} text-white hover:scale-110 transition-transform active:scale-90`}
                                                                 title={`Spill ${noteName}`}
                                                             >
                                                                 {noteName}
                                                             </motion.div>
                                                         ) : isScale ? (
                                                             <div className="w-4 h-4 rounded-full bg-white/20 border border-white/30 flex items-center justify-center">
-                                                                <span className="text-[8px] text-white/50 font-medium">
+                                                                <span className="text-xs text-white/50 font-medium">
                                                                     {noteName}
                                                                 </span>
                                                             </div>
@@ -441,7 +438,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                             <div className="flex mt-0.5">
                                 <div className="w-[44px] shrink-0" />
                                 {Array.from({ length: FRET_COUNT + 1 }, (_, fret) => (
-                                    <div key={fret} className="flex-1 text-center text-white/30 text-[10px]">
+                                    <div key={fret} className="flex-1 text-center text-white/30 text-xs">
                                         {fret}
                                     </div>
                                 ))}
@@ -454,7 +451,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
             {/* Key info + scale selector */}
             <div className="mt-3 flex flex-wrap gap-2 items-center">
                 <div className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
-                    <span className="text-slate-400 text-xs">Toneart: </span>
+                    <span className="text-slate-500 text-xs">Toneart: </span>
                     <span className="font-semibold text-slate-800">{keyInfo.displayName}</span>
                 </div>
                 <div className="flex items-center gap-1 flex-wrap">
@@ -463,8 +460,7 @@ export const ProgresjonAnalysator: React.FC<ProgresjonAnalysatorProps> = ({
                         <button
                             key={st}
                             onClick={() => setScaleType(st)}
-                            className={`px-2 py-1 rounded text-xs font-medium border transition-all
-                                ${scaleType === st ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}
+                            className={`px-2 py-1 rounded text-xs font-medium border transition-all ${scaleType === st ? 'bg-blekk text-white border-slate-700' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}
                         >
                             {SCALE_LABELS[st]}
                         </button>

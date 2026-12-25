@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, Quote, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Quote } from 'lucide-react';
 
 // Gyllen regel-veven: den gylne regel i ekte formuleringer fra flere tradisjoner,
 // vevd sammen over tre baner - «ikke gjør», «gjør» og «en annen vei».
@@ -102,13 +102,12 @@ export function GyllenRegelVeven({
     const hoyde = TOPP + (forms.length - 1) * AVSTAND + BAND_HOYDE + 24;
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <figure className="oppgave my-8 p-4 sm:p-6">
             <figcaption className="mb-4">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <Sparkles className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -122,7 +121,7 @@ export function GyllenRegelVeven({
                             aria-pressed={valgt}
                             className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
                                 valgt
-                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    ? 'border-slate-900 bg-blekk text-white'
                                     : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'
                             }`}
                         >
@@ -254,7 +253,7 @@ export function GyllenRegelVeven({
                     {synlige.map((t, i) => (
                         <div
                             key={t.id}
-                            className="flex flex-col rounded-xl border bg-white p-3 shadow-sm"
+                            className="flex flex-col rounded-xl border bg-white p-3"
                             style={{
                                 borderColor: avslort ? t.color : '#e2e8f0',
                                 borderLeftWidth: 4,
@@ -267,13 +266,13 @@ export function GyllenRegelVeven({
                                 >
                                     {i + 1}
                                 </span>
-                                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <span className="text-xs font-semibold text-slate-500">
                                     {avslort ? t.name : hiddenLabel}
                                 </span>
                             </div>
                             <p className="flex-1 text-sm leading-relaxed text-slate-800">
                                 <Quote
-                                    className="mr-1 inline h-3.5 w-3.5 text-slate-400"
+                                    className="mr-1 inline h-3.5 w-3.5 text-slate-500"
                                     aria-hidden="true"
                                 />
                                 {t.quote}
@@ -305,7 +304,7 @@ export function GyllenRegelVeven({
 
             {core && (
                 <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                    <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
+                    <p className="text-xs font-bold text-amber-800">
                         {coreTitle}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-amber-900">{core}</p>

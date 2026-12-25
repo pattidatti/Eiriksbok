@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CornerDownRight, Hammer, MessageSquare, Quote } from 'lucide-react';
+import { CornerDownRight, MessageSquare, Quote } from 'lucide-react';
 
 // Teodiseverkstedet: eleven velger et konkret tilfelle av lidelse, ser hva noen
 // tradisjoner svarer, og kan reise en innvending mot hvert svar. Hver innvending
@@ -92,13 +92,12 @@ export function TeodiseVerkstedet({
     if (!cases.length || !traditions.length || !synlige.length || !sak || !aktiv) return null;
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <figure className="oppgave my-8 p-4 sm:p-6">
             <figcaption className="mb-3">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <Hammer className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-2 flex flex-wrap gap-2">
@@ -112,7 +111,7 @@ export function TeodiseVerkstedet({
                             aria-pressed={pa}
                             className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
                                 pa
-                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    ? 'border-slate-900 bg-blekk text-white'
                                     : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'
                             }`}
                         >
@@ -175,7 +174,7 @@ export function TeodiseVerkstedet({
                                 onClick={() => setValgt(t.id)}
                                 aria-pressed={valgtNa}
                                 className={`rounded-xl border bg-white p-3 text-left transition-shadow ${
-                                    valgtNa ? 'shadow-md' : 'shadow-sm hover:shadow-md'
+                                    valgtNa ? '' : ''
                                 }`}
                                 style={{
                                     borderColor: valgtNa ? t.color : '#e2e8f0',
@@ -184,7 +183,7 @@ export function TeodiseVerkstedet({
                                 }}
                             >
                                 <span
-                                    className="text-xs font-bold uppercase tracking-wide"
+                                    className="text-xs font-bold"
                                     style={{ color: t.color }}
                                 >
                                     {t.name}
@@ -210,7 +209,7 @@ export function TeodiseVerkstedet({
                         transition={{ duration: 0.22 }}
                         className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
                     >
-                        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                             {objectionLabel}
                             <span aria-hidden="true">·</span>
@@ -218,7 +217,7 @@ export function TeodiseVerkstedet({
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-slate-800">
                             <Quote
-                                className="mr-1 inline h-3.5 w-3.5 text-slate-400"
+                                className="mr-1 inline h-3.5 w-3.5 text-slate-500"
                                 aria-hidden="true"
                             />
                             {svar.objection}
@@ -232,7 +231,7 @@ export function TeodiseVerkstedet({
                                 className="mt-2 border-t border-slate-200 pt-2"
                             >
                                 <p
-                                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide"
+                                    className="flex items-center gap-1.5 text-xs font-bold"
                                     style={{ color: aktiv.color }}
                                 >
                                     <CornerDownRight className="h-3.5 w-3.5" aria-hidden="true" />

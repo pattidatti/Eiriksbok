@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tags, RotateCcw, Sparkles, AlertTriangle } from 'lucide-react';
+import { RotateCcw, Sparkles, AlertTriangle } from 'lucide-react';
 
 // Lyspære-øyeblikket: de samme menneskene kan sorteres på mange måter. Krigen kom
 // ikke fordi forskjellene fantes, men fordi noen bestemte at ÉN merkelapp skulle
@@ -72,13 +72,12 @@ export function MerkelappMaskinen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Tags className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -93,7 +92,7 @@ export function MerkelappMaskinen({
                             onClick={() => choose(c.id)}
                             className={`rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
                                 isActive
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-blekk border-indigo-600 text-white'
                                     : isTried
                                       ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
                                       : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -134,7 +133,7 @@ export function MerkelappMaskinen({
                                         : GROUP_STYLES[gi % GROUP_STYLES.length]
                                 }`}
                             >
-                                <div className="text-xs font-semibold uppercase tracking-wide mb-2 opacity-80">
+                                <div className="text-xs font-semibold mb-2 opacity-80">
                                     {g.label}
                                 </div>
                                 <div className="flex flex-col gap-1.5">
@@ -207,7 +206,7 @@ export function MerkelappMaskinen({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

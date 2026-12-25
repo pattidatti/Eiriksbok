@@ -122,13 +122,12 @@ export function AngkorLagForLag({ title = 'Angkor lag for lag' }: AngkorLagForLa
     const nullstill = () => setSynlige(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Layers className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Legg på ett lag om gangen og se hvor stor byen egentlig var.
                     </p>
                 </div>
@@ -280,7 +279,7 @@ export function AngkorLagForLag({ title = 'Angkor lag for lag' }: AngkorLagForLa
             <div className="px-5 pt-4">
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
                     <div className="flex items-baseline gap-3 mb-1">
-                        <span className="text-xs uppercase tracking-wide text-slate-500 font-semibold">
+                        <span className="text-xs text-slate-500 font-semibold">
                             Kartlagt område
                         </span>
                         <AnimatePresence mode="wait">
@@ -342,14 +341,14 @@ export function AngkorLagForLag({ title = 'Angkor lag for lag' }: AngkorLagForLa
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         ferdig
                             ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     {ferdig ? 'Alle lagene er på' : 'Legg på neste lag'}
                 </button>
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

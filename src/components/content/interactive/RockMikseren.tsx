@@ -297,7 +297,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                                 animate={on ? { scale: [1, 1.04, 1] } : { scale: 1 }}
                                 transition={{ duration: 0.25 }}
                                 aria-pressed={on}
-                                className={`flex items-center gap-3 text-left rounded-xl border-2 px-3 py-2 shadow-sm ${
+                                className={`flex items-center gap-3 text-left rounded-xl border-2 px-3 py-2 ${
                                     on ? accent.on : accent.off
                                 }`}
                             >
@@ -307,8 +307,8 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                                     <span className="block text-xs opacity-75">{l.hint}</span>
                                 </span>
                                 <span
-                                    className={`ml-auto text-[10px] font-bold uppercase rounded-full px-2 py-0.5 ${
-                                        on ? 'bg-white/80' : 'bg-slate-100 text-slate-400'
+                                    className={`ml-auto text-xs font-bold rounded-full px-2 py-0.5 ${
+                                        on ? 'bg-white/80' : 'bg-slate-100 text-slate-500'
                                     }`}
                                 >
                                     {on ? 'På' : 'Av'}
@@ -322,12 +322,11 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Radio className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru på lyder fra to radiokanaler i USA på 1950-tallet og hør hva som skjer
                         når de møtes.
                     </p>
@@ -340,7 +339,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                 <div className="flex flex-col items-center justify-center gap-2 md:w-32 shrink-0">
                     <div className="relative w-24 h-24">
                         <motion.div
-                            className="absolute inset-0 rounded-full bg-slate-800 border-4 border-slate-300 shadow-md"
+                            className="absolute inset-0 rounded-full bg-slate-800 border-4 border-slate-300"
                             animate={playing ? { rotate: 360 } : { rotate: 0 }}
                             transition={
                                 playing
@@ -370,7 +369,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                                     initial={{ scale: 0, opacity: 0 }}
                                     animate={{ scale: 1, opacity: 1 }}
                                     exit={{ scale: 0, opacity: 0 }}
-                                    className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full p-1.5 shadow-md"
+                                    className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full p-1.5"
                                 >
                                     <Sparkles className="w-4 h-4" />
                                 </motion.div>
@@ -411,7 +410,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                 <button
                     type="button"
                     onClick={togglePlay}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {playing ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     {playing ? 'Stopp musikken' : 'Spill av'}
@@ -419,7 +418,7 @@ export function RockMikseren({ title = 'Rockmikseren: Bland to radiokanaler' }: 
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    Gavel,
-    HeartHandshake,
-    RotateCcw,
-    Search,
-    ShieldCheck,
-    XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Gavel, HeartHandshake, RotateCcw, Search, XCircle } from 'lucide-react';
 
 // PolitiMaktSortering: eleven får åtte ting politiet kan gjøre, én om gangen, og sorterer hver
 // handling etter hva som må til for at politiet får lov: ingenting (ro, orden og hjelp),
@@ -179,13 +171,12 @@ export function PolitiMaktSortering({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les hva politiet gjør, og velg hva som må til for at de får lov.
                     </p>
                 </div>
@@ -227,7 +218,7 @@ export function PolitiMaktSortering({
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -24 }}
                         >
-                            <p className="text-xs font-medium text-slate-400 mb-2">
+                            <p className="text-xs font-medium text-slate-500 mb-2">
                                 Handling {index + 1} av {HANDLINGER.length}
                             </p>
                             <p className="text-slate-800 text-base leading-relaxed mb-5 min-h-[3rem]">
@@ -349,7 +340,7 @@ export function PolitiMaktSortering({
                     type="button"
                     onClick={neste}
                     disabled={phase !== 'answered'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {index + 1 >= HANDLINGER.length ? 'Se resultatet' : 'Neste'}
                 </button>

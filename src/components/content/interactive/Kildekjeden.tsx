@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link2, ArrowRight, RotateCcw, Search, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, RotateCcw, Search, CheckCircle2 } from 'lucide-react';
 
 // Kildekjeden: eleven følger en påstand bakover, ledd for ledd, fra oss og
 // tilbake til det eldste sporet. For hvert ledd som legges til, blir avstanden
@@ -50,13 +50,12 @@ export function Kildekjeden({
     const handleReset = () => setRevealed(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Link2 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -80,7 +79,7 @@ export function Kildekjeden({
                                 {i > 0 && (
                                     <ArrowRight
                                         className={`hidden lg:block absolute -left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${
-                                            isOpen ? 'text-indigo-400' : 'text-slate-300'
+                                            isOpen ? 'text-indigo-600' : 'text-slate-500'
                                         }`}
                                     />
                                 )}
@@ -100,15 +99,15 @@ export function Kildekjeden({
                                     }
                                     className={`w-full h-full text-left rounded-xl border p-3 min-h-[132px] flex flex-col ${
                                         isOpen
-                                            ? 'bg-white border-indigo-200 shadow-sm'
+                                            ? 'bg-white border-indigo-200'
                                             : isNext
-                                              ? 'bg-indigo-50 border-indigo-300 border-dashed cursor-pointer hover:bg-indigo-100 shadow-sm'
+                                              ? 'bg-indigo-50 border-indigo-300 border-dashed cursor-pointer hover:bg-indigo-100'
                                               : 'bg-slate-50 border-slate-200 border-dashed'
                                     }`}
                                 >
                                     <span
-                                        className={`text-[11px] font-bold uppercase tracking-widest ${
-                                            isOpen ? 'text-indigo-500' : 'text-slate-400'
+                                        className={`text-xs font-bold ${
+                                            isOpen ? 'text-indigo-500' : 'text-slate-500'
                                         }`}
                                     >
                                         Ledd {i + 1}
@@ -123,7 +122,7 @@ export function Kildekjeden({
                                             <span className="font-semibold text-slate-800 text-sm leading-tight">
                                                 {step.who}
                                             </span>
-                                            <span className="text-[11px] text-slate-400 mt-0.5">
+                                            <span className="text-xs text-slate-500 mt-0.5">
                                                 {step.when}
                                             </span>
                                             <span className="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -131,7 +130,7 @@ export function Kildekjeden({
                                             </span>
                                         </motion.span>
                                     ) : (
-                                        <span className="flex-1 flex items-center justify-center text-xs font-medium text-slate-400">
+                                        <span className="flex-1 flex items-center justify-center text-xs font-medium text-slate-500">
                                             {isNext ? 'Klikk for å åpne' : 'Skjult'}
                                         </span>
                                     )}
@@ -195,7 +194,7 @@ export function Kildekjeden({
                                 transition={{ type: 'spring', stiffness: 240, damping: 18 }}
                                 className="flex items-start gap-2"
                             >
-                                <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-500" />
+                                <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-700" />
                                 <span>
                                     <span className="font-semibold block">{verdict}</span>
                                     {verdictNote && (
@@ -219,7 +218,7 @@ export function Kildekjeden({
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         phase === 'complete'
                             ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     {phase === 'idle' ? 'Følg kjeden bakover' : 'Neste ledd'}
@@ -227,7 +226,7 @@ export function Kildekjeden({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

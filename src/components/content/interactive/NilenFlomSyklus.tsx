@@ -93,12 +93,11 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
     const handleReset = () => setMonth(6);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Waves className="w-5 h-5 text-blue-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Dra slideren gjennom året og se hvordan Nilen styrer livet</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Dra slideren gjennom året og se hvordan Nilen styrer livet</p>
                 </div>
             </div>
 
@@ -130,7 +129,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                     >
                         <Sun
                             className={`w-10 h-10 ${
-                                season.id === 'shemu' ? 'text-amber-400' : 'text-amber-300'
+                                season.id === 'shemu' ? 'text-amber-700' : 'text-amber-700'
                             }`}
                         />
                     </motion.div>
@@ -142,7 +141,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.9 }}
                             transition={{ duration: 0.3 }}
-                            className="absolute bottom-4 left-6 flex items-center gap-2 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-full px-3 py-1.5 shadow-sm"
+                            className="absolute bottom-4 left-6 flex items-center gap-2 bg-white/90 border border-slate-200 rounded-full px-3 py-1.5"
                         >
                             {season.id === 'akhet' ? (
                                 <Pickaxe className="w-4 h-4 text-blue-600" />
@@ -153,7 +152,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                         </motion.div>
                     </AnimatePresence>
 
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 border border-slate-200 shadow-sm">
+                    <div className="absolute top-3 left-3 bg-white/90 rounded-full px-3 py-1 border border-slate-200">
                         <span className="text-xs font-semibold text-slate-700">{MONTH_LABELS[month]}</span>
                     </div>
                 </div>
@@ -168,7 +167,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                         className="w-full accent-blue-600 cursor-pointer"
                         aria-label="Måned i året"
                     />
-                    <div className="flex justify-between mt-1 text-[10px] text-slate-400 font-medium">
+                    <div className="flex justify-between mt-1 text-xs text-slate-500 font-medium">
                         {MONTH_LABELS.map((m, i) => (
                             <span key={m} className={i === month ? 'text-slate-700 font-semibold' : ''}>
                                 {m}
@@ -190,13 +189,13 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                                 }}
                                 className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2 transition-all ${
                                     active
-                                        ? 'bg-slate-900 border-slate-900 text-white shadow-md'
-                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:shadow-sm'
+                                        ? 'bg-blekk border-slate-900 text-white'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
                                 }`}
                             >
                                 <SIcon className="w-4 h-4" />
                                 <span className="text-xs font-semibold">{s.egyptisk}</span>
-                                <span className="text-[10px] opacity-70">{s.name}</span>
+                                <span className="text-xs opacity-70">{s.name}</span>
                             </button>
                         );
                     })}
@@ -213,7 +212,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
                     className={`mx-6 mb-5 px-4 py-3 rounded-lg border ${season.color}`}
                 >
                     <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold uppercase tracking-wide">
+                        <span className="text-xs font-bold">
                             {season.egyptisk} — {season.name}
                         </span>
                         <span className="text-xs opacity-70">{season.months}</span>
@@ -225,7 +224,7 @@ export function NilenFlomSyklus({ title = 'Nilens årshjul' }: NilenFlomSyklusPr
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

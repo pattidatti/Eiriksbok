@@ -110,12 +110,11 @@ export function VasaMaktSpaker({ title = 'Vasas tre maktspaker' }: VasaMaktSpake
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra på spakene og se hvordan Sverige forandrer seg under din ledelse.
                     </p>
                 </div>
@@ -147,7 +146,7 @@ export function VasaMaktSpaker({ title = 'Vasas tre maktspaker' }: VasaMaktSpake
                                     }
                                     className="w-full accent-indigo-600 cursor-pointer"
                                 />
-                                <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <div className="flex justify-between text-xs text-slate-500 mt-1">
                                     <span>{lever.lowText}</span>
                                     <span>{lever.highText}</span>
                                 </div>
@@ -221,14 +220,14 @@ export function VasaMaktSpaker({ title = 'Vasas tre maktspaker' }: VasaMaktSpake
                     className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
                         revealVasa
                             ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     {revealVasa ? 'Vasas faktiske valg vist' : 'Slik gjorde Vasa det'}
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill
@@ -274,7 +273,7 @@ function Meter({ label, value, targetValue, icon, color, hint }: MeterProps) {
                     title={`Vasas mål: ${targetValue}`}
                 />
             </div>
-            <p className="text-[11px] text-slate-500 mt-1.5">{hint}</p>
+            <p className="text-xs text-slate-500 mt-1.5">{hint}</p>
         </div>
     );
 }

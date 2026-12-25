@@ -129,12 +129,11 @@ export function MaktfordelingMatch({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-slate-50 to-white">
-                <Landmark className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
                 <div className="ml-auto text-xs font-medium text-slate-500 bg-slate-100 rounded-full px-3 py-1">
                     {isComplete ? `${score}/${scenarios.length}` : `${idx + 1}/${scenarios.length}`}
@@ -192,10 +191,10 @@ export function MaktfordelingMatch({
                                         transition={{ duration: 0.45 }}
                                         className={`relative flex flex-col items-center gap-2 px-4 py-5 rounded-xl border-2 transition-colors ${
                                             showCorrect || revealAnswer
-                                                ? `${POWERS[key].bg} ${POWERS[key].border} ring-2 ${POWERS[key].ring} shadow-md`
+                                                ? `${POWERS[key].bg} ${POWERS[key].border} ring-2 ${POWERS[key].ring} `
                                                 : showWrong
                                                   ? 'bg-rose-50 border-rose-300 ring-2 ring-rose-300'
-                                                  : 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-md'
+                                                  : 'bg-white border-slate-200 hover:border-slate-400'
                                         } ${disabled && !wasChosen && !isAnswer ? 'opacity-50' : ''}`}
                                     >
                                         <Icon
@@ -226,7 +225,7 @@ export function MaktfordelingMatch({
                         <motion.div
                             animate={{ rotate: [0, -8, 8, -6, 6, 0], scale: [1, 1.1, 1] }}
                             transition={{ duration: 1.2 }}
-                            className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-indigo-100 via-amber-100 to-emerald-100 mb-4"
+                            className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-band mb-4"
                         >
                             <Sparkles className="w-8 h-8 text-indigo-600" />
                         </motion.div>
@@ -271,12 +270,12 @@ export function MaktfordelingMatch({
                 {!isComplete && (phase === 'correct' || phase === 'wrong') ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {idx + 1 >= scenarios.length ? 'Se resultatet' : 'Neste sak'}
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {isComplete
                             ? 'Du er ferdig.'
                             : 'Velg én av de tre statsmaktene.'}
@@ -284,7 +283,7 @@ export function MaktfordelingMatch({
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

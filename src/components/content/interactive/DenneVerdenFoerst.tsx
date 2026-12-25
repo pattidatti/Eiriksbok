@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
-import { Check, Moon, RotateCcw, Scale, Sunrise } from 'lucide-react';
+import { Check, Moon, RotateCcw, Sunrise } from 'lucide-react';
 
 interface DenneVerdenFoerstProps {
     title?: string;
@@ -206,12 +206,11 @@ export function DenneVerdenFoerst({
     };
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                <Scale className="h-5 w-5 shrink-0 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sorter åtte spørsmål i to kolonner, og se hvor svarene er tydelige.
                     </p>
                 </div>
@@ -234,7 +233,7 @@ export function DenneVerdenFoerst({
                                     animate={kortKontroll}
                                     className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-5 text-center"
                                 >
-                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                                    <p className="text-xs font-medium text-slate-500">
                                         Spørsmål {index + 1} av {SPORSMAL.length}
                                     </p>
                                     <p className="mt-2 text-base font-semibold text-slate-800">
@@ -245,13 +244,13 @@ export function DenneVerdenFoerst({
                                 <div className="mt-3 grid grid-cols-2 gap-2">
                                     <button
                                         onClick={() => velg('her')}
-                                        className="rounded-full bg-amber-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-600"
+                                        className="rounded-full bg-amber-500 px-3 py-2 text-sm font-medium text-blekk transition-colors hover:bg-amber-400"
                                     >
                                         Livet her og nå
                                     </button>
                                     <button
                                         onClick={() => velg('etter')}
-                                        className="rounded-full bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                                        className="rounded-full bg-blekk px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                                     >
                                         Livet etter døden
                                     </button>
@@ -319,7 +318,7 @@ export function DenneVerdenFoerst({
                 </p>
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

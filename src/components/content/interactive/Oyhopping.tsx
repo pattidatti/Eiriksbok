@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plane, RotateCcw, CalendarClock, Castle, CheckCircle2, Info } from 'lucide-react';
+import { RotateCcw, CalendarClock, Castle, CheckCircle2, Info } from 'lucide-react';
 
 interface OyhoppingProps {
     title?: string;
@@ -129,13 +129,12 @@ export function Oyhopping({ title = 'Øyhopping mot Japan' }: OyhoppingProps) {
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Plane className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Erobre øyer til bombeflyene rekker helt til Japan. Bruk så få måneder som
                         mulig.
                     </p>
@@ -304,7 +303,7 @@ export function Oyhopping({ title = 'Øyhopping mot Japan' }: OyhoppingProps) {
                     <span className="flex items-center gap-1.5">
                         <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" /> Dine øyer
                     </span>
-                    <span className="text-slate-400">Forenklet kart</span>
+                    <span className="text-slate-500">Forenklet kart</span>
                 </div>
             </div>
 

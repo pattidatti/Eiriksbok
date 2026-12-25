@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Radio, Megaphone, EyeOff, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Megaphone, EyeOff, CheckCircle2, RotateCcw } from 'lucide-react';
 
 // Informasjonsgapet: to spor på samme tidslinje. Øverst det som faktisk skjedde,
 // nederst det folk fikk vite. Eleven drar seg gjennom tida og ser gapet mellom
@@ -62,13 +62,12 @@ export function Informasjonsgapet({
     if (!step) return null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Radio className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -92,7 +91,7 @@ export function Informasjonsgapet({
                             transition={{ type: 'spring', stiffness: 220, damping: 28 }}
                         />
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
                         <span>{steps[0].date}</span>
                         <span>{steps[steps.length - 1].date}</span>
                     </div>
@@ -116,7 +115,7 @@ export function Informasjonsgapet({
                         transition={{ duration: 0.25 }}
                         className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
                     >
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-amber-700">
+                        <p className="text-xs font-bold text-amber-700">
                             Det som skjedde
                         </p>
                         <p className="text-sm text-slate-700 mt-1 leading-snug">{step.event}</p>
@@ -138,14 +137,14 @@ export function Informasjonsgapet({
                         }
                     >
                         <p
-                            className={`text-[11px] font-bold uppercase tracking-wide ${
-                                silent ? 'text-slate-400' : 'text-blue-700'
+                            className={`text-xs font-bold ${
+                                silent ? 'text-slate-500' : 'text-blue-700'
                             }`}
                         >
                             Det folk fikk vite
                         </p>
                         {silent ? (
-                            <p className="text-sm text-slate-400 mt-1 flex items-center gap-2 leading-snug">
+                            <p className="text-sm text-slate-500 mt-1 flex items-center gap-2 leading-snug">
                                 <EyeOff className="w-4 h-4 shrink-0" />
                                 Stillhet. Ingen melding.
                             </p>
@@ -169,7 +168,7 @@ export function Informasjonsgapet({
                         transition={{ duration: 0.2 }}
                         className="px-4 py-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-600 flex items-start gap-2"
                     >
-                        <Megaphone className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
+                        <Megaphone className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
                         <span>{step.gap}</span>
                     </motion.div>
                 </AnimatePresence>
@@ -204,19 +203,19 @@ export function Informasjonsgapet({
                     <button
                         onClick={() => goTo(index + 1)}
                         disabled={index === steps.length - 1}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-blekk text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Neste
                     </button>
                 </div>
                 <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                    <span className="text-xs text-slate-500 whitespace-nowrap">
                         Sett {seen.length} av {steps.length}
                     </span>
                     <button
                         onClick={handleReset}
                         aria-label="Tilbakestill"
-                        className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                        className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Tilbakestill

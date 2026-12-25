@@ -114,14 +114,11 @@ export function FiksjonensKraft({ title = 'Hva binder mennesker sammen?' }: { ti
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center">
-                    <Lightbulb className="w-5 h-5 text-amber-600" />
-                </div>
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hva som limer menneskene sammen i hvert eksempel.
                     </p>
                 </div>
@@ -267,12 +264,12 @@ export function FiksjonensKraft({ title = 'Hva binder mennesker sammen?' }: { ti
                 {phase !== 'complete' && feedback?.correct && !isLast ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Neste utfordring
                     </button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'complete'
                             ? 'Alle løst!'
                             : `Utfordring ${solved.size + 1} av ${CHALLENGES.length}`}
@@ -280,7 +277,7 @@ export function FiksjonensKraft({ title = 'Hva binder mennesker sammen?' }: { ti
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

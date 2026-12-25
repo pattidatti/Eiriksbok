@@ -67,16 +67,16 @@ export const SpontaneousOrderSim: React.FC = () => {
     }, [isRunning, updateAgents]);
 
     return (
-        <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 my-10 shadow-xl overflow-hidden">
+        <div className="oppgave p-8 md:p-10 my-10">
             <div className="flex flex-col lg:flex-row gap-10">
                 {/* Simulation Canvas */}
-                <div className="w-full lg:w-2/3 bg-slate-900 aspect-square rounded-2xl relative overflow-hidden shadow-inner cursor-pointer" onClick={() => setIsRunning(!isRunning)}>
+                <div className="w-full lg:w-2/3 bg-slate-900 aspect-square rounded-2xl relative overflow-hidden cursor-pointer" onClick={() => setIsRunning(!isRunning)}>
                     <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_#fff_1px,transparent_1px)] bg-[size:20px_20px]" />
 
                     {agents.map(a => (
                         <motion.div
                             key={a.id}
-                            className="absolute w-2 h-2 bg-blue-400 rounded-full shadow-[0_0_8px_rgba(96,165,250,0.8)]"
+                            className="absolute w-2 h-2 bg-blue-400 rounded-full"
                             animate={{ left: `${a.x}%`, top: `${a.y}%` }}
                             transition={{ type: 'tween', duration: 0.03, ease: 'linear' }}
                         />
@@ -85,21 +85,21 @@ export const SpontaneousOrderSim: React.FC = () => {
                     <div className="absolute bottom-4 left-4 flex gap-2">
                         <button
                             onClick={(e) => { e.stopPropagation(); setIsRunning(!isRunning); }}
-                            className="bg-white/10 hover:bg-white/20 p-3 rounded-full text-white backdrop-blur-md transition-all"
+                            className="bg-white/10 hover:bg-white/20 p-3 rounded-full text-white transition-all"
                         >
                             {isRunning ? <Pause size={20} /> : <Play size={20} />}
                         </button>
                         <button
                             onClick={(e) => { e.stopPropagation(); setRule('chaos'); }}
-                            className="bg-white/10 hover:bg-white/20 p-3 rounded-full text-white backdrop-blur-md transition-all"
+                            className="bg-white/10 hover:bg-white/20 p-3 rounded-full text-white transition-all"
                         >
                             <RefreshCcw size={20} />
                         </button>
                     </div>
 
                     {!isRunning && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                            <span className="text-white font-black text-xl tracking-widest uppercase">Klikk for å starte</span>
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                            <span className="text-white font-bold text-xl">Klikk for å starte</span>
                         </div>
                     )}
                 </div>
@@ -107,8 +107,8 @@ export const SpontaneousOrderSim: React.FC = () => {
                 {/* Controls & Text */}
                 <div className="w-full lg:w-1/3 flex flex-col justify-between space-y-8">
                     <div>
-                        <h3 className="text-2xl font-black text-slate-800 mb-2 uppercase tracking-tight">Simulert Orden</h3>
-                        <p className="text-slate-500 text-sm leading-relaxed mb-8">
+                        <h3 className="oppgave-tittel mb-2">Simulert Orden</h3>
+                        <p className="oppgave-under mb-8">
                             Kan orden oppstå helt av seg selv, uten en sentral planlegger? Velg en regel og se mønsteret vokse frem.
                         </p>
 

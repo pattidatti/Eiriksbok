@@ -56,7 +56,7 @@ function Flow({ label, color, Icon }: { label: string; color: string; Icon: type
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${color}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${color}`}
         >
             <Icon className="w-3 h-3" /> {label}
         </motion.div>
@@ -88,12 +88,11 @@ export function OpiumTrekanten({ title = 'Trekanthandelen' }: { title?: string }
     const sisteFase = faseIndex === FASER.length - 1;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-emerald-50 to-rose-50">
-                <Leaf className="w-5 h-5 text-emerald-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Følg hvordan britene løste sølvproblemet - med opium.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Følg hvordan britene løste sølvproblemet - med opium.</p>
                 </div>
             </div>
 

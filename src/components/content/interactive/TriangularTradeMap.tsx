@@ -39,13 +39,13 @@ export const TriangularTradeMap: React.FC = () => {
     ];
 
     return (
-        <div className="w-full max-w-4xl mx-auto my-12 font-serif">
-            <div className="relative bg-[#f5f5f0] rounded-lg overflow-hidden shadow-xl border-4 border-double border-stone-300 aspect-[4/3] group">
+        <div className="w-full max-w-4xl mx-auto my-12">
+            <div className="relative bg-[#f5f5f0] rounded-lg overflow-hidden border-4 border-double border-stone-300 aspect-[4/3] group">
                 {/* Paper Texture Overlay */}
                 <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('/images/textures/vintage-paper.webp')]"></div>
 
                 {/* Vintage Vignette */}
-                <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_100px_rgba(139,69,19,0.15)]"></div>
+                <div className="absolute inset-0 pointer-events-none"></div>
 
                 {/* High Fidelity Map Background */}
                 <img
@@ -55,8 +55,8 @@ export const TriangularTradeMap: React.FC = () => {
                 />
 
                 {/* Map Title - Old Style */}
-                <div className="absolute top-6 left-6 z-20 bg-[#f5f5f0]/90 backdrop-blur-sm p-4 border border-stone-300 shadow-sm max-w-xs">
-                    <h3 className="text-2xl font-bold text-stone-800 tracking-tight font-serif uppercase border-b-2 border-stone-800 pb-2 mb-2">
+                <div className="absolute top-6 left-6 z-20 bg-[#f5f5f0]/90 p-4 border border-stone-300 max-w-xs">
+                    <h3 className="text-2xl font-bold text-stone-800 border-b-2 border-stone-800 pb-2 mb-2">
                         Trekant-Handelen
                     </h3>
                     <p className="text-stone-600 text-sm italic">
@@ -139,13 +139,13 @@ export const TriangularTradeMap: React.FC = () => {
                             exit={{ opacity: 0, y: 10 }}
                             className="absolute bottom-6 right-6 z-30 w-80"
                         >
-                            <div className="bg-white/95 backdrop-blur-md border border-stone-200 p-5 rounded-sm shadow-xl">
+                            <div className="bg-white/95 border border-stone-200 p-5 rounded-sm">
                                 <div className="flex items-center gap-3 mb-3 pb-3 border-b border-stone-100">
                                     <div className="p-2 bg-stone-100 rounded-full">
                                         {legs[activeLeg].icon}
                                     </div>
                                     <div>
-                                        <div className="text-xs uppercase tracking-wider text-stone-400 font-bold">Rute {activeLeg + 1}</div>
+                                        <div className="text-xs text-stone-400 font-bold">Rute {activeLeg + 1}</div>
                                         <div className="font-bold text-stone-800 flex items-center gap-2">
                                             {legs[activeLeg].from} <ArrowRight className="w-4 h-4" /> {legs[activeLeg].to}
                                         </div>
@@ -154,8 +154,8 @@ export const TriangularTradeMap: React.FC = () => {
 
                                 <div className="space-y-3">
                                     <div>
-                                        <span className="text-xs text-stone-500 font-semibold uppercase">Last:</span>
-                                        <p className="text-red-800 font-medium font-serif italic text-lg">{legs[activeLeg].goods}</p>
+                                        <span className="text-xs text-stone-500 font-semibold">Last:</span>
+                                        <p className="text-red-800 font-medium italic text-lg">{legs[activeLeg].goods}</p>
                                     </div>
                                     <p className="text-stone-600 text-sm leading-relaxed">
                                         {legs[activeLeg].description}
@@ -171,7 +171,7 @@ export const TriangularTradeMap: React.FC = () => {
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="absolute bottom-6 right-6 bg-white/80 backdrop-blur px-4 py-2 rounded-full border border-stone-200 text-xs text-stone-500 flex items-center gap-2 shadow-sm"
+                        className="absolute bottom-6 right-6 bg-white/80 px-4 py-2 rounded-full border border-stone-200 text-xs text-stone-500 flex items-center gap-2"
                     >
                         <Info className="w-4 h-4" />
                         Hold over rutene for detaljer

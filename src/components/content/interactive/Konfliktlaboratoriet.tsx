@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Megaphone, Users, ShieldOff, Zap, Lightbulb, RotateCcw } from 'lucide-react';
+import { Megaphone, Users, ShieldOff, Zap, Lightbulb, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for "Konflikter - årsaker og konsekvenser".
 // Lyspære: en konflikt skapes ikke av gnisten alene. Kruttet (de strukturelle
@@ -99,21 +99,20 @@ export const Konfliktlaboratoriet: React.FC = () => {
     const ringColor = reach !== 'fizzle' ? REACH_TEXT[reach].color : '#d97706';
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-orange-50 to-rose-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Flame className="w-5 h-5 text-orange-600" />
-                    <h3 className="font-display font-bold text-lg">Konfliktlaboratoriet</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Konfliktlaboratoriet</h3>
+                    <p className="oppgave-under">
                     Bygg opp spenningene, skru på forsterkerne og tenn gnisten. Se selv hva som
                     egentlig avgjør om en gnist dør ut eller blir til storkrig.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
                 {/* Venstre: scenen med tønna */}
-                <div className="rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50 to-orange-50/40 p-4 relative overflow-hidden min-h-[300px] flex flex-col items-center justify-end">
+                <div className="rounded-xl border border-slate-200 bg-band p-4 relative overflow-hidden min-h-[300px] flex flex-col items-center justify-end">
                     {/* Eksplosjonsringer */}
                     <AnimatePresence>
                         {exploded && (
@@ -171,10 +170,10 @@ export const Konfliktlaboratoriet: React.FC = () => {
                         </div>
 
                         {/* Selve tønna */}
-                        <div className="relative w-32 h-40 rounded-xl border-2 border-amber-900/70 bg-amber-100 overflow-hidden shadow-inner">
+                        <div className="relative w-32 h-40 rounded-xl border-2 border-amber-900/70 bg-amber-100 overflow-hidden">
                             {/* krutt-fyll */}
                             <motion.div
-                                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-800 to-slate-600"
+                                className="absolute bottom-0 left-0 right-0 bg-slate-800"
                                 initial={false}
                                 animate={{ height: `${krutt}%` }}
                                 transition={{ type: 'spring', stiffness: 120, damping: 18 }}
@@ -191,7 +190,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                             {/* tønnebånd */}
                             <div className="absolute top-1/3 left-0 right-0 h-1.5 bg-amber-900/40" />
                             <div className="absolute top-2/3 left-0 right-0 h-1.5 bg-amber-900/40" />
-                            <span className="absolute top-2 left-0 right-0 text-center text-[10px] font-bold uppercase tracking-wide text-amber-900/70">
+                            <span className="absolute top-2 left-0 right-0 text-center text-xs font-bold text-amber-900/70">
                                 Krutt
                             </span>
                         </div>
@@ -209,7 +208,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                                     initial={{ opacity: 0, y: -6 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0 }}
-                                    className="rounded-lg bg-white/90 border border-slate-200 px-3 py-2 shadow-sm"
+                                    className="rounded-lg bg-white/90 border border-slate-200 px-3 py-2"
                                 >
                                     {reach === 'fizzle' ? (
                                         <p className="text-sm font-bold text-green-700">
@@ -217,7 +216,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                                         </p>
                                     ) : (
                                         <p
-                                            className="text-sm font-extrabold"
+                                            className="text-sm font-bold"
                                             style={{ color: REACH_TEXT[reach].color }}
                                         >
                                             {REACH_TEXT[reach].title}
@@ -252,7 +251,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                     {/* Krutt-slider */}
                     <div>
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                            <span className="text-xs font-bold text-slate-500">
                                 Strukturelle spenninger (kruttet)
                             </span>
                             <span className="text-xs font-bold text-slate-700">{krutt}</span>
@@ -266,7 +265,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                             onChange={(e) => setKrutt(Number(e.target.value))}
                             className="w-full mt-1 accent-slate-700 disabled:opacity-50"
                         />
-                        <p className="text-[11px] text-slate-500 leading-snug">
+                        <p className="text-xs text-slate-500 leading-snug">
                             Dype, langsiktige spenninger: ressurskamp, fattigdom, gamle grenser,
                             nasjonalisme. De bygger seg opp over tid.
                         </p>
@@ -274,7 +273,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
 
                     {/* Forsterkere */}
                     <div>
-                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                        <span className="text-xs font-bold text-slate-500">
                             Forsterkere
                         </span>
                         <div className="mt-1.5 flex flex-col gap-1.5">
@@ -293,7 +292,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                                     >
                                         <amp.Icon
                                             className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                                                active ? 'text-orange-600' : 'text-slate-400'
+                                                active ? 'text-orange-600' : 'text-slate-500'
                                             }`}
                                         />
                                         <span>
@@ -304,7 +303,7 @@ export const Konfliktlaboratoriet: React.FC = () => {
                                             >
                                                 {amp.label}
                                             </span>
-                                            <span className="block text-[11px] text-slate-500 leading-snug">
+                                            <span className="block text-xs text-slate-500 leading-snug">
                                                 {amp.blurb}
                                             </span>
                                         </span>

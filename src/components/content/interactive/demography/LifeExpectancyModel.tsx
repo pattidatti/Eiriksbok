@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HeartPulse, Stethoscope, Baby, Skull, Hourglass } from 'lucide-react';
+import { HeartPulse, Stethoscope, Baby, Skull } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /** Én dødsårsak med sin andel av dødeligheten. */
@@ -77,18 +77,18 @@ export const LifeExpectancyModel = () => {
     const EraIcon = data.icon;
 
     return (
-        <div className="w-full bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden font-sans">
-            <div className="bg-sky-900 p-6 text-white flex justify-between items-center">
+        <div className="oppgave w-full">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h3 className="text-xl font-bold flex items-center gap-2">
-                        <Hourglass className="w-5 h-5 text-sky-400" />
+                    <h3 className="oppgave-tittel flex items-center gap-2">
+                        
                         Tidsreisen: Helse
                     </h3>
-                    <p className="text-sky-200 text-sm mt-1">Dine sjanser for å overleve i {closestYear}</p>
+                    <p className="oppgave-under">Dine sjanser for å overleve i {closestYear}</p>
                 </div>
                 <div className="text-right">
-                    <div className="text-3xl font-bold text-sky-300">{data.le} år</div>
-                    <div className="text-xs uppercase tracking-wider opacity-70">Forventet levealder</div>
+                    <div className="text-3xl font-bold text-sky-700">{data.le} år</div>
+                    <div className="text-xs opacity-70">Forventet levealder</div>
                 </div>
             </div>
 
@@ -126,7 +126,7 @@ export const LifeExpectancyModel = () => {
                     </div>
 
                     <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
-                        <h5 className="font-bold text-slate-500 text-xs uppercase tracking-wider mb-4">Dødsårsaker (Fordeling)</h5>
+                        <h5 className="font-bold text-slate-500 text-xs mb-4">Dødsårsaker (Fordeling)</h5>
                         <div className="space-y-3">
                             {data.causes.map((cause) => (
                                 <div key={cause.id}>

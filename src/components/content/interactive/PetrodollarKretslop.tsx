@@ -34,9 +34,9 @@ export function PetrodollarKretslop({
     const coin = NODES[coinKey];
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-4 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-4">
                 Oljepenger forsvinner ikke - de går i ring. Følg én dollar hele veien rundt.
             </p>
 
@@ -64,14 +64,14 @@ export function PetrodollarKretslop({
                             >
                                 <Icon
                                     className={`h-5 w-5 ${
-                                        active ? 'text-emerald-600' : isDebt ? 'text-rose-500' : 'text-slate-400'
+                                        active ? 'text-emerald-600' : isDebt ? 'text-rose-500' : 'text-slate-500'
                                     }`}
                                 />
                             </div>
                             <span className="mt-1 text-center text-xs font-bold leading-tight text-slate-700">
                                 {n.label}
                             </span>
-                            <span className="text-center text-[10px] leading-tight text-slate-400">
+                            <span className="text-center text-xs leading-tight text-slate-500">
                                 {isDebt ? 'gjeld!' : n.sub}
                             </span>
                         </div>
@@ -80,7 +80,7 @@ export function PetrodollarKretslop({
 
                 {/* Mynten som flytter seg */}
                 <motion.div
-                    className="absolute z-10 flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 shadow-lg ring-2 ring-white"
+                    className="absolute z-10 flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 ring-2 ring-white"
                     initial={false}
                     animate={{ left: `calc(${coin.left}% + 34px)`, top: `calc(${coin.top}% + 6px)` }}
                     transition={{ type: 'spring', stiffness: 90, damping: 16 }}
@@ -123,14 +123,14 @@ export function PetrodollarKretslop({
             <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={() => setStep(0)}
-                    className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" /> Start på nytt
                 </button>
                 {!done ? (
                     <button
                         onClick={() => setStep((s) => s + 1)}
-                        className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow transition-colors hover:bg-amber-600"
+                        className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-blekk transition-colors hover:bg-amber-400"
                     >
                         Følg pengene <ArrowRight className="h-4 w-4" />
                     </button>

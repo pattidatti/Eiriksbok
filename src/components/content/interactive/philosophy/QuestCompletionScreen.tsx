@@ -77,7 +77,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
             <motion.div
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="w-20 h-20 rounded-full bg-indigo-500 text-white flex items-center justify-center mb-5 shadow-xl shadow-indigo-500/30 relative z-10"
+                className="w-20 h-20 rounded-full bg-indigo-500 text-white flex items-center justify-center mb-5 relative z-10"
             >
                 <Trophy size={40} />
             </motion.div>
@@ -86,7 +86,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.3 }}
-                className="text-2xl font-black mb-2 font-display"
+                className="text-2xl font-bold mb-2 font-display"
             >
                 Dialog fullført!
             </motion.h2>
@@ -110,7 +110,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 >
                     <div className="flex items-center gap-2 mb-2">
                         <Target size={14} className="text-indigo-500" />
-                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Hva du lærte</p>
+                        <p className="text-xs font-bold text-indigo-600">Hva du lærte</p>
                     </div>
                     <p className="text-sm text-slate-700 leading-relaxed">{questConfig.learningGoal}</p>
                 </motion.div>
@@ -126,19 +126,19 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 >
                     <div className="flex items-center gap-2 mb-3">
                         <Compass size={14} className="text-purple-500" />
-                        <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest">Dine valg trakk deg mot</p>
+                        <p className="text-xs font-bold text-purple-600">Dine valg trakk deg mot</p>
                     </div>
                     <ul className="space-y-2">
                         {aggregatedImpact.map(([axis, value]) => {
                             const positive = value > 0;
                             return (
                                 <li key={axis} className="flex items-baseline gap-2">
-                                    <span className={`text-[10px] font-black uppercase tracking-widest shrink-0 px-2 py-0.5 rounded-md ${
+                                    <span className={`text-xs font-bold shrink-0 px-2 py-0.5 rounded-md ${
                                         positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                                     }`}>
                                         {positive ? '↑' : '↓'} {AXIS_LABELS[axis]} {positive ? '+' : ''}{value}
                                     </span>
-                                    <span className="text-[11px] text-slate-600 leading-snug">{AXIS_DESCRIPTIONS[axis]}</span>
+                                    <span className="text-xs text-slate-600 leading-snug">{AXIS_DESCRIPTIONS[axis]}</span>
                                 </li>
                             );
                         })}
@@ -151,10 +151,10 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                     initial={{ x: -20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ delay: 0.6 }}
-                    className="bg-white p-4 rounded-2xl border border-black/5 shadow-lg flex flex-col items-center"
+                    className="bg-white p-4 rounded-2xl border border-black/5 flex flex-col items-center"
                 >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-500 mb-1">XP opptjent</div>
-                    <div className="text-2xl font-black flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-indigo-500 mb-1">XP opptjent</div>
+                    <div className="text-2xl font-bold flex items-center gap-1.5">
                         <Zap className="text-amber-400" fill="currentColor" size={18} />
                         {xpAnimated}
                     </div>
@@ -164,10 +164,10 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                     initial={{ x: 20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     transition={{ delay: 0.6 }}
-                    className="bg-white p-4 rounded-2xl border border-black/5 shadow-lg flex flex-col items-center"
+                    className="bg-white p-4 rounded-2xl border border-black/5 flex flex-col items-center"
                 >
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-purple-500 mb-1">Nivå {profile.level}</div>
-                    <div className="text-2xl font-black flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-purple-500 mb-1">Nivå {profile.level}</div>
+                    <div className="text-2xl font-bold flex items-center gap-1.5">
                         <Star className="text-purple-400" fill="currentColor" size={18} />
                         <span className="text-base">{getLevelTitle(profile.level)}</span>
                     </div>
@@ -184,7 +184,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 >
                     <div className="flex items-center gap-2 mb-3">
                         <MessageCircle size={14} className="text-indigo-500" />
-                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Hva tenker du?</p>
+                        <p className="text-xs font-bold text-indigo-600">Hva tenker du?</p>
                     </div>
                     <div className="space-y-4">
                         {quest.reflectionQuestions.map((q, i) => (
@@ -196,7 +196,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                             />
                         ))}
                     </div>
-                    <p className="mt-3 text-[10px] text-slate-400">
+                    <p className="mt-3 text-xs text-slate-400">
                         Svarene dine lagres i tenkedagboken på oversikten.
                     </p>
                 </motion.div>
@@ -212,7 +212,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 {nextQuest && onStartNextQuest && (
                     <button
                         onClick={() => onStartNextQuest(nextQuest.id)}
-                        className="w-full px-8 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-indigo-700 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2"
+                        className="w-full px-8 py-3 rounded-full bg-blekk text-white font-bold text-xs hover:bg-slate-800 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
                     >
                         <Sparkles size={14} />
                         Neste: {nextQuest.title}
@@ -221,7 +221,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 {questConfig?.philosopherId && (
                     <Link
                         to={`/krle/filosofi/sammenlign?velg=${questConfig.philosopherId}`}
-                        className="w-full px-8 py-3 rounded-2xl bg-white text-indigo-600 border border-indigo-200 font-bold text-xs uppercase tracking-widest hover:bg-indigo-50 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2"
+                        className="w-full px-8 py-3 rounded-2xl bg-white text-indigo-600 border border-indigo-200 font-bold text-xs hover:bg-indigo-50 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
                     >
                         <Scale size={14} />
                         Sammenlign {quest.mentor} med andre
@@ -229,7 +229,7 @@ export const QuestCompletionScreen: React.FC<QuestCompletionScreenProps> = ({ qu
                 )}
                 <button
                     onClick={onClose}
-                    className={`w-full px-8 py-3 rounded-2xl font-bold text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2 ${
+                    className={`w-full px-8 py-3 rounded-2xl font-bold text-xs hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 ${
                         nextQuest && onStartNextQuest
                             ? 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                             : 'bg-black text-white hover:bg-slate-800'
@@ -269,7 +269,7 @@ const ReflectionField: React.FC<ReflectionFieldProps> = ({ question, initialAnsw
 
     return (
         <div>
-            <p className="text-sm text-slate-600 font-serif italic leading-relaxed mb-1.5">{question}</p>
+            <p className="text-sm text-slate-600 italic leading-relaxed mb-1.5">{question}</p>
             <div className="relative">
                 <textarea
                     value={value}
@@ -283,7 +283,7 @@ const ReflectionField: React.FC<ReflectionFieldProps> = ({ question, initialAnsw
                     <motion.span
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="absolute -bottom-1 right-1 text-[10px] font-bold text-emerald-600"
+                        className="absolute -bottom-1 right-1 text-xs font-bold text-emerald-600"
                     >
                         Lagret ✓
                     </motion.span>

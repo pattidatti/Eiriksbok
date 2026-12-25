@@ -80,13 +80,12 @@ export function TrelastVerdikjede({
     const reset = () => setReached(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <TreePine className="w-5 h-5 text-emerald-600" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Send stokken videre og se hvor mye verdien vokser for hvert steg.
                     </p>
                 </div>
@@ -112,7 +111,7 @@ export function TrelastVerdikjede({
                                     }}
                                     className={`w-full rounded-xl border-2 px-2 py-3 flex flex-col items-center text-center gap-1.5 ${
                                         isHere
-                                            ? 'border-emerald-400 shadow-md'
+                                            ? 'border-emerald-400'
                                             : isDone
                                               ? 'border-slate-200'
                                               : 'border-slate-100'
@@ -122,21 +121,21 @@ export function TrelastVerdikjede({
                                         className={`w-9 h-9 rounded-full flex items-center justify-center ${
                                             isHere || isDone
                                                 ? 'bg-emerald-100 text-emerald-700'
-                                                : 'bg-slate-100 text-slate-400'
+                                                : 'bg-slate-100 text-slate-500'
                                         }`}
                                     >
                                         <Icon className="w-5 h-5" />
                                     </div>
                                     <span
-                                        className={`text-[11px] leading-tight font-medium ${
-                                            isHere || isDone ? 'text-slate-700' : 'text-slate-400'
+                                        className={`text-xs leading-tight font-medium ${
+                                            isHere || isDone ? 'text-slate-700' : 'text-slate-500'
                                         }`}
                                     >
                                         {s.label}
                                     </span>
                                     <span
                                         className={`text-xs font-bold tabular-nums ${
-                                            isHere ? 'text-emerald-700' : 'text-slate-400'
+                                            isHere ? 'text-emerald-700' : 'text-slate-500'
                                         }`}
                                     >
                                         {s.value} skilling
@@ -181,7 +180,7 @@ export function TrelastVerdikjede({
                     >
                         <div className="flex items-center gap-2 mb-1">
                             <span
-                                className={`text-xs font-bold uppercase tracking-wide ${
+                                className={`text-xs font-bold ${
                                     done ? 'text-emerald-700' : 'text-blue-700'
                                 }`}
                             >
@@ -236,7 +235,7 @@ export function TrelastVerdikjede({
                 )}
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                 </button>

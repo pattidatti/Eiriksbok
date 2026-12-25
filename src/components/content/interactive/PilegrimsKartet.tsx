@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarClock, Flag, Footprints, MapPin, Users } from 'lucide-react';
+import { CalendarClock, Flag, MapPin, Users } from 'lucide-react';
 import { useAtlasWorld } from '../../atlas/useAtlasWorld';
 
 // Pilegrimskartet: verdenskart med pilegrimsmål og noen av rutene dit.
@@ -137,13 +137,12 @@ export function PilegrimsKartet({
     const duty = DUTY_STYLE[aktiv.dutyKind ?? 'frivillig'] ?? DUTY_STYLE.frivillig;
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <figure className="oppgave my-8 p-4">
             <figcaption className="mb-3">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <Footprints className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-snug text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-2 flex flex-wrap gap-1.5">
@@ -297,7 +296,7 @@ export function PilegrimsKartet({
                         )}
                         {aktiv.duty && (
                             <span
-                                className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                className="ml-auto rounded-full px-2 py-0.5 text-xs font-semibold"
                                 style={{ backgroundColor: duty.bg, color: duty.text }}
                             >
                                 {aktiv.duty}
@@ -308,7 +307,7 @@ export function PilegrimsKartet({
                     <div className="grid gap-2 sm:grid-cols-2">
                         {aktiv.who && (
                             <p className="text-sm leading-snug text-slate-700">
-                                <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
                                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
                                     {whoLabel}:
                                 </span>
@@ -317,7 +316,7 @@ export function PilegrimsKartet({
                         )}
                         {aktiv.count && (
                             <p className="text-sm leading-snug text-slate-700">
-                                <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
                                     <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                                     {countLabel}:
                                 </span>
@@ -328,7 +327,7 @@ export function PilegrimsKartet({
 
                     {aktiv.arrival && (
                         <p className="mt-2 text-sm leading-snug text-slate-700">
-                            <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
                                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                                 {arrivalLabel}:
                             </span>

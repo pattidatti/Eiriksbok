@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Flame, RotateCcw, Sparkles, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, TrendingDown, TrendingUp, X } from 'lucide-react';
 
 // Energistabelen: eleven går gjennom verdens energibruk fra 1800 til i dag, ett årstall om
 // gangen. Før hver ny søyle tegnes, gjetter eleven om en eldre energikilde ble brukt mer eller
@@ -89,13 +89,12 @@ export function Energistabelen({
     const riktig = svar !== null && svar === naa.svar;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Flame className="w-5 h-5 text-amber-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjett om den gamle energikilden ble brukt mer eller mindre. Se søylen
                         vokse.
                     </p>
@@ -123,7 +122,7 @@ export function Energistabelen({
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 transition={{ delay: 0.5 }}
-                                                className="text-[10px] text-slate-500 mb-1 whitespace-nowrap"
+                                                className="text-xs text-slate-500 mb-1 whitespace-nowrap"
                                             >
                                                 {tall(total / 1000)}k
                                             </motion.span>
@@ -173,7 +172,7 @@ export function Energistabelen({
                                             </motion.div>
                                         </>
                                     ) : (
-                                        <div className="w-full max-w-[52px] h-10 rounded-t-md border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-300 text-lg font-bold">
+                                        <div className="w-full max-w-[52px] h-10 rounded-t-md border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-500 text-lg font-bold">
                                             ?
                                         </div>
                                     )}
@@ -195,7 +194,7 @@ export function Energistabelen({
                             </div>
                         ))}
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                         Tallene over søylene er tusen TWh energi i hele verden.
                     </p>
                 </div>
@@ -250,7 +249,7 @@ export function Energistabelen({
                                         whileHover={{ scale: 1.04 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => velg('opp')}
-                                        className="flex items-center gap-2 bg-white border border-slate-200 hover:border-emerald-400 rounded-full px-4 py-2 text-sm font-medium text-slate-700 shadow-sm"
+                                        className="flex items-center gap-2 bg-white border border-slate-200 hover:border-emerald-400 rounded-full px-4 py-2 text-sm font-medium text-slate-700"
                                     >
                                         <TrendingUp className="w-4 h-4 text-emerald-600" />
                                         Mer {kildeNavn(naa.kilde)}
@@ -259,7 +258,7 @@ export function Energistabelen({
                                         whileHover={{ scale: 1.04 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => velg('ned')}
-                                        className="flex items-center gap-2 bg-white border border-slate-200 hover:border-rose-400 rounded-full px-4 py-2 text-sm font-medium text-slate-700 shadow-sm"
+                                        className="flex items-center gap-2 bg-white border border-slate-200 hover:border-rose-400 rounded-full px-4 py-2 text-sm font-medium text-slate-700"
                                     >
                                         <TrendingDown className="w-4 h-4 text-rose-600" />
                                         Mindre {kildeNavn(naa.kilde)}
@@ -309,7 +308,7 @@ export function Energistabelen({
                     <button
                         onClick={neste}
                         disabled={!svar}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {indeks >= antallSpm ? 'Se hele bildet' : 'Neste årstall'}
                     </button>
@@ -318,7 +317,7 @@ export function Energistabelen({
                 )}
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

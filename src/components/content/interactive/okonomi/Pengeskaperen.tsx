@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Banknote,
-    RotateCcw,
-    ArrowRight,
-    Sparkles,
-    FileSignature,
-    Wallet,
-    Home,
-    Building2,
-} from 'lucide-react';
+import { RotateCcw, ArrowRight, Sparkles, FileSignature, Wallet, Home, Building2 } from 'lucide-react';
 
 // Signaturkomponent for artikkelen «Hvordan penger blir til».
 // Lyspæren: banken flytter ikke penger fra en annen konto. Den skriver to nye tall
@@ -60,13 +51,12 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
     const pengemengde = harLan ? BELOP : 0;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Banknote className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Amina skal kjøpe leilighet. Trykk deg gjennom og se hva som skjer i bankens
                         regnskap.
                     </p>
@@ -76,7 +66,7 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
             <div className="p-6">
                 {/* Teller: penger i samfunnet */}
                 <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <span className="text-xs font-bold text-slate-500">
                         Nye penger i Norge
                     </span>
                     <div className="flex items-baseline gap-1.5">
@@ -85,8 +75,8 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
                             initial={{ scale: 0.7, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-                            className={`text-2xl font-black tabular-nums ${
-                                pengemengde > 0 ? 'text-emerald-600' : 'text-slate-400'
+                            className={`text-2xl font-bold tabular-nums ${
+                                pengemengde > 0 ? 'text-emerald-600' : 'text-slate-500'
                             }`}
                         >
                             {nok(pengemengde)}
@@ -98,7 +88,7 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
                 {/* Bankens balanse: to sider som alltid er like høye */}
                 <div className="rounded-xl border border-slate-200 overflow-hidden">
                     <div className="px-4 py-2 bg-slate-100 border-b border-slate-200">
-                        <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                        <span className="text-xs font-bold text-slate-600">
                             Bankens regnskap
                         </span>
                     </div>
@@ -214,7 +204,7 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
                 {next[phase] ? (
                     <button
                         onClick={() => setPhase(next[phase]!)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors inline-flex items-center gap-1.5"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors inline-flex items-center gap-1.5"
                     >
                         {ctaLabel[phase]}
                         <ArrowRight className="w-4 h-4" />
@@ -227,7 +217,7 @@ export function Pengeskaperen({ title = 'Slik lager banken penger' }: Pengeskape
                 )}
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1 flex-shrink-0"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1 flex-shrink-0"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Start på nytt
@@ -279,7 +269,7 @@ function BalanceSide({
     return (
         <div className="p-4 bg-white">
             <p
-                className={`text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-3 ${
+                className={`text-xs font-bold text-slate-500 mb-3 ${
                     align === 'right' ? 'text-right' : ''
                 }`}
             >
@@ -304,11 +294,11 @@ function BalanceSide({
                                     {row.label}
                                 </span>
                             </div>
-                            <p className="text-[11px] text-slate-500 leading-tight">{row.sub}</p>
+                            <p className="text-xs text-slate-500 leading-tight">{row.sub}</p>
                             {!row.noteOnly && (
                                 <>
                                     <div
-                                        className={`mt-1.5 text-sm font-black tabular-nums ${TEXT[row.tone]}`}
+                                        className={`mt-1.5 text-sm font-bold tabular-nums ${TEXT[row.tone]}`}
                                     >
                                         {row.negative ? '-' : ''}
                                         {nok(row.value)} kr
@@ -331,7 +321,7 @@ function BalanceSide({
                     ))}
                 </AnimatePresence>
                 {active.length === 0 && (
-                    <div className="rounded-lg border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-400">
+                    <div className="rounded-lg border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-500">
                         Tomt
                     </div>
                 )}

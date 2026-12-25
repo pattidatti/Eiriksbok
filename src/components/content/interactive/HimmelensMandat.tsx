@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, RotateCcw, Sparkles, AlertTriangle, Waves, Swords, Wheat, Scale } from 'lucide-react';
+import { RotateCcw, Sparkles, AlertTriangle, Waves, Swords, Wheat, Scale } from 'lucide-react';
 
 type EventCategory = 'natur' | 'krig' | 'styre' | 'jordbruk';
 
@@ -115,9 +115,9 @@ export function HimmelensMandat({ title = 'Himmelens mandat' }: HimmelensMandatP
     };
 
     const mandateColor =
-        mandate >= 60 ? 'from-amber-400 to-amber-500'
-        : mandate >= 30 ? 'from-orange-400 to-orange-500'
-        : 'from-rose-500 to-rose-700';
+        mandate >= 60 ? 'bg-amber-500'
+        : mandate >= 30 ? 'bg-orange-500'
+        : 'bg-rose-700';
 
     const mandateLabel =
         mandate >= 60 ? 'Sterkt mandat'
@@ -125,12 +125,11 @@ export function HimmelensMandat({ title = 'Himmelens mandat' }: HimmelensMandatP
         : 'Mandatet svikter';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-rose-50">
-                <Crown className="w-5 h-5 text-amber-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Klikk på en hendelse og se hva som skjer med dynastiet.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk på en hendelse og se hva som skjer med dynastiet.</p>
                 </div>
             </div>
 
@@ -138,19 +137,19 @@ export function HimmelensMandat({ title = 'Himmelens mandat' }: HimmelensMandatP
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
                         <div>
-                            <div className="text-xs uppercase tracking-wide text-slate-500">Regjerer nå</div>
+                            <div className="text-xs text-slate-500">Regjerer nå</div>
                             <div className="text-lg font-semibold text-slate-800">{dynasty.navn}</div>
                             <div className="text-xs text-slate-500">{dynasty.periode}</div>
                         </div>
                         <div className="text-right">
-                            <div className="text-xs uppercase tracking-wide text-slate-500">Mandat</div>
+                            <div className="text-xs text-slate-500">Mandat</div>
                             <div className="text-2xl font-bold text-slate-800 tabular-nums">{mandate}%</div>
                             <div className="text-xs text-slate-500">{mandateLabel}</div>
                         </div>
                     </div>
                     <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
                         <motion.div
-                            className={`h-full bg-gradient-to-r ${mandateColor}`}
+                            className={`h-full ${mandateColor}`}
                             initial={false}
                             animate={{ width: `${mandate}%` }}
                             transition={{ type: 'spring', stiffness: 120, damping: 16 }}
@@ -172,12 +171,12 @@ export function HimmelensMandat({ title = 'Himmelens mandat' }: HimmelensMandatP
                                     onClick={() => handleEvent(ev)}
                                     className={`text-left p-3 rounded-lg border transition-colors ${
                                         used
-                                            ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                                            ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'
                                             : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700'
                                     }`}
                                 >
                                     <div className="flex items-center gap-2 mb-1">
-                                        <Icon className={`w-4 h-4 ${used ? 'text-slate-300' : CAT_COLOR[ev.category]}`} />
+                                        <Icon className={`w-4 h-4 ${used ? 'text-slate-500' : CAT_COLOR[ev.category]}`} />
                                         <span className="text-sm font-medium">{ev.title}</span>
                                     </div>
                                     <div className={`text-xs font-semibold tabular-nums ${ev.impact >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>

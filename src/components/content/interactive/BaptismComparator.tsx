@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Droplets, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 interface ChurchAnswer {
     name: string;
@@ -190,19 +190,16 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50 px-6 py-4">
-                <div className="rounded-lg bg-blue-100 p-2">
-                    <Droplets className="h-5 w-5 text-blue-600" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på et spørsmål og se hva de tre kirkene svarer
                     </p>
                 </div>
-                <div className="ml-auto text-sm font-medium text-slate-400">
+                <div className="ml-auto text-sm font-medium text-slate-500">
                     {explored.size}/{DIMENSIONS.length} utforsket
                 </div>
             </div>
@@ -221,7 +218,7 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
                                     ? 'border-b-2 border-blue-500 bg-white text-blue-700'
                                     : isExplored
                                       ? 'text-slate-600 hover:bg-white'
-                                      : 'text-slate-400 hover:bg-white hover:text-slate-600'
+                                      : 'text-slate-500 hover:bg-white hover:text-slate-600'
                             }`}
                         >
                             {dim.label}
@@ -243,7 +240,7 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.18 }}
                     >
-                        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <p className="mb-4 text-xs font-semibold text-slate-500">
                             {activeDim.question}
                         </p>
 
@@ -257,10 +254,10 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
                                         initial={{ opacity: 0, scale: 0.97 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         transition={{ delay: i * 0.06 }}
-                                        className={`rounded-xl border border-slate-200 border-t-4 bg-white p-4 shadow-sm ${color.border}`}
+                                        className={`rounded-xl border border-slate-200 border-t-4 bg-white p-4 ${color.border}`}
                                     >
                                         <p
-                                            className={`text-xs font-bold uppercase tracking-wide ${color.text} mb-1`}
+                                            className={`text-xs font-bold ${color.text} mb-1`}
                                         >
                                             {church.name}
                                         </p>
@@ -305,7 +302,7 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
                         exit={{ opacity: 0, height: 0 }}
                         className="mx-6 mb-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3"
                     >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
                         <p className="text-sm text-emerald-700">
                             Du har vært gjennom alle fire spørsmålene. Alle tre kirkene bygger på
                             Bibelen, men de leser den ulikt og legger vekt på ulike tekster. Ingen
@@ -316,7 +313,7 @@ export function BaptismComparator({ title = 'Tre kirker, tre svar' }: BaptismCom
                 )}
             </AnimatePresence>
 
-            <p className="px-6 pb-5 text-xs text-slate-400">
+            <p className="px-6 pb-5 text-xs text-slate-500">
                 Kilder: Store norske leksikon (baptisme, dåp), Den katolske kirkes katekisme og Den
                 norske kirke. Se kildelisten nederst i artikkelen.
             </p>

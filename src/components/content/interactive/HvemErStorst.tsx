@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, User, Wind, Check, RotateCcw, Layers, MousePointerClick } from 'lucide-react';
+import { Crown, User, Wind, Check, RotateCcw, MousePointerClick } from 'lucide-react';
 
 interface HvemErStorstProps {
     title?: string;
@@ -141,12 +141,11 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Layers className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sett Jehova, Jesus og den hellige ånd der Jehovas vitner mener de hører
                         hjemme.
                     </p>
@@ -163,7 +162,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                             exit={{ opacity: 0, y: -10 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 p-5"
                         >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="text-xs font-semibold text-slate-500">
                                 Til sammenligning: treenighetslæren
                             </p>
                             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -177,7 +176,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                                             type: 'spring',
                                             stiffness: 220,
                                         }}
-                                        className="rounded-full border border-indigo-200 bg-white px-5 py-3 text-sm font-semibold text-indigo-700 shadow-sm"
+                                        className="rounded-full border border-indigo-200 bg-white px-5 py-3 text-sm font-semibold text-indigo-700"
                                     >
                                         {navn}
                                     </motion.div>
@@ -215,7 +214,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                                             className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                                                 kort
                                                     ? 'border-emerald-200 bg-emerald-50'
-                                                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md'
+                                                    : 'border-slate-200 bg-white hover:border-indigo-300'
                                             }`}
                                         >
                                             <div className="min-w-0 flex-1">
@@ -230,7 +229,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                                                 {kort ? (
                                                     <motion.div
                                                         layoutId={`kort-${kort.id}`}
-                                                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 shadow-sm"
+                                                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2"
                                                     >
                                                         <kort.ikon className="h-4 w-4 shrink-0 text-emerald-600" />
                                                         <span className="truncate text-sm font-medium text-slate-800">
@@ -238,7 +237,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                                                         </span>
                                                     </motion.div>
                                                 ) : (
-                                                    <div className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-400">
+                                                    <div className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-center text-xs text-slate-500">
                                                         tomt
                                                     </div>
                                                 )}
@@ -249,7 +248,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                             </div>
 
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                                     <MousePointerClick className="h-3.5 w-3.5" />
                                     Kort
                                 </p>
@@ -320,7 +319,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                     disabled={!ferdig}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         ferdig
-                            ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                            ? 'bg-blekk text-white hover:bg-slate-800'
                             : 'cursor-not-allowed bg-slate-100 text-slate-400'
                     }`}
                 >
@@ -329,7 +328,7 @@ export function HvemErStorst({ title = 'Hvem er størst?' }: HvemErStorstProps) 
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

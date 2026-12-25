@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    GraduationCap,
-    Heart,
-    MessageCircle,
-    RotateCcw,
-    Send,
-    Sparkles,
-    Trophy,
-    UserRound,
-    Users,
-} from 'lucide-react';
+import { CheckCircle2, GraduationCap, Heart, MessageCircle, RotateCcw, Sparkles, Trophy, UserRound, Users } from 'lucide-react';
 
 // SammeBeskjed: eleven har én beskjed å gi, men tre mottakere. Tre meldinger er skrevet i
 // ulik tone. Eleven velger en melding og sender den til en mottaker. Feil tone gir en rar
@@ -242,17 +231,16 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Send className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Send hver melding til den den passer for. Se hva som skjer når tonen er feil.
                     </p>
                 </div>
-                <span className="ml-auto text-xs font-medium text-slate-400 shrink-0">
+                <span className="ml-auto text-xs font-medium text-slate-500 shrink-0">
                     {runde + 1} / {SITUASJONER.length}
                 </span>
             </div>
@@ -283,7 +271,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                                 Du var ikke falsk i noen av dem. Du tilpasset deg forventningene som
                                 hører til hver rolle.
                             </p>
-                            <p className="text-sm text-slate-400 mt-3">
+                            <p className="text-sm text-slate-500 mt-3">
                                 {bom === 0
                                     ? 'Du traff tonen hver gang.'
                                     : `Du bommet på tonen ${bom} ${bom === 1 ? 'gang' : 'ganger'} - og merket det straks på reaksjonen.`}
@@ -299,7 +287,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                         >
                             {/* Beskjeden */}
                             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 mb-4">
-                                <p className="text-xs uppercase tracking-wide text-slate-400 mb-0.5">
+                                <p className="text-xs text-slate-500 mb-0.5">
                                     Beskjeden du skal gi
                                 </p>
                                 <p className="font-medium text-slate-800">{sit.beskjed}</p>
@@ -337,7 +325,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                                                 ferdigHer
                                                     ? 'border-emerald-200 bg-emerald-50/50'
                                                     : kanSende
-                                                      ? 'border-indigo-300 bg-white shadow-sm hover:shadow-md cursor-pointer'
+                                                      ? 'border-indigo-300 bg-white cursor-pointer'
                                                       : 'border-slate-200 bg-white'
                                             }`}
                                         >
@@ -359,7 +347,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                                                         animate={{ scale: 1 }}
                                                         className="ml-auto"
                                                     >
-                                                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                                        <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                                                     </motion.span>
                                                 )}
                                             </div>
@@ -384,7 +372,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                                                             key="tom"
                                                             initial={{ opacity: 0 }}
                                                             animate={{ opacity: 1 }}
-                                                            className="text-xs text-slate-400 italic px-1 py-2"
+                                                            className="text-xs text-slate-500 italic px-1 py-2"
                                                         >
                                                             {kanSende ? 'Trykk for å sende hit' : 'Venter på melding ...'}
                                                         </motion.p>
@@ -397,7 +385,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                             </div>
 
                             {/* Meldinger */}
-                            <p className="text-xs uppercase tracking-wide text-slate-400 mb-2">
+                            <p className="text-xs text-slate-500 mb-2">
                                 Meldingene dine
                             </p>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -421,7 +409,7 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                                             }}
                                             className={`text-left text-sm rounded-2xl rounded-br-sm px-3 py-2.5 border ${
                                                 erValgt
-                                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                                    ? 'bg-blekk border-indigo-600 text-white'
                                                     : brukt
                                                       ? 'bg-slate-50 border-slate-200 text-slate-400 line-through'
                                                       : 'bg-indigo-50 border-indigo-100 text-slate-700 hover:border-indigo-300'
@@ -461,19 +449,19 @@ export function SammeBeskjed({ title = 'Samme beskjed, tre mottakere' }: SammeBe
                         initial={{ scale: 0.9 }}
                         animate={{ scale: [1, 1.05, 1] }}
                         transition={{ duration: 0.6, repeat: 1 }}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Neste beskjed
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {Object.keys(sendt).length} av {sit.mottakere.length} sendt riktig
                     </span>
                 )}
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

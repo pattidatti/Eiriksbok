@@ -1,4 +1,4 @@
-import { Lightbulb, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
 import { renderInlineMarkdown } from '../../markdownUtils';
 
@@ -19,16 +19,13 @@ interface GrammarRuleCardProps {
 
 export const GrammarRuleCard: React.FC<GrammarRuleCardProps> = ({ title, rule, examples }) => {
     return (
-        <div className="bg-amber-50 border-l-4 border-amber-400 p-6 my-8 rounded-r-lg shadow-sm">
+        <div className="oppgave p-6 my-8">
             <div className="flex items-start gap-4">
-                <div className="p-2 bg-amber-100 rounded-full shrink-0">
-                    <Lightbulb className="w-6 h-6 text-amber-600" />
-                </div>
                 <div className="flex-1">
-                    <h3 className="text-xl font-bold text-amber-900 mb-2">{title}</h3>
-                    <div className="text-amber-800 mb-4 font-medium whitespace-pre-wrap">{renderInlineMarkdown(rule)}</div>
-                    <div className="bg-white/60 p-4 rounded-md">
-                        <p className="text-xs text-amber-600 font-bold uppercase tracking-wider mb-4">Eksempler</p>
+                    <h3 className="oppgave-tittel mb-2">{title}</h3>
+                    <div className="text-blekk mb-4 whitespace-pre-wrap">{renderInlineMarkdown(rule)}</div>
+                    <div className="bg-band p-4 rounded-rad">
+                        <p className="text-sm text-blekk font-bold mb-4">Eksempler</p>
                         <ul className="space-y-6">
                             {examples.map((ex, i) => {
                                 if (typeof ex === 'string') {
@@ -43,10 +40,10 @@ export const GrammarRuleCard: React.FC<GrammarRuleCardProps> = ({ title, rule, e
 
                                 if (hasRichStructure) {
                                     return (
-                                        <li key={i} className="space-y-3 pb-4 border-b border-amber-100 last:border-0 last:pb-0">
+                                        <li key={i} className="space-y-3 pb-4 border-b border-linje last:border-0 last:pb-0">
                                             {ex.incorrect && (
                                                 <div className="flex items-start gap-2 text-slate-500 font-mono text-sm">
-                                                    <X className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+                                                    <X className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
                                                     <div className="opacity-75 decoration-rose-300 line-through whitespace-pre-wrap">
                                                         {renderInlineMarkdown(ex.incorrect)}
                                                     </div>
@@ -54,14 +51,14 @@ export const GrammarRuleCard: React.FC<GrammarRuleCardProps> = ({ title, rule, e
                                             )}
                                             {ex.correct && (
                                                 <div className="flex items-start gap-2 text-slate-800 font-mono text-sm font-bold">
-                                                    <Check className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                                                    <Check className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
                                                     <div className="whitespace-pre-wrap">
                                                         {renderInlineMarkdown(ex.correct)}
                                                     </div>
                                                 </div>
                                             )}
                                             {ex.explanation && (
-                                                <div className="text-xs text-amber-700/80 italic pl-6">
+                                                <div className="text-xs text-dempet pl-6">
                                                     {renderInlineMarkdown(ex.explanation)}
                                                 </div>
                                             )}

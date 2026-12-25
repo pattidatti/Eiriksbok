@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, RotateCcw, Minus, Plus, Sparkles } from 'lucide-react';
+import { RotateCcw, Minus, Plus, Sparkles } from 'lucide-react';
 
 interface Power {
     id: string;
@@ -123,19 +123,18 @@ export function Skyldvekten({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
             {/* Poengteller */}
             <div className="px-5 pt-4 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <span className="text-xs font-semibold text-slate-500">
                     Poeng igjen å fordele
                 </span>
                 <motion.span
@@ -160,7 +159,7 @@ export function Skyldvekten({
                                 <p className="text-sm font-semibold text-slate-700 leading-tight">
                                     {p.name}
                                 </p>
-                                <p className="hidden sm:block text-[11px] text-slate-400 leading-tight">
+                                <p className="hidden sm:block text-xs text-slate-500 leading-tight">
                                     {p.note}
                                 </p>
                             </div>
@@ -192,7 +191,7 @@ export function Skyldvekten({
                                     onClick={() => change(p.id, STEP)}
                                     disabled={left === 0 || phase === 'complete'}
                                     aria-label={`Flere poeng til ${p.name}`}
-                                    className="w-8 h-8 flex items-center justify-center rounded-full bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-30 transition"
+                                    className="w-8 h-8 flex items-center justify-center rounded-full bg-blekk hover:bg-slate-800 text-white disabled:opacity-30 transition"
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
@@ -260,7 +259,7 @@ export function Skyldvekten({
                                             <p className="text-sm font-bold text-slate-800 leading-tight">
                                                 {r.verdict.name}
                                             </p>
-                                            <span className="text-xs font-semibold text-slate-400">
+                                            <span className="text-xs font-semibold text-slate-500">
                                                 {r.verdict.year}
                                             </span>
                                         </div>
@@ -270,7 +269,7 @@ export function Skyldvekten({
                                         <div className="mt-2 space-y-1">
                                             {powers.map((p) => (
                                                 <div key={p.id} className="flex items-center gap-1.5">
-                                                    <span className="w-20 text-[10px] text-slate-500 truncate">
+                                                    <span className="w-20 text-xs text-slate-500 truncate">
                                                         {p.name}
                                                     </span>
                                                     <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -291,7 +290,7 @@ export function Skyldvekten({
                                 ))}
                             </div>
 
-                            <p className="text-[11px] text-slate-400 leading-snug">{disclaimer}</p>
+                            <p className="text-xs text-slate-500 leading-snug">{disclaimer}</p>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -303,7 +302,7 @@ export function Skyldvekten({
                     type="button"
                     onClick={() => setPhase('complete')}
                     disabled={left !== 0 || phase === 'complete'}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
                 >
                     Sammenlign med historikerne
                 </button>

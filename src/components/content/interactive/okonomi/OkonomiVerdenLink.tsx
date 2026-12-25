@@ -22,15 +22,15 @@ export function OkonomiVerdenLink({
     return (
         <Link
             to={href}
-            className="my-8 not-prose group flex items-center justify-between gap-4 p-5 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-amber-50 hover:border-indigo-400 hover:shadow-lg transition-all"
+            className="oppgave not-prose my-8 group flex items-center justify-between gap-4 p-5 hover:border-indigo-400 transition-all"
         >
             <div className="flex items-start gap-3 min-w-0">
                 <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
                     <Sparkles size={20} />
                 </div>
                 <div className="min-w-0">
-                    <h3 className="text-base font-bold text-slate-900 leading-snug">{label}</h3>
-                    <p className="text-sm text-slate-600 leading-snug mt-0.5">{description}</p>
+                    <h3 className="oppgave-tittel">{label}</h3>
+                    <p className="oppgave-under">{description}</p>
                 </div>
             </div>
             <ArrowRight

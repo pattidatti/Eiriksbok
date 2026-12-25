@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tone from 'tone';
-import { Music2, Play, RotateCcw, Sparkles, Repeat, Ruler, MoveDiagonal } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, Repeat, Ruler, MoveDiagonal } from 'lucide-react';
 
 interface HookOppdagerenProps {
     title?: string;
@@ -210,12 +210,11 @@ export function HookOppdageren({ title = 'Hook-oppdageren' }: HookOppdagerenProp
     const allPlayed = played.size === HOOKS.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Music2 className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Spill alle fire hookene. Hva har de til felles?
                     </p>
                 </div>
@@ -247,7 +246,7 @@ export function HookOppdageren({ title = 'Hook-oppdageren' }: HookOppdagerenProp
                                     className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                                         isPlaying
                                             ? 'bg-indigo-100 text-indigo-700'
-                                            : 'bg-indigo-600 hover:bg-indigo-700 text-white disabled:bg-slate-300'
+                                            : 'bg-blekk hover:bg-slate-800 text-white disabled:bg-slate-300'
                                     }`}
                                 >
                                     <Play className="w-3 h-3" />
@@ -321,7 +320,7 @@ export function HookOppdageren({ title = 'Hook-oppdageren' }: HookOppdagerenProp
                 <button
                     onClick={handleReset}
                     disabled={played.size === 0}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 disabled:opacity-40 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 disabled:opacity-40 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

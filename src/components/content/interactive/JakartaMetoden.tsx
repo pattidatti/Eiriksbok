@@ -42,9 +42,9 @@ export function JakartaMetoden({
     const all = shown >= CARDS.length;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Dette er et alvorlig kapittel. Les deg gjennom det som skjedde, ett steg om gangen.
             </p>
 
@@ -75,19 +75,19 @@ export function JakartaMetoden({
                 {all ? (
                     <button
                         onClick={() => setShown(1)}
-                        className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                        className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                     >
                         <RotateCcw className="h-4 w-4" /> Les på nytt
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Steg {shown} av {CARDS.length}
                     </span>
                 )}
                 {!all && (
                     <button
                         onClick={() => setShown((s) => s + 1)}
-                        className="flex items-center gap-2 rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white shadow transition-colors hover:bg-slate-800"
+                        className="flex items-center gap-2 rounded-full bg-blekk px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                     >
                         Les videre <ChevronDown className="h-4 w-4" />
                     </button>

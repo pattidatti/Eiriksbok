@@ -55,7 +55,7 @@ export const QuestList: React.FC<QuestListProps> = ({ onSelectQuest }) => {
                 return (
                     <div key={era}>
                         <div className="flex items-center gap-3 mb-4">
-                            <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border ${ERA_BADGE_STYLES[era]}`}>
+                            <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${ERA_BADGE_STYLES[era]}`}>
                                 {ERA_LABELS[era]}
                             </span>
                             <div className="h-px flex-1 bg-slate-100" />
@@ -78,7 +78,7 @@ export const QuestList: React.FC<QuestListProps> = ({ onSelectQuest }) => {
                             <>
                                 <div className="flex items-center gap-2 mt-4 mb-3">
                                     <Star size={12} className="text-amber-500" />
-                                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Bonusdialoger</span>
+                                    <span className="text-xs font-bold text-amber-600">Bonusdialoger</span>
                                     <div className="h-px flex-1 bg-amber-100" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -127,21 +127,19 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, profile, index, onSelect, 
             whileTap={isLocked ? undefined : { scale: 0.985 }}
             disabled={isLocked}
             onClick={() => !isLocked && onSelect(quest.id)}
-            className={`
-                relative w-full text-left rounded-2xl border overflow-hidden transition-colors group
-                ${isLocked
+            className={` relative w-full text-left rounded-2xl border overflow-hidden transition-colors group ${isLocked
                     ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-100'
                     : isCompleted
-                        ? 'bg-indigo-50/50 border-indigo-100 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/10 cursor-pointer'
+                        ? 'bg-indigo-50/50 border-indigo-100 hover:border-indigo-300 cursor-pointer'
                         : hasResume
-                            ? 'bg-amber-50/50 border-amber-200 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15 cursor-pointer'
-                            : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-lg hover:shadow-indigo-500/15 cursor-pointer'
+                            ? 'bg-amber-50/50 border-amber-200 hover:border-amber-400 cursor-pointer'
+                            : 'bg-white border-slate-200 hover:border-indigo-400 cursor-pointer'
                 }
             `}
         >
             {/* Resume badge */}
             {hasResume && !isCompleted && (
-                <div className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold uppercase tracking-widest flex items-center gap-1">
+                <div className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center gap-1">
                     <RotateCcw size={8} />
                     Fortsett
                 </div>
@@ -170,19 +168,19 @@ const QuestCard: React.FC<QuestCardProps> = ({ quest, profile, index, onSelect, 
                         {isLocked && <Lock size={12} className="text-slate-300 shrink-0 mt-0.5" />}
                     </div>
 
-                    <p className="text-[11px] text-slate-500 leading-snug mb-1.5 line-clamp-2">
+                    <p className="text-xs text-slate-500 leading-snug mb-1.5 line-clamp-2">
                         {quest.description}
                     </p>
 
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-400">{philosopherName}</span>
+                        <span className="text-xs font-bold text-slate-400">{philosopherName}</span>
                         {!isLocked && !isCompleted && (
                             <ChevronRight size={12} className="text-slate-300 group-hover:text-indigo-500 transition-colors" />
                         )}
                     </div>
 
                     {/* Learning Goal */}
-                    <p className="text-[10px] text-slate-400 mt-1 leading-snug italic line-clamp-1">
+                    <p className="text-xs text-slate-400 mt-1 leading-snug italic line-clamp-1">
                         {quest.learningGoal}
                     </p>
                 </div>

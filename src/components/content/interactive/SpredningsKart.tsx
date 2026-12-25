@@ -127,13 +127,12 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
     const ringMax = MAX_DIST + 34;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Waves className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en modell og slipp et nytt dialekttrekk løs fra Oslo. Se hvordan det brer
                         seg.
                     </p>
@@ -156,7 +155,7 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
                             onClick={() => pickModel(m.id)}
                             className={`flex-1 flex items-center justify-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition-colors ${
                                 active
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-blekk border-indigo-600 text-white'
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'
                             }`}
                         >
@@ -172,7 +171,7 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
                 <div className="relative mx-auto max-w-[420px]">
                     <svg
                         viewBox="0 0 400 480"
-                        className="w-full h-auto rounded-lg bg-gradient-to-b from-sky-50 to-blue-50"
+                        className="w-full h-auto rounded-lg bg-band"
                     >
                         {/* Stilisert landmasse */}
                         <path
@@ -317,7 +316,7 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
                             animate={{ opacity: 1, scale: 1 }}
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex gap-2"
                         >
-                            <Sparkles className="w-5 h-5 shrink-0 text-emerald-500" />
+                            <Sparkles className="w-5 h-5 shrink-0 text-emerald-700" />
                             <span>
                                 <strong>To modeller, to mønstre.</strong> Bølgemodellen forklarer de
                                 myke overgangene fra bygd til bygd. Sprangmodellen forklarer hvorfor
@@ -332,7 +331,7 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
                             key="hint"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400"
+                            className="text-sm text-slate-500"
                         >
                             {phase === 'running'
                                 ? 'Trekket sprer seg …'
@@ -347,14 +346,14 @@ export function SpredningsKart({ title = 'Spredningskartet' }: SpredningsKartPro
                 <button
                     onClick={slippLos}
                     disabled={phase === 'running'}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     <Play className="w-4 h-4" />
                     Slipp trekket løs
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

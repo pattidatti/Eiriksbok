@@ -97,12 +97,11 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Droplets className="w-5 h-5 text-sky-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sara er 15 år og vil bli døpt. Trykk på hvert kort for å få det på plass, og
                         prøv deretter dåpsknappen.
                     </p>
@@ -139,7 +138,7 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                                     >
                                         <span
                                             className={`text-xs font-medium ${
-                                                isDone ? 'text-emerald-600' : 'text-slate-400'
+                                                isDone ? 'text-emerald-600' : 'text-slate-500'
                                             }`}
                                         >
                                             Steg {i + 1}
@@ -162,7 +161,7 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                                                     <Check className="w-3.5 h-3.5" /> på plass
                                                 </motion.span>
                                             ) : (
-                                                <span className="text-xs text-slate-400">
+                                                <span className="text-xs text-slate-500">
                                                     ikke gjort
                                                 </span>
                                             )}
@@ -190,7 +189,7 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                             </p>
                             <button
                                 onClick={handleAnswer}
-                                className="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-2 text-sm font-medium transition-colors"
+                                className="mt-4 bg-blekk hover:bg-slate-800 text-white rounded-full px-8 py-2 text-sm font-medium transition-colors"
                             >
                                 Svar ja
                             </button>
@@ -213,7 +212,7 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                                     times: [0, 0.55, 1],
                                     ease: 'easeInOut',
                                 }}
-                                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-sky-300 to-sky-200"
+                                className="absolute bottom-0 left-0 right-0 bg-sky-300"
                             />
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.9 }}
@@ -265,7 +264,7 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                         transition={{ duration: 0.4 }}
                         className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                             allDone
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                ? 'bg-blekk hover:bg-slate-800 text-white'
                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-500'
                         }`}
                     >
@@ -273,13 +272,13 @@ export function ValgetDuTarSelv({ title = 'Valget du tar selv' }: ValgetDuTarSel
                         Døp meg
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'questions' ? 'Du står oppreist i salen.' : 'Ferdig.'}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

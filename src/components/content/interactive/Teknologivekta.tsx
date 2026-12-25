@@ -1,15 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    User,
-    Building2,
-    Sprout,
-    TrendingUp,
-    TrendingDown,
-    Scale,
-    Sparkles,
-    RotateCcw,
-} from 'lucide-react';
+import { User, Building2, Sprout, TrendingUp, TrendingDown, Scale, Sparkles, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for "Teknologien som endrar alt".
 // Lyspære: inga teknologi er berre god eller berre vond. Same teknologi er på
@@ -140,17 +131,16 @@ export const Teknologivekta: React.FC = () => {
     );
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="oppgave my-10">
             {/* Topp */}
-            <div className="bg-gradient-to-r from-amber-50 to-rose-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Scale className="w-5 h-5 text-amber-600" />
-                    <h3 className="font-display font-bold text-lg">Vei sidene mot hverandre</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Vei sidene mot hverandre</h3>
+                    <p className="oppgave-under">
                     Velg en teknologi. Avgjør for hver konsekvens om den er en gevinst eller en
                     kostnad, og se hvordan vekta nesten aldri tipper helt over.
                 </p>
+                </div>
             </div>
 
             {/* Teknologi-veljar */}
@@ -164,14 +154,14 @@ export const Teknologivekta: React.FC = () => {
                                 onClick={() => switchTech(i)}
                                 className={`rounded-xl border-2 px-3 py-2 text-left transition ${
                                     active
-                                        ? 'border-amber-400 bg-amber-100 shadow-sm'
+                                        ? 'border-amber-400 bg-amber-100'
                                         : 'border-slate-200 bg-slate-50 hover:border-amber-300 hover:bg-amber-50'
                                 }`}
                             >
                                 <span className="block text-sm font-bold text-slate-800 leading-tight">
                                     {t.label}
                                 </span>
-                                <span className="block text-[11px] text-slate-500 leading-snug mt-0.5">
+                                <span className="block text-xs text-slate-500 leading-snug mt-0.5">
                                     {t.blurb}
                                 </span>
                             </button>
@@ -214,7 +204,7 @@ export const Teknologivekta: React.FC = () => {
                                         onClick={() => pick('kostnad')}
                                     />
                                 </div>
-                                <p className="text-[11px] text-slate-400 mt-3">
+                                <p className="text-xs text-slate-500 mt-3">
                                     Konsekvens {cardIdx + 1} av {tech.cards.length}
                                 </p>
                             </motion.div>
@@ -226,7 +216,7 @@ export const Teknologivekta: React.FC = () => {
                                 className="rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4"
                             >
                                 <div className="flex items-start gap-2">
-                                    <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                    <Sparkles className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                                     <p className="text-sm font-bold text-emerald-900 leading-snug">
                                         {tech.label}: {gevinst.length} gevinster og {kostnad.length}{' '}
                                         kostnader. Vekta ender nesten i balanse - ingen teknologi er
@@ -264,7 +254,7 @@ export const Teknologivekta: React.FC = () => {
 
                     {/* Arena-sporing */}
                     <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                        <span className="text-xs font-bold text-slate-500">
                             Innvirkning på alle tre arenaene
                         </span>
                         <div className="grid grid-cols-3 gap-2 mt-2">
@@ -279,11 +269,11 @@ export const Teknologivekta: React.FC = () => {
                                         }`}
                                     >
                                         <meta.Icon
-                                            className={`w-5 h-5 ${both ? meta.color : 'text-slate-400'}`}
+                                            className={`w-5 h-5 ${both ? meta.color : 'text-slate-500'}`}
                                         />
                                         <span
-                                            className={`text-[10px] font-semibold leading-tight ${
-                                                both ? meta.color : 'text-slate-400'
+                                            className={`text-xs font-semibold leading-tight ${
+                                                both ? meta.color : 'text-slate-500'
                                             }`}
                                         >
                                             {meta.label}

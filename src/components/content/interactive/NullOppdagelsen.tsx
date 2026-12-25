@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hash, Lock, Sparkles, RotateCcw } from 'lucide-react';
+import { Lock, Sparkles, RotateCcw } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal kjenne at et tall trenger en null for å holde
 // den tomme plassen. Uten null blir "2 5" umulig å lese: er det 25, 205 eller
@@ -83,13 +83,12 @@ export function NullOppdagelsen({
     }, [digits, target, zeroIndex]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Hash className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sett sifrene i rutene så det står {target}. Nullen er låst.
                     </p>
                 </div>
@@ -109,7 +108,7 @@ export function NullOppdagelsen({
                                 className="flex flex-col items-center gap-2 focus:outline-none"
                                 aria-label={`${columns[i]}, ${value === null ? 'tom' : value}`}
                             >
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <span className="text-xs font-semibold text-slate-500">
                                     {columns[i]}
                                 </span>
                                 <motion.span
@@ -125,11 +124,11 @@ export function NullOppdagelsen({
                                     className={`w-16 h-20 sm:w-20 sm:h-24 rounded-xl border-2 flex items-center justify-center text-3xl sm:text-4xl font-bold tabular-nums ${
                                         value === null
                                             ? 'bg-slate-50 text-slate-300'
-                                            : 'bg-white text-slate-800 shadow-sm'
+                                            : 'bg-white text-slate-800'
                                     }`}
                                 >
                                     {value === null ? (
-                                        <span className="text-slate-200">·</span>
+                                        <span className="text-slate-500">·</span>
                                     ) : (
                                         <motion.span
                                             key={value}
@@ -173,10 +172,10 @@ export function NullOppdagelsen({
                                 }
                                 className={`w-11 h-11 rounded-xl border text-lg font-bold tabular-nums transition-colors ${
                                     locked
-                                        ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-not-allowed'
+                                        ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'
                                         : d === 0
-                                          ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100 shadow-sm'
-                                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm'
+                                          ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100'
+                                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
                                 aria-label={locked ? 'Null er låst' : `Sett inn ${d}`}
                             >
@@ -199,7 +198,7 @@ export function NullOppdagelsen({
                             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2"
                         >
-                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-500" />
+                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-700" />
                             <span>
                                 <span className="font-semibold">{target}.</span> Nullen sier at
                                 plassen er tom, og da leser alle det samme tallet. Det er derfor
@@ -255,14 +254,14 @@ export function NullOppdagelsen({
                 ) : (
                     <button
                         onClick={() => setZeroUnlocked(true)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Lås opp nullen
                     </button>
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors flex-shrink-0"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors flex-shrink-0"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

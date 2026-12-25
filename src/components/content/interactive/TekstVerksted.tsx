@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PenLine, ArrowRight, RotateCcw, Sparkles, Check } from 'lucide-react';
+import { ArrowRight, RotateCcw, Sparkles, Check } from 'lucide-react';
 
 interface TekstVerkstedProps {
     title?: string;
@@ -117,12 +117,11 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <PenLine className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjør vage tekstlinjer om til konkrete bilder
                     </p>
                 </div>
@@ -136,7 +135,7 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
                         transition={{ duration: 0.4 }}
                     />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                     {step + 1} av {CHALLENGES.length}
                 </p>
             </div>
@@ -144,7 +143,7 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
             {phase !== 'complete' ? (
                 <div className="p-6">
                     <div className="mb-5 px-4 py-3 bg-slate-50 rounded-lg border border-slate-200">
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1">
+                        <p className="text-xs font-medium text-slate-500 mb-1">
                             Vag tekstlinje
                         </p>
                         <p className="text-lg text-slate-700 italic">&ldquo;{challenge.vague}&rdquo;</p>
@@ -219,7 +218,7 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
                         animate={{ rotate: 0, scale: 1 }}
                         transition={{ type: 'spring', stiffness: 200, damping: 12 }}
                     >
-                        <Sparkles className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+                        <Sparkles className="w-12 h-12 text-amber-700 mx-auto mb-3" />
                     </motion.div>
                     <h4 className="text-lg font-semibold text-slate-800 mb-1">Ferdig!</h4>
                     <p className="text-slate-600 mb-4">
@@ -258,14 +257,14 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
                     <button
                         onClick={handleConfirm}
                         disabled={selected === null}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Bekreft valg
                     </button>
                 ) : phase !== 'complete' ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                     >
                         {isLast ? 'Se resultat' : 'Neste'} <ArrowRight className="w-4 h-4" />
                     </button>
@@ -274,7 +273,7 @@ export function TekstVerksted({ title = 'Vis, ikke fortell' }: TekstVerkstedProp
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

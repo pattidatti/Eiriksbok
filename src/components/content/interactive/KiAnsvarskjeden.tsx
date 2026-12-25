@@ -54,7 +54,7 @@ const CASES: Case[] = [
                 id: 'data',
                 label: 'Treningsdataen',
                 Icon: Database,
-                accent: 'text-sky-500',
+                accent: 'text-sky-700',
                 weight: 'ja',
                 verdict: 'Bilen lærte å kjøre av eksempler. Var det få syklister i dataene, lærte den aldri å se dem godt nok. Skjeve data gir skjeve valg.',
             },
@@ -78,7 +78,7 @@ const CASES: Case[] = [
                 id: 'brukeren',
                 label: 'Sjåføren',
                 Icon: User,
-                accent: 'text-emerald-500',
+                accent: 'text-emerald-700',
                 weight: 'kanskje',
                 verdict: 'Fikk sjåføren beskjed om å følge med og gripe inn? Da har hen et medansvar. Ble bilen solgt som helt selvkjørende, glir ansvaret bort fra sjåføren.',
             },
@@ -96,7 +96,7 @@ const CASES: Case[] = [
                 id: 'data',
                 label: 'Treningsdataen',
                 Icon: Database,
-                accent: 'text-sky-500',
+                accent: 'text-sky-700',
                 weight: 'ja',
                 verdict: 'KI-en lærte av tidligere ansettelser. Hadde selskapet før mest ansatt menn, kopierte KI-en den skjevheten videre. Fortiden ble til en regel.',
             },
@@ -120,7 +120,7 @@ const CASES: Case[] = [
                 id: 'brukeren',
                 label: 'Den som ansatte',
                 Icon: User,
-                accent: 'text-emerald-500',
+                accent: 'text-emerald-700',
                 weight: 'kanskje',
                 verdict: 'Stolte lederen blindt på lista fra KI-en, eller sjekket hen den? Å bruke svaret ukritisk gir et medansvar for utfallet.',
             },
@@ -138,7 +138,7 @@ const CASES: Case[] = [
                 id: 'data',
                 label: 'Treningsdataen',
                 Icon: Database,
-                accent: 'text-sky-500',
+                accent: 'text-sky-700',
                 weight: 'ja',
                 verdict: 'KI-en lærte av tidligere røntgenbilder. Var denne sykdommen sjelden i dataene, ble den dårlig til å kjenne den igjen. Det den aldri har sett, ser den ofte ikke.',
             },
@@ -162,7 +162,7 @@ const CASES: Case[] = [
                 id: 'brukeren',
                 label: 'Legen',
                 Icon: User,
-                accent: 'text-emerald-500',
+                accent: 'text-emerald-700',
                 weight: 'ja',
                 verdict: 'KI-en er et hjelpemiddel, ikke en erstatning. Legen har det siste ordet og må bruke sitt eget skjønn i tillegg til KI-en. Å overlate alt til maskinen er et ansvar.',
             },
@@ -208,13 +208,12 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
     const blamedMachine = judged && picked.has('ki-selv');
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Pek ut hvem du mener er medansvarlig, og fell dommen.
                     </p>
                 </div>
@@ -222,7 +221,7 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
 
             {/* Sak-valg */}
             <div className="px-6 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Velg en sak
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -234,7 +233,7 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
                                 onClick={() => pickCase(c.id)}
                                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                                     active
-                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                 }`}
                             >
@@ -265,7 +264,7 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
                             disabled={judged}
                             className={`text-left rounded-xl border p-4 transition-colors ${
                                 isPicked
-                                    ? 'border-indigo-400 bg-indigo-50 shadow-sm'
+                                    ? 'border-indigo-400 bg-indigo-50'
                                     : 'border-slate-200 bg-slate-50 hover:border-slate-300'
                             } ${judged ? 'cursor-default' : 'cursor-pointer'}`}
                         >
@@ -273,7 +272,7 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
                                 <Icon className={`w-5 h-5 ${actor.accent}`} />
                                 <span className="font-semibold text-slate-800 text-sm">{actor.label}</span>
                                 {isPicked && (
-                                    <span className="ml-auto text-[11px] font-bold text-indigo-600">
+                                    <span className="ml-auto text-xs font-bold text-indigo-600">
                                         valgt
                                     </span>
                                 )}
@@ -289,7 +288,7 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
                                         className={`mt-2 rounded-lg border ${style.box} p-3`}
                                     >
                                         <span
-                                            className={`inline-block mb-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${style.badge}`}
+                                            className={`inline-block mb-1.5 px-2 py-0.5 rounded-full text-xs font-bold ${style.badge}`}
                                         >
                                             {style.label}
                                         </span>
@@ -348,14 +347,14 @@ export function KiAnsvarskjeden({ title = 'Hvem har ansvaret?' }: KiAnsvarskjede
                 <button
                     onClick={() => setJudged(true)}
                     disabled={judged || picked.size === 0}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-blekk text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     <Gavel className="w-4 h-4" />
                     Fell dommen
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

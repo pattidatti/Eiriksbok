@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Footprints, RotateCcw, Sparkles, Plus, Minus, Gavel } from 'lucide-react';
+import { RotateCcw, Sparkles, Plus, Minus, Gavel } from 'lucide-react';
 
 // Pedagogisk kjerne: eleven skal skille mellom en regel som står igjen og en
 // begrunnelse som er byttet ut. Det er selve grepet i en drøfting - og svaret
@@ -126,13 +126,12 @@ export function PietismensSpor({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Footprints className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fem trekk ved Norge i dag. Avgjør hvor mye av hvert av dem som stammer fra
                         pietismen.
                     </p>
@@ -155,7 +154,7 @@ export function PietismensSpor({
                                 }`}
                             />
                         ))}
-                        <span className="text-xs text-slate-400 ml-2 tabular-nums shrink-0">
+                        <span className="text-xs text-slate-500 ml-2 tabular-nums shrink-0">
                             {index + 1}/{cases.length}
                         </span>
                     </div>
@@ -186,7 +185,7 @@ export function PietismensSpor({
                             const isAnswer = current.answer === v.id;
                             const done = phase === 'revealed';
                             const tone = !done
-                                ? 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md text-slate-700'
+                                ? 'bg-white border-slate-200 hover:border-indigo-300 text-slate-700'
                                 : isAnswer
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                   : isPicked
@@ -217,7 +216,7 @@ export function PietismensSpor({
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="text-sm text-slate-400 italic"
+                                    className="text-sm text-slate-500 italic"
                                 >
                                     Velg en av de tre. Du får se argumentene for og mot etterpå.
                                 </motion.p>
@@ -231,7 +230,7 @@ export function PietismensSpor({
                                 >
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
-                                            <p className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 uppercase tracking-wide">
+                                            <p className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                                                 <Plus className="w-3.5 h-3.5" /> Taler for arven
                                             </p>
                                             <p className="text-sm text-blue-900 mt-1 leading-relaxed">
@@ -239,7 +238,7 @@ export function PietismensSpor({
                                             </p>
                                         </div>
                                         <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
-                                            <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                                            <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
                                                 <Minus className="w-3.5 h-3.5" /> Taler imot
                                             </p>
                                             <p className="text-sm text-amber-900 mt-1 leading-relaxed">
@@ -248,7 +247,7 @@ export function PietismensSpor({
                                         </div>
                                     </div>
                                     <p className="flex items-start gap-2 text-sm text-slate-700 px-1">
-                                        <Gavel className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
+                                        <Gavel className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
                                         <span>{current.dom}</span>
                                     </p>
                                 </motion.div>
@@ -261,13 +260,13 @@ export function PietismensSpor({
                         <button
                             onClick={next}
                             disabled={phase !== 'revealed'}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {isLast ? 'Se resultatet' : 'Neste sak'}
                         </button>
                         <button
                             onClick={reset}
-                            className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                         </button>
@@ -297,11 +296,11 @@ export function PietismensSpor({
                     <div className="mt-4 flex items-center justify-between">
                         <button
                             onClick={reset}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             Gå gjennom på nytt
                         </button>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-500">
                             Fem saker, tre mulige dommer
                         </span>
                     </div>

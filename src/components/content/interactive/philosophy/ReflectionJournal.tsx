@@ -19,22 +19,22 @@ export const ReflectionJournal: React.FC = () => {
     if (entries.length === 0) return null;
 
     return (
-        <div className="rounded-2xl bg-white border border-black/5 shadow-sm p-6">
+        <div className="oppgave p-6">
             <div className="flex items-center gap-2 mb-1">
                 <NotebookPen size={14} className="text-indigo-500" />
-                <h3 className="font-bold text-sm">Tenkedagbok</h3>
+                <h3 className="oppgave-tittel">Tenkedagbok</h3>
             </div>
-            <p className="text-xs text-slate-400 mb-4">Dine egne tanker fra dialogene.</p>
+            <p className="text-xs text-slate-500 mb-4">Dine egne tanker fra dialogene.</p>
             <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
                 {entries.map((entry) => (
                     <div key={entry.questId}>
-                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-1.5">
+                        <p className="text-xs font-bold text-indigo-600 mb-1.5">
                             {entry.title}
                         </p>
                         <div className="space-y-2">
                             {entry.answers.map((r, i) => (
                                 <div key={i} className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                                    <p className="text-[11px] text-slate-400 font-serif italic leading-snug mb-1">
+                                    <p className="text-xs text-slate-500 italic leading-snug mb-1">
                                         {r.q}
                                     </p>
                                     <p className="text-sm text-slate-700 leading-relaxed">{r.a}</p>

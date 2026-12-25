@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, Scale, Handshake, Dices, RotateCcw, Check } from 'lucide-react';
+import { Swords, Scale, Handshake, RotateCcw, Check } from 'lucide-react';
 
 interface RubiconChoiceProps {
     title?: string;
@@ -95,14 +95,11 @@ export function RubiconChoice({ title = 'Ved Rubicon, januar 49 fvt.' }: Rubicon
     const activeChoice = CHOICES.find((c) => c.id === active) ?? null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center">
-                    <Dices className="w-5 h-5 text-indigo-600" />
-                </div>
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er Cæsar. Hæren venter. Tre veier ligger foran deg — utforsk alle.
                     </p>
                 </div>
@@ -173,7 +170,7 @@ export function RubiconChoice({ title = 'Ved Rubicon, januar 49 fvt.' }: Rubicon
                             animate={{ opacity: 1, y: 0 }}
                             className="rounded-lg border-2 border-emerald-300 bg-emerald-50 px-4 py-3"
                         >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                            <p className="text-xs font-semibold text-emerald-700">
                                 Alea iacta est — Terningen er kastet
                             </p>
                             <p className="mt-2 text-sm text-slate-700 leading-snug">
@@ -204,7 +201,7 @@ export function RubiconChoice({ title = 'Ved Rubicon, januar 49 fvt.' }: Rubicon
                             key="placeholder"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="rounded-lg border border-dashed border-slate-200 px-4 py-3 text-sm text-slate-400"
+                            className="rounded-lg border border-dashed border-slate-200 px-4 py-3 text-sm text-slate-500"
                         >
                             Klikk på et valg for å se konsekvensen.
                         </motion.div>
@@ -216,7 +213,7 @@ export function RubiconChoice({ title = 'Ved Rubicon, januar 49 fvt.' }: Rubicon
                 <button
                     onClick={handleReveal}
                     disabled={!allExplored || phase === 'revealed'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {allExplored
                         ? phase === 'revealed'
@@ -226,7 +223,7 @@ export function RubiconChoice({ title = 'Ved Rubicon, januar 49 fvt.' }: Rubicon
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -1,16 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import {
-    TrendingUp,
-    ChevronDown,
-    ChevronUp,
-    CheckCircle2,
-    XCircle,
-    Play,
-    RotateCcw,
-    Trophy,
-} from 'lucide-react';
+import { TrendingUp, ChevronDown, ChevronUp, CheckCircle2, XCircle, Play, RotateCcw, Trophy } from 'lucide-react';
 
 interface Level {
     id: string;
@@ -58,7 +49,7 @@ const LEVEL_COLORS: Record<
         border: 'border-red-300',
         text: 'text-red-700',
         badge: 'bg-red-100 text-red-700',
-        gradient: 'from-red-400 to-red-500',
+        gradient: 'bg-red-500',
         glow: 'shadow-red-200',
         step: 'bg-red-400',
         leftColor: '#fca5a5',
@@ -68,7 +59,7 @@ const LEVEL_COLORS: Record<
         border: 'border-amber-300',
         text: 'text-amber-700',
         badge: 'bg-amber-100 text-amber-700',
-        gradient: 'from-amber-400 to-amber-500',
+        gradient: 'bg-amber-500',
         glow: 'shadow-amber-200',
         step: 'bg-amber-400',
         leftColor: '#fcd34d',
@@ -78,7 +69,7 @@ const LEVEL_COLORS: Record<
         border: 'border-emerald-300',
         text: 'text-emerald-700',
         badge: 'bg-emerald-100 text-emerald-700',
-        gradient: 'from-emerald-400 to-emerald-500',
+        gradient: 'bg-emerald-500',
         glow: 'shadow-emerald-200',
         step: 'bg-emerald-400',
         leftColor: '#6ee7b7',
@@ -88,7 +79,7 @@ const LEVEL_COLORS: Record<
         border: 'border-yellow-400',
         text: 'text-yellow-800',
         badge: 'bg-yellow-100 text-yellow-800',
-        gradient: 'from-yellow-400 to-amber-500',
+        gradient: 'bg-amber-500',
         glow: 'shadow-yellow-300',
         step: 'bg-yellow-400',
         leftColor: '#fbbf24',
@@ -179,15 +170,15 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
     );
 
     return (
-        <div className="my-8 rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-lg backdrop-blur-sm">
+        <div className="oppgave my-8 p-6">
             {/* Header */}
             <div className="mb-2 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-500 text-blekk">
                     <TrendingUp size={20} />
                 </div>
                 <div>
-                    <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{topic}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{topic}</p>
                 </div>
             </div>
 
@@ -201,7 +192,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                 {/* Left rail column */}
                 <div className="flex w-7 shrink-0 flex-col items-center gap-1">
                     <span
-                        className="shrink-0 text-[9px] font-semibold uppercase tracking-widest text-slate-400"
+                        className="shrink-0 text-xs font-semibold text-slate-500"
                         style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                     >
                         HØYERE NIVÅ ↑
@@ -225,7 +216,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                                     onClick={() => toggleLevel(level.id)}
                                     className={`cursor-pointer rounded-xl border transition-all ${
                                         isReached
-                                            ? `${colors.border} ${colors.bg} shadow-lg ${colors.glow}`
+                                            ? `${colors.border} ${colors.bg} ${colors.glow}`
                                             : isExpanded
                                               ? `${colors.border} ${colors.bg}`
                                               : 'border-slate-200 bg-white hover:border-slate-300'
@@ -286,7 +277,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                                         </div>
 
                                         {!isClimbing && (
-                                            <div className="text-slate-400">
+                                            <div className="text-slate-500">
                                                 {isExpanded ? (
                                                     <ChevronUp size={16} />
                                                 ) : (
@@ -320,7 +311,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
 
                                 {i < levels.length - 1 && !isClimbing && (
                                     <div className="flex justify-end pr-2">
-                                        <span className="text-[10px] text-slate-400 italic">
+                                        <span className="text-xs text-slate-500 italic">
                                             stig opp ↑
                                         </span>
                                     </div>
@@ -337,7 +328,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                     onClick={startClimb}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-3 font-medium text-white shadow-md hover:shadow-lg"
+                    className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-500 px-4 py-3 font-medium text-blekk"
                 >
                     <Play size={18} />
                     Start klatringen
@@ -399,7 +390,7 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                                             onClick={() => handleAdditionClick(a)}
                                             whileHover={{ scale: 1.02 }}
                                             whileTap={{ scale: 0.97 }}
-                                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition-all hover:border-amber-300 hover:shadow-sm"
+                                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition-all hover:border-amber-300"
                                         >
                                             {a.text}
                                         </motion.button>
@@ -426,9 +417,9 @@ export const ArgumentScaffold: React.FC<ArgumentScaffoldProps> = ({
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="mt-6 rounded-xl bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 p-6 text-center"
+                        className="mt-6 rounded-xl bg-amber-50 p-6 text-center"
                     >
-                        <Trophy className="mx-auto mb-2 text-yellow-500" size={32} />
+                        <Trophy className="mx-auto mb-2 text-yellow-700" size={32} />
                         <p className="text-lg font-semibold text-slate-800">
                             Du nådde toppen!
                         </p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Baby, Crown, Globe, GraduationCap, RotateCcw, Sparkles } from 'lucide-react';
+import { Baby, Crown, Globe, GraduationCap, RotateCcw } from 'lucide-react';
 
 // Bahá'í-argumentet for at skapelsen ikke har noen begynnelse.
 //
@@ -87,13 +87,12 @@ export function SkapelseUtenBegynnelse({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Ta bort motstykket til hver tittel, og se hva som skjer med tittelen.
                     </p>
                 </div>
@@ -121,7 +120,7 @@ export function SkapelseUtenBegynnelse({
                                     }}
                                     transition={{ type: 'spring', stiffness: 240, damping: 15 }}
                                     className={`mt-0.5 flex-shrink-0 rounded-lg p-2 ${
-                                        paa ? 'bg-white text-indigo-500' : 'bg-white text-slate-400'
+                                        paa ? 'bg-white text-indigo-500' : 'bg-white text-slate-500'
                                     }`}
                                 >
                                     <Ikon className="w-5 h-5" />
@@ -171,7 +170,7 @@ export function SkapelseUtenBegynnelse({
                                 className={`mt-3 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                                     paa
                                         ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                                        : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                        : 'bg-blekk hover:bg-slate-800 text-white'
                                 }`}
                             >
                                 {paa ? `Ta bort ${p.motstykke}` : `Gi tilbake ${p.motstykke}`}
@@ -244,13 +243,13 @@ export function SkapelseUtenBegynnelse({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     Bygd på argumentet til &#8216;Abdu&#8217;l-Bahá
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-600 transition-colors"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-600 transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

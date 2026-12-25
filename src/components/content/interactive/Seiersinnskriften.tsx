@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScrollText, Search, Trophy, Sparkles } from 'lucide-react';
+import { Search, Trophy, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: nesten alt vi "vet" om havfolkene kommer fra vinnerens egen
 // seiersinnskrift. Eleven sorterer linje for linje hva som er et etterprøvbart spor
@@ -95,19 +95,18 @@ export function Seiersinnskriften({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
             {/* Kildeetikett + framdrift */}
             <div className="px-6 pt-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-3 py-1">
+                <span className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-3 py-1">
                     {kilde}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -153,7 +152,7 @@ export function Seiersinnskriften({
                             className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4"
                         >
                             <div className="flex items-start gap-3">
-                                <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                <Trophy className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                                 <div>
                                     <p className="font-semibold text-emerald-900">
                                         Du sorterte {treff} av {lines.length} linjer riktig.
@@ -211,7 +210,7 @@ export function Seiersinnskriften({
                     <button
                         onClick={() => velg('spor')}
                         disabled={ferdig}
-                        className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                     >
                         <Search className="w-4 h-4" />
                         Etterprøvbart spor
@@ -227,7 +226,7 @@ export function Seiersinnskriften({
                 </div>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

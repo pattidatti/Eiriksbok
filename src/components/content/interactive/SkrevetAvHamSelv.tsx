@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    HelpCircle,
-    PenLine,
-    RotateCcw,
-    ShieldCheck,
-    Sparkles,
-    XCircle,
-} from 'lucide-react';
+import { CheckCircle2, HelpCircle, PenLine, RotateCcw, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 
 type Niva = 'apenbart' | 'veiledning' | 'ikke';
 
@@ -132,12 +124,11 @@ export function SkrevetAvHamSelv({ title = 'Hvem har siste ord?' }: SkrevetAvHam
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <PenLine className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les teksten under og velg hvor mye den veier i bahá'í-troen.
                     </p>
                 </div>
@@ -194,7 +185,7 @@ export function SkrevetAvHamSelv({ title = 'Hvem har siste ord?' }: SkrevetAvHam
                             transition={{ duration: 0.2 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
                         >
-                            <p className="text-xs uppercase tracking-wide text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 Tekst {steg + 1} av {KORT.length}
                             </p>
                             <p className="mt-1 text-base text-slate-800 leading-snug">
@@ -232,7 +223,7 @@ export function SkrevetAvHamSelv({ title = 'Hvem har siste ord?' }: SkrevetAvHam
                                                 ? 'text-emerald-600'
                                                 : valgt
                                                   ? 'text-rose-500'
-                                                  : 'text-slate-400'
+                                                  : 'text-slate-500'
                                         }`}
                                     />
                                     <span>
@@ -291,13 +282,13 @@ export function SkrevetAvHamSelv({ title = 'Hvem har siste ord?' }: SkrevetAvHam
                 <button
                     onClick={neste}
                     disabled={valg === null || ferdig}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {steg === KORT.length - 1 ? 'Se resultatet' : 'Neste tekst'}
                 </button>
                 <button
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

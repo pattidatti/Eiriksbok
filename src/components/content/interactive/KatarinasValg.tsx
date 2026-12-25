@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Feather, Users, RotateCcw, Check, ShieldAlert } from 'lucide-react';
+import { Feather, Users, RotateCcw, Check, ShieldAlert } from 'lucide-react';
 
 interface Decision {
     id: string;
@@ -107,12 +107,11 @@ export function KatarinasValg({
     const lysFyll = Math.max(0, Math.min(100, (lys / 6) * 100));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Crown className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk avgjørelsene du vil ta. Faller adelens støtte under {tapGrense},
                         mister du tronen.
                     </p>
@@ -140,7 +139,7 @@ export function KatarinasValg({
                 <div>
                     <div className="flex items-center justify-between text-sm mb-1.5">
                         <span className="flex items-center gap-1.5 font-medium text-slate-700">
-                            <Users className="w-4 h-4 text-amber-500" />
+                            <Users className="w-4 h-4 text-amber-700" />
                             Adelens støtte
                         </span>
                         <span className="tabular-nums text-slate-500">{Math.max(0, stotte)}</span>
@@ -174,12 +173,12 @@ export function KatarinasValg({
                                 brukt
                                     ? 'bg-slate-50 border-slate-200 text-slate-400'
                                     : locked
-                                      ? 'bg-white border-slate-200 text-slate-300'
-                                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md shadow-sm'
+                                      ? 'bg-white border-slate-200 text-slate-500'
+                                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                             }`}
                         >
                             <span className="flex items-start gap-2">
-                                {brukt && <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />}
+                                {brukt && <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />}
                                 <span className="text-sm font-medium leading-snug">{d.title}</span>
                             </span>
                             <span className="mt-2 flex gap-2 text-xs">
@@ -274,13 +273,13 @@ export function KatarinasValg({
                 <button
                     onClick={() => setPhase('done')}
                     disabled={phase !== 'active'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Avslutt regjeringstiden
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

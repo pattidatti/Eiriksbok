@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, Sparkles, RotateCcw, Check } from 'lucide-react';
+import { Sparkles, RotateCcw, Check } from 'lucide-react';
 
 interface Pillar {
     id: string;
@@ -20,7 +20,7 @@ const PILLARS: Pillar[] = [
         short: 'Det finnes bare én Gud',
         detail: 'Sier du høyt og oppriktig at det bare finnes én Gud, og at Muhammad er profeten hans, blir du muslim. Dette er grunnsteinen alt annet hviler på.',
         color: 'text-emerald-700',
-        bar: 'from-emerald-400 to-emerald-600',
+        bar: 'bg-emerald-600',
     },
     {
         id: 'salah',
@@ -29,7 +29,7 @@ const PILLARS: Pillar[] = [
         short: 'Fem bønner hver dag',
         detail: 'En muslim ber fem faste ganger hver dag, alltid vendt mot byen Mekka. Bønnen minner om Gud gjennom hele dagen.',
         color: 'text-sky-700',
-        bar: 'from-sky-400 to-sky-600',
+        bar: 'bg-sky-600',
     },
     {
         id: 'zakat',
@@ -38,7 +38,7 @@ const PILLARS: Pillar[] = [
         short: 'Gi til dem som trenger det',
         detail: 'Alle som har råd, gir hvert år en fast del av det de eier til fattige. Å dele er en plikt, ikke bare noe fint.',
         color: 'text-amber-700',
-        bar: 'from-amber-400 to-amber-600',
+        bar: 'bg-amber-600',
     },
     {
         id: 'sawm',
@@ -47,7 +47,7 @@ const PILLARS: Pillar[] = [
         short: 'Faste i måneden ramadan',
         detail: 'I måneden ramadan spiser og drikker ikke muslimer fra soloppgang til solnedgang. Det lærer dem tålmodighet og å tenke på dem som har lite.',
         color: 'text-violet-700',
-        bar: 'from-violet-400 to-violet-600',
+        bar: 'bg-violet-600',
     },
     {
         id: 'hajj',
@@ -56,7 +56,7 @@ const PILLARS: Pillar[] = [
         short: 'Reis til Mekka én gang',
         detail: 'Minst én gang i livet reiser alle som kan, til Mekka. Der samles millioner av muslimer fra hele verden på samme sted, i samme klær.',
         color: 'text-rose-700',
-        bar: 'from-rose-400 to-rose-600',
+        bar: 'bg-rose-600',
     },
 ];
 
@@ -82,13 +82,12 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Star className="w-5 h-5 text-emerald-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hver søyle for å reise den, og se hva som bærer et muslimsk liv.
                     </p>
                 </div>
@@ -108,7 +107,7 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
                                     transition={{ type: 'spring', stiffness: 260, damping: 16 }}
                                     className="absolute -top-1 z-10 flex flex-col items-center"
                                 >
-                                    <div className="w-10 h-10 rounded-t-full bg-gradient-to-b from-amber-300 to-amber-500 shadow-md" />
+                                    <div className="w-10 h-10 rounded-t-full bg-amber-300" />
                                     <div className="w-1.5 h-3 -mt-0.5 bg-amber-500 rounded-full" />
                                 </motion.div>
                             )}
@@ -136,16 +135,16 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
                                     aria-label={`Reis søyle: ${p.name}`}
                                 >
                                     <motion.div
-                                        className={`w-full rounded-t-lg bg-gradient-to-b ${p.bar} shadow-sm flex items-start justify-center pt-2 ${
+                                        className={`w-full rounded-t-lg ${p.bar} flex items-start justify-center pt-2 ${
                                             isActive ? 'ring-2 ring-offset-2 ring-slate-400' : ''
                                         }`}
                                         initial={false}
                                         animate={{ height: up ? '100%' : '18%' }}
                                         transition={{ type: 'spring', stiffness: 180, damping: 18 }}
                                     >
-                                        <span className="text-[11px] font-bold text-white/90">{i + 1}</span>
+                                        <span className="text-xs font-bold text-white/90">{i + 1}</span>
                                     </motion.div>
-                                    <span className="mt-2 text-[11px] sm:text-xs font-medium text-slate-600 text-center leading-tight">
+                                    <span className="mt-2 text-xs font-medium text-slate-600 text-center leading-tight">
                                         {p.name}
                                     </span>
                                 </button>
@@ -166,7 +165,7 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
                             exit={{ opacity: 0 }}
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2"
                         >
-                            <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+                            <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
                             <span>
                                 Alle fem søylene står. Til sammen bærer de et helt muslimsk liv: de forteller
                                 <span className="font-semibold"> hva</span> du tror, og
@@ -182,11 +181,11 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
                             className="px-4 py-3 rounded-lg bg-slate-50 border border-slate-200 text-sm"
                         >
                             <div className="flex items-center gap-2">
-                                <Check className="w-4 h-4 text-emerald-500" />
+                                <Check className="w-4 h-4 text-emerald-700" />
                                 <span className={`font-semibold ${activePillar.color}`}>
                                     {activePillar.arabic}
                                 </span>
-                                <span className="text-slate-400">·</span>
+                                <span className="text-slate-500">·</span>
                                 <span className="font-semibold text-slate-700">{activePillar.name}</span>
                             </div>
                             <p className="mt-1 text-slate-600">{activePillar.detail}</p>
@@ -211,7 +210,7 @@ export function IslamsFemSoyler({ title = 'Islams fem søyler' }: { title?: stri
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

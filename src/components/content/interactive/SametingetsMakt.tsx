@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Gavel, MessageCircle, RotateCcw, Scale, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Gavel, MessageCircle, RotateCcw, Users, XCircle } from 'lucide-react';
 
 // SametingetsMakt: eleven sorterer sju saker i tre kurver: «Sametinget bestemmer selv»,
 // «Må konsultere Sametinget» eller «Gjelder alle likt». Til slutt kommer et siste spørsmål:
@@ -155,12 +155,11 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
     const antallBesvart = Object.keys(riktige).length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les saken. Bestemmer Sametinget selv, må staten spørre Sametinget først,
                         eller gjelder saken alle likt? Trykk på riktig kurv.
                     </p>
@@ -181,7 +180,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                             transition={{ duration: 0.25 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-center"
                         >
-                            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                            <p className="text-xs font-medium text-slate-500">
                                 Sak {indeks + 1}
                             </p>
                             <p className="mt-1 text-lg font-semibold text-slate-800">{sak.sak}</p>
@@ -195,7 +194,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                             exit={{ opacity: 0 }}
                             className="rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-4 text-center"
                         >
-                            <p className="text-xs font-medium uppercase tracking-wide text-indigo-500">
+                            <p className="text-xs font-medium text-indigo-500">
                                 Siste spørsmål
                             </p>
                             <p className="mt-1 text-lg font-semibold text-slate-800">
@@ -211,7 +210,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                                     className={`rounded-full border-2 px-4 py-2 text-sm font-medium ${
                                         veto === 'ja'
                                             ? 'border-rose-300 bg-rose-50 text-rose-700'
-                                            : 'border-slate-200 bg-white text-slate-700 hover:shadow-md'
+                                            : 'border-slate-200 bg-white text-slate-700'
                                     }`}
                                 >
                                     Ja, Sametinget kan si nei for godt
@@ -220,7 +219,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                                     type="button"
                                     onClick={() => velgVeto('nei')}
                                     whileHover={{ y: -2 }}
-                                    className="rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:shadow-md"
+                                    className="rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700"
                                 >
                                     Nei, staten kan bestemme likevel
                                 </motion.button>
@@ -284,7 +283,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                                         : erRiktig
                                           ? 'border-emerald-300 bg-emerald-50'
                                           : `${k.farge} border`
-                                } ${aktiv ? 'cursor-pointer shadow-sm hover:shadow-md' : 'cursor-default'}`}
+                                } ${aktiv ? 'cursor-pointer' : 'cursor-default'}`}
                             >
                                 <div className="flex items-center gap-2">
                                     <Ikon className="w-4 h-4 shrink-0" />
@@ -297,7 +296,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                                             key={s.id}
                                             initial={{ scale: 0 }}
                                             animate={{ scale: 1 }}
-                                            className="rounded-full bg-white/80 border border-current/20 px-2 py-0.5 text-[11px] font-medium"
+                                            className="rounded-full bg-white/80 border border-current/20 px-2 py-0.5 text-xs font-medium"
                                         >
                                             {s.kort}
                                         </motion.span>
@@ -373,7 +372,7 @@ export function SametingetsMakt({ title = 'Hvem bestemmer?' }: SametingetsMaktPr
                     type="button"
                     onClick={neste}
                     disabled={fase !== 'sortering' || !besvart}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {indeks === SAKER.length - 1 ? 'Til siste spørsmål' : 'Neste sak'}
                 </button>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tone from 'tone';
-import { Music, Play, RotateCcw, Sparkles, Sun, Moon } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, Sun, Moon } from 'lucide-react';
 
 interface SkalaSammenlignerProps {
     title?: string;
@@ -140,9 +140,9 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
               bg: 'bg-amber-50',
               border: 'border-amber-200',
               text: 'text-amber-800',
-              chip: 'bg-amber-500 text-white',
+              chip: 'bg-amber-500 text-blekk',
               tile: 'bg-amber-100 border-amber-300 text-amber-900',
-              btn: 'bg-amber-500 hover:bg-amber-600 text-white',
+              btn: 'bg-amber-500 hover:bg-amber-400 text-blekk',
           }
         : {
               ring: 'ring-indigo-400',
@@ -155,13 +155,12 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
           };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Music className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Den ene tonen som endrer alt — sammenlign dur og moll på samme grunntone.
                     </p>
                 </div>
@@ -169,7 +168,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
 
             {/* Root note picker */}
             <div className="px-6 pt-5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Grunntone
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -182,7 +181,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                             }}
                             className={`min-w-[2.5rem] px-3 py-1.5 rounded-full text-sm font-semibold transition-colors ${
                                 rootMidi === r.midi
-                                    ? 'bg-slate-800 text-white shadow-md'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                         >
@@ -194,7 +193,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
 
             {/* Mode toggle */}
             <div className="px-6 pt-4">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Stemning
                 </p>
                 <div className="flex gap-2">
@@ -202,7 +201,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                         onClick={() => setMode('dur')}
                         className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
                             mode === 'dur'
-                                ? 'bg-amber-500 text-white shadow-md'
+                                ? 'bg-amber-500 text-blekk'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                     >
@@ -213,7 +212,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                         onClick={() => setMode('moll')}
                         className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
                             mode === 'moll'
-                                ? 'bg-indigo-600 text-white shadow-md'
+                                ? 'bg-blekk text-white'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                     >
@@ -240,14 +239,14 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                                 transition={{ type: 'spring', stiffness: 360, damping: 18 }}
                                 className={`relative aspect-[3/4] rounded-lg border-2 flex flex-col items-center justify-between py-2 transition-shadow ${
                                     modeColor.tile
-                                } ${isActive ? `ring-4 ${modeColor.ring} shadow-lg` : 'shadow-sm hover:shadow-md'} ${
+                                } ${isActive ? `ring-4 ${modeColor.ring} ` : ''} ${
                                     isPlaying ? 'cursor-default' : 'cursor-pointer'
                                 }`}
                             >
-                                <span className="text-[10px] font-bold opacity-70">{degree}</span>
+                                <span className="text-xs font-bold opacity-70">{degree}</span>
                                 <span className="text-base font-bold leading-none">{label}</span>
                                 {isTers && (
-                                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${modeColor.chip}`}>
+                                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${modeColor.chip}`}>
                                         TERS
                                     </span>
                                 )}
@@ -265,7 +264,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                     disabled={isPlaying}
                     className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
                         isPlaying
-                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                            ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
                             : modeColor.btn
                     }`}
                 >
@@ -277,7 +276,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
                     disabled={isPlaying}
                     className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold flex items-center justify-center gap-2 border-2 transition-colors ${
                         isPlaying
-                            ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                            ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'
                             : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                 >
@@ -315,7 +314,7 @@ export function SkalaSammenligner({ title = 'Toneart-laben' }: SkalaSammenligner
             <div className="px-6 py-4 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

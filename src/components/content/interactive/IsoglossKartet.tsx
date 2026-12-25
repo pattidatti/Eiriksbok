@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Map, RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 interface IsoglossKartetProps {
     title?: string;
@@ -93,13 +93,12 @@ export function IsoglossKartet({ title = 'Isogloss-kartet' }: IsoglossKartetProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Map className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Slå på ett målmerke om gangen, og se hvor grensen for akkurat det trekket
                         går.
                     </p>
@@ -151,7 +150,7 @@ export function IsoglossKartet({ title = 'Isogloss-kartet' }: IsoglossKartetProp
                         ))}
                     </svg>
 
-                    <div className="text-center text-[11px] text-slate-400 mt-1">
+                    <div className="text-center text-xs text-slate-500 mt-1">
                         Omtrentlige linjer, tegnet for å vise prinsippet
                     </div>
                 </div>
@@ -167,7 +166,7 @@ export function IsoglossKartet({ title = 'Isogloss-kartet' }: IsoglossKartetProp
                                     onClick={() => toggle(iso)}
                                     className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                                         aktiv
-                                            ? 'text-white border-transparent shadow-sm'
+                                            ? 'text-white border-transparent'
                                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                                     style={aktiv ? { backgroundColor: iso.farge } : undefined}
@@ -224,7 +223,7 @@ export function IsoglossKartet({ title = 'Isogloss-kartet' }: IsoglossKartetProp
                                     transition={{ type: 'spring', stiffness: 220, damping: 20 }}
                                     className="mt-2 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm leading-relaxed flex gap-2"
                                 >
-                                    <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-500" />
+                                    <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-700" />
                                     <span>
                                         Se det gule beltet: jamvekt, tjukk l og tonelag følger
                                         hverandre langs Langfjella. Det er her vi sier at det går en
@@ -256,13 +255,13 @@ export function IsoglossKartet({ title = 'Isogloss-kartet' }: IsoglossKartetProp
                     <div className="mt-4 flex items-center justify-between">
                         <button
                             onClick={() => setPa(ISOGLOSSER.map((i) => i.id))}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             Vis alle
                         </button>
                         <button
                             onClick={handleReset}
-                            className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
+                            className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
                         >
                             <RotateCcw className="w-3.5 h-3.5" />
                             Tilbakestill

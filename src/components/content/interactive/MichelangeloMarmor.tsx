@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hammer, RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 interface Statue {
     id: string;
@@ -101,12 +101,11 @@ export function MichelangeloMarmor({
     const progress = Math.min(100, Math.round((removed.size / REVEAL_THRESHOLD) * 100));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Hammer className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -117,7 +116,7 @@ export function MichelangeloMarmor({
                         onClick={() => handlePickStatue(i)}
                         className={`text-sm rounded-full px-4 py-1.5 border transition-colors ${
                             i === statueIndex
-                                ? 'bg-indigo-600 border-indigo-600 text-white'
+                                ? 'bg-blekk border-indigo-600 text-white'
                                 : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-600'
                         }`}
                     >
@@ -131,7 +130,7 @@ export function MichelangeloMarmor({
 
             <div className="p-6">
                 <div
-                    className="relative mx-auto rounded-lg overflow-hidden border border-slate-200 bg-gradient-to-b from-stone-100 to-stone-200"
+                    className="relative mx-auto rounded-lg overflow-hidden border border-slate-200 bg-band"
                     style={{ maxWidth: '480px', aspectRatio: `${COLS} / ${ROWS}` }}
                 >
                     <svg
@@ -186,7 +185,7 @@ export function MichelangeloMarmor({
                                     onClick={() => handleChip(tile.id)}
                                     disabled={isGone || phase === 'revealed'}
                                     aria-label={`Slå bort marmorfliken på rad ${tile.row + 1}, kolonne ${tile.col + 1}`}
-                                    className="relative border border-stone-300/60 bg-gradient-to-br from-stone-200 via-stone-100 to-stone-300 hover:from-stone-300 hover:via-stone-200 hover:to-stone-400 disabled:cursor-default focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                    className="relative border border-stone-300/60 bg-stone-200 disabled:cursor-default focus:outline-none focus:ring-2 focus:ring-indigo-400"
                                     initial={false}
                                     animate={
                                         isGone
@@ -206,7 +205,7 @@ export function MichelangeloMarmor({
                         <span>
                             {removed.size} av {REVEAL_THRESHOLD} slag
                         </span>
-                        <span className="text-slate-400">{statue.name}</span>
+                        <span className="text-slate-500">{statue.name}</span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                         <motion.div
@@ -229,7 +228,7 @@ export function MichelangeloMarmor({
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800"
                     >
                         <div className="flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 mt-0.5 text-amber-500 shrink-0" />
+                            <Sparkles className="w-4 h-4 mt-0.5 text-amber-700 shrink-0" />
                             <div className="text-sm leading-relaxed">
                                 <p className="italic">{quote}</p>
                                 <p className="mt-2 text-amber-900">
@@ -266,7 +265,7 @@ export function MichelangeloMarmor({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

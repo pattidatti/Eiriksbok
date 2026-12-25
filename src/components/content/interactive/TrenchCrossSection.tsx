@@ -37,13 +37,13 @@ const TrenchCrossSection: React.FC = () => {
     ];
 
     return (
-        <div className="w-full my-12 font-sans">
-            <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100 font-serif">
+        <div className="w-full my-12">
+            <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">
                 Tverrsnitt av en Skyttergrav
             </h3>
-            <div className="relative w-full aspect-[16/9] bg-[#fdfbf7] dark:bg-[#1a1a1a] rounded-lg overflow-hidden shadow-inner border border-stone-300 dark:border-stone-700">
+            <div className="relative w-full aspect-[16/9] bg-[#fdfbf7] dark:bg-[#1a1a1a] rounded-lg overflow-hidden border border-stone-300 dark:border-stone-700">
                 {/* Sky / Atmosphere */}
-                <div className="absolute inset-0 bg-gradient-to-b from-slate-300 to-stone-400 dark:from-slate-800 dark:to-stone-800 opacity-50" />
+                <div className="absolute inset-0 bg-slate-300 opacity-50" />
 
                 {/* SVG Drawing */}
                 <svg
@@ -82,15 +82,13 @@ const TrenchCrossSection: React.FC = () => {
                 {hotspots.map((spot) => (
                     <motion.button
                         key={spot.id}
-                        className={`absolute w-6 h-6 rounded-full border-2 border-white shadow-lg flex items-center justify-center z-20 
-              ${activeHotspot === spot.id ? 'bg-amber-500 scale-110' : 'bg-stone-600 hover:bg-amber-400'}
-              transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-amber-400`}
+                        className={`absolute w-6 h-6 rounded-full border-2 border-white flex items-center justify-center z-20 ${activeHotspot === spot.id ? 'bg-amber-500 scale-110' : 'bg-stone-600 hover:bg-amber-400'} transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-amber-400`}
                         style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                         onClick={() => setActiveHotspot(activeHotspot === spot.id ? null : spot.id)}
                         whileHover={{ scale: 1.2 }}
                         aria-label={`Les mer om ${spot.label}`}
                     >
-                        <span className="text-white text-xs font-bold font-serif">i</span>
+                        <span className="text-white text-xs font-bold">i</span>
                     </motion.button>
                 ))}
 
@@ -101,7 +99,7 @@ const TrenchCrossSection: React.FC = () => {
                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                            className="absolute z-30 max-w-xs p-4 rounded-xl backdrop-blur-md bg-white/90 dark:bg-black/90 shadow-2xl border border-amber-200/50 dark:border-amber-900/50 text-left"
+                            className="absolute z-30 max-w-xs p-4 rounded-xl bg-white/90 dark:bg-black/90 border border-amber-200/50 dark:border-amber-900/50 text-left"
                             style={{
                                 left: '50%',
                                 top: '50%',
@@ -110,10 +108,10 @@ const TrenchCrossSection: React.FC = () => {
                                 marginTop: '-4rem'
                             }}
                         >
-                            <h4 className="text-lg font-bold text-amber-900 dark:text-amber-500 mb-2 font-serif">
+                            <h4 className="text-lg font-bold text-amber-900 dark:text-amber-500 mb-2">
                                 {hotspots.find((h) => h.id === activeHotspot)?.label}
                             </h4>
-                            <p className="text-sm text-stone-800 dark:text-stone-300 leading-relaxed font-sans">
+                            <p className="text-sm text-stone-800 dark:text-stone-300 leading-relaxed">
                                 {hotspots.find((h) => h.id === activeHotspot)?.description}
                             </p>
                             <button
@@ -127,7 +125,7 @@ const TrenchCrossSection: React.FC = () => {
                 </AnimatePresence>
 
                 {/* Cinematic Vignette */}
-                <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_100px_rgba(0,0,0,0.5)] rounded-lg" />
+                <div className="absolute inset-0 pointer-events-none rounded-lg" />
             </div>
             <p className="text-center text-xs text-stone-500 mt-2 italic">
                 Klikk på punktene for å utforske skyttergravens anatomi.

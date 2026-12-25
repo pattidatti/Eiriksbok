@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookMarked, Footprints, History } from 'lucide-react';
+import { BookMarked, Footprints } from 'lucide-react';
 
 // Rollene over tid: én tidslinje i to spor.
 //
@@ -109,13 +109,12 @@ export function RolleneOverTid({
     const velg = (id: string) => setValgtId(id);
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <figure className="oppgave my-8 p-4 sm:p-6">
             <figcaption className="mb-3">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <History className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-2 flex flex-wrap gap-2">
@@ -311,12 +310,12 @@ export function RolleneOverTid({
                 >
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                         {valgt.track === 'prinsipp' ? (
-                            <BookMarked className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                            <BookMarked className="h-4 w-4 text-slate-500" aria-hidden="true" />
                         ) : (
-                            <Footprints className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                            <Footprints className="h-4 w-4 text-slate-500" aria-hidden="true" />
                         )}
                         <span
-                            className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white"
+                            className="rounded-full px-2 py-0.5 text-xs font-bold text-white"
                             style={{ backgroundColor: aktiv.color }}
                         >
                             {valgt.track === 'prinsipp' ? principleLabel : practiceLabel}

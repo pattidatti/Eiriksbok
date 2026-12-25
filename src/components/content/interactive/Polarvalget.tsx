@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Snowflake, Flag, RotateCcw, Check } from 'lucide-react';
+import { Flag, RotateCcw, Check } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal forstå at Amundsen vant fordi hvert valg var
 // tilpasset isen slik den faktisk er - ikke fordi han var modigere enn Scott.
@@ -168,13 +168,12 @@ export function Polarvalget({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Snowflake className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -309,7 +308,7 @@ export function Polarvalget({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

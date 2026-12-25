@@ -1,22 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Building2,
-    CheckCircle2,
-    Globe2,
-    GraduationCap,
-    HeartPulse,
-    Landmark,
-    Minus,
-    Plus,
-    RotateCcw,
-    Scale,
-    Shield,
-    Siren,
-    TrainFront,
-    Users,
-    Wallet,
-} from 'lucide-react';
+import { Building2, CheckCircle2, Globe2, GraduationCap, HeartPulse, Landmark, Minus, Plus, RotateCcw, Shield, Siren, TrainFront, Users, Wallet } from 'lucide-react';
 
 // BudsjettKabalen: eleven er finansminister med en fast ramme. Først velger eleven ett løfte (mer
 // penger til noe). Så må de samme milliardene hentes fra andre poster, én milliard om gangen,
@@ -204,13 +188,12 @@ export function BudsjettKabalen({
     const kuttedePoster = poster.filter((p) => (kutt[p.id] ?? 0) > 0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg ett løfte. Rammen er fast, så pengene må tas fra noe annet.
                     </p>
                 </div>
@@ -218,7 +201,7 @@ export function BudsjettKabalen({
 
             {/* Løfter */}
             <div className="px-4 sm:px-6 pt-4">
-                <div className="text-xs uppercase tracking-wide text-slate-500 mb-2">1. Ditt løfte</div>
+                <div className="text-xs text-slate-500 mb-2">1. Ditt løfte</div>
                 <div className="flex flex-wrap gap-2">
                     {lofter.map((l) => {
                         const aktiv = valgtLofte?.id === l.id;
@@ -273,7 +256,7 @@ export function BudsjettKabalen({
 
             {/* Poster */}
             <div className="p-4 sm:p-6">
-                <div className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+                <div className="text-xs text-slate-500 mb-2">
                     2. Kutt, én milliard om gangen
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -385,10 +368,10 @@ export function BudsjettKabalen({
 
             {/* Kontrollrad */}
             <div className="px-4 sm:px-6 pb-5 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">{kildenotat}</span>
+                <span className="text-xs text-slate-500">{kildenotat}</span>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

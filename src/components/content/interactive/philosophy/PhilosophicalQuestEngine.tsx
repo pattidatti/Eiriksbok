@@ -169,7 +169,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
             {/* Quest Header */}
             <header className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md overflow-hidden">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white overflow-hidden">
                         {mentorImage ? (
                             <img src={mentorImage} alt={quest.mentor} className="w-full h-full object-cover" />
                         ) : (
@@ -177,8 +177,8 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                         )}
                     </div>
                     <div>
-                        <h2 className="text-base font-black tracking-tight leading-tight">{quest.title}</h2>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{quest.mentor}</p>
+                        <h2 className="text-base font-bold leading-tight">{quest.title}</h2>
+                        <p className="text-xs text-slate-400 font-bold">{quest.mentor}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                     )}
                     <button
                         onClick={handleExit}
-                        className="px-5 py-2 rounded-xl bg-slate-100 text-slate-500 font-bold text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-colors"
+                        className="px-5 py-2 rounded-xl bg-slate-100 text-slate-500 font-bold text-xs hover:bg-slate-200 transition-colors"
                     >
                         Avslutt
                     </button>
@@ -223,7 +223,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                             initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 1.02 }}
-                            className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-xl bg-slate-900 border border-black/5 group"
+                            className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-black/5 group"
                         >
                             {stepImage && (
                                 <img
@@ -235,11 +235,11 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                             )}
                             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                             <div className="absolute bottom-0 left-0 right-0 p-5">
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white/90 text-[10px] font-bold uppercase tracking-widest mb-2">
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-bold mb-2">
                                     <Sparkles size={10} className="text-amber-400" />
                                     <span>Filosofisk Mentor</span>
                                 </div>
-                                <p className="text-lg font-display font-black text-white">{currentStep.speaker || quest.mentor}</p>
+                                <p className="text-lg font-display font-bold text-white">{currentStep.speaker || quest.mentor}</p>
                             </div>
                         </motion.div>
                     </AnimatePresence>
@@ -285,8 +285,8 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                     <div className="flex items-start gap-3">
                                         <Lightbulb size={18} className="text-indigo-500 shrink-0 mt-0.5" />
                                         <div>
-                                            <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-1.5">Innsikt</p>
-                                            <p className="text-sm text-slate-700 leading-relaxed font-serif italic">
+                                            <p className="text-xs font-bold text-indigo-600 mb-1.5">Innsikt</p>
+                                            <p className="text-sm text-slate-700 leading-relaxed italic">
                                                 {pendingFeedback.text}
                                             </p>
                                         </div>
@@ -294,7 +294,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                 </div>
                                 <button
                                     onClick={dismissFeedback}
-                                    className="group w-full p-3.5 text-center rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-lg transition-all font-bold text-sm text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2"
+                                    className="group w-full p-3.5 text-center rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 transition-all font-bold text-sm text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-2"
                                 >
                                     Fortsett <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                                 </button>
@@ -311,7 +311,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                     <div className="absolute -left-3 -top-3 text-indigo-100 opacity-50">
                                         <MessageSquare size={40} fill="currentColor" />
                                     </div>
-                                    <p className="relative z-10 text-lg md:text-xl font-serif text-slate-800 leading-relaxed">
+                                    <p className="relative z-10 text-lg md:text-xl text-slate-800 leading-relaxed">
                                         &ldquo;{currentStep.text}&rdquo;
                                     </p>
                                 </div>
@@ -325,12 +325,12 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                         transition={{ delay: 0.15 }}
                                         className="pt-3"
                                     >
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                                        <p className="text-xs font-bold text-slate-400 mb-2">
                                             Ditt svar
                                         </p>
                                         <button
                                             onClick={() => handleChoice(currentStep.choices[0])}
-                                            className="group w-full p-4 text-left rounded-2xl bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-between"
+                                            className="group w-full p-4 text-left rounded-2xl bg-indigo-600 hover:bg-indigo-700 transition-all flex items-center justify-between"
                                         >
                                             <p className="font-bold text-sm text-white leading-snug flex-1">
                                                 {currentStep.choices[0].text}
@@ -349,7 +349,7 @@ export const PhilosophicalQuestEngine: React.FC<PhilosophicalQuestEngineProps> =
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ delay: 0.15 + idx * 0.08 }}
                                                 onClick={() => handleChoice(choice)}
-                                                className="group w-full p-4 text-left rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-500/10 transition-all flex items-center justify-between"
+                                                className="group w-full p-4 text-left rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 transition-all flex items-center justify-between"
                                             >
                                                 <p className="font-bold text-sm text-slate-700 group-hover:text-indigo-600 transition-colors leading-snug flex-1">
                                                     {choice.text}
@@ -400,12 +400,12 @@ const AlignmentDeltaPill: React.FC<AlignmentDeltaPillProps> = ({ axis, value }) 
                 ? 'bg-emerald-50 border-emerald-100'
                 : 'bg-rose-50 border-rose-100'
         }`}>
-            <span className={`text-[10px] font-black uppercase tracking-widest shrink-0 ${
+            <span className={`text-xs font-bold shrink-0 ${
                 positive ? 'text-emerald-700' : 'text-rose-700'
             }`}>
                 {positive ? '↑' : '↓'} {label} {positive ? '+' : ''}{value}
             </span>
-            <span className="text-[11px] text-slate-600 leading-snug">{description}</span>
+            <span className="text-xs text-slate-600 leading-snug">{description}</span>
         </div>
     );
 };

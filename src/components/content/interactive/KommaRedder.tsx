@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, RotateCcw, ChevronRight, Sparkles } from 'lucide-react';
+import { RotateCcw, ChevronRight, Sparkles } from 'lucide-react';
 
 interface KommaOption {
     sentence: string;
@@ -168,24 +168,21 @@ export function KommaRedder({ examples = DEFAULT_EXAMPLES }: KommaRedderProps) {
     const visible = activeOption !== null ? current.options[activeOption] : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="p-2 bg-indigo-50 rounded-full">
-                    <Heart className="w-5 h-5 text-indigo-600" />
-                </div>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">Kommaet som redder bestemor</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Kommaet som redder bestemor</h3>
+                    <p className="oppgave-under">
                         Klikk på begge alternativene og se hvordan ett komma endrer meningen.
                     </p>
                 </div>
-                <div className="text-xs text-slate-400 font-medium whitespace-nowrap">
+                <div className="text-xs text-slate-500 font-medium whitespace-nowrap">
                     {index + 1} / {total}
                 </div>
             </div>
 
             <div className="px-6 py-5">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-3">
+                <p className="text-xs text-slate-500 font-semibold mb-3">
                     Eksempel uten tegnsetting
                 </p>
                 <p className="text-lg text-slate-700 font-mono mb-5">{current.title}</p>
@@ -202,10 +199,10 @@ export function KommaRedder({ examples = DEFAULT_EXAMPLES }: KommaRedderProps) {
                                 className={[
                                     'text-left rounded-lg border-2 px-4 py-3 transition-shadow',
                                     isActive
-                                        ? 'shadow-md ring-2 ring-indigo-300 border-indigo-400 bg-indigo-50 text-indigo-900'
+                                        ? 'ring-2 ring-indigo-300 border-indigo-400 bg-indigo-50 text-indigo-900'
                                         : seen
-                                          ? 'shadow-sm border-slate-200 bg-slate-50 text-slate-700'
-                                          : 'border-slate-200 bg-white text-slate-700 hover:shadow-md hover:border-slate-300',
+                                          ? 'border-slate-200 bg-slate-50 text-slate-700'
+                                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
                                 ].join(' ')}
                             >
                                 <span className="block font-mono text-base">{opt.sentence}</span>
@@ -242,7 +239,7 @@ export function KommaRedder({ examples = DEFAULT_EXAMPLES }: KommaRedderProps) {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="text-sm text-slate-400 italic"
+                            className="text-sm text-slate-500 italic"
                         >
                             Klikk på et alternativ for å se hva setningen egentlig betyr.
                         </motion.p>
@@ -273,7 +270,7 @@ export function KommaRedder({ examples = DEFAULT_EXAMPLES }: KommaRedderProps) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                        className="mx-6 mb-4 px-5 py-4 rounded-lg bg-gradient-to-br from-emerald-50 to-indigo-50 border border-emerald-200 text-emerald-800"
+                        className="mx-6 mb-4 px-5 py-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800"
                     >
                         <div className="flex items-center gap-3">
                             <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -293,14 +290,14 @@ export function KommaRedder({ examples = DEFAULT_EXAMPLES }: KommaRedderProps) {
                 <button
                     onClick={goNext}
                     disabled={!exampleDone || index === total - 1}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-full px-5 py-2 text-sm font-medium transition-colors inline-flex items-center gap-2"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-full px-5 py-2 text-sm font-medium transition-colors inline-flex items-center gap-2"
                 >
                     Neste eksempel
                     <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Start på nytt

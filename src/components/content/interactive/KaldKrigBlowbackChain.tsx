@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, CheckCircle2, RefreshCw, GitMerge } from 'lucide-react';
+import { ChevronDown, CheckCircle2, RefreshCw } from 'lucide-react';
 
 interface KaldKrigBlowbackChainProps {
     title?: string;
@@ -131,13 +131,12 @@ export function KaldKrigBlowbackChain({ title = 'Kaldkrigets blowback-kjede' }: 
     const handleReset = () => setExpanded(new Set());
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <GitMerge className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk pa en beslutning for a se hva den egentlig skapte
                     </p>
                 </div>
@@ -168,14 +167,14 @@ export function KaldKrigBlowbackChain({ title = 'Kaldkrigets blowback-kjede' }: 
                                             animate={{ scale: 1 }}
                                             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                                         >
-                                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                                         </motion.div>
                                     )}
                                     <motion.div
                                         animate={{ rotate: isOpen ? 180 : 0 }}
                                         transition={{ duration: 0.2 }}
                                     >
-                                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                                        <ChevronDown className="w-4 h-4 text-slate-500" />
                                     </motion.div>
                                 </div>
                             </button>
@@ -210,11 +209,11 @@ export function KaldKrigBlowbackChain({ title = 'Kaldkrigets blowback-kjede' }: 
                                                         <div className={`rounded-lg border px-3 py-2.5 ${stepStyles[step.variant]}`}>
                                                             <div className="flex items-center gap-2 mb-1">
                                                                 <span
-                                                                    className={`text-[10px] font-bold uppercase tracking-wide ${stepLabelStyles[step.variant]}`}
+                                                                    className={`text-xs font-bold ${stepLabelStyles[step.variant]}`}
                                                                 >
                                                                     {step.label}
                                                                 </span>
-                                                                <span className="text-[10px] opacity-50 font-mono">
+                                                                <span className="text-xs opacity-50 font-mono">
                                                                     {step.year}
                                                                 </span>
                                                             </div>
@@ -252,12 +251,12 @@ export function KaldKrigBlowbackChain({ title = 'Kaldkrigets blowback-kjede' }: 
 
             {/* Footer */}
             <div className="px-5 py-3 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {expanded.size} av {CHAINS.length} kjeder utforsket
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

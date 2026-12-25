@@ -62,7 +62,7 @@ export const TetrarchyVisualizer: React.FC = () => {
     const selectedTetrarch = tetrarchs.find(t => t.id === selectedId);
 
     return (
-        <div className="my-12 p-6 bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
+        <div className="my-12 p-6 bg-slate-900 rounded-3xl overflow-hidden border border-slate-800">
             <div className="flex flex-col md:flex-row gap-8">
                 <div className="flex-1">
                     <h3 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
@@ -79,12 +79,12 @@ export const TetrarchyVisualizer: React.FC = () => {
                                 key={t.id}
                                 onClick={() => setSelectedId(selectedId === t.id ? null : t.id)}
                                 className={`p-4 rounded-2xl transition-all duration-300 text-left border-2 ${selectedId === t.id
-                                        ? `${t.color} border-white scale-105 shadow-xl`
+                                        ? `${t.color} border-white scale-105`
                                         : 'bg-slate-800 border-transparent hover:bg-slate-700'
                                     }`}
                             >
                                 <div className="text-2xl mb-1">{t.image}</div>
-                                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${selectedId === t.id ? 'text-white/80' : 'text-slate-500'}`}>
+                                <div className={`text-xs font-bold mb-1 ${selectedId === t.id ? 'text-white/80' : 'text-slate-500'}`}>
                                     {t.title}
                                 </div>
                                 <div className="text-white font-bold leading-tight">{t.name}</div>
@@ -103,7 +103,7 @@ export const TetrarchyVisualizer: React.FC = () => {
                                 exit={{ opacity: 0, x: -20 }}
                                 className="space-y-4"
                             >
-                                <div className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-white ${selectedTetrarch?.color}`}>
+                                <div className={`inline-block px-3 py-1 rounded-full text-xs font-bold text-white ${selectedTetrarch?.color}`}>
                                     {selectedTetrarch?.title}
                                 </div>
                                 <h4 className="text-3xl font-bold text-white">{selectedTetrarch?.name}</h4>
@@ -112,7 +112,7 @@ export const TetrarchyVisualizer: React.FC = () => {
                                     <div className="flex items-start gap-3">
                                         <MapIcon className="w-5 h-5 text-slate-400 mt-1 shrink-0" />
                                         <div>
-                                            <div className="text-xs text-slate-500 uppercase font-bold">Region</div>
+                                            <div className="text-xs text-slate-500 font-bold">Region</div>
                                             <div className="text-slate-200">{selectedTetrarch?.region}</div>
                                         </div>
                                     </div>
@@ -120,7 +120,7 @@ export const TetrarchyVisualizer: React.FC = () => {
                                     <div className="flex items-start gap-3">
                                         <Shield className="w-5 h-5 text-slate-400 mt-1 shrink-0" />
                                         <div>
-                                            <div className="text-xs text-slate-500 uppercase font-bold">Hovedstad</div>
+                                            <div className="text-xs text-slate-500 font-bold">Hovedstad</div>
                                             <div className="text-slate-200">{selectedTetrarch?.capital}</div>
                                         </div>
                                     </div>

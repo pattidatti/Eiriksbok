@@ -190,21 +190,21 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
     const narration = narrationFor(year);
 
     return (
-        <figure className="my-10 w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
-            <header className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-6 py-5 text-slate-100 border-b border-slate-700">
-                <p className="text-xs uppercase tracking-[0.2em] text-amber-400/80 font-semibold mb-1">
+        <figure className="oppgave my-10 w-full">
+            <header className="oppgave-topp flex-col !gap-0">
+                <p className="text-xs text-dempet font-semibold mb-1">
                     Interaktiv visualisering
                 </p>
-                <h3 className="text-2xl md:text-3xl font-black tracking-tight">
+                <h3 className="oppgave-tittel">
                     Den store akselerasjonen
                 </h3>
-                <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
+                <p className="oppgave-under">
                     Etter 10 000 år med flate kurver knekker fem nøkkeltall oppover på samme tid.
                     Dra slideren og se det skje.
                 </p>
             </header>
 
-            <div className="relative bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+            <div className="relative bg-slate-900">
                 <svg
                     viewBox={`0 0 ${W} ${H}`}
                     className="w-full h-auto block"
@@ -399,22 +399,22 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
                         return (
                             <div
                                 key={curve.id}
-                                className="bg-white rounded-lg border border-slate-200 px-3 py-2.5 shadow-sm flex flex-col gap-1"
+                                className="bg-white rounded-lg border border-slate-200 px-3 py-2.5 flex flex-col gap-1"
                             >
                                 <div className="flex items-center gap-1.5">
                                     <Icon
                                         className="w-3.5 h-3.5 shrink-0"
                                         style={{ color: curve.color }}
                                     />
-                                    <span className="text-[11px] font-semibold text-slate-600 leading-tight">
+                                    <span className="text-xs font-semibold text-slate-600 leading-tight">
                                         {curve.label}
                                     </span>
                                 </div>
-                                <div className="text-lg font-black text-slate-900 tracking-tight font-mono">
+                                <div className="text-lg font-bold text-slate-900 font-mono">
                                     {curve.formatValue(v)}
                                 </div>
                                 <div
-                                    className={`text-[11px] font-semibold ${
+                                    className={`text-xs font-semibold ${
                                         pctChange > 0 ? 'text-emerald-600' : 'text-slate-500'
                                     }`}
                                 >
@@ -429,8 +429,8 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
 
             <div className="px-6 py-5 bg-white">
                 <div className="flex items-baseline justify-between mb-2">
-                    <span className="text-xs font-mono text-slate-400">{START_YEAR}</span>
-                    <span className="text-xs font-mono text-slate-400">{END_YEAR}</span>
+                    <span className="text-xs font-mono text-slate-500">{START_YEAR}</span>
+                    <span className="text-xs font-mono text-slate-500">{END_YEAR}</span>
                 </div>
                 <input
                     type="range"
@@ -454,7 +454,7 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
                             onClick={() => setYear(y)}
                             className={`px-3 py-1 text-xs font-bold font-mono rounded-md border transition-colors ${
                                 year === y
-                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    ? 'bg-blekk text-white border-slate-900'
                                     : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                             }`}
                             aria-label={`Sett år til ${y}`}
@@ -465,7 +465,7 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
                 </div>
             </div>
 
-            <figcaption className="bg-gradient-to-br from-amber-50 via-white to-slate-50 px-6 py-5 border-t border-slate-200">
+            <figcaption className="bg-amber-50 px-6 py-5 border-t border-slate-200">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={narration.title}
@@ -474,10 +474,10 @@ export const DenStoreAkselerasjonen = ({ initialYear = 1780 }: Props) => {
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.3 }}
                     >
-                        <p className="text-xs uppercase tracking-wider text-amber-700 font-bold mb-1">
+                        <p className="text-xs text-amber-700 font-bold mb-1">
                             År {year}
                         </p>
-                        <h4 className="text-lg font-black text-slate-900 mb-1">
+                        <h4 className="text-lg font-bold text-slate-900 mb-1">
                             {narration.title}
                         </h4>
                         <p className="text-sm text-slate-700 leading-relaxed">

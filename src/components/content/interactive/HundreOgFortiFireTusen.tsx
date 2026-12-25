@@ -153,12 +153,11 @@ export function HundreOgFortiFireTusen({
           : 'Du har fulgt begge';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en gruppe, og klikk deg gjennom det Jehovas vitner mener skjer videre.
                     </p>
                 </div>
@@ -177,8 +176,8 @@ export function HundreOgFortiFireTusen({
                                 onClick={() => setAktivtSpor(sporId)}
                                 className={`relative text-left rounded-xl border px-4 py-3 transition-shadow ${
                                     valgt
-                                        ? `${s.kortKlasse} shadow-md`
-                                        : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
+                                        ? `${s.kortKlasse} `
+                                        : 'border-slate-200 bg-white'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
@@ -236,20 +235,20 @@ export function HundreOgFortiFireTusen({
                                         }`}
                                     >
                                         <span
-                                            className={`text-[10px] font-bold ${
+                                            className={`text-xs font-bold ${
                                                 indeks <= naavaerende
                                                     ? 'text-white'
-                                                    : 'text-slate-400'
+                                                    : 'text-slate-500'
                                             }`}
                                         >
                                             {indeks + 1}
                                         </span>
                                     </motion.span>
                                     <span
-                                        className={`text-[10px] sm:text-xs text-center leading-tight ${
+                                        className={`text-xs text-center leading-tight ${
                                             aktiv
                                                 ? 'text-slate-800 font-semibold'
-                                                : 'text-slate-400'
+                                                : 'text-slate-500'
                                         }`}
                                     >
                                         {stasjon.tittel}
@@ -324,7 +323,7 @@ export function HundreOgFortiFireTusen({
                     className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         ferdig
                             ? 'bg-slate-100 text-slate-400 cursor-default'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     {knappetekst}
@@ -332,7 +331,7 @@ export function HundreOgFortiFireTusen({
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

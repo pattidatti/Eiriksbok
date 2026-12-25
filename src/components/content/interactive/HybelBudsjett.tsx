@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Lock, Minus, PiggyBank, Plus, RotateCcw, Trophy, Wallet } from 'lucide-react';
+import { AlertTriangle, Lock, Minus, PiggyBank, Plus, RotateCcw, Trophy } from 'lucide-react';
 
 // HybelBudsjett: eleven fordeler en månedsinntekt på hybel. De faste utgiftene er låst, de
 // variable kan eleven flytte penger mellom, og én post er buffer. Når hele beløpet har fått en
@@ -99,13 +99,12 @@ export function HybelBudsjett({
 
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Wallet className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {navn} har {kr(inntekt)} denne måneden. Gi hver krone en jobb med + og −, og
                         start måneden.
                     </p>
@@ -116,7 +115,7 @@ export function HybelBudsjett({
                 {/* Faste utgifter */}
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center gap-3">
                     <div className="flex-1 min-w-[240px]">
-                        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                        <div className="text-xs font-semibold text-slate-500 mb-1.5">
                             Faste utgifter - låst hver måned
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -125,7 +124,7 @@ export function HybelBudsjett({
                                     key={f.navn}
                                     className="flex items-center gap-1.5 text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-slate-600"
                                 >
-                                    <Lock className="w-3.5 h-3.5 text-slate-400" />
+                                    <Lock className="w-3.5 h-3.5 text-slate-500" />
                                     {f.navn}
                                     <span className="tabular-nums text-slate-800 font-medium">{kr(f.belop)}</span>
                                 </span>
@@ -155,7 +154,7 @@ export function HybelBudsjett({
 
                 {/* Variable utgifter og buffer */}
                 <div className="space-y-2 min-w-0">
-                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    <div className="text-xs font-semibold text-slate-500">
                         Variable utgifter - du velger
                     </div>
                     {POSTER.map((p) => {
@@ -208,7 +207,7 @@ export function HybelBudsjett({
                                             onClick={() => endre(p.id, STEG)}
                                             disabled={igjen < STEG}
                                             aria-label={`Mer til ${p.navn}`}
-                                            className="w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center disabled:opacity-30"
+                                            className="w-7 h-7 rounded-full bg-blekk hover:bg-slate-800 text-white flex items-center justify-center disabled:opacity-30"
                                         >
                                             <Plus className="w-4 h-4" />
                                         </motion.button>
@@ -321,13 +320,13 @@ export function HybelBudsjett({
                 <button
                     onClick={startManeden}
                     disabled={fase !== 'fordel' || igjen !== 0}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:hover:bg-blekk"
                 >
                     Start måneden
                 </button>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

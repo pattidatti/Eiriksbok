@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Network, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 interface ProxyKrigWebbenProps {
     title?: string;
@@ -63,13 +63,12 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Network className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Klikk på en konflikt for å se hvem som støtter hvem</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk på en konflikt for å se hvem som støtter hvem</p>
                 </div>
             </div>
 
@@ -78,18 +77,18 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
                 <div className="relative h-52 rounded-lg border border-slate-100 bg-slate-50 mb-3">
                     {/* Saudi Arabia node */}
                     <div className="absolute top-[35%] left-[3%] flex flex-col items-center">
-                        <div className="w-14 h-14 rounded-full bg-green-600 border-2 border-green-700 flex items-center justify-center shadow-sm">
-                            <span className="text-white text-[9px] font-bold text-center leading-tight">Saudi-Arabia</span>
+                        <div className="w-14 h-14 rounded-full bg-green-600 border-2 border-green-700 flex items-center justify-center">
+                            <span className="text-white text-xs font-bold text-center leading-tight">Saudi-Arabia</span>
                         </div>
-                        <span className="text-[8px] text-slate-400 mt-1">Sunni</span>
+                        <span className="text-xs text-slate-500 mt-1">Sunni</span>
                     </div>
 
                     {/* Iran node */}
                     <div className="absolute top-[35%] right-[3%] flex flex-col items-center">
-                        <div className="w-14 h-14 rounded-full bg-rose-600 border-2 border-rose-700 flex items-center justify-center shadow-sm">
-                            <span className="text-white text-[9px] font-bold text-center leading-tight">Iran</span>
+                        <div className="w-14 h-14 rounded-full bg-rose-600 border-2 border-rose-700 flex items-center justify-center">
+                            <span className="text-white text-xs font-bold text-center leading-tight">Iran</span>
                         </div>
-                        <span className="text-[8px] text-slate-400 mt-1">Shia</span>
+                        <span className="text-xs text-slate-500 mt-1">Shia</span>
                     </div>
 
                     {/* Conflict nodes */}
@@ -106,7 +105,7 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
                         >
                             <motion.div
                                 animate={selected === c.id ? { scale: 1.1 } : { scale: 1 }}
-                                className={`rounded-lg border-2 px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
+                                className={`rounded-lg border-2 px-2.5 py-1.5 text-xs font-bold ${
                                     selected === c.id
                                         ? 'bg-indigo-600 border-indigo-700 text-white'
                                         : seen.has(c.id)
@@ -168,30 +167,30 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
                             <div className="grid grid-cols-2 gap-2">
                                 {conflict.saudi ? (
                                     <div className="rounded-lg border border-green-200 bg-green-50 px-2.5 py-2">
-                                        <div className="text-[9px] font-bold uppercase tracking-wide text-green-700 mb-1">Saudi-Arabia støtter</div>
+                                        <div className="text-xs font-bold text-green-700 mb-1">Saudi-Arabia støtter</div>
                                         <div className="text-xs font-semibold text-green-900 mb-0.5">{conflict.saudi.side}</div>
-                                        <div className="text-[10px] text-green-800 leading-relaxed">{conflict.saudi.support}</div>
+                                        <div className="text-xs text-green-800 leading-relaxed">{conflict.saudi.support}</div>
                                     </div>
                                 ) : (
                                     <div className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2 flex items-center justify-center">
-                                        <span className="text-[10px] text-slate-400 italic">Saudi-Arabia ikke aktiv</span>
+                                        <span className="text-xs text-slate-500 italic">Saudi-Arabia ikke aktiv</span>
                                     </div>
                                 )}
                                 {conflict.iran ? (
                                     <div className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2">
-                                        <div className="text-[9px] font-bold uppercase tracking-wide text-rose-700 mb-1">Iran støtter</div>
+                                        <div className="text-xs font-bold text-rose-700 mb-1">Iran støtter</div>
                                         <div className="text-xs font-semibold text-rose-900 mb-0.5">{conflict.iran.side}</div>
-                                        <div className="text-[10px] text-rose-800 leading-relaxed">{conflict.iran.support}</div>
+                                        <div className="text-xs text-rose-800 leading-relaxed">{conflict.iran.support}</div>
                                     </div>
                                 ) : (
                                     <div className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2 flex items-center justify-center">
-                                        <span className="text-[10px] text-slate-400 italic">Iran ikke aktiv</span>
+                                        <span className="text-xs text-slate-500 italic">Iran ikke aktiv</span>
                                     </div>
                                 )}
                             </div>
                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2">
-                                <div className="text-[9px] font-bold uppercase tracking-wide text-slate-500 mb-1">Resultat for landet</div>
-                                <p className="text-[10px] text-slate-700 leading-relaxed">{conflict.outcome}</p>
+                                <div className="text-xs font-bold text-slate-500 mb-1">Resultat for landet</div>
+                                <p className="text-xs text-slate-700 leading-relaxed">{conflict.outcome}</p>
                             </div>
                         </motion.div>
                     ) : (
@@ -200,7 +199,7 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="text-center text-xs text-slate-400 py-2"
+                            className="text-center text-xs text-slate-500 py-2"
                         >
                             Klikk på en konflikt i kartet
                         </motion.div>
@@ -226,10 +225,10 @@ export function ProxyKrigWebben({ title = 'Saudi-Arabia og Iran: skyggekonflikte
 
             {/* Footer */}
             <div className="px-4 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{seen.size} av {CONFLICTS.length} konflikter utforsket</span>
+                <span className="text-xs text-slate-500">{seen.size} av {CONFLICTS.length} konflikter utforsket</span>
                 <button
                     onClick={() => { setSelected(null); setSeen(new Set()); }}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

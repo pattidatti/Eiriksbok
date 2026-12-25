@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, Check, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 
 interface GrunnleggerenSomIkkeVilProps {
     title?: string;
@@ -111,12 +111,11 @@ export function GrunnleggerenSomIkkeVil({
     };
 
     return (
-        <div className="my-8 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Award className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et kort, og trykk på den det hører til.
                     </p>
                 </div>
@@ -136,8 +135,8 @@ export function GrunnleggerenSomIkkeVil({
                                 onClick={() => velgKort(kort.id)}
                                 className={`max-w-[15rem] rounded-xl border px-3 py-2 text-left text-sm ${
                                     valgt === kort.id
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:shadow-sm'
+                                        ? 'bg-blekk border-indigo-600 text-white'
+                                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                                 }`}
                             >
                                 {kort.tekst}
@@ -148,7 +147,7 @@ export function GrunnleggerenSomIkkeVil({
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="py-2 text-sm italic text-slate-400"
+                            className="py-2 text-sm italic text-slate-500"
                         >
                             Alle kortene er fordelt.
                         </motion.div>
@@ -170,7 +169,7 @@ export function GrunnleggerenSomIkkeVil({
                                     ? 'bg-rose-50 border-rose-200'
                                     : mine.length > 0
                                       ? 'bg-emerald-50 border-emerald-200'
-                                      : 'bg-slate-50 border-slate-200 hover:bg-white hover:shadow-sm'
+                                      : 'bg-slate-50 border-slate-200 hover:bg-white'
                             }`}
                         >
                             <p className="text-sm font-semibold leading-tight text-slate-800">
@@ -198,7 +197,7 @@ export function GrunnleggerenSomIkkeVil({
                                     ))}
                                 </AnimatePresence>
                                 {mine.length === 0 && (
-                                    <p className="text-xs text-slate-400">Ingen kort her ennå</p>
+                                    <p className="text-xs text-slate-500">Ingen kort her ennå</p>
                                 )}
                             </div>
                         </motion.button>
@@ -254,7 +253,7 @@ export function GrunnleggerenSomIkkeVil({
                 </p>
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

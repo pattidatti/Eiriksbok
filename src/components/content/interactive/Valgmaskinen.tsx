@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Landmark, Check, Vote, PartyPopper, RotateCcw } from 'lucide-react';
+import { Check, Vote, PartyPopper, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for "Det norske demokratiet i dag".
 // Lyspære: stemmer blir ikke til makt 1:1. Sperregrensen (4 %) avgjør hvem som
@@ -122,16 +122,15 @@ export const Valgmaskinen: React.FC = () => {
     const pctToMajority = Math.min(100, (coalitionSeats / MAJORITY) * 100);
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-50 to-indigo-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Landmark className="w-5 h-5 text-indigo-600" />
-                    <h3 className="font-display font-bold text-lg">Fra kryss til makt</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Fra kryss til makt</h3>
+                    <p className="oppgave-under">
                     Stemmene er talt opp. Skru sperregrensen av og på, og klikk partier sammen til de
                     når flertall. Slik blir kryssene dine til en regjering.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -139,7 +138,7 @@ export const Valgmaskinen: React.FC = () => {
                 <div>
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                         <div className="flex items-center justify-between mb-1">
-                            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                            <span className="text-xs font-bold text-slate-500">
                                 Stortinget - 169 mandater
                             </span>
                             <span className="text-xs font-bold text-slate-600">
@@ -240,7 +239,7 @@ export const Valgmaskinen: React.FC = () => {
                                 <span className="text-xs font-bold text-slate-700">
                                     Sperregrense (4 %)
                                 </span>
-                                <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                                <p className="text-xs text-slate-500 leading-snug mt-0.5">
                                     Partier under 4 % mister utjevningsmandatene sine.
                                 </p>
                             </div>
@@ -253,13 +252,13 @@ export const Valgmaskinen: React.FC = () => {
                                 aria-label="Skru sperregrensen av eller på"
                             >
                                 <motion.span
-                                    className="absolute top-1 h-5 w-5 rounded-full bg-white shadow"
+                                    className="absolute top-1 h-5 w-5 rounded-full bg-white"
                                     animate={{ left: thresholdOn ? 32 : 4 }}
                                     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                                 />
                             </button>
                         </div>
-                        <p className="mt-1.5 text-[11px] font-bold"
+                        <p className="mt-1.5 text-xs font-bold"
                             style={{ color: thresholdOn ? '#4f46e5' : '#d97706' }}>
                             {thresholdOn
                                 ? 'PÅ: KrF og MDG kommer bare inn med direktemandater.'
@@ -285,7 +284,7 @@ export const Valgmaskinen: React.FC = () => {
                                     style={{ opacity: faded && !selected ? 0.62 : 1 }}
                                 >
                                     <span
-                                        className="h-7 w-7 flex-shrink-0 rounded-lg flex items-center justify-center text-[10px] font-extrabold text-white"
+                                        className="h-7 w-7 flex-shrink-0 rounded-lg flex items-center justify-center text-xs font-bold text-white"
                                         style={{ backgroundColor: p.color }}
                                     >
                                         {p.short}
@@ -294,7 +293,7 @@ export const Valgmaskinen: React.FC = () => {
                                         <span className="block text-sm font-bold text-slate-800 leading-tight">
                                             {p.name}
                                         </span>
-                                        <span className="text-[11px] text-slate-500">
+                                        <span className="text-xs text-slate-500">
                                             {p.pct.toLocaleString('nb-NO')} % av stemmene
                                             {faded && (
                                                 <span className="ml-1 font-bold text-amber-600">
@@ -310,16 +309,16 @@ export const Valgmaskinen: React.FC = () => {
                                         transition={{ type: 'spring', stiffness: 320, damping: 18 }}
                                         className="flex-shrink-0 text-right"
                                     >
-                                        <span className="block text-sm font-extrabold text-slate-900">
+                                        <span className="block text-sm font-bold text-slate-900">
                                             {seatCount}
                                         </span>
-                                        <span className="text-[10px] text-slate-400">mandater</span>
+                                        <span className="text-xs text-slate-500">mandater</span>
                                     </motion.span>
                                     <span
                                         className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition ${
                                             selected
                                                 ? 'border-indigo-600 bg-indigo-600 text-white'
-                                                : 'border-slate-300 text-transparent'
+                                                : 'border-slate-300'
                                         }`}
                                     >
                                         <Check className="w-3 h-3" strokeWidth={3} />

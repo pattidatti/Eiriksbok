@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PiggyBank, Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 
 // Lyspære: etter denne interaksjonen skal eleven forstå hvorfor Norge sparer
 // oljepengene i et fond og bare bruker en liten del hvert år - og hva som
@@ -126,13 +126,12 @@ export function Oljepengevalget({
     }, []);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <PiggyBank className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra i spaken og kjør 50 år. De 30 første årene kommer det oljepenger inn.
                     </p>
                 </div>
@@ -158,7 +157,7 @@ export function Oljepengevalget({
                     aria-label="Hvor mange prosent av fondet staten bruker hvert år"
                     className="w-full accent-indigo-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
                     <span>0 % - sparer alt</span>
                     <span>12 % - bruker alt</span>
                 </div>
@@ -201,7 +200,7 @@ export function Oljepengevalget({
                         className="absolute top-3 bottom-8 border-l-2 border-dashed border-slate-400"
                         style={{ left: `calc(0.75rem + ${(OLJEAAR / AAR) * 100}%)` }}
                     />
-                    <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                    <div className="flex justify-between text-xs text-slate-500 mt-1.5">
                         <span>År 1</span>
                         <span className="font-medium">Oljen tar slutt (år 30)</span>
                         <span>År 50</span>
@@ -212,7 +211,7 @@ export function Oljepengevalget({
             {/* Tallene */}
             <div className="px-5 sm:px-6 pt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                         Fondet etter 50 år
                     </p>
                     <p className="text-lg font-bold text-slate-800 tabular-nums">
@@ -220,14 +219,14 @@ export function Oljepengevalget({
                     </p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                         Brukt underveis
                     </p>
                     <p className="text-lg font-bold text-slate-800 tabular-nums">
                         {fase === 'ferdig' ? ganger(resultat.brukt) : '-'}
                     </p>
                 </div>
-                <p className="col-span-2 text-[11px] text-slate-400 leading-snug">
+                <p className="col-span-2 text-xs text-slate-500 leading-snug">
                     Tallene er målt mot alle oljeinntektene til sammen. 1,00 x betyr like mye som
                     hele oljeformuen. Forenklet modell med fire prosent avkastning i året.
                 </p>
@@ -276,14 +275,14 @@ export function Oljepengevalget({
             <div className="px-5 sm:px-6 py-5 flex items-center justify-between">
                 <button
                     onClick={kjor}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     <Play className="w-4 h-4" />
                     {vist === 0 ? 'Kjør 50 år' : 'Kjør på nytt'}
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crosshair, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 interface MilitaerVsStrategiskProps {
     title?: string;
@@ -54,13 +54,12 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crosshair className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Plasser begge krigene i riktig rute - militær vs. strategisk resultat</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Plasser begge krigene i riktig rute - militær vs. strategisk resultat</p>
                 </div>
             </div>
 
@@ -71,8 +70,8 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                     <div className="flex items-start gap-2 mb-1">
                         <div className="w-16 flex-shrink-0" />
                         <div className="flex-1 grid grid-cols-2 gap-1">
-                            <div className="text-center text-[10px] font-bold text-emerald-700 uppercase tracking-wide">Militær seier</div>
-                            <div className="text-center text-[10px] font-bold text-rose-600 uppercase tracking-wide">Militær fiasko</div>
+                            <div className="text-center text-xs font-bold text-emerald-700">Militær seier</div>
+                            <div className="text-center text-xs font-bold text-rose-600">Militær fiasko</div>
                         </div>
                     </div>
 
@@ -80,12 +79,12 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                         {/* X axis labels */}
                         <div className="w-16 flex-shrink-0 flex flex-col gap-1">
                             <div className="flex-1 flex items-center justify-end pr-1">
-                                <span className="text-[9px] font-bold text-emerald-700 uppercase tracking-wide writing-vertical text-right leading-tight">
+                                <span className="text-xs font-bold text-emerald-700 writing-vertical text-right leading-tight">
                                     Strategisk seier
                                 </span>
                             </div>
                             <div className="flex-1 flex items-center justify-end pr-1">
-                                <span className="text-[9px] font-bold text-rose-600 uppercase tracking-wide text-right leading-tight">
+                                <span className="text-xs font-bold text-rose-600 text-right leading-tight">
                                     Strategisk fiasko
                                 </span>
                             </div>
@@ -100,7 +99,7 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                                         key={quad}
                                         className={`rounded-lg border-2 p-2 cursor-pointer transition-all ${q.color} hover:opacity-80`}
                                     >
-                                        <div className="text-[9px] text-slate-500 font-medium mb-1 leading-tight">{q.label}</div>
+                                        <div className="text-xs text-slate-500 font-medium mb-1 leading-tight">{q.label}</div>
                                         {/* War placement buttons */}
                                         <div className="flex flex-col gap-1">
                                             {WARS.map((w) => {
@@ -112,14 +111,14 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                                                         key={w.id}
                                                         onClick={() => handlePlace(w.id, quad)}
                                                         disabled={revealed || (placements[w.id] !== null && placements[w.id] !== quad)}
-                                                        className={`text-[10px] font-semibold px-2 py-1 rounded border transition-all ${
+                                                        className={`text-xs font-semibold px-2 py-1 rounded border transition-all ${
                                                             isCorrect
                                                                 ? 'bg-emerald-200 border-emerald-400 text-emerald-800'
                                                                 : isWrong
                                                                   ? 'bg-rose-200 border-rose-400 text-rose-800'
                                                                   : isPlaced
                                                                     ? 'bg-indigo-100 border-indigo-300 text-indigo-800'
-                                                                    : 'bg-white border-slate-200 text-slate-400 hover:border-slate-400'
+                                                                    : 'bg-white border-slate-200 text-slate-500 hover:border-slate-400'
                                                         } disabled:opacity-40 disabled:cursor-not-allowed`}
                                                     >
                                                         {w.label}
@@ -145,7 +144,7 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                         >
                             <button
                                 onClick={handleReveal}
-                                className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-5 py-2 transition-colors"
+                                className="rounded-full bg-blekk hover:bg-slate-800 text-white text-xs font-medium px-5 py-2 transition-colors"
                             >
                                 Vis fasit
                             </button>
@@ -167,12 +166,12 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
                                     <div className="text-xs font-bold text-amber-800 mb-1">{w.label}</div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <div className="text-[9px] font-semibold uppercase tracking-wide text-emerald-700 mb-0.5">Militært</div>
-                                            <p className="text-[10px] text-slate-700 leading-relaxed">{w.militaryNote}</p>
+                                            <div className="text-xs font-semibold text-emerald-700 mb-0.5">Militært</div>
+                                            <p className="text-xs text-slate-700 leading-relaxed">{w.militaryNote}</p>
                                         </div>
                                         <div>
-                                            <div className="text-[9px] font-semibold uppercase tracking-wide text-rose-700 mb-0.5">Strategisk</div>
-                                            <p className="text-[10px] text-slate-700 leading-relaxed">{w.strategicNote}</p>
+                                            <div className="text-xs font-semibold text-rose-700 mb-0.5">Strategisk</div>
+                                            <p className="text-xs text-slate-700 leading-relaxed">{w.strategicNote}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -191,7 +190,7 @@ export function MilitaerVsStrategisk({ title = 'Å vinne krigen - tape freden' }
             <div className="px-5 pb-4 flex justify-end">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

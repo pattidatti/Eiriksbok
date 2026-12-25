@@ -134,15 +134,12 @@ export function Revolusjonsbolgen1848({
     const nextIndex = phase === 'idle' ? 0 : litCount;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <span className="flex-shrink-0 w-9 h-9 rounded-lg bg-rose-100 flex items-center justify-center">
-                    <Flame className="w-5 h-5 text-rose-600" />
-                </span>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'idle'
                             ? 'Klikk Paris for å tenne den første gnisten.'
                             : phase === 'spreading'
@@ -159,7 +156,7 @@ export function Revolusjonsbolgen1848({
             {/* Kart-flate */}
             <div className="p-4 sm:p-5">
                 <div
-                    className="relative w-full rounded-xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-slate-200 overflow-hidden"
+                    className="relative w-full rounded-xl bg-band border border-slate-200 overflow-hidden"
                     style={{ aspectRatio: '16 / 9' }}
                 >
                     {/* Bølge-linjer fra Paris til hver tent by */}
@@ -222,7 +219,7 @@ export function Revolusjonsbolgen1848({
                                             ? { repeat: Infinity, duration: 1.1 }
                                             : { type: 'spring', stiffness: 300, damping: 18 }
                                     }
-                                    className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow ${
+                                    className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center ${
                                         crushed && isLit
                                             ? 'bg-slate-300'
                                             : isLit
@@ -241,10 +238,10 @@ export function Revolusjonsbolgen1848({
                                     )}
                                 </motion.span>
                                 <span
-                                    className={`text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded ${
+                                    className={`text-xs font-semibold px-1.5 py-0.5 rounded ${
                                         isLit || isNext
                                             ? 'bg-white/80 text-slate-700'
-                                            : 'text-slate-400'
+                                            : 'text-slate-500'
                                     }`}
                                 >
                                     {city.name}
@@ -256,7 +253,7 @@ export function Revolusjonsbolgen1848({
                                             initial={{ opacity: 0, y: -4 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ delay: index * 0.26 }}
-                                            className="absolute top-full mt-0.5 whitespace-nowrap text-[9px] font-bold text-emerald-700"
+                                            className="absolute top-full mt-0.5 whitespace-nowrap text-xs font-bold text-emerald-700"
                                         >
                                             ✓ spor
                                         </motion.span>
@@ -267,7 +264,7 @@ export function Revolusjonsbolgen1848({
                     })}
 
                     {/* Teller oppe til venstre */}
-                    <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-white/85 text-xs font-bold text-rose-700 shadow-sm">
+                    <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-white/85 text-xs font-bold text-rose-700">
                         Byer i opprør: {litCount} / {CITIES.length}
                     </div>
                 </div>
@@ -303,7 +300,7 @@ export function Revolusjonsbolgen1848({
                                 exit={{ opacity: 0 }}
                                 className="rounded-xl bg-rose-50 border border-rose-200 p-3"
                             >
-                                <p className="text-xs font-bold uppercase tracking-wide text-rose-600">
+                                <p className="text-xs font-bold text-rose-600">
                                     {active.name} · {active.month}
                                 </p>
                                 <p className="text-sm text-slate-700 mt-1 leading-snug">
@@ -331,13 +328,13 @@ export function Revolusjonsbolgen1848({
                         <button
                             type="button"
                             onClick={startReaction}
-                            className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                            className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                         >
                             Se reaksjonen
                             <ArrowRight className="w-4 h-4" />
                         </button>
                     ) : (
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-500">
                             {phase === 'idle'
                                 ? 'Steg 1: tenn gnisten'
                                 : phase === 'spreading'
@@ -350,7 +347,7 @@ export function Revolusjonsbolgen1848({
                     <button
                         type="button"
                         onClick={reset}
-                        className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Tilbakestill

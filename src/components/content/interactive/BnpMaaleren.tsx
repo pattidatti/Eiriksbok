@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, EyeOff, Gauge, RotateCcw, Trophy, X } from 'lucide-react';
+import { Check, EyeOff, RotateCcw, Trophy, X } from 'lucide-react';
 
 // BnpMaaleren: eleven får åtte hverdagssituasjoner, én om gangen, og gjetter om
 // hver av dem teller i BNP eller ikke. Det som teller, får BNP-måleren til å stige.
@@ -153,13 +153,12 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Gauge className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les situasjonen og gjett: Teller den i BNP eller ikke?
                     </p>
                 </div>
@@ -177,7 +176,7 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
                                 exit={{ opacity: 0, x: -30 }}
                                 className="rounded-xl border border-slate-200 bg-slate-50 p-5"
                             >
-                                <div className="text-xs font-medium text-slate-400 mb-2">
+                                <div className="text-xs font-medium text-slate-500 mb-2">
                                     {indeks + 1} / {SITUASJONER.length}
                                 </div>
                                 <p className="text-lg text-slate-800 font-medium leading-snug min-h-[3.5rem]">
@@ -206,7 +205,7 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
                                                         ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
                                                         : valgt
                                                           ? 'bg-rose-50 border-rose-300 text-rose-700'
-                                                          : 'bg-white border-slate-200 text-slate-700 hover:shadow-md'
+                                                          : 'bg-white border-slate-200 text-slate-700'
                                                 }`}
                                             >
                                                 {svar ? (
@@ -232,7 +231,7 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
                                     animate={{ rotate: [0, -10, 10, -6, 0], scale: [1, 1.2, 1] }}
                                     transition={{ duration: 0.8 }}
                                 >
-                                    <Trophy className="w-8 h-8 text-amber-500" />
+                                    <Trophy className="w-8 h-8 text-amber-700" />
                                 </motion.div>
                                 <p className="font-semibold text-emerald-800">
                                     {riktige} av {SITUASJONER.length} riktige
@@ -314,7 +313,7 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={handleNeste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {indeks + 1 >= SITUASJONER.length ? 'Se resultatet' : 'Neste situasjon'}
                     </motion.button>
@@ -323,7 +322,7 @@ export function BnpMaaleren({ title = 'BNP-måleren: Hva teller?' }: BnpMaaleren
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

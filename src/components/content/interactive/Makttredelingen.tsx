@@ -124,12 +124,11 @@ export function Makttredelingen({
     const allExplored = explored.size === STEPS.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-slate-50 to-white">
-                <Crown className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -143,11 +142,11 @@ export function Makttredelingen({
                                 onClick={() => goToStep(s.id)}
                                 className={`relative text-left px-3 py-2 rounded-lg border transition-all ${
                                     active
-                                        ? `${s.border} ring-2 ring-offset-1 ring-slate-300 shadow-sm`
+                                        ? `${s.border} ring-2 ring-offset-1 ring-slate-300`
                                         : 'bg-white border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <div className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
+                                <div className="text-xs text-slate-500 font-semibold">
                                     Steg {s.id + 1}
                                 </div>
                                 <div className={`text-sm font-semibold ${active ? s.accent : 'text-slate-700'}`}>
@@ -178,7 +177,7 @@ export function Makttredelingen({
                             >
                                 <B className={`w-7 h-7 ${b.color}`} />
                                 <div className={`text-xs font-semibold mt-1 ${b.color}`}>{b.label}</div>
-                                <div className="text-[10px] text-slate-500">{b.sublabel}</div>
+                                <div className="text-xs text-slate-500">{b.sublabel}</div>
                             </motion.div>
                         );
                     })}
@@ -211,13 +210,13 @@ export function Makttredelingen({
                                 {step === 2 && (
                                     <div className="flex flex-col items-center">
                                         <div className="w-10 h-10 rounded-full bg-orange-200 border-2 border-orange-400 flex items-center justify-center"><Crown className="w-5 h-5 text-orange-700" /></div>
-                                        <div className="text-[10px] text-orange-700 mt-0.5">Lederen</div>
+                                        <div className="text-xs text-orange-700 mt-0.5">Lederen</div>
                                     </div>
                                 )}
                                 {step === 3 && (
                                     <div className="flex flex-col items-center">
                                         <div className="w-12 h-12 rounded-full bg-rose-200 border-2 border-rose-400 flex items-center justify-center"><Crown className="w-6 h-6 text-rose-700" /></div>
-                                        <div className="text-[10px] text-rose-700 mt-0.5">Eneveldig</div>
+                                        <div className="text-xs text-rose-700 mt-0.5">Eneveldig</div>
                                     </div>
                                 )}
                             </div>
@@ -270,7 +269,7 @@ export function Makttredelingen({
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5 }}
-                    className="mx-6 mb-4 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 px-5 py-4"
+                    className="mx-6 mb-4 rounded-xl border border-indigo-200 bg-band px-5 py-4"
                 >
                     <p className="text-sm text-slate-700 italic">
                         «Når makten ikke er delt, er friheten ikke trygg.» — fritt etter Montesquieu. Du har sett alle fire stegene: jo mer makt samles, jo mindre frihet finnes.
@@ -279,7 +278,7 @@ export function Makttredelingen({
             )}
 
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {allExplored ? 'Du har sett alle stegene.' : `${explored.size} av ${STEPS.length} steg utforsket.`}
                 </span>
                 <button
@@ -287,7 +286,7 @@ export function Makttredelingen({
                         setStep(0);
                         setExplored(new Set([0]));
                     }}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

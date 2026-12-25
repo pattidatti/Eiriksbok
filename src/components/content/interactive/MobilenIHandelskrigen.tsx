@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Smartphone,
-    Cpu,
-    MemoryStick,
-    Magnet,
-    Factory,
-    Camera,
-    Lightbulb,
-    RotateCcw,
-    Check,
-    Sparkles,
-} from 'lucide-react';
+import { Smartphone, Cpu, MemoryStick, Magnet, Factory, Camera, Lightbulb, RotateCcw, Check, Sparkles } from 'lucide-react';
 
 type IconKey = 'design' | 'chip' | 'memory' | 'magnet' | 'factory' | 'camera';
 type Side = 'usa' | 'kina' | 'verden';
@@ -96,13 +85,12 @@ export function MobilenIHandelskrigen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Smartphone className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et grep i handelskrigen og se hvilke deler av mobilen som blir rammet.
                     </p>
                 </div>
@@ -111,7 +99,7 @@ export function MobilenIHandelskrigen({
             <div className="p-5 flex flex-col gap-4">
                 {/* Mobilen med delene */}
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         En mobil (forenklet)
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -156,7 +144,7 @@ export function MobilenIHandelskrigen({
 
                 {/* Grepene */}
                 <div className="flex flex-col gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         Velg et grep
                     </p>
                     <div className="grid gap-2 sm:grid-cols-3">
@@ -171,8 +159,8 @@ export function MobilenIHandelskrigen({
                                     onClick={() => handleMove(move.id)}
                                     className={`text-left rounded-xl border px-3 py-2.5 flex items-center gap-2 ${
                                         isActive
-                                            ? 'bg-indigo-50 border-indigo-300 shadow-md'
-                                            : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
+                                            ? 'bg-indigo-50 border-indigo-300'
+                                            : 'bg-white border-slate-200'
                                     }`}
                                 >
                                     <span
@@ -188,7 +176,7 @@ export function MobilenIHandelskrigen({
                                         {move.label}
                                     </span>
                                     {done && (
-                                        <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                                        <Check className="w-4 h-4 text-emerald-700 shrink-0" />
                                     )}
                                 </motion.button>
                             );
@@ -275,7 +263,7 @@ export function MobilenIHandelskrigen({
                     type="button"
                     disabled={!allTried || phase === 'complete'}
                     onClick={() => setPhase('complete')}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
                 >
                     <Lightbulb className="w-4 h-4" />
                     {allTried
@@ -285,7 +273,7 @@ export function MobilenIHandelskrigen({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HelpCircle, Check, X, RotateCcw, Sparkles, ArrowRight } from 'lucide-react';
+import { Check, X, RotateCcw, Sparkles, ArrowRight } from 'lucide-react';
 
 interface SporsmaalUtenSvarProps {
     title?: string;
@@ -109,12 +109,11 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
           : { backgroundColor: '#fff1f2', borderColor: '#fecdd3' };
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-200 bg-white flex items-start gap-3">
-                <HelpCircle className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Legg hvert spørsmål i riktig bunke: svarte Buddha på det, eller lot han det
                         stå?
                     </p>
@@ -144,7 +143,7 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                         >
-                            <p className="text-xs font-medium uppercase tracking-wide text-slate-400 mb-2">
+                            <p className="text-xs font-medium text-slate-500 mb-2">
                                 Spørsmål {indeks + 1} av {KORT.length}
                             </p>
 
@@ -155,7 +154,7 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
                                     animate={{ opacity: 1, x: 0, ...kortFarge }}
                                     exit={{ opacity: 0, x: -28 }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                                    className="border rounded-xl px-5 py-6 text-center shadow-sm"
+                                    className="border rounded-xl px-5 py-6 text-center"
                                 >
                                     <p className="text-lg sm:text-xl font-display text-slate-800">
                                         {kort.sporsmal}
@@ -204,7 +203,7 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
                             initial={{ opacity: 0, scale: 0.94 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                            className="bg-white border border-emerald-200 rounded-xl px-5 py-6 text-center shadow-sm"
+                            className="bg-white border border-emerald-200 rounded-xl px-5 py-6 text-center"
                         >
                             <motion.div
                                 initial={{ rotate: -30, scale: 0 }}
@@ -280,7 +279,7 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
                     <button
                         onClick={neste}
                         disabled={!harValgt}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium inline-flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium inline-flex items-center gap-2"
                     >
                         {indeks === KORT.length - 1 ? 'Se mønsteret' : 'Neste spørsmål'}
                         <ArrowRight className="w-4 h-4" />
@@ -290,7 +289,7 @@ export function SporsmaalUtenSvar({ title = 'Buddhas to bunker' }: SporsmaalUten
                 )}
                 <button
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm inline-flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm inline-flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Users,
-    Briefcase,
-    Home,
-    GraduationCap,
-    Sparkles,
-    RotateCcw,
-    Check,
-    Quote,
-} from 'lucide-react';
+import { Users, Briefcase, Home, GraduationCap, RotateCcw, Check, Quote } from 'lucide-react';
 
 // Signaturkomponent for artikkelen «Sosiolekt».
 //
@@ -100,15 +91,12 @@ export function SosiolektSkifteren({ title = 'Sosiolekt-skifteren' }: SosiolektS
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-indigo-500" />
-                </span>
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en situasjon og se hvordan du selv bytter stil.
                     </p>
                 </div>
@@ -127,7 +115,7 @@ export function SosiolektSkifteren({ title = 'Sosiolekt-skifteren' }: SosiolektS
                                 onClick={() => velg(s)}
                                 className={`relative rounded-xl border-2 p-3 text-center transition ${
                                     erValgt
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : erUtforsket
                                           ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:border-emerald-300'
                                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-white'
@@ -164,7 +152,7 @@ export function SosiolektSkifteren({ title = 'Sosiolekt-skifteren' }: SosiolektS
                                 className="w-full"
                             >
                                 <div className="flex items-start gap-2.5">
-                                    <Quote className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5" />
+                                    <Quote className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
                                     <p className="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
                                         {valgt.setning}
                                     </p>
@@ -188,7 +176,7 @@ export function SosiolektSkifteren({ title = 'Sosiolekt-skifteren' }: SosiolektS
                                 key="placeholder"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="w-full text-center text-sm text-slate-400 italic"
+                                className="w-full text-center text-sm text-slate-500 italic"
                             >
                                 Trykk på en situasjon over. Beskjeden er den samme — men du sier den
                                 på fire forskjellige måter.
@@ -230,7 +218,7 @@ export function SosiolektSkifteren({ title = 'Sosiolekt-skifteren' }: SosiolektS
                 </p>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

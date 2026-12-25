@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    BookOpen,
-    Check,
-    Circle,
-    Coins,
-    Minus,
-    Plus,
-    RotateCcw,
-    Sparkles,
-    Users,
-    X,
-} from 'lucide-react';
+import { BookOpen, Check, Circle, Coins, Minus, Plus, RotateCcw, Sparkles, Users, X } from 'lucide-react';
 
 // Kapitalfordeler: eleven fordeler seks poeng på tre typer kapital (penger, kultur og kontakter)
 // for to elever, Maja og Sander, og ser hvilke dører på veien mot utdanning som åpner seg.
@@ -210,13 +199,12 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Coins className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gi hver elev {BUDSJETT} poeng i penger, kultur og kontakter. Løs de tre
                         oppdragene.
                     </p>
@@ -233,7 +221,7 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
 
                 {/* Oppdrag */}
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:col-span-2">
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Oppdrag
                     </p>
                     <ul className="grid gap-2 sm:grid-cols-3">
@@ -257,7 +245,7 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
                                     {ok ? (
                                         <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" />
                                     ) : (
-                                        <Circle className="w-4 h-4 mt-0.5 shrink-0 text-slate-300" />
+                                        <Circle className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" />
                                     )}
                                     <span>{o.tekst}</span>
                                 </motion.li>
@@ -270,7 +258,7 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
             {/* Dørene */}
             <div className="px-5 sm:px-6 pb-3">
                 <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1 items-center text-sm">
-                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    <span className="text-xs font-semibold text-slate-500">
                         Dører på veien mot utdanning
                     </span>
                     <span className="text-xs font-semibold text-slate-500 w-14 text-center">Maja</span>
@@ -284,7 +272,7 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
                                 <span className="flex items-center gap-2 text-slate-700 py-0.5 border-t border-slate-100">
                                     <info.Ikon className={`w-4 h-4 shrink-0 ${info.farge}`} />
                                     {d.tekst}
-                                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                                    <span className="text-xs text-slate-500 whitespace-nowrap">
                                         ({info.navn.toLowerCase()} {d.niva}+)
                                     </span>
                                 </span>
@@ -316,7 +304,7 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
                                 transition={{ duration: 0.8 }}
                                 className="shrink-0"
                             >
-                                <Sparkles className="w-5 h-5 text-emerald-500" />
+                                <Sparkles className="w-5 h-5 text-emerald-700" />
                             </motion.span>
                         )}
                         <span>{feedback}</span>
@@ -326,13 +314,13 @@ export function Kapitalfordeler({ title = 'Fordel kapitalen' }: KapitalfordelerP
 
             {/* Kontrollrad */}
             <div className="px-5 sm:px-6 pb-4 flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-500">
                     {klart.length} av {OPPDRAG.length} oppdrag løst
                 </span>
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
@@ -352,7 +340,7 @@ function PersonKort({ navn, fordeling, onEndre }: PersonKortProps) {
     const igjen = BUDSJETT - brukt(fordeling);
     const apne = antallApne(fordeling);
     return (
-        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-3">
             <div className="flex items-center justify-between mb-2">
                 <p className="font-semibold text-slate-800">{navn}</p>
                 <motion.span
@@ -404,7 +392,7 @@ function PersonKort({ navn, fordeling, onEndre }: PersonKortProps) {
                     </div>
                 ))}
             </div>
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
                 {igjen === 0 ? 'Alle poengene er brukt' : `${igjen} poeng igjen`}
             </p>
         </div>
@@ -422,7 +410,7 @@ function DorStatus({ apen }: { apen: boolean }) {
                     exit={{ scale: 0.3, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 18 }}
                     className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                        apen ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-50 text-rose-400'
+                        apen ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-50 text-rose-600'
                     }`}
                 >
                     {apen ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}

@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Compass,
-    Sun,
-    Sunrise,
-    Sunset,
-    Clock,
-    Droplets,
-    Hand,
-    Sparkles,
-    RotateCcw,
-} from 'lucide-react';
+import { Compass, Sun, Sunrise, Sunset, Clock, Droplets, Hand, Sparkles, RotateCcw } from 'lucide-react';
 
 interface TreBonnerEttValgProps {
     title?: string;
@@ -102,12 +92,11 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Compass className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg dagens bønn. Prøv alle tre, og se hva som aldri forandrer seg.
                     </p>
                 </div>
@@ -128,16 +117,16 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                             animate={{ opacity: valgt && !erValgt ? 0.65 : 1 }}
                             className={`text-left rounded-xl border p-4 min-h-[150px] w-full transition-shadow ${
                                 erValgt
-                                    ? `${valg.farge} ${valg.kant} shadow-md`
-                                    : 'bg-slate-50 border-slate-200 shadow-sm hover:shadow-md'
+                                    ? `${valg.farge} ${valg.kant} `
+                                    : 'bg-slate-50 border-slate-200'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <Ikon
-                                    className={`w-5 h-5 ${erValgt ? valg.tekst : 'text-slate-400'}`}
+                                    className={`w-5 h-5 ${erValgt ? valg.tekst : 'text-slate-500'}`}
                                 />
                                 <span
-                                    className={`text-[11px] font-medium rounded-full px-2 py-0.5 ${
+                                    className={`text-xs font-medium rounded-full px-2 py-0.5 ${
                                         erValgt
                                             ? 'bg-white/80 text-slate-600'
                                             : 'bg-slate-200 text-slate-600'
@@ -155,7 +144,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                                 <motion.p
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    className="mt-3 text-[11px] text-slate-400"
+                                    className="mt-3 text-xs text-slate-500"
                                 >
                                     Prøvd
                                 </motion.p>
@@ -188,7 +177,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                                             transition={{ duration: 0.2 }}
                                             className="text-sm text-slate-600 flex gap-2"
                                         >
-                                            <span className="text-slate-300">•</span>
+                                            <span className="text-slate-500">•</span>
                                             <span>{linje}</span>
                                         </motion.li>
                                     ))}
@@ -200,7 +189,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
-                                className="text-sm text-slate-400"
+                                className="text-sm text-slate-500"
                             >
                                 Trykk på en av de tre bønnene over.
                             </motion.p>
@@ -210,7 +199,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
             </div>
 
             <div className="px-6 pt-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-medium text-slate-500">
                     Dette er likt uansett hva du velger
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -229,7 +218,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                                 <motion.span
                                     animate={valgt ? { rotate: [0, -12, 8, 0] } : { rotate: 0 }}
                                     transition={{ duration: 0.5, delay: i * 0.08 }}
-                                    className={valgt ? 'text-emerald-600' : 'text-slate-400'}
+                                    className={valgt ? 'text-emerald-600' : 'text-slate-500'}
                                 >
                                     <Ikon className="w-4 h-4" />
                                 </motion.span>
@@ -271,7 +260,7 @@ export function TreBonnerEttValg({ title = 'Tre bønner, ett valg' }: TreBonnerE
                 <p className="text-xs text-slate-500">Prøvd {besokt.length} av 3</p>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

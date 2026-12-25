@@ -8,9 +8,9 @@ export const SocialContractDecider: React.FC = () => {
     const [contract, setContract] = useState<Contract | null>(null);
 
     return (
-        <div className="bg-slate-100/50 p-8 md:p-12 rounded-3xl border-2 border-slate-200 my-10 shadow-xl relative overflow-hidden">
+        <div className="oppgave p-8 md:p-12 my-10 relative">
             <div className="relative z-10 text-center mb-12">
-                <h3 className="text-4xl font-black text-slate-800 mb-4 tracking-tighter uppercase italic">Hvilken pakt vil du signere?</h3>
+                <h3 className="oppgave-tittel mb-4">Hvilken pakt vil du signere?</h3>
                 <p className="text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
                     Du befinner deg i "naturtilstanden" – før staten finnes. To filosofer tilbyr deg en vei ut av usikkerheten.
                 </p>
@@ -29,7 +29,7 @@ export const SocialContractDecider: React.FC = () => {
                         <div className={`p-3 rounded-xl transition-colors ${contract === 'hobbes' ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-red-50 group-hover:text-red-500'}`}>
                             <Sword size={24} />
                         </div>
-                        <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-800">Thomas Hobbes</h4>
+                        <h4 className="text-2xl font-bold text-slate-800">Thomas Hobbes</h4>
                     </div>
                     <p className="text-slate-500 text-sm mb-8 leading-relaxed font-medium italic">
                         "Mennesket er et ulv mot mennesket. Uten en hersker vil livet være ensomt, fattig, stygt, dyrisk og kort."
@@ -48,7 +48,7 @@ export const SocialContractDecider: React.FC = () => {
                             Ingen rett til å gjøre opprør
                         </div>
                     </div>
-                    <button className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-sm transition-all shadow-md ${contract === 'hobbes' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600'}`}>
+                    <button className={`w-full py-4 rounded-xl font-bold text-sm transition-all ${contract === 'hobbes' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600'}`}>
                         Velg Sikkerhet
                     </button>
                 </div>
@@ -65,7 +65,7 @@ export const SocialContractDecider: React.FC = () => {
                         <div className={`p-3 rounded-xl transition-colors ${contract === 'locke' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-50 group-hover:text-emerald-500'}`}>
                             <Scale size={24} />
                         </div>
-                        <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-800">John Locke</h4>
+                        <h4 className="text-2xl font-bold text-slate-800">John Locke</h4>
                     </div>
                     <p className="text-slate-500 text-sm mb-8 leading-relaxed font-medium italic">
                         "Mennesket har naturlige rettigheter. Vi lager en stat bare for å ha en upartisk dommer."
@@ -84,7 +84,7 @@ export const SocialContractDecider: React.FC = () => {
                             Rett til opprør hvis staten svikter
                         </div>
                     </div>
-                    <button className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-sm transition-all shadow-md ${contract === 'locke' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600'}`}>
+                    <button className={`w-full py-4 rounded-xl font-bold text-sm transition-all ${contract === 'locke' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600'}`}>
                         Velg Frihet
                     </button>
                 </div>
@@ -96,7 +96,7 @@ export const SocialContractDecider: React.FC = () => {
                         key={contract}
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className={`p-6 rounded-xl border-t-4 shadow-xl ${contract === 'hobbes' ? 'bg-red-950/10 border-red-800' : 'bg-emerald-950/10 border-emerald-800'
+                        className={`p-6 rounded-xl border-t-4 ${contract === 'hobbes' ? 'bg-red-950/10 border-red-800' : 'bg-emerald-950/10 border-emerald-800'
                             }`}
                     >
                         <div className="flex items-start gap-4">
@@ -105,7 +105,7 @@ export const SocialContractDecider: React.FC = () => {
                             </div>
                             <div className="text-left">
                                 <h5 className="text-xl font-bold mb-2">Konsekvens for ditt samfunn:</h5>
-                                <p className="text-stone-300 leading-relaxed">
+                                <p className="text-blekk leading-relaxed">
                                     {contract === 'hobbes' ? (
                                         "Du er nå trygg fra vold og kaos. Men prisen er høy: Du kan ikke lenger kritisere de som styrer. Staten er en fryktinngytende makt som krever absolutt lydighet i bytte mot fred. Dette er grunnlaget for enevelde og autoritære regimer."
                                     ) : (

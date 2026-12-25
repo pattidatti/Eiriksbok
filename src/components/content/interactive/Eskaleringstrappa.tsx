@@ -4,31 +4,31 @@ import { Flame, ShieldCheck, MessageSquare, Hammer, Skull, RotateCcw, Play, Ligh
 
 // Signaturkomponent for "Fra hat til folkemord".
 // Lyspaere: folkemord bygges som en trapp. Nesten hele trappen er ord, lover og
-// planlegging - bare det oeverste trinnet er selve volden. Derfor kan vi se den
+// planlegging - bare det øverste trinnet er selve volden. Derfor kan vi se den
 // komme, og jo tidligere vi setter inn en motkraft, jo mer hindres.
-// Eleven plasserer en motkraft paa et trinn og ser eskaleringen klatre nedenfra
+// Eleven plasserer en motkraft på et trinn og ser eskaleringen klatre nedenfra
 // og stoppe der. Tidlig inngrep slukker alt over; sent inngrep redder lite.
 
 type Kind = 'ord' | 'forberedelse' | 'vold';
 
 interface Step {
-    n: number; // 1 = nederst, 8 = oeverst
+    n: number; // 1 = nederst, 8 = øverst
     title: string;
     kind: Kind;
     desc: string;
     motkraft: string;
 }
 
-// Gregory Stantons trapp, nederst (1) til oeverst (8).
+// Gregory Stantons trapp, nederst (1) til øverst (8).
 const STEPS: Step[] = [
     { n: 1, title: 'Klassifisering', kind: 'ord', desc: 'Vi deler verden i "oss" og "dem".', motkraft: 'Snakk om et felles "vi" - vi er naboer og landsmenn.' },
-    { n: 2, title: 'Symbolisering', kind: 'ord', desc: 'Gruppen far et merke eller et nedsettende navn.', motkraft: 'Avvis hatefulle kallenavn og merkelapper.' },
-    { n: 3, title: 'Diskriminering', kind: 'ord', desc: 'Lover behandler gruppen darligere enn andre.', motkraft: 'Like rettigheter og uavhengige domstoler.' },
+    { n: 2, title: 'Symbolisering', kind: 'ord', desc: 'Gruppen får et merke eller et nedsettende navn.', motkraft: 'Avvis hatefulle kallenavn og merkelapper.' },
+    { n: 3, title: 'Diskriminering', kind: 'ord', desc: 'Lover behandler gruppen dårligere enn andre.', motkraft: 'Like rettigheter og uavhengige domstoler.' },
     { n: 4, title: 'Dehumanisering', kind: 'ord', desc: 'Gruppen kalles dyr, parasitter eller sykdom.', motkraft: 'Se enkeltmenneskene - ikke "gruppen".' },
-    { n: 5, title: 'Organisering', kind: 'forberedelse', desc: 'Ekstreme grupper begynner a planlegge vold.', motkraft: 'Forby hatgrupper og varsle politiet tidlig.' },
-    { n: 6, title: 'Polarisering', kind: 'ord', desc: 'Moderate stemmer ties og trues til taushet.', motkraft: 'Beskytt og loft fram de moderate stemmene.' },
-    { n: 7, title: 'Forberedelse', kind: 'forberedelse', desc: 'Lister lages, vapen samles, ofre pekes ut.', motkraft: 'Tidlig varsling og internasjonalt press.' },
-    { n: 8, title: 'Utryddelse', kind: 'vold', desc: 'Massedrapet begynner.', motkraft: 'Inngripen, beskyttelse og rettsforfolgelse.' },
+    { n: 5, title: 'Organisering', kind: 'forberedelse', desc: 'Ekstreme grupper begynner å planlegge vold.', motkraft: 'Forby hatgrupper og varsle politiet tidlig.' },
+    { n: 6, title: 'Polarisering', kind: 'ord', desc: 'Moderate stemmer ties og trues til taushet.', motkraft: 'Beskytt og løft fram de moderate stemmene.' },
+    { n: 7, title: 'Forberedelse', kind: 'forberedelse', desc: 'Lister lages, våpen samles, ofre pekes ut.', motkraft: 'Tidlig varsling og internasjonalt press.' },
+    { n: 8, title: 'Utryddelse', kind: 'vold', desc: 'Massedrapet begynner.', motkraft: 'Inngripen, beskyttelse og rettsforfølgelse.' },
 ];
 
 const KIND_META: Record<Kind, { label: string; chip: string; bar: string; icon: React.ReactNode }> = {
@@ -55,10 +55,10 @@ const KIND_META: Record<Kind, { label: string; chip: string; bar: string; icon: 
 type Phase = 'setup' | 'playing' | 'done';
 
 export const Eskaleringstrappa: React.FC = () => {
-    // Trinnet der motkraften staar. null = ingen motkraft (trappen far loepe helt opp).
+    // Trinnet der motkraften står. null = ingen motkraft (trappen får løpe helt opp).
     const [guard, setGuard] = useState<number | null>(null);
     const [phase, setPhase] = useState<Phase>('setup');
-    const [climb, setClimb] = useState(0); // hvor hoyt eskaleringen har klatret (0..8)
+    const [climb, setClimb] = useState(0); // hvor høyt eskaleringen har klatret (0..8)
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Eskaleringen stoppes RETT UNDER motkraften: trinn >= guard blir hindret.
@@ -102,42 +102,41 @@ export const Eskaleringstrappa: React.FC = () => {
         if (guard === null) {
             return {
                 tone: 'bad' as const,
-                title: 'Trappen loep helt til topps',
-                body: 'Ingen grep inn. Da klatret hatet steg for steg helt opp til utryddelsen. Hvert trinn gjorde det neste lettere. Sett inn en motkraft og spill av paa nytt - se hvor mye du kan hindre.',
+                title: 'Trappen løp helt til topps',
+                body: 'Ingen grep inn. Da klatret hatet steg for steg helt opp til utryddelsen. Hvert trinn gjorde det neste lettere. Sett inn en motkraft og spill av på nytt - se hvor mye du kan hindre.',
             };
         }
         if (guard <= 4) {
             return {
                 tone: 'good' as const,
                 title: `Du grep inn mens det fortsatt bare var ord (steg ${guard})`,
-                body: 'All volden ble hindret. Dette er den sterkeste forebyggingen: kildekritikk, inkludering og motstemmer som stopper trappen mens den enna er sprak, ikke handling.',
+                body: 'All volden ble hindret. Dette er den sterkeste forebyggingen: kildekritikk, inkludering og motstemmer som stopper trappen mens den ennå er språk, ikke handling.',
             };
         }
         if (guard <= 7) {
             return {
                 tone: 'mid' as const,
                 title: `Du stoppet det under planleggingen (steg ${guard})`,
-                body: 'Massedrapet ble hindret rett for det startet. Men mye skade var alt skjedd: frykt, forfolgelse og trusler hadde allerede rammet folk. Forebygging virker best lenger ned i trappen.',
+                body: 'Massedrapet ble hindret rett før det startet. Men mye skade var alt skjedd: frykt, forfølgelse og trusler hadde allerede rammet folk. Forebygging virker best lenger ned i trappen.',
             };
         }
         return {
             tone: 'bad' as const,
-            title: 'Du grep inn helt pa toppen (steg 8)',
+            title: 'Du grep inn helt på toppen (steg 8)',
             body: 'Da er det nesten for sent - volden er allerede i gang. A stanse et folkemord midt i handlingen koster enormt. Den virkelige forebyggingen ligger nede i trappen, lenge for vapnene.',
         };
     })();
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-rose-50 to-amber-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Flame className="w-5 h-5 text-rose-600" />
-                    <h3 className="font-display font-bold text-lg">Eskaleringstrappa</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
-                    Folkemord skjer ikke plutselig - det klatrer en trapp. Klikk et trinn for a sette
-                    inn en motkraft, og spill av for a se hvor hoyt hatet rekker.
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Eskaleringstrappa</h3>
+                    <p className="oppgave-under">
+                    Folkemord skjer ikke plutselig - det klatrer en trapp. Klikk et trinn for å sette
+                    inn en motkraft, og spill av for å se hvor høyt hatet rekker.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
@@ -163,7 +162,7 @@ export const Eskaleringstrappa: React.FC = () => {
                                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                                     className={`w-full text-left rounded-xl border px-3 py-2 flex items-center gap-2.5 transition ${
                                         phase === 'setup'
-                                            ? 'cursor-pointer hover:border-rose-300 hover:shadow-sm'
+                                            ? 'cursor-pointer hover:border-rose-300'
                                             : 'cursor-default'
                                     } ${
                                         reached
@@ -183,7 +182,7 @@ export const Eskaleringstrappa: React.FC = () => {
                                         <span className="flex items-center gap-1.5 flex-wrap">
                                             <span className="font-bold text-slate-800 text-sm">{s.title}</span>
                                             <span
-                                                className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${meta.chip}`}
+                                                className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-full border ${meta.chip}`}
                                             >
                                                 {meta.icon}
                                                 {s.kind === 'ord' ? 'ORD' : s.kind === 'forberedelse' ? 'FORBEREDELSE' : 'VOLD'}
@@ -193,7 +192,7 @@ export const Eskaleringstrappa: React.FC = () => {
                                             {s.desc}
                                         </span>
                                     </span>
-                                    {/* Eskaleringsflamme paa det hoyest naadde trinnet */}
+                                    {/* Eskaleringsflamme på det høyest nådde trinnet */}
                                     <AnimatePresence>
                                         {phase !== 'setup' && climb === s.n && !blocked && (
                                             <motion.span
@@ -232,7 +231,7 @@ export const Eskaleringstrappa: React.FC = () => {
                 {/* Hoyre: styring + telleverk + resultat */}
                 <div className="flex flex-col gap-3">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">
+                        <p className="text-xs font-bold text-slate-500 mb-1.5">
                             Hva er trappen laget av?
                         </p>
                         <div className="space-y-1.5 text-sm">
@@ -276,8 +275,8 @@ export const Eskaleringstrappa: React.FC = () => {
                     {phase === 'setup' && (
                         <p className="text-xs text-slate-500 leading-snug">
                             {guard === null
-                                ? 'Tips: klikk et trinn for a sette inn en motkraft som bryter kjeden der.'
-                                : `Motkraft satt pa steg ${guard}. Spill av for a se hva som hindres.`}
+                                ? 'Tips: klikk et trinn for å sette inn en motkraft som bryter kjeden der.'
+                                : `Motkraft satt på steg ${guard}. Spill av for å se hva som hindres.`}
                         </p>
                     )}
 
@@ -307,7 +306,7 @@ export const Eskaleringstrappa: React.FC = () => {
             <div className="flex items-start gap-2 bg-rose-50 border-t border-rose-100 px-5 py-3 text-sm text-rose-900">
                 <Lightbulb className="w-4 h-4 mt-0.5 flex-shrink-0 text-rose-600" />
                 <p>
-                    Folkemord bygges med sprak lenge for det bygges med vapen. Nesten hele trappen er
+                    Folkemord bygges med språk lenge for det bygges med våpen. Nesten hele trappen er
                     ord, lover og propaganda - det er derfor vi kan se den komme. Og jo tidligere
                     motkraften settes inn, jo mer hindres.
                 </p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Sparkles, RotateCcw, CheckCircle2, HelpCircle } from 'lucide-react';
+import { Sparkles, RotateCcw, CheckCircle2, HelpCircle } from 'lucide-react';
 
 // Lyspaere-oeyeblikket: Etter denne interaksjonen skal eleven forstaa at
 // helleristninger er kilder vi maa TOLKE. Vi kan resonnere oss fram til hva de
@@ -157,13 +157,12 @@ export function HelleristningTyder({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk en figur og gjett hva den kan bety. Se etterpå hva forskerne tror.
                     </p>
                 </div>
@@ -182,7 +181,7 @@ export function HelleristningTyder({
                             whileTap={{ scale: 0.96 }}
                             className={`relative flex flex-col items-center gap-1 rounded-xl border p-3 transition-colors ${
                                 erAktiv
-                                    ? 'border-indigo-400 bg-indigo-50 shadow-md'
+                                    ? 'border-indigo-400 bg-indigo-50'
                                     : løst
                                       ? 'border-emerald-200 bg-emerald-50'
                                       : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
@@ -193,7 +192,7 @@ export function HelleristningTyder({
                             </div>
                             <span className="text-xs font-medium text-slate-600">{m.navn}</span>
                             {løst && (
-                                <CheckCircle2 className="absolute top-1.5 right-1.5 w-4 h-4 text-emerald-500" />
+                                <CheckCircle2 className="absolute top-1.5 right-1.5 w-4 h-4 text-emerald-700" />
                             )}
                         </motion.button>
                     );
@@ -209,7 +208,7 @@ export function HelleristningTyder({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="text-sm text-slate-400 flex items-center gap-2 pt-6"
+                            className="text-sm text-slate-500 flex items-center gap-2 pt-6"
                         >
                             <HelpCircle className="w-4 h-4" /> Velg en av figurene over for å
                             begynne å tyde.
@@ -288,7 +287,7 @@ export function HelleristningTyder({
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                         >
-                            <Sparkles className="w-5 h-5 text-emerald-500 shrink-0" />
+                            <Sparkles className="w-5 h-5 text-emerald-700 shrink-0" />
                         </motion.span>
                         <span>
                             Du tydet alle fire figurene som en arkeolog: du resonnerte deg fram til
@@ -301,12 +300,12 @@ export function HelleristningTyder({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Tydet {Object.keys(svar).length} av {MOTIVER.length}
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

@@ -318,12 +318,11 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sunrise className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bruk ett døgn i livet til en sikh. Velg hva du gjør, og se hva som blir
                         igjen.
                     </p>
@@ -346,7 +345,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                         >
                             <p.Ikon
                                 className={
-                                    'w-4 h-4 shrink-0 ' + (truffet ? p.tekst : 'text-slate-400')
+                                    'w-4 h-4 shrink-0 ' + (truffet ? p.tekst : 'text-slate-500')
                                 }
                             />
                             <div className="min-w-0">
@@ -358,7 +357,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                                 >
                                     {p.navn}
                                 </p>
-                                <p className="text-[11px] text-slate-400 truncate">{p.punjabi}</p>
+                                <p className="text-xs text-slate-500 truncate">{p.punjabi}</p>
                             </div>
                             {truffet && <Check className="w-4 h-4 ml-auto shrink-0 text-current" />}
                         </motion.div>
@@ -376,7 +375,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                             exit={{ opacity: 0, x: -16 }}
                             transition={{ duration: 0.22 }}
                         >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="text-xs font-semibold text-slate-500">
                                 {runde.tid} ({rundeIndex + 1} av {RUNDER.length})
                             </p>
                             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -386,7 +385,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                                         onClick={() => handleValg(v)}
                                         whileHover={{ y: -3 }}
                                         whileTap={{ scale: 0.97 }}
-                                        className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md px-4 py-3 text-sm text-slate-700"
+                                        className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-4 py-3 text-sm text-slate-700"
                                     >
                                         {v.tekst}
                                     </motion.button>
@@ -416,7 +415,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                                         {v.utfall === 'avvist' ? (
                                             <X className="w-4 h-4 mt-0.5 shrink-0 text-rose-500" />
                                         ) : (
-                                            <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+                                            <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
                                         )}
                                         <span>{v.tekst}</span>
                                     </li>
@@ -470,9 +469,9 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                                             }
                                         >
                                             <p className="text-sm font-semibold">{t.navn}</p>
-                                            <p className="text-[11px] opacity-80">{t.under}</p>
+                                            <p className="text-xs opacity-80">{t.under}</p>
                                             {fasit && valgt && (
-                                                <p className="mt-1 text-[11px] leading-snug">
+                                                <p className="mt-1 text-xs leading-snug">
                                                     {t.note}
                                                 </p>
                                             )}
@@ -522,7 +521,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                             setMelding(null);
                             setMeldingType('nøytral');
                         }}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Videre til de fem K-ene
                     </button>
@@ -530,7 +529,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                     <button
                         onClick={sjekkKhalsa}
                         disabled={khalsaValg.length !== 5}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Sjekk de fem ({khalsaValg.length}/5)
                     </button>
@@ -542,7 +541,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                             setMelding(null);
                             setMeldingType('nøytral');
                         }}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Prøv de fem på nytt
                     </button>
@@ -555,7 +554,7 @@ export function TreReglerOgFemTing({ title = 'Tre regler og fem ting' }: TreRegl
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

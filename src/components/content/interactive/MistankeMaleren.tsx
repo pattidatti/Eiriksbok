@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Wheat,
-    Building2,
-    GraduationCap,
-    BookOpen,
-    Landmark,
-    Users,
-    Moon,
-    ScrollText,
-    AlertTriangle,
-    RotateCcw,
-    Gavel,
-} from 'lucide-react';
+import { Wheat, Building2, GraduationCap, BookOpen, Landmark, Users, Moon, ScrollText, RotateCcw, Gavel } from 'lucide-react';
 
 // Lyspære: Etter denne interaksjonen skal eleven forstå at Røde Khmer ikke lette
 // etter forbrytelser. Regimet gjorde helt vanlige ting ved et menneske - hvor du
@@ -176,13 +164,12 @@ export function MistankeMaleren({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -201,8 +188,8 @@ export function MistankeMaleren({
                                 animate={{ scale: 1 }}
                                 className={`flex items-center gap-2.5 text-left rounded-xl border px-3 py-2.5 text-sm ${
                                     aktiv
-                                        ? 'border-slate-800 bg-slate-800 text-white shadow-md'
-                                        : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:shadow-md'
+                                        ? 'border-slate-800 bg-blekk text-white'
+                                        : 'border-slate-200 bg-white text-slate-700'
                                 }`}
                             >
                                 <Ikon
@@ -210,7 +197,7 @@ export function MistankeMaleren({
                                 />
                                 <span className="flex-1 leading-snug">{t.label}</span>
                                 {aktiv && (
-                                    <span className="text-[11px] font-bold tabular-nums opacity-80">
+                                    <span className="text-xs font-bold tabular-nums opacity-80">
                                         {t.vekt > 0 ? `+${t.vekt}` : '0'}
                                     </span>
                                 )}
@@ -222,7 +209,7 @@ export function MistankeMaleren({
                 {/* Måleren */}
                 <div className="md:col-span-2">
                     <div className={`rounded-xl border ${sone.ring} ${sone.flate} p-4 h-full`}>
-                        <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                        <p className="text-xs text-slate-500 font-semibold">
                             Angkars vurdering
                         </p>
                         <motion.p
@@ -289,13 +276,13 @@ export function MistankeMaleren({
                 <button
                     onClick={() => setFase('avslort')}
                     disabled={valgte.length === 0 || fase === 'avslort'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Hva var egentlig forbrytelsen?
                 </button>
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

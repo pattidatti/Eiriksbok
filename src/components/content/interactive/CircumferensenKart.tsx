@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Coins,
-    Factory,
-    Flame,
-    Footprints,
-    MousePointerClick,
-    Pickaxe,
-    RotateCcw,
-    Snowflake,
-    Sparkles,
-    Trees,
-    Wheat,
-} from 'lucide-react';
+import { Coins, Factory, Flame, Footprints, MousePointerClick, Pickaxe, RotateCcw, Snowflake, Sparkles, Trees, Wheat } from 'lucide-react';
 
 // CircumferensenKart: eleven klikker seg rundt i sirkelen på 45 km rundt Røros
 // og finner alle trådene som måtte til for å lage kobber: gruva, skogen,
@@ -144,13 +132,12 @@ export function CircumferensenKart({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Factory className="w-5 h-5 text-amber-600" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på stedene i sirkelen og finn alt smeltehytta på Røros trengte.
                     </p>
                 </div>
@@ -178,7 +165,7 @@ export function CircumferensenKart({
                             strokeWidth={2}
                             strokeDasharray="6 6"
                         />
-                        <text x={MIDT.x + 6} y={MIDT.y - RADIUS + 16} className="fill-slate-400 text-[11px]">
+                        <text x={MIDT.x + 6} y={MIDT.y - RADIUS + 16} className="fill-slate-400 text-xs">
                             45 km
                         </text>
                         <line
@@ -225,7 +212,7 @@ export function CircumferensenKart({
                             x={MIDT.x}
                             y={MIDT.y + 38}
                             textAnchor="middle"
-                            className="fill-slate-700 text-[12px] font-semibold"
+                            className="fill-slate-700 text-xs font-semibold"
                         >
                             Smeltehytta, Røros
                         </text>
@@ -271,7 +258,7 @@ export function CircumferensenKart({
                                         x={t.x}
                                         y={t.y + 34}
                                         textAnchor="middle"
-                                        className="fill-slate-600 text-[11px] font-medium pointer-events-none"
+                                        className="fill-slate-600 text-xs font-medium pointer-events-none"
                                     >
                                         {t.sted}
                                     </text>
@@ -279,7 +266,7 @@ export function CircumferensenKart({
                             );
                         })}
                     </svg>
-                    <p className="text-[11px] text-slate-400 text-center -mt-1">
+                    <p className="text-xs text-slate-500 text-center -mt-1">
                         Skisse, ikke målestokk. Trondheim ligger langt utenfor sirkelen.
                     </p>
                 </div>
@@ -313,7 +300,7 @@ export function CircumferensenKart({
                                 >
                                     <div className="flex items-center gap-2 mb-1">
                                         <aktiv.Ikon className="w-4 h-4 text-amber-700" />
-                                        <span className="text-xs uppercase tracking-wide text-amber-700 font-semibold">
+                                        <span className="text-xs text-amber-700 font-semibold">
                                             {aktiv.sted}
                                             {aktiv.utenfor ? ' (utenfor sirkelen)' : ''}
                                         </span>

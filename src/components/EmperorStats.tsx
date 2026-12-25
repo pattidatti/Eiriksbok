@@ -1,15 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Skull,
-    Clock,
-    TrendingUp,
-    User,
-    ShieldAlert,
-    Zap,
-    Activity,
-    Timer
-} from 'lucide-react';
+import { Skull, Clock, TrendingUp, User, ShieldAlert, Zap, Activity, Timer } from 'lucide-react';
 
 interface EmperorRecord {
     name: string;
@@ -143,11 +134,11 @@ export const EmperorStats: React.FC = () => {
         <div className="my-16 space-y-10">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8">
                 <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase tracking-widest mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold mb-4">
                         <TrendingUp className="w-3 h-3" />
                         Historisk Analyse
                     </div>
-                    <h2 className="text-4xl font-display font-black text-slate-800 tracking-tight">
+                    <h2 className="text-4xl font-display font-bold text-slate-800">
                         Keisernes <span className="text-indigo-600">Skjebne</span>
                     </h2>
                     <p className="text-slate-500 mt-2 max-w-xl text-lg flex items-center gap-2">
@@ -155,10 +146,10 @@ export const EmperorStats: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="flex bg-slate-50 p-1.5 rounded-2xl border border-slate-100 shadow-sm">
-                    <div className="px-6 py-3 rounded-xl bg-white shadow-sm border border-slate-100">
-                        <div className="text-[10px] text-slate-400 font-black uppercase mb-1">Snitt regjeringstid</div>
-                        <div className="text-2xl font-mono font-black text-slate-800">{stats.avgReign.toFixed(1)} <span className="text-sm font-bold text-slate-400 font-sans">år</span></div>
+                <div className="flex bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
+                    <div className="px-6 py-3 rounded-xl bg-white border border-slate-100">
+                        <div className="text-xs text-slate-400 font-bold mb-1">Snitt regjeringstid</div>
+                        <div className="text-2xl font-mono font-bold text-slate-800">{stats.avgReign.toFixed(1)} <span className="text-sm font-bold text-slate-400">år</span></div>
                     </div>
                 </div>
             </div>
@@ -167,10 +158,10 @@ export const EmperorStats: React.FC = () => {
                 {/* Cause of Death List */}
                 <div className="space-y-4">
                     <div className="flex items-center justify-between px-2 mb-2">
-                        <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                        <h3 className="text-sm font-bold text-slate-400 flex items-center gap-2">
                             Dødsårsaker
                         </h3>
-                        <span className="text-[10px] text-slate-400 italic">Klikk for å se navn</span>
+                        <span className="text-xs text-slate-400 italic">Klikk for å se navn</span>
                     </div>
 
                     <div className="space-y-3">
@@ -184,7 +175,7 @@ export const EmperorStats: React.FC = () => {
                                     <motion.button
                                         whileHover={{ x: 4 }}
                                         onClick={() => setSelectedCause(isSelected ? null : cause)}
-                                        className={`w-full text-left p-5 rounded-3xl transition-all border flex flex-col gap-4 ${isSelected ? 'bg-white shadow-xl shadow-indigo-100/50 border-indigo-200 ring-4 ring-indigo-50' : 'bg-white border-slate-100 hover:border-slate-200'
+                                        className={`w-full text-left p-5 rounded-3xl transition-all border flex flex-col gap-4 ${isSelected ? 'bg-white border-indigo-200 ring-4 ring-indigo-50' : 'bg-white border-slate-100 hover:border-slate-200'
                                             }`}
                                     >
                                         <div className="flex justify-between items-center w-full">
@@ -193,7 +184,7 @@ export const EmperorStats: React.FC = () => {
                                                     {style.icon}
                                                 </div>
                                                 <div>
-                                                    <p className={`font-black text-sm uppercase tracking-tight ${isSelected ? 'text-indigo-600' : 'text-slate-700'}`}>
+                                                    <p className={`font-bold text-sm ${isSelected ? 'text-indigo-600' : 'text-slate-700'}`}>
                                                         {cause === 'Natural' ? 'Naturlige årsaker' :
                                                             cause === 'Assassinated' ? 'Snikmord' :
                                                                 cause === 'Executed' ? 'Henrettet' :
@@ -209,12 +200,12 @@ export const EmperorStats: React.FC = () => {
                                                                 className={`h-full ${style.bg.replace('bg-', 'bg-').replace('50', '500')}`}
                                                             />
                                                         </div>
-                                                        <span className="text-[10px] font-bold text-slate-400 uppercase">{percentage.toFixed(0)}%</span>
+                                                        <span className="text-xs font-bold text-slate-400">{percentage.toFixed(0)}%</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="text-right px-4 py-2 bg-slate-50 rounded-2xl border border-slate-100">
-                                                <span className="text-xl font-mono font-black text-slate-800">{count}</span>
+                                                <span className="text-xl font-mono font-bold text-slate-800">{count}</span>
                                             </div>
                                         </div>
 
@@ -228,7 +219,7 @@ export const EmperorStats: React.FC = () => {
                                                 >
                                                     <div className="flex flex-wrap gap-2">
                                                         {EMPEROR_DATA.filter(e => e.causeOfDeath === cause).map(e => (
-                                                            <span key={e.name} className="px-3 py-1.5 bg-slate-50 rounded-xl text-[11px] font-bold text-slate-600 border border-slate-100 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100 transition-colors">
+                                                            <span key={e.name} className="px-3 py-1.5 bg-slate-50 rounded-xl text-xs font-bold text-slate-600 border border-slate-100 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100 transition-colors">
                                                                 {e.name}
                                                             </span>
                                                         ))}
@@ -245,39 +236,39 @@ export const EmperorStats: React.FC = () => {
 
                 {/* Sidebar Cards */}
                 <div className="space-y-6">
-                    <div className="p-8 bg-indigo-600 rounded-[2.5rem] text-white shadow-2xl shadow-indigo-200 relative overflow-hidden">
+                    <div className="p-8 bg-indigo-600 rounded-flate text-white relative overflow-hidden">
                         <Clock className="absolute -right-8 -bottom-8 w-40 h-40 opacity-10" />
 
-                        <h3 className="text-[11px] font-black uppercase tracking-[0.2em] mb-10 text-indigo-100 flex items-center gap-2">
+                        <h3 className="text-xs font-bold mb-10 text-indigo-100 flex items-center gap-2">
                             <Clock className="w-4 h-4" />
                             Tids-ekstremer
                         </h3>
 
                         <div className="space-y-10 relative z-10">
                             <div className="group">
-                                <div className="text-[10px] text-indigo-200 font-bold uppercase tracking-widest mb-1 group-hover:text-white transition-colors">Lengst regjeringstid</div>
-                                <div className="text-2xl font-display font-black leading-tight border-l-2 border-indigo-400 pl-4 py-1">
+                                <div className="text-xs text-indigo-200 font-bold mb-1 group-hover:text-white transition-colors">Lengst regjeringstid</div>
+                                <div className="text-2xl font-display font-bold leading-tight border-l-2 border-indigo-400 pl-4 py-1">
                                     {stats.longest.name}
                                 </div>
-                                <div className="text-4xl font-mono font-black mt-2 text-white">
-                                    {stats.longest.reignYears} <span className="text-lg font-normal text-indigo-200 font-sans tracking-tight">år</span>
+                                <div className="text-4xl font-mono font-bold mt-2 text-white">
+                                    {stats.longest.reignYears} <span className="text-lg font-normal text-indigo-200">år</span>
                                 </div>
                             </div>
 
                             <div className="group border-t border-indigo-500/30 pt-8">
-                                <div className="text-[10px] text-indigo-200 font-bold uppercase tracking-widest mb-1 group-hover:text-white transition-colors">Kortest regjeringstid</div>
-                                <div className="text-2xl font-display font-black leading-tight border-l-2 border-rose-400 pl-4 py-1">
+                                <div className="text-xs text-indigo-200 font-bold mb-1 group-hover:text-white transition-colors">Kortest regjeringstid</div>
+                                <div className="text-2xl font-display font-bold leading-tight border-l-2 border-rose-400 pl-4 py-1">
                                     {stats.shortest.name}
                                 </div>
-                                <div className="text-4xl font-mono font-black mt-2 text-rose-100">
-                                    ~18 <span className="text-lg font-normal text-indigo-200 font-sans tracking-tight">dager</span>
+                                <div className="text-4xl font-mono font-bold mt-2 text-rose-100">
+                                    ~18 <span className="text-lg font-normal text-indigo-200">dager</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50">
-                        <h3 className="text-[11px] font-black text-rose-500 uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <div className="p-8 bg-white rounded-flate border border-slate-100">
+                        <h3 className="text-xs font-bold text-rose-500 mb-6 flex items-center gap-2">
                             Risiko-fakta
                         </h3>
                         <div className="space-y-4">
@@ -285,8 +276,8 @@ export const EmperorStats: React.FC = () => {
                                 "Det var statistisk sett farligere å være keiser enn å være en legionær i frontlinjen."
                             </p>
                             <div className="p-4 bg-rose-50 rounded-2xl border border-rose-100">
-                                <div className="text-[10px] text-rose-400 font-black uppercase mb-1">Snikmord-rate</div>
-                                <div className="text-3xl font-mono font-black text-rose-600">
+                                <div className="text-xs text-rose-400 font-bold mb-1">Snikmord-rate</div>
+                                <div className="text-3xl font-mono font-bold text-rose-600">
                                     {((stats.counts['Assassinated'] / stats.total) * 100).toFixed(0)}%
                                 </div>
                             </div>

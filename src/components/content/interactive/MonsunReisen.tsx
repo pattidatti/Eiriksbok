@@ -177,12 +177,11 @@ export function MonsunReisen({
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Wind className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave not-prose">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg måned i kalenderen, og seil når vinden går riktig vei.
                     </p>
                 </div>
@@ -194,16 +193,16 @@ export function MonsunReisen({
                     key={shake}
                     animate={shake > 0 ? { x: [0, -7, 7, -4, 4, 0] } : undefined}
                     transition={{ duration: 0.36 }}
-                    className="relative rounded-xl border border-slate-200 bg-gradient-to-b from-sky-50 to-cyan-100 h-32 sm:h-36 overflow-hidden"
+                    className="relative rounded-xl border border-slate-200 bg-band h-32 sm:h-36 overflow-hidden"
                 >
                     <div className="absolute inset-x-0 bottom-0 h-1/2 bg-cyan-200/70" />
                     <div className="absolute left-0 top-0 bottom-0 w-[18%] bg-amber-200/80 border-r border-amber-300" />
                     <div className="absolute right-0 top-0 bottom-0 w-[16%] bg-amber-200/80 border-l border-amber-300" />
 
-                    <span className="absolute left-2 top-2 text-[11px] font-semibold text-amber-800">
+                    <span className="absolute left-2 top-2 text-xs font-semibold text-amber-800">
                         {homePort}
                     </span>
-                    <span className="absolute right-2 top-2 text-[11px] font-semibold text-amber-800 text-right">
+                    <span className="absolute right-2 top-2 text-xs font-semibold text-amber-800 text-right">
                         {awayPort}
                     </span>
 
@@ -213,10 +212,10 @@ export function MonsunReisen({
                             key={wind}
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className={`flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold ${
+                            className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${
                                 wind === 'stille'
                                     ? 'bg-slate-200 text-slate-600'
-                                    : 'bg-white/85 text-slate-700 shadow-sm'
+                                    : 'bg-white/85 text-slate-700'
                             }`}
                         >
                             {wind === 'mot-afrika' && <span aria-hidden="true">←</span>}
@@ -262,7 +261,7 @@ export function MonsunReisen({
                                     key={m}
                                     onClick={() => handleMonth(i)}
                                     disabled={phase !== 'idle'}
-                                    className={`relative rounded-lg py-2 text-[11px] sm:text-xs font-semibold transition-colors disabled:opacity-60 ${base} ${
+                                    className={`relative rounded-lg py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${base} ${
                                         active ? 'ring-2 ring-indigo-500 ring-offset-1' : ''
                                     }`}
                                 >
@@ -277,7 +276,7 @@ export function MonsunReisen({
                             );
                         })}
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-slate-500">
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
                         <span className="flex items-center gap-1.5">
                             <span className="w-3 h-3 rounded bg-amber-200 inline-block" />
                             Sørvestmonsun: mot India
@@ -346,7 +345,7 @@ export function MonsunReisen({
                     disabled={phase !== 'idle'}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         canSail
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-indigo-600/70 hover:bg-indigo-700 text-white'
                     } disabled:bg-slate-200 disabled:text-slate-400`}
                 >
@@ -354,7 +353,7 @@ export function MonsunReisen({
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

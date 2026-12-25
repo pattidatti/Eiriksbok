@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Droplets, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, X } from 'lucide-react';
 
 interface NaarSkalDuDoepesProps {
     title?: string;
@@ -83,14 +83,11 @@ export function NaarSkalDuDoepes({ title = 'Når skal du døpes?' }: NaarSkalDuD
         CHURCHES.every((ch) => answers[cellKey(c.id, ch.id)] === c.fasit[ch.id]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-sky-50 flex items-center justify-center shrink-0">
-                    <Droplets className="w-5 h-5 text-sky-600" />
-                </div>
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fire personer. Gjett om hver kirke sier ja eller nei til å døpe dem nå.
                     </p>
                 </div>
@@ -101,10 +98,10 @@ export function NaarSkalDuDoepes({ title = 'Når skal du døpes?' }: NaarSkalDuD
                     <div />
                     {CHURCHES.map((ch) => (
                         <div key={ch.id} className="w-[104px] sm:w-[132px] text-center">
-                            <p className="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">
+                            <p className="text-xs font-semibold text-slate-700 leading-tight">
                                 {ch.label}
                             </p>
-                            <p className="text-[10px] text-slate-400 leading-tight">{ch.sub}</p>
+                            <p className="text-xs text-slate-500 leading-tight">{ch.sub}</p>
                         </div>
                     ))}
                 </div>
@@ -238,7 +235,7 @@ export function NaarSkalDuDoepes({ title = 'Når skal du døpes?' }: NaarSkalDuD
                             exit={{ opacity: 0 }}
                             className="rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-sm px-4 py-3 flex items-center gap-2"
                         >
-                            <X className="w-4 h-4 shrink-0 text-slate-300" />
+                            <X className="w-4 h-4 shrink-0 text-slate-500" />
                             <span>
                                 Du har svart på {filled} av {TOTAL} felt. Fyll alle, så kan du
                                 sjekke.
@@ -253,14 +250,14 @@ export function NaarSkalDuDoepes({ title = 'Når skal du døpes?' }: NaarSkalDuD
                     type="button"
                     onClick={() => setChecked(true)}
                     disabled={filled < TOTAL}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Sjekk svarene
                 </button>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

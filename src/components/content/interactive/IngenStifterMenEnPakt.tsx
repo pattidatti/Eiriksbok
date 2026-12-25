@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Handshake,
-    Tent,
-    Scroll,
-    Flame,
-    Users,
-    BookOpen,
-    Sparkles,
-    RotateCcw,
-    Ban,
-    Check,
-} from 'lucide-react';
+import { Tent, Scroll, Flame, Users, BookOpen, Sparkles, RotateCcw, Ban, Check } from 'lucide-react';
 
 interface IngenStifterMenEnPaktProps {
     title?: string;
@@ -178,12 +167,11 @@ export function IngenStifterMenEnPakt({
     };
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                <Handshake className="h-5 w-5 shrink-0 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Slik fordeler jødisk tradisjon rollene. Én rolle blir aldri fylt.
                     </p>
                 </div>
@@ -203,8 +191,8 @@ export function IngenStifterMenEnPakt({
                                 whileTap={{ scale: 0.96 }}
                                 className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium ${
                                     aktiv
-                                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-md'
-                                        : 'border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:bg-slate-100'
+                                        ? 'border-indigo-500 bg-blekk text-white'
+                                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                                 }`}
                             >
                                 <chip.Icon className="h-4 w-4" />
@@ -275,7 +263,7 @@ export function IngenStifterMenEnPakt({
                                         Står tom
                                     </motion.span>
                                 ) : (
-                                    <span className="inline-block rounded-full border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-400">
+                                    <span className="inline-block rounded-full border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-500">
                                         Ledig plass
                                     </span>
                                 )}
@@ -314,7 +302,7 @@ export function IngenStifterMenEnPakt({
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                             >
-                                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                             </motion.span>
                             <p className="text-sm leading-relaxed text-amber-900">
                                 {SLOTS[SLOTS.length - 1].note}

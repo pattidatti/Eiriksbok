@@ -103,11 +103,11 @@ export function StemmeneFraFortiden({
     const kantfarge = avdekket && fasit ? fasit.color : NOYTRAL;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h3 className="font-display text-xl font-bold text-slate-900">{title}</h3>
-                    <p className="mt-1 max-w-2xl text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
                 <button
                     type="button"
@@ -133,7 +133,7 @@ export function StemmeneFraFortiden({
                             aria-current={erAktiv ? 'true' : undefined}
                             className={`h-8 w-8 rounded-full border text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
                                 erAktiv
-                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    ? 'border-slate-900 bg-blekk text-white'
                                     : gjettet
                                       ? ok
                                           ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
@@ -163,7 +163,7 @@ export function StemmeneFraFortiden({
                         className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
                         style={{ borderLeftWidth: 6, borderLeftColor: kantfarge }}
                     >
-                        <Quote className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                        <Quote className="h-5 w-5 text-slate-500" aria-hidden="true" />
                         <blockquote className="mt-2 font-display text-lg leading-snug text-slate-900 sm:text-xl">
                             {aktivt.text}
                         </blockquote>
@@ -179,7 +179,7 @@ export function StemmeneFraFortiden({
                                             key={t.id}
                                             type="button"
                                             onClick={() => gjett(t.id)}
-                                            className="rounded-lg border-2 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:-translate-y-0.5 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                                            className="rounded-lg border-2 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                                             style={{ borderColor: t.color }}
                                         >
                                             {t.name}
@@ -241,7 +241,7 @@ export function StemmeneFraFortiden({
                                 onClick={() =>
                                     setAktivIndeks((i) => (i + 1) % Math.max(quotes.length, 1))
                                 }
-                                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                                className="rounded-full bg-blekk px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                             >
                                 Neste stemme
                             </button>

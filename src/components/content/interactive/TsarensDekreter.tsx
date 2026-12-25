@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Stamp, Crown, Users, Check } from 'lucide-react';
+import { Crown, Users, Check } from 'lucide-react';
 
 // Lyspære-øyeblikket: hver reform Peter signerte gjorde Russland sterkere utad,
 // og samtidig tyngre å bære for vanlige folk. Eleven ser de to stripene vokse
@@ -121,13 +121,12 @@ export function TsarensDekreter({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Stamp className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{lead}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{lead}</p>
                 </div>
             </div>
 
@@ -147,12 +146,12 @@ export function TsarensDekreter({
                             className={`relative text-left rounded-xl border p-3 min-h-[132px] transition-colors ${
                                 isSigned
                                     ? 'bg-emerald-50 border-emerald-200 cursor-default'
-                                    : 'bg-slate-50 border-slate-200 hover:bg-white hover:shadow-md cursor-pointer'
+                                    : 'bg-slate-50 border-slate-200 hover:bg-white cursor-pointer'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <span
-                                    className={`text-[11px] font-bold tracking-wide ${
+                                    className={`text-xs font-bold ${
                                         isSigned ? 'text-emerald-700' : 'text-indigo-600'
                                     }`}
                                 >
@@ -163,7 +162,7 @@ export function TsarensDekreter({
                                         initial={{ scale: 0, rotate: -20 }}
                                         animate={{ scale: 1, rotate: 0 }}
                                         transition={{ type: 'spring', stiffness: 320, damping: 14 }}
-                                        className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 rounded-full px-1.5 py-0.5"
+                                        className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-white border border-emerald-200 rounded-full px-1.5 py-0.5"
                                     >
                                         <Check className="w-3 h-3" />
                                         Signert
@@ -181,11 +180,11 @@ export function TsarensDekreter({
                                         animate={{ opacity: 1, y: 0 }}
                                         className="mt-2 space-y-1"
                                     >
-                                        <p className="text-[11px] leading-snug text-indigo-800">
+                                        <p className="text-xs leading-snug text-indigo-800">
                                             <Crown className="inline w-3 h-3 mr-1 -mt-0.5" />
                                             {d.gain}
                                         </p>
-                                        <p className="text-[11px] leading-snug text-amber-800">
+                                        <p className="text-xs leading-snug text-amber-800">
                                             <Users className="inline w-3 h-3 mr-1 -mt-0.5" />
                                             {d.cost}
                                         </p>
@@ -195,7 +194,7 @@ export function TsarensDekreter({
                                         key="unsigned"
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
-                                        className="mt-2 text-[11px] text-slate-400"
+                                        className="mt-2 text-xs text-slate-500"
                                     >
                                         Klikk for å signere
                                     </motion.p>
@@ -254,7 +253,7 @@ export function TsarensDekreter({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>
@@ -281,7 +280,7 @@ function Stripe({
             <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-semibold text-slate-600">{label}</span>
                 {target !== undefined && (
-                    <span className="text-[10px] text-slate-400">Mål: stormakt</span>
+                    <span className="text-xs text-slate-500">Mål: stormakt</span>
                 )}
             </div>
             <div className={`relative h-3 rounded-full overflow-hidden ${trackClass}`}>

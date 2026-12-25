@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, Crown, Moon, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookOpen, Check, Moon, RotateCcw, Sparkles, X } from 'lucide-react';
 
 interface BokaSomLeggerSegProps {
     title?: string;
@@ -112,7 +112,7 @@ export function BokaSomLeggerSeg({
     const bok = (
         <motion.div
             layoutId="granth"
-            className="flex items-center gap-2 rounded-lg border border-amber-300 bg-gradient-to-b from-amber-100 to-amber-200 px-4 py-3 shadow-sm"
+            className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-100 px-4 py-3"
         >
             <BookOpen className="h-5 w-5 text-amber-700" />
             <span className="text-sm font-semibold text-amber-900">Guru Granth Sahib</span>
@@ -120,12 +120,11 @@ export function BokaSomLeggerSeg({
     );
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                <Crown className="h-5 w-5 shrink-0 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -136,7 +135,7 @@ export function BokaSomLeggerSeg({
                         animate={{
                             borderColor: isDone ? 'rgb(167 243 208)' : 'rgb(226 232 240)',
                         }}
-                        className="relative flex h-[260px] flex-col items-center justify-end rounded-xl border-2 bg-gradient-to-b from-amber-50 to-white p-4"
+                        className="relative flex h-[260px] flex-col items-center justify-end rounded-xl border-2 bg-amber-50 p-4"
                     >
                         {/* Baldakin */}
                         <AnimatePresence>
@@ -147,7 +146,7 @@ export function BokaSomLeggerSeg({
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -24 }}
                                     transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                                    className="absolute left-6 right-6 top-3 h-7 rounded-b-2xl bg-gradient-to-b from-rose-300 to-rose-200 shadow-sm"
+                                    className="absolute left-6 right-6 top-3 h-7 rounded-b-2xl bg-rose-300"
                                 >
                                     <span className="absolute inset-x-0 -bottom-2 mx-auto block h-4 w-4/5 rounded-b-full bg-rose-200/70" />
                                 </motion.div>
@@ -171,7 +170,7 @@ export function BokaSomLeggerSeg({
                                                 damping: 18,
                                             },
                                         }}
-                                        className="h-10 w-2 origin-bottom rounded-full bg-gradient-to-t from-slate-400 to-slate-200"
+                                        className="h-10 w-2 origin-bottom rounded-full bg-slate-400"
                                     />
                                 )}
                             </AnimatePresence>
@@ -182,7 +181,7 @@ export function BokaSomLeggerSeg({
                                         initial={{ opacity: 0, y: 12 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 12 }}
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700"
                                     >
                                         sikh
                                     </motion.div>
@@ -208,7 +207,7 @@ export function BokaSomLeggerSeg({
                                 initial={false}
                                 animate={{ height: has('seng') ? 64 : 6 }}
                                 transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-                                className="mt-1 w-52 rounded-lg bg-gradient-to-b from-amber-200 to-amber-300"
+                                className="mt-1 w-52 rounded-lg bg-amber-200"
                             />
                         </div>
 
@@ -230,9 +229,9 @@ export function BokaSomLeggerSeg({
 
                     {/* Hvilerommet */}
                     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <Moon className="h-4 w-4 shrink-0 text-indigo-400" />
+                        <Moon className="h-4 w-4 shrink-0 text-indigo-600" />
                         <div className="min-h-[52px] flex-1">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="text-xs font-semibold text-slate-500">
                                 Hvilerommet
                             </p>
                             {resting ? (
@@ -245,7 +244,7 @@ export function BokaSomLeggerSeg({
                                     />
                                 </div>
                             ) : (
-                                <p className="mt-1 text-sm text-slate-400">
+                                <p className="mt-1 text-sm text-slate-500">
                                     Tomt om dagen. Her legges boka til hvile om kvelden.
                                 </p>
                             )}
@@ -255,7 +254,7 @@ export function BokaSomLeggerSeg({
 
                 {/* Valgene */}
                 <div className="flex flex-col gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-semibold text-slate-500">
                         {placed.length} av {REQUIRED.length} på plass
                     </p>
                     {ITEMS.map((item) => {
@@ -322,7 +321,7 @@ export function BokaSomLeggerSeg({
                                 text: 'Om kvelden lukkes boka, bæres på hodet i en pyntet bærestol og legges til hvile i sitt eget rom. Seremonien kalles sukhasan. Neste morgen bæres den tilbake til plassen sin i en seremoni som kalles prakash.',
                             });
                         }}
-                        className="flex items-center gap-2 rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                        className="flex items-center gap-2 rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                     >
                         <Moon className="h-4 w-4" /> La kvelden komme
                     </button>
@@ -336,7 +335,7 @@ export function BokaSomLeggerSeg({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex shrink-0 items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex shrink-0 items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-3.5 w-3.5" /> Tilbakestill
                 </button>

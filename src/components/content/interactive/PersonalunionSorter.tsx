@@ -1,19 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Crown,
-    Globe2,
-    ScrollText,
-    Landmark,
-    Shield,
-    Scale,
-    Coins,
-    Users,
-    Check,
-    X,
-    Sparkles,
-    RotateCcw,
-} from 'lucide-react';
+import { Crown, Globe2, ScrollText, Landmark, Shield, Scale, Coins, Users, Check, X, Sparkles, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent til artikkelen "Unionen med Sverige".
 // Lyspære-øyeblikket: Norge delte BARE kongen og utenrikspolitikken med Sverige.
@@ -91,15 +78,12 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
-                    <Crown className="w-5 h-5 text-indigo-500" />
-                </div>
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg for hver del av staten: styrte Norge og Sverige den sammen, eller hadde Norge sin egen?
                     </p>
                 </div>
@@ -124,7 +108,7 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
                         >
                             <inst.Icon
                                 className={`w-5 h-5 flex-shrink-0 ${
-                                    isCorrect ? 'text-emerald-500' : isWrong ? 'text-rose-500' : 'text-slate-400'
+                                    isCorrect ? 'text-emerald-700' : isWrong ? 'text-rose-500' : 'text-slate-500'
                                 }`}
                             />
                             <div className="min-w-0 flex-1">
@@ -146,7 +130,7 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
                             {phase === 'checked' && (
                                 <span className="flex-shrink-0 w-5">
                                     {isCorrect ? (
-                                        <Check className="w-5 h-5 text-emerald-500" />
+                                        <Check className="w-5 h-5 text-emerald-700" />
                                     ) : (
                                         <X className="w-5 h-5 text-rose-500" />
                                     )}
@@ -179,7 +163,7 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
                                         animate={{ scale: 1, rotate: 0 }}
                                         transition={{ type: 'spring', stiffness: 300, damping: 14 }}
                                     >
-                                        <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                        <Sparkles className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                                     </motion.span>
                                     <span>
                                         Riktig! Norge delte bare kongen og utenrikspolitikken med Sverige. Alt annet var
@@ -200,7 +184,7 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="mb-1 px-1 text-xs text-slate-400"
+                            className="mb-1 px-1 text-xs text-slate-500"
                         >
                             {allAnswered
                                 ? 'Alt er plassert. Trykk "Sjekk svar".'
@@ -215,13 +199,13 @@ export function PersonalunionSorter({ title = 'Delt med Sverige, eller Norges eg
                 <button
                     onClick={check}
                     disabled={!allAnswered || phase === 'checked'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Sjekk svar
                 </button>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
@@ -238,7 +222,7 @@ function SideButton({ active, onClick, label }: { active: boolean; onClick: () =
             onClick={onClick}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 active
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-blekk text-white'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
             }`}
         >

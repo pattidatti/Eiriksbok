@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Handshake, MessageCircle, RotateCcw, CheckCircle2, XCircle, FileSignature } from 'lucide-react';
+import { MessageCircle, RotateCcw, CheckCircle2, XCircle, FileSignature } from 'lucide-react';
 
 // Meklingsmotet: eleven er mekler i et oppdiktet møte i konfliktrådet. Mathias (15) knuste en rute
 // i gymsalen, og vaktmester Randi måtte rydde opp. Møtet går i tre deler, slik Konfliktrådet
@@ -199,13 +199,12 @@ export function Meklingsmotet({ title = 'Du er mekleren' }: MeklingsmotetProps) 
     const avtalepunkter = DELER.slice(0, fullforteDeler).flatMap((d) => d.avtalepunkter);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Handshake className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Mathias (15) knuste en rute i gymsalen. Velg hva du spør om i hver del av møtet.
                     </p>
                 </div>
@@ -250,7 +249,7 @@ export function Meklingsmotet({ title = 'Du er mekleren' }: MeklingsmotetProps) 
                                         const erFeil = feilValgt.includes(i);
                                         const erRiktig = phase === 'svar' && valgt === i;
                                         let stil = 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50';
-                                        if (erFeil) stil = 'border-rose-200 bg-rose-50 text-rose-400 line-through';
+                                        if (erFeil) stil = 'border-rose-200 bg-rose-50 text-rose-600 line-through';
                                         else if (erRiktig) stil = 'border-emerald-300 bg-emerald-50 text-emerald-900';
                                         else if (phase === 'svar') stil = 'border-slate-200 bg-white opacity-40';
                                         return (
@@ -333,12 +332,12 @@ export function Meklingsmotet({ title = 'Du er mekleren' }: MeklingsmotetProps) 
 
                 {/* Avtalen som vokser */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3 flex items-center gap-1.5">
+                    <p className="text-xs font-semibold text-slate-500 mb-3 flex items-center gap-1.5">
                         <FileSignature className="w-4 h-4" />
                         Avtalen
                     </p>
                     {avtalepunkter.length === 0 ? (
-                        <p className="text-sm text-slate-400">
+                        <p className="text-sm text-slate-500">
                             Tom ennå. Avtalen fylles når partene selv kommer med forslag.
                         </p>
                     ) : (
@@ -351,7 +350,7 @@ export function Meklingsmotet({ title = 'Du er mekleren' }: MeklingsmotetProps) 
                                         animate={{ opacity: 1, y: 0, scale: 1 }}
                                         className="rounded-lg bg-white border border-emerald-200 px-3 py-2 text-sm text-slate-700 flex items-start gap-2"
                                     >
-                                        <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />
+                                        <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-700 shrink-0" />
                                         {p}
                                     </motion.li>
                                 ))}
@@ -418,7 +417,7 @@ export function Meklingsmotet({ title = 'Du er mekleren' }: MeklingsmotetProps) 
                     type="button"
                     onClick={neste}
                     disabled={phase !== 'svar'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {index + 1 >= DELER.length ? 'Se avtalen' : 'Neste del av møtet'}
                 </button>

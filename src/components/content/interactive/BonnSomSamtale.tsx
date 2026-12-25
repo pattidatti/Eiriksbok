@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, MessageCircle, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, X } from 'lucide-react';
 
 interface BonnSomSamtaleProps {
     title?: string;
@@ -131,12 +131,11 @@ export function BonnSomSamtale({
     const igjen = KORT.filter((k) => !placed.includes(k.id));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk setningene i riktig rekkefølge. Tre av dem hører ikke hjemme.
                     </p>
                 </div>
@@ -144,7 +143,7 @@ export function BonnSomSamtale({
 
             <div className="p-6 grid gap-6 md:grid-cols-2">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         Bønnen
                     </p>
                     <motion.div
@@ -204,7 +203,7 @@ export function BonnSomSamtale({
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
                                                     exit={{ opacity: 0 }}
-                                                    className="text-sm text-slate-400"
+                                                    className="text-sm text-slate-500"
                                                 >
                                                     {slot.hint}
                                                 </motion.p>
@@ -218,7 +217,7 @@ export function BonnSomSamtale({
                 </div>
 
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         {phase === 'answered'
                             ? 'Og så? Slik beskriver kirken svaret'
                             : 'Velg neste setning'}
@@ -266,7 +265,7 @@ export function BonnSomSamtale({
                                     transition={{ duration: 0.35 }}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.97 }}
-                                    className="w-full text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md px-3 py-2.5 text-sm text-slate-700"
+                                    className="w-full text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2.5 text-sm text-slate-700"
                                 >
                                     {kort.text}
                                 </motion.button>
@@ -332,7 +331,7 @@ export function BonnSomSamtale({
                 </p>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

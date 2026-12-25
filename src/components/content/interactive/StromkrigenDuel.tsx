@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Lightbulb, Building2, RotateCcw, Trophy } from 'lucide-react';
+import { Lightbulb, Building2, RotateCcw, Trophy } from 'lucide-react';
 
 interface StromkrigenDuelProps {
     title?: string;
@@ -32,7 +32,7 @@ function Bulb({ brightness, glow }: { brightness: number; glow: string }) {
                 transition={{ type: 'spring', stiffness: 120, damping: 20 }}
             />
             <Lightbulb
-                className={`relative z-10 h-10 w-10 drop-shadow ${dim ? 'text-slate-600' : 'text-amber-200'}`}
+                className={`relative z-10 h-10 w-10 ${dim ? 'text-slate-600' : 'text-amber-700'}`}
             />
         </div>
     );
@@ -58,13 +58,12 @@ export function StromkrigenDuel({ title = 'Strømkrigen: hvem når lengst?' }: S
     }
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
-                <Zap className="h-5 w-5 shrink-0 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra byen lenger og lenger unna kraftverket, og se hvilket system som klarer å sende lyset fram.
                     </p>
                 </div>
@@ -137,7 +136,7 @@ export function StromkrigenDuel({ title = 'Strømkrigen: hvem når lengst?' }: S
             <div className="flex items-center justify-end px-6 pb-5">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

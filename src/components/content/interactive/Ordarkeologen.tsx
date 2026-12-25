@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Church, Globe2, Pickaxe, RotateCcw, Ship, Crown, XCircle } from 'lucide-react';
+import { CheckCircle2, Church, Globe2, RotateCcw, Ship, Crown, XCircle } from 'lucide-react';
 
 // Ordarkeologen: Eleven får to helt vanlige norske setninger. De understrekede ordene er lånord.
 // Eleven graver fram ett ord om gangen og velger hvilket tidslag ordet kom fra: kirken,
@@ -195,13 +195,12 @@ export function Ordarkeologen({ title = 'Ordarkeologen' }: OrdarkeologenProps) {
     const tellPerLag = (id: LagId) => Object.values(funnet).filter((l) => l === id).length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Pickaxe className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på et understreket ord. Velg hvilket tidslag det kom fra.
                     </p>
                 </div>
@@ -264,7 +263,7 @@ export function Ordarkeologen({ title = 'Ordarkeologen' }: OrdarkeologenProps) {
                         whileTap={aktivtOrd ? { scale: 0.96 } : undefined}
                         className={`text-left rounded-xl border px-3 py-2 transition-colors ${
                             aktivtOrd
-                                ? `border-slate-200 bg-white shadow-sm ${lag.knapp}`
+                                ? `border-slate-200 bg-white ${lag.knapp}`
                                 : 'border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed'
                         }`}
                     >
@@ -275,7 +274,7 @@ export function Ordarkeologen({ title = 'Ordarkeologen' }: OrdarkeologenProps) {
                                 <LagIkon id={lag.id} className="w-4 h-4" />
                             </span>
                             <span className="font-semibold text-sm text-slate-800">{lag.navn}</span>
-                            <span className="ml-auto text-xs font-medium text-slate-400">
+                            <span className="ml-auto text-xs font-medium text-slate-500">
                                 {tellPerLag(lag.id) > 0 ? tellPerLag(lag.id) : ''}
                             </span>
                         </div>

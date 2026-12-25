@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Lightbulb, RotateCcw, Trophy, User, Users } from 'lucide-react';
+import { Check, Lightbulb, RotateCcw, Trophy, User } from 'lucide-react';
 
 // Midtpersonen: eleven gjetter medianalderen i fire land (Niger, Nigeria, Norge og Japan) med en
 // glidebryter. Når gjetningen er sendt, stiller 21 personer seg opp i en rekke fra yngst til
@@ -134,13 +134,12 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Still opp hele landet i kø fra yngst til eldst. Hvor gammel er personen i
                         midten? Gjett for alle fire land.
                     </p>
@@ -162,8 +161,8 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                                 onClick={() => velgLand(i)}
                                 className={`rounded-full border px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${
                                     er
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                        : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
+                                        : 'bg-white border-slate-200 text-slate-700'
                                 }`}
                             >
                                 {l.navn}
@@ -199,7 +198,7 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                                         className={`w-full max-w-[2rem] aspect-square rounded-full border flex items-center justify-center ${
                                             sendt
                                                 ? midt
-                                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                                    ? 'bg-indigo-600 border-indigo-600 text-white'
                                                     : FARGE[gruppe]
                                                 : midt
                                                   ? 'bg-white border-indigo-300 border-dashed text-indigo-400'
@@ -209,7 +208,7 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                                         <User className="w-3/5 h-3/5" />
                                     </div>
                                     {midt && (
-                                        <span className="text-[10px] font-semibold text-indigo-600 whitespace-nowrap">
+                                        <span className="text-xs font-semibold text-indigo-600 whitespace-nowrap">
                                             {sendt ? `${tall(aktivt.median)} år` : '?'}
                                         </span>
                                     )}
@@ -268,23 +267,23 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                         <button
                             type="button"
                             onClick={send}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium shrink-0"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium shrink-0"
                         >
                             Still opp køen
                         </button>
                     </div>
                 ) : (
                     <div className="grid gap-2 sm:grid-cols-3 text-center">
-                        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+                        <div className="rounded-xl border border-slate-200 bg-white p-3">
+                            <div className="text-xs text-slate-500">
                                 Din gjetning
                             </div>
                             <div className="font-display text-2xl font-bold text-slate-800">
                                 {svar[aktivt.navn]} år
                             </div>
                         </div>
-                        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 shadow-sm">
-                            <div className="text-[11px] uppercase tracking-wide text-indigo-700">
+                        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+                            <div className="text-xs text-indigo-700">
                                 Medianalder
                             </div>
                             <motion.div
@@ -296,8 +295,8 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                                 {tall(aktivt.median)} år
                             </motion.div>
                         </div>
-                        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+                        <div className="rounded-xl border border-slate-200 bg-white p-3">
+                            <div className="text-xs text-slate-500">
                                 Barn per kvinne
                             </div>
                             <div className="font-display text-2xl font-bold text-slate-800">
@@ -316,7 +315,7 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                             exit={{ opacity: 0 }}
                             className="rounded-xl border border-slate-200 bg-white p-4 space-y-2"
                         >
-                            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+                            <div className="text-xs text-slate-500">
                                 Midtpersonen i de fire landene (2023)
                             </div>
                             {land.map((l, i) => (
@@ -396,12 +395,12 @@ export function Midtpersonen({ title = 'Midtpersonen', land = STANDARD_LAND }: M
                     <button
                         type="button"
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Neste land
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Kilde: FN, World Population Prospects 2024. Hver figur er omtrent 1/21 av
                         landet.
                     </span>

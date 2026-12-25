@@ -53,8 +53,8 @@ export function EconomicSchoolsDiagnosis({ scenarios, schools }: EconomicSchools
     const activeScenario = scenarios.find((s) => s.id === selected);
 
     return (
-        <div className="not-prose my-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-slate-400">
+        <div className="oppgave not-prose my-6 p-5">
+            <p className="mb-1 text-xs font-semibold text-slate-500">
                 Interaktiv
             </p>
             <h3 className="mb-1 text-base font-bold text-slate-900">
@@ -72,7 +72,7 @@ export function EconomicSchoolsDiagnosis({ scenarios, schools }: EconomicSchools
                         onClick={() => setSelected(s.id)}
                         className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
                             selected === s.id
-                                ? 'bg-slate-800 text-white shadow'
+                                ? 'bg-blekk text-white'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                     >
@@ -112,7 +112,7 @@ export function EconomicSchoolsDiagnosis({ scenarios, schools }: EconomicSchools
                 })}
             </div>
 
-            <p className="mt-3 text-right text-xs text-slate-400">
+            <p className="mt-3 text-right text-xs text-slate-500">
                 Samme krise — fire ulike antakelser om hva som er problemet.
             </p>
         </div>

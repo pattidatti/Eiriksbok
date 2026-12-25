@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, TrendingDown } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 interface GameState {
     money: number;
@@ -84,9 +84,9 @@ export const PovertySimulation: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 my-8 font-sans">
-            <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <TrendingDown className="text-red-500" />
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-4 flex items-center gap-2">
+                
                 Sjansespillet: Fattigdomsfellen
             </h3>
 
@@ -101,7 +101,7 @@ export const PovertySimulation: React.FC = () => {
             </div>
 
             <div className="bg-white p-4 rounded-lg border border-slate-200 mb-6 min-h-[150px]">
-                <h4 className="font-bold text-slate-700 mb-2 text-sm uppercase tracking-wide">Logg</h4>
+                <h4 className="font-bold text-slate-700 mb-2 text-sm">Logg</h4>
                 <div className="space-y-2">
                     {gameState.log.map((entry, i) => (
                         <div key={i} className="text-sm text-slate-600 border-b border-slate-100 last:border-0 pb-1">
@@ -115,7 +115,7 @@ export const PovertySimulation: React.FC = () => {
                 <button
                     onClick={nextMonth}
                     disabled={gameState.gameOver}
-                    className="flex-1 bg-indigo-600 text-white px-4 py-3 rounded-lg font-bold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="flex-1 bg-blekk text-white px-4 py-3 rounded-full font-bold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     {gameState.gameOver ? 'Spill slutt' : 'Neste måned'}
                 </button>
@@ -141,7 +141,7 @@ const StatBox: React.FC<{ label: string; value: string; color: string }> = ({ la
 
     return (
         <div className={`p-4 rounded-lg border ${colorClasses[color] || colorClasses.green} text-center`}>
-            <div className="text-xs uppercase tracking-wider font-bold opacity-70 mb-1">{label}</div>
+            <div className="text-xs font-bold opacity-70 mb-1">{label}</div>
             <div className="text-2xl font-bold">{value}</div>
         </div>
     );

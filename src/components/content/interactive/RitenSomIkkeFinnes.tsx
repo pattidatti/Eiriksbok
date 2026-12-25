@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, DoorOpen, Flame, RotateCcw, Scroll, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, DoorOpen, Flame, RotateCcw, Sparkles, Users } from 'lucide-react';
 
 interface RitenSomIkkeFinnesProps {
     title?: string;
@@ -137,12 +137,11 @@ export function RitenSomIkkeFinnes({ title = 'Riten som ikke finnes' }: RitenSom
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scroll className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er den eldste munken i et landsbykloster. Bestem hvem som tar seg av hver
                         overgang.
                     </p>
@@ -178,7 +177,7 @@ export function RitenSomIkkeFinnes({ title = 'Riten som ikke finnes' }: RitenSom
                                     transition={{ duration: 0.4 }}
                                     className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3"
                                 >
-                                    <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
+                                    <p className="text-xs font-medium text-amber-700">
                                         Beskjed fra {naa.fra}
                                     </p>
                                     <p className="mt-1 text-slate-800 text-[15px] leading-snug">
@@ -218,7 +217,7 @@ export function RitenSomIkkeFinnes({ title = 'Riten som ikke finnes' }: RitenSom
                                 type="button"
                                 onClick={() => velg(boks.id)}
                                 disabled={ferdig}
-                                className="text-left rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm hover:shadow-md hover:border-indigo-300 hover:bg-white disabled:hover:shadow-sm disabled:hover:border-slate-200 disabled:hover:bg-slate-50 disabled:cursor-default"
+                                className="text-left rounded-xl border border-slate-200 bg-slate-50 p-3 hover:border-indigo-300 hover:bg-white disabled:hover:border-slate-200 disabled:hover:bg-slate-50 disabled:cursor-default"
                             >
                                 <div className="flex items-center gap-2">
                                     <boks.Ikon className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -293,7 +292,7 @@ export function RitenSomIkkeFinnes({ title = 'Riten som ikke finnes' }: RitenSom
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

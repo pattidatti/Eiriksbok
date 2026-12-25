@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkles, RotateCcw } from 'lucide-react';
 
 // Naam Karan: navneseremonien i sikhismen. Eleven åpner Guru Granth Sahib på en
 // tilfeldig side, får bokstaven som siden begynner med, velger et navn på den
@@ -81,13 +81,12 @@ export function SikhNavneseremoni({
                 : 'Ferdig. Navnet er gitt.';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gi barnet et navn slik sikhene gjør det: la boka bestemme bokstaven.
                     </p>
                 </div>
@@ -104,14 +103,14 @@ export function SikhNavneseremoni({
                         aria-label="Slå opp en tilfeldig side i Guru Granth Sahib"
                         className={`w-full rounded-xl border p-5 text-left ${
                             phase === 'lukket'
-                                ? 'border-amber-300 bg-amber-50 hover:bg-amber-100 cursor-pointer shadow-sm hover:shadow-md'
+                                ? 'border-amber-300 bg-amber-50 hover:bg-amber-100 cursor-pointer'
                                 : 'border-slate-200 bg-slate-50 cursor-default'
                         }`}
                     >
                         <motion.div
                             animate={{ rotateX: phase === 'lukket' ? 0 : -12 }}
                             transition={{ type: 'spring', stiffness: 160, damping: 16 }}
-                            className="rounded-lg bg-white border border-amber-200 px-4 py-6 text-center shadow-inner"
+                            className="rounded-lg bg-white border border-amber-200 px-4 py-6 text-center"
                         >
                             <AnimatePresence mode="wait">
                                 {phase === 'lukket' ? (
@@ -134,7 +133,7 @@ export function SikhNavneseremoni({
                                         animate={{ opacity: 1, scale: 1 }}
                                         transition={{ type: 'spring', stiffness: 220, damping: 18 }}
                                     >
-                                        <p className="text-xs uppercase tracking-wide text-slate-400">
+                                        <p className="text-xs text-slate-500">
                                             Side {side}
                                         </p>
                                         <div className="mt-1 text-6xl leading-none text-indigo-700">
@@ -209,14 +208,14 @@ export function SikhNavneseremoni({
                                         <button
                                             type="button"
                                             onClick={() => velgEtternavn('Singh')}
-                                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                                         >
                                             Singh (løve)
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => velgEtternavn('Kaur')}
-                                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                                         >
                                             Kaur (prinsesse)
                                         </button>
@@ -232,7 +231,7 @@ export function SikhNavneseremoni({
                                     transition={{ type: 'spring', stiffness: 240, damping: 18 }}
                                     className="rounded-xl bg-emerald-50 border border-emerald-200 p-5 text-center"
                                 >
-                                    <Sparkles className="w-6 h-6 text-emerald-500 mx-auto" />
+                                    <Sparkles className="w-6 h-6 text-emerald-700 mx-auto" />
                                     <p className="mt-2 text-2xl font-bold text-emerald-900">
                                         {fornavn} {etternavn}
                                     </p>
@@ -254,13 +253,13 @@ export function SikhNavneseremoni({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between gap-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     Steg {phase === 'lukket' ? 1 : phase === 'bokstav' ? 2 : 3} av 3
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

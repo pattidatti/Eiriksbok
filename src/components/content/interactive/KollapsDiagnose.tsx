@@ -1,16 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-    Expand,
-    Coins,
-    Swords,
-    Skull,
-    Droplet,
-    Layers,
-    RotateCcw,
-    AlertTriangle,
-    ShieldCheck,
-} from 'lucide-react';
+import { Expand, Coins, Swords, Skull, Droplet, Layers, RotateCcw, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 interface KollapsDiagnoseProps {
     title?: string;
@@ -114,13 +104,12 @@ export function KollapsDiagnose({ title = 'Diagnostiser et imperium' }: KollapsD
         : 'bg-emerald-500';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 text-rose-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru på kreftene som presser riket. Hvor mange skal til før det tipper?
                     </p>
                 </div>
@@ -129,7 +118,7 @@ export function KollapsDiagnose({ title = 'Diagnostiser et imperium' }: KollapsD
             <div className="p-6 grid gap-6 md:grid-cols-2">
                 {/* Venstre: monumentet + maaler */}
                 <div className="flex flex-col">
-                    <div className="relative h-52 rounded-xl bg-gradient-to-b from-sky-50 to-slate-100 border border-slate-200 overflow-hidden flex items-end justify-center">
+                    <div className="relative h-52 rounded-xl bg-band border border-slate-200 overflow-hidden flex items-end justify-center">
                         {/* Ziggurat som rystes og raser */}
                         <motion.div
                             className="mb-6 flex flex-col items-center"
@@ -216,7 +205,7 @@ export function KollapsDiagnose({ title = 'Diagnostiser et imperium' }: KollapsD
                             />
                         </div>
                         <div
-                            className="mt-1 text-[11px] text-slate-500"
+                            className="mt-1 text-xs text-slate-500"
                             style={{ marginLeft: `calc(${TERSKEL}% - 28px)` }}
                         >
                             terskel
@@ -234,7 +223,7 @@ export function KollapsDiagnose({ title = 'Diagnostiser et imperium' }: KollapsD
                                 onClick={() => toggle(f.id)}
                                 className={`text-left rounded-xl border p-3 transition-colors ${
                                     på
-                                        ? 'bg-rose-50 border-rose-300 shadow-sm'
+                                        ? 'bg-rose-50 border-rose-300'
                                         : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                                 }`}
                             >
@@ -298,7 +287,7 @@ export function KollapsDiagnose({ title = 'Diagnostiser et imperium' }: KollapsD
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

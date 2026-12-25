@@ -1,21 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ArrowDown,
-    Briefcase,
-    Bus,
-    Fuel,
-    GraduationCap,
-    Home,
-    Landmark,
-    Lightbulb,
-    RotateCcw,
-    School,
-    ShoppingCart,
-    Stethoscope,
-    Trophy,
-    Users,
-} from 'lucide-react';
+import { ArrowDown, Briefcase, Bus, Fuel, GraduationCap, Home, Landmark, Lightbulb, RotateCcw, School, ShoppingCart, Stethoscope, Trophy } from 'lucide-react';
 
 // Bygdesirkelen: eleven drar innbyggertallet i en tenkt bygd nedover og ser tilbudene
 // forsvinne ett etter ett. Når nok har forsvunnet, dukker den onde sirkelen opp, og eleven
@@ -161,13 +146,12 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra i glidebryteren og se hva som skjer med bygda når folk flytter.
                     </p>
                 </div>
@@ -221,13 +205,13 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
                                     transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                                     className={`rounded-xl border px-2 py-3 flex flex-col items-center gap-1 text-center ${
                                         aapen
-                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 shadow-sm'
+                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                             : 'bg-rose-50 border-rose-200 text-rose-700'
                                     }`}
                                 >
                                     <Ikon className="w-5 h-5" />
                                     <span className="text-xs font-medium">{t.navn}</span>
-                                    <span className="text-[10px] uppercase tracking-wide">
+                                    <span className="text-xs">
                                         {aapen ? 'Åpen' : 'Lagt ned'}
                                     </span>
                                 </motion.div>
@@ -258,7 +242,7 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
                                 exit={{ opacity: 0 }}
                                 className="rounded-xl border border-amber-200 bg-amber-50 p-3"
                             >
-                                <div className="text-[11px] uppercase tracking-wide text-amber-700 mb-2">
+                                <div className="text-xs text-amber-700 mb-2">
                                     En ond sirkel
                                 </div>
                                 <ol className="space-y-0.5">
@@ -272,12 +256,12 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
                                         >
                                             <span>{s}</span>
                                             {i < SIRKEL.length - 1 && (
-                                                <ArrowDown className="w-3 h-3 text-amber-500 my-0.5" />
+                                                <ArrowDown className="w-3 h-3 text-amber-700 my-0.5" />
                                             )}
                                         </motion.li>
                                     ))}
                                 </ol>
-                                <div className="text-[11px] text-amber-700 mt-1">... og så starter det på nytt.</div>
+                                <div className="text-xs text-amber-700 mt-1">... og så starter det på nytt.</div>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -303,8 +287,8 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
                                         onClick={() => velgTiltak(t.id)}
                                         className={`w-full rounded-xl border px-3 py-2 text-xs text-left flex items-center gap-2 ${
                                             er
-                                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-md'
-                                                : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:shadow-md'
+                                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                                                : 'bg-white border-slate-200 text-slate-700'
                                         }`}
                                     >
                                         <Ikon className="w-4 h-4 shrink-0" />
@@ -370,7 +354,7 @@ export function Bygdesirkelen({ title = 'Bygda som krymper' }: BygdesirkelenProp
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Bygda er tenkt. Grensene er eksempler, ikke regler.
                 </span>
                 <button

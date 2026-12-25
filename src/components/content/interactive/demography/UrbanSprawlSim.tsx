@@ -131,24 +131,24 @@ export const UrbanSprawlSim: React.FC = () => {
     })();
 
     return (
-        <div className="my-8 bg-stone-50 rounded-2xl border border-stone-200 shadow-sm overflow-hidden font-sans">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="p-6 border-b border-stone-200 bg-white flex justify-between items-center">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                        <Building2 className="w-5 h-5 text-indigo-600" />
+                    <h3 className="oppgave-tittel flex items-center gap-2">
+                        
                         By-Simulatoren
                     </h3>
-                    <p className="text-sm text-slate-500">Sonér land og se byen utvikle seg organisk.</p>
+                    <p className="oppgave-under">Sonér land og se byen utvikle seg organisk.</p>
                 </div>
                 <div className="flex gap-4 text-sm font-medium">
                     <div className="flex flex-col items-end">
-                        <span className="text-xs text-slate-400 uppercase tracking-wider">Befolkning</span>
+                        <span className="text-xs text-slate-500">Befolkning</span>
                         <span className="font-mono text-indigo-600 font-bold">{currentStats.totalPop}</span>
                     </div>
                     <div className="flex flex-col items-end">
-                        <span className="text-xs text-slate-400 uppercase tracking-wider">Trivsel</span>
-                        <span className={`font-mono font-bold ${currentStats.happy > 60 ? 'text-emerald-500' : currentStats.happy < 30 ? 'text-red-500' : 'text-yellow-600'}`}>
+                        <span className="text-xs text-slate-500">Trivsel</span>
+                        <span className={`font-mono font-bold ${currentStats.happy > 60 ? 'text-emerald-700' : currentStats.happy < 30 ? 'text-red-500' : 'text-yellow-600'}`}>
                             {Math.round(currentStats.happy)}%
                         </span>
                     </div>
@@ -157,7 +157,7 @@ export const UrbanSprawlSim: React.FC = () => {
 
             <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Visual Grid */}
-                <div className="flex justify-center items-center bg-stone-100 rounded-xl p-4 shadow-inner border border-stone-200/50 relative">
+                <div className="flex justify-center items-center bg-stone-100 rounded-xl p-4 border border-stone-200/50 relative">
                     {/* Pollution Mist Overlay */}
                     {currentStats.totalPollution > 50 && (
                         <motion.div
@@ -177,12 +177,10 @@ export const UrbanSprawlSim: React.FC = () => {
                                 onClick={() => handleCellClick(cell.id)}
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
-                                className={`
-                                    w-full aspect-square rounded-lg shadow-sm border flex items-center justify-center relative transition-all duration-300
-                                    ${cell.type === 'empty' ? 'bg-white border-stone-100 hover:border-indigo-200' : ''}
+                                className={` w-full aspect-square rounded-lg border flex items-center justify-center relative transition-all duration-300 ${cell.type === 'empty' ? 'bg-white border-stone-100 hover:border-indigo-200' : ''}
                                     ${cell.type === 'residential' && cell.level === 1 ? 'bg-amber-100 border-amber-200' : ''}
                                     ${cell.type === 'residential' && cell.level === 2 ? 'bg-indigo-100 border-indigo-200' : ''}
-                                    ${cell.type === 'residential' && cell.level === 3 ? 'bg-indigo-600 border-indigo-700 shadow-indigo-200 shadow-lg z-10' : ''}
+                                    ${cell.type === 'residential' && cell.level === 3 ? 'bg-indigo-600 border-indigo-700 z-10' : ''}
                                     ${cell.type === 'industrial' ? 'bg-slate-200 border-slate-300' : ''}
                                     ${cell.type === 'park' ? 'bg-emerald-100 border-emerald-200' : ''}
                                 `}
@@ -214,7 +212,7 @@ export const UrbanSprawlSim: React.FC = () => {
                 {/* Controls & Legend */}
                 <div className="space-y-6">
                     <div className="bg-white p-4 rounded-xl border border-stone-100">
-                        <label className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3 block">Velg Soneverktøy</label>
+                        <label className="text-xs font-bold text-stone-400 mb-3 block">Velg Soneverktøy</label>
                         <div className="flex gap-2">
                             <ToolButton
                                 type="residential"
@@ -244,7 +242,7 @@ export const UrbanSprawlSim: React.FC = () => {
                     </div>
 
                     <div className="bg-white p-4 rounded-xl border border-stone-100">
-                        <label className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3 block flex items-center gap-2">
+                        <label className="text-xs font-bold text-stone-400 mb-3 block flex items-center gap-2">
                             <BarChart3 className="w-3 h-3" />
                             Slik fungerer det
                         </label>
@@ -291,9 +289,7 @@ const ToolButton: React.FC<{ type: string, label: string, icon: React.ReactNode,
     return (
         <button
             onClick={onClick}
-            className={`
-                flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold text-sm transition-all
-                ${selected ? activeClass : 'bg-white border border-stone-200 text-stone-500 hover:bg-stone-50'}
+            className={` flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold text-sm transition-all ${selected ? activeClass : 'bg-white border border-stone-200 text-stone-500 hover:bg-stone-50'}
             `}
         >
             {icon}

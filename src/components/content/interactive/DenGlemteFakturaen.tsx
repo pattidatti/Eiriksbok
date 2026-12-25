@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Clock, Receipt, RotateCcw, Trophy } from 'lucide-react';
+import { CheckCircle2, Clock, RotateCcw, Trophy } from 'lucide-react';
 
 // DenGlemteFakturaen: eleven følger én glemt faktura på 200 kroner gjennom purring,
 // inkassovarsel og inkasso. På hvert trinn kan eleven velge å betale nå eller vente to uker til.
@@ -101,13 +101,12 @@ export function DenGlemteFakturaen({
     const ganger = totalt / belop;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Receipt className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du kjøpte en {vare.toLowerCase()} til {kr(belop)} med «betal senere».
                         Betal nå, eller vent to uker til og se hva som skjer.
                     </p>
@@ -138,13 +137,13 @@ export function DenGlemteFakturaen({
                                     {i + 1}
                                 </motion.div>
                                 <span
-                                    className={`mt-1 text-[11px] leading-tight ${
-                                        passert ? 'text-slate-700 font-medium' : 'text-slate-400'
+                                    className={`mt-1 text-xs leading-tight ${
+                                        passert ? 'text-slate-700 font-medium' : 'text-slate-500'
                                     }`}
                                 >
                                     {t.navn}
                                 </span>
-                                <span className="text-[10px] text-slate-400">{t.dag}</span>
+                                <span className="text-xs text-slate-500">{t.dag}</span>
                             </div>
                         );
                     })}
@@ -154,7 +153,7 @@ export function DenGlemteFakturaen({
             {/* Regningen */}
             <div className="px-6 pt-5 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">
+                    <div className="text-xs text-slate-500 mb-2">
                         Dette skylder du nå
                     </div>
                     <div className="flex justify-between text-sm text-slate-700">
@@ -191,7 +190,7 @@ export function DenGlemteFakturaen({
                 <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
                     <div>
                         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                            <Clock className="w-4 h-4 text-slate-400" /> {naa.dag}: {naa.navn}
+                            <Clock className="w-4 h-4 text-slate-500" /> {naa.dag}: {naa.navn}
                         </div>
                         <p className="text-sm text-slate-600 mt-1">{naa.tekst}</p>
                     </div>
@@ -209,7 +208,7 @@ export function DenGlemteFakturaen({
                                 transition={{ duration: 0.5 }}
                             />
                         </div>
-                        <div className="flex gap-4 text-[11px] text-slate-500 pt-1">
+                        <div className="flex gap-4 text-xs text-slate-500 pt-1">
                             <span className="flex items-center gap-1">
                                 <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400" /> Varen
                             </span>
@@ -301,7 +300,7 @@ export function DenGlemteFakturaen({
                         onClick={betal}
                         disabled={fase === 'betalt'}
                         whileTap={{ scale: 0.95 }}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Betal nå ({kr(totalt)})
                     </motion.button>
@@ -323,7 +322,7 @@ export function DenGlemteFakturaen({
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>
             </div>
-            <p className="px-6 pb-4 -mt-2 text-[11px] text-slate-400">
+            <p className="px-6 pb-4 -mt-2 text-xs text-slate-500">
                 Tenkt eksempel med gebyrsatsene for 2026. Forsinkelsesrente er ikke tatt med.
             </p>
         </div>

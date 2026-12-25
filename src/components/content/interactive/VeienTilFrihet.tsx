@@ -89,14 +89,14 @@ export function VeienTilFrihet({
             : 'Ingen kamp, ingen frihet. Begynn med å slå på det greske opprøret.';
 
     return (
-        <div className="my-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-5 sm:p-6">
             <div className="mb-5 flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
                     <Flag className="h-5 w-5" />
                 </span>
                 <div>
-                    <h3 className="text-lg font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -116,7 +116,7 @@ export function VeienTilFrihet({
                                 transition={{ duration: 0.25 }}
                                 className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors ${
                                     på
-                                        ? 'border-sky-300 bg-white shadow-md'
+                                        ? 'border-sky-300 bg-white'
                                         : 'border-slate-200 bg-white/60 hover:border-slate-300 hover:bg-white'
                                 }`}
                             >
@@ -162,13 +162,13 @@ export function VeienTilFrihet({
                             )}
                         </AnimatePresence>
                         {!erFritt && (
-                            <span className="absolute inset-x-0 top-2 flex justify-center text-slate-400">
+                            <span className="absolute inset-x-0 top-2 flex justify-center text-slate-500">
                                 <Lock className="h-5 w-5" />
                             </span>
                         )}
                     </div>
                     <span className="mt-3 text-2xl font-bold tabular-nums text-slate-800">{maal}%</span>
-                    <span className="text-xs font-medium text-slate-400">selvstendighet</span>
+                    <span className="text-xs font-medium text-slate-500">selvstendighet</span>
                 </div>
             </div>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, RotateCcw, Scale, ShieldCheck, Megaphone, Sprout, Gavel } from 'lucide-react';
+import { CheckCircle2, RotateCcw, ShieldCheck, Megaphone, Sprout, Gavel } from 'lucide-react';
 
 // StraffeVekta: eleven møter tre oppdiktede saker og velger én reaksjon i hver. For hvert valg
 // viser vekta hvilke av de fire formålene med straff reaksjonen først og fremst treffer:
@@ -215,13 +215,12 @@ export function StraffeVekta({ title = 'Straffevekta' }: StraffeVektaProps) {
     const visMaks = phase === 'ferdig' ? MAKS * SAKER.length : MAKS;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en reaksjon i hver sak. Vekta viser hvilke formål valget ditt treffer.
                     </p>
                 </div>
@@ -238,7 +237,7 @@ export function StraffeVekta({ title = 'Straffevekta' }: StraffeVektaProps) {
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: -24 }}
                             >
-                                <p className="text-xs font-medium text-slate-400 mb-1">
+                                <p className="text-xs font-medium text-slate-500 mb-1">
                                     {sak.navn} · {index + 1} av {SAKER.length}
                                 </p>
                                 <p className="text-slate-800 text-base leading-relaxed mb-4">
@@ -303,7 +302,7 @@ export function StraffeVekta({ title = 'Straffevekta' }: StraffeVektaProps) {
 
                 {/* Vekta */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         {phase === 'ferdig' ? 'Alle tre sakene' : 'Hva valget treffer'}
                     </p>
                     <div className="flex flex-col gap-3">
@@ -319,7 +318,7 @@ export function StraffeVekta({ title = 'Straffevekta' }: StraffeVektaProps) {
                                             {f.navn}
                                         </span>
                                     </div>
-                                    <span className="block text-[11px] text-slate-400 mb-1">{f.kort}</span>
+                                    <span className="block text-xs text-slate-500 mb-1">{f.kort}</span>
                                     <div className="h-2.5 rounded-full bg-white border border-slate-200 overflow-hidden">
                                         <motion.div
                                             className={`h-full rounded-full ${f.stolpe}`}
@@ -373,7 +372,7 @@ export function StraffeVekta({ title = 'Straffevekta' }: StraffeVektaProps) {
                     type="button"
                     onClick={neste}
                     disabled={phase !== 'vist'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {index + 1 >= SAKER.length ? 'Se hele vekta' : 'Neste sak'}
                 </button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AudioWaveform, Play, RotateCcw, CheckCircle2, Trophy, ArrowRight } from 'lucide-react';
+import { Play, RotateCcw, CheckCircle2, Trophy, ArrowRight } from 'lucide-react';
 
 type Wave = 'sinus' | 'firkant' | 'sagtann';
 type Attack = 'rask' | 'myk';
@@ -188,12 +188,11 @@ export function SynthVerksted({
 
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <AudioWaveform className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bygg lyden fra oppdraget: velg bølge, skru filteret, bestem starten. Trykk
                         Spill for å høre.
                     </p>
@@ -236,7 +235,7 @@ export function SynthVerksted({
                     >
                         <div className="space-y-4">
                             <div className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3">
-                                <div className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+                                <div className="text-xs font-semibold text-blue-600">
                                     Oppdrag {targetIndex + 1} av {targets.length}
                                 </div>
                                 <div className="font-semibold text-slate-800">{target.name}</div>
@@ -259,7 +258,7 @@ export function SynthVerksted({
                                             disabled={solved}
                                             className={`flex-1 rounded-xl border px-2 py-2 text-sm font-medium ${
                                                 wave === w.id
-                                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                                    ? 'bg-blekk border-indigo-600 text-white'
                                                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                                             }`}
                                         >
@@ -295,7 +294,7 @@ export function SynthVerksted({
                                     className="w-full accent-indigo-600"
                                     aria-label="Filter fra mørk til lys"
                                 />
-                                <div className="flex justify-between text-xs text-slate-400">
+                                <div className="flex justify-between text-xs text-slate-500">
                                     <span>Mørk</span>
                                     <span>Lys</span>
                                 </div>
@@ -317,7 +316,7 @@ export function SynthVerksted({
                                             disabled={solved}
                                             className={`flex-1 rounded-xl border px-3 py-2 text-sm font-medium ${
                                                 attack === a
-                                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                                    ? 'bg-blekk border-indigo-600 text-white'
                                                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                                             }`}
                                         >
@@ -415,7 +414,7 @@ export function SynthVerksted({
                         initial={{ scale: 0.8 }}
                         animate={{ scale: 1 }}
                         onClick={next}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium inline-flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium inline-flex items-center gap-2"
                     >
                         {targetIndex + 1 >= targets.length ? 'Fullfør' : 'Neste lyd'}
                         <ArrowRight className="w-4 h-4" />
@@ -423,14 +422,14 @@ export function SynthVerksted({
                 ) : (
                     <button
                         onClick={check}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Sjekk lyden
                     </button>
                 )}
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm inline-flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm inline-flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

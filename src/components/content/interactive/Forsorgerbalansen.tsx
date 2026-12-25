@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Briefcase, Check, Lightbulb, RotateCcw, Scale, Trophy, User } from 'lucide-react';
+import { Briefcase, Check, Lightbulb, RotateCcw, Trophy, User } from 'lucide-react';
 
 // Forsørgerbalansen: eleven blar gjennom årene fra 1950 til 2100 og ser hvor mange personer i
 // arbeidsalder (20-66 år) det er bak hver person som er 67 år eller eldre.
@@ -99,7 +99,7 @@ function Figurrekke({ antall }: { antall: number }) {
                         transition={{ type: 'spring', stiffness: 380, damping: 24 }}
                         className="relative w-7 h-9"
                     >
-                        <Briefcase className="absolute inset-0 w-7 h-9 text-slate-200" />
+                        <Briefcase className="absolute inset-0 w-7 h-9 text-slate-500" />
                         <motion.div
                             className="absolute inset-y-0 left-0 overflow-hidden"
                             animate={{ width: `${del * 100}%` }}
@@ -155,13 +155,12 @@ export function Forsorgerbalansen({ title = 'Hvor mange står bak hver eldre?' }
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra i årstallet og se hvor mange i arbeidsalder (20-66 år) det er per person
                         over 67.
                     </p>
@@ -201,7 +200,7 @@ export function Forsorgerbalansen({ title = 'Hvor mange står bak hver eldre?' }
                         aria-label="Velg årstall"
                         className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-xs text-slate-400 -mt-2">
+                    <div className="flex justify-between text-xs text-slate-500 -mt-2">
                         <span>1950</span>
                         <span>2026</span>
                         <span>2100</span>
@@ -211,14 +210,14 @@ export function Forsorgerbalansen({ title = 'Hvor mange står bak hver eldre?' }
                         <div className="flex items-center gap-3">
                             <div className="flex flex-col items-center shrink-0 w-14">
                                 <User className="w-9 h-9 text-rose-500" />
-                                <span className="text-[11px] text-slate-500 leading-tight text-center">
+                                <span className="text-xs text-slate-500 leading-tight text-center">
                                     1 person {sytti ? 'over 70' : 'over 67'}
                                 </span>
                             </div>
-                            <div className="text-slate-300 text-2xl">⟵</div>
+                            <div className="text-slate-500 text-2xl">⟵</div>
                             <div className="flex-1">
                                 <Figurrekke antall={verdi} />
-                                <div className="text-[11px] text-slate-500 mt-1">
+                                <div className="text-xs text-slate-500 mt-1">
                                     personer i arbeidsalder ({sytti ? '20-69' : '20-66'} år)
                                 </div>
                             </div>
@@ -276,8 +275,8 @@ export function Forsorgerbalansen({ title = 'Hvor mange står bak hver eldre?' }
                         onClick={byttSytti}
                         className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
                             sytti
-                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-md'
-                                : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:shadow-md'
+                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                                : 'bg-white border-slate-200 text-slate-700'
                         }`}
                     >
                         <span className="flex items-center justify-between">
@@ -366,7 +365,7 @@ export function Forsorgerbalansen({ title = 'Hvor mange står bak hver eldre?' }
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Kilde: SSB, tabell 10211 og 14740 (hovedalternativet)
                 </span>
                 <button

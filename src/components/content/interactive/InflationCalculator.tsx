@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp, DollarSign, ShoppingCart, PiggyBank } from 'lucide-react';
+import { DollarSign, ShoppingCart, PiggyBank } from 'lucide-react';
 
 export const InflationCalculator: React.FC = () => {
     const [interestRate, setInterestRate] = useState(5);
@@ -27,12 +27,12 @@ export const InflationCalculator: React.FC = () => {
     const purchasingPowerLoss = savingsAmount - calculateFutureValue();
 
     return (
-        <div className="space-y-8 p-6 bg-white rounded-xl shadow-sm border border-slate-200 my-8">
+        <div className="oppgave space-y-8 p-6 my-8">
 
             {/* Section 1: Interest Rate & Money Supply Model */}
             <div className="space-y-6">
-                <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                    <TrendingUp className="w-6 h-6 text-blue-600" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
+                    
                     Hvordan renten påvirker inflasjon
                 </h3>
 

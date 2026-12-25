@@ -185,3 +185,57 @@
         letter-spacing: -0.02em;
     }
 }
+
+/* ==========================================================================
+   OPPGAVENE INNE I ARTIKLENE
+   ==========================================================================
+   Rundt 550 interaktive oppgaver deler dette skallet. Endrer du noe her, endrer
+   alle seg. En ny oppgave bygges slik:
+
+     <div className="oppgave my-8">
+         <div className="oppgave-topp">
+             <div>
+                 <h3 className="oppgave-tittel">Tittel</h3>
+                 <p className="oppgave-under">Hva du skal gjøre</p>
+             </div>
+         </div>
+         <div className="p-5 sm:p-6"> ... </div>
+     </div>
+   ========================================================================== */
+@layer components {
+    .oppgave {
+        /* Liten tekst er litt større her enn i resten av appen: den bærer innholdet. */
+        --text-xs: 0.8125rem;
+        --text-xs--line-height: 1.45;
+        --text-sm: 0.9375rem;
+        --text-sm--line-height: 1.5;
+        overflow: hidden;
+        border: 2px solid var(--color-linje);
+        border-radius: var(--radius-flate);
+        background-color: var(--color-side);
+        color: var(--color-blekk);
+    }
+    .oppgave-topp {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1.25rem 1.25rem 0.25rem;
+    }
+    .oppgave-tittel {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-blekk);
+    }
+    .oppgave-under {
+        margin-top: 0.25rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--color-dempet);
+    }
+    @media (min-width: 40rem) {
+        .oppgave-topp {
+            padding: 1.5rem 1.5rem 0.25rem;
+        }
+    }
+}

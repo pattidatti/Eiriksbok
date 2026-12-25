@@ -48,12 +48,11 @@ export function ShenzhenSonen({ title = 'Den spesielle sonen' }: { title?: strin
         befolkning < 0.1 ? `${Math.round(befolkning * 1000)} 000` : `${befolkning.toFixed(1)} mill.`;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-sky-50 to-emerald-50">
-                <Building2 className="w-5 h-5 text-sky-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Skru på Dengs reformer og se fiskerlandsbyen Shenzhen vokse.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Skru på Dengs reformer og se fiskerlandsbyen Shenzhen vokse.</p>
                 </div>
             </div>
 
@@ -68,7 +67,7 @@ export function ShenzhenSonen({ title = 'Den spesielle sonen' }: { title?: strin
                             return (
                                 <motion.div
                                     key={i}
-                                    className="w-5 rounded-t bg-gradient-to-t from-sky-600 to-sky-400"
+                                    className="w-5 rounded-t bg-sky-600"
                                     initial={false}
                                     animate={{ height: synlig ? maksH : 6, opacity: synlig ? 1 : 0.25 }}
                                     transition={{ type: 'spring', stiffness: 120, damping: 16 }}
@@ -123,15 +122,15 @@ export function ShenzhenSonen({ title = 'Den spesielle sonen' }: { title?: strin
 
                     {/* Locked political lever */}
                     <div className="w-full text-left flex items-start gap-3 px-4 py-3 rounded-lg border border-slate-200 bg-slate-100/70 cursor-not-allowed">
-                        <div className="mt-0.5 w-5 h-5 rounded flex items-center justify-center shrink-0 border border-slate-300 bg-slate-200 text-slate-400">
+                        <div className="mt-0.5 w-5 h-5 rounded flex items-center justify-center shrink-0 border border-slate-300 bg-slate-200 text-slate-500">
                             <Lock className="w-3.5 h-3.5" />
                         </div>
                         <div>
                             <div className="text-sm font-medium text-slate-500 flex items-center gap-2">
                                 <Vote className="w-4 h-4" /> Politisk frihet
-                                <span className="text-[10px] uppercase tracking-wide bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded">Låst</span>
+                                <span className="text-xs bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded">Låst</span>
                             </div>
-                            <div className="text-xs text-slate-400">Deng tillot aldri dette. Partiet beholdt all politisk makt.</div>
+                            <div className="text-xs text-slate-500">Deng tillot aldri dette. Partiet beholdt all politisk makt.</div>
                         </div>
                     </div>
                 </div>

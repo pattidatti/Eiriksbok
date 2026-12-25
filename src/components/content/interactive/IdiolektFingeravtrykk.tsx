@@ -151,13 +151,12 @@ export function IdiolektFingeravtrykk({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Fingerprint className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg ordet du selv bruker i hver linje. Se hva kombinasjonen din blir.
                     </p>
                 </div>
@@ -208,7 +207,7 @@ export function IdiolektFingeravtrykk({
                         ferdig={phase === 'complete'}
                     />
                     <div className="text-center">
-                        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                        <p className="text-xs font-semibold text-slate-500">
                             Mulige kombinasjoner
                         </p>
                         <motion.p
@@ -220,7 +219,7 @@ export function IdiolektFingeravtrykk({
                         >
                             {kombinasjoner.toLocaleString('nb-NO')}
                         </motion.p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-xs text-slate-500">
                             {antallSvar} av {totalt} valg
                         </p>
                     </div>
@@ -278,7 +277,7 @@ export function IdiolektFingeravtrykk({
 
             {/* Kontrollrad */}
             <div className="px-5 pb-5 flex items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                     {(Object.keys(KILDE_META) as Kilde[]).map((k) => (
                         <span key={k} className="inline-flex items-center gap-1">
                             <span
@@ -291,7 +290,7 @@ export function IdiolektFingeravtrykk({
                 </div>
                 <button
                     onClick={nullstill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors flex-shrink-0"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors flex-shrink-0"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill
@@ -373,7 +372,7 @@ function Avtrykk({
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.35 }}
-                        className="absolute -top-1 -right-1 bg-emerald-500 text-white rounded-full p-1.5 shadow-md"
+                        className="absolute -top-1 -right-1 bg-emerald-500 text-white rounded-full p-1.5"
                     >
                         <Fingerprint className="w-4 h-4" />
                     </motion.div>

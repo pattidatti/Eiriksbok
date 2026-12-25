@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Brain, MessageCircle, Hand, RotateCcw, Sparkles } from 'lucide-react';
+import { Brain, MessageCircle, Hand, RotateCcw, Sparkles } from 'lucide-react';
 
 type Dimension = 'tanker' | 'ord' | 'gjerninger';
 
@@ -101,19 +101,18 @@ export function ThoughtsWordsDeeds({ scenario = DEFAULT_SCENARIO }: ThoughtsWord
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-white">
-                <Flame className="w-5 h-5 text-amber-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Humata, hukhta, hvarshta</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Humata, hukhta, hvarshta</h3>
+                    <p className="oppgave-under">
                         Velg én tanke, ett ord og én gjerning — se hvor vekta tipper.
                     </p>
                 </div>
             </div>
 
             <div className="px-6 py-4 bg-amber-50/40 border-b border-amber-100">
-                <p className="text-xs uppercase tracking-wide text-amber-700 font-medium mb-1">
+                <p className="text-xs text-amber-700 font-medium mb-1">
                     Scenarie
                 </p>
                 <p className="font-medium text-slate-800">{scenario.title}</p>
@@ -130,7 +129,7 @@ export function ThoughtsWordsDeeds({ scenario = DEFAULT_SCENARIO }: ThoughtsWord
                             <div className="flex items-center gap-2 mb-2">
                                 <Icon className="w-4 h-4 text-indigo-500" />
                                 <span className="font-medium text-slate-700">{meta.label}</span>
-                                <span className="text-xs text-slate-400 italic">
+                                <span className="text-xs text-slate-500 italic">
                                     ({meta.avestan})
                                 </span>
                             </div>
@@ -214,7 +213,7 @@ export function ThoughtsWordsDeeds({ scenario = DEFAULT_SCENARIO }: ThoughtsWord
                 </div>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

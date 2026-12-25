@@ -115,12 +115,11 @@ export function HanStiftetIngenReligion({
     const iSone = (zone: Zone) => STEINER.filter((s) => lagt.includes(s.id) && s.zone === zone);
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                <Hammer className="h-5 w-5 shrink-0 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Åtte byggesteiner i kristendommen. Kom denne mens Jesus levde, eller etter
                         at han døde?
                     </p>
@@ -138,7 +137,7 @@ export function HanStiftetIngenReligion({
                             transition={{ duration: 0.28 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
                         >
-                            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                            <p className="text-xs font-medium text-slate-500">
                                 Byggestein {index + 1} av {STEINER.length}
                             </p>
                             <p className="mt-1 text-base leading-snug text-slate-800 sm:text-lg">
@@ -157,7 +156,7 @@ export function HanStiftetIngenReligion({
                                 initial={{ rotate: -25, scale: 0.6 }}
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
-                                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-sm"
+                                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"
                             >
                                 <Sparkles className="h-5 w-5" />
                             </motion.div>
@@ -206,7 +205,7 @@ export function HanStiftetIngenReligion({
                     transition={{ duration: 0.5, delay: ferdig ? 0.25 : 0 }}
                     className="rounded-xl border border-slate-200 bg-slate-50 p-3"
                 >
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">
+                    <p className="text-xs font-semibold text-indigo-600">
                         Bygd etter hans død
                     </p>
                     <div className="mt-1.5 grid min-h-[4.5rem] grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -217,7 +216,7 @@ export function HanStiftetIngenReligion({
                                     initial={{ opacity: 0, y: -14, scale: 0.9 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                                    className="rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-[11px] font-medium leading-tight text-indigo-800"
+                                    className="rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-xs font-medium leading-tight text-indigo-800"
                                 >
                                     {s.kort}
                                 </motion.p>
@@ -225,7 +224,7 @@ export function HanStiftetIngenReligion({
                         </AnimatePresence>
                     </div>
 
-                    <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+                    <p className="mt-3 text-xs font-semibold text-amber-700">
                         Grunnmur: mens Jesus levde
                     </p>
                     <div className="mt-1.5 grid min-h-[2.5rem] grid-cols-3 gap-1.5">
@@ -236,7 +235,7 @@ export function HanStiftetIngenReligion({
                                     initial={{ opacity: 0, y: -14, scale: 0.9 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                                    className="rounded-lg border-2 border-amber-300 bg-amber-100 px-2 py-1.5 text-[11px] font-medium leading-tight text-amber-900"
+                                    className="rounded-lg border-2 border-amber-300 bg-amber-100 px-2 py-1.5 text-xs font-medium leading-tight text-amber-900"
                                 >
                                     {s.kort}
                                 </motion.p>
@@ -279,13 +278,13 @@ export function HanStiftetIngenReligion({
             </div>
 
             <div className="flex items-center justify-between px-5 py-4">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {lagt.length} av {STEINER.length} steiner lagt
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikk: Mogulriket var et rike der de aller fleste hadde en annen tro
 // enn keiseren. Eleven tar de fire valgene keiserne faktisk sto overfor og ser at
@@ -142,13 +142,12 @@ export function StormogulensValg({ title = 'Stormogulens valg' }: StormogulensVa
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er stormogul, og du er muslim. Svært mange av innbyggerne dine er
                         hinduer. Ta fire valg og se om riket holder sammen.
                     </p>
@@ -158,7 +157,7 @@ export function StormogulensValg({ title = 'Stormogulens valg' }: StormogulensVa
             {/* Rikets tilstand */}
             <div className="px-5 sm:px-6 pt-5">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         Samhold i riket
                     </span>
                     <motion.span
@@ -196,7 +195,7 @@ export function StormogulensValg({ title = 'Stormogulens valg' }: StormogulensVa
                         />
                     ))}
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-slate-500">
                     Hver rute er en landsdel. Lyser den, blir skatten betalt og freden holdt.
                 </p>
             </div>
@@ -221,7 +220,7 @@ export function StormogulensValg({ title = 'Stormogulens valg' }: StormogulensVa
                                         onClick={() => choose(option)}
                                         whileHover={{ y: -2 }}
                                         whileTap={{ scale: 0.97 }}
-                                        className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-300 shadow-sm hover:shadow-md p-4 transition-colors"
+                                        className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-300 p-4 transition-colors"
                                     >
                                         <span className="block font-semibold text-slate-800">
                                             {option.label}
@@ -327,13 +326,13 @@ export function StormogulensValg({ title = 'Stormogulens valg' }: StormogulensVa
                             }`}
                         />
                     ))}
-                    <span className="ml-2 text-xs text-slate-400">
+                    <span className="ml-2 text-xs text-slate-500">
                         Valg {Math.min(step + 1, DECISIONS.length)} av {DECISIONS.length}
                     </span>
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

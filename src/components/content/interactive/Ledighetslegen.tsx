@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Briefcase, Check, RotateCcw, Stethoscope, Trophy, X } from 'lucide-react';
+import { Briefcase, Check, RotateCcw, Trophy, X } from 'lucide-react';
 
 // Ledighetslegen: eleven møter tre personer som har mistet jobben av ulike grunner.
 // For hver person stiller eleven først diagnosen (hvorfor er hen ledig?), og velger så
@@ -175,13 +175,12 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Stethoscope className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Still diagnosen: hvorfor er personen ledig? Velg så hjelpen som virker.
                     </p>
                 </div>
@@ -220,7 +219,7 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                                 transition={{ type: 'spring', stiffness: 200, damping: 12 }}
                                 className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center"
                             >
-                                <Trophy className="w-7 h-7 text-amber-500" />
+                                <Trophy className="w-7 h-7 text-amber-700" />
                             </motion.div>
                             <div className="grid gap-2 w-full sm:grid-cols-3">
                                 {PERSONER.map((p, i) => (
@@ -256,14 +255,14 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                                 <div className="text-3xl leading-none">{person.emoji}</div>
                                 <div>
                                     <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                                        <Briefcase className="w-4 h-4 text-slate-400" />
+                                        <Briefcase className="w-4 h-4 text-slate-500" />
                                         {person.navn}
                                     </div>
                                     <p className="mt-1 text-sm text-slate-600">{person.historie}</p>
                                 </div>
                             </div>
 
-                            <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            <div className="text-xs font-semibold text-slate-500">
                                 {erMedisinSteg
                                     ? 'Steg 2: Velg medisinen'
                                     : 'Steg 1: Still diagnosen'}
@@ -274,7 +273,7 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                                     const erValgt = valgt === v.id;
                                     const erRiktig = v.id === person.arsak;
                                     let klasser =
-                                        'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:shadow-md';
+                                        'border-slate-200 bg-white text-slate-700 hover:border-indigo-300';
                                     if (harSvart && erRiktig) {
                                         klasser =
                                             'border-emerald-300 bg-emerald-50 text-emerald-800';
@@ -297,7 +296,7 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                                             }
                                             onClick={() => handleValg(v.id)}
                                             disabled={harSvart}
-                                            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-sm font-medium shadow-sm ${klasser}`}
+                                            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left text-sm font-medium ${klasser}`}
                                         >
                                             <span>{v.tekst}</span>
                                             {harSvart && erRiktig && (
@@ -337,7 +336,7 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={handleNeste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg === 'arsakSvar'
                             ? 'Velg medisin'
@@ -346,13 +345,13 @@ export function Ledighetslegen({ title = 'Ledighetslegen: Finn årsaken' }: Ledi
                               : 'Neste person'}
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         Poeng: {poeng} / {maksPoeng}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

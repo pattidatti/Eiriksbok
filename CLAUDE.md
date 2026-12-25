@@ -428,7 +428,10 @@ Interactive components in articles are referenced by string name in JSON and res
 **To add a new interactive component:**
 1. Create the component in `src/components/content/interactive/`
 2. Add a lazy import and entry to `componentRegistry` in `ComponentRegistry.tsx`
-3. Reference in JSON: `{ "type": "component", "name": "MyComponent", "props": { ... } }`
+3. Bruk det felles skallet: `oppgave` ytterst, `oppgave-topp` med `oppgave-tittel` og `oppgave-under`
+   (ligger i `src/styles/tema.css`, vises på `/admin/design`). Ingen egen ramme, skygge eller gradient.
+   Hovedknappen er `bg-blekk text-white rounded-full`.
+4. Reference in JSON: `{ "type": "component", "name": "MyComponent", "props": { ... } }`
 
 ### Available Interactive Components (selection)
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tone from 'tone';
-import { Clapperboard, Play, RotateCcw, Sparkles, Check } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, Check } from 'lucide-react';
 
 interface LydsporbytterenProps {
     title?: string;
@@ -181,12 +181,11 @@ export function Lydsporbytteren({ title = 'Lydsporbytteren' }: LydsporbytterenPr
         feedback = `${answeredCount} av 4 lydspor testet. Prøv et nytt - bildet endrer seg ikke.`;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Clapperboard className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Samme filmklipp, fire lydspor. Spill hvert av dem og gjett hva som
                         skjer.
                     </p>
@@ -249,7 +248,7 @@ export function Lydsporbytteren({ title = 'Lydsporbytteren' }: LydsporbytterenPr
                                         ? 'bg-indigo-50 border-indigo-300'
                                         : done
                                           ? 'bg-emerald-50 border-emerald-200'
-                                          : 'bg-white border-slate-200 hover:shadow-md'
+                                          : 'bg-white border-slate-200'
                                 }`}
                             >
                                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Check, X, Flag, Star } from 'lucide-react';
+import { RotateCcw, Check, X, Star } from 'lucide-react';
 
 interface Hendelse {
     aar: number;
@@ -82,12 +82,11 @@ export function FolketsTillit({ title = 'Hvem vinner folket?' }: { title?: strin
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-rose-50 to-amber-50">
-                <Flag className="w-5 h-5 text-rose-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Gjett hvilken vei folkets støtte flytter seg - før du ser svaret.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Gjett hvilken vei folkets støtte flytter seg - før du ser svaret.</p>
                 </div>
             </div>
 
@@ -156,7 +155,7 @@ export function FolketsTillit({ title = 'Hvem vinner folket?' }: { title?: strin
                                 <p className="text-xs">{hendelse.forklaring}</p>
                                 <button
                                     onClick={neste}
-                                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition-colors"
+                                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blekk hover:bg-slate-800 text-white text-xs font-medium transition-colors"
                                 >
                                     {index + 1 >= HENDELSER.length ? 'Se resultatet (1949)' : 'Neste hendelse'}
                                 </button>

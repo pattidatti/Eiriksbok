@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Coins, RotateCcw, Sparkles, TrendingUp, Users, X } from 'lucide-react';
+import { Check, Coins, RotateCcw, Sparkles, Users, X } from 'lucide-react';
 
 // Trendreisen: eleven følger en tenkt trend (vide, slitte bukser) fra en liten gruppe skatere til
 // alle kjøpesentre og ut igjen. I hvert steg gjetter eleven hva som skjer videre. To målere viser
@@ -202,12 +202,11 @@ export function Trendreisen({ title = 'Trendreisen: Fra parken til kjøpesentere
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <TrendingUp className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave not-prose my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg en tenkt trend. Gjett hva som skjer i hvert steg.
                     </p>
                 </div>
@@ -268,7 +267,7 @@ export function Trendreisen({ title = 'Trendreisen: Fra parken til kjøpesentere
                                             ? v.riktig
                                                 ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                 : 'bg-rose-50 border-rose-300 text-rose-800'
-                                            : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md';
+                                            : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300';
                                         return (
                                             <motion.button
                                                 key={v.tekst}
@@ -368,7 +367,7 @@ export function Trendreisen({ title = 'Trendreisen: Fra parken til kjøpesentere
                                     }}
                                 >
                                     <Coins
-                                        className={`w-6 h-6 ${i < vis.mynter ? 'text-amber-500' : 'text-slate-300'}`}
+                                        className={`w-6 h-6 ${i < vis.mynter ? 'text-amber-700' : 'text-slate-500'}`}
                                     />
                                 </motion.div>
                             ))}
@@ -415,7 +414,7 @@ export function Trendreisen({ title = 'Trendreisen: Fra parken til kjøpesentere
                     type="button"
                     onClick={neste}
                     disabled={!lost || fase === 'ferdig'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {steg < STEG.length - 1 ? 'Neste steg' : 'Se hele reisen'}
                 </button>

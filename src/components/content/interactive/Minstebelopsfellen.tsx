@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarClock, CreditCard, RotateCcw, Trophy } from 'lucide-react';
+import { CalendarClock, RotateCcw, Trophy } from 'lucide-react';
 
 // Minstebelopsfellen: en gaming-PC til 15 000 kroner er kjøpt på kredittkort. Eleven velger
 // hvordan gjelden skal betales ned: bare minstebeløpet, eller et fast beløp hver måned. For hvert
@@ -101,13 +101,12 @@ export function Minstebelopsfellen({
     const raskest = resultater.fast1500;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <CreditCard className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du har kjøpt en gaming-PC til {kr(pris)} på kredittkort med{' '}
                         {Math.round(effektivRente * 100)} % effektiv rente. Velg hvordan du betaler
                         den ned.
@@ -127,10 +126,10 @@ export function Minstebelopsfellen({
                             onClick={() => velg(v.id)}
                             whileHover={{ y: -2 }}
                             whileTap={{ scale: 0.97 }}
-                            className={`text-left rounded-xl border px-4 py-3 shadow-sm ${
+                            className={`text-left rounded-xl border px-4 py-3 ${
                                 erValgt
-                                    ? 'border-indigo-400 bg-indigo-50 shadow-md'
-                                    : 'border-slate-200 bg-slate-50 hover:shadow-md'
+                                    ? 'border-indigo-400 bg-indigo-50'
+                                    : 'border-slate-200 bg-slate-50'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2">
@@ -251,7 +250,7 @@ export function Minstebelopsfellen({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Tenkt eksempel. {provd.length} av {VALG.length} valg prøvd.
                 </span>
                 <button

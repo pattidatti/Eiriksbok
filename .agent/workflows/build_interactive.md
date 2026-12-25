@@ -36,14 +36,20 @@ Hele komponenten passer i sin plass i artikkelen. Ingen `overflow-y-auto` inni k
 
 ## Visuell Standard — Color & Shape Law
 
+Alle oppgaver deler ett skall. Det ligger i `src/styles/tema.css` (klassene `oppgave`, `oppgave-topp`,
+`oppgave-tittel`, `oppgave-under`), så rammen til alle oppgavene endres på ett sted. Se det på
+`/admin/design`. Skriv aldri egen ramme eller topp. Farger inni oppgaven skal bety noe (riktig, feil,
+to sider mot hverandre), ikke pynte.
+
 | Element | Tailwind-klasser |
 |---|---|
-| Base | `bg-white` / `bg-slate-50` |
-| Border | `border border-slate-200` |
-| Rounded | `rounded-xl` |
-| Shadow hvile | `shadow-sm` |
-| Shadow hover/aktiv | `shadow-md` |
-| Primær CTA | `bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2` |
+| Ramme | `oppgave` (kant, hjørner og bakgrunn) |
+| Topp | `oppgave-topp` med `oppgave-tittel` og `oppgave-under` |
+| Flate inni oppgaven | `bg-band rounded-rad` |
+| Kort og valg inni | `border border-slate-200 rounded-xl` |
+| Skygge, gradient, glass | Ikke bruk |
+| Ikon ved tittelen, STORE BOKSTAVER | Ikke bruk |
+| Primær CTA | `bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2` |
 | Sekundær CTA | `bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-4 py-2` |
 | Suksess-tilstand | `bg-emerald-50 border-emerald-200 text-emerald-700` |
 | Feil-tilstand | `bg-rose-50 border-rose-200 text-rose-700` |
@@ -124,13 +130,12 @@ export function [KomponentNavn]({ title = 'Standard tittel', ...props }: [Kompon
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <IconName className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Én linje — hva eleven skal gjøre</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Én linje — hva eleven skal gjøre</p>
                 </div>
             </div>
 
@@ -158,13 +163,13 @@ export function [KomponentNavn]({ title = 'Standard tittel', ...props }: [Kompon
             <div className="px-6 pb-5 flex items-center justify-between">
                 <button
                     onClick={() => setPhase('complete')}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Bekreft / Send
                 </button>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-dempet hover:text-blekk text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

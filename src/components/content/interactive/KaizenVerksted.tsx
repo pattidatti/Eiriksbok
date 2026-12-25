@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wrench, Star, Trophy, RotateCcw, Sparkles } from 'lucide-react';
+import { Star, Trophy, RotateCcw, Sparkles } from 'lucide-react';
 
 interface Flaw {
     id: string;
@@ -51,13 +51,12 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Wrench className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på de røde feilene og fiks bilen, én forbedring av gangen.
                     </p>
                 </div>
@@ -65,7 +64,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
 
             {/* Interaksjonsflate: bilen med feil-markører */}
             <div className="p-6">
-                <div className="relative mx-auto max-w-md aspect-[16/9] rounded-xl bg-gradient-to-b from-sky-50 to-slate-100 border border-slate-200 overflow-hidden">
+                <div className="relative mx-auto max-w-md aspect-[16/9] rounded-xl bg-band border border-slate-200 overflow-hidden">
                     {/* Enkel bil bygd av former */}
                     <div className="absolute inset-0 flex items-end justify-center pb-7">
                         <motion.div
@@ -114,7 +113,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
                                         transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-                                        className="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500 text-white shadow"
+                                        className="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500 text-white"
                                     >
                                         <Sparkles className="w-4 h-4" />
                                     </motion.span>
@@ -122,7 +121,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
                                     <motion.span
                                         animate={{ scale: [1, 1.25, 1] }}
                                         transition={{ duration: 1.1, repeat: Infinity }}
-                                        className="block w-6 h-6 rounded-full bg-rose-500 ring-4 ring-rose-200 shadow cursor-pointer group-hover:bg-rose-600"
+                                        className="block w-6 h-6 rounded-full bg-rose-500 ring-4 ring-rose-200 cursor-pointer group-hover:bg-rose-600"
                                     />
                                 )}
                             </button>
@@ -135,7 +134,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
                             <Star
                                 key={i}
                                 className={`w-4 h-4 transition-colors ${
-                                    i < fixed.length ? 'text-amber-400 fill-amber-400' : 'text-slate-300'
+                                    i < fixed.length ? 'text-amber-700 fill-amber-400' : 'text-slate-500'
                                 }`}
                             />
                         ))}
@@ -171,7 +170,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
                             transition={{ type: 'spring', stiffness: 240, damping: 20 }}
                             className="flex items-start gap-2 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"
                         >
-                            <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                            <Trophy className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                             <span>
                                 Ferdig! Bilen er feilfri. Dette er kaizen: mange små forbedringer som
                                 bygger seg opp. Slik gikk "Made in Japan" fra billig kopi til verdens
@@ -203,7 +202,7 @@ export function KaizenVerksted({ title = 'Kaizen-verkstedet' }: KaizenVerkstedPr
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

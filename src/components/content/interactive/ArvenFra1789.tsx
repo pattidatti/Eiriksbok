@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Check, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 
 interface Pair {
     id: string;
@@ -76,13 +76,12 @@ export function ArvenFra1789({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk en setning fra 1789, og koble den til det den betyr for deg i dag.
                     </p>
                 </div>
@@ -92,7 +91,7 @@ export function ArvenFra1789({
             <div className="p-5 grid grid-cols-2 gap-3 sm:gap-4">
                 {/* Venstre: 1789 */}
                 <div className="flex flex-col gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-indigo-500">
+                    <p className="text-xs font-semibold text-indigo-500">
                         Erklæringen, 1789
                     </p>
                     {pairs.map((p) => {
@@ -107,8 +106,8 @@ export function ArvenFra1789({
                                     isMatched
                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                         : isSel
-                                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                          : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-sm'
+                                          ? 'bg-blekk border-indigo-600 text-white'
+                                          : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                 }`}
                             >
                                 <span className="flex items-start gap-2">
@@ -124,7 +123,7 @@ export function ArvenFra1789({
 
                 {/* Høyre: i dag */}
                 <div className="flex flex-col gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         Slik lever du i dag
                     </p>
                     {rightCards.map((p) => {
@@ -150,7 +149,7 @@ export function ArvenFra1789({
                             >
                                 <span className="flex items-start gap-2">
                                     {isMatched && (
-                                        <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+                                        <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
                                     )}
                                     <span>{p.right}</span>
                                 </span>
@@ -170,7 +169,7 @@ export function ArvenFra1789({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             className="mb-2 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2"
                         >
-                            <Sparkles className="w-5 h-5 shrink-0 text-emerald-500" />
+                            <Sparkles className="w-5 h-5 shrink-0 text-emerald-700" />
                             <span>
                                 Alt henger sammen. Rettighetene du har i dag ble født som ideer i
                                 1789. De ble ikke gitt deg av en konge, og derfor kan ingen konge ta
@@ -197,7 +196,7 @@ export function ArvenFra1789({
             <div className="px-5 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

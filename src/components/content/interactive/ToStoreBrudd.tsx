@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, GitBranch, RotateCcw } from 'lucide-react';
+import { CheckCircle2, RotateCcw } from 'lucide-react';
 
 interface ToStoreBruddProps {
     title?: string;
@@ -69,12 +69,11 @@ export function ToStoreBrudd({ title = 'To brudd formet kristendommen' }: ToStor
     const naa = STEG[steg];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <GitBranch className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk deg gjennom treet og se hvor få brudd som skal til.
                     </p>
                 </div>
@@ -88,7 +87,7 @@ export function ToStoreBrudd({ title = 'To brudd formet kristendommen' }: ToStor
                         aria-label={`Steg ${i + 1}: ${s.tittel}`}
                         className={`w-8 h-8 rounded-full text-sm font-semibold border transition-colors ${
                             i === steg
-                                ? 'bg-indigo-600 border-indigo-600 text-white'
+                                ? 'bg-blekk border-indigo-600 text-white'
                                 : i < steg
                                   ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
                                   : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'
@@ -324,13 +323,13 @@ export function ToStoreBrudd({ title = 'To brudd formet kristendommen' }: ToStor
                 <button
                     onClick={() => setSteg((s) => Math.min(s + 1, STEG.length - 1))}
                     disabled={ferdig}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {ferdig ? 'Hele treet er tegnet' : 'Neste steg'}
                 </button>
                 <button
                     onClick={() => setSteg(0)}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DoorOpen, Eye, Hand, Heart, RefreshCw, RotateCcw, Sparkles } from 'lucide-react';
+import { DoorOpen, Eye, Hand, Heart, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SamsaraHjuletProps {
     title?: string;
@@ -135,12 +135,11 @@ export function SamsaraHjulet({ title = 'Hjulet og de tre veiene ut' }: SamsaraH
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <RefreshCw className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Lev tre liv på hjulet. Så finner du de tre veiene ut.
                     </p>
                 </div>
@@ -322,8 +321,8 @@ export function SamsaraHjulet({ title = 'Hjulet og de tre veiene ut' }: SamsaraH
                                     sperret
                                         ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
                                         : erValgt
-                                          ? `${d.kortBg} ${d.kortRing} shadow-md`
-                                          : `bg-white border-slate-200 ${d.kortHover} shadow-sm`
+                                          ? `${d.kortBg} ${d.kortRing} `
+                                          : `bg-white border-slate-200 ${d.kortHover} `
                                 }`}
                             >
                                 <span className="flex items-center gap-2">
@@ -343,7 +342,7 @@ export function SamsaraHjulet({ title = 'Hjulet og de tre veiene ut' }: SamsaraH
                                         {d.sanskrit}
                                     </span>
                                     {erTestet && (
-                                        <span className="ml-auto text-[11px] font-medium text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">
+                                        <span className="ml-auto text-xs font-medium text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">
                                             prøvd
                                         </span>
                                     )}

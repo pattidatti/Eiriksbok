@@ -72,13 +72,12 @@ export function MaktenLangsNilen({
             : 'bg-slate-50 border-slate-200 text-slate-500';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ArrowLeftRight className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -90,7 +89,7 @@ export function MaktenLangsNilen({
                         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                         className={`rounded-xl border p-3 sm:p-4 text-center transition-colors ${zoneClass('egypt')}`}
                     >
-                        <p className="text-[11px] uppercase tracking-wide opacity-70">Nord</p>
+                        <p className="text-xs opacity-70">Nord</p>
                         <p className="font-bold text-base sm:text-lg">Egypt</p>
                         <AnimatePresence>
                             {era.ruler === 'egypt' && (
@@ -120,7 +119,7 @@ export function MaktenLangsNilen({
                         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                         className={`rounded-xl border p-3 sm:p-4 text-center transition-colors ${zoneClass('kusj')}`}
                     >
-                        <p className="text-[11px] uppercase tracking-wide opacity-70">Sør</p>
+                        <p className="text-xs opacity-70">Sør</p>
                         <p className="font-bold text-base sm:text-lg">Kusj</p>
                         <AnimatePresence>
                             {era.ruler === 'kusj' && (
@@ -149,13 +148,13 @@ export function MaktenLangsNilen({
                                 onClick={() => pick(i)}
                                 className={`flex-1 min-w-[92px] rounded-lg border px-2 py-2 text-left transition-colors ${
                                     isActive
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : isSeen
                                           ? 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'
-                                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:shadow-sm'
+                                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                                 }`}
                             >
-                                <span className="block text-[11px] font-semibold opacity-80">
+                                <span className="block text-xs font-semibold opacity-80">
                                     {e.years}
                                 </span>
                                 <span className="block text-xs font-bold leading-tight">
@@ -178,7 +177,7 @@ export function MaktenLangsNilen({
                         transition={{ duration: 0.22 }}
                         className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3"
                     >
-                        <p className="text-xs font-bold uppercase tracking-wide text-blue-500">
+                        <p className="text-xs font-bold text-blue-500">
                             {RULER_TEXT[era.ruler]}
                         </p>
                         <p className="text-sm font-semibold text-blue-900 mt-0.5">{era.headline}</p>
@@ -205,12 +204,12 @@ export function MaktenLangsNilen({
 
             {/* Kontrollrad */}
             <div className="px-5 py-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {seen.length} av {eras.length} tidsrom utforsket
                 </span>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

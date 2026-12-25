@@ -168,11 +168,11 @@ export const ShotTypeExplorer = ({ title = 'Kameraavstander', shots }: ShotTypeE
     const clipId = `${uid}-clip-${shot.framing}`;
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden max-w-xl mx-auto my-6">
+        <div className="oppgave max-w-xl mx-auto my-6">
             {/* Header */}
-            <div className="bg-slate-900 text-white px-5 py-3 flex items-center gap-3">
-                <Camera className="w-5 h-5 text-slate-400" />
-                <h3 className="font-bold">{title}</h3>
+            <div className="oppgave-topp flex-col !gap-0">
+                <Camera className="w-5 h-5 text-dempet" />
+                <h3 className="oppgave-tittel">{title}</h3>
                 <span className="ml-auto text-xs text-slate-500">
                     {idx + 1} / {shots.length}
                 </span>
@@ -207,7 +207,7 @@ export const ShotTypeExplorer = ({ title = 'Kameraavstander', shots }: ShotTypeE
                             <h4 className="text-lg font-bold text-slate-900 leading-tight">
                                 {shot.name}
                             </h4>
-                            <p className="text-xs text-slate-400 mb-2">({shot.englishName})</p>
+                            <p className="text-xs text-slate-500 mb-2">({shot.englishName})</p>
                             <p className={`text-sm font-semibold mb-1.5 ${accent.text}`}>
                                 {shot.useCase}
                             </p>

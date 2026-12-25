@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Target, RotateCcw, TrendingUp, Check } from 'lucide-react';
+import { RotateCcw, TrendingUp, Check } from 'lucide-react';
 
 interface Utfall {
     mal: string;
@@ -79,13 +79,12 @@ export function MotsattVirkning({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Target className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {fase === 'gjett'
                             ? 'Gjett først. Så ser du hvordan det faktisk gikk.'
                             : 'Klikk hvert mål bokserne hadde, og se resultatet.'}
@@ -96,14 +95,14 @@ export function MotsattVirkning({
             {/* Målestokk */}
             <div className="px-6 pt-5">
                 <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         Utenlandsk makt over Kina
                     </span>
                     <span className="text-sm font-bold text-slate-700 tabular-nums">{makt} %</span>
                 </div>
                 <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
                     <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500"
+                        className="h-full rounded-full bg-amber-400"
                         initial={{ width: '0%' }}
                         animate={{ width: `${makt}%` }}
                         transition={{ type: 'spring', stiffness: 120, damping: 20 }}
@@ -218,7 +217,7 @@ export function MotsattVirkning({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={nullstill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

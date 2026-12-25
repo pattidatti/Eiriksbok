@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, Check, Globe2, RotateCcw, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowDown, Check, Globe2, RotateCcw, Sparkles } from 'lucide-react';
 
 // Generasjonsheisen: eleven velger et land og trykker seg gjennom fire generasjoner. To fedre
 // starter med svært ulik lønn: den ene tjener dobbelt så mye som den andre. For hver generasjon
@@ -116,13 +116,12 @@ export function Generasjonsheisen({ title = 'Generasjonsheisen' }: Generasjonshe
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <TrendingUp className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et land og følg to familier gjennom fire generasjoner. Prøv alle tre
                         landene.
                     </p>
@@ -142,7 +141,7 @@ export function Generasjonsheisen({ title = 'Generasjonsheisen' }: Generasjonshe
                             onClick={() => setValgt(l.id)}
                             className={`relative text-left rounded-xl border px-3 py-2 ${
                                 aktiv
-                                    ? `${l.lys} ${l.kant} shadow-md`
+                                    ? `${l.lys} ${l.kant} `
                                     : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                             }`}
                         >
@@ -281,7 +280,7 @@ export function Generasjonsheisen({ title = 'Generasjonsheisen' }: Generasjonshe
                     whileTap={{ scale: 0.95 }}
                     onClick={nesteGenerasjon}
                     disabled={antall >= GENERASJONER.length}
-                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     <ArrowDown className="w-4 h-4" />
                     Neste generasjon

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Anchor, Fish, Play, RotateCcw, Lightbulb, Waves } from 'lucide-react';
+import { Fish, Play, RotateCcw, Lightbulb, Waves } from 'lucide-react';
 
 interface HvalregnskapetProps {
     title?: string;
@@ -96,12 +96,11 @@ export function Hvalregnskapet({
     const innsikt = grad && forsiktig && forsiktig.totalt >= grad.totalt;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Anchor className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en fangstkvote, kjør {seasons} sesonger og se hva som skjer med
                         hvalene. Prøv flere kvoter.
                     </p>
@@ -125,7 +124,7 @@ export function Hvalregnskapet({
                                 }}
                                 className={`w-12 h-10 rounded-xl border text-sm font-semibold ${
                                     kvote === k
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                                 } disabled:opacity-50`}
                             >
@@ -135,7 +134,7 @@ export function Hvalregnskapet({
                     </div>
 
                     <div className="mt-5 flex items-center gap-2 text-sm text-slate-600">
-                        <Waves className="w-4 h-4 text-sky-500" />
+                        <Waves className="w-4 h-4 text-sky-700" />
                         <span>
                             Hval i havet: <strong className="text-slate-800">{igjen}</strong>
                             {' · '}Fanget i alt:{' '}
@@ -158,7 +157,7 @@ export function Hvalregnskapet({
                             </motion.div>
                         ))}
                     </div>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-slate-500">
                         Hvert ikon er 5 hval. Forenklet modell, ikke ekte tall.
                     </p>
                 </div>
@@ -183,7 +182,7 @@ export function Hvalregnskapet({
                             );
                         })}
                     </div>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-slate-500">
                         Rød søyle: båtene fant ikke nok hval til å fylle kvoten.
                     </p>
 
@@ -237,14 +236,14 @@ export function Hvalregnskapet({
                 <button
                     onClick={start}
                     disabled={phase === 'fanger'}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
                     <Play className="w-4 h-4" />
                     {phase === 'ferdig' ? 'Prøv igjen' : 'Start fangsten'}
                 </button>
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

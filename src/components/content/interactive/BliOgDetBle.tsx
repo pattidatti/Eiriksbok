@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Sparkles, Ban, Hammer, Clock, Package } from 'lucide-react';
+import { RotateCcw, Ban, Hammer, Clock, Package } from 'lucide-react';
 
 // Bli, og det ble: hva skapelsen koster i islamsk framstilling.
 //
@@ -65,14 +65,11 @@ export function BliOgDetBle({
     const aktivt = forsok.find((f) => f.id === aapent);
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-emerald-100 p-2 text-emerald-700">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -97,7 +94,7 @@ export function BliOgDetBle({
                             >
                                 <Ikon className="h-4 w-4" aria-hidden="true" />
                                 {f.knapp}
-                                {erProvd && <Ban className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
+                                {erProvd && <Ban className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />}
                             </button>
                         );
                     })}

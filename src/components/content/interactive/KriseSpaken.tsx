@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, TrendingDown, AlertTriangle, Lightbulb, RotateCcw } from 'lucide-react';
+import { TrendingDown, AlertTriangle, Lightbulb, RotateCcw } from 'lucide-react';
 
 interface KriseSpakenProps {
     title?: string;
@@ -72,13 +72,12 @@ export function KriseSpaken({ title = 'Krisepulten 1929' }: KriseSpakenProps) {
     }, [zone]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Året er 1933. Hver fjerde arbeider er ledig. Dra spaken og bestem politikken.
                     </p>
                 </div>
@@ -114,18 +113,7 @@ export function KriseSpaken({ title = 'Krisepulten 1929' }: KriseSpakenProps) {
                         value={value}
                         onChange={(e) => handleChange(Number(e.target.value))}
                         aria-label="Politisk spake fra Hayek til Keynes"
-                        className="w-full h-3 appearance-none rounded-full cursor-pointer
-                            bg-gradient-to-r from-rose-300 via-slate-200 to-indigo-300
-                            accent-slate-700
-                            [&::-webkit-slider-thumb]:appearance-none
-                            [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7
-                            [&::-webkit-slider-thumb]:rounded-full
-                            [&::-webkit-slider-thumb]:bg-white
-                            [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-slate-400
-                            [&::-webkit-slider-thumb]:shadow-md
-                            [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7
-                            [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white
-                            [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-slate-400"
+                        className="w-full h-3 appearance-none rounded-full cursor-pointer bg-gradient-to-r from-rose-300 via-slate-200 to-indigo-300 accent-slate-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-slate-400 [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-slate-400"
                     />
                 </div>
 
@@ -212,7 +200,7 @@ export function KriseSpaken({ title = 'Krisepulten 1929' }: KriseSpakenProps) {
                             disabled={!allExplored}
                             className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                                 allExplored
-                                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                    ? 'bg-blekk hover:bg-slate-800 text-white'
                                     : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             }`}
                         >
@@ -224,7 +212,7 @@ export function KriseSpaken({ title = 'Krisepulten 1929' }: KriseSpakenProps) {
 
                     <button
                         onClick={handleReset}
-                        className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-4 h-4" /> Tilbakestill
                     </button>
@@ -232,7 +220,7 @@ export function KriseSpaken({ title = 'Krisepulten 1929' }: KriseSpakenProps) {
 
                 {/* Utforsknings-spor */}
                 {!revealed && (
-                    <div className="mt-3 flex items-center gap-4 text-xs text-slate-400">
+                    <div className="mt-3 flex items-center gap-4 text-xs text-slate-500">
                         <Track label="Hayek" done={seenHayek} />
                         <Track label="Midten" done={seenMidt} />
                         <Track label="Keynes" done={seenKeynes} />
@@ -264,7 +252,7 @@ function EconomistCard({
             animate={{ scale: active ? 1.03 : 1, opacity: active ? 1 : 0.55 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
             className={`flex items-center gap-3 rounded-xl border p-3 ${
-                active ? `${ring} shadow-sm` : 'border-slate-200 bg-white'
+                active ? `${ring} ` : 'border-slate-200 bg-white'
             }`}
         >
             <div
@@ -310,7 +298,7 @@ function Meter({
                     transition={{ type: 'spring', stiffness: 200, damping: 26 }}
                 />
             </div>
-            <p className="text-xs text-slate-400 mt-1">{sub}</p>
+            <p className="text-xs text-slate-500 mt-1">{sub}</p>
         </div>
     );
 }

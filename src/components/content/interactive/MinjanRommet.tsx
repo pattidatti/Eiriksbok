@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Baby, RotateCcw, Sparkles, User, Users } from 'lucide-react';
+import { Baby, RotateCcw, Sparkles, User } from 'lucide-react';
 
 interface MinjanRommetProps {
     title?: string;
@@ -71,12 +71,11 @@ export function MinjanRommet({ title = 'Minjanrommet' }: MinjanRommetProps) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk folk inn i synagogen. Hva skjer når den tiende teller med?
                     </p>
                 </div>
@@ -94,8 +93,8 @@ export function MinjanRommet({ title = 'Minjanrommet' }: MinjanRommetProps) {
                                 whileTap={{ scale: 0.98 }}
                                 className={`rounded-xl border px-4 py-2.5 text-left transition-colors ${
                                     aktiv
-                                        ? 'bg-indigo-50 border-indigo-300 shadow-md'
-                                        : 'bg-white border-slate-200 hover:bg-slate-50 shadow-sm'
+                                        ? 'bg-indigo-50 border-indigo-300'
+                                        : 'bg-white border-slate-200 hover:bg-slate-50'
                                 }`}
                             >
                                 <span
@@ -174,10 +173,10 @@ export function MinjanRommet({ title = 'Minjanrommet' }: MinjanRommetProps) {
                             transition={{ type: 'spring', stiffness: 420, damping: 18 }}
                             className={`rounded-xl border px-1 py-2 flex flex-col items-center gap-1 ${
                                 teller
-                                    ? 'bg-emerald-50 border-emerald-300 shadow-md'
+                                    ? 'bg-emerald-50 border-emerald-300'
                                     : erInne
-                                      ? 'bg-amber-50 border-amber-300 shadow-md'
-                                      : 'bg-slate-50 border-slate-200 hover:bg-white shadow-sm'
+                                      ? 'bg-amber-50 border-amber-300'
+                                      : 'bg-slate-50 border-slate-200 hover:bg-white'
                             }`}
                         >
                             <Ikon
@@ -186,11 +185,11 @@ export function MinjanRommet({ title = 'Minjanrommet' }: MinjanRommetProps) {
                                         ? 'text-emerald-600'
                                         : erInne
                                           ? 'text-amber-600'
-                                          : 'text-slate-400'
+                                          : 'text-slate-500'
                                 }`}
                             />
                             <span
-                                className={`text-[11px] leading-none ${
+                                className={`text-xs leading-none ${
                                     erInne ? 'text-slate-700' : 'text-slate-500'
                                 }`}
                             >
@@ -271,14 +270,14 @@ export function MinjanRommet({ title = 'Minjanrommet' }: MinjanRommetProps) {
                     type="button"
                     onClick={slippInnNeste}
                     disabled={utenfor.length === 0}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Slipp inn neste
                 </button>
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Pickaxe,
-    Brush,
-    ScrollText,
-    Landmark,
-    Box,
-    Sparkles,
-    RotateCcw,
-    CheckCircle2,
-} from 'lucide-react';
+import { Brush, ScrollText, Landmark, Box, Sparkles, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface Artifact {
     id: string;
@@ -109,15 +100,12 @@ export function AsherahUtgraving({
     const selectedArtifact = artifacts.find((a) => a.id === selected) ?? null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-amber-50/60">
-                <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <Pickaxe className="w-5 h-5 text-amber-700" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -135,12 +123,12 @@ export function AsherahUtgraving({
                                 onClick={() => revealed && setSelected(a.id)}
                                 className={`relative aspect-[3/4] rounded-xl overflow-hidden border transition-shadow ${
                                     revealed
-                                        ? `cursor-pointer ${isSelected ? 'border-amber-400 shadow-md' : 'border-slate-200 shadow-sm'}`
+                                        ? `cursor-pointer ${isSelected ? 'border-amber-400' : 'border-slate-200'}`
                                         : 'border-amber-900/20'
                                 }`}
                             >
                                 {/* Avdekket funn under jorda */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-amber-50 to-white p-3 flex flex-col">
+                                <div className="absolute inset-0 bg-amber-50 p-3 flex flex-col">
                                     <motion.div
                                         initial={false}
                                         animate={revealed ? { scale: 1, opacity: 1 } : { scale: 0.85, opacity: 0.4 }}
@@ -150,7 +138,7 @@ export function AsherahUtgraving({
                                         <Icon className="w-5 h-5 text-amber-700" />
                                     </motion.div>
                                     <p className="text-xs font-bold text-slate-800 leading-tight">{a.name}</p>
-                                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">{a.place}</p>
+                                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">{a.place}</p>
                                     {revealed && (
                                         <motion.div
                                             initial={{ opacity: 0 }}
@@ -158,7 +146,7 @@ export function AsherahUtgraving({
                                             className="mt-auto flex items-center gap-1 text-emerald-600"
                                         >
                                             <CheckCircle2 className="w-3.5 h-3.5" />
-                                            <span className="text-[10px] font-medium">Avdekket</span>
+                                            <span className="text-xs font-medium">Avdekket</span>
                                         </motion.div>
                                     )}
                                 </div>
@@ -183,7 +171,7 @@ export function AsherahUtgraving({
                                         >
                                             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-amber-50/90">
                                                 <Brush className="w-5 h-5" />
-                                                <span className="text-[10px] font-semibold tracking-wide">
+                                                <span className="text-xs font-semibold">
                                                     {p > 0 ? 'Børst videre' : 'Grav her'}
                                                 </span>
                                             </div>
@@ -200,7 +188,7 @@ export function AsherahUtgraving({
                     <span className="text-xs font-medium text-slate-500 flex-shrink-0">Bevis</span>
                     <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
                         <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-500"
+                            className="h-full rounded-full bg-amber-400"
                             initial={false}
                             animate={{ width: `${(revealedIds.length / artifacts.length) * 100}%` }}
                             transition={{ type: 'spring', stiffness: 120, damping: 20 }}
@@ -258,12 +246,12 @@ export function AsherahUtgraving({
 
             {/* Kontrollrad */}
             <div className="px-4 sm:px-6 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {allRevealed ? 'Alle funn avdekket' : `${artifacts.length - revealedIds.length} funn igjen`}
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Dekk til igjen

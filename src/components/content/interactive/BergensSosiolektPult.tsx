@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SlidersHorizontal, Sparkles, RotateCcw, Lightbulb, User } from 'lucide-react';
+import { Sparkles, RotateCcw, Lightbulb, User } from 'lucide-react';
 
 // Signaturkomponent 2 for artikkelen «Bergensk».
 //
@@ -102,13 +102,12 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <SlidersHorizontal className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru på hvert trekk og bygg din egen bergenser, fra fin til folkelig.
                     </p>
                 </div>
@@ -160,7 +159,7 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
                 </motion.div>
                 <div className="flex-1 max-w-[180px] h-2 rounded-full bg-slate-100 overflow-hidden">
                     <motion.div
-                        className="h-full bg-gradient-to-r from-indigo-400 to-rose-400"
+                        className="h-full bg-indigo-400"
                         animate={{ width: `${(gateCount / AKSER.length) * 100}%` }}
                         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                     />
@@ -186,7 +185,7 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
                             >
                                 <span
                                     className={`text-sm font-bold w-16 text-right transition-colors ${
-                                        erGate ? 'text-slate-300' : 'text-indigo-600'
+                                        erGate ? 'text-slate-500' : 'text-indigo-600'
                                     }`}
                                 >
                                     {akse.pen}
@@ -199,14 +198,14 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
                                     <motion.span
                                         layout
                                         transition={{ type: 'spring', stiffness: 600, damping: 32 }}
-                                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow ${
+                                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white ${
                                             erGate ? 'right-0.5' : 'left-0.5'
                                         }`}
                                     />
                                 </span>
                                 <span
                                     className={`text-sm font-bold w-16 text-left transition-colors ${
-                                        erGate ? 'text-amber-600' : 'text-slate-300'
+                                        erGate ? 'text-amber-600' : 'text-slate-500'
                                     }`}
                                 >
                                     {akse.gate}
@@ -227,7 +226,7 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
                         exit={{ opacity: 0 }}
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2"
                     >
-                        <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-500" />
+                        <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-700" />
                         <span>
                             Nå har du prøvd begge ytterpunktene. En sosiolekt er ikke én bryter,
                             men mange små valg. De færreste snakker helt rent penbergensk eller
@@ -251,13 +250,13 @@ export function BergensSosiolektPult({ title = 'Sosiolekt-pulten' }: BergensSosi
                 <div className="flex gap-2">
                     <button
                         onClick={() => settAlle(false)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
                     >
                         Penbergenser
                     </button>
                     <button
                         onClick={() => settAlle(true)}
-                        className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
+                        className="bg-amber-500 hover:bg-amber-400 text-blekk rounded-full px-4 py-2 text-sm font-medium transition-colors"
                     >
                         Gategutt
                     </button>

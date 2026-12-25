@@ -70,7 +70,7 @@ export const DialogDissector = ({
     const isRight = (speaker: string) => speakers.indexOf(speaker) % 2 === 1;
 
     return (
-        <div className="w-full max-w-2xl mx-auto my-8 font-sans px-4">
+        <div className="w-full max-w-2xl mx-auto my-8 px-4">
             {/* Header */}
             <div className="text-center mb-6">
                 <div className="inline-flex items-center gap-2 mb-2">
@@ -108,7 +108,7 @@ export const DialogDissector = ({
                                     animate={shakeIdx === i ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
                                     transition={{ type: 'spring', stiffness: 400, damping: 12 }}
                                 >
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 px-1">
+                                    <span className="text-xs font-bold text-slate-400 mb-1 px-1">
                                         {line.speaker}
                                     </span>
                                     <motion.button
@@ -119,7 +119,7 @@ export const DialogDissector = ({
                                         className={`relative max-w-[85%] px-4 py-2.5 rounded-2xl text-sm text-left transition-all ${right ? 'rounded-br-sm' : 'rounded-bl-sm'} ${
                                             revealed
                                                 ? 'bg-green-50 border border-green-200 text-slate-700'
-                                                : 'bg-white border border-slate-200 text-slate-700 hover:border-violet-300 hover:shadow-md cursor-pointer'
+                                                : 'bg-white border border-slate-200 text-slate-700 hover:border-violet-300 cursor-pointer'
                                         }`}
                                     >
                                         «{line.text}»
@@ -169,7 +169,7 @@ export const DialogDissector = ({
                                         onClick={() => setPhase('action')}
                                         whileHover={{ scale: 1.04, y: -2 }}
                                         whileTap={{ scale: 0.97 }}
-                                        className="px-6 py-2.5 bg-pink-600 text-white rounded-xl font-bold text-sm shadow-lg hover:bg-pink-700 cursor-pointer inline-flex items-center gap-2 transition-colors"
+                                        className="px-6 py-2.5 bg-pink-600 text-white rounded-xl font-bold text-sm hover:bg-pink-700 cursor-pointer inline-flex items-center gap-2 transition-colors"
                                     >
                                         Neste: Handlingsmerker <ArrowRight size={16} />
                                     </motion.button>
@@ -193,10 +193,10 @@ export const DialogDissector = ({
                                     whileTap={!done ? { scale: 0.99 } : {}}
                                     layout
                                     className={`w-full text-left p-4 rounded-xl border text-sm leading-relaxed transition-all ${
-                                        done ? 'bg-emerald-50 border-emerald-200 text-slate-700' : 'bg-white border-slate-200 hover:border-pink-300 hover:shadow-md cursor-pointer'
+                                        done ? 'bg-emerald-50 border-emerald-200 text-slate-700' : 'bg-white border-slate-200 hover:border-pink-300 cursor-pointer'
                                     }`}
                                 >
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{line.speaker}</span>
+                                    <span className="text-xs font-bold text-slate-400 block mb-1">{line.speaker}</span>
                                     <AnimatePresence mode="wait">
                                         {done ? (
                                             <motion.span key="improved" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="block">
@@ -219,7 +219,7 @@ export const DialogDissector = ({
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ ...spring, delay: 0.3 }}
-                                    className="mt-6 rounded-2xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-200 p-5 text-center shadow-lg"
+                                    className="mt-6 rounded-2xl bg-band border border-violet-200 p-5 text-center"
                                 >
                                     <Sparkles size={28} className="mx-auto text-violet-500 mb-2" />
                                     <h4 className="font-display font-bold text-lg text-slate-800 mb-1">Stemmene lever!</h4>

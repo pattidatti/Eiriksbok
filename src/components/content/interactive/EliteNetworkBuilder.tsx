@@ -59,7 +59,7 @@ export const EliteNetworkBuilder: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-900 text-slate-100 p-8 rounded-2xl border border-slate-700 my-10 shadow-2xl relative overflow-hidden font-sans">
+        <div className="bg-slate-900 text-slate-100 p-8 rounded-2xl border border-slate-700 my-10 relative overflow-hidden">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h3 className="text-2xl font-bold text-amber-500 mb-1 flex items-center gap-2">
@@ -68,7 +68,7 @@ export const EliteNetworkBuilder: React.FC = () => {
                     <p className="text-slate-400 text-sm">Hold makten. Unngå revolusjon. Dag {day}.</p>
                 </div>
                 <div className="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
-                    <span className="text-xs font-bold text-slate-500 uppercase block">Total Makt</span>
+                    <span className="text-xs font-bold text-slate-500 block">Total Makt</span>
                     <span className={`text-xl font-bold ${totalPower < 40 ? 'text-red-500' : 'text-green-500'}`}>
                         {Math.round(totalPower)}%
                     </span>
@@ -76,9 +76,9 @@ export const EliteNetworkBuilder: React.FC = () => {
             </div>
 
             {gameOver ? (
-                <div className="bg-white/10 p-8 rounded-xl text-center border-2 border-red-500 mb-8 backdrop-blur-sm">
+                <div className="bg-white/10 p-8 rounded-xl text-center border-2 border-red-500 mb-8">
                     <AlertTriangle className="mx-auto text-red-500 mb-4" size={48} />
-                    <h4 className="text-2xl font-black text-white mb-2">{gameOver.split('!')[0]}!</h4>
+                    <h4 className="text-2xl font-bold text-white mb-2">{gameOver.split('!')[0]}!</h4>
                     <p className="text-slate-300 mb-6">{gameOver.split('!')[1]}</p>
                     <button onClick={reset} className="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-black font-bold rounded-lg transition-colors">
                         Prøv igjen
@@ -92,7 +92,7 @@ export const EliteNetworkBuilder: React.FC = () => {
                             <Briefcase className="text-emerald-400" />
                             <span className="font-mono font-bold text-xl">{wealth}%</span>
                         </div>
-                        <div className="text-xs text-slate-500 uppercase font-bold mb-2">Kapital</div>
+                        <div className="text-xs text-slate-500 font-bold mb-2">Kapital</div>
                         <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
                             <motion.div animate={{ width: `${wealth}%` }} className="h-full bg-emerald-500" />
                         </div>
@@ -103,7 +103,7 @@ export const EliteNetworkBuilder: React.FC = () => {
                             <Shield className="text-blue-400" />
                             <span className="font-mono font-bold text-xl">{militarySupport}%</span>
                         </div>
-                        <div className="text-xs text-slate-500 uppercase font-bold mb-2">Militær støtte</div>
+                        <div className="text-xs text-slate-500 font-bold mb-2">Militær støtte</div>
                         <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
                             <motion.div animate={{ width: `${militarySupport}%` }} className="h-full bg-blue-500" />
                         </div>
@@ -114,7 +114,7 @@ export const EliteNetworkBuilder: React.FC = () => {
                             <Radio className="text-purple-400" />
                             <span className="font-mono font-bold text-xl">{mediaControl}%</span>
                         </div>
-                        <div className="text-xs text-slate-500 uppercase font-bold mb-2">Mediekontroll</div>
+                        <div className="text-xs text-slate-500 font-bold mb-2">Mediekontroll</div>
                         <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
                             <motion.div animate={{ width: `${mediaControl}%` }} className="h-full bg-purple-500" />
                         </div>
@@ -179,7 +179,7 @@ export const EliteNetworkBuilder: React.FC = () => {
 
             {/* Dissent Meter */}
             <div className="mt-8 pt-6 border-t border-slate-700">
-                <div className="flex justify-between text-xs font-bold uppercase text-slate-500 mb-2">
+                <div className="flex justify-between text-xs font-bold text-slate-500 mb-2">
                     <span>Folkelig Misnøye</span>
                     <span className={dissent > 60 ? 'text-red-500 animate-pulse' : 'text-slate-400'}>{dissent}%</span>
                 </div>
@@ -189,7 +189,7 @@ export const EliteNetworkBuilder: React.FC = () => {
                         className={`h-full ${dissent > 60 ? 'bg-red-500' : 'bg-slate-500'}`}
                     />
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-600 mt-1 uppercase tracking-widest">
+                <div className="flex justify-between text-xs text-slate-600 mt-1">
                     <span>Passiv</span>
                     <span>Protester</span>
                     <span>Opprør</span>

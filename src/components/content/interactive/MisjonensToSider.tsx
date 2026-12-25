@@ -144,12 +144,11 @@ export function MisjonensToSider({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les hva misjonen gjorde, og velg hvilken kurv det hører hjemme i.
                     </p>
                 </div>
@@ -188,7 +187,7 @@ export function MisjonensToSider({
                             exit={{ opacity: 0, y: -12 }}
                             className="rounded-xl border border-indigo-100 bg-indigo-50/50 px-4 py-3 mb-4"
                         >
-                            <p className="text-xs uppercase tracking-wide text-indigo-400 mb-1">
+                            <p className="text-xs text-indigo-600 mb-1">
                                 Kort {steg + 1} av {KORT.length}: {kort.aar}
                             </p>
                             <p className="font-medium text-slate-800">{kort.tekst}</p>
@@ -219,7 +218,7 @@ export function MisjonensToSider({
                                         : { x: 0 }
                                 }
                                 className={`rounded-xl border p-2.5 md:p-3 text-left flex flex-col min-h-[150px] ${kurv.stil} ${
-                                    phase === 'sorter' ? `${kurv.aktiv} hover:shadow-md` : ''
+                                    phase === 'sorter' ? `${kurv.aktiv} ` : ''
                                 } ${ramme}`}
                             >
                                 <span className="text-xs md:text-sm font-semibold flex items-center gap-1.5 mb-2">
@@ -240,7 +239,7 @@ export function MisjonensToSider({
                                                 initial={{ opacity: 0, scale: 0.4, y: -20 }}
                                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                                 transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                                                className="px-2 py-0.5 rounded-full bg-white/80 border border-current/20 text-[11px] font-medium"
+                                                className="px-2 py-0.5 rounded-full bg-white/80 border border-current/20 text-xs font-medium"
                                             >
                                                 {k.aar}
                                             </motion.span>
@@ -291,7 +290,7 @@ export function MisjonensToSider({
                 {phase === 'svart' ? (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg >= KORT.length - 1 ? 'Se resultatet' : 'Neste kort'}
                     </button>

@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    AlertTriangle,
-    ArrowRight,
-    DoorOpen,
-    HeartHandshake,
-    RefreshCw,
-    Shield,
-    Sparkles,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, DoorOpen, HeartHandshake, RefreshCw, Sparkles } from 'lucide-react';
 
 type StepKind = 'start' | 'normal' | 'top';
 
@@ -122,13 +114,12 @@ export function Radikaliseringstrappa({
     }, [stegNr, phase]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Shield className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg stegene oppover — eller velg utveien.
                     </p>
                 </div>
@@ -161,7 +152,7 @@ export function Radikaliseringstrappa({
                                     className={`w-full border-2 rounded-t-md ${bgKlasse}`}
                                     style={{ height: `${hoyde}px` }}
                                 />
-                                <span className="mt-1 text-[10px] text-slate-500 text-center leading-tight">
+                                <span className="mt-1 text-xs text-slate-500 text-center leading-tight">
                                     {s.tittel.replace(/^\d\.\s*/, '')}
                                 </span>
                             </motion.div>
@@ -182,7 +173,7 @@ export function Radikaliseringstrappa({
                             className="space-y-3"
                         >
                             <div className="px-4 py-3 rounded-lg bg-slate-50 border border-slate-200">
-                                <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
+                                <p className="text-xs text-slate-500 mb-1">
                                     {aktiv.tittel}
                                 </p>
                                 <p className="text-sm text-slate-800 italic">{aktiv.tanke}</p>
@@ -190,7 +181,7 @@ export function Radikaliseringstrappa({
                             <div className="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 flex gap-3">
                                 <ArrowRight className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                                 <div>
-                                    <p className="text-xs uppercase tracking-wide text-amber-700 mb-1">
+                                    <p className="text-xs text-amber-700 mb-1">
                                         Det som dytter videre opp
                                     </p>
                                     <p className="text-sm text-amber-900">{aktiv.paavirkning}</p>
@@ -210,7 +201,7 @@ export function Radikaliseringstrappa({
                             <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 flex gap-3">
                                 <HeartHandshake className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                                 <div>
-                                    <p className="text-xs uppercase tracking-wide text-emerald-700 mb-1">
+                                    <p className="text-xs text-emerald-700 mb-1">
                                         Utveien — {aktiv.tittel.toLowerCase()}
                                     </p>
                                     <p className="text-sm text-emerald-900 mb-2">
@@ -236,7 +227,7 @@ export function Radikaliseringstrappa({
                             <div className="px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 flex gap-3">
                                 <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
                                 <div>
-                                    <p className="text-xs uppercase tracking-wide text-rose-700 mb-1">
+                                    <p className="text-xs text-rose-700 mb-1">
                                         Toppen av trappen
                                     </p>
                                     <p className="text-sm text-rose-900 mb-2">
@@ -278,7 +269,7 @@ export function Radikaliseringstrappa({
                     {(phase === 'utvei' || phase === 'topp') && (
                         <button
                             onClick={handleReset}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                         >
                             <RefreshCw className="w-4 h-4" />
                             Begynn på nytt
@@ -288,7 +279,7 @@ export function Radikaliseringstrappa({
                 {phase === 'klatre' && (
                     <button
                         onClick={handleReset}
-                        className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         Tilbakestill
                     </button>

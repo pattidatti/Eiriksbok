@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquareQuote, RotateCcw, Sparkles, Moon, Check, X } from 'lucide-react';
+import { RotateCcw, Sparkles, Moon, Check, X } from 'lucide-react';
 
 interface SkapelseVedOrdProps {
     title?: string;
@@ -141,12 +141,11 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MessageSquareQuote className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hva Gud sier på hver dag. Følg med på hva som skjer til slutt.
                     </p>
                 </div>
@@ -176,7 +175,7 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
                                             : 'bg-slate-50 border-slate-200'
                                 }`}
                             >
-                                <div className="flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                <div className="flex items-center justify-center gap-1 text-xs font-semibold text-slate-500">
                                     {erSjuende ? (
                                         <Moon className="w-3 h-3" />
                                     ) : (
@@ -186,7 +185,7 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
                                 </div>
                                 <div
                                     className={`mt-1 text-xs font-medium leading-tight ${
-                                        gjort ? 'text-slate-800' : 'text-slate-400'
+                                        gjort ? 'text-slate-800' : 'text-slate-500'
                                     }`}
                                 >
                                     {gjort ? kort : '?'}
@@ -228,10 +227,10 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
                                         className={`w-full text-left rounded-xl border px-4 py-3 text-sm transition-colors ${
                                             feilValg === v
                                                 ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md'
+                                                : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                         }`}
                                     >
-                                        <span className="text-slate-400">Gud sa: </span>
+                                        <span className="text-slate-500">Gud sa: </span>
                                         {v}
                                     </motion.button>
                                 ))}
@@ -269,7 +268,7 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
                                         className={`w-full text-left rounded-xl border px-4 py-3 text-sm transition-colors ${
                                             feilValg === v.tekst
                                                 ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300 hover:shadow-md'
+                                                : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'
                                         }`}
                                     >
                                         {v.tekst}
@@ -306,7 +305,7 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
                                     animate={{ opacity: 1, scale: 1 }}
                                     transition={{ delay: 0.35 }}
                                 >
-                                    <Sparkles className="w-4 h-4 text-amber-500" />
+                                    <Sparkles className="w-4 h-4 text-amber-700" />
                                 </motion.span>
                             </div>
                             <p className="mt-2 text-sm text-amber-800 leading-relaxed">
@@ -354,10 +353,10 @@ export function SkapelseVedOrd({ title = 'Skapt med ord' }: SkapelseVedOrdProps)
 
             {/* Kontrollrad */}
             <div className="px-5 py-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{ferdigeDager} av 7 dager på plass</span>
+                <span className="text-xs text-slate-500">{ferdigeDager} av 7 dager på plass</span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

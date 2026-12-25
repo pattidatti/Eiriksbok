@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Compass, RotateCcw, Sparkles, Split } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, Sparkles, Split } from 'lucide-react';
 
 interface HvemSnakkerDuTilProps {
     title?: string;
@@ -115,12 +115,11 @@ export function HvemSnakkerDuTil({ title = 'Hvem snakker du til?' }: HvemSnakker
     const naalVinkel = valgt === null ? 0 : VINKEL[naa.fasit];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Compass className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les handlingen, og velg hvilken vei den peker.
                     </p>
                 </div>
@@ -201,7 +200,7 @@ export function HvemSnakkerDuTil({ title = 'Hvem snakker du til?' }: HvemSnakker
                                 transition={{ duration: 0.2 }}
                                 className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3"
                             >
-                                <p className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
+                                <p className="text-xs text-slate-500 font-semibold">
                                     {naa.hvor}
                                 </p>
                                 <p className="mt-1 text-slate-800 font-medium leading-snug">
@@ -232,7 +231,7 @@ export function HvemSnakkerDuTil({ title = 'Hvem snakker du til?' }: HvemSnakker
                                             ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                             : erFeilvalg
                                               ? 'bg-rose-50 border-rose-300 text-rose-800'
-                                              : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:bg-slate-50 hover:shadow-md'
+                                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                     }`}
                                 >
                                     <Ikon className="w-4 h-4" />
@@ -284,7 +283,7 @@ export function HvemSnakkerDuTil({ title = 'Hvem snakker du til?' }: HvemSnakker
                             <button
                                 type="button"
                                 onClick={nullstill}
-                                className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                                className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                             >
                                 <RotateCcw className="w-4 h-4" />
                                 Tilbakestill
@@ -296,7 +295,7 @@ export function HvemSnakkerDuTil({ title = 'Hvem snakker du til?' }: HvemSnakker
                                 className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                                     valgt === null
                                         ? 'bg-slate-100 text-slate-400'
-                                        : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                        : 'bg-blekk hover:bg-slate-800 text-white'
                                 }`}
                             >
                                 {sisteSteg ? 'Se svaret' : 'Neste'}

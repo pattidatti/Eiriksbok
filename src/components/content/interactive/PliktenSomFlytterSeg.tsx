@@ -154,12 +154,11 @@ export function PliktenSomFlytterSeg({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ArrowRightLeft className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hvor hvert kort hører hjemme på myndighetsdagen.
                     </p>
                 </div>
@@ -173,7 +172,7 @@ export function PliktenSomFlytterSeg({
                             onClick={() => byttKjonn(k)}
                             className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                                 kjonn === k
-                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                    ? 'bg-white text-indigo-700'
                                     : 'text-slate-500 hover:text-slate-700'
                             }`}
                         >
@@ -207,9 +206,9 @@ export function PliktenSomFlytterSeg({
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -14, scale: 0.97 }}
                                 transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-                                className="w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-center shadow-sm"
+                                className="w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-center"
                             >
-                                <p className="text-xs uppercase tracking-wide text-slate-400">
+                                <p className="text-xs text-slate-500">
                                     Kort {index + 1} av {kortstokk.length}
                                 </p>
                                 <p className="mt-1 text-lg font-semibold text-slate-800">
@@ -261,7 +260,7 @@ export function PliktenSomFlytterSeg({
                                 erFlytt
                                     ? 'border-indigo-200 bg-indigo-50'
                                     : 'border-slate-200 bg-slate-50'
-                            } ${ferdig ? 'cursor-default opacity-90' : 'shadow-sm hover:shadow-md'}`}
+                            } ${ferdig ? 'cursor-default opacity-90' : ''}`}
                         >
                             <span className="flex items-center gap-2">
                                 {erFlytt ? (
@@ -357,7 +356,7 @@ export function PliktenSomFlytterSeg({
                 </span>
                 <button
                     onClick={tilbakestill}
-                    className="inline-flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

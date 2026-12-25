@@ -53,18 +53,18 @@ export function KolonimaktSkifte({
     const era = value < 50 ? 'Gammel kolonialisme' : 'Nykolonialisme';
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Kolonitiden tok ikke slutt - den byttet klær. Dra i håndtaket og se hva som forandrer seg,
                 og hva som forblir likt.
             </p>
 
             {/* Tidslinje-slider */}
-            <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase tracking-wide">
-                <span className={value < 50 ? 'text-amber-700' : 'text-slate-400'}>1900 · Da</span>
+            <div className="mb-1 flex items-center justify-between text-xs font-semibold">
+                <span className={value < 50 ? 'text-amber-700' : 'text-slate-500'}>1900 · Da</span>
                 <span className="rounded-full bg-slate-900 px-3 py-1 text-sm text-white">{year}</span>
-                <span className={value >= 50 ? 'text-rose-700' : 'text-slate-400'}>I dag · Nå</span>
+                <span className={value >= 50 ? 'text-rose-700' : 'text-slate-500'}>I dag · Nå</span>
             </div>
             <input
                 type="range"
@@ -95,7 +95,7 @@ export function KolonimaktSkifte({
                                 >
                                     <ShowIcon className="h-4 w-4" />
                                 </div>
-                                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <span className="text-xs font-semibold text-slate-500">
                                     {a.name}
                                 </span>
                             </div>

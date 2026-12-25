@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TreePine, Play, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
 
 interface RessurskollapsSimulatorProps {
     title?: string;
@@ -108,13 +108,12 @@ export function RessurskollapsSimulator({
               : { label: 'Langt over det skogen tåler', tone: 'bad' as const };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <TreePine className="w-5 h-5 text-emerald-600" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hvor mange trær øya hogger hvert år, og se hva som skjer på 100 år.
                     </p>
                 </div>
@@ -144,7 +143,7 @@ export function RessurskollapsSimulator({
 
                     <div className="flex-1 grid grid-cols-3 gap-3">
                         <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
-                            <p className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">
+                            <p className="text-xs text-slate-500 font-semibold">
                                 År
                             </p>
                             <p className="text-2xl font-bold text-slate-800 tabular-nums">
@@ -152,7 +151,7 @@ export function RessurskollapsSimulator({
                             </p>
                         </div>
                         <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
-                            <p className="text-[11px] uppercase tracking-wide text-amber-500 font-semibold">
+                            <p className="text-xs text-amber-700 font-semibold">
                                 Moai reist
                             </p>
                             <p className="text-2xl font-bold text-amber-700 tabular-nums">
@@ -160,7 +159,7 @@ export function RessurskollapsSimulator({
                             </p>
                         </div>
                         <div className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2">
-                            <p className="text-[11px] uppercase tracking-wide text-blue-500 font-semibold">
+                            <p className="text-xs text-blue-500 font-semibold">
                                 Folketall
                             </p>
                             <p className="text-2xl font-bold text-blue-700 tabular-nums">
@@ -228,7 +227,7 @@ export function RessurskollapsSimulator({
                         >
                             <div className="flex items-start gap-2">
                                 {verdict === 'baerekraftig' ? (
-                                    <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-500" />
+                                    <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-700" />
                                 ) : (
                                     <TriangleAlert className="w-4 h-4 mt-0.5 flex-shrink-0" />
                                 )}
@@ -246,7 +245,7 @@ export function RessurskollapsSimulator({
                             key="hint"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 italic px-1 pt-3"
+                            className="text-sm text-slate-500 italic px-1 pt-3"
                         >
                             Den røde streken er vippepunktet. Kommer skogen under den, klarer den
                             ikke lenger å hente seg inn.
@@ -267,7 +266,7 @@ export function RessurskollapsSimulator({
                 </button>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

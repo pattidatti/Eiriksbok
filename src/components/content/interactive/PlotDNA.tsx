@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { RotateCcw, Dna, CheckCircle2 } from 'lucide-react';
+import { RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface PlotDNAProps {
     title?: string;
@@ -88,10 +88,9 @@ export const PlotDNA = ({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm max-w-3xl mx-auto">
+        <div className="oppgave p-6 max-w-3xl mx-auto">
             <div className="flex items-center justify-between mb-2">
-                <h3 className="font-bold text-lg text-slate-800 flex items-center gap-2">
-                    <Dna className="w-5 h-5 text-indigo-500" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
                 <button
@@ -115,7 +114,7 @@ export const PlotDNA = ({
                 </div>
                 <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <motion.div
-                        className="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 rounded-full"
+                        className="h-full bg-indigo-400 rounded-full"
                         initial={{ width: 0 }}
                         animate={{ width: `${progress * 100}%` }}
                         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
@@ -150,9 +149,9 @@ export const PlotDNA = ({
                             disabled={!isTarget}
                             className={`relative text-left p-4 rounded-xl border-2 transition-all ${
                                 isFlashing
-                                    ? 'border-emerald-400 bg-emerald-50 shadow-lg shadow-emerald-200/50'
+                                    ? 'border-emerald-400 bg-emerald-50'
                                     : isTarget
-                                        ? 'border-indigo-300 bg-indigo-50/50 cursor-pointer hover:border-indigo-400 hover:shadow-md'
+                                        ? 'border-indigo-300 bg-indigo-50/50 cursor-pointer hover:border-indigo-400'
                                         : 'border-slate-200 bg-slate-50'
                             }`}
                             animate={isFlashing ? { scale: [1, 1.03, 1] } : {}}
@@ -185,7 +184,7 @@ export const PlotDNA = ({
             {/* Story cards pool */}
             {unplacedCards.length > 0 && (
                 <>
-                    <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wide">
+                    <p className="text-xs text-slate-500 mb-2 font-medium">
                         Velg en historie, deretter en plottype
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -199,8 +198,8 @@ export const PlotDNA = ({
                                     onClick={() => handleCardClick(card.id)}
                                     className={`text-left p-3 rounded-lg border-2 transition-all ${
                                         isSelected
-                                            ? 'border-indigo-500 bg-indigo-50 shadow-md ring-2 ring-indigo-200'
-                                            : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
+                                            ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
+                                            : 'border-slate-200 bg-white hover:border-slate-300'
                                     }`}
                                     animate={isShaking ? { x: [0, -6, 6, -6, 6, 0] } : {}}
                                     transition={isShaking ? { duration: 0.4 } : {}}
@@ -224,7 +223,7 @@ export const PlotDNA = ({
                 {complete && (
                     <motion.div
                         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                        className="mt-6 p-4 bg-gradient-to-br from-indigo-50 to-emerald-50 rounded-xl border border-indigo-200"
+                        className="mt-6 p-4 bg-band rounded-xl border border-indigo-200"
                     >
                         <p className="font-bold text-slate-800 mb-2">Flott! Du har funnet DNA-et i alle historiene.</p>
                         <div className="space-y-1.5">

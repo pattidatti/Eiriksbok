@@ -71,19 +71,19 @@ export const AutomationRisk: React.FC = () => {
     );
 
     return (
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xl my-10 max-w-3xl mx-auto">
+        <div className="oppgave p-6 my-10 max-w-3xl mx-auto">
             <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-red-100 rounded-xl text-red-600">
                     <Bot className="w-6 h-6" />
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold text-slate-800">Robot-indeksen: Er jobben din trygg?</h3>
-                    <p className="text-sm text-slate-500">Se hvordan teknologien påvirker fremtidens arbeidsmarked</p>
+                    <h3 className="oppgave-tittel">Robot-indeksen: Er jobben din trygg?</h3>
+                    <p className="oppgave-under">Se hvordan teknologien påvirker fremtidens arbeidsmarked</p>
                 </div>
             </div>
 
             <div className="relative mb-8">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
                 <input
                     type="text"
                     placeholder="Søk på et yrke..."
@@ -99,12 +99,12 @@ export const AutomationRisk: React.FC = () => {
                         <button
                             key={job.title}
                             onClick={() => setSelectedJob(job)}
-                            className={`w-full flex items-center justify-between p-4 rounded-xl border transition-all ${selectedJob?.title === job.title ? 'bg-red-50 border-red-200 shadow-md' : 'bg-white border-slate-100 hover:border-slate-300'}`}
+                            className={`w-full flex items-center justify-between p-4 rounded-xl border transition-all ${selectedJob?.title === job.title ? 'bg-red-50 border-red-200' : 'bg-white border-slate-100 hover:border-slate-300'}`}
                         >
                             <div className="flex items-center gap-3 text-left">
                                 {job.category === 'Omsorg' && <Heart className="w-4 h-4 text-pink-500" />}
                                 {job.category === 'Kreativ' && <Brain className="w-4 h-4 text-purple-500" />}
-                                {job.category === 'Fysisk' && <Briefcase className="w-4 h-4 text-orange-500" />}
+                                {job.category === 'Fysisk' && <Briefcase className="w-4 h-4 text-orange-700" />}
                                 {job.category === 'Analytisk' && <Zap className="w-4 h-4 text-blue-500" />}
                                 <span className="font-bold text-slate-700">{job.title}</span>
                             </div>
@@ -126,7 +126,7 @@ export const AutomationRisk: React.FC = () => {
                                 className="w-full"
                             >
                                 <div className="text-4xl font-bold text-slate-800 mb-2">{selectedJob.risk}%</div>
-                                <div className="text-sm font-bold text-red-600 uppercase tracking-widest mb-4">Automatiseringsrisiko</div>
+                                <div className="text-sm font-bold text-red-600 mb-4">Automatiseringsrisiko</div>
 
                                 <div className="h-4 w-full bg-slate-200 rounded-full mb-6 overflow-hidden">
                                     <motion.div
@@ -137,7 +137,7 @@ export const AutomationRisk: React.FC = () => {
                                     />
                                 </div>
 
-                                <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-left mb-4">
+                                <div className="bg-white p-4 rounded-xl border border-slate-100 text-left mb-4">
                                     <div className="flex items-center gap-2 font-bold text-slate-700 mb-1">
                                         <AlertCircle className="w-4 h-4 text-blue-500" /> Hvorfor?
                                     </div>
@@ -152,7 +152,7 @@ export const AutomationRisk: React.FC = () => {
                                 </div>
                             </motion.div>
                         ) : (
-                            <div className="text-slate-400">
+                            <div className="text-slate-500">
                                 <Bot className="w-12 h-12 mx-auto mb-4 opacity-20" />
                                 <p>Velg et yrke for å se detaljert analyse</p>
                             </div>

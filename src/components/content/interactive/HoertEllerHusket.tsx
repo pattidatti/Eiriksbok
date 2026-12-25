@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpenText, Brain, CheckCircle2, Ear, RotateCcw, Sparkles } from 'lucide-react';
+import { Brain, CheckCircle2, Ear, RotateCcw, Sparkles } from 'lucide-react';
 
 type Klasse = 'shruti' | 'smriti';
 
@@ -139,12 +139,11 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpenText className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Plasser hver tekst i riktig klasse, og se hva plasseringen betyr i praksis.
                     </p>
                 </div>
@@ -182,7 +181,7 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
                                     className={`text-left rounded-xl border px-3 py-2 transition-colors ${
                                         valgt
                                             ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-200'
-                                            : 'border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md'
+                                            : 'border-slate-200 bg-slate-50 hover:bg-white'
                                     }`}
                                 >
                                     <span className="block text-sm font-semibold text-slate-800">
@@ -197,7 +196,7 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
                         <motion.p
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 py-2"
+                            className="text-sm text-slate-500 py-2"
                         >
                             Alle tekstene er plassert.
                         </motion.p>
@@ -217,7 +216,7 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
                             onClick={() => plasser(k)}
                             className={`text-left rounded-xl border-2 border-dashed p-3 min-h-[176px] transition-colors ${
                                 valgtId
-                                    ? `${info.ring} hover:shadow-md`
+                                    ? `${info.ring} `
                                     : 'border-slate-200 bg-slate-50'
                             }`}
                         >
@@ -241,10 +240,10 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
                                                 stiffness: 320,
                                                 damping: 24,
                                             }}
-                                            className={`rounded-lg border px-3 py-2 shadow-sm ${info.flate}`}
+                                            className={`rounded-lg border px-3 py-2 ${info.flate}`}
                                         >
                                             <div className="flex items-start gap-2">
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                                                <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
                                                 <div>
                                                     <span className="block text-sm font-semibold text-slate-800">
                                                         {t.navn}
@@ -297,12 +296,12 @@ export function HoertEllerHusket({ title = 'Hørt eller husket?' }: HoertEllerHu
             </AnimatePresence>
 
             <div className="px-5 py-4 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {TEKSTER.length - igjen.length} av {TEKSTER.length} plassert
                 </p>
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

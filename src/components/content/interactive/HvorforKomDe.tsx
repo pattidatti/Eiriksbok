@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DoorOpen, Briefcase, Home, LifeBuoy, Check, X, RotateCcw, Sparkles } from 'lucide-react';
+import { Briefcase, Home, LifeBuoy, Check, X, RotateCcw, Sparkles } from 'lucide-react';
 
 type Grunn = 'arbeid' | 'familie' | 'flukt';
 
@@ -121,13 +121,12 @@ export function HvorforKomDe({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <DoorOpen className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les året, og klikk døra folk kom gjennom.
                     </p>
                 </div>
@@ -172,7 +171,7 @@ export function HvorforKomDe({
                     </p>
                     <button
                         onClick={handleReset}
-                        className="mt-5 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="mt-5 inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         <RotateCcw className="w-4 h-4" /> Prøv igjen
                     </button>
@@ -190,7 +189,7 @@ export function HvorforKomDe({
                                 transition={{ duration: 0.22 }}
                                 className="rounded-xl border border-slate-200 bg-slate-50 p-5"
                             >
-                                <span className="inline-block text-xs font-semibold tracking-wide uppercase text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-3 py-1">
+                                <span className="inline-block text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-3 py-1">
                                     {bolge.aar}
                                 </span>
                                 <p className="mt-3 text-slate-700 leading-relaxed">
@@ -294,13 +293,13 @@ export function HvorforKomDe({
                         <button
                             onClick={neste}
                             disabled={phase !== 'svart'}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {indeks + 1 >= bolger.length ? 'Se resultatet' : 'Neste bølge'}
                         </button>
                         <button
                             onClick={handleReset}
-                            className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             Tilbakestill
                         </button>

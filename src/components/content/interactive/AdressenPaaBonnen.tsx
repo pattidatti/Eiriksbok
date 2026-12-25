@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Mail, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Send, Sparkles } from 'lucide-react';
 
 interface AdressenPaaBonnenProps {
     title?: string;
@@ -146,12 +146,11 @@ export function AdressenPaaBonnen({ title = 'Adressen på bønnen' }: AdressenPa
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Mail className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fyll ut de tre feltene slik en Jehovas vitne ville gjort det.
                     </p>
                 </div>
@@ -189,7 +188,7 @@ export function AdressenPaaBonnen({ title = 'Adressen på bønnen' }: AdressenPa
                                         {rad.valg.map((v) => {
                                             const erValgt = valgtId === v.id;
                                             const stil = !erValgt
-                                                ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md'
+                                                ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                                 : v.riktig
                                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                   : 'bg-rose-50 border-rose-300 text-rose-800';
@@ -206,7 +205,7 @@ export function AdressenPaaBonnen({ title = 'Adressen på bønnen' }: AdressenPa
                                                             : { scale: 1 }
                                                     }
                                                     transition={{ duration: 0.25 }}
-                                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm shadow-sm ${stil}`}
+                                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${stil}`}
                                                 >
                                                     {erValgt && v.riktig && (
                                                         <Check className="w-3.5 h-3.5" />
@@ -278,7 +277,7 @@ export function AdressenPaaBonnen({ title = 'Adressen på bønnen' }: AdressenPa
                     type="button"
                     onClick={() => setPhase('complete')}
                     disabled={!alleFylt || !alleRiktige || phase === 'complete'}
-                    className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                    className="inline-flex items-center gap-2 rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                 >
                     <Send className="w-4 h-4" />
                     {alleFylt && !alleRiktige ? 'Rett opp adressen' : 'Send bønnen'}
@@ -286,7 +285,7 @@ export function AdressenPaaBonnen({ title = 'Adressen på bønnen' }: AdressenPa
                 <button
                     type="button"
                     onClick={tilbakestill}
-                    className="inline-flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -29,9 +29,9 @@ export const PlotGraph: React.FC<PlotGraphProps> = ({
 
     if (!points || points.length === 0) {
         return (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm my-8">
-                <h3 className="text-lg font-bold text-slate-800 mb-2">{title}</h3>
-                <p className="text-slate-400 italic text-sm">Ingen datapunkter tilgjengelig.</p>
+            <div className="oppgave p-6 my-8">
+                <h3 className="oppgave-tittel mb-2">{title}</h3>
+                <p className="oppgave-under">Ingen datapunkter tilgjengelig.</p>
             </div>
         );
     }
@@ -55,13 +55,13 @@ export const PlotGraph: React.FC<PlotGraphProps> = ({
     }, "");
 
     return (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm my-8">
-            <h3 className="text-lg font-bold text-slate-800 mb-2">{title}</h3>
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-2">{title}</h3>
             {description && <p className="text-slate-600 text-sm mb-6">{description}</p>}
 
             <div className="relative w-full max-w-lg mx-auto">
                 {/* Y Axis Label */}
-                <div className="absolute -left-8 top-1/2 -translate-y-1/2 -rotate-90 text-xs text-slate-400 font-bold tracking-wider">
+                <div className="absolute -left-8 top-1/2 -translate-y-1/2 -rotate-90 text-xs text-slate-500 font-bold">
                     {yAxisLabel}
                 </div>
 
@@ -89,7 +89,7 @@ export const PlotGraph: React.FC<PlotGraphProps> = ({
                         x={width / 2}
                         y={height - 10}
                         textAnchor="middle"
-                        className="text-xs fill-slate-400 font-bold tracking-wider"
+                        className="text-xs fill-slate-400 font-bold"
                     >
                         {xAxisLabel}
                     </text>

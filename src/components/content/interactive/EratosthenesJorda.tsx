@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe2, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 interface EratosthenesJordaProps {
     title?: string;
@@ -66,13 +66,12 @@ export function EratosthenesJorda({
     const done = phase === 'complete';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Globe2 className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra glidebryteren til skyggevinkelen Eratosthenes målte: 7,2°
                     </p>
                 </div>
@@ -178,15 +177,15 @@ export function EratosthenesJorda({
             {/* Live regnestykke — alltid synlig */}
             <div className="mx-4 mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-slate-50 border border-slate-200 py-2">
-                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Skyggevinkel</div>
+                    <div className="text-xs text-slate-500">Skyggevinkel</div>
                     <div className="text-base font-bold text-slate-700 tabular-nums">{angle.toFixed(1)}°</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 border border-slate-200 py-2">
-                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Del av sirkelen</div>
+                    <div className="text-xs text-slate-500">Del av sirkelen</div>
                     <div className="text-base font-bold text-slate-700 tabular-nums">1/{Math.round(fraction)}</div>
                 </div>
                 <div className={`rounded-lg border py-2 transition-colors ${done ? 'bg-emerald-50 border-emerald-200' : 'bg-blue-50 border-blue-200'}`}>
-                    <div className="text-[10px] uppercase tracking-wide text-slate-400">Jordas omkrets</div>
+                    <div className="text-xs text-slate-500">Jordas omkrets</div>
                     <div className={`text-base font-bold tabular-nums ${done ? 'text-emerald-700' : 'text-blue-700'}`}>
                         {circumference.toLocaleString('nb-NO')} km
                     </div>
@@ -211,7 +210,7 @@ export function EratosthenesJorda({
                         className="absolute -top-1 flex flex-col items-center pointer-events-none"
                         style={{ left: `${((targetAngle - 1) / 19) * 100}%`, transform: 'translateX(-50%)' }}
                     >
-                        <span className="text-[9px] font-semibold text-indigo-500 whitespace-nowrap">7,2°</span>
+                        <span className="text-xs font-semibold text-indigo-500 whitespace-nowrap">7,2°</span>
                     </div>
                 </div>
             </div>
@@ -250,7 +249,7 @@ export function EratosthenesJorda({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

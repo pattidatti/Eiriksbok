@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Banknote, TrendingUp } from 'lucide-react';
+import { Banknote, TrendingUp } from 'lucide-react';
 
 const BASE = 1_000_000;
 
@@ -19,13 +19,13 @@ export const TimePreferenceModel: React.FC = () => {
     const profit = returnAmount - BASE;
 
     return (
-        <div className="space-y-8 p-6 bg-white rounded-xl shadow-sm border border-slate-200 my-8">
+        <div className="oppgave space-y-8 p-6 my-8">
             <div className="space-y-4">
-                <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                    <Clock className="w-6 h-6 text-indigo-600" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
+                    
                     Tidspreferanse: Hva er 1 million verdt om et år?
                 </h3>
-                <p className="text-slate-600 text-sm">
+                <p className="oppgave-under">
                     Hvor tålmodig er du? Din vilje til å vente på en belønning bestemmer hvilken
                     rente du krever for å låne bort pengene dine.
                 </p>
@@ -59,7 +59,7 @@ export const TimePreferenceModel: React.FC = () => {
                 <div className="border-2 border-slate-200 rounded-xl p-6 text-center opacity-60">
                     <div className="text-sm text-slate-500 mb-2">I dag</div>
                     <div className="flex justify-center mb-3">
-                        <Banknote className="w-12 h-12 text-slate-400" />
+                        <Banknote className="w-12 h-12 text-slate-500" />
                     </div>
                     <div className="text-2xl font-bold text-slate-800">
                         {formatKr(BASE)}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Landmark, RotateCcw, Scale, Trophy, X } from 'lucide-react';
+import { Check, Landmark, RotateCcw, Trophy, X } from 'lucide-react';
 
 // Skattevekta: tre personer med ulik lønn. Eleven bytter mellom flat skatt og progressiv
 // skatt og svarer på ett spørsmål per steg. Begge ordningene gir like mye penger til
@@ -185,13 +185,12 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Se hvor mye tre personer betaler i skatt, og svar på spørsmålet.
                     </p>
                 </div>
@@ -276,7 +275,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <Landmark className="w-4 h-4 text-slate-400" />
+                    <Landmark className="w-4 h-4 text-slate-500" />
                     Til fellesskapet fra alle tre: {formater(TOTAL)} kr
                 </div>
 
@@ -294,7 +293,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                                 transition={{ type: 'spring', stiffness: 200, damping: 12 }}
                                 className="w-10 h-10 shrink-0 rounded-full bg-amber-100 flex items-center justify-center"
                             >
-                                <Trophy className="w-5 h-5 text-amber-500" />
+                                <Trophy className="w-5 h-5 text-amber-700" />
                             </motion.div>
                             <p className="text-sm text-amber-800">
                                 Flat skatt: like stor andel for alle. Progressiv skatt: større andel
@@ -310,7 +309,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                                 exit={{ opacity: 0, x: -24 }}
                                 className="flex flex-col gap-2"
                             >
-                                <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                <div className="text-xs font-semibold text-slate-500">
                                     Spørsmål {steg + 1} av {SPORSMAL.length}
                                 </div>
                                 <div className="font-medium text-slate-800 text-sm">
@@ -321,7 +320,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                                         const erValgt = valgt === v.id;
                                         const erRiktig = v.id === sporsmal.riktig;
                                         let klasser =
-                                            'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:shadow-md';
+                                            'border-slate-200 bg-white text-slate-700 hover:border-indigo-300';
                                         if (harSvart && erRiktig) {
                                             klasser =
                                                 'border-emerald-300 bg-emerald-50 text-emerald-800';
@@ -344,7 +343,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                                                 }
                                                 onClick={() => handleValg(v.id)}
                                                 disabled={harSvart}
-                                                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-medium shadow-sm ${klasser}`}
+                                                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-medium ${klasser}`}
                                             >
                                                 <span>{v.tekst}</span>
                                                 {harSvart && erRiktig && (
@@ -385,7 +384,7 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={handleNeste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg === 0
                             ? 'Bytt til progressiv skatt'
@@ -394,13 +393,13 @@ export function Skattevekta({ title = 'Skattevekta: Flat eller progressiv?' }: S
                               : 'Neste spørsmål'}
                     </motion.button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         Poeng: {poeng} / {SPORSMAL.length}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

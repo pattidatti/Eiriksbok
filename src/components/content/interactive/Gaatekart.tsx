@@ -1,16 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    HelpCircle,
-    Scale,
-    ShieldAlert,
-    Flame,
-    CheckCircle2,
-    ArrowRight,
-    Users,
-    Target,
-} from 'lucide-react';
+import { HelpCircle, Scale, ShieldAlert, Flame, CheckCircle2, ArrowRight, Users, Target } from 'lucide-react';
 
 // Signaturkomponent for oversikten «Historiens store gåter».
 // Lyspære: historie er ikke én fasit. Eleven ser gåtene plassert på en
@@ -112,8 +103,8 @@ export function Gaatekart({ title, intro, mysteries }: GaatekartProps) {
     const isDimmed = (m: Gaate) => filter !== 'alle' && m.type !== filter;
 
     return (
-        <div className="my-8 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm sm:p-6">
-            <div className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <div className="mb-1 text-xs font-bold text-slate-500">
                 Interaktivt gåtekart
             </div>
             <h3 className="text-xl font-bold text-slate-800 sm:text-2xl">
@@ -149,7 +140,7 @@ export function Gaatekart({ title, intro, mysteries }: GaatekartProps) {
             <div className="mt-5 space-y-4">
                 {epochs.map(({ epoch, items }) => (
                     <div key={epoch} className="flex items-center gap-3">
-                        <div className="w-20 shrink-0 text-right text-xs font-bold uppercase tracking-wide text-slate-500 sm:w-24 sm:text-sm">
+                        <div className="w-20 shrink-0 text-right text-xs font-bold text-slate-500 sm:w-24 sm:text-sm">
                             {epoch}
                         </div>
                         <div className="relative flex flex-1 items-center gap-2 sm:gap-3">
@@ -173,7 +164,7 @@ export function Gaatekart({ title, intro, mysteries }: GaatekartProps) {
                                                 active ? 'ring-offset-1' : ''
                                             }`}
                                         />
-                                        <span className="mt-1 hidden text-[10px] leading-none text-slate-400 sm:block">
+                                        <span className="mt-1 hidden text-xs leading-none text-slate-500 sm:block">
                                             {m.displayYear}
                                         </span>
                                     </button>
@@ -206,13 +197,13 @@ export function Gaatekart({ title, intro, mysteries }: GaatekartProps) {
 
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                             <div className="rounded-lg bg-white/70 p-3">
-                                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                                     <Target className="h-3.5 w-3.5" /> Hva står på spill
                                 </div>
                                 <p className="mt-1 text-sm text-slate-700">{selected.stake}</p>
                             </div>
                             <div className="rounded-lg bg-white/70 p-3">
-                                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                                     <Users className="h-3.5 w-3.5" /> Hvem er uenige
                                 </div>
                                 <p className="mt-1 text-sm text-slate-700">{selected.disagree}</p>
@@ -249,7 +240,7 @@ function FilterChip({
             onClick={onClick}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                 active
-                    ? className || 'border-slate-800 bg-slate-800 text-white'
+                    ? className || 'border-slate-800 bg-blekk text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
             }`}
         >
