@@ -1,0 +1,199 @@
+{
+    "id": "fonikerne",
+    "tittel": "Fønikerne: Havets kjøpmenn",
+    "kilde": "/historie/jordbruk-og-sivilisasjoner/fonikerne",
+    "bilde": "/images/jordbruk-og-sivilisasjoner/fonikerne-hero.webp",
+    "utenforArtikkel": [],
+    "vurdering": { "dato": "2026-12-24", "viser": 4, "lesbart": 4, "variasjon": 4, "forstaelig": 4, "tro": 4, "sum": 20 },
+    "scener": [
+        {
+            "id": "natt",
+            "lyd": "hav",
+            "kapittel": "Natt i Tyros",
+            "visual": { "type": "FonikerneHavna" },
+            "replikker": [
+                { "si": "Det er natt i havna i Tyros. Det lukter tjære og salt fisk." },
+                { "si": "En gutt på fjorten bærer krukker ned til et skip. Det skal gå før sola står opp." },
+                { "si": "Faren hans er verken konge eller soldat. Han er kjøpmann." },
+                { "si": "Om noen uker står krukkene i en havn langt mot vest. Gutten vet ikke engang hva stedet heter." }
+            ]
+        },
+        {
+            "id": "tittel",
+            "visual": {
+                "type": "Tittelkort",
+                "props": {
+                    "tittel": "FØNIKERNE",
+                    "undertittel": "Havets kjøpmenn",
+                    "bilde": "/images/jordbruk-og-sivilisasjoner/fonikerne-hero.webp",
+                    "sporsmal": { "tekst": "Hva fikk vi fra fønikerne?", "fraBeat": 1 }
+                }
+            },
+            "replikker": [
+                { "si": "Folket hans kaller vi fønikerne. De eide nesten ingen jord, men de eide sjøveien." },
+                { "si": "Og de ga oss noe du bruker akkurat nå. Klarer du å gjette hva det er?" }
+            ]
+        },
+        {
+            "id": "land",
+            "lyd": "stille",
+            "kapittel": "Et smalt land",
+            "visual": { "type": "FonikerneKart", "props": { "modus": "land" } },
+            "replikker": [
+                { "si": "Fønikerne bodde på en smal stripe langs østkysten av Middelhavet. I dag ligger Libanon, sør i Syria og nord i Israel der." },
+                { "si": "Bak dem reiste fjellene seg. Foran dem lå havet." },
+                { "si": "På det bredeste var stripen med dyrkbar jord bare rundt 50 kilometer. Det var altfor lite til å fø et stort folk." },
+                { "si": "Fønikia var heller aldri ett samlet land. Det var en rekke bystater. Det er byer som styrer seg selv, hver med sin egen konge." },
+                { "si": "Folk kalte seg ikke fønikere. De kalte seg folk fra Tyros, eller folk fra Sidon." }
+            ]
+        },
+        {
+            "id": "mellommenn",
+            "visual": { "type": "FonikerneHandel" },
+            "replikker": [
+                { "si": "Hva gjør du når du har for lite jord? Fønikerne hentet varer ett sted." },
+                { "si": "Så solgte de dem et annet sted. De ble mellommenn. En mellommann kjøper av én og selger til en annen." },
+                { "si": "Ofte var det ikke fønikiske varer om bord i det hele tatt, men andre folks last. De tjente på selve transporten." },
+                { "si": "De rike kjøpmannsfamiliene fikk mye makt. Så mye at de la bånd på kongen. Han kunne ikke bestemme alene." }
+            ]
+        },
+        {
+            "id": "klippen",
+            "lyd": "hav",
+            "kapittel": "Byen og skipene",
+            "visual": { "type": "FonikerneTyros", "props": { "modus": "klippe" } },
+            "replikker": [
+                { "si": "Tyros var en av de to ledende byene. Den lå ikke på fastlandet, men på en øy omtrent 600 meter fra land." },
+                { "si": "Øya var en klippe. Navnet Tyros kommer fra et ord som betyr nettopp det: klippe." },
+                { "si": "En by på en øy er vanskelig å angripe, men lett å forsyne med skip. Det var styrken til Tyros i flere hundre år." }
+            ]
+        },
+        {
+            "id": "skip",
+            "visual": { "type": "FonikerneSkipet" },
+            "replikker": [
+                { "si": "Uten gode skip hadde ingenting av dette gått. I byen Byblos utviklet de et buet skrog. Skroget er selve kroppen på skipet." },
+                { "si": "Det buede skroget tålte bølgene på åpent hav bedre enn de flate båtene folk brukte på elvene." },
+                { "si": "Mens andre holdt seg tett innunder land, våget fønikerne seg lenger ut." },
+                { "si": "En handelsreise kunne ta måneder. Skipet gikk fra havn til havn og byttet last underveis." },
+                { "si": "Om bord kunne det være sedertre og furu fra fjellene hjemme, vin, salt og fint lin, et stoff laget av en plante." }
+            ]
+        },
+        {
+            "id": "purpur",
+            "lyd": "ild",
+            "kapittel": "Purpuren",
+            "visual": { "type": "FonikerneKokeri" },
+            "replikker": [
+                { "si": "Men den dyreste varen var en farge. Og den kom fra en snegl." },
+                { "si": "Fønikerne kokte et rødlilla fargestoff ut av purpursnegler. Oppskriften holdt de hemmelig." },
+                { "si": "Fargen kalles tyrisk purpur, etter byen Tyros. Tøy farget med den kostet så mye at bare konger og de aller rikeste kunne kjøpe det." },
+                { "si": "Se på hendene til arbeiderne. Fargestoffet satte seg i huden, og de ble kalt purpurfolket." },
+                { "si": "Grekerne kalte hele folket phoinikes, et navn som henger sammen med purpuren. Det er trolig derfor vi sier fønikere.", "uttale": "Grekerne kalte hele folket foinikes, et navn som henger sammen med purpuren. Det er trolig derfor vi sier fønikere." }
+            ]
+        },
+        {
+            "id": "kolonier",
+            "lyd": "stille",
+            "kapittel": "Nye havner",
+            "visual": { "type": "FonikerneKart", "props": { "modus": "kolonier" } },
+            "replikker": [
+                { "si": "Fra rundt 1000 før vår tidsregning, forkortet fvt, begynte fønikerne å grunnlegge kolonier, nye byer langt hjemmefra." },
+                { "si": "De la dem på Kypros, Malta, Sicilia og Sardinia, og i Spania." },
+                { "si": "Den viktigste ble Kartago på nordkysten av Afrika. Folk fra Tyros grunnla byen rundt 814 fvt.", "uttale": "Den viktigste ble Kartago på nordkysten av Afrika. Folk fra Tyros grunnla byen rundt 814 før vår tidsregning." },
+                { "si": "Kartago vokste seg større enn moderbyen Tyros. Den ble den ledende sjømakten i den vestlige delen av Middelhavet." },
+                { "si": "Lengst vest lå Gadir, helt ute ved Atlanterhavet. I dag heter byen Cádiz og ligger i Spania." }
+            ]
+        },
+        {
+            "id": "dna",
+            "visual": { "type": "FonikerneDna" },
+            "replikker": [
+                { "si": "Forskere har undersøkt DNA fra graver i koloniene. Der fant de noe overraskende." },
+                { "si": "Menneskene som bodde der senere, var i liten grad i slekt med de opprinnelige fønikerne." },
+                { "si": "De hadde overtatt språket, gudene og skikkene, men ikke slektslinjene. Kulturen spredte seg altså raskere enn menneskene som startet den." }
+            ]
+        },
+        {
+            "id": "antall",
+            "kapittel": "22 tegn",
+            "visual": { "type": "FonikerneTegn", "props": { "modus": "antall" } },
+            "replikker": [
+                { "si": "Den viktigste varen de sendte ut, kunne ikke veies. Det var skriften." },
+                { "si": "I Mesopotamia og Egypt skrev de med hundrevis av tegn. Det tok år å lære, og bare noen få spesialister klarte det." },
+                { "si": "Det fønikiske alfabetet hadde 22 tegn. Ikke hundrevis. Tjueto." },
+                { "si": "Det kunne en vanlig kjøpmann lære på kort tid. Han trengte ingen skriverskole." }
+            ]
+        },
+        {
+            "id": "les",
+            "visual": { "type": "FonikerneTegn", "props": { "modus": "les" } },
+            "replikker": [
+                { "si": "Hvert tegn sto for en konsonant, en lyd som k, t eller r. Vokalene, som a og o, skrev de ikke i det hele tatt." },
+                { "si": "Og de skrev fra høyre mot venstre. Prøv selv! Hva står det her?" },
+                { "si": "Vi snur rekkefølgen. Ser du det nå?" },
+                { "si": "Så setter vi inn vokalene. Skipet fra Tyros!" }
+            ]
+        },
+        {
+            "id": "reise",
+            "kapittel": "Reisen til deg",
+            "visual": { "type": "FonikerneKart", "props": { "modus": "alfabet" } },
+            "replikker": [
+                { "si": "Skriften fulgte skipene. Hver havn som handlet med fønikerne, kunne kopiere den. Og det ble ikke mindre igjen hjemme av den grunn." },
+                { "si": "Tidlig på 900-tallet fvt lånte grekerne tegnene og tilpasset dem til sitt eget språk.", "uttale": "Tidlig på 900-tallet før vår tidsregning lånte grekerne tegnene og tilpasset dem til sitt eget språk." },
+                { "si": "Fra grekerne gikk alfabetet videre til etruskerne, et folk i Italia." },
+                { "si": "Og rundt 600 fvt tilpasset romerne det til latin, språket i Roma.", "uttale": "Og rundt 600 før vår tidsregning tilpasset romerne det til latin, språket i Roma." }
+            ]
+        },
+        {
+            "id": "vokaler",
+            "visual": { "type": "FonikerneTegn", "props": { "modus": "vokaler" } },
+            "replikker": [
+                { "si": "Grekerne gjorde en viktig endring. Noen tegn sto for konsonanter som ikke fantes i gresk. Dem brukte de til vokaler: a, e, i, o og u." },
+                { "si": "Da kunne du lese et ord du aldri hadde sett før, og likevel si det riktig." },
+                { "si": "Det latinske alfabetet ble grunnlaget for det norske. A-en på tastaturet ditt har altså reist fra en havn i Libanon, via Hellas og Roma, og helt fram til deg." }
+            ]
+        },
+        {
+            "id": "makter",
+            "kapittel": "Slutten på Fønikia",
+            "visual": { "type": "FonikerneTid", "props": { "modus": "makter" } },
+            "replikker": [
+                { "si": "Hva skjedde med fønikerne selv? De var rike. Men rikdom uten hær er farlig." },
+                { "si": "Fra 800-tallet fvt begynte det assyriske riket å presse på.", "uttale": "Fra 800-tallet før vår tidsregning begynte det assyriske riket å presse på." },
+                { "si": "Så kom babylonerne. Og i 538 fvt tok perserne over.", "uttale": "Så kom babylonerne. Og i 538 før vår tidsregning tok perserne over." }
+            ]
+        },
+        {
+            "id": "beleiring",
+            "lyd": "vind",
+            "visual": { "type": "FonikerneTyros", "props": { "modus": "beleiring" } },
+            "replikker": [
+                { "si": "Det hardeste slaget kom i 332 fvt. Da sto hæren til Aleksander den store foran Tyros.", "uttale": "Det hardeste slaget kom i 332 før vår tidsregning. Da sto hæren til Aleksander den store foran Tyros." },
+                { "si": "Men byen lå jo på en øy. Så Aleksander bygde seg vei ut til den." },
+                { "si": "Han beleiret Tyros i sju måneder. Å beleire er å stenge en by inne for å tvinge den til å gi opp. Så knuste han byen." }
+            ]
+        },
+        {
+            "id": "spraket",
+            "lyd": "stille",
+            "visual": { "type": "FonikerneTid", "props": { "modus": "spraket" } },
+            "replikker": [
+                { "si": "I 64 fvt ble hele området en del av Romerriket. Da var det slutt på Fønikia som egen makt.", "uttale": "I 64 før vår tidsregning ble hele området en del av Romerriket. Da var det slutt på Fønikia som egen makt." },
+                { "si": "Men språket ga seg ikke. En variant som heter punisk, var offisielt språk i Kartago. Den ble brukt i Nord-Afrika helt fram til 600-tallet etter vår tidsregning." },
+                { "si": "Da hadde språket levd i over halvannet tusen år." }
+            ]
+        },
+        {
+            "id": "slutt",
+            "kapittel": "Det som ble igjen",
+            "visual": { "type": "FonikerneSlutt" },
+            "replikker": [
+                { "si": "Fønikerne bygde aldri et stort rike. De etterlot seg ingen pyramider og ingen keiser, men havner, ruter og en måte å skrive på." },
+                { "si": "Sedertreet ble til hus som er borte for lenge siden. Purpuren ble slitt ut." },
+                { "si": "Men de 22 tegnene ble kopiert videre, generasjon etter generasjon. Bokstavene i teksten under bildet stammer fra dem." }
+            ]
+        }
+    ]
+}

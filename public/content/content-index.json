@@ -1,5 +1,5 @@
 {
-  "buildId": 195811644413351,
+  "buildId": 61172898651577,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -2760,6 +2760,9 @@
     ],
     "hva-er-nasjonalisme": [
       "content/historie/nasjonalstatenes-tid/hva-er-nasjonalisme.json"
+    ],
+    "krimkrigen": [
+      "content/historie/nasjonalstatenes-tid/krimkrigen.json"
     ],
     "nasjonenes-gullaldre": [
       "content/historie/nasjonalstatenes-tid/nasjonenes-gullaldre.json"
@@ -6034,6 +6037,7 @@
     "historie/midtoesten/sykes-picot": "content/historie/midtoesten/sykes-picot.json",
     "historie/nasjonalstatenes-tid/gresk-frigjoringskrig": "content/historie/nasjonalstatenes-tid/gresk-frigjoringskrig.json",
     "historie/nasjonalstatenes-tid/hva-er-nasjonalisme": "content/historie/nasjonalstatenes-tid/hva-er-nasjonalisme.json",
+    "historie/nasjonalstatenes-tid/krimkrigen": "content/historie/nasjonalstatenes-tid/krimkrigen.json",
     "historie/nasjonalstatenes-tid/nasjonenes-gullaldre": "content/historie/nasjonalstatenes-tid/nasjonenes-gullaldre.json",
     "historie/nasjonalstatenes-tid/revolusjonene-1848": "content/historie/nasjonalstatenes-tid/revolusjonene-1848.json",
     "historie/nasjonalstatenes-tid/samlingen-av-italia-og-tyskland": "content/historie/nasjonalstatenes-tid/samlingen-av-italia-og-tyskland.json",

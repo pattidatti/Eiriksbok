@@ -16,8 +16,10 @@ For hvert manus i `src/features/film/manus/<fag>/<emne>/<id>.json`:
 Opptaket brukes alltid som det er. Whisper er bare klokka som sier når hver replikk begynner, og
 feller ingen dom over stemmen: kvoten er for knapp til å lese en film to ganger.
 
-Rekkefølgen er nye filmer uten lyd, så resten uten lyd, så filmer med lyd fra en eldre stemme.
-Gamle filmer får bare den delen av kvoten som ikke holdes av til filmene som kommer senere i
+Bare filmer uten brukbar lyd leses inn, de nyeste først. En film med lyd fra en eldre stemme
+beholder den så lenge replikkene er de samme: filmene skal erstattes av storfilmer, og kvoten
+trengs der. `--film ... --tving` leser inn en enkelt film på nytt likevel.
+Eldre filmer får bare den delen av kvoten som ikke holdes av til filmene som kommer senere i
 døgnet (`reserve()`). Når kvoten er brukt opp, stopper jobben uten feil og fortsetter neste døgn.
 
 Bøtta (alt lastes opp med wrangler):
@@ -53,12 +55,14 @@ import time
 import urllib.error
 import urllib.request
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parents[2]
 MANUS = REPO / 'src' / 'features' / 'film' / 'manus'
 BOTTE = 'eiriksbok-lyd'
+WORKER = 'https://eiriksbok-lyd.eiriksbok.workers.dev'
 
 # Alt som påvirker lyden står her. Endres noe, får alle filmer nytt fingeravtrykk og lages på nytt.
 MODELL = 'gemini-3.8-flash-lite-tts'
@@ -121,6 +125,25 @@ class R2:
             if r.returncode != 0:
                 sys.exit(f'Kunne ikke skrive {nokkel} til R2:\n{r.stdout}{r.stderr}')
 
+    def les_apent(self, nokkel: str) -> bytes | None:
+        """Leser en offentlig fil gjennom Workeren. Mye raskere enn wrangler når det er mange."""
+        if os.environ.get('LYD_R2_LOKAL'):
+            return self.les(nokkel)
+        req = urllib.request.Request(f'{WORKER}/{nokkel}', headers={'User-Agent': 'film-lyd'})
+        for forsok in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as svar:
+                    return svar.read()
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return None
+                if forsok == 2:
+                    raise
+            except (urllib.error.URLError, TimeoutError):
+                if forsok == 2:
+                    raise
+            time.sleep(3 * (forsok + 1))
+
     def slett(self, nokkel: str) -> None:
         self._wrangler('delete', f'{BOTTE}/{nokkel}')
 
@@ -134,6 +157,8 @@ class Mappe:
     def les(self, nokkel: str) -> bytes | None:
         fil = self.rot / nokkel
         return fil.read_bytes() if fil.exists() else None
+
+    les_apent = les
 
     def skriv(self, nokkel: str, data: bytes, type_: str) -> None:
         fil = self.rot / nokkel
@@ -578,7 +603,8 @@ def har_lyd(lager, oversikt: dict, nokkel: str, manus: dict) -> bool:
     """Finnes det lyd spilleren kan bruke nå? Den krever samme replikker som i manuset."""
     if nokkel not in oversikt['filmer']:
         return False
-    data = les_json(lager, f'film/{nokkel}.json', {})
+    svar = lager.les_apent(f'film/{nokkel}.json')
+    data = json.loads(svar) if svar else {}
     return [r['tekst'] for r in data.get('replikker', [])] == [r['tekst'] for r in replikker(manus)]
 
 
@@ -617,6 +643,11 @@ def main() -> None:
         for n, m in alle
         if a.tving or oversikt['filmer'].get(n, {}).get('hash') != fingeravtrykk(replikker(m))
     ]
+    # Lyd fra en eldre stemme er god nok. Den leses bare inn på nytt når noen ber om det.
+    if not a.tving:
+        with ThreadPoolExecutor(12) as t:
+            har = list(t.map(lambda x: har_lyd(lager, oversikt, *x), mangler))
+        mangler = [x for x, h in zip(mangler, har) if not h]
     if a.bare_telle:
         for n, _ in mangler:
             print(f'mangler: {n}', file=sys.stderr)
@@ -626,11 +657,11 @@ def main() -> None:
         print('All filmlyd er oppdatert.')
         return
 
-    # En film er ny når manuset er endret de siste dagene og spilleren ikke har lyd som passer.
+    # En film er ny når manuset er endret de siste dagene.
     tid = sist_endret(MANUS)
     grense = time.time() - NY_DAGER * 86400
-    nye = {n for n, m in mangler if tid.get(n, 0) > grense and not har_lyd(lager, oversikt, n, m)}
-    mangler.sort(key=lambda x: (x[0] not in nye, x[0] in oversikt['filmer'], -tid.get(x[0], 0)))
+    nye = {n for n, _ in mangler if tid.get(n, 0) > grense}
+    mangler.sort(key=lambda x: -tid.get(x[0], 0))
 
     kvote = Kvote(lager)
     uten_lyd = []

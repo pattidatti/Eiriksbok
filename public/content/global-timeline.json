@@ -2712,6 +2712,30 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "lanord",
+      "title": "Lånord: Ordene norsk har lånt",
+      "description": "Fra kirkeord og hansaens nedertysk til engelsk i dag: slik har norsk lånt ord i bølger gjennom historien.",
+      "startDate": 1000,
+      "endDate": 2026,
+      "displayDate": "1000-2026",
+      "type": "lesson",
+      "subjectId": "norsk",
+      "topicId": "sprakhistorie",
+      "link": "/norsk/sprakhistorie/lanord",
+      "tags": [
+        "språkhistorie",
+        "lånord",
+        "engelsk",
+        "nedertysk",
+        "avløserord"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "hvem-nadde-amerika-forst",
       "title": "Hvem nådde Amerika først?",
       "description": "Columbus fikk lenge æren, men nordboerne var i Amerika nesten 500 år før ham. Vei sagaene mot funnene i bakken, avslør en forfalskning, og seil den norrøne ruten vestover selv.",
@@ -5221,6 +5245,31 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "opplysningstiden-i-litteraturen",
+      "title": "Opplysningstiden: Latter som skulle gjøre folk klokere",
+      "description": "Hvordan Ludvig Holberg og forfatterne på 1700-tallet brukte komedier og satire for å lære folk å tenke selv.",
+      "startDate": 1688,
+      "endDate": 1789,
+      "displayDate": "1688-1789",
+      "type": "lesson",
+      "subjectId": "norsk",
+      "topicId": "litteraturhistorie",
+      "link": "/norsk/litteraturhistorie/opplysningstiden-i-litteraturen",
+      "tags": [
+        "litteraturhistorie",
+        "opplysningstiden",
+        "holberg",
+        "satire",
+        "komedie",
+        "fornuft"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "storbritannia",
       "title": "Hvorfor begynte det i Storbritannia?",
       "description": "Seks forutsetninger måtte ligge klare på samme sted samtidig. Ta bort én, og revolusjonen stopper opp.",
@@ -5365,6 +5414,26 @@
         "james-watt",
         "teknologi",
         "1700-tallet"
+      ]
+    },
+    {
+      "id": "energi",
+      "title": "Energi: Fra muskelkraft til kull, olje og sol",
+      "description": "Hvordan verden gikk fra ved og muskler til kull, olje og sol - og hvorfor ny energi har kommet i tillegg til den gamle.",
+      "startDate": 1712,
+      "endDate": 2025,
+      "displayDate": "1712-2025",
+      "type": "lesson",
+      "subjectId": "historie",
+      "topicId": "industriell-revolusjon",
+      "link": "/historie/industriell-revolusjon/energi",
+      "tags": [
+        "industrialisering",
+        "energi",
+        "kull",
+        "olje",
+        "klima",
+        "teknologi"
       ]
     },
     {
@@ -7412,6 +7481,31 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "krimkrigen",
+      "title": "Krimkrigen: Krigen folk kunne følge i avisen",
+      "description": "Skittent vann drepte flere enn kulene. Se hvordan aviser, fotografier og Florence Nightingales tall forandret synet på krig.",
+      "startDate": 1853,
+      "endDate": 1856,
+      "displayDate": "1853-1856",
+      "type": "lesson",
+      "subjectId": "historie",
+      "topicId": "nasjonalstatenes-tid",
+      "link": "/historie/nasjonalstatenes-tid/krimkrigen",
+      "tags": [
+        "krig",
+        "russland",
+        "storbritannia",
+        "osmanske-riket",
+        "medisin",
+        "1800-tallet"
+      ],
+      "lat": 61.5,
+      "lng": 90,
+      "placeLabel": "Russland",
+      "placeCountryId": 643,
+      "geoConfidence": "tag"
+    },
+    {
       "id": "vann-og-kloakk",
       "title": "Den usynlige revolusjonen: rent vann og kloakk",
       "description": "Det som reddet flest liv var ikke medisin, men rør og renseanlegg. Følg legen John Snow som løste kolera-gåten i London i 1854.",
@@ -7776,6 +7870,25 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "nyreligiositet",
+      "title": "Nyreligiøsitet: Tro på egne vilkår",
+      "description": "Fra teosofi og New Age til tarot og sjamanisme: nye former for tro der hver enkelt ofte bestemmer selv.",
+      "startDate": 1875,
+      "endDate": null,
+      "displayDate": "1875",
+      "type": "lesson",
+      "subjectId": "krle",
+      "topicId": "religion-og-kultur",
+      "link": "/krle/religion-og-kultur/nyreligiositet",
+      "tags": [
+        "religion",
+        "nyreligiøsitet",
+        "new age",
+        "spiritualitet",
+        "religiøst mangfold"
+      ]
+    },
+    {
       "id": "hvem-eier-vikingene",
       "title": "Hvem eier vikingene?",
       "description": "Hornhjelmen kom fra en operascene i 1876, og DNA viser at vikingene ikke var ett rent folk. Slik sjekker du et vikingsymbol.",
@@ -8023,6 +8136,54 @@
       "placeLabel": "Norge",
       "placeCountryId": 578,
       "geoConfidence": "tag"
+    },
+    {
+      "id": "modernismen",
+      "title": "Modernismen: Da diktene brøt reglene",
+      "description": "Hvordan forfattere fra Obstfelder til Rolf Jacobsen brøt med rim og fast takt for å skildre en verden i fart.",
+      "startDate": 1890,
+      "endDate": 1970,
+      "displayDate": "1890-1970",
+      "type": "lesson",
+      "subjectId": "norsk",
+      "topicId": "litteraturhistorie",
+      "link": "/norsk/litteraturhistorie/modernismen",
+      "tags": [
+        "litteraturhistorie",
+        "modernisme",
+        "lyrikk",
+        "fri vers",
+        "rolf jacobsen"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "hva-er-geopolitikk",
+      "title": "Hva er geopolitikk?",
+      "description": "Hvordan naboer, hav og ressurser påvirker hva land gjør, og forskjellen på stormakter og småstater.",
+      "startDate": 1890,
+      "endDate": null,
+      "displayDate": "Fra 1890 til i dag",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/hva-er-geopolitikk",
+      "tags": [
+        "geopolitikk",
+        "stormakt",
+        "småstat",
+        "interessesfære",
+        "sikkerhet"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
     },
     {
       "id": "fandango",
@@ -8557,6 +8718,31 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "arabisk-nasjonalisme",
+      "title": "Arabisk nasjonalisme: Drømmen om én arabisk nasjon",
+      "description": "Hvorfor drømte millioner av arabere om ett felles land, og hvorfor sprakk drømmen?",
+      "startDate": 1916,
+      "endDate": 1979,
+      "displayDate": "1916-1979",
+      "type": "lesson",
+      "subjectId": "historie",
+      "topicId": "dekolonisering",
+      "link": "/historie/dekolonisering/arabisk-nasjonalisme",
+      "tags": [
+        "dekolonisering",
+        "midtøsten",
+        "egypt",
+        "syria",
+        "nasjonalisme",
+        "kald-krig"
+      ],
+      "lat": 26.8,
+      "lng": 30,
+      "placeLabel": "Egypt",
+      "placeCountryId": 818,
+      "geoConfidence": "tag"
+    },
+    {
       "id": "sykes-picot",
       "title": "Sykes-Picot: Da Vesten tegnet Midtøstens kart",
       "description": "Den hemmelige avtalen som skapte kunstige grenser - og moderne konflikter.",
@@ -8952,6 +9138,30 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "nordomradene",
+      "title": "Nordområdene: Kampen om Arktis",
+      "description": "Hvorfor Arktis blir viktigere når isen smelter, og hvordan avtaler som Svalbardtraktaten og delelinjeavtalen holder det rolig i nord.",
+      "startDate": 1920,
+      "endDate": 2026,
+      "displayDate": "1920-2026",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/nordomradene",
+      "tags": [
+        "nordområdene",
+        "arktis",
+        "geopolitikk",
+        "svalbard",
+        "russland"
+      ],
+      "lat": 61.5,
+      "lng": 90,
+      "placeLabel": "Russland",
+      "placeCountryId": 643,
+      "geoConfidence": "tag"
+    },
+    {
       "id": "svalbard",
       "title": "Svalbard: øyene ingen eide",
       "description": "Svalbard var ingenmannsland til kullet ble funnet. Traktaten av 1920 ga Norge suverenitet, men på tre betingelser som fortsatt gjelder.",
@@ -9167,6 +9377,30 @@
       "placeLabel": "Norge",
       "placeCountryId": 578,
       "geoConfidence": "guess"
+    },
+    {
+      "id": "den-nordiske-modellen",
+      "title": "Den nordiske modellen",
+      "description": "Hva som er spesielt med Norden: velferd for alle, et organisert arbeidsliv og høy skatt, og hvordan det er annerledes i USA.",
+      "startDate": 1930,
+      "endDate": 2026,
+      "displayDate": "1930-2026",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/den-nordiske-modellen",
+      "tags": [
+        "velferd",
+        "den nordiske modellen",
+        "velferdsstaten",
+        "trepartssamarbeid",
+        "usa"
+      ],
+      "lat": 39.5,
+      "lng": -98,
+      "placeLabel": "USA",
+      "placeCountryId": 840,
+      "geoConfidence": "tag"
     },
     {
       "id": "india-sub-1",
@@ -10696,6 +10930,30 @@
       ]
     },
     {
+      "id": "nato-og-norge",
+      "title": "NATO og Norges sikkerhet",
+      "description": "Hva NATO og artikkel 5 er, hvorfor Norge ble med i 1949, og hvorfor Finland og Sverige ble med etter 2022.",
+      "startDate": 1949,
+      "endDate": 2024,
+      "displayDate": "1949-2024",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/nato-og-norge",
+      "tags": [
+        "nato",
+        "sikkerhet",
+        "geopolitikk",
+        "forsvar",
+        "allianse"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "nato-vs-warszawa",
       "title": "NATO vs Warszawa",
       "description": "To mektige allianser står mot hverandre.",
@@ -10797,6 +11055,31 @@
       "placeLabel": "Kina",
       "placeCountryId": 156,
       "geoConfidence": "tag"
+    },
+    {
+      "id": "ungdomskultur",
+      "title": "Ungdomskultur: Hvem bestemmer hva som er kult?",
+      "description": "Hvordan subkulturer og trender oppstår blant unge, og hvem som tjener på at noe blir kult.",
+      "startDate": 1950,
+      "endDate": null,
+      "displayDate": "1950",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "samfunnet-og-deg",
+      "link": "/samfunnskunnskap/samfunnet-og-deg/ungdomskultur",
+      "tags": [
+        "sosiologi",
+        "ungdomskultur",
+        "subkultur",
+        "mote",
+        "trender",
+        "russefeiring"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
     },
     {
       "id": "koreakrigen",
@@ -10988,6 +11271,30 @@
         "velferd",
         "levekår",
         "hdi"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "bistand",
+      "title": "Bistand: Hjelper det?",
+      "description": "Hva bistand er, hvor mye Norge gir, og hvorfor noe bistand redder liv mens annet slår feil.",
+      "startDate": 1952,
+      "endDate": null,
+      "displayDate": "1952",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/bistand",
+      "tags": [
+        "bistand",
+        "geopolitikk",
+        "fn",
+        "norad",
+        "fattigdom"
       ],
       "lat": 60.5,
       "lng": 8.5,
@@ -11356,6 +11663,31 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "urfolk-i-arktis",
+      "title": "Urfolk i Arktis og verden",
+      "description": "Samer, inuitter og urfolk i Amazonas har svært ulik makt over sitt eget liv, og det avhenger av landet de bor i.",
+      "startDate": 1956,
+      "endDate": 2025,
+      "displayDate": "1956-2025",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "urfolk",
+      "link": "/samfunnskunnskap/urfolk/urfolk-i-arktis",
+      "tags": [
+        "urfolk",
+        "samer",
+        "inuitter",
+        "arktis",
+        "grønland",
+        "selvstyre"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "suez-krisen",
       "title": "Suezkrisen",
       "description": "Når gamle stormakter mister grepet.",
@@ -11521,6 +11853,31 @@
       "placeLabel": "Kina",
       "placeCountryId": 156,
       "geoConfidence": "tag"
+    },
+    {
+      "id": "roller",
+      "title": "Roller: Du er ikke den samme overalt",
+      "description": "Hvorfor du snakker annerledes til bestemor enn i gruppechatten, hva rollekonflikt er, og hvordan Goffman så livet som et teater.",
+      "startDate": 1959,
+      "endDate": null,
+      "displayDate": "1959",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "samfunnet-og-deg",
+      "link": "/samfunnskunnskap/samfunnet-og-deg/roller",
+      "tags": [
+        "sosiologi",
+        "roller",
+        "rollekonflikt",
+        "normer",
+        "identitet",
+        "ungdom"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
     },
     {
       "id": "sharpeville-massakren",
@@ -12095,6 +12452,30 @@
       "placeLabel": "Ghana",
       "placeCountryId": 288,
       "geoConfidence": "tag"
+    },
+    {
+      "id": "nav-og-folketrygden",
+      "title": "Nav og folketrygden: Sikkerhetsnettet",
+      "description": "Hva folketrygden er, hva Nav gjør, og hvorfor det krangles om hvor stramt sikkerhetsnettet skal være.",
+      "startDate": 1967,
+      "endDate": null,
+      "displayDate": "1967",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/nav-og-folketrygden",
+      "tags": [
+        "velferd",
+        "nav",
+        "folketrygden",
+        "trygd",
+        "arbeidslinja"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
     },
     {
       "id": "indonesia-1965-sub-2",
@@ -12744,6 +13125,30 @@
       "geoConfidence": "guess"
     },
     {
+      "id": "sanksjoner",
+      "title": "Sanksjoner: Å straffe et land uten krig",
+      "description": "Hva sanksjoner er, hvem de rammer, og hvorfor de virker noen ganger, men sjelden raskt.",
+      "startDate": 1977,
+      "endDate": null,
+      "displayDate": "1977",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/sanksjoner",
+      "tags": [
+        "sanksjoner",
+        "geopolitikk",
+        "fn",
+        "russland",
+        "handel"
+      ],
+      "lat": 61.5,
+      "lng": 90,
+      "placeLabel": "Russland",
+      "placeCountryId": 643,
+      "geoConfidence": "tag"
+    },
+    {
       "id": "deng-og-reformene",
       "title": "Deng Xiaoping: Kina åpner for verden",
       "description": "Reform og åpning etter 1978 - og veien fra fattigdom til supermakt.",
@@ -13029,6 +13434,52 @@
       ]
     },
     {
+      "id": "hva-er-et-urfolk",
+      "title": "Hva er et urfolk?",
+      "description": "Hva som gjør et folk til urfolk, hvilke rettigheter urfolk har, og forskjellen på urfolk og nasjonale minoriteter.",
+      "startDate": 1989,
+      "endDate": 2023,
+      "displayDate": "1989-2023",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "urfolk",
+      "link": "/samfunnskunnskap/urfolk/hva-er-et-urfolk",
+      "tags": [
+        "urfolk",
+        "samer",
+        "nasjonale minoriteter",
+        "menneskerettigheter"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "sametinget",
+      "title": "Sametinget: Et folkevalgt organ for samene",
+      "description": "Hvem som kan stemme ved sametingsvalget, hva Sametinget bestemmer over, og hvorfor staten må spørre Sametinget før den bestemmer.",
+      "startDate": 1989,
+      "endDate": null,
+      "displayDate": "1989",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "urfolk",
+      "link": "/samfunnskunnskap/urfolk/sametinget",
+      "tags": [
+        "urfolk",
+        "samer",
+        "sametinget",
+        "demokrati"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "berlinmuren-sub-1",
       "title": "Berlinmurens fall",
       "description": "Presset fra befolkningen fører til at portene åpnes 9. november.",
@@ -13209,6 +13660,30 @@
       "placeLabel": "Irak",
       "placeCountryId": 368,
       "geoConfidence": "tag"
+    },
+    {
+      "id": "konfliktradet",
+      "title": "Konfliktrådet: Å møte den du gjorde vondt",
+      "description": "Hva som skjer når den som gjorde noe galt, og den som ble rammet, møtes med en mekler - og hva gjenopprettende rett betyr.",
+      "startDate": 1991,
+      "endDate": null,
+      "displayDate": "1991",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "rettsstaten",
+      "link": "/samfunnskunnskap/rettsstaten/konfliktradet",
+      "tags": [
+        "rettsstaten",
+        "straff",
+        "ungdom",
+        "konfliktløsning",
+        "rettferdighet"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
     },
     {
       "id": "veien-mot-slutt-sub-1",
@@ -13991,6 +14466,30 @@
       "geoConfidence": "guess"
     },
     {
+      "id": "pensjon",
+      "title": "Pensjon: Hvorfor du bør bry deg nå",
+      "description": "Pensjonen din fylles fra tre kraner fra du er 13 år. Slik virker den, og derfor ble reglene endret i 2011.",
+      "startDate": 2011,
+      "endDate": null,
+      "displayDate": "2011",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/pensjon",
+      "tags": [
+        "velferd",
+        "pensjon",
+        "folketrygden",
+        "pensjonsreformen",
+        "levealdersjustering"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "midtoesten-i-dag",
       "title": "Midtøsten i dag: Konflikt og framtid",
       "description": "Et rammeverk for å forstå nyheter fra regionen - konflikter, aktører og fremtidsutsikter.",
@@ -14098,6 +14597,30 @@
       "geoConfidence": "tag"
     },
     {
+      "id": "ungdom-og-kriminalitet",
+      "title": "Ungdom og kriminalitet",
+      "description": "Hva som skjer når unge bryter loven: den kriminelle lavalderen, bekymringssamtale, ungdomsstraff og hva som gjør at noen havner i kriminalitet.",
+      "startDate": 2014,
+      "endDate": null,
+      "displayDate": "2014",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "rettsstaten",
+      "link": "/samfunnskunnskap/rettsstaten/ungdom-og-kriminalitet",
+      "tags": [
+        "rettsstaten",
+        "straff",
+        "ungdom",
+        "kriminalitet",
+        "rettigheter"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "russland-etter-sovjet-sub-3",
       "title": "Krim annekteres",
       "description": "Russland tar Krim-halvøya fra Ukraina. Anneksjonen er et brudd på folkeretten og blir ikke anerkjent internasjonalt.",
@@ -14134,6 +14657,54 @@
         "influensere",
         "økonomi",
         "media"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "usa-og-kina",
+      "title": "USA og Kina: Kampen om å være størst",
+      "description": "Hvorfor verdens to mektigste land både trenger hverandre og slåss om toll, databrikker og sjeldne jordarter, og hva det betyr for Norge.",
+      "startDate": 2018,
+      "endDate": null,
+      "displayDate": "2018",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/usa-og-kina",
+      "tags": [
+        "usa",
+        "kina",
+        "geopolitikk",
+        "handel",
+        "toll"
+      ],
+      "lat": 39.5,
+      "lng": -98,
+      "placeLabel": "USA",
+      "placeCountryId": 840,
+      "geoConfidence": "tag"
+    },
+    {
+      "id": "sannhet-og-forsoning",
+      "title": "Sannhet og forsoning: Når staten ber om unnskyldning",
+      "description": "Hva Sannhets- og forsoningskommisjonen fant ut om fornorskingen, hvorfor Stortinget ba om unnskyldning i 2024, og hva forsoning betyr i praksis.",
+      "startDate": 2018,
+      "endDate": 2024,
+      "displayDate": "2018-2024",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "urfolk",
+      "link": "/samfunnskunnskap/urfolk/sannhet-og-forsoning",
+      "tags": [
+        "urfolk",
+        "samer",
+        "kvener",
+        "fornorsking",
+        "forsoning"
       ],
       "lat": 60.5,
       "lng": 8.5,
@@ -14235,6 +14806,31 @@
       "geoConfidence": "guess"
     },
     {
+      "id": "fosen-saken",
+      "title": "Fosen-saken: Når grønn energi møter urfolksrett",
+      "description": "Hvorfor Høyesterett sa at vindkraftverkene på Fosen bryter reindriftssamenes rettigheter, og hva som skjedde etterpå.",
+      "startDate": 2021,
+      "endDate": null,
+      "displayDate": "2021",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "urfolk",
+      "link": "/samfunnskunnskap/urfolk/fosen-saken",
+      "tags": [
+        "urfolk",
+        "samer",
+        "reindrift",
+        "vindkraft",
+        "menneskerettigheter",
+        "rettsstaten"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "chatgpt-launch",
       "title": "ChatGPT lanseres",
       "description": "OpenAI lanserer ChatGPT, som starter en bølge av AI-interesse.",
@@ -14255,6 +14851,30 @@
       "placeLabel": "Norge",
       "placeCountryId": 578,
       "geoConfidence": "guess"
+    },
+    {
+      "id": "krigen-i-ukraina",
+      "title": "Krigen i Ukraina: Bakgrunn og følger",
+      "description": "Hvorfor Russland angrep Ukraina i 2022, hva folkeretten sier, og hvordan krigen har påvirket Europa, Norge og resten av verden.",
+      "startDate": 2022,
+      "endDate": null,
+      "displayDate": "2022",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "geopolitikk",
+      "link": "/samfunnskunnskap/geopolitikk/krigen-i-ukraina",
+      "tags": [
+        "ukraina",
+        "russland",
+        "geopolitikk",
+        "folkerett",
+        "krig"
+      ],
+      "lat": 61.5,
+      "lng": 90,
+      "placeLabel": "Russland",
+      "placeCountryId": 643,
+      "geoConfidence": "tag"
     },
     {
       "id": "russland-etter-sovjet-sub-4",
@@ -14466,6 +15086,30 @@
       "geoConfidence": "guess"
     },
     {
+      "id": "kan-velferdsstaten-vare",
+      "title": "Kan velferdsstaten vare?",
+      "description": "Hvorfor regnestykket for velferden ikke går opp fram mot 2060, og hvilke valg politikerne har for å tette gapet.",
+      "startDate": 2024,
+      "endDate": 2060,
+      "displayDate": "2024-2060",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/kan-velferdsstaten-vare",
+      "tags": [
+        "velferd",
+        "velferdsstaten",
+        "perspektivmeldingen",
+        "eldrebølgen",
+        "økonomi"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
       "id": "en-ny-verdensorden-sub-4",
       "title": "BRICS utvides",
       "description": "Flere land, blant dem Egypt, Etiopia og Iran, blir med i klubben som utfordrer Vesten.",
@@ -14560,6 +15204,30 @@
         "fremtid",
         "ai",
         "gig"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "hva-skatten-betaler",
+      "title": "Hva skatten betaler for",
+      "description": "Hva fellesskapet betaler for deg fra du blir født, hvor skattepengene går, og hvorfor nesten alle får de samme godene.",
+      "startDate": 2025,
+      "endDate": null,
+      "displayDate": "2025",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/hva-skatten-betaler",
+      "tags": [
+        "velferd",
+        "velferdsstaten",
+        "skatt",
+        "økonomi",
+        "fellesskap"
       ],
       "lat": 60.5,
       "lng": 8.5,
@@ -14936,6 +15604,30 @@
         "angrerett",
         "netthandel",
         "lover"
+      ],
+      "lat": 60.5,
+      "lng": 8.5,
+      "placeLabel": "Norge",
+      "placeCountryId": 578,
+      "geoConfidence": "guess"
+    },
+    {
+      "id": "statsbudsjettet",
+      "title": "Statsbudsjettet: Slik fordeles pengene",
+      "description": "Hvem bestemmer hvordan statens over 2 000 milliarder kroner skal brukes, og hvorfor krangler partiene om små summer hver høst?",
+      "startDate": 2026,
+      "endDate": null,
+      "displayDate": "2026",
+      "type": "lesson",
+      "subjectId": "samfunnskunnskap",
+      "topicId": "velferd",
+      "link": "/samfunnskunnskap/velferd/statsbudsjettet",
+      "tags": [
+        "velferd",
+        "statsbudsjett",
+        "stortinget",
+        "økonomi",
+        "politikk"
       ],
       "lat": 60.5,
       "lng": 8.5,

@@ -1,0 +1,191 @@
+{
+  "id": "angkor-og-khmerriket",
+  "tittel": "Angkor: byen som var bygget av vann",
+  "kilde": "/historie/middelalderen/angkor-og-khmerriket",
+  "bilde": "/images/middelalderen/angkor-og-khmerriket-hero.webp",
+  "utenforArtikkel": [],
+  "vurdering": {"dato": "2026-12-24", "viser": 4, "lesbart": 4, "variasjon": 5, "forstaelig": 4, "tro": 4, "sum": 21},
+  "scener": [
+    {
+      "id": "skogen",
+      "kapittel": "Tempelet i skogen",
+      "lyd": "vind",
+      "visual": {"type": "AngkorTempelet", "props": {"modus": "skogen"}},
+      "replikker": [
+        {"si": "Det er januar 1860. Den franske naturforskeren Henri Mouhot går gjennom skogen i det som i dag er Kambodsja."},
+        {"si": "Så ser han noe mellom trærne. Fem tårn av stein, formet som lukkede lotusblomster."},
+        {"si": "Under tårnene ligger et tempel. Det er så stort at han ikke kan se enden på det."},
+        {"si": "Men stedet er ikke forlatt. Her bor det munker som passer på tempelet, slik munker har gjort i flere hundre år."},
+        {"si": "Mouhot tror han har funnet et tempel i jungelen. Egentlig står han midt i restene av en by."}
+      ]
+    },
+    {
+      "id": "tittel",
+      "visual": {"type": "Tittelkort", "props": {"tittel": "ANGKOR", "undertittel": "Byen som var bygget av vann", "bilde": "/images/middelalderen/angkor-og-khmerriket-hero.webp", "tall": [{"verdi": 2848, "etikett": "kvadratkilometer kartlagt", "fraBeat": 1, "omtrent": false}], "sporsmal": {"tekst": "Hva gikk galt?", "fraBeat": 2}}},
+      "replikker": [
+        {"si": "Byen het Angkor. I flere hundre år var den hovedstad i khmerriket. Khmerne er folket som bor i Kambodsja."},
+        {"si": "Forskere har kartlagt 2848 kvadratkilometer med by, kanaler og rismarker. De mener at ingen by i verden bredte seg over et større område før industrien."},
+        {"si": "Hvordan kunne en by bli så stor? Og hva var det som gikk galt?"}
+      ]
+    },
+    {
+      "id": "stedet",
+      "kapittel": "Regnet",
+      "lyd": "stille",
+      "visual": {"type": "AngkorKart", "props": {"modus": "start"}},
+      "replikker": [
+        {"si": "Lenge før Angkor lå riket Funan her, der elva Mekong renner ut i havet. Folk der gravde kanaler som var over hundre kilometer lange."},
+        {"si": "I år 802 samlet kong Jayavarman 2 området, og gjorde seg selv til konge over det hele.", "uttale": "I år 802 samlet kong Jayavarman den andre området, og gjorde seg selv til konge over det hele."},
+        {"si": "Hovedstaden ble lagt like nord for Tonlé Sap, den store innsjøen midt i Kambodsja."},
+        {"si": "Det var ikke tilfeldig. Sjøen er full av fisk, og elvene fra fjellene i nord kommer ned akkurat der. Vann og mat på samme sted."}
+      ]
+    },
+    {
+      "id": "monsun",
+      "lyd": "regn",
+      "visual": {"type": "AngkorMonsun"},
+      "replikker": [
+        {"si": "Men vannet hadde en hake. Nesten alt regnet i Kambodsja kommer i noen få måneder om sommeren. Det kalles monsunen."},
+        {"si": "Resten av året er det nesten helt tørt."},
+        {"si": "Tenk deg at alt regnet i Bergen kom i juni, juli og august. Og så ikke en dråpe før neste sommer."}
+      ]
+    },
+    {
+      "id": "avling",
+      "lyd": "stille",
+      "visual": {"type": "AngkorAvling"},
+      "replikker": [
+        {"si": "Ris må ha vann hele tiden mens den vokser. Uten vann, ingen ris."},
+        {"si": "Får bøndene bare én avling i året, kan de gi mat til en landsby."},
+        {"si": "Men kan de vanne markene også når det ikke regner, kan de få to eller tre avlinger. Da kan de gi mat til en hel by."}
+      ]
+    },
+    {
+      "id": "baray",
+      "kapittel": "Vannmaskinen",
+      "visual": {"type": "AngkorBaray", "props": {"modus": "bygg"}},
+      "replikker": [
+        {"si": "Løsningen het baray. Det er et enormt vannmagasin, altså en kunstig innsjø, med voller av jord rundt."},
+        {"si": "Når monsunen kom, ble regnet samlet opp her."},
+        {"si": "Den vestre barayen ved Angkor er omtrent åtte kilometer lang."},
+        {"si": "Barayen var ikke gravd ned, men bygd opp. Derfor lå vannet høyere enn markene. Slapp folk det ut, rant det nedover av seg selv."},
+        {"si": "Kanaler førte vannet til rismarkene i månedene uten regn. Ingen pumper og ingen maskiner. Bare jord, hardt arbeid og et godt øye for hvor bakken heller."}
+      ]
+    },
+    {
+      "id": "angkorwat",
+      "kapittel": "Gudekongene",
+      "lyd": "vind",
+      "visual": {"type": "AngkorTempelet", "props": {"modus": "bygging"}},
+      "replikker": [
+        {"si": "Kongene i khmerriket var ikke bare herskere. De skulle være et slags gudebilde på jorden. Ideen heter devaraja, og det betyr gudekonge."},
+        {"si": "Derfor var et tempel like mye politikk som religion. På 1100-tallet lot kong Suryavarman 2 bygge Angkor Wat. Det tok omkring tretti år.", "uttale": "Derfor var et tempel like mye politikk som religion. På 1100-tallet lot kong Suryavarman den andre bygge Angkor Wat. Det tok omkring tretti år."},
+        {"si": "Angkor Wat dekker rundt 160 hektar og har over tusen bygninger. Det er verdens største religiøse byggverk."},
+        {"si": "Hovedtempelet er 65 meter høyt."},
+        {"si": "Langs veggene går 700 meter med relieffer. Det er bilder som er hugget inn i steinen."},
+        {"si": "De fem tårnene skal ligne toppene på Meru. I hinduistisk tro er det fjellet midt i verden. Vollgraven, vannet rundt, står for verdenshavene."}
+      ]
+    },
+    {
+      "id": "stormakt",
+      "lyd": "stille",
+      "visual": {"type": "AngkorKart", "props": {"modus": "stort"}},
+      "replikker": [
+        {"si": "Under Suryavarman 2 var khmerriket stort og mektig. Det nådde inn i deler av det som i dag er Thailand, Laos, Vietnam og Myanmar.", "uttale": "Under Suryavarman den andre var khmerriket stort og mektig. Det nådde inn i deler av det som i dag er Thailand, Laos, Vietnam og Myanmar."},
+        {"si": "Men i 1177 kom nabofolket fra riket Champa. De plyndret Angkor."}
+      ]
+    },
+    {
+      "id": "bayon",
+      "lyd": "vind",
+      "visual": {"type": "AngkorBayon"},
+      "replikker": [
+        {"si": "Etterpå tok en ny konge makten, Jayavarman 7. Han var buddhist, og han gjorde mange hindutempler om til buddhistiske templer.", "uttale": "Etterpå tok en ny konge makten, Jayavarman den sjuende. Han var buddhist, og han gjorde mange hindutempler om til buddhistiske templer."},
+        {"si": "Midt i den innerste byen, Angkor Thom, bygde han tempelet Bayon. Se opp på tårnet. Det ser på deg."},
+        {"si": "Tårnet har fire ansikter av stein. De ser ut i hver sin himmelretning."},
+        {"si": "I dag står 37 av tårnene fortsatt."}
+      ]
+    },
+    {
+      "id": "radar",
+      "kapittel": "Byen under trærne",
+      "lyd": "stille",
+      "visual": {"type": "AngkorRadar"},
+      "replikker": [
+        {"si": "Templene var av stein, så de ble stående. Men husene var av tre, og de råtnet bort for lenge siden. Derfor så det tomt ut mellom templene."},
+        {"si": "I 2007 la forskere fram et nytt kart. De hadde brukt radar fra fly, og så gått ut og sjekket det de så."},
+        {"si": "De fant 94 templer som ingen hadde registrert før."},
+        {"si": "De fant også 79 ukjente kanaler og veier, og tusenvis av dammer."},
+        {"si": "Nå så de hvor stor byen var. Rismarker, hager og landsbyer lå spredt mellom templene. Og alt hang sammen gjennom vannet."}
+      ]
+    },
+    {
+      "id": "ringer",
+      "kapittel": "Da vannet sviktet",
+      "visual": {"type": "AngkorRinger"},
+      "replikker": [
+        {"si": "Så hva gikk galt? I 2010 fant forskere en del av svaret i et uventet arkiv: gamle trær i fjellene i Vietnam."},
+        {"si": "Et tre får en ny ring hvert år. En tykk ring betyr et vått år. En tynn ring betyr et tørt år."},
+        {"si": "Ringene viste to lange tørkeperioder. Én på midten og slutten av 1300-tallet, og én på begynnelsen av 1400-tallet. Den siste var kortere, men enda hardere."},
+        {"si": "Trærne fortalte om været helt tilbake til 1200-tallet. Det tørreste året i hele rekka var 1403."}
+      ]
+    },
+    {
+      "id": "brudd",
+      "lyd": "storm",
+      "visual": {"type": "AngkorBaray", "props": {"modus": "brudd"}},
+      "replikker": [
+        {"si": "Men tørken var ikke alene om det. Mellom de tørre årene kom det år med ekstremt mye regn. Kanalene tålte ikke presset."},
+        {"si": "En viktig kanal ble fylt med sand og grus, trolig av én eneste stor flom. Den hadde bundet hovedstaden sammen med Tonlé Sap."},
+        {"si": "Tenk deg rekkefølgen. Først ødelegger flommen kanalene. Så kommer neste tørke, akkurat når du trenger dem mest."},
+        {"si": "Folk prøvde å reparere. Men anlegget hadde vokst i flere hundre år, og ingen hadde lenger full oversikt."},
+        {"si": "Det som hadde vært rikets største styrke, var blitt det svakeste punktet."}
+      ]
+    },
+    {
+      "id": "fallet",
+      "kapittel": "Slutten",
+      "lyd": "stille",
+      "visual": {"type": "AngkorKart", "props": {"modus": "fallet"}},
+      "replikker": [
+        {"si": "Riket var svekket fra før. Fra rundt 1220 bygde khmerne færre store templer, og makten svekket seg."},
+        {"si": "Fra midten av 1300-tallet kom det stadig flere angrep fra thaihærer i vest."},
+        {"si": "I 1430 og 1431 erobret og plyndret de Angkor."},
+        {"si": "Kongen flyttet hovedstaden sørover. Der var det kortere vei til Mekong og handelen på elva."}
+      ]
+    },
+    {
+      "id": "arsaker",
+      "visual": {"type": "AngkorArsaker"},
+      "replikker": [
+        {"si": "Var det klimaet som felte Angkor? Forskerne kaller det en medvirkende årsak. Det betyr én av flere."},
+        {"si": "Krig svekket riket. Handelsveiene flyttet seg."},
+        {"si": "Riket skiftet religion. Og vannanlegget var blitt for tungt å holde ved like."},
+        {"si": "Alt dette virket sammen. Når store riker faller, er det sjelden bare én årsak."}
+      ]
+    },
+    {
+      "id": "idag",
+      "kapittel": "Det som ble igjen",
+      "lyd": "vind",
+      "visual": {"type": "AngkorTempelet", "props": {"modus": "idag"}},
+      "replikker": [
+        {"si": "Angkor ble ikke tømt over natten. Buddhistiske munker ble værende ved Angkor Wat og brukte tempelet i alle årene etterpå."},
+        {"si": "Men byen rundt, med rismarkene, kanalene og landsbyene, kom aldri tilbake."},
+        {"si": "Siden 1992 har Angkor vært vernet som verdensarv. Det betyr at stedet er viktig for hele verden. Millioner av mennesker kommer hit."},
+        {"si": "Og i flagget til Kambodsja står tårnene på Angkor Wat."}
+      ]
+    },
+    {
+      "id": "slutt",
+      "kapittel": "Hva lærer vi?",
+      "lyd": "stille",
+      "visual": {"type": "Sluttkort", "props": {"setninger": [{"tekst": "Ikke gull.", "fraBeat": 0}, {"tekst": "Vann, jord og godt arbeid.", "fraBeat": 0, "uthevet": true}, {"tekst": "Vannet var styrken deres.", "fraBeat": 1}, {"tekst": "Det ble også svakheten.", "fraBeat": 1, "uthevet": true}, {"tekst": "Hvilke systemer er vi avhengige av?", "fraBeat": 2}, {"tekst": "Og hvem passer på dem?", "fraBeat": 2, "uthevet": true}]}},
+      "replikker": [
+        {"si": "Angkor ble ikke stor på grunn av gull. Byen ble stor fordi folk lærte å ta vare på regnet."},
+        {"si": "Men jo større anlegget ble, jo vanskeligere ble det å holde i gang."},
+        {"si": "Hvilke store systemer er vi avhengige av i dag? Og hvem passer på dem?"}
+      ]
+    }
+  ]
+}
