@@ -27,7 +27,7 @@ Som punkt 1 i FILMRUTINE, med dette i tillegg:
 - Bruk det faste grepet og den faste slutten. Lytt til forrige manus i kanalen, så vitsene ikke går igjen.
 - Alle fakta står i artikkelen. Det som er dikt, er tydelig dikt.
 
-**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett til klippet med stemme. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
+**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett som de to klippene deler. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
 
 ## 2. Stil
 
@@ -72,13 +72,25 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 3. Velg de to beste. De skal være ulike i sjanger, fag og tid, og ulike de siste klippene i køen. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
 4. Skriv de åtte andre i rapporten. De kan brukes senere.
 
+### Forbildet: passkontrollen
+
+Eieren kalte «Ordet som ble stoppet i passkontrollen» suverent. Les `storfilm/filmer/klipp-ordgrensa/manus.json` før du skriver. Lær av oppskriften, men ikke lag en kopi. Det skal ikke bli passkontroll og kofferter igjen.
+
+- **To som vil hver sin ting.** Det er en krangel fra første replikk, ikke en forklaring.
+- **Faget er våpenet i krangelen.** Lånordene er argumentene. Ingen stopper opp for å undervise.
+- **Et kjent sted med en rar regel.** Alle vet hvordan en passkontroll virker, så eleven skjønner spillet med en gang.
+- **Det snur.** Den som er skråsikker, blir tatt av sin egen regel (Herr Klok har et navn av to lånord).
+- **Korte replikker**, mest under ti ord, og en siste vits etter at alt er løst.
+
+Prøv manuset ditt mot disse fem før du bruker opptaket. Mangler krangelen eller vendingen, skriver du om.
+
 ### Krav
 
 - **30 til 110 sekunder, og 60 til 230 ord.** Én idé, én ting å lære, og en slutt som sitter. Kortere er bedre.
 - `manus.json` har `"format": "klipp"`, `"kanal": "klipp"`, `"kilde"`, `"beskrivelse"` og `"avsender"`: den oppdiktede personen eller kanalen som la det ut, for eksempel «Nilen i kveld». Portene bruker da grensene for klipp.
 - `kanal.txt`: linje 1 `klipp`, linje 2 artikkelstien. Navnet på filmen begynner med `klipp-`. Ett klipp, én gren og én pull request.
-- **Ett klipp med stemme og ett uten.** Klippet uten stemme bruker ikke kvote: `"stum": true` og `"lengde"` i manuset, og hver replikk er en kort tekst med `"fra"` og `"til"`. `python storfilm/motor/stum.py <film>` lager tidslinja, og du hopper over `pust.py`, `munn.py` og `Storfilm stemme`. Det skal fortelles med bilder og lyder, som en mobilfilm, et overvåkingskamera eller en oppskrift. Velg ideen som blir bedre uten prat.
-- **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker. Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
+- **Alltid med stemme.** Eieren så det første klippet uten stemme (Dørkameraet, 2026-12-25) og syntes det var kjedelig og litt forvirrende. Ikke bruk `"stum"` uten at han ber om det.
+- **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker, og de to klippene deler de samme stemmene (se «To klipp i ett opptak»). Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
 - `munn.py` måler hele opptaket. Bruk tallet bare på den som har replikken.
 - Faktaene står i artikkelen. Vitsen kan være at noen tar feil, men da må klippet vise hva som er riktig.
 - Virkelige personer sier bare ting artikkelen har dekning for. Er du i tvil, bruk en oppdiktet person: en kokk, en vaktmann, en kunde.
@@ -92,6 +104,17 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 - Pynten på skjermen (dato, seertall, kanalnavn) er liten og kort. Bare det som er morsomt eller lærer bort noe.
 - Lyden hører til stedet: publikum i studio, bølger, gate. Musikk bare når sjangeren har det.
 
-### To klipp på rad
+### To klipp i ett opptak
 
-Lag det med stemme helt ferdig, med pull request, før du begynner på det uten. Rekker du bare ett, er det greit. Skriv det i rapporten. `rendre.json` kan ha `"biter": 16`. Rapporten på issue #12 heter `## Klipp <dato>: <Tittel>`.
+Kvoten teller forespørsler, ikke klipp. Derfor leses begge klippene inn samtidig, og hvert klipp bruker sin del av lydfila.
+
+1. Skriv **begge** manusene ferdig på grenen til det første klippet: `storfilm/filmer/klipp-a/` og `storfilm/filmer/klipp-b/`. Skriv `"sammen": ["klipp-b"]` i `klipp-a/manus.json`, og ingenting i den andre.
+2. Til sammen høyst **520 ord og to ulike stemmer**. Klippene deler stemmene, men får hver sin regi, så de høres ut som andre folk: en sur vakt i det ene, en ivrig selger i det andre. La gjerne den som var hovedperson i det første, være bifigur i det andre.
+3. Push grenen til `klipp-a` én gang. `Storfilm stemme` leser inn begge. `python storfilm/motor/tidslinje.py storfilm/<film> <film>` virker som vanlig for hvert klipp.
+4. Straks opptaket er klart, lager du grenen til det andre klippet, så det aldri blir borte: `git checkout -b claude/storfilm-klipp-b origin/main`, `git checkout origin/claude/storfilm-klipp-a -- storfilm/filmer/klipp-b`, commit og push. Stemmejobben ser at det alt er lest inn, og bruker ingen kvote.
+5. Lag `klipp-a` helt ferdig, med pull request. Så gjør du `klipp-b` ferdig på sin gren. **Ikke endre replikkene, stemmene eller regien etter opptaket.** Da regnes manuset som nytt og vil ha et nytt opptak.
+6. Rekker du bare det ene, er det greit. Skriv det i rapporten. Køen finner den halvferdige grenen neste gang.
+
+### Til slutt
+
+`rendre.json` kan ha `"biter": 16`. Rapporten på issue #12 heter `## Klipp <dato>: <Tittel>`.

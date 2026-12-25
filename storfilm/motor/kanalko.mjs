@@ -37,6 +37,6 @@ if (process.argv.includes('--oversikt')) {
 } else {
     const halv = arbeid.filter((a) => a.timer > 8 && a.forsok < 3).sort((a, b) => b.timer - a.timer)[0], ide = ideer.find((i) => i.kanal === rekke[0]);
     if (halv) console.log(`${halv.kanal}\t${halv.kilde}\tHALVFERDIG på grenen claude/storfilm-${halv.film}\tforsøk ${halv.forsok + 1}`);
-    else if (klippTur) console.log(`klipp\tLag to korte klipp du finner på selv (KANALRUTINE.md, «Klipp»).\nLaget før, så ikke gjenta dem:\n${klipp.map((v) => `  ${v.kilde}  ${v.avsender ? v.avsender + ': ' : ''}${v.tittel || v.film}`).join('\n') || '  ingen ennå'}`);
+    else if (klippTur) console.log(`klipp\tLag to korte klipp med stemme i ett opptak, som du finner på selv (KANALRUTINE.md, «Klipp»).\nLaget før, så ikke gjenta dem:\n${klipp.map((v) => `  ${v.kilde}  ${v.avsender ? v.avsender + ': ' : ''}${v.tittel || v.film}`).join('\n') || '  ingen ennå'}`);
     else console.log(ide ? `${ide.kanal}\t${ide.kilde}\t${ide.tittel}` : `${rekke[0]}\tINGEN IDEER IGJEN: velg en artikkel selv, og legg fem nye ideer i docs/filmer/kanaler.md`);
 }

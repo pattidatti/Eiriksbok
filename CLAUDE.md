@@ -743,7 +743,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - `.agent/workflows/BUILD_GAME_GUIDE.md` — Guide for å lage nye historiske 3D-mini-spill
 - `storfilm/FILMRUTINE.md` — Artikkelfilmer som ferdig video: manus, stil, porter, rendring og levering. Følges av rutinen `eiriksbok-daily-film`. Håndverket står i `storfilm/STILFILM.md`, motoren i `storfilm/LESMEG.md`
 - `docs/filmer/kanaler.md` — Youtuber-kanalene på `/oving/filmer`: personligheter, regler og hvordan en kanalvideo lages
-- `storfilm/KANALRUTINE.md` — Oppskriften til rutinen `eiriksbok-daily-kanal`: én kanalvideo og to korte klipp (Tidsklipp) i døgnet, og køen `storfilm/motor/kanalko.mjs` bestemmer hva som er neste
+- `storfilm/KANALRUTINE.md` — Oppskriften til rutinen `eiriksbok-daily-kanal`: én kanalvideo og to korte klipp (Tidsklipp, i ett stemmeopptak) i døgnet, og køen `storfilm/motor/kanalko.mjs` bestemmer hva som er neste
 - `.agent/workflows/build_film.md` — De eldre filmene (`src/features/film/manus/`), som tegnes i nettleseren
 - `.agent/workflows/plan_minigame.md` — Designfase for nytt mini-spill
 - `.agent/workflows/build_interactive.md` — Bygge ny interaktiv komponent
