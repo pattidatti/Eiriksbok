@@ -1,0 +1,125 @@
+{
+  "tittel": "Verbet på plass to! Ti repetisjoner!",
+  "kilde": "/norsk/setningsoppbygging/niva-3-v2-regelen",
+  "kanal": "kaare",
+  "beskrivelse": "Kåre skal løfte ti setninger på rad uten å miste en eneste. Men når verbet står på feil plass, tipper hele stanga. Hvem redder den siste?",
+  "stemme": "Algenib",
+  "regi": "big warm-hearted Norwegian gym coach, gravelly voice, energetic and encouraging, clear pronunciation, never screaming, suddenly soft and moved when someone succeeds",
+  "opptak": 1,
+  "scener": [
+    {
+      "id": "krok",
+      "kapittel": "Setningen som velter",
+      "replikker": [
+        {
+          "si": "I dag jeg løfter vekter! Nei. Nei, nei, nei! Au, foten min!"
+        },
+        {
+          "si": "Hørte du hva som var galt? Ikke foten. Setningen."
+        },
+        {
+          "si": "Jeg heter Kåre, og her i gymmen løfter vi setninger. I dag skal jeg ta ti på rad, uten å miste en eneste."
+        },
+        {
+          "si": "Klarer jeg det, får jeg ringe med bjella. Den har hengt der i elleve år. Helt stille."
+        }
+      ]
+    },
+    {
+      "id": "regelen",
+      "kapittel": "Plass nummer to",
+      "replikker": [
+        {
+          "si": "Så hvorfor falt den? Kom, vi teller plassene."
+        },
+        {
+          "si": "I dag er plass én. Det er to ord, men de hører sammen, så de får én plass. Jeg er plass to. Og løfter havner på plass tre."
+        },
+        {
+          "si": "Der er feilen! Løfter er verbet, ordet som forteller hva som skjer. Og verbet skal alltid stå på plass nummer to."
+        },
+        {
+          "si": "Det gjelder alle fortellende helsetninger. Altså setninger som kan stå alene, og som forteller noe."
+        }
+      ]
+    },
+    {
+      "id": "byttet",
+      "kapittel": "Byttet",
+      "replikker": [
+        {
+          "si": "Da bytter vi. Verbet hopper fram, og jeg hopper tilbake. Klar? Hopp!"
+        },
+        {
+          "si": "I dag løfter jeg vekter. Å, kjenn på den balansen!"
+        },
+        {
+          "si": "Byttet heter inversjon. Når setningen starter med noe annet enn subjektet, må subjektet og verbet bytte plass. Her er jeg subjektet, den som løfter."
+        }
+      ]
+    },
+    {
+      "id": "ti",
+      "kapittel": "Ti på rad",
+      "replikker": [
+        {
+          "si": "Da begynner vi på nytt. Én! Jeg spiser mat. To! I dag spiser jeg mat."
+        },
+        {
+          "si": "Tre! I går reiste jeg. Fire! På mandag løfter jeg katten til naboen."
+        },
+        {
+          "si": "Fem! Etter trening sover barten min. Seks! Om natten drømmer den om bacon."
+        },
+        {
+          "si": "Sju! I morgen jeg skal reise. Nei! Den tipper! Skal, hopp på plass to!"
+        },
+        {
+          "si": "I morgen skal jeg reise. Puh! Der er det to verb. Skal tar plass to, og reise får stå lenger bak."
+        },
+        {
+          "si": "Åtte! Nå skjelver armene. Ni! Nå skjelver barten."
+        }
+      ]
+    },
+    {
+      "id": "er",
+      "kapittel": "Lille Er",
+      "replikker": [
+        {
+          "si": "Én igjen. Men armene mine er kokt spagetti. Jeg klarer ikke mer."
+        },
+        {
+          "si": "Vent. Hvem er det på benken? Det er Er. Han er et bittelite verb, med bare to bokstaver. Han har aldri turt å være med."
+        },
+        {
+          "si": "Kom, Er. Setningen begynner med i dag. Hvor skal du stå? Og du som ser på: Hjelp ham!"
+        },
+        {
+          "si": "Ikke bakerst. Ikke først. Ja! Der!"
+        },
+        {
+          "si": "I dag er jeg sterk."
+        }
+      ]
+    },
+    {
+      "id": "bjella",
+      "kapittel": "Bjella",
+      "replikker": [
+        {
+          "si": "Ti. Han klarte det. Nei, jeg gråter ikke. Det er barten som svetter."
+        },
+        {
+          "si": "Vet du hva, Er? Ring med bjella, du."
+        },
+        {
+          "si": "Husk det når du skriver. Du kan begynne setningen med nesten hva du vil. Men verbet skal stå på plass to."
+        },
+        {
+          "si": "Og nå: hvile. Verbet også."
+        }
+      ]
+    }
+  ]
+}
