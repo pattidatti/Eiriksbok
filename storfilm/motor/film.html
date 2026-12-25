@@ -1,5 +1,7 @@
 <!doctype html><meta charset="utf8"><style>@font-face{font-family:Cor;src:url(/motor/fonter/EBG-400.woff2);font-weight:400}@font-face{font-family:Cor;src:url(/motor/fonter/EBG-500.woff2);font-weight:500}body{margin:0;background:#000}</style>
 <script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">
+// Alle 2D-lerreter tegnes av prosessoren, ikke av det etterlignede skjermkortet. Chromium hos GitHub mistet ellers deler av bildet (ar-null, norgesveldet), og det går fortere. 3D (webgl) er uendret.
+const hent=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,o){return hent.call(this,type,type==='2d'?{...o,willReadFrequently:true}:o);};
 const q=new URLSearchParams(location.search),film=await import(`/filmer/${q.get('film')}/${q.get('fil')||'film'}.js`);
 if(film.tegn){ // stilfilm: tegn(t) gir et ferdig lerret på 1920 x 1080
   await Promise.all(['400 40px Cor','500 40px Cor'].map((f)=>document.fonts.load(f,'Åæø 0')));await film.start?.();
