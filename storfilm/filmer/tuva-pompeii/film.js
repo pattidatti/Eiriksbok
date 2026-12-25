@@ -85,7 +85,7 @@ const HJEM = E[30] + .5;
 function tilbake(g, t) { const s = t - HJEM - 2; med(g, [960, 540, 1], () => S.kjokken(g, t, { tall: '2026', lys: 1 - .85 * myk(1, 2, s), virvel: t, nikk: .02 * sin(t * 1.6) - .04 * myk(1.4, 2, s), vink: 0, arm: 0, trykk: 0, spyd: true, hode: fjes(t, { vri: kurve(s, [[-9, .6], [1.1, .85]]), blikk: [kurve(s, [[-9, .4], [1.1, 1]]), .1], bryn: .6, ro: 'smil' }) })); return { lys: [1290, 640, 'rgba(170,255,235,.5)'], vignett: '#8f7fae' }; }
 
 // ---------- overgangene ----------
-const POMP = E[3] + 4.1, VEGGEN = E[6] + .9, DISKEN = E[10] + .9, BORST = E[16] + 3.6, OPP = E[20] + .9, ASKE = E[25] + .8, MINNE = E[27] + 2.1;
+const POMP = E[3] + 4.1, VEGGEN = E[6] + .9, DISKEN = E[10] + .9, BORST = E[16] + 4.4, OPP = E[20] + .9, ASKE = E[25] + .8, MINNE = E[27] + 2.1;
 function til_(i, fn, t) { const [c, g] = lag[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.save(); const f = fn(g, t); g.restore(); kamerafilter(g, f); return c; }
 const sving = (fra, ny, t, a, d, x, y) => { const s = myk(0, 1, (t - a) / d); if (s <= 0) return u.drawImage(til_(0, fra, t), 0, 0); if (s >= 1) return u.drawImage(til_(0, ny, t), 0, 0); u.drawImage(til_(0, fra, t), -x * W * s, -y * H * s); u.drawImage(til_(1, ny, t), x * W * (1 - s), y * H * (1 - s)); };
 /** Virvelen vokser, fyller bildet og åpner seg mot neste sted. m: når den dekker alt. */

@@ -43,7 +43,7 @@ F.mel(e[14] + .2, .2, PIZZ, 'E3:1 -:1 D#3:1 -:1 E3:2', 46); [plopp(a[15] + .5 + 
 for i in range(5): F.legg(b + .5 + i * .48, F.slag(.05, 700, 3200, 60), .012); F.n(b + .5 + i * .48, .3, PIZZ, 'E3' if i % 2 else 'B2', 40)
 pling(b + 2.8, 'E5 G#5 B5 E6', 60); F.n(b + 2.8, 2.6, SLO, 'E3 B3 G#4', 40)
 # ---- 2020: penselen, og litt undring
-for i in range(8): sus(b + 3.4 + i * .27, .24, .012, 1500, 7000, -.6 + i * .17)
+for i in range(8): sus(b + 4.2 + i * .27, .24, .012, 1500, 7000, -.6 + i * .17)
 for i in range(26): sus(a[17] - .6 + i * .34, .2, .0035, 2500, 8000, .3)
 teppe(a[17] - .2, 3.2, 'C G Am D', SLO, 30); F.mel(a[17] + .2, .55, HARPE, 'G4:1 C5:1 E5:2 D5:1 B4:1 G4:2 A4:1 C5:1 E5:2 D5:3', 36); [pling(a[18] + 1.75 + i * 1.08, x, 44) for i, x in enumerate(('C6 E6', 'D6 G6', 'E6 A6'))]
 F.n(a[19], 4.6, SLO, AK['Em'], 32); F.n(a[19] + 2, 4.6, CEL, 'E2 B2', 40); F.n(a[20], 4, SLO, 'C3 G3 E4', 28)
