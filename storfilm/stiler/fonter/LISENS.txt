@@ -1,2 +1,2 @@
 Marker (Permanent Marker): Apache License 2.0, se marker-LISENS.txt
-Anton, Slab (Alfa Slab One), Stencil (Stardos Stencil), Outfit, Kalam: SIL Open Font License 1.1 (https://openfontlicense.org)
+Anton, Slab (Alfa Slab One), Outfit, Kalam: SIL Open Font License 1.1 (https://openfontlicense.org)

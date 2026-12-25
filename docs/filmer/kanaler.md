@@ -29,14 +29,14 @@ Kanalene står i `src/features/film/kanaler.ts`. En youtuber vises i menyen når
 
 ## Forslag, ikke bestemt
 
-Bildene ligger i `storfilm/filmer/kanalforslag/` (`node motor/render.mjs kanalforslag bilder 4,5,6,7`). `gym.js`, `kraaka.js`, `speedrun.js` og `ulost.js` har hver sin teknikk, som blir en egen stil når kanalen velges.
+Hver kanal har et stumt prøveklipp på 8 sekunder: `kanal-kaare`, `kanal-kraaka`, `kanal-zara` og `kanal-vera` i `storfilm/filmer/`. **Velg stil fra `storfilm/stiler/STILER.md` før du finner på en ny.** Eieren avviste svart-hvitt («lame») og grovt korn.
 
 | Kanal | Vert | Fag | Grep | Stil |
 |---|---|---|---|---|
-| Grammatikk-gymmen | Kåre, treneren med barten | norsk | Setninger er vekter. Han løfter dem, mister dem og retter på teknikken | silketrykt idrettsplakat: fire trykkfarger, korn, ingen strek, enorm kropp og lite hode |
-| Kråka spør | Kråka, som aldri er fornøyd med svaret | KRLE | Ett vanskelig spørsmål, to svar, og hun krangler med begge. Seeren velger selv | klipt papir i lag med skygger |
+| Grammatikk-gymmen | Kåre, treneren med barten | norsk | Setninger er vekter. Han løfter dem, mister dem og retter på teknikken | lakkert trefigur. Delene er fotografert én gang og flyttes som flate bilder (`trelek.js` + `dybde.js`), og ordene er klosser på stanga |
+| Kråka spør | Kråka, som aldri er fornøyd med svaret | KRLE | Ett vanskelig spørsmål, to svar, og hun krangler med begge. Seeren velger selv | utbrettsbok av flate papirlag (`dybde.js`): alt spretter opp av sida |
 | Samfunn speedrun | Zara, som spiller samfunnet som et spill | samfunnskunnskap | Hun prøver å runde Stortinget på tid, og reglene stopper henne | byggeklosser i skrå fugleperspektiv. Zara er bygd av klosser, som alt annet |
-| Uløst | Vera Natt, detektiv i fortida | historiens store gåter | Hun henger opp spor, veier dem, og sier høyt hva vi ikke vet | gammel kriminalfilm i svart og hvitt: silhuetter, lys og skygge, bare rødt som farge |
+| Uløst | Vera Natt, detektiv i fortida | historiens store gåter | Hun henger opp spor, veier dem, og sier høyt hva vi ikke vet | broderi i sterke farger på nattblått lin (`broderi.js`): den røde tråden sys fra spor til spor |
 
 ## Lage en video til en youtuber
 

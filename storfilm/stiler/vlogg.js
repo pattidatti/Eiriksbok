@@ -8,7 +8,7 @@ export const til = (n) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; re
 export const lerret = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 export const P = (d) => (typeof d === 'string' ? new Path2D(d) : d);
 export async function lastFonter() {
-    for (const [n, f] of [['Marker', 'marker'], ['Anton', 'anton'], ['Slab', 'slab'], ['Stencil', 'stencil'], ['Outfit', 'outfit'], ['Kalam', 'kalam']]) { const x = new FontFace(n, `url(/stiler/fonter/${f}.woff2)`); await x.load(); document.fonts.add(x); }
+    for (const [n, f] of [['Marker', 'marker'], ['Anton', 'anton'], ['Slab', 'slab'], ['Outfit', 'outfit'], ['Kalam', 'kalam']]) { const x = new FontFace(n, `url(/stiler/fonter/${f}.woff2)`); await x.load(); document.fonts.add(x); }
 }
 
 /** Flate med blekkstrek. o.mork: skyggefarge langs kanten, forskjøvet o.d. o.w: strekbredde (0 = ingen). */
