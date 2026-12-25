@@ -1,6 +1,6 @@
 // Hus, trær og ting i skåret skinn. Alt står med bunnen i (0,0) og vokser oppover (negativ y).
 import { kurve, huskKurve as husk, S } from '../../stiler/skygge.js'; import { tilf } from '../../stiler/kunst.js';
-const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos; export const LYS = (u, r = 255, g = 205, b = 112) => `rgba(${r},${g},${b},${0.95 * u})`;
+const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos; /** Lyset i et vindu. Dempes mot mørkt skinn, ikke mot gjennomsiktig, så det ikke slukker med et hopp. */ export const LYS = (u) => { const v = Math.min(1, u * 1.9); return `rgba(${[[46, 255], [28, 205], [26, 112]].map(([m, l]) => Math.round(m + (l - m) * v)).join(',')},.95)`; };
 const vindu = (k, x, y, w, h, u, bue = false) => { const p = S(bue ? `M${x},${y} v${-h + w / 2} a${w / 2},${w / 2} 0 0 1 ${w},0 v${h - w / 2}Z` : `M${x},${y} v${-h} h${w} v${h}Z`); if (u > 0.02) { k.silke(p, LYS(u)); k.g.strokeStyle = k.blekk; k.g.lineWidth = 2.2; k.g.stroke(S(`M${x + w / 2},${y} v${-h} M${x},${y - h * 0.5} h${w}`)); } else k.snitt(p, 1.4, 0.55); };
 /** Butikkhus fra byen: butikk nede, leiligheter med skodder og balkong over. lys(i) er lyset i vindu i, 0-1. */
 export function butikkhus(k, { b = 340, etg = 3, fro = 1, lys = () => 0, dor = 0, skilt = true } = {}) {
