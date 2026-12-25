@@ -1,6 +1,6 @@
 # Oppskriften på en artikkelfilm
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Startmeldingen sier hvilken artikkel, film-id og gren du har, og om stilen er kjent eller ny. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
+Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Køen gir deg artikkelen, og du velger stilen selv. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
 
 Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film.
 
@@ -32,7 +32,7 @@ Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
 - **4-7 scener**, ikke flere. En scene er et sted vi blir værende. `kapittel` er navnet eleven ser i tidslinja på nettsiden.
 
-Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
+Les manuset høyt for deg selv, og skriv det om minst én gang. Gå så gjennom det replikk for replikk mot artikkelen: hvert tall, navn og årstall, og hver «fordi», skal stå der. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
 Hent tidene når jobben er grønn:
 
@@ -49,7 +49,7 @@ Hent tidene når jobben er grønn:
 
 **Tegnede stiler er det vanlige.** Ekte 3D (Three.js med lys og skygge) bare når stoffet virkelig trenger det, når ingen av de tre siste filmene var i 3D, og når farten holder. Stillehavet i 3D tok tre timer hos GitHub, Klostrene i glass rundt én.
 
-**Ny stil:** finn en billedverden som hører til stoffet: et håndverk, et materiale eller en kunstform fra tida og stedet. Den skal være tydelig ulik alle i biblioteket. Aldri tresnitt. Så prøver du den før du bygger filmen:
+**Ny stil:** høyst hver fjerde film, og når stoffet innbyr til det. Finn en billedverden som hører til stoffet: et håndverk, et materiale eller en kunstform fra tida og stedet. Den skal være tydelig ulik alle i biblioteket. Aldri tresnitt. Så prøver du den før du bygger filmen:
 
 1. Lag tre stillbilder i full størrelse: et landskap, et nærbilde av et menneske og et bilde der noe skjer. Lag også ti sekunder bevegelse.
 2. Legg dem ved siden av bildene i `stiler/referanser/`. Er de minst like gode? Ser figurene ut som mennesker? Ser materialet ekte ut?
