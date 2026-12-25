@@ -13,6 +13,7 @@ def skifte(mp3: bytes, replikker: list, ffmpeg='ffmpeg') -> tuple[float, int]:
         if len(y) < SR: continue
         f = np.lib.stride_tricks.sliding_window_view(y, N)[::256]; e = np.sqrt((f ** 2).mean(1)); f = f[e > np.percentile(e, 40)]
         V.append((np.log(np.abs(np.fft.rfft(f * np.hanning(N))) ** 2 @ _FB.T + 1e-7) @ _DCT.T / 28).mean(0)); nr.append(i)
+    if len(V) < max(8, len(replikker) // 2): raise ValueError(f'Fant lyd i bare {len(V)} av {len(replikker)} replikker. Er fila lesbar? Gi den mp3 eller wav, ikke mp4.')
     M, best = np.array(V), (0.0, 0)
     for c in range(4, len(M) - 3):
         A, B = M[:c], M[c:]; sd = np.sqrt((A.var(0) * len(A) + B.var(0) * len(B)) / len(M)) + .02
