@@ -1,0 +1,38 @@
+{
+  "film": "urfolk",
+  "tittel": "Nord-Amerikas urfolk: de vant, men mistet landet",
+  "kilde": "/historie/kolonialisering/nordamerikas-urfolk",
+  "varighet": 297.12,
+  "laget": "2026-12-25",
+  "utgave": "82259bf11e79",
+  "kapitler": [
+    {
+      "navn": "Rekka i snøen",
+      "start": 0
+    },
+    {
+      "navn": "Landet var ikke tomt",
+      "start": 38.4
+    },
+    {
+      "navn": "Dommen og avtalen",
+      "start": 71.6
+    },
+    {
+      "navn": "Tårenes vei",
+      "start": 111
+    },
+    {
+      "navn": "Bøffelen som forsvant",
+      "start": 137.1
+    },
+    {
+      "navn": "Landet blir delt opp",
+      "start": 189.7
+    },
+    {
+      "navn": "Fortsatt her",
+      "start": 255.7
+    }
+  ]
+}

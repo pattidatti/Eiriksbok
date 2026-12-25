@@ -20,7 +20,18 @@ En jente med rødt sjal går i rekka. En kvinne med samme sjal i dag ser til slu
 | 3:47 | Linjalen over reservatet, og skolen der ordene til en jente mister fargen |
 | 4:15 | Kartet i dag, powwow, og det tomme arket |
 
-Tid og porter: fylles inn når GitHub er ferdig med rendringen.
+## Tid
+
+| | |
+|---|---|
+| Fra start til ferdig film i R2 | 20.31 til 21.37 UTC, litt over en time |
+| Et bilde i 1080p i skyøkta | 1,3 til 1,8 sekunder (målt på fire steder) |
+| Et bilde i 1080p hos GitHub | 1,5 til 2,8 sekunder, median 2,0. Grensen er 6 |
+| Kjøringen hos GitHub | 28 minutter, én kjøring |
+
+## Porter
+
+Alle er grønne på den ferdige fila: 504 ord, 297 sekunder, 70 % tale (akkurat på grensen), 13 pauser på minst tre sekunder, 0 harde klipp, ingen svarte eller hvite bilder, og 0,6 sekunder som lengste stille bilde. Kameraet nøler ingen steder. `sammenlign.py` på 149 bilder ga største avvik 5,5 (grensen er 18).
 
 ## Lyd
 
