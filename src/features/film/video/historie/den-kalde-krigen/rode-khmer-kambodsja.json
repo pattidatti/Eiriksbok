@@ -1,0 +1,38 @@
+{
+  "film": "ar-null",
+  "tittel": "År null: byen som ble tømt",
+  "kilde": "/historie/den-kalde-krigen/rode-khmer-kambodsja",
+  "varighet": 287.31,
+  "laget": "2026-12-25",
+  "utgave": "7332d577",
+  "kapitler": [
+    {
+      "navn": "Morgenen de vinket",
+      "start": 0
+    },
+    {
+      "navn": "Tre dager",
+      "start": 43
+    },
+    {
+      "navn": "Året null",
+      "start": 70.3
+    },
+    {
+      "navn": "På rismarkene",
+      "start": 115.3
+    },
+    {
+      "navn": "Skolen som ble fengsel",
+      "start": 161.5
+    },
+    {
+      "navn": "Én av fire",
+      "start": 199.8
+    },
+    {
+      "navn": "Skolen i dag",
+      "start": 256.1
+    }
+  ]
+}
