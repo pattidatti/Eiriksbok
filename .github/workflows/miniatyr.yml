@@ -1,0 +1,29 @@
+name: Miniatyrbilde
+
+# Legger nye miniatyrbilder i R2 uten å rendre filmen på nytt. Bildet lages med: node storfilm/motor/render.mjs <film> miniatyr
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['storfilm/filmer/*/miniatyr.jpg']
+
+permissions:
+  contents: read
+
+jobs:
+  last-opp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, sparse-checkout: storfilm, filter: 'blob:none' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          for f in $(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'storfilm/filmer/*/miniatyr.jpg'); do
+            film=$(basename "$(dirname "$f")")
+            npx --yes wrangler@4 r2 object put "eiriksbok-film/$film/plakat.jpg" --file "$f" --content-type image/jpeg --remote
+          done

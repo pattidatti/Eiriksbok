@@ -76,7 +76,24 @@ Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene.
 
 Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
 
-## 5. Rendring
+## 5. Miniatyrbildet
+
+**Alle filmer skal ha en miniatyr som gir lyst til å trykke, som på YouTube.** Uten den stopper `publiser.mjs`. Skriv `storfilm/filmer/<film>/miniatyr.js` og lag bildet før rendringen, så blir det med:
+
+    node storfilm/motor/render.mjs <film> miniatyr
+
+Det skriver `miniatyr.jpg`, og `miniatyr-prove.png` der du står. Den viser bildet i tre størrelser. Ikke commit prøvebildet. Verktøyene ligger i `motor/miniatyr.js`: `utsnitt` (nærbilde fra filmen), `skygge`, `ord`, `klistremerke` og `straaler`. Se på `klostrene`, `stillehavet`, `ar-null` og `tuva-pompeii` først.
+
+1. **Én ting i nærbilde.** Et ansikt med en tydelig følelse, eller én merkelig ting. Fyll minst halve høyden. Et helt landskap virker ikke.
+2. **Ett til tre ord, kjempestore.** De skal vekke et spørsmål, ikke gjenta tittelen: «UTEN KART», «1 BOK = 1 ÅR», «SNEGLER?!». Kan du ikke lese dem i den minste ruta, er de for små.
+3. **Tydelig kontrast.** Lyst mot mørkt, og farger som skiller seg fra de siste filmene på forsiden.
+4. **Aldri lureri.** Det bildet lover, må komme i filmen og stå i artikkelen.
+5. **Alvorlige temaer** skal også vekke nysgjerrighet, men med ro: ingen «?!», ingen stråler, ingen ofre som blikkfang. «Bare tre dager» er løftet fra soldatene i filmen om Kambodsja.
+6. **Hold nedre høyre hjørne fritt.** Der står varigheten. Ikke la ordene dekke ansiktet.
+
+Lag to ulike forslag, se på begge i minste størrelse, og velg det du selv ville trykket på. Skal bare bildet byttes senere, holder det å pushe ny `miniatyr.jpg` til en `claude/`-gren. «Miniatyrbilde» på GitHub laster den opp uten å rendre filmen. Kjør så `publiser.mjs` igjen.
+
+## 5b. Rendring
 
 Se først at ingen annen film rendres. To samtidig deler på de samme maskinene, og begge blir trege:
 
@@ -86,7 +103,7 @@ Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og 
 
     { "biter": 48, "n": 1, "plakat": 60 }
 
-`plakat` er sekundet som blir bildet på nettsiden: velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
+`plakat` er bare en reserve. Bildet på nettsiden er miniatyren, se under. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
 
 Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre.
 
