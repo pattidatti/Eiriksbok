@@ -1,4 +1,4 @@
-# Rapport: Norgesveldet, riket som hang i en tråd
+# Rapport: Norgesveldet, da Norge var størst i Europa
 
 Film til `/historie/norsk-middelalder/norgesveldet`. 31 replikker, 452 ord, 292 sekunder (4:52). Ett sammenhengende teppe uten harde klipp.
 
@@ -30,7 +30,7 @@ Stemmen brukte ett opptak. Målt klangskifte er 0,49 (grensen er 1,0).
 
 ## Porter
 
-Alle er grønne på den ferdige fila: 59 % tale, 22 pauser på minst tre sekunder, 0 harde klipp, ingen svarte eller hvite bilder, 1,9 sekunder som lengste stille bilde. `kontroll.py` finner ingen hopp, og kameraet nøler ingen steder. Musikken ligger 19,3 dB og effektene 26,9 dB under stemmen. `NIVÅ` er ikke endret.
+Alle er grønne på den ferdige fila: 59 % tale, 22 pauser på minst tre sekunder, 0 harde klipp, ingen svarte eller hvite bilder, 1,9 sekunder som lengste stille bilde. `sammenlign.py` er grønn (største avvik 8,3, grensen er 18). `kontroll.py` finner ingen hopp, og kameraet nøler ingen steder. Musikken ligger 19,3 dB og effektene 26,9 dB under stemmen. `NIVÅ` er ikke endret.
 
 ## Tre kjøringer, og hva som var galt
 
