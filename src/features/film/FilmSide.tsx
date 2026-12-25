@@ -23,7 +23,7 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
 
     return (
         <div className="min-h-screen bg-slate-50 pb-16">
-            <div className="mx-auto grid max-w-[1700px] gap-6 px-3 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+            <div className="mx-auto grid max-w-[1700px] grid-cols-1 gap-6 px-3 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
                 <main className="min-w-0">
                     <Link
                         to="/oving/filmer"
@@ -40,9 +40,11 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                             <Avatar kanal={kanal} className="h-12 w-12" />
                             <span>
                                 <span className="block font-bold text-slate-900 group-hover:text-indigo-700">
-                                    {kanal.navn}
+                                    {video.avsender ?? kanal.navn}
                                 </span>
-                                <span className="block text-sm text-slate-500">{kanal.slagord}</span>
+                                <span className="block text-sm text-slate-500">
+                                    {video.avsender ? kanal.navn : kanal.slagord}
+                                </span>
                             </span>
                         </Link>
                         <Link
@@ -57,8 +59,13 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                             {beskrivelse}
                         </p>
                     )}
+                    {video.kanal === 'klipp' && (
+                        <p className="mt-3 max-w-3xl text-sm text-slate-600">
+                            Klippet er diktet opp. Det du lærer i det, står i artikkelen.
+                        </p>
+                    )}
                 </main>
-                <aside aria-label="Neste filmer">
+                <aside aria-label="Neste filmer" className="min-w-0">
                     <h2 className="mb-3 text-lg font-extrabold text-slate-900 lg:mt-8">Neste</h2>
                     <div className="space-y-4">
                         {neste.map((f) => (

@@ -79,6 +79,13 @@ export const KANALER: Kanal[] = [
         farge: 'bg-gradient-to-br from-blue-800 to-indigo-950',
     },
     {
+        id: 'klipp',
+        navn: 'Tidsklipp',
+        slagord: 'Tenk om noen hadde filmet det.',
+        om: 'Talkshow fra Egypt, mobilfilm fra et vikingskip og værmelding fra istida. Klippene er diktet opp, men det du lærer i dem, står i Eiriksbok.',
+        farge: 'bg-gradient-to-br from-fuchsia-600 to-violet-700',
+    },
+    {
         id: 'arkiv',
         navn: 'Eiriksbok Arkiv',
         slagord: 'De første filmene våre',

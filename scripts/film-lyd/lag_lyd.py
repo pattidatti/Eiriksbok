@@ -306,8 +306,8 @@ def finn_lyd(svar) -> str | None:
     return None
 
 
-def tts(tekst: str) -> bytes:
-    """Rå 16-bit PCM, mono, 24 kHz."""
+def tts(tekst: str, innhold: list | None = None, tale: dict | None = None) -> bytes:
+    """Rå 16-bit PCM, mono, 24 kHz. `innhold` og `tale` brukes når flere stemmer snakker sammen (storfilm/motor/stemme.py)."""
     nokkel = os.environ.get('GEMINI_API_KEY', '').strip()
     if not nokkel:
         sys.exit('GEMINI_API_KEY mangler.')
@@ -317,7 +317,8 @@ def tts(tekst: str) -> bytes:
             'input': [
                 {
                     'type': 'user_input',
-                    'content': [
+                    'content': innhold
+                    or [
                         {
                             'type': 'text',
                             'text': tekst,
@@ -327,7 +328,7 @@ def tts(tekst: str) -> bytes:
                 }
             ],
             'response_format': {'type': 'audio'},
-            'generation_config': {'speech_config': [{'voice': STEMME}]},
+            'generation_config': {'speech_config': tale or [{'voice': STEMME}]},
         }
     ).encode()
     hoder = {'Content-Type': 'application/json', 'x-goog-api-key': nokkel}

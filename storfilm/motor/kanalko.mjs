@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Køen for youtuber-kanalene (KANALRUTINE.md). Leser origin/main, uansett hvilken gren du står på.
 //   node storfilm/motor/kanalko.mjs             det neste: en halvferdig kanalvideo, ellers kanalen som har ventet lengst, og ideen dens
+//                                               annenhver gang er det «klipp»: to korte klipp du finner på selv
 //   node storfilm/motor/kanalko.mjs --oversikt  alle kanalene, når de sist fikk en video, og hvor mange ideer som er igjen
 // Blandingen: kanalen med eldst siste video er neste. En video under arbeid på en gren teller, så to kjøringer aldri tar samme kanal.
 // Ideene står i docs/filmer/kanaler.md under «## Idékø». Første linje som ikke er brukt i kanalen, er neste.
@@ -15,7 +16,7 @@ const kanaler = [...(vis(MAIN, 'src/features/film/kanaler.ts') || '').matchAll(/
 if (!kanaler.length) { console.error('Fant ingen youtuber-kanaler i src/features/film/kanaler.ts på main.'); process.exit(1); }
 
 const videoer = git('ls-tree', '-r', '--name-only', MAIN, '--', ':/src/features/film/video/kanal').split('\n').filter((f) => f.endsWith('.json'))
-    .map((f) => { const v = JSON.parse(vis(MAIN, f)); return { film: v.film, kanal: v.kanal, kilde: rens(v.kilde), tid: Date.parse(v.laget) }; });
+    .map((f) => { const v = JSON.parse(vis(MAIN, f)); return { film: v.film, tittel: v.tittel, avsender: v.avsender, kanal: v.kanal, kilde: rens(v.kilde), tid: Date.parse(v.laget) }; });
 const ute = new Set(videoer.map((v) => v.film)), arbeid = [];
 for (const g of git('for-each-ref', '--format=%(refname) %(committerdate:unix)', 'refs/remotes/origin/claude/storfilm-*').split('\n').filter(Boolean)) {
     const [ref, unix] = g.split(' '), film = ref.split('claude/storfilm-')[1], m = `storfilm/filmer/${film}`; if (ute.has(film)) continue;
@@ -26,13 +27,16 @@ const ideer = (vis(MAIN, 'docs/filmer/kanaler.md')?.split(/^## Idékø.*$/m)[1] 
     .map((l) => l.match(/^- ([a-z]+): \/(\S+) (.*)$/)).filter(Boolean).map(([, kanal, kilde, tittel]) => ({ kanal, kilde: rens(kilde), tittel }))
     .filter((i) => !videoer.concat(arbeid).some((v) => v.kanal === i.kanal && v.kilde === i.kilde));
 const sist = (k) => Math.max(0, ...videoer.concat(arbeid).filter((v) => v.kanal === k).map((v) => v.tid));
+const klippTur = sist('klipp') < Math.max(0, ...kanaler.map(sist)), klipp = videoer.concat(arbeid).filter((v) => v.kanal === 'klipp');
 const rekke = [...kanaler].sort((a, b) => sist(a) - sist(b) || kanaler.indexOf(a) - kanaler.indexOf(b));
 
 if (process.argv.includes('--oversikt')) {
     for (const a of arbeid) console.log(`under arbeid: claude/storfilm-${a.film}, ${a.kanal}, forsøk ${a.forsok}, siste push for ${Math.round(a.timer)} timer siden`);
+    console.log(`klipp   \t${klipp.length} klipp\t${klippTur ? 'står for tur nå' : 'neste gang'}`);
     for (const k of rekke) console.log([k.padEnd(8), `${videoer.filter((v) => v.kanal === k).length} videoer`, sist(k) ? `sist ${new Date(sist(k)).toISOString().slice(0, 10)}` : 'ingen ennå', `${ideer.filter((i) => i.kanal === k).length} ideer igjen`].join('\t'));
 } else {
     const halv = arbeid.filter((a) => a.timer > 8 && a.forsok < 3).sort((a, b) => b.timer - a.timer)[0], ide = ideer.find((i) => i.kanal === rekke[0]);
     if (halv) console.log(`${halv.kanal}\t${halv.kilde}\tHALVFERDIG på grenen claude/storfilm-${halv.film}\tforsøk ${halv.forsok + 1}`);
+    else if (klippTur) console.log(`klipp\tLag to korte klipp du finner på selv (KANALRUTINE.md, «Klipp»).\nLaget før, så ikke gjenta dem:\n${klipp.map((v) => `  ${v.kilde}  ${v.avsender ? v.avsender + ': ' : ''}${v.tittel || v.film}`).join('\n') || '  ingen ennå'}`);
     else console.log(ide ? `${ide.kanal}\t${ide.kilde}\t${ide.tittel}` : `${rekke[0]}\tINGEN IDEER IGJEN: velg en artikkel selv, og legg fem nye ideer i docs/filmer/kanaler.md`);
 }
