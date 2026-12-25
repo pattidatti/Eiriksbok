@@ -36,7 +36,8 @@ Kanalen har sin faste stil. Du finner ikke på en ny, og du låner ikke fra en a
 - **Ingen ekte 3D.** Jukse dybden med `stiler/dybde.js`: flate lag, ferdige skygger, parallakse og gulv i perspektiv. En rund figur kan bygges i `trelek.js` og fotograferes én gang i `start()`, som i `kanal-kaare`.
 - Under 1,5 sekunder per bilde i 1080p her i skyøkta.
 - **Første video i en kanal:** flytt figuren ut av prøveklippet og inn i `storfilm/stiler/<kanal>.js`, med hode, uttrykk, munn, armer og faste ting. Prøveklippet skal bruke den samme fila. Senere videoer bruker den og gjør den bedre.
-- Figuren må kunne snakke, blunke, se på ting, undre seg, bli glad og bli alvorlig. Munnen følger stemmen: åpen når replikken går, lukket i pausene.
+- Figuren må kunne snakke, blunke, se på ting, undre seg, bli glad og bli alvorlig. Munnen følger stemmen: `python storfilm/motor/munn.py <film>` måler opptaket og skriver `data/munn.json`. Kjør den på nytt hver gang du har kjørt `pust.py`. `filmer/tuva-pompeii/film.js` viser hvordan den brukes.
+- `filmer/tuva-pompeii/` er mønsteret for en hel kanalvideo: `scener.js` har stedene, `film.js` har kamera, uttrykk og overganger. Ingen harde klipp.
 
 ## 3. Video
 

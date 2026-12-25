@@ -2,7 +2,7 @@ import { W, H, TAU, BLEKK, lerret, til, mix, flate, strek, ell, boks, lem, ved, 
 import { T, hode, kropp, erme, selfiearm, mikke } from '/stiler/tuva.js';
 const bak = new Map(); /** Uskarp bakgrunn. Tegnes én gang og gjenbrukes, dx flytter den litt. */
 const uskarp = (g, px, fn, navn, dx = 0) => { if (!bak.has(navn)) { const [c, q] = lerret(), [d, r] = lerret(); fn(q); r.filter = `blur(${px}px)`; r.drawImage(c, -12, -8, W + 24, H + 16); bak.set(navn, d); } g.drawImage(bak.get(navn), -40 + dx, -22, W + 80, H + 45); };
-const grad = (g, y0, y1, ...f) => { const l = g.createLinearGradient(0, y0, 0, y1); f.forEach((x, i) => l.addColorStop(i / (f.length - 1), x)); return l; };
+export const grad = (g, y0, y1, ...f) => { const l = g.createLinearGradient(0, y0, 0, y1); f.forEach((x, i) => l.addColorStop(i / (f.length - 1), x)); return l; };
 
 /** En romer i bakgrunnen. Null er bakken. */
 export function romer(g, x, y, s, f) {
@@ -17,8 +17,8 @@ export function romer(g, x, y, s, f) {
         if (f.skjegg) flate(q, 'M-46,-404 C-44,-346 44,-346 46,-404 C24,-384 -24,-384 -46,-404 Z', f.haar, { w: 6 });
     });
 }
-const kasse = (g, x, w, y0, y1, farge, m, tak) => { flate(g, boks(x, y0, w, y1 - y0), farge, { mork: m, d: [-w * .12, 0], w: 6 }); if (tak) { flate(g, `M${x - 26},${y0 + 6} L${x + 20},${y0 - 56} L${x + w - 20},${y0 - 56} L${x + w + 26},${y0 + 6} Z`, '#c9583a', { mork: '#a23f2c', d: [0, -18], w: 6 }); for (let i = 1; i < w / 34; i++) strek(g, `M${x + i * 34},${y0 - 52} l-4,54`, 4, '#8d3324'); } };
-export function gata(g) {
+export const kasse = (g, x, w, y0, y1, farge, m, tak) => { flate(g, boks(x, y0, w, y1 - y0), farge, { mork: m, d: [-w * .12, 0], w: 6 }); if (tak) { flate(g, `M${x - 26},${y0 + 6} L${x + 20},${y0 - 56} L${x + w - 20},${y0 - 56} L${x + w + 26},${y0 + 6} Z`, '#c9583a', { mork: '#a23f2c', d: [0, -18], w: 6 }); for (let i = 1; i < w / 34; i++) strek(g, `M${x + i * 34},${y0 - 52} l-4,54`, 4, '#8d3324'); } };
+export function gata(g, folk = true) {
     g.fillStyle = grad(g, 0, 620, '#58b7dc', '#a9e0e2', '#ffeec2'); g.fillRect(0, 0, W, H);
     for (const [x, y, s] of [[260, 150, 1], [1250, 90, .8], [1660, 210, 1.15]]) ved(g, x, y, s, 0, (q) => { q.fillStyle = '#fff'; for (const [a, b, r] of [[-90, 10, 46], [-30, -16, 66], [46, -6, 56], [104, 14, 36]]) q.fill(ell(a, b, r, r * .72)); });
     flate(g, 'M250,640 C420,560 600,330 716,226 C760,196 800,214 838,206 C900,196 930,220 976,262 C1120,400 1290,570 1480,640 Z', '#6d8f8a', { mork: '#4d6f77', d: [-60, 0], w: 7 });
@@ -33,11 +33,11 @@ export function gata(g) {
     romer(g, 1600, 960, 1.05, { hud: '#c98a5e', sk: '#a86c46', drakt: '#f6e6c4', m: '#d8bd90', haar: '#33211e', skjegg: true, arm: 'M58,-306 Q120,-270 130,-190' });
     flate(g, boks(1330, 700, 620, 300), '#f1d08e', { w: 8, mork: '#cf9f58', d: [0, -30] }); flate(g, boks(1300, 664, 660, 54, 8), '#fff0d2', { w: 8 });
     for (let i = 0; i < 4; i++) { flate(g, ell(1400 + i * 140, 676, 54, 15), '#8d3f25', { w: 7 }); flate(g, ell(1400 + i * 140, 680, 40, 9), ['#d9883a', '#7c9a4a', '#b5452f', '#e0b04c'][i], { w: 0 }); }
-    romer(g, 1080, 930, .74, { hud: '#e2a678', sk: '#c08258', drakt: '#4f86b8', m: '#3b6794', haar: '#6b3b22', kvinne: true }); romer(g, 330, 960, .8, { hud: '#a9714b', sk: '#875538', drakt: '#7fb069', m: '#5e8d4d', haar: '#241a1a' });
+    if (folk) { romer(g, 1080, 930, .74, { hud: '#e2a678', sk: '#c08258', drakt: '#4f86b8', m: '#3b6794', haar: '#6b3b22', kvinne: true }); romer(g, 330, 960, .8, { hud: '#a9714b', sk: '#875538', drakt: '#7fb069', m: '#5e8d4d', haar: '#241a1a' }); }
 }
 /** Snegle på spyd */
-function sneglespyd(g) { strek(g, 'M0,60 L0,-250', 16); strek(g, 'M0,60 L0,-250', 8, '#d9a15c'); for (const y of [-80, -150, -218]) { flate(g, `M-52,${y + 26} C-60,${y + 6} 40,${y + 4} 60,${y + 22} C64,${y + 34} -46,${y + 38} -52,${y + 26} Z`, '#c9a27a', { w: 6 }); flate(g, ell(4, y, 37, 33), '#a5673c', { mork: '#7c4627', d: [-8, -7], w: 7 }); strek(g, `M6,${y} m0,0 q9,-8 9,4 q-2,14 -17,10 q-16,-8 -8,-24 q14,-16 32,-3`, 5); } }
-const varsel = (g, x, y, s) => { g.save(); g.font = '40px Anton'; const w = g.measureText(s).width + 84; flate(g, boks(x, y, w, 66, 33), 'rgba(24,16,34,.82)', { w: 0 }); g.fillStyle = '#ff4d3d'; g.fill(ell(x + 36, y + 33, 12)); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(s, x + 60, y + 35); g.restore(); };
+export function sneglespyd(g) { strek(g, 'M0,60 L0,-250', 16); strek(g, 'M0,60 L0,-250', 8, '#d9a15c'); for (const y of [-80, -150, -218]) { flate(g, `M-52,${y + 26} C-60,${y + 6} 40,${y + 4} 60,${y + 22} C64,${y + 34} -46,${y + 38} -52,${y + 26} Z`, '#c9a27a', { w: 6 }); flate(g, ell(4, y, 37, 33), '#a5673c', { mork: '#7c4627', d: [-8, -7], w: 7 }); strek(g, `M6,${y} m0,0 q9,-8 9,4 q-2,14 -17,10 q-16,-8 -8,-24 q14,-16 32,-3`, 5); } }
+export const varsel = (g, x, y, s) => { g.save(); g.font = '40px Anton'; const w = g.measureText(s).width + 84; flate(g, boks(x, y, w, 66, 33), 'rgba(24,16,34,.82)', { w: 0 }); g.fillStyle = '#ff4d3d'; g.fill(ell(x + 36, y + 33, 12)); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(s, x + 60, y + 35); g.restore(); };
 
 /** o: hode (uttrykk), nikk, dx/dy (håndholdt kamera), spyd (vinkel), tekst (0-1, størrelsen på klistremerkene) */
 export function pompeii(g, t, o = {}) {
