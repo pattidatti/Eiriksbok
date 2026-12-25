@@ -1,220 +1,35 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BookOpen, Check, Clapperboard, Clock, Play, Search, X } from 'lucide-react';
-import { useManifest } from '../hooks/useManifest';
-import { Image } from '../components/Image';
-import { alleFilmer, setteFilmer } from '../features/film/filmIndex';
-import { LYD_BASE } from '../features/film/useFilmNarrator';
-import { videoAdresse } from '../features/film/filmvideo';
-import { VIDEOER } from '../features/film/videoer';
+import { ArrowRight, Eye, House, Search, X } from 'lucide-react';
+import { setteFilmer } from '../features/film/filmIndex';
+import { Avatar, Filmkort } from '../features/film/Filmkort';
+import { finnKanal, KANALER, kanalLenke, type Kanal } from '../features/film/kanaler';
+import { nyestForst, useFilmer, type Film } from '../features/film/useFilmer';
 import { getSubjectColor } from '../utils/subjectColors';
-import type { Manifest } from '../types';
 
-// Filmer (/oving/filmer): alle artikkelfilmene samlet, med filter på fag og emne, søk og
-// sortering. Filmene finnes av seg selv (manus-mappa); tittel, bilde og emne hentes fra
-// manifestet, og lengden fra oversikten over innspilt lyd (filmer.json i R2). Filtrene står
-// i adressen, så en lærer kan dele en lenke til «alle KRLE-filmene».
-
-interface Film {
-    sti: string;
-    tittel: string;
-    beskrivelse?: string;
-    bilde?: string;
-    fag: string;
-    emneId: string;
-    emne: string;
-    laget: number;
-    varighet?: number;
-}
-
-interface LydOversikt {
-    filmer: Record<string, { varighet?: number; laget?: string }>;
-}
+// Filmer (/oving/filmer): forsida viser de nye videoene først, så youtuber-kanalene, så arkivet
+// fag for fag. Velger eleven kanal, fag eller emne, eller søker, vises ett rutenett. Alle valg
+// står i adressen, så en lærer kan dele en lenke til «alle KRLE-filmene» eller til en kanal.
 
 type Sortering = 'nyeste' | 'kortest' | 'alfabetisk';
 
 const FAG_REKKEFOLGE = ['historie', 'norsk', 'krle', 'samfunnskunnskap', 'musikk'];
-
-function useLydOversikt() {
-    return useQuery<LydOversikt | null>({
-        queryKey: ['film-lyd-oversikt'],
-        queryFn: async () => {
-            const svar = await fetch(`${LYD_BASE}/filmer.json`);
-            return svar.ok ? ((await svar.json()) as LydOversikt) : null;
-        },
-        staleTime: 1000 * 60 * 5,
-        retry: 1,
-    });
-}
-
-/** Slår opp hver film i manifestet. Filmer uten artikkel i manifestet tas ikke med. */
-function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Film[] {
-    const finnes = new Set(alleFilmer());
-    const ut: Film[] = [];
-    for (const fag of manifest.subjects) {
-        for (const emne of fag.topics || []) {
-            const grupper = [
-                { mappe: `${fag.id}/${emne.id}`, lessons: emne.lessons || [] },
-                ...(emne.subTopics || []).map((u) => ({
-                    mappe: `${fag.id}/${emne.id}/${u.id}`,
-                    lessons: u.lessons || [],
-                })),
-            ];
-            for (const { mappe, lessons } of grupper) {
-                for (const l of lessons) {
-                    const sti = `${mappe}/${l.id}`;
-                    if (!finnes.has(sti)) continue;
-                    const info = lyd?.filmer?.[sti];
-                    const video = VIDEOER[sti];
-                    ut.push({
-                        sti,
-                        tittel: l.title,
-                        beskrivelse: l.description,
-                        bilde: video ? videoAdresse(video, 'plakat.jpg') : l.image,
-                        fag: fag.id,
-                        emneId: emne.id,
-                        emne: emne.title,
-                        // Eldre filmer uten innspilt lyd har ingen dato, og står sist.
-                        laget: video
-                            ? Date.parse(video.laget)
-                            : info?.laget
-                              ? Date.parse(info.laget)
-                              : 0,
-                        varighet: video?.varighet ?? info?.varighet,
-                    });
-                }
-            }
-        }
-    }
-    return ut;
-}
-
-function minutter(sek?: number) {
-    if (!sek) return null;
-    return `${Math.max(1, Math.round(sek / 60))} min`;
-}
-
-function FagMerke({ fag, emne }: { fag: string; emne?: string }) {
-    const c = getSubjectColor(fag);
-    return (
-        <div className="flex min-w-0 items-center gap-2 text-xs font-bold">
-            <span className={`shrink-0 rounded-full px-2.5 py-1 ${c.bgSoft} ${c.text} ring-1 ${c.ring}`}>
-                {c.label}
-            </span>
-            {emne && <span className="truncate font-semibold text-slate-500">{emne}</span>}
-        </div>
-    );
-}
-
-function Plakat({ film, sett, stor = false }: { film: Film; sett: boolean; stor?: boolean }) {
-    const tid = minutter(film.varighet);
-    return (
-        <div
-            className={`relative overflow-hidden bg-slate-200 ${stor ? 'aspect-video md:aspect-auto md:h-full md:min-h-80' : 'aspect-video'}`}
-        >
-            <Image
-                src={film.bilde}
-                alt=""
-                seed={film.sti}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                priority={stor}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent" />
-            <span
-                className={`absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-xl backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-white ${stor ? 'h-20 w-20' : 'h-14 w-14 opacity-90 group-hover:opacity-100'}`}
-            >
-                <Play className={`${stor ? 'h-9 w-9' : 'h-6 w-6'} translate-x-0.5 fill-current`} />
-            </span>
-            {tid && (
-                <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                    <Clock className="h-3.5 w-3.5" />
-                    {tid}
-                </span>
-            )}
-            {sett && (
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white shadow">
-                    <Check className="h-3.5 w-3.5" />
-                    Sett
-                </span>
-            )}
-        </div>
-    );
-}
-
-function LesArtikkel({ sti }: { sti: string }) {
-    return (
-        <Link
-            to={`/${sti}`}
-            className="group/les inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-indigo-700"
-        >
-            <BookOpen className="h-4 w-4 text-slate-400 group-hover/les:text-indigo-500" />
-            Les artikkelen
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/les:translate-x-0.5" />
-        </Link>
-    );
-}
-
-function FilmKort({ film, sett }: { film: Film; sett: boolean }) {
-    return (
-        <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-lg">
-            <Link to={`/film/${film.sti}`} className="group block">
-                <Plakat film={film} sett={sett} />
-                <div className="space-y-2 px-4 pt-3">
-                    <FagMerke fag={film.fag} emne={film.emne} />
-                    <h3 className="text-lg leading-snug font-bold text-slate-900 transition-colors group-hover:text-indigo-700">
-                        {film.tittel}
-                    </h3>
-                    {film.beskrivelse && (
-                        <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
-                            {film.beskrivelse}
-                        </p>
-                    )}
-                </div>
-            </Link>
-            <div className="mt-auto px-4 pt-2 pb-4">
-                <LesArtikkel sti={film.sti} />
-            </div>
-        </article>
-    );
-}
-
-function Chip({
-    aktiv,
-    onClick,
-    children,
-}: {
-    aktiv: boolean;
-    onClick: () => void;
-    children: React.ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-pressed={aktiv}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
-                aktiv
-                    ? 'bg-slate-900 text-white shadow-md'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-        >
-            {children}
-        </button>
-    );
-}
+const RUTENETT = 'grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
+/** Så mange kort vises av gangen, så siden ikke laster over hundre bilder på én gang. */
+const PULJE = 24;
 
 export function FilmerPage() {
-    const { data: manifest, isLoading } = useManifest();
-    const { data: lyd } = useLydOversikt();
+    const { filmer, isLoading } = useFilmer();
     const [sett] = useState(setteFilmer);
     const [params, setParams] = useSearchParams();
 
+    const kanal = finnKanal(params.get('kanal') ?? '');
     const fag = params.get('fag') ?? '';
     const emne = params.get('emne') ?? '';
     const sok = params.get('sok') ?? '';
     const sortering = (params.get('sorter') as Sortering) || 'nyeste';
     const ikkeSett = params.get('vis') === 'ikke-sett';
+    const forside = !(kanal || fag || emne || sok || ikkeSett || sortering !== 'nyeste');
 
     const oppdater = (endring: Record<string, string>) => {
         const neste = new URLSearchParams(params);
@@ -225,235 +40,385 @@ export function FilmerPage() {
         setParams(neste, { replace: true });
     };
 
-    const filmer = useMemo(() => (manifest ? byggFilmer(manifest, lyd) : []), [manifest, lyd]);
-
-    const fagMedFilm = useMemo(() => {
-        const antall = new Map<string, number>();
-        for (const f of filmer) antall.set(f.fag, (antall.get(f.fag) ?? 0) + 1);
-        return [...antall.entries()].sort(
-            (a, b) => FAG_REKKEFOLGE.indexOf(a[0]) - FAG_REKKEFOLGE.indexOf(b[0])
-        );
-    }, [filmer]);
-
+    // En youtuber vises i menyen først når kanalen har en video.
+    const kanaler = useMemo(
+        () => KANALER.filter((k) => filmer.some((f) => f.kanal.id === k.id)),
+        [filmer]
+    );
+    const fagene = useMemo(
+        () => FAG_REKKEFOLGE.filter((id) => filmer.some((f) => f.fag === id)),
+        [filmer]
+    );
     const emner = useMemo(() => {
         const m = new Map<string, { tittel: string; antall: number }>();
         for (const f of filmer) {
-            if (fag && f.fag !== fag) continue;
+            if ((fag && f.fag !== fag) || (kanal && f.kanal.id !== kanal.id)) continue;
             const e = m.get(f.emneId) ?? { tittel: f.emne, antall: 0 };
             e.antall++;
             m.set(f.emneId, e);
         }
         return [...m.entries()].sort((a, b) => a[1].tittel.localeCompare(b[1].tittel, 'nb'));
-    }, [filmer, fag]);
+    }, [filmer, fag, kanal]);
 
     const synlige = useMemo(() => {
         const q = sok.trim().toLowerCase();
-        const liste = filmer.filter(
-            (f) =>
-                (!fag || f.fag === fag) &&
-                (!emne || f.emneId === emne) &&
-                (!ikkeSett || !sett.has(f.sti)) &&
-                (!q ||
-                    `${f.tittel} ${f.emne} ${f.beskrivelse ?? ''}`.toLowerCase().includes(q))
-        );
-        return liste.sort((a, b) => {
-            if (sortering === 'kortest')
-                return (a.varighet ?? Infinity) - (b.varighet ?? Infinity);
-            if (sortering === 'alfabetisk') return a.tittel.localeCompare(b.tittel, 'nb');
-            return b.laget - a.laget;
-        });
-    }, [filmer, fag, emne, sok, sortering, ikkeSett, sett]);
+        return filmer
+            .filter(
+                (f) =>
+                    (!kanal || f.kanal.id === kanal.id) &&
+                    (!fag || f.fag === fag) &&
+                    (!emne || f.emneId === emne) &&
+                    (!ikkeSett || !sett.has(f.sti)) &&
+                    (!q ||
+                        `${f.tittel} ${f.emne} ${f.kanal.navn} ${f.beskrivelse ?? ''}`
+                            .toLowerCase()
+                            .includes(q))
+            )
+            .sort((a, b) => {
+                if (sortering === 'kortest')
+                    return (a.varighet ?? Infinity) - (b.varighet ?? Infinity);
+                if (sortering === 'alfabetisk') return a.tittel.localeCompare(b.tittel, 'nb');
+                return nyestForst(a, b);
+            });
+    }, [filmer, kanal, fag, emne, sok, sortering, ikkeSett, sett]);
 
-    const totalMin = Math.round(filmer.reduce((s, f) => s + (f.varighet ?? 0), 0) / 60);
-    const filtrert = !!(fag || emne || sok || ikkeSett);
-    const nyeste = !filtrert && sortering === 'nyeste' ? synlige[0] : undefined;
-    const rutenett = nyeste ? synlige.slice(1) : synlige;
+    const menyvalg = [
+        {
+            id: 'hjem',
+            navn: 'Hjem',
+            ikon: <House className="h-5 w-5" />,
+            aktiv: forside,
+            velg: () => setParams({}, { replace: true }),
+        },
+        {
+            id: 'ikke-sett',
+            navn: 'Ikke sett ennå',
+            ikon: <Eye className="h-5 w-5" />,
+            aktiv: ikkeSett,
+            velg: () => oppdater({ vis: ikkeSett ? '' : 'ikke-sett' }),
+        },
+    ];
+    const kanalvalg = kanaler.map((k) => ({
+        id: k.id,
+        navn: k.navn,
+        ikon: <Avatar kanal={k} className="h-7 w-7" />,
+        aktiv: kanal?.id === k.id,
+        velg: () => setParams({ kanal: k.id }),
+    }));
+    const fagvalg = fagene.map((id) => ({
+        id,
+        navn: getSubjectColor(id).label,
+        ikon: (
+            <span className="flex w-5 justify-center">
+                <span className={`h-3 w-3 rounded-full ${getSubjectColor(id).dot}`} />
+            </span>
+        ),
+        aktiv: fag === id,
+        velg: () => oppdater({ fag: fag === id ? '' : id, emne: '' }),
+    }));
 
     return (
-        <div className="min-h-screen bg-slate-50 pb-16">
-            <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-                <header className="mt-2 mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/30">
-                                <Clapperboard className="h-6 w-6" />
-                            </span>
-                            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl">
-                                Filmer
-                            </h1>
-                        </div>
-                        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate-600">
-                            Artiklene fortalt som film. En forteller forklarer, mens kart, tall og
-                            3D viser hva som skjer. Hver film hører til en artikkel du kan lese
-                            etterpå.
-                        </p>
-                    </div>
-                    {filmer.length > 0 && (
-                        <p className="text-sm font-semibold text-slate-400">
-                            {filmer.length} filmer
-                            {totalMin > 0 && ` · ${totalMin} minutter til sammen`}
-                        </p>
-                    )}
+        <div className="min-h-screen pb-16">
+            <div className="mx-auto max-w-[1700px] pt-5">
+                <header className="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 lg:w-56">
+                        Filmer
+                    </h1>
+                    <label className="relative w-full max-w-2xl md:mx-auto">
+                        <span className="sr-only">Søk i filmene</span>
+                        <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="search"
+                            value={sok}
+                            onChange={(e) => oppdater({ sok: e.target.value })}
+                            placeholder="Søk etter film, emne eller kanal"
+                            className="w-full rounded-full border border-slate-300 bg-white py-3 pr-4 pl-12 text-base text-slate-900 placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
+                        />
+                    </label>
                 </header>
 
-                {nyeste && (
-                    <section aria-label="Nyeste film" className="mb-10">
-                        <Link
-                            to={`/film/${nyeste.sti}`}
-                            className="group grid overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:shadow-xl md:grid-cols-5"
-                        >
-                            <div className="md:col-span-3 md:h-full">
-                                <Plakat film={nyeste} sett={sett.has(nyeste.sti)} stor />
+                <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+                    <nav
+                        aria-label="Kanaler og fag"
+                        className="mb-6 flex gap-2 overflow-x-auto pb-2 lg:sticky lg:top-20 lg:mb-0 lg:block lg:self-start lg:overflow-visible lg:pb-0"
+                    >
+                        <Menygruppe valg={menyvalg} />
+                        <Menygruppe tittel="Kanaler" valg={kanalvalg} />
+                        <Menygruppe tittel="Fag" valg={fagvalg} />
+                    </nav>
+
+                    <main className="min-w-0">
+                        {kanal && (
+                            <Kanaltopp
+                                kanal={kanal}
+                                antall={filmer.filter((f) => f.kanal.id === kanal.id).length}
+                            />
+                        )}
+                        {isLoading ? (
+                            <div className={RUTENETT}>
+                                {Array.from({ length: 8 }, (_, i) => (
+                                    <div
+                                        key={i}
+                                        className="aspect-video animate-pulse rounded-xl bg-slate-200/70"
+                                    />
+                                ))}
                             </div>
-                            <div className="flex flex-col justify-center gap-3 p-5 md:col-span-2 md:p-7">
-                                <div className="flex items-center gap-2">
-                                    <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-white uppercase shadow-sm">
-                                        Ny
-                                    </span>
-                                    <span className="text-sm font-bold tracking-wider text-slate-500 uppercase">
-                                        Nyeste film
-                                    </span>
+                        ) : forside ? (
+                            <Forside
+                                filmer={filmer}
+                                sett={sett}
+                                kanaler={kanaler}
+                                fagene={fagene}
+                            />
+                        ) : (
+                            <>
+                                <div className="mb-5 flex flex-wrap items-center gap-3">
+                                    <p className="mr-auto text-lg font-bold text-slate-900">
+                                        {synlige.length} {synlige.length === 1 ? 'film' : 'filmer'}
+                                    </p>
+                                    {emner.length > 1 && (
+                                        <select
+                                            value={emne}
+                                            onChange={(e) => oppdater({ emne: e.target.value })}
+                                            aria-label="Emne"
+                                            className="max-w-56 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
+                                        >
+                                            <option value="">Alle emner</option>
+                                            {emner.map(([id, e]) => (
+                                                <option key={id} value={id}>
+                                                    {e.tittel} ({e.antall})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                    <select
+                                        value={sortering}
+                                        onChange={(e) =>
+                                            oppdater({
+                                                sorter:
+                                                    e.target.value === 'nyeste'
+                                                        ? ''
+                                                        : e.target.value,
+                                            })
+                                        }
+                                        aria-label="Sorter"
+                                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
+                                    >
+                                        <option value="nyeste">Nyeste først</option>
+                                        <option value="kortest">Kortest først</option>
+                                        <option value="alfabetisk">A-Å</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        onClick={() => setParams({}, { replace: true })}
+                                        className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"
+                                    >
+                                        <X className="h-4 w-4" /> Nullstill
+                                    </button>
                                 </div>
-                                <h2 className="text-2xl leading-tight font-extrabold text-slate-900 transition-colors group-hover:text-indigo-700 md:text-3xl">
-                                    {nyeste.tittel}
-                                </h2>
-                                <FagMerke fag={nyeste.fag} emne={nyeste.emne} />
-                                {nyeste.beskrivelse && (
-                                    <p className="line-clamp-4 text-[15px] leading-relaxed text-slate-600">
-                                        {nyeste.beskrivelse}
+                                {synlige.length > 0 ? (
+                                    <Rutenett
+                                        key={params.toString()}
+                                        filmer={synlige}
+                                        sett={sett}
+                                    />
+                                ) : (
+                                    <p className="rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center text-lg font-semibold text-slate-700">
+                                        {kanal && !kanaler.includes(kanal)
+                                            ? 'Den første videoen er ikke klar ennå.'
+                                            : 'Ingen filmer passer med det du har valgt.'}
                                     </p>
                                 )}
-                                <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-transform group-hover:scale-105">
-                                    <Play className="h-4 w-4 fill-current" />
-                                    Se filmen
-                                </span>
-                            </div>
-                        </Link>
-                    </section>
-                )}
-
-                <section
-                    aria-label="Filter"
-                    className="mb-6 space-y-3 rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm backdrop-blur-sm"
-                >
-                    <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                        <label className="relative flex-1">
-                            <span className="sr-only">Søk i filmene</span>
-                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input
-                                type="search"
-                                value={sok}
-                                onChange={(e) => oppdater({ sok: e.target.value })}
-                                placeholder="Søk etter tittel eller emne"
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-9 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-                            />
-                        </label>
-                        <div className="flex flex-wrap gap-3">
-                            <select
-                                value={emne}
-                                onChange={(e) => oppdater({ emne: e.target.value })}
-                                aria-label="Emne"
-                                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-400 focus:outline-none md:max-w-56 md:flex-none"
-                            >
-                                <option value="">Alle emner</option>
-                                {emner.map(([id, e]) => (
-                                    <option key={id} value={id}>
-                                        {e.tittel} ({e.antall})
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={sortering}
-                                onChange={(e) =>
-                                    oppdater({ sorter: e.target.value === 'nyeste' ? '' : e.target.value })
-                                }
-                                aria-label="Sorter"
-                                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-400 focus:outline-none"
-                            >
-                                <option value="nyeste">Nyeste først</option>
-                                <option value="kortest">Kortest først</option>
-                                <option value="alfabetisk">A-Å</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Chip aktiv={!fag} onClick={() => oppdater({ fag: '', emne: '' })}>
-                            Alle fag
-                        </Chip>
-                        {fagMedFilm.map(([id, antall]) => (
-                            <Chip
-                                key={id}
-                                aktiv={fag === id}
-                                onClick={() => oppdater({ fag: fag === id ? '' : id, emne: '' })}
-                            >
-                                <span
-                                    className={`mr-1.5 inline-block h-2 w-2 rounded-full align-middle ${getSubjectColor(id).dot}`}
-                                />
-                                {getSubjectColor(id).label}
-                                <span className="ml-1.5 opacity-60">{antall}</span>
-                            </Chip>
-                        ))}
-                        <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
-                        <Chip
-                            aktiv={ikkeSett}
-                            onClick={() => oppdater({ vis: ikkeSett ? '' : 'ikke-sett' })}
-                        >
-                            Ikke sett ennå
-                        </Chip>
-                        {filtrert && (
-                            <button
-                                type="button"
-                                onClick={() => setParams({}, { replace: true })}
-                                className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900"
-                            >
-                                <X className="h-4 w-4" />
-                                Nullstill
-                            </button>
+                            </>
                         )}
-                    </div>
-                </section>
-
-                {isLoading ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {Array.from({ length: 6 }, (_, i) => (
-                            <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
-                        ))}
-                    </div>
-                ) : rutenett.length > 0 ? (
-                    <>
-                        {filtrert && (
-                            <p className="mb-4 text-sm font-semibold text-slate-500">
-                                {synlige.length} {synlige.length === 1 ? 'film' : 'filmer'}
-                            </p>
-                        )}
-                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {rutenett.map((f) => (
-                                <FilmKort key={f.sti} film={f} sett={sett.has(f.sti)} />
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    !nyeste && (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-14 text-center">
-                            <p className="text-lg font-semibold text-slate-700">
-                                Ingen filmer passer med det du har valgt.
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => setParams({}, { replace: true })}
-                                className="mt-3 text-sm font-bold text-indigo-600 underline underline-offset-2"
-                            >
-                                Vis alle filmene
-                            </button>
-                        </div>
-                    )
-                )}
-
-                <p className="mt-12 text-center text-sm text-slate-400">
-                    Det kommer nye filmer hver dag.
-                </p>
+                    </main>
+                </div>
             </div>
         </div>
+    );
+}
+
+interface Valg {
+    id: string;
+    navn: string;
+    ikon: React.ReactNode;
+    aktiv: boolean;
+    velg: () => void;
+}
+
+/** En gruppe i menyen til venstre. På smale skjermer blir valgene til knapper på én linje. */
+function Menygruppe({ tittel, valg }: { tittel?: string; valg: Valg[] }) {
+    if (valg.length === 0) return null;
+    return (
+        <div className="contents lg:mb-5 lg:block">
+            {tittel && (
+                <h2 className="mb-1 hidden px-3 text-sm font-bold text-slate-500 lg:block">
+                    {tittel}
+                </h2>
+            )}
+            {valg.map((v) => (
+                <button
+                    key={v.id}
+                    type="button"
+                    onClick={v.velg}
+                    aria-pressed={v.aktiv}
+                    className={`flex shrink-0 items-center gap-3 rounded-full px-3 py-2 text-left text-sm font-semibold whitespace-nowrap transition-colors lg:w-full lg:rounded-xl lg:text-[15px] ${
+                        v.aktiv
+                            ? 'bg-slate-900 text-white'
+                            : 'text-slate-700 max-lg:bg-white max-lg:ring-1 max-lg:ring-slate-200 hover:bg-slate-200/70'
+                    }`}
+                >
+                    {v.ikon}
+                    {v.navn}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function Kanaltopp({ kanal, antall }: { kanal: Kanal; antall: number }) {
+    return (
+        <section aria-label={kanal.navn} className="mb-8">
+            <div
+                className={`h-32 overflow-hidden rounded-2xl sm:h-44 lg:h-56 ${kanal.banner ? 'bg-slate-200' : kanal.farge}`}
+            >
+                {kanal.banner && (
+                    <img src={kanal.banner} alt="" className="h-full w-full object-cover" />
+                )}
+            </div>
+            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                <Avatar kanal={kanal} className="h-24 w-24 sm:h-32 sm:w-32" />
+                <div className="min-w-0">
+                    <h2 className="text-3xl font-extrabold text-slate-900">{kanal.navn}</h2>
+                    <p className="mt-1 font-semibold text-slate-600">
+                        {kanal.slagord}
+                        {antall > 0 && ` · ${antall} ${antall === 1 ? 'film' : 'filmer'}`}
+                    </p>
+                    <p className="mt-2 max-w-2xl leading-relaxed text-slate-600">{kanal.om}</p>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Rutenett({ filmer, sett }: { filmer: Film[]; sett: Set<string> }) {
+    const [antall, setAntall] = useState(PULJE);
+    return (
+        <>
+            <div className={RUTENETT}>
+                {filmer.slice(0, antall).map((f) => (
+                    <Filmkort key={f.sti} film={f} sett={sett.has(f.sti)} />
+                ))}
+            </div>
+            {filmer.length > antall && (
+                <button
+                    type="button"
+                    onClick={() => setAntall((n) => n + PULJE)}
+                    className="mx-auto mt-10 block rounded-full bg-slate-900 px-6 py-3 font-bold text-white hover:bg-slate-700"
+                >
+                    Vis flere
+                </button>
+            )}
+        </>
+    );
+}
+
+function Forside({
+    filmer,
+    sett,
+    kanaler,
+    fagene,
+}: {
+    filmer: Film[];
+    sett: Set<string>;
+    kanaler: Kanal[];
+    fagene: string[];
+}) {
+    // Youtuberne har egne hyller, men de nyeste videoene deres er også med øverst.
+    const nye = filmer.filter((f) => f.ny);
+    const resten = nye.slice(2, 10);
+    return (
+        <div className="space-y-12">
+            {nye.length > 0 && (
+                <section aria-labelledby="nye-filmer">
+                    <h2 id="nye-filmer" className="mb-4 text-2xl font-extrabold text-slate-900">
+                        Nye filmer
+                    </h2>
+                    <div className="grid gap-6 md:grid-cols-2">
+                        {nye.slice(0, 2).map((f) => (
+                            <Filmkort key={f.sti} film={f} sett={sett.has(f.sti)} stor />
+                        ))}
+                    </div>
+                    {resten.length > 0 && (
+                        <div className={`mt-8 ${RUTENETT}`}>
+                            {resten.map((f) => (
+                                <Filmkort key={f.sti} film={f} sett={sett.has(f.sti)} />
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
+            {kanaler
+                .filter((k) => k.vert)
+                .map((k) => (
+                    <Hylle
+                        key={k.id}
+                        tittel={k.navn}
+                        ikon={<Avatar kanal={k} className="h-10 w-10" />}
+                        lenke={kanalLenke(k.id)}
+                        filmer={filmer.filter((f) => f.kanal.id === k.id)}
+                        sett={sett}
+                    />
+                ))}
+            {fagene.map((id) => (
+                <Hylle
+                    key={id}
+                    tittel={getSubjectColor(id).label}
+                    ikon={<span className={`h-4 w-4 rounded-full ${getSubjectColor(id).dot}`} />}
+                    lenke={`/oving/filmer?fag=${id}`}
+                    filmer={filmer.filter((f) => f.fag === id && !f.ny)}
+                    sett={sett}
+                />
+            ))}
+        </div>
+    );
+}
+
+/** En rad som rulles sidelengs. */
+function Hylle({
+    tittel,
+    ikon,
+    lenke,
+    filmer,
+    sett,
+}: {
+    tittel: string;
+    ikon: React.ReactNode;
+    lenke: string;
+    filmer: Film[];
+    sett: Set<string>;
+}) {
+    if (filmer.length === 0) return null;
+    return (
+        <section aria-label={tittel}>
+            <div className="mb-4 flex items-center gap-3">
+                {ikon}
+                <h2 className="text-2xl font-extrabold text-slate-900">{tittel}</h2>
+                <Link
+                    to={lenke}
+                    className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:underline"
+                >
+                    Se alle <ArrowRight className="h-4 w-4" />
+                </Link>
+            </div>
+            <div className="flex snap-x gap-5 overflow-x-auto pb-3">
+                {filmer.slice(0, 10).map((f) => (
+                    <div key={f.sti} className="w-72 shrink-0 snap-start">
+                        <Filmkort film={f} sett={sett.has(f.sti)} />
+                    </div>
+                ))}
+            </div>
+        </section>
     );
 }
 

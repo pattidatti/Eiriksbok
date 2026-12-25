@@ -5,6 +5,8 @@ Hele Eiriksbok har høyst EKSTRA slike omtak i døgnet, så de åtte andre oppta
 Manus: {"tittel", "kilde": "/fag/emne/artikkel", "scener": [{"id", "replikker": [{"si", "uttale"?}]}]}"""
 import json, sys, urllib.error, urllib.request; from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'scripts/film-lyd')); import lag_lyd as L; import stemmesjekk
+# En youtuber har egen stemme og regi i manus.json. Uten dem brukes fortellerstemmen.
+_m = json.loads((R / 'storfilm/filmer' / sys.argv[1] / 'manus.json').read_text('utf8')); L.STEMME, L.REGI = _m.get('stemme', L.STEMME), _m.get('regi', L.REGI)
 LYD = 'https://eiriksbok-lyd.eiriksbok.workers.dev/film/storfilm/'
 EKSTRA = 2
 def omtak(lager, kvote, pluss=0):

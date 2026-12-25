@@ -1,0 +1,2 @@
+Marker (Permanent Marker): Apache License 2.0, se marker-LISENS.txt
+Anton, Slab (Alfa Slab One), Outfit, Kalam: SIL Open Font License 1.1 (https://openfontlicense.org)
