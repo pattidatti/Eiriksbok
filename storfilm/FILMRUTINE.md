@@ -26,7 +26,7 @@ Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
 - **4-7 scener**, ikke flere. En scene er et sted vi blir værende.
 
-Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
+Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
 Hent tidene når jobben er grønn:
 
