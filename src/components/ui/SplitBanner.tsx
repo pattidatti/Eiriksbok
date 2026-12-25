@@ -18,10 +18,13 @@ interface SplitBannerProps {
 const HEIGHTS = {
     lav: 'h-28 lg:h-37.5',
     vanlig: 'h-40 lg:h-auto lg:min-h-55',
-    hoy: 'h-52 lg:h-auto lg:min-h-95',
+    hoy: 'h-44 lg:h-auto lg:min-h-95',
 };
 
-/** Stort felt delt i to: farge med tekst på den ene siden, bilde på den andre. */
+/**
+ * Stort felt delt i to: farge med tekst på den ene siden, bilde på den andre.
+ * På telefon ligger bildet alltid øverst.
+ */
 export function SplitBanner({
     label,
     image,
@@ -31,8 +34,6 @@ export function SplitBanner({
     imageFirst,
     children,
 }: SplitBannerProps) {
-    // På telefon ligger fagbildet over tittelen, som i en vanlig forside.
-    const imageOnTop = imageFirst || height === 'lav';
     const Tag = label ? 'section' : 'div';
     return (
         <Tag
@@ -42,8 +43,8 @@ export function SplitBanner({
             }`}
         >
             <div
-                className={`flex min-w-0 flex-col items-start justify-center gap-1.5 px-5 py-6 lg:px-9 lg:py-8 ${
-                    imageFirst ? 'order-2' : imageOnTop ? 'order-2 lg:order-none' : ''
+                className={`order-2 flex min-w-0 flex-col items-start justify-center gap-1.5 px-5 py-6 lg:px-9 lg:py-8 ${
+                    imageFirst ? '' : 'lg:order-none'
                 }`}
             >
                 {children}

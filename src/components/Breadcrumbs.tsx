@@ -47,15 +47,21 @@ export const Breadcrumbs: React.FC = () => {
             return topic ? topic.title : id;
         }
 
-        // Subtopic or Lesson (Index 2+)
-        // This is a simplified lookup and might need recursion for deep structures
-        // For now, we return the ID formatted nicely if not found easily
+        // Underemne, artikkel eller læringssti
+        const topic = manifest.subjects
+            .find((s) => s.id === pathSegments[0])
+            ?.topics.find((t) => t.id === pathSegments[1]);
+        const subTopic = topic?.subTopics?.find((s) => s.id === pathSegments[2]);
+        const parent = subTopic && index > 2 ? subTopic : topic;
+        const match = (index === 2 && subTopic) || parent?.lessons?.find((l) => l.id === id);
+        if (match) return match.title;
+        if (id.endsWith('-sti')) return 'Læringssti';
 
         return id.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
     };
 
     return (
-        <nav className="flex items-center space-x-2 text-sm text-slate-500 mb-2 overflow-x-auto whitespace-nowrap py-2">
+        <nav className="flex items-center space-x-2 text-sm text-dempet mb-2 overflow-x-auto whitespace-nowrap py-2">
             <Link to="/" className="flex items-center hover:text-slate-900 transition-colors">
                 <Home className="w-4 h-4" />
             </Link>

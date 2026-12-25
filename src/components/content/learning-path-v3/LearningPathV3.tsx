@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-    ArrowRight,
-    Brain,
-    Clock,
-    Map as MapIcon,
-    Monitor,
-    RotateCcw,
-    Star,
-    Trophy,
-} from 'lucide-react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowRight, RotateCcw, Star, Trophy } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LearningPathV3Data, StationV3 } from '../../../types';
 import { useLearningPathProfile } from '../../../stores/useLearningPathProfile';
 import { useStepSounds } from '../../../hooks/useStepSounds';
 import { captureConceptEncounters } from '../../../utils/reviewCapture';
 import { renderInlineMarkdown } from '../../markdownUtils';
 import { useGlossary } from '../../../context/GlossaryContext';
+import { Button } from '../../ui/Button';
+import { PathHeader } from '../PathHeader';
 import { StationCard, StarRow } from './StationCard';
 import { DeepDiveCard, ProjectCard } from './PathExtras';
 import { allStations, artifactOf, countStars, readStation } from './stationProgress';
@@ -26,10 +19,10 @@ interface LearningPathV3Props {
 }
 
 const HOW_IT_WORKS = [
-    { emoji: '📖', title: 'Les', text: 'En kort fortelling. Alt du trenger står der.' },
-    { emoji: '🎮', title: 'Spill', text: 'Spill eller løs en utfordring.' },
-    { emoji: '🎯', title: 'Svar', text: 'Svar på spørsmål og samle stjerner.' },
-    { emoji: '✍️', title: 'Skriv', text: 'Oppgaver til skriveboka.' },
+    { title: 'Les', text: 'En kort fortelling. Alt du trenger står der.' },
+    { title: 'Spill', text: 'Spill eller løs en utfordring.' },
+    { title: 'Svar', text: 'Svar på spørsmål og samle stjerner.' },
+    { title: 'Skriv', text: 'Oppgaver til skriveboka.' },
 ];
 
 function formatMinutes(min: number): string {
@@ -45,7 +38,6 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
     const profile = useLearningPathProfile();
     const pathState = useLearningPathProfile((s) => s.paths[data.id]);
     const sounds = useStepSounds();
-    const navigate = useNavigate();
     const params = useParams<{
         subjectId: string;
         topicId: string;
@@ -216,133 +208,71 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
     let stationNumber = 0;
 
     return (
-        <div className="max-w-6xl mx-auto px-1 sm:px-4 lg:px-8 py-6 sm:py-8">
-            {/* Toppkortet */}
-            <header className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60 mb-8 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                {data.heroImage && (
-                    <div className="relative hidden lg:block lg:order-2 min-h-[18rem]">
-                        <img
-                            src={data.heroImage}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/10 to-transparent" />
-                    </div>
-                )}
-                {data.heroImage && (
-                    <div className="relative h-36 sm:h-44 lg:hidden">
-                        <img src={data.heroImage} alt="" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent" />
-                    </div>
-                )}
-                <div
-                    className={`px-5 sm:px-8 pb-6 lg:order-1 lg:py-8 lg:pl-10 ${data.heroImage ? '-mt-10 relative lg:mt-0' : 'pt-6'}`}
-                >
-                    <p className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-indigo-600 mb-2">
-                        <MapIcon className="w-4 h-4" /> Læringssti
-                    </p>
-                    <h1 className="font-display text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-                        {data.title}
-                    </h1>
-                    <p className="mt-2 text-slate-600 leading-relaxed">
-                        {renderInlineMarkdown(data.description, entries)}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 font-semibold">
-                        <span>{stations.length} steg</span>
-                        <span>{data.phases.length} deler</span>
-                        {deepDives.length > 0 && (
-                            <span>
-                                📚 {deepDivesDone} av {deepDives.length} dypdykk
-                            </span>
-                        )}
-                        {data.estimatedMinutes && (
-                            <span className="inline-flex items-center gap-1">
-                                <Clock className="w-4 h-4" /> {formatMinutes(data.estimatedMinutes)}
-                            </span>
-                        )}
-                    </div>
-
-                    {/* Fremdrift */}
-                    <div className="mt-5">
-                        <div className="flex items-center justify-between text-sm font-bold mb-1.5">
-                            <span className="text-slate-700">
-                                {doneCount} av {stations.length} steg klarert
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-amber-600">
-                                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                                {totalStars} / {maxStars}
-                            </span>
-                        </div>
-                        <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
-                            <motion.div
-                                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                                initial={false}
-                                animate={{
-                                    width: `${(doneCount / Math.max(1, stations.length)) * 100}%`,
-                                }}
-                                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-9 pt-1 pb-20 lg:gap-10">
+            <PathHeader
+                title={data.title}
+                description={renderInlineMarkdown(data.description, entries)}
+                image={data.heroImage}
+                facts={[
+                    `${stations.length} steg`,
+                    `${data.phases.length} deler`,
+                    deepDives.length > 0 && `${deepDivesDone} av ${deepDives.length} dypdykk`,
+                    !!data.estimatedMinutes && formatMinutes(data.estimatedMinutes),
+                ]}
+                slides={presentationTarget}
+                actions={
+                    <>
                         {cta && (
-                            <motion.button
-                                type="button"
-                                onClick={cta.go}
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.97 }}
-                                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-indigo-600 text-white text-base font-black shadow-lg shadow-indigo-300 hover:bg-indigo-700 max-w-full"
-                            >
+                            <Button variant="gul" onClick={cta.go} className="max-w-full">
                                 <span className="truncate">{cta.label}</span>
-                                <ArrowRight className="w-5 h-5 flex-shrink-0" />
-                            </motion.button>
+                                <ArrowRight className="h-5 w-5 shrink-0" />
+                            </Button>
                         )}
-                        {presentationTarget && (
-                            <button
-                                type="button"
-                                onClick={() => navigate(presentationTarget)}
-                                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:border-indigo-300 hover:text-indigo-700"
-                                title="Lysbilder læreren kan vise på storskjerm"
-                            >
-                                <Monitor className="w-4 h-4" /> Lysbilder
-                            </button>
-                        )}
-                        {started && (
-                            <button
-                                type="button"
-                                onClick={handleReset}
-                                className="inline-flex items-center gap-1.5 px-3 py-3 text-xs font-semibold text-slate-400 hover:text-slate-600"
-                            >
-                                <RotateCcw className="w-3.5 h-3.5" /> Start på nytt
-                            </button>
-                        )}
+                    </>
+                }
+            >
+                <div className="mt-3 w-full">
+                    <div className="mb-1.5 flex items-center justify-between text-under font-bold">
+                        <span>
+                            {doneCount} av {stations.length} steg klarert
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <Star className="h-4 w-4 fill-gul text-gul" />
+                            {totalStars} / {maxStars}
+                        </span>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
+                        <motion.div
+                            className="h-full rounded-full bg-gul"
+                            initial={false}
+                            animate={{
+                                width: `${(doneCount / Math.max(1, stations.length)) * 100}%`,
+                            }}
+                            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+                        />
                     </div>
                 </div>
+            </PathHeader>
 
-                {!started && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-100 bg-slate-50/70 lg:order-3 lg:col-span-2">
-                        {HOW_IT_WORKS.map((h, i) => (
-                            <div
-                                key={h.title}
-                                className={`p-3 sm:p-4 ${i > 0 ? 'border-l border-slate-100' : ''}`}
-                            >
-                                <p className="text-2xl mb-1">{h.emoji}</p>
-                                <p className="font-black text-slate-800 text-sm">
-                                    {i + 1}. {h.title}
-                                </p>
-                                <p className="text-xs text-slate-500 leading-snug mt-0.5">
-                                    {h.text}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </header>
+            {!started && (
+                <ol className="grid gap-x-6 gap-y-4 rounded-flate bg-band p-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-9">
+                    {HOW_IT_WORKS.map((h, i) => (
+                        <li key={h.title} className="flex items-start gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gul font-bold text-blekk">
+                                {i + 1}
+                            </span>
+                            <span className="text-under text-dempet">
+                                <span className="block text-kort text-blekk">{h.title}</span>
+                                {h.text}
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+
             {/* Selve stien */}
             <div className="relative">
-                <div className="absolute left-[16px] sm:left-[22px] top-4 bottom-4 w-1 rounded-full bg-gradient-to-b from-indigo-200 via-slate-200 to-amber-200" />
+                <div className="absolute left-[16px] sm:left-[22px] top-4 bottom-4 w-1 rounded-full bg-linje" />
                 <div className="space-y-10">
                     {data.phases.map((phase, pi) => {
                         const phaseStars = phase.stations.reduce(
@@ -353,23 +283,21 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
                             <section key={phase.id} className="space-y-4">
                                 <div className="relative pl-11 sm:pl-16">
                                     <div className="absolute left-0 top-1/2 -translate-y-1/2 w-9 sm:w-12 flex justify-center">
-                                        <span className="w-4 h-4 rounded-full bg-white border-4 border-slate-300" />
+                                        <span className="w-4 h-4 rounded-full border-4 border-linje bg-side" />
                                     </div>
                                     <div className="flex items-end justify-between gap-3">
                                         <div>
-                                            <p className="text-xs font-black uppercase tracking-widest text-indigo-600">
+                                            <p className="text-under font-semibold text-dempet">
                                                 Del {pi + 1}
                                             </p>
-                                            <h2 className="font-display text-2xl font-black text-slate-900 leading-tight">
+                                            <h2 className="text-seksjon text-blekk">
                                                 {phase.title}
                                             </h2>
                                             {phase.subtitle && (
-                                                <p className="text-sm text-slate-500">
-                                                    {phase.subtitle}
-                                                </p>
+                                                <p className="text-dempet">{phase.subtitle}</p>
                                             )}
                                         </div>
-                                        <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 flex-shrink-0">
+                                        <span className="inline-flex items-center gap-1 shrink-0 text-under font-bold text-dempet">
                                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                                             {phaseStars}/{phase.stations.length * 3}
                                         </span>
@@ -437,10 +365,10 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
                     <section className="relative pl-11 sm:pl-16">
                         <div className="absolute left-0 top-4">
                             <div
-                                className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center border-2 ${
+                                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 sm:h-12 sm:w-12 ${
                                     allDone
-                                        ? 'bg-amber-400 border-amber-400 text-white shadow-lg shadow-amber-200'
-                                        : 'bg-white border-slate-200 text-slate-300'
+                                        ? 'border-gul bg-gul text-blekk'
+                                        : 'border-linje bg-side text-slate-400'
                                 }`}
                             >
                                 <Trophy className="w-6 h-6" />
@@ -449,13 +377,11 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
                         <motion.div
                             initial={false}
                             animate={allDone ? { scale: [0.96, 1.02, 1] } : {}}
-                            className={`rounded-2xl border p-5 sm:p-6 ${
-                                allDone
-                                    ? 'bg-gradient-to-br from-amber-50 via-white to-indigo-50 border-amber-200 shadow-xl shadow-amber-100'
-                                    : 'bg-white/60 border-dashed border-slate-200'
+                            className={`rounded-flate p-6 lg:p-8 ${
+                                allDone ? 'bg-fag-historie-svak' : 'bg-band'
                             }`}
                         >
-                            <h3 className="font-display text-xl font-black text-slate-900">
+                            <h3 className="text-seksjon text-blekk">
                                 {allDone
                                     ? (data.finale?.title ?? 'Du klarte hele stien!')
                                     : 'Målet'}
@@ -464,7 +390,7 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
                                 <>
                                     <div className="my-3 flex items-center gap-3">
                                         <StarRow stars={[true, true, true]} size="lg" />
-                                        <span className="font-black text-amber-600 text-lg">
+                                        <span className="text-lg font-bold text-blekk">
                                             {totalStars} av {maxStars} stjerner
                                         </span>
                                     </div>
@@ -481,19 +407,27 @@ export function LearningPathV3({ data }: LearningPathV3Props) {
                                     {data.targetTopicId && (
                                         <Link
                                             to={`/oving/quiz?topic=${data.targetTopicId}${data.targetSubjectId ? `&subject=${data.targetSubjectId}` : ''}`}
-                                            className="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-black shadow-lg shadow-indigo-200 hover:bg-indigo-700"
+                                            className="pressable focus-ring mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-blekk px-6 font-bold text-white no-underline hover:bg-slate-800"
                                         >
-                                            <Brain className="w-5 h-5" />
                                             Ta den store quizen
                                             <ArrowRight className="w-5 h-5" />
                                         </Link>
                                     )}
                                 </>
                             ) : (
-                                <p className="text-slate-500 text-sm mt-1">
-                                    Klarer du alle {stations.length} stegene, er stien din. Du
-                                    har {doneCount} så langt.
+                                <p className="mt-1 text-dempet">
+                                    Klarer du alle {stations.length} stegene, er stien din. Du har{' '}
+                                    {doneCount} så langt.
                                 </p>
+                            )}
+                            {started && (
+                                <button
+                                    type="button"
+                                    onClick={handleReset}
+                                    className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-dempet hover:text-blekk"
+                                >
+                                    <RotateCcw className="h-4 w-4" /> Start på nytt
+                                </button>
                             )}
                         </motion.div>
                     </section>

@@ -301,7 +301,8 @@ The skeleton of the entire app. **Always update this when adding new content.**
 - Learning paths go under `tools`, **not** `lessons`
 - Et nytt emne må også inn i `topicGroups` på faget. Det er gruppene i sidemenyen på fagsiden, og de
   bestemmer rekkefølgen på emnene. Glemmer du det, havner emnet under «Flere emner».
-- `image` på faget er banneret på fagsiden
+- `image` på faget er banneret på fagsiden, og `image` på emnet er banneret på emnesiden
+- Stier i `tools` vises som «Læringssti» på emnesiden, andre verktøy som knapper under «Mer om emnet»
 - Tags must be consistent across articles and the global timeline
 
 ### Article JSON Files
@@ -348,7 +349,7 @@ Location: `public/content/[subjectId]/[topicId]/[lessonId].json`
 | Layout | Trigger | Sidebar |
 |---|---|---|
 | Standard | Default | `LessonSidebar` (concepts, quotes, links) |
-| Rich | `"layout": "rich"` | Interactive: timeline, maps, TOC |
+| Rich | `"layout": "rich"` | `RichSidebar`: innhold, kort fortalt, læringssti, les også, tidslinje, nøkkelord |
 | Norsk Rich | `"layout": "rich"` + `subject: "norsk"` | Genre info + related links |
 | Text Reader | Route `/norsk/bibliotek/:textId` | None (focus mode) |
 | Learning Path | `"layout": "learning-path"` | Path steps navigator |
@@ -563,6 +564,8 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
   `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
 - Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
   `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`, og `PageTitle`/`Section` (`Headings.tsx`).
+  Toppen av en artikkel er `ArticleHeader` (`src/components/article/`), toppen av en læringssti er
+  `PathHeader` (`src/components/content/`).
   Mangler noe, utvid klossen - ikke lag en ny knapp eller et nytt kort ved siden av.
 - **Fagfarger** hentes med `getSubjectColor(fagId)` (`src/utils/subjectColors.ts`) eller klassene
   `bg-fag-norsk`, `text-fag-historie-tekst` osv. Tekst oppå en hel fagflate bruker `onBg`.

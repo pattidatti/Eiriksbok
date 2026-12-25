@@ -1,7 +1,5 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Scale, Users, Shield } from 'lucide-react';
 import { renderInlineMarkdown } from './markdownUtils';
 import { useGlossary } from '../context/GlossaryContext';
 
@@ -43,7 +41,7 @@ export const Comparison: React.FC<ComparisonProps> = ({
     leftContent,
     rightContent,
     before,
-    after
+    after,
 }) => {
     const { entries } = useGlossary();
 
@@ -52,10 +50,12 @@ export const Comparison: React.FC<ComparisonProps> = ({
 
     // Protocol: "Avant-Garde" override for legacy "before/after" structure
     if (displayItems.length === 0 && before && after) {
-        displayItems = [{
-            left: before.content,
-            right: after.content
-        }];
+        displayItems = [
+            {
+                left: before.content,
+                right: after.content,
+            },
+        ];
         // If titles are missing, use the labels from the payload
         // Note: We use the incoming prop if it exists, otherwise fallback to the before/after label
         if (!leftTitle) leftTitle = before.label || 'Før';
@@ -66,66 +66,53 @@ export const Comparison: React.FC<ComparisonProps> = ({
     if (displayItems.length === 0 && leftItems && rightItems) {
         displayItems = leftItems.map((left, i) => ({
             left,
-            right: rightItems[i] || ''
+            right: rightItems[i] || '',
         }));
     }
 
     // Fallback: Legacy single-content structure
     if (displayItems.length === 0 && (leftContent || rightContent)) {
-        displayItems = [{
-            left: leftContent || '',
-            right: rightContent || ''
-        }];
+        displayItems = [
+            {
+                left: leftContent || '',
+                right: rightContent || '',
+            },
+        ];
     }
 
     // Filter out completely empty rows to prevent ghost rows
-    displayItems = displayItems.filter(item =>
-        (item.label && item.label.trim().length > 0) ||
-        (item.left && item.left.trim().length > 0) ||
-        (item.right && item.right.trim().length > 0)
+    displayItems = displayItems.filter(
+        (item) =>
+            (item.label && item.label.trim().length > 0) ||
+            (item.left && item.left.trim().length > 0) ||
+            (item.right && item.right.trim().length > 0)
     );
 
     // Check if any items have labels
-    const hasLabels = displayItems.some(item => item.label && item.label.trim().length > 0);
+    const hasLabels = displayItems.some((item) => item.label && item.label.trim().length > 0);
 
     // Dynamic grid layout: 3 columns if labels exist, 2 columns (50/50) if not
     const gridClass = hasLabels
-        ? "grid grid-cols-1 md:grid-cols-[1fr_2fr_2fr]"
-        : "grid grid-cols-1 md:grid-cols-2";
+        ? 'grid grid-cols-1 md:grid-cols-[1fr_2fr_2fr]'
+        : 'grid grid-cols-1 md:grid-cols-2';
 
     return (
-        <div className="relative">
-            {/* Decorative Background */}
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-white rounded-3xl -z-10 backdrop-blur-sm" />
+        <div className="my-8">
+            {title && <h3 className="mb-4 text-xl font-bold text-blekk">{title}</h3>}
 
-            {title && (
-                <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center p-2.5 bg-indigo-50 text-indigo-600 rounded-full mb-3 shadow-sm">
-                        <Scale size={20} />
-                    </div>
-                    <h3 className="text-xl font-display font-bold text-slate-800">{title}</h3>
-                </div>
-            )}
-
-            <div className="relative rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm bg-white">
+            <div className="overflow-hidden rounded-flate border-2 border-linje">
                 {/* Header Row */}
-                <div className={`${gridClass} border-b border-slate-100`}>
+                <div className={`${gridClass} border-b border-linje`}>
                     {hasLabels && (
-                        <div className="hidden md:block p-4 bg-slate-50/50 md:border-r border-slate-100">
+                        <div className="hidden md:block p-4 bg-band border-linje md:border-r">
                             {/* Empty spacer for Label column in header */}
                         </div>
                     )}
-                    <div className="p-3 md:p-4 text-center bg-indigo-50/30 backdrop-blur-sm md:border-r border-indigo-100">
-                        <div className="inline-flex items-center justify-center gap-2 px-3 py-1 bg-indigo-100/50 text-indigo-700 font-bold uppercase tracking-wider text-[10px] rounded-full">
-                            <Users size={12} />
-                            {leftTitle}
-                        </div>
+                    <div className="bg-himmel p-3 text-center font-bold text-blekk md:p-4">
+                        {leftTitle}
                     </div>
-                    <div className="p-3 md:p-4 text-center bg-amber-50/30 backdrop-blur-sm">
-                        <div className="inline-flex items-center justify-center gap-2 px-3 py-1 bg-amber-100/50 text-amber-700 font-bold uppercase tracking-wider text-[10px] rounded-full">
-                            <Shield size={12} />
-                            {rightTitle}
-                        </div>
+                    <div className="bg-gul p-3 text-center font-bold text-blekk md:p-4">
+                        {rightTitle}
                     </div>
                 </div>
 
@@ -136,12 +123,15 @@ export const Comparison: React.FC<ComparisonProps> = ({
                         const hasRight = item.right && item.right.trim().length > 0;
 
                         return (
-                            <div key={i} className={`${gridClass} ${i !== displayItems.length - 1 ? 'border-b border-slate-50' : ''}`}>
+                            <div
+                                key={i}
+                                className={`${gridClass} ${i !== displayItems.length - 1 ? 'border-b border-linje' : ''}`}
+                            >
                                 {/* Label Column (Centralized) */}
                                 {hasLabels && (
-                                    <div className="p-3 md:p-4 bg-slate-50/30 md:border-r border-slate-100 flex items-center justify-center">
+                                    <div className="p-3 md:p-4 bg-band border-linje md:border-r flex items-center justify-center">
                                         {item.label && (
-                                            <span className="text-slate-500 font-bold uppercase tracking-wider text-[11px] text-center">
+                                            <span className="text-center text-sm font-bold text-blekk">
                                                 {item.label}
                                             </span>
                                         )}
@@ -149,13 +139,16 @@ export const Comparison: React.FC<ComparisonProps> = ({
                                 )}
 
                                 {/* Left Side Item */}
-                                <div className={`${hasLeft ? 'p-2 md:p-2.5' : 'p-0'} bg-indigo-50/5 md:border-r border-indigo-50 transition-all duration-200`}>
+                                <div
+                                    className={`${hasLeft ? 'p-2 md:p-2.5' : 'p-0'} border-linje md:border-r transition-all duration-200`}
+                                >
                                     {hasLeft && (
                                         <motion.div
                                             initial={{ opacity: 0, x: -10 }}
                                             whileInView={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: i * 0.05, ease: "easeOut" }}
-                                            className="h-full p-2.5 md:p-3.5 bg-white shadow-sm border border-indigo-100/40 text-indigo-900 text-sm md:text-base leading-relaxed text-center break-words hyphens-auto whitespace-pre-wrap flex items-center justify-center font-medium rounded-lg"
+                                            viewport={{ once: true }}
+                                            transition={{ delay: i * 0.05, ease: 'easeOut' }}
+                                            className="h-full p-2.5 md:p-3.5 text-slate-700 text-sm md:text-base leading-relaxed text-center break-words hyphens-auto whitespace-pre-wrap flex items-center justify-center font-medium rounded-lg"
                                         >
                                             <div className="w-full max-w-prose text-center">
                                                 {renderInlineMarkdown(item.left, entries)}
@@ -165,13 +158,16 @@ export const Comparison: React.FC<ComparisonProps> = ({
                                 </div>
 
                                 {/* Right Side Item */}
-                                <div className={`${hasRight ? 'p-2 md:p-2.5' : 'p-0'} bg-amber-50/5 transition-all duration-200`}>
+                                <div
+                                    className={`${hasRight ? 'p-2 md:p-2.5' : 'p-0'} transition-all duration-200`}
+                                >
                                     {hasRight && (
                                         <motion.div
                                             initial={{ opacity: 0, x: 10 }}
                                             whileInView={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: i * 0.05, ease: "easeOut" }}
-                                            className="h-full p-2.5 md:p-3.5 bg-white shadow-sm border border-amber-100/40 text-amber-900 text-sm md:text-base leading-relaxed text-center break-words hyphens-auto whitespace-pre-wrap flex items-center justify-center rounded-lg"
+                                            viewport={{ once: true }}
+                                            transition={{ delay: i * 0.05, ease: 'easeOut' }}
+                                            className="h-full p-2.5 md:p-3.5 text-slate-700 text-sm md:text-base leading-relaxed text-center break-words hyphens-auto whitespace-pre-wrap flex items-center justify-center rounded-lg"
                                         >
                                             <div className="w-full max-w-prose text-center">
                                                 {renderInlineMarkdown(item.right, entries)}

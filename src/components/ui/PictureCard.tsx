@@ -43,7 +43,9 @@ export function PictureCard({
                 <Title className="line-clamp-3 text-kort tracking-normal break-words hyphens-auto group-hover:underline">
                     {title}
                 </Title>
-                {subtitle && <span className="block text-under text-dempet">{subtitle}</span>}
+                {subtitle && (
+                    <span className="line-clamp-3 text-under text-dempet">{subtitle}</span>
+                )}
             </span>
         </Link>
     );

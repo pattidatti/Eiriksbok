@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { ArticleHeader } from '../../components/article/ArticleHeader';
+import { PathHeader } from '../../components/content/PathHeader';
 import { Band } from '../../components/ui/Band';
 import { Button } from '../../components/ui/Button';
 import { Door } from '../../components/ui/Door';
@@ -53,7 +55,7 @@ function Prove({ fil, children }: { fil: string; children: ReactNode }) {
     return (
         <div>
             <p className="mb-2.5 text-sm text-dempet">
-                <code>src/components/ui/{fil}.tsx</code>
+                <code>src/components/{fil.includes('/') ? fil : `ui/${fil}`}.tsx</code>
             </p>
             {children}
         </div>
@@ -280,6 +282,29 @@ export function DesignPage() {
                             Dagens økt
                         </Button>
                     </Band>
+                </Prove>
+            </Section>
+
+            <Section title="Artikler og stier">
+                <Prove fil="article/ArticleHeader">
+                    <ArticleHeader
+                        title="Stormingen av Bastillen"
+                        category="Europa"
+                        year="1789"
+                        readTime="8 min lesning"
+                        image={BILDE}
+                        film="/filmer"
+                    />
+                </Prove>
+                <Prove fil="content/PathHeader">
+                    <PathHeader
+                        title="Romerriket"
+                        description="Tolv steg fra landsby til verdensrike."
+                        image={BILDE}
+                        facts={['12 steg', '4 deler']}
+                        slides="/laeringsstier"
+                        actions={<Button variant="gul">Start reisen</Button>}
+                    />
                 </Prove>
             </Section>
         </div>

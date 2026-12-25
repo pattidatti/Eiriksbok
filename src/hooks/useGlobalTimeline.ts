@@ -36,8 +36,10 @@ const fetchGlobalTimeline = async (): Promise<GlobalTimelineEvent[]> => {
     return Array.from(seen.values()).sort((a, b) => a.startDate - b.startDate);
 };
 
-export const useGlobalTimeline = () => {
+/** `enabled = false` når siden ikke trenger tidslinja ennå (fila er stor). */
+export const useGlobalTimeline = (enabled = true) => {
     const { data, isLoading, error } = useQuery<GlobalTimelineEvent[]>({
+        enabled,
         queryKey: ['global-timeline'],
         queryFn: fetchGlobalTimeline,
         staleTime: Infinity,

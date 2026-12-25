@@ -11,16 +11,16 @@ const LEVELS: Record<string, { label: string; chip: string; num: string }> = {
     finn: {
         label: 'Finn i teksten',
         chip: 'bg-emerald-100 text-emerald-800',
-        num: 'bg-emerald-500 text-white',
+        num: 'bg-emerald-600 text-white',
     },
-    tenk: { label: 'Tenk over', chip: 'bg-sky-100 text-sky-800', num: 'bg-sky-500 text-white' },
+    tenk: { label: 'Tenk over', chip: 'bg-himmel text-blekk', num: 'bg-himmel text-blekk' },
     drøft: {
         label: 'Drøft',
-        chip: 'bg-violet-100 text-violet-800',
-        num: 'bg-violet-500 text-white',
+        chip: 'bg-korall text-blekk',
+        num: 'bg-korall text-blekk',
     },
 };
-const DEFAULT_NUM = 'bg-slate-700 text-white';
+const DEFAULT_NUM = 'bg-blekk text-white';
 
 function kmLabel(id: string): string {
     const n = id.match(/(\d+)$/)?.[1];
@@ -54,17 +54,17 @@ export function TaskList({ tasks, numberPrefix, copyHeading }: TaskListProps) {
     return (
         <div>
             <div className="flex items-center justify-between gap-3 mb-3">
-                <p className="text-sm font-bold text-slate-500">
+                <p className="text-under font-bold text-dempet">
                     {tasks.length} {tasks.length === 1 ? 'oppgave' : 'oppgaver'}
                 </p>
                 <motion.button
                     type="button"
                     onClick={copy}
                     whileTap={{ scale: 0.96 }}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 text-sm font-bold transition-colors ${
+                    className={`inline-flex items-center gap-2 focus-ring min-h-11 rounded-full px-4 text-under font-bold transition-colors ${
                         copied
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-pille text-blekk hover:bg-valgt'
                     }`}
                 >
                     <AnimatePresence mode="wait" initial={false}>
@@ -89,10 +89,10 @@ export function TaskList({ tasks, numberPrefix, copyHeading }: TaskListProps) {
                     return (
                         <li
                             key={i}
-                            className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                            className="flex items-start gap-4 rounded-rad border-2 border-linje bg-side p-4"
                         >
                             <span
-                                className={`min-w-12 h-12 px-2 rounded-xl flex items-center justify-center font-display text-lg font-black flex-shrink-0 ${level?.num ?? DEFAULT_NUM}`}
+                                className={`min-w-12 h-12 px-2 rounded-xl flex items-center justify-center shrink-0 text-lg font-bold ${level?.num ?? DEFAULT_NUM}`}
                             >
                                 {numberOf(i)}
                             </span>
@@ -101,7 +101,7 @@ export function TaskList({ tasks, numberPrefix, copyHeading }: TaskListProps) {
                                     <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                                         {level && (
                                             <span
-                                                className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${level.chip}`}
+                                                className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${level.chip}`}
                                             >
                                                 {level.label}
                                             </span>
@@ -110,19 +110,19 @@ export function TaskList({ tasks, numberPrefix, copyHeading }: TaskListProps) {
                                             <span
                                                 key={k}
                                                 title="Kompetansemål i samfunnsfag etter 10. trinn"
-                                                className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500"
+                                                className="rounded-full bg-pille px-2.5 py-0.5 text-sm text-dempet"
                                             >
                                                 {kmLabel(k)}
                                             </span>
                                         ))}
                                         {task?.kjennetegn && (
-                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">
+                                            <span className="rounded-full bg-pille px-2.5 py-0.5 text-sm text-dempet">
                                                 {task.kjennetegn}
                                             </span>
                                         )}
                                     </div>
                                 )}
-                                <p className="text-base sm:text-[17px] leading-relaxed text-slate-800">
+                                <p className="text-base sm:text-[17px] leading-relaxed text-blekk">
                                     {renderInlineMarkdown(textOf(t), entries)}
                                 </p>
                             </div>

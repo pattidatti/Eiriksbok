@@ -1,288 +1,239 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { useManifest } from '../hooks/useManifest';
-
-import { motion } from 'framer-motion';
-import { motionPresets } from '../styles/motion-presets';
-import { LessonCard } from '../components/LessonCard';
-import { TopicCard } from '../components/TopicCard';
-import { ChevronRight, Grid, List, Download } from 'lucide-react';
-import { HistoryLongLines } from '../components/HistoryLongLines';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { Download } from 'lucide-react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { TopicInteractiveModel } from '../components/TopicInteractiveModel';
-import { TopicContentRenderer } from '../components/content/TopicContentRenderer';
-import { useUserHistory } from '../hooks/useUserHistory';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { HistoryLongLines } from '../components/HistoryLongLines';
 import { PageSkeleton } from '../components/Skeleton';
+import { TopicInteractiveModel } from '../components/TopicInteractiveModel';
 import { TopicPrintView } from '../components/TopicPrintView';
-import { toolIcon } from '../utils/toolIcon';
+import { TopicContentRenderer } from '../components/content/TopicContentRenderer';
+import { Button } from '../components/ui/Button';
+import { PageTitle, Section } from '../components/ui/Headings';
+import { PictureCard, PICTURE_GRID } from '../components/ui/PictureCard';
+import { PictureRow, ROW_GRID } from '../components/ui/PictureRow';
+import { Pill } from '../components/ui/Pill';
+import { SplitBanner } from '../components/ui/SplitBanner';
+import { learningPathsData } from '../data/learningPathsHelper';
+import { filmLenke } from '../features/film/filmIndex';
+import { topicImage } from '../features/progress/recommendations/images';
+import { useGlobalTimeline } from '../hooks/useGlobalTimeline';
+import { useManifest } from '../hooks/useManifest';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { useUserHistory } from '../hooks/useUserHistory';
+import type { ManifestLesson } from '../types';
+import { getSubjectColor } from '../utils/subjectColors';
 
-type ViewMode = 'grid' | 'list';
-type SortMode = 'alphabetical' | 'year' | 'newest';
+type SortMode = 'navn' | 'tid' | 'nyeste';
 
-export const TopicPage: React.FC = () => {
-    const { subjectId, topicId, subTopicId } = useParams<{ subjectId: string; topicId: string; subTopicId?: string }>();
-    const navigate = useNavigate();
-    const location = useLocation();
+/** Med færre artikler enn dette ser eleven alle på én gang, og sortering er bare støy. */
+const MIN_FOR_SORT = 6;
+
+export function TopicPage() {
+    const { subjectId = '', topicId = '', subTopicId } = useParams();
     const { data: manifest, isLoading } = useManifest();
     const { addToHistory } = useUserHistory();
-
-    const [viewMode, setViewMode] = useState<ViewMode>('grid');
-    const [sortMode, setSortMode] = useState<SortMode>('alphabetical');
+    // Valgene står i adressen, så tilbakeknappen fører til samme liste.
+    const [params, setParams] = useSearchParams();
     const [showPrint, setShowPrint] = useState(false);
 
-    const subjectData = manifest?.subjects.find((s) => s.id === subjectId);
-    const currentTopic = subjectData?.topics.find((t) => t.id === topicId);
-    const currentSubTopic = currentTopic?.subTopics?.find((st) => st.id === subTopicId);
+    const topic = manifest?.subjects
+        .find((s) => s.id === subjectId)
+        ?.topics.find((t) => t.id === topicId);
+    const subTopic = topic?.subTopics?.find((st) => st.id === subTopicId);
+    const active = subTopic ?? topic;
+    const basePath = `/${subjectId}/${topicId}${subTopic ? `/${subTopic.id}` : ''}`;
 
-    const activeItem = currentSubTopic || currentTopic;
+    // Bare historie har årstall på nok artikler til at «Etter tid» gir mening.
+    const canSortByTime = subjectId === 'historie';
+    const wanted = params.get('sorter');
+    const sort: SortMode =
+        wanted === 'nyeste' || (wanted === 'tid' && canSortByTime) ? wanted : 'navn';
+    const tag = params.get('tag');
+    const lessons = useSortedLessons(active?.lessons, sort, basePath);
+    const shown = tag ? lessons.filter((l) => l.tags?.includes(tag)) : lessons;
 
-    // Sorting Logic - Moved up to avoid early return hook violation.
-    // rawLessons hentes inne i memoen: som en variabel utenfor ble `|| []` en ny
-    // tom liste hver render, og memoen regnet på nytt hver gang uansett.
-    const sortedLessons = React.useMemo(() => {
-        const rawLessons = activeItem?.lessons ?? [];
-        return [...rawLessons].sort((a, b) => {
-            if (sortMode === 'alphabetical') return a.title.localeCompare(b.title);
-            if (sortMode === 'year') {
-                const dateA = a.date || '9999';
-                const dateB = b.date || '9999';
-                return dateA.localeCompare(dateB);
-            }
-            if (sortMode === 'newest') {
-                // Assuming date field represents published/added date
-                const dateA = a.date || '0000';
-                const dateB = b.date || '0000';
-                return dateB.localeCompare(dateA);
-            }
-            return 0;
-        });
-    }, [activeItem, sortMode]);
-
-    // Filter by tag if present in query params - Moved up
-    const queryParams = new URLSearchParams(location.search);
-    const tagFilter = queryParams.get('tag');
-
-    const filteredLessons = React.useMemo(() => {
-        return tagFilter
-            ? sortedLessons.filter((l) => l.tags?.includes(tagFilter))
-            : sortedLessons;
-    }, [sortedLessons, tagFilter]);
-
-    usePageTitle(currentSubTopic?.title || currentTopic?.title || 'Emne', !!currentTopic);
+    usePageTitle(active?.title || 'Emne', !!topic);
 
     useEffect(() => {
-        if (currentTopic && !subTopicId && subjectId) {
-            addToHistory({
-                id: currentTopic.id,
-                title: currentTopic.title,
-                subjectId: subjectId,
-                type: 'topic'
-            });
+        if (topic && !subTopicId) {
+            addToHistory({ id: topic.id, title: topic.title, subjectId, type: 'topic' });
         }
-    }, [currentTopic, subTopicId, subjectId, addToHistory]);
-
+    }, [topic, subTopicId, subjectId, addToHistory]);
 
     if (isLoading) return <PageSkeleton />;
-    if (!subjectData || !currentTopic) return <div className="p-8 text-center text-slate-500">Laster emne...</div>;
-
+    if (!topic || !active) return <p className="p-8 text-center text-dempet">Finner ikke emnet.</p>;
     if (subTopicId === 'lange-linjer') {
-        return <ErrorBoundary><HistoryLongLines /></ErrorBoundary>;
+        return (
+            <ErrorBoundary>
+                <HistoryLongLines />
+            </ErrorBoundary>
+        );
     }
 
+    const color = getSubjectColor(subjectId);
+    const subTopics = subTopic ? [] : (topic.subTopics ?? []);
+    const pathOf = (link: string) => learningPathsData.paths.find((p) => p.path === link);
+    const tools = active.tools ?? [];
+    const paths = tools.flatMap((t) => pathOf(t.link) ?? []);
+    const otherTools = tools.filter((t) => !pathOf(t.link));
 
-    // Safe to assume activeItem exists here due to earlier checks
-    const subTopics = !currentSubTopic && currentTopic.subTopics ? currentTopic.subTopics : [];
-    const title = activeItem!.title;
-    const description = activeItem?.description;
-    const image = activeItem?.image;
+    const setParam = (key: string, value: string | null) => {
+        const next = new URLSearchParams(params);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        setParams(next, { replace: true, preventScrollReset: true });
+    };
 
     return (
-        <div className="topic-page max-w-7xl mx-auto px-4 py-6">
+        <div className="flex flex-col gap-9 pt-1 pb-18 lg:gap-10">
+            <SplitBanner tone={`${color.bg} ${color.onBg}`} image={topicImage(active)}>
+                <PageTitle inherit>{active.title}</PageTitle>
+                {active.description && <p className="mt-1 text-lg">{active.description}</p>}
+            </SplitBanner>
 
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
-                <motion.div
-                    {...motionPresets.slideUp}
-                >
-                    <h1 className="text-2xl font-bold text-slate-900 mb-1">
-                        {title}
-                    </h1>
-                    {description && (
-                        <p className="text-base text-slate-500 max-w-3xl leading-relaxed">
-                            {description}
+            {paths.length > 0 && (
+                <Section title={paths.length === 1 ? 'Læringssti' : 'Læringsstier'}>
+                    <div className={ROW_GRID}>
+                        {paths.map((path) => (
+                            <PictureRow
+                                key={path.id}
+                                to={path.path}
+                                title={path.shortTitle}
+                                subtitle={`${path.steps} steg`}
+                                image={path.image}
+                            />
+                        ))}
+                    </div>
+                </Section>
+            )}
+
+            {otherTools.length > 0 && (
+                <Section title="Mer om emnet">
+                    <div className="flex flex-wrap gap-2.5">
+                        {otherTools.map((tool) => (
+                            <Pill key={tool.id} to={tool.link}>
+                                {tool.title}
+                            </Pill>
+                        ))}
+                    </div>
+                </Section>
+            )}
+
+            {active.content && <TopicContentRenderer content={active.content} />}
+            <TopicInteractiveModel topicId={topic.id} subjectId={subjectId} />
+
+            {subTopics.length > 0 && (
+                <Section title="Emner">
+                    <div className={PICTURE_GRID}>
+                        {subTopics.map((st) => (
+                            <PictureCard
+                                key={st.id}
+                                to={`/${subjectId}/${topicId}/${st.id}`}
+                                title={st.title}
+                                subtitle={`${st.lessons.length} artikler`}
+                                image={st.image}
+                            />
+                        ))}
+                    </div>
+                </Section>
+            )}
+
+            {lessons.length > 0 && (
+                <section className="flex flex-col gap-4 lg:gap-5">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <h2 className="text-seksjon text-blekk">Artikler</h2>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            {lessons.length >= MIN_FOR_SORT && (
+                                <select
+                                    aria-label="Sorter artiklene"
+                                    value={sort}
+                                    onChange={(e) =>
+                                        setParam(
+                                            'sorter',
+                                            e.target.value === 'navn' ? null : e.target.value
+                                        )
+                                    }
+                                    className="focus-ring h-11 cursor-pointer rounded-full bg-pille px-4 text-under font-bold text-blekk"
+                                >
+                                    <option value="navn">A–Å</option>
+                                    {canSortByTime && <option value="tid">Etter tid</option>}
+                                    <option value="nyeste">Nyeste først</option>
+                                </select>
+                            )}
+                            <Button
+                                variant="rolig"
+                                size="liten"
+                                onClick={() => setShowPrint(true)}
+                                icon={<Download className="h-4 w-4" />}
+                            >
+                                PDF
+                            </Button>
+                        </div>
+                    </div>
+                    {tag && (
+                        <p className="flex flex-wrap items-center gap-3">
+                            Viser bare artikler om «{tag}».
+                            <button
+                                type="button"
+                                onClick={() => setParam('tag', null)}
+                                className="focus-ring min-h-11 rounded-lg font-bold underline"
+                            >
+                                Vis alle
+                            </button>
                         </p>
                     )}
-                </motion.div>
-
-                {/* Controls */}
-                <div className="flex items-center gap-2 shrink-0">
-                    {activeItem?.lessons && activeItem.lessons.length > 0 && (
-                        <button
-                            onClick={() => setShowPrint(true)}
-                            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-white/10 transition"
-                            title="Last ned emne som PDF"
-                        >
-                            <Download className="w-4 h-4" />
-                        </button>
-                    )}
-                    <div className="flex gap-0.5 bg-white rounded-lg p-0.5 border border-white/10">
-                        <button
-                            onClick={() => setViewMode('grid')}
-                            className={`p-1.5 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-indigo-100 text-indigo-600' : 'text-slate-500 hover:text-slate-900'}`}
-                            title="Rutenett"
-                        >
-                            <Grid size={16} />
-                        </button>
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`p-1.5 rounded-md transition-colors ${viewMode === 'list' ? 'bg-indigo-100 text-indigo-600' : 'text-slate-500 hover:text-slate-900'}`}
-                            title="Liste"
-                        >
-                            <List size={16} />
-                        </button>
+                    <div className={PICTURE_GRID}>
+                        {shown.map((lesson) => (
+                            <PictureCard
+                                key={lesson.id}
+                                to={`${basePath}/${lesson.id}`}
+                                title={lesson.title}
+                                subtitle={lesson.description}
+                                image={lesson.image || active.image}
+                                badge={filmLenke(`${basePath}/${lesson.id}`) ? 'Film' : undefined}
+                            />
+                        ))}
                     </div>
-                    <select
-                        value={sortMode}
-                        onChange={(e) => setSortMode(e.target.value as SortMode)}
-                        className="text-sm bg-white border border-white/10 rounded-lg px-2 py-1.5 text-slate-900 cursor-pointer"
-                    >
-                        <option value="alphabetical">A-Å</option>
-                        <option value="year">Kronologisk</option>
-                        <option value="newest">Nyeste</option>
-                    </select>
-                </div>
-            </div>
+                </section>
+            )}
 
-            {showPrint && activeItem?.lessons && (
+            {subTopics.length === 0 && lessons.length === 0 && (
+                <p className="text-lg text-dempet">Det er ingen artikler her ennå.</p>
+            )}
+
+            {showPrint && active.lessons && (
                 <TopicPrintView
-                    subjectId={subjectId!}
-                    topicId={activeItem.id}
-                    lessons={activeItem.lessons}
+                    subjectId={subjectId}
+                    topicId={active.id}
+                    lessons={active.lessons}
                     onClose={() => setShowPrint(false)}
                 />
             )}
-
-            {/* Tools Section - Pill ribbon */}
-            {activeItem!.tools && activeItem!.tools.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto pb-1 mb-6 scrollbar-hide">
-                    {activeItem!.tools.map((tool) => {
-                        const Icon = toolIcon(tool.icon);
-                        return (
-                            <Link
-                                key={tool.id}
-                                to={tool.link}
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold text-slate-700 whitespace-nowrap hover:border-indigo-300 hover:text-indigo-600 hover:shadow-sm transition-all shrink-0"
-                                title={tool.description}
-                            >
-                                <Icon className="w-4 h-4 text-indigo-600" />
-                                {tool.title}
-                            </Link>
-                        );
-                    })}
-                </div>
-            )}
-
-            {/* Main Content Renderer */}
-            {activeItem?.content && (
-                <div className="mb-16">
-                    <TopicContentRenderer content={activeItem.content} />
-                </div>
-            )}
-
-            {/* Interactive Model Section */}
-            {currentTopic && subjectId && (
-                <TopicInteractiveModel topicId={currentTopic.id} subjectId={subjectId} />
-            )}
-
-            {subTopics.length > 0 && (
-                <div className="mb-8">
-                    <h2 className="text-lg font-bold text-slate-900 mb-4">Emner</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {subTopics.map((subTopic, index: number) => (
-                            <motion.div
-                                key={subTopic.id}
-                                {...motionPresets.slideUp}
-                                transition={{ delay: index * 0.05 }}
-                                className="h-full"
-                            >
-                                <TopicCard
-                                    title={subTopic.title}
-                                    description={subTopic.description}
-                                    image={subTopic.image}
-                                    path={`/${subjectId}/${topicId}/${subTopic.id}`}
-                                    lessonCount={subTopic.lessons?.length || 0}
-                                />
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {tagFilter && (
-                <div className="mb-8 p-4 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-between">
-                    <div className="flex items-center">
-                        <span className="text-indigo-900 font-medium mr-2">Viser resultater for emneknagg:</span>
-                        <span className="px-3 py-1 bg-indigo-600 text-white text-sm font-bold rounded-lg">#{tagFilter}</span>
-                    </div>
-                    <button
-                        onClick={() => navigate(location.pathname)}
-                        className="text-sm text-indigo-600 hover:text-indigo-800 font-medium hover:underline"
-                    >
-                        Fjern filter
-                    </button>
-                </div>
-            )}
-
-            {filteredLessons.length > 0 && (
-                <div>
-                    {subTopics.length > 0 && <h2 className="text-lg font-bold text-slate-900 mb-4">Leksjoner</h2>}
-                    <div className={`grid gap-4 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1'}`}>
-                        {filteredLessons.map((lesson, index) => (
-                            <motion.div
-                                key={lesson.id}
-                                {...motionPresets.slideUp}
-                                transition={{ delay: index * 0.05 }}
-                                className="h-full"
-                            >
-                                {viewMode === 'grid' ? (
-                                    <LessonCard
-                                        lesson={lesson}
-                                        path={`/${subjectId}/${topicId}${currentSubTopic ? `/${currentSubTopic.id}` : ''}/${lesson.id}`}
-                                        topicTitle={title}
-                                        topicImage={image}
-                                    />
-                                ) : (
-                                    <Link
-                                        to={`/${subjectId}/${topicId}${currentSubTopic ? `/${currentSubTopic.id}` : ''}/${lesson.id}`}
-                                        className="block bg-white hover:bg-slate-50 border border-white/10 rounded-lg p-4 transition-all group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <h3 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">{lesson.title}</h3>
-                                                {lesson.description && <p className="text-slate-500">{lesson.description}</p>}
-                                                {lesson.tags && (
-                                                    <div className="flex gap-2 mt-2">
-                                                        {lesson.tags.map(tag => (
-                                                            <span key={tag} className="text-xs px-2 py-1 bg-white/5 rounded-full text-slate-500">#{tag}</span>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <ChevronRight className="text-slate-500 group-hover:text-indigo-600 transition-colors" />
-                                        </div>
-                                    </Link>
-                                )}
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {subTopics.length === 0 && filteredLessons.length === 0 && (
-                <div className="col-span-full text-center py-12 bg-slate-50 rounded-2xl border border-slate-100">
-                    <p className="text-slate-500 italic">Ingen leksjoner funnet i dette emnet.</p>
-                </div>
-            )}
         </div>
     );
-};
+}
+
+/** Årstallene ligger bare på tidslinja, så den hentes først når eleven sorterer etter tid. */
+function useSortedLessons(
+    lessons: ManifestLesson[] | undefined,
+    sort: SortMode,
+    basePath: string
+): ManifestLesson[] {
+    const { events } = useGlobalTimeline(sort === 'tid');
+    return useMemo(() => {
+        const list = [...(lessons ?? [])].sort((a, b) => a.title.localeCompare(b.title, 'nb'));
+        if (sort === 'nyeste') {
+            return list.sort((a, b) => (b.createdDate ?? '').localeCompare(a.createdDate ?? ''));
+        }
+        if (sort === 'tid') {
+            // Tidslinja er sortert, så det første treffet er det tidligste.
+            const year = new Map<string, number>();
+            for (const e of events) {
+                if (e.link && !year.has(e.link)) year.set(e.link, e.startDate);
+            }
+            const of = (l: ManifestLesson) => year.get(`${basePath}/${l.id}`) ?? Infinity;
+            return list.sort((a, b) => (of(a) === of(b) ? 0 : of(a) - of(b)));
+        }
+        return list;
+    }, [lessons, sort, events, basePath]);
+}

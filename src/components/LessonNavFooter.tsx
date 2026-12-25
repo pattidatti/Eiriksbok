@@ -1,7 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchLesson } from '../utils/contentLoader';
 
@@ -39,54 +37,45 @@ export const LessonNavFooter: React.FC<LessonNavFooterProps> = ({ nav }) => {
     };
 
     return (
-        <nav aria-label="Leksjonsnavigasjon" className="mt-12 pt-8 border-t border-slate-100">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {nav.prev ? (
-                    <Link
-                        to={nav.prev.path}
-                        onMouseEnter={() => prefetch(nav.prev!)}
-                        className="focus-ring block no-underline group"
-                    >
-                        <motion.div
-                            whileHover={{ y: -3 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="h-full bg-white/70 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-lg transition-shadow"
-                        >
-                            <div className="flex items-center gap-2 text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
-                                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                                Forrige
-                            </div>
-                            <div className="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-2">
-                                {nav.prev.title}
-                            </div>
-                        </motion.div>
-                    </Link>
-                ) : (
-                    <div className="hidden sm:block" />
-                )}
-
-                {nav.next && (
-                    <Link
-                        to={nav.next.path}
-                        onMouseEnter={() => prefetch(nav.next!)}
-                        className="focus-ring block no-underline group"
-                    >
-                        <motion.div
-                            whileHover={{ y: -3 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="h-full bg-gradient-to-br from-indigo-50 to-white backdrop-blur-md border border-indigo-100 rounded-2xl p-5 shadow-sm hover:shadow-lg transition-shadow text-right"
-                        >
-                            <div className="flex items-center justify-end gap-2 text-xs font-medium text-indigo-400 uppercase tracking-wider mb-2">
-                                Neste
-                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </div>
-                            <div className="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-2">
-                                {nav.next.title}
-                            </div>
-                        </motion.div>
-                    </Link>
-                )}
-            </div>
+        <nav aria-label="Leksjonsnavigasjon" className="mt-12 grid gap-3 sm:grid-cols-2">
+            {nav.prev ? (
+                <NavCard
+                    target={nav.prev}
+                    label="Forrige"
+                    tone="bg-band text-blekk hover:bg-valgt"
+                    onIntent={prefetch}
+                />
+            ) : (
+                <div className="hidden sm:block" />
+            )}
+            {nav.next && (
+                <NavCard
+                    target={nav.next}
+                    label="Neste artikkel"
+                    tone="order-first bg-blekk text-white hover:bg-slate-800 sm:order-none"
+                    onIntent={prefetch}
+                />
+            )}
         </nav>
     );
 };
+
+interface NavCardProps {
+    target: LessonNavTarget;
+    label: string;
+    tone: string;
+    onIntent: (target: LessonNavTarget) => void;
+}
+
+function NavCard({ target, label, tone, onIntent }: NavCardProps) {
+    return (
+        <Link
+            to={target.path}
+            onMouseEnter={() => onIntent(target)}
+            className={`pressable focus-ring flex flex-col gap-1 rounded-flate px-6 py-5 no-underline transition-colors ${tone}`}
+        >
+            <span className="text-under opacity-80">{label}</span>
+            <span className="text-kort">{target.title}</span>
+        </Link>
+    );
+}
