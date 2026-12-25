@@ -33,15 +33,19 @@ jobs:
       - uses: actions/checkout@v5
         with: { sparse-checkout: storfilm }
       - id: f
-        env: { FILM: '${{ inputs.film || github.ref_name }}' }
+        env: { FILM: '${{ inputs.film || github.ref_name }}', FOER: '${{ github.event.before }}' }
         run: |
           FILM="${FILM#claude/storfilm-}"
           [ -f "storfilm/filmer/$FILM/rendre.json" ] || { echo "::error::storfilm/filmer/$FILM/rendre.json finnes ikke. Grenen må hete claude/storfilm-<film>, med samme navn som mappa."; exit 1; }
+          # Fletter man inn main, følger rendre.json fra andre filmer med. Da skal ikke denne filmen rendres på nytt.
+          if [ -n "${FOER//0/}" ] && git fetch -q --depth 1 origin "$FOER" && git diff --quiet "$FOER" HEAD -- "storfilm/filmer/$FILM/rendre.json"; then echo "::notice::rendre.json til $FILM er uendret, så ingenting rendres."; exit 0; fi
           echo "film=$FILM" >> "$GITHUB_OUTPUT"
       - id: p
+        if: steps.f.outputs.film
         run: python3 storfilm/motor/plan.py ${{ steps.f.outputs.film }} >> "$GITHUB_OUTPUT"
       # Blender hentes én gang her. Laster alle maskinene ned samtidig, svarer blender.org 403.
       - id: type
+        if: steps.f.outputs.film
         run: '[ -f storfilm/filmer/${{ steps.f.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
       - uses: actions/cache@v4
         if: steps.type.outputs.blender
@@ -51,6 +55,7 @@ jobs:
 
   lyd:
     needs: plan
+    if: needs.plan.outputs.film
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env: { FILM: '${{ needs.plan.outputs.film }}' }
@@ -77,6 +82,7 @@ jobs:
 
   bilde:
     needs: plan
+    if: needs.plan.outputs.film
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:

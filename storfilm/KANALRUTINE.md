@@ -52,6 +52,7 @@ Som punkt 3 og 4 i FILMRUTINE: rolig kamera, lange innstillinger, aldri hvitt bl
 
 Som punkt 5 til 7 i FILMRUTINE. Forskjellene:
 
+- **Miniatyren er halve videoen.** Kanalvideoer har verten i nærbilde med et tydelig uttrykk, `klistremerke` med hvit kant og kanalens egne farger og skrift, så man kjenner igjen kanalen. Klipp skal se ut som det de later som de er: et talkshow, en mobilfilm, en nyhetssending.
 - Artikkelfilmene går foran. Er en annen `Storfilm`-kjøring i gang, venter du til den er ferdig.
 - `publiser.mjs` legger videoen på `/film/kanal/<kanal>/<film>`.
 - Bare disse filene er endret: filmens mappe, `src/features/film/video/kanal/<kanal>/<film>.json`, `storfilm/stiler/<kanal>.js`, og ideer du har lagt til i `docs/filmer/kanaler.md`.

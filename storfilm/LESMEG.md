@@ -48,7 +48,7 @@ Kjøres fra `storfilm/`. `FFMPEG` peker på ffmpeg, for eksempel den som følger
     python filmer/titanic/lyd.py stemme.mp3 mg.sf2 miks.wav
     python motor/monter.py titanic <bitmappe> miks.wav <utmappe>
 
-I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg`.
+I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg` (miniatyrbildet, laget av `filmer/<film>/miniatyr.js`).
 Biter som går over tida, kan rendres alene med `gjenbruk` i `rendre.json` (kjøringen de ferdige ligger i, hvilke som mangler, og hvor mange deler hver skal deles i).
 
 ## Lydnivåer

@@ -2,7 +2,7 @@
 // Gjør en ferdig film synlig på nettsiden: skriver src/features/film/video/<fag>/<emne>/<artikkel>.json.
 //   node storfilm/motor/publiser.mjs <film>          LYD_BASE=http://localhost:8787 for å prøve lokalt
 // Sjekker først at video, teksting og plakat faktisk kan hentes, slik at siden aldri lenker til en film som ikke finnes.
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path';
 const ROT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), BASE = process.env.LYD_BASE || 'https://eiriksbok-lyd.eiriksbok.workers.dev';
 const film = process.argv[2], stopp = (x) => { console.error('Ikke publisert:', x); process.exit(1); };
 if (!/^[a-z0-9-]+$/.test(film || '')) stopp('skriv navnet på filmen, bare a-z, 0-9 og bindestrek');
@@ -10,9 +10,12 @@ const les = (f) => JSON.parse(fs.readFileSync(path.join(ROT, 'storfilm/filmer', 
 const kilde = m.kilde.replace(/\/$/, ''); if (!fs.existsSync(path.join(ROT, 'public/content', `${kilde}.json`))) stopp(`artikkelen ${kilde} finnes ikke`);
 const n = m.scener.reduce((s, x) => s + x.replikker.length, 0); if (n !== tl.replikker.length) stopp(`${n} replikker i manus, men ${tl.replikker.length} i tidslinja`);
 let nr = 0; const kapitler = m.scener.map((s, i) => { if (!s.kapittel) stopp(`scenen «${s.id}» mangler "kapittel" i manus.json`); const start = i ? Math.max(0, Math.round((tl.replikker[nr].start - 0.5) * 10) / 10) : 0; nr += s.replikker.length; return { navn: s.kapittel, start }; });
+const mini = path.join(ROT, 'storfilm/filmer', film, 'miniatyr.jpg'); if (!fs.existsSync(mini)) stopp(`miniatyr.jpg mangler. Skriv filmer/${film}/miniatyr.js og kjør: node storfilm/motor/render.mjs ${film} miniatyr`);
 let utgave = ''; for (const [f, type] of [['film.mp4', 'video/mp4'], ['tekst.vtt', 'text/vtt'], ['plakat.jpg', 'image/jpeg']]) {
     const r = await fetch(`${BASE}/video/${film}/${f}?sjekk=${Date.now()}`, { headers: { Range: 'bytes=0-99' } }); if (r.status !== 206 || !(r.headers.get('content-type') || '').startsWith(type)) stopp(`${f} svarer ${r.status} ${r.headers.get('content-type')}`);
     if (f === 'film.mp4') utgave = (r.headers.get('etag') || '').replace(/[^a-z0-9]/gi, '').slice(-8); await r.arrayBuffer();
+    // Miniatyren må være den som ligger i repoet, og et nytt bilde må få ny adresse, ellers viser nettleseren det gamle.
+    if (f === 'plakat.jpg') { const her = fs.readFileSync(mini), der = Buffer.from(await (await fetch(`${BASE}/video/${film}/${f}?sjekk=${Date.now()}`)).arrayBuffer()); if (!her.equals(der)) stopp('miniatyren på nettet er ikke den i repoet. Push miniatyr.jpg og vent på «Miniatyrbilde» på GitHub'); utgave += createHash('sha1').update(her).digest('hex').slice(0, 4); }
 }
 // Videoen til en youtuber ("kanal" i manus.json) får sin egen sti, så artikkelen også kan ha en vanlig film.
 if (m.kanal && !fs.readFileSync(path.join(ROT, 'src/features/film/kanaler.ts'), 'utf8').includes(`id: '${m.kanal}'`)) stopp(`kanalen ${m.kanal} finnes ikke i kanaler.ts`);
