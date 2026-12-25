@@ -16,7 +16,7 @@ export function avtalen(g, t, N, E) {
     vannflate(g, -1250, 1250, 96, 64, p * 24 + 90, [G.blaa]);
     { const v = myk(skipT + 5 * 0.42, skipT + 5 * 0.42 + 2.6, t); if (v > 0) DEL(g, (d) => Q.knarr(d, T(bland(1500, 720, v), 196 + 5 * Math.sin(p * 2), 0.82, 0.016 * Math.sin(p * 1.9), -1), { v: Math.floor(p * 2) & 3, last: t > losT + 1.4 ? 1 : 3 })); }
     vannflate(g, -1250, 1250, 200, 130, p * 30, [G.gronn, G.dyp]);
-    DEL(g, (d) => { bakke(d, -1300, 1300, 330, 900, 3, ['#8c8a6a', '#7d7358', '#6b5f4c', '#5d5244']); Q.torvhus(d, T(-830, 338, 0.86)); for (const [x, y, s, v] of [[-560, 372, 0.4, 1], [-1010, 430, 0.5, 0], [560, 520, 0.45, 2], [-250, 560, 0.4, 1], [880, 420, 0.4, 0]]) Q.steinen(d, T(x, y, s), v); });
+    DEL(g, (d) => { Q.jord(d, -1200, 1200, 330, 900, 3, ['#8c8a6a', '#7d7358', '#6b5f4c', '#5d5244']); Q.torvhus(d, T(-830, 338, 0.86)); for (const [x, y, s, v] of [[-560, 372, 0.4, 1], [-1010, 430, 0.5, 0], [560, 520, 0.45, 2], [-250, 560, 0.4, 1], [880, 420, 0.4, 0]]) Q.steinen(d, T(x, y, s), v); });
     // lasten kommer i land: mel, tømmer, og så brød og hus
     const L = (a, x, y, f, s = 1) => { const v = myk(a, a + 0.8, t); if (v > 0) DEL(g, (d) => f(d, T(bland(640, x, v), bland(190, y, v) - 130 * Math.sin(Math.PI * v), s))); };
     L(losT, 236, 440, (d, M) => Q.sekk(d, M, Q.B.korn), 1.0); L(losT + 0.4, 330, 456, (d, M) => Q.sekk(d, M), 1.0); L(losT + 0.8, 412, 446, (d, M) => Q.tonne(d, M), 1.0); L(losT + 1.2, 540, 540, (d, M) => Q.tommer(d, M), 0.95);
@@ -27,9 +27,9 @@ export function avtalen(g, t, N, E) {
     DEL(g, (d) => { mann(d, T(ax, Yg, 1.12), { ...ISLENDING, hode: { ...ISLENDING.hode, munn: haandt > 0.5 || bok > 0.8 ? 'smil' : 'flat', bryn: se ? 'opp' : 'rolig', blikk: [se ? 1 : 0.8, se ? -0.4 : 0.2], lukk: blunk(t) }, hN: gir < 1 ? [bland(70, 120, gir), -56] : bok > 0.6 && !haandt ? [66, -70] : [40, -30], hF: haandt > 0.02 ? [bland(80, 158, haandt), -120] : gir < 1 ? [bland(100, 160, gir), -70] : bok > 0.6 ? [112, -92] : [80, -30], sN: 'grip', sF: haandt > 0.6 ? 'grip' : 'flat', tN: (e, h, m) => { if (bok > 0.95 && t < N(15) + 2) Q.lovbok(e, m.multiply(T(88, -92 + 60 * haandt, 0.8, -0.05))); } });
         mann(d, T(bx + 100, Yg - 6, 1.12, 0, -1), { kjortel: G.blaa, bord: G.gull, kappe: G.rod, kappelengde: 140, hose: '#4b4038', hode: { haar: '#cdb27a', skjegg: 'helt', lue: 'hette', luefarge: G.dyp, munn: haandt > 0.5 ? 'smil' : 'flat', blikk: [0.8, 0.1], lukk: blunk(t, 1.6) }, hN: gir > 0.9 && t < N(13) + 1 ? [96, -40] : [44, -30], hF: haandt > 0.02 ? [bland(80, 150, haandt), -112] : bok > 0 && bok < 1 ? [bland(60, 150, bok), -100] : se ? [-90, -190] : gir > 0.6 && t < N(13) + 1 ? [112, -70] : [70, -36], sF: se ? 'pek' : haandt > 0.6 ? 'grip' : 'flat', vF: se ? -1 : 1 }); });
     // skatten: sekken går fra den ene til den andre. Loven går tilbake.
-    if (t > N(12) - 6) { const v = gir, s2 = myk(N(13) + 0.2, N(13) + 1, t); DEL(g, (d) => Q.sekk(d, T(bland(bland(-262, -92, v), 40, s2), bland(530 - 26 * Math.sin(Math.PI * v), Yg + 6, s2), 0.9), '#b7a07a')); } if (bok > 0.02 && bok <= 0.95) DEL(g, (d) => Q.lovbok(d, T(bland(-70, -290, bok), bland(486, 486, bok), 0.9)));
+    if (t > N(12) - 6) { const v = gir, s2 = myk(N(13) + 0.2, N(13) + 1, t); DEL(g, (d) => Q.sekk(d, T(bland(bland(-262, -92, v), 40, s2), bland(530 - 26 * Math.sin(Math.PI * v), Yg + 6, s2), 0.9), '#b7a07a')); } if (bok > 0.02 && bok <= 0.95) DEL(g, (d) => Q.lovbok(d, T(bland(-90, -291, bok), 250, bland(0.9, 0.896, bok), -0.05)));
     // tråden rundt hendene
-    if (haandt > 0.5) { const q = u(N(15) + 0.5, N(15) + 1.8); if (q > 0) { const P = []; for (let i = 0; i <= 90; i++) { const a = (i / 90) * TAU * 3; P.push([-196 + 26 * Math.cos(a) + i * 0.16, 226 + 30 * Math.sin(a)]); } P.push([-150, 262], [-120, 300], [-132, 340]); g.save(); const f = strek(P, G.rod, 7)[0]; DEL(g, (d) => d.ny('knyttet', () => [f]), { q, tegnet: 0 }); g.restore(); } }
+    if (haandt > 0.5) { const q = u(N(15) + 0.5, N(15) + 1.8); if (q > 0) { const P = []; for (let i = 0; i <= 90; i++) { const a = (i / 90) * TAU * 3; P.push([-168 + (62 + i * 0.12) * Math.cos(a), 218 + (24 + i * 0.05) * Math.sin(a)]); } P.push([-92, 240], [-80, 272], [-94, 310]); g.save(); const f = strek(P, G.rod, 7)[0]; DEL(g, (d) => d.ny('knyttet', () => [f]), { q, tegnet: 0 }); g.restore(); } }
 }
 /** 2: to bønder krangler om beitet. Brevet kommer når alt er ordnet. */
 export function brevet(g, t, N, E) {
@@ -37,7 +37,7 @@ export function brevet(g, t, N, E) {
     // sola går over himmelen mens dagene går
     const dag = u(A + 2.6, brev + 0.4); DEL(g, (d) => Q.sol(d, T(bland(-700, 640, (dag * 3) % 1.0001), -60 - 230 * Math.sin(Math.PI * ((dag * 3) % 1.0001)), 1.5, p * 0.2)));
     DEL(g, (d) => { Q.fjell(d, T(-300, 60), 2, [[-560, 240, 420], [120, 250, 460], [760, 210, 380]], '#6f8a5c', 0); }); himmelfugl(g, p, -200, -430, 4); vannflate(g, -1250, 1250, 40, 110, p * 22, ['#5f8c96', G.blaa]);
-    DEL(g, (d) => { bakke(d, -1300, 1300, 170, 1080, 6, ['#8c9a6a', '#7f9058', '#6f7f4a', '#5f6f42', '#53623a']); Q.torvhus(d, T(-760, 250, 0.7)); Q.torvhus(d, T(820, 262, 0.62)); });
+    DEL(g, (d) => { Q.jord(d, -1200, 1200, 170, 1080, 6, ['#8c9a6a', '#7f9058', '#6f7f4a', '#5f6f42', '#53623a']); Q.torvhus(d, T(-760, 250, 0.7)); Q.torvhus(d, T(820, 262, 0.62)); });
     DEL(g, (d) => { if (!venn) { Q.gjerde(d, T(0, 360, 1.15)); } else { Q.gjerde(d, T(420, 330, 0.9)); } });
     const sint = !venn && t > A + 0.8, rist = Math.sin(p * 11) * 12, lu = blunk(t, 0.6), ser = t > brev + 1.5;
     DEL(g, (d) => { Q.sau(d, T(-90, 470, 1.1, 0, -1), { ned: Math.sin(p * 0.9) > -0.2 }); Q.sau(d, T(330, 420, 0.9), { ned: Math.sin(p * 0.7 + 2) > 0 });
