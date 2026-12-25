@@ -1,1 +1,4 @@
 fonter/ kommer fra EB Garamond (OFL)
+
+
+Anton.woff2: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git), SIL Open Font License 1.1.

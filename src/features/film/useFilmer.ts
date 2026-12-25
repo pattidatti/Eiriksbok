@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useManifest } from '../../hooks/useManifest';
 import type { Manifest } from '../../types';
 import { alleFilmer } from './filmIndex';
-import { filmSti, videoAdresse } from './filmvideo';
+import { filmSti, miniatyrTil } from './filmvideo';
 import { kanalTil, type Kanal } from './kanaler';
 import { LYD_BASE } from './useFilmNarrator';
 import { VIDEOER } from './videoer';
@@ -75,7 +75,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                             sti: artikkel,
                             tittel: video?.tittel ?? l.title,
                             beskrivelse: l.description,
-                            bilde: video ? videoAdresse(video, 'plakat.jpg') : l.image,
+                            bilde: video ? miniatyrTil(video) : l.image,
                             laget: Date.parse(video?.laget ?? info?.laget ?? '') || 0,
                             varighet: video?.varighet ?? info?.varighet,
                             kanal: kanalTil(video),
@@ -89,7 +89,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                             sti: filmSti(v).slice(1),
                             tittel: v.tittel,
                             beskrivelse: v.beskrivelse,
-                            bilde: videoAdresse(v, 'plakat.jpg'),
+                            bilde: miniatyrTil(v),
                             laget: Date.parse(v.laget) || 0,
                             varighet: v.varighet,
                             kanal: kanalTil(v),

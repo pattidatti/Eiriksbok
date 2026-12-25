@@ -86,19 +86,34 @@ Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og 
 
     { "biter": 48, "n": 1, "plakat": 60 }
 
-`plakat` er sekundet som blir bildet på nettsiden: velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
+`plakat` er sekundet som blir startbildet i spilleren (filmkortet har egen miniatyr, se punkt 6): velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
 
-Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre.
+Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre. Sammenlign den så med bildene slik de blir i økta di:
 
-## 6. Ut på nettsiden
+    UTEN_GPU=1 python storfilm/motor/sammenlign.py <film>
+
+Nettleseren hos GitHub kan la figurer fra én scene henge igjen i den neste, og portene ser det ikke. Er den rød, viser `avvik.png` hvor. I skyggeteater er feilen rettet i `leggLag`. Lager du egne lag på egne lerret, kaller du `merk()` fra `stiler/skygge.js` på dem.
+
+## 6. Tittel, miniatyr og ut på nettsiden
+
+**Tittelen** står alene på filmsiden, uten artikkelen ved siden av. En elev som aldri har hørt om emnet, skal skjønne hva filmen handler om. Skriv emnet først, så kolon og det mest spennende: «Røde Khmer: folkemordet i Kambodsja», «Stillehavets sjøfarere: veien uten kart». Ikke «År null» eller «Kartet inni hodet». Høyst rundt 50 tegn. Tittelen kan endres til slutt uten nytt opptak.
+
+**Miniatyren** er bildet eleven ser før hen trykker, som på YouTube. Den skal gi lyst til å se filmen. Lag `storfilm/filmer/<film>/miniatyr.js` (se `ar-null`, `klostrene` og `stillehavet`, og `motor/miniatyr.js`), og kjør `UTEN_GPU=1 node storfilm/motor/render.mjs <film> miniatyr`.
+
+- **Ett motiv, tett på:** helst et ansikt eller én ting med spenning i, og det fyller minst halve høyden. Ikke et landskap med små folk. Bruk et utsnitt av filmen, eller tegn motivet stort på nytt.
+- **To til fire store ord** som vekker et spørsmål, og som ikke gjentar tittelen: «UTEN KART», «1 BOK = 1 ÅR». Ett av ordene i gult. Ordene er sanne og står i manuset med samme mening. Aldri lokk med noe filmen ikke gir.
+- **Tydelig på avstand:** sterk kontrast, ordene på den rolige siden, og ikke noe viktig nederst til høyre, for der står lengden.
+- Handler filmen om overgrep eller død, er miniatyren alvorlig: ingen vold, ingen utropstegn og ingen spøk.
+
+Lag to ulike forslag, se på begge i 320 punkters bredde, og velg det du selv ville trykket på.
 
     node storfilm/motor/publiser.mjs <film>
 
-Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
+Skriptet sjekker tittelen, miniatyren og at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
 
 Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
 
-Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
+Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, miniatyren `public/images/film/<film>.webp`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
 
     gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/storfilm-<film>" -f title="film: <Tittel> (<fag>)" -f body="Film til <artikkelsti>. Spill av: https://bok.haaland.de/film/<artikkelsti>
 

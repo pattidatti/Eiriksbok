@@ -53,7 +53,8 @@ Som punkt 5 til 7 i FILMRUTINE. Forskjellene:
 
 - Artikkelfilmene går foran. Er en annen `Storfilm`-kjøring i gang, venter du til den er ferdig.
 - `publiser.mjs` legger videoen på `/film/kanal/<kanal>/<film>`.
-- Bare disse filene er endret: filmens mappe, `src/features/film/video/kanal/<kanal>/<film>.json`, `storfilm/stiler/<kanal>.js`, og ideer du har lagt til i `docs/filmer/kanaler.md`.
+- Miniatyren (punkt 6 i FILMRUTINE) viser figuren med et tydelig ansiktsuttrykk ved siden av det videoen handler om. Tittelen kan være friere enn på artikkelfilmene, men tittel og miniatyr til sammen skal røpe emnet.
+- Bare disse filene er endret: filmens mappe, `public/images/film/<film>.webp`, `src/features/film/video/kanal/<kanal>/<film>.json`, `storfilm/stiler/<kanal>.js`, og ideer du har lagt til i `docs/filmer/kanaler.md`.
 - Første video i kanalen: se at kanalen dukker opp i menyen på `/oving/filmer`, med bilde og riktig tekst.
 - Pull requesten har tittelen `kanal: <Tittel> (<kanal>)`, og ordet `eiriksbok-daily-kanal` i teksten. Da merges den av seg selv når Lint er grønn.
 - Rapporten på issue #12 heter `## Kanalvideo <dato>: <Tittel> (<kanal>)`.

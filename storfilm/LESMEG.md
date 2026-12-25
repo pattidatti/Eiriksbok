@@ -30,6 +30,8 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 | `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
 | `motor/render_bl.py`, `stiler/bl.py` | Blender-filmer, også uten skjermkort |
 | `motor/publiser.mjs` | gjør en ferdig film synlig på nettsiden (`src/features/film/video/`), etter å ha sjekket at videoen kan spilles av |
+| `motor/miniatyr.js` | utsnitt og store ord til miniatyrbildet på filmsiden |
+| `motor/sammenlign.py` | finner feil som bare oppstår når GitHub rendrer |
 | `motor/plan.py`, `kontroll.py` | deler filmen i biter til skyen, og leter etter hopp mellom bilder |
 | `filmer/<film>/film.js`, `lyd.py`, `data/` | det som er eget for hver film: klipp, partitur, tidslinje |
 | `titanic/` | den første filmen, beholdt som den var |
