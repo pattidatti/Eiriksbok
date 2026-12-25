@@ -217,12 +217,11 @@ export const FeedbackWidget: React.FC = () => {
             {/* Trigger Button - Renders inline in Header */}
             <button
                 onClick={() => setIsOpen(true)}
-                className="group relative p-2 text-text-muted hover:text-text-main transition-colors rounded-full hover:bg-black/5"
+                className="pressable focus-ring flex h-11 w-11 items-center justify-center rounded-full text-dempet transition-colors hover:bg-band hover:text-blekk"
                 aria-label="Gi tilbakemelding"
                 title="Gi tilbakemelding"
             >
-                <div className="absolute inset-0 bg-blue-500/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300" />
-                <MessageSquare size={20} className="relative z-10" />
+                <MessageSquare size={20} />
             </button>
 
             {/* Modal - Rendered via Portal to escape Header stacking context */}

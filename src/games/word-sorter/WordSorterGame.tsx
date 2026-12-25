@@ -400,7 +400,7 @@ export const WordSorterGame: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 py-12 px-4 font-sans text-slate-900">
+        <div className="min-h-screen py-12 px-4 font-sans text-slate-900">
             <div className="max-w-6xl mx-auto">
                 {gameState === 'setup' ? (
                     <GameSetup onStart={startGame} />

@@ -55,7 +55,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Framework | React 19 |
 | Build tool | Vite 5 |
 | Language | TypeScript 5.9 |
-| Styling | Tailwind CSS v4 (utility-first, no dark mode by default) |
+| Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
 | Animations | Framer Motion 12 |
 | State | Zustand 5 |
 | Routing | React Router v6 (browser router, lazy-loaded pages) |
@@ -243,6 +243,7 @@ The app uses a manifest-driven routing system:
 
 /admin                          Admin dashboard (guarded)
 /admin/stats                    Bruksstatistikk
+/admin/design                   Farger, skrift og byggeklosser
 /admin/inventory                Innholdsinventar
 /admin/links                    Lenkesjekk
 /admin/scanner                  Innholdsskanner
@@ -551,12 +552,26 @@ Historiske 3D-mini-spill bor under `/oving/spill` og bruker et gjenbrukbart ramm
 
 ### Styling
 
-- Tailwind CSS v4 utility classes only
-- Design system: **Modern Glassmorphism** — light `bg-slate-50` base, glass card effects
-- Custom theme tokens: `bg-main`, `bg-card`, `text-main`, `text-muted`, `neon-accent` (CSS variables)
-- Game-specific colors in `game.*` namespace (e.g. `game-gold`, `game-stone`)
-- Fonts: `Inter` (sans), `Outfit` (display)
-- `darkMode: 'class'` — dark mode is class-toggled, not system-automatic
+**Alt utseende styres fra `src/styles/tema.css`** (Tailwind v4 `@theme`): farger, fagfarger, skrift,
+tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
+
+- Nye sider bruker **rollene** i temaet: `text-blekk`, `text-dempet`, `bg-band`, `bg-pille`,
+  `border-linje`, `bg-aksent`, `text-tittel`, `text-seksjon`, `rounded-flate`, `rounded-bilde`,
+  `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
+- Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
+  `Door`, `PictureCard`, `PictureRow`, `SideMenu`, `Band`, og `PageTitle`/`Section` (`Headings.tsx`).
+  Mangler noe, utvid klossen - ikke lag en ny knapp eller et nytt kort ved siden av.
+- **Fagfarger** hentes med `getSubjectColor(fagId)` (`src/utils/subjectColors.ts`) eller klassene
+  `bg-fag-norsk`, `text-fag-historie-tekst` osv. Tekst oppå en hel fagflate bruker `onBg`.
+- Utseendet er lyst og flatt: hvit side, marine tekst, kobolt som aksent. Ingen gradienter eller
+  glasseffekt på nye sider.
+- `slate`, `indigo`, `violet` og `purple` er stemt om i temaet, så eldre sider følger samme tone.
+  `violet` og `purple` er med vilje ikke blå: oppgaver bruker dem til å skille ting fra hverandre.
+- Skrift: Schibsted Grotesk (selvhostet). Outfit lastes bare for mikrospill og filmer som nevner den.
+- Mikrospill og filmer har sin egen verden og velger farger og skrift selv.
+- `dark:` virker bare med klassen `.dark`. Appen har ikke mørk modus.
+- `scripts/check-dead-classes.mjs` (i `scan:content`) stopper klasser som viser til en temafarge som
+  ikke finnes.
 - **Chromebook-first**: De fleste brukere har Chromebook med lav skjermoppløsning (typisk 1366x768). Design for denne skjermstørrelsen som baseline - ikke full-HD. Unngå layout som kun ser bra ut på store skjermer.
 
 ### React Patterns
@@ -683,6 +698,9 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `src/pages/AtlasPage.tsx` | Verdensatlas — fullskjerms kart-tidslinje (`/atlas`) |
 | `public/data/concepts.json` | Auto-generated concept/flashcard database |
 | `src/components/ComponentRegistry.tsx` | Maps component names to React components |
+| `src/styles/tema.css` | Temaet: farger, fagfarger, skrift, hjørner og skygger for hele appen |
+| `src/components/ui/` | Byggeklossene alle nye sider bygges av. Vises på `/admin/design` |
+| `src/components/SiteHeader.tsx` | Toppmenyen |
 | `src/App.tsx` | Router setup, context providers |
 | `src/routes.ts` | Lazy-load route factories |
 | `src/lib/firebase.ts` | Firebase configuration |

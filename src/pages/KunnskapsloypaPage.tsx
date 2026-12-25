@@ -167,7 +167,7 @@ const KunnskapsloypaPage: React.FC = () => {
         state && ['map', 'encounter', 'rest', 'reward', 'boss'].includes(state.phase);
 
     return (
-        <div className="min-h-screen pt-20 pb-12 bg-slate-50">
+        <div className="min-h-screen pt-20 pb-12">
             <div className="mx-auto px-4 sm:px-6 max-w-3xl">
                 {showHud && state && (
                     <LoypeHud

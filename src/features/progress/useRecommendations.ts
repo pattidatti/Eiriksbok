@@ -1,6 +1,6 @@
 // Delt hook for anbefalingsmotoren: samler manifest, mestring, påbegynte
 // stier, repetisjonskø og detektivkatalog, og bygger den rangerte lista.
-// Brukes av «Min læring» og av Min læring-modulen på forsiden.
+// Brukes av «Min læring» og av «Fortsett»-stripa på forsiden.
 
 import { useEffect, useMemo, useState } from 'react';
 import { useManifest } from '../../hooks/useManifest';

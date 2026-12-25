@@ -97,7 +97,7 @@ export function ArkadePage() {
     const [featured, ...rest] = GAMES;
 
     return (
-        <div className="min-h-screen bg-slate-50 pb-16">
+        <div className="min-h-screen pb-16">
             <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
 
                 <header className="mt-2 mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

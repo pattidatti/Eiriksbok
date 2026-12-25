@@ -193,7 +193,7 @@ export const DailyReviewPage: React.FC = () => {
     const accent = subjectAccent(exercise?.subjectId);
 
     return (
-        <div className="min-h-screen pt-20 pb-12 bg-slate-50">
+        <div className="min-h-screen pt-20 pb-12">
             <div
                 className={`mx-auto px-4 sm:px-6 transition-all ${phase === 'finale' ? 'max-w-4xl' : 'max-w-2xl'}`}
             >

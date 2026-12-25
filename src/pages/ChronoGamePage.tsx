@@ -109,7 +109,7 @@ const ChronoGamePage: React.FC = () => {
     if (timelineError) return <div className="p-8 text-center text-red-500">Klarte ikke laste spilldata. Prøv igjen senere.</div>;
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+        <div className="min-h-screen text-slate-900 pb-20">
             {/* Header */}
             <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm font-sans">
                 <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">

@@ -59,7 +59,7 @@ export const PhilosophyOdysseyPage: React.FC = () => {
         : undefined;
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+        <div className="min-h-screen text-slate-900 font-sans">
             {/* Breadcrumb Header */}
             <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/5">
                 <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">

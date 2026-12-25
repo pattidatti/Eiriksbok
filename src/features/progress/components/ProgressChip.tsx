@@ -31,7 +31,7 @@ export const ProgressChip = () => {
             to="/min-laering"
             aria-label="Min læring"
             title="Min læring"
-            className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 hover:border-indigo-300 hover:shadow-md transition-all no-underline"
+            className="pressable focus-ring group relative ml-1.5 flex min-h-11 items-center gap-2.5 rounded-full font-semibold text-blekk no-underline"
         >
             {/* Glow-ring som pinger utover når orben lander */}
             <AnimatePresence>
@@ -67,18 +67,16 @@ export const ProgressChip = () => {
                 initial={pulse ? { scale: 1.25 } : false}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-2.5"
             >
-                <span
-                    className={`text-base leading-none ${alive ? '' : 'grayscale opacity-60'}`}
-                >
-                    🔥
-                </span>
-                <span className="text-sm font-bold text-slate-800 leading-none">
-                    {alive ? streak.current : 0}
-                </span>
-                <span className="hidden sm:inline text-[11px] font-semibold text-indigo-600 leading-none border-l border-indigo-200 pl-1.5">
-                    Niv. {level}
+                <span className="hidden group-hover:underline lg:inline">Min læring</span>
+                <span className="flex items-center gap-1.5 rounded-full bg-gul px-3 py-1.5 text-under leading-tight whitespace-nowrap">
+                    {alive && streak.current > 0 && (
+                        <span aria-label={`${streak.current} dager på rad`}>🔥 {streak.current}</span>
+                    )}
+                    <span className={alive && streak.current > 0 ? 'hidden sm:inline' : ''}>
+                        Nivå {level}
+                    </span>
                 </span>
             </motion.span>
         </Link>

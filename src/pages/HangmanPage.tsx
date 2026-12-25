@@ -58,7 +58,7 @@ export const HangmanPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 py-12 px-4">
+        <div className="min-h-screen text-slate-900 py-12 px-4">
             <div className="max-w-6xl mx-auto">
                 <header className="text-center mb-12">
                     <h1 className="text-4xl md:text-6xl font-black mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">

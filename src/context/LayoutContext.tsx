@@ -7,6 +7,10 @@ export interface LayoutContextType {
     setHideHeader: (value: boolean) => void;
     hideBreadcrumbs: boolean;
     setHideBreadcrumbs: (value: boolean) => void;
+    /** Det store søket (Ctrl+K). */
+    isSearchOpen: boolean;
+    openSearch: () => void;
+    closeSearch: () => void;
 }
 
 export const LayoutContext = createContext<LayoutContextType | undefined>(undefined);

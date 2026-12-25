@@ -124,7 +124,7 @@ export const useManifestData = () => {
                     return updatedB - updatedA;
                 }
                 return a.id.localeCompare(b.id);
-            }).slice(0, 4);
+            }).slice(0, 24); // Forsiden siler bort stier og bibliotektekster selv
 
             startTransition(() => {
                 setRecentLessons(recent);

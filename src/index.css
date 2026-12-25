@@ -1,26 +1,25 @@
 @import "tailwindcss";
+@import "./styles/tema.css";
 
 :root {
+  /* Eldre variabler. Verdiene kommer fra src/styles/tema.css - endre dem der. */
+
   /* Glass Effects - Light */
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-border: rgba(0, 0, 0, 0.05);
   --glass-highlight: rgba(255, 255, 255, 0.9);
 
   /* Accents - Calmer Blue */
-  --neon-accent: #3b82f6;
-  /* blue-500 */
-  --neon-glow: rgba(59, 130, 246, 0.2);
+  --neon-accent: var(--color-aksent);
+  --neon-glow: rgb(36 86 230 / 0.2);
 
   /* Backgrounds - Light */
-  --bg-main: #f8fafc;
-  /* slate-50 */
-  --bg-card: #ffffff;
+  --bg-main: var(--color-side);
+  --bg-card: var(--color-side);
 
   /* Text - Dark on Light */
-  --text-main: #1e293b;
-  /* slate-800 */
-  --text-muted: #64748b;
-  /* slate-500 */
+  --text-main: var(--color-blekk);
+  --text-muted: var(--color-dempet);
 
   /* Compatibility Aliases */
   --primary-color: var(--text-main);
@@ -41,7 +40,7 @@
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
@@ -179,16 +178,10 @@ body.dyslexia-mode [role="navigation"] {
   line-height: normal;
 }
 
-/* OpenDyslexic er en bredere font enn Plus Jakarta Sans: menyraden vokser fra
-   644 px til 778 px og logoen fra 195 px til 257 px, slik at innholdet blir
-   1378 px mot 1280 px tilgjengelig på 1366-skjermer (Chromebook-baselinen).
-   Merkenavnet «BOK.HAALAND.DE» er 257 px av dem. Med det skjult får menyraden
-   rikelig plass selv med full avstand mellom lenkene, og logoikonet ved siden av
-   identifiserer fortsatt siden og lenker hjem. Alternativet var å la merkenavnet
-   stå og presse lenkene inntil hverandre, og for denne eleven er lesbar meny
-   viktigere enn ordmerket. */
-body.dyslexia-mode header a[href="/"] span {
-  display: none;
+/* OpenDyslexic er mye bredere enn grunnskriften. «Læringsstier» gikk helt ut i
+   kanten på dørene på forsiden, så dørtitlene er et hakk mindre her. */
+body.dyslexia-mode .text-dor {
+  font-size: clamp(1rem, 0.75rem + 1.1vw, 1.5rem);
 }
 
 /* Logogruppa er en flex-item som gjerne krymper under sin egen tekstbredde.
@@ -217,7 +210,7 @@ body.dyslexia-mode header > div > :last-child span {
 @media (max-width: 1279px) {
   body.dyslexia-mode header nav,
   body.dyslexia-mode header nav *:not(.material-icons):not(.material-icons-outlined) {
-    font-family: 'Inter', sans-serif !important;
+    font-family: var(--font-sans) !important;
   }
 }
 

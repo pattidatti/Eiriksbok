@@ -42,7 +42,7 @@ export const RhetoricGamePage: React.FC = () => {
     const currentGame = currentLevelIndex !== null ? rhetoricGames[currentLevelIndex] : null;
 
     return (
-        <div className="min-h-screen bg-slate-50 py-12">
+        <div className="min-h-screen py-12">
             <div className="container mx-auto px-4 max-w-5xl">
                 <div className="mb-8 flex items-center gap-4">
                     <Link to="/" className="text-slate-500 hover:text-slate-800 transition-colors">

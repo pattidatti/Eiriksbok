@@ -2,11 +2,9 @@ import { Link } from 'react-router-dom';
 import { Check, Clapperboard, Play } from 'lucide-react';
 import { Image } from '../../components/Image';
 import { getSubjectColor } from '../../utils/subjectColors';
+import { klokke } from './klokke';
 import { kanalLenke, type Kanal } from './kanaler';
 import type { Film } from './useFilmer';
-
-const klokke = (s: number) =>
-    `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function alder(laget: number) {
     if (!laget) return null;

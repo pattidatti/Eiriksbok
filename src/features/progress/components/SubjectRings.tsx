@@ -11,7 +11,7 @@ import type { MasteryTrend, SubjectMastery } from '../mastery';
 const RING_RADIUS = 30;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const Ring = ({ coverage, hex, delay = 0 }: { coverage: number; hex: string; delay?: number }) => (
+const Ring = ({ coverage, farge, delay = 0 }: { coverage: number; farge: string; delay?: number }) => (
     <svg viewBox="0 0 72 72" className="w-full h-full -rotate-90">
         <circle cx="36" cy="36" r={RING_RADIUS} fill="none" stroke="#e2e8f0" strokeWidth="7" />
         <motion.circle
@@ -19,7 +19,7 @@ const Ring = ({ coverage, hex, delay = 0 }: { coverage: number; hex: string; del
             cy="36"
             r={RING_RADIUS}
             fill="none"
-            stroke={hex}
+            stroke={farge}
             strokeWidth="7"
             strokeLinecap="round"
             strokeDasharray={RING_CIRCUMFERENCE}
@@ -79,7 +79,7 @@ export const SubjectRings = ({ mastery }: { mastery: SubjectMastery[] }) => {
                             <div className="relative w-14 h-14 md:w-16 md:h-16">
                                 <Ring
                                     coverage={subject.coverage}
-                                    hex={color.hex}
+                                    farge={color.css}
                                     delay={index * 0.1}
                                 />
                                 <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-700">
