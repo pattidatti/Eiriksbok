@@ -105,9 +105,15 @@ Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og 
 
 `plakat` er bare en reserve. Bildet på nettsiden er miniatyren, se under. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
 
-Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre.
+Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre. Sammenlign den så med bildene slik de blir i økta di:
 
-## 6. Ut på nettsiden
+    UTEN_GPU=1 python storfilm/motor/sammenlign.py <film>
+
+Nettleseren hos GitHub kan miste figurer, eller la dem henge igjen i neste scene, og portene ser det ikke alltid. Er den rød, viser `avvik.png` hvor. I skyggeteater er feilen rettet i `leggLag`. Lager du egne lag på egne lerret, kaller du `merk()` fra `stiler/skygge.js` på dem.
+
+## 6. Tittel og ut på nettsiden
+
+**Tittelen** står alene på filmsiden, uten artikkelen ved siden av. En elev som aldri har hørt om emnet, skal skjønne hva filmen handler om. Skriv emnet først, så kolon og det mest spennende: «Røde Khmer: folkemordet i Kambodsja», «Stillehavets sjøfarere: veien uten kart». Ikke «År null» eller «Kartet inni hodet». Høyst rundt 50 tegn. Tittelen må ha med et ord fra emnet foran kolon i artikkeltittelen, ellers stopper `publiser.mjs`. Er de ordene bare et bilde («Den usynlige revolusjonen: rent vann og kloakk»), bruker du det egentlige emnet og skriver grunnen i `"tittelvalg"` i `manus.json`. Den kan endres til slutt uten nytt opptak.
 
     node storfilm/motor/publiser.mjs <film>
 

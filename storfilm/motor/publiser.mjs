@@ -8,6 +8,10 @@ const film = process.argv[2], stopp = (x) => { console.error('Ikke publisert:', 
 if (!/^[a-z0-9-]+$/.test(film || '')) stopp('skriv navnet på filmen, bare a-z, 0-9 og bindestrek');
 const les = (f) => JSON.parse(fs.readFileSync(path.join(ROT, 'storfilm/filmer', film, f), 'utf8')), m = les('manus.json'), tl = les('data/tidslinje.json');
 const kilde = m.kilde.replace(/\/$/, ''); if (!fs.existsSync(path.join(ROT, 'public/content', `${kilde}.json`))) stopp(`artikkelen ${kilde} finnes ikke`);
+// Tittelen skal si hva filmen handler om, også for en elev som ikke har lest artikkelen. Kanalvideoer har friere titler.
+// Bare emnet foran kolon i artikkeltittelen teller: «År null» slapp ellers gjennom på «Røde Khmer: året null i Kambodsja».
+const ord = (x) => x.toLowerCase().match(/[a-zæøåéü]{4,}/g) || [], artikkel = JSON.parse(fs.readFileSync(path.join(ROT, 'public/content', `${kilde}.json`), 'utf8')).title || '', emne = ord(artikkel.split(':')[0]);
+if (!m.kanal && !m.tittelvalg && !ord(m.tittel).some((a) => (emne.length ? emne : ord(artikkel)).some((b) => a.slice(0, 5) === b.slice(0, 5)))) stopp(`tittelen «${m.tittel}» sier ikke hva filmen handler om. Emnet i artikkelen er «${artikkel}». Er ordene foran kolon der bare et bilde, setter du "tittelvalg" i manus.json med en kort grunn (FILMRUTINE punkt 6)`);
 const n = m.scener.reduce((s, x) => s + x.replikker.length, 0); if (n !== tl.replikker.length) stopp(`${n} replikker i manus, men ${tl.replikker.length} i tidslinja`);
 let nr = 0; const kapitler = m.scener.map((s, i) => { if (!s.kapittel) stopp(`scenen «${s.id}» mangler "kapittel" i manus.json`); const start = i ? Math.max(0, Math.round((tl.replikker[nr].start - 0.5) * 10) / 10) : 0; nr += s.replikker.length; return { navn: s.kapittel, start }; });
 const mini = path.join(ROT, 'storfilm/filmer', film, 'miniatyr.jpg'); if (!fs.existsSync(mini)) stopp(`miniatyr.jpg mangler. Skriv filmer/${film}/miniatyr.js og kjør: node storfilm/motor/render.mjs ${film} miniatyr`);
