@@ -142,7 +142,8 @@ function fjes(g, f) {
 }
 const lem = (g, navn, a, b, sk = [0.05, 0.05, 0.3]) => { const dx = b[0] - a[0], dy = b[1] - a[1]; D(g, navn, a[0], a[1], { rot: Math.atan2(dx, dy), sy: klem(Math.hypot(dx, dy) / 0.5, 0.7, 1.4), sk }); };
 /** Albuen: bøyer ut fra kroppen og helst nedover. */
-function albue(A, M, side) { const dx = M[0] - A[0], dy = M[1] - A[1], d = Math.max(0.05, Math.hypot(dx, dy)), l = 0.49, h = Math.sqrt(Math.max(0, l * l - (d / 2) ** 2)), px = -dy / d, py = dx / d, s = side * px - 0.6 * py > 0 ? 1 : -1; return [A[0] + dx / 2 + px * h * s, A[1] + dy / 2 + py * h * s]; }
+function albue(A, M, side) { const dx = M[0] - A[0], dy = M[1] - A[1], d = Math.max(0.05, Math.hypot(dx, dy)), l = 0.49, h = Math.sqrt(Math.max(0, l * l - (d / 2) ** 2)), px = -dy / d, py = dx / d, s = side * px - 0.6 * py > 0 ? 1 : -1, w = (1 - myk(0.45, 0.7, Math.abs(dx))) * myk(-0.45, -0.15, dy), v = bland(-1.15, 1.25, klem((dy - 0.08) / 1.0)); // med hendene rett over skuldrene går albuen i en fast bue, ellers hopper den fra side til side
+    return [bland(A[0] + dx / 2 + px * h * s, A[0] + side * 0.47 * Math.cos(v), w), bland(A[1] + dy / 2 + py * h * s, A[1] + 0.47 * Math.sin(v), w)]; }
 /** Kåre. o: x, y (hopp), hy (knebøy: 0.62 er rett), lut, vip (hodet), f (ansiktet), never: [[x, y], [x, y]] i rommet, venstre først i bildet,
  *  utenArmer: når teppet ligger over, grep: 'neve' | 'hand' (én eller to), hrot: [r, r], bart: løft 0..1, foran(g): tegnes mellom armene og hendene (stanga), svette 0..1, taarer: tid siden gråten begynte */
 export function kaare(g, o = {}) {
