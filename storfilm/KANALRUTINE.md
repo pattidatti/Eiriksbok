@@ -1,6 +1,6 @@
 # Oppskriften på en kanalvideo og på klipp
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang ett kort klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
+Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang to korte klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
 
 `storfilm/FILMRUTINE.md` er grunnoppskriften, og den gjelder også her. Denne fila sier bare hva som er annerledes. Der de er uenige, gjelder denne.
 
@@ -27,7 +27,7 @@ Som punkt 1 i FILMRUTINE, med dette i tillegg:
 - Bruk det faste grepet og den faste slutten. Lytt til forrige manus i kanalen, så vitsene ikke går igjen.
 - Alle fakta står i artikkelen. Det som er dikt, er tydelig dikt.
 
-**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett til klippet med stemme. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
+**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett som de to klippene deler. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
 
 ## 2. Stil
 
@@ -69,8 +69,8 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 0. Se etter kommentarer fra eieren (`pattidatti`) på issue #12 med ordet «ønske» som ikke er laget ennå. De går foran.
 1. Bla i `public/content` på tvers av fag og tidsaldre, ikke bare i kjent historie. KRLE, norsk, samfunnsfag og musikk teller like mye.
 2. Skriv ti ideer på én linje hver: hva slags klipp, hvem som la det ut, hvor og når, og **hva eleven lærer**.
-3. Velg den beste. Den skal være ulik de siste klippene i køen, både i sjanger, fag og tid. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
-4. Skriv de ni andre i rapporten. De kan brukes senere.
+3. Velg de to beste. De skal være ulike i sjanger, fag og tid, og ulike de siste klippene i køen. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
+4. Skriv de åtte andre i rapporten. De kan brukes senere.
 
 ### Forbildet: passkontrollen
 
@@ -90,7 +90,7 @@ Prøv manuset ditt mot disse fem før du bruker opptaket. Mangler krangelen elle
 - `manus.json` har `"format": "klipp"`, `"kanal": "klipp"`, `"kilde"`, `"beskrivelse"` og `"avsender"`: den oppdiktede personen eller kanalen som la det ut, for eksempel «Nilen i kveld». Portene bruker da grensene for klipp.
 - `kanal.txt`: linje 1 `klipp`, linje 2 artikkelstien. Navnet på filmen begynner med `klipp-`. Ett klipp, én gren og én pull request.
 - **Alltid med stemme.** Eieren så det første klippet uten stemme (Dørkameraet, 2026-12-25) og syntes det var kjedelig og litt forvirrende. Ikke bruk `"stum"` uten at han ber om det.
-- **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker. Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
+- **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker, og de to klippene deler de samme stemmene (se «To klipp i ett opptak»). Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
 - `munn.py` måler hele opptaket. Bruk tallet bare på den som har replikken.
 - Faktaene står i artikkelen. Vitsen kan være at noen tar feil, men da må klippet vise hva som er riktig.
 - Virkelige personer sier bare ting artikkelen har dekning for. Er du i tvil, bruk en oppdiktet person: en kokk, en vaktmann, en kunde.
@@ -103,6 +103,17 @@ Prøv manuset ditt mot disse fem før du bruker opptaket. Mangler krangelen elle
 - Reglene fra punkt 2 og 3 gjelder: ingen 3D, rolig kamera og ingen hvite blink. En mobil i hånda kan svaie, men aldri riste.
 - Pynten på skjermen (dato, seertall, kanalnavn) er liten og kort. Bare det som er morsomt eller lærer bort noe.
 - Lyden hører til stedet: publikum i studio, bølger, gate. Musikk bare når sjangeren har det.
+
+### To klipp i ett opptak
+
+Kvoten teller forespørsler, ikke klipp. Derfor leses begge klippene inn samtidig, og hvert klipp bruker sin del av lydfila.
+
+1. Skriv **begge** manusene ferdig på grenen til det første klippet: `storfilm/filmer/klipp-a/` og `storfilm/filmer/klipp-b/`. Skriv `"sammen": ["klipp-b"]` i `klipp-a/manus.json`, og ingenting i den andre.
+2. Til sammen høyst **520 ord og to ulike stemmer**. Klippene deler stemmene, men får hver sin regi, så de høres ut som andre folk: en sur vakt i det ene, en ivrig selger i det andre. La gjerne den som var hovedperson i det første, være bifigur i det andre.
+3. Push grenen til `klipp-a` én gang. `Storfilm stemme` leser inn begge. `python storfilm/motor/tidslinje.py storfilm/<film> <film>` virker som vanlig for hvert klipp.
+4. Straks opptaket er klart, lager du grenen til det andre klippet, så det aldri blir borte: `git checkout -b claude/storfilm-klipp-b origin/main`, `git checkout origin/claude/storfilm-klipp-a -- storfilm/filmer/klipp-b`, commit og push. Stemmejobben ser at det alt er lest inn, og bruker ingen kvote.
+5. Lag `klipp-a` helt ferdig, med pull request. Så gjør du `klipp-b` ferdig på sin gren. **Ikke endre replikkene, stemmene eller regien etter opptaket.** Da regnes manuset som nytt og vil ha et nytt opptak.
+6. Rekker du bare det ene, er det greit. Skriv det i rapporten. Køen finner den halvferdige grenen neste gang.
 
 ### Til slutt
 

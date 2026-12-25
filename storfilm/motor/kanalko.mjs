@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Køen for youtuber-kanalene (KANALRUTINE.md). Leser origin/main, uansett hvilken gren du står på.
 //   node storfilm/motor/kanalko.mjs             det neste: en halvferdig kanalvideo, ellers kanalen som har ventet lengst, og ideen dens
-//                                               annenhver gang er det «klipp»: ett kort klipp du finner på selv
+//                                               annenhver gang er det «klipp»: to korte klipp du finner på selv
 //   node storfilm/motor/kanalko.mjs --oversikt  alle kanalene, når de sist fikk en video, og hvor mange ideer som er igjen
 // Blandingen: kanalen med eldst siste video er neste. En video under arbeid på en gren teller, så to kjøringer aldri tar samme kanal.
 // Ideene står i docs/filmer/kanaler.md under «## Idékø». Første linje som ikke er brukt i kanalen, er neste.
@@ -37,6 +37,6 @@ if (process.argv.includes('--oversikt')) {
 } else {
     const halv = arbeid.filter((a) => a.timer > 8 && a.forsok < 3).sort((a, b) => b.timer - a.timer)[0], ide = ideer.find((i) => i.kanal === rekke[0]);
     if (halv) console.log(`${halv.kanal}\t${halv.kilde}\tHALVFERDIG på grenen claude/storfilm-${halv.film}\tforsøk ${halv.forsok + 1}`);
-    else if (klippTur) console.log(`klipp\tLag ett kort klipp med stemme, som du finner på selv (KANALRUTINE.md, «Klipp»).\nLaget før, så ikke gjenta dem:\n${klipp.map((v) => `  ${v.kilde}  ${v.avsender ? v.avsender + ': ' : ''}${v.tittel || v.film}`).join('\n') || '  ingen ennå'}`);
+    else if (klippTur) console.log(`klipp\tLag to korte klipp med stemme i ett opptak, som du finner på selv (KANALRUTINE.md, «Klipp»).\nLaget før, så ikke gjenta dem:\n${klipp.map((v) => `  ${v.kilde}  ${v.avsender ? v.avsender + ': ' : ''}${v.tittel || v.film}`).join('\n') || '  ingen ennå'}`);
     else console.log(ide ? `${ide.kanal}\t${ide.kilde}\t${ide.tittel}` : `${rekke[0]}\tINGEN IDEER IGJEN: velg en artikkel selv, og legg fem nye ideer i docs/filmer/kanaler.md`);
 }
