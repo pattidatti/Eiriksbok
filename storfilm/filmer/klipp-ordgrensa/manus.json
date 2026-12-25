@@ -1,0 +1,64 @@
+{
+  "tittel": "Ordet som ble stoppet i passkontrollen",
+  "kilde": "/norsk/sprakhistorie/lanord",
+  "kanal": "klipp",
+  "format": "klipp",
+  "avsender": "Ordgrensa",
+  "beskrivelse": "Herr Klok vokter grensa til norsk, og bare norske ord skal inn. Så kommer Begynne med kofferten full av hemmeligheter, og snart er det Herr Klok selv som svetter.",
+  "stemmer": {
+    "vakt": {
+      "stemme": "Orus",
+      "regi": "strict and self-important middle-aged Norwegian border officer in a comedy sketch, deep dry voice, clear pronunciation, very sure of himself at first, then slowly more and more worried"
+    },
+    "ord": {
+      "stemme": "Aoede",
+      "regi": "cheerful and quick-witted Norwegian traveller in a comedy sketch, warm bright voice, clear pronunciation, a little offended at first, then calmly amused because she knows she is right"
+    }
+  },
+  "opptak": 1,
+  "scener": [
+    {
+      "id": "stopp",
+      "kapittel": "Stopp!",
+      "replikker": [
+        { "hvem": "vakt", "si": "Stopp! Her slipper bare norske ord inn." },
+        { "hvem": "ord", "si": "Men jeg er norsk! Folk sier meg hver eneste dag." },
+        { "hvem": "vakt", "si": "Hva heter du?" },
+        { "hvem": "ord", "si": "Jeg heter Begynne." },
+        { "hvem": "vakt", "si": "Hm. Her står det at du er et lånord. Et ord vi har hentet fra et annet språk." },
+        { "hvem": "ord", "si": "Jeg kom fra tysk, gjennom dansk. Men det er flere hundre år siden!" },
+        { "hvem": "vakt", "si": "Regler er regler. Ut!" }
+      ]
+    },
+    {
+      "id": "koen",
+      "kapittel": "Hele køen",
+      "replikker": [
+        { "hvem": "ord", "si": "Da må du kaste ut hele køen. Skrive og Biskop kom med kirken. Snekker og Trøye kom med tyske kjøpmenn." },
+        { "hvem": "vakt", "si": "Trøye også? Men jeg går jo med trøye!" },
+        { "hvem": "ord", "si": "Rundt tretti prosent av de norske dagligordene kommer fra språket til kjøpmennene." },
+        { "hvem": "vakt", "si": "Da kaster jeg ut alle sammen!" }
+      ]
+    },
+    {
+      "id": "skiltet",
+      "kapittel": "Navneskiltet",
+      "replikker": [
+        { "hvem": "ord", "si": "Greit. Men hva står det på navneskiltet ditt?" },
+        { "hvem": "vakt", "si": "Der står det Herr Klok." },
+        { "hvem": "ord", "si": "Herr kommer av herre, og det er et lånord. Klok er også et lånord." },
+        { "hvem": "vakt", "si": "Så ... jeg må også ut?" },
+        { "hvem": "ord", "si": "Nei da. Norsk har lånt ord i tusen år. Vi hører til her, begge to." }
+      ]
+    },
+    {
+      "id": "neste",
+      "kapittel": "Neste!",
+      "replikker": [
+        { "hvem": "vakt", "si": "Velkommen inn, Begynne." },
+        { "hvem": "vakt", "si": "Neste! Og hva heter du?" },
+        { "hvem": "vakt", "si": "Selfie? Å nei. Kan vi ikke kalle deg Selvknips?" }
+      ]
+    }
+  ]
+}
