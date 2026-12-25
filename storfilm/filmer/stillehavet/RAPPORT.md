@@ -1,6 +1,6 @@
 # Rapport: Kartet inni hodet (Stillehavets sjøfarere)
 
-433 ord, 23 replikker, 4 minutter og 23 sekunder. Hele filmen er én innstilling uten klipp. Filene ligger i R2 under `video/stillehavet/`.
+433 ord, 23 replikker, 4 minutter og 25 sekunder. Hele filmen er én innstilling uten klipp. Filene ligger i R2 under `video/stillehavet/`.
 
 ## Stilen: perlemor i tre
 
@@ -26,9 +26,31 @@ Mønstrene på kano, klær og ansikt er enkle trekanter, striper og prikker jeg 
 
 ## Fortellingen
 
-Kameraet følger kanoen østover mens døgnet går. Overgangene skjer inne i bildet: havet blir en fotballbane, stjernene glir over i soloppgang, øyene reiser seg av havet, tåka tar dem, og stjernene samler seg til tallet 1976. Seilet på Hokulea vises ved landfallet på Tahiti, og til slutt tegner stjernestien seg i ansiktet til navigatøren.
+Kameraet følger kanoen østover mens døgnet går. Overgangene skjer inne i bildet: havet blir en fotballbane, stjernene glir over i soloppgang, øyene reiser seg av havet, tåka tar dem, og stjernene samler seg til tallet 1976. Så seiler Hokulea inn til Tahiti. Til slutt tegner en stjernesti seg i ansiktet til navigatøren.
 
-@@TALL@@
+Kameraet hviler på det vi skal se, og går i én bevegelse til det neste. Den første utgaven gled hele tida. Det ble bygd om da den nye regelen om kameraet kom på `storfilm`.
+
+## Tid
+
+| Hva | Tid |
+|---|---|
+| Fra start til ferdig film | rundt 7 timer og 15 minutter, 24. desember 20.16 til 25. desember 03.30 (UTC) |
+| Et bilde i 1080p i skyøkta | rundt 4 til 7 sekunder |
+| Et bilde i 1080p hos GitHub | 5,1 sekunder på det raskeste, 19 i midten og 38 på det tregeste |
+| Hele filmen hos GitHub, 64 biter | 3 timer |
+| Åtte biter på nytt, delt i fire | 48 minutter |
+
+**Stilen er for treg.** Kravet er under 6 sekunder per bilde, og bare de letteste bitene kom under. Jeg målte farten på GitHub først etter at filmen var bygd. Det burde jeg ha gjort i stilprøven. Tegningen er gjort raskere underveis, men ikke nok. Stilen bør ikke brukes igjen før den er rundt tre ganger så rask.
+
+Den første rendringen ble avbrutt. Den var enda tregere, og stemmen skulle byttes: en annen økt oppdaget at den skiftet klang ved 1976, og fikk den lest inn på nytt. Filmen bruker det nye opptaket.
+
+## Porter og sjekker
+
+Alle portene er grønne på den ferdige videoen: 433 ord, 265 sekunder, 61 % tale, 16 pauser på minst 3 sekunder, ingen harde klipp, ingen svarte eller hvite bilder, og høyst 0,4 sekunder stillstand.
+
+- `kontroll.py` fant to hopp i den første ferdige utgaven som portene ikke så: lyset skiftet fra dag til kveld på et øyeblikk, og Tahiti dukket opp fra det ene bildet til det neste. Begge er rettet. Den ferdige filmen har ingen hopp.
+- Mens fortelleren snakker, ligger musikken 21,0 dB og effektene 24,9 dB under stemmen.
+- Talegjenkjenning på lyden i filmen fant alle 23 replikkene. Navnene Hokulea og Mau Piailug ble skrevet feil, og noen vanlige ord også.
 
 ## Dette er jeg fornøyd med
 
@@ -42,7 +64,7 @@ Kameraet følger kanoen østover mens døgnet går. Overgangene skjer inne i bil
 - Folk beveger seg lite. De puster, snur hodet og peker, men ingen går, og munnen rører seg ikke.
 - Hud og kropp ser av og til mer ut som blank plast enn tre på nært hold. Rynkene i panna til navigatøren er litt rotete.
 - Innstillingen om vinden er lang, og havet ser likt ut hele veien.
-- Dagen kommer brått etter kvelden rundt 2:35. Der hopper tida uten en natt imellom.
+- Kvelden går rett over i dag rundt 2:33, uten en natt imellom.
 - Folkemengden på Tahiti er ni figurer som går igjen, rundt 320 til sammen. Stemmen sier over 17 000.
 - Perlemoren i havet kan flimre litt langt unna.
 
@@ -59,6 +81,8 @@ Kameraet følger kanoen østover mens døgnet går. Overgangene skjer inne i bil
 
 - Jeg kan ikke høre. Musikken er målt, men et menneske må si om den er fin.
 - Jeg har ikke sett filmen i vanlig fart, bare stillbilder, bilder tett etter hverandre og målinger av hopp.
+- Klangen i det nye opptaket er målt av jobben på GitHub, men ingen har hørt på det i filmen.
+- Avspilling rett fra R2 er ikke prøvd. Jeg har sett på de samme filene fra GitHub.
 - Uttalen av Hokulea og Mau Piailug bør en person høre på.
 - Ingen elev har sett filmen.
 
