@@ -26,10 +26,10 @@ const colorMap: Record<string, { bg: string; border: string; text: string; glow:
 };
 
 const depthGradients = [
-    'from-amber-200 to-amber-300',
-    'from-yellow-600 to-amber-700',
-    'from-stone-500 to-stone-600',
-    'from-stone-700 to-stone-800',
+    'bg-amber-200',
+    'bg-amber-700',
+    'bg-stone-600',
+    'bg-stone-800',
 ];
 
 const spring = { type: 'spring' as const, stiffness: 200, damping: 20 };
@@ -71,7 +71,7 @@ export const ThemeDigger = ({
         };
 
     return (
-        <div className="w-full max-w-2xl mx-auto my-8 font-sans px-4">
+        <div className="w-full max-w-2xl mx-auto my-8 px-4">
             <div className="text-center mb-6">
                 <div className="inline-flex items-center gap-2 mb-2">
                     <Pickaxe size={20} className="text-amber-600" />
@@ -95,12 +95,12 @@ export const ThemeDigger = ({
                             style={{ zIndex: sorted.length - i }}>
                             <motion.div
                                 className={`relative rounded-xl overflow-hidden border ${
-                                    revealed ? `${c.border} shadow-lg ${c.glow}` : 'border-stone-300 shadow-sm'
+                                    revealed ? `${c.border} ${c.glow}` : 'border-stone-300'
                                 }`}
                                 animate={{ y: revealed ? i * 4 : 0 }}
                                 transition={spring}
                             >
-                                <div className={`absolute inset-0 bg-gradient-to-r ${revealed ? c.bg : grad} transition-colors duration-500`} />
+                                <div className={`absolute inset-0 ${revealed ? c.bg : grad} transition-colors duration-500`} />
                                 {!revealed && (
                                     <div className="absolute inset-0 opacity-20 pointer-events-none">
                                         {[0, 1, 2, 3, 4, 5].map((j) => (
@@ -112,12 +112,12 @@ export const ThemeDigger = ({
                                 <div className="relative p-4">
                                     <div className="flex items-center gap-2 mb-1">
                                         <span className="text-lg">{layer.icon}</span>
-                                        <span className={`text-xs font-bold uppercase tracking-widest ${revealed ? c.text : 'text-white/90'}`}>
+                                        <span className={`text-xs font-bold ${revealed ? c.text : 'text-white/90'}`}>
                                             {layer.name}
                                         </span>
                                         {revealed && <CheckCircle2 size={14} className="text-green-500" />}
                                         {!revealed && !isCurrent && (
-                                            <span className="text-[10px] text-white/50 ml-auto">Låst</span>
+                                            <span className="text-xs text-white/50 ml-auto">Låst</span>
                                         )}
                                     </div>
                                     <AnimatePresence>
@@ -147,7 +147,7 @@ export const ThemeDigger = ({
                                                             animate={wrongKey === layer.id + opt.feedback
                                                                 ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
                                                             transition={{ type: 'spring', stiffness: 400, damping: 12 }}
-                                                            className="text-left px-3 py-2 rounded-lg bg-white/90 hover:bg-white text-slate-700 text-sm font-medium border border-white/50 shadow-sm cursor-pointer">
+                                                            className="text-left px-3 py-2 rounded-lg bg-white/90 hover:bg-white text-slate-700 text-sm font-medium border border-white/50 cursor-pointer">
                                                             <ChevronDown size={12} className="inline mr-1.5 text-slate-400" />
                                                             {opt.text}
                                                         </motion.button>
@@ -176,7 +176,7 @@ export const ThemeDigger = ({
                 {complete && (
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ type: 'spring', stiffness: 150, damping: 18, delay: 0.3 }}
-                        className="mt-6 rounded-2xl bg-gradient-to-br from-amber-50 to-purple-50 border border-amber-200 p-5 text-center shadow-lg">
+                        className="mt-6 rounded-2xl bg-amber-50 border border-amber-200 p-5 text-center">
                         <Sparkles size={28} className="mx-auto text-amber-500 mb-2" />
                         <h4 className="font-display font-bold text-lg text-slate-800 mb-1">Gravingen er ferdig!</h4>
                         <p className="text-sm text-slate-500 mb-4">
@@ -188,7 +188,7 @@ export const ThemeDigger = ({
                                     className={`flex items-start gap-2 ${colorMap[layer.color]?.bg || 'bg-slate-100'} rounded-lg px-3 py-2`}>
                                     <span>{layer.icon}</span>
                                     <div>
-                                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{layer.name}</span>
+                                        <span className="text-xs font-bold text-slate-500">{layer.name}</span>
                                         <p className="text-sm text-slate-700">{layer.options.find((o) => o.correct)?.text}</p>
                                     </div>
                                 </div>

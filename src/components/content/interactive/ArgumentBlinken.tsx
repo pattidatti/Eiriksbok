@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    ArrowRight,
-    MessageCircle,
-    Navigation,
-    RotateCcw,
-    Shuffle,
-    Sparkles,
-    Target,
-    User,
-    Wheat,
-} from 'lucide-react';
+import { ArrowRight, MessageCircle, Navigation, RotateCcw, Shuffle, Sparkles, Target, User, Wheat } from 'lucide-react';
 
 type TargetId = 'saken' | 'personen' | 'stråmannen' | 'sidesporet';
 
@@ -124,12 +114,11 @@ export function ArgumentBlinken({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Target className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les svaret. Trykk på det du tror pilen treffer.
                     </p>
                 </div>
@@ -227,7 +216,7 @@ export function ArgumentBlinken({
                                                   ? 'bg-rose-50 border-rose-200'
                                                   : guess
                                                     ? 'bg-white border-slate-200 opacity-60'
-                                                    : 'bg-white border-slate-200 shadow-sm hover:border-indigo-300 hover:shadow-md'
+                                                    : 'bg-white border-slate-200 hover:border-indigo-300'
                                         }`}
                                     >
                                         <Icon className="w-6 h-6 mx-auto text-indigo-500" />

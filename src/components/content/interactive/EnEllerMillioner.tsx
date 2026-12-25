@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, Crown, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { Crown, RotateCcw, Check, Sparkles } from 'lucide-react';
 
 interface EnEllerMillionerProps {
     title?: string;
@@ -96,12 +96,11 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
     const visAvatarmerke = aktiv === 'vaishnav';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Eye className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bytt linse. Gudene er de samme hele tiden - bare blikket endrer seg.
                     </p>
                 </div>
@@ -116,7 +115,7 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
                             onClick={() => velgLinse(l.id)}
                             className={`relative rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
                                 erAktiv
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-blekk border-indigo-600 text-white'
                                     : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                             }`}
                         >
@@ -141,8 +140,8 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
                                 transition={{ type: 'spring', stiffness: 220, damping: 20 }}
                                 className="flex flex-col items-center gap-3"
                             >
-                                <div className="w-32 h-32 rounded-full bg-amber-100 border-4 border-amber-300 flex flex-col items-center justify-center shadow-sm">
-                                    <Sparkles className="w-6 h-6 text-amber-500" />
+                                <div className="w-32 h-32 rounded-full bg-amber-100 border-4 border-amber-300 flex flex-col items-center justify-center">
+                                    <Sparkles className="w-6 h-6 text-amber-700" />
                                     <span className="mt-1 font-display text-xl font-semibold text-amber-800">
                                         Brahman
                                     </span>
@@ -177,9 +176,9 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
                                         layout
                                         layoutId={toppGud.id}
                                         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                                        className="mx-auto mb-3 w-full max-w-xs rounded-xl bg-white border-2 border-amber-300 shadow-md px-4 py-3 text-center"
+                                        className="mx-auto mb-3 w-full max-w-xs rounded-xl bg-white border-2 border-amber-300 px-4 py-3 text-center"
                                     >
-                                        <div className="flex items-center justify-center gap-1 text-amber-600 text-xs font-semibold uppercase tracking-wide">
+                                        <div className="flex items-center justify-center gap-1 text-amber-600 text-xs font-semibold">
                                             <Crown className="w-3.5 h-3.5" />
                                             Høyest
                                         </div>
@@ -200,19 +199,19 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
                                                 stiffness: 260,
                                                 damping: 24,
                                             }}
-                                            className="rounded-xl bg-white border border-slate-200 shadow-sm px-2 py-2 text-center"
+                                            className="rounded-xl bg-white border border-slate-200 px-2 py-2 text-center"
                                         >
                                             <div className="text-sm font-semibold text-slate-800">
                                                 {g.navn}
                                             </div>
-                                            <div className="text-[11px] leading-tight text-slate-500">
+                                            <div className="text-xs leading-tight text-slate-500">
                                                 {g.rolle}
                                             </div>
                                             {visAvatarmerke && g.rolle.startsWith('Avatar') && (
                                                 <motion.div
                                                     initial={{ opacity: 0, scale: 0.8 }}
                                                     animate={{ opacity: 1, scale: 1 }}
-                                                    className="mt-1 text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-1.5 py-0.5"
+                                                    className="mt-1 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-1.5 py-0.5"
                                                 >
                                                     form av Vishnu
                                                 </motion.div>
@@ -267,7 +266,7 @@ export function EnEllerMillioner({ title = 'Hvor mange guder ser du?' }: EnEller
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

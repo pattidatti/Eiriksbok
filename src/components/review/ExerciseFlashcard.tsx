@@ -37,14 +37,9 @@ export const ExerciseFlashcard: React.FC<ExerciseFlashcardProps> = ({
 
     return (
         <div className="flex flex-col items-center gap-6">
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Husker du dette begrepet?
-            </p>
+            <p className="text-sm font-semibold text-slate-400">Husker du dette begrepet?</p>
 
-            <div
-                className="w-full h-64 perspective-1000 cursor-pointer group"
-                onClick={flip}
-            >
+            <div className="w-full h-64 perspective-1000 cursor-pointer group" onClick={flip}>
                 <motion.div
                     className="relative w-full h-full [transform-style:preserve-3d]"
                     animate={{ rotateY: isFlipped ? 180 : 0 }}
@@ -52,7 +47,7 @@ export const ExerciseFlashcard: React.FC<ExerciseFlashcardProps> = ({
                 >
                     {/* Forside: begrepet */}
                     <div className="absolute inset-0 [backface-visibility:hidden]">
-                        <div className="h-full w-full bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm flex flex-col items-center justify-center p-6 text-center">
+                        <div className="h-full w-full bg-side border border-slate-200 rounded-2xl flex flex-col items-center justify-center p-6 text-center">
                             <h3 className="text-3xl font-display font-bold text-slate-900">
                                 {exercise.prompt}
                             </h3>
@@ -67,8 +62,8 @@ export const ExerciseFlashcard: React.FC<ExerciseFlashcardProps> = ({
 
                     {/* Bakside: definisjonen */}
                     <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                        <div className="h-full w-full bg-indigo-50/80 backdrop-blur border border-indigo-100 rounded-2xl shadow-sm flex flex-col items-center justify-center p-6 text-center">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-3">
+                        <div className="h-full w-full bg-indigo-50/80 border border-indigo-100 rounded-2xl flex flex-col items-center justify-center p-6 text-center">
+                            <p className="text-xs font-semibold text-indigo-400 mb-3">
                                 {exercise.prompt}
                             </p>
                             <p className="text-lg text-slate-700 leading-relaxed font-medium">
@@ -94,7 +89,7 @@ export const ExerciseFlashcard: React.FC<ExerciseFlashcardProps> = ({
                     </button>
                     <button
                         onClick={() => grade(true)}
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors"
                     >
                         <ThumbsUp className="w-5 h-5" />
                         Kunne den
@@ -118,7 +113,7 @@ export const ExerciseFlashcard: React.FC<ExerciseFlashcardProps> = ({
                     )}
                     <button
                         onClick={onNext}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                     >
                         Neste
                         <ArrowRight className="w-5 h-5" />

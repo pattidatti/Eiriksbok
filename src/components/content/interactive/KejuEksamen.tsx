@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scroll, Users, Crown, RotateCcw, Check, X, ArrowUp } from 'lucide-react';
+import { Users, Crown, RotateCcw, Check, X, ArrowUp } from 'lucide-react';
 
 interface ExamLevel {
     navn: string;
@@ -90,12 +90,11 @@ export function KejuEksamen({ title = 'Keisereksamen' }: { title?: string }) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-rose-50">
-                <Scroll className="w-5 h-5 text-amber-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">Klatre de tre eksamensnivåene - om du klarer det.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klatre de tre eksamensnivåene - om du klarer det.</p>
                 </div>
             </div>
 
@@ -118,7 +117,7 @@ export function KejuEksamen({ title = 'Keisereksamen' }: { title?: string }) {
                                 >
                                     {cleared ? <Check className="w-4 h-4" /> : i + 1}
                                 </div>
-                                <span className="text-[11px] text-slate-500 mt-1 text-center leading-tight">{l.navn}</span>
+                                <span className="text-xs text-slate-500 mt-1 text-center leading-tight">{l.navn}</span>
                             </div>
                         );
                     })}
@@ -156,7 +155,7 @@ export function KejuEksamen({ title = 'Keisereksamen' }: { title?: string }) {
                         >
                             <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
                                 <div>
-                                    <div className="text-xs uppercase tracking-wide text-slate-500">{level.sted}</div>
+                                    <div className="text-xs text-slate-500">{level.sted}</div>
                                     <div className="font-semibold text-slate-800">{level.navn}</div>
                                 </div>
                                 <div className="flex items-center gap-2 text-slate-500">

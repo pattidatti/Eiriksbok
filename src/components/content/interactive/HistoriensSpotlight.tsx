@@ -100,23 +100,22 @@ export const HistoriensSpotlight: React.FC = () => {
     const spotWide = center === 'begge';
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Eye className="w-5 h-5 text-amber-600" />
-                    <h3 className="font-display font-bold text-lg">Hvem setter du i sentrum?</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Hvem setter du i sentrum?</h3>
+                    <p className="oppgave-under">
                     Samme hendelse - Columbus i 1492. Flytt spotlighten, vri på ordet, og bestem om
                     sannheten skal nevnes. Se hvordan historieboka endrer seg.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
                 {/* Venstre: scenen + historiebok-setningen */}
                 <div>
                     {/* Scenen */}
-                    <div className="relative rounded-xl border border-amber-200 bg-gradient-to-b from-amber-50 to-orange-100/70 overflow-hidden h-52">
+                    <div className="relative rounded-xl border border-amber-200 bg-amber-50 overflow-hidden h-52">
                         {/* Spotlight-glod */}
                         <motion.div
                             className="pointer-events-none absolute top-0 bottom-10 rounded-full"
@@ -159,7 +158,7 @@ export const HistoriensSpotlight: React.FC = () => {
                                     initial={{ opacity: 0, scale: 0.8 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-red-600/90 text-white text-[11px] font-bold px-2.5 py-1"
+                                    className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-red-600/90 text-white text-xs font-bold px-2.5 py-1"
                                 >
                                     <EyeOff className="w-3.5 h-3.5" /> Usynliggjort
                                 </motion.div>
@@ -169,7 +168,7 @@ export const HistoriensSpotlight: React.FC = () => {
 
                     {/* Historiebok-setningen */}
                     <div className="mt-3 rounded-xl border border-slate-200 bg-[#fcfbf7] p-4">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                        <span className="text-xs font-bold text-slate-500">
                             Slik står det i historieboka
                         </span>
                         <AnimatePresence mode="wait">
@@ -225,7 +224,7 @@ export const HistoriensSpotlight: React.FC = () => {
                                 mention ? 'bg-emerald-500 justify-end' : 'bg-slate-300 justify-start'
                             }`}
                         >
-                            <motion.span layout className="h-5 w-5 rounded-full bg-white shadow" />
+                            <motion.span layout className="h-5 w-5 rounded-full bg-white" />
                         </span>
                     </button>
 
@@ -303,7 +302,7 @@ function ActorGroup({
                 ))}
             </div>
             <span
-                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow-sm"
+                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-white"
                 style={{ backgroundColor: color }}
             >
                 {icon}
@@ -340,7 +339,7 @@ function Segmented({
 }) {
     return (
         <div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{label}</span>
+            <span className="text-xs font-bold text-slate-500">{label}</span>
             <div
                 className="mt-1 grid gap-1.5 p-1 rounded-xl bg-slate-100"
                 style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}

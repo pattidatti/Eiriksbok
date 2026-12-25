@@ -121,7 +121,7 @@ export function KarriereModul() {
 
     if (!tilstand || !satser) {
         return (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+            <div className="flex h-64 items-center justify-center text-sm text-dempet">
                 Henter yrkene...
             </div>
         );
@@ -159,8 +159,8 @@ export function KarriereModul() {
     return (
         <div className="flex flex-col gap-2">
             <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-xl font-bold text-slate-900">Karriere</h1>
-                <p className="text-sm text-slate-600">
+                <h1 className="text-xl font-bold text-blekk">Karriere</h1>
+                <p className="text-sm text-dempet">
                     Jobben din bestemmer alt annet i budsjettet. Og en utdanning er en investering:
                     den koster deg penger nå, og skal gi deg mer senere.
                 </p>
@@ -174,12 +174,12 @@ export function KarriereModul() {
                     ikon={<GraduationCap className="h-4 w-4" />}
                     handling={
                         <span className="text-right">
-                            <span className="block text-[11px] leading-tight text-slate-500">
+                            <span className="block text-[13px] leading-tight text-dempet">
                                 Du tjener i året
                             </span>
                             <Kroner
                                 verdi={profil.bruttoArslonn}
-                                className="text-lg font-bold text-indigo-700!"
+                                className="text-lg font-bold text-aksent!"
                             />
                         </span>
                     }
@@ -199,9 +199,7 @@ export function KarriereModul() {
                         </div>
                         {studie.utdanning.laanPerAar > 0 && (
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] text-slate-500">
-                                    Jobb ved siden av:
-                                </span>
+                                <span className="text-[13px] text-dempet">Jobb ved siden av:</span>
                                 <span className="flex gap-1.5">
                                     {DELTIDSVALG.map((valg) => (
                                         <Knapp
@@ -231,12 +229,12 @@ export function KarriereModul() {
                     ikon={<Briefcase className="h-4 w-4" />}
                     handling={
                         <span className="text-right">
-                            <span className="block text-[11px] leading-tight text-slate-500">
+                            <span className="block text-[13px] leading-tight text-dempet">
                                 Lønn før skatt
                             </span>
                             <Kroner
                                 verdi={profil.bruttoArslonn}
-                                className="text-lg font-bold text-indigo-700!"
+                                className="text-lg font-bold text-aksent!"
                             />
                         </span>
                     }
@@ -244,7 +242,7 @@ export function KarriereModul() {
                     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                         {yrke ? (
                             <div className="min-w-[16rem] flex-1">
-                                <div className="flex items-baseline justify-between gap-3 text-[11px] text-slate-500">
+                                <div className="flex items-baseline justify-between gap-3 text-[13px] text-dempet">
                                     <span>
                                         Startlønn <Kroner verdi={yrke.startlonn} />
                                     </span>
@@ -256,9 +254,9 @@ export function KarriereModul() {
                                         Topplønn <Kroner verdi={yrke.topplonn} />
                                     </span>
                                 </div>
-                                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-band">
                                     <motion.div
-                                        className="h-full rounded-full bg-indigo-500"
+                                        className="h-full rounded-full bg-aksent"
                                         initial={false}
                                         animate={{
                                             width: `${Math.round(veiTilTopp(yrke, profil.aarIYrke) * 100)}%`,
@@ -268,7 +266,7 @@ export function KarriereModul() {
                                 </div>
                             </div>
                         ) : (
-                            <p className="flex-1 text-xs leading-snug text-slate-500">
+                            <p className="flex-1 text-sm leading-snug text-dempet">
                                 Uten et yrke fra lista står lønna din stille år etter år. Velg det
                                 som ligner mest på jobben din, så begynner den å bevege seg.
                             </p>
@@ -278,7 +276,7 @@ export function KarriereModul() {
                             <Knapp liten disabled={!svar.kanSpore} onClick={spor}>
                                 Be om lønnsøkning
                             </Knapp>
-                            <p className="text-[11px] leading-snug text-slate-500">
+                            <p className="text-[13px] leading-snug text-dempet">
                                 {svar.hinder
                                     ? svar.hinder
                                     : spurteNaa
@@ -292,7 +290,7 @@ export function KarriereModul() {
                 </Kort>
             )}
 
-            <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)]">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)]">
                 {/* --- Jobbene ------------------------------------------- */}
                 <Kort
                     tittel="Søk en jobb"
@@ -308,7 +306,7 @@ export function KarriereModul() {
                             const apen = nivaOppfylt(profil.utdanningsniva, niva);
                             return (
                                 <div key={niva}>
-                                    <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                    <div className="mb-1 flex items-center gap-1 text-[13px] font-semibold text-dempet">
                                         {!apen && <Lock className="h-3 w-3" />}
                                         {NIVA_KORT[niva]}
                                     </div>
@@ -319,18 +317,18 @@ export function KarriereModul() {
                                                 type="button"
                                                 onClick={() => velgJobb(kandidat)}
                                                 title={kandidat.beskrivelse}
-                                                className={`flex w-full items-baseline justify-between gap-2 rounded-lg border px-2 py-1 text-left transition-colors ${
+                                                className={`flex w-full items-baseline justify-between gap-2 rounded-mini border px-2 py-1 text-left transition-colors ${
                                                     kandidat.id === profil.yrkeId
-                                                        ? 'border-indigo-300 bg-indigo-50'
+                                                        ? 'border-blekk bg-band'
                                                         : apen
-                                                          ? 'border-slate-200 bg-white hover:bg-slate-50'
-                                                          : 'border-slate-100 bg-slate-50/60 text-slate-400'
+                                                          ? 'border-linje bg-side hover:bg-pille'
+                                                          : 'border-linje bg-band text-dempet'
                                                 }`}
                                             >
-                                                <span className="min-w-0 truncate text-xs font-medium">
+                                                <span className="min-w-0 truncate text-sm font-medium">
                                                     {kandidat.navn}
                                                 </span>
-                                                <span className="shrink-0 text-[11px] tabular-nums text-slate-500">
+                                                <span className="shrink-0 text-[13px] text-dempet">
                                                     {Math.round(kandidat.startlonn / 1000)} -{' '}
                                                     {Math.round(kandidat.topplonn / 1000)} tusen
                                                 </span>
@@ -341,7 +339,7 @@ export function KarriereModul() {
                             );
                         })}
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-1 text-[13px] leading-snug text-dempet">
                         Bytter du jobb, tar du med deg halvparten av årene du har jobbet.
                     </p>
                 </Kort>
@@ -365,22 +363,22 @@ export function KarriereModul() {
                                     type="button"
                                     disabled={studie !== null}
                                     onClick={() => setValgtUtdanning(utdanning.id)}
-                                    className={`w-full rounded-lg border px-2 py-1.5 text-left transition-colors disabled:opacity-50 ${
+                                    className={`w-full rounded-mini border px-2 py-1.5 text-left transition-colors disabled:opacity-50 ${
                                         valgt
-                                            ? 'border-indigo-300 bg-indigo-50'
-                                            : 'border-slate-200 bg-white hover:bg-slate-50'
+                                            ? 'border-blekk bg-band'
+                                            : 'border-linje bg-side hover:bg-pille'
                                     }`}
                                 >
                                     <span className="flex items-baseline justify-between gap-2">
-                                        <span className="min-w-0 truncate text-xs font-medium text-slate-800">
+                                        <span className="min-w-0 truncate text-sm font-medium text-blekk">
                                             {utdanning.navn}
                                         </span>
-                                        <span className="shrink-0 text-[11px] tabular-nums text-slate-500">
+                                        <span className="shrink-0 text-[13px] text-dempet">
                                             {utdanning.aar} år
                                         </span>
                                     </span>
                                     {jobb && (
-                                        <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                                        <span className="mt-0.5 block text-[13px] leading-snug text-dempet">
                                             Blir {jobb.navn.toLowerCase()}, starter på{' '}
                                             {Math.round(jobb.startlonn / 1000)} tusen i året.
                                         </span>
@@ -389,7 +387,7 @@ export function KarriereModul() {
                             );
                         })}
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                         Et fagbrev
                         <Forklaring begrep="fagbrev">
                             Fagbrev er beviset på at du kan et yrkesfag. Du tar to år på
@@ -429,7 +427,7 @@ export function KarriereModul() {
                 >
                     {studie ? (
                         <div className="flex flex-col gap-1.5">
-                            <p className="text-xs leading-snug text-slate-600">
+                            <p className="text-sm leading-snug text-dempet">
                                 Du er midt i {studie.utdanning.navn.toLowerCase()}. Klokka går,
                                 lånet vokser rentefritt, og deltidsjobben din avgjør hvor stramt
                                 budsjettet blir. Når graden er i havn, stopper klokka av seg selv,
@@ -441,7 +439,7 @@ export function KarriereModul() {
                             {studiegraf && (
                                 <>
                                     <FramskrivningsGraf punkter={studiegraf} hoyde={110} kompakt />
-                                    <p className="text-[11px] leading-snug text-slate-500">
+                                    <p className="text-[13px] leading-snug text-dempet">
                                         Slik ser formuen din ut fram til {PENSJONSALDER} hvis du
                                         fullfører og blir stående i den jobben.
                                     </p>
@@ -449,7 +447,7 @@ export function KarriereModul() {
                             )}
                         </div>
                     ) : !sammenligning ? (
-                        <p className="text-xs leading-relaxed text-slate-600">
+                        <p className="text-sm leading-relaxed text-dempet">
                             Velg en utdanning i lista ved siden av. Da regner vi ut hele livet ditt
                             to ganger: én gang med utdanningen og én gang uten, og legger de to
                             svarene ved siden av hverandre.
@@ -458,7 +456,7 @@ export function KarriereModul() {
                         <div className="flex flex-col gap-1">
                             {sammenligning.utdanning.laanPerAar > 0 && (
                                 <div className="flex items-center gap-1.5">
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-[13px] text-dempet">
                                         Jobb ved siden av:
                                     </span>
                                     {DELTIDSVALG.map((valg) => (
@@ -482,7 +480,7 @@ export function KarriereModul() {
                                 kompakt
                             />
 
-                            <dl className="divide-y divide-slate-100 text-xs">
+                            <dl className="divide-y divide-linje text-sm">
                                 <Linje
                                     navn="Lønn du gir slipp på mens du studerer"
                                     belop={-sammenligning.taptLonn}
@@ -533,7 +531,7 @@ export function KarriereModul() {
                             </dl>
 
                             <p
-                                className="text-[11px] leading-snug text-slate-500"
+                                className="text-[13px] leading-snug text-dempet"
                                 title="Hele livet ditt er kjørt måned for måned to ganger, med de samme utgiftene og den samme sparingen begge ganger."
                             >
                                 Et minus er et like ekte svar som et pluss.
@@ -558,7 +556,7 @@ function Nokkeltall({
 }) {
     return (
         <div>
-            <div className="text-[11px] leading-tight text-slate-500">{navn}</div>
+            <div className="text-[13px] leading-tight text-dempet">{navn}</div>
             <Kroner
                 verdi={belop}
                 className={`text-base font-semibold ${gronn ? 'text-emerald-700!' : ''}`}
@@ -583,7 +581,7 @@ function Linje({
         <div className="flex items-baseline justify-between gap-2 py-[3px]">
             <dt
                 className={`flex min-w-0 items-center gap-1 leading-snug ${
-                    fremhevet ? 'font-bold text-slate-900' : 'text-slate-600'
+                    fremhevet ? 'font-bold text-blekk' : 'text-dempet'
                 }`}
             >
                 <span className="min-w-0">{navn}</span>
@@ -593,7 +591,7 @@ function Linje({
                 <Kroner
                     verdi={belop}
                     visTegn
-                    className={fremhevet ? 'text-sm font-bold' : 'text-xs font-semibold'}
+                    className={fremhevet ? 'text-sm font-bold' : 'text-sm font-semibold'}
                 />
             </dd>
         </div>

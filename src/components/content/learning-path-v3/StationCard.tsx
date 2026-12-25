@@ -37,7 +37,7 @@ export function StarRow({ stars, size = 'sm' }: { stars: boolean[]; size?: 'sm' 
                     title={STAR_LABELS[i]}
                 >
                     <Star
-                        className={`${cls} ${on ? 'fill-amber-400 text-amber-400 drop-shadow-sm' : 'fill-slate-100 text-slate-200'}`}
+                        className={`${cls} ${on ? 'fill-gul text-[#d9a400]' : 'fill-band text-slate-300'}`}
                     />
                 </motion.span>
             ))}
@@ -117,7 +117,7 @@ export function StationCard({
             onClick={onClick}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-indigo-600 text-white text-lg font-black shadow-lg shadow-indigo-200 hover:bg-indigo-700"
+            className="pressable focus-ring inline-flex min-h-12 items-center gap-2 rounded-full bg-blekk px-6 font-bold text-white hover:bg-slate-800 text-lg"
         >
             {label}
             <ArrowRight className="w-5 h-5" />
@@ -129,15 +129,15 @@ export function StationCard({
             {/* Nodepunktet på stien */}
             <div className="absolute left-0 top-6 z-10">
                 {isNext && !done && !isOpen && (
-                    <span className="absolute inset-0 rounded-2xl bg-indigo-400 animate-ping opacity-40" />
+                    <span className="absolute inset-0 animate-ping rounded-full bg-aksent opacity-25" />
                 )}
                 <div
-                    className={`relative w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-base sm:text-lg border-2 ${
+                    className={`relative flex h-9 w-9 items-center justify-center rounded-full border-2 text-base font-bold sm:h-12 sm:w-12 sm:text-lg ${
                         done
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
+                            ? 'border-emerald-600 bg-emerald-600 text-white'
                             : isNext
-                              ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-300'
-                              : 'bg-white border-slate-200 text-slate-400'
+                              ? 'border-blekk bg-blekk text-white'
+                              : 'border-linje bg-side text-dempet'
                     }`}
                 >
                     {done ? <Check className="w-6 h-6" /> : number}
@@ -145,12 +145,12 @@ export function StationCard({
             </div>
 
             <div
-                className={`rounded-3xl bg-white border transition-shadow ${
+                className={`rounded-flate border-2 bg-side transition-colors ${
                     isOpen
-                        ? 'shadow-2xl shadow-slate-300/50 border-slate-200'
+                        ? 'border-linje'
                         : isNext
-                          ? 'shadow-xl shadow-indigo-100 border-indigo-200 ring-2 ring-indigo-100'
-                          : 'shadow-sm border-slate-200 hover:shadow-lg'
+                          ? 'border-blekk'
+                          : 'border-linje hover:border-blekk'
                 }`}
             >
                 {!isOpen ? (
@@ -158,9 +158,9 @@ export function StationCard({
                     <button
                         type="button"
                         onClick={onToggle}
-                        className="group w-full text-left flex flex-col sm:flex-row overflow-hidden rounded-3xl"
+                        className="focus-ring group flex w-full flex-col overflow-hidden rounded-[1.375rem] text-left sm:flex-row"
                     >
-                        <div className="relative sm:w-72 lg:w-80 flex-shrink-0 aspect-[16/9] bg-slate-100 overflow-hidden">
+                        <div className="relative sm:w-72 lg:w-80 flex-shrink-0 aspect-video bg-band overflow-hidden">
                             {station.image ? (
                                 <img
                                     src={station.image}
@@ -175,29 +175,24 @@ export function StationCard({
                             )}
                         </div>
                         <div className="flex-1 min-w-0 flex flex-col justify-center gap-2 p-4 sm:p-5 lg:px-7">
-                            <p className="text-xs font-black uppercase tracking-widest text-slate-400">
+                            <p className="text-under text-dempet">
                                 Steg {number}
-                                {act && (
-                                    <span className="font-bold normal-case tracking-normal">
-                                        {' '}
-                                        · {act.emoji} {act.label}
-                                    </span>
-                                )}
+                                {act && <span> · {act.label}</span>}
                             </p>
-                            <h3 className="font-display text-xl sm:text-2xl font-black text-slate-900 leading-tight group-hover:text-indigo-700">
+                            <h3 className="text-xl leading-tight font-bold text-blekk sm:text-2xl">
                                 {station.title}
                             </h3>
-                            <p className="text-slate-500 leading-snug">{station.teaser}</p>
+                            <p className="leading-snug text-dempet">{station.teaser}</p>
                             <div className="mt-1 flex items-center justify-between gap-3">
                                 <StarRow stars={stars} />
                                 {isNext && !done ? (
-                                    <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-black shadow-md shadow-indigo-200 group-hover:bg-indigo-700">
+                                    <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blekk px-5 font-bold text-white group-hover:bg-slate-800">
                                         {state.activityDone ? 'Fortsett' : 'Start'}
                                         <ArrowRight className="w-4 h-4" />
                                     </span>
                                 ) : (
-                                    <span className="text-sm font-bold text-slate-400 group-hover:text-indigo-700">
-                                        {done ? 'Åpne igjen' : 'Åpne'} →
+                                    <span className="text-under font-bold text-dempet group-hover:text-blekk group-hover:underline">
+                                        {done ? 'Åpne igjen' : 'Åpne'}
                                     </span>
                                 )}
                             </div>
@@ -206,7 +201,7 @@ export function StationCard({
                 ) : (
                     /* Åpen: banner + trinnlinje + ett trinn om gangen */
                     <div>
-                        <div className="relative h-44 sm:h-52 lg:h-56 bg-slate-800 overflow-hidden rounded-t-3xl">
+                        <div className="relative h-44 sm:h-52 lg:h-56 bg-slate-800 overflow-hidden rounded-t-[1.375rem]">
                             {station.image && (
                                 <img
                                     src={station.image}
@@ -224,10 +219,10 @@ export function StationCard({
                                 <X className="w-5 h-5" />
                             </button>
                             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 text-white">
-                                <p className="text-xs font-black uppercase tracking-widest text-white/75">
+                                <p className="text-under font-semibold text-white/85">
                                     Steg {number}
                                 </p>
-                                <h3 className="font-display text-2xl sm:text-4xl font-black leading-tight drop-shadow">
+                                <h3 className="text-2xl leading-tight font-bold sm:text-4xl">
                                     {station.title}
                                 </h3>
                             </div>
@@ -235,7 +230,7 @@ export function StationCard({
 
                         {/* Trinnlinja */}
                         <div id={`trinn-${station.id}`} className="scroll-mt-16" />
-                        <div className="sticky top-16 z-20 bg-white/95 backdrop-blur border-b border-slate-100 px-3 sm:px-7 py-3">
+                        <div className="sticky top-16 z-20 border-b border-linje bg-side px-3 sm:px-7 py-3">
                             <ol className="flex items-center justify-between gap-1 sm:gap-2">
                                 {steps.map((s, i) => {
                                     const active = s.id === step;
@@ -248,16 +243,16 @@ export function StationCard({
                                                 type="button"
                                                 onClick={() => go(s.id)}
                                                 className={`flex items-center gap-2 flex-shrink-0 rounded-full pl-1 pr-3 py-1 transition ${
-                                                    active ? 'bg-indigo-50' : 'hover:bg-slate-50'
+                                                    active ? 'bg-valgt' : 'hover:bg-band'
                                                 }`}
                                             >
                                                 <span
-                                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0 ${
+                                                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm font-bold ${
                                                         active
-                                                            ? 'bg-indigo-600 text-white'
+                                                            ? 'bg-blekk text-white'
                                                             : s.done
-                                                              ? 'bg-emerald-500 text-white'
-                                                              : 'bg-slate-100 text-slate-400'
+                                                              ? 'bg-emerald-600 text-white'
+                                                              : 'bg-pille text-dempet'
                                                     }`}
                                                 >
                                                     {s.done && !active ? (
@@ -269,15 +264,15 @@ export function StationCard({
                                                 <span
                                                     className={`text-sm font-bold whitespace-nowrap ${
                                                         active
-                                                            ? 'text-indigo-700'
-                                                            : 'text-slate-500 hidden sm:inline'
+                                                            ? 'text-blekk'
+                                                            : 'hidden text-dempet sm:inline'
                                                     }`}
                                                 >
                                                     {s.label}
                                                 </span>
                                             </button>
                                             {i < steps.length - 1 && (
-                                                <span className="hidden sm:block h-0.5 flex-1 min-w-2 rounded bg-slate-200" />
+                                                <span className="hidden sm:block h-0.5 flex-1 min-w-2 rounded bg-linje" />
                                             )}
                                         </li>
                                     );
@@ -323,7 +318,7 @@ export function StationCard({
                                                 <button
                                                     type="button"
                                                     onClick={() => go('svar')}
-                                                    className="text-sm font-semibold text-slate-400 hover:text-slate-600 underline underline-offset-4"
+                                                    className="min-h-11 font-semibold text-dempet underline hover:text-blekk underline-offset-4"
                                                 >
                                                     Hopp over og gå til spørsmålene
                                                 </button>
@@ -335,8 +330,8 @@ export function StationCard({
                                 {step === 'svar' && (
                                     <div className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-start">
                                         {/* Fortellingen ved siden av, så svarene er innen synsvidde */}
-                                        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
-                                            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">
+                                        <div className="rounded-bilde bg-band p-5 lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
+                                            <p className="mb-3 text-kort text-blekk">
                                                 Svarene står her
                                             </p>
                                             <div
@@ -344,13 +339,13 @@ export function StationCard({
                                             >
                                                 {story('sm')}
                                                 {!storyOpen && (
-                                                    <div className="lg:hidden absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-50" />
+                                                    <div className="lg:hidden absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-band" />
                                                 )}
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => setStoryOpen((o) => !o)}
-                                                className="lg:hidden mt-2 text-sm font-bold text-indigo-700"
+                                                className="lg:hidden mt-2 min-h-11 font-bold text-blekk underline"
                                             >
                                                 {storyOpen ? 'Vis mindre' : 'Vis hele fortellingen'}
                                             </button>
@@ -380,14 +375,14 @@ export function StationCard({
                                                     stiffness: 300,
                                                     damping: 20,
                                                 }}
-                                                className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-indigo-50 border border-amber-200 p-5"
+                                                className="flex flex-col sm:flex-row items-center gap-4 rounded-flate bg-fag-historie-svak p-5"
                                             >
                                                 <StarRow stars={stars} size="lg" />
                                                 <div className="flex-1 text-center sm:text-left">
-                                                    <p className="font-display text-xl font-black text-slate-900">
+                                                    <p className="text-xl font-bold text-blekk">
                                                         Steget er klarert!
                                                     </p>
-                                                    <p className="text-sm text-slate-500">
+                                                    <p className="text-dempet">
                                                         {starCount === 3
                                                             ? 'Tre av tre stjerner.'
                                                             : `${starCount} av 3 stjerner. Du kan hente resten senere.`}
@@ -399,7 +394,7 @@ export function StationCard({
                                                         onClick={onNextStation}
                                                         whileHover={{ scale: 1.04 }}
                                                         whileTap={{ scale: 0.96 }}
-                                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-black shadow-lg shadow-indigo-200 hover:bg-indigo-700"
+                                                        className="pressable focus-ring inline-flex min-h-12 items-center gap-2 rounded-full bg-blekk px-6 font-bold text-white hover:bg-slate-800"
                                                     >
                                                         Neste steg
                                                         <ArrowRight className="w-5 h-5" />
@@ -410,10 +405,10 @@ export function StationCard({
 
                                         {station.tasks && station.tasks.length > 0 && (
                                             <section>
-                                                <h4 className="font-display text-2xl font-black text-slate-900">
+                                                <h4 className="text-seksjon text-blekk">
                                                     Skriv i skriveboka
                                                 </h4>
-                                                <p className="text-slate-500 mb-4">
+                                                <p className="mb-4 text-dempet">
                                                     Start med de grønne. Der står svaret rett i
                                                     teksten.
                                                 </p>
@@ -427,17 +422,20 @@ export function StationCard({
 
                                         {station.readMore && station.readMore.length > 0 && (
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1.5 text-slate-500 font-semibold">
+                                                <span className="inline-flex items-center gap-1.5 font-semibold text-dempet">
                                                     <BookOpen className="w-4 h-4" /> Vil du vite
                                                     mer?
                                                 </span>
                                                 {station.readMore.map((l) => {
                                                     const film = filmerI([], [l.url])[0];
                                                     return (
-                                                        <span key={l.url} className="inline-flex items-center gap-1.5">
+                                                        <span
+                                                            key={l.url}
+                                                            className="inline-flex items-center gap-1.5"
+                                                        >
                                                             <Link
                                                                 to={l.url}
-                                                                className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-indigo-700 font-semibold hover:border-indigo-300 hover:bg-indigo-50"
+                                                                className="focus-ring inline-flex min-h-11 items-center rounded-full bg-pille px-4 font-bold text-blekk no-underline hover:bg-valgt"
                                                             >
                                                                 {l.title}
                                                             </Link>

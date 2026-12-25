@@ -65,21 +65,18 @@ export const ExerciseMatchPairs: React.FC<ExerciseMatchPairsProps> = ({
         if (matched[term] !== undefined) return 'bg-emerald-50 border-emerald-400 text-emerald-800';
         if (selectedTerm === term)
             return 'bg-indigo-50 border-indigo-400 text-indigo-800 ring-2 ring-indigo-200';
-        return 'bg-white/70 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
+        return 'bg-side border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
     };
 
     const definitionClasses = (index: number) => {
-        if (matchedIndices.has(index))
-            return 'bg-emerald-50 border-emerald-400 text-emerald-800';
+        if (matchedIndices.has(index)) return 'bg-emerald-50 border-emerald-400 text-emerald-800';
         if (!selectedTerm) return 'bg-white/50 border-slate-100 text-slate-500';
-        return 'bg-white/70 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
+        return 'bg-side border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
     };
 
     return (
         <div className="flex flex-col gap-5">
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-400 text-center">
-                {exercise.prompt}
-            </p>
+            <p className="text-sm font-semibold text-slate-400 text-center">{exercise.prompt}</p>
 
             <div className="grid grid-cols-[2fr_3fr] gap-3">
                 <div className="flex flex-col gap-2.5">
@@ -139,7 +136,7 @@ export const ExerciseMatchPairs: React.FC<ExerciseMatchPairsProps> = ({
                     )}
                     <button
                         onClick={onNext}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                     >
                         Neste
                         <ArrowRight className="w-5 h-5" />

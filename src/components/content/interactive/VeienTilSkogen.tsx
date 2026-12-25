@@ -105,13 +105,12 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
     })();
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Trees className="w-5 h-5 text-emerald-600" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'gjett'
                             ? 'Kenya rundt 1950: Hvor mye jord hadde de 3000 europeiske familiene?'
                             : 'Prøv de fredelige veiene til å få jorda tilbake.'}
@@ -174,7 +173,7 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                                     const valgt = gjett === g.id;
                                     const riktig = g.id === 'mer';
                                     let stil =
-                                        'bg-white border-slate-200 text-slate-700 hover:shadow-md';
+                                        'bg-white border-slate-200 text-slate-700';
                                     if (gjett && riktig)
                                         stil = 'bg-emerald-50 border-emerald-300 text-emerald-700';
                                     else if (valgt)
@@ -248,7 +247,7 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                                         className={`text-left flex flex-col justify-start rounded-xl border p-4 ${
                                             erApen
                                                 ? 'bg-rose-50 border-rose-200'
-                                                : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
+                                                : 'bg-white border-slate-200'
                                         }`}
                                     >
                                         <div className="flex items-center gap-2 mb-2">
@@ -296,7 +295,7 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                                     phase === 'ferdig'
                                         ? 'bg-emerald-50 border-emerald-300'
                                         : alleApnet
-                                          ? 'bg-white border-emerald-300 shadow-md'
+                                          ? 'bg-white border-emerald-300'
                                           : 'bg-slate-100 border-slate-200'
                                 }`}
                             >
@@ -304,7 +303,7 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                                     {phase === 'ferdig' || alleApnet ? (
                                         <Trees className="w-4 h-4 text-emerald-600" />
                                     ) : (
-                                        <Lock className="w-4 h-4 text-slate-400" />
+                                        <Lock className="w-4 h-4 text-slate-500" />
                                     )}
                                     <span className="text-sm font-semibold text-slate-800">
                                         Gå til skogen
@@ -356,12 +355,12 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                     <button
                         onClick={() => setPhase('dorer')}
                         disabled={!gjett}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:opacity-40 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Hva kunne de gjøre?
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {phase === 'ferdig'
                             ? 'Ferdig!'
                             : `${apnet.length} av ${DORER.length} dører prøvd`}
@@ -369,7 +368,7 @@ export function VeienTilSkogen({ title = 'Hvorfor gikk de til skogen?' }: VeienT
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

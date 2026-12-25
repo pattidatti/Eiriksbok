@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Armchair, Check, FileText, Minus, Plus, RotateCcw, Scale } from 'lucide-react';
+import { Armchair, Check, FileText, Minus, Plus, RotateCcw } from 'lucide-react';
 
 // BordetIVereeniging: eleven gjetter først hvem som satt ved forhandlingsbordet
 // da Boerkrigen sluttet i 1902. Så åpner eleven punktene i fredsavtalen ett for
@@ -143,13 +143,12 @@ export function BordetIVereeniging({
     })();
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'bordet'
                             ? 'Mai 1902: Krigen skal avsluttes. Hvem fikk være med og bestemme freden?'
                             : 'Åpne punktene i fredsavtalen og se hvem hvert punkt hjalp.'}
@@ -167,7 +166,7 @@ export function BordetIVereeniging({
                         const poeng = sum(g.id, apnet);
                         let stil = sitter
                             ? 'bg-indigo-50 border-indigo-300'
-                            : 'bg-white border-slate-200 hover:shadow-md';
+                            : 'bg-white border-slate-200';
                         if (phase === 'bordet' && sjekket)
                             stil = riktig
                                 ? 'bg-emerald-50 border-emerald-300'
@@ -200,7 +199,7 @@ export function BordetIVereeniging({
                                         className="ml-auto"
                                     >
                                         <Armchair
-                                            className={`w-5 h-5 ${sitter ? 'text-indigo-600' : 'text-slate-400'}`}
+                                            className={`w-5 h-5 ${sitter ? 'text-indigo-600' : 'text-slate-500'}`}
                                         />
                                     </motion.span>
                                 </div>
@@ -242,7 +241,7 @@ export function BordetIVereeniging({
                                                     ? 'text-emerald-600'
                                                     : poeng < 0
                                                       ? 'text-rose-600'
-                                                      : 'text-slate-400'
+                                                      : 'text-slate-500'
                                             }`}
                                         >
                                             {poeng > 0 ? `+${poeng}` : poeng}
@@ -275,7 +274,7 @@ export function BordetIVereeniging({
                                                 ? p.effekt.svarte < 0
                                                     ? 'bg-rose-50 border-rose-200'
                                                     : 'bg-slate-50 border-slate-200'
-                                                : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
+                                                : 'bg-white border-slate-200'
                                         }`}
                                     >
                                         <div className="flex items-center gap-1.5 mb-1">
@@ -336,7 +335,7 @@ export function BordetIVereeniging({
                 {phase === 'bordet' && !sjekket && (
                     <button
                         onClick={() => setSjekket(true)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Sjekk
                     </button>
@@ -344,13 +343,13 @@ export function BordetIVereeniging({
                 {phase === 'bordet' && sjekket && (
                     <button
                         onClick={() => setPhase('punkter')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Les fredsavtalen
                     </button>
                 )}
                 {phase !== 'bordet' && (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {alleApnet
                             ? 'Ferdig!'
                             : `${apnet.length} av ${PUNKTER.length} punkter lest`}
@@ -358,7 +357,7 @@ export function BordetIVereeniging({
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -100,13 +100,12 @@ export function MaatBalansen({
     const sistTekst = sistNiva ? sistNiva[sist!.valgt].virkning : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-amber-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -188,7 +187,7 @@ export function MaatBalansen({
 
                     {/* Statuslinje i ruta */}
                     <div className="absolute top-2 left-3 flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-full bg-white/85 text-[11px] font-semibold text-slate-700">
+                        <span className="px-2 py-0.5 rounded-full bg-white/85 text-xs font-semibold text-slate-700">
                             Balanse {orden} av {nivaer.length}
                         </span>
                     </div>
@@ -203,7 +202,7 @@ export function MaatBalansen({
                                 transition={{ type: 'spring', stiffness: 220, damping: 18 }}
                                 className="absolute inset-0 flex items-center justify-center"
                             >
-                                <div className="px-4 py-2 rounded-full bg-white/90 border border-amber-300 text-amber-800 text-sm font-semibold shadow-md flex items-center gap-2">
+                                <div className="px-4 py-2 rounded-full bg-white/90 border border-amber-300 text-amber-800 text-sm font-semibold flex items-center gap-2">
                                     <Waves className="w-4 h-4" />
                                     Ma&apos;at er hel. Verden holder.
                                 </div>
@@ -224,7 +223,7 @@ export function MaatBalansen({
                             className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col gap-2"
                         >
                             <div className="flex items-center gap-2">
-                                <Ikon className="w-4 h-4 text-slate-400 shrink-0" />
+                                <Ikon className="w-4 h-4 text-slate-500 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-sm font-semibold text-slate-800 leading-tight">
                                         {n.label}
@@ -249,13 +248,13 @@ export function MaatBalansen({
                                         className={`text-left rounded-lg border px-3 py-2 text-xs leading-snug ${
                                             erValgt
                                                 ? erMaat
-                                                    ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-md'
-                                                    : 'bg-violet-50 border-violet-300 text-violet-900 shadow-md'
-                                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 shadow-sm'
+                                                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                                    : 'bg-violet-50 border-violet-300 text-violet-900'
+                                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                                         }`}
                                     >
                                         <span
-                                            className={`block text-[10px] font-bold uppercase tracking-wide mb-0.5 ${
+                                            className={`block text-xs font-bold mb-0.5 ${
                                                 erMaat ? 'text-amber-600' : 'text-violet-600'
                                             }`}
                                         >
@@ -306,7 +305,7 @@ export function MaatBalansen({
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="shrink-0 inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="shrink-0 inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

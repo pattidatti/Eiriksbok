@@ -41,9 +41,9 @@ const SourcesView: React.FC<{
 }> = ({ title, sources }) => {
     const [active, setActive] = useState<number | null>(null);
     return (
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-            <div className="px-5 py-3 border-b border-slate-100 bg-slate-50">
-                <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
+        <div className="oppgave">
+            <div className="oppgave-topp">
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
             <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {sources.map((s, i) => (
@@ -52,7 +52,7 @@ const SourcesView: React.FC<{
                         onClick={() => setActive(active === i ? null : i)}
                         className={`text-left rounded-xl border p-4 transition-all ${
                             active === i
-                                ? 'border-indigo-300 bg-indigo-50 shadow-sm'
+                                ? 'border-indigo-300 bg-indigo-50'
                                 : 'border-slate-200 bg-white hover:border-slate-300'
                         }`}
                     >
@@ -128,12 +128,12 @@ const LensView: React.FC<{ title: string; baseContent: string; lenses: Perspecti
 
     return (
         <div
-            className={`relative w-full overflow-hidden rounded-xl border-2 transition-all duration-500 ease-in-out shadow-sm ${activeLens?.theme.bgColor || 'bg-white'
+            className={`oppgave relative w-full transition-colors duration-500 ease-in-out ${activeLens?.theme.bgColor || 'bg-white'
                 } ${activeLens?.theme.borderColor || 'border-slate-100'}`}
         >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-black/5 px-6 py-4 bg-black/5">
-                <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-800 font-display">
+            <div className="oppgave-topp justify-between">
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
                 {activeLens && (
@@ -142,7 +142,7 @@ const LensView: React.FC<{ title: string; baseContent: string; lenses: Perspecti
                         animate={{ opacity: 1, x: 0 }}
                         key={activeLens.id}
                         style={{ color: activeLens.theme.color }}
-                        className="text-xs font-bold uppercase tracking-widest"
+                        className="text-xs font-bold"
                     >
                         {activeLens.label}
                     </motion.span>
@@ -151,8 +151,8 @@ const LensView: React.FC<{ title: string; baseContent: string; lenses: Perspecti
 
             {/* Content Area */}
             <div className="relative px-8 py-10">
-                <div className="prose prose-lg prose-slate max-w-none leading-loose">
-                    <p className={`font-serif text-xl md:text-2xl transition-colors duration-300 ${activeLens?.theme.textColor || 'text-slate-900'}`}>
+                <div className="leading-loose">
+                    <p className={`text-xl md:text-2xl transition-colors duration-300 ${activeLens?.theme.textColor || 'text-slate-900'}`}>
                         {contentSegments.map((seg, i) => (
                             <React.Fragment key={i}>
                                 {seg.type === 'text' ? (
@@ -186,13 +186,13 @@ const LensView: React.FC<{ title: string; baseContent: string; lenses: Perspecti
                                                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                                    className="absolute bottom-full left-1/2 mb-3 w-72 -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-xl z-20 text-left"
+                                                    className="absolute bottom-full left-1/2 mb-3 w-72 -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-4 text-sm z-20 text-left"
                                                 >
-                                                    <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                    <div className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-500">
                                                         <Info size={12} />
                                                         Historikerens notat
                                                     </div>
-                                                    <p className="text-slate-700 leading-relaxed font-sans">{seg.explanation}</p>
+                                                    <p className="text-slate-700 leading-relaxed">{seg.explanation}</p>
                                                     <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-slate-200 bg-white"></div>
                                                 </motion.div>
                                             )}
@@ -259,8 +259,8 @@ const LensButton = ({
         <button
             onClick={onClick}
             className={`relative px-4 py-2 text-sm font-bold rounded-full transition-all duration-200 border ${isActive
-                    ? 'bg-white shadow-sm scale-105'
-                    : 'bg-transparent border-transparent text-slate-500 hover:bg-white hover:text-slate-700 hover:shadow-sm'
+                    ? 'bg-white scale-105'
+                    : 'bg-transparent border-transparent text-slate-500 hover:bg-white hover:text-slate-700'
                 }`}
             style={{
                 borderColor: isActive ? activeColor : 'transparent',

@@ -40,7 +40,7 @@ Each article must have one signature component that teaches the article's core i
 - Brukervennlig: a 14-year-old understands what to do within 5 seconds
 - Juicy: immediate visual response, Framer Motion, spring physics
 - One pedagogical core — no overloading
-- Works on 1366×768, no internal scrolling, light base, rounded-xl
+- Works on 1366×768, no internal scrolling, the shared `oppgave` shell and theme colours (see "Color & Shape Law" in `.agent/workflows/build_interactive.md`)
 
 Write the component to `src/components/content/interactive/[Navn].tsx`, register it in `src/components/ComponentRegistry.tsx`.
 
@@ -75,6 +75,7 @@ Each with a descriptive `alt` (5–10 words, Norwegian, concrete scene descripti
 Images are generated separately by running `/bilde`.
 
 ### Global Data Sync
+- Nytt emne: legg emne-id-en i riktig gruppe under `topicGroups` på faget i `manifest.json` (sidemenyen på fagsiden)
 - Set `year` (or `date`) on the article JSON top level for timeline inclusion
 - Add new terms to `public/content/concepts/`
 - Add historical figures to `public/content/people/`

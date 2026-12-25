@@ -11,7 +11,12 @@ interface ExplainExerciseProps {
     onWrong: () => void;
 }
 
-export const ExplainExercise = ({ exercise, deviceColor, onCorrect, onWrong }: ExplainExerciseProps) => {
+export const ExplainExercise = ({
+    exercise,
+    deviceColor,
+    onCorrect,
+    onWrong,
+}: ExplainExerciseProps) => {
     const data = exercise.data as ExplainData;
     const colors = deviceColorMap[deviceColor];
     const [selected, setSelected] = useState<number | null>(null);
@@ -70,7 +75,9 @@ export const ExplainExercise = ({ exercise, deviceColor, onCorrect, onWrong }: E
                     ) : (
                         <>
                             {highlightedText.before}
-                            <span className={`${colors?.light || 'bg-indigo-100'} px-1 py-0.5 rounded font-bold ${colors?.text || 'text-indigo-700'}`}>
+                            <span
+                                className={`${colors?.light || 'bg-band'} px-1 py-0.5 rounded font-bold ${colors?.text || 'text-blekk'}`}
+                            >
                                 {highlightedText.highlighted}
                             </span>
                             {highlightedText.after}
@@ -100,7 +107,7 @@ export const ExplainExercise = ({ exercise, deviceColor, onCorrect, onWrong }: E
                                         : 'border-red-400 bg-red-50'
                                     : feedback?.correct
                                       ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
-                                      : 'border-slate-200 bg-white hover:border-indigo-400 hover:shadow-sm cursor-pointer'
+                                      : 'border-slate-200 bg-white hover:border-aksent cursor-pointer'
                             }`}
                             whileHover={!feedback?.correct ? { scale: 1.01 } : undefined}
                             whileTap={!feedback?.correct ? { scale: 0.99 } : undefined}
@@ -112,7 +119,9 @@ export const ExplainExercise = ({ exercise, deviceColor, onCorrect, onWrong }: E
                                 {showResult && !feedback.correct && (
                                     <XCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
                                 )}
-                                <span className="text-sm font-medium text-slate-700">{option.text}</span>
+                                <span className="text-sm font-medium text-slate-700">
+                                    {option.text}
+                                </span>
                             </div>
                         </motion.button>
                     );

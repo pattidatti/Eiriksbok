@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Landmark, Scale, RotateCcw, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
+import { Crown, Landmark, RotateCcw, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 
 type Side = 'konge' | 'storting';
 
@@ -117,12 +117,11 @@ export function MaktDragkampen({ title = 'Dragkampen om makta 1872-1884' }: Makt
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les hvert trekk. Trykk på den siden du tror vant det.
                     </p>
                 </div>
@@ -141,7 +140,7 @@ export function MaktDragkampen({ title = 'Dragkampen om makta 1872-1884' }: Makt
                 <div className="relative h-4 rounded-full bg-gradient-to-r from-amber-200 via-slate-200 to-indigo-200">
                     <div className="absolute left-1/2 top-[-4px] bottom-[-4px] w-px bg-slate-400" />
                     <motion.div
-                        className="absolute top-1/2 w-7 h-7 -mt-3.5 -ml-3.5 rounded-full bg-white border-2 border-slate-700 shadow-md flex items-center justify-center"
+                        className="absolute top-1/2 w-7 h-7 -mt-3.5 -ml-3.5 rounded-full bg-white border-2 border-slate-700 flex items-center justify-center"
                         animate={{ left: `${pos}%` }}
                         transition={{ type: 'spring', stiffness: 120, damping: 14 }}
                     >
@@ -198,7 +197,7 @@ export function MaktDragkampen({ title = 'Dragkampen om makta 1872-1884' }: Makt
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -24 }}
                         >
-                            <p className="text-xs font-bold uppercase tracking-wide text-indigo-500">
+                            <p className="text-xs font-bold text-indigo-500">
                                 Trekk {index + 1} av {TREKK.length} · {trekk.year}
                             </p>
                             <p className="mt-1 text-slate-800">{trekk.event}</p>
@@ -218,8 +217,8 @@ export function MaktDragkampen({ title = 'Dragkampen om makta 1872-1884' }: Makt
                                                     : isPicked
                                                       ? 'bg-rose-50 border-rose-300 text-rose-700'
                                                       : side === 'konge'
-                                                        ? 'bg-amber-50 border-amber-200 text-amber-800 hover:shadow-md'
-                                                        : 'bg-indigo-50 border-indigo-200 text-indigo-800 hover:shadow-md'
+                                                        ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                                        : 'bg-indigo-50 border-indigo-200 text-indigo-800'
                                             }`}
                                         >
                                             {side === 'konge' ? (
@@ -283,7 +282,7 @@ export function MaktDragkampen({ title = 'Dragkampen om makta 1872-1884' }: Makt
                 <button
                     onClick={next}
                     disabled={!answered || done}
-                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {index === TREKK.length - 1 ? 'Se resultatet' : 'Neste trekk'}
                     <ArrowRight className="w-4 h-4" />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScrollText, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 // Signaturkomponent til artikkelen "Livegenskapet i Russland".
 //
@@ -68,13 +68,12 @@ export function FrihetensRegning({
     const nullstill = () => setSnudd(kort.map(() => false));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -99,21 +98,21 @@ export function FrihetensRegning({
                                 }
                             >
                                 {/* Forside: løftet i loven */}
-                                <span className="absolute inset-0 [backface-visibility:hidden] rounded-xl border border-slate-200 bg-slate-50 shadow-sm p-4 flex flex-col justify-between">
-                                    <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-500">
+                                <span className="absolute inset-0 [backface-visibility:hidden] rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
+                                    <span className="text-xs font-semibold text-indigo-500">
                                         Loven lovte
                                     </span>
                                     <span className="text-sm font-medium text-slate-800 leading-snug">
                                         {k.lofte}
                                     </span>
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-xs text-slate-500">
                                         Klikk for å se hvordan det gikk
                                     </span>
                                 </span>
 
                                 {/* Bakside: slik ble det */}
-                                <span className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-xl border border-amber-200 bg-amber-50 shadow-sm p-4 flex flex-col justify-between">
-                                    <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-600">
+                                <span className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-xl border border-amber-200 bg-amber-50 p-4 flex flex-col justify-between">
+                                    <span className="text-xs font-semibold text-amber-600">
                                         Slik ble det
                                     </span>
                                     <span className="text-sm text-amber-900 leading-snug">
@@ -181,14 +180,14 @@ export function FrihetensRegning({
                     type="button"
                     onClick={snuAlle}
                     disabled={ferdig}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Snu alle
                 </button>
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -97,13 +97,12 @@ export function Tronfolgevelgeren({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Kongen er død. Velg arvereglene, og se hvor mange som får lovlig krav på kronen.
                     </p>
                 </div>
@@ -112,7 +111,7 @@ export function Tronfolgevelgeren({
             <div className="p-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
                 {/* Reglene */}
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Hvem kan arve tronen?
                     </p>
                     <div className="flex flex-col gap-2">
@@ -127,7 +126,7 @@ export function Tronfolgevelgeren({
                                         borderColor: active ? '#6366f1' : '#e2e8f0',
                                         backgroundColor: active ? '#eef2ff' : '#ffffff',
                                     }}
-                                    className="text-left border rounded-xl px-4 py-3 shadow-sm hover:shadow-md transition-shadow"
+                                    className="text-left border rounded-xl px-4 py-3 transition-shadow"
                                 >
                                     <span
                                         className={`block text-sm font-medium ${
@@ -142,7 +141,7 @@ export function Tronfolgevelgeren({
                         })}
                     </div>
 
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mt-5 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mt-5 mb-2">
                         Hvor mange konger?
                     </p>
                     <motion.button
@@ -152,11 +151,11 @@ export function Tronfolgevelgeren({
                             borderColor: samkongedomme ? '#f59e0b' : '#e2e8f0',
                             backgroundColor: samkongedomme ? '#fffbeb' : '#ffffff',
                         }}
-                        className="w-full text-left border rounded-xl px-4 py-3 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3"
+                        className="w-full text-left border rounded-xl px-4 py-3 transition-shadow flex items-center gap-3"
                     >
                         <Users
                             className={`w-4 h-4 shrink-0 ${
-                                samkongedomme ? 'text-amber-500' : 'text-slate-400'
+                                samkongedomme ? 'text-amber-700' : 'text-slate-500'
                             }`}
                         />
                         <span>
@@ -174,7 +173,7 @@ export function Tronfolgevelgeren({
 
                 {/* Arvingene */}
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Kongens sønner
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -199,11 +198,11 @@ export function Tronfolgevelgeren({
                                                 rotate: isClaimant ? 0 : -25,
                                             }}
                                         >
-                                            <Crown className="w-3.5 h-3.5 text-amber-500" />
+                                            <Crown className="w-3.5 h-3.5 text-amber-700" />
                                         </motion.span>
                                         <span className="text-sm font-semibold text-slate-800">{h.name}</span>
                                     </div>
-                                    <p className="text-[11px] text-slate-500 leading-snug mt-0.5">{h.role}</p>
+                                    <p className="text-xs text-slate-500 leading-snug mt-0.5">{h.role}</p>
                                 </motion.div>
                             );
                         })}
@@ -230,7 +229,7 @@ export function Tronfolgevelgeren({
                                 transition={{ type: 'spring', stiffness: 200, damping: 28 }}
                             />
                         </div>
-                        <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                        <div className="flex justify-between text-xs text-slate-500 mt-1">
                             <span>Fred</span>
                             <span>Borgerkrig</span>
                         </div>
@@ -291,7 +290,7 @@ export function Tronfolgevelgeren({
                 </AnimatePresence>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors shrink-0 ml-3"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors shrink-0 ml-3"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

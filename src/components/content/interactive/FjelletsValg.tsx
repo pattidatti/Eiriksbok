@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Crown, Mountain, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, Crown, RotateCcw, Sparkles, X } from 'lucide-react';
 
 // FjelletsValg: eleven står i Moshoeshoes sko ved seks vendepunkter fra 1824
 // til 1868. Ved hvert punkt velger eleven mellom hevn/stengte dører og en
@@ -132,12 +132,11 @@ export function FjelletsValg({ title = 'Hva gjør Moshoeshoe nå?' }: FjelletsVa
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Mountain className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hva du ville gjort. Så får du se hva Moshoeshoe gjorde.
                     </p>
                 </div>
@@ -192,14 +191,14 @@ export function FjelletsValg({ title = 'Hva gjør Moshoeshoe nå?' }: FjelletsVa
                                             whileTap={phase === 'velg' ? { scale: 0.97 } : {}}
                                             onClick={() => velg(i)}
                                             disabled={phase !== 'velg'}
-                                            className={`text-left rounded-xl border px-4 py-3 text-sm shadow-sm ${
+                                            className={`text-left rounded-xl border px-4 py-3 text-sm ${
                                                 hans
                                                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                     : valgt
                                                       ? 'bg-rose-50 border-rose-200 text-rose-700'
                                                       : phase === 'vist'
                                                         ? 'bg-slate-50 border-slate-200 text-slate-400'
-                                                        : 'bg-white border-slate-200 text-slate-700 hover:shadow-md hover:border-indigo-300'
+                                                        : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                             }`}
                                         >
                                             <span className="flex items-start gap-2">
@@ -288,7 +287,7 @@ export function FjelletsValg({ title = 'Hva gjør Moshoeshoe nå?' }: FjelletsVa
                             key={`tom-${phase}`}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="px-4 py-3 text-sm text-slate-400"
+                            className="px-4 py-3 text-sm text-slate-500"
                         >
                             {phase === 'ferdig'
                                 ? 'Se mønsteret: nesten hvert valg gjorde en fiende eller fremmed til en alliert.'
@@ -302,7 +301,7 @@ export function FjelletsValg({ title = 'Hva gjør Moshoeshoe nå?' }: FjelletsVa
                 <button
                     onClick={neste}
                     disabled={phase !== 'vist'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {steg === VALG.length - 1 ? 'Se mønsteret' : 'Neste år'}
                 </button>

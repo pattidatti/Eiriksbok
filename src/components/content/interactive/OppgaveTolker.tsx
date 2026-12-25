@@ -1,17 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Check,
-    X,
-    RefreshCw,
-    ArrowRight,
-    ListChecks,
-    Sparkles,
-    Compass,
-    ChevronDown,
-    AlertTriangle,
-    Lightbulb,
-} from 'lucide-react';
+import { Check, X, RefreshCw, ArrowRight, ListChecks, Sparkles, Compass, ChevronDown, AlertTriangle, Lightbulb } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 type CommandKey =
@@ -233,13 +222,13 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden my-8 max-w-4xl mx-auto"
+            className="oppgave my-8 max-w-4xl mx-auto"
         >
-            <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5">
+            <div className="oppgave-topp">
                 <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
                     <div className="flex items-center gap-3">
-                        <ListChecks className="w-6 h-6 text-amber-300" />
-                        <h3 className="font-bold text-lg">{title}</h3>
+                        <ListChecks className="w-6 h-6 text-dempet" />
+                        <h3 className="oppgave-tittel">{title}</h3>
                     </div>
                     <button
                         onClick={() => setCompassOpen((v) => !v)}
@@ -266,7 +255,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                             }`}
                         />
                     ))}
-                    <span className="text-xs text-slate-300 ml-2">
+                    <span className="text-xs text-dempet ml-2">
                         {completed ? 'Ferdig!' : `Oppgave ${taskIndex + 1} av ${tasks.length}`}
                     </span>
                 </div>
@@ -313,7 +302,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
 
             {completed ? (
                 <div className="p-8 text-center">
-                    <Sparkles className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+                    <Sparkles className="w-12 h-12 text-amber-700 mx-auto mb-3" />
                     <h4 className="text-xl font-bold text-slate-800 mb-2">Du har tolket alle oppgavene</h4>
                     <p className="text-slate-600 mb-6 max-w-lg mx-auto">
                         Husk dette på eksamensdagen: les hver oppgave to ganger og strek under kommandoordene <em>før</em> du
@@ -321,7 +310,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                     </p>
                     <button
                         onClick={restart}
-                        className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 inline-flex items-center gap-2"
+                        className="px-6 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 inline-flex items-center gap-2"
                     >
                         <RefreshCw className="w-4 h-4" /> Start på nytt
                     </button>
@@ -329,13 +318,13 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
             ) : (
                 <>
                     <div className="p-6 border-b border-slate-100">
-                        <div className="text-xs text-slate-500 mb-2 font-semibold uppercase tracking-wide">
+                        <div className="text-xs text-slate-500 mb-2 font-semibold">
                             {task.label}
                             {task.source && ` · ${task.source}`}
                         </div>
-                        <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-5 shadow-inner">
-                            <div className="text-xs text-amber-700 font-bold mb-2 uppercase tracking-wide">Oppgave</div>
-                            <p className="text-slate-800 leading-relaxed font-serif text-lg">
+                        <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-5">
+                            <div className="text-xs text-amber-700 font-bold mb-2">Oppgave</div>
+                            <p className="text-slate-800 leading-relaxed text-lg">
                                 {phase === 'count'
                                     ? task.taskText
                                     : segments.map((seg, i) => {
@@ -410,7 +399,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                                         ? 'bg-emerald-100 border-emerald-400 text-emerald-700'
                                                         : showAsWrong
                                                           ? 'bg-rose-100 border-rose-300 text-rose-600'
-                                                          : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500 hover:shadow-md'
+                                                          : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
                                                 }`}
                                             >
                                                 {n}
@@ -450,7 +439,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                         </div>
                                         <button
                                             onClick={() => setPhase('classify')}
-                                            className="px-4 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
+                                            className="px-4 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
                                         >
                                             Fortsett <ArrowRight className="w-4 h-4" />
                                         </button>
@@ -570,14 +559,14 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                         <button
                                             onClick={checkClassifications}
                                             disabled={!allClassified}
-                                            className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2"
+                                            className="px-6 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2"
                                         >
                                             <Check className="w-4 h-4" /> Sjekk svar
                                         </button>
                                     ) : (
                                         <button
                                             onClick={() => setPhase('reveal')}
-                                            className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 inline-flex items-center gap-2"
+                                            className="px-6 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 inline-flex items-center gap-2"
                                         >
                                             Se sjekklisten <ArrowRight className="w-4 h-4" />
                                         </button>
@@ -606,7 +595,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                         return (
                                             <div
                                                 key={part.id}
-                                                className={`p-5 rounded-xl bg-white shadow-sm border border-slate-200 border-l-4 ${style.border}`}
+                                                className={`p-5 rounded-xl bg-white border border-slate-200 border-l-4 ${style.border}`}
                                             >
                                                 <div className="flex items-center gap-3 mb-2 flex-wrap">
                                                     <span className="text-sm font-bold text-slate-500">
@@ -641,7 +630,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                                                 key={i}
                                                                 className="flex items-start gap-2 text-sm text-slate-700"
                                                             >
-                                                                <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                                                <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                                                                 <span>{item}</span>
                                                             </li>
                                                         ))}
@@ -653,7 +642,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                                             <Lightbulb className="w-4 h-4" />
                                                             Slik kan du begynne svaret:
                                                         </div>
-                                                        <p className="italic text-emerald-900 font-serif">
+                                                        <p className="italic text-emerald-900">
                                                             «{part.sampleOpening}»
                                                         </p>
                                                     </div>
@@ -674,7 +663,7 @@ export const OppgaveTolker: React.FC<OppgaveTolkerProps> = ({ title = 'Tolke opp
                                 <div className="flex justify-end mt-5">
                                     <button
                                         onClick={goToNextTask}
-                                        className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 inline-flex items-center gap-2"
+                                        className="px-6 py-2 bg-blekk text-white rounded-full font-medium hover:bg-slate-800 inline-flex items-center gap-2"
                                     >
                                         {taskIndex >= tasks.length - 1 ? 'Fullfør' : 'Neste oppgave'}{' '}
                                         <ArrowRight className="w-4 h-4" />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sunrise, Music4, HandHeart, Clock4, Sparkles } from 'lucide-react';
+import { Sunrise, Music4, HandHeart, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: Etter denne interaksjonen skal eleven forstå at bønn i
 // sikhismen ikke er én avsatt time, men en ramme rundt hele døgnet - alene før
@@ -176,13 +176,12 @@ export function DagenSomBonn({
     const totalt = (s: Spor) => moments.filter((m) => m.spor === s).length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Clock4 className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -211,7 +210,7 @@ export function DagenSomBonn({
                             x={CX}
                             y={CY - 8}
                             textAnchor="middle"
-                            className="fill-slate-400 text-[10px] font-semibold uppercase tracking-widest"
+                            className="fill-slate-400 text-xs font-semibold"
                         >
                             Døgnet
                         </text>
@@ -286,7 +285,7 @@ export function DagenSomBonn({
                                 className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                             >
                                 <div className="flex items-center justify-between gap-3 mb-2">
-                                    <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                                    <span className="text-xs font-bold text-slate-500">
                                         {aktiv.clock}
                                     </span>
                                     <span
@@ -327,7 +326,7 @@ export function DagenSomBonn({
                                     className={`rounded-xl border px-3 py-2 ${
                                         funnet > 0
                                             ? SPOR[s].chip
-                                            : 'bg-white border-slate-200 text-slate-400'
+                                            : 'bg-white border-slate-200 text-slate-500'
                                     }`}
                                 >
                                     <div className="flex items-center gap-1.5 text-xs font-semibold">
@@ -355,7 +354,7 @@ export function DagenSomBonn({
                         className="mx-5 sm:mx-6 mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"
                     >
                         <div className="flex items-start gap-2">
-                            <Sparkles className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                            <Sparkles className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-emerald-800 leading-relaxed">
                                 Du har vært gjennom hele døgnet. Legg merke til at bønnen ikke er én
                                 avsatt time. Den rammer inn hele dagen: alene i mørket før sola står
@@ -369,14 +368,14 @@ export function DagenSomBonn({
 
             {/* Kontrollrad */}
             <div className="px-5 sm:px-6 pb-5 flex items-center justify-between gap-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {ferdig
                         ? 'Alle punktene er utforsket.'
                         : `${moments.length - besokt.length} punkter igjen på hjulet.`}
                 </p>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

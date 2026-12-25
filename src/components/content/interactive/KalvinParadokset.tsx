@@ -70,12 +70,11 @@ export function KalvinParadokset({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Lightbulb className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk gjennom tankerekka som formet Nord-Europa.
                     </p>
                 </div>
@@ -92,7 +91,7 @@ export function KalvinParadokset({
                                     initial={{ opacity: 0, y: 12 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.35, ease: 'easeOut' }}
-                                    className={`relative flex gap-4 rounded-xl border ${step.accent} p-4 shadow-sm`}
+                                    className={`relative flex gap-4 rounded-xl border ${step.accent} p-4`}
                                 >
                                     <div className="flex flex-col items-center">
                                         <div
@@ -105,7 +104,7 @@ export function KalvinParadokset({
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <div className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-1">
+                                        <div className="text-xs font-semibold opacity-70 mb-1">
                                             Steg {step.id} · {step.label}
                                         </div>
                                         <div className="font-semibold text-base mb-1.5">
@@ -128,13 +127,13 @@ export function KalvinParadokset({
                         initial={{ opacity: 0, scale: 0.95, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ duration: 0.4, type: 'spring', bounce: 0.3 }}
-                        className="mx-6 mb-4 px-5 py-4 rounded-lg bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200"
+                        className="mx-6 mb-4 px-5 py-4 rounded-lg bg-emerald-50 border border-emerald-200"
                     >
                         <div className="flex items-start gap-3">
                             <motion.div
                                 animate={{ rotate: [0, -10, 10, -5, 5, 0] }}
                                 transition={{ duration: 0.6, delay: 0.2 }}
-                                className="text-yellow-500 flex-shrink-0"
+                                className="text-yellow-700 flex-shrink-0"
                             >
                                 <Lightbulb className="w-6 h-6" />
                             </motion.div>
@@ -158,13 +157,13 @@ export function KalvinParadokset({
                 <button
                     onClick={next}
                     disabled={isComplete}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {isComplete ? 'Tankerekka er ferdig' : 'Neste tanke'}
                 </button>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

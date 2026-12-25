@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Handshake, Check, X, RotateCcw } from 'lucide-react';
+import { Check, X, RotateCcw } from 'lucide-react';
 
 // Lyspære-øyeblikket:
 // Etter denne interaksjonen skal eleven forstå at Island ikke ble erobret. Øya
@@ -117,12 +117,11 @@ export function SamveldetsAvtale({
         .filter((t) => !found.includes(t.i) && !rejected.includes(t.i));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Handshake className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -133,7 +132,7 @@ export function SamveldetsAvtale({
                         key={side}
                         className="rounded-xl border border-slate-200 bg-slate-50 p-3 min-h-[132px]"
                     >
-                        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">
+                        <p className="text-xs font-bold text-slate-500 mb-2">
                             {side === 'island' ? leftLabel : rightLabel}
                         </p>
                         <div className="space-y-2">
@@ -152,7 +151,7 @@ export function SamveldetsAvtale({
                                 ))}
                             </AnimatePresence>
                             {column(side).length === 0 && (
-                                <p className="text-xs text-slate-400 italic">Ingen ledd ennå</p>
+                                <p className="text-xs text-slate-500 italic">Ingen ledd ennå</p>
                             )}
                         </div>
                     </div>
@@ -175,7 +174,7 @@ export function SamveldetsAvtale({
                             }
                             exit={{ opacity: 0, scale: 0.85 }}
                             transition={{ duration: 0.32 }}
-                            className="text-left text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm hover:shadow-md hover:border-indigo-300 transition-shadow max-w-full"
+                            className="text-left text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 transition-shadow max-w-full"
                         >
                             {t.text}
                         </motion.button>
@@ -239,7 +238,7 @@ export function SamveldetsAvtale({
             <div className="px-5 py-4 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, Check, KeyRound, Sparkles } from 'lucide-react';
+import { Lock, Unlock, Check, Sparkles } from 'lucide-react';
 
 interface Milestone {
     year: string;
@@ -54,13 +54,12 @@ export function RettighetsLas({
     const handleReset = () => setUnlocked(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <KeyRound className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -90,7 +89,7 @@ export function RettighetsLas({
                                 isOpen
                                     ? 'bg-emerald-50 border-emerald-200'
                                     : isNext
-                                      ? 'bg-white border-indigo-300 ring-2 ring-indigo-200 cursor-pointer shadow-md'
+                                      ? 'bg-white border-indigo-300 ring-2 ring-indigo-200 cursor-pointer'
                                       : 'bg-slate-50 border-slate-200 opacity-70 cursor-not-allowed'
                             }`}
                         >
@@ -150,7 +149,7 @@ export function RettighetsLas({
                                         </p>
                                     </motion.div>
                                 ) : (
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-slate-500">
                                         {isNext ? 'Klikk for å låse opp' : 'Låst'}
                                     </p>
                                 )}
@@ -186,12 +185,12 @@ export function RettighetsLas({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Tidsrom: {milestones[0]?.year}–{milestones[total - 1]?.year}
                 </span>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

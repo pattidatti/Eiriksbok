@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, RotateCcw, Check, X, Trophy } from 'lucide-react';
+import { RotateCcw, Check, X, Trophy } from 'lucide-react';
 
 // Lyspære-øyeblikk: Etter denne interaksjonen skal eleven forstå at hver gresk
 // gud sto for sin egen del av verden, og at grekerne brukte gudene til å
@@ -127,13 +127,12 @@ export function GreskGudeMatch({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er en greker. Velg hvilken gud som står bak det som skjer.
                     </p>
                 </div>
@@ -171,7 +170,7 @@ export function GreskGudeMatch({
             {phase === 'play' ? (
                 <div className="p-6">
                     {/* Scenekort */}
-                    <div className="text-xs font-medium text-slate-400 mb-2">
+                    <div className="text-xs font-medium text-slate-500 mb-2">
                         Hendelse {index + 1} av {rounds.length}
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200 px-5 py-4 text-slate-800 text-[15px] leading-relaxed">
@@ -185,7 +184,7 @@ export function GreskGudeMatch({
                             const isPicked = picked === id;
                             const isCorrectChoice = id === round.correctId;
                             const showState = picked !== null;
-                            let ring = 'border-slate-200 hover:border-indigo-300 hover:shadow-md';
+                            let ring = 'border-slate-200 hover:border-indigo-300';
                             if (showState && isCorrectChoice)
                                 ring = 'border-emerald-300 bg-emerald-50';
                             else if (showState && isPicked && !isCorrectChoice)
@@ -243,13 +242,13 @@ export function GreskGudeMatch({
                         <button
                             onClick={handleNext}
                             disabled={!picked}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {isLast ? 'Se resultatet' : 'Neste hendelse'}
                         </button>
                         <button
                             onClick={handleReset}
-                            className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             <RotateCcw className="w-4 h-4" /> Start på nytt
                         </button>
@@ -268,7 +267,7 @@ export function GreskGudeMatch({
                         transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.1 }}
                         className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-100 mb-4"
                     >
-                        <Trophy className="w-8 h-8 text-amber-500" />
+                        <Trophy className="w-8 h-8 text-amber-700" />
                     </motion.div>
                     <h3 className="text-xl font-bold text-slate-800">
                         Du tenker som en greker!

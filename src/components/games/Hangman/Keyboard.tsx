@@ -9,9 +9,35 @@ type KeyboardProps = {
 };
 
 const KEYS = [
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
-    'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
-    'U', 'V', 'W', 'X', 'Y', 'Z', 'Æ', 'Ø', 'Å'
+    'A',
+    'B',
+    'C',
+    'D',
+    'E',
+    'F',
+    'G',
+    'H',
+    'I',
+    'J',
+    'K',
+    'L',
+    'M',
+    'N',
+    'O',
+    'P',
+    'Q',
+    'R',
+    'S',
+    'T',
+    'U',
+    'V',
+    'W',
+    'X',
+    'Y',
+    'Z',
+    'Æ',
+    'Ø',
+    'Å',
 ];
 
 export const Keyboard = ({
@@ -34,10 +60,13 @@ export const Keyboard = ({
                         onClick={() => addGuessedLetter(key)}
                         disabled={isActive || isInactive || disabled}
                         className={clsx(
-                            "w-10 h-12 sm:w-12 sm:h-14 rounded-lg font-bold text-lg sm:text-xl transition-colors shadow-md",
-                            isActive && "bg-green-500 text-white border-green-600",
-                            isInactive && "bg-slate-300 text-slate-500 cursor-not-allowed opacity-50",
-                            !isActive && !isInactive && "bg-white text-slate-900 border border-slate-200 hover:bg-sky-50 hover:border-sky-300"
+                            'w-10 h-12 sm:w-12 sm:h-14 rounded-lg font-bold text-lg sm:text-xl transition-colors',
+                            isActive && 'bg-green-500 text-white border-green-600',
+                            isInactive &&
+                                'bg-slate-300 text-slate-500 cursor-not-allowed opacity-50',
+                            !isActive &&
+                                !isInactive &&
+                                'bg-white text-slate-900 border border-slate-200 hover:bg-sky-50 hover:border-sky-300'
                         )}
                     >
                         {key}

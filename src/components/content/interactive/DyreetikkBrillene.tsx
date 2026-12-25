@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Glasses, Scale, ShieldCheck, Sprout, RotateCcw, Sparkles } from 'lucide-react';
+import { Scale, ShieldCheck, Sprout, RotateCcw, Sparkles } from 'lucide-react';
 
 // Signaturkomponent for artikkelen "Dyreetikk: Har dyr rettigheter?".
 // Lyspaere-oyeblikket: samme dyre-sporsmal far ULIKT svar avhengig av hvilken
@@ -114,7 +114,7 @@ const LENSES: {
     Icon: typeof Scale;
     accent: string;
 }[] = [
-    { key: 'nytte', name: 'Nytteetikk', subtitle: 'Veier lidelse mot nytte', Icon: Scale, accent: 'text-sky-500' },
+    { key: 'nytte', name: 'Nytteetikk', subtitle: 'Veier lidelse mot nytte', Icon: Scale, accent: 'text-sky-700' },
     {
         key: 'rettighet',
         name: 'Rettighetsetikk',
@@ -122,7 +122,7 @@ const LENSES: {
         Icon: ShieldCheck,
         accent: 'text-violet-500',
     },
-    { key: 'dygd', name: 'Dygdsetikk', subtitle: 'Hva ville et godt menneske gjort?', Icon: Sprout, accent: 'text-emerald-500' },
+    { key: 'dygd', name: 'Dygdsetikk', subtitle: 'Hva ville et godt menneske gjort?', Icon: Sprout, accent: 'text-emerald-700' },
 ];
 
 const STANCE_STYLE: Record<Stance, { badge: string; label: string; box: string }> = {
@@ -164,13 +164,12 @@ export function DyreetikkBrillene({ title = 'De tre etiske brillene' }: Dyreetik
     const handleReset = () => setRevealed(new Set());
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Glasses className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et dilemma, og se hva de tre etiske retningene svarer.
                     </p>
                 </div>
@@ -178,7 +177,7 @@ export function DyreetikkBrillene({ title = 'De tre etiske brillene' }: Dyreetik
 
             {/* Dilemma-valg */}
             <div className="px-6 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-slate-500 mb-2">
                     Velg et dyre-dilemma
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -190,7 +189,7 @@ export function DyreetikkBrillene({ title = 'De tre etiske brillene' }: Dyreetik
                                 onClick={() => pickDilemma(d.id)}
                                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                                     active
-                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                 }`}
                             >
@@ -228,7 +227,7 @@ export function DyreetikkBrillene({ title = 'De tre etiske brillene' }: Dyreetik
                                         className={`rounded-lg border ${style.box} p-3`}
                                     >
                                         <span
-                                            className={`inline-block mb-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${style.badge}`}
+                                            className={`inline-block mb-1.5 px-2 py-0.5 rounded-full text-xs font-bold ${style.badge}`}
                                         >
                                             {style.label}
                                         </span>
@@ -292,13 +291,13 @@ export function DyreetikkBrillene({ title = 'De tre etiske brillene' }: Dyreetik
                 <button
                     onClick={revealAll}
                     disabled={allRevealed}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-blekk text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Vis alle tre
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

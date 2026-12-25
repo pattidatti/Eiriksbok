@@ -12,10 +12,10 @@ function Node({ done, children }: { done: boolean; children: React.ReactNode }) 
     return (
         <div className="absolute left-0 top-3 z-10">
             <div
-                className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center border-2 ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 sm:h-12 sm:w-12 ${
                     done
-                        ? 'bg-emerald-500 border-emerald-500 text-white'
-                        : 'bg-violet-50 border-violet-300 text-violet-600'
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : 'border-himmel bg-himmel text-blekk'
                 }`}
             >
                 {done ? <Check className="w-5 h-5 sm:w-6 sm:h-6" /> : children}
@@ -52,27 +52,17 @@ export function DeepDiveCard({
             <Node done={done}>
                 <Library className="w-5 h-5" />
             </Node>
-            <div
-                className={`rounded-2xl border bg-gradient-to-br from-violet-50/80 to-white ${
-                    open
-                        ? 'shadow-xl shadow-violet-100 border-violet-200'
-                        : 'border-violet-200 shadow-sm'
-                }`}
-            >
+            <div className="rounded-flate bg-band">
                 <button
                     type="button"
                     onClick={() => setOpen((o) => !o)}
                     aria-expanded={open}
-                    className="w-full text-left flex items-center gap-3 p-3 sm:p-4 group"
+                    className="focus-ring flex w-full items-center gap-3 rounded-flate p-4 text-left sm:px-6 sm:py-5"
                 >
                     <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-black uppercase tracking-widest text-violet-600">
-                            Dypdykk etter del {phaseNumber}
-                        </p>
-                        <h3 className="font-display text-lg sm:text-xl font-black text-slate-900 leading-tight group-hover:text-violet-700">
-                            Les og skriv
-                        </h3>
-                        <p className="text-sm text-slate-500">
+                        <p className="text-under text-dempet">Dypdykk etter del {phaseNumber}</p>
+                        <h3 className="text-xl leading-tight font-bold text-blekk">Les og skriv</h3>
+                        <p className="text-under text-dempet">
                             {deepDive.articles.length} artikler · {deepDive.tasks.length} oppgaver
                             til skriveboka
                             {!ready && !done && ' · best når stegene over er klarert'}
@@ -84,7 +74,7 @@ export function DeepDiveCard({
                         </span>
                     ) : (
                         <ChevronDown
-                            className={`w-6 h-6 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+                            className={`w-6 h-6 text-dempet transition-transform ${open ? 'rotate-180' : ''}`}
                         />
                     )}
                 </button>
@@ -97,13 +87,13 @@ export function DeepDiveCard({
                             exit={{ height: 0, opacity: 0 }}
                             className="overflow-hidden"
                         >
-                            <div className="border-t border-violet-100 px-3 sm:px-6 py-5 space-y-6">
+                            <div className="px-4 pt-1 pb-6 sm:px-6 space-y-6">
                                 <p className="text-slate-700 leading-relaxed">{deepDive.intro}</p>
 
                                 <section>
-                                    <p className="font-display font-black text-slate-900 mb-2">
+                                    <p className="mb-2 text-kort text-blekk">
                                         1. Les{' '}
-                                        <span className="text-sm font-semibold text-slate-400">
+                                        <span className="text-under font-normal text-dempet">
                                             ({readCount} av {deepDive.articles.length} åpnet)
                                         </span>
                                     </p>
@@ -113,29 +103,29 @@ export function DeepDiveCard({
                                             const film = filmerI([], [a.url])[0];
                                             return (
                                                 <div key={a.url} className="relative">
-                                                <Link
-                                                    to={a.url}
-                                                    onClick={() => onRead(a.url)}
-                                                    className={`flex h-full items-center gap-3 ${film ? 'pr-28' : ''} rounded-xl border-2 px-3 py-3 font-semibold transition ${
-                                                        read
-                                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                                                            : 'border-violet-200 bg-white text-violet-800 hover:border-violet-400 hover:shadow-md'
-                                                    }`}
-                                                >
-                                                    {read ? (
-                                                        <Check className="w-5 h-5 flex-shrink-0" />
-                                                    ) : (
-                                                        <BookOpen className="w-5 h-5 flex-shrink-0" />
+                                                    <Link
+                                                        to={a.url}
+                                                        onClick={() => onRead(a.url)}
+                                                        className={`flex h-full items-center gap-3 ${film ? 'pr-28' : ''} min-h-13 rounded-rad px-4 py-3 font-bold no-underline transition-colors ${
+                                                            read
+                                                                ? 'bg-emerald-100 text-emerald-900'
+                                                                : 'bg-side text-blekk hover:bg-valgt'
+                                                        }`}
+                                                    >
+                                                        {read ? (
+                                                            <Check className="w-5 h-5 flex-shrink-0" />
+                                                        ) : (
+                                                            <BookOpen className="w-5 h-5 flex-shrink-0" />
+                                                        )}
+                                                        <span className="leading-snug">
+                                                            {a.title}
+                                                        </span>
+                                                    </Link>
+                                                    {film && (
+                                                        <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                            <FilmKnapp sti={film} />
+                                                        </span>
                                                     )}
-                                                    <span className="text-sm leading-snug">
-                                                        {a.title}
-                                                    </span>
-                                                </Link>
-                                                {film && (
-                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                                                        <FilmKnapp sti={film} />
-                                                    </span>
-                                                )}
                                                 </div>
                                             );
                                         })}
@@ -143,7 +133,7 @@ export function DeepDiveCard({
                                 </section>
 
                                 <section>
-                                    <p className="font-display font-black text-slate-900 mb-2">
+                                    <p className="mb-2 text-kort text-blekk">
                                         2. Skriv i skriveboka
                                     </p>
                                     <TaskList
@@ -155,10 +145,10 @@ export function DeepDiveCard({
                                 <button
                                     type="button"
                                     onClick={onToggleDone}
-                                    className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-black ${
+                                    className={`pressable focus-ring inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-bold ${
                                         done
-                                            ? 'bg-white border border-slate-200 text-slate-500 hover:text-slate-700'
-                                            : 'bg-violet-600 text-white shadow-lg shadow-violet-200 hover:bg-violet-700'
+                                            ? 'bg-side text-dempet hover:text-blekk'
+                                            : 'bg-blekk text-white hover:bg-slate-800'
                                     }`}
                                 >
                                     <Check className="w-4 h-4" />
@@ -188,14 +178,10 @@ export function ProjectCard({ intro, choices, chosen, onChoose }: ProjectCardPro
             <Node done={!!selected}>
                 <GraduationCap className="w-5 h-5" />
             </Node>
-            <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50/80 to-white p-4 sm:p-6 shadow-sm">
-                <p className="text-[11px] font-black uppercase tracking-widest text-violet-600">
-                    Fordypning
-                </p>
-                <h3 className="font-display text-lg sm:text-xl font-black text-slate-900 leading-tight">
-                    Velg én oppgave
-                </h3>
-                <p className="text-sm text-slate-600 mt-1 mb-4">{intro}</p>
+            <div className="rounded-flate bg-band p-4 sm:p-6">
+                <p className="text-under text-dempet">Fordypning</p>
+                <h3 className="text-xl leading-tight font-bold text-blekk">Velg én oppgave</h3>
+                <p className="mt-1 mb-4 text-dempet">{intro}</p>
                 <div className="grid gap-2">
                     {choices.map((c) => {
                         const on = c.id === chosen;
@@ -205,25 +191,23 @@ export function ProjectCard({ intro, choices, chosen, onChoose }: ProjectCardPro
                                 type="button"
                                 onClick={() => onChoose(c.id)}
                                 whileTap={{ scale: 0.99 }}
-                                className={`text-left rounded-xl border-2 px-4 py-3 transition ${
+                                className={`text-left focus-ring rounded-rad border-2 px-4 py-3 transition-colors ${
                                     on
-                                        ? 'border-violet-500 bg-violet-50 shadow-md'
-                                        : 'border-slate-200 bg-white hover:border-violet-300'
+                                        ? 'border-blekk bg-side'
+                                        : 'border-side bg-side hover:border-blekk'
                                 }`}
                             >
                                 <div className="flex items-start gap-3">
                                     <span
                                         className={`mt-0.5 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${
                                             on
-                                                ? 'border-violet-600 bg-violet-600 text-white'
-                                                : 'border-slate-300'
+                                                ? 'border-blekk bg-blekk text-white'
+                                                : 'border-slate-400'
                                         }`}
                                     >
                                         {on && <Check className="w-3 h-3" />}
                                     </span>
-                                    <span className="text-sm text-slate-800 leading-relaxed">
-                                        {c.text}
-                                    </span>
+                                    <span className="leading-relaxed text-blekk">{c.text}</span>
                                 </div>
                             </motion.button>
                         );

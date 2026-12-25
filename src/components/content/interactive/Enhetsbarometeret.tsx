@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, Check, Flag, RotateCcw, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, RotateCcw, Sparkles, X } from 'lucide-react';
 
 // Enhetsbarometeret: eleven går gjennom hendelsene i artikkelen «Arabisk nasjonalisme» én etter
 // én og gjetter om hver hendelse gjorde drømmen om én arabisk nasjon sterkere eller svakere.
@@ -82,12 +82,11 @@ export function Enhetsbarometeret({
     const traff = svar !== null && svar === naa.retning;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Flag className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjorde hendelsen drømmen om én arabisk nasjon sterkere eller svakere?
                     </p>
                 </div>
@@ -176,7 +175,7 @@ export function Enhetsbarometeret({
                                     const valgt = svar === r;
                                     const fasit = svar !== null && naa.retning === r;
                                     let farge =
-                                        'bg-white border-slate-200 text-slate-700 hover:shadow-md';
+                                        'bg-white border-slate-200 text-slate-700';
                                     if (fasit) farge = 'bg-emerald-50 border-emerald-300 text-emerald-700';
                                     else if (valgt) farge = 'bg-rose-50 border-rose-300 text-rose-700';
                                     return (
@@ -185,7 +184,7 @@ export function Enhetsbarometeret({
                                             whileTap={{ scale: 0.96 }}
                                             onClick={() => velg(r)}
                                             disabled={svar !== null}
-                                            className={`flex items-center justify-center gap-2 border rounded-xl px-3 py-2 text-sm font-medium shadow-sm ${farge}`}
+                                            className={`flex items-center justify-center gap-2 border rounded-xl px-3 py-2 text-sm font-medium ${farge}`}
                                         >
                                             {r === 'opp' ? (
                                                 <ArrowUp className="w-4 h-4" />
@@ -253,7 +252,7 @@ export function Enhetsbarometeret({
                             key="hint"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 px-1 py-2"
+                            className="text-sm text-slate-500 px-1 py-2"
                         >
                             {fase === 'ferdig'
                                 ? 'Trykk «Start på nytt» for å prøve igjen.'
@@ -267,7 +266,7 @@ export function Enhetsbarometeret({
                 <button
                     onClick={neste}
                     disabled={svar === null || fase === 'ferdig'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {indeks + 1 >= antall ? 'Se hele buen' : 'Neste hendelse'}
                 </button>

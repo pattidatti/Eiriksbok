@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Anchor, MapPin, Lock, Check, RotateCcw, Sparkles } from 'lucide-react';
+import { Anchor, MapPin, Lock, Check, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikk: Etter denne interaksjonen skal eleven forstå at bevis kan
 // hope seg opp bak en teori uten å gi et sikkert svar. Sporene peker i hver sin
@@ -111,13 +111,12 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et spor, og plasser det på teorien det peker mot.
                     </p>
                 </div>
@@ -138,7 +137,7 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                             disabled={!isTarget}
                             className={`text-left rounded-xl border p-3 transition-all ${c.soft} ${
                                 isTarget
-                                    ? 'border-indigo-400 ring-2 ring-indigo-200 cursor-pointer shadow-md'
+                                    ? 'border-indigo-400 ring-2 ring-indigo-200 cursor-pointer'
                                     : 'border-slate-200 cursor-default'
                             }`}
                         >
@@ -158,7 +157,7 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                                 {/* Sikkerhets-linjen: 100 % = vraket funnet */}
                                 <div className="absolute top-0 right-0 h-full w-0.5 bg-slate-400" />
                             </div>
-                            <div className="mt-1 text-[10px] text-slate-400">
+                            <div className="mt-1 text-xs text-slate-500">
                                 Styrke: {strength[th.id]} av {th.total} spor
                             </div>
 
@@ -176,7 +175,7 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                                                     e.stopPropagation();
                                                     takeBack(cl.id);
                                                 }}
-                                                className={`block text-[11px] leading-snug px-2 py-1 rounded-lg border cursor-pointer ${
+                                                className={`block text-xs leading-snug px-2 py-1 rounded-lg border cursor-pointer ${
                                                     fits
                                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                                         : 'bg-rose-50 border-rose-200 text-rose-600'
@@ -209,9 +208,9 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.9 }}
                                 onClick={() => setSelected(selected === cl.id ? null : cl.id)}
-                                className={`max-w-full text-left text-[11px] leading-snug px-2.5 py-1.5 rounded-lg border transition-colors ${
+                                className={`max-w-full text-left text-xs leading-snug px-2.5 py-1.5 rounded-lg border transition-colors ${
                                     selected === cl.id
-                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                                        ? 'bg-blekk text-white border-indigo-600'
                                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
@@ -220,7 +219,7 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                         ))}
                     </AnimatePresence>
                     {unplaced.length === 0 && !solved && (
-                        <span className="text-xs text-slate-400">Alle sporene er plassert.</span>
+                        <span className="text-xs text-slate-500">Alle sporene er plassert.</span>
                     )}
                 </div>
             </div>
@@ -260,10 +259,10 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
 
             {/* Kontrollrad */}
             <div className="px-4 sm:px-6 pb-5 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                     {solved ? (
                         <>
-                            <Check className="w-4 h-4 text-emerald-500" /> Alle spor er sortert
+                            <Check className="w-4 h-4 text-emerald-700" /> Alle spor er sortert
                         </>
                     ) : (
                         `${CLUES.length - unplaced.length} av ${CLUES.length} spor plassert`
@@ -271,7 +270,7 @@ export function EarhartSpor({ title = 'Vei sporene etter Earhart' }: EarhartSpor
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

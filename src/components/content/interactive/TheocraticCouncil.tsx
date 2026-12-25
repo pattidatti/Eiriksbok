@@ -92,19 +92,19 @@ export const TheocraticCouncil: React.FC = () => {
 
     if (step >= dilemmas.length) {
         return (
-            <div className="bg-amber-50 p-8 md:p-12 rounded-3xl border-4 border-amber-200 my-10 shadow-2xl text-center">
-                <h3 className="text-4xl font-black text-amber-900 mb-6">Guddommelig Dom</h3>
+            <div className="oppgave p-8 md:p-12 my-10 text-center">
+                <h3 className="oppgave-tittel mb-6">Guddommelig Dom</h3>
                 <div className="flex justify-center gap-12 mb-8">
                     <div className="text-center">
-                        <div className="text-sm font-bold uppercase tracking-widest text-amber-600 mb-2">Religiøs Renhet</div>
-                        <div className="text-4xl font-black text-amber-800">{faith}%</div>
+                        <div className="text-sm font-bold text-amber-600 mb-2">Religiøs Renhet</div>
+                        <div className="text-4xl font-bold text-amber-800">{faith}%</div>
                     </div>
                     <div className="text-center">
-                        <div className="text-sm font-bold uppercase tracking-widest text-amber-600 mb-2">Sosial Stabilitet</div>
-                        <div className="text-4xl font-black text-amber-800">{stability}%</div>
+                        <div className="text-sm font-bold text-amber-600 mb-2">Sosial Stabilitet</div>
+                        <div className="text-4xl font-bold text-amber-800">{stability}%</div>
                     </div>
                 </div>
-                <p className="text-amber-800 text-lg leading-relaxed mb-8 font-serif">
+                <p className="text-amber-800 text-lg leading-relaxed mb-8">
                     {faith > 80 && stability < 40
                         ? "Du har skapt et fanatisk samfunn som sulter mens de ber. Staten er ren, men svak."
                         : faith < 40 && stability > 70
@@ -114,7 +114,7 @@ export const TheocraticCouncil: React.FC = () => {
                 </p>
                 <button
                     onClick={() => { setStep(0); setFaith(50); setStability(50); }}
-                    className="px-8 py-3 bg-amber-800 text-amber-50 rounded-xl font-bold uppercase tracking-widest hover:bg-amber-900 transition-colors"
+                    className="px-8 py-3 bg-amber-800 text-amber-50 rounded-xl font-bold hover:bg-amber-900 transition-colors"
                 >
                     Prøv på nytt
                 </button>
@@ -123,7 +123,7 @@ export const TheocraticCouncil: React.FC = () => {
     }
 
     return (
-        <div className="bg-amber-50 p-6 md:p-10 rounded-3xl border-4 border-amber-100 my-10 shadow-xl relative overflow-hidden font-serif">
+        <div className="oppgave p-6 md:p-10 my-10 relative">
             {/* Background Decoration */}
             <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
                 <Scroll size={200} className="text-amber-900" />
@@ -132,7 +132,7 @@ export const TheocraticCouncil: React.FC = () => {
             <div className="relative z-10">
                 <div className="flex justify-between items-end mb-8 border-b-2 border-amber-200 pb-4">
                     <div>
-                        <h3 className="text-3xl font-black text-amber-900 mb-2 flex items-center gap-3">
+                        <h3 className="text-3xl font-bold text-amber-900 mb-2 flex items-center gap-3">
                             <Flame className="text-amber-600" /> Vokterrådet
                         </h3>
                         <p className="text-amber-700 italic">Hva er Guds vilje i denne saken?</p>
@@ -166,14 +166,14 @@ export const TheocraticCouncil: React.FC = () => {
                                 onClick={() => handleChoice('A')}
                                 className="p-6 bg-white border-2 border-amber-200 rounded-xl text-left hover:border-amber-600 hover:bg-amber-50 transition-all group"
                             >
-                                <span className="block text-xs font-bold text-amber-500 uppercase tracking-widest mb-2">Den Rene Vei</span>
+                                <span className="block text-xs font-bold text-amber-700 mb-2">Den Rene Vei</span>
                                 <p className="text-amber-900 font-medium group-hover:text-amber-950">{dilemmas[step].optionA.text}</p>
                             </button>
                             <button
                                 onClick={() => handleChoice('B')}
                                 className="p-6 bg-white border-2 border-amber-200 rounded-xl text-left hover:border-amber-600 hover:bg-amber-50 transition-all group"
                             >
-                                <span className="block text-xs font-bold text-amber-500 uppercase tracking-widest mb-2">Den Pragmatiske Vei</span>
+                                <span className="block text-xs font-bold text-amber-700 mb-2">Den Pragmatiske Vei</span>
                                 <p className="text-amber-900 font-medium group-hover:text-amber-950">{dilemmas[step].optionB.text}</p>
                             </button>
                         </motion.div>
@@ -182,16 +182,16 @@ export const TheocraticCouncil: React.FC = () => {
                             key="feedback"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-white p-8 rounded-xl border-l-4 border-amber-500 shadow-lg"
+                            className="bg-white p-8 rounded-xl border-l-4 border-amber-500"
                         >
                             <div className="flex gap-4 items-start">
-                                <AlertTriangle className="text-amber-500 shrink-0 mt-1" />
+                                <AlertTriangle className="text-amber-700 shrink-0 mt-1" />
                                 <div>
-                                    <h5 className="font-bold text-amber-900 uppercase tracking-widest mb-2 text-sm">Konsekvens</h5>
+                                    <h5 className="font-bold text-amber-900 mb-2 text-sm">Konsekvens</h5>
                                     <p className="text-lg text-amber-800 mb-6">{feedback}</p>
                                     <button
                                         onClick={nextStep}
-                                        className="px-6 py-2 bg-amber-900 text-amber-50 rounded-lg font-bold text-sm uppercase tracking-wider hover:bg-amber-800"
+                                        className="px-6 py-2 bg-amber-900 text-amber-50 rounded-lg font-bold text-sm hover:bg-amber-800"
                                     >
                                         Neste Sak
                                     </button>

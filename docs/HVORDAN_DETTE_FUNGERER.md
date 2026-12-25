@@ -97,7 +97,7 @@ Her er en mer formell gjennomgang av teknologistacken og arkitekturen for deg so
 - **Byggeverktøy:** [Vite](https://vitejs.dev/)
   - En moderne, lynrask "bundler" som erstatter eldre verktøy som Webpack. Den sørger for at endringer i koden vises nesten umiddelbart i nettleseren (Hot Module Replacement).
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-  - Et "utility-first" CSS-rammeverk. I stedet for å skrive egne `.css`-filer, bruker vi forhåndsdefinerte klasser direkte i HTML-en (f.eks. `className="p-4 bg-blue-500"`).
+  - Et "utility-first" CSS-rammeverk. I stedet for å skrive egne `.css`-filer, bruker vi forhåndsdefinerte klasser direkte i HTML-en (f.eks. `className="p-4 bg-aksent"`). Fargene og skriften bestemmes ett sted: `src/styles/tema.css`.
 - **Routing:** [React Router](https://reactrouter.com/)
   - Håndterer navigasjon mellom "sider" uten at nettleseren trenger å laste siden på nytt (SPA - Single Page Application).
 

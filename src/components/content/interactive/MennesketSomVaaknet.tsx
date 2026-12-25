@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Eye, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 
 interface MennesketSomVaaknetProps {
     title?: string;
@@ -105,12 +105,11 @@ export function MennesketSomVaaknet({ title = 'Hvem er Buddha?' }: MennesketSomV
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Eye className="w-5 h-5 text-amber-500 mt-0.5 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et spørsmål, og bytt blikk. Samme mann, to svar.
                     </p>
                 </div>
@@ -161,8 +160,8 @@ export function MennesketSomVaaknet({ title = 'Hvem er Buddha?' }: MennesketSomV
                                 onClick={() => pickQuestion(q.id)}
                                 className={`w-full text-left rounded-xl border px-4 py-3 transition-colors ${
                                     isOpen
-                                        ? 'border-amber-300 bg-amber-50 shadow-md'
-                                        : 'border-slate-200 bg-white shadow-sm hover:bg-slate-50'
+                                        ? 'border-amber-300 bg-amber-50'
+                                        : 'border-slate-200 bg-white hover:bg-slate-50'
                                 }`}
                             >
                                 <span className="block text-sm font-medium text-slate-800">
@@ -202,7 +201,7 @@ export function MennesketSomVaaknet({ title = 'Hvem er Buddha?' }: MennesketSomV
                             transition={{ duration: 0.22 }}
                             className="self-start"
                         >
-                            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                            <p className="text-xs font-semibold text-amber-700">
                                 {activeLens.label}
                             </p>
                             <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -264,13 +263,13 @@ export function MennesketSomVaaknet({ title = 'Hvem er Buddha?' }: MennesketSomV
             <div className="px-5 pb-5 flex items-center justify-between gap-3">
                 <button
                     onClick={() => pickLens(lens === 'eldst' ? 'mahayana' : 'eldst')}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Bytt blikk
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

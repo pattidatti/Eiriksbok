@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, Check, Crown, RotateCcw, Scale, Sparkles, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Crown, RotateCcw, Sparkles, Users, X } from 'lucide-react';
 
 // Toleransebarometeret: eleven følger hugenottenes rettigheter i Frankrike fra
 // Bartolomeusnatten i 1572 til revolusjonen i 1789. Ved hvert vendepunkt gjetter
@@ -153,12 +153,11 @@ export function Toleransebarometeret({
     const riktig = gjetning === punkt.retning;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjett om friheten til hugenottene går opp eller ned ved hvert vendepunkt.
                     </p>
                 </div>
@@ -223,7 +222,7 @@ export function Toleransebarometeret({
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: -20 }}
                             >
-                                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                                <p className="text-xs text-slate-500 mb-1">
                                     Vendepunkt {steg + 1} av {VENDEPUNKTER.length}: {punkt.aar}
                                 </p>
                                 <p className="font-medium text-slate-800 mb-3">{punkt.hendelse}</p>
@@ -235,7 +234,7 @@ export function Toleransebarometeret({
                                         const vist = phase === 'svart';
                                         const erSvar = r === punkt.retning;
                                         const stil = !vist
-                                            ? 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md text-slate-700'
+                                            ? 'bg-white border-slate-200 hover:border-indigo-300 text-slate-700'
                                             : erSvar
                                               ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                               : r === gjetning
@@ -273,7 +272,7 @@ export function Toleransebarometeret({
                                             className="mt-3 text-sm text-slate-600 flex items-center gap-1.5"
                                         >
                                             {punkt.hvem === 'konge' ? (
-                                                <Crown className="w-4 h-4 text-amber-500" />
+                                                <Crown className="w-4 h-4 text-amber-700" />
                                             ) : (
                                                 <Users className="w-4 h-4 text-indigo-500" />
                                             )}
@@ -306,7 +305,7 @@ export function Toleransebarometeret({
                                         opacity: i === niva ? 1 : 0.45,
                                         scale: i === niva ? 1.04 : 1,
                                     }}
-                                    className={`text-[11px] leading-tight origin-left ${
+                                    className={`text-xs leading-tight origin-left ${
                                         i === niva ? 'font-semibold text-slate-800' : 'text-slate-500'
                                     }`}
                                 >
@@ -354,7 +353,7 @@ export function Toleransebarometeret({
                 {phase === 'svart' ? (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg >= VENDEPUNKTER.length - 1 ? 'Se resultatet' : 'Neste vendepunkt'}
                     </button>

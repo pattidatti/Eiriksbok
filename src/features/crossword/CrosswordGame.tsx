@@ -90,16 +90,14 @@ const ComboRing = ({ value, until }: { value: number; until: number }) => {
                     />
                 </svg>
                 <span
-                    className={`absolute text-xs font-black ${
+                    className={`absolute text-xs font-bold ${
                         hot ? 'text-amber-600' : 'text-indigo-400'
                     }`}
                 >
                     {hot ? `x${value}` : <Zap size={14} />}
                 </span>
             </span>
-            <span className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
-                Kombo
-            </span>
+            <span className="text-xs font-bold text-slate-400">Kombo</span>
         </div>
     );
 };
@@ -419,8 +417,8 @@ export const CrosswordGame = ({
     );
 
     return (
-        <div className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-gradient-to-b from-slate-50 via-indigo-50/40 to-slate-50">
-            <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-slate-200/70 bg-white/70 px-3 py-2 backdrop-blur sm:px-5">
+        <div className="flex h-[calc(100dvh-4rem)] flex-col overflow-hidden bg-band">
+            <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-slate-200/70 bg-side px-3 py-2 sm:px-5">
                 <button
                     type="button"
                     onClick={onBackToSetup}
@@ -454,9 +452,9 @@ export const CrosswordGame = ({
                         whileHover={state.hintsLeft > 0 ? { y: -2 } : undefined}
                         whileTap={state.hintsLeft > 0 ? { scale: 0.94 } : undefined}
                         aria-label={`Hint, ${state.hintsLeft} igjen`}
-                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold shadow-sm transition-colors ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${
                             state.hintsLeft > 0
-                                ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-amber-500/30'
+                                ? 'bg-amber-400 text-white'
                                 : 'cursor-not-allowed bg-slate-200 text-slate-400'
                         }`}
                     >
@@ -470,7 +468,7 @@ export const CrosswordGame = ({
                         disabled={state.checksLeft <= 0 || state.finished}
                         whileTap={state.checksLeft > 0 ? { scale: 0.94 } : undefined}
                         aria-label={`Sjekk svarene, ${state.checksLeft} igjen`}
-                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold shadow-sm transition-colors ${
+                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${
                             state.checksLeft > 0
                                 ? 'bg-white text-slate-600 ring-1 ring-slate-200 ring-inset hover:text-indigo-700'
                                 : 'cursor-not-allowed bg-slate-200 text-slate-400'
@@ -492,7 +490,7 @@ export const CrosswordGame = ({
                         <Eye size={15} />
                         <span className="hidden md:inline">Vis ordet</span>
                         {state.revealedCount > 0 && (
-                            <span className="rounded-full bg-slate-200 px-1.5 text-[11px] font-bold text-slate-500">
+                            <span className="rounded-full bg-slate-200 px-1.5 text-xs font-bold text-slate-500">
                                 {state.revealedCount}
                             </span>
                         )}
@@ -502,13 +500,13 @@ export const CrosswordGame = ({
                         <button
                             type="button"
                             onClick={() => setShowClues((prev) => !prev)}
-                            className="rounded-lg bg-white px-2.5 py-1.5 text-sm font-bold text-slate-600 shadow-sm ring-1 ring-slate-200"
+                            className="rounded-lg bg-white px-2.5 py-1.5 text-sm font-bold text-slate-600 ring-1 ring-slate-200"
                         >
                             Ledetråder
                         </button>
                     )}
 
-                    <div className="relative flex items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-slate-200 ring-inset">
+                    <div className="relative flex items-center gap-0.5 rounded-lg bg-side p-0.5 ring-1 ring-slate-200 ring-inset">
                         <button
                             type="button"
                             onClick={toggleSound}
@@ -545,7 +543,7 @@ export const CrosswordGame = ({
                                     initial={{ opacity: 0, y: -4 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -4 }}
-                                    className={`pointer-events-none absolute top-full right-0 z-20 mt-1 rounded-lg px-2 py-1 text-xs font-bold whitespace-nowrap shadow-sm ${
+                                    className={`pointer-events-none absolute top-full right-0 z-20 mt-1 rounded-lg px-2 py-1 text-xs font-bold whitespace-nowrap ${
                                         copyState === 'ok'
                                             ? 'bg-emerald-500 text-white'
                                             : 'bg-slate-700 text-white'
@@ -562,7 +560,7 @@ export const CrosswordGame = ({
 
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                     <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500"
+                        className="h-full rounded-full bg-indigo-500"
                         animate={{ width: `${progress * 100}%` }}
                         transition={{ type: 'spring', stiffness: 160, damping: 20 }}
                     />
@@ -579,7 +577,7 @@ export const CrosswordGame = ({
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 8 }}
                                 transition={{ duration: 0.18 }}
-                                className="flex shrink-0 items-center gap-3 rounded-2xl border border-indigo-100 bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur"
+                                className="flex shrink-0 items-center gap-3 rounded-2xl border border-indigo-100 bg-side px-4 py-2.5"
                             >
                                 <button
                                     type="button"
@@ -589,11 +587,11 @@ export const CrosswordGame = ({
                                 >
                                     <ChevronLeft size={18} />
                                 </button>
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blekk text-sm font-bold text-white">
                                     {active.number}
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-[11px] font-bold tracking-wide text-indigo-500 uppercase">
+                                    <span className="block text-xs font-bold text-indigo-500">
                                         {active.dir === 'across' ? 'Vannrett' : 'Loddrett'} &middot;{' '}
                                         {active.answer.length} bokstaver
                                     </span>
@@ -678,7 +676,7 @@ export const CrosswordGame = ({
                                     transition={{ type: 'spring', stiffness: 320, damping: 16 }}
                                     className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"
                                 >
-                                    <span className="rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-5 py-2 text-lg font-black text-white shadow-xl">
+                                    <span className="rounded-full bg-amber-400 px-5 py-2 text-lg font-bold text-white">
                                         {combo.value} PÅ RAD!
                                     </span>
                                 </motion.div>
@@ -697,7 +695,7 @@ export const CrosswordGame = ({
                 </div>
 
                 {!isTouch && (
-                    <aside className="hidden w-80 min-w-0 shrink-0 flex-col gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white/60 p-3 backdrop-blur lg:flex xl:w-96">
+                    <aside className="hidden w-80 min-w-0 shrink-0 flex-col gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-side p-3 lg:flex xl:w-96">
                         {clueLists}
                     </aside>
                 )}
@@ -710,7 +708,7 @@ export const CrosswordGame = ({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setShowClues(false)}
-                        className="fixed inset-0 z-40 flex items-end bg-slate-900/40 backdrop-blur-sm"
+                        className="fixed inset-0 z-40 flex items-end bg-slate-900/40"
                     >
                         <motion.div
                             initial={{ y: '100%' }}

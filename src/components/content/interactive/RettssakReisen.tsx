@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Gavel, Landmark, RotateCcw, Scale, XCircle } from 'lucide-react';
+import { CheckCircle2, Gavel, Landmark, RotateCcw, XCircle } from 'lucide-react';
 
 // RettssakReisen: eleven følger den oppdiktede straffesaken mot 19 år gamle Jonas fra
 // tingretten, via lagmannsretten og opp til Høyesteretts ankeutvalg. Underveis velger eleven
@@ -158,13 +158,12 @@ export function RettssakReisen({ title = 'Følg saken til Jonas' }: RettssakReis
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Jonas (19) er tiltalt for å ha slått ned en annen ungdom. Velg hva som skjer
                         på hvert trinn.
                     </p>
@@ -225,7 +224,7 @@ export function RettssakReisen({ title = 'Følg saken til Jonas' }: RettssakReis
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: -24 }}
                             >
-                                <p className="text-xs font-medium text-slate-400 mb-2">
+                                <p className="text-xs font-medium text-slate-500 mb-2">
                                     Steg {index + 1} av {STEG.length}
                                 </p>
                                 <p className="text-slate-800 text-base leading-relaxed mb-4">
@@ -344,7 +343,7 @@ export function RettssakReisen({ title = 'Følg saken til Jonas' }: RettssakReis
                     type="button"
                     onClick={neste}
                     disabled={phase !== 'answered'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {index + 1 >= STEG.length ? 'Se resultatet' : 'Neste'}
                 </button>

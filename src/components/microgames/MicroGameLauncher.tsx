@@ -4,7 +4,7 @@ import { Gamepad2, Loader2, Play } from 'lucide-react';
 
 // Lukket mikrospill i en artikkel. Skal se ut som noe man trykker på for å
 // spille - ikke som en sammenslått faktaboks. Derfor: spillnavnet stort,
-// en tydelig «Spill»-knapp, og glød + bevegelse når musa kommer nær.
+// en tydelig «Spill»-knapp, og bevegelse når musa kommer nær.
 //
 // Med `cover` (skjermbilde fra spillet) blir kortet en spillplakat: bildet
 // selger spillet, og `hook` (én setning i du-form) sier hvem eleven er og hva
@@ -63,7 +63,7 @@ export function MicroGameLauncher({
     const playButton = (big: boolean) => (
         <motion.span
             variants={{ rest: { scale: 1 }, hover: { scale: 1.08 } }}
-            className={`mg-launcher-play relative inline-flex items-center gap-1.5 rounded-full bg-indigo-600 font-bold text-white shadow-lg shadow-indigo-900/40 transition-colors group-hover:bg-indigo-500 flex-shrink-0 ${
+            className={`mg-launcher-play relative inline-flex items-center gap-1.5 shrink-0 rounded-full bg-gul font-bold text-blekk transition-colors ${
                 big ? 'px-5 py-3 text-base' : 'px-3.5 py-2 text-sm'
             } ${inView && !loading ? 'mg-launcher-play--breathe' : ''}`}
         >
@@ -93,7 +93,7 @@ export function MicroGameLauncher({
             whileTap={{ scale: 0.985 }}
             variants={{ rest: { y: 0 }, hover: { y: -2 } }}
             transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-            className="mg-launcher group relative block w-full overflow-hidden rounded-2xl border border-indigo-200/80 bg-white/80 backdrop-blur-sm text-left shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-indigo-400 hover:shadow-[0_0_0_4px_rgba(99,102,241,0.12),0_12px_32px_-12px_rgba(99,102,241,0.55)] focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:shadow-[0_0_0_4px_rgba(99,102,241,0.25)] disabled:cursor-wait"
+            className="mg-launcher group relative block w-full overflow-hidden rounded-flate border-2 border-linje bg-side text-left transition-colors hover:border-blekk focus-visible:border-aksent focus-visible:outline-none disabled:cursor-wait"
         >
             {poster ? (
                 // Spillplakaten: skjermbilde fra spillet med tittel og krok. På brede
@@ -119,11 +119,11 @@ export function MicroGameLauncher({
                         </span>
                         <span className="absolute inset-x-0 bottom-0 hidden sm:flex items-end gap-4 p-5">
                             <span className="min-w-0 flex-1">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white/95 backdrop-blur-sm">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-0.5 text-sm font-semibold text-white">
                                     <Gamepad2 className="w-3.5 h-3.5" />
                                     {meta}
                                 </span>
-                                <span className="mt-1.5 block text-3xl font-extrabold leading-tight text-white [text-wrap:balance] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                                <span className="mt-1.5 block text-3xl font-bold leading-tight text-white [text-wrap:balance] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                                     {title}
                                 </span>
                                 {hook && (
@@ -136,15 +136,15 @@ export function MicroGameLauncher({
                         </span>
                     </span>
                     <span className="block px-4 pt-2.5 pb-3 sm:hidden">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                        <span className="flex items-center gap-1.5 text-sm text-dempet">
                             <Gamepad2 className="w-3.5 h-3.5" />
                             {meta}
                         </span>
-                        <span className="mt-0.5 block text-xl font-extrabold leading-tight text-slate-900 [text-wrap:balance]">
+                        <span className="mt-0.5 block text-xl font-bold leading-tight text-blekk [text-wrap:balance]">
                             {title}
                         </span>
                         {hook && (
-                            <span className="mt-0.5 block text-sm leading-snug text-slate-600">
+                            <span className="mt-0.5 block text-sm leading-snug text-dempet">
                                 {hook}
                             </span>
                         )}
@@ -152,11 +152,6 @@ export function MicroGameLauncher({
                 </>
             ) : (
                 <>
-                    {/* Myk farge-glød bak innholdet som tennes ved hover. */}
-                    <span
-                        aria-hidden
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-indigo-50 via-violet-50/60 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
-                    />
                     <span className="relative flex items-center gap-3 px-3.5 py-3 sm:px-4">
                         <motion.span
                             variants={{
@@ -164,19 +159,17 @@ export function MicroGameLauncher({
                                 hover: { rotate: [0, -12, 10, -6, 0], scale: 1.08 },
                             }}
                             transition={{ duration: 0.5 }}
-                            className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30 flex-shrink-0"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blekk text-white"
                         >
                             <Gamepad2 className="w-6 h-6" />
                         </motion.span>
                         <span className="min-w-0 flex-1">
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-                                {meta}
-                            </span>
-                            <span className="block text-base sm:text-lg font-extrabold leading-tight text-slate-900 [text-wrap:balance] line-clamp-2">
+                            <span className="block text-sm text-dempet">{meta}</span>
+                            <span className="block text-base sm:text-lg font-bold leading-tight text-blekk [text-wrap:balance] line-clamp-2">
                                 {title}
                             </span>
                             {hook && (
-                                <span className="block text-sm leading-snug text-slate-600 line-clamp-2">
+                                <span className="block text-sm leading-snug text-dempet line-clamp-2">
                                     {hook}
                                 </span>
                             )}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, Lightbulb, RotateCcw, HelpCircle, Eye } from 'lucide-react';
+import { Lightbulb, RotateCcw, HelpCircle, Eye } from 'lucide-react';
 
 // Lyspære: ateisme og agnostisme svarer på TO ulike spørsmål. Ateisme handler om
 // hva du tror. Agnostisme handler om hva mennesker kan vite. Derfor er de ikke to
@@ -81,13 +81,12 @@ export function TroOgVitenMatrisen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Compass className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Svar på begge spørsmålene, og se hvor du havner i rutenettet.
                     </p>
                 </div>
@@ -98,7 +97,7 @@ export function TroOgVitenMatrisen({
                 {/* Spørsmål 1: tro */}
                 <div>
                     <div className="flex items-center gap-2 mb-2">
-                        <HelpCircle className="w-4 h-4 text-indigo-400" />
+                        <HelpCircle className="w-4 h-4 text-indigo-600" />
                         <span className="text-sm font-semibold text-slate-700">
                             1. Tror du at det finnes en gud?
                         </span>
@@ -111,7 +110,7 @@ export function TroOgVitenMatrisen({
                                 onClick={() => setBelief(b.value)}
                                 className={`rounded-xl border px-4 py-2.5 text-sm font-medium text-left transition-colors ${
                                     belief === b.value
-                                        ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-md'
+                                        ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
                                         : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                 }`}
                             >
@@ -124,7 +123,7 @@ export function TroOgVitenMatrisen({
                 {/* Spørsmål 2: viten */}
                 <div>
                     <div className="flex items-center gap-2 mb-2">
-                        <Eye className="w-4 h-4 text-indigo-400" />
+                        <Eye className="w-4 h-4 text-indigo-600" />
                         <span className="text-sm font-semibold text-slate-700">
                             2. Kan mennesker vite sikkert om det finnes en gud?
                         </span>
@@ -137,7 +136,7 @@ export function TroOgVitenMatrisen({
                                 onClick={() => setKnowledge(k.value)}
                                 className={`rounded-xl border px-4 py-2.5 text-sm font-medium text-left transition-colors ${
                                     knowledge === k.value
-                                        ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-md'
+                                        ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
                                         : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                 }`}
                             >
@@ -154,7 +153,7 @@ export function TroOgVitenMatrisen({
                         {KNOWLEDGES.map((k) => (
                             <div
                                 key={k.value}
-                                className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 text-center pb-1"
+                                className="text-xs font-semibold text-slate-500 text-center pb-1"
                             >
                                 {k.value === 'kan-vites' ? 'Vi kan vite' : 'Ingen kan vite'}
                             </div>
@@ -162,7 +161,7 @@ export function TroOgVitenMatrisen({
 
                         {BELIEFS.map((b) => (
                             <div key={b.value} className="contents">
-                                <div className="flex items-center pr-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                <div className="flex items-center pr-2 text-xs font-semibold text-slate-500">
                                     {b.value === 'tror' ? 'Tror' : 'Tror ikke'}
                                 </div>
                                 {KNOWLEDGES.map((k) => {
@@ -183,7 +182,7 @@ export function TroOgVitenMatrisen({
                                             }}
                                             className={`rounded-xl border px-3 py-3 text-sm font-semibold ${
                                                 state === 'active'
-                                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 shadow-md'
+                                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                                     : state === 'row'
                                                       ? 'bg-indigo-50/60 border-indigo-200 text-indigo-700'
                                                       : 'bg-slate-50 border-slate-200 text-slate-400'
@@ -239,12 +238,12 @@ export function TroOgVitenMatrisen({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Ingen svar blir lagret. Du kan prøve alle fire rutene.
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

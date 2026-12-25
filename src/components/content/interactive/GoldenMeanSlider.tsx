@@ -40,9 +40,9 @@ export const GoldenMeanSlider: React.FC = () => {
     }
 
     return (
-        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 my-8 shadow-sm">
+        <div className="oppgave p-6 my-8">
             <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-slate-800">Den gylne middelvei</h3>
+                <h3 className="oppgave-tittel">Den gylne middelvei</h3>
                 <select
                     value={selectedDygd}
                     onChange={(e) => { setSelectedDygd(Number(e.target.value)); setValue(50); }}
@@ -54,7 +54,7 @@ export const GoldenMeanSlider: React.FC = () => {
                 </select>
             </div>
 
-            <p className="text-sm font-medium text-slate-500 mb-8 text-center uppercase tracking-wide">
+            <p className="text-sm font-medium text-slate-500 mb-8 text-center">
                 Situasjon: {current.context}
             </p>
 
@@ -77,7 +77,7 @@ export const GoldenMeanSlider: React.FC = () => {
 
                 {/* Visible Handle */}
                 <div
-                    className="absolute top-1/2 w-8 h-8 bg-white border-2 border-slate-600 rounded-full shadow-lg -translate-y-1/2 -translate-x-1/2 pointer-events-none transition-all z-10 font-bold flex items-center justify-center text-xs"
+                    className="absolute top-1/2 w-8 h-8 bg-white border-2 border-slate-600 rounded-full -translate-y-1/2 -translate-x-1/2 pointer-events-none transition-all z-10 font-bold flex items-center justify-center text-xs"
                     style={{ left: `${value}%` }}
                 >
                     {value < 40 ? '-' : value > 60 ? '+' : '✓'}
@@ -93,7 +93,7 @@ export const GoldenMeanSlider: React.FC = () => {
                 </p>
             </div>
 
-            <div className="flex justify-between text-xs text-slate-400 mt-4 px-2">
+            <div className="flex justify-between text-xs text-slate-500 mt-4 px-2">
                 <span>Underskudd (Last)</span>
                 <span>Middelvei (Dygd)</span>
                 <span>Overskudd (Last)</span>

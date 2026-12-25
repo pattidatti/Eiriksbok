@@ -109,12 +109,11 @@ export function RenessansePerspektiv({
     const aktiv = SHIFTS.find((s) => s.id === aktivId);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -130,7 +129,7 @@ export function RenessansePerspektiv({
                                 onClick={() => handleVelg(s.id)}
                                 className={`p-3 rounded-xl border text-left transition-colors ${
                                     erAktiv
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : erUtforsket
                                           ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
                                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -156,7 +155,7 @@ export function RenessansePerspektiv({
                             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
                                 <div className="flex items-center gap-2 mb-2 text-amber-700">
                                     <Church className="w-4 h-4" />
-                                    <span className="text-xs font-bold uppercase tracking-wide">
+                                    <span className="text-xs font-bold">
                                         Middelalderens svar
                                     </span>
                                 </div>
@@ -168,7 +167,7 @@ export function RenessansePerspektiv({
                             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
                                 <div className="flex items-center gap-2 mb-2 text-emerald-700">
                                     <Compass className="w-4 h-4" />
-                                    <span className="text-xs font-bold uppercase tracking-wide">
+                                    <span className="text-xs font-bold">
                                         Renessansens svar
                                     </span>
                                 </div>
@@ -226,7 +225,7 @@ export function RenessansePerspektiv({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

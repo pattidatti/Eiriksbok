@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hammer, Music, Building2, Scissors, Type, RotateCcw, Sparkles, Check } from 'lucide-react';
+import { Music, Building2, Scissors, Type, RotateCcw, Sparkles, Check } from 'lucide-react';
 
 // Hver linje finnes i fire utgaver: natur/by x med/uten rim.
 // Tegnet | markerer hvor linja brytes opp når den faste rytmen fjernes.
@@ -128,13 +128,12 @@ export function DiktBryter({ title = 'Bryt diktreglene' }: DiktBryterProps) {
     const innrykk = [0, 1.5, 0.5, 3, 1];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Hammer className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på reglene til høyre og se hva som skjer med diktet.
                     </p>
                 </div>
@@ -152,12 +151,12 @@ export function DiktBryter({ title = 'Bryt diktreglene' }: DiktBryterProps) {
                               : 'bg-sky-50 border-sky-200'
                     }`}
                 >
-                    <p className="text-xs uppercase tracking-wide text-slate-500 mb-3">
+                    <p className="text-xs text-slate-500 mb-3">
                         {phase === 'idle'
                             ? 'Et dikt etter de gamle reglene'
                             : `Diktet ditt - ${antall} av ${REGLER.length} regler brutt`}
                     </p>
-                    <div className="font-serif text-slate-800 text-[15px] leading-relaxed">
+                    <div className="text-slate-800 text-[15px] leading-relaxed">
                         {LINJER.map((linje, i) => (
                             <div key={i}>
                                 {lagLinje(linje, brutt).map((del, j) => (
@@ -185,7 +184,7 @@ export function DiktBryter({ title = 'Bryt diktreglene' }: DiktBryterProps) {
                                 animate={{ scale: 1, rotate: 0 }}
                                 exit={{ scale: 0 }}
                                 transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-                                className="absolute top-3 right-3 bg-emerald-500 text-white rounded-full p-2 shadow-md"
+                                className="absolute top-3 right-3 bg-emerald-500 text-white rounded-full p-2"
                             >
                                 <Sparkles className="w-5 h-5" />
                             </motion.div>
@@ -204,10 +203,10 @@ export function DiktBryter({ title = 'Bryt diktreglene' }: DiktBryterProps) {
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.97 }}
                                 animate={erBrutt ? { rotate: [0, -2, 2, 0] } : { rotate: 0 }}
-                                className={`flex items-center gap-3 text-left rounded-xl border px-4 py-3 shadow-sm ${
+                                className={`flex items-center gap-3 text-left rounded-xl border px-4 py-3 ${
                                     erBrutt
                                         ? 'bg-indigo-50 border-indigo-300'
-                                        : 'bg-white border-slate-200 hover:shadow-md'
+                                        : 'bg-white border-slate-200'
                                 }`}
                             >
                                 <span
@@ -222,7 +221,7 @@ export function DiktBryter({ title = 'Bryt diktreglene' }: DiktBryterProps) {
                                 <span>
                                     <span
                                         className={`block text-sm font-medium ${
-                                            erBrutt ? 'text-slate-400 line-through' : 'text-slate-800'
+                                            erBrutt ? 'text-slate-500 line-through' : 'text-slate-800'
                                         }`}
                                     >
                                         {regel.tittel}

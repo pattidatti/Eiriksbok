@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { RotateCcw, ChevronLeft, ChevronRight, Sparkles, AlertTriangle } from 'lucide-react';
+import { RotateCcw, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 
 interface SentenceTransformerProps {
     title?: string;
@@ -98,21 +98,21 @@ export const SentenceTransformer = ({
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden my-8"
+            className="oppgave my-8"
         >
             {/* Header */}
-            <div className="bg-slate-50 px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h4 className="font-bold text-slate-700 flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-amber-500" /> {title}
+                    <h4 className="oppgave-tittel flex items-center gap-2">
+                         {title}
                     </h4>
-                    <p className="text-sm text-slate-400 mt-0.5">
+                    <p className="oppgave-under">
                         Klikk på virkemidler for å forvandle setningen — finn den perfekte
                         balansen
                     </p>
                 </div>
                 {sentences.length > 1 && (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {idx + 1} / {sentences.length}
                     </span>
                 )}
@@ -129,7 +129,7 @@ export const SentenceTransformer = ({
 
                 {/* Original sentence reference */}
                 <div className="mb-4 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg">
-                    <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                    <span className="text-xs font-medium text-slate-500">
                         Originalsetning
                     </span>
                     <p className="text-sm text-slate-600 mt-0.5">{s.original}</p>
@@ -210,7 +210,7 @@ export const SentenceTransformer = ({
                             exit={{ opacity: 0, height: 0 }}
                             className="mt-3 space-y-1.5 overflow-hidden"
                         >
-                            <p className="text-xs font-medium text-slate-400 text-center">
+                            <p className="text-xs font-medium text-slate-500 text-center">
                                 Hver transformasjon:
                             </p>
                             {activeTechniques.map((t) => (
@@ -289,7 +289,7 @@ export const SentenceTransformer = ({
 
                 {/* Technique buttons */}
                 <div className="mt-5">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide text-center mb-2">
+                    <p className="text-xs font-semibold text-slate-500 text-center mb-2">
                         Velg virkemidler
                     </p>
                     <div className="flex flex-wrap justify-center gap-2">
@@ -300,8 +300,8 @@ export const SentenceTransformer = ({
                                 whileTap={{ scale: 0.93 }}
                                 className={`px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all duration-200 flex items-center gap-1.5 ${
                                     active.has(t.id)
-                                        ? 'bg-slate-800 text-white border-slate-800 shadow-md'
-                                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400 hover:shadow-sm'
+                                        ? 'bg-blekk text-white border-slate-800'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
                                 }`}
                             >
                                 <span>{t.icon}</span> {t.name}
@@ -319,7 +319,7 @@ export const SentenceTransformer = ({
                             <button
                                 onClick={() => setIdx((i) => Math.max(0, i - 1))}
                                 disabled={idx === 0}
-                                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 disabled:opacity-30 transition-all"
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 disabled:opacity-30 transition-all"
                             >
                                 <ChevronLeft className="w-5 h-5" />
                             </button>
@@ -328,7 +328,7 @@ export const SentenceTransformer = ({
                                     setIdx((i) => Math.min(sentences.length - 1, i + 1))
                                 }
                                 disabled={idx === sentences.length - 1}
-                                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 disabled:opacity-30 transition-all"
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-200 disabled:opacity-30 transition-all"
                             >
                                 <ChevronRight className="w-5 h-5" />
                             </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, BookOpen, RefreshCw } from 'lucide-react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 
 interface KunnskapsMigrasjonsKartProps {
     title?: string;
@@ -100,13 +100,12 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Klikk et ord for a se reisen det tok gjennom historien</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk et ord for a se reisen det tok gjennom historien</p>
                 </div>
             </div>
 
@@ -118,7 +117,7 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
                         onClick={() => handleSelect(w.id)}
                         className={`rounded-lg border px-2 py-2.5 text-center transition-all ${
                             selected === w.id
-                                ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-sm'
+                                ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
                                 : seen.has(w.id)
                                   ? 'bg-slate-50 border-slate-200 text-slate-600'
                                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -148,7 +147,7 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
                             {STEPS.map((s) => (
                                 <span key={s.key} className="flex items-center gap-1">
                                     <ArrowRight className="w-3 h-3" />
-                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${s.color.split(' ')[0]} ${s.color.split(' ')[2]}`}>
+                                    <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${s.color.split(' ')[0]} ${s.color.split(' ')[2]}`}>
                                         {s.label}
                                     </span>
                                 </span>
@@ -167,11 +166,11 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
                                 >
                                     <div className="flex items-center gap-2 mb-1">
                                         <div className={`w-2 h-2 rounded-full ${step.dot} flex-shrink-0`} />
-                                        <span className="text-[10px] font-bold uppercase tracking-wide opacity-70">
+                                        <span className="text-xs font-bold opacity-70">
                                             {step.label}
                                         </span>
                                         {step.key === 'origin' && (
-                                            <span className="text-[10px] opacity-50 font-mono ml-auto">
+                                            <span className="text-xs opacity-50 font-mono ml-auto">
                                                 {selectedWord.originLabel}
                                             </span>
                                         )}
@@ -191,7 +190,7 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="px-4 pb-4 text-center text-slate-400 text-xs py-2"
+                        className="px-4 pb-4 text-center text-slate-500 text-xs py-2"
                     >
                         Velg et ord for a se reisen det tok
                     </motion.div>
@@ -216,10 +215,10 @@ export function KunnskapsMigrasjonsKart({ title = 'Kunnskapens stafettløp' }: K
 
             {/* Footer */}
             <div className="px-4 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{seen.size} av {WORDS.length} ord utforsket</span>
+                <span className="text-xs text-slate-500">{seen.size} av {WORDS.length} ord utforsket</span>
                 <button
                     onClick={() => { setSelected(null); setSeen(new Set()); }}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Church, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, X } from 'lucide-react';
 
 type Side = 'felles' | 'uenig';
 
@@ -114,12 +114,11 @@ export function DetAlleErEnigeOm({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Church className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les påstanden. Er dette noe alle kristne tror på, eller er kirkene uenige?
                     </p>
                 </div>
@@ -144,7 +143,7 @@ export function DetAlleErEnigeOm({
 
             {!done && (
                 <div className="px-5 pt-3">
-                    <p className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                    <p className="text-xs font-medium text-slate-500">
                         Påstand {index + 1} av {STATEMENTS.length}
                     </p>
                 </div>
@@ -271,7 +270,7 @@ export function DetAlleErEnigeOm({
 
             <div className="px-5 pt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2">
-                    <p className="text-xs font-semibold text-indigo-700 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-indigo-700">
                         Felles kjerne
                     </p>
                     <motion.p
@@ -285,7 +284,7 @@ export function DetAlleErEnigeOm({
                     </motion.p>
                 </div>
                 <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                    <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-amber-700">
                         Kirkene er uenige
                     </p>
                     <motion.p
@@ -309,14 +308,14 @@ export function DetAlleErEnigeOm({
                     <button
                         onClick={handleNext}
                         disabled={picked === null}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {index + 1 === STATEMENTS.length ? 'Se resultatet' : 'Neste påstand'}
                     </button>
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     {done ? 'Start på nytt' : 'Tilbakestill'}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { EyeOff, Sparkles, RotateCcw, Crown, Users, HandHeart } from 'lucide-react';
+import { Sparkles, RotateCcw, Crown, Users, HandHeart } from 'lucide-react';
 
 interface Society {
     id: string;
@@ -97,13 +97,12 @@ export function VeilOfIgnorance({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <EyeOff className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg samfunnet du vil leve i. Men du vet ikke hvem du blir.
                     </p>
                 </div>
@@ -120,18 +119,18 @@ export function VeilOfIgnorance({
                             disabled={phase === 'revealed'}
                             className={`text-left rounded-xl border p-3 transition-shadow ${
                                 active
-                                    ? 'border-indigo-400 bg-indigo-50 shadow-md'
-                                    : 'border-slate-200 bg-slate-50 hover:shadow-sm'
+                                    ? 'border-indigo-400 bg-indigo-50'
+                                    : 'border-slate-200 bg-slate-50'
                             } ${phase === 'revealed' ? 'cursor-default opacity-90' : 'cursor-pointer'}`}
                         >
                             <div className="font-semibold text-slate-800 text-sm">{s.name}</div>
-                            <p className="text-[11px] text-slate-500 mt-1 leading-snug min-h-[30px]">
+                            <p className="text-xs text-slate-500 mt-1 leading-snug min-h-[30px]">
                                 {s.tagline}
                             </p>
                             <div className="mt-3 space-y-1.5">
                                 {TIERS.map((t) => (
                                     <div key={t.id} className="flex items-center gap-2">
-                                        <span className="w-14 text-[10px] text-slate-500">
+                                        <span className="w-14 text-xs text-slate-500">
                                             {t.label}
                                         </span>
                                         <div className="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
@@ -142,7 +141,7 @@ export function VeilOfIgnorance({
                                                 transition={{ type: 'spring', stiffness: 120, damping: 18 }}
                                             />
                                         </div>
-                                        <span className="w-4 text-[10px] font-semibold text-slate-600 text-right">
+                                        <span className="w-4 text-xs font-semibold text-slate-600 text-right">
                                             {s[t.id]}
                                         </span>
                                     </div>
@@ -218,7 +217,7 @@ export function VeilOfIgnorance({
                     disabled={phase !== 'chosen'}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         phase === 'chosen'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -226,13 +225,13 @@ export function VeilOfIgnorance({
                 </button>
                 <div className="flex items-center gap-3">
                     {rounds > 0 && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-xs text-slate-500">
                             {rounds} {rounds === 1 ? 'liv levd' : 'liv levd'}
                         </span>
                     )}
                     <button
                         onClick={handleReset}
-                        className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Tilbakestill

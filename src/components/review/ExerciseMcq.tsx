@@ -40,7 +40,7 @@ export const ExerciseMcq: React.FC<ExerciseMcqProps> = ({
 
     const optionClasses = (option: string) => {
         if (!answered) {
-            return 'bg-white/70 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
+            return 'bg-side border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
         }
         if (option === exercise.answer) {
             return 'bg-emerald-50 border-emerald-400 text-emerald-800';
@@ -55,14 +55,12 @@ export const ExerciseMcq: React.FC<ExerciseMcqProps> = ({
 
     return (
         <div className="flex flex-col gap-5">
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-400 text-center">
-                {kicker}
-            </p>
+            <p className="text-sm font-semibold text-slate-400 text-center">{kicker}</p>
 
             {media}
 
             {showPrompt && (
-                <div className="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm p-6 text-center">
+                <div className="bg-side border border-slate-200 rounded-2xl p-6 text-center">
                     <p className="text-xl font-medium text-slate-800 leading-relaxed">
                         {exercise.prompt}
                     </p>
@@ -96,8 +94,9 @@ export const ExerciseMcq: React.FC<ExerciseMcqProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                 >
-                    {!wasCorrect && exercise.sourceLink && (
-                        isExternalSource ? (
+                    {!wasCorrect &&
+                        exercise.sourceLink &&
+                        (isExternalSource ? (
                             <a
                                 href={exercise.sourceLink}
                                 target="_blank"
@@ -114,11 +113,10 @@ export const ExerciseMcq: React.FC<ExerciseMcqProps> = ({
                             >
                                 Les mer om dette
                             </Link>
-                        )
-                    )}
+                        ))}
                     <button
                         onClick={onNext}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                     >
                         Neste
                         <ArrowRight className="w-5 h-5" />

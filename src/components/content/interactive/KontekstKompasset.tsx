@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, CheckCircle2, XCircle, Lightbulb, ChevronRight, RotateCcw } from 'lucide-react';
+import { MapPin, CheckCircle2, XCircle, ChevronRight, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for "Å kjempe for endring".
 // Lyspære: geografiske og historiske rammer bestemmer hvilken strategi som fungerer.
@@ -213,11 +213,10 @@ export const KontekstKompasset: React.FC = () => {
         const score = completed.filter(Boolean).length;
         const allCorrect = score === CASES.length;
         return (
-            <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-5 py-4 border-b border-slate-200">
-                    <div className="flex items-center gap-2">
-                        <Lightbulb className="w-5 h-5 text-indigo-600" />
-                        <h3 className="font-display font-bold text-lg text-slate-800">
+            <div className="oppgave my-10">
+                <div className="oppgave-topp">
+                    <div>
+                        <h3 className="oppgave-tittel">
                             Kontekst og strategi
                         </h3>
                     </div>
@@ -263,21 +262,21 @@ export const KontekstKompasset: React.FC = () => {
     }
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="oppgave my-10">
             {/* Header */}
-            <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-5 py-4 border-b border-slate-200">
+            <div className="oppgave-topp">
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <div className="flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                            <h3 className="font-display font-bold text-lg text-slate-800">
+                            <h3 className="oppgave-tittel">
                                 Kontekst og strategi
                             </h3>
-                        </div>
-                        <p className="text-sm text-slate-600 mt-1">
+                        <p className="oppgave-under">
                             Velg riktig strategi for hvert historisk eksempel. Konteksten er ikke
                             bare bakgrunn - den bestemmer hva som er mulig.
                         </p>
+                    </div>
                     </div>
                     <span className="flex-shrink-0 text-xs font-bold text-indigo-600 bg-indigo-100 rounded-full px-2.5 py-1">
                         {caseIdx + 1}/{CASES.length}
@@ -321,7 +320,7 @@ export const KontekstKompasset: React.FC = () => {
                             </span>
                         </div>
                         <div className="flex items-center gap-1.5 mb-2">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                            <MapPin className="w-3.5 h-3.5 text-slate-500" />
                             <span className="text-xs text-slate-500">{current.location}</span>
                         </div>
                         <p className="text-sm text-slate-700 leading-relaxed">{current.summary}</p>
@@ -329,7 +328,7 @@ export const KontekstKompasset: React.FC = () => {
 
                     {/* Context bars */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+                        <p className="text-xs font-bold text-slate-500 mb-3">
                             Kontekst
                         </p>
                         <div className="grid gap-3">
@@ -361,7 +360,7 @@ export const KontekstKompasset: React.FC = () => {
 
                     {/* Strategy buttons */}
                     <div className="grid gap-2">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                        <p className="text-xs font-bold text-slate-500">
                             Velg strategi
                         </p>
                         {STRATEGY_OPTIONS.map((opt) => {
@@ -439,7 +438,7 @@ export const KontekstKompasset: React.FC = () => {
                                 </div>
                                 <button
                                     onClick={handleNext}
-                                    className="flex items-center gap-2 ml-auto px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition"
+                                    className="flex items-center gap-2 ml-auto px-4 py-2 bg-blekk text-white rounded-full text-sm font-bold hover:bg-slate-800 transition"
                                 >
                                     {caseIdx < CASES.length - 1 ? 'Neste sak' : 'Se resultatet'}
                                     <ChevronRight className="w-4 h-4" />

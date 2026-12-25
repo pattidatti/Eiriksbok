@@ -51,13 +51,12 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
     const goldCoins = Array.from({ length: gold });
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Handshake className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bytt salt mot gull uten å møte den andre. Følg reglene i den tause handelen.
                     </p>
                 </div>
@@ -85,14 +84,14 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                                             stiffness: 280,
                                             damping: 16,
                                         }}
-                                        className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-amber-600 shadow-md flex items-center justify-center"
+                                        className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-amber-600 flex items-center justify-center"
                                     >
                                         <Coins className="w-3.5 h-3.5 text-amber-800/70" />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>
                             {phase === 'intro' && (
-                                <span className="text-xs text-slate-400 italic">
+                                <span className="text-xs text-slate-500 italic">
                                     Ingen er å se. Gullgraverne gjemmer seg.
                                 </span>
                             )}
@@ -101,7 +100,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
 
                     {/* Elva i midten */}
                     <div className="my-2 h-7 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-sky-300 relative overflow-hidden">
-                        <div className="absolute inset-0 flex items-center justify-center gap-6 text-sky-700/40 text-[10px]">
+                        <div className="absolute inset-0 flex items-center justify-center gap-6 text-sky-700/40 text-xs">
                             <span>~ ~ ~</span>
                             <span>Elva</span>
                             <span>~ ~ ~</span>
@@ -124,12 +123,12 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                                             stiffness: 300,
                                             damping: 18,
                                         }}
-                                        className="w-6 h-6 rounded-sm bg-white border-2 border-slate-300 shadow-sm"
+                                        className="w-6 h-6 rounded-sm bg-white border-2 border-slate-300"
                                     />
                                 ))}
                             </AnimatePresence>
                             {phase === 'intro' && (
-                                <span className="text-xs text-slate-400 italic">
+                                <span className="text-xs text-slate-500 italic">
                                     Saltet ditt ligger pakket og klart.
                                 </span>
                             )}
@@ -148,7 +147,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                         className="absolute bottom-3 right-3"
                     >
                         <Drum
-                            className={`w-6 h-6 ${drumPulse ? 'text-rose-500' : 'text-slate-300'}`}
+                            className={`w-6 h-6 ${drumPulse ? 'text-rose-500' : 'text-slate-500'}`}
                         />
                     </motion.div>
                 </div>
@@ -159,7 +158,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                 {phase === 'intro' && (
                     <button
                         onClick={lay}
-                        className="w-full rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 shadow-sm transition-colors flex items-center justify-center gap-2"
+                        className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-blekk font-semibold py-3 transition-colors flex items-center justify-center gap-2"
                     >
                         <Drum className="w-4 h-4" />
                         Legg ut saltet og slå på trommen
@@ -170,14 +169,14 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button
                             onClick={askMore}
-                            className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold py-3 shadow-sm transition-colors flex items-center justify-center gap-2"
+                            className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold py-3 transition-colors flex items-center justify-center gap-2"
                         >
                             <Drum className="w-4 h-4" />
                             Slå på trommen igjen – be om mer
                         </button>
                         <button
                             onClick={accept}
-                            className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold py-3 shadow-sm transition-colors flex items-center justify-center gap-2"
+                            className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold py-3 transition-colors flex items-center justify-center gap-2"
                         >
                             <Handshake className="w-4 h-4" />
                             Ta gullet nå
@@ -188,7 +187,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                 {phase === 'asked' && (
                     <button
                         onClick={accept}
-                        className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 shadow-sm transition-colors flex items-center justify-center gap-2"
+                        className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 transition-colors flex items-center justify-center gap-2"
                     >
                         <Handshake className="w-4 h-4" />
                         Ta gullet og avslutt handelen
@@ -248,7 +247,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm"
                         >
                             <span className="flex items-center gap-2 font-semibold text-emerald-700 mb-1">
-                                <Sparkles className="w-4 h-4 text-amber-500" />
+                                <Sparkles className="w-4 h-4 text-amber-700" />
                                 Handelen er gjort – uten et eneste ord
                             </span>
                             {askedForMore
@@ -264,7 +263,7 @@ export function DenTauseHandelen({ title = 'Den tause handelen' }: DenTauseHande
                 {phase !== 'intro' && (
                     <button
                         onClick={reset}
-                        className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" /> Start på nytt
                     </button>

@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    Gavel,
-    RotateCcw,
-    Scale,
-    ShieldAlert,
-    Wind,
-    XCircle,
-    Lightbulb,
-} from 'lucide-react';
+import { CheckCircle2, Gavel, RotateCcw, ShieldAlert, Wind, XCircle, Lightbulb } from 'lucide-react';
 
 // FosenVekta: eleven legger seks argumenter i Fosen-saken på en vekt - for turbinene eller for
 // reindriften. Vekta ender i balanse: begge sider har gode argumenter. Så spør eleven
@@ -147,13 +138,12 @@ export function FosenVekta({ title = 'Fosen-vekta: Hvem skal vinne?' }: FosenVek
     const visDom = phase === 'dom' || phase === 'ferdig';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {visDom
                             ? 'Se hvordan Høyesterett tenkte - steg for steg.'
                             : 'Legg hvert argument på riktig side av vekta.'}
@@ -191,7 +181,7 @@ export function FosenVekta({ title = 'Fosen-vekta: Hvem skal vinne?' }: FosenVek
                                                     key={a.id}
                                                     initial={{ scale: 0, opacity: 0 }}
                                                     animate={{ scale: 1, opacity: 1 }}
-                                                    className="text-[11px] px-2 py-0.5 rounded-full bg-sky-200 text-sky-800"
+                                                    className="text-xs px-2 py-0.5 rounded-full bg-sky-200 text-sky-800"
                                                 >
                                                     {a.hvem}
                                                 </motion.span>
@@ -214,7 +204,7 @@ export function FosenVekta({ title = 'Fosen-vekta: Hvem skal vinne?' }: FosenVek
                                                     key={a.id}
                                                     initial={{ scale: 0, opacity: 0 }}
                                                     animate={{ scale: 1, opacity: 1 }}
-                                                    className="text-[11px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-800"
+                                                    className="text-xs px-2 py-0.5 rounded-full bg-amber-200 text-amber-800"
                                                 >
                                                     {a.hvem}
                                                 </motion.span>
@@ -238,9 +228,9 @@ export function FosenVekta({ title = 'Fosen-vekta: Hvem skal vinne?' }: FosenVek
                                     }
                                     exit={{ opacity: 0, y: -12 }}
                                     transition={{ duration: 0.35 }}
-                                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm"
+                                    className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                                 >
-                                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <div className="text-xs font-semibold text-slate-500">
                                         {aktivt.hvem} sier · {ARGUMENTER.length - gjenstaar.length + 1} av{' '}
                                         {ARGUMENTER.length}
                                     </div>
@@ -380,19 +370,19 @@ export function FosenVekta({ title = 'Fosen-vekta: Hvem skal vinne?' }: FosenVek
                 {phase === 'balanse' ? (
                     <button
                         onClick={() => setPhase('dom')}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         <Gavel className="w-4 h-4" /> Hva sa Høyesterett?
                     </button>
                 ) : phase === 'dom' ? (
                     <button
                         onClick={nesteDomSteg}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {domSteg + 1 >= DOMSTEG.length ? 'Se konklusjonen' : 'Neste spørsmål'}
                     </button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'ferdig'
                             ? 'Ferdig!'
                             : `${ARGUMENTER.length - gjenstaar.length} av ${ARGUMENTER.length} plassert`}

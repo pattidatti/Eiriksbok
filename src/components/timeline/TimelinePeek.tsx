@@ -133,7 +133,7 @@ const PeekContent: React.FC<{
                 <div className="border-t border-slate-100 px-5 py-4 bg-slate-50">
                     <Link
                         to={event.link}
-                        className={`inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-white ${color.bg} hover:opacity-90 rounded-xl transition-opacity`}
+                        className={`inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold ${color.onBg} ${color.bg} hover:opacity-90 rounded-xl transition-opacity`}
                     >
                         Les artikkelen
                         <ArrowRight className="w-4 h-4" />

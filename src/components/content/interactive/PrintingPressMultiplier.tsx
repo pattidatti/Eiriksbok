@@ -76,13 +76,12 @@ export function PrintingPressMultiplier({
     const pressStack = stackCount(books);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Printer className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra i glideren og se hvor mye tid og penger pressa sparer.
                     </p>
                 </div>
@@ -106,7 +105,7 @@ export function PrintingPressMultiplier({
                     className="mt-3 w-full accent-indigo-600 cursor-pointer"
                     aria-label="Antall bøker"
                 />
-                <div className="mt-1 flex justify-between text-xs text-slate-400">
+                <div className="mt-1 flex justify-between text-xs text-slate-500">
                     <span>1</span>
                     <span>1000</span>
                 </div>
@@ -135,7 +134,7 @@ export function PrintingPressMultiplier({
                                     delay: i * 0.04,
                                 }}
                             >
-                                <BookOpen className="w-5 h-5 text-amber-500" />
+                                <BookOpen className="w-5 h-5 text-amber-700" />
                             </motion.div>
                         ))}
                         {books > 1 && (
@@ -147,14 +146,14 @@ export function PrintingPressMultiplier({
 
                     <div className="mt-4 space-y-2 text-sm">
                         <div className="flex items-center gap-2 text-slate-600">
-                            <Clock className="w-4 h-4 text-amber-500 shrink-0" />
+                            <Clock className="w-4 h-4 text-amber-700 shrink-0" />
                             <span>Tid:</span>
                             <span className="font-semibold text-slate-800">
                                 {formatDuration(monkDays)}
                             </span>
                         </div>
                         <div className="flex items-center gap-2 text-slate-600">
-                            <Coins className="w-4 h-4 text-amber-500 shrink-0" />
+                            <Coins className="w-4 h-4 text-amber-700 shrink-0" />
                             <span>Pris per bok:</span>
                             <span className="font-semibold text-slate-800">
                                 {formatCost(monkCostPerBook)}
@@ -184,7 +183,7 @@ export function PrintingPressMultiplier({
                                     delay: i * 0.03,
                                 }}
                             >
-                                <BookOpen className="w-5 h-5 text-emerald-500" />
+                                <BookOpen className="w-5 h-5 text-emerald-700" />
                             </motion.div>
                         ))}
                         {books > pressStack && (
@@ -196,14 +195,14 @@ export function PrintingPressMultiplier({
 
                     <div className="mt-4 space-y-2 text-sm">
                         <div className="flex items-center gap-2 text-slate-600">
-                            <Clock className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <Clock className="w-4 h-4 text-emerald-700 shrink-0" />
                             <span>Tid:</span>
                             <span className="font-semibold text-slate-800">
                                 {formatDuration(pressDays)}
                             </span>
                         </div>
                         <div className="flex items-center gap-2 text-slate-600">
-                            <Coins className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <Coins className="w-4 h-4 text-emerald-700 shrink-0" />
                             <span>Pris per bok:</span>
                             <span className="font-semibold text-slate-800">
                                 {formatCost(pressCostPerBook)}
@@ -235,12 +234,12 @@ export function PrintingPressMultiplier({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     Tallene er forenklede anslag for å vise forskjellen.
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

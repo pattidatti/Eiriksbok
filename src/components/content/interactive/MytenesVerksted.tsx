@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Landmark,
-    Crown,
-    HeartCrack,
-    Megaphone,
-    EyeOff,
-    RotateCcw,
-    Sparkles,
-    Check,
-} from 'lucide-react';
+import { Landmark, Crown, HeartCrack, EyeOff, RotateCcw, Sparkles, Check } from 'lucide-react';
 
 // Mytenes verksted - signaturkomponent for artikkelen om nasjonenes gullaldre.
 // Lyspære: en nasjonal fortelling er et VALG. Eleven er rådgiver for et nytt
@@ -144,13 +135,12 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Megaphone className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er rådgiver for det nye landet Nordavind. Velg en gullalder, en helt og
                         et sår - og se hva fortellingen din skjuler.
                     </p>
@@ -164,10 +154,10 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                         const SlotIcon = slot.Icon;
                         return (
                             <div key={slot.id}>
-                                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    <SlotIcon className="w-3.5 h-3.5 text-indigo-400" />
+                                <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500 mb-1.5">
+                                    <SlotIcon className="w-3.5 h-3.5 text-indigo-600" />
                                     {slot.name}
-                                    <span className="font-medium normal-case tracking-normal text-slate-400">
+                                    <span className="font-medium normal-case text-slate-500">
                                         · {slot.prompt}
                                     </span>
                                 </p>
@@ -212,7 +202,7 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                 {/* Høyre: festtalen + skyggesiden */}
                 <div className="flex flex-col gap-3">
                     <div className="flex-1 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">
+                        <p className="text-xs font-bold text-amber-700 mb-2">
                             Festtalen på nasjonaldagen
                         </p>
                         <p className="text-sm text-amber-900 italic">Landsmenn i Nordavind!</p>
@@ -237,7 +227,7 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 0.5 }}
                                                 exit={{ opacity: 0 }}
-                                                className="text-sm text-amber-400 italic"
+                                                className="text-sm text-amber-700 italic"
                                             >
                                                 ... (velg {slot.name.toLowerCase()})
                                             </motion.p>
@@ -249,13 +239,13 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                     </div>
 
                     <div className="flex-1 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500 mb-2">
                             <EyeOff className="w-3.5 h-3.5" />
                             Dette skjuler fortellingen
                         </p>
                         <div className="space-y-1.5 min-h-[6rem]">
                             {chosenCount === 0 && (
-                                <p className="text-sm text-slate-400 italic">
+                                <p className="text-sm text-slate-500 italic">
                                     Hver gang du velger noe, dukker skyggesiden opp her.
                                 </p>
                             )}
@@ -289,7 +279,7 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                         className="mx-4 sm:mx-5 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200"
                     >
                         <p className="flex items-center gap-1.5 text-sm font-bold text-emerald-800">
-                            <Sparkles className="w-4 h-4 text-amber-500" />
+                            <Sparkles className="w-4 h-4 text-amber-700" />
                             Nordavind har fått sin nasjonale fortelling!
                         </p>
                         <p className="text-sm text-emerald-700 mt-1">
@@ -309,7 +299,7 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                     disabled={!allChosen || phase === 'complete'}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         allChosen && phase !== 'complete'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -317,7 +307,7 @@ export function MytenesVerksted({ title = 'Mytenes verksted' }: MytenesVerkstedP
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

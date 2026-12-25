@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Anchor,
-    ChevronRight,
-    Church,
-    Crown,
-    Flame,
-    RotateCcw,
-    Ship,
-    Sparkles,
-    Swords,
-    Waves,
-} from 'lucide-react';
+import { Anchor, ChevronRight, Church, Crown, Flame, RotateCcw, Ship, Sparkles, Swords, Waves } from 'lucide-react';
 
 // Signaturkomponent for hansadrapet i Bergen 1. september 1455.
 // Lyspære-øyeblikket: Hvem hadde egentlig makten i Bergen - den norske kongen
@@ -100,13 +89,12 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
     const handleReset = () => setStep(0);
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm">
+        <div className="oppgave">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 bg-white px-6 py-4">
-                <Ship className="h-5 w-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk «Neste» og følg dramaet over Vågen. Hvem hadde egentlig makten i Bergen
                         i 1455?
                     </p>
@@ -146,7 +134,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                         </svg>
 
                         {/* Vann-tekst */}
-                        <div className="pointer-events-none absolute left-1/2 top-[42%] flex -translate-x-1/2 items-center gap-1 text-[10px] font-semibold uppercase tracking-widest text-sky-500/70">
+                        <div className="pointer-events-none absolute left-1/2 top-[42%] flex -translate-x-1/2 items-center gap-1 text-xs font-semibold text-sky-500/70">
                             <Waves className="h-3 w-3" /> Vågen
                         </div>
 
@@ -184,7 +172,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 1.8, ease: 'easeInOut' }}
                                 >
-                                    <Ship className="h-5 w-5 drop-shadow" />
+                                    <Ship className="h-5 w-5" />
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -226,7 +214,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                                     <motion.div
                                         animate={{ scale: active ? 1.12 : 1 }}
                                         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                                        className={`relative flex h-8 w-8 items-center justify-center rounded-full border shadow-sm ${
+                                        className={`relative flex h-8 w-8 items-center justify-center rounded-full border ${
                                             onFire
                                                 ? 'border-rose-300 bg-rose-500 text-white'
                                                 : active
@@ -246,7 +234,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                                         )}
                                     </motion.div>
                                     <span
-                                        className={`absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded px-1.5 text-[10px] font-semibold ${
+                                        className={`absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded px-1.5 text-xs font-semibold ${
                                             active
                                                 ? 'text-indigo-700'
                                                 : 'text-slate-500'
@@ -268,14 +256,14 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                         <span className="flex items-center gap-1 text-amber-700">
                             <Crown className="h-3.5 w-3.5" /> Kongen
                         </span>
-                        <span className="text-slate-400">Hvem rår i Bergen?</span>
+                        <span className="text-slate-500">Hvem rår i Bergen?</span>
                         <span className="flex items-center gap-1 text-rose-700">
                             Hansaen <Anchor className="h-3.5 w-3.5" />
                         </span>
                     </div>
                     <div className="relative h-3 rounded-full bg-gradient-to-r from-amber-200 via-slate-200 to-rose-200">
                         <motion.div
-                            className="absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-rose-600 shadow-md"
+                            className="absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-rose-600"
                             animate={{ left: `${hansaPower}%` }}
                             transition={{ type: 'spring', stiffness: 140, damping: 20 }}
                         />
@@ -298,7 +286,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                             {[...Array(7)].map((_, i) => (
                                 <motion.span
                                     key={i}
-                                    className="absolute top-3 left-4 text-emerald-400"
+                                    className="absolute top-3 left-4 text-emerald-700"
                                     initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
                                     animate={{
                                         opacity: [0, 1, 0],
@@ -359,7 +347,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                 {!isDone ? (
                     <button
                         onClick={handleNext}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                     >
                         {beatIndex === BEATS.length - 1 ? 'Se hva dramaet forteller' : 'Neste'}
                         <ChevronRight className="h-4 w-4" />
@@ -371,7 +359,7 @@ export function Nordnesnatten({ title = 'Nordnesnatten' }: NordnesnattenProps) {
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="inline-flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

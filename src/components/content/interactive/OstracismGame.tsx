@@ -59,17 +59,17 @@ export const OstracismGame: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-50 text-slate-900 p-4 md:p-6 rounded-xl border border-slate-200 my-6 shadow-lg overflow-hidden relative">
+        <div className="oppgave p-4 md:p-6 my-6 relative">
             <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-blue-600 text-white rounded-lg shadow-md shadow-blue-200">
+                    <div className="p-2 bg-blue-600 text-white rounded-lg">
                         <Shield size={24} />
                     </div>
                     <div>
-                        <h3 className="text-xl font-black text-slate-800 tracking-tight">
+                        <h3 className="oppgave-tittel">
                             Ostrasismespillet
                         </h3>
-                        <p className="text-slate-500 text-sm font-medium">Beskytt demokratiet mot tyranniske ambisjoner</p>
+                        <p className="oppgave-under">Beskytt demokratiet mot tyranniske ambisjoner</p>
                     </div>
                 </div>
 
@@ -92,8 +92,8 @@ export const OstracismGame: React.FC = () => {
                                     key={c.id}
                                     onClick={() => setSelectedId(c.id)}
                                     className={`group cursor-pointer p-4 rounded-xl border-2 transition-all duration-200 relative ${selectedId === c.id
-                                        ? 'border-blue-600 bg-white ring-2 ring-blue-50 shadow-md'
-                                        : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
+                                        ? 'border-blue-600 bg-white ring-2 ring-blue-50'
+                                        : 'border-slate-200 bg-white hover:border-blue-300'
                                         }`}
                                 >
                                     <div className="flex flex-col gap-2">
@@ -101,15 +101,15 @@ export const OstracismGame: React.FC = () => {
                                         <div className="flex flex-wrap justify-between items-center gap-3">
                                             <div className="flex items-center gap-3">
                                                 <div>
-                                                    <h4 className="text-lg font-black text-slate-800 group-hover:text-blue-600 transition-colors uppercase tracking-tight leading-none">
+                                                    <h4 className="text-lg font-bold text-slate-800 group-hover:text-blue-600 transition-colors leading-none">
                                                         {c.name}
                                                     </h4>
-                                                    <span className="text-xs font-bold text-blue-500 uppercase tracking-widest">
+                                                    <span className="text-xs font-bold text-blue-500">
                                                         {c.role}
                                                     </span>
                                                 </div>
                                                 {c.risk === 'high' && (
-                                                    <div className="flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-bold border border-amber-100">
+                                                    <div className="flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold border border-amber-100">
                                                         <AlertTriangle size={10} /> Høy Risiko
                                                     </div>
                                                 )}
@@ -117,8 +117,8 @@ export const OstracismGame: React.FC = () => {
 
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleOstracize(c); }}
-                                                className={`px-4 py-1.5 rounded-lg font-bold uppercase tracking-widest text-xs transition-all whitespace-nowrap ${selectedId === c.id
-                                                    ? 'bg-red-600 text-white hover:bg-red-700 shadow-sm'
+                                                className={`px-4 py-1.5 rounded-lg font-bold text-xs transition-all whitespace-nowrap ${selectedId === c.id
+                                                    ? 'bg-red-600 text-white hover:bg-red-700'
                                                     : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600'
                                                     }`}
                                             >
@@ -133,7 +133,7 @@ export const OstracismGame: React.FC = () => {
                                             </p>
                                             <div className="flex items-start gap-2 pt-1 border-t border-slate-50">
                                                 <Quote className="shrink-0 text-blue-200 mt-0.5" size={12} />
-                                                <p className="text-slate-400 italic text-xs font-medium">
+                                                <p className="text-slate-500 italic text-xs font-medium">
                                                     "{c.rumor}"
                                                 </p>
                                             </div>
@@ -147,17 +147,17 @@ export const OstracismGame: React.FC = () => {
                             key="result"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-white border-2 border-blue-100 p-6 rounded-2xl text-center shadow-lg shadow-blue-100/50"
+                            className="bg-white border-2 border-blue-100 p-6 rounded-2xl text-center"
                         >
                             <div className="mb-4 inline-flex p-4 rounded-2xl bg-red-50 text-red-600">
                                 <UserX size={48} />
                             </div>
-                            <h4 className="text-2xl font-black text-slate-800 mb-4">{ostracized?.name} er forvist!</h4>
+                            <h4 className="text-2xl font-bold text-slate-800 mb-4">{ostracized?.name} er forvist!</h4>
 
                             <div className="max-w-xl mx-auto p-5 bg-slate-50 rounded-xl border border-slate-100 mb-6 text-left">
                                 {ostracized?.isTyrant ? (
                                     <div className="space-y-2">
-                                        <p className="text-green-600 font-bold text-sm uppercase tracking-tight">Korrekt vurdert!</p>
+                                        <p className="text-green-600 font-bold text-sm">Korrekt vurdert!</p>
                                         <p className="text-slate-700 text-sm leading-relaxed">
                                             Du har fjernet en potensiell tyran som kunne ha knust demokratiet.
                                             Men husk: ved å forvise ham, har du også fjernet en som mange fattige borgere stolte på.
@@ -166,7 +166,7 @@ export const OstracismGame: React.FC = () => {
                                     </div>
                                 ) : (
                                     <div className="space-y-2">
-                                        <p className="text-amber-600 font-bold text-sm uppercase tracking-tight">En kontroversiell beslutning...</p>
+                                        <p className="text-amber-600 font-bold text-sm">En kontroversiell beslutning...</p>
                                         <p className="text-slate-700 text-sm leading-relaxed">
                                             {ostracized?.id === 'aristides' ? (
                                                 "Du sendte bort 'den rettferdige'. Historien forteller at en borger stemte på ham bare fordi han var lei av å høre hvor rettferdig han var. Dette viser baksiden av direktedemokrati: Personlige følelser kan veie tyngre enn kompetanse."
@@ -180,7 +180,7 @@ export const OstracismGame: React.FC = () => {
 
                             <button
                                 onClick={reset}
-                                className="px-6 py-3 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-all font-bold text-sm shadow-lg shadow-slate-200"
+                                className="px-6 py-3 bg-blekk text-white rounded-full hover:bg-slate-800 transition-all font-bold text-sm"
                             >
                                 Gå tilbake til Pnyx
                             </button>
@@ -189,11 +189,11 @@ export const OstracismGame: React.FC = () => {
                 </AnimatePresence>
 
                 <div className="mt-8 flex items-start gap-3 bg-blue-50 p-4 rounded-xl border border-blue-100">
-                    <div className="p-2 bg-white text-blue-600 rounded-lg shadow-sm">
+                    <div className="p-2 bg-white text-blue-600 rounded-lg">
                         <CheckCircle2 size={18} />
                     </div>
                     <div>
-                        <h5 className="font-black text-slate-800 mb-0.5 text-sm uppercase tracking-tight">Pedagogisk refleksjon</h5>
+                        <h5 className="font-bold text-slate-800 mb-0.5 text-sm">Pedagogisk refleksjon</h5>
                         <p className="text-slate-600 text-xs leading-relaxed">
                             Ostrasisme var ment som en sikkerhetsventil mot tyranni, men det ble ofte brukt
                             som et politisk våpen for å bli kvitt rivaler.

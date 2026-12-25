@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import {
-    Baby,
-    CheckCircle2,
-    FastForward,
-    Gift,
-    GraduationCap,
-    Receipt,
-    RotateCcw,
-    School,
-    Users,
-} from 'lucide-react';
+import { Baby, CheckCircle2, FastForward, Gift, GraduationCap, RotateCcw, School, Users } from 'lucide-react';
 
 // RegningenDin: eleven spoler fram sitt eget liv fra fødselen til slutten av ungdomsskolen, ett år
 // om gangen. For hvert år vokser en kvittering som viser hva fellesskapet har betalt for barnet
@@ -139,13 +129,12 @@ export function RegningenDin({
     const tilbakestill = () => setAlder(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Receipt className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Spol fram livet ditt, ett år om gangen. Hva har fellesskapet betalt for deg?
                     </p>
                 </div>
@@ -155,7 +144,7 @@ export function RegningenDin({
                 {/* Alder og knapper */}
                 <div className="flex flex-col gap-4">
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center">
-                        <div className="text-xs uppercase tracking-wide text-slate-500">Alderen din</div>
+                        <div className="text-xs text-slate-500">Alderen din</div>
                         <motion.div
                             key={alder}
                             initial={{ scale: 1.3, opacity: 0.4 }}
@@ -175,7 +164,7 @@ export function RegningenDin({
                                 />
                             ))}
                         </div>
-                        <div className="mt-1 flex justify-between text-[11px] text-slate-400">
+                        <div className="mt-1 flex justify-between text-xs text-slate-500">
                             <span>Født</span>
                             <span>Barnehage</span>
                             <span>Skole</span>
@@ -203,7 +192,7 @@ export function RegningenDin({
                         <div>
                             <div className="flex items-center justify-between gap-2 text-sm">
                                 <span className="flex items-center gap-1.5 text-slate-700 whitespace-nowrap">
-                                    <Baby className="w-4 h-4 text-amber-500" /> Familien din betalte
+                                    <Baby className="w-4 h-4 text-amber-700" /> Familien din betalte
                                 </span>
                                 <TelleTall verdi={sumFamilien} className="font-semibold text-amber-700 tabular-nums" />
                             </div>
@@ -220,7 +209,7 @@ export function RegningenDin({
 
                 {/* Kvitteringen */}
                 <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4">
-                    <div className="text-center text-xs font-mono uppercase tracking-widest text-slate-500 pb-2 border-b border-dashed border-slate-300">
+                    <div className="text-center text-xs font-mono text-slate-500 pb-2 border-b border-dashed border-slate-300">
                         Kvittering fra fellesskapet
                     </div>
                     <ul className="divide-y divide-dashed divide-slate-200">
@@ -249,7 +238,7 @@ export function RegningenDin({
                                             <span className="font-medium text-slate-800 text-sm">
                                                 {r.navn}
                                                 {startet && (
-                                                    <span className="text-slate-400 font-normal whitespace-nowrap">
+                                                    <span className="text-slate-500 font-normal whitespace-nowrap">
                                                         {' '}
                                                         x {r.aar} år
                                                     </span>
@@ -271,7 +260,7 @@ export function RegningenDin({
                         })}
                     </ul>
                     <div className="pt-2 border-t-2 border-slate-300 flex items-baseline justify-between">
-                        <span className="font-mono text-xs uppercase tracking-wide text-slate-600">Sum</span>
+                        <span className="font-mono text-xs text-slate-600">Sum</span>
                         <TelleTall
                             verdi={sumFellesskapet}
                             className="font-mono text-lg font-bold text-indigo-700 tabular-nums"
@@ -327,7 +316,7 @@ export function RegningenDin({
                         whileTap={{ scale: 0.95 }}
                         onClick={spolFram}
                         disabled={phase === 'complete'}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
                     >
                         <FastForward className="w-4 h-4" /> Ett år eldre
                     </motion.button>
@@ -343,12 +332,12 @@ export function RegningenDin({
                 </div>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>
             </div>
-            <p className="px-4 sm:px-6 pb-4 text-[11px] text-slate-400">{kildenotat}</p>
+            <p className="px-4 sm:px-6 pb-4 text-xs text-slate-500">{kildenotat}</p>
         </div>
     );
 }

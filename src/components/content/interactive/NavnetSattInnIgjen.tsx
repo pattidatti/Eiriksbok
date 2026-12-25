@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 
 interface NavnetSattInnIgjenProps {
     title?: string;
@@ -61,19 +61,18 @@ export function NavnetSattInnIgjen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
             <div className="p-5 space-y-4">
                 <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 flex items-center justify-between gap-4">
                     <div>
-                        <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">
+                        <p className="text-xs text-slate-500 font-semibold">
                             Grunnteksten
                         </p>
                         <p className="text-sm text-slate-600">
@@ -83,14 +82,14 @@ export function NavnetSattInnIgjen({
                     <span
                         lang="he"
                         dir="rtl"
-                        className="text-3xl sm:text-4xl font-serif text-slate-800 select-none"
+                        className="text-3xl sm:text-4xl text-slate-800 select-none"
                     >
                         יהוה
                     </span>
                 </div>
 
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-4">
-                    <p className="text-xs uppercase tracking-wide text-amber-600 font-semibold mb-2">
+                    <p className="text-xs text-amber-600 font-semibold mb-2">
                         Slik ville verset sett ut med ditt valg
                     </p>
                     <p className="text-lg sm:text-xl text-slate-800 leading-snug">
@@ -114,7 +113,7 @@ export function NavnetSattInnIgjen({
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
-                                        className="inline-block rounded-md border border-dashed border-amber-300 px-6 py-0.5 text-amber-400"
+                                        className="inline-block rounded-md border border-dashed border-amber-300 px-6 py-0.5 text-amber-700"
                                     >
                                         ?
                                     </motion.span>
@@ -138,8 +137,8 @@ export function NavnetSattInnIgjen({
                                 whileTap={{ scale: 0.96 }}
                                 className={`rounded-xl border px-3 py-3 text-left transition-colors ${
                                     erValgt
-                                        ? 'border-indigo-400 bg-indigo-50 shadow-md'
-                                        : 'border-slate-200 bg-white hover:bg-slate-50 shadow-sm'
+                                        ? 'border-indigo-400 bg-indigo-50'
+                                        : 'border-slate-200 bg-white hover:bg-slate-50'
                                 }`}
                             >
                                 <span className="flex items-center justify-between gap-2">
@@ -151,7 +150,7 @@ export function NavnetSattInnIgjen({
                                         {v.ord}
                                     </span>
                                     {erProvd && (
-                                        <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                                        <Check className="w-4 h-4 text-emerald-700 shrink-0" />
                                     )}
                                 </span>
                                 <span className="block text-xs text-slate-500 mt-1">
@@ -205,7 +204,7 @@ export function NavnetSattInnIgjen({
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 320, damping: 14 }}
                             >
-                                <Sparkles className="w-5 h-5 text-emerald-500 shrink-0" />
+                                <Sparkles className="w-5 h-5 text-emerald-700 shrink-0" />
                             </motion.span>
                             <span>
                                 Du har prøvd alle tre. Ingen av dem er en ren avskrift av den
@@ -225,7 +224,7 @@ export function NavnetSattInnIgjen({
                 <button
                     type="button"
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

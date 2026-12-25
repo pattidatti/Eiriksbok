@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Building2,
-    Bus,
-    Check,
-    GraduationCap,
-    HardHat,
-    Landmark,
-    MapPinned,
-    Printer,
-    RotateCcw,
-    Users,
-    UserRound,
-} from 'lucide-react';
+import { Building2, Bus, Check, GraduationCap, HardHat, Landmark, MapPinned, Printer, RotateCcw, Users, UserRound } from 'lucide-react';
 
 // Motorsaga: eleven skal tette hullet i statsbudsjettet til Argentina slik
 // Milei lovet. Hver post eleven sager bort lukker en bit av hullet, men viser
@@ -122,9 +110,9 @@ export function Motorsaga({ title = 'Motorsaga: Tett hullet i budsjettet' }: Mot
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+            <div className="oppgave-topp">
                 <motion.div
                     animate={siste ? { rotate: [0, -12, 12, -8, 0] } : {}}
                     key={siste?.id ?? 'start'}
@@ -135,8 +123,8 @@ export function Motorsaga({ title = 'Motorsaga: Tett hullet i budsjettet' }: Mot
                     🪚
                 </motion.div>
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Staten bruker mer enn den har. Sag bort {KLOSSER_I_HULLET} poster - eller
                         trykk penger.
                     </p>
@@ -201,12 +189,12 @@ export function Motorsaga({ title = 'Motorsaga: Tett hullet i budsjettet' }: Mot
                             animate={
                                 erKuttet ? { opacity: 0.55, rotate: -2 } : { opacity: 1, rotate: 0 }
                             }
-                            className={`relative text-left rounded-xl border p-3 min-h-[76px] shadow-sm ${
+                            className={`relative text-left rounded-xl border p-3 min-h-[76px] ${
                                 erKuttet
                                     ? 'bg-slate-50 border-slate-200'
                                     : last
                                       ? 'bg-white border-slate-200 cursor-default'
-                                      : 'bg-white border-slate-200 hover:shadow-md hover:border-amber-300'
+                                      : 'bg-white border-slate-200 hover:border-amber-300'
                             }`}
                         >
                             <post.Ikon className="w-5 h-5 text-indigo-500 mb-1" />
@@ -308,7 +296,7 @@ export function Motorsaga({ title = 'Motorsaga: Tett hullet i budsjettet' }: Mot
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Forenklet: hver kloss er like stor. Det var ikke postene i virkeligheten.
                 </span>
                 <button

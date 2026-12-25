@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 interface TreLoefterKartProps {
     title?: string;
@@ -62,13 +62,12 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
     const allActive = active.size === PROMISES.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Klikk et løfte for a se hva Storbritannia faktisk lovte bort</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk et løfte for a se hva Storbritannia faktisk lovte bort</p>
                 </div>
             </div>
 
@@ -76,11 +75,11 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
                 <div className="grid grid-cols-2 gap-4">
                     {/* Territory visualization */}
                     <div className="flex flex-col">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">Territoriet</div>
+                        <div className="text-xs font-bold text-slate-500 mb-2">Territoriet</div>
                         <div className="relative h-48 rounded-lg border-2 border-slate-200 bg-slate-50 overflow-hidden">
                             {/* Base map - simplified rectangle representing Mandate Palestine/Syria */}
                             <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-xs text-slate-300 font-medium">Det tidligere osmanske riket</span>
+                                <span className="text-xs text-slate-500 font-medium">Det tidligere osmanske riket</span>
                             </div>
 
                             {/* Promise overlays */}
@@ -103,7 +102,7 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
                             {/* Labels when active */}
                             <div className="absolute inset-x-0 bottom-1 flex justify-center gap-1 flex-wrap px-1">
                                 {PROMISES.filter((p) => active.has(p.id)).map((p) => (
-                                    <span key={p.id} className={`text-[9px] font-bold px-1.5 py-0.5 rounded text-white ${p.color}`}>
+                                    <span key={p.id} className={`text-xs font-bold px-1.5 py-0.5 rounded text-white ${p.color}`}>
                                         {p.recipient.split(' ')[0]}
                                     </span>
                                 ))}
@@ -116,7 +115,7 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
                                         initial={{ opacity: 0, scale: 0.9 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0 }}
-                                        className="absolute top-2 inset-x-2 rounded bg-rose-600 text-white text-[10px] font-bold text-center py-1"
+                                        className="absolute top-2 inset-x-2 rounded bg-rose-600 text-white text-xs font-bold text-center py-1"
                                     >
                                         ALLE TRE LOVER DET SAMME!
                                     </motion.div>
@@ -127,20 +126,20 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
 
                     {/* Promise toggles */}
                     <div className="flex flex-col gap-2">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-0">Løftene</div>
+                        <div className="text-xs font-bold text-slate-500 mb-0">Løftene</div>
                         {PROMISES.map((p) => (
                             <button
                                 key={p.id}
                                 onClick={() => toggle(p.id)}
                                 className={`rounded-lg border-2 px-3 py-2 text-left transition-all ${
-                                    active.has(p.id) ? p.lightBg + ' shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+                                    active.has(p.id) ? p.lightBg + ' ' : 'bg-white border-slate-200 hover:border-slate-300'
                                 }`}
                             >
                                 <div className="flex items-center gap-1.5">
                                     <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${active.has(p.id) ? p.color : 'bg-slate-200'}`} />
-                                    <span className="text-[10px] font-semibold text-slate-700 leading-tight">{p.label}</span>
+                                    <span className="text-xs font-semibold text-slate-700 leading-tight">{p.label}</span>
                                 </div>
-                                <div className="text-[10px] text-slate-500 mt-0.5 pl-4">{p.recipient}</div>
+                                <div className="text-xs text-slate-500 mt-0.5 pl-4">{p.recipient}</div>
                             </button>
                         ))}
                     </div>
@@ -161,11 +160,11 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
                                 const p = PROMISES.find((x) => x.id === selected)!;
                                 return (
                                     <>
-                                        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-600 mb-1">
+                                        <div className="text-xs font-bold text-slate-600 mb-1">
                                             Løftet til {p.recipient}
                                         </div>
                                         <p className="text-xs text-slate-700 leading-relaxed mb-1.5">{p.promise}</p>
-                                        <div className="text-[10px] font-semibold text-rose-600">Problemet: {p.conflict}</div>
+                                        <div className="text-xs font-semibold text-rose-600">Problemet: {p.conflict}</div>
                                     </>
                                 );
                             })()}
@@ -191,10 +190,10 @@ export function TreLoefterKart({ title = 'Tre løfter - ett territorium' }: TreL
 
             {/* Footer */}
             <div className="px-5 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{active.size} av 3 løfter aktive</span>
+                <span className="text-xs text-slate-500">{active.size} av 3 løfter aktive</span>
                 <button
                     onClick={() => { setActive(new Set()); setSelected(null); }}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

@@ -42,14 +42,14 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
                 <motion.h3
                     initial={{ opacity: 0, y: 5 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    className="text-xl font-bold text-slate-900 mb-6 tracking-tight text-center relative inline-block left-1/2 -translate-x-1/2"
+                    className="text-xl font-bold text-slate-900 mb-6 text-center relative inline-block left-1/2 -translate-x-1/2"
                 >
                     {title}
                     <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-1 bg-amber-500 rounded-full" />
                 </motion.h3>
             )}
 
-            <div className="relative group overflow-hidden rounded-xl shadow-xl border border-slate-200 bg-slate-100/50 backdrop-blur-sm min-h-[300px] flex items-center justify-center">
+            <div className="relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-100/50 min-h-[300px] flex items-center justify-center">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentIndex}
@@ -80,7 +80,7 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
                             </AnimatePresence>
                         </div>
 
-                        <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md rounded-full p-1.5 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute top-3 right-3 bg-white/10 rounded-full p-1.5 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
                             <Maximize2 size={14} />
                         </div>
                     </motion.div>
@@ -90,14 +90,14 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
                     <>
                         <button
                             onClick={(e) => { e.stopPropagation(); prevSlide(); }}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow-lg text-slate-800 hover:bg-white hover:scale-110 active:scale-95 transition-all z-10 opacity-0 group-hover:opacity-100 hidden sm:block"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-slate-800 hover:bg-white hover:scale-110 active:scale-95 transition-all z-10 opacity-0 group-hover:opacity-100 hidden sm:block"
                             aria-label="Previous map"
                         >
                             <ChevronLeft size={20} />
                         </button>
                         <button
                             onClick={(e) => { e.stopPropagation(); nextSlide(); }}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow-lg text-slate-800 hover:bg-white hover:scale-110 active:scale-95 transition-all z-10 opacity-0 group-hover:opacity-100 hidden sm:block"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-slate-800 hover:bg-white hover:scale-110 active:scale-95 transition-all z-10 opacity-0 group-hover:opacity-100 hidden sm:block"
                             aria-label="Next map"
                         >
                             <ChevronRight size={20} />
@@ -121,7 +121,7 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
             {items.length > 1 && (
                 <div className="flex justify-between items-center mt-2 sm:hidden px-2">
                     <button onClick={prevSlide} className="p-2 text-slate-600"><ChevronLeft size={20} /></button>
-                    <span className="text-[10px] font-mono text-slate-400">{currentIndex + 1} / {items.length}</span>
+                    <span className="text-xs font-mono text-slate-400">{currentIndex + 1} / {items.length}</span>
                     <button onClick={nextSlide} className="p-2 text-slate-600"><ChevronRight size={20} /></button>
                 </div>
             )}
@@ -141,7 +141,7 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
                             <motion.button
                                 initial={{ scale: 0.8, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
-                                className="p-3 text-white/50 hover:text-white bg-white/10 hover:bg-white/20 rounded-full backdrop-blur-md transition-all shadow-xl pointer-events-auto"
+                                className="p-3 text-white/50 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition-all pointer-events-auto"
                                 onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(false); }}
                             >
                                 <X size={28} />
@@ -160,7 +160,7 @@ export const MapCarousel: React.FC<MapCarouselProps> = ({ title, items: allItems
                                 <Image
                                     src={items[currentIndex].image}
                                     alt={items[currentIndex].alt || items[currentIndex].caption || 'Fullskjerms kart'}
-                                    className="w-full h-full object-contain drop-shadow-2xl"
+                                    className="w-full h-full object-contain"
                                     onClick={(e) => e.stopPropagation()}
                                     priority={true}
                                 />

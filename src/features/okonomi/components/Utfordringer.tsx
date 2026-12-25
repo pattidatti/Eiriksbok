@@ -135,17 +135,17 @@ function FeiringsKort({ feiring, onLukk }: { feiring: Feiring; onLukk: () => voi
                     ? { duration: 0.15 }
                     : { type: 'spring', stiffness: 420, damping: 26 }
             }
-            className="pointer-events-auto w-[330px] rounded-2xl border border-amber-200 bg-white/95 p-3 shadow-xl backdrop-blur"
+            className="pointer-events-auto w-[330px] rounded-rad border border-amber-200 bg-side p-3 shadow-lg "
         >
             <div className="flex items-start gap-3">
-                <span className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <span className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-mini bg-amber-50 text-amber-600">
                     {!redusertBevegelse && (
                         <motion.span
                             aria-hidden
                             initial={{ scale: 0.8, opacity: 0.55 }}
                             animate={{ scale: 1.7, opacity: 0 }}
                             transition={{ duration: 0.9, ease: 'easeOut' }}
-                            className="absolute inset-0 rounded-xl bg-amber-300"
+                            className="absolute inset-0 rounded-mini bg-amber-300"
                         />
                     )}
                     <motion.span
@@ -175,13 +175,11 @@ function FeiringsKort({ feiring, onLukk }: { feiring: Feiring; onLukk: () => voi
                 </span>
 
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-amber-600">
-                        Mål nådd
-                    </p>
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="text-[13px] font-bold text-amber-600">Mål nådd</p>
+                    <p className="truncate text-sm font-bold text-blekk">
                         {feiring.utfordring.tittel}
                     </p>
-                    <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                    <p className="mt-0.5 text-sm leading-snug text-dempet">
                         {feiring.utfordring.beskrivelse}
                     </p>
                 </div>
@@ -191,14 +189,14 @@ function FeiringsKort({ feiring, onLukk }: { feiring: Feiring; onLukk: () => voi
                         initial={redusertBevegelse ? false : { scale: 0.6, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.12 }}
-                        className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold tabular-nums text-emerald-700"
+                        className="rounded-mini bg-emerald-50 px-2 py-1 text-sm font-bold tabular-nums text-emerald-700"
                     >
                         +{feiring.xp} XP
                     </motion.span>
                     <button
                         type="button"
                         onClick={onLukk}
-                        className="text-slate-300 transition-colors hover:text-slate-600"
+                        className="text-slate-300 transition-colors hover:text-dempet"
                     >
                         <X className="h-3.5 w-3.5" />
                         <span className="sr-only">Lukk feiringen</span>
@@ -216,28 +214,28 @@ function FeiringsKort({ feiring, onLukk }: { feiring: Feiring; onLukk: () => voi
 function Rad({ utfordring, nadd }: { utfordring: Utfordring; nadd: boolean }) {
     return (
         <li
-            className={`flex items-start gap-3 rounded-xl border p-2.5 ${
-                nadd ? 'border-emerald-100 bg-emerald-50/60' : 'border-slate-100 bg-white/60'
+            className={`flex items-start gap-3 rounded-mini border p-2.5 ${
+                nadd ? 'border-emerald-100 bg-emerald-50/60' : 'border-linje bg-side'
             }`}
         >
             <span
-                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums ${
-                    nadd ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-mini text-[13px] font-bold tabular-nums ${
+                    nadd ? 'bg-emerald-500 text-white' : 'bg-band text-dempet'
                 }`}
             >
                 {nadd ? <Check className="h-3.5 w-3.5" /> : utfordring.rekkefolge}
             </span>
             <div className="min-w-0 flex-1">
-                <p className={`text-xs font-bold ${nadd ? 'text-emerald-800' : 'text-slate-900'}`}>
+                <p className={`text-sm font-bold ${nadd ? 'text-emerald-800' : 'text-blekk'}`}>
                     {utfordring.tittel}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                <p className="mt-0.5 text-[13px] leading-snug text-dempet">
                     {utfordring.beskrivelse}
                 </p>
             </div>
             <span
-                className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                    nadd ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                className={`shrink-0 rounded-mini px-1.5 py-0.5 text-[13px] font-bold tabular-nums ${
+                    nadd ? 'bg-emerald-100 text-emerald-700' : 'bg-band text-dempet'
                 }`}
             >
                 +{utfordring.xp}
@@ -343,25 +341,25 @@ export function Utfordringer() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.98 }}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className="pointer-events-auto flex max-h-[min(70vh,520px)] w-[340px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-2xl backdrop-blur"
+                        className="pointer-events-auto flex max-h-[min(70vh,520px)] w-[340px] flex-col overflow-hidden rounded-rad border border-linje bg-side shadow-lg "
                     >
-                        <header className="shrink-0 border-b border-slate-100 px-4 py-3">
+                        <header className="shrink-0 border-b border-linje px-4 py-3">
                             <div className="flex items-center justify-between gap-2">
-                                <h2 className="text-sm font-bold text-slate-900">Utfordringer</h2>
+                                <h2 className="text-sm font-bold text-blekk">Utfordringer</h2>
                                 <button
                                     type="button"
                                     onClick={() => setApen(false)}
-                                    className="text-slate-400 transition-colors hover:text-slate-700"
+                                    className="text-dempet transition-colors hover:text-blekk"
                                 >
                                     <X className="h-4 w-4" />
                                     <span className="sr-only">Lukk utfordringene</span>
                                 </button>
                             </div>
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-sm text-dempet">
                                 {antallNadd} av {UTFORDRINGER.length} nådd. Rekkefølgen er et
                                 forslag, ikke en regel: du kan ta dem i den rekkefølgen du vil.
                             </p>
-                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-band">
                                 <motion.div
                                     className="h-full rounded-full bg-emerald-500"
                                     initial={false}
@@ -389,7 +387,7 @@ export function Utfordringer() {
                 onClick={() => setApen((v) => !v)}
                 whileTap={{ scale: 0.95 }}
                 aria-expanded={apen}
-                className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 py-2 pl-3 pr-4 text-sm font-semibold text-slate-800 shadow-lg backdrop-blur transition-colors hover:bg-white"
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-linje bg-side py-2 pl-3 pr-4 text-sm font-semibold text-blekk shadow-lg transition-colors hover:bg-side"
             >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-50 text-amber-600">
                     {antallNadd > 0 ? (
@@ -399,7 +397,7 @@ export function Utfordringer() {
                     )}
                 </span>
                 Utfordringer
-                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-bold tabular-nums text-slate-600">
+                <span className="rounded-mini bg-band px-1.5 py-0.5 text-sm font-bold tabular-nums text-dempet">
                     {antallNadd}/{UTFORDRINGER.length}
                 </span>
             </motion.button>

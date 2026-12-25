@@ -43,9 +43,9 @@ export const WaveMap: React.FC = () => {
     const activeWave = WAVES.find(w => w.id === activeWaveId);
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-stone-50 rounded-xl shadow-lg border-2 border-stone-200 overflow-hidden my-8">
-            <div className="p-6 border-b border-stone-200 bg-stone-100 flex items-center justify-between">
-                <h2 className="text-2xl font-serif font-bold text-stone-800">Dekoloniseringens Tre Bølger</h2>
+        <div className="oppgave w-full max-w-4xl mx-auto my-8">
+            <div className="oppgave-topp flex-col !gap-0">
+                <h2 className="oppgave-tittel">Dekoloniseringens Tre Bølger</h2>
                 <div className="text-sm text-stone-500 italic">Utforsk kartet</div>
             </div>
 
@@ -95,9 +95,7 @@ export const WaveMap: React.FC = () => {
                             onClick={() => setActiveWaveId(activeWaveId === wave.id ? null : wave.id)}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            className={`
-                                flex-1 p-4 rounded-lg border-2 transition-all duration-300 text-left shadow-md
-                                ${activeWaveId === wave.id
+                            className={` flex-1 p-4 rounded-lg border-2 transition-all duration-300 text-left ${activeWaveId === wave.id
                                     ? 'bg-white border-current translate-y-[-10px]'
                                     : 'bg-white/80 border-transparent hover:bg-white'}
                             `}
@@ -105,9 +103,9 @@ export const WaveMap: React.FC = () => {
                         >
                             <div className="flex items-center gap-2 mb-1">
                                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: wave.color }} />
-                                <span className="text-xs font-bold uppercase tracking-wider text-stone-500">{wave.year}</span>
+                                <span className="text-xs font-bold text-stone-500">{wave.year}</span>
                             </div>
-                            <div className="font-serif font-bold text-lg text-stone-800 leading-tight">{wave.title}</div>
+                            <div className="font-bold text-lg text-stone-800 leading-tight">{wave.title}</div>
                         </motion.button>
                     ))}
                 </div>
@@ -125,7 +123,7 @@ export const WaveMap: React.FC = () => {
                     >
                         <div className="p-8 flex flex-col md:flex-row gap-8 items-center">
                             <div className="flex-1 space-y-4">
-                                <h3 className="text-2xl font-serif font-bold" style={{ color: activeWave.color }}>{activeWave.title}</h3>
+                                <h3 className="text-2xl font-bold" style={{ color: activeWave.color }}>{activeWave.title}</h3>
                                 <p className="text-lg text-stone-300 leading-relaxed">{activeWave.description}</p>
                             </div>
                             <div className="flex-1/3">

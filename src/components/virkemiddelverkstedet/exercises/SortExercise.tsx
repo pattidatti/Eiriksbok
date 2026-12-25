@@ -46,9 +46,7 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
         setChecked(true);
         setAttempts((a) => a + 1);
 
-        const allCorrect = data.items.every(
-            (item, i) => placements[i] === item.categoryId
-        );
+        const allCorrect = data.items.every((item, i) => placements[i] === item.categoryId);
 
         if (allCorrect) {
             onCorrect(attempts === 0 ? 100 : 50);
@@ -81,7 +79,7 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
                             onClick={() => handleCategoryClick(cat.id)}
                             className={`p-3 rounded-xl border-2 transition-all min-h-[80px] ${
                                 selectedItem !== null && !checked
-                                    ? 'border-indigo-400 bg-indigo-50 cursor-pointer hover:shadow-md'
+                                    ? 'border-aksent bg-band cursor-pointer'
                                     : 'border-slate-200 bg-slate-50'
                             }`}
                         >
@@ -100,7 +98,12 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
                                                     : 'bg-white text-slate-600 border border-slate-200'
                                             }`}
                                         >
-                                            {checked && (isCorrect ? <CheckCircle2 className="w-3 h-3 inline mr-1" /> : <XCircle className="w-3 h-3 inline mr-1" />)}
+                                            {checked &&
+                                                (isCorrect ? (
+                                                    <CheckCircle2 className="w-3 h-3 inline mr-1" />
+                                                ) : (
+                                                    <XCircle className="w-3 h-3 inline mr-1" />
+                                                ))}
                                             {data.items[itemIdx].text}
                                         </div>
                                     );
@@ -114,7 +117,7 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
             {/* Unplaced items */}
             {!checked && (
                 <div className="space-y-1.5 mb-4">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                    <p className="text-xs font-bold text-slate-400">
                         Klikk et eksempel, så klikk riktig kategori
                     </p>
                     {shuffledItems
@@ -125,7 +128,7 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
                                 onClick={() => handleItemClick(itemIdx)}
                                 className={`w-full text-left p-3 rounded-xl border-2 text-sm transition-all ${
                                     selectedItem === itemIdx
-                                        ? 'border-indigo-400 bg-indigo-50 shadow-sm'
+                                        ? 'border-aksent bg-band'
                                         : 'border-slate-200 bg-white hover:border-slate-300'
                                 }`}
                                 whileTap={{ scale: 0.98 }}
@@ -149,7 +152,7 @@ export const SortExercise = ({ exercise, onCorrect, onWrong }: SortExerciseProps
                 {checked && !allCorrect && (
                     <button
                         onClick={retry}
-                        className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-all"
+                        className="px-6 py-2 bg-blekk text-white rounded-lg font-medium hover:bg-slate-800 transition-all"
                     >
                         Prøv igjen
                     </button>

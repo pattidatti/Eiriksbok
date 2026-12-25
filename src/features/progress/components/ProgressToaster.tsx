@@ -1,5 +1,5 @@
 // Globalt toast-lag for XP, nivå og badges. Ligger oppe til høyre rett
-// under toppmenyen. XP-toasts teller opp gevinsten og flyr så som en
+// under toppmenyen, og nederst på telefon så de ikke dekker tittelen. XP-toasts teller opp gevinsten og flyr så som en
 // glødende orb inn i «Min læring»-chipen; resten fader ut av seg selv.
 // Monteres i Layout så belønningen synes uansett hvor i appen eleven er.
 
@@ -18,8 +18,7 @@ const TOAST_DURATION_MS = 4000;
 // XP-toasts vises kortere - de avsluttes med flyturen inn i chipen
 const XP_FLY_DELAY_MS = 2200;
 
-const CARD_CLASS =
-    'block bg-white/90 backdrop-blur-md rounded-2xl px-4 py-3 shadow-xl border border-slate-100 hover:shadow-2xl transition-shadow min-w-[220px]';
+const CARD_CLASS = 'block min-w-55 rounded-rad bg-blekk px-4 py-3 text-white no-underline';
 
 type XpToast = Extract<ProgressToast, { type: 'xp' }>;
 
@@ -69,9 +68,9 @@ const XpToastCard = ({ toast }: { toast: XpToast }) => {
                 <div className="flex items-center gap-3">
                     <span className="text-2xl">⭐</span>
                     <div>
-                        <p className="font-display font-bold text-slate-900">+{shownXp} XP</p>
+                        <p className="font-bold">+{shownXp} XP</p>
                         {toast.title && (
-                            <p className="text-xs text-slate-500 line-clamp-1">{toast.title}</p>
+                            <p className="text-sm text-himmel line-clamp-1">{toast.title}</p>
                         )}
                     </div>
                 </div>
@@ -95,10 +94,8 @@ const StaticToastCard = ({ toast }: { toast: Exclude<ProgressToast, XpToast> }) 
             <div className="flex items-center gap-3">
                 <span className="text-2xl">🎉</span>
                 <div>
-                    <p className="font-display font-bold text-slate-900">
-                        Nivå {toast.level}!
-                    </p>
-                    <p className="text-xs text-slate-500">Du har gått opp et nivå</p>
+                    <p className="font-bold">Nivå {toast.level}!</p>
+                    <p className="text-sm text-himmel">Du har gått opp et nivå</p>
                 </div>
             </div>
         );
@@ -107,9 +104,9 @@ const StaticToastCard = ({ toast }: { toast: Exclude<ProgressToast, XpToast> }) 
             <div className="flex items-center gap-3">
                 <span className="text-2xl">{toast.emoji}</span>
                 <div>
-                    <p className="font-display font-bold text-slate-900">{toast.title}</p>
+                    <p className="font-bold">{toast.title}</p>
                     {toast.subtitle && (
-                        <p className="text-xs text-slate-500 line-clamp-1">{toast.subtitle}</p>
+                        <p className="text-sm text-himmel line-clamp-1">{toast.subtitle}</p>
                     )}
                 </div>
             </div>
@@ -119,10 +116,10 @@ const StaticToastCard = ({ toast }: { toast: Exclude<ProgressToast, XpToast> }) 
             <div className="flex items-center gap-3">
                 <span className="text-2xl">{toast.badge.emoji}</span>
                 <div>
-                    <p className="font-display font-bold text-slate-900">
+                    <p className="font-bold">
                         {toast.badge.title} ({TIER_LABELS[toast.tier]})
                     </p>
-                    <p className="text-xs text-slate-500">Ny utmerkelse låst opp!</p>
+                    <p className="text-sm text-himmel">Ny utmerkelse låst opp!</p>
                 </div>
             </div>
         );
@@ -131,10 +128,8 @@ const StaticToastCard = ({ toast }: { toast: Exclude<ProgressToast, XpToast> }) 
             <div className="flex items-center gap-3">
                 <span className="text-2xl">🎁</span>
                 <div>
-                    <p className="font-display font-bold text-slate-900">
-                        Vi har talt opp alt du har gjort: +{toast.xp} XP
-                    </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-bold">Vi har talt opp alt du har gjort: +{toast.xp} XP</p>
+                    <p className="text-sm text-himmel">
                         {toast.badgeCount > 0
                             ? `${toast.badgeCount} utmerkelser venter på deg`
                             : 'Fremdriften din er med videre'}
@@ -166,7 +161,7 @@ export const ProgressToaster = () => {
     const stille = useStilleSkjerm((s) => s.stille);
     if (stille) return null;
     return (
-        <div className="fixed top-20 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none [&>*]:pointer-events-auto">
+        <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:top-20 sm:bottom-auto pointer-events-none [&>*]:pointer-events-auto">
             <AnimatePresence>
                 {toasts.map((toast) =>
                     toast.type === 'xp' ? (

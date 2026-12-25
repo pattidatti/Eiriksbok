@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Vote, Check, X, RotateCcw, Users } from 'lucide-react';
+import { Check, X, RotateCcw, Users } from 'lucide-react';
 
 // Lyspære-øyeblikket:
 // Etter denne interaksjonen skal eleven forstå at nesten alle som slet mest i
@@ -129,13 +129,12 @@ export function HvemFikkStemme({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Vote className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{instruction}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{instruction}</p>
                 </div>
             </div>
 
@@ -163,7 +162,7 @@ export function HvemFikkStemme({
                                 transition={{ duration: 0.45, delay: revealed ? i * 0.06 : 0 }}
                                 className={`text-left rounded-xl border p-3 min-h-[8.5rem] flex flex-col gap-1 ${tone} ${
                                     phase === 'guessing'
-                                        ? 'cursor-pointer hover:shadow-md'
+                                        ? 'cursor-pointer'
                                         : 'cursor-default'
                                 }`}
                             >
@@ -178,7 +177,7 @@ export function HvemFikkStemme({
                                 </span>
                                 <span className="mt-auto pt-1 text-xs font-semibold flex items-center gap-1">
                                     {!revealed && g === null && (
-                                        <span className="text-slate-400">Klikk for å svare</span>
+                                        <span className="text-slate-500">Klikk for å svare</span>
                                     )}
                                     {!revealed && g === 'ja' && (
                                         <span className="text-indigo-700 flex items-center gap-1">
@@ -273,7 +272,7 @@ export function HvemFikkStemme({
                         type="button"
                         onClick={() => setPhase('checked')}
                         disabled={!allGuessed}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Sjekk svarene
                     </button>
@@ -282,7 +281,7 @@ export function HvemFikkStemme({
                     <button
                         type="button"
                         onClick={() => setPhase('complete')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Se tallene
                     </button>

@@ -33,32 +33,32 @@ export const VirtueBalance: React.FC = () => {
     let stateTitle = "";
     let stateDesc = "";
     let Icon = Castle;
-    let colorClass = "from-blue-500 to-indigo-600";
+    let colorClass = "bg-indigo-600";
 
     if (reason > 50 && reason > will && reason > desire) {
         stateTitle = "Filosofstaten (Idealstaten)";
         stateDesc = "Fornuften styrer! Samfunnet er i harmoni og rettferdighet råder. Hver klasse gjør sin oppgave.";
         Icon = Castle;
-        colorClass = "from-blue-500 to-indigo-600";
+        colorClass = "bg-indigo-600";
     } else if (will > 40) {
         stateTitle = "Timokrati";
         stateDesc = "Viljen og æren har tatt over. Staten er preget av militær disiplin og krigføring, men har mistet visdommen.";
         Icon = ShieldAlert;
-        colorClass = "from-red-500 to-orange-600";
+        colorClass = "bg-orange-600";
     } else if (desire > 40) {
         stateTitle = "Oligarki eller Demokrati (Pøbelvelde)";
         stateDesc = "Begjæret styrer. Enten er det griskhet etter penger (oligarki) eller uregjerlig frihet uten mål (demokrati).";
         Icon = Users;
-        colorClass = "from-amber-500 to-yellow-600";
+        colorClass = "bg-yellow-600";
     } else {
         stateTitle = "Tyranni";
         stateDesc = "Sjelen og staten er i ubalanse. En enkelt person kan utnytte kaoset til å ta absolutt makt.";
         Icon = Zap;
-        colorClass = "from-slate-700 to-slate-900";
+        colorClass = "bg-slate-900";
     }
 
     return (
-        <div className="bg-white p-8 rounded-2xl border-2 border-slate-100 my-10 shadow-xl">
+        <div className="oppgave p-8 my-10">
             <div className="flex flex-col md:flex-row gap-12 items-center">
                 {/* Visualizer */}
                 <div className="w-full md:w-1/2 flex flex-col items-center">
@@ -68,7 +68,7 @@ export const VirtueBalance: React.FC = () => {
                             rotate: (will - desire) / 10
                         }}
                         transition={{ duration: 4, repeat: Infinity }}
-                        className={`w-64 h-64 rounded-full bg-gradient-to-br ${colorClass} shadow-2xl flex items-center justify-center relative overflow-hidden`}
+                        className={`w-64 h-64 rounded-full ${colorClass} flex items-center justify-center relative overflow-hidden`}
                     >
                         {/* Inner "Soul" components visual representation */}
                         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_white_0%,transparent_70%)]" />
@@ -92,8 +92,8 @@ export const VirtueBalance: React.FC = () => {
                     </motion.div>
 
                     <div className="mt-8 text-center">
-                        <h4 className="text-2xl font-bold text-slate-800 mb-2">{stateTitle}</h4>
-                        <p className="text-slate-600 text-sm max-w-sm">{stateDesc}</p>
+                        <h4 className="oppgave-tittel mb-2">{stateTitle}</h4>
+                        <p className="oppgave-under">{stateDesc}</p>
                     </div>
                 </div>
 

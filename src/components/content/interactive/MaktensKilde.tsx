@@ -17,13 +17,12 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
     const after = phase === 'after';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk og les erklæringen fra 1776, og se hvem makten egentlig kommer fra.
                     </p>
                 </div>
@@ -42,12 +41,12 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
                         className={`w-full rounded-xl border px-4 py-3 flex items-center gap-3 ${
                             after
                                 ? 'bg-slate-50 border-slate-200'
-                                : 'bg-amber-50 border-amber-300 shadow-sm'
+                                : 'bg-amber-50 border-amber-300'
                         }`}
                     >
                         <span
                             className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${
-                                after ? 'bg-slate-200 text-slate-500' : 'bg-amber-400 text-white'
+                                after ? 'bg-slate-200 text-slate-500' : 'bg-amber-400 text-blekk'
                             }`}
                         >
                             <Crown className="w-6 h-6" />
@@ -81,7 +80,7 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
                         transition={{ type: 'spring', stiffness: 220, damping: 18 }}
                         className={`w-full rounded-xl border px-4 py-3 flex items-center gap-3 ${
                             after
-                                ? 'bg-indigo-50 border-indigo-300 shadow-sm'
+                                ? 'bg-indigo-50 border-indigo-300'
                                 : 'bg-slate-50 border-slate-200'
                         }`}
                     >
@@ -114,7 +113,7 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
                         className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"
                     >
                         <div className="flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-500" />
+                            <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-700" />
                             <p className="leading-snug">
                                 Erklæringen snudde pila. Makten kommer nedenfra: folket gir
                                 regjeringen lov til å styre. Bryter styret avtalen, har folket rett
@@ -138,7 +137,7 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
                     className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         after
                             ? 'bg-emerald-100 text-emerald-700 cursor-default'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     <ScrollText className="w-4 h-4" />
@@ -146,7 +145,7 @@ export function MaktensKilde({ title = 'Hvor kommer makten fra?' }: MaktensKilde
                 </button>
                 <button
                     onClick={() => setPhase('before')}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

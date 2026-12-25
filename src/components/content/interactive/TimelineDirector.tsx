@@ -252,15 +252,12 @@ export const TimelineDirector = ({
         score >= 70 ? 'text-emerald-600' : score >= 40 ? 'text-amber-600' : 'text-rose-600';
 
     return (
-        <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden max-w-2xl mx-auto my-6">
+        <div className="oppgave max-w-2xl mx-auto my-6">
             {/* Header bar */}
-            <div className="bg-slate-900 text-white px-5 py-4 flex items-center gap-3">
-                <div className="bg-amber-500 rounded-lg p-2">
-                    <Film className="w-5 h-5 text-white" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-lg">{title}</h3>
-                    <p className="text-slate-400 text-sm">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'create'
                             ? 'Skriv inn scenene fra din egen fortelling'
                             : exampleMode
@@ -354,7 +351,7 @@ export const TimelineDirector = ({
                                 <button
                                     onClick={addScene}
                                     disabled={customScenes.length >= 6}
-                                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors w-full justify-center"
+                                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-blekk font-semibold px-4 py-2 rounded-lg text-sm transition-colors w-full justify-center"
                                 >
                                     <Plus className="w-4 h-4" /> Legg til scene
                                 </button>
@@ -374,7 +371,7 @@ export const TimelineDirector = ({
                                                 setDraft(EMPTY_DRAFT);
                                                 setDraftError('');
                                             }}
-                                            className="flex items-center gap-1 text-xs text-slate-400 hover:text-rose-500 transition-colors"
+                                            className="flex items-center gap-1 text-xs text-slate-500 hover:text-rose-500 transition-colors"
                                         >
                                             <RotateCcw className="w-3 h-3" /> Nullstill
                                         </button>
@@ -400,7 +397,7 @@ export const TimelineDirector = ({
                                             </div>
                                             <button
                                                 onClick={() => deleteScene(s.id)}
-                                                className="text-slate-300 hover:text-rose-500 transition-colors flex-shrink-0 mt-0.5"
+                                                className="text-slate-500 hover:text-rose-500 transition-colors flex-shrink-0 mt-0.5"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -413,7 +410,7 @@ export const TimelineDirector = ({
                                             key={`empty-${i}`}
                                             className="border-2 border-dashed border-slate-200 rounded-lg p-3 flex items-center justify-center"
                                         >
-                                            <span className="text-xs text-slate-300">
+                                            <span className="text-xs text-slate-500">
                                                 Scene {customScenes.length + i + 1}
                                             </span>
                                         </div>
@@ -426,7 +423,7 @@ export const TimelineDirector = ({
                             <button
                                 onClick={enterEditPhase}
                                 disabled={customScenes.length < 3}
-                                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-6 py-2.5 rounded-lg transition-colors"
+                                className="flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-6 py-2.5 rounded-full transition-colors"
                             >
                                 <Film className="w-4 h-4" /> Klar til klipperommet!
                             </button>
@@ -452,8 +449,7 @@ export const TimelineDirector = ({
                                     <Reorder.Item
                                         key={scene.id}
                                         value={scene}
-                                        className="bg-white rounded-xl border-2 border-slate-200 hover:border-amber-300
-                                            cursor-grab active:cursor-grabbing select-none transition-colors"
+                                        className="bg-white rounded-xl border-2 border-slate-200 hover:border-amber-300 cursor-grab active:cursor-grabbing select-none transition-colors"
                                         whileDrag={{
                                             scale: 1.02,
                                             boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
@@ -465,7 +461,7 @@ export const TimelineDirector = ({
                                                 <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">
                                                     {idx + 1}
                                                 </div>
-                                                <GripVertical className="w-4 h-4 text-slate-300" />
+                                                <GripVertical className="w-4 h-4 text-slate-500" />
                                             </div>
 
                                             {/* Center: content */}
@@ -508,8 +504,7 @@ export const TimelineDirector = ({
                         <div className="flex justify-center gap-3 mt-5 flex-wrap">
                             <button
                                 onClick={playSequence}
-                                className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white
-                                    font-bold px-6 py-2.5 rounded-lg transition-colors"
+                                className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-blekk font-bold px-6 py-2.5 rounded-lg transition-colors"
                             >
                                 <Play className="w-4 h-4" /> Spill av!
                             </button>
@@ -523,8 +518,7 @@ export const TimelineDirector = ({
                                         setDraftError('');
                                         setPhase('create');
                                     }}
-                                    className="flex items-center gap-2 bg-white border border-amber-300 text-amber-700
-                                        hover:bg-amber-50 font-semibold px-6 py-2.5 rounded-lg transition-colors"
+                                    className="flex items-center gap-2 bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 font-semibold px-6 py-2.5 rounded-lg transition-colors"
                                 >
                                     <PenLine className="w-4 h-4" /> Lag din egen fortelling
                                 </button>
@@ -550,8 +544,7 @@ export const TimelineDirector = ({
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, x: -60 }}
                                             transition={{ duration: 0.5 }}
-                                            className={`absolute inset-0 flex flex-col items-center justify-center
-                                                p-8 text-center ${bgCls} ${effectCls}`}
+                                            className={`absolute inset-0 flex flex-col items-center justify-center p-8 text-center ${bgCls} ${effectCls}`}
                                         >
                                             <span className="text-5xl mb-3">{scene.icon}</span>
                                             <p className="text-white font-bold text-xl">
@@ -601,7 +594,7 @@ export const TimelineDirector = ({
                         className="py-6 space-y-5"
                     >
                         {/* Score card */}
-                        <div className="bg-gradient-to-br from-amber-50 to-indigo-50 rounded-xl border border-amber-200/60 p-6 text-center">
+                        <div className="bg-amber-50 rounded-xl border border-amber-200/60 p-6 text-center">
                             <p className="text-slate-500 text-sm mb-3">Drama-meter</p>
                             <div className="w-full max-w-xs mx-auto bg-slate-100 rounded-full h-5 overflow-hidden mb-3">
                                 <motion.div
@@ -626,8 +619,7 @@ export const TimelineDirector = ({
                         <div className="flex justify-center gap-3 flex-wrap">
                             <button
                                 onClick={() => reset()}
-                                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500
-                                    text-white font-semibold px-6 py-2.5 rounded-full transition-colors"
+                                className="flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-full transition-colors"
                             >
                                 <RotateCcw className="w-4 h-4" /> Prøv igjen
                             </button>
@@ -641,8 +633,7 @@ export const TimelineDirector = ({
                                         setDraftError('');
                                         setPhase('create');
                                     }}
-                                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400
-                                        text-white font-bold px-6 py-2.5 rounded-full transition-colors"
+                                    className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-blekk font-bold px-6 py-2.5 rounded-full transition-colors"
                                 >
                                     <PenLine className="w-4 h-4" /> Lag din egen fortelling
                                 </button>
@@ -650,8 +641,7 @@ export const TimelineDirector = ({
                             {!exampleMode && allowCustomScenes && (
                                 <button
                                     onClick={() => reset(true)}
-                                    className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600
-                                        text-white font-semibold px-6 py-2.5 rounded-full transition-colors"
+                                    className="flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-full transition-colors"
                                 >
                                     <PenLine className="w-4 h-4" /> Lag ny fortelling
                                 </button>

@@ -1,102 +1,205 @@
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { useManifest } from '../hooks/useManifest';
-import type { ManifestLesson } from '../types';
-import { motion } from 'framer-motion';
-import { motionPresets } from '../styles/motion-presets';
-
-import { TopicView } from '../components/views/TopicView';
-import { ExplorerView } from '../components/views/ExplorerView';
-import { LayoutGrid, Search } from 'lucide-react';
-import { usePageTitle } from '../hooks/usePageTitle';
+import { useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { PageSkeleton } from '../components/Skeleton';
+import { PageTitle, Section } from '../components/ui/Headings';
+import { PictureCard, PICTURE_GRID, PICTURE_GRID_3 } from '../components/ui/PictureCard';
+import { PictureRow, ROW_GRID } from '../components/ui/PictureRow';
+import { Pill } from '../components/ui/Pill';
+import { SearchField } from '../components/ui/SearchField';
+import { SideMenu } from '../components/ui/SideMenu';
+import { SplitBanner } from '../components/ui/SplitBanner';
+import { learningPathsData } from '../data/learningPathsHelper';
+import { topicImage } from '../features/progress/recommendations/images';
+import { useManifest } from '../hooks/useManifest';
+import { usePageTitle } from '../hooks/usePageTitle';
+import type { ManifestSubject, ManifestTopic } from '../types';
+import { getTopicLink } from '../utils/navigationUtils';
+import { getSubjectColor } from '../utils/subjectColors';
+import { countLessons, resolveTopicGroups, shortTopicTitle } from '../utils/topicGroups';
 
-export const SubjectPage: React.FC = () => {
-    const { subjectId } = useParams<{ subjectId: string }>();
+/** Fag med flere emner enn dette får sidemeny og søk. Færre får plass på én skjerm. */
+const MAX_WITHOUT_MENU = 12;
+const MAX_PATHS = 8;
+const MAX_ARTICLE_HITS = 9;
+const ALL = 'alle';
+
+export function SubjectPage() {
+    const { subjectId = '' } = useParams<{ subjectId: string }>();
     const { data: manifest, isLoading } = useManifest();
-    const [viewMode, setViewMode] = useState<'hierarchical' | 'explorer'>('hierarchical');
-
-    const subjectData = manifest?.subjects.find((s) => s.id === subjectId);
-
-    usePageTitle(subjectData?.title || 'Fag', !!subjectData);
+    const subject = manifest?.subjects.find((s) => s.id === subjectId);
+    usePageTitle(subject?.title || 'Fag', !!subject);
 
     if (isLoading) return <PageSkeleton />;
-    if (!subjectData) return <div className="p-8 text-center text-text-muted">Finner ikke faget...</div>;
+    if (!subject) return <p className="p-8 text-center text-dempet">Finner ikke faget.</p>;
 
-    // Flatten lessons for timeline and explorer
-    const allLessons: (ManifestLesson & { path: string; topicTitle: string; topicImage?: string })[] = [];
-    subjectData.topics.forEach((topic) => {
-        if (topic.subTopics) {
-            topic.subTopics.forEach((subTopic) => {
-                if (subTopic.lessons) {
-                    subTopic.lessons.forEach((lesson) => {
-                        allLessons.push({
-                            ...lesson,
-                            path: `/${subjectId}/${topic.id}/${subTopic.id}/${lesson.id}`,
-                            topicTitle: subTopic.title,
-                            topicImage: subTopic.image
-                        });
-                    });
-                }
-            });
-        } else if (topic.lessons) {
-            topic.lessons.forEach((lesson) => {
-                allLessons.push({
-                    ...lesson,
-                    path: `/${subjectId}/${topic.id}/${lesson.id}`,
-                    topicTitle: topic.title,
-                    topicImage: topic.image
-                });
-            });
-        }
-    });
-
-    // Sort lessons by date for timeline (default sort)
-    allLessons.sort((a, b) => {
-        if (!a.date) return 1;
-        if (!b.date) return -1;
-        return new Date(a.date).getTime() - new Date(b.date).getTime();
-    });
+    const color = getSubjectColor(subject.id);
+    const paths = learningPathsData.paths.filter((p) => p.subjectId === subject.id);
 
     return (
-        <div className="subject-page max-w-7xl mx-auto px-4 py-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-                <motion.h1
-                    {...motionPresets.slideInLeft}
-                    className="text-3xl font-display font-bold text-text-main"
+        <div className="flex flex-col gap-9 pt-3 pb-18 lg:gap-10 lg:pt-4">
+            <SplitBanner tone={`${color.bg} ${color.onBg}`} image={subject.image} height="lav">
+                <PageTitle inherit>{subject.title}</PageTitle>
+            </SplitBanner>
+            {paths.length > 0 && (
+                <Section
+                    title="Læringsstier"
+                    more={
+                        paths.length > MAX_PATHS
+                            ? { to: '/laeringsstier', label: 'Alle læringsstier' }
+                            : undefined
+                    }
                 >
-                    {subjectData.title}
-                </motion.h1>
+                    <div className={ROW_GRID}>
+                        {paths.slice(0, MAX_PATHS).map((path) => (
+                            <PictureRow
+                                key={path.id}
+                                to={path.path}
+                                title={path.shortTitle}
+                                subtitle={`${path.steps} steg`}
+                                image={path.image}
+                            />
+                        ))}
+                    </div>
+                </Section>
+            )}
+            {subject.tools && subject.tools.length > 0 && (
+                <Section title="Verktøy">
+                    <div className="flex flex-wrap gap-2.5">
+                        {subject.tools.map((tool) => (
+                            <Pill key={tool.id} to={tool.link}>
+                                {tool.title}
+                            </Pill>
+                        ))}
+                    </div>
+                </Section>
+            )}
+            <Section title="Emner">
+                {subject.topics.length > MAX_WITHOUT_MENU ? (
+                    <TopicBrowser key={subject.id} subject={subject} />
+                ) : (
+                    <div className={PICTURE_GRID}>
+                        {resolveTopicGroups(subject)
+                            .flatMap((g) => g.topics)
+                            .map((topic) => (
+                                <TopicCard key={topic.id} subjectId={subject.id} topic={topic} />
+                            ))}
+                    </div>
+                )}
+            </Section>
+        </div>
+    );
+}
 
-                <div className="bg-white border border-slate-200 p-1 rounded-lg flex gap-1 shadow-sm self-start md:self-auto overflow-x-auto max-w-full">
-                    <button
-                        onClick={() => setViewMode('hierarchical')}
-                        className={`flex items-center px-4 py-2 rounded-md font-sans text-sm font-medium transition-all whitespace-nowrap ${viewMode === 'hierarchical'
-                            ? 'bg-slate-100 text-slate-900'
-                            : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                            }`}
-                    >
-                        <LayoutGrid className="w-4 h-4 mr-2" />
-                        Emneoversikt
-                    </button>
-                    <button
-                        onClick={() => setViewMode('explorer')}
-                        className={`flex items-center px-4 py-2 rounded-md font-sans text-sm font-medium transition-all whitespace-nowrap ${viewMode === 'explorer'
-                            ? 'bg-slate-100 text-slate-900'
-                            : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                            }`}
-                    >
-                        <Search className="w-4 h-4 mr-2" />
-                        Alle artikler
-                    </button>
-                </div>
+function TopicCard({ subjectId, topic }: { subjectId: string; topic: ManifestTopic }) {
+    const count = countLessons(topic);
+    return (
+        <PictureCard
+            to={getTopicLink(subjectId, topic)}
+            title={shortTopicTitle(topic.title)}
+            subtitle={count === 1 ? '1 artikkel' : `${count} artikler`}
+            image={topicImage(topic)}
+        />
+    );
+}
+
+function findArticles(subject: ManifestSubject, query: string) {
+    return subject.topics
+        .flatMap((topic) => [
+            ...(topic.lessons ?? []).map((lesson) => ({
+                lesson,
+                topic,
+                to: `/${subject.id}/${topic.id}/${lesson.id}`,
+            })),
+            ...(topic.subTopics ?? []).flatMap((sub) =>
+                sub.lessons.map((lesson) => ({
+                    lesson,
+                    topic,
+                    to: `/${subject.id}/${topic.id}/${sub.id}/${lesson.id}`,
+                }))
+            ),
+        ])
+        .filter(({ lesson }) => lesson.title.toLowerCase().includes(query));
+}
+
+function TopicBrowser({ subject }: { subject: ManifestSubject }) {
+    // Valget står i adressen, så tilbakeknappen fører til samme sted i lista.
+    const [params, setParams] = useSearchParams();
+    const [search, setSearch] = useState('');
+    const query = search.trim().toLowerCase();
+
+    const groups = resolveTopicGroups(subject);
+    const wanted = params.get('emner');
+    const active =
+        wanted === ALL ? ALL : (groups.find((g) => g.title === wanted) ?? groups[0]).title;
+    const all = groups.flatMap((g) => g.topics);
+
+    const topics = query
+        ? all.filter((t) => t.title.toLowerCase().includes(query))
+        : active === ALL
+          ? all
+          : groups.find((g) => g.title === active)!.topics;
+    const articles = query ? findArticles(subject, query) : [];
+
+    return (
+        <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+            <div className="flex flex-col gap-3.5">
+                <SearchField
+                    label={`Finn emne i ${subject.title}`}
+                    placeholder="Finn emne"
+                    value={search}
+                    onChange={setSearch}
+                />
+                <SideMenu
+                    label="Velg type emne"
+                    items={[
+                        ...groups.map((g) => ({
+                            id: g.title,
+                            label: g.title,
+                            count: g.topics.length,
+                        })),
+                        { id: ALL, label: 'Alle emner', count: all.length },
+                    ]}
+                    active={query ? '' : active}
+                    onSelect={(id) => {
+                        setSearch('');
+                        setParams({ emner: id }, { replace: true, preventScrollReset: true });
+                    }}
+                />
             </div>
-
-            <div className="min-h-[500px]">
-
-                {viewMode === 'hierarchical' && <TopicView subjectData={subjectData} subjectId={subjectId || ''} />}
-                {viewMode === 'explorer' && <ExplorerView lessons={allLessons} />}
+            <div className="flex min-w-0 flex-col gap-9">
+                {topics.length > 0 && (
+                    <div className={PICTURE_GRID_3}>
+                        {topics.map((topic) => (
+                            <TopicCard key={topic.id} subjectId={subject.id} topic={topic} />
+                        ))}
+                    </div>
+                )}
+                {articles.length > 0 && (
+                    <div className="flex flex-col gap-3.5">
+                        <h3 className="text-kort">Artikler</h3>
+                        <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                            {articles.slice(0, MAX_ARTICLE_HITS).map(({ lesson, topic, to }) => (
+                                <PictureRow
+                                    key={to}
+                                    to={to}
+                                    title={lesson.title}
+                                    subtitle={shortTopicTitle(topic.title)}
+                                    image={lesson.image}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+                <p
+                    role="status"
+                    className={topics.length + articles.length ? 'sr-only' : 'text-lg'}
+                >
+                    {query &&
+                        (topics.length + articles.length
+                            ? `${topics.length} emner og ${articles.length} artikler passer`
+                            : 'Ingenting passer. Prøv et annet ord.')}
+                </p>
             </div>
         </div>
     );
-};
+}

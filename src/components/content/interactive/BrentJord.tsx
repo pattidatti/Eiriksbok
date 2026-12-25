@@ -1,21 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Flame,
-    Home,
-    Warehouse,
-    Fish,
-    Store,
-    School,
-    Church,
-    Stethoscope,
-    Users,
-    Ship,
-    Milestone,
-    RotateCcw,
-    Lightbulb,
-    Target,
-} from 'lucide-react';
+import { Flame, Home, Warehouse, Fish, Store, School, Church, Stethoscope, Users, Ship, Milestone, RotateCcw, Lightbulb, Target } from 'lucide-react';
 
 interface BrentJordProps {
     title?: string;
@@ -98,13 +83,12 @@ export function BrentJord({ title = 'Bygda før og etter ordren' }: BrentJordPro
     if (phase === 'brenner') feedback = 'Ordren er gitt. Bygda brenner ...';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Flame className="w-5 h-5 text-orange-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Merk det du tror en hær som trekker seg tilbake, ville ødelegge. Les så
                         ordren.
                     </p>
@@ -136,8 +120,8 @@ export function BrentJord({ title = 'Bygda før og etter ordren' }: BrentJordPro
                             transition={{ duration: 0.6, delay: brent ? i * 0.18 : 0 }}
                             className={`relative rounded-xl border p-3 flex flex-col items-center gap-1 text-center min-h-[92px] ${
                                 merket
-                                    ? 'border-indigo-400 shadow-md'
-                                    : 'border-slate-200 shadow-sm'
+                                    ? 'border-indigo-400'
+                                    : 'border-slate-200'
                             } ${phase === 'velg' ? 'cursor-pointer' : 'cursor-default'}`}
                         >
                             {merket && (
@@ -220,7 +204,7 @@ export function BrentJord({ title = 'Bygda før og etter ordren' }: BrentJordPro
                     type="button"
                     onClick={lesOrdren}
                     disabled={phase !== 'velg'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-2"
                 >
                     <Flame className="w-4 h-4" /> Ordren 28. oktober
                 </button>

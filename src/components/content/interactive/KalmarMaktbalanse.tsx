@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Crown, RotateCcw, Sparkles } from 'lucide-react';
+import { Crown, RotateCcw, Sparkles } from 'lucide-react';
 
 // Signaturkomponent for Kalmarunionen.
 // Lyspære: På papiret var Kalmarunionen tre likeverdige riker - men i praksis lå
@@ -45,13 +45,12 @@ export function KalmarMaktbalanse({ title = 'Hvem hadde makten i unionen?' }: Ka
               : 'Tenk igjen: unionskongen bodde og styrte i Danmark, så makten lå tungt der.';
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="oppgave">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
-                <Scale className="h-5 w-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra glidebryteren: hvor mye av makten tror du lå i Danmark?
                     </p>
                 </div>
@@ -104,7 +103,7 @@ export function KalmarMaktbalanse({ title = 'Hvem hadde makten i unionen?' }: Ka
                             aria-label="Danmarks andel av makten"
                             className="w-full accent-rose-600"
                         />
-                        <p className="mt-1 text-center text-xs text-slate-400">
+                        <p className="mt-1 text-center text-xs text-slate-500">
                             Den tynne streken viser hvor søylen ville stått hvis alle tre rikene var
                             helt likeverdige.
                         </p>
@@ -148,7 +147,7 @@ export function KalmarMaktbalanse({ title = 'Hvem hadde makten i unionen?' }: Ka
                 {phase === 'guess' ? (
                     <button
                         onClick={() => setPhase('revealed')}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                     >
                         <Sparkles className="h-4 w-4" />
                         Avslør hvordan det egentlig var
@@ -158,7 +157,7 @@ export function KalmarMaktbalanse({ title = 'Hvem hadde makten i unionen?' }: Ka
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="inline-flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

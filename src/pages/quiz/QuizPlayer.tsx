@@ -1,8 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Button } from '../../components/ui/Button';
+import { ANSWER_COLORS, TRUE_FALSE_COLORS } from './answerTiles';
 import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../../lib/firebase';
 import { ref, onValue, update, runTransaction, push, set, get } from 'firebase/database';
-import { Trophy, CheckCircle, XCircle, Clock, Heart, ThumbsUp, Flame, Rocket, ArrowRight } from 'lucide-react';
+import {
+    Trophy,
+    CheckCircle,
+    XCircle,
+    Clock,
+    Heart,
+    ThumbsUp,
+    Flame,
+    Rocket,
+    ArrowRight,
+} from 'lucide-react';
 import { useQuizAudio } from '../../hooks/useQuizAudio';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import type { QuizQuestion } from '../../types';
@@ -30,7 +42,7 @@ const isAnswerCorrect = (
     return false;
 };
 
-export const QuizPlayer: React.FC = () => {
+export function QuizPlayer() {
     const { pin } = useParams();
     const navigate = useNavigate();
     const { playSound } = useQuizAudio();
@@ -55,9 +67,10 @@ export const QuizPlayer: React.FC = () => {
     const [scoreProcessed, setScoreProcessed] = useState(false);
 
     // Lobby Juice
-    const [localEmojis, setLocalEmojis] = useState<{ id: number, emoji: string, x: number, y: number }[]>([]);
+    const [localEmojis, setLocalEmojis] = useState<
+        { id: number; emoji: string; x: number; y: number }[]
+    >([]);
     const [bgHue, setBgHue] = useState(0);
-
 
     const [questionStartTime, setQuestionStartTime] = useState<number>(0);
 
@@ -100,7 +113,11 @@ export const QuizPlayer: React.FC = () => {
                 }
 
                 // Restore Answer State if exists
-                if (data.currentQuestion !== -1 && myData.answers && myData.answers[data.currentQuestion]) {
+                if (
+                    data.currentQuestion !== -1 &&
+                    myData.answers &&
+                    myData.answers[data.currentQuestion]
+                ) {
                     const savedAnswer = myData.answers[data.currentQuestion];
                     if (savedAnswer && !hasAnswered) {
                         setSelectedOption(savedAnswer);
@@ -210,7 +227,8 @@ export const QuizPlayer: React.FC = () => {
         } else if (serverResult.answer) {
             if (Array.isArray(serverResult.answer)) {
                 // Sorting Check (Arrays must match exactly)
-                isAnswerCorrect = JSON.stringify(selectedOption) === JSON.stringify(serverResult.answer);
+                isAnswerCorrect =
+                    JSON.stringify(selectedOption) === JSON.stringify(serverResult.answer);
             } else {
                 isAnswerCorrect = selectedOption === serverResult.answer;
             }
@@ -247,7 +265,7 @@ export const QuizPlayer: React.FC = () => {
             if (playerId && pin) {
                 update(ref(db, `rooms/${pin}/players/${playerId}`), {
                     score: newScore,
-                    streak: newStreak
+                    streak: newStreak,
                 });
             }
 
@@ -263,7 +281,21 @@ export const QuizPlayer: React.FC = () => {
             }
             setMyStreak(0);
         }
-    }, [showResult, hasAnswered, serverResult, scoreProcessed, allQuestions, currentQuestionIndex, selectedOption, answerTime, questionStartTime, myScore, myStreak, pin, playSound]);
+    }, [
+        showResult,
+        hasAnswered,
+        serverResult,
+        scoreProcessed,
+        allQuestions,
+        currentQuestionIndex,
+        selectedOption,
+        answerTime,
+        questionStartTime,
+        myScore,
+        myStreak,
+        pin,
+        playSound,
+    ]);
 
     const submitAnswer = async (option: string | string[]) => {
         if (hasAnswered || showResult) return;
@@ -291,12 +323,12 @@ export const QuizPlayer: React.FC = () => {
     if (status === 'LOBBY' || currentQuestionIndex === -1) {
         return (
             <div
-                className="fixed inset-0 top-0 left-0 w-screen h-screen flex flex-col items-center justify-start pt-16 p-6 text-center transition-colors duration-300 overflow-hidden z-50"
+                className="flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-start overflow-hidden rounded-flate p-6 pt-10 text-center transition-colors duration-300"
                 style={{ backgroundColor: `hsl(${220 + bgHue}, 90%, 95%)` }}
             >
                 {/* Local Floating Emojis */}
                 <AnimatePresence>
-                    {localEmojis.map(emoji => (
+                    {localEmojis.map((emoji) => (
                         <motion.div
                             key={emoji.id}
                             initial={{ x: emoji.x, y: emoji.y, opacity: 1, scale: 0.5 }}
@@ -310,18 +342,20 @@ export const QuizPlayer: React.FC = () => {
                     ))}
                 </AnimatePresence>
 
-                <div className="animate-bounce mb-8">
-                    <Clock className="w-24 h-24 text-indigo-600 opacity-80" />
+                <div className="mb-5">
+                    <Clock className="h-16 w-16 text-aksent" />
                 </div>
-                <h1 className="text-7xl font-black mb-4 text-slate-800">Du er inne! 🎉</h1>
-                <p className="text-3xl text-slate-600 mb-12 max-w-md mx-auto font-bold">Venter på at læreren skal starte spillet...</p>
+                <h1 className="mb-3 text-tittel text-blekk">Du er inne!</h1>
+                <p className="mx-auto mb-7 max-w-md text-xl text-dempet">
+                    Læreren starter snart spillet.
+                </p>
 
-                <div className="p-8 w-full max-w-md border-b-4 border-slate-200 mb-8">
-                    <div className="text-xl uppercase tracking-widest text-slate-400 mb-2 font-bold">Ditt navn</div>
-                    <div className="text-6xl font-black text-indigo-600">{myName}</div>
+                <div className="mb-8 w-full max-w-sm rounded-flate bg-side p-5">
+                    <div className="text-dempet">Du heter</div>
+                    <div className="text-dor break-words text-blekk">{myName}</div>
                 </div>
 
-                <div className="text-3xl font-mono text-slate-400 font-bold mb-12">PIN: {pin}</div>
+                <div className="mb-6 text-dempet">Kode {pin}</div>
 
                 {/* Minigame Controls */}
                 <div className="w-full max-w-sm">
@@ -333,9 +367,10 @@ export const QuizPlayer: React.FC = () => {
                             runTransaction(lobbyRef, (current) => (current || 0) + 5);
                             playSound('click');
                         }}
-                        className={`w-full text-white font-black text-2xl py-6 rounded-3xl shadow-xl transition-transform mb-8 flex items-center justify-center gap-4 ${isLobbyLocked ? 'bg-slate-400 opacity-50 cursor-not-allowed' : 'bg-red-500 active:scale-95'}`}
+                        className={`focus-ring mb-5 flex w-full items-center justify-center gap-4 rounded-flate py-5 text-2xl font-bold text-white transition-transform ${isLobbyLocked ? 'cursor-not-allowed bg-dempet opacity-60' : 'bg-red-600 active:scale-95'}`}
                     >
-                        <span className="text-4xl">🎈</span> {isLobbyLocked ? 'Venter...' : 'PUMP!'}
+                        <span className="text-4xl">🎈</span>{' '}
+                        {isLobbyLocked ? 'Venter...' : 'Pump ballongen!'}
                     </button>
 
                     <div className="grid grid-cols-4 gap-4">
@@ -343,7 +378,7 @@ export const QuizPlayer: React.FC = () => {
                             { emoji: '👍', icon: ThumbsUp, color: 'text-blue-500 bg-blue-50' },
                             { emoji: '❤️', icon: Heart, color: 'text-red-500 bg-red-50' },
                             { emoji: '🔥', icon: Flame, color: 'text-orange-500 bg-orange-50' },
-                            { emoji: '🚀', icon: Rocket, color: 'text-purple-500 bg-purple-50' }
+                            { emoji: '🚀', icon: Rocket, color: 'text-purple-500 bg-purple-50' },
                         ].map((item, i) => (
                             <motion.button
                                 key={i}
@@ -354,17 +389,29 @@ export const QuizPlayer: React.FC = () => {
                                     set(newRef, { emoji: item.emoji, timestamp: Date.now() });
 
                                     // Local Juice
-                                    setBgHue(prev => (prev + 10) % 360);
+                                    setBgHue((prev) => (prev + 10) % 360);
                                     const id = Date.now() + Math.random();
-                                    const btnRect = (document.activeElement as HTMLElement)?.getBoundingClientRect();
-                                    const startX = btnRect ? btnRect.left + btnRect.width / 2 : window.innerWidth / 2;
+                                    const btnRect = (
+                                        document.activeElement as HTMLElement
+                                    )?.getBoundingClientRect();
+                                    const startX = btnRect
+                                        ? btnRect.left + btnRect.width / 2
+                                        : window.innerWidth / 2;
                                     const startY = btnRect ? btnRect.top : window.innerHeight / 2;
 
-                                    setLocalEmojis(prev => [...prev, { id, emoji: item.emoji, x: startX - 20 + Math.random() * 40, y: startY }]);
+                                    setLocalEmojis((prev) => [
+                                        ...prev,
+                                        {
+                                            id,
+                                            emoji: item.emoji,
+                                            x: startX - 20 + Math.random() * 40,
+                                            y: startY,
+                                        },
+                                    ]);
 
                                     // Cleanup emoji after 1s
                                     setTimeout(() => {
-                                        setLocalEmojis(prev => prev.filter(e => e.id !== id));
+                                        setLocalEmojis((prev) => prev.filter((e) => e.id !== id));
                                     }, 1000);
 
                                     // Also pump the balloon slightly if NOT locked
@@ -375,7 +422,7 @@ export const QuizPlayer: React.FC = () => {
 
                                     playSound('join');
                                 }}
-                                className={`${item.color} p-4 rounded-2xl flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer`}
+                                className={`${item.color} focus-ring flex items-center justify-center rounded-rad p-4`}
                             >
                                 <item.icon className="w-8 h-8" />
                             </motion.button>
@@ -391,7 +438,7 @@ export const QuizPlayer: React.FC = () => {
                             animate={{ x: '100vw', y: -200, scale: 1.5, rotate: 10 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 1.5, ease: 'easeInOut' }}
-                            className="fixed top-1/2 left-0 z-[100] text-9xl pointer-events-none drop-shadow-2xl"
+                            className="fixed top-1/2 left-0 z-[100] text-9xl pointer-events-none"
                         >
                             🎈
                         </motion.div>
@@ -405,37 +452,50 @@ export const QuizPlayer: React.FC = () => {
         const hasPrivateData = privateQuestions.length > 0;
 
         return (
-            <div className="h-screen flex flex-col items-center justify-center p-4 text-center overflow-y-auto">
-                <Trophy className="w-32 h-32 text-yellow-500 mb-8 shrink-0" />
-                <h1 className="text-7xl font-black mb-6 shrink-0">Spillet er ferdig</h1>
-                <p className="text-3xl mb-4 text-slate-600 font-bold shrink-0">Du fikk</p>
-                <div className="text-9xl font-black text-indigo-600 mb-12 shrink-0">{myScore}</div>
+            <div className="mx-auto flex max-w-xl flex-col items-center gap-6 pt-6 pb-18 text-center">
+                <Trophy className="h-16 w-16 text-amber-500" />
+                <h1 className="text-tittel text-blekk">Spillet er ferdig</h1>
+
+                <p className="text-xl text-dempet">
+                    Du fikk{' '}
+                    <span className="block text-8xl font-extrabold text-blekk tabular-nums">
+                        {myScore}
+                    </span>{' '}
+                    poeng
+                </p>
 
                 {/* Study Recommendations */}
                 {hasPrivateData && (
-                    <div className="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden mb-8 text-left shrink-0">
-                        <div className="bg-slate-100 p-4 font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                            <span>📚</span> Anbefalt lesing
-                        </div>
-                        <div className="max-h-60 overflow-y-auto divide-y divide-slate-100">
+                    <div className="w-full rounded-flate bg-band p-5 text-left sm:p-6">
+                        <h2 className="mb-2 text-kort text-blekk">Les mer om det du bommet på</h2>
+                        <div className="divide-y divide-linje">
                             {(() => {
                                 const wrongLinks: { link: string; title?: string }[] = [];
                                 privateQuestions.forEach((q, i) => {
                                     const isCorrect = isAnswerCorrect(q, myAnswers[i]);
 
                                     if (!isCorrect) {
-                                        if (q.sourceLessonId && q.sourceSubjectId && q.sourceTopicId) {
+                                        if (
+                                            q.sourceLessonId &&
+                                            q.sourceSubjectId &&
+                                            q.sourceTopicId
+                                        ) {
                                             // Deduplicate
-                                            const link = `/fag/${q.sourceSubjectId}/${q.sourceTopicId}/${q.sourceSubTopicId ? `${q.sourceSubTopicId}/` : ''}${q.sourceLessonId}`;
+                                            const link = `/${q.sourceSubjectId}/${q.sourceTopicId}/${q.sourceSubTopicId ? `${q.sourceSubTopicId}/` : ''}${q.sourceLessonId}`;
                                             const title = q.sourceTitle;
-                                            if (!wrongLinks.find(l => l.link === link)) {
+                                            if (!wrongLinks.find((l) => l.link === link)) {
                                                 wrongLinks.push({ link, title });
                                             }
                                         }
                                     }
                                 });
 
-                                if (wrongLinks.length === 0) return <div className="p-4 text-center text-green-600 font-bold">Alt riktig! Du er en stjerne! 🌟</div>;
+                                if (wrongLinks.length === 0)
+                                    return (
+                                        <p className="font-bold">
+                                            Du hadde alt riktig. Imponerende!
+                                        </p>
+                                    );
 
                                 return wrongLinks.map((l, idx) => (
                                     <a
@@ -443,11 +503,11 @@ export const QuizPlayer: React.FC = () => {
                                         href={l.link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="block p-4 hover:bg-indigo-50 transition-colors group"
+                                        className="focus-ring block rounded py-3 text-blekk no-underline hover:underline"
                                     >
                                         <div className="flex justify-between items-center">
-                                            <span className="font-bold text-slate-700">{l.title}</span>
-                                            <ArrowRight className="w-4 h-4 text-indigo-300 group-hover:text-indigo-600" />
+                                            <span className="font-bold">{l.title}</span>
+                                            <ArrowRight className="h-5 w-5 shrink-0" />
                                         </div>
                                     </a>
                                 ));
@@ -455,16 +515,17 @@ export const QuizPlayer: React.FC = () => {
                         </div>
                     </div>
                 )}
-                {!hasPrivateData && <div className="mb-8 text-slate-400">Laster statistikk...</div>}
+                {!hasPrivateData && <p className="text-dempet">Henter svarene dine...</p>}
 
-                <button onClick={() => navigate('/quiz-battle')} className="bg-indigo-600 text-white px-12 py-6 rounded-full font-bold shadow-lg active:scale-95 transition-transform text-3xl shrink-0">Spill igjen</button>
+                <Button onClick={() => navigate('/quiz-battle')}>Spill igjen</Button>
             </div>
         );
     }
 
     // GAMEPLAY
     const currentQ: QuizQuestion = allQuestions[currentQuestionIndex];
-    if (!currentQ) return <div className="p-8 text-center h-screen flex items-center justify-center text-slate-500 font-bold text-3xl">Laster...</div>;
+    if (!currentQ)
+        return <div className="py-24 text-center text-xl text-dempet">Henter spørsmålet...</div>;
 
     // Initial Sort Order Setup
     if (currentQ.type === 'sorting' && sortingOrder.length === 0 && !hasAnswered) {
@@ -479,133 +540,148 @@ export const QuizPlayer: React.FC = () => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className={`h-screen flex flex-col items-center justify-center p-4 text-center ${isCorrect ? 'bg-green-50' : 'bg-red-50'} transition-colors duration-500`}
+                    className={`flex min-h-[calc(100dvh-9rem)] flex-col items-center justify-center rounded-flate p-6 text-center ${isCorrect ? 'bg-green-50' : 'bg-red-50'} transition-colors duration-500`}
                 >
                     {isCorrect ? (
                         <>
-                            <motion.div initial={{ scale: 0 }} animate={{ scale: 1, rotate: 360 }} transition={{ type: 'spring' }}>
-                                <CheckCircle className="w-40 h-40 mb-8 text-green-600" />
+                            <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: 'spring' }}
+                            >
+                                <CheckCircle className="mb-6 h-28 w-28 text-green-700" />
                             </motion.div>
-                            <h1 className="text-8xl font-black mb-4 text-green-800">Riktig!</h1>
-                            <p className="text-5xl text-green-700 font-black mb-2">+{lastPoints} poeng</p>
+                            <h1 className="mb-3 text-tittel text-green-900">Riktig!</h1>
+                            <p className="mb-2 text-4xl font-bold text-green-900">
+                                +{lastPoints} poeng
+                            </p>
                             {myStreak > 1 && (
-                                <div className="text-3xl text-orange-500 font-bold animate-pulse">
+                                <div className="text-2xl font-bold text-green-900">
                                     🔥 {myStreak} på rad! ({currentMultiplier.toFixed(1)}x)
                                 </div>
                             )}
                         </>
                     ) : (
                         <>
-                            <motion.div initial={{ x: -50 }} animate={{ x: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 10 }}>
-                                <XCircle className="w-40 h-40 mb-8 text-red-600" />
+                            <motion.div
+                                initial={{ x: -50 }}
+                                animate={{ x: 0 }}
+                                transition={{ type: 'spring', stiffness: 500, damping: 10 }}
+                            >
+                                <XCircle className="mb-6 h-28 w-28 text-red-600" />
                             </motion.div>
-                            <h1 className="text-8xl font-black mb-4 text-red-800">
-                                {hasAnswered ? "Feil..." : "For sent!"}
+                            <h1 className="mb-3 text-tittel text-red-900">
+                                {hasAnswered ? 'Ikke riktig' : 'For sent!'}
                             </h1>
-                            <p className="text-4xl text-red-700 font-bold">
-                                {hasAnswered ? "Bedre lykke neste gang!" : "Du svarte ikke i tide ⏳"}
+                            <p className="text-2xl text-red-900">
+                                {hasAnswered
+                                    ? 'Du får en ny sjanse på neste spørsmål.'
+                                    : 'Du rakk ikke å svare.'}
                             </p>
                         </>
                     )}
-                    <div className="mt-20 text-slate-400 animate-pulse font-bold text-2xl">Se resultatliste på storskjermen</div>
+                    <div className="mt-12 text-lg text-dempet">
+                        Se på storskjermen for poengene.
+                    </div>
                 </motion.div>
-            </AnimatePresence >
+            </AnimatePresence>
         );
     }
 
     return (
-        <div className="h-screen p-2 flex flex-col overflow-hidden">
+        <div className="relative flex min-h-[calc(100dvh-9rem)] flex-col gap-5 pb-6">
             {/* Header - Transparent & HUGE */}
-            <div className="flex justify-between items-end p-4 mb-4 border-b-2 border-slate-100 pb-4">
+            <div className="flex items-end justify-between border-b border-linje pb-3">
                 <div className="flex flex-col">
-                    <span className="text-xl text-slate-500 uppercase font-bold mb-1">Spørsmål</span>
-                    <span className="text-slate-900 font-black text-6xl leading-none">{currentQuestionIndex + 1}</span>
+                    <span className="text-dempet">Spørsmål</span>
+                    <span className="text-tittel text-blekk tabular-nums">
+                        {currentQuestionIndex + 1}
+                    </span>
                 </div>
                 <div className="flex flex-col items-end">
-                    <span className="text-xl text-slate-500 uppercase font-bold mb-1">Din Score</span>
-                    <span className="text-indigo-600 font-black text-6xl leading-none">{myScore}</span>
+                    <span className="text-dempet">Poeng</span>
+                    <span className="text-tittel text-blekk tabular-nums">{myScore}</span>
                 </div>
             </div>
 
             {/* Question Type Rendering */}
             {currentQ.type === 'sorting' ? (
-                <div className="flex-1 px-4 pb-32 flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
-                    <p className="text-slate-500 mb-4 font-bold uppercase tracking-widest text-center">Dra kortene i riktig rekkefølge 👇</p>
+                <div className="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
+                    <p className="mb-4 text-center text-lg font-bold text-blekk">
+                        Dra kortene i riktig rekkefølge
+                    </p>
 
-                    <Reorder.Group axis="y" values={sortingOrder} onReorder={setSortingOrder} className="w-full space-y-3">
+                    <Reorder.Group
+                        axis="y"
+                        values={sortingOrder}
+                        onReorder={setSortingOrder}
+                        className="w-full space-y-3"
+                    >
                         {sortingOrder.map((item) => (
                             <Reorder.Item key={item} value={item}>
-                                <div className="bg-white border-4 border-indigo-100 p-6 rounded-2xl shadow-lg flex items-center gap-4 active:scale-105 transition-transform touch-none">
-                                    <div className="text-slate-300">☰</div>
-                                    <span className="font-bold text-xl text-slate-800">{item}</span>
+                                <div className="flex touch-none items-center gap-4 rounded-rad border-2 border-linje bg-side p-5 transition-transform active:scale-105">
+                                    <div className="text-dempet">☰</div>
+                                    <span className="text-xl font-bold text-blekk">{item}</span>
                                 </div>
                             </Reorder.Item>
                         ))}
                     </Reorder.Group>
 
                     {!hasAnswered && (
-                        <button
-                            onClick={() => submitAnswer(sortingOrder)}
-                            className="mt-8 w-full bg-indigo-600 text-white py-6 rounded-3xl font-black text-2xl shadow-xl active:scale-95 transition-transform"
-                        >
-                            SEND SVAR 🚀
-                        </button>
+                        <Button className="mt-6 w-full" onClick={() => submitAnswer(sortingOrder)}>
+                            Send svaret
+                        </Button>
                     )}
                 </div>
             ) : currentQ.type === 'boolean' ? (
-                <div className="flex-1 content-center grid grid-cols-2 gap-4 pb-safe px-2">
-                    {['Sant', 'Usant'].map((opt, i) => (
+                <div className="flex-1 content-center grid grid-cols-2 gap-4">
+                    {['Sant', 'Usant'].map((opt) => (
                         <button
                             key={opt}
                             onClick={() => submitAnswer(opt)}
                             disabled={hasAnswered}
                             className={`
-                                h-64 rounded-2xl border-b-[12px] font-black text-5xl shadow-xl transition-all flex items-center justify-center
-                                ${i === 0 ? 'bg-green-500 border-green-600 text-white' : 'bg-red-500 border-red-600 text-white'}
-                                ${hasAnswered && selectedOption !== opt ? 'opacity-30 scale-95 grayscale' : ''}
-                                ${hasAnswered && selectedOption === opt ? 'scale-105 ring-8 ring-slate-900 z-10' : 'active:scale-95'}
+                                focus-ring flex h-56 items-center justify-center rounded-flate text-4xl font-extrabold transition-all
+                                ${TRUE_FALSE_COLORS[opt]}
+                                ${hasAnswered && selectedOption !== opt ? 'scale-95 opacity-30 grayscale' : ''}
+                                ${hasAnswered && selectedOption === opt ? 'z-10 ring-6 ring-blekk ring-offset-4' : 'active:scale-95'}
                             `}
                         >
-                            {opt === 'Sant' ? '👍 SANT' : '👎 USANT'}
+                            {opt}
                         </button>
                     ))}
                 </div>
             ) : (
                 // STANDARD MULTIPLE CHOICE
-                <div className="flex-1 content-center grid grid-cols-2 gap-4 pb-safe px-2">
+                <div className="flex-1 content-center grid grid-cols-2 gap-4">
                     {currentQ.options.map((opt: string, i: number) => {
-                        // Colors for buttons
-                        const colors = [
-                            'bg-red-500 border-red-600 text-white',
-                            'bg-blue-500 border-blue-600 text-white',
-                            'bg-yellow-500 border-yellow-600 text-white',
-                            'bg-green-500 border-green-600 text-white'
-                        ];
-
                         return (
                             <button
                                 key={i}
                                 onClick={() => submitAnswer(opt)}
                                 disabled={hasAnswered}
                                 className={`
-                                    h-48 rounded-2xl border-b-[12px] font-black text-3xl md:text-5xl shadow-xl transition-all flex items-center justify-center p-4 leading-none
-                                    ${colors[i % 4]}
-                                    ${hasAnswered && selectedOption !== opt ? 'opacity-30 scale-95 grayscale' : ''}
-                                    ${hasAnswered && selectedOption === opt ? 'scale-105 ring-8 ring-slate-900 z-10' : 'active:scale-95'}
+                                    focus-ring flex h-44 items-center justify-center rounded-flate p-4 text-xl leading-tight font-bold transition-all md:text-3xl
+                                    ${ANSWER_COLORS[i % 4]}
+                                    ${hasAnswered && selectedOption !== opt ? 'scale-95 opacity-30 grayscale' : ''}
+                                    ${hasAnswered && selectedOption === opt ? 'z-10 ring-6 ring-blekk ring-offset-4' : 'active:scale-95'}
                                 `}
                             >
-                                <span className="line-clamp-4 drop-shadow-md">{opt}</span>
+                                <span className="line-clamp-5">{opt}</span>
                             </button>
-                        )
+                        );
                     })}
                 </div>
             )}
 
             {hasAnswered && (
-                <div className="absolute inset-0 bg-slate-900/10 backdrop-blur-[1px] flex items-center justify-center z-20 animate-in fade-in duration-200">
-                    <div className="bg-white text-slate-900 px-12 py-8 rounded-3xl font-black text-4xl shadow-2xl transform scale-110 border-8 border-indigo-50 animate-pulse">
-                        Svar sendt! 🚀
-                        <div className="text-lg text-slate-400 font-normal mt-4 text-center">Vent på resultat... 🤞</div>
+                <div
+                    role="status"
+                    className="absolute inset-0 z-20 flex items-center justify-center"
+                >
+                    <div className="rounded-flate bg-blekk px-9 py-7 text-center text-3xl font-extrabold text-white">
+                        Svaret er sendt!
+                        <p className="mt-2 text-lg font-medium">Følg med på storskjermen.</p>
                     </div>
                 </div>
             )}
@@ -618,7 +694,7 @@ export const QuizPlayer: React.FC = () => {
                         animate={{ x: '100vw', y: -200, scale: 1.5, rotate: 10 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 1.5, ease: 'easeInOut' }}
-                        className="fixed top-1/2 left-0 z-[100] text-9xl pointer-events-none drop-shadow-2xl"
+                        className="fixed top-1/2 left-0 z-[100] text-9xl pointer-events-none"
                     >
                         🎈
                     </motion.div>
@@ -626,4 +702,4 @@ export const QuizPlayer: React.FC = () => {
             </AnimatePresence>
         </div>
     );
-};
+}

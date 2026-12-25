@@ -1,0 +1,241 @@
+/* ==========================================================================
+   TEMAET - ett sted for hele utseendet til Eiriksbok
+   ==========================================================================
+   Alt under er vanlige Tailwind v4-tokens. Endrer du en verdi her, endrer den
+   seg på alle sider. Se resultatet på /admin/design.
+
+     --color-x      gir  bg-x, text-x, border-x, ring-x ...
+     --text-x       gir  text-x     (størrelse, linjehøyde, vekt, sperring)
+     --radius-x     gir  rounded-x
+     --container-x  gir  max-w-x
+
+   Regler:
+   1. Nye sider bruker rollene (blekk, dempet, linje, band ...) og byggeklossene
+      i src/components/ui/ - ikke egne hex-koder og egne knapper.
+   2. Mikrospill og filmer har sin egen verden og styrer fargene sine selv.
+   3. `static` gjør at alle variablene finnes i CSS-en, også når ingen klasse
+      bruker dem. Da kan de brukes direkte: style={{ color: 'var(--color-blekk)' }}
+   ========================================================================== */
+
+@theme static {
+    /* --- Skrift ------------------------------------------------------------ */
+    --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+    --font-display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+
+    /* Overskrifter. clamp() krymper dem på telefon uten egne md:-klasser. */
+    --text-tittel: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+    --text-tittel--line-height: 1.05;
+    --text-tittel--letter-spacing: -0.03em;
+    --text-tittel--font-weight: 800;
+    --text-dor: clamp(1.3125rem, 0.95rem + 1.6vw, 2rem);
+    --text-dor--line-height: 1.1;
+    --text-dor--letter-spacing: -0.02em;
+    --text-dor--font-weight: 800;
+    --text-seksjon: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
+    --text-seksjon--line-height: 1.2;
+    --text-seksjon--letter-spacing: -0.02em;
+    --text-seksjon--font-weight: 800;
+    --text-kort: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --text-kort--line-height: 1.3;
+    --text-kort--font-weight: 700;
+    --text-under: 0.9375rem;
+    --text-under--line-height: 1.45;
+
+    /* --- Roller: hva fargen brukes til -------------------------------------- */
+    --color-blekk: #10203f; /* tekst, mørke knapper og flater */
+    --color-dempet: #44526e; /* undertekst */
+    --color-side: #ffffff; /* bakgrunnen på siden */
+    --color-band: #eef4fc; /* rolig stripe eller boks */
+    --color-pille: #e6eefa; /* runde valgknapper */
+    --color-valgt: #dfe9f8; /* valgt linje i en meny */
+    --color-linje: #c9d8ee; /* rammer og skillelinjer */
+    --color-aksent: #2456e6; /* lenker, fokus, det som skal lyse */
+    --color-aksent-mork: #1b45c0;
+    --color-gul: #ffd34d;
+    --color-korall: #ff7a59;
+    --color-himmel: #bfdcff;
+
+    /* --- Fagene --------------------------------------------------------------
+       (ingen endelse)  flaten                -paa    teksten oppå flaten
+       -sterk           prikk, ring, graf     -tekst  farget tekst på hvitt
+       -svak            lys bakgrunn */
+    --color-fag-norsk: #ff7a59;
+    --color-fag-norsk-paa: #10203f;
+    --color-fag-norsk-sterk: #ff7a59;
+    --color-fag-norsk-tekst: #b23a1c;
+    --color-fag-norsk-svak: #fff0eb;
+
+    --color-fag-samfunn: #bfdcff;
+    --color-fag-samfunn-paa: #10203f;
+    --color-fag-samfunn-sterk: #62aefb;
+    --color-fag-samfunn-tekst: #1a5a9e;
+    --color-fag-samfunn-svak: #ebf4ff;
+
+    --color-fag-historie: #ffd34d;
+    --color-fag-historie-paa: #10203f;
+    --color-fag-historie-sterk: #f5bd1f;
+    --color-fag-historie-tekst: #7d5a00;
+    --color-fag-historie-svak: #fff7dc;
+
+    --color-fag-krle: #10203f;
+    --color-fag-krle-paa: #ffffff;
+    --color-fag-krle-sterk: #10203f;
+    --color-fag-krle-tekst: #10203f;
+    --color-fag-krle-svak: #e7ecf5;
+
+    --color-fag-musikk: #2456e6;
+    --color-fag-musikk-paa: #ffffff;
+    --color-fag-musikk-sterk: #2456e6;
+    --color-fag-musikk-tekst: #1b45c0;
+    --color-fag-musikk-svak: #e9effd;
+
+    /* --- Grunntonen ----------------------------------------------------------
+       Tailwinds egne fargeskalaer, stemt om til marine og kobolt. Rundt 40 000
+       klasser i appen (bg-slate-50, text-indigo-600 ...) følger disse, så her
+       flyttes hele appen på én gang. Hvert trinn er like mørkt som originalen
+       eller mørkere, så kontrasten mot hvitt holder. */
+    --color-slate-50: #f5f8fd;
+    --color-slate-100: #eef4fc;
+    --color-slate-200: #d9e4f3;
+    --color-slate-300: #c3d1e6;
+    --color-slate-400: #8496b5;
+    --color-slate-500: #586884;
+    --color-slate-600: #44526e;
+    --color-slate-700: #2c3b5a;
+    --color-slate-800: #1a2947;
+    --color-slate-900: #10203f;
+    --color-slate-950: #071022;
+
+    --color-indigo-50: #eef4fc;
+    --color-indigo-100: #dfe9f8;
+    --color-indigo-200: #c4dafb;
+    --color-indigo-300: #a3c4fa;
+    --color-indigo-400: #7ba3f7;
+    --color-indigo-500: #3a68ea;
+    --color-indigo-600: #2456e6;
+    --color-indigo-700: #1b45c0;
+    --color-indigo-800: #173894;
+    --color-indigo-900: #142c6d;
+    --color-indigo-950: #0d1c47;
+
+    /* Fiolett er dempet mot marine, men ikke gjort blå: flere oppgaver bruker
+       fiolett og blått side om side for å skille to ting fra hverandre. */
+    --color-violet-50: #f3f1fd;
+    --color-violet-100: #e7e3fb;
+    --color-violet-200: #d0c8f7;
+    --color-violet-300: #b0a3f0;
+    --color-violet-400: #8c79e6;
+    --color-violet-500: #6a54da;
+    --color-violet-600: #5540c4;
+    --color-violet-700: #4532a3;
+    --color-violet-800: #372984;
+    --color-violet-900: #2b2168;
+    --color-violet-950: #1b1446;
+    --color-purple-50: var(--color-violet-50);
+    --color-purple-100: var(--color-violet-100);
+    --color-purple-200: var(--color-violet-200);
+    --color-purple-300: var(--color-violet-300);
+    --color-purple-400: var(--color-violet-400);
+    --color-purple-500: var(--color-violet-500);
+    --color-purple-600: var(--color-violet-600);
+    --color-purple-700: var(--color-violet-700);
+    --color-purple-800: var(--color-violet-800);
+    --color-purple-900: var(--color-violet-900);
+    --color-purple-950: var(--color-violet-950);
+
+    --color-amber-400: #ffd34d;
+
+    /* --- Form ---------------------------------------------------------------- */
+    --radius-flate: 1.5rem; /* store flater: dører, bånd */
+    --radius-bilde: 1.125rem; /* bilder og bildekort */
+    --radius-rad: 1rem; /* rader i lister */
+    --radius-mini: 0.6875rem; /* små bilder inni en rad */
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.125rem;
+    --radius-3xl: 1.5rem;
+
+    --container-side: 80rem; /* bredden på siden og toppmenyen */
+
+    /* Skygger med marine i stedet for svart. */
+    --shadow-sm: 0 1px 2px 0 rgb(16 32 63 / 0.06);
+    --shadow-md: 0 4px 12px -2px rgb(16 32 63 / 0.08);
+    --shadow-lg: 0 10px 24px -6px rgb(16 32 63 / 0.12);
+    --shadow-xl: 0 20px 40px -10px rgb(16 32 63 / 0.16);
+
+    /* --- Eldre navn -----------------------------------------------------------
+       Klasser som alt står i koden (text-text-main, bg-bg-card ...). De peker på
+       rollene over. Bruk rollene i ny kode. */
+    --color-text-main: var(--color-blekk);
+    --color-text-muted: var(--color-dempet);
+    --color-bg-main: var(--color-side);
+    --color-bg-card: var(--color-side);
+    --color-bg-subtle: var(--color-band);
+    --color-surface-card: var(--color-side);
+    --color-border-main: var(--color-linje);
+    --color-neon-accent: var(--color-aksent);
+}
+
+/* Appen har bare lyst utseende. `dark:` virker først når noen setter klassen
+   .dark, ikke fordi elevens maskin står i mørk modus. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+    h1,
+    h2 {
+        letter-spacing: -0.02em;
+    }
+}
+
+/* ==========================================================================
+   OPPGAVENE INNE I ARTIKLENE
+   ==========================================================================
+   Rundt 550 interaktive oppgaver deler dette skallet. Endrer du noe her, endrer
+   alle seg. En ny oppgave bygges slik:
+
+     <div className="oppgave my-8">
+         <div className="oppgave-topp">
+             <div>
+                 <h3 className="oppgave-tittel">Tittel</h3>
+                 <p className="oppgave-under">Hva du skal gjøre</p>
+             </div>
+         </div>
+         <div className="p-5 sm:p-6"> ... </div>
+     </div>
+   ========================================================================== */
+@layer components {
+    .oppgave {
+        /* Liten tekst er litt større her enn i resten av appen: den bærer innholdet. */
+        --text-xs: 0.8125rem;
+        --text-xs--line-height: 1.45;
+        --text-sm: 0.9375rem;
+        --text-sm--line-height: 1.5;
+        overflow: hidden;
+        border: 2px solid var(--color-linje);
+        border-radius: var(--radius-flate);
+        background-color: var(--color-side);
+        color: var(--color-blekk);
+    }
+    .oppgave-topp {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1.25rem 1.25rem 0.25rem;
+    }
+    .oppgave-tittel {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-blekk);
+    }
+    .oppgave-under {
+        margin-top: 0.25rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--color-dempet);
+    }
+    @media (min-width: 40rem) {
+        .oppgave-topp {
+            padding: 1.5rem 1.5rem 0.25rem;
+        }
+    }
+}

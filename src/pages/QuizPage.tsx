@@ -1,269 +1,161 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useManifest } from '../hooks/useManifest';
-import { fetchLesson } from '../utils/contentLoader';
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Quiz } from '../components/Quiz';
+import { PageSkeleton } from '../components/Skeleton';
+import { Button } from '../components/ui/Button';
+import { Choices, SelectField } from '../components/ui/Choices';
+import { ToolPage } from '../components/ui/ToolPage';
+import { useManifest } from '../hooks/useManifest';
 import type { QuizQuestion } from '../types';
-import { Loader2, ArrowLeft, Brain, ArrowRight } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { fetchLesson } from '../utils/contentLoader';
+import { getLessonQuestions } from '../utils/quizUtils';
+
+const ALL = 'all';
+const QUIZ_LENGTH = 20;
+// Vi henter artikler puljevis til det er nok spørsmål å trekke fra. Å hente alle
+// artiklene i boka for 20 spørsmål ville tatt over 10 MB.
+const BATCH = 20;
+const ENOUGH = QUIZ_LENGTH * 3;
+
+const shuffle = <T,>(items: T[]): T[] => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+};
+
+interface LessonRef {
+    subjectId: string;
+    topicId: string;
+    subTopicId?: string;
+    lessonId: string;
+}
+
+const questionsFrom = async (ref: LessonRef): Promise<QuizQuestion[]> => {
+    try {
+        const lesson = await fetchLesson(ref.subjectId, ref.topicId, ref.lessonId, ref.subTopicId);
+        if (!lesson) return [];
+        const sourceUrl = `/${[ref.subjectId, ref.topicId, ref.subTopicId, ref.lessonId]
+            .filter(Boolean)
+            .join('/')}`;
+        return getLessonQuestions(lesson).map((q) => ({
+            ...q,
+            sourceUrl,
+            sourceTitle: lesson.title,
+        }));
+    } catch {
+        return []; // Artikkelen mangler eller er ødelagt - hopp over
+    }
+};
 
 export const QuizPage: React.FC = () => {
     const { data: manifest, isLoading: isManifestLoading } = useManifest();
-    const [searchParams] = useSearchParams();
-
-    // Get initial values from search params
-    const initialSubject = searchParams.get('subject') || 'all';
-    const initialTopic = searchParams.get('topic') || 'all';
-
-    const [selectedSubject, setSelectedSubject] = useState<string | 'all'>(initialSubject);
-    const [selectedTopic, setSelectedTopic] = useState<string | 'all'>(initialTopic);
-    const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+    // Valgene bor i adressen, så en lenke rett til et fag eller emne virker.
+    const [params, setParams] = useSearchParams();
+    const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [quizStarted, setQuizStarted] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Update state if search params change
-    useEffect(() => {
-        if (searchParams.has('subject')) setSelectedSubject(searchParams.get('subject')!);
-        if (searchParams.has('topic')) setSelectedTopic(searchParams.get('topic')!);
-    }, [searchParams]);
+    const topicParam = params.get('topic');
+    const subjects = manifest?.subjects ?? [];
+    const subject =
+        subjects.find((s) => s.id === params.get('subject')) ??
+        subjects.find((s) => s.topics.some((t) => t.id === topicParam));
+    const topic = subject?.topics.find((t) => t.id === topicParam);
 
-    // Extract subjects
-    const subjects = useMemo(() => {
-        if (!manifest) return [];
-        return manifest.subjects.map(s => s.id);
-    }, [manifest]);
-
-    // Extract topics based on selected subject
-    const topics = useMemo(() => {
-        if (!manifest) return [];
-        if (selectedSubject === 'all') {
-            // Get all topics from all subjects
-            return manifest.subjects.flatMap(s => s.topics.map(t => t.id));
-        }
-        const subject = manifest.subjects.find(s => s.id === selectedSubject);
-        return subject ? subject.topics.map(t => t.id) : [];
-    }, [manifest, selectedSubject]);
-
-    const handleStartQuiz = async () => {
-        if (!manifest) return;
-        setIsLoading(true);
+    const choose = (subjectId: string, topicId: string) => {
         setError(null);
-        setQuizQuestions([]);
-
-        try {
-            const lessonsToFetch: { subjectId: string; topicId: string; subTopicId?: string; lessonId: string }[] = [];
-
-            manifest.subjects.forEach(subject => {
-                if (selectedSubject !== 'all' && subject.id !== selectedSubject) return;
-
-                subject.topics.forEach(topic => {
-                    if (selectedTopic !== 'all' && topic.id !== selectedTopic) return;
-
-                    // Direct lessons
-                    topic.lessons?.forEach(lesson => {
-                        lessonsToFetch.push({
-                            subjectId: subject.id,
-                            topicId: topic.id,
-                            lessonId: lesson.id
-                        });
-                    });
-
-                    // Subtopic lessons
-                    topic.subTopics?.forEach(subTopic => {
-                        subTopic.lessons?.forEach(lesson => {
-                            if (!lesson.id) return;
-                            lessonsToFetch.push({
-                                subjectId: subject.id,
-                                topicId: topic.id,
-                                subTopicId: subTopic.id,
-                                lessonId: lesson.id
-                            });
-                        });
-                    });
-                });
-            });
-
-            // Randomly select up to 20 lessons to avoid fetching too much if "All" is selected
-            // Or fetch all? Let's fetch all for now, but maybe limit if it's too slow.
-            // There are only ~30 lessons total, so fetching all is fine.
-
-            const results = await Promise.all(
-                lessonsToFetch.map(async (l) => {
-                    try {
-                        const lesson = await fetchLesson(l.subjectId, l.topicId, l.lessonId, l.subTopicId);
-                        if (lesson) {
-                            return { ...lesson, subject: l.subjectId, topic: l.topicId, subTopic: l.subTopicId };
-                        }
-                    } catch {
-                        // Lesson file missing or malformed - skip
-                    }
-                    return null;
-                })
-            );
-
-            const allQuestions: QuizQuestion[] = [];
-            results.forEach(lesson => {
-                if (lesson && Array.isArray(lesson.quiz)) {
-                    const lessonUrl = lesson.subTopic
-                        ? `/${lesson.subject}/${lesson.topic}/${lesson.subTopic}/${lesson.id}`
-                        : `/${lesson.subject}/${lesson.topic}/${lesson.id}`;
-                    const enrichedQuestions = lesson.quiz.map(q => ({
-                        ...q,
-                        sourceUrl: lessonUrl,
-                        sourceTitle: lesson.title
-                    }));
-                    allQuestions.push(...enrichedQuestions);
-                }
-            });
-
-            if (allQuestions.length === 0) {
-                setError('Fant ingen spørsmål for valgte filter.');
-            } else {
-                // Shuffle questions
-                for (let i = allQuestions.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
-                }
-                // Limit to 20 questions
-                setQuizQuestions(allQuestions.slice(0, 20));
-                setQuizStarted(true);
-            }
-
-        } catch (err) {
-            console.error("Failed to generate quiz:", err);
-            setError('Noe gikk galt under generering av quizen.');
-        } finally {
-            setIsLoading(false);
-        }
+        const next: Record<string, string> = {};
+        if (subjectId !== ALL) next.subject = subjectId;
+        if (topicId !== ALL) next.topic = topicId;
+        setParams(next, { replace: true, preventScrollReset: true });
     };
 
-    if (isManifestLoading) {
-        return (
-            <div className="min-h-screen pt-24 flex justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-            </div>
-        );
-    }
+    const lessonsInChoice = (): LessonRef[] => {
+        const refs: LessonRef[] = [];
+        for (const s of manifest?.subjects ?? []) {
+            if (subject && s.id !== subject.id) continue;
+            for (const t of s.topics) {
+                if (topic && t.id !== topic.id) continue;
+                const base = { subjectId: s.id, topicId: t.id };
+                for (const l of t.lessons ?? []) refs.push({ ...base, lessonId: l.id });
+                for (const sub of t.subTopics ?? []) {
+                    for (const l of sub.lessons ?? []) {
+                        if (l.id) refs.push({ ...base, subTopicId: sub.id, lessonId: l.id });
+                    }
+                }
+            }
+        }
+        return refs;
+    };
 
-    if (quizStarted) {
+    const start = async () => {
+        setIsLoading(true);
+        setError(null);
+        const queue = shuffle(lessonsInChoice());
+        const pool: QuizQuestion[] = [];
+        while (queue.length > 0 && pool.length < ENOUGH) {
+            const found = await Promise.all(queue.splice(0, BATCH).map(questionsFrom));
+            pool.push(...found.flat());
+        }
+        if (pool.length === 0) {
+            setError('Her er det ingen spørsmål ennå. Velg et annet emne.');
+        } else {
+            setQuestions(shuffle(pool).slice(0, QUIZ_LENGTH));
+        }
+        setIsLoading(false);
+    };
+
+    if (isManifestLoading) return <PageSkeleton />;
+
+    if (questions) {
         return (
-            <div className="min-h-screen pt-24 pb-12 px-4">
-                <div className="max-w-3xl mx-auto">
-                    <button
-                        onClick={() => setQuizStarted(false)}
-                        className="mb-6 flex items-center text-slate-500 hover:text-indigo-600 transition-colors"
-                    >
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Tilbake til filter
-                    </button>
-                    <Quiz questions={quizQuestions} />
+            <div className="mx-auto flex max-w-3xl flex-col gap-5 pt-4 pb-18">
+                <div>
+                    <Button variant="rolig" size="liten" onClick={() => setQuestions(null)}>
+                        Velg noe annet
+                    </Button>
                 </div>
+                <h1 className="sr-only">Quiz</h1>
+                <Quiz questions={questions} />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen pt-24 pb-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-12">
-                    <div className="flex justify-center mb-4">
-                        <Link to="/oving" className="flex items-center text-slate-500 hover:text-indigo-600 transition-colors text-sm font-medium">
-                            <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
-                            Tilbake til oversikt
-                        </Link>
-                    </div>
-                    <h1 className="text-4xl md:text-5xl font-display font-bold mb-4 text-slate-900">
-                        Kunnskapstest
-                    </h1>
-                    <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-                        Test deg selv i fagstoffet. Velg fag og emne, eller ta en utfordring med alt blandet!
-                    </p>
-                </div>
-
-                <div className="max-w-xl mx-auto bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
-                    <div className="space-y-6">
-                        {/* Subject Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">Velg fag</label>
-                            <div className="flex flex-wrap gap-2">
-                                <button
-                                    onClick={() => setSelectedSubject('all')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${selectedSubject === 'all'
-                                        ? 'bg-indigo-600 text-white shadow-md'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                        }`}
-                                >
-                                    Alle fag
-                                </button>
-                                {subjects.map(subject => (
-                                    <button
-                                        key={subject}
-                                        onClick={() => setSelectedSubject(subject)}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize ${selectedSubject === subject
-                                            ? 'bg-indigo-600 text-white shadow-md'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                            }`}
-                                    >
-                                        {subject}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Topic Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">Velg emne</label>
-                            <div className="flex flex-wrap gap-2">
-                                <button
-                                    onClick={() => setSelectedTopic('all')}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${selectedTopic === 'all'
-                                        ? 'bg-purple-600 text-white shadow-md'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                        }`}
-                                >
-                                    Alle emner
-                                </button>
-                                {topics.map(topic => (
-                                    <button
-                                        key={topic}
-                                        onClick={() => setSelectedTopic(topic)}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all capitalize ${selectedTopic === topic
-                                            ? 'bg-purple-600 text-white shadow-md'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                            }`}
-                                    >
-                                        {topic}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {error && (
-                            <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm">
-                                {error}
-                            </div>
-                        )}
-
-                        <button
-                            onClick={handleStartQuiz}
-                            disabled={isLoading}
-                            className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 transform hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                    Lager quiz...
-                                </>
-                            ) : (
-                                <>
-                                    <Brain className="w-5 h-5" />
-                                    Start Quiz
-                                </>
-                            )}
-                        </button>
-                    </div>
-                </div>
+        <ToolPage to="/oving/quiz" text="Velg fag og emne, eller bland alt sammen.">
+            <Choices
+                label="Velg fag"
+                value={subject?.id ?? ALL}
+                onChange={(id) => choose(id, ALL)}
+                options={[
+                    { id: ALL, label: 'Alle fag' },
+                    ...subjects.map((s) => ({ id: s.id, label: s.title })),
+                ]}
+            />
+            {subject && (
+                <SelectField
+                    label="Velg emne"
+                    value={topic?.id ?? ALL}
+                    onChange={(id) => choose(subject.id, id)}
+                    options={[
+                        { id: ALL, label: `Alt i ${subject.title}` },
+                        ...subject.topics.map((t) => ({ id: t.id, label: t.title })),
+                    ]}
+                />
+            )}
+            {error && (
+                <p role="alert" className="font-bold text-blekk">
+                    {error}
+                </p>
+            )}
+            <div>
+                <Button onClick={start} disabled={isLoading}>
+                    {isLoading ? 'Lager quiz ...' : 'Start quiz'}
+                </Button>
             </div>
-        </div>
+        </ToolPage>
     );
 };

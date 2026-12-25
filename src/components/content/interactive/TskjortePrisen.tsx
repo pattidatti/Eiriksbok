@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ArrowRight,
-    Factory,
-    RotateCcw,
-    Scissors,
-    Ship,
-    Shirt,
-    Sparkles,
-    Store,
-    Tag,
-    Wheat,
-} from 'lucide-react';
+import { ArrowRight, Factory, RotateCcw, Scissors, Ship, Shirt, Sparkles, Store, Tag, Wheat } from 'lucide-react';
 
 // TskjortePrisen: eleven gjetter først hvor mye syerskene får av en T-skjorte til 100 kroner.
 // Så følger eleven skjorta fra stoffet til butikkhylla, og prisstolpen bygges opp ledd for ledd.
@@ -143,13 +132,12 @@ export function TskjortePrisen({ title = 'Hvem får pengene for T-skjorta?' }: T
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Shirt className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         En T-skjorte sydd i Bangladesh koster 100 kroner i butikken. Gjett først,
                         og følg så pengene.
                     </p>
@@ -188,7 +176,7 @@ export function TskjortePrisen({ title = 'Hvem får pengene for T-skjorta?' }: T
                         <span className="px-3 py-1 rounded-full bg-slate-100">
                             Ditt gjett: <strong className="text-slate-800">{gjett} kr</strong>
                         </span>
-                        <span className="text-slate-400">til syerskene</span>
+                        <span className="text-slate-500">til syerskene</span>
                     </div>
                 )}
 
@@ -207,17 +195,17 @@ export function TskjortePrisen({ title = 'Hvem får pengene for T-skjorta?' }: T
                                 }}
                                 className={`rounded-xl border p-2 text-center ${
                                     naa
-                                        ? 'border-indigo-300 bg-indigo-50 shadow-md'
+                                        ? 'border-indigo-300 bg-indigo-50'
                                         : 'border-slate-200 bg-slate-50'
                                 }`}
                             >
                                 <Ikon
-                                    className={`w-5 h-5 mx-auto ${synlig ? l.tekst : 'text-slate-400'}`}
+                                    className={`w-5 h-5 mx-auto ${synlig ? l.tekst : 'text-slate-500'}`}
                                 />
                                 <div className="mt-1 text-xs font-semibold text-slate-700 leading-tight">
                                     {l.navn}
                                 </div>
-                                <div className={`text-xs ${synlig ? l.tekst : 'text-slate-400'}`}>
+                                <div className={`text-xs ${synlig ? l.tekst : 'text-slate-500'}`}>
                                     {synlig ? l.visning : '?'}
                                 </div>
                             </motion.div>
@@ -309,7 +297,7 @@ export function TskjortePrisen({ title = 'Hvem får pengene for T-skjorta?' }: T
                 {phase === 'gjett' && (
                     <button
                         onClick={handleStart}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                     >
                         Følg skjorta <ArrowRight className="w-4 h-4" />
                     </button>
@@ -317,16 +305,16 @@ export function TskjortePrisen({ title = 'Hvem får pengene for T-skjorta?' }: T
                 {phase === 'reise' && (
                     <button
                         onClick={handleNeste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                     >
                         {steg < LEDD.length ? 'Neste stopp' : 'Se svaret'}
                         <ArrowRight className="w-4 h-4" />
                     </button>
                 )}
-                {phase === 'ferdig' && <span className="text-sm text-slate-400">Ferdig!</span>}
+                {phase === 'ferdig' && <span className="text-sm text-slate-500">Ferdig!</span>}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

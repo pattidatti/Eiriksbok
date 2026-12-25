@@ -50,14 +50,14 @@ export const AuthorityShifter: React.FC = () => {
     const Icon = data.icon;
 
     return (
-        <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200 my-10 shadow-lg">
+        <div className="oppgave p-8 my-10">
             <div className="flex items-center gap-3 mb-8">
                 <div className="p-2 bg-blue-100 rounded-lg text-blue-700">
                     <Info size={24} />
                 </div>
                 <div>
-                    <h3 className="text-2xl font-bold text-slate-800">Webers autoritetstyper</h3>
-                    <p className="text-slate-500 text-sm">Hvorfor adlyder vi lederen? Velg en type for å se hvordan makten endrer karakter.</p>
+                    <h3 className="oppgave-tittel">Webers autoritetstyper</h3>
+                    <p className="oppgave-under">Hvorfor adlyder vi lederen? Velg en type for å se hvordan makten endrer karakter.</p>
                 </div>
             </div>
 
@@ -67,8 +67,8 @@ export const AuthorityShifter: React.FC = () => {
                         key={key}
                         onClick={() => setType(key)}
                         className={`px-4 py-3 rounded-xl font-bold transition-all duration-300 text-sm flex items-center justify-center gap-2 ${type === key
-                            ? `${authorityData[key].color} text-white shadow-md ring-4 ring-slate-200`
-                            : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shadow-sm'
+                            ? `${authorityData[key].color} text-white ring-4 ring-slate-200`
+                            : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                             }`}
                     >
                         {React.createElement(authorityData[key].icon, { size: 18 })}
@@ -77,7 +77,7 @@ export const AuthorityShifter: React.FC = () => {
                 ))}
             </div>
 
-            <div className="flex flex-col md:flex-row gap-10 items-center bg-white p-8 rounded-xl border border-slate-100 shadow-inner">
+            <div className="flex flex-col md:flex-row gap-10 items-center bg-white p-8 rounded-xl border border-slate-100">
                 {/* Visual Character Representation */}
                 <div className="w-full md:w-1/3 flex justify-center">
                     <AnimatePresence mode="wait">
@@ -86,7 +86,7 @@ export const AuthorityShifter: React.FC = () => {
                             initial={{ opacity: 0, scale: 0.8, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.8, y: -10 }}
-                            className={`w-48 h-64 rounded-t-full relative flex items-center justify-center border-4 border-b-0 ${data.color.replace('bg-', 'border-')} shadow-2xl overflow-hidden`}
+                            className={`w-48 h-64 rounded-t-full relative flex items-center justify-center border-4 border-b-0 ${data.color.replace('bg-', 'border-')} overflow-hidden`}
                         >
                             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-slate-200 opacity-20" />
                             <div className="relative z-10 flex flex-col items-center">
@@ -108,28 +108,28 @@ export const AuthorityShifter: React.FC = () => {
                             className="space-y-6"
                         >
                             <div className="bg-slate-50 p-6 rounded-xl border-l-4 border-blue-500 relative">
-                                <Quote className="absolute top-2 right-4 text-slate-200" size={40} />
+                                <Quote className="absolute top-2 right-4 text-slate-500" size={40} />
                                 <p className="text-xl font-medium text-slate-800 italic leading-relaxed">
                                     "{data.rhetoric}"
                                 </p>
-                                <p className="text-right text-sm font-bold text-slate-400 mt-2 uppercase tracking-tighter">
+                                <p className="text-right text-sm font-bold text-slate-500 mt-2">
                                     — Lederens retorikk
                                 </p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="p-4 bg-slate-50 rounded-lg">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Maktens kilde</span>
+                                    <span className="text-xs font-bold text-slate-500 block mb-1">Maktens kilde</span>
                                     <span className="text-slate-700 font-bold">{data.source}</span>
                                 </div>
                                 <div className="p-4 bg-slate-50 rounded-lg">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Typisk eksempel</span>
+                                    <span className="text-xs font-bold text-slate-500 block mb-1">Typisk eksempel</span>
                                     <span className="text-slate-700 font-bold">{data.example}</span>
                                 </div>
                             </div>
 
                             <div>
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-2">Pedagogisk forklaring</span>
+                                <span className="text-xs font-bold text-slate-500 block mb-2">Pedagogisk forklaring</span>
                                 <p className="text-slate-600 leading-relaxed text-sm">
                                     {data.description}
                                 </p>

@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    RotateCcw,
-    Route,
-    ShieldCheck,
-    AlertTriangle,
-    XCircle,
-    User,
-} from 'lucide-react';
+import { CheckCircle2, RotateCcw, ShieldCheck, AlertTriangle, XCircle, User } from 'lucide-react';
 
 // UngdomsVeivalg: eleven følger to oppdiktede ungdommer som var med på det samme ranet. Jonas er
 // 14, Sara er 16. For hver av dem gjetter eleven først hva samfunnet kan gjøre, og velger så hva
@@ -277,13 +269,12 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
     else if (sisteSteg && sistePerson) knappetekst = 'Se hvordan det gikk';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Route className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg Jonas (14) og Sara (16). Gjett hva samfunnet gjør, og velg hva de gjør
                         videre.
                     </p>
@@ -308,7 +299,7 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
                                         <User className="w-3.5 h-3.5" />
                                         {person.navn}, {person.alder} år
                                     </span>
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-xs text-slate-500">
                                         Steg {stegIndex + 1} av {person.steg.length}
                                     </span>
                                 </div>
@@ -383,7 +374,7 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
                                     handlet reaksjonen om å få dem ut av kriminaliteten. Hvordan det
                                     gikk videre, hang mest på valgene de tok og menneskene rundt dem.
                                 </p>
-                                <p className="text-xs text-slate-400 mt-3">
+                                <p className="text-xs text-slate-500 mt-3">
                                     Du traff riktig på første forsøk på {riktige} av 2 gjettespørsmål.
                                 </p>
                             </motion.div>
@@ -393,7 +384,7 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
 
                 {/* Vei-linjene */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         Hvor går veien?
                     </p>
                     <div className="flex flex-col gap-4">
@@ -407,13 +398,13 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
                                     </p>
                                     <div className="relative h-3 rounded-full bg-gradient-to-r from-amber-200 via-slate-200 to-emerald-200">
                                         <motion.div
-                                            className="absolute -top-1 w-5 h-5 rounded-full bg-white border-2 border-indigo-500 shadow-sm"
+                                            className="absolute -top-1 w-5 h-5 rounded-full bg-white border-2 border-indigo-500"
                                             initial={false}
                                             animate={{ left: `calc(${(pos / SPOR) * 100}% - 10px)` }}
                                             transition={{ type: 'spring', stiffness: 180, damping: 16 }}
                                         />
                                     </div>
-                                    <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <div className="flex justify-between text-xs text-slate-500 mt-1">
                                         <span>Dypere inn</span>
                                         <span>På vei ut</span>
                                     </div>
@@ -483,7 +474,7 @@ export function UngdomsVeivalg({ title = 'To ungdommer, ett ran' }: UngdomsVeiva
                     type="button"
                     onClick={neste}
                     disabled={phase !== 'vist'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     {knappetekst}
                 </button>

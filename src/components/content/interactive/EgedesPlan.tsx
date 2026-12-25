@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Map as MapIcon, RotateCcw, Ship, Sparkles, Shuffle, X } from 'lucide-react';
+import { Check, RotateCcw, Ship, Sparkles, Shuffle, X } from 'lucide-react';
 
 // EgedesPlan: eleven får se planene Hans Egede hadde da han dro fra Bergen i 1721,
 // og gjetter for hver plan om den gikk som tenkt eller helt annerledes.
@@ -112,12 +112,11 @@ export function EgedesPlan({ title = 'Egedes plan: Gikk det som han tenkte?' }: 
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MapIcon className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les planen Egede hadde i 1721, og gjett hvordan det gikk.
                     </p>
                 </div>
@@ -191,7 +190,7 @@ export function EgedesPlan({ title = 'Egedes plan: Gikk det som han tenkte?' }: 
                                         className="rounded-lg bg-white border border-emerald-200 px-1.5 py-2 text-center"
                                     >
                                         <p className="text-sm font-bold">{a.aar}</p>
-                                        <p className="text-[11px] leading-tight text-emerald-700">
+                                        <p className="text-xs leading-tight text-emerald-700">
                                             {a.tekst}
                                         </p>
                                     </motion.div>
@@ -206,7 +205,7 @@ export function EgedesPlan({ title = 'Egedes plan: Gikk det som han tenkte?' }: 
                             exit={{ opacity: 0, x: -24 }}
                             className="rounded-xl border border-indigo-100 bg-indigo-50/50 px-4 py-3"
                         >
-                            <p className="text-xs uppercase tracking-wide text-indigo-400 mb-1">
+                            <p className="text-xs text-indigo-600 mb-1">
                                 Egedes plan {steg + 1} av {KORT.length}
                             </p>
                             <p className="font-medium text-slate-800 mb-3">«{kort.plan}»</p>
@@ -235,7 +234,7 @@ export function EgedesPlan({ title = 'Egedes plan: Gikk det som han tenkte?' }: 
                                                 u === 'plan'
                                                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                                     : 'bg-amber-50 border-amber-200 text-amber-800'
-                                            } ${phase === 'gjett' ? 'hover:shadow-md' : ''} ${ramme}`}
+                                            } ${phase === 'gjett' ? '' : ''} ${ramme}`}
                                         >
                                             {u === 'plan' ? (
                                                 <Check className="w-4 h-4 shrink-0" />
@@ -291,7 +290,7 @@ export function EgedesPlan({ title = 'Egedes plan: Gikk det som han tenkte?' }: 
                 {phase === 'svart' ? (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {steg >= KORT.length - 1 ? 'Se resultatet' : 'Neste plan'}
                     </button>

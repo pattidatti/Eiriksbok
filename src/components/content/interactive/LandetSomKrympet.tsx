@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scroll, Check, X, RotateCcw, Trophy } from 'lucide-react';
+import { Check, X, RotateCcw, Trophy } from 'lucide-react';
 
 // Lyspære-øyeblikket: hver gang urfolk i Nord-Amerika fikk et løfte på papir,
 // ble området deres mindre etterpå. Eleven gjetter selv hva som skjedde etter
@@ -88,23 +88,22 @@ export function LandetSomKrympet({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scroll className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{lead}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{lead}</p>
                 </div>
             </div>
 
             {/* Landsøyla - alltid synlig, krymper for hvert svar */}
             <div className="px-5 sm:px-6 pt-5">
                 <div className="flex items-baseline justify-between mb-1.5">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         {barLabel}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Steg {Math.min(index + 1, steps.length)} av {steps.length}
                     </span>
                 </div>
@@ -112,7 +111,7 @@ export function LandetSomKrympet({
                     <motion.div
                         animate={{ width: `${Math.max(2, Math.min(100, shown))}%` }}
                         transition={{ type: 'spring', stiffness: 90, damping: 18 }}
-                        className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-600"
+                        className="h-full rounded-full bg-amber-400"
                     />
                 </div>
                 <AnimatePresence mode="wait">
@@ -126,7 +125,7 @@ export function LandetSomKrympet({
                         {shownLabel}
                     </motion.p>
                 </AnimatePresence>
-                <p className="text-[11px] text-slate-400 mt-0.5">{barNote}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{barNote}</p>
             </div>
 
             {/* Kjerneinteraksjonen */}
@@ -149,7 +148,7 @@ export function LandetSomKrympet({
                                 </span>
                             </div>
                             <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3">
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-500 mb-1">
+                                <p className="text-xs font-semibold text-blue-500 mb-1">
                                     Dette ble sagt
                                 </p>
                                 <p className="text-sm text-blue-900 leading-relaxed">{step.said}</p>
@@ -166,7 +165,7 @@ export function LandetSomKrympet({
                             const isPicked = picked === i;
                             const revealed = phase === 'revealed';
                             const tone = !revealed
-                                ? 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md text-slate-700'
+                                ? 'bg-white border-slate-200 hover:border-indigo-300 text-slate-700'
                                 : isAnswer
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                   : isPicked
@@ -178,7 +177,7 @@ export function LandetSomKrympet({
                                     onClick={() => pick(i)}
                                     disabled={revealed}
                                     whileTap={revealed ? undefined : { scale: 0.98 }}
-                                    className={`text-left px-4 py-3 rounded-xl border shadow-sm text-sm leading-snug transition-colors ${tone}`}
+                                    className={`text-left px-4 py-3 rounded-xl border text-sm leading-snug transition-colors ${tone}`}
                                 >
                                     <span className="flex items-start gap-2">
                                         {revealed && isAnswer && (
@@ -207,7 +206,7 @@ export function LandetSomKrympet({
                             exit={{ opacity: 0 }}
                             className="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200"
                         >
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 mb-1">
+                            <p className="text-xs font-semibold text-amber-600 mb-1">
                                 Slik gikk det
                             </p>
                             <p className="text-sm text-amber-900 leading-relaxed">{step.truth}</p>
@@ -222,7 +221,7 @@ export function LandetSomKrympet({
                             className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200"
                         >
                             <div className="flex items-start gap-2">
-                                <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                <Trophy className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                                 <div>
                                     <p className="text-sm font-bold text-emerald-900">
                                         Du gjettet riktig {right} av {steps.length} ganger.
@@ -240,7 +239,7 @@ export function LandetSomKrympet({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="text-sm text-slate-400"
+                            className="text-sm text-slate-500"
                         >
                             Velg ett av de to svarene for å se hva som skjedde.
                         </motion.p>
@@ -253,18 +252,18 @@ export function LandetSomKrympet({
                 {phase === 'revealed' ? (
                     <button
                         onClick={next}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {index + 1 >= steps.length ? 'Se hele bildet' : 'Neste avtale'}
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {phase === 'done' ? 'Ferdig' : 'Venter på svaret ditt'}
                     </span>
                 )}
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

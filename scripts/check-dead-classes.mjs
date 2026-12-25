@@ -2,21 +2,15 @@
 /**
  * Vakthund mot Tailwind-klasser som ikke finnes i bygget CSS.
  *
- * Prosjektet kjører Tailwind v4, og `src/index.css` inneholder bare
- * `@import "tailwindcss"` - ingen `@theme`, ingen `@config`. Da lastes ikke
- * `tailwind.config.js`, og fargetokenene der (`bg-card`, `text-main`,
- * `text-muted`, `neon-accent`) blir aldri til klasser. `border-main`,
- * `bg-subtle` og `surface-card` har aldri vært definert noe sted, og
- * `prose` krever @tailwindcss/typography, som ikke er installert.
+ * Fargene i appen defineres i `src/styles/tema.css`. En klasse som `bg-bg-kort`
+ * eller `text-fag-geografi`, der navnet ikke står i temaet, gir ingen CSS: kortet
+ * står uten bakgrunn og ramme. Feilen er usynlig i koden og tydelig på skjermen,
+ * så den fortjener en maskin som ser etter den.
  *
- * Klasser som `bg-bg-card` og `border-border-main` gir derfor kort helt uten
- * bakgrunn og ramme. Feilen er usynlig i koden og tydelig på skjermen, så den
- * fortjener en maskin som ser etter den.
- *
- * WATCHED er bevisst en liste over kataloger, ikke hele `src/`. Resten av
- * appen har den samme gjelden (bl.a. ~400 `font-display`, som bare betyr at
- * Outfit aldri tas i bruk), og den ryddes fag for fag. Utvid lista når et
- * område er vasket.
+ * Token-navnene leses rett fra temafila, så lista kan ikke bli utdatert. Den
+ * sjekken gjelder hele `src/`. I tillegg krever `prose` @tailwindcss/typography,
+ * som ikke er installert - den sjekkes bare i WATCHED, fordi resten av appen har
+ * gammel gjeld som ryddes fag for fag.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -34,16 +28,13 @@ const WATCHED = [
     'src/components/views/TopicView.tsx',
 ];
 
-/** Klasser som ser ekte ut, men som aldri havner i CSS-en. */
-const DEAD = [
-    /\bbg-bg-[a-z-]+/g,
-    /\bbg-surface-[a-z-]+/g,
-    /\btext-text-[a-z-]+/g,
-    /\bborder-border-[a-z-]+/g,
-    /\b(?:bg|text|border|from|to|via)-neon-accent(?:\/\d+)?/g,
-    /\bfont-display\b/g,
-    /\bprose(?:-[a-z]+)?\b/g,
-];
+const TEMA = readFileSync(join(ROOT, 'src/styles/tema.css'), 'utf-8');
+const FARGER = new Set([...TEMA.matchAll(/--color-([a-z0-9-]+):/g)].map((m) => m[1]));
+
+/** Klasser på formen <egenskap>-<token>, der tokenet må stå i temafila. */
+const TEMAKLASSE =
+    /(?<![\w-])(?:bg|text|border|ring|from|to|via|fill|stroke)-((?:bg|text|border|surface|neon|fag)-[a-z][a-z-]*)(?=[\s"'`/]|$)/g;
+const PROSE = /\bprose(?:-[a-z]+)?\b/g;
 
 function walk(path) {
     let stat;
@@ -57,29 +48,33 @@ function walk(path) {
 }
 
 const hits = [];
-for (const target of WATCHED) {
+
+function sjekk(target, finn) {
     for (const file of walk(join(ROOT, target))) {
-        const lines = readFileSync(file, 'utf-8').split('\n');
-        lines.forEach((line, index) => {
-            // Kommentarer får lov: de forklarer som regel nettopp dette problemet
-            if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
-            for (const pattern of DEAD) {
-                for (const match of line.match(pattern) ?? []) {
+        readFileSync(file, 'utf-8')
+            .split('\n')
+            .forEach((line, index) => {
+                // Kommentarer får lov: de forklarer som regel nettopp dette problemet
+                if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+                for (const match of finn(line)) {
                     hits.push({ file: relative(ROOT, file), line: index + 1, match });
                 }
-            }
-        });
+            });
     }
 }
 
+sjekk('src', (line) =>
+    [...line.matchAll(TEMAKLASSE)].filter((m) => !FARGER.has(m[1])).map((m) => m[0])
+);
+for (const target of WATCHED) sjekk(target, (line) => line.match(PROSE) ?? []);
+
 if (hits.length === 0) {
-    console.log('check-dead-classes: ingen døde klasser i de vaktede filene.');
+    console.log('check-dead-classes: ingen døde klasser.');
     process.exit(0);
 }
 
 console.error(`\ncheck-dead-classes: ${hits.length} døde Tailwind-klasser.\n`);
-console.error('Disse gir ingen CSS. Bruk rå slate/white/indigo-klasser, eller');
-console.error('konstantene i src/components/religion/surfaces.ts.\n');
+console.error('Disse gir ingen CSS. Bruk et navn som finnes i src/styles/tema.css.\n');
 for (const hit of hits) console.error(`  ${hit.file}:${hit.line}  ${hit.match}`);
 console.error('');
 process.exit(1);

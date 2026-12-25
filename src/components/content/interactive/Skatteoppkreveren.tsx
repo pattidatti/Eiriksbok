@@ -112,13 +112,12 @@ export function Skatteoppkreveren({
             : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Coins className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hvilken by som skal kreve inn skatten for khanen. Gjør det {rounds}{' '}
                         ganger, og se hva som skjer med byene.
                     </p>
@@ -142,8 +141,8 @@ export function Skatteoppkreveren({
                                 transition={{ type: 'spring', stiffness: 320, damping: 18 }}
                                 className={`text-left rounded-xl border p-3 ${
                                     isChosen
-                                        ? 'border-amber-300 bg-amber-50 shadow-md'
-                                        : 'border-slate-200 bg-slate-50 shadow-sm hover:shadow-md'
+                                        ? 'border-amber-300 bg-amber-50'
+                                        : 'border-slate-200 bg-slate-50'
                                 } ${locked ? 'cursor-default' : 'cursor-pointer'}`}
                             >
                                 <div className="flex items-center justify-between gap-1">
@@ -151,7 +150,7 @@ export function Skatteoppkreveren({
                                         {city}
                                     </span>
                                     {isChosen && (
-                                        <Coins className="w-4 h-4 text-amber-500 shrink-0" />
+                                        <Coins className="w-4 h-4 text-amber-700 shrink-0" />
                                     )}
                                 </div>
 
@@ -169,7 +168,7 @@ export function Skatteoppkreveren({
                                         }}
                                     />
                                 </div>
-                                <p className="mt-1 text-[11px] text-slate-500">
+                                <p className="mt-1 text-xs text-slate-500">
                                     Makt {Math.round(power[i])}
                                 </p>
                             </motion.button>
@@ -196,7 +195,7 @@ export function Skatteoppkreveren({
                             ))}
                     </AnimatePresence>
                     {phase !== 'collecting' && (
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-500">
                             Skatten går fra byene, via oppkreveren, videre til khanen
                         </span>
                     )}
@@ -251,7 +250,7 @@ export function Skatteoppkreveren({
                     disabled={phase !== 'chosen'}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         phase === 'chosen'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -263,7 +262,7 @@ export function Skatteoppkreveren({
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

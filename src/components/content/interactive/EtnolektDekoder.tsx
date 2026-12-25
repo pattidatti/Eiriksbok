@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Languages, Sparkles, RotateCcw, Check } from 'lucide-react';
+import { Sparkles, RotateCcw, Check } from 'lucide-react';
 
 interface EtnolektWord {
     word: string;
@@ -64,13 +64,12 @@ export function EtnolektDekoder({
     const complete = revealed.size === words.length && words.length > 0;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Languages className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -88,8 +87,8 @@ export function EtnolektDekoder({
                             transition={{ duration: 0.25 }}
                             className={`text-left rounded-xl border p-3 min-h-[92px] transition-colors ${
                                 isOpen
-                                    ? 'bg-slate-50 border-slate-200 shadow-sm'
-                                    : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                                    ? 'bg-slate-50 border-slate-200'
+                                    : 'bg-white border-slate-200 hover:border-indigo-300'
                             }`}
                         >
                             <div className="font-semibold text-slate-800">«{w.word}»</div>
@@ -140,7 +139,7 @@ export function EtnolektDekoder({
                             <span
                                 key={lang}
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium transition-colors ${
-                                    found ? style.chip : 'bg-white border-slate-200 text-slate-300'
+                                    found ? style.chip : 'bg-white border-slate-200 text-slate-500'
                                 }`}
                             >
                                 <span className={`w-1.5 h-1.5 rounded-full ${found ? style.dot : 'bg-slate-200'}`} />
@@ -178,12 +177,12 @@ export function EtnolektDekoder({
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
                 <div className="text-sm text-slate-500 flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-emerald-500" />
+                    <Check className="w-4 h-4 text-emerald-700" />
                     {revealed.size} av {words.length} ord avkodet
                 </div>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

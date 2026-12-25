@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Scale,
-    Snowflake,
-    Coins,
-    Ship,
-    Users,
-    CheckCircle2,
-    RotateCcw,
-    type LucideIcon,
-} from 'lucide-react';
+import { Snowflake, Coins, Ship, Users, CheckCircle2, RotateCcw, type LucideIcon } from 'lucide-react';
 
 interface Cause {
     id: string;
@@ -90,13 +81,12 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på årsakene du tror gjorde ende på nordboerne. Se hvor mye de forklarer.
                     </p>
                 </div>
@@ -114,7 +104,7 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
                             whileTap={{ scale: 0.97 }}
                             className={`flex items-center gap-3 text-left rounded-xl border px-4 py-3 transition-colors ${
                                 on
-                                    ? 'bg-indigo-50 border-indigo-300 shadow-sm'
+                                    ? 'bg-indigo-50 border-indigo-300'
                                     : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                             }`}
                         >
@@ -140,7 +130,7 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
             {/* Forklarings-vekt */}
             <div className="px-6">
                 <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         Hvor mye er forklart?
                     </span>
                     <span className="text-sm font-bold text-indigo-700 tabular-nums">{pct} %</span>
@@ -158,7 +148,7 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
                     />
                 </div>
                 <div className="flex justify-end mt-1">
-                    <span className="text-[11px] text-slate-400" style={{ marginRight: `${100 - THRESHOLD}%` }}>
+                    <span className="text-xs text-slate-500" style={{ marginRight: `${100 - THRESHOLD}%` }}>
                         Helhetlig forklaring
                     </span>
                 </div>
@@ -195,7 +185,7 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
                                 : 'Du tok denne av vekta. Prøv å legge flere årsaker på samtidig.'}
                         </motion.div>
                     ) : (
-                        <p className="px-4 py-3 text-sm text-slate-400">
+                        <p className="px-4 py-3 text-sm text-slate-500">
                             Én årsak er sjelden nok. Legg flere på vekta og se hva som skjer.
                         </p>
                     )}
@@ -206,7 +196,7 @@ export function ForklaringsVekt({ title = 'Vei årsakene' }: ForklaringsVektProp
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

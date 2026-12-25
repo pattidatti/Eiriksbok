@@ -101,7 +101,7 @@ export function ModeCFreeMetronome({ bpm, onChangeBpm, latencyOffsetMs }: Props)
                             onClick={() => onChangeBpm(preset)}
                             className={`px-3 py-1.5 rounded-md text-sm font-semibold transition ${
                                 preset === bpm
-                                    ? 'bg-indigo-600 text-white'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                             }`}
                         >
@@ -135,7 +135,7 @@ export function ModeCFreeMetronome({ bpm, onChangeBpm, latencyOffsetMs }: Props)
                     <button
                         type="button"
                         onClick={begin}
-                        className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                        className="px-6 py-2.5 bg-blekk hover:bg-slate-800 text-white font-semibold rounded-lg transition"
                     >
                         Start metronom
                     </button>

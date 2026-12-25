@@ -106,12 +106,12 @@ export function SparingModul() {
         <div className="flex flex-col gap-3">
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Sparing</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-2xl font-bold text-blekk">Sparing</h1>
+                    <p className="text-sm text-dempet">
                         Du har <Kroner verdi={formue} /> spredt på kontoene dine.
                     </p>
                 </div>
-                <p className="flex items-center gap-1 text-xs text-slate-500">
+                <p className="flex items-center gap-1 text-sm text-dempet">
                     Renta legges til saldoen, og året etter får du rente av renta også
                     <Forklaring begrep="Rentes rente">
                         Har du 10 000 kr til 3 % rente, får du 300 kr etter ett år. Året etter får
@@ -121,13 +121,13 @@ export function SparingModul() {
                 </p>
             </header>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
                 {/* BSU er stjerna og får den største plassen. */}
                 <div className="flex flex-col gap-3">
                     <Kort tittel="BSU">
-                        <div className="mb-2 flex items-start gap-2 text-xs text-slate-600">
+                        <div className="mb-2 flex items-start gap-2 text-sm text-dempet">
                             <Home
-                                className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-aksent"
                                 aria-hidden="true"
                             />
                             <p>
@@ -147,13 +147,13 @@ export function SparingModul() {
                             <>
                                 <div className="mb-3 flex flex-wrap items-end gap-6">
                                     <div>
-                                        <div className="text-xs text-slate-500">På BSU-kontoen</div>
-                                        <div className="text-2xl font-bold text-slate-900">
+                                        <div className="text-sm text-dempet">På BSU-kontoen</div>
+                                        <div className="text-2xl font-bold text-blekk">
                                             <Kroner verdi={bsu.saldo} />
                                         </div>
                                     </div>
                                     <div>
-                                        <div className="text-xs text-slate-500">
+                                        <div className="text-sm text-dempet">
                                             Spart i skatt i år
                                         </div>
                                         <div className="text-2xl font-bold text-emerald-700">
@@ -161,8 +161,8 @@ export function SparingModul() {
                                         </div>
                                     </div>
                                     <div>
-                                        <div className="text-xs text-slate-500">Rente</div>
-                                        <div className="text-2xl font-bold text-slate-900">
+                                        <div className="text-sm text-dempet">Rente</div>
+                                        <div className="text-2xl font-bold text-blekk">
                                             {PROSENT.format(bsu.arligRente * 100)} %
                                         </div>
                                     </div>
@@ -185,13 +185,13 @@ export function SparingModul() {
                                     <motion.p
                                         initial={{ opacity: 0, y: -4 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                                        className="mt-3 rounded-mini border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
                                     >
                                         {rom.grunn ??
                                             'Du kan ikke spare mer i BSU nå. Sparepengene bør gå til sparekontoen i stedet.'}
                                     </motion.p>
                                 ) : (
-                                    <p className="mt-3 text-xs text-slate-500">
+                                    <p className="mt-3 text-sm text-dempet">
                                         Sparer du de siste{' '}
                                         <Kroner verdi={rom ? rom.arligIgjen : 0} /> i år, får du{' '}
                                         <Kroner
@@ -203,7 +203,7 @@ export function SparingModul() {
                                 )}
                             </>
                         ) : (
-                            <p className="text-sm text-slate-500">Du har ingen BSU-konto ennå.</p>
+                            <p className="text-sm text-dempet">Du har ingen BSU-konto ennå.</p>
                         )}
                     </Kort>
 
@@ -216,14 +216,14 @@ export function SparingModul() {
                     <Kort tittel="De andre kontoene">
                         <div className="flex flex-col gap-2">
                             <KontoRad
-                                ikon={<Wallet className="h-4 w-4 text-slate-500" />}
+                                ikon={<Wallet className="h-4 w-4 text-dempet" />}
                                 navn={bruks ? bruks.navn : 'Brukskonto'}
                                 saldo={bruks ? bruks.saldo : 0}
                                 rente={bruks ? bruks.arligRente : 0}
                                 tekst="Lønna inn og regningene ut. Renta er nesten null her."
                             />
                             <KontoRad
-                                ikon={<Landmark className="h-4 w-4 text-indigo-600" />}
+                                ikon={<Landmark className="h-4 w-4 text-aksent" />}
                                 navn={spare ? spare.navn : 'Sparekonto'}
                                 saldo={spare ? spare.saldo : 0}
                                 rente={spare ? spare.arligRente : 0}
@@ -234,10 +234,10 @@ export function SparingModul() {
 
                     <Kort tittel="Fast sparing hver måned">
                         <div className="flex items-baseline justify-between">
-                            <span className="text-2xl font-bold text-slate-900">
+                            <span className="text-2xl font-bold text-blekk">
                                 <Kroner verdi={sparing} />
                             </span>
-                            <span className="text-xs text-slate-500">i måneden</span>
+                            <span className="text-sm text-dempet">i måneden</span>
                         </div>
                         <input
                             type="range"
@@ -246,11 +246,11 @@ export function SparingModul() {
                             step={SPARING_STEG}
                             value={Math.round(sparing)}
                             onChange={(e) => settManedligSparing(Number(e.target.value))}
-                            className="mt-2 w-full accent-indigo-600"
+                            className="mt-2 w-full accent-aksent"
                             aria-label="Fast sparing per måned"
                         />
                         {restEtterSparing < 0 ? (
-                            <p className="mt-2 text-xs text-rose-700">
+                            <p className="mt-2 text-sm text-rose-700">
                                 Du sparer mer enn du har til overs. Da må{' '}
                                 <Kroner verdi={-restEtterSparing} /> tas fra brukskontoen hver
                                 måned, og den tømmes til slutt.
@@ -264,7 +264,7 @@ export function SparingModul() {
                                 bruksrente={bruks ? bruks.arligRente : 0}
                             />
                         ) : (
-                            <p className="mt-2 text-xs text-slate-500">
+                            <p className="mt-2 text-sm text-dempet">
                                 Du har <Kroner verdi={restEtterSparing} /> igjen etter at sparingen
                                 er trukket fra.
                             </p>
@@ -288,7 +288,7 @@ export function SparingModul() {
                             </Knapp>
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] text-slate-500">Sparepengene går til</span>
+                            <span className="text-[13px] text-dempet">Sparepengene går til</span>
                             {profil.kontoer
                                 .filter((k) => k.type !== 'bruks')
                                 .map((konto) => {
@@ -299,10 +299,10 @@ export function SparingModul() {
                                             type="button"
                                             onClick={() => settSparingTilKonto(konto.id)}
                                             aria-pressed={valgt}
-                                            className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition ${
+                                            className={`rounded-mini border px-2 py-0.5 text-[13px] font-semibold transition ${
                                                 valgt
-                                                    ? 'border-indigo-300 bg-indigo-600 text-white'
-                                                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
+                                                    ? 'border-blekk bg-blekk text-white'
+                                                    : 'border-linje bg-side text-dempet hover:border-blekk hover:text-blekk'
                                             }`}
                                         >
                                             {konto.navn}
@@ -355,9 +355,9 @@ function UbruktMelding({
         <motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5"
+            className="mt-2 rounded-mini border border-linje bg-band px-3 py-1.5"
         >
-            <p className="text-xs leading-snug text-slate-700">
+            <p className="text-sm leading-snug text-blekk">
                 <Kroner verdi={ubrukt} /> blir liggende på brukskontoen hver måned, til{' '}
                 {PROSENT.format(bruksrente * 100)} % rente.{' '}
                 {!verdtAaLove && bsuTak !== null ? (
@@ -390,18 +390,18 @@ function Stolpe({
     const andel = tak > 0 ? Math.min(1, Math.max(0, brukt / tak)) : 0;
     return (
         <div className="mb-2">
-            <div className="flex items-baseline justify-between text-xs">
-                <span className="font-medium text-slate-700">{etikett}</span>
-                <span className="text-slate-500">
+            <div className="flex items-baseline justify-between text-sm">
+                <span className="font-medium text-blekk">{etikett}</span>
+                <span className="text-dempet">
                     <Kroner verdi={brukt} /> av <Kroner verdi={tak} />, igjen{' '}
-                    <span className="font-semibold text-slate-700">
+                    <span className="font-semibold text-blekk">
                         <Kroner verdi={igjen} />
                     </span>
                 </span>
             </div>
             <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                 <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600"
+                    className="h-full rounded-full bg-aksent"
                     initial={false}
                     animate={{ width: `${andel * 100}%` }}
                     transition={{ type: 'spring', stiffness: 260, damping: 30 }}
@@ -425,19 +425,19 @@ function KontoRad({
     tekst: string;
 }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
+        <div className="rounded-mini border border-linje bg-side px-3 py-2">
             <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                <span className="flex items-center gap-2 text-sm font-medium text-blekk">
                     {ikon}
                     {navn}
                 </span>
-                <span className="text-base font-semibold text-slate-900">
+                <span className="text-base font-semibold text-blekk">
                     <Kroner verdi={saldo} />
                 </span>
             </div>
             {/* Rente og beskrivelse deler linje. Kortet skal få plass sammen med
                 meldingen om ubrukte kroner uten at siden begynner å scrolle. */}
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] leading-snug text-slate-500">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] leading-snug text-dempet">
                 <span>{PROSENT.format(rente * 100)} % rente i året.</span>
                 <Forklaring begrep="Rente og effektiv rente">
                     Renta er det banken betaler deg for å ha pengene dine der. 3 % rente på 10 000
@@ -454,7 +454,7 @@ function KontoRad({
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Henter kontoene dine...
         </div>
     );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Droplets, Hammer, HeartHandshake, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import { Hammer, HeartHandshake, RotateCcw, Sparkles, Sun } from 'lucide-react';
 
 interface DraapenIHavetProps {
     title?: string;
@@ -124,12 +124,11 @@ export function DraapenIHavet({ title = 'Dråpen i havet' }: DraapenIHavetProps)
     const dropFarge = DROPPE_FARGER[antall];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Droplets className="w-5 h-5 text-sky-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skallet rundt dråpen er haumai, egoet. Slå på de tre vanene og se hva som
                         skjer.
                     </p>
@@ -280,13 +279,13 @@ export function DraapenIHavet({ title = 'Dråpen i havet' }: DraapenIHavetProps)
                             className={`text-left rounded-xl border px-3 py-2.5 transition-colors disabled:cursor-default ${
                                 aktiv
                                     ? 'bg-emerald-50 border-emerald-200'
-                                    : 'bg-white border-slate-200 hover:border-sky-300 hover:shadow-md'
+                                    : 'bg-white border-slate-200 hover:border-sky-300'
                             }`}
                         >
                             <span className="flex items-center gap-2">
                                 <Ikon
                                     className={`w-4 h-4 shrink-0 ${
-                                        aktiv ? 'text-emerald-600' : 'text-slate-400'
+                                        aktiv ? 'text-emerald-600' : 'text-slate-500'
                                     }`}
                                 />
                                 <span
@@ -297,7 +296,7 @@ export function DraapenIHavet({ title = 'Dråpen i havet' }: DraapenIHavetProps)
                                     {vane.navn}
                                 </span>
                             </span>
-                            <span className="block text-[11px] leading-snug text-slate-500 mt-1">
+                            <span className="block text-xs leading-snug text-slate-500 mt-1">
                                 {vane.undertekst}
                             </span>
                         </motion.button>
@@ -360,7 +359,7 @@ export function DraapenIHavet({ title = 'Dråpen i havet' }: DraapenIHavetProps)
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

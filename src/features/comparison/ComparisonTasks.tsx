@@ -161,8 +161,7 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
         if (!allClaims) return [];
         return allClaims.filter(
             (c) =>
-                c.dimension === dimension.key &&
-                c.entities.every((id) => selectedIds.includes(id))
+                c.dimension === dimension.key && c.entities.every((id) => selectedIds.includes(id))
         );
     }, [allClaims, dimension.key, selectedIds]);
 
@@ -205,9 +204,7 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
     // --- Oppgave 4: Refleksjon ---
     // Komponenten remountes per dimensjon (key i ComparisonPage), så lazy init holder
     const reflectionKey = `comparison-reflection:${config.domain}:${dimension.key}`;
-    const [reflection, setReflection] = useState(
-        () => localStorage.getItem(reflectionKey) ?? ''
-    );
+    const [reflection, setReflection] = useState(() => localStorage.getItem(reflectionKey) ?? '');
     const [reflectionSaved, setReflectionSaved] = useState(() => reflection.length > 0);
 
     const saveReflection = () => {
@@ -231,7 +228,7 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
         pairQuestions.length > 0 && { id: 'ligner' as const, label: 'Hvem ligner?' },
         question && { id: 'gjett' as const, label: 'Hvem hører dette til?' },
         claims.length > 0 && { id: 'pastand' as const, label: 'Likt eller ulikt?' },
-        dimension.reflection && { id: 'refleksjon' as const, label: 'Refleksjon' },
+        dimension.reflection && { id: 'refleksjon' as const, label: 'Tenk selv' },
     ].filter(Boolean) as { id: TabId; label: string }[];
 
     if (tabs.length === 0) return null;
@@ -241,15 +238,15 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
     const effectiveTab: TabId = tabs.some((t) => t.id === activeTab) ? activeTab : tabs[0].id;
 
     return (
-        <section className="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+        <section className="oppgave p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <h2 className="font-bold text-lg text-slate-900">Test deg selv</h2>
+                <h2 className="oppgave-tittel">Test deg selv</h2>
                 <div className="flex items-center gap-1.5" aria-label="Fremdrift i runden">
                     {Array.from({ length: ROUND_SIZE }).map((_, i) => (
                         <span
                             key={i}
                             className={`w-2 h-2 rounded-full ${
-                                i < answeredInRound ? 'bg-indigo-500' : 'bg-border-main'
+                                i < answeredInRound ? 'bg-aksent' : 'bg-linje'
                             }`}
                         />
                     ))}
@@ -262,7 +259,7 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="text-sm font-medium text-indigo-600 mb-4"
+                        className="font-bold text-blekk mb-4"
                     >
                         Runde fullført: {roundResult} av {ROUND_SIZE} riktige. XP er lagt til i Min
                         læring!
@@ -277,10 +274,10 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                             key={tab.id}
                             type="button"
                             onClick={() => setActiveTab(tab.id)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                            className={`focus-ring min-h-10 rounded-full px-4 text-under font-bold transition-colors ${
                                 effectiveTab === tab.id
-                                    ? 'bg-indigo-100 text-indigo-700'
-                                    : 'bg-slate-50 text-slate-500 hover:text-slate-900'
+                                    ? 'bg-blekk text-white'
+                                    : 'bg-pille text-blekk hover:bg-valgt'
                             }`}
                         >
                             {tab.label}
@@ -291,11 +288,11 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
 
             {effectiveTab === 'ligner' && activePair && (
                 <div>
-                    <p className="text-sm text-slate-500 mb-1">
+                    <p className="text-dempet mb-1">
                         {activePair.rowLabel}: {activePair.anchor.name} svarer «
                         {activePair.anchorText}».
                     </p>
-                    <p className="text-slate-900 font-medium mb-4">
+                    <p className="text-lg text-blekk font-bold mb-4">
                         Hvem av de andre har samme svar?
                     </p>
                     <div className="flex flex-wrap gap-2 mb-3">
@@ -317,12 +314,12 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                                             : undefined
                                     }
                                     whileTap={{ scale: 0.95 }}
-                                    className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
+                                    className={`focus-ring min-h-11 rounded-full border-2 px-5 font-bold transition-colors ${
                                         revealed && isAnswer
                                             ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                                             : revealed && isPicked
                                               ? 'bg-rose-100 border-rose-400 text-rose-800'
-                                              : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-indigo-400'
+                                              : 'bg-side border-linje text-blekk hover:border-blekk'
                                     }`}
                                 >
                                     {option.name}
@@ -332,7 +329,7 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                     </div>
                     {pairAnswer && (
                         <div>
-                            <p className="text-sm text-slate-500 mb-2">
+                            <p className="text-dempet mb-2">
                                 Svaret er {entities.find((e) => e.id === activePair.answerId)?.name}
                                 : «{activePair.answerText}».
                             </p>
@@ -340,9 +337,9 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                                 <button
                                     type="button"
                                     onClick={nextPair}
-                                    className="text-sm font-bold text-indigo-600 hover:text-indigo-800"
+                                    className="focus-ring min-h-11 rounded-full bg-blekk px-5 font-bold text-white hover:bg-slate-800"
                                 >
-                                    Neste spørsmål →
+                                    Neste spørsmål
                                 </button>
                             )}
                         </div>
@@ -352,10 +349,10 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
 
             {effectiveTab === 'gjett' && question && (
                 <div>
-                    <p className="text-sm text-slate-500 mb-1">
+                    <p className="text-dempet mb-1">
                         Hvilken {entityLabel} hører dette utsagnet til?
                     </p>
-                    <blockquote className="text-slate-900 font-medium border-l-4 border-indigo-300 pl-4 py-1 mb-4">
+                    <blockquote className="text-lg text-blekk font-bold border-l-4 border-gul pl-4 py-1 mb-4">
                         «{question.sentence}»
                     </blockquote>
                     <div className="flex flex-wrap gap-2 mb-3">
@@ -377,12 +374,12 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                                             : undefined
                                     }
                                     whileTap={{ scale: 0.95 }}
-                                    className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
+                                    className={`focus-ring min-h-11 rounded-full border-2 px-5 font-bold transition-colors ${
                                         revealed && isAnswer
                                             ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                                             : revealed && isPicked
                                               ? 'bg-rose-100 border-rose-400 text-rose-800'
-                                              : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-indigo-400'
+                                              : 'bg-side border-linje text-blekk hover:border-blekk'
                                     }`}
                                 >
                                     {option.name}
@@ -394,9 +391,9 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                         <button
                             type="button"
                             onClick={nextGuess}
-                            className="text-sm font-bold text-indigo-600 hover:text-indigo-800"
+                            className="focus-ring min-h-11 rounded-full bg-blekk px-5 font-bold text-white hover:bg-slate-800"
                         >
-                            Neste utsagn →
+                            Neste utsagn
                         </button>
                     )}
                 </div>
@@ -404,10 +401,10 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
 
             {effectiveTab === 'pastand' && activeClaim && (
                 <div>
-                    <p className="text-sm text-slate-500 mb-1">
+                    <p className="text-dempet mb-1">
                         Gjelder dette begge? ({activeClaim.entities.join(' og ')})
                     </p>
-                    <blockquote className="text-slate-900 font-medium border-l-4 border-indigo-300 pl-4 py-1 mb-4">
+                    <blockquote className="text-lg text-blekk font-bold border-l-4 border-gul pl-4 py-1 mb-4">
                         {activeClaim.claim}
                     </blockquote>
                     <div className="flex gap-2 mb-3">
@@ -429,12 +426,12 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                                             : undefined
                                     }
                                     whileTap={{ scale: 0.95 }}
-                                    className={`px-5 py-2 rounded-xl text-sm font-bold border transition-colors capitalize ${
+                                    className={`focus-ring min-h-11 rounded-full border-2 px-5 font-bold transition-colors capitalize ${
                                         revealed && isAnswer
                                             ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                                             : revealed && isPicked
                                               ? 'bg-rose-100 border-rose-400 text-rose-800'
-                                              : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-indigo-400'
+                                              : 'bg-side border-linje text-blekk hover:border-blekk'
                                     }`}
                                 >
                                     {answer === 'likt' ? 'Likt' : 'Ulikt'}
@@ -444,14 +441,14 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
                     </div>
                     {claimAnswer && (
                         <div>
-                            <p className="text-sm text-slate-500 mb-2">{activeClaim.explanation}</p>
+                            <p className="text-dempet mb-2">{activeClaim.explanation}</p>
                             {claims.length > 1 && (
                                 <button
                                     type="button"
                                     onClick={nextClaim}
-                                    className="text-sm font-bold text-indigo-600 hover:text-indigo-800"
+                                    className="focus-ring min-h-11 rounded-full bg-blekk px-5 font-bold text-white hover:bg-slate-800"
                                 >
-                                    Neste påstand →
+                                    Neste påstand
                                 </button>
                             )}
                         </div>
@@ -461,25 +458,25 @@ export const ComparisonTasks: React.FC<ComparisonTasksProps> = ({
 
             {effectiveTab === 'refleksjon' && dimension.reflection && (
                 <div>
-                    <p className="text-sm text-slate-900 font-medium mb-3">{dimension.reflection}</p>
+                    <p className="text-lg text-blekk font-bold mb-3">{dimension.reflection}</p>
                     <textarea
                         value={reflection}
                         onChange={(e) => setReflection(e.target.value)}
                         rows={4}
                         placeholder="Skriv tankene dine her (minst 30 tegn)..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                        className="w-full focus-ring rounded-rad border-2 border-linje bg-side p-3 text-blekk"
                     />
                     <div className="flex items-center gap-3 mt-2">
                         <button
                             type="button"
                             onClick={saveReflection}
                             disabled={reflection.trim().length < 30}
-                            className="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-700 transition-colors"
+                            className="focus-ring min-h-11 rounded-full bg-blekk px-5 font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-800 transition-colors"
                         >
-                            Lagre refleksjon
+                            Lagre svaret
                         </button>
                         {reflectionSaved && (
-                            <span className="text-xs text-emerald-600 font-medium">
+                            <span className="font-bold text-emerald-700">
                                 Lagret - du kan endre og lagre på nytt.
                             </span>
                         )}

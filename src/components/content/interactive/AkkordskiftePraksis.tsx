@@ -206,12 +206,12 @@ export const AkkordskiftePraksis: React.FC = () => {
     const score = hits.filter((h) => h === true).length;
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 my-6 shadow-sm">
+        <div className="oppgave p-4 my-6">
             <div className="flex items-center gap-2 mb-3">
                 <Target size={20} className="text-slate-600" />
                 <div>
-                    <h3 className="font-bold text-slate-800 text-base">Akkordskifte-praksis</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="oppgave-tittel">Akkordskifte-praksis</h3>
+                    <p className="oppgave-under">
                         Klikk en grunntone når stripen er nesten full
                     </p>
                 </div>
@@ -225,8 +225,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                             <button
                                 key={t}
                                 onClick={() => setTempo(t)}
-                                className={`px-3 py-1.5 rounded-lg border text-sm font-semibold transition-all
-                                    ${tempo === t ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:border-slate-500'}`}
+                                className={`px-3 py-1.5 rounded-lg border text-sm font-semibold transition-all ${tempo === t ? 'bg-blekk text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:border-slate-500'}`}
                             >
                                 {t === 60 ? 'Sakte (60)' : 'Moderat (80)'}
                             </button>
@@ -239,7 +238,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                     </div>
                     <button
                         onClick={startGame}
-                        className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-lg font-semibold text-sm hover:bg-slate-700 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-blekk text-white rounded-full font-semibold text-sm hover:bg-slate-800 transition-colors"
                     >
                         <Play size={16} />
                         Start øvelsen
@@ -254,13 +253,12 @@ export const AkkordskiftePraksis: React.FC = () => {
                         {PROGRESSION.map((c, i) => (
                             <div
                                 key={i}
-                                className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-sm font-bold transition-all
-                                    ${i === chordIdx ? 'border-slate-400 bg-slate-100 scale-105' : 'border-slate-200 bg-white text-slate-400'}
+                                className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-sm font-bold transition-all ${i === chordIdx ? 'border-slate-400 bg-slate-100 scale-105' : 'border-slate-200 bg-white text-slate-500'}
                                     ${CHORD_COLORS[c.id]}`}
                             >
                                 {c.id}
-                                {hits[i] === true && <span className="text-emerald-500 text-xs">✓</span>}
-                                {hits[i] === false && <span className="text-rose-400 text-xs">✗</span>}
+                                {hits[i] === true && <span className="text-emerald-700 text-xs">✓</span>}
+                                {hits[i] === false && <span className="text-rose-600 text-xs">✗</span>}
                             </div>
                         ))}
                     </div>
@@ -268,7 +266,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                     {/* Current chord + progress */}
                     <div className="bg-white border border-slate-200 rounded-xl p-3">
                         <div className="flex items-center justify-between mb-2">
-                            <span className={`text-2xl font-black ${CHORD_COLORS[currentChord.id]}`}>
+                            <span className={`text-2xl font-bold ${CHORD_COLORS[currentChord.id]}`}>
                                 {currentChord.id}
                             </span>
                             <AnimatePresence>
@@ -292,7 +290,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                             />
                         </div>
                         {!landingOpen && (
-                            <p className="text-xs text-slate-400 mt-1">Venter på landing-vinduet...</p>
+                            <p className="text-xs text-slate-500 mt-1">Venter på landing-vinduet...</p>
                         )}
                         {landingOpen && !hitThisBar && (
                             <p className="text-xs text-emerald-600 font-semibold mt-1">Klikk en grunntone!</p>
@@ -326,8 +324,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                                                     <div
                                                         key={fret}
                                                         onClick={() => handleFretClick(si, fret)}
-                                                        className={`flex-1 h-8 flex items-center justify-center relative cursor-pointer
-                                                            ${fret > 0 ? 'border-r border-slate-600' : ''}
+                                                        className={`flex-1 h-8 flex items-center justify-center relative cursor-pointer ${fret > 0 ? 'border-r border-slate-600' : ''}
                                                             ${isRoot ? 'hover:opacity-80' : ''}`}
                                                     >
                                                         {isRoot && (
@@ -336,9 +333,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                                                                     ? { scale: [1, 1.15, 1], boxShadow: ['0 0 0px 0px rgba(255,255,255,0)', '0 0 8px 3px rgba(255,255,255,0.4)', '0 0 0px 0px rgba(255,255,255,0)'] }
                                                                     : { scale: 1 }}
                                                                 transition={{ duration: 0.8, repeat: landingOpen && !hitThisBar ? Infinity : 0 }}
-                                                                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shadow-md z-20
-                                                                    ${currentChord.dotColor} text-white
-                                                                    ${landingOpen && !hitThisBar ? `ring-2 ring-offset-1 ring-offset-[#5c4033] ${currentChord.glowColor}` : ''}`}
+                                                                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold z-20 ${currentChord.dotColor} text-white ${landingOpen && !hitThisBar ? `ring-2 ring-offset-1 ring-offset-[#5c4033] ${currentChord.glowColor}` : ''}`}
                                                             >
                                                                 {NOTE_NAMES[(OPEN_SEMITONES[si] + fret) % 12]}
                                                             </motion.div>
@@ -353,7 +348,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                             <div className="flex mt-0.5">
                                 <div className="w-[44px] shrink-0" />
                                 {Array.from({ length: FRET_COUNT + 1 }, (_, fret) => (
-                                    <div key={fret} className="flex-1 text-center text-white/30 text-[10px]">{fret}</div>
+                                    <div key={fret} className="flex-1 text-center text-white/30 text-xs">{fret}</div>
                                 ))}
                             </div>
                         </div>
@@ -366,8 +361,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                                 initial={{ opacity: 0, y: 4 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
-                                className={`text-sm font-semibold px-3 py-2 rounded-lg border
-                                    ${feedback.startsWith('Perfekt')
+                                className={`text-sm font-semibold px-3 py-2 rounded-lg border ${feedback.startsWith('Perfekt')
                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                         : 'bg-slate-100 border-slate-200 text-slate-600'}`}
                             >
@@ -385,7 +379,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                     className="space-y-3"
                 >
                     <div className={`flex items-center gap-3 p-4 rounded-xl border-2 ${score >= 3 ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-100 border-slate-300'}`}>
-                        <CheckCircle size={28} className={score >= 3 ? 'text-emerald-600' : 'text-slate-400'} />
+                        <CheckCircle size={28} className={score >= 3 ? 'text-emerald-600' : 'text-slate-500'} />
                         <div>
                             <p className="font-bold text-slate-800">
                                 {score}/4 vellykkede landinger
@@ -400,8 +394,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                     </div>
                     <div className="flex gap-2">
                         {PROGRESSION.map((c, i) => (
-                            <div key={i} className={`w-14 h-10 rounded-lg flex flex-col items-center justify-center text-sm font-bold border-2
-                                ${hits[i] === true ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-500'}`}>
+                            <div key={i} className={`w-14 h-10 rounded-lg flex flex-col items-center justify-center text-sm font-bold border-2 ${hits[i] === true ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-500'}`}>
                                 {c.id}
                                 <span className="text-xs">{hits[i] === true ? '✓' : '✗'}</span>
                             </div>
@@ -409,7 +402,7 @@ export const AkkordskiftePraksis: React.FC = () => {
                     </div>
                     <button
                         onClick={startGame}
-                        className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-lg font-semibold text-sm hover:bg-slate-700 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-blekk text-white rounded-full font-semibold text-sm hover:bg-slate-800 transition-colors"
                     >
                         <Play size={16} />
                         Prøv igjen

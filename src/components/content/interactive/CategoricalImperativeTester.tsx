@@ -54,7 +54,7 @@ export const CategoricalImperativeTester: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 my-8 shadow-sm min-h-[300px] flex flex-col items-center justify-center text-center">
+        <div className="oppgave p-6 my-8 min-h-[300px] flex flex-col items-center justify-center text-center">
 
             {step === 0 && (
                 <div className="w-full">
@@ -64,7 +64,7 @@ export const CategoricalImperativeTester: React.FC = () => {
                             <button
                                 key={i}
                                 onClick={() => start(m)}
-                                className="bg-white p-4 rounded-lg shadow-sm border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all text-left"
+                                className="bg-white p-4 rounded-lg border border-slate-200 hover:border-blue-400 transition-all text-left"
                             >
                                 <h4 className="font-bold text-slate-700 mb-2">{m.title}</h4>
                                 <p className="text-sm text-slate-500">{m.text}</p>
@@ -76,7 +76,7 @@ export const CategoricalImperativeTester: React.FC = () => {
 
             {step > 0 && selectedMaxim && (
                 <div className="w-full max-w-lg">
-                    <div className="flex justify-between items-center mb-8 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between items-center mb-8 text-xs font-bold text-slate-500">
                         <span className={step >= 1 ? "text-blue-600" : ""}>1. Maksime</span>
                         <ArrowRight className="w-4 h-4" />
                         <span className={step >= 2 ? "text-blue-600" : ""}>2. Lov</span>
@@ -95,8 +95,8 @@ export const CategoricalImperativeTester: React.FC = () => {
                                 exit={{ opacity: 0, x: -20 }}
                             >
                                 <h4 className="text-lg font-bold text-slate-800 mb-2">Trinn 1: Formuler regelen</h4>
-                                <p className="text-xl italic font-serif text-slate-600 mb-6">"{selectedMaxim.text}"</p>
-                                <button onClick={next} className="bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors">
+                                <p className="text-xl italic text-slate-600 mb-6">"{selectedMaxim.text}"</p>
+                                <button onClick={next} className="bg-blekk text-white px-6 py-2 rounded-full font-bold hover:bg-slate-800 transition-colors">
                                     Gjør det til en allmenn lov {'->'}
                                 </button>
                             </motion.div>
@@ -111,8 +111,8 @@ export const CategoricalImperativeTester: React.FC = () => {
                             >
                                 <h4 className="text-lg font-bold text-slate-800 mb-2">Trinn 2: Universaliser</h4>
                                 <p className="text-slate-500 mb-4">Tenk deg en verden der ALLE gjør dette, alltid.</p>
-                                <p className="text-xl italic font-serif text-slate-600 mb-6">"{selectedMaxim.universalized}"</p>
-                                <button onClick={next} className="bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors">
+                                <p className="text-xl italic text-slate-600 mb-6">"{selectedMaxim.universalized}"</p>
+                                <button onClick={next} className="bg-blekk text-white px-6 py-2 rounded-full font-bold hover:bg-slate-800 transition-colors">
                                     Se etter selvmotsigelser {'->'}
                                 </button>
                             </motion.div>
@@ -127,7 +127,7 @@ export const CategoricalImperativeTester: React.FC = () => {
                             >
                                 <h4 className="text-lg font-bold text-slate-800 mb-2">Trinn 3: Logisk Sjekk</h4>
                                 <p className="text-slate-600 mb-6">{selectedMaxim.contradiction}</p>
-                                <button onClick={next} className="bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors">
+                                <button onClick={next} className="bg-blekk text-white px-6 py-2 rounded-full font-bold hover:bg-slate-800 transition-colors">
                                     Fell dommen {'->'}
                                 </button>
                             </motion.div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { QuizQuestion } from '../types';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, CheckCircle2, XCircle, RotateCcw, ExternalLink, Target } from 'lucide-react';
+import { Flame, CheckCircle2, XCircle, RotateCcw, ExternalLink } from 'lucide-react';
 import { captureQuizAnswer } from '../utils/reviewCapture';
 import { getQuizCorrectAnswer } from '../utils/quizUtils';
 import { useProgressStore } from '../features/progress/useProgressStore';
@@ -22,12 +22,9 @@ const QuizShell = ({
     headerRight?: React.ReactNode;
     children: React.ReactNode;
 }) => (
-    <section className="my-8 rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm sm:p-5">
+    <section className="my-6 rounded-flate border-2 border-linje p-5 sm:p-7">
         <header className="mb-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-                <Target size={18} className="text-slate-700" />
-                <h3 className="text-lg font-bold tracking-tight text-slate-900">Test deg selv</h3>
-            </div>
+            <h3 className="text-xl font-bold text-blekk">Test deg selv</h3>
             {headerRight}
         </header>
         {children}
@@ -128,52 +125,48 @@ export const Quiz = ({ questions }: QuizProps) => {
                     : 'Les gjennom stoffet en gang til, så sitter det.';
         return (
             <QuizShell>
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-                className="mx-auto max-w-xl px-4 py-6 text-center"
-            >
                 <motion.div
-                    initial={{ scale: 0, rotate: -20 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.15 }}
-                    className="text-6xl mb-4"
+                    initial={{ opacity: 0, scale: 0.9, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                    className="mx-auto max-w-xl px-4 py-6 text-center"
                 >
-                    {emoji}
+                    <motion.div
+                        initial={{ scale: 0, rotate: -20 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.15 }}
+                        className="text-6xl mb-4"
+                    >
+                        {emoji}
+                    </motion.div>
+                    <h3 className="font-display font-bold text-2xl text-slate-900 mb-2">
+                        Quiz fullført!
+                    </h3>
+                    <p className="text-slate-600 mb-6">{message}</p>
+                    <div className="flex justify-center gap-3 mb-8">
+                        <div className="rounded-rad bg-band px-5 py-3">
+                            <div className="text-2xl font-bold text-blekk">
+                                {correctCount}/{questions.length}
+                            </div>
+                            <div className="text-sm text-dempet">Riktige</div>
+                        </div>
+                        <div className="rounded-rad bg-band px-5 py-3">
+                            <div className="text-2xl font-bold text-blekk flex items-center justify-center gap-1">
+                                <Flame className="w-5 h-5" />
+                                {bestStreak}
+                            </div>
+                            <div className="text-sm text-dempet">Flest på rad</div>
+                        </div>
+                    </div>
+                    <motion.button
+                        whileTap={{ scale: 0.97 }}
+                        onClick={restart}
+                        className="focus-ring inline-flex items-center gap-2 min-h-12 rounded-full bg-blekk px-6 font-bold text-white hover:bg-slate-800 transition-colors"
+                    >
+                        <RotateCcw className="w-4 h-4" />
+                        Prøv igjen
+                    </motion.button>
                 </motion.div>
-                <h3 className="font-display font-bold text-2xl text-slate-900 mb-2">
-                    Quiz fullført!
-                </h3>
-                <p className="text-slate-600 mb-6">{message}</p>
-                <div className="flex justify-center gap-3 mb-8">
-                    <div className="bg-white rounded-xl border border-slate-200 px-5 py-3">
-                        <div className="text-2xl font-bold text-indigo-600">
-                            {correctCount}/{questions.length}
-                        </div>
-                        <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                            Riktige
-                        </div>
-                    </div>
-                    <div className="bg-white rounded-xl border border-slate-200 px-5 py-3">
-                        <div className="text-2xl font-bold text-amber-500 flex items-center justify-center gap-1">
-                            <Flame className="w-5 h-5" />
-                            {bestStreak}
-                        </div>
-                        <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                            Beste streak
-                        </div>
-                    </div>
-                </div>
-                <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={restart}
-                    className="focus-ring inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/25 transition-colors"
-                >
-                    <RotateCcw className="w-4 h-4" />
-                    Prøv igjen
-                </motion.button>
-            </motion.div>
             </QuizShell>
         );
     }
@@ -189,7 +182,7 @@ export const Quiz = ({ questions }: QuizProps) => {
         <QuizShell
             headerRight={
                 <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-slate-500">
+                    <span className="text-sm text-dempet">
                         Spørsmål {currentQuestion + 1} av {questions.length}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -215,9 +208,9 @@ export const Quiz = ({ questions }: QuizProps) => {
                 </div>
             }
         >
-            <div className="h-2 bg-slate-200/70 rounded-full overflow-hidden mb-6">
+            <div className="h-2 bg-pille rounded-full overflow-hidden mb-6">
                 <motion.div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                    className="h-full bg-blekk rounded-full"
                     initial={false}
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ type: 'spring', stiffness: 200, damping: 26 }}
@@ -225,7 +218,7 @@ export const Quiz = ({ questions }: QuizProps) => {
             </div>
 
             <div className="mx-auto max-w-xl py-2">
-                <p className="text-lg sm:text-xl font-semibold text-slate-900 text-center leading-snug mb-6">
+                <p className="text-lg sm:text-xl font-semibold text-slate-900 mb-6 leading-snug">
                     {question.question}
                 </p>
 
@@ -238,28 +231,34 @@ export const Quiz = ({ questions }: QuizProps) => {
                             <motion.button
                                 key={option}
                                 animate={
-                                    isCorrectAnswer ? correctPop : isWrongPick ? wrongShake : undefined
+                                    isCorrectAnswer
+                                        ? correctPop
+                                        : isWrongPick
+                                          ? wrongShake
+                                          : undefined
                                 }
                                 whileTap={!isAnswered ? { scale: 0.98 } : undefined}
                                 onClick={() => handleOptionClick(option)}
                                 disabled={isAnswered}
-                                className={`focus-ring w-full flex items-center justify-between gap-3 text-left px-4 py-3.5 rounded-xl border-2 font-medium transition-colors ${
+                                className={`focus-ring w-full flex items-center justify-between gap-3 text-left min-h-13 rounded-3xl border-2 px-5 py-3 font-semibold transition-colors ${
                                     isCorrectAnswer
                                         ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
                                         : isWrongPick
                                           ? 'border-rose-300 bg-rose-50 text-rose-700'
                                           : isSelected
-                                            ? 'border-indigo-500 bg-indigo-50 text-indigo-900'
+                                            ? 'border-blekk bg-valgt text-blekk'
                                             : isAnswered
-                                              ? 'border-slate-200 bg-white/60 text-slate-400'
-                                              : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/60 cursor-pointer'
+                                              ? 'border-linje bg-side text-slate-500'
+                                              : 'cursor-pointer border-linje bg-side text-blekk hover:border-blekk'
                                 }`}
                             >
                                 <span>{option}</span>
                                 {isCorrectAnswer && (
                                     <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500" />
                                 )}
-                                {isWrongPick && <XCircle className="w-5 h-5 shrink-0 text-rose-400" />}
+                                {isWrongPick && (
+                                    <XCircle className="w-5 h-5 shrink-0 text-rose-400" />
+                                )}
                             </motion.button>
                         );
                     })}
@@ -312,7 +311,7 @@ export const Quiz = ({ questions }: QuizProps) => {
                         initial={false}
                         animate={{ opacity: selectedOption ? 1 : 0.4 }}
                         whileTap={selectedOption ? { scale: 0.97 } : undefined}
-                        className="focus-ring w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:hover:bg-indigo-600 disabled:cursor-not-allowed text-white font-bold text-lg shadow-lg shadow-indigo-500/25 transition-colors"
+                        className="focus-ring min-h-13 w-full rounded-full bg-blekk text-lg font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed transition-colors"
                     >
                         Svar
                     </motion.button>
@@ -323,7 +322,7 @@ export const Quiz = ({ questions }: QuizProps) => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         whileTap={{ scale: 0.97 }}
-                        className="focus-ring w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg transition-colors"
+                        className="focus-ring min-h-13 w-full rounded-full bg-blekk text-lg font-bold text-white hover:bg-slate-800 transition-colors"
                     >
                         {currentQuestion < questions.length - 1 ? 'Neste' : 'Se resultat'}
                     </motion.button>

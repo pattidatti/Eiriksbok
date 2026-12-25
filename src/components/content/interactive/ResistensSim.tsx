@@ -66,13 +66,12 @@ export function ResistensSim({ title = 'Antibiotikaresistens: en runde om gangen
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
-                <Pill className="h-5 w-5 shrink-0 text-rose-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bruk antibiotika gang på gang, og se hvorfor de resistente bakteriene til slutt tar over.
                     </p>
                 </div>
@@ -144,14 +143,14 @@ export function ResistensSim({ title = 'Antibiotikaresistens: en runde om gangen
                 <button
                     onClick={runRound}
                     disabled={allResistant}
-                    className="flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    className="flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
                     <Pill className="h-4 w-4" />
                     Bruk antibiotika
                 </button>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                    className="flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-600"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Start på nytt

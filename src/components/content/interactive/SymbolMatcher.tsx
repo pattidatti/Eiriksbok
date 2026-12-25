@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shapes, RotateCcw, Check } from 'lucide-react';
+import { RotateCcw, Check } from 'lucide-react';
 
 interface SymbolPair {
     id: string;
@@ -112,17 +112,16 @@ export function SymbolMatcher({
         pairs.some((p) => p.religion === religion && matched[p.id]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Shapes className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk et symbol, og så religionen det hører til.
                     </p>
                 </div>
-                <span className="ml-auto text-sm font-medium text-slate-400">
+                <span className="ml-auto text-sm font-medium text-slate-500">
                     {matchedCount}/{pairs.length}
                 </span>
             </div>
@@ -145,7 +144,7 @@ export function SymbolMatcher({
                                     isMatched
                                         ? 'bg-emerald-50 border-emerald-200'
                                         : isSel
-                                          ? 'bg-indigo-50 border-indigo-300 shadow-md'
+                                          ? 'bg-indigo-50 border-indigo-300'
                                           : 'bg-slate-50 border-slate-200 hover:border-indigo-200'
                                 }`}
                             >
@@ -234,7 +233,7 @@ export function SymbolMatcher({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

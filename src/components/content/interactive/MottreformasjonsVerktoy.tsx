@@ -124,12 +124,11 @@ export function MottreformasjonsVerktoy({ title = 'Pavens verktøykasse' }: { ti
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50">
-                <Shield className="w-5 h-5 text-indigo-600" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg verktøyet kirken brukte mot hver utfordring.
                     </p>
                 </div>
@@ -188,7 +187,7 @@ export function MottreformasjonsVerktoy({ title = 'Pavens verktøykasse' }: { ti
                                                   ? 'ring-2 ring-rose-400 border-rose-400 opacity-90'
                                                   : phase === 'feedback'
                                                     ? 'opacity-60'
-                                                    : `hover:shadow-md hover:${tool.ring}`
+                                                    : `hover:${tool.ring}`
                                         }`}
                                     >
                                         <div className="flex items-center gap-2 mb-1">
@@ -262,7 +261,7 @@ export function MottreformasjonsVerktoy({ title = 'Pavens verktøykasse' }: { ti
                             ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             : phase === 'complete'
                               ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                              : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                              : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     {isLast && phase === 'feedback' ? 'Avslutt' : 'Neste utfordring'}
@@ -270,7 +269,7 @@ export function MottreformasjonsVerktoy({ title = 'Pavens verktøykasse' }: { ti
                 </button>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { X, BookOpen, GraduationCap, History, Globe, Music, Dumbbell, Map, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { X, BookOpen, GraduationCap, History, Globe, Music, Dumbbell, Map, Sparkles, Users, type LucideIcon, Clapperboard, Gamepad2 } from 'lucide-react';
 import { PrefetchLink } from './PrefetchLink';
 
 interface MobileMenuProps {
@@ -45,12 +45,14 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
     { label: 'Norsk', path: '/norsk', icon: BookOpen, prefetchTarget: 'SubjectPage' },
-    { label: 'Samfunnsfag', path: '/samfunnskunnskap', icon: Globe, prefetchTarget: 'SubjectPage' },
+    { label: 'Samfunnskunnskap', path: '/samfunnskunnskap', icon: Globe, prefetchTarget: 'SubjectPage' },
     { label: 'Historie', path: '/historie', icon: History, prefetchTarget: 'SubjectPage' },
     { label: 'KRLE', path: '/krle', icon: GraduationCap, prefetchTarget: 'SubjectPage' },
     { label: 'Musikk', path: '/musikk', icon: Music, prefetchTarget: 'SubjectPage' },
     { label: 'Læringsstier', path: '/laeringsstier', icon: Map, prefetchTarget: 'LearningPathsHub' },
     { label: 'Øving', path: '/oving', icon: Dumbbell, prefetchTarget: 'PracticePage' },
+    { label: 'Filmer', path: '/oving/filmer', icon: Clapperboard, prefetchTarget: 'FilmerPage' },
+    { label: 'Spill', path: '/oving/arkade', icon: Gamepad2, prefetchTarget: 'ArkadePage' },
     { label: 'Persongalleri', path: '/persongalleri', icon: Users, prefetchTarget: 'PersonGallery' },
     { label: 'Min læring', path: '/min-laering', icon: Sparkles, prefetchTarget: 'MyLearningPage' },
 ];
@@ -100,14 +102,14 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                         </div>
 
                         {/* Links */}
-                        <div className="flex-1 overflow-y-auto py-8 px-6 flex flex-col gap-6">
+                        <div className="flex-1 overflow-y-auto py-4 px-4 flex flex-col gap-1">
                             {menuItems.map((item) => (
                                 <motion.div key={item.path} variants={itemVariants}>
                                     <PrefetchLink
                                         to={item.path}
                                         prefetchTarget={item.prefetchTarget}
                                         onClick={onClose}
-                                        className="focus-ring group flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all active:scale-95 border border-transparent hover:border-slate-100"
+                                        className="focus-ring group flex items-center gap-4 p-2 rounded-xl hover:bg-slate-50 transition-all active:scale-95 border border-transparent hover:border-slate-100"
                                     >
                                         <div className="p-3 bg-indigo-50 text-indigo-600 group-hover:text-indigo-700 group-hover:bg-indigo-100 rounded-lg transition-colors">
                                             <item.icon size={24} />

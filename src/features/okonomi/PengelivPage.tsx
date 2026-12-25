@@ -61,8 +61,8 @@ const MODUL_KOMPONENTER: Record<ModulId, ComponentType> = {
 function ModulSkjelett() {
     return (
         <div className="space-y-3">
-            <div className="h-28 animate-pulse rounded-2xl bg-slate-200/60" />
-            <div className="h-48 animate-pulse rounded-2xl bg-slate-200/40" />
+            <div className="h-28 animate-pulse rounded-rad bg-band" />
+            <div className="h-48 animate-pulse rounded-rad bg-band" />
         </div>
     );
 }
@@ -91,13 +91,8 @@ export function PengelivPage() {
 
     if (laster && !satser) {
         return (
-            <div className="mx-auto max-w-5xl px-3 py-10">
-                <div className="h-8 w-56 animate-pulse rounded-lg bg-slate-200" />
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className="h-56 animate-pulse rounded-2xl bg-slate-200/60" />
-                    ))}
-                </div>
+            <div className="mx-auto max-w-side px-4 pt-10 sm:px-6">
+                <div className="h-44 animate-pulse rounded-flate bg-band" />
             </div>
         );
     }
@@ -123,7 +118,7 @@ export function PengelivPage() {
     const Modul = MODUL_KOMPONENTER[modul.id];
 
     return (
-        <div className="mx-auto w-full max-w-[1400px] px-3 py-4">
+        <div className="mx-auto w-full max-w-[1400px] px-4 pt-3 pb-24 sm:px-6">
             <Toppbar
                 netto={tall.netto}
                 kontanter={tall.kontanter}
@@ -146,16 +141,13 @@ export function PengelivPage() {
                 <HendelseDialog />
             </Suspense>
             <Utfordringer />
-            <div className="flex flex-col gap-4 md:flex-row md:items-start">
-                <Sidemeny
-                    moduler={MODULER}
-                    aktiv={modul.id}
-                    onVelg={velgModul}
-                    className="md:sticky md:top-24"
-                />
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+                <div className="lg:sticky lg:top-40">
+                    <Sidemeny moduler={MODULER} aktiv={modul.id} onVelg={velgModul} />
+                </div>
 
                 {/* div, ikke main: siden ligger allerede inne i appens <main>. */}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0">
                     <motion.div
                         key={modul.id}
                         initial={{ opacity: 0, y: 8 }}

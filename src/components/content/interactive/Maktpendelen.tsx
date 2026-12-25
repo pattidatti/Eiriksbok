@@ -112,13 +112,12 @@ export function Maktpendelen({
               : 'bg-emerald-50 border-emerald-200 text-emerald-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{lead}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{lead}</p>
                 </div>
             </div>
 
@@ -161,7 +160,7 @@ export function Maktpendelen({
                         {/* Selve måleren */}
                         <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
                             <span className="flex items-center gap-1.5">
-                                <Crown className="w-4 h-4 text-amber-500" />
+                                <Crown className="w-4 h-4 text-amber-700" />
                                 {leftLabel}
                             </span>
                             <span className="flex items-center gap-1.5 text-right">
@@ -189,8 +188,8 @@ export function Maktpendelen({
                                 animate={{ left: `${gjett}%` }}
                                 transition={{ type: 'spring', stiffness: 500, damping: 32 }}
                             >
-                                <div className="w-7 h-7 rounded-full bg-slate-800 border-4 border-white shadow-md" />
-                                <span className="block text-[10px] font-semibold text-slate-500 text-center mt-1">
+                                <div className="w-7 h-7 rounded-full bg-slate-800 border-4 border-white" />
+                                <span className="block text-xs font-semibold text-slate-500 text-center mt-1">
                                     ditt svar
                                 </span>
                             </motion.div>
@@ -211,8 +210,8 @@ export function Maktpendelen({
                                         }}
                                         className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
                                     >
-                                        <div className="w-7 h-7 rounded-full bg-emerald-500 border-4 border-white shadow-md" />
-                                        <span className="block text-[10px] font-semibold text-emerald-600 text-center mt-1">
+                                        <div className="w-7 h-7 rounded-full bg-emerald-500 border-4 border-white" />
+                                        <span className="block text-xs font-semibold text-emerald-600 text-center mt-1">
                                             fasit
                                         </span>
                                     </motion.div>
@@ -274,7 +273,7 @@ export function Maktpendelen({
                 {phase === 'gjetter' && (
                     <button
                         onClick={settMerket}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Sett merket
                     </button>
@@ -282,14 +281,14 @@ export function Maktpendelen({
                 {phase === 'fasit' && (
                     <button
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {runde + 1 >= rounds.length ? 'Se resultatet' : 'Neste årstall'}
                     </button>
                 )}
-                {phase === 'ferdig' && <span className="text-sm text-slate-400">Ferdig</span>}
+                {phase === 'ferdig' && <span className="text-sm text-slate-500">Ferdig</span>}
 
-                <div className="flex items-center gap-3 text-sm text-slate-400">
+                <div className="flex items-center gap-3 text-sm text-slate-500">
                     {phase !== 'ferdig' && (
                         <span>
                             {runde + 1} av {rounds.length}

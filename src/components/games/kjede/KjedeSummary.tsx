@@ -101,17 +101,12 @@ export const KjedeSummary: React.FC<Props> = ({
                     merke="lengste rekke"
                 />
                 {resultat.drivkrefter.map((id) => (
-                    <Stat
-                        key={id}
-                        ikon={null}
-                        verdi={DRIVKREFTER[id].navn}
-                        merke="drivkraft"
-                    />
+                    <Stat key={id} ikon={null} verdi={DRIVKREFTER[id].navn} merke="drivkraft" />
                 ))}
             </div>
 
             {/* Selve broen */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
                 <BroLedd tekst={kjede.start} start />
                 {resultat.ledd.map((ledd, i) => (
                     <motion.div
@@ -124,7 +119,7 @@ export const KjedeSummary: React.FC<Props> = ({
                         <BroLedd tekst={ledd.tekst} link={ledd.link} riktig={ledd.riktig} />
                         {ledd.valgtFeil && (
                             <div className="ml-8 mt-2 rounded-xl border-l-4 border-rose-300 bg-rose-50 px-4 py-2">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-rose-500">
+                                <p className="text-xs font-semibold text-rose-500">
                                     Omvei: du valgte først
                                 </p>
                                 <p className="text-sm font-semibold text-rose-700 line-through decoration-rose-400">
@@ -150,7 +145,7 @@ export const KjedeSummary: React.FC<Props> = ({
                 <button
                     type="button"
                     onClick={onPaaNytt}
-                    className="flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-white shadow-lg shadow-amber-500/25 transition-transform hover:-translate-y-0.5"
+                    className="flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-white transition-transform"
                 >
                     <RotateCcw className="h-5 w-5" />
                     Løp kjeden om igjen
@@ -177,7 +172,7 @@ const Stat: React.FC<{ ikon: React.ReactNode; verdi: string; merke: string }> = 
             {ikon}
             {verdi}
         </div>
-        <div className="text-xs uppercase tracking-wide text-slate-500">{merke}</div>
+        <div className="text-xs text-slate-500">{merke}</div>
     </div>
 );
 

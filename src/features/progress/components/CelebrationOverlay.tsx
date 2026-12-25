@@ -22,15 +22,12 @@ const confettiPieces = Array.from({ length: 36 }, (_, i) => ({
     drift: ((i % 5) - 2) * 24,
 }));
 
-const headline = (
-    c: Celebration
-): { emoji: string; title: string; subtitle: string; glow: string } => {
+const headline = (c: Celebration): { emoji: string; title: string; subtitle: string } => {
     if (c.type === 'levelup') {
         return {
             emoji: '🚀',
             title: `Nivå ${c.level}!`,
             subtitle: 'Du har gått opp et helt nivå. Sterkt jobbet!',
-            glow: 'from-indigo-500 to-purple-600',
         };
     }
     if (c.type === 'badge-gull') {
@@ -38,14 +35,12 @@ const headline = (
             emoji: c.emoji,
             title: `Gull: ${c.title}`,
             subtitle: 'Den øverste utmerkelsen er din!',
-            glow: 'from-amber-400 to-orange-500',
         };
     }
     return {
         emoji: '🎯',
         title: 'Alle dagens mål fullført!',
         subtitle: `Full innsats i dag - bonus på +${c.xp} XP.`,
-        glow: 'from-emerald-400 to-teal-500',
     };
 };
 
@@ -74,7 +69,7 @@ export const CelebrationOverlay = () => {
     // kapittel - står køen. Feiringen kommer når eleven er ute av øyeblikket,
     // og ingenting går tapt.
     const stille = useStilleSkjerm((s) => s.stille);
-    const current = useCelebration((s) => (s.queue[0] ?? null));
+    const current = useCelebration((s) => s.queue[0] ?? null);
     const dismiss = useCelebration((s) => s.dismissCurrent);
 
     useEffect(() => {
@@ -93,7 +88,7 @@ export const CelebrationOverlay = () => {
             {current && view && !stille && (
                 <motion.div
                     key={current.id}
-                    className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-blekk/50"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -103,27 +98,23 @@ export const CelebrationOverlay = () => {
                 >
                     <Confetti />
                     <motion.div
-                        className="relative mx-4 max-w-sm rounded-3xl bg-white px-8 py-10 text-center shadow-2xl"
+                        className="relative mx-4 max-w-sm rounded-flate bg-side px-8 py-10 text-center"
                         initial={{ scale: 0.5, y: 40, opacity: 0 }}
                         animate={{ scale: 1, y: 0, opacity: 1 }}
                         exit={{ scale: 0.7, opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                     >
                         <motion.div
-                            className={`mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br ${view.glow} text-5xl shadow-lg`}
+                            className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-gul text-5xl"
                             initial={{ rotate: -20, scale: 0.6 }}
                             animate={{ rotate: 0, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 12, delay: 0.1 }}
                         >
                             {view.emoji}
                         </motion.div>
-                        <h2 className="mb-1 font-display text-2xl font-bold text-slate-900">
-                            {view.title}
-                        </h2>
-                        <p className="text-sm text-slate-500">{view.subtitle}</p>
-                        <p className="mt-4 text-[11px] uppercase tracking-wider text-slate-400">
-                            Trykk for å lukke
-                        </p>
+                        <h2 className="mb-1 text-dor text-blekk">{view.title}</h2>
+                        <p className="text-lg text-dempet">{view.subtitle}</p>
+                        <p className="mt-4 text-sm text-dempet">Trykk for å lukke</p>
                     </motion.div>
                 </motion.div>
             )}

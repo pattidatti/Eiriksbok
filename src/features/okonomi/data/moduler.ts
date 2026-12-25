@@ -9,10 +9,7 @@
 //
 // Blueprint: docs/Design documents/pengeliv-blueprint.md (seksjon 6)
 
-import type { ModulDefinisjon, ModulGruppe } from '../types';
-
-/** Gruppene i den rekkefølgen sidemenyen skal vise dem. */
-export const MODUL_GRUPPER: ModulGruppe[] = ['Økonomien din', 'Sparing og investering', 'Livet'];
+import type { ModulDefinisjon } from '../types';
 
 export const MODULER: ModulDefinisjon[] = [
     // --- Økonomien din -----------------------------------------------------

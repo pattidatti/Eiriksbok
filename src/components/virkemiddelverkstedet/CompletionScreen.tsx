@@ -2,7 +2,12 @@ import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Star, ArrowRight, RotateCcw } from 'lucide-react';
-import type { LiteraryDevice, Level, ApplyLevel, WorkshopMode } from '../../data/virkemiddelverkstedet/types';
+import type {
+    LiteraryDevice,
+    Level,
+    ApplyLevel,
+    WorkshopMode,
+} from '../../data/virkemiddelverkstedet/types';
 import { deviceColorMap } from '../../data/virkemiddelverkstedet/devices';
 import { getLevelExerciseCount } from '../../data/virkemiddelverkstedet/exercises';
 import { getApplyLevelExerciseCount } from '../../data/virkemiddelverkstedet/exercises/apply';
@@ -38,9 +43,7 @@ export const CompletionScreen = ({
         addPoints,
         addApplyPoints,
     } = useVirkemiddelStore();
-    const progress = isApply
-        ? getApplyDeviceProgress(device.id)
-        : getDeviceProgress(device.id);
+    const progress = isApply ? getApplyDeviceProgress(device.id) : getDeviceProgress(device.id);
 
     const totalExercises = isApply
         ? getApplyLevelExerciseCount(device.id, level as ApplyLevel)
@@ -96,7 +99,7 @@ export const CompletionScreen = ({
             animate={{ opacity: 1, scale: 1 }}
             className="max-w-md mx-auto text-center"
         >
-            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <div className={`${colors.light} p-8`}>
                     <span className="text-5xl mb-3 block">{device.emoji}</span>
 
@@ -105,9 +108,7 @@ export const CompletionScreen = ({
                     </h2>
                     <p className="text-slate-500">
                         {device.name} - {levelName}
-                        {isApply && (
-                            <span className="text-indigo-500 ml-1">(Bruk)</span>
-                        )}
+                        {isApply && <span className="text-aksent ml-1">(Bruk)</span>}
                     </p>
 
                     {/* Stars */}
@@ -148,7 +149,7 @@ export const CompletionScreen = ({
                             <motion.button
                                 onClick={onNextLevel}
                                 disabled={!nextLevelUnlocked && stars < 2}
-                                className="w-full bg-indigo-600 text-white py-3 px-6 rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full bg-blekk text-white py-3 px-6 rounded-full font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                             >

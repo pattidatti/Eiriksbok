@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cross, Coins, Shield, Heart, Sparkles, Users, RotateCcw } from 'lucide-react';
+import { Cross, Coins, Shield, Heart, Sparkles, RotateCcw } from 'lucide-react';
 
 type MotiveKey = 'tro' | 'penger' | 'aere' | 'skyld';
 
@@ -161,14 +161,13 @@ export function KorstogMotiver() {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">
+                    <h3 className="oppgave-tittel">
                         Hvem dro på korstog?
                     </h3>
-                    <p className="text-sm text-slate-500">
+                    <p className="oppgave-under">
                         Klikk på personene i mengden for å høre hvorfor de tok korset.
                     </p>
                 </div>
@@ -190,7 +189,7 @@ export function KorstogMotiver() {
                             whileTap={{ scale: 0.97 }}
                             className={`relative text-left rounded-xl border p-3 transition-colors ${
                                 isActive
-                                    ? `${m.bg} ${m.border} shadow-md`
+                                    ? `${m.bg} ${m.border} `
                                     : isVisited
                                       ? 'bg-slate-50 border-slate-200'
                                       : 'bg-white border-slate-200 hover:bg-slate-50'
@@ -304,7 +303,7 @@ export function KorstogMotiver() {
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3 h-3" />
                     Tilbakestill

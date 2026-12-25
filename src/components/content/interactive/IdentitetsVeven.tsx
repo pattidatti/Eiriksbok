@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Sparkles, Lightbulb, ArrowLeftRight } from 'lucide-react';
+import { Sparkles, Lightbulb, ArrowLeftRight } from 'lucide-react';
 
 // Signaturkomponent for "Identitet og mangfold".
 // Lyspære: identitet er mange lag, ikke ett stempel. Du deler alltid noe med
@@ -135,16 +135,15 @@ export const IdentitetsVeven: React.FC = () => {
     const message = a && b ? PAIR_MESSAGE[pairKey(a.id, b.id)] : null;
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-fuchsia-50 to-indigo-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Users className="w-5 h-5 text-fuchsia-600" />
-                    <h3 className="font-display font-bold text-lg">Vev sammen to identiteter</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Vev sammen to identiteter</h3>
+                    <p className="oppgave-under">
                     Velg to ungdommer. Se hvilke trekk de deler, og hvilke som skiller dem. Ingen er
                     bare ett stempel.
                 </p>
+                </div>
             </div>
 
             {/* Personvelger */}
@@ -159,15 +158,15 @@ export const IdentitetsVeven: React.FC = () => {
                                 onClick={() => toggle(p.id)}
                                 className={`relative text-left rounded-xl border p-3 transition ${
                                     isSel
-                                        ? 'border-transparent shadow-md'
-                                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
+                                        ? 'border-transparent'
+                                        : 'border-slate-200 bg-white hover:border-slate-300'
                                 }`}
                                 style={isSel ? { backgroundColor: `${p.color}14` } : undefined}
                             >
                                 {isSel && (
                                     <motion.span
                                         layoutId="vev-selring"
-                                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-white text-[11px] font-bold flex items-center justify-center shadow"
+                                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center"
                                         style={{ backgroundColor: p.color }}
                                         transition={{ type: 'spring', stiffness: 400, damping: 26 }}
                                     >
@@ -185,7 +184,7 @@ export const IdentitetsVeven: React.FC = () => {
                                         {p.name}
                                     </span>
                                 </div>
-                                <p className="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                                <p className="text-xs text-slate-500 mt-1.5 leading-snug">
                                     {p.short}
                                 </p>
                             </button>
@@ -205,7 +204,7 @@ export const IdentitetsVeven: React.FC = () => {
                             exit={{ opacity: 0 }}
                             className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
                         >
-                            <ArrowLeftRight className="w-6 h-6 text-slate-400 mx-auto mb-2" />
+                            <ArrowLeftRight className="w-6 h-6 text-slate-500 mx-auto mb-2" />
                             <p className="text-sm text-slate-500">
                                 {selected.length === 1
                                     ? 'Velg én person til, så vever vi identitetene sammen.'
@@ -303,7 +302,7 @@ function Column({
         >
             <div className="flex items-center gap-1.5 mb-2">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: accent }} />
-                <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                <span className="text-xs font-bold text-slate-500 truncate">
                     {title}
                 </span>
             </div>
@@ -315,7 +314,7 @@ function Column({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="text-[11px] text-slate-400 italic"
+                            className="text-xs text-slate-500 italic"
                         >
                             {highlight ? 'Ingen felles trekk her' : 'Alt er delt'}
                         </motion.span>
@@ -328,9 +327,9 @@ function Column({
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.8 }}
                             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                            className="rounded-lg bg-white border border-slate-200 px-2 py-1.5 shadow-sm"
+                            className="rounded-lg bg-white border border-slate-200 px-2 py-1.5"
                         >
-                            <span className="block text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                            <span className="block text-xs font-semibold text-slate-500">
                                 {c}
                             </span>
                             <span className="block text-xs font-semibold text-slate-700 leading-tight">

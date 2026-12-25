@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 // Bønnekompasset: fire konsentriske ringer - retning, tid, kropp, ord.
 //
@@ -136,14 +136,11 @@ export function BonneKompasset({
         YTRE_RADIUS - Math.max(tidIndeks, 0) * (antallRinger > 1 ? SPENN / (antallRinger - 1) : 0);
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-sky-100 p-2 text-sky-700">
-                    <Compass className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -151,7 +148,7 @@ export function BonneKompasset({
             <div className="space-y-2 border-b border-slate-200 px-5 py-3">
                 {grupper.map((g) => (
                     <div key={g.id} className="flex flex-wrap items-center gap-2">
-                        <span className="w-full text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:w-36">
+                        <span className="w-full text-xs font-semibold text-slate-500 sm:w-36">
                             {g.label}
                         </span>
                         {traditions
@@ -312,7 +309,7 @@ export function BonneKompasset({
                             : 'Ingen retning på kartet'}
                     </p>
 
-                    <ul className="mt-3 space-y-1 text-[11px] text-slate-500">
+                    <ul className="mt-3 space-y-1 text-xs text-slate-500">
                         <li className="flex items-center gap-2">
                             <span
                                 className="h-0 w-6 border-t-[3px] border-slate-400"
@@ -361,7 +358,7 @@ export function BonneKompasset({
                                         <span className="text-xs text-slate-500">{r.question}</span>
                                     )}
                                     <span
-                                        className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                        className="ml-auto rounded-full px-2 py-0.5 text-xs font-semibold"
                                         style={{
                                             backgroundColor: `${aktiv.color}1a`,
                                             color: aktiv.color,
@@ -391,7 +388,7 @@ export function BonneKompasset({
             {/* Sammenligning: en ring om gangen, maks tre tradisjoner */}
             {synlige.length > 1 && (
                 <div className="border-t border-slate-200 bg-slate-50 px-5 py-4">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="mb-2 text-xs font-semibold text-slate-500">
                         {valgtRing.label} hos {synlige.length} tradisjoner
                     </p>
                     <div className="grid gap-2 sm:grid-cols-3">
@@ -402,7 +399,7 @@ export function BonneKompasset({
                                 onClick={() => setAktivId(t.id)}
                                 aria-pressed={t.id === aktiv.id}
                                 className={`rounded-lg border bg-white p-3 text-left transition-shadow ${
-                                    t.id === aktiv.id ? 'shadow-sm' : 'hover:shadow-sm'
+                                    t.id === aktiv.id ? '' : ''
                                 }`}
                                 style={{ borderTopWidth: '3px', borderTopColor: t.color }}
                             >

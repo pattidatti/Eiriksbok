@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, AlertTriangle, Hammer } from 'lucide-react';
+import { TrendingUp, AlertTriangle } from 'lucide-react';
 
 export const BusinessCycleModel: React.FC = () => {
     const [interestRate, setInterestRate] = useState(5);
@@ -37,9 +37,9 @@ export const BusinessCycleModel: React.FC = () => {
     };
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 my-8">
-            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Hammer className="w-6 h-6 text-indigo-600" />
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-4 flex items-center gap-2">
+                
                 Byggmesterens Dilemma
             </h3>
 
@@ -90,12 +90,12 @@ export const BusinessCycleModel: React.FC = () => {
                             transition={{ duration: 2 }}
                         >
                             {stage === 'bust' && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-red-500/80 backdrop-blur-sm">
+                                <div className="absolute inset-0 flex items-center justify-center bg-red-500/80">
                                     <AlertTriangle className="w-8 h-8 text-white animate-bounce" />
                                 </div>
                             )}
                             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/brick-wall.png')] opacity-30"></div>
-                            {stage !== 'planning' && <span className="z-10 drop-shadow-md">Prosjekt</span>}
+                            {stage !== 'planning' && <span className="z-10">Prosjekt</span>}
                         </motion.div>
                     </div>
                     <div className="text-center text-sm text-slate-500">
@@ -119,7 +119,7 @@ export const BusinessCycleModel: React.FC = () => {
                         {/* Stack of actual bricks */}
                         <div className="absolute bottom-0 left-4 right-4 bg-emerald-500 h-[50%] rounded-t-lg flex items-center justify-center text-white font-bold">
                             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/brick-wall.png')] opacity-30"></div>
-                            <span className="z-10 drop-shadow-md">Ekte Sparing ({REAL_SAVINGS})</span>
+                            <span className="z-10">Ekte Sparing ({REAL_SAVINGS})</span>
                         </div>
 
                         {/* The Gap */}
@@ -158,7 +158,7 @@ export const BusinessCycleModel: React.FC = () => {
                     onClick={startProject}
                     disabled={stage === 'boom' || stage === 'bust' || stage === 'recovery'}
                     className={`px-8 py-3 rounded-full font-bold text-lg transition-all transform hover:scale-105 ${stage === 'planning'
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700'
+                        ? 'bg-blekk text-white hover:bg-slate-800'
                         : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                         }`}
                 >

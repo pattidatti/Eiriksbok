@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Smartphone,
-    Cpu,
-    BatteryFull,
-    MonitorSmartphone,
-    MapPin,
-    Check,
-    RotateCcw,
-    Scissors,
-    Lightbulb,
-} from 'lucide-react';
+import { Smartphone, Cpu, BatteryFull, MonitorSmartphone, MapPin, Check, RotateCcw, Scissors, Lightbulb } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 // Lyspære-øyeblikk: Etter denne interaksjonen skal eleven forstå at mobilen i
@@ -194,13 +184,12 @@ export function MobilensVerdenskart({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Smartphone className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fire deler, fire maktsentre. Koble mobilen til verden.
                     </p>
                 </div>
@@ -219,7 +208,7 @@ export function MobilensVerdenskart({
             <div className="p-4 sm:p-6">
                 {/* Oppdrags-kort */}
                 <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 mb-4 flex gap-3">
-                    <span className="mt-0.5 text-amber-500 font-bold shrink-0">Oppdraget:</span>
+                    <span className="mt-0.5 text-amber-700 font-bold shrink-0">Oppdraget:</span>
                     <p className="text-sm text-amber-900 leading-snug">
                         Klikk en del av mobilen. Klikk deretter maktsenteret delen kommer fra. Klar
                         du å koble alle fire?
@@ -324,7 +313,7 @@ export function MobilensVerdenskart({
                                             width={22}
                                             height={22}
                                             strokeWidth={1.8}
-                                            className={isDead ? 'text-slate-400' : p.iconClass}
+                                            className={isDead ? 'text-slate-500' : p.iconClass}
                                         />
                                     ) : (
                                         // App-rutenettet
@@ -607,7 +596,7 @@ export function MobilensVerdenskart({
                                         width={22}
                                         height={22}
                                         strokeWidth={1.8}
-                                        className={inCrisis ? 'text-red-500' : 'text-slate-400'}
+                                        className={inCrisis ? 'text-red-500' : 'text-slate-500'}
                                     />
                                     <text
                                         x={CARD_X + 46}
@@ -706,7 +695,7 @@ export function MobilensVerdenskart({
                                 exit={{ opacity: 0 }}
                                 className="px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex gap-2"
                             >
-                                <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" />
+                                <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700" />
                                 <span>{lastFact}</span>
                             </motion.div>
                         ) : (
@@ -715,7 +704,7 @@ export function MobilensVerdenskart({
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
-                                className="px-1 text-sm text-slate-400"
+                                className="px-1 text-sm text-slate-500"
                             >
                                 Klikk en av de fire delene i mobilen for å starte.
                             </motion.p>
@@ -750,7 +739,7 @@ export function MobilensVerdenskart({
                                 <motion.span
                                     layout
                                     transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                                    className="h-5 w-5 rounded-full bg-white shadow"
+                                    className="h-5 w-5 rounded-full bg-white"
                                 />
                             </button>
                         </motion.div>
@@ -766,7 +755,7 @@ export function MobilensVerdenskart({
                             exit={{ opacity: 0, y: -6 }}
                             className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex gap-3"
                         >
-                            <Lightbulb className="w-5 h-5 mt-0.5 shrink-0 text-emerald-500" />
+                            <Lightbulb className="w-5 h-5 mt-0.5 shrink-0 text-emerald-700" />
                             <p className="text-sm text-emerald-900 leading-snug">
                                 Én pol kan stanse deler - men ingen pol kontrollerer alt. Det er en
                                 multipolar verden. Legg merke til at de tre andre trådene fortsatt
@@ -820,7 +809,7 @@ export function MobilensVerdenskart({
                     <div className="mt-2">
                         <button
                             onClick={handleReset}
-                            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             <RotateCcw className="w-4 h-4" /> Start på nytt
                         </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Search, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { Search, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 
 interface Clue {
     id: string;
@@ -71,13 +71,12 @@ export function BevisVurderer({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hvert spor for å undersøke det. Se hva bevisene egentlig forteller.
                     </p>
                 </div>
@@ -119,14 +118,14 @@ export function BevisVurderer({
                                 className={`text-left rounded-lg border px-4 py-3 transition-colors ${
                                     open
                                         ? 'bg-emerald-50 border-emerald-200 cursor-default'
-                                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100 hover:shadow-md'
+                                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
                                 <div className="flex items-center gap-2 mb-1">
                                     {open ? (
                                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                                     ) : (
-                                        <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                                        <Search className="w-4 h-4 text-slate-500 shrink-0" />
                                     )}
                                     <span
                                         className={`text-sm font-semibold ${
@@ -151,7 +150,7 @@ export function BevisVurderer({
                                             key="hint"
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="text-sm text-slate-400"
+                                            className="text-sm text-slate-500"
                                         >
                                             Undersøk sporet
                                         </motion.span>
@@ -197,7 +196,7 @@ export function BevisVurderer({
                 <button
                     type="button"
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

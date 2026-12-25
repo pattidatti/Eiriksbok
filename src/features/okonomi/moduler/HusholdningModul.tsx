@@ -50,7 +50,7 @@ export function HusholdningModul() {
 
     if (!tilstand || !profil || !satser || !tall) {
         return (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+            <div className="flex h-64 items-center justify-center text-sm text-dempet">
                 Henter husholdningen din...
             </div>
         );
@@ -63,13 +63,13 @@ export function HusholdningModul() {
         <div className="flex flex-col gap-3">
             <header className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Husholdning</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-2xl font-bold text-blekk">Husholdning</h1>
+                    <p className="text-sm text-dempet">
                         Du bestemmer selv når noen flytter inn og når et barn kommer. Ingenting
                         skjer av seg selv her.
                     </p>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-dempet">
                     {harSamboer ? 'Dere er to i huset' : 'Du bor alene'}
                     {antallBarn > 0
                         ? `, og du har ${antallBarn === 1 ? 'ett barn' : `${antallBarn} barn`}`
@@ -77,10 +77,10 @@ export function HusholdningModul() {
                 </p>
             </header>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-3">
                     <Kort tittel="Samboer" ikon={<Users className="h-4 w-4" />}>
-                        <p className="text-xs leading-snug text-slate-600">
+                        <p className="text-sm leading-snug text-dempet">
                             Flytter noen inn, deler dere husleie, strøm, mat, forsikring og
                             abonnementer på to. Det kalles utgiftsdeling.
                             <Forklaring begrep="Utgiftsdeling">
@@ -99,7 +99,7 @@ export function HusholdningModul() {
                                 {harSamboer ? 'Flytt fra hverandre' : 'Få samboer'}
                             </Knapp>
                             {harSamboer && (
-                                <span className="text-xs text-slate-500">
+                                <span className="text-sm text-dempet">
                                     Du sparer{' '}
                                     <span className="font-semibold text-emerald-700">
                                         <Kroner verdi={tall.spartPaaSamboer} />
@@ -110,12 +110,12 @@ export function HusholdningModul() {
                         </div>
 
                         {harSamboer ? (
-                            <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs leading-snug text-slate-700">
+                            <p className="mt-2 rounded-mini border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-sm leading-snug text-blekk">
                                 Det blir <Kroner verdi={tall.spartPaaSamboer * 12} /> på ett år, som
                                 du kan bruke på noe annet.
                             </p>
                         ) : (
-                            <p className="mt-2 text-xs leading-snug text-slate-500">
+                            <p className="mt-2 text-sm leading-snug text-dempet">
                                 Prøv det og se hva som skjer med grafen. Du kan flytte fra hverandre
                                 igjen når som helst.
                             </p>
@@ -130,7 +130,7 @@ export function HusholdningModul() {
                                     Få barn
                                 </span>
                             </Knapp>
-                            <span className="text-xs text-slate-500">
+                            <span className="text-sm text-dempet">
                                 Barnetrygd <Kroner verdi={BARNETRYGD_PER_MANED} /> per barn i
                                 måneden
                                 <Forklaring begrep="Barnetrygd">
@@ -143,7 +143,7 @@ export function HusholdningModul() {
                         </div>
 
                         {antallBarn === 0 ? (
-                            <p className="mt-2 text-xs leading-snug text-slate-500">
+                            <p className="mt-2 text-sm leading-snug text-dempet">
                                 Du har ingen barn. Får du ett, kommer barnetrygden inn hver måned,
                                 og utgifter til mat, klær og barnehage går ut. Du får også
                                 foreldrepermisjon, og da endrer inntekten din seg.
@@ -160,9 +160,9 @@ export function HusholdningModul() {
                                     {tall.barn.map((barn, indeks) => (
                                         <li
                                             key={`${barn.fodtMaaned}-${indeks}`}
-                                            className="flex items-baseline justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1"
+                                            className="flex items-baseline justify-between gap-2 rounded-mini border border-linje bg-side px-2.5 py-1"
                                         >
-                                            <span className="text-xs font-semibold text-slate-800">
+                                            <span className="text-sm font-semibold text-blekk">
                                                 {barn.alder === 0 ? 'Nyfødt' : `${barn.alder} år`}
                                                 {barn.permisjonIgjen > 0 && (
                                                     <span className="ml-1.5 font-normal text-amber-700">
@@ -173,7 +173,7 @@ export function HusholdningModul() {
                                                     </span>
                                                 )}
                                             </span>
-                                            <span className="shrink-0 text-[11px] text-slate-500">
+                                            <span className="shrink-0 text-[13px] text-dempet">
                                                 <Kroner verdi={barn.barnetrygd} /> inn,{' '}
                                                 <Kroner verdi={barn.kostnad} /> ut
                                             </span>
@@ -181,7 +181,7 @@ export function HusholdningModul() {
                                     ))}
                                 </ul>
 
-                                <div className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs leading-snug text-slate-700">
+                                <div className="mt-2 rounded-mini border border-linje bg-band px-3 py-1.5 text-sm leading-snug text-blekk">
                                     Barna gir <Kroner verdi={tall.sumBarnetrygd} /> og koster{' '}
                                     <Kroner verdi={tall.sumBarnekostnad} /> i måneden, altså{' '}
                                     <span
@@ -204,7 +204,7 @@ export function HusholdningModul() {
                                 </div>
 
                                 {tall.permisjonstrekk > 0 && (
-                                    <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs leading-snug text-amber-900">
+                                    <div className="mt-2 rounded-mini border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm leading-snug text-amber-900">
                                         Permisjonen tar <Kroner verdi={tall.permisjonstrekk} /> av
                                         lønna denne måneden.
                                         <Forklaring begrep="Foreldrepermisjon">
@@ -225,14 +225,14 @@ export function HusholdningModul() {
                 <div className="flex flex-col gap-3">
                     <Kort tittel={`Formuen din de neste ${HORISONT_AAR} årene`}>
                         <FramskrivningsGraf punkter={punkter} hoyde={120} kompakt />
-                        <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                        <p className="mt-1 text-[13px] leading-snug text-dempet">
                             Grafen regner med valgene du har tatt her. Skru samboer av og på, og se
                             hvor mye linja flytter seg.
                         </p>
                     </Kort>
 
                     <Kort tittel="Livet skjer" ikon={<Zap className="h-4 w-4" />}>
-                        <p className="text-xs leading-snug text-slate-600">
+                        <p className="text-sm leading-snug text-dempet">
                             Med bryteren på kan mobilen knuse, husleia settes opp eller bilen ryke.
                             Hver gang får du et valg som treffer budsjettet. Med den av skjer det
                             ingenting uventet, og da kan du teste én endring om gangen og se
@@ -254,7 +254,7 @@ export function HusholdningModul() {
                                 Ingen overraskelser
                             </Knapp>
                         </div>
-                        <p className="mt-2 text-[11px] leading-snug text-slate-500">
+                        <p className="mt-2 text-[13px] leading-snug text-dempet">
                             {tilstand.hendelserPa
                                 ? 'Det kommer omtrent én hendelse annethvert år. Klokka stopper når den kommer, så du rekker å velge.'
                                 : 'Ingenting uventet vil skje. Formuen din framover er bare et resultat av valgene dine.'}{' '}
@@ -295,9 +295,7 @@ export function HendelseDialog() {
         const forrigeFokus = document.activeElement as HTMLElement | null;
 
         const fokuserbare = () =>
-            Array.from(
-                boks.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []
-            );
+            Array.from(boks.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []);
 
         fokuserbare()[0]?.focus();
 
@@ -330,7 +328,7 @@ export function HendelseDialog() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 "
                     role="dialog"
                     aria-modal="true"
                     aria-label={hendelse.tittel}
@@ -341,17 +339,17 @@ export function HendelseDialog() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
                         transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-                        className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
+                        className="w-full max-w-lg rounded-rad border border-linje bg-side p-4 shadow-lg"
                     >
                         <div className="flex items-start gap-3">
-                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-mini bg-band text-aksent">
                                 <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
-                                <h2 className="text-base font-bold text-slate-900">
+                                <h2 className="text-base font-bold text-blekk">
                                     {hendelse.tittel}
                                 </h2>
-                                <p className="mt-0.5 text-sm leading-snug text-slate-600">
+                                <p className="mt-0.5 text-sm leading-snug text-dempet">
                                     {hendelse.tekst}
                                 </p>
                             </div>
@@ -359,10 +357,8 @@ export function HendelseDialog() {
 
                         {valg ? (
                             <div className="mt-3">
-                                <p className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-sm leading-snug text-slate-700">
-                                    <span className="font-semibold text-slate-900">
-                                        {valg.tekst}.
-                                    </span>{' '}
+                                <p className="rounded-mini border border-linje bg-band px-3 py-2 text-sm leading-snug text-blekk">
+                                    <span className="font-semibold text-blekk">{valg.tekst}.</span>{' '}
                                     {valg.forklaring}
                                 </p>
                                 <div className="mt-3 flex justify-end">
@@ -389,10 +385,10 @@ export function HendelseDialog() {
                                         <button
                                             type="button"
                                             onClick={() => settValgt(indeks)}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/60"
+                                            className="w-full rounded-mini border border-linje bg-side px-3 py-2 text-left transition hover:border-blekk hover:bg-pille"
                                         >
                                             <span className="flex items-baseline justify-between gap-3">
-                                                <span className="text-sm font-semibold text-slate-800">
+                                                <span className="text-sm font-semibold text-blekk">
                                                     {mulighet.tekst}
                                                 </span>
                                                 <Virkning
@@ -415,12 +411,12 @@ export function HendelseDialog() {
 /** Prislappen på et valg: engangsbeløpet, og hva det gjør med budsjettet. */
 function Virkning({ kostnad, endring }: { kostnad?: number; endring?: number }): ReactNode {
     if (!kostnad && !endring) {
-        return <span className="shrink-0 text-xs text-slate-500">Koster ingenting</span>;
+        return <span className="shrink-0 text-sm text-dempet">Koster ingenting</span>;
     }
 
     return (
-        <span className="flex shrink-0 items-baseline gap-2 text-xs">
-            {kostnad ? <Kroner verdi={-kostnad} visTegn className="text-xs" /> : null}
+        <span className="flex shrink-0 items-baseline gap-2 text-sm">
+            {kostnad ? <Kroner verdi={-kostnad} visTegn className="text-sm" /> : null}
             {endring ? (
                 <span className={endring > 0 ? 'text-rose-600' : 'text-emerald-600'}>
                     {endring > 0 ? '+' : ''}

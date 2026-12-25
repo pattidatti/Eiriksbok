@@ -150,18 +150,18 @@ function KjoperSkjerm({
                 fro={tilstand.marked.fro}
             />
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
                 <Kort tittel="Hva kan du kjøpe?">
                     <div className="grid grid-cols-2 gap-3">
                         <Stortall
                             etikett="Banken kan låne deg"
                             verdi={vurdering.maksLaan}
-                            farge="text-indigo-700"
+                            farge="text-aksent"
                         />
                         <Stortall
                             etikett="Dyreste bolig du klarer"
                             verdi={vurdering.maksPris}
-                            farge="text-slate-900"
+                            farge="text-blekk"
                         />
                     </div>
 
@@ -184,9 +184,9 @@ function KjoperSkjerm({
                         />
                     </div>
 
-                    <div className="mt-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
+                    <div className="mt-1.5 rounded-mini border border-linje bg-side px-2.5 py-1.5">
                         <div className="flex items-baseline justify-between gap-2">
-                            <span className="flex items-center text-xs font-semibold text-slate-800">
+                            <span className="flex items-center text-sm font-semibold text-blekk">
                                 Egenkapitalen din
                                 <Forklaring begrep="Egenkapital">
                                     Egenkapital er pengene du legger inn selv. Kjøper du en bolig
@@ -198,7 +198,7 @@ function KjoperSkjerm({
                             </span>
                             <Kroner verdi={kontanter.sum} className="text-sm font-bold" />
                         </div>
-                        <p className="text-[11px] leading-snug text-slate-500">
+                        <p className="text-[13px] leading-snug text-dempet">
                             Brukskonto {avrundet(kontanter.bruks)} &middot; sparekonto{' '}
                             {avrundet(kontanter.spare)} &middot;{' '}
                             <span className="font-semibold text-emerald-700">
@@ -208,7 +208,7 @@ function KjoperSkjerm({
                             egne penger.
                         </p>
                         {kontanter.bsu > 0 && (
-                            <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-snug text-emerald-800">
+                            <p className="mt-1 flex items-start gap-1.5 text-[13px] leading-snug text-emerald-800">
                                 <PiggyBank className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                 <span>
                                     BSU-pengene har vært låst til bolig hele tiden. Kjøper du nå, er
@@ -219,7 +219,7 @@ function KjoperSkjerm({
                     </div>
 
                     {mangler > 0 ? (
-                        <p className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
+                        <p className="mt-1.5 rounded-mini border border-amber-200 bg-amber-50 px-2 py-1.5 text-[13px] leading-snug text-amber-900">
                             For {valgt.navn.toLowerCase()} mangler du <Kroner verdi={mangler} />.{' '}
                             {maanederIgjen === null
                                 ? 'Du sparer ingenting fast nå, så beløpet kommer ikke av seg selv.'
@@ -229,7 +229,7 @@ function KjoperSkjerm({
                         // Plassen er ledig først når eleven faktisk har råd, og det er
                         // nettopp da advarselen trengs. Appen skal ikke heie fram et
                         // boligkjøp bare fordi tallene går opp.
-                        <p className="mt-2 text-xs leading-snug text-slate-500">
+                        <p className="mt-2 text-sm leading-snug text-dempet">
                             Du har nok til å kjøpe. Det betyr ikke at du bør. Du binder deg til et
                             lån i 25 år, du betaler vedlikeholdet selv, og boligprisene kan falle -
                             de har gjort det før. Det som taler for å eie, er at avdraget blir din
@@ -270,7 +270,7 @@ function KjoperSkjerm({
                             </Knapp>
                         }
                     >
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
                                 <Linje etikett="Prisantydning" belop={kost.pris} />
                                 <Linje
@@ -298,7 +298,7 @@ function KjoperSkjerm({
                                         value={egen}
                                         onChange={(e) => onEgenkapital(Number(e.target.value))}
                                         disabled={takEgenkapital <= minEgenkapital}
-                                        className="min-w-0 flex-1 accent-indigo-600"
+                                        className="min-w-0 flex-1 accent-aksent"
                                         aria-label="Hvor mye egenkapital du legger inn"
                                     />
                                     <Knapp
@@ -323,7 +323,7 @@ function KjoperSkjerm({
                             </div>
 
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                <p className="text-[13px] font-semibold text-dempet">
                                     Hva det koster å eie, hver måned
                                 </p>
                                 <Linje etikett="Terminbeløp til banken" belop={regnskap.termin} />
@@ -341,7 +341,7 @@ function KjoperSkjerm({
                             </div>
                         </div>
 
-                        <p className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] leading-snug text-slate-600">
+                        <p className="mt-1.5 rounded-mini bg-band px-2 py-1.5 text-[13px] leading-snug text-dempet">
                             {sperre ?? (
                                 <>
                                     <Kroner verdi={regnskap.avdrag} /> av terminbeløpet er avdrag og
@@ -416,10 +416,10 @@ function EierSkjerm({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -12 }}
                         transition={{ type: 'spring', stiffness: 240, damping: 22 }}
-                        className="flex items-center gap-2.5 rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-indigo-50 px-3 py-1.5"
+                        className="flex items-center gap-2.5 rounded-rad border border-emerald-300 bg-emerald-50 px-3 py-1.5"
                     >
                         <Key className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                        <p className="text-xs leading-snug text-emerald-950">
+                        <p className="text-sm leading-snug text-emerald-950">
                             <span className="font-bold">Nøklene er dine.</span> BSU-pengene gikk
                             rett inn i boligen, og husleia er borte fra budsjettet. Fra nå betaler
                             du på ditt eget.
@@ -436,14 +436,10 @@ function EierSkjerm({
                 fro={tilstand.marked.fro}
             />
 
-            <div className="grid gap-3 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                 <Kort tittel="Boligen din">
                     <div className="grid grid-cols-2 gap-3">
-                        <Stortall
-                            etikett="Verdt i dag"
-                            verdi={bolig.verdi}
-                            farge="text-slate-900"
-                        />
+                        <Stortall etikett="Verdt i dag" verdi={bolig.verdi} farge="text-blekk" />
                         <Stortall
                             etikett="Din del av verdien"
                             verdi={egenkapitalIBolig}
@@ -464,7 +460,7 @@ function EierSkjerm({
                             fremhev
                         />
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                         Du har lånt {formaterProsent(grad, 0)} av det boligen er verdt.
                         {grad > AVDRAGSKRAV_GRENSE
                             ? ' Over 60 prosent krever loven at du betaler avdrag hver måned, og det gjør du.'
@@ -483,7 +479,7 @@ function EierSkjerm({
                         hjelp="En halv prosent av kjøpesummen i året. Ingen sender deg regningen, men bad og kjøkken slites likevel."
                     />
                     <Linje etikett="Sum" belop={regnskap.sum} fremhev />
-                    <p className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] leading-snug text-slate-600">
+                    <p className="mt-1.5 rounded-mini bg-band px-2 py-1.5 text-[13px] leading-snug text-dempet">
                         Avdraget flytter bare penger fra konto til bolig. Trekker du det fra, koster
                         det <Kroner verdi={regnskap.ekteKostnad} /> i måneden å eie - og det er
                         tallet du skal måle mot husleie.
@@ -495,7 +491,7 @@ function EierSkjerm({
                     <Linje etikett="Megler og annonsering" belop={-oppgjor.meglerkostnader} />
                     <Linje etikett="Innfri boliglånet" belop={-oppgjor.restgjeld} />
                     <Linje etikett="Igjen på konto" belop={oppgjor.netto} fremhev tone />
-                    <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                         Har du bodd i boligen i minst 12 av de siste 24 månedene, slipper du å
                         betale skatt av gevinsten. Selger du, må du leie igjen, og husleia kommer
                         tilbake i budsjettet.
@@ -543,7 +539,7 @@ function StorPrisgraf({
 
     if (serie.length < 6) {
         return (
-            <p className="py-6 text-center text-xs text-slate-400">
+            <p className="py-6 text-center text-sm text-dempet">
                 Kurven tegner seg etter hvert som månedene går.
             </p>
         );
@@ -592,12 +588,12 @@ function StorPrisgraf({
                     />
                 )}
             </svg>
-            <div className="flex justify-between text-[11px] text-slate-500">
+            <div className="flex justify-between text-[13px] text-dempet">
                 <span>Start: 100</span>
                 <span>
                     Laveste: {Math.round(lav * 100)} &middot; høyeste: {Math.round(hoy * 100)}
                 </span>
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-blekk">
                     Nå: {Math.round(serie[serie.length - 1] * 100)}
                 </span>
             </div>
@@ -626,15 +622,13 @@ function Topplinje({
     return (
         <header className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-                <h1 className="truncate text-2xl font-bold text-slate-900">{tittel}</h1>
-                <p className="text-sm leading-snug text-slate-600">{undertekst}</p>
+                <h1 className="truncate text-2xl font-bold text-blekk">{tittel}</h1>
+                <p className="text-sm leading-snug text-dempet">{undertekst}</p>
             </div>
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-3 py-1.5">
+            <div className="flex items-center gap-2 rounded-mini border border-linje bg-side px-3 py-1.5">
                 <Prisgraf fro={fro} maaned={maaned} />
                 <div>
-                    <div className="text-[10px] uppercase tracking-wide text-slate-500">
-                        Boligprisene
-                    </div>
+                    <div className="text-[13px] text-dempet">Boligprisene</div>
                     <div
                         className={`flex items-center gap-1 text-sm font-bold ${
                             opp ? 'text-emerald-600' : 'text-rose-600'
@@ -666,7 +660,7 @@ function Prisgraf({ fro, maaned }: { fro: number; maaned: number }) {
     }, [fro, maaned]);
 
     if (punkter.length < 3) {
-        return <span className="text-[10px] text-slate-400">Kurven kommer</span>;
+        return <span className="text-[13px] text-dempet">Kurven kommer</span>;
     }
 
     const lav = Math.min(...punkter);
@@ -690,7 +684,7 @@ function Prisgraf({ fro, maaned }: { fro: number; maaned: number }) {
 function Stortall({ etikett, verdi, farge }: { etikett: string; verdi: number; farge: string }) {
     return (
         <div className="min-w-0">
-            <div className="truncate text-[11px] leading-tight text-slate-500">{etikett}</div>
+            <div className="truncate text-[13px] leading-tight text-dempet">{etikett}</div>
             <div className="truncate">
                 <Kroner verdi={verdi} className={`text-lg md:text-xl ${farge}`} />
             </div>
@@ -715,23 +709,23 @@ function Regel({
 }) {
     return (
         <div
-            className={`rounded-xl border px-2.5 py-1.5 ${
-                aktiv ? 'border-indigo-300 bg-indigo-50/70' : 'border-slate-200 bg-white'
+            className={`rounded-mini border px-2.5 py-1.5 ${
+                aktiv ? 'border-blekk bg-band' : 'border-linje bg-side'
             }`}
         >
             <div className="flex items-baseline justify-between gap-2">
-                <span className="flex items-center text-xs font-semibold text-slate-800">
+                <span className="flex items-center text-sm font-semibold text-blekk">
                     {navn}
                     <Forklaring begrep={begrep}>{forklaring}</Forklaring>
                     {aktiv && (
-                        <span className="ml-1 rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="ml-1 rounded bg-blekk px-1.5 py-0.5 text-[13px] font-bold text-white">
                             stopper deg
                         </span>
                     )}
                 </span>
                 <Kroner verdi={verdi} />
             </div>
-            <p className="text-[11px] leading-snug text-slate-500">{tekst}</p>
+            <p className="text-[13px] leading-snug text-dempet">{tekst}</p>
         </div>
     );
 }
@@ -753,12 +747,12 @@ function Linje({
     return (
         <div
             className={`flex items-baseline justify-between gap-2 py-0.5 ${
-                fremhev ? 'mt-1 border-t border-slate-300 pt-1' : ''
+                fremhev ? 'mt-1 border-t border-linje pt-1' : ''
             }`}
         >
             <span
-                className={`flex min-w-0 items-center text-xs ${
-                    fremhev ? 'font-bold text-slate-900' : 'text-slate-600'
+                className={`flex min-w-0 items-center text-sm ${
+                    fremhev ? 'font-bold text-blekk' : 'text-dempet'
                 }`}
             >
                 <span className="truncate">{etikett}</span>
@@ -768,7 +762,7 @@ function Linje({
                 verdi={belop}
                 tone={tone ? 'auto' : 'noytral'}
                 visTegn={tone}
-                className={fremhev ? 'text-sm font-bold' : 'text-xs'}
+                className={fremhev ? 'text-sm font-bold' : 'text-sm'}
             />
         </div>
     );
@@ -793,15 +787,13 @@ function BoligRad({
                 type="button"
                 onClick={onVelg}
                 aria-pressed={valgt}
-                className={`mb-1 flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition ${
-                    valgt
-                        ? 'border-indigo-400 bg-indigo-50'
-                        : 'border-slate-200 bg-white hover:border-indigo-300'
+                className={`mb-1 flex w-full items-center gap-2 rounded-mini border px-2.5 py-1.5 text-left transition ${
+                    valgt ? 'border-blekk bg-band' : 'border-linje bg-side hover:border-blekk'
                 }`}
             >
                 <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                        innenfor ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-mini ${
+                        innenfor ? 'bg-emerald-50 text-emerald-600' : 'bg-band text-dempet'
                     }`}
                 >
                     {bolig.eierform === 'selveier' ? (
@@ -811,15 +803,15 @@ function BoligRad({
                     )}
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-slate-900">
+                    <span className="block truncate text-sm font-semibold text-blekk">
                         {bolig.navn}
                     </span>
-                    <span className="block truncate text-[11px] text-slate-500">
+                    <span className="block truncate text-[13px] text-dempet">
                         {bolig.sted} &middot; {bolig.kvadratmeter} m&sup2; &middot;{' '}
                         {bolig.eierform === 'selveier' ? 'selveier' : 'borettslag'}
                     </span>
                 </span>
-                <Kroner verdi={pris} className="text-xs" />
+                <Kroner verdi={pris} className="text-sm" />
             </button>
         </li>
     );
@@ -827,7 +819,7 @@ function BoligRad({
 
 function Laster() {
     return (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+        <div className="flex h-64 items-center justify-center text-sm text-dempet">
             Henter boligmarkedet...
         </div>
     );

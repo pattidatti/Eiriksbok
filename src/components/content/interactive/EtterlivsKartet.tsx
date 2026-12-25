@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CornerDownRight, Repeat, RotateCcw, Route } from 'lucide-react';
+import { CornerDownRight, Repeat, RotateCcw } from 'lucide-react';
 
 // Etterlivskartet: to former for det som kommer etter døden, side om side.
 //
@@ -110,14 +110,11 @@ export function EtterlivsKartet({
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
-                    <Route className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -148,10 +145,10 @@ export function EtterlivsKartet({
                         <div key={vei.id} className="bg-white p-5">
                             <div className="mb-3 flex items-center gap-2">
                                 {vei.syklisk ? (
-                                    <Repeat className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                                    <Repeat className="h-4 w-4 text-slate-500" aria-hidden="true" />
                                 ) : (
                                     <CornerDownRight
-                                        className="h-4 w-4 text-slate-400"
+                                        className="h-4 w-4 text-slate-500"
                                         aria-hidden="true"
                                     />
                                 )}
@@ -168,7 +165,7 @@ export function EtterlivsKartet({
                                 {grupper.map((gruppe) => (
                                     <div key={gruppe.navn || vei.id}>
                                         {gruppe.navn ? (
-                                            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                            <span className="mb-1 block text-xs font-semibold text-slate-500">
                                                 {gruppe.navn}
                                             </span>
                                         ) : null}
@@ -249,11 +246,11 @@ export function EtterlivsKartet({
                                         </svg>
                                         <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                                             <Repeat
-                                                className="h-5 w-5 text-slate-300"
+                                                className="h-5 w-5 text-slate-500"
                                                 aria-hidden="true"
                                             />
                                             {vei.loopLabel ? (
-                                                <span className="mt-1 text-[11px] font-medium text-slate-400">
+                                                <span className="mt-1 text-xs font-medium text-slate-500">
                                                     {vei.loopLabel}
                                                 </span>
                                             ) : null}
@@ -272,9 +269,9 @@ export function EtterlivsKartet({
                                                             [vei.id]: n.id,
                                                         }))
                                                     }
-                                                    className={`absolute max-w-[88px] -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-1 text-[11px] font-semibold leading-tight transition-colors ${
+                                                    className={`absolute max-w-[88px] -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-1 text-xs font-semibold leading-tight transition-colors ${
                                                         paa
-                                                            ? 'border-transparent text-white shadow'
+                                                            ? 'border-transparent text-white'
                                                             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
                                                     }`}
                                                     style={{
@@ -305,7 +302,7 @@ export function EtterlivsKartet({
                                                 }
                                                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                                                     utgang.id === node.id
-                                                        ? 'border-transparent text-white shadow'
+                                                        ? 'border-transparent text-white'
                                                         : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                                                 }`}
                                                 style={{
@@ -335,7 +332,7 @@ export function EtterlivsKartet({
                                                     }
                                                     className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm font-semibold transition-colors ${
                                                         paa
-                                                            ? 'border-transparent text-white shadow'
+                                                            ? 'border-transparent text-white'
                                                             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
                                                     }`}
                                                     style={{
@@ -343,7 +340,7 @@ export function EtterlivsKartet({
                                                     }}
                                                 >
                                                     <span
-                                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
                                                             paa
                                                                 ? 'bg-white/25 text-white'
                                                                 : 'bg-slate-100 text-slate-500'

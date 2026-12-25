@@ -14,8 +14,8 @@ export const TrolleyProblem: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 my-8 shadow-sm">
-            <h3 className="text-xl font-bold text-slate-800 mb-4">Sporvognsproblemet: Hva gjør du?</h3>
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-4">Sporvognsproblemet: Hva gjør du?</h3>
             <p className="text-slate-600 mb-6">
                 Et løpsk tog kommer mot fem arbeidere. Du kan dra i spaken for å lede toget inn på et sidespor,
                 men der står det én person.
@@ -48,7 +48,7 @@ export const TrolleyProblem: React.FC = () => {
 
                 {/* The Trolley */}
                 <motion.div
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-16 h-10 bg-blue-600 rounded shadow-lg flex items-center justify-center text-white text-xs font-bold z-10"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-16 h-10 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-bold z-10"
                     initial={{ x: 0, y: '-50%' }}
                     animate={
                         action === 'track-a' ? { x: 300, y: -100, rotate: -15 } :
@@ -64,14 +64,14 @@ export const TrolleyProblem: React.FC = () => {
                 <div className="absolute bottom-4 left-4 flex flex-col gap-2 z-20">
                     <button
                         onClick={() => handleAction('track-a')}
-                        className={`px-4 py-2 rounded-lg text-sm font-bold shadow-md transition-colors ${action === 'track-a' ? 'bg-red-600 text-white' : 'bg-white text-red-600 hover:bg-red-50'}`}
+                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${action === 'track-a' ? 'bg-red-600 text-white' : 'bg-white text-red-600 hover:bg-red-50'}`}
                         disabled={!!action}
                     >
                         Trekk i spaken (Drep 1)
                     </button>
                     <button
                         onClick={() => handleAction('track-b')}
-                        className={`px-4 py-2 rounded-lg text-sm font-bold shadow-md transition-colors ${action === 'track-b' ? 'bg-slate-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
+                        className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${action === 'track-b' ? 'bg-blekk text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
                         disabled={!!action}
                     >
                         Gjør ingenting (Drep 5)
@@ -84,10 +84,10 @@ export const TrolleyProblem: React.FC = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm"
+                        className="bg-white p-4 rounded-lg border border-slate-200"
                     >
                         <h4 className="font-bold text-slate-800 flex items-center gap-2">
-                            <AlertTriangle className="w-5 h-5 text-yellow-500" />
+                            <AlertTriangle className="w-5 h-5 text-yellow-700" />
                             Konsekvens:
                         </h4>
                         <p className="text-slate-600 mt-2">

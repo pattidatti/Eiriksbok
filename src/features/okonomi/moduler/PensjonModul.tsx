@@ -60,7 +60,7 @@ export function PensjonModul() {
 
     if (!tilstand || !satser || !fram) {
         return (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">
+            <div className="flex h-64 items-center justify-center text-sm text-dempet">
                 Regner ut pensjonen din...
             </div>
         );
@@ -94,13 +94,13 @@ export function PensjonModul() {
         <div className="flex flex-col gap-3">
             <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Pensjon</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="text-2xl font-bold text-blekk">Pensjon</h1>
+                    <p className="text-sm text-dempet">
                         Pensjon er lønna du får når du har sluttet å jobbe. Den kommer fra tre
                         steder, og alle tre bygges opp mens du er ung.
                     </p>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-dempet">
                     Du er {tilstand.profil.alder} år.{' '}
                     {aarIgjen > 0
                         ? `${aarIgjen} år igjen til du er ${PENSJONSALDER}.`
@@ -108,29 +108,29 @@ export function PensjonModul() {
                 </p>
             </header>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                 {/* Framskrivningen er hovedbildet og får den største plassen. */}
                 <Kort tittel={`Pensjonen din fra du er ${PENSJONSALDER}`}>
                     <div className="mb-2 flex flex-wrap items-end gap-x-6 gap-y-1">
                         <div>
-                            <div className="text-[11px] text-slate-500">Til sammen i året</div>
+                            <div className="text-[13px] text-dempet">Til sammen i året</div>
                             {/* Kroner har text-sm i seg selv, og i Tailwind-bygget vinner den
                                 over en større klasse utenfra. Derfor ropetegn på størrelsene. */}
                             <Kroner verdi={fram.deler.sum} className="text-3xl font-bold" />
                         </div>
                         <div>
-                            <div className="text-[11px] text-slate-500">Det blir i måneden</div>
+                            <div className="text-[13px] text-dempet">Det blir i måneden</div>
                             <Kroner
                                 verdi={fram.deler.sum / MANEDER_I_AR}
-                                className="text-xl font-bold text-indigo-700!"
+                                className="text-xl font-bold text-aksent!"
                             />
                         </div>
-                        <p className="max-w-[16rem] text-[11px] leading-snug text-slate-500">
+                        <p className="max-w-[16rem] text-[13px] leading-snug text-dempet">
                             Slik det faktisk vil stå på utbetalingen din. Prisene stiger underveis,
                             så det er verdt omtrent{' '}
                             <Kroner
                                 verdi={fram.sumIDagensKroner}
-                                className="text-[11px]! font-semibold"
+                                className="text-[13px]! font-semibold"
                             />{' '}
                             i dagens penger.
                         </p>
@@ -138,7 +138,7 @@ export function PensjonModul() {
 
                     <div className="mb-2 grid gap-1.5 sm:grid-cols-3">
                         <Sekk
-                            ikon={<Landmark className="h-4 w-4 text-slate-500" />}
+                            ikon={<Landmark className="h-4 w-4 text-dempet" />}
                             navn="Fra staten"
                             belop={fram.deler.folketrygd}
                             tekst="Livet ut."
@@ -154,7 +154,7 @@ export function PensjonModul() {
                             }
                         />
                         <Sekk
-                            ikon={<Briefcase className="h-4 w-4 text-indigo-600" />}
+                            ikon={<Briefcase className="h-4 w-4 text-aksent" />}
                             navn="Fra jobben"
                             belop={fram.deler.innskudd}
                             tekst={`I ${UTBETALINGSAAR_INNSKUDD} år.`}
@@ -183,7 +183,7 @@ export function PensjonModul() {
                     </div>
 
                     <FramskrivningsGraf punkter={fram.punkter} hoyde={180} kompakt />
-                    <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-1.5 text-[13px] leading-snug text-dempet">
                         Grafen viser pengene fra jobben og IPS-en din lagt sammen. Det lyse feltet
                         er det som faktisk er satt inn. Alt over er avkastning, og den delen vokser
                         fortest de siste årene - fordi den regnes av et stadig større beløp.
@@ -193,9 +193,9 @@ export function PensjonModul() {
                 <div className="flex flex-col gap-3">
                     <Kort tittel="Hvor mye setter jobben av?">
                         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                            <span className="text-2xl font-bold text-slate-900">
+                            <span className="text-2xl font-bold text-blekk">
                                 {PROSENT.format(sats * 100)} %
-                                <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                                <span className="ml-1.5 text-[13px] font-normal text-dempet">
                                     av lønna di
                                 </span>
                             </span>
@@ -225,10 +225,10 @@ export function PensjonModul() {
                             step={SATS_STEG}
                             value={sats}
                             onChange={(e) => settInnskuddssats(Number(e.target.value))}
-                            className="mt-1 w-full accent-indigo-600"
+                            className="mt-1 w-full accent-aksent"
                             aria-label="Hvor mye arbeidsgiveren setter av til pensjon"
                         />
-                        <div className="flex justify-between text-[11px] leading-tight text-slate-500">
+                        <div className="flex justify-between text-[13px] leading-tight text-dempet">
                             <span>2 % er lovens minstekrav</span>
                             <span>7 % er det meste som er lov</span>
                         </div>
@@ -236,7 +236,7 @@ export function PensjonModul() {
                         <motion.p
                             initial={{ opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs leading-snug text-slate-700"
+                            className="mt-2 rounded-mini border border-linje bg-band px-3 py-1.5 text-sm leading-snug text-blekk"
                         >
                             Med 2 % står det <Kroner verdi={vedMinst} /> på kontoen når du er{' '}
                             {PENSJONSALDER}. Med 7 % står det <Kroner verdi={vedMest} />. Samme
@@ -247,14 +247,14 @@ export function PensjonModul() {
 
                     <Kort tittel="Din egen pensjonssparing (IPS)">
                         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-                            <span className="text-2xl font-bold text-slate-900">
+                            <span className="text-2xl font-bold text-blekk">
                                 <Kroner verdi={ips} className="text-2xl font-bold" />
-                                <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                                <span className="ml-1.5 text-[13px] font-normal text-dempet">
                                     i måneden
                                 </span>
                             </span>
                             <span className="text-right">
-                                <span className="block text-[11px] leading-tight text-slate-500">
+                                <span className="block text-[13px] leading-tight text-dempet">
                                     Lavere skatt i året
                                 </span>
                                 <Kroner
@@ -274,7 +274,7 @@ export function PensjonModul() {
                             aria-label="Hvor mye du sparer i IPS hver måned"
                         />
                         <div className="flex items-center justify-between gap-2">
-                            <p className="text-[11px] leading-snug text-slate-500">
+                            <p className="text-[13px] leading-snug text-dempet">
                                 Taket er <Kroner verdi={IPS_ARLIG_TAK} /> i året. Pengene tas fra
                                 brukskontoen din.
                             </p>
@@ -302,7 +302,7 @@ export function PensjonModul() {
                             <motion.p
                                 initial={{ opacity: 0, y: -4 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs leading-snug text-slate-700"
+                                className="mt-2 rounded-mini border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-sm leading-snug text-blekk"
                             >
                                 {sparerNa ? 'Du sparer ' : 'Sparer du '}
                                 <Kroner verdi={visBelop} /> i måneden fra nå til du er{' '}
@@ -334,16 +334,16 @@ function Sekk({
     forklaring: ReactNode;
 }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
-            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+        <div className="rounded-mini border border-linje bg-side px-2.5 py-1.5">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-blekk">
                 {ikon}
                 {navn}
                 {forklaring}
             </span>
-            <div className="text-base font-semibold text-slate-900">
+            <div className="text-base font-semibold text-blekk">
                 <Kroner verdi={belop} className="text-base font-semibold" />
             </div>
-            <p className="text-[11px] leading-snug text-slate-500">{tekst}</p>
+            <p className="text-[13px] leading-snug text-dempet">{tekst}</p>
         </div>
     );
 }

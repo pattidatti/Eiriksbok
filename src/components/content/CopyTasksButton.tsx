@@ -31,16 +31,16 @@ export const CopyTasksButton: React.FC<CopyTasksButtonProps> = ({ tasks, stepNum
     return (
         <motion.button
             onClick={handleCopy}
-            className="flex items-center gap-2 group relative"
+            className="focus-ring group relative flex items-center gap-2 rounded-full"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             title="Kopier oppgaver til utklippstavlen"
         >
             <div
-                className={`p-1.5 rounded-md transition-colors ${
+                className={`rounded-full p-2.5 transition-colors ${
                     copied
                         ? 'bg-emerald-100 text-emerald-600'
-                        : 'text-slate-400 hover:bg-slate-100 hover:text-indigo-600'
+                        : 'text-dempet hover:bg-valgt hover:text-blekk'
                 }`}
             >
                 <AnimatePresence mode="wait" initial={false}>

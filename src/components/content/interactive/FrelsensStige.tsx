@@ -160,8 +160,8 @@ export function FrelsensStige({
                             ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                             : 'border-rose-300 bg-rose-50 text-rose-800'
                         : erValgt
-                          ? 'border-slate-300 bg-slate-900 text-white shadow-md'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:shadow-sm'
+                          ? 'border-slate-300 bg-blekk text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                 }`}
                 style={{ borderLeftColor: t.color }}
             >
@@ -182,7 +182,7 @@ export function FrelsensStige({
                         {indeks + 1}. {trinn.label}
                     </span>
                     {trinn.description && (
-                        <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                        <span className="mt-0.5 text-xs leading-snug text-slate-500">
                             {trinn.description}
                         </span>
                     )}
@@ -205,7 +205,7 @@ export function FrelsensStige({
                     {kort.length ? (
                         kort.map((t) => brikke(t, true))
                     ) : (
-                        <span className="text-[11px] italic text-slate-400">Tomt trinn</span>
+                        <span className="text-xs italic text-slate-500">Tomt trinn</span>
                     )}
                 </button>
             </div>
@@ -213,14 +213,11 @@ export function FrelsensStige({
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
-                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -238,7 +235,7 @@ export function FrelsensStige({
                             aria-pressed={aktivGruppe === g.id}
                             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                                 aktivGruppe === g.id
-                                    ? 'bg-slate-900 text-white'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                         >
@@ -253,7 +250,7 @@ export function FrelsensStige({
                 {igjen.length ? (
                     igjen.map((t) => brikke(t, false))
                 ) : (
-                    <span className="text-xs italic text-slate-400">
+                    <span className="text-xs italic text-slate-500">
                         {gjeldendeGruppe
                             ? `${gjeldendeGruppe.label} er plassert. Bytt gruppe, eller klikk en brikke i stigen for å flytte den.`
                             : 'Alle er plassert. Klikk en brikke i stigen for å flytte den.'}
@@ -263,7 +260,7 @@ export function FrelsensStige({
 
             {/* Selve stigen */}
             <div className="px-5 pt-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-indigo-600">
                     <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                     {topLabel}
                 </p>
@@ -275,7 +272,7 @@ export function FrelsensStige({
                     />
                     <div className="flex-1 space-y-2">{rungs.map((r, i) => trinnrad(r, i))}</div>
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-600">
+                <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-amber-600">
                     <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                     {bottomLabel}
                 </p>
@@ -320,7 +317,7 @@ export function FrelsensStige({
                         className="mx-5 mt-3 flex items-start gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
                     >
                         <Sparkles
-                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
                             aria-hidden="true"
                         />
                         <span>{completeMessage}</span>

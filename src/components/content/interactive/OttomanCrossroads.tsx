@@ -63,9 +63,9 @@ export function OttomanCrossroads({
     const Icon = g.icon;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-5 text-sm text-slate-600">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-5">
                 Alt som reiste mellom øst og vest, måtte gjennom det osmanske riket. Velg en vare og
                 følg den gjennom Istanbul.
             </p>
@@ -80,7 +80,7 @@ export function OttomanCrossroads({
                             key={good.id}
                             onClick={() => setId(good.id)}
                             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
-                                selected ? 'text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                selected ? 'text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
                             style={selected ? { backgroundColor: good.color } : undefined}
                         >
@@ -93,7 +93,7 @@ export function OttomanCrossroads({
             {/* Flyt øst -> Istanbul -> vest */}
             <div className="mb-4 flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-center">
                 <div className="flex-1">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Fra øst</p>
+                    <p className="text-xs text-slate-500">Fra øst</p>
                     <AnimatePresence mode="wait">
                         <motion.p
                             key={g.from}
@@ -106,14 +106,14 @@ export function OttomanCrossroads({
                         </motion.p>
                     </AnimatePresence>
                 </div>
-                <ArrowRight className="h-5 w-5 shrink-0 text-slate-300" />
+                <ArrowRight className="h-5 w-5 shrink-0 text-slate-500" />
                 <div className="flex flex-col items-center">
                     <Building2 className="h-6 w-6" style={{ color: g.color }} />
                     <span className="text-xs font-bold text-slate-900">Istanbul</span>
                 </div>
-                <ArrowRight className="h-5 w-5 shrink-0 text-slate-300" />
+                <ArrowRight className="h-5 w-5 shrink-0 text-slate-500" />
                 <div className="flex-1">
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Til vest</p>
+                    <p className="text-xs text-slate-500">Til vest</p>
                     <AnimatePresence mode="wait">
                         <motion.p
                             key={g.to}

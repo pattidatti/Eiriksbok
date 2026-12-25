@@ -69,12 +69,12 @@ export function TopkapiCourt({
     };
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-5 sm:p-6">
             <div className="mb-2 flex items-center gap-3">
                 <div className="rounded-lg bg-slate-100 p-2 text-slate-700">
                     <Eye className="h-5 w-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
             <p className="mb-5 text-sm text-slate-600">
                 Bak palassmurene fikk ingen utenforstående se inn. Trykk på hver person og finn ut
@@ -90,7 +90,7 @@ export function TopkapiCourt({
                             key={fig.id}
                             onClick={() => pick(fig.id)}
                             className={`flex flex-col items-center gap-1 rounded-xl p-3 text-center transition-all ${
-                                active ? 'text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                                active ? 'text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                             }`}
                             style={active ? { backgroundColor: fig.color } : undefined}
                         >

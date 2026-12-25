@@ -3,6 +3,29 @@ const path = require('path');
 
 const CONTENT_DIR = path.join(__dirname, '../public/content');
 const OUTPUT_FILE = path.join(__dirname, '../src/data/learningPaths.json');
+const PUBLIC_DIR = path.join(__dirname, '../public');
+const { readManifest } = require('./lib/manifest-io.cjs');
+
+const manifest = readManifest();
+
+/** Antall steg: v3-stier har stasjoner i faser, de eldre har en flat liste. */
+const countSteps = (pathData) =>
+    pathData?.phases
+        ? pathData.phases.reduce((sum, phase) => sum + (phase.stations?.length ?? 0), 0)
+        : (pathData?.steps?.length ?? 0);
+
+/**
+ * Bildet i lista: `hubImage` i stifila vinner, ellers stiens hero-bilde, ellers
+ * bildet til emnet. Bilder som ikke ligger på disk ennå, hoppes over.
+ */
+const findImage = (data, pathData, subjectId, topicId) => {
+    const topic = manifest.subjects
+        .find((s) => s.id === subjectId)
+        ?.topics.find((t) => t.id === topicId);
+    return [data.hubImage, data.heroImage, pathData?.heroImage, topic?.image].find(
+        (src) => src?.startsWith('/images/') && fs.existsSync(path.join(PUBLIC_DIR, src))
+    );
+};
 
 // Map subject IDs to display names and colors for enrichment
 const SUBJECTS = {
@@ -80,6 +103,10 @@ function scanLearningPaths() {
                 const metadata = {
                     id: data.id,
                     title: data.title,
+                    // Navnet i listene, der «Læringssti:» ville stått på hver linje.
+                    shortTitle: data.shortTitle || data.title.replace(/^Læringssti: /, ''),
+                    steps: countSteps(pathData),
+                    image: findImage(data, pathData, subjectId, topicId),
                     description: data.description || pathData?.description || "",
                     subjectId: subjectId,
                     subjectName: SUBJECTS[subjectId]?.name || subjectId,
@@ -105,7 +132,7 @@ function scanLearningPaths() {
         if (!yearStr) return 9999;
         const firstPart = yearStr.split('-')[0].trim().toLowerCase();
         let year = parseInt(firstPart.replace(/\D/g, ''));
-        if (firstPart.includes('f.kr') || firstPart.includes('b.c')) {
+        if (firstPart.includes('f.kr') || firstPart.includes('fvt') || firstPart.includes('b.c')) {
             year = -year;
         }
         return isNaN(year) ? 9999 : year;

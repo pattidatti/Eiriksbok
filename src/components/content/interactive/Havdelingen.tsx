@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Anchor, Fish, RotateCcw, Shield, Ship, Sparkles, Waves } from 'lucide-react';
+import { Anchor, Fish, RotateCcw, Shield, Ship, Sparkles } from 'lucide-react';
 
 // Havdelingen: eleven deler Lofothavet mellom tre slags redskaper, sender ut
 // oppsynet når noen bryter reglene, og møter til slutt dampskipet som stenger
@@ -226,16 +226,15 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
     const stegNr = { kaos: 1, deling: 2, oppsyn: 3, not: 4, ferdig: 4 }[phase];
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Waves className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Tusenvis av båter, ett hav. Hvordan unngår du at redskapene ødelegger hverandre?
                     </p>
                 </div>
-                <span className="text-xs text-slate-400 whitespace-nowrap">Steg {stegNr} av 4</span>
+                <span className="text-xs text-slate-500 whitespace-nowrap">Steg {stegNr} av 4</span>
             </div>
 
             <div className="p-4 md:p-5">
@@ -368,9 +367,9 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
                                             key={f}
                                             whileTap={{ scale: 0.92 }}
                                             onClick={() => velgFelt(type, f)}
-                                            className={`flex-1 rounded-full px-2 py-1 text-[11px] font-medium border ${
+                                            className={`flex-1 rounded-full px-2 py-1 text-xs font-medium border ${
                                                 tildeling[type] === f
-                                                    ? 'bg-white border-current shadow-sm'
+                                                    ? 'bg-white border-current'
                                                     : 'bg-white/50 border-transparent hover:bg-white'
                                             }`}
                                         >
@@ -423,7 +422,7 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
                 {phase === 'kaos' && (
                     <button
                         onClick={() => setPhase('deling')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
                     >
                         <Anchor className="w-4 h-4" /> Del havet
                     </button>
@@ -432,7 +431,7 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
                     <button
                         onClick={() => setPhase('oppsyn')}
                         disabled={!deltRiktig}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Start fisket
                     </button>
@@ -441,14 +440,14 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
                     (oppsynSendt ? (
                         <button
                             onClick={() => setPhase('not')}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                         >
                             Spol fram til 1890
                         </button>
                     ) : (
                         <button
                             onClick={() => setOppsynSendt(true)}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
                         >
                             <Shield className="w-4 h-4" /> Send oppsynet
                         </button>
@@ -457,14 +456,14 @@ export function Havdelingen({ title = 'Del Lofothavet' }: HavdelingenProps) {
                     (sperringBrutt ? (
                         <button
                             onClick={() => setPhase('ferdig')}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                         >
                             Se hva du lærte
                         </button>
                     ) : (
                         <button
                             onClick={() => setSperringBrutt(true)}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                         >
                             Bryt sperringen
                         </button>

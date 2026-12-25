@@ -31,7 +31,7 @@ export function TapZone({ onTap, disabled = false, label = 'TAP', className = ''
                 onTap();
             }}
             disabled={disabled}
-            className={`select-none w-full max-w-md mx-auto h-32 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-2xl text-2xl font-bold transition-transform active:scale-95 ${className}`}
+            className={`select-none w-full max-w-md mx-auto h-32 bg-blekk hover:bg-slate-800 active:bg-indigo-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-2xl text-2xl font-bold transition-transform active:scale-95 ${className}`}
             aria-label={label}
         >
             {label}

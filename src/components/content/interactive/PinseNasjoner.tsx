@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Compass, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Compass, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 type Direction = 'hjemme' | 'ost' | 'nord' | 'vest' | 'sor';
 
@@ -184,17 +184,16 @@ export function PinseNasjoner({ title = 'Nasjonene på pinsedagen' }: PinseNasjo
     const selectedNation = NATIONS.find((n) => n.id === selected) ?? null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3 bg-amber-50">
-                <Flame className="w-5 h-5 text-amber-500 flex-shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på hvert folk. Fargen viser hvor de hørte hjemme i forhold til
                         Jerusalem.
                     </p>
                 </div>
-                <span className="text-sm text-slate-400 flex-shrink-0">
+                <span className="text-sm text-slate-500 flex-shrink-0">
                     {revealed.size}/{NATIONS.length}
                 </span>
             </div>
@@ -300,7 +299,7 @@ export function PinseNasjoner({ title = 'Nasjonene på pinsedagen' }: PinseNasjo
             <div className="px-5 pb-5 flex justify-end">
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

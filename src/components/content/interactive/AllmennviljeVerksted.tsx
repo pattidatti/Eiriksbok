@@ -102,13 +102,12 @@ export function AllmennviljeVerksted({
                   };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -160,7 +159,7 @@ export function AllmennviljeVerksted({
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: 'auto' }}
                                         exit={{ opacity: 0 }}
-                                        className="mt-1 text-[11px] leading-tight text-slate-500"
+                                        className="mt-1 text-xs leading-tight text-slate-500"
                                     >
                                         {c.wish}
                                     </motion.span>
@@ -170,7 +169,7 @@ export function AllmennviljeVerksted({
                                         key="united"
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
-                                        className="mt-1 text-[11px] font-medium text-emerald-600"
+                                        className="mt-1 text-xs font-medium text-emerald-600"
                                     >
                                         Enige
                                     </motion.span>
@@ -224,7 +223,7 @@ export function AllmennviljeVerksted({
                                                     ? 'text-emerald-600'
                                                     : isPicked && o.kind !== 'allmenn'
                                                       ? 'text-rose-500'
-                                                      : 'text-slate-400'
+                                                      : 'text-slate-500'
                                             }`}
                                         />
                                         <span className="text-sm text-slate-700">{o.label}</span>
@@ -262,7 +261,7 @@ export function AllmennviljeVerksted({
 
             {/* Kontrollrad */}
             <div className="px-6 py-5 flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-400">
+                <span className="text-xs font-medium text-slate-500">
                     {phase === 'complete'
                         ? 'Dere fant allmennviljen.'
                         : phase === 'decide'
@@ -272,7 +271,7 @@ export function AllmennviljeVerksted({
                 <button
                     type="button"
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

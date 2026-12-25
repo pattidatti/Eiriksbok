@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, HelpCircle, Lock, RotateCcw, Sparkles, Stethoscope, X } from 'lucide-react';
+import { Check, HelpCircle, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal forstå at ingen av forklaringene på
 // Aleksanders død klarer å forklare ALLE sporene - og at ett spor blir liggende
@@ -44,7 +44,7 @@ const DOM_STIL: Record<Dom, { boks: string; merke: string; ord: string }> = {
     },
     kanskje: {
         boks: 'bg-amber-50 border-amber-300',
-        merke: 'bg-amber-500 text-white',
+        merke: 'bg-amber-500 text-blekk',
         ord: 'Usikkert',
     },
     nei: {
@@ -121,13 +121,12 @@ export function Diagnosebrettet({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Stethoscope className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -143,7 +142,7 @@ export function Diagnosebrettet({
                             whileTap={{ scale: 0.96 }}
                             className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                                 er
-                                    ? 'bg-indigo-600 text-white shadow-md'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                             }`}
                         >
@@ -195,7 +194,7 @@ export function Diagnosebrettet({
                             </div>
                             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{s.note}</p>
                             {valgt && stil && (
-                                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 mt-2">
+                                <p className="text-xs font-bold text-slate-500 mt-2">
                                     {stil.ord}
                                 </p>
                             )}
@@ -268,7 +267,7 @@ export function Diagnosebrettet({
                 </p>
                 <button
                     onClick={nullstill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

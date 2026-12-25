@@ -24,7 +24,7 @@ export const TechnocratProblemSolver: React.FC = () => {
                 : 'System calculating... Please increase efficiency variables.';
 
     return (
-        <div className="bg-slate-900 p-8 md:p-10 rounded-3xl border border-slate-700 my-10 shadow-2xl relative overflow-hidden font-mono text-cyan-400">
+        <div className="bg-slate-900 p-8 md:p-10 rounded-3xl border border-slate-700 my-10 relative overflow-hidden font-mono text-cyan-400">
             {/* Grid Background */}
             <div className="absolute inset-0 opacity-10 pointer-events-none"
                 style={{ backgroundImage: `linear-gradient(rgba(34, 211, 238, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 211, 238, 0.2) 1px, transparent 1px)`, backgroundSize: '40px 40px' }}
@@ -39,7 +39,7 @@ export const TechnocratProblemSolver: React.FC = () => {
                         <p className="text-slate-500 text-sm">Objective: Maximize Society Score &gt; 90</p>
                     </div>
                     <div className="text-right">
-                        <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Target Score</div>
+                        <div className="text-xs font-bold text-slate-500 mb-1">Target Score</div>
                         <div className={`text-3xl font-bold ${socialScore > 90 ? 'text-green-400' : 'text-slate-300'}`}>
                             {Math.round(socialScore)} / 100
                         </div>
@@ -86,7 +86,7 @@ export const TechnocratProblemSolver: React.FC = () => {
 
                     {/* Output / Feedback */}
                     <div className="bg-slate-800/50 p-6 rounded-xl border border-slate-700">
-                        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">Real-time Metrics (Human Factor)</h4>
+                        <h4 className="text-xs font-bold text-slate-500 mb-6">Real-time Metrics (Human Factor)</h4>
 
                         <div className="space-y-6">
                             <div>

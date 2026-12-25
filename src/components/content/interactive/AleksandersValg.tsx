@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, RefreshCw, Sparkles, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, Sparkles, CheckCircle2 } from 'lucide-react';
 
 type Approach = 'oedeleggelse' | 'tradisjon' | 'integrasjon';
 
@@ -232,12 +232,11 @@ export function AleksandersValg({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-indigo-50 to-white">
-                <Swords className="w-5 h-5 text-indigo-600" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er Aleksander. Ta fem avgjørelser og se hvordan hellenismen blir til.
                     </p>
                 </div>
@@ -259,7 +258,7 @@ export function AleksandersValg({
                             transition={{ duration: 0.25 }}
                         >
                             <div className="mb-4">
-                                <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
+                                <div className="text-xs text-slate-500 font-semibold mb-1">
                                     Scene {stepIndex + 1}: {current.title}
                                 </div>
                                 <p className="text-slate-800 text-base leading-relaxed">
@@ -308,7 +307,7 @@ export function AleksandersValg({
                                             return (
                                                 <>
                                                     <div className="px-4 py-3 rounded-lg bg-slate-50 border border-slate-200">
-                                                        <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
+                                                        <div className="text-xs text-slate-500 font-semibold mb-1">
                                                             Konsekvens
                                                         </div>
                                                         <div className="text-sm text-slate-700">
@@ -322,7 +321,7 @@ export function AleksandersValg({
                                                                 : 'bg-blue-50 border-blue-200'
                                                         }`}
                                                     >
-                                                        <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold mb-1">
+                                                        <div className="flex items-center gap-2 text-xs font-semibold mb-1">
                                                             {matched ? (
                                                                 <>
                                                                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -388,7 +387,7 @@ export function AleksandersValg({
                     <button
                         onClick={handleNext}
                         disabled={!selected}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {isLast ? 'Se mønsteret' : 'Neste scene'}
                     </button>
@@ -397,7 +396,7 @@ export function AleksandersValg({
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors inline-flex items-center gap-1"
                 >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Map, RotateCcw, CheckCircle2, Ruler } from 'lucide-react';
+import { RotateCcw, CheckCircle2, Ruler } from 'lucide-react';
 
 // HaraldsRike: eleven klikker seg mellom tre kilder om Harald Hårfagre og ser
 // kartet over riket hans vokse og krympe. Lyspære-øyeblikket: jo lenger fra
@@ -114,13 +114,12 @@ export function HaraldsRike({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Map className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
@@ -128,14 +127,14 @@ export function HaraldsRike({
                 {/* Kartet: landskapene nordfra og sørover */}
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+                        <span className="text-xs font-semibold text-slate-500">
                             Nord
                         </span>
                         <motion.span
                             key={claimed.length}
                             initial={{ scale: 0.8, opacity: 0.5 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="text-[11px] font-bold text-amber-700"
+                            className="text-xs font-bold text-amber-700"
                         >
                             {claimed.length} av {regions.length} landskap
                         </motion.span>
@@ -157,8 +156,8 @@ export function HaraldsRike({
                                     className="rounded-lg px-2 py-1.5 flex items-center justify-between gap-1"
                                 >
                                     <span
-                                        className={`text-[11px] font-medium ${
-                                            isClaimed ? 'text-amber-900' : 'text-slate-400'
+                                        className={`text-xs font-medium ${
+                                            isClaimed ? 'text-amber-900' : 'text-slate-500'
                                         }`}
                                     >
                                         {r}
@@ -191,7 +190,7 @@ export function HaraldsRike({
                         })}
                     </div>
 
-                    <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
+                    <div className="mt-2 text-xs text-slate-500 flex items-center justify-between">
                         <span>Sør</span>
                         {active?.showFarms && (
                             <span className="flex items-center gap-1 text-rose-600 font-medium">
@@ -213,8 +212,8 @@ export function HaraldsRike({
                                     onClick={() => pick(s.id)}
                                     className={`text-left rounded-xl border px-3 py-2.5 transition-shadow ${
                                         isActive
-                                            ? 'border-indigo-400 bg-indigo-50 shadow-md'
-                                            : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
+                                            ? 'border-indigo-400 bg-indigo-50'
+                                            : 'border-slate-200 bg-white'
                                     }`}
                                 >
                                     <span className="flex items-start gap-1.5">
@@ -226,10 +225,10 @@ export function HaraldsRike({
                                             {s.label}
                                         </span>
                                         {isSeen && !isActive && (
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                                         )}
                                     </span>
-                                    <span className="block text-[11px] text-slate-500 mt-0.5">
+                                    <span className="block text-xs text-slate-500 mt-0.5">
                                         {s.when}
                                     </span>
                                 </button>
@@ -241,7 +240,7 @@ export function HaraldsRike({
                     <div className="mt-4">
                         <div className="flex items-center justify-between mb-1">
                             <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                                <Ruler className="w-3.5 h-3.5 text-slate-400" />
+                                <Ruler className="w-3.5 h-3.5 text-slate-500" />
                                 Avstand til Harald
                             </span>
                             <span className="text-xs font-bold text-slate-500">
@@ -300,12 +299,12 @@ export function HaraldsRike({
 
             {/* Kontrollrad */}
             <div className="px-5 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {seen.length} av {sources.length} kilder undersøkt
                 </span>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

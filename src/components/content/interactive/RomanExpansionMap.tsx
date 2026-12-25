@@ -140,7 +140,7 @@ export const RomanExpansionMap: React.FC<RomanExpansionMapProps> = ({
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
                 <div>
                     <h3 className="text-xl font-bold text-white">{title}</h3>
-                    <p className="text-amber-300 text-sm font-bold tracking-wide">
+                    <p className="text-amber-300 text-sm font-bold">
                         {era.label} <span className="text-white/50 font-normal">- {era.sublabel}</span>
                     </p>
                 </div>
@@ -151,7 +151,7 @@ export const RomanExpansionMap: React.FC<RomanExpansionMapProps> = ({
                             onClick={() => setActiveEra(e.id)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                 e.id === activeEra
-                                    ? 'bg-white text-slate-900 shadow-lg'
+                                    ? 'bg-white text-slate-900'
                                     : 'bg-white/10 text-white/70 hover:bg-white/20'
                             }`}
                             style={e.id === activeEra ? { borderColor: e.color, borderWidth: 2 } : {}}

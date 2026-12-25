@@ -28,12 +28,10 @@ export const WriteExercise = ({ exercise, onCorrect }: WriteExerciseProps) => {
 
             <div className="bg-slate-50 rounded-xl p-5 mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                    <PenLine className="w-4 h-4 text-indigo-500" />
+                    <PenLine className="w-4 h-4 text-aksent" />
                     <p className="font-bold text-slate-800">{data.prompt}</p>
                 </div>
-                {data.hint && (
-                    <p className="text-sm text-slate-400 italic">{data.hint}</p>
-                )}
+                {data.hint && <p className="text-sm text-slate-400 italic">{data.hint}</p>}
             </div>
 
             <textarea
@@ -41,7 +39,7 @@ export const WriteExercise = ({ exercise, onCorrect }: WriteExerciseProps) => {
                 onChange={(e) => setText(e.target.value)}
                 disabled={submitted}
                 placeholder="Skriv her..."
-                className="w-full p-4 border-2 border-slate-200 rounded-xl text-slate-800 resize-none focus:border-indigo-400 focus:outline-none transition-colors disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full p-4 border-2 border-slate-200 rounded-xl text-slate-800 resize-none focus:border-aksent focus:outline-none transition-colors disabled:bg-slate-50 disabled:text-slate-600"
                 rows={3}
             />
 
@@ -50,7 +48,7 @@ export const WriteExercise = ({ exercise, onCorrect }: WriteExerciseProps) => {
                     <button
                         onClick={handleSubmit}
                         disabled={text.trim().length < 5}
-                        className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                        className="px-6 py-2 bg-blekk text-white rounded-lg font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                     >
                         Ferdig
                     </button>

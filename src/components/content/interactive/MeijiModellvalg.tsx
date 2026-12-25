@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Shield,
-    Anchor,
-    ScrollText,
-    TrainFront,
-    Globe2,
-    Trophy,
-    RotateCcw,
-    Check,
-    X,
-} from 'lucide-react';
+import { Shield, Anchor, ScrollText, TrainFront, Trophy, RotateCcw, Check, X } from 'lucide-react';
 
 // Lyspære-øyeblikket: Japan ble ikke modernisert utenfra med tvang. Landet
 // reiste selv ut i verden, så seg om, og handplukket det beste forbildet for
@@ -122,13 +112,12 @@ export function MeijiModellvalg() {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Globe2 className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Iwakura-oppdraget: hent det beste fra verden</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Iwakura-oppdraget: hent det beste fra verden</h3>
+                    <p className="oppgave-under">
                         Velg hvilket land Japan skal kopiere for hver del av samfunnet.
                     </p>
                 </div>
@@ -146,7 +135,7 @@ export function MeijiModellvalg() {
                             transition={{ duration: 0.25 }}
                         >
                             {/* Steg-teller */}
-                            <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-indigo-600">
+                            <p className="mb-3 text-xs font-bold text-indigo-600">
                                 Sektor {steg + 1} av {SEKTORER.length}
                             </p>
 
@@ -176,7 +165,7 @@ export function MeijiModellvalg() {
                                             transition={{ duration: 0.45 }}
                                             className={`relative rounded-xl border-2 px-3 py-4 text-sm font-bold transition ${
                                                 erRiktig
-                                                    ? `${land.farge} ${land.kant} text-white shadow-md`
+                                                    ? `${land.farge} ${land.kant} text-white`
                                                     : erFeil
                                                       ? 'bg-rose-50 border-rose-300 text-rose-700'
                                                       : laast
@@ -190,13 +179,13 @@ export function MeijiModellvalg() {
                                                     initial={{ scale: 0 }}
                                                     animate={{ scale: 1 }}
                                                     transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                                                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow"
+                                                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center"
                                                 >
                                                     <Check className="w-4 h-4" />
                                                 </motion.span>
                                             )}
                                             {erFeil && (
-                                                <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow">
+                                                <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center">
                                                     <X className="w-4 h-4" />
                                                 </span>
                                             )}
@@ -229,7 +218,7 @@ export function MeijiModellvalg() {
                                             Ikke helt. {sektor.feilHint}
                                         </motion.div>
                                     ) : (
-                                        <p className="text-sm text-slate-400 italic px-1 py-3">
+                                        <p className="text-sm text-slate-500 italic px-1 py-3">
                                             Trykk på landet Japan bør lære av.
                                         </p>
                                     )}
@@ -250,7 +239,7 @@ export function MeijiModellvalg() {
                                 transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.1 }}
                                 className="mx-auto mb-3 w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center"
                             >
-                                <Trophy className="w-8 h-8 text-amber-500" />
+                                <Trophy className="w-8 h-8 text-amber-700" />
                             </motion.div>
                             <h4 className="text-lg font-bold text-slate-800 mb-1">Japan hentet det beste fra hele verden</h4>
                             <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -271,7 +260,7 @@ export function MeijiModellvalg() {
                         disabled={!valgt}
                         className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                             valgt
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                ? 'bg-blekk hover:bg-slate-800 text-white'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         }`}
                     >
@@ -282,7 +271,7 @@ export function MeijiModellvalg() {
                 )}
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

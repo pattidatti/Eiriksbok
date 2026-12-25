@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Baby, Lightbulb, RotateCcw, Trophy, User, Users } from 'lucide-react';
+import { Baby, Lightbulb, RotateCcw, Trophy, User } from 'lucide-react';
 
 // FireToEn: eleven velger hvor mange barn hvert par får (1, 2 eller 3) og ser tre generasjoner
 // i en slekt vokse fram: fire besteforeldre, foreldregenerasjonen og barnebarna. Når alle tre
@@ -115,13 +115,12 @@ export function FireToEn({ title = 'Fire, to, én' }: FireToEnProps) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hvor mange barn hvert par får, og se hva som skjer med slekta over tre
                         generasjoner. Prøv alle tre.
                     </p>
@@ -142,8 +141,8 @@ export function FireToEn({ title = 'Fire, to, én' }: FireToEnProps) {
                                     onClick={() => velg(v.barn)}
                                     className={`rounded-full border px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${
                                         er
-                                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                            : 'bg-white border-slate-200 text-slate-700 shadow-sm hover:shadow-md'
+                                            ? 'bg-blekk border-indigo-600 text-white'
+                                            : 'bg-white border-slate-200 text-slate-700'
                                     }`}
                                 >
                                     <Baby className="w-4 h-4" />
@@ -185,8 +184,8 @@ export function FireToEn({ title = 'Fire, to, én' }: FireToEnProps) {
 
                 {/* Nøkkeltall og Kina */}
                 <div className="self-start space-y-3">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-center">
-                        <div className="text-[11px] uppercase tracking-wide text-slate-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
+                        <div className="text-xs text-slate-500">
                             Eldre i slekta per barnebarn
                         </div>
                         <motion.div
@@ -210,7 +209,7 @@ export function FireToEn({ title = 'Fire, to, én' }: FireToEnProps) {
                                 exit={{ opacity: 0 }}
                                 className="rounded-xl border border-indigo-200 bg-indigo-50 p-3"
                             >
-                                <div className="text-[11px] uppercase tracking-wide text-indigo-700 mb-2">
+                                <div className="text-xs text-indigo-700 mb-2">
                                     Kina i virkeligheten: andel som er 60 år eller eldre
                                 </div>
                                 <div className="space-y-1.5">
@@ -287,7 +286,7 @@ export function FireToEn({ title = 'Fire, to, én' }: FireToEnProps) {
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Forenklet modell: alle par får like mange barn, og alle gifter seg.
                 </span>
                 <button

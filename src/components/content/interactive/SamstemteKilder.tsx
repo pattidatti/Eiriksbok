@@ -1,15 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Scale,
-    Camera,
-    FileText,
-    MessageSquare,
-    ShieldAlert,
-    Check,
-    RotateCcw,
-    Sparkles,
-} from 'lucide-react';
+import { Camera, FileText, MessageSquare, ShieldAlert, Check, RotateCcw, Sparkles } from 'lucide-react';
 
 // SamstemteKilder: eleven legger kilder i vektskåla og ser hvor sikker
 // historien blir. Poenget er ikke ANTALL kilder, men om de er uavhengige av
@@ -122,19 +113,18 @@ export function SamstemteKilder({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{prompt}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{prompt}</p>
                 </div>
             </div>
 
             {/* Påstanden som skal prøves */}
             <div className="mx-6 mt-5 px-4 py-3 rounded-lg bg-blue-50 border border-blue-200">
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-500">
+                <p className="text-xs font-semibold text-blue-500">
                     Påstanden vi prøver
                 </p>
                 <p className="text-sm text-blue-800 mt-1">{claim}</p>
@@ -157,9 +147,9 @@ export function SamstemteKilder({
                             className={`text-left rounded-xl border p-3 transition-colors ${
                                 on
                                     ? motstemme
-                                        ? 'bg-amber-50 border-amber-300 shadow-md'
-                                        : 'bg-emerald-50 border-emerald-300 shadow-md'
-                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:shadow-sm'
+                                        ? 'bg-amber-50 border-amber-300'
+                                        : 'bg-emerald-50 border-emerald-300'
+                                    : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                             }`}
                         >
                             <div className="flex items-center gap-2 mb-1.5">
@@ -169,13 +159,13 @@ export function SamstemteKilder({
                                             ? motstemme
                                                 ? 'text-amber-600'
                                                 : 'text-emerald-600'
-                                            : 'text-slate-400'
+                                            : 'text-slate-500'
                                     }`}
                                 />
-                                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                <span className="text-xs font-semibold text-slate-500">
                                     {KIND_LABEL[s.kind]}
                                 </span>
-                                <span className="ml-auto text-[11px] font-mono text-slate-400">
+                                <span className="ml-auto text-xs font-mono text-slate-500">
                                     {s.year}
                                 </span>
                                 {on && (
@@ -198,7 +188,7 @@ export function SamstemteKilder({
             {/* Vektstanga */}
             <div className="px-6 pt-5">
                 <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         Hvor sikker er historien nå?
                     </span>
                     <span className="text-sm font-bold text-slate-700">{score} av 100</span>
@@ -216,7 +206,7 @@ export function SamstemteKilder({
                         style={{ left: `${threshold}%` }}
                     />
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                     Streken viser hvor historikere mener saken er godt nok belagt.
                 </p>
             </div>
@@ -282,7 +272,7 @@ export function SamstemteKilder({
                     onClick={() => setPhase('complete')}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         ready && phase !== 'complete'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -291,7 +281,7 @@ export function SamstemteKilder({
                 <button
                     type="button"
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Factory,
-    Flame,
-    Hammer,
-    Users,
-    Ship,
-    Coins,
-    Scale,
-    RotateCcw,
-    Check,
-    X,
-} from 'lucide-react';
+import { Factory, Flame, Hammer, Users, Ship, Coins, Scale, RotateCcw, Check, X } from 'lucide-react';
 
 const ICONS = {
     flame: Flame,
@@ -102,13 +91,12 @@ export function RevolusjonsOppskriften({
     const manglende = ingredienser.filter((i) => av.includes(i.id));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Factory className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk bort en forutsetning og se om revolusjonen fortsatt starter.
                     </p>
                 </div>
@@ -131,7 +119,7 @@ export function RevolusjonsOppskriften({
                             className={`text-left rounded-xl border p-4 transition-colors ${
                                 erAv
                                     ? 'bg-slate-50 border-slate-200'
-                                    : 'bg-white border-indigo-200 shadow-sm hover:shadow-md'
+                                    : 'bg-white border-indigo-200'
                             }`}
                         >
                             <div className="flex items-start gap-3">
@@ -141,7 +129,7 @@ export function RevolusjonsOppskriften({
                                     }`}
                                 >
                                     <Ikon
-                                        className={`h-5 w-5 ${erAv ? 'text-slate-400' : 'text-indigo-600'}`}
+                                        className={`h-5 w-5 ${erAv ? 'text-slate-500' : 'text-indigo-600'}`}
                                     />
                                 </span>
                                 <div className="min-w-0">
@@ -149,21 +137,21 @@ export function RevolusjonsOppskriften({
                                         <span
                                             className={`font-semibold ${
                                                 erAv
-                                                    ? 'text-slate-400 line-through'
+                                                    ? 'text-slate-500 line-through'
                                                     : 'text-slate-800'
                                             }`}
                                         >
                                             {ing.navn}
                                         </span>
                                         {erAv ? (
-                                            <X className="h-4 w-4 text-slate-400 shrink-0" />
+                                            <X className="h-4 w-4 text-slate-500 shrink-0" />
                                         ) : (
-                                            <Check className="h-4 w-4 text-emerald-500 shrink-0" />
+                                            <Check className="h-4 w-4 text-emerald-700 shrink-0" />
                                         )}
                                     </div>
                                     <p
                                         className={`mt-1 text-sm ${
-                                            erAv ? 'text-slate-400' : 'text-slate-600'
+                                            erAv ? 'text-slate-500' : 'text-slate-600'
                                         }`}
                                     >
                                         {erAv ? ing.mangler : ing.hadde}
@@ -251,7 +239,7 @@ export function RevolusjonsOppskriften({
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-4 w-4" />
                     Tilbakestill

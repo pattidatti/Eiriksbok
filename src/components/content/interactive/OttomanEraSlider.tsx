@@ -79,12 +79,12 @@ export function OttomanEraSlider({
     const era = ERAS[index];
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="oppgave my-8 p-5 sm:p-6">
             <div className="mb-5 flex items-center gap-3">
                 <div className="rounded-lg bg-amber-100 p-2 text-amber-700">
                     <Globe2 className="h-5 w-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <h3 className="oppgave-tittel">{title}</h3>
             </div>
 
             {/* Epoke-velgere */}
@@ -95,7 +95,7 @@ export function OttomanEraSlider({
                         onClick={() => setIndex(i)}
                         className={`rounded-lg px-1 py-2 text-center transition-all ${
                             i === index
-                                ? 'bg-slate-900 text-white shadow-md'
+                                ? 'bg-blekk text-white'
                                 : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                         }`}
                     >

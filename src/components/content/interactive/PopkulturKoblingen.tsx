@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Link2, RotateCcw, Check } from 'lucide-react';
+import { Sparkles, RotateCcw, Check } from 'lucide-react';
 
 interface Pair {
     id: string;
@@ -128,17 +128,16 @@ export function PopkulturKoblingen({
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Link2 className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på et eksempel, så på det religiøse opphavet det bygger på.
                     </p>
                 </div>
-                <span className="ml-auto text-sm font-medium text-slate-400">
+                <span className="ml-auto text-sm font-medium text-slate-500">
                     {matched.length}/{pairs.length}
                 </span>
             </div>
@@ -147,7 +146,7 @@ export function PopkulturKoblingen({
             <div className="p-6 grid grid-cols-2 gap-4">
                 {/* Venstre: populærkultur */}
                 <div className="space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         I populærkulturen
                     </p>
                     {pairs.map((p) => {
@@ -163,13 +162,13 @@ export function PopkulturKoblingen({
                                     isMatched
                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                         : isSelected
-                                          ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-md'
-                                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:shadow-md'
+                                          ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
+                                          : 'bg-slate-50 border-slate-200 text-slate-600'
                                 }`}
                             >
                                 <span className="flex items-start gap-2">
                                     {isMatched && (
-                                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                        <Check className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                                     )}
                                     <span>{p.pop}</span>
                                 </span>
@@ -180,7 +179,7 @@ export function PopkulturKoblingen({
 
                 {/* Høyre: religiøst opphav */}
                 <div className="space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         Religiøst opphav
                     </p>
                     {rightCards.map((p) => {
@@ -197,12 +196,12 @@ export function PopkulturKoblingen({
                                 className={`w-full text-left rounded-xl border p-3 text-sm leading-snug transition-colors ${
                                     isMatched
                                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                                        : 'bg-white border-slate-200 text-slate-700 hover:shadow-md hover:border-indigo-200'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200'
                                 }`}
                             >
                                 <span className="flex items-start gap-2">
                                     {isMatched && (
-                                        <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                        <Check className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                                     )}
                                     <span>{p.origin}</span>
                                 </span>
@@ -234,7 +233,7 @@ export function PopkulturKoblingen({
                         initial={{ opacity: 0, scale: 0.9, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ type: 'spring', stiffness: 200, damping: 16 }}
-                        className="mx-6 mt-3 px-4 py-4 rounded-xl bg-gradient-to-r from-indigo-50 to-emerald-50 border border-indigo-200 flex items-center gap-3"
+                        className="mx-6 mt-3 px-4 py-4 rounded-xl bg-band border border-indigo-200 flex items-center gap-3"
                     >
                         <motion.div
                             initial={{ rotate: -20, scale: 0 }}
@@ -256,7 +255,7 @@ export function PopkulturKoblingen({
             <div className="px-6 py-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

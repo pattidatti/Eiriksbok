@@ -3,7 +3,8 @@
 // maskert som standard - siden havner ofte på projektor i klasserommet.
 
 import { useState } from 'react';
-import { Cloud, CloudOff, Copy, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Button } from '../../../components/ui/Button';
+import { Section } from '../../../components/ui/Headings';
 import { useProgressStore } from '../useProgressStore';
 import { createSyncCode, loginWithCode, disconnectSync } from '../sync';
 
@@ -58,109 +59,78 @@ export const SyncCard = () => {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-            <div className="flex items-center gap-2 mb-2">
-                {sync.code ? (
-                    <Cloud className="w-5 h-5 text-emerald-500" />
-                ) : (
-                    <CloudOff className="w-5 h-5 text-slate-400" />
-                )}
-                <h2 className="text-lg font-display font-bold text-slate-900">
-                    Ta med fremdriften din
-                </h2>
-            </div>
-
+        <Section title="Ta med deg alt til en annen maskin">
             {sync.code ? (
                 <>
-                    <p className="text-sm text-slate-600 mb-3">
-                        Fremdriften din lagres trygt. Skriv inn koden på en annen maskin for å
-                        hente alt dit.
+                    <p className="-mt-2 max-w-3xl text-dempet">
+                        Alt du gjør, blir lagret. Skriv inn koden din på en annen maskin, så får du
+                        det med deg dit.
                     </p>
-                    <div className="flex items-center gap-2 mb-2">
-                        {revealed ? (
-                            <code className="flex-1 text-center text-base md:text-lg font-bold tracking-wide bg-indigo-50 text-indigo-800 rounded-xl px-4 py-3 border border-indigo-100 select-all">
-                                {sync.code}
-                            </code>
-                        ) : (
-                            <code className="flex-1 text-center text-base md:text-lg font-bold tracking-widest bg-indigo-50 text-indigo-300 rounded-xl px-4 py-3 border border-indigo-100 select-none">
-                                ••• - ••• - •••
-                            </code>
-                        )}
-                        <button
-                            onClick={() => setRevealed((v) => !v)}
-                            className="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
-                            aria-label={revealed ? 'Skjul koden' : 'Vis koden'}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <code
+                            className={`flex min-h-12 items-center rounded-full bg-band px-6 font-sans text-lg font-bold text-blekk ${
+                                revealed ? 'select-all' : 'select-none'
+                            }`}
                         >
-                            {revealed ? (
-                                <EyeOff className="w-5 h-5 text-slate-500" />
-                            ) : (
-                                <Eye className="w-5 h-5 text-slate-500" />
-                            )}
-                        </button>
-                        <button
-                            onClick={handleCopy}
-                            className="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
-                            aria-label="Kopier koden"
-                        >
-                            {copied ? (
-                                <Check className="w-5 h-5 text-emerald-500" />
-                            ) : (
-                                <Copy className="w-5 h-5 text-slate-500" />
-                            )}
-                        </button>
+                            {revealed ? sync.code : '••• - ••• - •••'}
+                        </code>
+                        <Button variant="rolig" onClick={() => setRevealed((v) => !v)}>
+                            {revealed ? 'Skjul koden' : 'Vis koden'}
+                        </Button>
+                        <Button variant="rolig" onClick={handleCopy}>
+                            {copied ? 'Kopiert' : 'Kopier'}
+                        </Button>
                     </div>
-                    <div className="flex items-center justify-between">
-                        <p className="text-xs text-slate-400">
-                            {revealed
-                                ? sync.lastSyncedAt
-                                    ? `Sist lagret ${new Date(sync.lastSyncedAt).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`
-                                    : 'Lagres automatisk'
-                                : 'Koden er skjult - trykk øyet for å vise den.'}
-                        </p>
+                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-under text-dempet">
+                        {sync.lastSyncedAt
+                            ? `Sist lagret ${new Date(sync.lastSyncedAt).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}`
+                            : 'Lagres av seg selv'}
                         <button
+                            type="button"
                             onClick={() => disconnectSync()}
-                            className="text-xs text-slate-400 hover:text-rose-500 transition-colors"
+                            className="focus-ring rounded font-bold hover:underline"
                         >
-                            Slå av synk på denne maskinen
+                            Slutt å lagre fra denne maskinen
                         </button>
-                    </div>
+                    </p>
                 </>
             ) : (
                 <>
-                    <p className="text-sm text-slate-600 mb-3">
-                        Lag en kode så fremdriften din følger deg til andre maskiner - eller hent
-                        profilen din hvis du allerede har en kode.
+                    <p className="-mt-2 max-w-3xl text-dempet">
+                        Lag en kode på tre ord. Med den får du tilbake poengene og alt du har lest,
+                        også på en annen maskin.
                     </p>
-                    <button
-                        onClick={handleCreate}
-                        disabled={busy}
-                        className="w-full mb-3 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-                    >
-                        {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-                        Lag min kode
-                    </button>
-                    <div className="flex gap-2">
-                        <input
-                            type="text"
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                            placeholder="rev-fjell-stjerne"
-                            className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                            aria-label="Skriv inn synk-koden din"
-                        />
-                        <button
-                            onClick={handleLogin}
-                            disabled={busy || !input.trim()}
-                            className="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 text-sm font-bold hover:bg-indigo-50 disabled:opacity-50 transition-colors"
+                    <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+                        <Button onClick={handleCreate} disabled={busy}>
+                            {busy ? 'Vent litt ...' : 'Lag en kode'}
+                        </Button>
+                        <form
+                            className="flex min-w-0 flex-wrap gap-2.5"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                void handleLogin();
+                            }}
                         >
-                            Hent
-                        </button>
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                placeholder="rev-fjell-stjerne"
+                                aria-label="Koden din"
+                                className="focus-ring h-12 w-60 rounded-full border-2 border-blekk bg-side px-5 font-medium text-blekk placeholder:text-dempet"
+                            />
+                            <Button type="submit" variant="rolig" disabled={busy || !input.trim()}>
+                                Jeg har en kode
+                            </Button>
+                        </form>
                     </div>
                 </>
             )}
-
-            {message && <p className="text-xs text-slate-600 mt-2">{message}</p>}
-        </div>
+            {message && (
+                <p role="status" className="font-bold text-blekk">
+                    {message}
+                </p>
+            )}
+        </Section>
     );
 };

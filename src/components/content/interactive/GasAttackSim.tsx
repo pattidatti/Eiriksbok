@@ -47,14 +47,14 @@ const GasAttackSim: React.FC = () => {
     };
 
     return (
-        <div className="w-full my-12 font-sans select-none">
-            <div className="bg-slate-200 dark:bg-slate-800 p-6 rounded-xl shadow-inner border-4 border-slate-300 dark:border-slate-700 relative overflow-hidden">
+        <div className="w-full my-12 select-none">
+            <div className="bg-slate-200 dark:bg-slate-800 p-6 rounded-xl border-4 border-slate-300 dark:border-slate-700 relative overflow-hidden">
 
                 {/* Header: Instrument Panel */}
                 <div className="flex justify-between items-center mb-8 border-b-2 border-slate-400 pb-2">
                     <div className="flex items-center space-x-2 text-slate-700 dark:text-slate-300">
                         <Wind className="w-6 h-6" />
-                        <span className="font-bold uppercase tracking-widest text-lg">Væroffiserens Panel</span>
+                        <span className="font-bold text-lg">Væroffiserens Panel</span>
                     </div>
                     <div className={`w-3 h-3 rounded-full ${isActive ? 'bg-red-500 animate-pulse' : 'bg-green-500'}`} />
                 </div>
@@ -62,7 +62,7 @@ const GasAttackSim: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
                     {/* Left: Wind Gauge */}
-                    <div className="relative h-64 bg-white dark:bg-slate-900 rounded-lg shadow-lg border border-slate-400 flex items-center justify-center overflow-hidden">
+                    <div className="relative h-64 bg-white dark:bg-slate-900 rounded-lg border border-slate-400 flex items-center justify-center overflow-hidden">
                         {/* Compass Rose */}
                         <div className="absolute text-slate-300 font-bold text-xs top-2">FIENDE (NORD)</div>
                         <div className="absolute text-slate-300 font-bold text-xs bottom-2">OSS (SØR)</div>
@@ -79,7 +79,7 @@ const GasAttackSim: React.FC = () => {
                         </motion.div>
 
                         {/* Center Pin */}
-                        <div className="w-4 h-4 bg-red-500 rounded-full absolute z-20 shadow-sm" />
+                        <div className="w-4 h-4 bg-red-500 rounded-full absolute z-20" />
 
                         {/* Gas Cloud Visualization */}
                         <AnimatePresence>
@@ -102,7 +102,7 @@ const GasAttackSim: React.FC = () => {
                     {/* Right: Controls */}
                     <div className="flex flex-col justify-center space-y-6">
                         <div className="space-y-2">
-                            <label className="flex items-center space-x-2 text-slate-600 dark:text-slate-400 font-bold text-sm uppercase">
+                            <label className="flex items-center space-x-2 text-slate-600 dark:text-slate-400 font-bold text-sm">
                                 <Fan className="w-4 h-4" />
                                 <span>Ventilåpning (%)</span>
                             </label>
@@ -124,10 +124,9 @@ const GasAttackSim: React.FC = () => {
                             <button
                                 onClick={handleRelease}
                                 disabled={isActive}
-                                className={`w-full py-4 text-xl font-black uppercase tracking-widest rounded shadow-lg transition-all
-                                    ${isActive
+                                className={`w-full py-4 text-xl font-bold rounded transition-all ${isActive
                                         ? 'bg-slate-400 cursor-wait'
-                                        : 'bg-green-700 hover:bg-green-600 text-white shadow-green-900/50 hover:-translate-y-1'
+                                        : 'bg-green-700 hover:bg-green-600 text-white'
                                     }`}
                             >
                                 {isActive ? 'FRIGJØR GASS...' : 'ÅPNE VENTILER'}
@@ -137,8 +136,7 @@ const GasAttackSim: React.FC = () => {
                                 <motion.div
                                     initial={{ scale: 0.8, opacity: 0 }}
                                     animate={{ scale: 1, opacity: 1 }}
-                                    className={`p-4 rounded-lg border-2 text-center text-white font-bold uppercase tracking-wide
-                                        ${outcome === 'success' ? 'bg-green-600 border-green-400' : 'bg-red-600 border-red-400 animate-pulse'}`}
+                                    className={`p-4 rounded-lg border-2 text-center text-white font-bold ${outcome === 'success' ? 'bg-green-600 border-green-400' : 'bg-red-600 border-red-400 animate-pulse'}`}
                                 >
                                     {outcome === 'success' ? 'Vellykket angrep. Fienden flykter.' : 'KRITISK FEIL! Vinden snudde! Gass mot egne linjer!'}
                                 </motion.div>

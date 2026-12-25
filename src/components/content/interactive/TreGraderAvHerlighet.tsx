@@ -28,7 +28,7 @@ const RIKER: Rike[] = [
         bilde: 'Som solen',
         naerhet: 'Gud Faderen og Jesus Kristus bor her.',
         ikon: Sun,
-        ikonKlasse: 'text-amber-500',
+        ikonKlasse: 'text-amber-700',
         glansKlasse: 'bg-amber-300',
         aktivKlasse: 'border-amber-300 bg-amber-50',
     },
@@ -38,7 +38,7 @@ const RIKER: Rike[] = [
         bilde: 'Som månen',
         naerhet: 'Jesus kommer på besøk, men ikke Faderen.',
         ikon: Moon,
-        ikonKlasse: 'text-sky-500',
+        ikonKlasse: 'text-sky-700',
         glansKlasse: 'bg-sky-300',
         aktivKlasse: 'border-sky-300 bg-sky-50',
     },
@@ -154,12 +154,11 @@ export function TreGraderAvHerlighet({
     const plassert = (rike: RikeId) => svar.filter((s) => s.kjennetegn.fasit === rike);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sun className="w-5 h-5 text-amber-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk lyset som passer til kjennetegnet nederst.
                     </p>
                 </div>
@@ -179,7 +178,7 @@ export function TreGraderAvHerlighet({
                                 disabled={!kanKlikke}
                                 className={`relative text-left rounded-xl border px-3 py-3 transition-shadow ${
                                     styrke > 0 ? rike.aktivKlasse : 'border-slate-200 bg-white'
-                                } ${kanKlikke ? 'hover:shadow-md cursor-pointer' : 'cursor-default'}`}
+                                } ${kanKlikke ? 'cursor-pointer' : 'cursor-default'}`}
                             >
                                 <div className="flex items-center gap-2">
                                     <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
@@ -202,10 +201,10 @@ export function TreGraderAvHerlighet({
                                         <p className="text-xs font-semibold text-slate-800 leading-tight">
                                             {rike.navn}
                                         </p>
-                                        <p className="text-[11px] text-slate-500">{rike.bilde}</p>
+                                        <p className="text-xs text-slate-500">{rike.bilde}</p>
                                     </div>
                                 </div>
-                                <p className="mt-2 text-[11px] text-slate-500 leading-snug">
+                                <p className="mt-2 text-xs text-slate-500 leading-snug">
                                     {rike.naerhet}
                                 </p>
                                 <div className="mt-2 space-y-1 min-h-[42px]">
@@ -216,7 +215,7 @@ export function TreGraderAvHerlighet({
                                                 initial={{ opacity: 0, y: -6 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 exit={{ opacity: 0 }}
-                                                className="text-[11px] font-medium text-slate-700 bg-white/80 border border-slate-200 rounded-md px-2 py-1"
+                                                className="text-xs font-medium text-slate-700 bg-white/80 border border-slate-200 rounded-md px-2 py-1"
                                             >
                                                 {s.kjennetegn.merke}
                                             </motion.p>
@@ -229,7 +228,7 @@ export function TreGraderAvHerlighet({
                 </div>
 
                 <div className="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-100 px-3 py-2">
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                         Utenfor: det ytre mørke. Ingen av kjennetegnene hører hjemme her.
                     </p>
                 </div>
@@ -261,7 +260,7 @@ export function TreGraderAvHerlighet({
                                             type: 'spring',
                                             damping: 14,
                                         }}
-                                        className={`flex-1 rounded-lg border px-2 py-2 text-center text-[11px] font-medium ${
+                                        className={`flex-1 rounded-lg border px-2 py-2 text-center text-xs font-medium ${
                                             i === 0
                                                 ? 'border-amber-400 bg-amber-100 text-amber-900'
                                                 : 'border-amber-200 bg-white text-amber-700'
@@ -269,7 +268,7 @@ export function TreGraderAvHerlighet({
                                     >
                                         {navn}
                                         {i === 0 && (
-                                            <span className="block text-[10px] font-normal">
+                                            <span className="block text-xs font-normal">
                                                 opphøyelse
                                             </span>
                                         )}
@@ -311,7 +310,7 @@ export function TreGraderAvHerlighet({
                             </p>
                             <button
                                 onClick={() => setFase('opphoyelse')}
-                                className="mt-3 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                                className="mt-3 inline-flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                             >
                                 Se inn i det sterkeste lyset
                                 <ArrowRight className="w-4 h-4" />
@@ -344,7 +343,7 @@ export function TreGraderAvHerlighet({
                             <p className="mt-1">{siste.kjennetegn.forklaring}</p>
                             <button
                                 onClick={neste}
-                                className="mt-3 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                                className="mt-3 inline-flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                             >
                                 {indeks + 1 >= KJENNETEGN.length ? 'Se resultatet' : 'Neste'}
                                 <ArrowRight className="w-4 h-4" />
@@ -358,7 +357,7 @@ export function TreGraderAvHerlighet({
                             exit={{ opacity: 0 }}
                             className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3"
                         >
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-blue-500">
+                            <p className="text-xs font-medium text-blue-500">
                                 Kjennetegn {indeks + 1} av {KJENNETEGN.length}
                             </p>
                             <p className="mt-1 text-sm text-blue-900">{naavaerende.tekst}</p>
@@ -373,7 +372,7 @@ export function TreGraderAvHerlighet({
                 </span>
                 <button
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

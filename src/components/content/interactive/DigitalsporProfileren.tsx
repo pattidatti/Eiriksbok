@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Moon,
-    MapPin,
-    Clock,
-    Shield,
-    Tv,
-    Briefcase,
-    Eye,
-    RotateCcw,
-    Lightbulb,
-    type LucideIcon,
-} from 'lucide-react';
+import { Moon, MapPin, Clock, Shield, Tv, Briefcase, RotateCcw, Lightbulb, type LucideIcon } from 'lucide-react';
 
 // Signaturkomponent for km-10-digitale-spor.
 // Lyspære: passive spor er ufarlige enkeltvis - kombinasjonen avslører alt.
@@ -108,13 +97,12 @@ export function DigitalsporProfileren() {
     const confidence = Math.round((active.size / SPOR.length) * 100);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="bg-slate-50 border-b border-slate-200 px-5 py-4 flex items-center gap-3">
-                <Eye className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Digitalsporprofilen</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Digitalsporprofilen</h3>
+                    <p className="oppgave-under">
                         Klikk sporene du kjenner igjen. Se hva algoritmen konkluderer.
                     </p>
                 </div>
@@ -124,7 +112,7 @@ export function DigitalsporProfileren() {
             <div className="grid grid-cols-1 md:grid-cols-2">
                 {/* Venstre: spor-kort */}
                 <div className="p-5 md:border-r border-slate-100">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         Dine handlinger
                     </p>
                     <div className="flex flex-col gap-2">
@@ -143,7 +131,7 @@ export function DigitalsporProfileren() {
                                     }`}
                                 >
                                     <Icon
-                                        className={`w-4 h-4 flex-shrink-0 ${isActive ? spor.text : 'text-slate-400'}`}
+                                        className={`w-4 h-4 flex-shrink-0 ${isActive ? spor.text : 'text-slate-500'}`}
                                     />
                                     <span className="text-sm">{spor.label}</span>
                                     {isActive && (
@@ -161,7 +149,7 @@ export function DigitalsporProfileren() {
 
                 {/* Høyre: algoritme-profil */}
                 <div className="p-5">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                    <p className="text-xs font-semibold text-slate-500 mb-3">
                         Profilen selskapene ser
                     </p>
 
@@ -181,7 +169,7 @@ export function DigitalsporProfileren() {
                     </div>
 
                     {active.size === 0 ? (
-                        <p className="text-sm text-slate-400 italic">
+                        <p className="text-sm text-slate-500 italic">
                             Ingen spor samlet. Klikk handlingene til venstre.
                         </p>
                     ) : (

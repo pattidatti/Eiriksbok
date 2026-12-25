@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, RotateCcw, ChevronRight, Sparkles } from 'lucide-react';
+import { RotateCcw, ChevronRight, Sparkles } from 'lucide-react';
 
 interface Eksempel {
     tekst: string;
@@ -107,12 +107,11 @@ export function TradisjonEllerNytt({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Music className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Er dette tradisjon, fornyelse, eller begge deler?
                     </p>
                 </div>
@@ -143,7 +142,7 @@ export function TradisjonEllerNytt({
                         transition={{ duration: 0.2 }}
                         className="p-6"
                     >
-                        <div className="text-xs text-slate-400 font-medium mb-2">
+                        <div className="text-xs text-slate-500 font-medium mb-2">
                             {index + 1} av {eksempler.length}
                         </div>
                         <p className="text-slate-800 text-base leading-relaxed mb-5">
@@ -194,7 +193,7 @@ export function TradisjonEllerNytt({
                                 </div>
                                 <button
                                     onClick={handleNeste}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-1"
+                                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-1"
                                 >
                                     {index + 1 < eksempler.length ? (
                                         <>
@@ -216,7 +215,7 @@ export function TradisjonEllerNytt({
                         className="p-6"
                     >
                         <div className="flex items-center gap-2 mb-3">
-                            <Sparkles className="w-5 h-5 text-amber-500" />
+                            <Sparkles className="w-5 h-5 text-amber-700" />
                             <h4 className="font-semibold text-slate-800">Mønsteret</h4>
                         </div>
                         <p className="text-slate-700 text-sm leading-relaxed mb-4">
@@ -247,7 +246,7 @@ export function TradisjonEllerNytt({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
                 >
                     <RotateCcw className="w-3 h-3" /> Tilbakestill
                 </button>

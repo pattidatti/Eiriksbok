@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Scale,
-    Crown,
-    Landmark,
-    RotateCcw,
-    ChevronRight,
-    Lightbulb,
-    ShieldAlert,
-    ShieldCheck,
-    Lock,
-    CheckCircle2,
-} from 'lucide-react';
+import { Crown, Landmark, RotateCcw, ChevronRight, Lightbulb, ShieldAlert, ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
 
 interface KlageveienProps {
     title?: string;
@@ -111,12 +100,11 @@ export function Klageveien({ title = 'Klageveien: hvor kan en bonde klage?' }: K
     const fareFarge = fare >= 3 ? 'bg-rose-500' : fare >= 1 ? 'bg-amber-400' : 'bg-emerald-400';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg tid, og trykk deg gjennom samme klage. Prøv begge veiene.
                     </p>
                 </div>
@@ -136,7 +124,7 @@ export function Klageveien({ title = 'Klageveien: hvor kan en bonde klage?' }: K
                                 onClick={() => setTid(t)}
                                 className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium ${
                                     aktiv
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                                 }`}
                             >
@@ -206,7 +194,7 @@ export function Klageveien({ title = 'Klageveien: hvor kan en bonde klage?' }: K
                             {fare >= 3 ? (
                                 <ShieldAlert className="w-4 h-4 text-rose-500" />
                             ) : (
-                                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                                <ShieldCheck className="w-4 h-4 text-emerald-700" />
                             )}
                             Fare for lederen
                         </div>
@@ -254,7 +242,7 @@ export function Klageveien({ title = 'Klageveien: hvor kan en bonde klage?' }: K
                                 transition={{ duration: 0.5 }}
                                 className="flex gap-2"
                             >
-                                <Lightbulb className="w-5 h-5 shrink-0 text-amber-500" />
+                                <Lightbulb className="w-5 h-5 shrink-0 text-amber-700" />
                                 <span>
                                     Kravene var de samme. Det som endret seg, var veien. Under eneveldet var
                                     det bare én lovlig vei: å be kongen. Alt annet ble kalt opprør. Etter 1814
@@ -276,13 +264,13 @@ export function Klageveien({ title = 'Klageveien: hvor kan en bonde klage?' }: K
                 <button
                     onClick={nesteSteg}
                     disabled={ferdig}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                 >
                     Neste steg
                 </button>
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

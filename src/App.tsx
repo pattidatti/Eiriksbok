@@ -46,6 +46,7 @@ const CrosswordPage = React.lazy(routeFactories.CrosswordPage);
 const ChronoGliderPage = React.lazy(routeFactories.ChronoGliderPage);
 const StatsPage = React.lazy(routeFactories.StatsPage);
 const AdminDashboard = React.lazy(routeFactories.AdminDashboard);
+const DesignPage = React.lazy(routeFactories.DesignPage);
 const ContentInventory = React.lazy(routeFactories.ContentInventory);
 const LinkChecker = React.lazy(routeFactories.LinkChecker);
 const ScannerPage = React.lazy(routeFactories.ScannerPage);
@@ -182,6 +183,7 @@ const router = createBrowserRouter([
       { path: "historie/vikingtiden/detektiv", element: <DetectiveCasePage /> },
       { path: "admin", element: <AdminGuard><AdminDashboard /></AdminGuard> },
       { path: "admin/stats", element: <AdminGuard><StatsPage /></AdminGuard> },
+      { path: "admin/design", element: <AdminGuard><DesignPage /></AdminGuard> },
       { path: "admin/inventory", element: <AdminGuard><ContentInventory /></AdminGuard> },
       { path: "admin/links", element: <AdminGuard><LinkChecker /></AdminGuard> },
       { path: "admin/scanner", element: <AdminGuard><ScannerPage /></AdminGuard> },

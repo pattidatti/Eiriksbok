@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Briefcase, CheckCircle2, Droplets, Landmark, PiggyBank, RotateCcw } from 'lucide-react';
+import { Briefcase, CheckCircle2, Landmark, PiggyBank, RotateCcw } from 'lucide-react';
 
 // PensjonsBotta: pensjonen er en bøtte som fylles fra tre kraner så lenge du jobber: folketrygden,
 // tjenestepensjonen fra arbeidsgiveren og din egen sparing. Eleven skrur kranene av og på og
@@ -111,12 +111,11 @@ export function PensjonsBotta({
     const maned = (a: number) => (perAr * (a - startAlder)) / ((levertil - a) * 12);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Droplets className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru kranene av og på, og velg når du vil begynne å tappe pensjonen.
                     </p>
                 </div>
@@ -125,7 +124,7 @@ export function PensjonsBotta({
             <div className="p-6 grid gap-6 md:grid-cols-[1fr_200px_1fr] items-start">
                 {/* Kranene */}
                 <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         Tre kraner
                     </p>
                     {kraner.map((k) => {
@@ -181,7 +180,7 @@ export function PensjonsBotta({
 
                 {/* Uttak */}
                 <div className="space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                         Når vil du ta ut pensjon?
                     </p>
                     <div className="grid grid-cols-4 gap-2">
@@ -192,7 +191,7 @@ export function PensjonsBotta({
                                 onClick={() => velgAlder(a)}
                                 className={`rounded-full py-2 text-xs sm:text-sm font-semibold border whitespace-nowrap ${
                                     uttak === a
-                                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
                             >
@@ -246,7 +245,7 @@ export function PensjonsBotta({
                         </motion.p>
                     )}
                 </AnimatePresence>
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                     Tenkt eksempel: lønn på {kr(lonn)} i året fra du er {startAlder}, ingen
                     lønnsvekst eller rente. Vi later som om du slutter å jobbe når du tar ut pensjon, og at
                     alle lever til de er {levertil}.

@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Home,
-    MessageCircle,
-    RotateCcw,
-    School,
-    Smartphone,
-    Sparkles,
-    Trophy,
-    UserRound,
-} from 'lucide-react';
+import { Home, RotateCcw, School, Smartphone, Sparkles, Trophy, UserRound } from 'lucide-react';
 
 // HvemLaerteDeg: eleven tar åtte vanlige vaner én etter én og velger hvem som lærte dem det.
 // Det finnes ikke ett fasitsvar - det er elevens egne vaner. Etter hvert valg får eleven en kort
@@ -129,13 +120,12 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
     const antallSekundaer = ferdige - antallPrimaer;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les vanen og trykk på den som lærte deg den. Det finnes ikke feil svar -
                         det er dine vaner.
                     </p>
@@ -168,7 +158,7 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
                             transition={{ duration: 0.25 }}
                         >
                             <div className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 mb-4">
-                                <p className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                                <p className="text-xs text-slate-500 mb-1">
                                     Vane {indeks + 1} av {VANER.length}
                                 </p>
                                 <p className="text-lg font-medium text-slate-800">{naa.tekst}</p>
@@ -181,7 +171,7 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
                                         whileHover={{ y: -2 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => velg(a.id)}
-                                        className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-sm font-medium text-slate-700 shadow-sm hover:shadow-md hover:border-indigo-300"
+                                        className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-sm font-medium text-slate-700 hover:border-indigo-300"
                                     >
                                         <span className={`rounded-full p-2 text-white ${a.farge}`}>
                                             <a.Ikon className="w-4 h-4" />
@@ -200,7 +190,7 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
                         >
                             <div className="grid sm:grid-cols-2 gap-3 mb-4">
                                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                                    <p className="text-xs uppercase tracking-wide text-amber-600">
+                                    <p className="text-xs text-amber-600">
                                         Primærsosialisering
                                     </p>
                                     <p className="text-3xl font-bold text-amber-700">
@@ -209,7 +199,7 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
                                     <p className="text-sm text-amber-700">vaner fra familien</p>
                                 </div>
                                 <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-                                    <p className="text-xs uppercase tracking-wide text-indigo-600">
+                                    <p className="text-xs text-indigo-600">
                                         Sekundærsosialisering
                                     </p>
                                     <p className="text-3xl font-bold text-indigo-700">
@@ -279,7 +269,7 @@ export function HvemLaerteDeg({ title = 'Hvem lærte deg det?' }: HvemLaerteDegP
                     ) : (
                         <motion.p
                             key="start"
-                            className="px-4 py-3 text-sm text-slate-400"
+                            className="px-4 py-3 text-sm text-slate-500"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                         >

@@ -50,19 +50,16 @@ export function LonnOgSkattModul() {
     return (
         <div className="flex flex-col gap-3">
             <header className="flex flex-wrap items-baseline justify-between gap-3">
-                <h1 className="text-2xl font-bold text-slate-900">Lønn og skatt</h1>
-                <p className="text-sm text-slate-600">
+                <h1 className="text-2xl font-bold text-blekk">Lønn og skatt</h1>
+                <p className="text-sm text-dempet">
                     Dra i lønna og se hva som skjer med hver eneste linje.
                 </p>
             </header>
 
             {/* Setningen som er hele poenget. Den står øverst og endrer seg live. */}
-            <motion.div
-                layout
-                className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 shadow-sm"
-            >
+            <motion.div layout className="rounded-rad border border-linje bg-band px-4 py-3 ">
                 <div className="flex flex-wrap items-end justify-between gap-4">
-                    <p className="max-w-xl text-base leading-relaxed text-slate-700">
+                    <p className="max-w-xl text-base leading-relaxed text-blekk">
                         Du tjener <Kroner verdi={brutto} /> i året før skatt. Av det går{' '}
                         <span className="font-semibold text-rose-700">
                             <Kroner verdi={slipp.sumSkatt} />
@@ -73,11 +70,11 @@ export function LonnOgSkattModul() {
                         </span>
                         , altså <Kroner verdi={slipp.nettoManedlig} /> i måneden.
                     </p>
-                    <div className="text-right">
+                    <div className="sm:text-right">
                         <div className="text-3xl font-bold leading-none text-rose-700">
                             {PROSENT.format(slipp.effektivSats * 100)} %
                         </div>
-                        <div className="mt-1 flex items-center justify-end gap-1 text-xs text-slate-600">
+                        <div className="mt-1 flex items-center gap-1 text-sm sm:justify-end text-dempet">
                             av lønna går til skatt
                             <Forklaring begrep="Effektiv skatteprosent">
                                 Effektiv skatteprosent er hvor stor del av hele lønna di som faktisk
@@ -89,9 +86,9 @@ export function LonnOgSkattModul() {
                 </div>
             </motion.div>
 
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <Kort tittel="Fra brutto til netto">
-                    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dempet">
                         <span className="flex items-center gap-1">
                             Brutto og netto
                             <Forklaring begrep="Brutto og netto">
@@ -112,8 +109,8 @@ export function LonnOgSkattModul() {
                         </span>
                     </div>
 
-                    <div className="max-h-[250px] overflow-y-auto pr-1">
-                        <div className="flex flex-col divide-y divide-slate-100">
+                    <div>
+                        <div className="flex flex-col divide-y divide-linje">
                             {slipp.linjer.map((linje, i) => (
                                 <Tallrad
                                     key={`${linje.navn}-${i}`}
@@ -141,7 +138,7 @@ export function LonnOgSkattModul() {
                         </div>
                     </div>
 
-                    <p className="mt-2 text-[11px] leading-snug text-slate-500">
+                    <p className="mt-2 text-[13px] leading-snug text-dempet">
                         Grunnlaget for trinnskatt er <Kroner verdi={slipp.personinntekt} />, og
                         grunnlaget for den vanlige inntektsskatten er{' '}
                         <Kroner verdi={slipp.alminneligInntekt} /> etter at fradragene er trukket
@@ -159,10 +156,10 @@ export function LonnOgSkattModul() {
                                 max={LONN_MAKS}
                                 step={1000}
                                 onChange={(e) => settLonn(clamp(Number(e.target.value)))}
-                                className="w-32 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right text-lg font-semibold text-slate-900 focus:border-indigo-400 focus:outline-none"
+                                className="w-32 rounded-mini border border-linje bg-side px-2 py-1.5 text-right text-lg font-semibold text-blekk focus:border-blekk focus:outline-none"
                                 aria-label="Årslønn før skatt"
                             />
-                            <span className="text-sm text-slate-500">kr i året</span>
+                            <span className="text-sm text-dempet">kr i året</span>
                         </div>
                         <input
                             type="range"
@@ -171,7 +168,7 @@ export function LonnOgSkattModul() {
                             max={LONN_MAKS}
                             step={LONN_STEG}
                             onChange={(e) => settLonn(Number(e.target.value))}
-                            className="mt-2 w-full accent-indigo-600"
+                            className="mt-2 w-full accent-aksent"
                             aria-label="Dra for å endre årslønn"
                         />
                         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -188,7 +185,7 @@ export function LonnOgSkattModul() {
                     </Kort>
 
                     <Kort tittel="Fradrag du kan skru på">
-                        <p className="mb-1.5 flex items-center gap-1 text-[11px] text-slate-500">
+                        <p className="mb-1.5 flex items-center gap-1 text-[13px] text-dempet">
                             Et fradrag trekkes fra før skatten regnes ut
                             <Forklaring begrep="Fradrag">
                                 Et fradrag er ikke penger du får utbetalt. Det gjør bare at en
@@ -222,11 +219,11 @@ export function LonnOgSkattModul() {
                                 Er du med i en fagforening, kan du trekke fra det du betaler i
                                 kontingent. Her er fradraget satt til 8 000 kr i året.
                             </Bryter>
-                            <div className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 px-2.5 py-1.5">
-                                <span className="ml-11 flex-1 text-sm text-slate-500">
+                            <div className="flex items-center gap-2 rounded-mini border border-dashed border-linje px-2.5 py-1.5">
+                                <span className="ml-11 flex-1 text-sm text-dempet">
                                     Rentefradrag
                                 </span>
-                                <span className="text-xs tabular-nums text-slate-500">
+                                <span className="text-sm text-dempet">
                                     <Kroner verdi={profil.fradrag.renterBetalt} />
                                 </span>
                                 <Forklaring begrep="Rentefradrag">
@@ -239,7 +236,7 @@ export function LonnOgSkattModul() {
                 </div>
             </div>
 
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[13px] text-dempet">
                 Satsene er fra skatteåret {satser.aar}, sist kontrollert {satser.sistKontrollert}.
             </p>
         </div>
@@ -266,8 +263,8 @@ function Bryter({
 }) {
     return (
         <div
-            className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition ${
-                pa ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200 bg-white'
+            className={`flex items-center gap-2 rounded-mini border px-2.5 py-1.5 transition ${
+                pa ? 'border-blekk bg-band' : 'border-linje bg-side'
             }`}
         >
             <button
@@ -278,18 +275,18 @@ function Bryter({
             >
                 <span
                     className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
-                        pa ? 'bg-indigo-600' : 'bg-slate-300'
+                        pa ? 'bg-blekk' : 'bg-slate-300'
                     }`}
                 >
                     <motion.span
                         layout
                         transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                        className={`h-4 w-4 rounded-full bg-white shadow ${pa ? 'ml-4' : 'ml-0'}`}
+                        className={`h-4 w-4 rounded-full bg-side shadow ${pa ? 'ml-4' : 'ml-0'}`}
                     />
                 </span>
-                <span className="text-sm font-medium text-slate-800">{tittel}</span>
+                <span className="text-sm font-medium text-blekk">{tittel}</span>
             </button>
-            <span className="text-xs tabular-nums text-slate-500">
+            <span className="text-sm text-dempet">
                 <Kroner verdi={belop} />
             </span>
             <Forklaring begrep={tittel}>{children}</Forklaring>
@@ -299,7 +296,7 @@ function Bryter({
 
 function Laster() {
     return (
-        <div className="flex h-64 flex-col items-center justify-center gap-2 text-slate-400">
+        <div className="flex h-64 flex-col items-center justify-center gap-2 text-dempet">
             <Wallet className="h-6 w-6" aria-hidden="true" />
             <p className="text-sm">Henter lønnsslippen din...</p>
         </div>

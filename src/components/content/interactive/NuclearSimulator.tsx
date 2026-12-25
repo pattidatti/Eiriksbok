@@ -140,7 +140,7 @@ export const NuclearSimulator: React.FC = () => {
     };
 
     return (
-        <div className="font-mono bg-black text-green-500 p-4 md:p-8 rounded-xl border-4 border-slate-800 shadow-2xl relative overflow-hidden my-12"
+        <div className="font-mono bg-black text-green-500 p-4 md:p-8 rounded-xl border-4 border-slate-800 relative overflow-hidden my-12"
             style={{ boxShadow: 'inset 0 0 50px rgba(0,0,0,0.9)' }}>
 
             {/* CRT Overlay Effect */}
@@ -151,7 +151,7 @@ export const NuclearSimulator: React.FC = () => {
             <div className="flex justify-between items-center border-b-2 border-green-900 pb-4 mb-6 relative z-10">
                 <div className="flex items-center gap-2">
                     <ShieldAlert className="w-6 h-6 animate-pulse text-red-500" />
-                    <h2 className="text-xl font-bold tracking-widest uppercase">TERRORBALANSE_SIMULATOR_V1.0</h2>
+                    <h2 className="text-xl font-bold">TERRORBALANSE_SIMULATOR_V1.0</h2>
                 </div>
                 <div className="text-xs text-green-700">STATUS: DEFCON 1</div>
             </div>
@@ -205,7 +205,7 @@ export const NuclearSimulator: React.FC = () => {
                                     initial={{ scale: 0, opacity: 1 }}
                                     animate={{ scale: 1, opacity: 0.8 }}
                                     transition={{ duration: 0.8, delay: 0.2, ease: "circOut" }}
-                                    className="absolute rounded-full bg-white shadow-[0_0_50px_rgba(255,255,255,0.8)]"
+                                    className="absolute rounded-full bg-white"
                                     style={{ width: `${blastRadius}px`, height: `${blastRadius}px` }}
                                 />
                             </>
@@ -234,7 +234,7 @@ export const NuclearSimulator: React.FC = () => {
                                         playSound('arm');
                                     }}
                                     className={`p-3 border text-left transition-all relative overflow-hidden group ${selectedWarhead.id === w.id
-                                        ? 'border-green-500 bg-green-500/10 shadow-[0_0_15px_rgba(34,197,94,0.3)]'
+                                        ? 'border-green-500 bg-green-500/10'
                                         : 'border-green-900 bg-black hover:bg-green-900/20 opacity-60 hover:opacity-100'
                                         }`}
                                 >
@@ -282,7 +282,7 @@ export const NuclearSimulator: React.FC = () => {
                                 >
                                     <motion.div
                                         animate={{ x: armed ? 24 : 0 }}
-                                        className={`w-4 h-4 rounded-full shadow-md ${armed ? 'bg-red-500' : 'bg-green-500'}`}
+                                        className={`w-4 h-4 rounded-full ${armed ? 'bg-red-500' : 'bg-green-500'}`}
                                     />
                                 </div>
                                 <span className={`text-xs font-bold ${armed ? 'text-red-500 animate-pulse' : 'text-green-700'}`}>
@@ -294,11 +294,11 @@ export const NuclearSimulator: React.FC = () => {
                         <button
                             onClick={handleDetonate}
                             disabled={!armed || isDetonating}
-                            className={`w-full py-4 text-xl font-black tracking-widest border-4 uppercase transition-all duration-100 ${!armed
+                            className={`w-full py-4 text-xl font-bold border-4 transition-all duration-100 ${!armed
                                 ? 'border-green-900 text-green-900 cursor-not-allowed'
                                 : isDetonating
                                     ? 'bg-red-500 text-black border-red-500'
-                                    : 'border-red-600 text-red-600 hover:bg-red-600 hover:text-black hover:shadow-[0_0_30px_rgba(220,38,38,0.5)] active:scale-95'
+                                    : 'border-red-600 text-red-600 hover:bg-red-600 hover:text-black active:scale-95'
                                 }`}
                         >
                             {isDetonating ? 'DETONATING...' : 'LAUNCH SEQUENCE'}
@@ -307,7 +307,7 @@ export const NuclearSimulator: React.FC = () => {
 
                     {/* Casualty Counter */}
                     <div className="bg-black border border-green-800 p-4 relative overflow-hidden h-24 flex flex-col justify-center">
-                        <div className="absolute top-2 left-2 text-[10px] text-green-700 flex items-center gap-1">
+                        <div className="absolute top-2 left-2 text-xs text-green-700 flex items-center gap-1">
                             <Skull className="w-3 h-3" /> ESTIMATED CASUALTIES
                         </div>
                         <div className="text-3xl md:text-4xl text-right font-mono text-green-500">
@@ -319,7 +319,7 @@ export const NuclearSimulator: React.FC = () => {
                 </div>
             </div>
 
-            <div className="mt-4 text-[10px] text-green-800 text-center font-mono">
+            <div className="mt-4 text-xs text-green-800 text-center font-mono">
                 WARN: SIMULATION ONLY. ACTUAL BLAST EFFECTS MAY VARY BASED ON METEOROLOGY AND TOPOGRAPHY.
             </div>
         </div>

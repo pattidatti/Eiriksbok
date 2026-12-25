@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Wrench, HelpCircle, Search, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Shield, Wrench, HelpCircle, CheckCircle2, RotateCcw } from 'lucide-react';
 
 type CategoryId = 'peaceful' | 'tech' | 'mystery';
 
@@ -129,19 +129,18 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
     const allDone = remaining.length === 0;
 
     return (
-        <div className="my-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-violet-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et spor, og plasser det i kategorien som passer best.
                     </p>
                 </div>
             </div>
 
             <div className="px-6 pt-5">
-                <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold mb-2">
+                <p className="text-xs text-slate-500 font-semibold mb-2">
                     Spor fra utgravingene ({CLUES.length - remaining.length}/{CLUES.length} sortert)
                 </p>
                 {!allDone ? (
@@ -155,8 +154,8 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
                                     onClick={() => setSelectedClue(active ? null : clue.id)}
                                     className={`text-left rounded-xl border p-3 transition-all ${
                                         active
-                                            ? 'border-violet-500 bg-violet-50 shadow-md ring-2 ring-violet-200'
-                                            : 'border-slate-200 bg-slate-50 hover:border-slate-400 hover:bg-white hover:shadow-sm'
+                                            ? 'border-violet-500 bg-violet-50 ring-2 ring-violet-200'
+                                            : 'border-slate-200 bg-slate-50 hover:border-slate-400 hover:bg-white'
                                     }`}
                                 >
                                     <span className="text-sm text-slate-800 leading-snug">
@@ -170,7 +169,7 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
                     <motion.div
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="rounded-xl bg-gradient-to-br from-violet-50 to-amber-50 border border-violet-200 p-4 flex items-start gap-3"
+                        className="rounded-xl bg-band border border-violet-200 p-4 flex items-start gap-3"
                     >
                         <CheckCircle2 className="w-6 h-6 text-violet-600 flex-shrink-0 mt-0.5" />
                         <div>
@@ -190,7 +189,7 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
             </div>
 
             <div className="px-6 pt-5 pb-5">
-                <p className="text-xs uppercase tracking-wide text-slate-500 font-semibold mb-2">
+                <p className="text-xs text-slate-500 font-semibold mb-2">
                     Plasser i en kategori
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -208,18 +207,18 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
                                 className={`rounded-xl border p-3 transition-all min-h-[110px] flex flex-col ${
                                     disabled
                                         ? 'border-slate-200 bg-slate-50 opacity-60'
-                                        : `border-slate-300 ${cat.bgColor} hover:shadow-md hover:-translate-y-0.5`
+                                        : `border-slate-300 ${cat.bgColor} `
                                 }`}
                             >
                                 <div className="flex items-center gap-2 mb-2">
                                     <Icon className={`w-4 h-4 ${cat.textColor}`} />
                                     <span
-                                        className={`text-xs font-bold uppercase tracking-wide ${cat.textColor}`}
+                                        className={`text-xs font-bold ${cat.textColor}`}
                                     >
                                         {cat.short}
                                     </span>
                                 </div>
-                                <span className="text-[11px] text-slate-600 leading-tight mb-2">
+                                <span className="text-xs text-slate-600 leading-tight mb-2">
                                     {cat.label}
                                 </span>
                                 <div className="mt-auto flex flex-wrap gap-1">
@@ -233,7 +232,7 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
                                                 stiffness: 400,
                                                 damping: 18,
                                             }}
-                                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold bg-white ring-2 ${cat.ringColor} ${cat.textColor}`}
+                                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-white ring-2 ${cat.ringColor} ${cat.textColor}`}
                                         >
                                             {c.id.replace('c', '')}
                                         </motion.span>
@@ -269,7 +268,7 @@ export function IndusMysteryBoard({ title = 'Arkeologens mysterietavle' }: { tit
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Start på nytt

@@ -27,7 +27,7 @@ export const TotalitarianSandbox: React.FC = () => {
     );
 
     return (
-        <div className="bg-white text-slate-800 p-8 md:p-12 rounded-3xl border border-slate-200 my-10 shadow-sm relative overflow-hidden">
+        <div className="oppgave p-8 md:p-12 my-10 relative">
             {/* Background pattern */}
             <div className="absolute inset-0 opacity-[0.04] pointer-events-none">
                 <div className="w-full h-full bg-[radial-gradient(circle_at_center,_#0f172a_1px,transparent_1px)] bg-[size:30px_30px]" />
@@ -36,13 +36,13 @@ export const TotalitarianSandbox: React.FC = () => {
             <div className="relative z-10">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
                     <div>
-                        <h3 className="text-4xl font-black tracking-tighter mb-2 flex items-center gap-3 text-slate-900">
+                        <h3 className="text-4xl font-bold mb-2 flex items-center gap-3 text-slate-900">
                             <Eye className="text-red-600" /> TOTALITÆR-SANDKASSEN
                         </h3>
                         <p className="text-slate-500 font-medium">Hvordan krymper det offentlige rommet?</p>
                     </div>
                     <div className="bg-slate-50 px-6 py-3 rounded-2xl border border-slate-200">
-                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1">Kontrollnivå</span>
+                        <span className="text-xs font-bold text-slate-500 block mb-1">Kontrollnivå</span>
                         <div className="flex items-center gap-3">
                             <div className="w-32 h-3 bg-slate-200 rounded-full overflow-hidden">
                                 <motion.div
@@ -57,7 +57,7 @@ export const TotalitarianSandbox: React.FC = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                     {/* Visualizer: The Public Square */}
-                    <div className="relative aspect-square max-w-md mx-auto w-full bg-slate-50 rounded-3xl border border-slate-200 shadow-inner flex items-center justify-center overflow-hidden">
+                    <div className="relative aspect-square max-w-md mx-auto w-full bg-slate-50 rounded-3xl border border-slate-200 flex items-center justify-center overflow-hidden">
                         {/* The shrinking "Public Space" */}
                         <motion.div
                             animate={{
@@ -66,7 +66,7 @@ export const TotalitarianSandbox: React.FC = () => {
                             }}
                             className="w-64 h-64 bg-blue-100 rounded-full border-4 border-dashed border-blue-400 flex items-center justify-center p-8 text-center"
                         >
-                            <span className="text-blue-700 font-bold text-sm uppercase tracking-widest">Offentlig Rom</span>
+                            <span className="text-blue-700 font-bold text-sm">Offentlig Rom</span>
                         </motion.div>
 
                         {/* Fear/Surveillance elements */}
@@ -108,7 +108,7 @@ export const TotalitarianSandbox: React.FC = () => {
                                         opacity: Math.max(0, 1 - (totalControl / 100) * p.fade),
                                         scale: Math.max(0.5, 1 - (totalControl / 100))
                                     }}
-                                    className="absolute text-slate-400"
+                                    className="absolute text-slate-500"
                                 >
                                     <Users size={20} />
                                 </motion.div>
@@ -120,7 +120,7 @@ export const TotalitarianSandbox: React.FC = () => {
                     <div className="space-y-10">
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <span className="flex items-center gap-2 font-bold text-blue-700 uppercase tracking-tighter">
+                                <span className="flex items-center gap-2 font-bold text-blue-700">
                                     <Eye size={18} /> Overvåking
                                 </span>
                                 <span className="font-mono text-slate-500">{surveillance}%</span>
@@ -135,7 +135,7 @@ export const TotalitarianSandbox: React.FC = () => {
 
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <span className="flex items-center gap-2 font-bold text-amber-600 uppercase tracking-tighter">
+                                <span className="flex items-center gap-2 font-bold text-amber-600">
                                     <Bell size={18} /> Propaganda
                                 </span>
                                 <span className="font-mono text-slate-500">{propaganda}%</span>
@@ -150,7 +150,7 @@ export const TotalitarianSandbox: React.FC = () => {
 
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <span className="flex items-center gap-2 font-bold text-red-600 uppercase tracking-tighter">
+                                <span className="flex items-center gap-2 font-bold text-red-600">
                                     <Shield size={18} /> Frykt & Terror
                                 </span>
                                 <span className="font-mono text-slate-500">{fear}%</span>

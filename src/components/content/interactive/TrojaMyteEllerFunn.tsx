@@ -1,15 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Search,
-    ScrollText,
-    Shovel,
-    HelpCircle,
-    CheckCircle2,
-    XCircle,
-    RotateCcw,
-    Trophy,
-} from 'lucide-react';
+import { ScrollText, Shovel, HelpCircle, CheckCircle2, XCircle, RotateCcw, Trophy } from 'lucide-react';
 
 // Signaturkomponent for "Den trojanske krig".
 // Lyspære: Et sagn kan peke arkeologene mot et ekte sted, men et funn i
@@ -140,15 +131,12 @@ export function TrojaMyteEllerFunn({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50">
-                    <Search className="w-5 h-5 text-indigo-500" />
-                </span>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sorter påstanden: står den bare i diktet, er den gravd opp av jorda, eller er
                         den fortsatt usikker?
                     </p>
@@ -172,7 +160,7 @@ export function TrojaMyteEllerFunn({
                             />
                         ))}
                     </div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2">
                         Påstand {index + 1} av {deck.length}
                     </p>
 
@@ -210,17 +198,17 @@ export function TrojaMyteEllerFunn({
                                             : showWrong
                                               ? 'bg-rose-50 border-rose-300 text-rose-700 ring-2 ring-rose-300'
                                               : answered
-                                                ? 'bg-white border-slate-200 text-slate-400'
+                                                ? 'bg-white border-slate-200 text-slate-500'
                                                 : cat.tint
                                     }`}
                                 >
                                     <Icon className="w-4 h-4 flex-shrink-0" />
                                     <span className="text-left leading-tight">{cat.label}</span>
                                     {showRight && (
-                                        <CheckCircle2 className="w-4 h-4 ml-auto text-emerald-500" />
+                                        <CheckCircle2 className="w-4 h-4 ml-auto text-emerald-700" />
                                     )}
                                     {showWrong && (
-                                        <XCircle className="w-4 h-4 ml-auto text-rose-400" />
+                                        <XCircle className="w-4 h-4 ml-auto text-rose-600" />
                                     )}
                                 </motion.button>
                             );
@@ -236,7 +224,7 @@ export function TrojaMyteEllerFunn({
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="text-sm text-slate-400"
+                                    className="text-sm text-slate-500"
                                 >
                                     Velg en boks for påstanden over.
                                 </motion.p>
@@ -266,13 +254,13 @@ export function TrojaMyteEllerFunn({
                         <button
                             onClick={handleNext}
                             disabled={picked === null}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {index + 1 >= deck.length ? 'Se resultatet' : 'Neste påstand'}
                         </button>
                         <button
                             onClick={handleReset}
-                            className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             <RotateCcw className="w-3.5 h-3.5" />
                             Start på nytt
@@ -288,7 +276,7 @@ export function TrojaMyteEllerFunn({
                 >
                     <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-5 py-5">
                         <div className="flex items-center gap-3 mb-3">
-                            <Trophy className="w-6 h-6 text-amber-500" />
+                            <Trophy className="w-6 h-6 text-amber-700" />
                             <p className="font-bold text-emerald-900">
                                 Du sorterte {correctCount} av {deck.length} riktig!
                             </p>

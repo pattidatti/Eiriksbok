@@ -23,7 +23,7 @@ const GalleryFigure: React.FC<{ item: GalleryItem }> = ({ item }) => {
     if (!isAvailable) return null;
 
     return (
-        <figure className="group relative overflow-hidden rounded-xl shadow-md border border-slate-100 bg-white">
+        <figure className="group relative overflow-hidden rounded-xl border border-slate-100 bg-white">
             <div className="w-full overflow-hidden bg-slate-50">
                 <img
                     src={item.image}
@@ -51,7 +51,7 @@ export const Gallery: React.FC<GalleryProps> = ({ title, items }) => {
     return (
         <div className="my-12">
             {title && (
-                <h3 className="text-2xl font-bold text-slate-900 mb-6 tracking-tight relative inline-block">
+                <h3 className="text-2xl font-bold text-slate-900 mb-6 relative inline-block">
                     {title}
                     <span className="absolute -bottom-2 left-0 w-1/3 h-1 bg-amber-400 rounded-full" />
                 </h3>

@@ -66,8 +66,8 @@ export const RhythmNotation: React.FC<RhythmNotationProps> = ({ pattern }) => {
     const stemTop = noteHeadY - 28;
 
     return (
-        <div className="w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-2 text-center text-xs font-semibold uppercase tracking-widest text-slate-500">
+        <div className="w-full rounded-xl border border-slate-200 bg-white p-4">
+            <div className="mb-2 text-center text-xs font-semibold text-slate-500">
                 Rytmen som ble spilt
             </div>
             <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto w-full max-w-2xl" role="img" aria-label={`Rytme i ${pattern.timeSig}`}>

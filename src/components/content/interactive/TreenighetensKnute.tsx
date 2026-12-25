@@ -100,12 +100,11 @@ export function TreenighetensKnute({ title = 'Treenighetens knute' }: Treenighet
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Link2 className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Tre tråder må holde samtidig. Klikk en løsning og se hvilken som ryker.
                     </p>
                 </div>
@@ -142,7 +141,7 @@ export function TreenighetensKnute({ title = 'Treenighetens knute' }: Treenighet
                                     ) : holder ? (
                                         <Check className="w-4 h-4 text-emerald-600" />
                                     ) : (
-                                        <Link2 className="w-4 h-4 text-slate-400" />
+                                        <Link2 className="w-4 h-4 text-slate-500" />
                                     )}
                                 </motion.span>
                                 <p
@@ -175,8 +174,8 @@ export function TreenighetensKnute({ title = 'Treenighetens knute' }: Treenighet
                             whileTap={{ scale: 0.98 }}
                             className={`w-full text-left rounded-xl border px-4 py-2.5 text-sm transition-colors ${
                                 erValgt
-                                    ? 'bg-indigo-50 border-indigo-300 text-indigo-900 shadow-md'
-                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:shadow-md shadow-sm'
+                                    ? 'bg-indigo-50 border-indigo-300 text-indigo-900'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                             }`}
                         >
                             <span className="flex items-center gap-2">
@@ -267,7 +266,7 @@ export function TreenighetensKnute({ title = 'Treenighetens knute' }: Treenighet
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

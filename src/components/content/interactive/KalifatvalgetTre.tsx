@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Milestone, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 
 interface KalifatvalgetTreProps {
     title?: string;
@@ -62,13 +62,12 @@ export function KalifatvalgetTre({ title = 'Fra arvefølge til religiøst skille
     const current = NODES[step] ?? null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Milestone className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Klikk deg gjennom de fire valgpunktene som skapte sunni-shia-splittelsen</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk deg gjennom de fire valgpunktene som skapte sunni-shia-splittelsen</p>
                 </div>
             </div>
 
@@ -107,19 +106,19 @@ export function KalifatvalgetTre({ title = 'Fra arvefølge til religiøst skille
 
                             {/* Who */}
                             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 mb-2">
-                                <div className="text-[10px] font-bold uppercase tracking-wide text-amber-700 mb-1">Hva skjedde</div>
+                                <div className="text-xs font-bold text-amber-700 mb-1">Hva skjedde</div>
                                 <p className="text-xs text-amber-900 leading-relaxed">{current.who}</p>
                             </div>
 
                             {/* Why it matters */}
                             <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 mb-2">
-                                <div className="text-[10px] font-bold uppercase tracking-wide text-blue-700 mb-1">Hvorfor dette ma</div>
+                                <div className="text-xs font-bold text-blue-700 mb-1">Hvorfor dette ma</div>
                                 <p className="text-xs text-blue-900 leading-relaxed">{current.whyMatters}</p>
                             </div>
 
                             {/* Consequence */}
                             <div className={`rounded-lg border px-3 py-2.5 ${current.isKarbala ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-slate-50'}`}>
-                                <div className={`text-[10px] font-bold uppercase tracking-wide mb-1 ${current.isKarbala ? 'text-rose-700' : 'text-slate-600'}`}>
+                                <div className={`text-xs font-bold mb-1 ${current.isKarbala ? 'text-rose-700' : 'text-slate-600'}`}>
                                     Konsekvens
                                 </div>
                                 <p className={`text-xs leading-relaxed ${current.isKarbala ? 'text-rose-900' : 'text-slate-700'}`}>
@@ -150,7 +149,7 @@ export function KalifatvalgetTre({ title = 'Fra arvefølge til religiøst skille
             <div className="px-5 pb-5 flex items-center justify-between">
                 <button
                     onClick={() => setStep(0)}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Start pa nytt
@@ -160,7 +159,7 @@ export function KalifatvalgetTre({ title = 'Fra arvefølge til religiøst skille
                         onClick={() => setStep((s) => s + 1)}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
-                        className="flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 transition-colors"
+                        className="flex items-center gap-1.5 rounded-full bg-blekk hover:bg-slate-800 text-white text-xs font-medium px-4 py-2 transition-colors"
                     >
                         {step === 0 ? 'Start' : step === NODES.length - 1 ? 'Se sluttresultatet' : 'Neste valgpunkt'}
                         <ChevronRight className="w-3.5 h-3.5" />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Target, RefreshCw, ChevronDown } from 'lucide-react';
+import { RefreshCw, ChevronDown } from 'lucide-react';
 
 interface MidtostenAkseAnalyseProps {
     title?: string;
@@ -102,13 +102,12 @@ export function MidtostenAkseAnalyse({ title = 'Tre-akse-analysen' }: MidtostenA
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Target className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Velg en konflikt og se den pa tre akser</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Velg en konflikt og se den pa tre akser</p>
                 </div>
             </div>
 
@@ -120,7 +119,7 @@ export function MidtostenAkseAnalyse({ title = 'Tre-akse-analysen' }: MidtostenA
                         onClick={() => handleSelect(c.id)}
                         className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
                             selected === c.id
-                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                ? 'bg-blekk text-white border-indigo-600'
                                 : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                         }`}
                     >
@@ -153,19 +152,19 @@ export function MidtostenAkseAnalyse({ title = 'Tre-akse-analysen' }: MidtostenA
                                 >
                                     <div className="flex items-center gap-2 mb-1.5">
                                         <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isNeutral ? 'bg-slate-300' : axe.color.dot}`} />
-                                        <span className="text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                                        <span className="text-xs font-bold text-slate-600">
                                             {axe.label}
                                         </span>
-                                        <span className="text-[10px] text-slate-400 ml-1">— {axe.sub}</span>
+                                        <span className="text-xs text-slate-500 ml-1">— {axe.sub}</span>
                                     </div>
                                     {isNeutral ? (
-                                        <p className="text-xs text-slate-400 italic">{axe.neutralLabel}</p>
+                                        <p className="text-xs text-slate-500 italic">{axe.neutralLabel}</p>
                                     ) : (
                                         <div className="flex items-center gap-2">
                                             <span className={`text-xs px-2 py-1 rounded border ${dominantStyles[data.dominant === 'both' ? 'both' : 'side1']}`}>
                                                 {data.side1}
                                             </span>
-                                            <span className="text-slate-300 text-xs">vs.</span>
+                                            <span className="text-slate-500 text-xs">vs.</span>
                                             <span className={`text-xs px-2 py-1 rounded border ${dominantStyles[data.dominant === 'both' ? 'both' : 'side2']}`}>
                                                 {data.side2}
                                             </span>
@@ -195,7 +194,7 @@ export function MidtostenAkseAnalyse({ title = 'Tre-akse-analysen' }: MidtostenA
                         exit={{ opacity: 0 }}
                         className="px-4 pb-4 text-center"
                     >
-                        <div className="text-slate-400 text-xs py-3">
+                        <div className="text-slate-500 text-xs py-3">
                             <ChevronDown className="w-4 h-4 mx-auto mb-1 opacity-40" />
                             Velg en konflikt fra listen over
                         </div>
@@ -221,10 +220,10 @@ export function MidtostenAkseAnalyse({ title = 'Tre-akse-analysen' }: MidtostenA
 
             {/* Footer */}
             <div className="px-4 pb-4 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{seen.size} av {CONFLICTS.length} konflikter analysert</span>
+                <span className="text-xs text-slate-500">{seen.size} av {CONFLICTS.length} konflikter analysert</span>
                 <button
                     onClick={() => { setSelected(null); setSeen(new Set()); }}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

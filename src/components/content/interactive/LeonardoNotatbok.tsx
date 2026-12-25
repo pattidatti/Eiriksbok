@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    BookOpen,
-    Heart,
-    Plane,
-    Swords,
-    Palette,
-    Droplets,
-    RotateCcw,
-    Lightbulb,
-} from 'lucide-react';
+import { Heart, Plane, Swords, Palette, Droplets, RotateCcw, Lightbulb } from 'lucide-react';
 
 interface Sketch {
     id: string;
@@ -166,12 +157,11 @@ export function LeonardoNotatbok({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-amber-50 to-white">
-                <BookOpen className="w-5 h-5 text-amber-600" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
                 <div className="ml-auto text-xs font-medium text-slate-500 bg-slate-100 rounded-full px-3 py-1">
                     {isComplete ? `${score}/${sketches.length}` : `Side ${idx + 1}/${sketches.length}`}
@@ -199,7 +189,7 @@ export function LeonardoNotatbok({
                                         'repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(180, 130, 50, 0.08) 28px, rgba(180, 130, 50, 0.08) 29px)',
                                 }}
                             >
-                                <div className="text-xs uppercase tracking-wider text-amber-700 font-medium mb-2">
+                                <div className="text-xs text-amber-700 font-medium mb-2">
                                     Skisse fra notatboken
                                 </div>
                                 <h4 className="text-lg font-semibold text-slate-800 mb-2">
@@ -239,10 +229,10 @@ export function LeonardoNotatbok({
                                         transition={{ duration: 0.45 }}
                                         className={`relative flex flex-col items-center gap-1.5 px-3 py-4 rounded-xl border-2 transition-colors text-center ${
                                             showCorrect || revealAnswer
-                                                ? `${c.bg} ${c.border} ring-2 ${c.ring} shadow-md`
+                                                ? `${c.bg} ${c.border} ring-2 ${c.ring} `
                                                 : showWrong
                                                   ? 'bg-rose-50 border-rose-300 ring-2 ring-rose-300'
-                                                  : 'bg-white border-slate-200 hover:border-slate-400 hover:shadow-md'
+                                                  : 'bg-white border-slate-200 hover:border-slate-400'
                                         } ${disabled && !wasChosen && !isAnswer ? 'opacity-50' : ''}`}
                                     >
                                         <Icon className={`w-6 h-6 ${c.text}`} />
@@ -250,7 +240,7 @@ export function LeonardoNotatbok({
                                             <div className={`font-semibold text-xs ${c.text}`}>
                                                 {c.label}
                                             </div>
-                                            <div className="text-[10px] text-slate-500 mt-0.5">
+                                            <div className="text-xs text-slate-500 mt-0.5">
                                                 {c.sublabel}
                                             </div>
                                         </div>
@@ -272,7 +262,7 @@ export function LeonardoNotatbok({
                                 scale: [1, 1.15, 1],
                             }}
                             transition={{ duration: 1.2 }}
-                            className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 mb-4"
+                            className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-100 mb-4"
                         >
                             <Lightbulb className="w-8 h-8 text-amber-600" />
                         </motion.div>
@@ -319,18 +309,18 @@ export function LeonardoNotatbok({
                 {!isComplete && (phase === 'correct' || phase === 'wrong') ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {idx + 1 >= sketches.length ? 'Se hele bildet' : 'Bla videre'}
                     </button>
                 ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {isComplete ? 'Du er ferdig.' : 'Velg fagområdet som passer.'}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

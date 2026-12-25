@@ -1,18 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Hand,
-    Users,
-    School,
-    Home,
-    Store,
-    Plane,
-    HeartPulse,
-    SlidersHorizontal,
-    RotateCcw,
-    Flag,
-    CheckCircle2,
-} from 'lucide-react';
+import { Hand, Users, School, Home, Store, Plane, HeartPulse, RotateCcw, Flag, CheckCircle2 } from 'lucide-react';
 
 type IconType = typeof Hand;
 
@@ -89,13 +77,12 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
                 : 'begge';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <SlidersHorizontal className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Du er regjeringen. Slå på tiltak til smittetrykket er under 40, og se hvem
                         som betaler for pakken din.
                     </p>
@@ -118,7 +105,7 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
                                     borderColor: aktiv ? '#a5b4fc' : '#e2e8f0',
                                 }}
                                 transition={{ duration: 0.18 }}
-                                className="w-full text-left border rounded-xl px-3 py-2.5 flex items-center gap-3 shadow-sm hover:shadow-md"
+                                className="w-full text-left border rounded-xl px-3 py-2.5 flex items-center gap-3"
                             >
                                 <motion.span
                                     animate={{ scale: aktiv ? 1.1 : 1 }}
@@ -135,7 +122,7 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
                                     <span className="block text-sm font-medium text-slate-800 leading-snug">
                                         {t.label}
                                     </span>
-                                    <span className="block text-[11px] text-slate-500 mt-0.5">
+                                    <span className="block text-xs text-slate-500 mt-0.5">
                                         Smitte ned {t.smitte} · Skole {t.skole} · Jobb {t.jobb}
                                     </span>
                                 </span>
@@ -180,7 +167,7 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
                         </div>
                         <div className="relative h-4 mt-0.5">
                             <span
-                                className="absolute text-[10px] text-slate-500 -translate-x-1/2"
+                                className="absolute text-xs text-slate-500 -translate-x-1/2"
                                 style={{ left: `${MAALSMITTE}%` }}
                             >
                                 mål: 40
@@ -196,7 +183,7 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
                     <Kostnad etikett="Jobb og økonomi betaler" prosent={jobbPst} farge="bg-sky-600" />
 
                     <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                        <p className="text-xs text-slate-500 leading-relaxed">
                             Tallene er forenklet. De viser retningen forskerne og myndighetene
                             regnet med, ikke nøyaktige mål.
                         </p>
@@ -257,14 +244,14 @@ export function Tiltakspakken({ title = 'Tiltakspakken: mars 2020' }: Tiltakspak
             <div className="px-5 pb-5 flex items-center justify-between gap-3">
                 <button
                     onClick={visNorge}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 >
                     <Flag className="w-4 h-4" />
                     Vis pakken Norge valgte
                 </button>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

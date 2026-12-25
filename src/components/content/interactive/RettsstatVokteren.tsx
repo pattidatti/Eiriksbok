@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    FileX,
-    Gavel,
-    Landmark,
-    RotateCcw,
-    Scale,
-    Shield,
-    ShieldCheck,
-    UserCheck,
-    XCircle,
-} from 'lucide-react';
+import { CheckCircle2, FileX, Gavel, Landmark, RotateCcw, Scale, ShieldCheck, UserCheck, XCircle } from 'lucide-react';
 
 // RettsstatVokteren: eleven møter fem tenkte situasjoner der staten går over streken, og
 // avgjør hvilket rettsstatsprinsipp som blir brutt. Etter riktig svar vises paragrafen i
@@ -132,13 +121,12 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
     const feilPrinsipp = PRINSIPPER.find((p) => p.id === sisteFeil);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Shield className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les situasjonen og trykk på prinsippet som blir brutt.
                     </p>
                 </div>
@@ -152,7 +140,7 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                         >
                             <ShieldCheck
                                 className={`w-5 h-5 ${
-                                    i < vernet.length ? 'text-emerald-500' : 'text-slate-200'
+                                    i < vernet.length ? 'text-emerald-700' : 'text-slate-500'
                                 }`}
                             />
                         </motion.div>
@@ -169,7 +157,7 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                         exit={{ opacity: 0, x: -24 }}
                         className="p-5"
                     >
-                        <div className="text-xs font-medium text-slate-400 mb-2">
+                        <div className="text-xs font-medium text-slate-500 mb-2">
                             Situasjon {index + 1} av {SITUASJONER.length}
                         </div>
                         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-700 mb-4">
@@ -184,10 +172,10 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                                 const stil = erRiktig
                                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                     : erFeil
-                                      ? 'bg-rose-50 border-rose-200 text-rose-400'
+                                      ? 'bg-rose-50 border-rose-200 text-rose-600'
                                       : phase === 'answered'
                                         ? 'bg-white border-slate-200 text-slate-400'
-                                        : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md';
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300';
                                 return (
                                     <motion.button
                                         key={p.id}
@@ -203,7 +191,7 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                                         }
                                         transition={{ duration: 0.4 }}
                                         whileTap={{ scale: 0.97 }}
-                                        className={`flex items-center gap-2 text-left border rounded-xl px-3 py-2 shadow-sm ${stil}`}
+                                        className={`flex items-center gap-2 text-left border rounded-xl px-3 py-2 ${stil}`}
                                     >
                                         <Ikon className="w-4 h-4 shrink-0" />
                                         <span>
@@ -270,7 +258,7 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 260, damping: 14 }}
                             >
-                                <ShieldCheck className="w-10 h-10 text-emerald-500" />
+                                <ShieldCheck className="w-10 h-10 text-emerald-700" />
                             </motion.div>
                             <div>
                                 <p className="font-semibold text-slate-800">
@@ -312,7 +300,7 @@ export function RettsstatVokteren({ title = 'Rettsstatvokteren: Hvilket prinsipp
                     <button
                         type="button"
                         onClick={neste}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {index + 1 >= SITUASJONER.length ? 'Se resultatet' : 'Neste situasjon'}
                     </button>

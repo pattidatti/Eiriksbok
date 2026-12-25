@@ -94,7 +94,7 @@ export function GlobalProductionDots({ title, description }: Props) {
                     </div>
                 )}
             </div>
-            <p className="text-[10px] text-slate-500 px-3 pb-2">Klikk på en handelsrute for detaljer. Gule prikker = eksportland, blå = importland.</p>
+            <p className="text-xs text-slate-500 px-3 pb-2">Klikk på en handelsrute for detaljer. Gule prikker = eksportland, blå = importland.</p>
         </div>
     );
 }

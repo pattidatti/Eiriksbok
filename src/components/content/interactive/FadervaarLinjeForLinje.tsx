@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sun, Hand, RotateCcw, Check, CornerDownRight } from 'lucide-react';
+import { Sun, Hand, RotateCcw, Check } from 'lucide-react';
 
 interface FadervaarLinjeForLinjeProps {
     title?: string;
@@ -91,19 +91,18 @@ export function FadervaarLinjeForLinje({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <CornerDownRight className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Ta ett ledd om gangen. Handler det om Gud, eller om oss?
                     </p>
                 </div>
             </div>
 
             <div className="px-6 pt-5">
-                <p className="text-sm italic text-slate-400 mb-3 pl-3">Vår Far i himmelen!</p>
+                <p className="text-sm italic text-slate-500 mb-3 pl-3">Vår Far i himmelen!</p>
 
                 <div className="space-y-2">
                     {LEDD.map((ledd, i) => {
@@ -127,7 +126,7 @@ export function FadervaarLinjeForLinje({
                                             >
                                                 <div className="flex items-center gap-3 py-2">
                                                     <div className="h-px flex-1 bg-emerald-300" />
-                                                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                                                    <span className="text-xs font-semibold text-emerald-600">
                                                         Her snur bønnen
                                                     </span>
                                                     <div className="h-px flex-1 bg-emerald-300" />
@@ -151,7 +150,7 @@ export function FadervaarLinjeForLinje({
                                             : side === 'oss'
                                               ? 'bg-amber-50 border-amber-200 text-amber-900'
                                               : erAktiv
-                                                ? 'bg-white border-slate-300 text-slate-800 shadow-md'
+                                                ? 'bg-white border-slate-300 text-slate-800'
                                                 : 'bg-slate-50 border-slate-100 text-slate-300',
                                     ].join(' ')}
                                 >
@@ -181,7 +180,7 @@ export function FadervaarLinjeForLinje({
                                                 }}
                                                 className="block"
                                             >
-                                                <Hand className="w-4 h-4 text-amber-500" />
+                                                <Hand className="w-4 h-4 text-amber-700" />
                                             </motion.span>
                                         )}
                                         {!side && erAktiv && (
@@ -255,7 +254,7 @@ export function FadervaarLinjeForLinje({
                     <button
                         onClick={() => velg('gud')}
                         disabled={ferdig}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                        className="flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-blekk text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                     >
                         <Sun className="w-4 h-4" />
                         Om Gud
@@ -263,7 +262,7 @@ export function FadervaarLinjeForLinje({
                     <button
                         onClick={() => velg('oss')}
                         disabled={ferdig}
-                        className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:hover:bg-amber-500 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                        className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:hover:bg-amber-500 text-blekk rounded-full px-5 py-2 text-sm font-medium transition-colors"
                     >
                         <Hand className="w-4 h-4" />
                         Om oss
@@ -271,7 +270,7 @@ export function FadervaarLinjeForLinje({
                 </div>
                 <button
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

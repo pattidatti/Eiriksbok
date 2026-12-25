@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart, FileText, Link as LinkIcon, Shield, Gamepad2 } from 'lucide-react';
+import { BarChart, FileText, Link as LinkIcon, Shield, Gamepad2, Palette } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PulsStripe } from './stats/PulsStripe';
 
@@ -38,7 +38,7 @@ const AdminCard: React.FC<{
 
 export const AdminDashboard: React.FC = () => {
     return (
-        <div className="min-h-screen bg-slate-50 py-12 px-6">
+        <div className="min-h-screen py-12 px-6">
             <div className="max-w-6xl mx-auto">
                 <div className="mb-12">
                     <div className="flex items-center gap-3 mb-2">
@@ -59,6 +59,14 @@ export const AdminDashboard: React.FC = () => {
                         description="Hele bildet: trender, innhold, fag, publikum, søk og fullførte oppgaver."
                         icon={<BarChart className="w-6 h-6 text-indigo-600" />}
                         to="/admin/stats"
+                        color="bg-indigo-50"
+                    />
+
+                    <AdminCard
+                        title="Design"
+                        description="Fargene, skriften og byggeklossene hele appen er laget av."
+                        icon={<Palette className="w-6 h-6 text-indigo-600" />}
+                        to="/admin/design"
                         color="bg-indigo-50"
                     />
 

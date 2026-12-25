@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import {
-    ShieldCheck,
-    Baby,
-    Thermometer,
-    Briefcase,
-    Armchair,
-    Accessibility,
-    Check,
-    RotateCcw,
-    Users,
-} from 'lucide-react';
+import { Baby, Thermometer, Briefcase, Armchair, Accessibility, Check, RotateCcw, Users } from 'lucide-react';
 
 interface SikkerhetsnettetProps {
     title?: string;
@@ -229,13 +219,12 @@ export function Sikkerhetsnettet({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {act === 1
                             ? 'Velg et årstall, og klikk på en hendelse. Finn året da hver av de fem trådene i nettet kom på plass.'
                             : 'Sett hvor mange av 100 voksne som er i jobb, og slipp en hendelse ned i nettet. Hvor få kan holde før det ryker?'}
@@ -254,7 +243,7 @@ export function Sikkerhetsnettet({
                             onClick={() => setAct(a)}
                             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
                                 act === a
-                                    ? 'bg-slate-800 text-white'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                             } ${pulse ? 'ring-2 ring-emerald-400 animate-pulse' : ''}`}
                         >
@@ -269,7 +258,7 @@ export function Sikkerhetsnettet({
                     {/* Årstallsvelger */}
                     <div className="px-6 pt-5">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400 mr-1">
+                            <span className="text-xs font-semibold text-slate-500 mr-1">
                                 Årstall
                             </span>
                             {YEARS.map((y) => (
@@ -283,7 +272,7 @@ export function Sikkerhetsnettet({
                                     }}
                                     className={`rounded-full px-4 py-1.5 text-sm font-medium ${
                                         year === y
-                                            ? 'bg-indigo-600 text-white'
+                                            ? 'bg-blekk text-white'
                                             : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                     }`}
                                 >
@@ -323,7 +312,7 @@ export function Sikkerhetsnettet({
                                         />
                                         <div
                                             className={`w-52 shrink-0 text-right text-xs leading-tight ${
-                                                active ? 'text-emerald-700' : 'text-slate-400'
+                                                active ? 'text-emerald-700' : 'text-slate-500'
                                             }`}
                                         >
                                             <span className="font-semibold">{s.ordning}</span>
@@ -352,7 +341,7 @@ export function Sikkerhetsnettet({
                             {/* Fattigkassa - bunnen du faller til */}
                             {year < 1967 && (
                                 <div
-                                    className="absolute left-4 right-4 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-400 text-center"
+                                    className="absolute left-4 right-4 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-500 text-center"
                                     style={{ top: FLOOR_Y - 26 }}
                                 >
                                     Fattigkassa i kommunen
@@ -415,10 +404,10 @@ export function Sikkerhetsnettet({
                                     <button
                                         key={e.id}
                                         onClick={() => handleEvent(e)}
-                                        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium shadow-sm ${
+                                        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium ${
                                             isFound
                                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                                                : 'bg-white border-slate-200 text-slate-700 hover:shadow-md hover:border-slate-300'
+                                                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                                         }`}
                                     >
                                         <e.Icon className="w-4 h-4" />
@@ -473,7 +462,7 @@ export function Sikkerhetsnettet({
                         </div>
                         <button
                             onClick={handleReset}
-                            className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                            className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                         >
                             <RotateCcw className="w-4 h-4" />
                             Tilbakestill
@@ -508,7 +497,7 @@ export function Sikkerhetsnettet({
                             }}
                             className="mt-2 w-full accent-indigo-600"
                         />
-                        <div className="flex justify-between text-xs text-slate-400">
+                        <div className="flex justify-between text-xs text-slate-500">
                             <span>50</span>
                             <span>100</span>
                         </div>
@@ -577,7 +566,7 @@ export function Sikkerhetsnettet({
                             </svg>
 
                             <div
-                                className="absolute left-6 right-6 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-400 text-center"
+                                className="absolute left-6 right-6 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-500 text-center"
                                 style={{ top: FLOOR2_Y }}
                             >
                                 Ingen ordninger igjen å falle ned i
@@ -615,7 +604,7 @@ export function Sikkerhetsnettet({
                         </div>
 
                         {/* Ærlighetsforbehold: tallene er ekte, henget er en tegning. */}
-                        <p className="mt-2 text-xs text-slate-400">
+                        <p className="mt-2 text-xs text-slate-500">
                             Tallene på skalaen er ekte. Hvor mye nettet henger, er en tegning som
                             viser sammenhengen, ikke en beregning.
                         </p>
@@ -625,7 +614,7 @@ export function Sikkerhetsnettet({
                     <div className="px-6 pt-4 flex flex-wrap gap-2">
                         <button
                             onClick={handleDrop2}
-                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:shadow-md hover:border-slate-300"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-slate-300"
                         >
                             Slipp en hendelse
                         </button>
@@ -639,7 +628,7 @@ export function Sikkerhetsnettet({
                                 }}
                                 className={`rounded-xl border px-3 py-2 text-sm font-medium ${
                                     workers === pre.workers
-                                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                                 }`}
                             >

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, RotateCcw, Snowflake, Sparkles } from 'lucide-react';
+import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 
 // Signaturkomponent til artikkelen "Krimkrigen".
 // Lyspære-øyeblikket: Rent vann, mat og varme avgjorde hvem som overlevde - ikke bare fienden.
@@ -88,12 +88,11 @@ export function VinterPaKrim({ title = 'Hvor mange overlevde vinteren?' }: Vinte
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Snowflake className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra i glideren og gjett hvor mange av 100 soldater som døde.
                     </p>
                 </div>
@@ -265,7 +264,7 @@ export function VinterPaKrim({ title = 'Hvor mange overlevde vinteren?' }: Vinte
                     <button
                         type="button"
                         onClick={vist ? neste : () => setVist(true)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium flex items-center gap-1.5"
                     >
                         {!vist
                             ? 'Sjekk svaret'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, PenLine, RotateCcw, Users } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Users } from 'lucide-react';
 
 interface VitnenesUnderskrifterProps {
     title?: string;
@@ -102,12 +102,11 @@ export function VitnenesUnderskrifter({
     const done = signed.length === TOTAL;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <PenLine className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på hvert navn for å skrive under. Se hva de to gruppene faktisk gikk
                         god for.
                     </p>
@@ -147,7 +146,7 @@ export function VitnenesUnderskrifter({
                                                 borderColor: isSigned ? '#c7d2fe' : '#e2e8f0',
                                             }}
                                             transition={{ duration: 0.25 }}
-                                            className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left shadow-sm hover:shadow-md"
+                                            className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left"
                                         >
                                             <span className="text-xs font-medium text-slate-700 truncate">
                                                 {name}
@@ -172,13 +171,13 @@ export function VitnenesUnderskrifter({
                                             exit={{ opacity: 0 }}
                                             className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2"
                                         >
-                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-500">
+                                            <p className="text-xs font-semibold text-blue-500">
                                                 Dette skrev de under på
                                             </p>
                                             <p className="mt-1 text-xs text-blue-800 leading-relaxed">
                                                 {group.claim}
                                             </p>
-                                            <p className="mt-2 text-[11px] text-blue-600">
+                                            <p className="mt-2 text-xs text-blue-600">
                                                 {group.after}
                                             </p>
                                         </motion.div>
@@ -188,7 +187,7 @@ export function VitnenesUnderskrifter({
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
-                                            className="text-xs text-slate-400 px-1"
+                                            className="text-xs text-slate-500 px-1"
                                         >
                                             Skriv under alle navnene for å se hva denne gruppen gikk
                                             god for.
@@ -203,7 +202,7 @@ export function VitnenesUnderskrifter({
 
             <div className="mx-5 mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
                 <div className="flex items-center gap-3">
-                    <Users className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Users className="w-4 h-4 text-slate-500 shrink-0" />
                     <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                         <motion.div
                             className="h-full rounded-full bg-indigo-500"
@@ -257,14 +256,14 @@ export function VitnenesUnderskrifter({
                     type="button"
                     onClick={signAll}
                     disabled={done}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Skriv under alle
                 </button>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

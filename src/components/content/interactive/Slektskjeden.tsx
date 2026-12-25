@@ -90,12 +90,11 @@ export function Slektskjeden({ title = 'Slektskjeden' }: SlektskjedenProps) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Link2 className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Bind fire generasjoner sammen. To av dem kan ikke gjøre det selv.
                     </p>
                 </div>
@@ -147,7 +146,7 @@ export function Slektskjeden({ title = 'Slektskjeden' }: SlektskjedenProps) {
                                 ) : (
                                     <button
                                         onClick={() => handleKlikk(ledd)}
-                                        className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
+                                        className="flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
                                     >
                                         {s === 'venter' ? (
                                             <Link2 className="w-3.5 h-3.5" />
@@ -235,7 +234,7 @@ export function Slektskjeden({ title = 'Slektskjeden' }: SlektskjedenProps) {
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

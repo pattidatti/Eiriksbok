@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Users, Baby, HeartPulse } from 'lucide-react';
+import { Baby, HeartPulse } from 'lucide-react';
 
 type AgeGroup = {
     range: string;
@@ -97,10 +97,10 @@ export const PopulationPyramidBuilder: React.FC = () => {
     const maxVal = Math.max(...data.map((d) => Math.max(d.male, d.female)));
 
     return (
-        <div className="my-8 p-6 bg-slate-50 rounded-xl border border-slate-200 shadow-sm">
+        <div className="oppgave my-8 p-6">
             <div className="mb-6">
-                <h3 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <Users className="w-6 h-6 text-indigo-600" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
+                    
                     Bygg en Befolkningspyramide
                 </h3>
                 <p className="text-slate-600 mt-2">
@@ -110,7 +110,7 @@ export const PopulationPyramidBuilder: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Controls */}
-                <div className="space-y-8 p-6 bg-white rounded-xl border border-slate-100 shadow-sm h-fit">
+                <div className="space-y-8 p-6 bg-white rounded-xl border border-slate-100 h-fit">
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
                             <label className="font-bold text-slate-700 flex items-center gap-2">
@@ -160,12 +160,11 @@ export const PopulationPyramidBuilder: React.FC = () => {
                     </div>
 
                     <div className="pt-4 border-t border-slate-100">
-                        <div className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-2">
+                        <div className="text-sm font-bold text-slate-500 mb-2">
                             Resultat
                         </div>
                         <div
-                            className={`text-center p-3 rounded-lg font-bold text-lg capitalize transition-colors
-                    ${shape === 'expansive' ? 'bg-green-100 text-green-800' : ''}
+                            className={`text-center p-3 rounded-lg font-bold text-lg capitalize transition-colors ${shape === 'expansive' ? 'bg-green-100 text-green-800' : ''}
                     ${shape === 'stationary' ? 'bg-blue-100 text-blue-800' : ''}
                     ${shape === 'constrictive' ? 'bg-orange-100 text-orange-800' : ''}
                 `}
@@ -178,10 +177,10 @@ export const PopulationPyramidBuilder: React.FC = () => {
                 </div>
 
                 {/* Chart */}
-                <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center justify-center min-h-[400px]">
+                <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-100 flex flex-col items-center justify-center min-h-[400px]">
                     <div className="w-full h-full flex items-end justify-center gap-[1px] relative">
                         {/* Y-Axis Labels */}
-                        <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-[10px] text-slate-400 py-1 h-full">
+                        <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-xs text-slate-500 py-1 h-full">
                             {data.map((_, i) =>
                                 i % 2 === 0 ? (
                                     <span key={i}>{data[data.length - 1 - i].range}</span>
@@ -194,7 +193,7 @@ export const PopulationPyramidBuilder: React.FC = () => {
                             {data.map((group, i) => (
                                 <div
                                     key={i}
-                                    className="flex items-center justify-center w-full h-5 text-[9px] group relative hover:z-10"
+                                    className="flex items-center justify-center w-full h-5 text-xs group relative hover:z-10"
                                 >
                                     {/* Tooltip */}
                                     <div className="absolute opacity-0 group-hover:opacity-100 bottom-full mb-1 bg-slate-800 text-white text-xs p-1 rounded whitespace-nowrap z-50 pointer-events-none">
@@ -233,7 +232,7 @@ export const PopulationPyramidBuilder: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="flex justify-center gap-8 mt-4 text-xs font-bold uppercase tracking-wide">
+                    <div className="flex justify-center gap-8 mt-4 text-xs font-bold">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 bg-blue-400 rounded-sm"></div> Menn
                         </div>

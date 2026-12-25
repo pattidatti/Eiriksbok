@@ -13,7 +13,7 @@ interface KeyboardProps {
 }
 
 export const OnScreenKeyboard = ({ onKey, onBackspace }: KeyboardProps) => (
-    <div className="flex touch-manipulation flex-col items-center gap-1.5 rounded-2xl bg-white/70 p-2 select-none backdrop-blur">
+    <div className="flex touch-manipulation flex-col items-center gap-1.5 rounded-2xl bg-side p-2 select-none">
         {ROWS.map((row, index) => (
             <div key={row} className="flex gap-1">
                 {row.split('').map((letter) => (
@@ -22,7 +22,7 @@ export const OnScreenKeyboard = ({ onKey, onBackspace }: KeyboardProps) => (
                         type="button"
                         onClick={() => onKey(letter)}
                         whileTap={{ scale: 0.88, backgroundColor: 'rgb(224 231 255)' }}
-                        className="h-10 w-[7vw] max-w-[42px] min-w-[26px] rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 shadow-sm sm:h-11"
+                        className="h-10 w-[7vw] max-w-[42px] min-w-[26px] rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 sm:h-11"
                     >
                         {letter}
                     </motion.button>
@@ -33,7 +33,7 @@ export const OnScreenKeyboard = ({ onKey, onBackspace }: KeyboardProps) => (
                         onClick={onBackspace}
                         whileTap={{ scale: 0.88 }}
                         aria-label="Slett bokstav"
-                        className="flex h-10 min-w-[46px] items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2 text-slate-600 shadow-sm sm:h-11"
+                        className="flex h-10 min-w-[46px] items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2 text-slate-600 sm:h-11"
                     >
                         <Delete size={16} />
                     </motion.button>

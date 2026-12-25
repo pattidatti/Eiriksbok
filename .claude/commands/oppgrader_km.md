@@ -67,7 +67,7 @@ Bruk AskUserQuestion ved reelle valg (hvor mye av eksisterende komponenter behol
    automatisk et bilde som ikke finnes, og viser det av seg selv når fila er generert.
 
 ### Ufravikelige designkrav
-- **Lyst tema** alltid (glassmorphism), `rounded-xl`, Lucide-ikoner. Aldri mørk default-bakgrunn.
+- **Utseende:** følger «Color & Shape Law» i `.agent/workflows/build_interactive.md`: det felles skallet `oppgave`, temaets farger, ingen skygge, gradient eller glass, ingen store bokstaver. Ingen mørk default-bakgrunn.
 - **Juicy:** Framer Motion / spring-fysikk og umiddelbar respons — pedagogikk, ikke pynt.
 - **Chromebook-først (1366×768):** store klikkflater, ingen intern scrolling, ingen full-HD-antakelser.
 - **Norsk for en 14-åring:** korte, direkte setninger.

@@ -51,7 +51,7 @@ export const StatsPage: React.FC = () => {
     const dagerNaa = useMemo(() => dager.slice(-vindu), [dager, vindu]);
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 py-8 lg:px-8">
+        <div className="min-h-screen px-4 py-8 lg:px-8">
             <div className="mx-auto max-w-[1400px] space-y-6">
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>

@@ -50,7 +50,7 @@ export function OrderActivity({ prompt, items, onComplete }: OrderActivityProps)
     };
 
     return (
-        <div className="@container rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 p-4 sm:p-5">
+        <div className="@container rounded-2xl bg-band p-4 sm:p-5">
             <p className="font-bold text-slate-800 mb-4">{prompt}</p>
             <div className="grid @lg:grid-cols-2 gap-4">
                 {/* Tidslinja som fylles opp */}
@@ -62,7 +62,7 @@ export function OrderActivity({ prompt, items, onComplete }: OrderActivityProps)
                         return (
                             <li key={i} className="relative min-h-[3rem] flex items-center">
                                 <span
-                                    className={`absolute -left-8 w-6 h-6 rounded-full text-xs font-black flex items-center justify-center border-2 ${
+                                    className={`absolute -left-8 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center border-2 ${
                                         filled
                                             ? 'bg-emerald-500 border-emerald-500 text-white'
                                             : isNext
@@ -80,7 +80,7 @@ export function OrderActivity({ prompt, items, onComplete }: OrderActivityProps)
                                             className="w-full rounded-xl bg-emerald-50 border-2 border-emerald-300 px-3 py-2"
                                         >
                                             {item.label && (
-                                                <span className="block text-[11px] font-black uppercase tracking-wider text-emerald-700">
+                                                <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                                                     {item.label}
                                                 </span>
                                             )}
@@ -118,7 +118,7 @@ export function OrderActivity({ prompt, items, onComplete }: OrderActivityProps)
                             animate={{ opacity: 1, scale: 1 }}
                             className="flex-1 flex flex-col items-center justify-center text-center rounded-2xl bg-emerald-50 border border-emerald-200 p-4"
                         >
-                            <p className="text-2xl font-black text-emerald-800">
+                            <p className="text-2xl font-bold text-emerald-800">
                                 Riktig rekkefølge!
                             </p>
                             <p className="text-sm text-emerald-700 mt-1">
@@ -129,7 +129,7 @@ export function OrderActivity({ prompt, items, onComplete }: OrderActivityProps)
                         </motion.div>
                     ) : (
                         <>
-                            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            <p className="text-xs font-bold uppercase tracking-wider text-dempet">
                                 Trykk på brikkene i riktig rekkefølge
                             </p>
                             {pool.map((item) => {

@@ -5,11 +5,11 @@ export const FeudalPyramid: React.FC = () => {
     const [mode, setMode] = useState<'feudal' | 'ting'>('feudal');
 
     return (
-        <div className="w-full max-w-2xl mx-auto my-8 p-6 bg-gray-50 rounded-xl shadow-md border-2 border-slate-200">
+        <div className="oppgave w-full max-w-2xl mx-auto my-8 p-6">
             <div className="flex justify-center gap-4 mb-6">
                 <button
                     onClick={() => setMode('feudal')}
-                    className={`px-4 py-2 rounded-full font-bold transition-colors ${mode === 'feudal' ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-600'}`}
+                    className={`px-4 py-2 rounded-full font-bold transition-colors ${mode === 'feudal' ? 'bg-blekk text-white' : 'bg-gray-200 text-gray-600'}`}
                 >
                     Føydalismen (Europa)
                 </button>
@@ -28,7 +28,7 @@ export const FeudalPyramid: React.FC = () => {
                         <motion.div
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-purple-800 text-white w-1/4 py-2 text-center rounded-t-lg shadow-lg z-30"
+                            className="bg-purple-800 text-white w-1/4 py-2 text-center rounded-t-lg z-30"
                         >
                             <span className="font-bold">Konge</span>
                             <div className="text-xs opacity-75">All makt fra Gud</div>
@@ -38,7 +38,7 @@ export const FeudalPyramid: React.FC = () => {
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: 0.1 }}
-                            className="bg-purple-600 text-white w-2/4 py-4 text-center shadow-lg z-20"
+                            className="bg-purple-600 text-white w-2/4 py-4 text-center z-20"
                         >
                             <span className="font-bold">Adel / Kirke</span>
                             <div className="text-xs opacity-75">Får land, gir lojalitet</div>
@@ -48,7 +48,7 @@ export const FeudalPyramid: React.FC = () => {
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: 0.2 }}
-                            className="bg-purple-500 text-white w-3/4 py-6 text-center shadow-lg z-10"
+                            className="bg-purple-500 text-white w-3/4 py-6 text-center z-10"
                         >
                             <span className="font-bold">Riddere</span>
                             <div className="text-xs opacity-75">Kriger for adelen</div>
@@ -58,7 +58,7 @@ export const FeudalPyramid: React.FC = () => {
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: 0.3 }}
-                            className="bg-purple-400 text-white w-full py-8 text-center rounded-b-lg shadow-lg z-0"
+                            className="bg-purple-400 text-white w-full py-8 text-center rounded-b-lg z-0"
                         >
                             <span className="font-bold">Bønder (Livegne)</span>
                             <div className="text-xs opacity-75">Eier ingenting, jobber for alle</div>
@@ -81,7 +81,7 @@ export const FeudalPyramid: React.FC = () => {
                             {[...Array(8)].map((_, i) => (
                                 <div
                                     key={i}
-                                    className="absolute w-6 h-6 bg-orange-500 rounded-full border-2 border-white shadow-sm"
+                                    className="absolute w-6 h-6 bg-orange-500 rounded-full border-2 border-white"
                                     style={{
                                         top: `${50 + 45 * Math.sin(i * Math.PI / 4)}%`,
                                         left: `${50 + 45 * Math.cos(i * Math.PI / 4)}%`,

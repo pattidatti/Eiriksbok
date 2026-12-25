@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeftRight, Sparkles, RotateCcw, Lightbulb } from 'lucide-react';
+import { Sparkles, RotateCcw, Lightbulb } from 'lucide-react';
 
 // Signaturkomponent 1 for artikkelen «Bergensk».
 //
@@ -51,13 +51,12 @@ export function BergensTokjonn({ title = 'Tokjønns-veksleren' }: BergensTokjonn
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ArrowLeftRight className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Vipp bryteren og se hva som skjer med ordene i Bergen.
                     </p>
                 </div>
@@ -72,7 +71,7 @@ export function BergensTokjonn({ title = 'Tokjønns-veksleren' }: BergensTokjonn
                 >
                     <span
                         className={`text-sm font-semibold transition-colors ${
-                            erBergensk ? 'text-slate-400' : 'text-indigo-600'
+                            erBergensk ? 'text-slate-500' : 'text-indigo-600'
                         }`}
                     >
                         Vanlig dialekt
@@ -85,14 +84,14 @@ export function BergensTokjonn({ title = 'Tokjønns-veksleren' }: BergensTokjonn
                         <motion.span
                             layout
                             transition={{ type: 'spring', stiffness: 600, damping: 32 }}
-                            className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow ${
+                            className={`absolute top-1 w-6 h-6 rounded-full bg-white ${
                                 erBergensk ? 'right-1' : 'left-1'
                             }`}
                         />
                     </span>
                     <span
                         className={`text-sm font-semibold transition-colors ${
-                            erBergensk ? 'text-emerald-600' : 'text-slate-400'
+                            erBergensk ? 'text-emerald-600' : 'text-slate-500'
                         }`}
                     >
                         Bergensk
@@ -123,7 +122,7 @@ export function BergensTokjonn({ title = 'Tokjønns-veksleren' }: BergensTokjonn
                             key={ord.grunnord}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-center"
                         >
-                            <div className="text-xs text-slate-400 mb-1">
+                            <div className="text-xs text-slate-500 mb-1">
                                 <span
                                     className={
                                         erBergensk ? 'text-emerald-600 font-semibold' : ''
@@ -162,7 +161,7 @@ export function BergensTokjonn({ title = 'Tokjønns-veksleren' }: BergensTokjonn
                         exit={{ opacity: 0 }}
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2"
                     >
-                        <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-500" />
+                        <Lightbulb className="w-5 h-5 flex-shrink-0 text-amber-700" />
                         <span>
                             La du merke til det? I bergensk finnes ikke hunkjønn. Alle ei-ordene
                             blir en-ord. Dette er kanskje det mest kjente kjennetegnet på

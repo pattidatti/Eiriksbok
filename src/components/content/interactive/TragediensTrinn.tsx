@@ -98,13 +98,12 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
     const polyPoints = STAGES.map((s) => `${s.leftPct},${topPx(s.alt)}`).join(' ');
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg helten gjennom de fem trinnene i en gresk tragedie.
                     </p>
                 </div>
@@ -145,8 +144,8 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                                     className="w-3.5 h-3.5 rounded-full"
                                 />
                                 <span
-                                    className={`mt-1 text-[10px] font-semibold whitespace-nowrap ${
-                                        reached ? 'text-indigo-600' : 'text-slate-400'
+                                    className={`mt-1 text-xs font-semibold whitespace-nowrap ${
+                                        reached ? 'text-indigo-600' : 'text-slate-500'
                                     }`}
                                 >
                                     {s.title}
@@ -175,7 +174,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                                 )}
                             </AnimatePresence>
                             <div
-                                className={`relative w-8 h-8 rounded-full flex items-center justify-center shadow-md ${
+                                className={`relative w-8 h-8 rounded-full flex items-center justify-center ${
                                     stage >= 2 ? 'bg-rose-500' : 'bg-amber-500'
                                 }`}
                             >
@@ -203,7 +202,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                             <div className="flex flex-col sm:flex-row gap-2">
                                 <button
                                     onClick={choosePride}
-                                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                                    className="flex-1 bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
                                 >
                                     Stoler på seg selv (overmot)
                                 </button>
@@ -233,7 +232,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                             </div>
                             <button
                                 onClick={() => setPhase('choice')}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
                             >
                                 Prøv igjen
                             </button>
@@ -246,7 +245,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                             className="rounded-lg bg-emerald-50 border border-emerald-200 p-4"
                         >
                             <div className="flex items-start gap-2">
-                                <Sparkles className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                <Sparkles className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
                                 <p className="text-sm text-emerald-800 leading-relaxed">
                                     Du har fulgt hele buen. En gresk tragedie er som en maskin:
                                     heltens egen stolthet driver ham oppover mot toppen og så rett i
@@ -268,7 +267,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                                     {current.title}
                                 </span>
                                 {current.term && (
-                                    <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2 py-0.5">
+                                    <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2 py-0.5">
                                         {current.term}
                                     </span>
                                 )}
@@ -284,7 +283,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                 {phase === 'walking' && (
                     <button
                         onClick={next}
-                        className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="inline-flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {stage >= STAGES.length - 1 ? 'Fullfør tragedien' : 'Neste trinn'}
                         <ArrowRight className="w-4 h-4" />
@@ -293,7 +292,7 @@ export function TragediensTrinn({ title = 'Slik bygger en tragedie seg opp' }: T
                 {phase !== 'walking' && <span />}
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

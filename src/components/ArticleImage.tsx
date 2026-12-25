@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { useImageAvailability } from '../hooks/useImageAvailability';
 
@@ -35,11 +35,14 @@ export const ArticleImage: React.FC<ArticleImageProps> = ({
 }) => {
     const { isAvailable, handleError } = useImageAvailability(src);
 
+    // Kvadratiske bilder i full bredde fyller mer enn en hel Chromebook-skjerm.
+    const [isTall, setIsTall] = useState(false);
+
     if (!isAvailable) return null;
 
     const figure =
         variant === 'framed' ? (
-            <figure className="rounded-xl overflow-hidden shadow-lg bg-surface-card border border-slate-100">
+            <figure className="overflow-hidden rounded-bilde bg-band">
                 <div className="aspect-video w-full relative bg-slate-100">
                     <img
                         src={src}
@@ -50,9 +53,7 @@ export const ArticleImage: React.FC<ArticleImageProps> = ({
                     />
                 </div>
                 {caption && (
-                    <figcaption className="p-4 text-sm text-slate-500 bg-slate-50 border-t border-slate-100 italic">
-                        {caption}
-                    </figcaption>
+                    <figcaption className="px-5 py-3 text-under text-dempet">{caption}</figcaption>
                 )}
             </figure>
         ) : (
@@ -62,13 +63,18 @@ export const ArticleImage: React.FC<ArticleImageProps> = ({
                     alt={alt || ''}
                     loading="lazy"
                     onError={handleError}
-                    className="w-full rounded-xl shadow-lg"
+                    onLoad={(e) =>
+                        setIsTall(
+                            e.currentTarget.naturalWidth < e.currentTarget.naturalHeight * 1.4
+                        )
+                    }
+                    className={`rounded-bilde ${isTall && !width ? 'mx-auto max-h-130 w-auto max-w-full' : 'w-full'}`}
                     // 'auto 16 / 9' reserverer 16:9-plass FØR lasting (unngår
                     // layout-hopp); etter lasting gjelder bildets egne proporsjoner.
                     style={{ aspectRatio: 'auto 16 / 9', ...(width ? { width } : {}) }}
                 />
                 {caption && (
-                    <figcaption className="mt-2 text-center text-sm text-gray-400 italic">
+                    <figcaption className="mt-2.5 text-center text-under text-dempet">
                         {caption}
                     </figcaption>
                 )}

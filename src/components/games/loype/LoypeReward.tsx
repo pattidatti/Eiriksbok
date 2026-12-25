@@ -39,7 +39,7 @@ export const LoypeReward: React.FC<LoypeRewardProps> = ({ mode, offered, onPick,
                 </motion.p>
                 <button
                     onClick={onContinue}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                 >
                     Videre i løypa
                     <ArrowRight className="w-5 h-5" />
@@ -72,10 +72,15 @@ export const LoypeReward: React.FC<LoypeRewardProps> = ({ mode, offered, onPick,
                             onClick={() => onPick(id)}
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
-                            transition={{ delay: 0.15 + i * 0.1, type: 'spring', stiffness: 300, damping: 20 }}
+                            transition={{
+                                delay: 0.15 + i * 0.1,
+                                type: 'spring',
+                                stiffness: 300,
+                                damping: 20,
+                            }}
                             whileHover={{ y: -4, scale: 1.03 }}
                             whileTap={{ scale: 0.97 }}
-                            className="bg-white/80 backdrop-blur border-2 border-slate-200 hover:border-indigo-400 rounded-2xl shadow-sm p-6 text-center transition-colors"
+                            className="bg-side border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors"
                         >
                             <span className="text-5xl block mb-3" role="img" aria-hidden>
                                 {relic.emoji}

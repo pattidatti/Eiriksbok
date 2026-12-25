@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal se at Alta-aksjonen tapte det den kjempet for,
 // og samtidig vant noe den ikke hadde bedt om. To regnskap som beveger seg motsatt
@@ -100,13 +100,12 @@ export function ProtestensToRegnskap({
     const handleReset = () => setIndex(-1);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{instruction}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{instruction}</p>
                 </div>
             </div>
 
@@ -200,7 +199,7 @@ export function ProtestensToRegnskap({
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                             >
-                                <Sparkles className="w-5 h-5 shrink-0 text-emerald-500" />
+                                <Sparkles className="w-5 h-5 shrink-0 text-emerald-700" />
                             </motion.span>
                             <span>{conclusion}</span>
                         </motion.div>
@@ -226,7 +225,7 @@ export function ProtestensToRegnskap({
                     type="button"
                     onClick={handleNext}
                     disabled={phase === 'complete'}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {index < 0 ? 'Start i 1978' : 'Neste hendelse'}
                     <ArrowRight className="w-4 h-4" />
@@ -234,7 +233,7 @@ export function ProtestensToRegnskap({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
@@ -260,7 +259,7 @@ function Maaler({
     return (
         <div>
             <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-xs font-semibold text-slate-500">
                     {label}
                 </span>
                 <motion.span

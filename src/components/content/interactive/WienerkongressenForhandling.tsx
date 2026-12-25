@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Shield, Bird, RotateCcw, Sparkles } from 'lucide-react';
+import { Shield, Bird, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære: Wienerkongressen valgte bevisst maktbalanse og stabilitet framfor
 // folkets frihet. Eleven kjenner trade-offen ved å se to målere dra mot
@@ -176,13 +176,12 @@ export function WienerkongressenForhandling({
     const valgtOpt = picked ? (picked === 'a' ? issue.a : issue.b) : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg som diplomatene. Se hva hvert valg gjør med freden og friheten.
                     </p>
                 </div>
@@ -199,7 +198,7 @@ export function WienerkongressenForhandling({
                 <Meter
                     label="Frihet for folket"
                     value={frihet}
-                    icon={<Bird className="w-3.5 h-3.5 text-emerald-500" />}
+                    icon={<Bird className="w-3.5 h-3.5 text-emerald-700" />}
                     color="bg-emerald-500"
                 />
             </div>
@@ -214,7 +213,7 @@ export function WienerkongressenForhandling({
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
                         >
-                            <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-400 mb-1">
+                            <p className="text-xs font-bold text-indigo-600 mb-1">
                                 Sak {step + 1} av {ISSUES.length}
                             </p>
                             <p className="font-medium text-slate-800 mb-4">{issue.spørsmål}</p>
@@ -255,7 +254,7 @@ export function WienerkongressenForhandling({
                             className="text-center"
                         >
                             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 mb-3">
-                                <Sparkles className="w-6 h-6 text-amber-500" />
+                                <Sparkles className="w-6 h-6 text-amber-700" />
                             </div>
                             <h4 className="font-bold text-slate-800 mb-2">Kongressen er ferdig</h4>
                             <p className="text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
@@ -287,7 +286,7 @@ export function WienerkongressenForhandling({
                         </motion.div>
                     ) : (
                         phase === 'play' && (
-                            <p className="px-1 text-sm text-slate-400 italic">
+                            <p className="px-1 text-sm text-slate-500 italic">
                                 Velg ett av de to alternativene over.
                             </p>
                         )
@@ -303,7 +302,7 @@ export function WienerkongressenForhandling({
                         disabled={!picked}
                         className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                             picked
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                ? 'bg-blekk hover:bg-slate-800 text-white'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         }`}
                     >
@@ -316,7 +315,7 @@ export function WienerkongressenForhandling({
                 )}
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

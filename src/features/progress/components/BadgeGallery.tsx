@@ -5,17 +5,11 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { Section } from '../../../components/ui/Headings';
+import { ProgressBar } from '../../../components/ui/Stats';
 import { BADGES, BADGE_TIERS, TIER_LABELS, badgeTierKey } from '../badges';
 import { useCelebration } from '../useCelebration';
-import type { BadgeDef, BadgeTier } from '../types';
-
-const TIER_PILL: Record<BadgeTier, string> = {
-    bronse: 'bg-orange-100 text-orange-700 border-orange-200',
-    solv: 'bg-slate-100 text-slate-600 border-slate-300',
-    gull: 'bg-amber-100 text-amber-700 border-amber-300',
-};
+import type { BadgeDef } from '../types';
 
 // Badges låst opp de siste 48 timene får en gull-glød i galleriet.
 const RECENT_MS = 48 * 60 * 60 * 1000;
@@ -29,13 +23,11 @@ const BadgeCard = ({
     badge,
     unlocked,
     metrics,
-    delay,
     now,
 }: {
     badge: BadgeDef;
     unlocked: Record<string, number>;
     metrics: Record<string, number>;
-    delay: number;
     now: number;
 }) => {
     const value = metrics[badge.counter] ?? 0;
@@ -50,59 +42,44 @@ const BadgeCard = ({
     });
     const celebrate = useCelebration((s) => s.celebrate);
 
+    const Tag = hasGold ? 'button' : 'div';
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 26, delay }}
-            onClick={
-                hasGold
-                    ? () => celebrate({ type: 'badge-gull', title: badge.title, emoji: badge.emoji })
-                    : undefined
-            }
-            title={hasGold ? 'Vis frem utmerkelsen' : undefined}
-            className={`rounded-xl border p-3 ${
-                anyUnlocked ? 'border-indigo-100 bg-indigo-50/40' : 'border-slate-100 bg-slate-50/60'
-            } ${hasGold ? 'cursor-pointer transition-shadow hover:shadow-md' : ''} ${
-                recentlyUnlocked ? 'ring-2 ring-amber-300/80 shadow-lg shadow-amber-200/50' : ''
-            }`}
+        <Tag
+            {...(hasGold && {
+                type: 'button' as const,
+                title: 'Vis fram utmerkelsen',
+                onClick: () =>
+                    celebrate({ type: 'badge-gull', title: badge.title, emoji: badge.emoji }),
+            })}
+            className={`flex flex-col items-start gap-2 rounded-rad p-4 text-left text-blekk ${
+                recentlyUnlocked ? 'bg-fag-historie-svak' : 'bg-band'
+            } ${hasGold ? 'pressable focus-ring hover:bg-valgt' : ''}`}
         >
-            <div className="flex items-center gap-2 mb-1.5">
-                <span className={`text-2xl ${anyUnlocked ? '' : 'grayscale opacity-40'}`}>
-                    {badge.emoji}
-                </span>
-                <p className="text-sm font-bold text-slate-800 leading-tight">{badge.title}</p>
-            </div>
-            <p className="text-[11px] text-slate-500 mb-2 leading-snug">
-                {badge.description.replace('{n}', String(nextThreshold ?? badge.tiers[2]))}
-            </p>
-            <div className="flex items-center gap-1 mb-1.5">
-                {BADGE_TIERS.map((tier) => {
-                    const isUnlocked = Boolean(unlocked[badgeTierKey(badge.id, tier)]);
-                    return (
-                        <span
-                            key={tier}
-                            className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide border ${
-                                isUnlocked
-                                    ? TIER_PILL[tier]
-                                    : 'bg-white text-slate-300 border-slate-100'
-                            }`}
-                        >
-                            {TIER_LABELS[tier]}
-                        </span>
-                    );
-                })}
-            </div>
+            <span aria-hidden className={`text-3xl ${anyUnlocked ? '' : 'opacity-40 grayscale'}`}>
+                {badge.emoji}
+            </span>
+            <span className="text-kort">{badge.title}</span>
+            <span className="text-under text-dempet">
+                {allDone
+                    ? 'Du har klart alt her!'
+                    : badge.description.replace('{n}', String(nextThreshold))}
+            </span>
             {!allDone && nextThreshold !== null && (
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                    <div
-                        className="h-full rounded-full bg-indigo-400"
-                        style={{ width: `${Math.min(100, (value / nextThreshold) * 100)}%` }}
+                <span className="mt-auto block w-full pt-1">
+                    <ProgressBar
+                        value={value / nextThreshold}
+                        label={`${badge.title}: ${value} av ${nextThreshold}`}
                     />
-                </div>
+                </span>
             )}
-            {allDone && <p className="text-[10px] font-bold text-amber-600">⭐ Alle trinn fullført!</p>}
-        </motion.div>
+            {anyUnlocked && (
+                <span className="text-sm font-bold text-dempet">
+                    {BADGE_TIERS.filter((tier) => unlocked[badgeTierKey(badge.id, tier)])
+                        .map((tier) => TIER_LABELS[tier])
+                        .join(', ')}
+                </span>
+            )}
+        </Tag>
     );
 };
 
@@ -127,99 +104,58 @@ export const BadgeGallery = ({ unlocked, metrics }: BadgeGalleryProps) => {
         .slice(0, 3);
 
     return (
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-            <div className="flex items-baseline justify-between mb-4">
-                <h2 className="text-lg font-display font-bold text-slate-900">Utmerkelser</h2>
-                <p className="text-xs text-slate-500">
-                    {unlockedCount} av {totalCount}
-                </p>
-            </div>
-
-            {nearest.length > 0 && (
-                <div className="mb-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2">
-                        Nærmest deg
-                    </p>
-                    <div className="space-y-2">
-                        {nearest.map(({ badge, value, nextThreshold }, i) => (
-                            <motion.div
-                                key={badge.id}
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                    type: 'spring',
-                                    stiffness: 320,
-                                    damping: 26,
-                                    delay: i * 0.05,
-                                }}
-                                className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5"
+        <Section
+            title="Utmerkelser"
+            more={{
+                label: showAll ? 'Vis færre' : `Vis alle ${BADGES.length}`,
+                onClick: () => setShowAll((v) => !v),
+                open: showAll,
+            }}
+        >
+            <p className="-mt-2 text-dempet">
+                Du har {unlockedCount} av {totalCount}.
+                {nearest.length > 0 && ' Disse er du nærmest å klare:'}
+            </p>
+            <ul className="grid gap-3 lg:grid-cols-3">
+                {nearest.map(({ badge, value, nextThreshold }) => (
+                    <li key={badge.id} className="flex items-center gap-4 rounded-rad bg-band p-4">
+                        <span aria-hidden className="shrink-0 text-3xl">
+                            {badge.emoji}
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                            <p className="flex items-baseline justify-between gap-2 font-bold text-blekk">
+                                {badge.title}
+                                <span className="shrink-0 text-sm font-medium text-dempet tabular-nums">
+                                    {value} av {nextThreshold}
+                                </span>
+                            </p>
+                            <ProgressBar
+                                value={value / nextThreshold}
+                                label={`${badge.title}: ${value} av ${nextThreshold}`}
+                            />
+                            <Link
+                                to={badge.actionLink}
+                                className="w-fit text-under font-bold text-aksent hover:underline"
                             >
-                                <span className="text-2xl shrink-0">{badge.emoji}</span>
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-baseline justify-between gap-2">
-                                        <p className="truncate text-sm font-bold text-slate-800">
-                                            {badge.title}
-                                        </p>
-                                        <p className="shrink-0 text-[11px] text-slate-500 tabular-nums">
-                                            {value}/{nextThreshold}
-                                        </p>
-                                    </div>
-                                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                                        <div
-                                            className="h-full rounded-full bg-indigo-400"
-                                            style={{
-                                                width: `${Math.min(100, (value / nextThreshold) * 100)}%`,
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                                <Link
-                                    to={badge.actionLink}
-                                    className="flex shrink-0 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-600 no-underline transition-colors hover:bg-indigo-100"
-                                >
-                                    {badge.actionLabel}
-                                    <ArrowRight className="h-3 w-3" />
-                                </Link>
-                            </motion.div>
-                        ))}
-                    </div>
+                                {badge.actionLabel}
+                            </Link>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            {showAll && (
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {BADGES.map((badge) => (
+                        <BadgeCard
+                            key={badge.id}
+                            badge={badge}
+                            unlocked={unlocked}
+                            metrics={metrics}
+                            now={now}
+                        />
+                    ))}
                 </div>
             )}
-
-            <button
-                onClick={() => setShowAll((v) => !v)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-100 py-2 text-xs font-bold text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
-            >
-                {showAll ? 'Skjul alle' : `Vis alle ${BADGES.length} utmerkelser`}
-                <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${showAll ? 'rotate-180' : ''}`}
-                />
-            </button>
-
-            <AnimatePresence initial={false}>
-                {showAll && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: 'easeInOut' }}
-                        className="overflow-hidden"
-                    >
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 pt-3">
-                            {BADGES.map((badge, i) => (
-                                <BadgeCard
-                                    key={badge.id}
-                                    badge={badge}
-                                    unlocked={unlocked}
-                                    metrics={metrics}
-                                    delay={i * 0.03}
-                                    now={now}
-                                />
-                            ))}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
+        </Section>
     );
 };

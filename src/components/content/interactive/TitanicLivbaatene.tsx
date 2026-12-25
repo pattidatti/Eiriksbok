@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LifeBuoy, Users, RotateCcw, ArrowRight, CheckCircle2, Ship } from 'lucide-react';
+import { Users, RotateCcw, ArrowRight, CheckCircle2, Ship } from 'lucide-react';
 
 interface TitanicLivbaateneProps {
     title?: string;
@@ -80,13 +80,12 @@ export function TitanicLivbaatene({ title = 'Livbåtene på Titanic' }: TitanicL
     })();
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <LifeBuoy className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'seats' || phase === 'seatsRevealed'
                             ? 'Steg 1 av 2: Hvor mange fikk plass?'
                             : 'Steg 2 av 2: Hvem kom seg i båtene?'}
@@ -275,7 +274,7 @@ export function TitanicLivbaatene({ title = 'Livbåtene på Titanic' }: TitanicL
                 {phase === 'seats' && (
                     <button
                         onClick={() => setPhase('seatsRevealed')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Vis svaret
                     </button>
@@ -283,7 +282,7 @@ export function TitanicLivbaatene({ title = 'Livbåtene på Titanic' }: TitanicL
                 {phase === 'seatsRevealed' && (
                     <button
                         onClick={() => setPhase('classes')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors flex items-center gap-2"
                     >
                         Hvem kom seg i båtene? <ArrowRight className="w-4 h-4" />
                     </button>
@@ -291,7 +290,7 @@ export function TitanicLivbaatene({ title = 'Livbåtene på Titanic' }: TitanicL
                 {phase === 'classes' && (
                     <button
                         onClick={() => setPhase('complete')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Vis fasit
                     </button>
@@ -301,7 +300,7 @@ export function TitanicLivbaatene({ title = 'Livbåtene på Titanic' }: TitanicL
                 )}
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

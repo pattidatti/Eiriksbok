@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Footprints, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SamskaraStigenProps {
     title?: string;
@@ -85,12 +85,11 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Footprints className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et livsløp og se hvor mange av de seksten ritene som faktisk blir
                         holdt.
                     </p>
@@ -108,7 +107,7 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
                             whileTap={{ scale: 0.97 }}
                             className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                                 erValgt
-                                    ? 'bg-indigo-600 text-white shadow-md'
+                                    ? 'bg-blekk text-white'
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                             }`}
                         >
@@ -135,7 +134,7 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
                         >
                             <div className="flex items-center gap-1.5">
                                 <span
-                                    className={`w-4 h-4 rounded-full text-[10px] leading-4 text-center shrink-0 ${
+                                    className={`w-4 h-4 rounded-full text-xs leading-4 text-center shrink-0 ${
                                         med
                                             ? 'bg-emerald-500 text-white'
                                             : 'bg-slate-200 text-slate-500'
@@ -151,7 +150,7 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
                                     {rite.navn}
                                 </span>
                             </div>
-                            <p className="pl-6 text-[10px] text-slate-400 leading-tight">
+                            <p className="pl-6 text-xs text-slate-500 leading-tight">
                                 {rite.sanskrit}
                             </p>
                         </motion.div>
@@ -174,7 +173,7 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
                                 {antall}
                             </motion.p>
                         </AnimatePresence>
-                        <p className="text-[11px] text-slate-500 mt-1">av 16</p>
+                        <p className="text-xs text-slate-500 mt-1">av 16</p>
                     </div>
                     <AnimatePresence mode="wait">
                         <motion.p
@@ -228,7 +227,7 @@ export function SamskaraStigen({ title = 'Samskara-stigen' }: SamskaraStigenProp
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

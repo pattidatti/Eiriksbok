@@ -29,8 +29,11 @@ export const LoypeHud: React.FC<LoypeHudProps> = ({
 }) => {
     return (
         <div className="sticky top-20 z-30 mb-6">
-            <div className="bg-white/80 backdrop-blur border border-slate-200 rounded-2xl shadow-sm px-4 py-2.5 flex items-center gap-4">
-                <div className="flex items-center gap-1" aria-label={`${hearts} av ${maxHearts} hjerter`}>
+            <div className="bg-side border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-4">
+                <div
+                    className="flex items-center gap-1"
+                    aria-label={`${hearts} av ${maxHearts} hjerter`}
+                >
                     {Array.from({ length: maxHearts }, (_, i) => {
                         const filled = i < hearts;
                         return (
@@ -64,7 +67,7 @@ export const LoypeHud: React.FC<LoypeHudProps> = ({
                         >
                             {RELICS[id].emoji}
                             {id === 'femti-femti' && (
-                                <span className="ml-0.5 text-[10px] font-bold text-slate-500 align-top">
+                                <span className="ml-0.5 text-xs font-bold text-slate-500 align-top">
                                     ×{fiftyCharges}
                                 </span>
                             )}
@@ -75,7 +78,7 @@ export const LoypeHud: React.FC<LoypeHudProps> = ({
                 <div className="flex-1 flex items-center gap-2 min-w-0">
                     <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                         <motion.div
-                            className="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full"
+                            className="h-full bg-emerald-400 rounded-full"
                             animate={{ width: `${(etappe / totalEtapper) * 100}%` }}
                             transition={{ type: 'spring', stiffness: 200, damping: 25 }}
                         />

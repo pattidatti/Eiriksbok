@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Apple,
-    Wind,
-    Soup,
-    Package,
-    Snowflake,
-    Refrigerator,
-    RotateCcw,
-} from 'lucide-react';
+import { Apple, Wind, Soup, Package, Snowflake, RotateCcw } from 'lucide-react';
 
 interface Method {
     label: string;
@@ -89,13 +81,12 @@ export function FoodPreservationExplorer({
     const handleReset = () => setIndex(0);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Refrigerator className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en metode og se hvor lenge maten holder seg.
                     </p>
                 </div>
@@ -113,7 +104,7 @@ export function FoodPreservationExplorer({
                                 onClick={() => setIndex(i)}
                                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                                     active
-                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                                 }`}
                             >
@@ -138,8 +129,8 @@ export function FoodPreservationExplorer({
                     <motion.div
                         className={`absolute inset-y-0 left-0 rounded-full ${
                             isFridge
-                                ? 'bg-gradient-to-r from-indigo-400 to-emerald-400'
-                                : 'bg-gradient-to-r from-amber-300 to-amber-500'
+                                ? 'bg-indigo-400'
+                                : 'bg-amber-300'
                         }`}
                         animate={{ width: `${fraction * 100}%` }}
                         transition={{ type: 'spring', stiffness: 120, damping: 18 }}
@@ -151,7 +142,7 @@ export function FoodPreservationExplorer({
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                            className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-700 drop-shadow-sm"
+                            className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-700"
                         >
                             {method.durationLabel}
                         </motion.span>
@@ -173,7 +164,7 @@ export function FoodPreservationExplorer({
                             <span className="text-sm font-semibold text-slate-800">
                                 {method.label}
                             </span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                                 holder seg {method.durationLabel}
                             </span>
                         </div>
@@ -201,12 +192,12 @@ export function FoodPreservationExplorer({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     Alle metodene bremser bakteriene på hver sin måte
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Tilbakestill

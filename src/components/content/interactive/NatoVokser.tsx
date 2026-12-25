@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { geoAzimuthalEqualArea, geoPath } from 'd3-geo';
-import { Shield, Play, RotateCcw, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
+import { Play, RotateCcw, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import { useAtlasWorld } from '../../atlas/useAtlasWorld';
 
 interface NatoVokserProps {
@@ -208,13 +208,12 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Shield className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på årstallene eller «Spill av» og se hvem som blir med.
                     </p>
                 </div>
@@ -233,7 +232,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
                             disabled={playing}
                             className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
                                 active
-                                    ? 'bg-amber-500 border-amber-500 text-white'
+                                    ? 'bg-amber-500 border-amber-500 text-blekk'
                                     : seen
                                       ? 'bg-blue-50 border-blue-200 text-blue-700'
                                       : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
@@ -249,7 +248,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
             <div className="p-5 grid gap-4 md:grid-cols-[1fr_220px]">
                 <div className="relative rounded-xl border border-slate-200 bg-sky-50 overflow-hidden">
                     {loading && (
-                        <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm">
+                        <div className="absolute inset-0 flex items-center justify-center text-slate-500 text-sm">
                             Laster kart ...
                         </div>
                     )}
@@ -302,7 +301,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
                             );
                         })()}
                     </svg>
-                    <div className="absolute bottom-2 left-2 flex gap-3 bg-white/90 rounded-lg px-2 py-1 text-[11px] text-slate-600">
+                    <div className="absolute bottom-2 left-2 flex gap-3 bg-white/90 rounded-lg px-2 py-1 text-xs text-slate-600">
                         <span className="flex items-center gap-1">
                             <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" /> Nye i år
                         </span>
@@ -339,7 +338,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
                                         className={`px-2 py-0.5 rounded-full text-xs font-medium border ${
                                             member
                                                 ? 'bg-blue-50 border-blue-200 text-blue-700'
-                                                : 'bg-white border-dashed border-slate-300 text-slate-400'
+                                                : 'bg-white border-dashed border-slate-300 text-slate-500'
                                         }`}
                                     >
                                         {n.label}
@@ -397,7 +396,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
                     <button
                         onClick={playAll}
                         disabled={playing}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-full px-5 py-2 text-sm font-medium flex items-center gap-1.5"
+                        className="bg-blekk hover:bg-slate-800 disabled:opacity-60 text-white rounded-full px-5 py-2 text-sm font-medium flex items-center gap-1.5"
                     >
                         <Play className="w-4 h-4" /> Spill av
                     </button>
@@ -420,7 +419,7 @@ export function NatoVokser({ title = 'NATO vokser: fra 12 til 32 land' }: NatoVo
                 </div>
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

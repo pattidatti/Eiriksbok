@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cog, Sun, Moon, RotateCcw, Sparkles } from 'lucide-react';
+import { Sun, Moon, RotateCcw, Sparkles } from 'lucide-react';
 
 interface AntikytheraDialProps {
     title?: string;
@@ -76,13 +76,12 @@ export function AntikytheraDial({
               : `Se forskjellen: måneviseren spinner mens solviseren så vidt beveger seg.`;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Cog className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -90,7 +89,7 @@ export function AntikytheraDial({
             <div className="p-6 flex flex-col items-center">
                 <div className="relative w-60 h-60 select-none">
                     {/* Urskive / stjernehimmel */}
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-b from-amber-50 to-slate-100 border-2 border-amber-200 shadow-inner" />
+                    <div className="absolute inset-0 rounded-full bg-amber-50 border-2 border-amber-200" />
                     {/* 12 tannhakk rundt kanten */}
                     {Array.from({ length: 12 }).map((_, i) => {
                         const a = (i / 12) * Math.PI * 2;
@@ -109,7 +108,7 @@ export function AntikytheraDial({
 
                     {/* Formørkelses-port øverst */}
                     <div className="absolute left-1/2 top-1 -translate-x-1/2 flex flex-col items-center">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-indigo-400">
+                        <div className="text-xs font-bold text-indigo-600">
                             Port
                         </div>
                     </div>
@@ -122,7 +121,7 @@ export function AntikytheraDial({
                         transition={{ type: 'spring', stiffness: 90, damping: 16 }}
                     >
                         <div className="w-1.5 h-full mx-auto rounded-full bg-amber-400" />
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center shadow-md">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center">
                             <Sun className="w-5 h-5 text-white" />
                         </div>
                     </motion.div>
@@ -135,13 +134,13 @@ export function AntikytheraDial({
                         transition={{ type: 'spring', stiffness: 120, damping: 14 }}
                     >
                         <div className="w-1 h-full mx-auto rounded-full bg-slate-400" />
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-slate-300 flex items-center justify-center shadow-md">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-slate-300 flex items-center justify-center">
                             <Moon className="w-4 h-4 text-slate-600" />
                         </div>
                     </motion.div>
 
                     {/* Nav i midten */}
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-700 border-2 border-amber-200 shadow" />
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-700 border-2 border-amber-200" />
                 </div>
 
                 {/* Sveiva (slider) */}
@@ -213,13 +212,13 @@ export function AntikytheraDial({
                         if (months >= YEAR_MONTHS - 0.01) handleReset();
                         setAuto(true);
                     }}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Spol ett år
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
@@ -247,7 +246,7 @@ function Counter({
     };
     return (
         <div className={`rounded-lg border px-2 py-2 text-center ${tints[tint]}`}>
-            <div className="flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wide">
+            <div className="flex items-center justify-center gap-1 text-xs font-semibold">
                 {icon}
                 {label}
             </div>

@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ArrowDownToDot,
-    ArrowUpFromDot,
-    Castle,
-    Crown,
-    RotateCcw,
-    Sparkles,
-    Sun,
-} from 'lucide-react';
+import { ArrowDownToDot, ArrowUpFromDot, Castle, Crown, RotateCcw, Sparkles } from 'lucide-react';
 
 // Hoffbanen: eleven er Ludvig 14. og trekker fire mektige adelsmenn inn i bane rundt
 // seg selv - fra godset, via Paris og Versailles, helt inn til kongens soverom.
@@ -107,12 +99,11 @@ export function Hoffbanen({ title = 'Hoffbanen: Trekk adelen inn mot Solkongen' 
     const fareFarge = fare > 60 ? 'bg-rose-500' : fare > 30 ? 'bg-amber-500' : 'bg-emerald-500';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sun className="w-5 h-5 text-amber-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Det er 1661, og du er Ludvig 14. Klikk på en adelsmann for å trekke ham
                         nærmere deg.
                     </p>
@@ -234,7 +225,7 @@ export function Hoffbanen({ title = 'Hoffbanen: Trekk adelen inn mot Solkongen' 
                                             <Castle
                                                 key={k}
                                                 className={`w-3.5 h-3.5 ${
-                                                    k < r ? 'text-slate-600' : 'text-slate-200'
+                                                    k < r ? 'text-slate-600' : 'text-slate-500'
                                                 }`}
                                             />
                                         ))}
@@ -262,7 +253,7 @@ export function Hoffbanen({ title = 'Hoffbanen: Trekk adelen inn mot Solkongen' 
                             );
                         })}
                     </ul>
-                    <p className="text-xs text-slate-400 flex items-center gap-1">
+                    <p className="text-xs text-slate-500 flex items-center gap-1">
                         <Castle className="w-3 h-3" /> = makt der hjemme: bønder, penger og væpnede
                         menn. Adelsmennene er tenkte personer.
                     </p>

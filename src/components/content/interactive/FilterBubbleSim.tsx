@@ -55,7 +55,7 @@ export const FilterBubbleSim: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-900 rounded-2xl p-6 text-slate-100 my-10 border border-slate-700 shadow-2xl overflow-hidden max-w-2xl mx-auto">
+        <div className="bg-slate-900 rounded-2xl p-6 text-slate-100 my-10 border border-slate-700 overflow-hidden max-w-2xl mx-auto">
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -73,7 +73,7 @@ export const FilterBubbleSim: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                 <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Boble-styrke</div>
+                    <div className="text-xs font-bold text-slate-400 mb-2">Boble-styrke</div>
                     <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden">
                         <motion.div
                             className="h-full bg-blue-500"
@@ -116,7 +116,7 @@ export const FilterBubbleSim: React.FC = () => {
                                 </div>
                                 <div>
                                     <div className="text-sm font-bold">{post.author}</div>
-                                    <div className="text-[10px] text-slate-500">@{post.category.toLowerCase()} · {post.bias}</div>
+                                    <div className="text-xs text-slate-500">@{post.category.toLowerCase()} · {post.bias}</div>
                                 </div>
                             </div>
                             <p className="text-slate-200 text-sm mb-4 leading-relaxed line-clamp-2">

@@ -100,7 +100,7 @@ export function CheckQuiz({ questions, alreadyDone, alreadyPerfect, onDone }: Ch
                         }`}
                     />
                 ))}
-                <span className="ml-auto text-xs font-bold text-slate-400">
+                <span className="ml-auto text-xs font-bold text-dempet">
                     Spørsmål {index + 1} av {questions.length}
                 </span>
             </div>
@@ -142,17 +142,17 @@ export function CheckQuiz({ questions, alreadyDone, alreadyPerfect, onDone }: Ch
                                             : isWrong
                                               ? 'border-rose-200 bg-rose-50 text-rose-400 line-through'
                                               : solved
-                                                ? 'border-slate-100 bg-white text-slate-400'
+                                                ? 'border-slate-100 bg-white text-dempet'
                                                 : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer'
                                     }`}
                                 >
                                     <span
-                                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0 ${
+                                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0 ${
                                             isRight
                                                 ? 'bg-emerald-500 text-white'
                                                 : isWrong
                                                   ? 'bg-rose-200 text-rose-600'
-                                                  : 'bg-slate-100 text-slate-500'
+                                                  : 'bg-slate-100 text-dempet'
                                         }`}
                                     >
                                         {isRight ? (
@@ -198,7 +198,7 @@ export function CheckQuiz({ questions, alreadyDone, alreadyPerfect, onDone }: Ch
                                     autoFocus
                                     whileHover={{ scale: 1.04 }}
                                     whileTap={{ scale: 0.96 }}
-                                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold shadow-md shadow-emerald-200 hover:bg-emerald-700 flex-shrink-0"
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-blekk text-white font-bold hover:bg-slate-800 flex-shrink-0"
                                 >
                                     {isLast ? 'Ferdig' : 'Neste'}
                                     <ArrowRight className="w-4 h-4" />

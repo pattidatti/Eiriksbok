@@ -58,7 +58,7 @@ export const PriceEdictExplorer: React.FC = () => {
     const currentItem = items.find(item => item.id === selectedId)!;
 
     return (
-        <div className="my-12 p-8 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <div className="oppgave my-12 p-8">
             <div className="flex flex-col lg:flex-row gap-10">
                 <div className="flex-1 space-y-6">
                     <div className="flex items-center gap-3">
@@ -66,13 +66,13 @@ export const PriceEdictExplorer: React.FC = () => {
                             <Gavel className="w-8 h-8 text-red-600" />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-bold text-slate-900">Prisedikt-simulatoren</h3>
-                            <p className="text-slate-500 text-sm">Året er 301. Diokletian har satt dødsstraff for overpris.</p>
+                            <h3 className="oppgave-tittel">Prisedikt-simulatoren</h3>
+                            <p className="oppgave-under">Året er 301. Diokletian har satt dødsstraff for overpris.</p>
                         </div>
                     </div>
 
                     <div className="space-y-4">
-                        <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider">Velg en vare / tjeneste</label>
+                        <label className="block text-sm font-bold text-slate-700">Velg en vare / tjeneste</label>
                         <div className="grid grid-cols-2 gap-3">
                             {items.map((item) => (
                                 <button
@@ -82,7 +82,7 @@ export const PriceEdictExplorer: React.FC = () => {
                                         setIsEdictEnforced(false);
                                     }}
                                     className={`p-4 rounded-xl text-left transition-all ${selectedId === item.id
-                                        ? 'bg-slate-900 text-white shadow-lg scale-105'
+                                        ? 'bg-blekk text-white scale-105'
                                         : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
                                         }`}
                                 >
@@ -96,7 +96,7 @@ export const PriceEdictExplorer: React.FC = () => {
                     <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
                         <div className="flex justify-between items-end">
                             <div>
-                                <div className="text-xs text-slate-400 uppercase font-bold mb-1">Markedspris</div>
+                                <div className="text-xs text-slate-500 font-bold mb-1">Markedspris</div>
                                 <div className="text-3xl font-bold text-slate-900">{currentItem.marketPrice} <span className="text-sm font-normal">denarer</span></div>
                             </div>
                             <div className="pb-1">
@@ -106,19 +106,19 @@ export const PriceEdictExplorer: React.FC = () => {
 
                         <div className="flex items-center gap-4 py-2">
                             <div className="h-0.5 flex-1 bg-slate-300"></div>
-                            <div className="text-xs font-bold text-slate-400">VS</div>
+                            <div className="text-xs font-bold text-slate-500">VS</div>
                             <div className="h-0.5 flex-1 bg-slate-300"></div>
                         </div>
 
                         <div>
-                            <div className="text-xs text-red-500 uppercase font-bold mb-1 italic">Diokletians Maksimalpris</div>
+                            <div className="text-xs text-red-500 font-bold mb-1 italic">Diokletians Maksimalpris</div>
                             <div className="text-3xl font-bold text-red-600">{currentItem.edictPrice} <span className="text-sm font-normal">denarer</span></div>
                         </div>
                     </div>
 
                     <button
                         onClick={() => setIsEdictEnforced(true)}
-                        className="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
+                        className="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-2"
                     >
                         <Gavel className="w-5 h-5" />
                         Håndhev ediktet (med dødsstraff!)
@@ -135,8 +135,8 @@ export const PriceEdictExplorer: React.FC = () => {
                                 exit={{ opacity: 0 }}
                                 className="h-full flex flex-col items-center justify-center text-center p-8 bg-slate-50 rounded-3xl border border-dashed border-slate-300"
                             >
-                                <ShoppingBag className="w-16 h-16 text-slate-300 mb-4" />
-                                <h4 className="text-xl font-bold text-slate-400 mb-2">Venter på ordre</h4>
+                                <ShoppingBag className="w-16 h-16 text-slate-500 mb-4" />
+                                <h4 className="text-xl font-bold text-slate-500 mb-2">Venter på ordre</h4>
                                 <p className="text-slate-500">Velg ut en vare og aktiver ediktet for å se de økonomiske konsekvensene.</p>
                             </motion.div>
                         ) : (
@@ -144,7 +144,7 @@ export const PriceEdictExplorer: React.FC = () => {
                                 key="after"
                                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                                className="h-full flex flex-col p-8 rounded-3xl bg-slate-900 text-white shadow-2xl overflow-hidden relative"
+                                className="h-full flex flex-col p-8 rounded-3xl bg-slate-900 text-white overflow-hidden relative"
                             >
                                 <div className="absolute top-0 right-0 p-8 opacity-10">
                                     <XCircle className="w-40 h-40" />
@@ -153,18 +153,18 @@ export const PriceEdictExplorer: React.FC = () => {
                                 <div className="relative z-10 space-y-6">
                                     <div className="flex items-center gap-3 text-red-400">
                                         <AlertTriangle className="w-6 h-6" />
-                                        <span className="font-bold uppercase tracking-widest text-sm">Økonomisk Rapport</span>
+                                        <span className="font-bold text-sm">Økonomisk Rapport</span>
                                     </div>
 
                                     <h4 className="text-3xl font-bold leading-tight">Resultat av priskontrollen:</h4>
 
-                                    <div className="bg-white/10 p-6 rounded-2xl border border-white/20 backdrop-blur-sm">
+                                    <div className="bg-white/10 p-6 rounded-2xl border border-white/20">
                                         <p className="text-xl text-slate-200 italic">"{currentItem.outcome}"</p>
                                     </div>
 
                                     <div className="space-y-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center text-red-500 font-bold italic font-serif">!</div>
+                                            <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center text-red-500 font-bold italic">!</div>
                                             <p className="text-sm text-slate-400">
                                                 <strong>Konsekvens:</strong> Selv om Diokletian ville hjelpe de fattige med billigere mel, førte tvangstiltaket til at de sulter fordi markedsplassen er tom.
                                             </p>

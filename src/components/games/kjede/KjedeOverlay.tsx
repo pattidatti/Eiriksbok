@@ -66,13 +66,11 @@ export const KjedeOverlay: React.FC<Props> = ({
                     initial={{ opacity: 0, x: -18 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -18 }}
-                    className="pointer-events-none absolute left-4 top-4 w-[min(44%,520px)] rounded-2xl border border-amber-200 bg-white/95 p-4 shadow-lg backdrop-blur"
+                    className="pointer-events-none absolute left-4 top-4 w-[min(44%,520px)] rounded-2xl border border-amber-200 bg-side p-4"
                 >
                     <div className="mb-1 flex items-center gap-2 text-amber-700">
                         <Link2 className="h-4 w-4" />
-                        <span className="text-xs font-bold uppercase tracking-wider">
-                            Dette er sant nå
-                        </span>
+                        <span className="text-xs font-bold">Dette er sant nå</span>
                     </div>
                     <p className="text-lg font-semibold leading-snug text-slate-800">{arsak}</p>
                     <div className="mt-3 flex items-center gap-3 border-t border-amber-100 pt-3">
@@ -105,13 +103,11 @@ export const KjedeOverlay: React.FC<Props> = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                    className="pointer-events-none absolute left-1/2 top-5 w-[min(90%,760px)] -translate-x-1/2 rounded-2xl border-2 border-amber-300 bg-white/95 p-5 text-center shadow-xl backdrop-blur"
+                    className="pointer-events-none absolute left-1/2 top-5 w-[min(90%,760px)] -translate-x-1/2 rounded-2xl border-2 border-amber-300 bg-side p-5 text-center"
                 >
                     <div className="mb-1 flex items-center justify-center gap-2 text-amber-700">
                         <Link2 className="h-4 w-4" />
-                        <span className="text-xs font-bold uppercase tracking-wider">
-                            Nytt ledd i kjeden
-                        </span>
+                        <span className="text-xs font-bold">Nytt ledd i kjeden</span>
                     </div>
                     <p className="text-2xl font-bold leading-snug text-slate-900">{arsak}</p>
                 </motion.div>
@@ -129,13 +125,11 @@ export const KjedeOverlay: React.FC<Props> = ({
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 20 }}
-                    className="pointer-events-none absolute top-4 left-1/2 w-[min(92%,700px)] -translate-x-1/2 rounded-2xl border-2 border-amber-200 bg-white/95 p-5 shadow-xl backdrop-blur"
+                    className="pointer-events-none absolute top-4 left-1/2 w-[min(92%,700px)] -translate-x-1/2 rounded-2xl border-2 border-amber-200 bg-side p-5"
                 >
                     <div className="mb-1 flex items-center gap-2 text-amber-700">
                         <Timer className="h-4 w-4" />
-                        <span className="text-xs font-bold uppercase tracking-wider">
-                            Tiden gikk ut
-                        </span>
+                        <span className="text-xs font-bold">Tiden gikk ut</span>
                     </div>
                     <p className="text-xl font-medium leading-snug text-slate-800">
                         Riktig svar var: {fasit}
@@ -155,7 +149,7 @@ export const KjedeOverlay: React.FC<Props> = ({
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 20 }}
-                    className="pointer-events-none absolute top-4 left-1/2 w-[min(92%,700px)] -translate-x-1/2 rounded-2xl border-2 border-rose-200 bg-white/95 p-5 shadow-xl backdrop-blur"
+                    className="pointer-events-none absolute top-4 left-1/2 w-[min(92%,700px)] -translate-x-1/2 rounded-2xl border-2 border-rose-200 bg-side p-5"
                 >
                     <p className="mb-1 text-base font-semibold text-rose-700 line-through decoration-rose-400">
                         {aktivFeil.tekst}
@@ -178,16 +172,16 @@ export const KjedeOverlay: React.FC<Props> = ({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="absolute inset-0 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+                    className="absolute inset-0 flex items-center justify-center bg-slate-900/45 p-4"
                 >
                     <motion.div
                         initial={{ scale: 0.94, y: 16 }}
                         animate={{ scale: 1, y: 0 }}
-                        className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-2xl"
+                        className="w-full max-w-3xl rounded-3xl bg-white p-6"
                     >
                         <div className="mb-1 flex items-center gap-2 text-amber-600">
                             <Sparkles className="h-5 w-5" />
-                            <span className="font-semibold uppercase tracking-wide">Drivkraft</span>
+                            <span className="font-semibold">Drivkraft</span>
                         </div>
                         <h3 className="mb-1 font-display text-2xl font-bold text-slate-900">
                             Hva driver historien videre?
@@ -203,7 +197,7 @@ export const KjedeOverlay: React.FC<Props> = ({
                                         key={id}
                                         type="button"
                                         onClick={() => onVelgDrivkraft(id)}
-                                        className="group rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-left transition-all hover:-translate-y-1 hover:border-indigo-400 hover:bg-white hover:shadow-lg"
+                                        className="group rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-left transition-all hover:border-indigo-400 hover:bg-white"
                                     >
                                         <div className="font-display text-xl font-bold text-slate-900 group-hover:text-indigo-700">
                                             {d.navn}

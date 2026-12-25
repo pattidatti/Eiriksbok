@@ -1,17 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Briefcase,
-    TrendingUp,
-    TrendingDown,
-    Users,
-    RefreshCcw,
-    ArrowRight,
-    Factory,
-    Heart,
-    Scissors,
-    Monitor,
-} from 'lucide-react';
+import { Briefcase, TrendingUp, TrendingDown, Users, RefreshCcw, ArrowRight, Factory, Heart, Scissors, Monitor } from 'lucide-react';
 
 interface WageNegotiationSimProps {
     title?: string;
@@ -186,10 +175,10 @@ const StatBox: React.FC<{
     trend?: 'up' | 'down' | 'stable';
     good?: boolean;
 }> = ({ label, value, trend, good }) => {
-    const trendColor = good ? 'text-emerald-500' : 'text-rose-500';
+    const trendColor = good ? 'text-emerald-700' : 'text-rose-500';
     return (
         <div className="bg-white rounded-lg border border-slate-200 p-3 text-center">
-            <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">
+            <div className="text-xs font-bold text-slate-500 mb-1">
                 {label}
             </div>
             <div className="text-lg font-bold text-slate-800 flex items-center justify-center gap-1">
@@ -304,15 +293,12 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
     };
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm max-w-2xl mx-auto font-sans">
+        <div className="oppgave max-w-2xl mx-auto">
             {/* Header */}
-            <div className="bg-slate-900 text-white p-4 flex items-center gap-3">
-                <div className="p-2 bg-indigo-500 rounded-lg">
-                    <Briefcase className="w-5 h-5" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-lg">{title}</h3>
-                    <p className="text-slate-400 text-xs uppercase tracking-widest font-bold">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Lønnsforhandlings-simulator
                     </p>
                 </div>
@@ -338,14 +324,14 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                                 <button
                                     onClick={() => handleRoleSelect('lo')}
-                                    className="px-6 py-3 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+                                    className="px-6 py-3 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <Users className="w-4 h-4" />
                                     Spill som LO-leder
                                 </button>
                                 <button
                                     onClick={() => handleRoleSelect('nho')}
-                                    className="px-6 py-3 bg-slate-700 text-white rounded-full font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200 flex items-center justify-center gap-2"
+                                    className="px-6 py-3 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <Briefcase className="w-4 h-4" />
                                     Spill som NHO-leder
@@ -423,7 +409,7 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
                             </div>
 
                             {/* Options */}
-                            <h5 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+                            <h5 className="text-xs font-bold text-slate-500 mb-3">
                                 {role === 'lo'
                                     ? 'Velg ditt lønnskrav'
                                     : 'Velg ditt lønnstilbud'}
@@ -434,7 +420,7 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
                                         <button
                                             key={option.label}
                                             onClick={() => handleWageSelect(option)}
-                                            className="w-full text-left p-4 bg-white border border-slate-200 rounded-lg hover:border-indigo-400 hover:shadow-md transition-all group"
+                                            className="w-full text-left p-4 bg-white border border-slate-200 rounded-lg hover:border-indigo-400 transition-all group"
                                         >
                                             <div className="flex items-center justify-between mb-1">
                                                 <span className="font-bold text-slate-800 group-hover:text-indigo-700">
@@ -506,7 +492,7 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
 
                             <button
                                 onClick={nextRound}
-                                className="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
+                                className="w-full bg-blekk text-white px-6 py-3 rounded-full font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
                             >
                                 {round >= SECTORS.length - 1
                                     ? 'Se oppsummering'
@@ -569,7 +555,7 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
 
                             {/* Round history */}
                             <div className="text-left bg-white rounded-lg border border-slate-200 p-4 mb-6">
-                                <h5 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+                                <h5 className="text-xs font-bold text-slate-500 mb-3">
                                     Forhandlingshistorikk
                                 </h5>
                                 <div className="space-y-3">
@@ -604,14 +590,14 @@ export const WageNegotiationSim: React.FC<WageNegotiationSimProps> = ({
                                 </div>
                             </div>
 
-                            <p className="text-xs text-slate-400 italic mb-4">
+                            <p className="text-xs text-slate-500 italic mb-4">
                                 Dette er en forenklet modell. I virkeligheten påvirkes
                                 lønnsforhandlinger av mange flere faktorer.
                             </p>
 
                             <button
                                 onClick={reset}
-                                className="inline-flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors"
+                                className="inline-flex items-center gap-2 px-6 py-2 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 transition-colors"
                             >
                                 <RefreshCcw className="w-4 h-4" />
                                 Prøv igjen

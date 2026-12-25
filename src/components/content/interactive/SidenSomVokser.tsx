@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Layers, MousePointerClick, RotateCcw, Sparkles } from 'lucide-react';
+import { MousePointerClick, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SidenSomVokserProps {
     title?: string;
@@ -143,12 +143,11 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Layers className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fire stemmer fra over tusen år skal stå samtidig på det samme arket.
                     </p>
                 </div>
@@ -183,11 +182,11 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                                             : 'border-dashed border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300'
                                     }`}
                                 >
-                                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                    <span className="text-xs font-semibold text-slate-500">
                                         {zone.label}
                                     </span>
                                     {!filled && (
-                                        <span className="text-[11px] leading-snug text-slate-400">
+                                        <span className="text-xs leading-snug text-slate-500">
                                             {zone.hint}
                                         </span>
                                     )}
@@ -196,12 +195,12 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                                             <motion.div
                                                 key={voice.id}
                                                 layoutId={`voice-${voice.id}`}
-                                                className="rounded-md bg-white border border-amber-300 px-2 py-1.5 shadow-sm"
+                                                className="rounded-md bg-white border border-amber-300 px-2 py-1.5"
                                             >
                                                 <span className="block text-xs font-semibold text-slate-800">
                                                     {voice.name}
                                                 </span>
-                                                <span className="block text-[10px] text-amber-700">
+                                                <span className="block text-xs text-amber-700">
                                                     {voice.when}
                                                 </span>
                                             </motion.div>
@@ -212,14 +211,14 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                         })}
                     </div>
                 </div>
-                <p className="mt-2 text-[11px] text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                     Margene er de to spaltene som rammer inn teksten i midten, en på hver side.
                 </p>
             </div>
 
             <div className="px-5 pt-4">
                 <div className="flex items-center gap-2 mb-2">
-                    <MousePointerClick className="w-4 h-4 text-slate-400" />
+                    <MousePointerClick className="w-4 h-4 text-slate-500" />
                     <span className="text-xs font-medium text-slate-500">
                         Stemmer som mangler ({tray.length})
                     </span>
@@ -236,7 +235,7 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                                 setMessage(`${voice.name} er valgt. Klikk spalten den skal stå i.`);
                             }}
                             whileTap={{ scale: 0.95 }}
-                            className={`rounded-lg border px-3 py-1.5 text-left shadow-sm ${
+                            className={`rounded-lg border px-3 py-1.5 text-left ${
                                 selected === voice.id
                                     ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
                                     : 'border-slate-200 bg-white hover:border-indigo-300'
@@ -245,7 +244,7 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                             <span className="block text-xs font-semibold text-slate-800">
                                 {voice.name}
                             </span>
-                            <span className="block text-[10px] text-slate-500">{voice.when}</span>
+                            <span className="block text-xs text-slate-500">{voice.when}</span>
                         </motion.button>
                     ))}
                 </div>
@@ -298,7 +297,7 @@ export function SidenSomVokser({ title = 'Bygg en side i Talmud' }: SidenSomVoks
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

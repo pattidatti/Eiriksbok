@@ -67,7 +67,7 @@ const SideBody: React.FC<{ side: PerspectiveSide }> = ({ side }) => {
 
             {side.sourceCredit && (
                 <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
-                    <span className="text-xs uppercase tracking-widest font-semibold text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500">
                         - {side.sourceCredit}
                     </span>
                 </div>
@@ -125,13 +125,13 @@ export const PerspectivePrism: React.FC<PerspectivePrismProps> = ({
 
     return (
         <div
-            className="my-6 rounded-2xl border border-slate-200/60 bg-white shadow-sm overflow-hidden select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            className="oppgave my-6 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
             tabIndex={0}
             onKeyDown={handleKeyDown}
         >
             {/* Toppfelt */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-100 bg-slate-50/60">
-                <h3 className="font-display font-bold text-slate-900 tracking-tight">{title}</h3>
+            <div className="oppgave-topp flex-col !gap-0">
+                <h3 className="oppgave-tittel">{title}</h3>
                 <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                     <MoveHorizontal size={14} />
                     <span>{instruction}</span>
@@ -155,7 +155,7 @@ export const PerspectivePrism: React.FC<PerspectivePrismProps> = ({
                         return (
                             <motion.div
                                 key={side.id}
-                                className="flex-shrink-0 rounded-xl overflow-hidden bg-white border border-slate-200 shadow-sm flex flex-col"
+                                className="flex-shrink-0 rounded-xl overflow-hidden bg-white border border-slate-200 flex flex-col"
                                 style={{ width: cardWidth }}
                                 animate={{ scale: isActive ? 1 : 0.94, opacity: isActive ? 1 : 0.55 }}
                                 transition={SPRING}
@@ -173,7 +173,7 @@ export const PerspectivePrism: React.FC<PerspectivePrismProps> = ({
                                     <div className="p-1.5 bg-white/20 rounded-lg text-xl leading-none">
                                         {side.icon || '📜'}
                                     </div>
-                                    <h4 className="font-bold text-lg tracking-tight truncate">{side.title}</h4>
+                                    <h4 className="font-bold text-lg truncate">{side.title}</h4>
                                 </div>
 
                                 <SideBody side={side} />
@@ -187,7 +187,7 @@ export const PerspectivePrism: React.FC<PerspectivePrismProps> = ({
             <div className="flex items-center justify-center gap-4 px-5 py-2.5 border-t border-slate-100">
                 <button
                     onClick={() => goTo(activeIndex - 1)}
-                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 transition shadow-sm"
+                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 transition"
                     aria-label="Forrige perspektiv"
                 >
                     <ChevronLeft className="w-4 h-4 text-slate-600" />
@@ -209,13 +209,13 @@ export const PerspectivePrism: React.FC<PerspectivePrismProps> = ({
 
                 <button
                     onClick={() => goTo(activeIndex + 1)}
-                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 transition shadow-sm"
+                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 transition"
                     aria-label="Neste perspektiv"
                 >
                     <ChevronRight className="w-4 h-4 text-slate-600" />
                 </button>
 
-                <span className="text-xs text-slate-400 font-mono tabular-nums">
+                <span className="text-xs text-slate-500 font-mono tabular-nums">
                     {activeIndex + 1} / {sideCount}
                 </span>
             </div>

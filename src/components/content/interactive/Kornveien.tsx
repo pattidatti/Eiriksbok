@@ -144,13 +144,12 @@ export function Kornveien({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Ship className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -161,17 +160,17 @@ export function Kornveien({
                         {/* Danmark */}
                         <div className="w-20 sm:w-28 shrink-0 rounded-lg bg-amber-100 border border-amber-200 p-2 flex flex-col items-center justify-center text-center">
                             <Wheat className="w-5 h-5 text-amber-600 mb-1" />
-                            <div className="text-[11px] font-semibold text-amber-800 leading-tight">
+                            <div className="text-xs font-semibold text-amber-800 leading-tight">
                                 Danmark
                             </div>
-                            <div className="text-[10px] text-amber-700 leading-tight mt-0.5">
+                            <div className="text-xs text-amber-700 leading-tight mt-0.5">
                                 kornkammeret
                             </div>
                         </div>
 
                         {/* Skagerrak med blokadelinja */}
                         <div className="flex-1 relative rounded-lg bg-sky-100 border border-sky-200 overflow-hidden min-h-[104px]">
-                            <div className="absolute top-1 left-2 text-[10px] font-medium text-sky-700">
+                            <div className="absolute top-1 left-2 text-xs font-medium text-sky-700">
                                 Skagerrak
                             </div>
 
@@ -211,7 +210,7 @@ export function Kornveien({
                                     >
                                         <Ship
                                             className={`w-3.5 h-3.5 ${
-                                                slipperGjennom ? 'text-emerald-600' : 'text-slate-400'
+                                                slipperGjennom ? 'text-emerald-600' : 'text-slate-500'
                                             }`}
                                         />
                                     </motion.div>
@@ -225,10 +224,10 @@ export function Kornveien({
                                 animate={{ scale: 1 }}
                                 className={`flex-1 rounded-lg border p-2 text-center ${nivaaKyst.farge} ${nivaaKyst.ramme}`}
                             >
-                                <div className="text-[11px] font-semibold text-slate-700">
+                                <div className="text-xs font-semibold text-slate-700">
                                     Kysten
                                 </div>
-                                <div className={`text-[10px] font-medium ${nivaaKyst.tekst}`}>
+                                <div className={`text-xs font-medium ${nivaaKyst.tekst}`}>
                                     {nivaaKyst.navn}
                                 </div>
                             </motion.div>
@@ -237,10 +236,10 @@ export function Kornveien({
                                 transition={{ duration: 0.4 }}
                                 className={`flex-1 rounded-lg border p-2 text-center ${nivaaInnland.farge} ${nivaaInnland.ramme}`}
                             >
-                                <div className="text-[11px] font-semibold text-slate-700">
+                                <div className="text-xs font-semibold text-slate-700">
                                     Innlandet
                                 </div>
-                                <div className={`text-[10px] font-medium ${nivaaInnland.tekst}`}>
+                                <div className={`text-xs font-medium ${nivaaInnland.tekst}`}>
                                     {nivaaInnland.navn}
                                 </div>
                             </motion.div>
@@ -268,7 +267,7 @@ export function Kornveien({
                             onChange={(e) => settBlokade(Number(e.target.value))}
                             className="w-full accent-indigo-600 cursor-pointer"
                         />
-                        <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                        <div className="flex justify-between text-xs text-slate-500 mt-0.5">
                             <span>Åpen sjøvei</span>
                             <span>Kysten stengt</span>
                         </div>
@@ -277,30 +276,30 @@ export function Kornveien({
                     {/* Tallene, alltid synlige */}
                     <div className="mt-4 grid grid-cols-3 gap-2">
                         <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
-                            <div className="text-[10px] text-slate-500 leading-tight">
+                            <div className="text-xs text-slate-500 leading-tight">
                                 Skip som når fram
                             </div>
                             <div className="text-lg font-bold text-slate-800 leading-tight">
                                 {skipFram}
-                                <span className="text-xs font-normal text-slate-400"> av 10</span>
+                                <span className="text-xs font-normal text-slate-500"> av 10</span>
                             </div>
                         </div>
                         <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
-                            <div className="text-[10px] text-slate-500 leading-tight">
+                            <div className="text-xs text-slate-500 leading-tight">
                                 Korn utenfra
                             </div>
                             <div className="text-lg font-bold text-slate-800 leading-tight">
                                 {gjennom}
-                                <span className="text-xs font-normal text-slate-400"> %</span>
+                                <span className="text-xs font-normal text-slate-500"> %</span>
                             </div>
                         </div>
                         <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
-                            <div className="text-[10px] text-slate-500 leading-tight">
+                            <div className="text-xs text-slate-500 leading-tight">
                                 Mat i Norge
                             </div>
                             <div className="text-lg font-bold text-slate-800 leading-tight">
                                 {total}
-                                <span className="text-xs font-normal text-slate-400"> %</span>
+                                <span className="text-xs font-normal text-slate-500"> %</span>
                             </div>
                         </div>
                     </div>
@@ -318,7 +317,7 @@ export function Kornveien({
                                 onClick={() => velgAar(a)}
                                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                                     valgtAar === a.id
-                                        ? 'bg-indigo-600 text-white'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                 }`}
                             >
@@ -392,13 +391,13 @@ export function Kornveien({
 
             {/* Kontrollrad */}
             <div className="px-5 pb-4 flex items-center justify-between">
-                <p className="text-[11px] text-slate-400 max-w-md leading-snug">
+                <p className="text-xs text-slate-500 max-w-md leading-snug">
                     Forenklet modell. Tallene viser retningen kildene beskriver, ikke målte
                     prosenter.
                 </p>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5 shrink-0"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5 shrink-0"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

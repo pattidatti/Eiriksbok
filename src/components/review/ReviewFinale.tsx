@@ -45,13 +45,11 @@ export const ReviewFinale: React.FC<ReviewFinaleProps> = ({ game, onFinish }) =>
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-300/40">
+                <div className="w-9 h-9 rounded-xl bg-blekk text-white flex items-center justify-center">
                     <Gamepad2 className="w-5 h-5" />
                 </div>
                 <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-indigo-500">
-                        Dagens spill
-                    </p>
+                    <p className="text-xs font-bold text-indigo-500">Dagens spill</p>
                     <h2 className="font-display font-bold text-slate-900 leading-tight">
                         {game.title}
                     </h2>
@@ -74,7 +72,7 @@ export const ReviewFinale: React.FC<ReviewFinaleProps> = ({ game, onFinish }) =>
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     onClick={() => onFinish(result)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                 >
                     Til oppsummeringen
                     <ArrowRight className="w-5 h-5" />

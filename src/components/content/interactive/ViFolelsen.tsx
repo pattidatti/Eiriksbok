@@ -1,18 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Users,
-    Languages,
-    BookOpen,
-    Flag,
-    Music,
-    Map,
-    Crown,
-    Swords,
-    RotateCcw,
-    Sparkles,
-    TriangleAlert,
-} from 'lucide-react';
+import { Languages, BookOpen, Flag, Music, Map, Crown, Swords, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
 
 interface Ingredient {
     id: string;
@@ -76,13 +64,12 @@ export function ViFolelsen({ title = 'Hva skaper en nasjon?' }: ViFolelsenProps)
         phase === 'complete' ? 'bg-emerald-500' : meter > 35 ? 'bg-indigo-500' : 'bg-slate-400';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på det folk deler, og se vi-følelsen vokse.
                     </p>
                 </div>
@@ -104,7 +91,7 @@ export function ViFolelsen({ title = 'Hva skaper en nasjon?' }: ViFolelsenProps)
                                 whileTap={{ scale: 0.94 }}
                                 className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 text-center transition-colors ${
                                     on
-                                        ? activeStyle + ' shadow-sm'
+                                        ? activeStyle + ' '
                                         : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
                                 }`}
                             >
@@ -193,7 +180,7 @@ export function ViFolelsen({ title = 'Hva skaper en nasjon?' }: ViFolelsenProps)
                             key="placeholder"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 italic px-1 py-3"
+                            className="text-sm text-slate-500 italic px-1 py-3"
                         >
                             Velg det folk har felles. Hvor mye skal til før en nasjon blir til?
                         </motion.p>
@@ -203,14 +190,14 @@ export function ViFolelsen({ title = 'Hva skaper en nasjon?' }: ViFolelsenProps)
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {phase === 'complete'
                         ? 'Prøv uten "felles fiende" og se hva som skjer.'
                         : `${added.size} valgt`}
                 </p>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

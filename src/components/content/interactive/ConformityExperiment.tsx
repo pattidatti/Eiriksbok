@@ -16,20 +16,20 @@ export const ConformityExperiment: React.FC = () => {
     };
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 my-10 shadow-sm max-w-2xl mx-auto">
+        <div className="oppgave p-6 my-10 max-w-2xl mx-auto">
             <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-indigo-100 rounded-xl text-indigo-600">
                     <Users className="w-6 h-6" />
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold text-slate-800">Konformitetstesten</h3>
-                    <p className="text-sm text-slate-500">En digital versjon av Asch-eksperimentet</p>
+                    <h3 className="oppgave-tittel">Konformitetstesten</h3>
+                    <p className="oppgave-under">En digital versjon av Asch-eksperimentet</p>
                 </div>
             </div>
 
             <div className="bg-white rounded-xl border border-slate-200 p-8 mb-8 flex items-center justify-around h-60">
                 <div className="flex flex-col items-center gap-4">
-                    <div className="text-xs font-bold text-slate-400">REFERANSE</div>
+                    <div className="text-xs font-bold text-slate-500">REFERANSE</div>
                     <div className="w-3 bg-slate-800 rounded-full" style={{ height: targetLineHeight }}></div>
                 </div>
 
@@ -38,7 +38,7 @@ export const ConformityExperiment: React.FC = () => {
                 <div className="flex gap-12 items-end">
                     {options.map((option, i) => (
                         <div key={i} className="flex flex-col items-center gap-4">
-                            <div className="text-xs font-bold text-slate-400">{i + 1}</div>
+                            <div className="text-xs font-bold text-slate-500">{i + 1}</div>
                             <motion.div
                                 className={`w-3 rounded-full transition-colors ${userChoice === i ? 'bg-indigo-600' : 'bg-slate-300'}`}
                                 style={{ height: option }}
@@ -57,7 +57,7 @@ export const ConformityExperiment: React.FC = () => {
                             <p className="text-slate-600 mb-6">Oppgaven er enkel: Hvilken av de tre linjene til høyre er like lang som referanselinjen til venstre?</p>
                             <button
                                 onClick={() => setStep(1)}
-                                className="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-all shadow-md"
+                                className="bg-blekk text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-all"
                             >
                                 Start eksperimentet
                             </button>
@@ -69,7 +69,7 @@ export const ConformityExperiment: React.FC = () => {
                             <p className="text-slate-600 mb-6">Du er i en gruppe med 4 andre. De skal svare først.</p>
                             <button
                                 onClick={() => setStep(2)}
-                                className="bg-slate-800 text-white px-8 py-3 rounded-full font-bold hover:bg-slate-900 transition-all"
+                                className="bg-blekk text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-all"
                             >
                                 Hør hva de andre sier
                             </button>
@@ -81,15 +81,15 @@ export const ConformityExperiment: React.FC = () => {
                             <div className="flex gap-2 mb-4">
                                 {[1, 2, 3, 4].map(p => (
                                     <div key={p} className="flex flex-col items-center gap-1">
-                                        <User className="w-6 h-6 text-slate-400" />
-                                        <span className="text-[10px] font-bold bg-slate-200 px-2 py-0.5 rounded-full">Svar: 3</span>
+                                        <User className="w-6 h-6 text-slate-500" />
+                                        <span className="text-xs font-bold bg-slate-200 px-2 py-0.5 rounded-full">Svar: 3</span>
                                     </div>
                                 ))}
                             </div>
                             <p className="text-slate-700 font-bold mb-4">Alle de andre valgte linje 3.</p>
                             <button
                                 onClick={() => setStep(3)}
-                                className="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-all"
+                                className="bg-blekk text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-all"
                             >
                                 Gi ditt svar
                             </button>
@@ -145,7 +145,7 @@ export const ConformityExperiment: React.FC = () => {
                 </AnimatePresence>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-400 flex items-start gap-2 italic">
+            <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 flex items-start gap-2 italic">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 I originaleksperimentet til Solomon Asch valgte 75% av deltakerne å følge flokken minst én gang, selv om de visste svaret var feil.
             </div>

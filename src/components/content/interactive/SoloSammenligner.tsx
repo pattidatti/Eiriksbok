@@ -159,10 +159,10 @@ export const SoloSammenligner: React.FC = () => {
     const isPlaying = playback !== 'idle';
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 my-6 shadow-sm">
+        <div className="oppgave p-4 my-6">
             <div className="mb-3">
-                <h3 className="font-bold text-slate-800 text-base">Hør forskjellen</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="oppgave-tittel">Hør forskjellen</h3>
+                <p className="oppgave-under">
                     Samme akkordprogresjon (G D Am C) - to forskjellige tilnærminger
                 </p>
             </div>
@@ -170,8 +170,7 @@ export const SoloSammenligner: React.FC = () => {
             {/* Playback buttons */}
             <div className="grid grid-cols-2 gap-3 mb-4">
                 {/* Version A */}
-                <div className={`rounded-xl border-2 p-3 transition-all
-                    ${playback === 'a' ? 'border-slate-400 bg-slate-100' : 'border-slate-200 bg-white'}`}>
+                <div className={`rounded-xl border-2 p-3 transition-all ${playback === 'a' ? 'border-slate-400 bg-slate-100' : 'border-slate-200 bg-white'}`}>
                     <p className="text-xs font-semibold text-slate-500 mb-1">Versjon A</p>
                     <p className="text-sm font-bold text-slate-700 mb-2">Tilfeldig skalagrind</p>
                     <p className="text-xs text-slate-500 mb-3">
@@ -179,8 +178,7 @@ export const SoloSammenligner: React.FC = () => {
                     </p>
                     <button
                         onClick={() => (playback === 'a' ? stop() : startPlayback('a'))}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all
-                            ${playback === 'a'
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${playback === 'a'
                                 ? 'bg-slate-600 text-white'
                                 : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'}`}
                     >
@@ -190,8 +188,7 @@ export const SoloSammenligner: React.FC = () => {
                 </div>
 
                 {/* Version B */}
-                <div className={`rounded-xl border-2 p-3 transition-all
-                    ${playback === 'b' ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
+                <div className={`rounded-xl border-2 p-3 transition-all ${playback === 'b' ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
                     <p className="text-xs font-semibold text-emerald-600 mb-1">Versjon B</p>
                     <p className="text-sm font-bold text-slate-700 mb-2">Med grunntone-landing</p>
                     <p className="text-xs text-slate-500 mb-3">
@@ -199,8 +196,7 @@ export const SoloSammenligner: React.FC = () => {
                     </p>
                     <button
                         onClick={() => (playback === 'b' ? stop() : startPlayback('b'))}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all
-                            ${playback === 'b'
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${playback === 'b'
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'}`}
                     >
@@ -220,9 +216,8 @@ export const SoloSammenligner: React.FC = () => {
                             <motion.div
                                 animate={isActive ? { scale: 1.12 } : { scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                                className={`w-14 h-14 rounded-xl flex items-center justify-center font-bold text-lg shadow-sm border-2 transition-all
-                                    ${isActive
-                                        ? `${colorClass} text-white border-transparent shadow-md`
+                                className={`w-14 h-14 rounded-xl flex items-center justify-center font-bold text-lg border-2 transition-all ${isActive
+                                        ? `${colorClass} text-white border-transparent`
                                         : 'bg-white text-slate-500 border-slate-200'
                                     }`}
                             >
@@ -240,7 +235,7 @@ export const SoloSammenligner: React.FC = () => {
                                     />
                                 )}
                             </AnimatePresence>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                                 {isActive && isPlaying ? '▶' : ''}
                             </span>
                         </div>

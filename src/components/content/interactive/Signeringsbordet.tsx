@@ -128,12 +128,11 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
     const plassert = (column: Column) => PAASTANDER.filter((p) => placed[p.id] === column);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Handshake className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk søylen du mener påstanden hører hjemme i.
                     </p>
                 </div>
@@ -150,7 +149,7 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
                             transition={{ duration: 0.28 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
                         >
-                            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                            <p className="text-xs font-medium text-slate-500">
                                 Påstand {index + 1} av {PAASTANDER.length}
                             </p>
                             <p className="mt-1 text-base sm:text-lg text-slate-800 leading-snug">
@@ -171,7 +170,7 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
                                         initial={{ x: -26, opacity: 0 }}
                                         animate={{ x: 0, opacity: 1 }}
                                         transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
-                                        className="w-10 h-10 rounded-full bg-indigo-600 text-white grid place-items-center shadow-sm"
+                                        className="w-10 h-10 rounded-full bg-indigo-600 text-white grid place-items-center"
                                     >
                                         <Stamp className="w-5 h-5" />
                                     </motion.div>
@@ -179,7 +178,7 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
                                         initial={{ x: 26, opacity: 0 }}
                                         animate={{ x: 0, opacity: 1 }}
                                         transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
-                                        className="-ml-3 w-10 h-10 rounded-full bg-amber-500 text-white grid place-items-center shadow-sm"
+                                        className="-ml-3 w-10 h-10 rounded-full bg-amber-500 text-blekk grid place-items-center"
                                     >
                                         <Stamp className="w-5 h-5" />
                                     </motion.div>
@@ -220,7 +219,7 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
                             <p className="text-sm font-semibold text-slate-800 leading-tight">
                                 {kolonne.label}
                             </p>
-                            <p className="text-[11px] text-slate-500 leading-tight">
+                            <p className="text-xs text-slate-500 leading-tight">
                                 {kolonne.sub}
                             </p>
                             <div className="mt-2 space-y-1">
@@ -235,7 +234,7 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
                                                 stiffness: 260,
                                                 damping: 20,
                                             }}
-                                            className={`rounded-lg border px-2 py-1 text-[11px] leading-tight ${kolonne.chip}`}
+                                            className={`rounded-lg border px-2 py-1 text-xs leading-tight ${kolonne.chip}`}
                                         >
                                             {p.short}
                                         </motion.p>
@@ -280,13 +279,13 @@ export function Signeringsbordet({ title = 'Signeringsbordet i Augsburg' }: Sign
             </div>
 
             <div className="px-5 py-4 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {Object.keys(placed).length} av {PAASTANDER.length} plassert
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

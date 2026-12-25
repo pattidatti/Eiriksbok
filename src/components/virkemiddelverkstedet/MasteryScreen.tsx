@@ -17,9 +17,7 @@ export const MasteryScreen = ({ device, mode, onBack }: MasteryScreenProps) => {
     const isApply = mode === 'bruk';
     const { getDeviceProgress, getApplyDeviceProgress, addPoints, addApplyPoints } =
         useVirkemiddelStore();
-    const progress = isApply
-        ? getApplyDeviceProgress(device.id)
-        : getDeviceProgress(device.id);
+    const progress = isApply ? getApplyDeviceProgress(device.id) : getDeviceProgress(device.id);
 
     useEffect(() => {
         // Mastery bonus
@@ -68,7 +66,7 @@ export const MasteryScreen = ({ device, mode, onBack }: MasteryScreenProps) => {
             transition={{ type: 'spring', stiffness: 150, damping: 15 }}
             className="max-w-md mx-auto text-center"
         >
-            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 {/* Glowing header */}
                 <div className={`${colors.light} p-10 relative overflow-hidden`}>
                     {/* Sparkle decorations */}
@@ -159,7 +157,7 @@ export const MasteryScreen = ({ device, mode, onBack }: MasteryScreenProps) => {
 
                     <motion.button
                         onClick={onBack}
-                        className="w-full bg-indigo-600 text-white py-3 px-6 rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
+                        className="w-full bg-blekk text-white py-3 px-6 rounded-full font-bold hover:bg-slate-800 transition-colors"
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         initial={{ opacity: 0 }}

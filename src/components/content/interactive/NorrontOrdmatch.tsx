@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScrollText, RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 interface Pair {
     norront: string;
@@ -127,24 +127,23 @@ export function NorrontOrdmatch({
     const cardClass = (state: string) => {
         if (state === 'matched') return 'bg-emerald-50 border-emerald-300 text-emerald-700 cursor-default';
         if (state === 'wrong') return 'bg-rose-50 border-rose-300 text-rose-700';
-        if (state === 'selected') return 'bg-indigo-50 border-indigo-400 text-indigo-700 shadow-md';
-        return 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md';
+        if (state === 'selected') return 'bg-indigo-50 border-indigo-400 text-indigo-700';
+        return 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300';
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
             <div className="p-6">
                 <div className="grid grid-cols-2 gap-4 md:gap-6">
                     <div>
-                        <h4 className="text-xs uppercase tracking-wider text-slate-400 mb-3 font-semibold">
+                        <h4 className="text-xs text-slate-500 mb-3 font-semibold">
                             Norrønt (ca. år 1000)
                         </h4>
                         <div className="space-y-2">
@@ -164,7 +163,7 @@ export function NorrontOrdmatch({
                                         }
                                         transition={{ duration: 0.4 }}
                                         whileTap={state === 'idle' || state === 'selected' ? { scale: 0.97 } : {}}
-                                        className={`w-full px-4 py-3 border rounded-xl text-left font-serif text-lg transition-colors ${cardClass(state)}`}
+                                        className={`w-full px-4 py-3 border rounded-xl text-left text-lg transition-colors ${cardClass(state)}`}
                                     >
                                         {n}
                                     </motion.button>
@@ -174,7 +173,7 @@ export function NorrontOrdmatch({
                     </div>
 
                     <div>
-                        <h4 className="text-xs uppercase tracking-wider text-slate-400 mb-3 font-semibold">
+                        <h4 className="text-xs text-slate-500 mb-3 font-semibold">
                             Moderne norsk
                         </h4>
                         <div className="space-y-2">
@@ -216,9 +215,9 @@ export function NorrontOrdmatch({
                                 .filter((p) => revealedHints.has(p.norront))
                                 .map((p) => (
                                     <div key={p.norront} className="text-xs text-slate-500">
-                                        <span className="font-serif text-slate-700">{p.norront}</span> →{' '}
+                                        <span className="text-slate-700">{p.norront}</span> →{' '}
                                         <span className="font-medium text-slate-700">{p.modern}</span>
-                                        {p.hint ? <span className="text-slate-400"> · {p.hint}</span> : null}
+                                        {p.hint ? <span className="text-slate-500"> · {p.hint}</span> : null}
                                     </div>
                                 ))}
                         </motion.div>
@@ -247,7 +246,7 @@ export function NorrontOrdmatch({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

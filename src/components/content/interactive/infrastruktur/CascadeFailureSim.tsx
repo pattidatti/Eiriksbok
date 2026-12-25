@@ -225,7 +225,7 @@ export function CascadeFailureSim({ title, description }: Props) {
                                         {status === 'failed' ? '💥' : status === 'cascade' ? '⚠️' : { energy: '⚡', transport: '🚛', digital: '🌐', finance: '💰' }[node.type]}
                                     </span>
                                 </motion.div>
-                                <span className="text-[10px] text-slate-400 text-center leading-tight">{node.name}</span>
+                                <span className="text-xs text-slate-400 text-center leading-tight">{node.name}</span>
                             </button>
                         );
                     })}
@@ -251,7 +251,7 @@ export function CascadeFailureSim({ title, description }: Props) {
                     )}
                 </AnimatePresence>
 
-                <p className="text-[10px] text-slate-500 mt-2">
+                <p className="text-xs text-slate-500 mt-2">
                     Klikk en grønn node for å fjerne den og se kaskadeeffekten. Gule noder har mistet en avhengighet.
                 </p>
             </div>

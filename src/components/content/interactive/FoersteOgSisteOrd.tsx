@@ -108,7 +108,7 @@ export function FoersteOgSisteOrd({ title = 'Første og siste ord' }: FoersteOgS
                     fylt
                         ? 'bg-emerald-50 border-emerald-200'
                         : erAktiv
-                          ? 'bg-white border-indigo-300 shadow-md'
+                          ? 'bg-white border-indigo-300'
                           : 'bg-slate-50 border-slate-200'
                 }`}
             >
@@ -166,7 +166,7 @@ export function FoersteOgSisteOrd({ title = 'Første og siste ord' }: FoersteOgS
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
-                                            className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-400"
+                                            className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-500"
                                         >
                                             Tom plass
                                         </motion.div>
@@ -181,12 +181,11 @@ export function FoersteOgSisteOrd({ title = 'Første og siste ord' }: FoersteOgS
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Ear className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk ordbrikkene og fyll begge ørene. Brikkene kan brukes om igjen.
                     </p>
                 </div>
@@ -232,10 +231,10 @@ export function FoersteOgSisteOrd({ title = 'Første og siste ord' }: FoersteOgS
                             whileTap={{ scale: 0.97 }}
                             animate={feiler ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
                             transition={{ duration: 0.4 }}
-                            className={`text-left rounded-xl border px-3 py-2.5 text-sm shadow-sm transition-colors ${
+                            className={`text-left rounded-xl border px-3 py-2.5 text-sm transition-colors ${
                                 feiler
                                     ? 'bg-rose-50 border-rose-200 text-rose-800'
-                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:shadow-md'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                             }`}
                         >
                             {brikke.tekst}
@@ -291,7 +290,7 @@ export function FoersteOgSisteOrd({ title = 'Første og siste ord' }: FoersteOgS
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScrollText, Flame, Home, Sparkles } from 'lucide-react';
+import { Flame, Home, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: platene på palassveggen var Benins arkiv. Da de ble
 // spredt i 1897, var det ikke bare kunst som forsvant - det var rikets evne
@@ -75,8 +75,8 @@ function PlateGrafikk({ plate, dempet }: { plate: Plate; dempet: boolean }) {
         <div
             className={`relative flex h-full w-full items-end justify-center rounded-lg ${
                 dempet
-                    ? 'bg-gradient-to-b from-amber-200 to-amber-300'
-                    : 'bg-gradient-to-b from-amber-300 to-amber-500'
+                    ? 'bg-amber-200'
+                    : 'bg-amber-300'
             }`}
         >
             {/* ramme-prikker som på de ekte platene */}
@@ -144,13 +144,12 @@ export function PalassveggenBenin({
               : 'Veggen kan leses igjen. Det er dette tilbakeføring egentlig handler om.';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ScrollText className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk platene og les hva veggen forteller om riket.
                     </p>
                 </div>
@@ -211,7 +210,7 @@ export function PalassveggenBenin({
                                         </AnimatePresence>
                                         {!her && (
                                             <div className="absolute inset-0 flex items-center justify-center">
-                                                <span className="text-[10px] font-medium text-stone-500">
+                                                <span className="text-xs font-medium text-stone-500">
                                                     tom
                                                 </span>
                                             </div>
@@ -220,7 +219,7 @@ export function PalassveggenBenin({
                                 );
                             })}
                         </div>
-                        <p className="mt-2.5 text-[11px] text-stone-600">
+                        <p className="mt-2.5 text-xs text-stone-600">
                             Palassveggen. Den største figuren på en plate er alltid den med høyest
                             rang.
                         </p>
@@ -275,7 +274,7 @@ export function PalassveggenBenin({
                                                         </div>
                                                     )}
                                                 </div>
-                                                <span className="mt-1 block w-full text-[9px] font-semibold leading-tight text-slate-600">
+                                                <span className="mt-1 block w-full text-xs font-semibold leading-tight text-slate-600">
                                                     {p.sted}
                                                 </span>
                                             </button>
@@ -300,7 +299,7 @@ export function PalassveggenBenin({
                                 return (
                                     <li key={p.id} className="text-xs leading-relaxed">
                                         {!erLest ? (
-                                            <span className="text-slate-400">
+                                            <span className="text-slate-500">
                                                 Plate {p.id + 1}: ikke lest ennå
                                             </span>
                                         ) : harHull ? (
@@ -310,7 +309,7 @@ export function PalassveggenBenin({
                                                 className="text-rose-600"
                                             >
                                                 Plate {p.id + 1}: borte, står nå i {p.sted}.{' '}
-                                                <span className="text-rose-400">
+                                                <span className="text-rose-600">
                                                     {p.stedInfo}
                                                 </span>
                                             </motion.span>
@@ -399,7 +398,7 @@ export function PalassveggenBenin({
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors shrink-0"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors shrink-0"
                 >
                     Tilbakestill
                 </button>

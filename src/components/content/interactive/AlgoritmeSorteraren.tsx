@@ -120,16 +120,13 @@ export function AlgoritmeSorteraren() {
         phase === 'filtered' ? liked.size : NEWS_CARDS.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
-                        <Zap className="w-5 h-5 text-indigo-500" />
-                    </div>
                     <div>
-                        <h3 className="font-semibold text-slate-800">Algoritmen din</h3>
-                        <p className="text-sm text-slate-500">
+                        <h3 className="oppgave-tittel">Algoritmen din</h3>
+                        <p className="oppgave-under">
                             {phase === 'exploring'
                                 ? `Klikk på ${MAX_LIKES - liked.size} nyhende du ville lest`
                                 : phase === 'activating'
@@ -142,7 +139,7 @@ export function AlgoritmeSorteraren() {
                 </div>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-xs transition-colors flex-shrink-0 mt-1"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-xs transition-colors flex-shrink-0 mt-1"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Nullstill
@@ -274,7 +271,7 @@ export function AlgoritmeSorteraren() {
                                             >
                                                 {card.category}
                                             </span>
-                                            <span className="text-xs text-slate-400">{card.source}</span>
+                                            <span className="text-xs text-slate-500">{card.source}</span>
                                         </div>
                                         <p className="text-sm font-medium text-slate-800 leading-snug">
                                             {card.headline}

@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Search,
-    RotateCcw,
-    X,
-    BookOpen,
-    CalendarDays,
-    GraduationCap,
-    Landmark,
-    Tag,
-    UserRound,
-    Sparkles,
-} from 'lucide-react';
+import { Search, RotateCcw, X, BookOpen, CalendarDays, GraduationCap, Landmark, Tag, UserRound, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface LetingenEtterEnStifterProps {
@@ -96,12 +85,11 @@ export function LetingenEtterEnStifter({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på hvert spor. Se hva du finner der en stifter skulle ha vært.
                     </p>
                 </div>
@@ -141,7 +129,7 @@ export function LetingenEtterEnStifter({
                                         className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-white px-2 py-1"
                                     >
                                         <X className="w-3.5 h-3.5 mt-0.5 shrink-0 text-rose-500" />
-                                        <span className="text-[11px] leading-tight text-amber-800">
+                                        <span className="text-xs leading-tight text-amber-800">
                                             {spor.funn}
                                         </span>
                                     </motion.div>
@@ -151,7 +139,7 @@ export function LetingenEtterEnStifter({
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
-                                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600"
+                                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-indigo-600"
                                     >
                                         <Search className="w-3 h-3" />
                                         Undersøk sporet
@@ -198,7 +186,7 @@ export function LetingenEtterEnStifter({
                                         <p className="text-[13px] font-semibold text-emerald-800">
                                             {b.tittel}
                                         </p>
-                                        <p className="text-[11px] leading-tight text-slate-600">
+                                        <p className="text-xs leading-tight text-slate-600">
                                             {b.tekst}
                                         </p>
                                     </motion.div>
@@ -230,13 +218,13 @@ export function LetingenEtterEnStifter({
             </div>
 
             <div className="px-5 py-4 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {apnet.length} av {SPOR.length} spor undersøkt
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

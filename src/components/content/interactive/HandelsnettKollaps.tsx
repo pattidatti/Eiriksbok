@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Network, RotateCcw, Skull, ShieldCheck, Hand } from 'lucide-react';
+import { RotateCcw, Skull, ShieldCheck, Hand } from 'lucide-react';
 
 interface HandelsnettKollapsProps {
     title?: string;
@@ -106,13 +106,12 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
     const linjeDoed = (a: string, b: string) => doede.has(a) || doede.has(b);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Network className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk en by for å ramme den. Se hva som skjer med resten av nettet.
                     </p>
                 </div>
@@ -120,7 +119,7 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
 
             <div className="p-6 grid gap-6 md:grid-cols-[1.4fr_1fr]">
                 {/* Kartet med byer og handelsruter */}
-                <div className="relative rounded-xl bg-gradient-to-b from-sky-50 to-amber-50/60 border border-slate-200 overflow-hidden">
+                <div className="relative rounded-xl bg-band border border-slate-200 overflow-hidden">
                     <svg viewBox="0 0 100 62" className="w-full h-auto block">
                         {/* Handelsruter */}
                         {RUTER.map(([a, b]) => {
@@ -192,7 +191,7 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
                     </svg>
 
                     {slaatt.length === 0 && (
-                        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/85 backdrop-blur-sm rounded-full text-xs font-semibold text-amber-800 shadow">
+                        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/85 rounded-full text-xs font-semibold text-amber-800">
                             <Hand className="w-3.5 h-3.5" />
                             Prøv Ugarit i midten først
                         </div>
@@ -212,7 +211,7 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
                             <div className="text-2xl font-bold text-emerald-600 tabular-nums">
                                 {overlevende.length}
                             </div>
-                            <div className="text-xs text-emerald-500 font-medium">står igjen</div>
+                            <div className="text-xs text-emerald-700 font-medium">står igjen</div>
                         </div>
                     </div>
 
@@ -255,7 +254,7 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
                     )}
 
                     <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
                         <span>
                             Overlevende:{' '}
                             {overlevende.length
@@ -270,7 +269,7 @@ export function HandelsnettKollaps({ title = 'Handelsnettet ryker' }: Handelsnet
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Bygg nettet opp igjen

@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Send,
-    PenLine,
-    Ban,
-    Users,
-    Scale,
-    Heart,
-    RotateCcw,
-    ArrowRight,
-    Sparkles,
-    MessageCircle,
-    UserRound,
-} from 'lucide-react';
+import { Send, PenLine, Ban, Users, Scale, Heart, RotateCcw, ArrowRight, Sparkles, UserRound } from 'lucide-react';
 
 type LensId = 'konsekvens' | 'plikt' | 'dygd';
 type ChoiceId = 'send' | 'endre' | 'dropp';
@@ -224,13 +212,12 @@ export function ForDuSender({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Åpne brillene for å se mottakeren tydeligere. Velg så hva du gjør.
                     </p>
                 </div>
@@ -290,11 +277,11 @@ export function ForDuSender({
                     >
                         {/* Venstre: utkast + briller + valg */}
                         <div className="flex flex-col gap-3 min-w-0">
-                            <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                            <div className="text-xs font-medium text-slate-500">
                                 {scenario.sted}
                             </div>
                             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                                <div className="text-xs text-slate-400 mb-1">Utkast til {scenario.mottaker}</div>
+                                <div className="text-xs text-slate-500 mb-1">Utkast til {scenario.mottaker}</div>
                                 <motion.div
                                     layout
                                     className={`inline-block rounded-2xl rounded-br-sm px-3 py-2 text-sm ${
@@ -322,7 +309,7 @@ export function ForDuSender({
                                             className={`rounded-xl border px-2 py-2 text-left ${
                                                 open
                                                     ? 'bg-indigo-50 border-indigo-200'
-                                                    : 'bg-white border-slate-200 hover:shadow-md'
+                                                    : 'bg-white border-slate-200'
                                             } disabled:cursor-default`}
                                         >
                                             <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
@@ -352,7 +339,7 @@ export function ForDuSender({
                                             key="tom"
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="text-sm text-slate-400 italic px-1 py-2"
+                                            className="text-sm text-slate-500 italic px-1 py-2"
                                         >
                                             Klikk på en brille for å tenke gjennom meldingen.
                                         </motion.p>
@@ -372,7 +359,7 @@ export function ForDuSender({
                                             disabled={!!choice}
                                             className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ${
                                                 picked
-                                                    ? 'bg-indigo-600 text-white shadow-md'
+                                                    ? 'bg-blekk text-white'
                                                     : choice
                                                       ? 'bg-slate-100 text-slate-400'
                                                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
@@ -391,7 +378,7 @@ export function ForDuSender({
                             <motion.div
                                 animate={{ filter: `blur(${faceBlur}px)` }}
                                 transition={{ duration: 0.5 }}
-                                className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-amber-200 to-rose-200 flex items-center justify-center shrink-0"
+                                className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-amber-200 flex items-center justify-center shrink-0"
                             >
                                 <UserRound className="w-10 h-10 text-rose-700" />
                             </motion.div>
@@ -412,7 +399,7 @@ export function ForDuSender({
                                     ) : (
                                         <motion.p
                                             key="skjult"
-                                            className="text-slate-400 text-xs mt-1"
+                                            className="text-slate-500 text-xs mt-1"
                                         >
                                             {lensCount === 0
                                                 ? 'Bak skjermen ser du ikke ansiktet.'
@@ -450,7 +437,7 @@ export function ForDuSender({
                                 key="vent"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="text-sm text-slate-400 py-2.5"
+                                className="text-sm text-slate-500 py-2.5"
                             >
                                 Situasjon {index + 1} av {scenarios.length}. Hva gjør du med meldingen?
                             </motion.p>
@@ -466,7 +453,7 @@ export function ForDuSender({
                         whileTap={{ scale: 0.95 }}
                         onClick={next}
                         disabled={!choice}
-                        className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="flex items-center gap-1.5 bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {index + 1 >= scenarios.length ? 'Se resultatet' : 'Neste situasjon'}
                         <ArrowRight className="w-4 h-4" />
@@ -476,7 +463,7 @@ export function ForDuSender({
                 )}
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

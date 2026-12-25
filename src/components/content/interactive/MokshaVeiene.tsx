@@ -89,15 +89,14 @@ export function MokshaVeiene() {
     const activePath = YOGA_PATHS.find((p) => p.id === active);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Star className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Tre veier til moksha</h3>
-                    <p className="text-sm text-slate-500">Klikk på hver vei for å utforske den</p>
+                    <h3 className="oppgave-tittel">Tre veier til moksha</h3>
+                    <p className="oppgave-under">Klikk på hver vei for å utforske den</p>
                 </div>
-                <div className="ml-auto text-sm font-medium text-slate-400 tabular-nums">
+                <div className="ml-auto text-sm font-medium text-slate-500 tabular-nums">
                     {explored.size}/3 utforsket
                 </div>
             </div>
@@ -116,7 +115,7 @@ export function MokshaVeiene() {
                                 whileTap={{ scale: done ? 1 : 0.97 }}
                                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                                     isActive
-                                        ? `${path.bgClass} ${path.borderClass} shadow-md`
+                                        ? `${path.bgClass} ${path.borderClass} `
                                         : isExplored
                                           ? `${path.bgClass} ${path.borderClass} opacity-80`
                                           : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100'
@@ -173,7 +172,7 @@ export function MokshaVeiene() {
                                 className={`border-l-2 pl-3 ${activePath.borderClass} text-sm ${activePath.textClass} italic`}
                             >
                                 {activePath.kjerne}
-                                <span className="block text-xs text-slate-400 not-italic mt-0.5">
+                                <span className="block text-xs text-slate-500 not-italic mt-0.5">
                                     Kilde: {activePath.kjerneKilde}
                                 </span>
                             </blockquote>
@@ -196,7 +195,7 @@ export function MokshaVeiene() {
                                 transition={{ delay: 0.15, duration: 0.5, type: 'spring' }}
                                 className="flex justify-center mb-2"
                             >
-                                <Star className="w-8 h-8 text-amber-400 fill-amber-300" />
+                                <Star className="w-8 h-8 text-amber-700 fill-amber-300" />
                             </motion.div>
                             <h4 className="font-semibold text-amber-800 mb-1">
                                 Veiene til moksha er kartlagt
@@ -217,7 +216,7 @@ export function MokshaVeiene() {
             <div className="px-6 pb-5 flex justify-end">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

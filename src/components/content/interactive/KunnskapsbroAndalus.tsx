@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, ArrowRight, RotateCcw, Lightbulb, Sparkles } from 'lucide-react';
+import { ArrowRight, RotateCcw, Lightbulb, Sparkles } from 'lucide-react';
 
 interface Skatt {
     id: string;
@@ -82,13 +82,12 @@ export function KunnskapsbroAndalus({
     const kommet = skatter.filter((s) => status[s.id] === 'kommet');
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-amber-600" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hver kunnskapsskatt og send den over broen til Europa.
                     </p>
                 </div>
@@ -98,7 +97,7 @@ export function KunnskapsbroAndalus({
             <div className="p-5 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-stretch">
                 {/* Venstre: kilden */}
                 <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3">
-                    <p className="text-xs font-semibold text-emerald-800 mb-2 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-emerald-800 mb-2">
                         Antikkens og Østens visdom
                     </p>
                     <div className="space-y-2 min-h-[9rem]">
@@ -113,13 +112,13 @@ export function KunnskapsbroAndalus({
                                     exit={{ opacity: 0, scale: 0.8 }}
                                     whileHover={{ scale: 1.03 }}
                                     whileTap={{ scale: 0.97 }}
-                                    className="w-full text-left bg-white border border-emerald-300 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-shadow group"
+                                    className="w-full text-left bg-white border border-emerald-300 rounded-lg px-3 py-2 transition-shadow group"
                                 >
                                     <span className="flex items-center justify-between gap-2">
                                         <span className="font-medium text-slate-800 text-sm">
                                             {s.navn}
                                         </span>
-                                        <ArrowRight className="w-4 h-4 text-emerald-500 group-hover:translate-x-0.5 transition-transform" />
+                                        <ArrowRight className="w-4 h-4 text-emerald-700 group-hover:translate-x-0.5 transition-transform" />
                                     </span>
                                     <span className="block text-xs text-slate-500 mt-0.5">{s.fra}</span>
                                 </motion.button>
@@ -136,18 +135,18 @@ export function KunnskapsbroAndalus({
                 {/* Midten: broen gjennom Córdoba */}
                 <div className="flex md:flex-col items-center justify-center gap-2 px-2">
                     <div className="text-center">
-                        <div className="text-[0.65rem] font-semibold text-amber-700 uppercase tracking-wide">
+                        <div className="text-[0.65rem] font-semibold text-amber-700">
                             Córdoba
                         </div>
-                        <div className="text-[0.65rem] text-slate-400">oversettelseshuset</div>
+                        <div className="text-[0.65rem] text-slate-500">oversettelseshuset</div>
                     </div>
                     <div className="h-1 w-16 md:h-24 md:w-1 rounded-full bg-gradient-to-r md:bg-gradient-to-b from-emerald-400 via-amber-400 to-blue-400" />
-                    <ArrowRight className="w-5 h-5 text-amber-500 md:rotate-90" />
+                    <ArrowRight className="w-5 h-5 text-amber-700 md:rotate-90" />
                 </div>
 
                 {/* Høyre: Europa */}
                 <div className="rounded-lg bg-blue-50 border border-blue-200 p-3">
-                    <p className="text-xs font-semibold text-blue-800 mb-2 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-blue-800 mb-2">
                         Europa (universitetene)
                     </p>
                     <div className="space-y-2 min-h-[9rem]">
@@ -158,7 +157,7 @@ export function KunnskapsbroAndalus({
                                     layout
                                     initial={{ opacity: 0, scale: 0.8 }}
                                     animate={{ opacity: 1, scale: 1 }}
-                                    className="bg-white border border-blue-300 rounded-lg px-3 py-2 shadow-sm"
+                                    className="bg-white border border-blue-300 rounded-lg px-3 py-2"
                                 >
                                     <span className="font-medium text-slate-800 text-sm">{s.navn}</span>
                                     <span className="block text-xs text-blue-700 mt-0.5">{s.til}</span>
@@ -176,7 +175,7 @@ export function KunnskapsbroAndalus({
 
             {/* Feedback-sone: alltid til stede */}
             <div className="mx-5 mb-4 px-4 py-3 rounded-lg bg-slate-50 border border-slate-200 text-sm min-h-[3.25rem] flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                <Sparkles className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
                 <p className="text-slate-600">
                     {sisteFakta ??
                         'Hver skatt du sender, ble oversatt i Al-Andalus og båret videre nordover. Send den første.'}
@@ -209,7 +208,7 @@ export function KunnskapsbroAndalus({
                 </span>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

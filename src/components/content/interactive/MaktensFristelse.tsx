@@ -81,13 +81,12 @@ export function MaktensFristelse({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sett deg i Washingtons sko. Velg, og se hva valget betyr.
                     </p>
                 </div>
@@ -121,10 +120,10 @@ export function MaktensFristelse({
                                     className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors ${
                                         chosen === 'keep'
                                             ? 'bg-amber-50 border-amber-300'
-                                            : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                                            : 'bg-white border-slate-200 hover:border-indigo-300'
                                     } ${phase === 'revealed' ? 'cursor-default' : ''}`}
                                 >
-                                    <Crown className="w-6 h-6 text-amber-500 shrink-0" />
+                                    <Crown className="w-6 h-6 text-amber-700 shrink-0" />
                                     <span className="font-medium text-slate-800">
                                         {round.keepLabel}
                                     </span>
@@ -137,10 +136,10 @@ export function MaktensFristelse({
                                     className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors ${
                                         chosen === 'letgo'
                                             ? 'bg-emerald-50 border-emerald-300'
-                                            : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                                            : 'bg-white border-slate-200 hover:border-indigo-300'
                                     } ${phase === 'revealed' ? 'cursor-default' : ''}`}
                                 >
-                                    <Home className="w-6 h-6 text-emerald-500 shrink-0" />
+                                    <Home className="w-6 h-6 text-emerald-700 shrink-0" />
                                     <span className="font-medium text-slate-800">
                                         {round.letgoLabel}
                                     </span>
@@ -206,7 +205,7 @@ export function MaktensFristelse({
                             key="placeholder"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 px-1 py-3"
+                            className="text-sm text-slate-500 px-1 py-3"
                         >
                             Trykk på et valg for å se hva som skjer.
                         </motion.p>
@@ -219,18 +218,18 @@ export function MaktensFristelse({
                 {phase === 'revealed' ? (
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         {index + 1 < rounds.length ? 'Neste valg' : 'Se innsikten'}
                     </button>
                 ) : (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'complete' ? 'Du er ferdig.' : ''}
                     </span>
                 )}
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

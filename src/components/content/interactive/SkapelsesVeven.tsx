@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Sparkles, Layers } from 'lucide-react';
+import { RotateCcw, Sparkles } from 'lucide-react';
 
 // Skapelsesveven: fire faser, flere tradisjoner ved siden av hverandre.
 //
@@ -72,14 +72,11 @@ export function SkapelsesVeven({
     if (!phases.length || !traditions.length) return null;
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
-                    <Layers className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -116,7 +113,7 @@ export function SkapelsesVeven({
                         aria-current={i === fase}
                         className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                             i === fase
-                                ? 'bg-slate-900 text-white'
+                                ? 'bg-blekk text-white'
                                 : besokt.includes(i)
                                   ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                   : 'bg-white text-slate-500 hover:bg-slate-50'
@@ -147,7 +144,7 @@ export function SkapelsesVeven({
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.18 }}
-                                    className={`text-sm ${beat ? 'text-slate-700' : 'italic text-slate-400'}`}
+                                    className={`text-sm ${beat ? 'text-slate-700' : 'italic text-slate-500'}`}
                                 >
                                     {beat ? beat.text : 'Denne tradisjonen har ingenting å si her, og det er selve poenget.'}
                                 </motion.p>
@@ -166,7 +163,7 @@ export function SkapelsesVeven({
                             animate={{ opacity: 1, y: 0 }}
                             className="flex items-start gap-2 text-sm text-slate-700"
                         >
-                            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+                            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                             <span>
                                 Du har vært gjennom alle fire fasene. Bytt ut en tradisjon og gå gjennom dem
                                 igjen, så ser du hvor ulikt de fyller de samme rutene.

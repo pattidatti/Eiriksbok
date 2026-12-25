@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { fetchManifest } from '../utils/contentLoader';
 import type { Manifest } from '../types';
+import { findPractice } from '../data/practice';
 
 export const Breadcrumbs: React.FC = () => {
     const location = useLocation();
@@ -16,14 +17,23 @@ export const Breadcrumbs: React.FC = () => {
     if (location.pathname.startsWith('/sim')) return null;
 
     const pathSegments = location.pathname.split('/').filter(Boolean);
+    // Rett under forsiden sier toppmenyen og tittelen det samme.
+    if (pathSegments.length < 2) return null;
+    // Rommene i Quiz Battle vises på storskjerm, og stien peker på sider som ikke finnes.
+    if (pathSegments[0] === 'quiz-battle') return null;
 
     // Helper to find title for an ID
     const getTitle = (id: string, index: number): string => {
         // Manual overrides - Check these first!
         if (id === 'oving') return 'Øving';
-        if (id === 'arkade') return 'Arkaden';
         if (id === 'filmer') return 'Filmer';
-        if (id === 'flashcards') return 'Fagbegreper';
+        if (id === 'dagens-okt') return 'Dagens økt';
+        if (id === 'gehortrening') return 'Gehørtrening';
+        if (id === 'rytme') return 'Rytmetrening';
+        if (id === 'odyssey') return 'Den filosofiske odysseen';
+        // Verktøyene på Øving-siden heter det samme her som der
+        const tool = findPractice(`/${pathSegments.slice(0, index + 1).join('/')}`);
+        if (tool) return tool.title.replace(/\u00ad/g, '');
         // KRLE-religionsrommet er ruter uten emne i manifestet
         if (id === 'religionsrommet') return 'Religionsrommet';
         if (id === 'sammenlign') return 'Sammenlign';
@@ -33,31 +43,34 @@ export const Breadcrumbs: React.FC = () => {
 
         // Subject (Index 0)
         if (index === 0) {
-            const subject = manifest.subjects.find(s => s.id === id);
+            const subject = manifest.subjects.find((s) => s.id === id);
             return subject ? subject.title : id;
         }
 
         // Topic (Index 1)
         if (index === 1) {
             const subjectId = pathSegments[0];
-            const subject = manifest.subjects.find(s => s.id === subjectId);
-            const topic = subject?.topics.find(t => t.id === id);
+            const subject = manifest.subjects.find((s) => s.id === subjectId);
+            const topic = subject?.topics.find((t) => t.id === id);
             return topic ? topic.title : id;
         }
 
-        // Subtopic or Lesson (Index 2+)
-        // This is a simplified lookup and might need recursion for deep structures
-        // For now, we return the ID formatted nicely if not found easily
+        // Underemne, artikkel eller læringssti
+        const topic = manifest.subjects
+            .find((s) => s.id === pathSegments[0])
+            ?.topics.find((t) => t.id === pathSegments[1]);
+        const subTopic = topic?.subTopics?.find((s) => s.id === pathSegments[2]);
+        const parent = subTopic && index > 2 ? subTopic : topic;
+        const match = (index === 2 && subTopic) || parent?.lessons?.find((l) => l.id === id);
+        if (match) return match.title;
+        if (id.endsWith('-sti')) return 'Læringssti';
 
-        return id.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        return id.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
     };
 
     return (
-        <nav className="flex items-center space-x-2 text-sm text-slate-500 mb-2 overflow-x-auto whitespace-nowrap py-2">
-            <Link
-                to="/"
-                className="flex items-center hover:text-slate-900 transition-colors"
-            >
+        <nav className="flex items-center space-x-2 text-sm text-dempet mb-2 overflow-x-auto whitespace-nowrap py-2">
+            <Link to="/" className="flex items-center hover:text-slate-900 transition-colors">
                 <Home className="w-4 h-4" />
             </Link>
 
@@ -70,14 +83,9 @@ export const Breadcrumbs: React.FC = () => {
                     <React.Fragment key={path}>
                         <ChevronRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
                         {isLast ? (
-                            <span className="font-medium text-slate-900">
-                                {title}
-                            </span>
+                            <span className="font-medium text-slate-900">{title}</span>
                         ) : (
-                            <Link
-                                to={path}
-                                className="hover:text-slate-900 transition-colors"
-                            >
+                            <Link to={path} className="hover:text-slate-900 transition-colors">
                                 {title}
                             </Link>
                         )}

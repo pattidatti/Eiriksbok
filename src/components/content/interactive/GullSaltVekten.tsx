@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, MapPin, Sparkles, RotateCcw } from 'lucide-react';
+import { MapPin, Sparkles, RotateCcw } from 'lucide-react';
 
 interface GullSaltVektenProps {
     title?: string;
@@ -64,13 +64,12 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
     const saltBags = Array.from({ length: current.saltPerGold });
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et sted og se hvor mye salt du får for én klump gull.
                     </p>
                 </div>
@@ -86,12 +85,12 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
                             onClick={() => choose(p.id)}
                             className={`flex-1 rounded-xl border px-4 py-3 text-left transition-colors ${
                                 active
-                                    ? 'bg-amber-50 border-amber-300 shadow-md'
-                                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100 shadow-sm'
+                                    ? 'bg-amber-50 border-amber-300'
+                                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                             }`}
                         >
                             <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                                <MapPin className={`w-4 h-4 ${active ? 'text-amber-500' : 'text-slate-400'}`} />
+                                <MapPin className={`w-4 h-4 ${active ? 'text-amber-700' : 'text-slate-500'}`} />
                                 {p.label}
                             </span>
                             <span className="block text-xs text-slate-500 mt-0.5">{p.sub}</span>
@@ -102,7 +101,7 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
 
             {/* Vekten */}
             <div className="px-6 py-6">
-                <div className="relative bg-gradient-to-b from-amber-50 to-slate-50 rounded-xl border border-slate-100 p-5">
+                <div className="relative bg-amber-50 rounded-xl border border-slate-100 p-5">
                     {/* Bjelken som vipper litt ved bytte og legger seg i balanse */}
                     <motion.div
                         key={wobble}
@@ -128,7 +127,7 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
                                                 animate={{ scale: 1, y: 0, opacity: 1 }}
                                                 exit={{ scale: 0, opacity: 0 }}
                                                 transition={{ delay: i * 0.05, type: 'spring', stiffness: 300, damping: 18 }}
-                                                className="w-5 h-5 rounded-sm bg-white border-2 border-slate-300 shadow-sm"
+                                                className="w-5 h-5 rounded-sm bg-white border-2 border-slate-300"
                                             />
                                         ))}
                                     </AnimatePresence>
@@ -147,7 +146,7 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
                                         initial={{ scale: 0.6, opacity: 0 }}
                                         animate={{ scale: 1, opacity: 1 }}
                                         transition={{ type: 'spring', stiffness: 280, damping: 16 }}
-                                        className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-amber-600 shadow-md"
+                                        className="w-9 h-9 rounded-full bg-amber-300 border-2 border-amber-600"
                                     />
                                 </div>
                                 <span className="text-xs font-medium text-slate-600 mt-1.5">1 klump gull</span>
@@ -184,7 +183,7 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
                         animate={{ opacity: 1, y: 0 }}
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2"
                     >
-                        <Sparkles className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                        <Sparkles className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
                         <span>
                             Nå ser du det: samme to varer, motsatt verdi. Salt er billig der det finnes,
                             men verdt sin vekt i gull der det mangler. Derfor bar handelsmenn salt sørover
@@ -201,7 +200,7 @@ export function GullSaltVekten({ title = 'Gull eller salt – hva er verdt mest?
                 </span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

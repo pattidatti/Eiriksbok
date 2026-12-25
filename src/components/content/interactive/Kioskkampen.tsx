@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gavel, Handshake, IceCream, RotateCcw, Store, Trophy, Users } from 'lucide-react';
+import { Gavel, Handshake, RotateCcw, Store, Trophy, Users } from 'lucide-react';
 
 // Kioskkampen: eleven driver den eneste iskiosken på stranda og finner prisen
 // som gir mest overskudd. Så åpner en ny kiosk tvers over gata, og eleven må
@@ -168,20 +168,12 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
     const erAlene = phase === 'alene' || phase === 'alene-ok';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <motion.div
-                    key={erAlene ? 'alene' : 'to'}
-                    initial={{ scale: 0.6, rotate: -20 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center"
-                >
-                    <IceCream className="w-5 h-5 text-amber-600" />
-                </motion.div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {erAlene
                             ? 'Du har den eneste iskiosken på stranda. Dra i prisen og finn den som gir mest overskudd.'
                             : 'Nå har du en konkurrent. Velg pris hver dag og se hvor kundene går.'}
@@ -271,7 +263,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                 className={`h-full ${phase === 'alene-ok' ? 'bg-emerald-500' : 'bg-indigo-400'}`}
                             />
                         </div>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-slate-500 mt-1">
                             Hver is koster deg {KOSTNAD} kroner å kjøpe inn.
                         </p>
                     </>
@@ -289,10 +281,10 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                     whileHover={{ y: -2 }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => setPris(p)}
-                                    className={`rounded-xl border px-3 py-3 font-semibold shadow-sm ${
+                                    className={`rounded-xl border px-3 py-3 font-semibold ${
                                         pris === p
-                                            ? 'border-indigo-500 bg-indigo-600 text-white'
-                                            : 'border-slate-200 bg-white text-slate-700 hover:shadow-md'
+                                            ? 'border-indigo-500 bg-blekk text-white'
+                                            : 'border-slate-200 bg-white text-slate-700'
                                     }`}
                                 >
                                     {p} kr
@@ -308,7 +300,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                         animate={{ opacity: 1, y: 0 }}
                                         className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-center"
                                     >
-                                        <div className="text-slate-400">Dag {i + 1}</div>
+                                        <div className="text-slate-500">Dag {i + 1}</div>
                                         <div className="text-slate-700">
                                             {d.min} / {d.rival} kr
                                         </div>
@@ -335,7 +327,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                     whileHover={{ y: -2 }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => handleAvtale(true)}
-                                    className="rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md px-4 py-3 font-medium text-slate-700"
+                                    className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium text-slate-700"
                                 >
                                     Ja, avtale!
                                 </motion.button>
@@ -343,7 +335,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                     whileHover={{ y: -2 }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => handleAvtale(false)}
-                                    className="rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md px-4 py-3 font-medium text-slate-700"
+                                    className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium text-slate-700"
                                 >
                                     Nei takk
                                 </motion.button>
@@ -373,7 +365,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                                 animate={{ rotate: [0, -10, 10, -6, 0], scale: [1, 1.2, 1] }}
                                 transition={{ duration: 0.8 }}
                             >
-                                <Trophy className="w-8 h-8 text-amber-500" />
+                                <Trophy className="w-8 h-8 text-amber-700" />
                             </motion.div>
                             <p className="font-semibold text-slate-800">Slik gikk det på stranda</p>
                         </div>
@@ -431,7 +423,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={handleStartKonkurranse}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         En konkurrent åpner!
                     </motion.button>
@@ -440,7 +432,7 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                     <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={handleApne}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Åpne kiosken
                     </motion.button>
@@ -450,13 +442,13 @@ export function Kioskkampen({ title = 'Kioskkampen: Alene eller med konkurrent?'
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         onClick={() => setPhase('ferdig')}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Se hva du lærte
                     </motion.button>
                 )}
                 {(phase === 'alene' || phase === 'avtale' || phase === 'ferdig') && (
-                    <span className="text-sm text-slate-400">
+                    <span className="text-sm text-slate-500">
                         {phase === 'ferdig' ? 'Ferdig!' : phase === 'alene' ? 'Steg 1 av 3' : 'Steg 3 av 3'}
                     </span>
                 )}

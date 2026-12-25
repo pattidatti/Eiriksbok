@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Scale, RotateCcw, ShieldOff } from 'lucide-react';
+import { Crown, RotateCcw, ShieldOff } from 'lucide-react';
 
 interface Motvekt {
     id: string;
@@ -81,13 +81,12 @@ export function Maktvekten({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{ingress}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{ingress}</p>
                 </div>
             </div>
 
@@ -114,9 +113,9 @@ export function Maktvekten({
                                 }`}
                             >
                                 <Crown
-                                    className={`w-5 h-5 mx-auto ${ferdig ? 'text-amber-500' : 'text-slate-400'}`}
+                                    className={`w-5 h-5 mx-auto ${ferdig ? 'text-amber-700' : 'text-slate-500'}`}
                                 />
-                                <div className="text-[11px] font-semibold text-slate-700 mt-1">
+                                <div className="text-xs font-semibold text-slate-700 mt-1">
                                     Tsaren
                                 </div>
                             </motion.div>
@@ -133,9 +132,9 @@ export function Maktvekten({
                                 }`}
                             >
                                 <ShieldOff
-                                    className={`w-5 h-5 mx-auto ${ferdig ? 'text-rose-400' : 'text-blue-500'}`}
+                                    className={`w-5 h-5 mx-auto ${ferdig ? 'text-rose-600' : 'text-blue-500'}`}
                                 />
-                                <div className="text-[11px] font-semibold text-slate-700 mt-1">
+                                <div className="text-xs font-semibold text-slate-700 mt-1">
                                     {totalt - antallFjernet} igjen
                                 </div>
                             </div>
@@ -196,20 +195,20 @@ export function Maktvekten({
                                 className={`text-left rounded-xl border px-3 py-3 ${
                                     borte
                                         ? 'bg-slate-50 border-slate-200 cursor-default'
-                                        : 'bg-white border-slate-200 shadow-sm hover:shadow-md cursor-pointer'
+                                        : 'bg-white border-slate-200 cursor-pointer'
                                 }`}
                             >
-                                <div className="text-[11px] font-medium text-slate-400">
+                                <div className="text-xs font-medium text-slate-500">
                                     {m.aarstall}
                                 </div>
                                 <div
                                     className={`text-sm font-semibold mt-0.5 ${
-                                        borte ? 'text-slate-400 line-through' : 'text-slate-800'
+                                        borte ? 'text-slate-500 line-through' : 'text-slate-800'
                                     }`}
                                 >
                                     {m.navn}
                                 </div>
-                                <div className="text-[11px] text-slate-500 mt-1">
+                                <div className="text-xs text-slate-500 mt-1">
                                     {borte ? 'Fjernet' : 'Klikk for å fjerne'}
                                 </div>
                             </motion.button>
@@ -270,7 +269,7 @@ export function Maktvekten({
                 <button
                     type="button"
                     onClick={tilbakestill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -88,19 +88,19 @@ export function HygieneTidsreise({ epochs = DEFAULT_EPOCHS }: { epochs?: EpochDa
     const currentEpoch = selected !== null ? epochs[selected] : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
+        <div className="oppgave p-5 space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span className="text-2xl">🧻</span>
                     <div>
-                        <h3 className="font-semibold text-slate-800">Hva brukte de?</h3>
-                        <p className="text-sm text-slate-500">Klikk på en epoke for å avsløre hemmeligheten!</p>
+                        <h3 className="oppgave-tittel">Hva brukte de?</h3>
+                        <p className="oppgave-under">Klikk på en epoke for å avsløre hemmeligheten!</p>
                     </div>
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors px-3 py-1.5 rounded-full hover:bg-slate-100"
+                    className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-600 transition-colors px-3 py-1.5 rounded-full hover:bg-slate-100"
                 >
                     <RotateCcw size={12} />
                     Start på nytt
@@ -116,7 +116,7 @@ export function HygieneTidsreise({ epochs = DEFAULT_EPOCHS }: { epochs?: EpochDa
                         transition={{ duration: 0.4 }}
                     />
                 </div>
-                <span className="text-xs text-slate-400 whitespace-nowrap">
+                <span className="text-xs text-slate-500 whitespace-nowrap">
                     {revealed.size}/{epochs.length} avslørt
                 </span>
             </div>
@@ -215,8 +215,8 @@ function FlipCard({
                 >
                     <span className="text-2xl">{epoch.icon}</span>
                     <p className="text-xs font-medium text-slate-700 leading-tight mt-1">{epoch.era}</p>
-                    <p className="text-xs text-slate-400">{epoch.year}</p>
-                    <p className="text-xs text-indigo-400 mt-1 font-medium">Klikk!</p>
+                    <p className="text-xs text-slate-500">{epoch.year}</p>
+                    <p className="text-xs text-indigo-600 mt-1 font-medium">Klikk!</p>
                 </div>
 
                 {/* Back */}

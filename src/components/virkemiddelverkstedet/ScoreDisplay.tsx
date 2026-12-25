@@ -8,7 +8,12 @@ interface ScoreDisplayProps {
     totalExercises: number;
 }
 
-export const ScoreDisplay = ({ score, streak, currentExercise, totalExercises }: ScoreDisplayProps) => {
+export const ScoreDisplay = ({
+    score,
+    streak,
+    currentExercise,
+    totalExercises,
+}: ScoreDisplayProps) => {
     return (
         <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -50,7 +55,7 @@ export const ScoreDisplay = ({ score, streak, currentExercise, totalExercises }:
                 </span>
                 <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
-                        className="h-full bg-indigo-500 rounded-full"
+                        className="h-full bg-aksent rounded-full"
                         initial={{ width: 0 }}
                         animate={{
                             width: `${(currentExercise / totalExercises) * 100}%`,

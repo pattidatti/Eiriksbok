@@ -7,12 +7,21 @@ import { useChronoSound } from '../../../hooks/useChronoSound';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
 import { JuiceEffects } from './JuiceEffects';
 import { eraForYear, ALL_ERAS, ERA_DEFS, type EraKey } from './chronoEras';
-import { recordMissed, recordPlaced, recordGameEnd, weightedShuffle } from '../../../utils/chronoStats';
+import {
+    recordMissed,
+    recordPlaced,
+    recordGameEnd,
+    weightedShuffle,
+} from '../../../utils/chronoStats';
 
 function vibrate(pattern: number | number[], reduced: boolean) {
     if (reduced) return;
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try { navigator.vibrate(pattern); } catch { /* ignore */ }
+        try {
+            navigator.vibrate(pattern);
+        } catch {
+            /* ignore */
+        }
     }
 }
 
@@ -22,7 +31,11 @@ interface ChronoBoardProps {
     difficulty?: 'easy' | 'medium' | 'hard';
 }
 
-export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, difficulty = 'medium' }) => {
+export const ChronoBoard: React.FC<ChronoBoardProps> = ({
+    events,
+    onGameOver,
+    difficulty = 'medium',
+}) => {
     // ... (state vars same)
     const [deck, setDeck] = useState<TimelineEvent[]>([]);
     const [hand, setHand] = useState<TimelineEvent | null>(null);
@@ -59,11 +72,19 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
         window.addEventListener('resize', onResize);
         return () => window.removeEventListener('resize', onResize);
     }, []);
-    const [juiced, setJuiced] = useState<{ cardId: string; points: number; streakActive: boolean; color: EraKey } | null>(null);
+    const [juiced, setJuiced] = useState<{
+        cardId: string;
+        points: number;
+        streakActive: boolean;
+        color: EraKey;
+    } | null>(null);
     const shakeControls = useAnimationControls();
     const triggerShake = () => {
         if (reducedMotion) return;
-        shakeControls.start({ x: [0, -10, 10, -7, 7, -4, 4, 0], transition: { duration: 0.45, ease: 'easeInOut' } });
+        shakeControls.start({
+            x: [0, -10, 10, -7, 7, -4, 4, 0],
+            transition: { duration: 0.45, ease: 'easeInOut' },
+        });
     };
 
     // Load Highscore
@@ -189,7 +210,8 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                 setScrollDirection('left');
             } else if (point.x > rect.right - margin && rect.right < window.innerWidth) {
                 setScrollDirection('right');
-            } else if (point.x < 100) { // Screen edge fallbacks
+            } else if (point.x < 100) {
+                // Screen edge fallbacks
                 setScrollDirection('left');
             } else if (point.x > window.innerWidth - 100) {
                 setScrollDirection('right');
@@ -251,7 +273,7 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
             queueTimeout(() => {
                 setFeedback(null);
 
-                setScore(prev => prev + pointsEarned);
+                setScore((prev) => prev + pointsEarned);
                 setStreak(newStreak);
                 if (newStreak > maxStreak) setMaxStreak(newStreak);
 
@@ -260,7 +282,7 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                         particleCount: 100,
                         spread: 70,
                         origin: { y: 0.6 },
-                        colors: ['#4f46e5', '#818cf8', '#ffffff']
+                        colors: ['#4f46e5', '#818cf8', '#ffffff'],
                     });
                 }
 
@@ -269,7 +291,7 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
 
                 const nextCardFromDeck = deck.length > 0 ? deck[deck.length - 1] : null;
                 if (nextCardFromDeck) {
-                    setDeck(prev => prev.slice(0, -1));
+                    setDeck((prev) => prev.slice(0, -1));
                     setHand(nextCardFromDeck);
                     sound.play('pickup');
                 } else {
@@ -299,12 +321,12 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                 setIsHintActive(false);
 
                 // Add to missed cards if not already there
-                setMissedCards(prev => {
-                    if (prev.find(c => c.id === hand.id)) return prev;
+                setMissedCards((prev) => {
+                    if (prev.find((c) => c.id === hand.id)) return prev;
                     return [...prev, hand];
                 });
 
-                setLives(prev => {
+                setLives((prev) => {
                     const newLives = prev - 1;
                     if (newLives <= 0) {
                         setGameState('gameover');
@@ -319,7 +341,7 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                 // Discard incorrectly placed card and draw new one
                 const nextCardFromDeck = deck.length > 0 ? deck[deck.length - 1] : null;
                 if (nextCardFromDeck) {
-                    setDeck(prev => prev.slice(0, -1));
+                    setDeck((prev) => prev.slice(0, -1));
                     setHand(nextCardFromDeck);
                     sound.play('pickup');
                 } else {
@@ -331,8 +353,8 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
 
     const handleUndo = () => {
         if (undos > 0 && canUndo && lastWrongHand) {
-            setUndos(prev => prev - 1);
-            setLives(prev => prev + 1); // Reclaim life
+            setUndos((prev) => prev - 1);
+            setLives((prev) => prev + 1); // Reclaim life
             setHand(lastWrongHand); // Get same card back
             setCanUndo(false);
             sound.play('pickup');
@@ -347,7 +369,7 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
 
     const useHint = () => {
         if (hints > 0 && !isHintActive && hand) {
-            setHints(prev => prev - 1);
+            setHints((prev) => prev - 1);
             setIsHintActive(true);
             setHighlightSlots(true);
         }
@@ -368,9 +390,8 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
     return (
         <motion.div
             animate={shakeControls}
-            className={`w-full flex flex-col ${isCompact ? 'gap-4 pb-24 p-4' : 'gap-8 pb-32 p-6'} relative transition-colors duration-1000 bg-white/40 backdrop-blur-sm rounded-[2rem] shadow-xl border border-slate-200/50`}
+            className={`w-full flex flex-col ${isCompact ? 'gap-4 pb-24 p-4' : 'gap-8 pb-32 p-6'} relative transition-colors duration-1000 bg-white/40 rounded-flate border border-slate-200/50`}
         >
-
             {/* Feedback Overlay */}
             <AnimatePresence>
                 {feedback && (
@@ -384,10 +405,13 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                             initial={{ scale: 0.5, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 1.5, opacity: 0 }}
-                            className={`p-8 rounded-2xl shadow-2xl flex flex-col items-center gap-4 ${feedback === 'correct' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-                                }`}
+                            className={`p-8 rounded-2xl flex flex-col items-center gap-4 ${
+                                feedback === 'correct'
+                                    ? 'bg-green-500 text-white'
+                                    : 'bg-red-500 text-white'
+                            }`}
                         >
-                            <span className="text-6xl font-black">
+                            <span className="text-6xl font-bold">
                                 {feedback === 'correct' ? 'Riktig!' : 'Feil!'}
                             </span>
                             {feedback === 'correct' && streak >= 3 && (
@@ -399,27 +423,38 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                     </motion.div>
                 )}
             </AnimatePresence>
-
             {/* Status Bar */}
-            <div className={`flex justify-between items-center bg-white/90 backdrop-blur-md ${isCompact ? 'p-2 px-3' : 'p-4'} rounded-2xl shadow-md border border-slate-100 sticky top-[64px] z-20 transition-all duration-500`}>
+            <div
+                className={`flex flex-wrap gap-2 justify-between items-center bg-side ${isCompact ? 'p-2 px-3' : 'p-4'} rounded-2xl border border-slate-100 sticky top-[64px] z-20 transition-all duration-500`}
+            >
                 <div className="flex gap-4">
                     <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase leading-none mb-1">Poeng</span>
+                        <span className="text-xs font-bold text-slate-400 leading-none mb-1">
+                            Poeng
+                        </span>
                         <div className="flex items-baseline gap-2">
-                            <span className={`text-2xl font-black text-${eraColor}-600 leading-none`}>{score}</span>
+                            <span
+                                className={`text-2xl font-bold text-${eraColor}-600 leading-none`}
+                            >
+                                {score}
+                            </span>
                             {highscore > 0 && (
-                                <span className="text-[10px] font-bold text-slate-400">Best: {highscore}</span>
+                                <span className="text-xs font-bold text-slate-400">
+                                    Best: {highscore}
+                                </span>
                             )}
                         </div>
                     </div>
                     <div className="flex flex-col">
-                        <span className="text-xs font-bold text-slate-400 uppercase">Liv</span>
-                        <motion.div
-                            key={lives}
-                            className="flex gap-1 text-2xl"
-                        >
+                        <span className="text-xs font-bold text-slate-400">Liv</span>
+                        <motion.div key={lives} className="flex gap-1 text-2xl">
                             {[...Array(3)].map((_, i) => (
-                                <span key={i} className={i < lives ? "text-red-500 drop-shadow-sm" : "text-slate-200"}>♥</span>
+                                <span
+                                    key={i}
+                                    className={i < lives ? 'text-red-500' : 'text-slate-200'}
+                                >
+                                    ♥
+                                </span>
                             ))}
                         </motion.div>
                     </div>
@@ -428,16 +463,18 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
 
                     <div className="flex items-center gap-3">
                         <div className="flex flex-col">
-                            <span className="text-xs font-bold text-slate-400 uppercase">Streak</span>
+                            <span className="text-xs font-bold text-slate-400">Streak</span>
                             <div className="flex items-center gap-1">
-                                <span className={`text-2xl font-black transition-colors ${streak > 0 ? 'text-orange-500' : 'text-slate-300'}`}>
+                                <span
+                                    className={`text-2xl font-bold transition-colors ${streak > 0 ? 'text-orange-500' : 'text-slate-300'}`}
+                                >
                                     {streak}
                                 </span>
                                 {streak >= 3 && (
                                     <motion.div
                                         initial={{ scale: 0, rotate: -20 }}
                                         animate={{ scale: 1, rotate: 0 }}
-                                        className="bg-orange-100 text-orange-600 px-2 py-0.5 rounded-md text-[10px] font-black uppercase flex items-center gap-1"
+                                        className="bg-orange-100 text-orange-600 px-2 py-0.5 rounded-md text-xs font-bold flex items-center gap-1"
                                     >
                                         <Flame className="w-3 h-3 fill-current" />
                                         {Math.floor(streak / 3) + 1}x Bonus
@@ -454,9 +491,11 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                         disabled={hints <= 0 || isHintActive || gameState !== 'playing'}
                         className={`
                             flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold text-xs transition-all
-                            ${hints > 0 && !isHintActive
-                                ? 'bg-amber-100 text-amber-700 hover:bg-amber-200 border border-amber-200'
-                                : 'bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed'}
+                            ${
+                                hints > 0 && !isHintActive
+                                    ? 'bg-amber-100 text-amber-700 hover:bg-amber-200 border border-amber-200'
+                                    : 'bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed'
+                            }
                         `}
                     >
                         <Zap className={`w-3.5 h-3.5 ${hints > 0 ? 'fill-amber-500' : ''}`} />
@@ -467,9 +506,11 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                         disabled={undos <= 0 || !canUndo}
                         className={`
                             flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold text-xs transition-all
-                            ${undos > 0 && canUndo
-                                ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 border border-rose-200 animate-pulse'
-                                : 'bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed'}
+                            ${
+                                undos > 0 && canUndo
+                                    ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 border border-rose-200 animate-pulse'
+                                    : 'bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed'
+                            }
                         `}
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
@@ -481,28 +522,42 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                         title={muted ? 'Skru på lyd' : 'Skru av lyd'}
                         className="px-2 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-50 border border-slate-100 rounded-lg transition-colors flex items-center"
                     >
-                        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                        {muted ? (
+                            <VolumeX className="w-3.5 h-3.5" />
+                        ) : (
+                            <Volume2 className="w-3.5 h-3.5" />
+                        )}
                     </button>
-                    <button onClick={initGame} className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-50 border border-slate-100 rounded-lg transition-colors">
+                    <button
+                        onClick={initGame}
+                        className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-50 border border-slate-100 rounded-lg transition-colors"
+                    >
                         Restart
                     </button>
                 </div>
             </div>
-
             {/* Era Legend */}
-            <div className="flex flex-wrap items-center gap-2 -mt-4 px-1 text-[11px]">
-                <span className="font-bold uppercase tracking-widest text-slate-400 text-[10px]">Epoker:</span>
-                {ALL_ERAS.map(era => (
-                    <div key={era.key} className="flex items-center gap-1.5 bg-white/70 px-2 py-0.5 rounded-full border border-slate-100">
-                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: era.cssVar }} />
+            <div className="flex flex-wrap items-center gap-2 -mt-4 px-1 text-xs">
+                <span className="font-bold text-slate-400 text-xs">Epoker:</span>
+                {ALL_ERAS.map((era) => (
+                    <div
+                        key={era.key}
+                        className="flex items-center gap-1.5 bg-side px-2 py-0.5 rounded-full border border-slate-100"
+                    >
+                        <span
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: era.cssVar }}
+                        />
                         <span className="font-bold text-slate-600">{era.name}</span>
                         <span className="text-slate-400">{era.range}</span>
                     </div>
                 ))}
             </div>
-
             {/* The Board / Timeline */}
-            <div ref={scrollContainerRef} className={`relative ${isCompact ? 'min-h-[240px]' : 'min-h-[280px]'} flex items-center overflow-x-auto pb-4 pt-2 px-2 gap-0 no-scrollbar touch-pan-x`}>
+            <div
+                ref={scrollContainerRef}
+                className={`relative ${isCompact ? 'min-h-[240px]' : 'min-h-[280px]'} flex items-center overflow-x-auto pb-4 pt-2 px-2 gap-0 no-scrollbar touch-pan-x`}
+            >
                 <div className="absolute top-1/2 left-0 w-full h-3 bg-slate-100 -z-10 rounded-full" />
 
                 <DropZone
@@ -512,13 +567,17 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                     highlight={highlightSlots || activeDropZone === 0}
                     cardInHand={hand}
                     tapMode={isTouchDevice}
-                    onRegister={(el) => { if (el) dropZoneRefs.current.set(0, el); else dropZoneRefs.current.delete(0); }}
+                    onRegister={(el) => {
+                        if (el) dropZoneRefs.current.set(0, el);
+                        else dropZoneRefs.current.delete(0);
+                    }}
                 />
 
                 <AnimatePresence>
                     {placedCards.map((card, index) => {
                         const era = eraForYear(card.startDate);
-                        const prevEra = index > 0 ? eraForYear(placedCards[index - 1].startDate) : null;
+                        const prevEra =
+                            index > 0 ? eraForYear(placedCards[index - 1].startDate) : null;
                         const isEraStart = era !== prevEra;
                         const eraInfo = ERA_DEFS[era];
                         return (
@@ -534,10 +593,16 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                                         <motion.div
                                             initial={reducedMotion ? false : { opacity: 0, y: -4 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            className="absolute -top-7 left-0 flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest whitespace-nowrap z-20"
-                                            style={{ backgroundColor: `${eraInfo.cssVar}22`, color: eraInfo.cssVar }}
+                                            className="absolute -top-7 left-0 flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap z-20"
+                                            style={{
+                                                backgroundColor: `${eraInfo.cssVar}22`,
+                                                color: eraInfo.cssVar,
+                                            }}
                                         >
-                                            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: eraInfo.cssVar }} />
+                                            <span
+                                                className="w-1.5 h-1.5 rounded-full"
+                                                style={{ backgroundColor: eraInfo.cssVar }}
+                                            />
                                             {eraInfo.name}
                                         </motion.div>
                                     )}
@@ -545,7 +610,11 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                                         className="absolute -top-1 left-2 right-2 h-1 rounded-full opacity-80 z-0"
                                         style={{ backgroundColor: eraInfo.cssVar }}
                                     />
-                                    <ChronoCard event={card} isRevealed={true} compact={isCompact} />
+                                    <ChronoCard
+                                        event={card}
+                                        isRevealed={true}
+                                        compact={isCompact}
+                                    />
                                     {juiced?.cardId === card.id && (
                                         <JuiceEffects
                                             color={juiced.color}
@@ -558,21 +627,24 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                                     index={index + 1}
                                     onClick={() => handlePlaceCard(index + 1)}
                                     disabled={!hand || gameState !== 'playing'}
-                                    highlight={highlightSlots || activeDropZone === (index + 1)}
+                                    highlight={highlightSlots || activeDropZone === index + 1}
                                     cardInHand={hand}
                                     tapMode={isTouchDevice}
-                                    onRegister={(el) => { if (el) dropZoneRefs.current.set(index + 1, el); else dropZoneRefs.current.delete(index + 1); }}
+                                    onRegister={(el) => {
+                                        if (el) dropZoneRefs.current.set(index + 1, el);
+                                        else dropZoneRefs.current.delete(index + 1);
+                                    }}
                                 />
                             </React.Fragment>
                         );
                     })}
                 </AnimatePresence>
             </div>
-
             <div className={isCompact ? 'h-36' : 'h-48'} /> {/* Spacer for the fixed bottom area */}
-
             {/* Hand / Draggable Area */}
-            <div className={`fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-${eraColor}-200 ${isCompact ? 'py-2 px-3' : 'py-4 px-4'} z-30 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]`}>
+            <div
+                className={`fixed bottom-0 left-0 w-full bg-side border-t border-${eraColor}-200 ${isCompact ? 'py-2 px-3' : 'py-4 px-4'} z-30`}
+            >
                 <div className="max-w-6xl mx-auto flex flex-col items-center">
                     {gameState === 'gameover' ? (
                         <GameOverPanel
@@ -584,11 +656,21 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                             onRestart={initGame}
                         />
                     ) : hand ? (
-                        <div className={`flex flex-row items-center ${isCompact ? 'gap-4 min-h-[130px]' : 'gap-8 min-h-[160px]'}`}>
-                            <div className={`${isCompact ? 'hidden lg:block' : 'hidden md:block'} text-right self-center`}>
-                                <p className={`text-sm font-black text-${eraColor}-900 leading-tight`}>Din tur!</p>
-                                <p className="text-slate-400 text-[10px] max-w-[140px] leading-tight mt-0.5">
-                                    {isTouchDevice ? 'Trykk en sone, eller dra kortet.' : 'Dra eller klikk en sone.'}
+                        <div
+                            className={`flex flex-row items-center ${isCompact ? 'gap-4 min-h-[130px]' : 'gap-8 min-h-[160px]'}`}
+                        >
+                            <div
+                                className={`${isCompact ? 'hidden lg:block' : 'hidden md:block'} text-right self-center`}
+                            >
+                                <p
+                                    className={`text-sm font-bold text-${eraColor}-900 leading-tight`}
+                                >
+                                    Din tur!
+                                </p>
+                                <p className="text-slate-400 text-xs max-w-[140px] leading-tight mt-0.5">
+                                    {isTouchDevice
+                                        ? 'Trykk en sone, eller dra kortet.'
+                                        : 'Dra eller klikk en sone.'}
                                 </p>
                             </div>
 
@@ -599,21 +681,23 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                                     onDragStart={() => sound.play('pickup')}
                                     onDrag={(_, info) => handleDrag(info)}
                                     onDragEnd={() => handleDragEnd()}
-                                    whileDrag={reducedMotion
-                                        ? { zIndex: 100 }
-                                        : {
-                                            scale: 1.12,
-                                            rotate: -4,
-                                            zIndex: 100,
-                                            filter: 'drop-shadow(0 14px 24px rgba(15, 23, 42, 0.25))',
-                                        }}
+                                    whileDrag={
+                                        reducedMotion
+                                            ? { zIndex: 100 }
+                                            : {
+                                                  scale: 1.12,
+                                                  rotate: -4,
+                                                  zIndex: 100,
+                                                  filter: 'drop-shadow(0 14px 24px rgba(15, 23, 42, 0.25))',
+                                              }
+                                    }
                                     transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                                     className="touch-none select-none"
                                 >
                                     <ChronoCard
                                         event={hand}
                                         isRevealed={false}
-                                        className={`shadow-2xl ring-4 ring-${eraColor}-50 border-${eraColor}-200 pointer-events-none-children`}
+                                        className={`ring-4 ring-${eraColor}-50 border-${eraColor}-200 pointer-events-none-children`}
                                         showDescriptionWhenUnrevealed={difficulty !== 'hard'}
                                         compact={isCompact}
                                     />
@@ -624,8 +708,13 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: 2, repeat: Infinity, repeatType: "reverse", duration: 1 }}
-                                        className={`absolute -top-12 left-1/2 -translate-x-1/2 bg-${eraColor}-600 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-lg pointer-events-none`}
+                                        transition={{
+                                            delay: 2,
+                                            repeat: Infinity,
+                                            repeatType: 'reverse',
+                                            duration: 1,
+                                        }}
+                                        className={`absolute -top-12 left-1/2 -translate-x-1/2 bg-${eraColor}-600 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap pointer-events-none`}
                                     >
                                         {isTouchDevice ? 'Trykk en sone ↑' : 'Dra eller trykk ↑'}
                                     </motion.div>
@@ -649,19 +738,31 @@ export const ChronoBoard: React.FC<ChronoBoardProps> = ({ events, onGameOver, di
         return (
             <div className="text-left self-center flex items-center gap-2">
                 <div className="flex flex-col items-center">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Neste</span>
+                    <span className="text-xs font-bold text-slate-400 leading-none mb-1">
+                        Neste
+                    </span>
                     {next ? (
                         <div
                             className={`${isCompact ? 'w-10 h-14' : 'w-12 h-16'} rounded-md border-2 flex flex-col items-center justify-center relative overflow-hidden`}
-                            style={{ borderColor: nextEraInfo?.cssVar, backgroundColor: `${nextEraInfo?.cssVar}11` }}
+                            style={{
+                                borderColor: nextEraInfo?.cssVar,
+                                backgroundColor: `${nextEraInfo?.cssVar}11`,
+                            }}
                             title="Det neste kortet kommer fra denne epoken"
                         >
-                            <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: nextEraInfo?.cssVar }} />
+                            <div
+                                className="absolute top-0 left-0 right-0 h-1"
+                                style={{ backgroundColor: nextEraInfo?.cssVar }}
+                            />
                             <span className="text-slate-400 font-bold text-lg">?</span>
-                            <span className="text-[8px] font-bold text-slate-500 absolute bottom-1">{deck.length}</span>
+                            <span className="text-xs font-bold text-slate-500 absolute bottom-1">
+                                {deck.length}
+                            </span>
                         </div>
                     ) : (
-                        <div className={`${isCompact ? 'w-10 h-14' : 'w-12 h-16'} rounded-md border-2 border-dashed border-slate-200 flex items-center justify-center bg-slate-50`}>
+                        <div
+                            className={`${isCompact ? 'w-10 h-14' : 'w-12 h-16'} rounded-md border-2 border-dashed border-slate-200 flex items-center justify-center bg-slate-50`}
+                        >
                             <span className="text-slate-300 text-xs">∅</span>
                         </div>
                     )}
@@ -681,7 +782,14 @@ interface DropZoneProps {
     tapMode?: boolean;
 }
 
-const DropZone: React.FC<DropZoneProps> = ({ onClick, disabled, highlight, cardInHand, onRegister, tapMode = false }) => {
+const DropZone: React.FC<DropZoneProps> = ({
+    onClick,
+    disabled,
+    highlight,
+    cardInHand,
+    onRegister,
+    tapMode = false,
+}) => {
     const [isHovered, setIsHovered] = useState(false);
 
     if (disabled) {
@@ -704,9 +812,13 @@ const DropZone: React.FC<DropZoneProps> = ({ onClick, disabled, highlight, cardI
                 width: isActive ? activeWidth : idleWidth,
                 opacity: 1,
                 scale: isActive ? 1.02 : 1,
-                backgroundColor: highlight ? 'rgba(238, 242, 255, 0.85)' : (cardInHand ? 'rgba(248, 250, 252, 0.6)' : 'rgba(255, 255, 255, 0)'),
+                backgroundColor: highlight
+                    ? 'rgba(238, 242, 255, 0.85)'
+                    : cardInHand
+                      ? 'rgba(248, 250, 252, 0.6)'
+                      : 'rgba(255, 255, 255, 0)',
             }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             className={`
                 relative h-56 rounded-xl border-2 mx-1 shrink-0 flex items-center justify-center overflow-hidden
                 transition-colors duration-200 snap-center z-0
@@ -717,24 +829,24 @@ const DropZone: React.FC<DropZoneProps> = ({ onClick, disabled, highlight, cardI
             aria-label={cardInHand ? `Plasser kort her` : 'Drop-sone'}
         >
             <div className="relative z-10 flex flex-col items-center gap-1.5 pointer-events-none px-1">
-                <span className={`
-                    font-black transition-all duration-300
-                    ${isActive ? 'text-indigo-500 text-3xl' : (cardInHand ? 'text-indigo-300 text-2xl' : 'text-slate-200 text-xl')}
-                `}>
+                <span
+                    className={`
+                    font-bold transition-all duration-300
+                    ${isActive ? 'text-indigo-500 text-3xl' : cardInHand ? 'text-indigo-300 text-2xl' : 'text-slate-200 text-xl'}
+                `}
+                >
                     +
                 </span>
                 {isActive ? (
                     <motion.span
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-xs font-bold text-indigo-600 uppercase tracking-wider text-center px-2 bg-white/80 rounded-full py-1"
+                        className="text-xs font-bold text-indigo-600 text-center px-2 bg-side rounded-full py-1"
                     >
                         {tapMode ? 'Trykk her' : 'Klikk eller slipp'}
                     </motion.span>
                 ) : cardInHand && tapMode ? (
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider text-center">
-                        Trykk
-                    </span>
+                    <span className="text-xs font-bold text-indigo-400 text-center">Trykk</span>
                 ) : null}
             </div>
 
@@ -762,7 +874,14 @@ interface GameOverPanelProps {
     onRestart: () => void;
 }
 
-const GameOverPanel: React.FC<GameOverPanelProps> = ({ score, highscore, maxStreak, placedCards, missedCards, onRestart }) => {
+const GameOverPanel: React.FC<GameOverPanelProps> = ({
+    score,
+    highscore,
+    maxStreak,
+    placedCards,
+    missedCards,
+    onRestart,
+}) => {
     const total = placedCards.length + missedCards.length;
     const accuracy = total > 0 ? Math.round((placedCards.length / total) * 100) : 0;
     const isNewHighscore = score > 0 && score >= highscore;
@@ -782,9 +901,9 @@ const GameOverPanel: React.FC<GameOverPanelProps> = ({ score, highscore, maxStre
         <div className="w-full animate-in slide-in-from-bottom-5 fade-in duration-500 flex flex-col items-center max-h-[80vh] overflow-y-auto">
             {/* Headline + stats */}
             <div className="text-center mb-4">
-                <h2 className="text-3xl md:text-4xl font-black text-slate-800 mb-1">{headline}</h2>
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-1">{headline}</h2>
                 {isNewHighscore && score > 0 && (
-                    <span className="inline-block text-[10px] font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase tracking-widest mb-2">
+                    <span className="inline-block text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md mb-2">
                         Ny personlig rekord!
                     </span>
                 )}
@@ -798,11 +917,13 @@ const GameOverPanel: React.FC<GameOverPanelProps> = ({ score, highscore, maxStre
 
             {/* Combined chronological strip */}
             {combined.length > 0 && (
-                <div className="w-full bg-slate-50/70 border border-slate-200 rounded-[2rem] p-4 md:p-6 mb-4">
-                    <h3 className="text-xs md:text-sm font-black text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-2">
+                <div className="w-full bg-slate-50/70 border border-slate-200 rounded-flate p-4 md:p-6 mb-4">
+                    <h3 className="text-xs md:text-sm font-bold text-slate-600 mb-3 flex items-center gap-2">
                         <BookOpen className="w-4 h-4" />
                         Din tidslinje
-                        <span className="text-slate-400 normal-case tracking-normal font-medium">(slik hendelsene skulle stå)</span>
+                        <span className="text-slate-400 normal-case tracking-normal font-medium">
+                            (slik hendelsene skulle stå)
+                        </span>
                     </h3>
                     <div className="relative overflow-x-auto pb-3 no-scrollbar touch-pan-x">
                         <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10 rounded-full" />
@@ -825,7 +946,10 @@ const GameOverPanel: React.FC<GameOverPanelProps> = ({ score, highscore, maxStre
                 </div>
             )}
 
-            <button onClick={onRestart} className="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-4 rounded-2xl font-black text-lg shadow-xl shadow-indigo-100 transition-all active:scale-95 flex items-center gap-3 mb-2">
+            <button
+                onClick={onRestart}
+                className="bg-blekk hover:bg-slate-800 text-white px-10 py-4 rounded-2xl font-bold text-lg transition-all active:scale-95 flex items-center gap-3 mb-2"
+            >
                 <RotateCcw className="w-5 h-5" />
                 Prøv igjen
             </button>
@@ -833,7 +957,11 @@ const GameOverPanel: React.FC<GameOverPanelProps> = ({ score, highscore, maxStre
     );
 };
 
-const Stat: React.FC<{ label: string; value: React.ReactNode; accent: 'indigo' | 'emerald' | 'orange' | 'rose' }> = ({ label, value, accent }) => {
+const Stat: React.FC<{
+    label: string;
+    value: React.ReactNode;
+    accent: 'indigo' | 'emerald' | 'orange' | 'rose';
+}> = ({ label, value, accent }) => {
     const accentClass: Record<string, string> = {
         indigo: 'text-indigo-600',
         emerald: 'text-emerald-600',
@@ -842,8 +970,10 @@ const Stat: React.FC<{ label: string; value: React.ReactNode; accent: 'indigo' |
     };
     return (
         <div className="flex flex-col items-center">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{label}</span>
-            <span className={`text-2xl font-black leading-tight ${accentClass[accent]}`}>{value}</span>
+            <span className="text-xs font-bold text-slate-400 leading-none">{label}</span>
+            <span className={`text-2xl font-bold leading-tight ${accentClass[accent]}`}>
+                {value}
+            </span>
         </div>
     );
 };
@@ -860,37 +990,49 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ card, status, eraColor, eraName
     const Content = (
         <div
             className={`relative shrink-0 w-44 md:w-48 h-[160px] rounded-xl border-2 flex flex-col p-3 bg-white transition-all overflow-hidden ${
-                isCorrect ? 'border-emerald-300 shadow-sm' : 'border-rose-300 shadow-[0_0_0_3px_rgba(244,63,94,0.12)]'
+                isCorrect ? 'border-emerald-300' : 'border-rose-300'
             }`}
         >
-            <div className="absolute top-0 left-0 right-0 h-1.5" style={{ backgroundColor: eraColor }} />
+            <div
+                className="absolute top-0 left-0 right-0 h-1.5"
+                style={{ backgroundColor: eraColor }}
+            />
             <div className="flex items-center justify-between mt-1 mb-1.5">
                 <span
-                    className={`text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md ${
+                    className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${
                         isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
                     }`}
                 >
                     {isCorrect ? '✓ Riktig' : '✗ Bommet'}
                 </span>
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{eraName}</span>
+                <span className="text-xs font-bold text-slate-400">{eraName}</span>
             </div>
             <span
-                className="text-xs font-black font-mono text-slate-800 mb-1"
+                className="text-xs font-bold font-mono text-slate-800 mb-1"
                 style={{ color: isCorrect ? '#0f172a' : eraColor }}
             >
                 {card.displayDate}
             </span>
-            <h4 className="font-bold text-slate-800 text-xs leading-tight line-clamp-3 flex-1">{card.title}</h4>
+            <h4 className="font-bold text-slate-800 text-xs leading-tight line-clamp-3 flex-1">
+                {card.title}
+            </h4>
             {card.sourceUrl && (
-                <span className="mt-2 text-[10px] font-black text-indigo-600 uppercase tracking-widest flex items-center gap-1">
+                <span className="mt-2 text-xs font-bold text-indigo-600 flex items-center gap-1">
                     Les mer →
                 </span>
             )}
         </div>
     );
     return card.sourceUrl ? (
-        <a href={card.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:scale-[1.03] transition-transform">
+        <a
+            href={card.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:scale-[1.03] transition-transform"
+        >
             {Content}
         </a>
-    ) : Content;
+    ) : (
+        Content
+    );
 };

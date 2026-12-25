@@ -158,10 +158,10 @@ export function Byggegaaten({
 
     if (phase === 'complete') {
         return (
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                    <HardHat className="w-5 h-5 text-amber-500" />
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
+            <div className="oppgave">
+                <div className="oppgave-topp flex-col !gap-0">
+                    <HardHat className="w-5 h-5 text-amber-700" />
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
                 <motion.div
                     initial={{ opacity: 0, scale: 0.94 }}
@@ -197,15 +197,14 @@ export function Byggegaaten({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <HardHat className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
-                <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
                     {index + 1} / {total}
                 </span>
             </div>
@@ -239,7 +238,7 @@ export function Byggegaaten({
                         const chosen = picked === i;
                         const showState = chosen;
                         const stateClass = !showState
-                            ? 'bg-white border-slate-200 hover:border-amber-300 hover:shadow-md'
+                            ? 'bg-white border-slate-200 hover:border-amber-300'
                             : opt.correct
                               ? 'bg-emerald-50 border-emerald-300'
                               : 'bg-rose-50 border-rose-300';
@@ -299,7 +298,7 @@ export function Byggegaaten({
                             <span>{challenge.options[picked].respons}</span>
                         </motion.div>
                     ) : (
-                        <p className="px-1 py-3 text-sm text-slate-400">
+                        <p className="px-1 py-3 text-sm text-slate-500">
                             Klikk et svar for å teste det mot bevisene.
                         </p>
                     )}
@@ -313,7 +312,7 @@ export function Byggegaaten({
                     disabled={!isCorrect}
                     className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         isCorrect
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                 >
@@ -322,7 +321,7 @@ export function Byggegaaten({
                 </button>
                 <button
                     onClick={reset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

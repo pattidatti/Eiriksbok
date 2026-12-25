@@ -117,17 +117,17 @@ export function EngasjementsMaskinen() {
     const maxReach = Math.max(...reaches, 1);
 
     return (
-        <div className="rounded-xl border border-amber-200 bg-white p-4 sm:p-5 space-y-4">
+        <div className="oppgave p-4 sm:p-5 space-y-4">
             {/* Topptekst */}
             <div className="flex items-start gap-3">
                 <div className="rounded-lg bg-amber-100 p-2.5 flex-shrink-0">
                     <span className="text-xl" aria-hidden="true">📊</span>
                 </div>
                 <div>
-                    <h3 className="font-bold text-slate-800 text-base leading-tight">
+                    <h3 className="oppgave-tittel">
                         Engasjementsmaskinen
                     </h3>
-                    <p className="text-sm text-slate-500 mt-0.5">
+                    <p className="oppgave-under">
                         {phase === 'reacting' && 'Reager på seks innlegg om TikTok og skole – som om du var på nettet nå.'}
                         {phase === 'analyzing' && 'Algoritmen analyserer engasjementet ditt...'}
                         {phase === 'reveal' && 'Dette er hva algoritmen valgte å forsterke.'}
@@ -165,7 +165,7 @@ export function EngasjementsMaskinen() {
                                     <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-white/70 text-slate-700">
                                         {meta.badge}
                                     </span>
-                                    <span className="text-xs text-slate-400 truncate">{post.source}</span>
+                                    <span className="text-xs text-slate-500 truncate">{post.source}</span>
                                 </div>
 
                                 <p className="text-sm font-medium text-slate-800 leading-snug">
@@ -178,9 +178,8 @@ export function EngasjementsMaskinen() {
                                             <button
                                                 key={reaction}
                                                 onClick={() => react(post.id, reaction)}
-                                                className={`text-xs px-2 py-1 rounded-md border transition font-medium
-                                                    ${r === reaction
-                                                        ? 'bg-amber-500 text-white border-amber-600'
+                                                className={`text-xs px-2 py-1 rounded-md border transition font-medium ${r === reaction
+                                                        ? 'bg-amber-500 text-blekk border-amber-600'
                                                         : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'
                                                     }`}
                                             >
@@ -223,14 +222,13 @@ export function EngasjementsMaskinen() {
             {/* Se resultatet-knapp */}
             {phase === 'reacting' && (
                 <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         {reactedCount} av 6 reagert
                     </span>
                     <button
                         onClick={submit}
                         disabled={!allReacted}
-                        className={`px-4 py-2 rounded-lg text-sm font-bold transition
-                            ${allReacted
+                        className={`px-4 py-2 rounded-lg text-sm font-bold transition ${allReacted
                                 ? 'bg-amber-600 text-white hover:bg-amber-700 active:scale-95'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             }`}

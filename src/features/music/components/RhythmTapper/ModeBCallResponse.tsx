@@ -221,7 +221,7 @@ export function ModeBCallResponse({ level, bpm, latencyOffsetMs, onChangeBpm }: 
                         <button
                             type="button"
                             onClick={begin}
-                            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                            className="px-6 py-2.5 bg-blekk hover:bg-slate-800 text-white font-semibold rounded-lg transition"
                         >
                             {phase === 'result' ? 'Prøv igjen' : 'Start'}
                         </button>

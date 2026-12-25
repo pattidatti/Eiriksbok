@@ -36,11 +36,11 @@ export const MalthusBoserupModel = () => {
     const currentData = mode === 'malthus' ? malthusData : boserupData;
 
     return (
-        <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl shadow-sm overflow-hidden font-sans">
+        <div className="oppgave w-full">
             <div className="flex border-b border-slate-200">
                 <button
                     onClick={() => setMode('malthus')}
-                    className={`flex-1 p-4 flex items-center justify-center gap-2 transition-colors ${mode === 'malthus' ? 'bg-white text-rose-600 font-bold shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
+                    className={`flex-1 p-4 flex items-center justify-center gap-2 transition-colors ${mode === 'malthus' ? 'bg-white text-rose-600 font-bold' : 'text-slate-500 hover:bg-slate-100'}`}
                 >
                     <AlertOctagon className="w-4 h-4" />
                     Thomas Malthus
@@ -48,7 +48,7 @@ export const MalthusBoserupModel = () => {
                 <div className="w-px bg-slate-200" />
                 <button
                     onClick={() => setMode('boserup')}
-                    className={`flex-1 p-4 flex items-center justify-center gap-2 transition-colors ${mode === 'boserup' ? 'bg-white text-emerald-600 font-bold shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}
+                    className={`flex-1 p-4 flex items-center justify-center gap-2 transition-colors ${mode === 'boserup' ? 'bg-white text-emerald-600 font-bold' : 'text-slate-500 hover:bg-slate-100'}`}
                 >
                     <Lightbulb className="w-4 h-4" />
                     Ester Boserup
@@ -56,7 +56,7 @@ export const MalthusBoserupModel = () => {
             </div>
 
             <div className="p-8">
-                <div className="bg-white p-6 rounded-xl shadow-inner border border-slate-100 relative h-64 mb-6">
+                <div className="bg-white p-6 rounded-xl border border-slate-100 relative h-64 mb-6">
                     {/* Grid */}
                     <div className="absolute inset-0 grid grid-cols-5 grid-rows-4 opacity-5">
                         {[...Array(20)].map((_, i) => <div key={i} className="border border-slate-900" />)}
@@ -81,14 +81,14 @@ export const MalthusBoserupModel = () => {
                                 />
 
                                 {/* Label */}
-                                <span className="absolute -bottom-6 text-xs text-slate-400 font-mono">T{point.time}</span>
+                                <span className="absolute -bottom-6 text-xs text-slate-500 font-mono">T{point.time}</span>
 
                                 {/* Innovation/Crisis Markers */}
                                 {mode === 'boserup' && point.innovation && (
                                     <motion.div
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
-                                        className="absolute top-4 bg-yellow-100 text-yellow-700 p-1.5 rounded-full border border-yellow-200 shadow-sm z-20"
+                                        className="absolute top-4 bg-yellow-100 text-yellow-700 p-1.5 rounded-full border border-yellow-200 z-20"
                                     >
                                         <Lightbulb className="w-4 h-4" />
                                     </motion.div>
@@ -97,7 +97,7 @@ export const MalthusBoserupModel = () => {
                                     <motion.div
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
-                                        className="absolute top-4 bg-rose-100 text-rose-700 p-1.5 rounded-full border border-rose-200 shadow-sm z-20"
+                                        className="absolute top-4 bg-rose-100 text-rose-700 p-1.5 rounded-full border border-rose-200 z-20"
                                     >
                                         <AlertOctagon className="w-4 h-4" />
                                     </motion.div>
@@ -107,7 +107,7 @@ export const MalthusBoserupModel = () => {
                     </div>
 
                     {/* Legend */}
-                    <div className="absolute top-4 right-4 flex flex-col gap-2 bg-white/90 p-3 rounded-lg border border-slate-100 shadow-sm text-xs z-30">
+                    <div className="absolute top-4 right-4 flex flex-col gap-2 bg-white/90 p-3 rounded-lg border border-slate-100 text-xs z-30">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 bg-emerald-400 rounded-sm" />
                             <span className="text-slate-600">Matproduksjon</span>

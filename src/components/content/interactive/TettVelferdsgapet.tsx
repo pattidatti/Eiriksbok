@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Briefcase,
-    CheckCircle2,
-    Coins,
-    Lightbulb,
-    Minus,
-    Plus,
-    RotateCcw,
-    Scissors,
-    Scale,
-} from 'lucide-react';
+import { Briefcase, CheckCircle2, Coins, Lightbulb, Minus, Plus, RotateCcw, Scissors } from 'lucide-react';
 
 // TettVelferdsgapet: Perspektivmeldingen 2024 viser et gap mellom hva velferden vil koste og hva
 // staten får inn i 2060. Eleven tetter gapet med fire virkemidler, én blokk om gangen. For hver
@@ -180,13 +170,12 @@ export function TettVelferdsgapet({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fyll gapet med {gapBlokker} blokker. Trykk + for å velge hvordan, og se
                         hvem som merker det.
                     </p>
@@ -256,7 +245,7 @@ export function TettVelferdsgapet({
                                             onClick={() => endre(v.id, -1)}
                                             disabled={n === 0}
                                             aria-label={`Fjern en blokk ${v.navn}`}
-                                            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30 hover:shadow-md"
+                                            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30"
                                         >
                                             <Minus className="w-4 h-4" />
                                         </button>
@@ -266,7 +255,7 @@ export function TettVelferdsgapet({
                                             onClick={() => endre(v.id, 1)}
                                             disabled={!kanLeggeTil}
                                             aria-label={`Legg til en blokk ${v.navn}`}
-                                            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30 hover:shadow-md"
+                                            className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30"
                                         >
                                             <Plus className="w-4 h-4" />
                                         </button>
@@ -278,7 +267,7 @@ export function TettVelferdsgapet({
 
                     {/* Hvem merker det */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+                        <p className="text-xs font-semibold text-slate-500 mb-2">
                             Hvem bærer regningen?
                         </p>
                         <div className="space-y-2">
@@ -364,7 +353,7 @@ export function TettVelferdsgapet({
 
             {/* Kontrollrad */}
             <div className="px-5 pb-4 flex items-center justify-between gap-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     Forenklet modell. Den viser hvem som merker valget, ikke nøyaktige tall.
                 </p>
                 <button

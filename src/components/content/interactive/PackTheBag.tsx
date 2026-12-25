@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Package, Anchor, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Package, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 interface PackItem {
     id: string;
@@ -54,20 +54,19 @@ export const PackTheBag: React.FC<PackTheBagProps> = ({
     const isSuccess = !isOverweight && currentValue >= targetValue;
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm max-w-2xl mx-auto font-sans">
-            <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
+        <div className="oppgave max-w-2xl mx-auto">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-2">
-                    <Anchor className="w-5 h-5 text-indigo-400" />
-                    <h3 className="font-bold">{title}</h3>
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
-                <div className={`font-mono font-bold text-sm px-3 py-1 rounded ${isOverweight ? 'bg-rose-500' : 'bg-emerald-600'}`}>
+                <div className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold text-white ${isOverweight ? 'bg-rose-600' : 'bg-emerald-700'}`}>
                     {currentWeight} / {capacity} kg
                 </div>
             </div>
 
             <div className="p-6">
                 <p className="text-slate-600 mb-6 text-sm">
-                    {descriptionOverride || (items.length > 0 ? `Velg utstyr som gir nok verdi (${targetValue} poeng) uten å overstige grensen (${capacity} kg).` : "Ingen ting å pakke.")}
+                    {descriptionOverride || (items.length > 0 ? `Velg utstyr som gir nok verdi (${targetValue} poeng) uten å overstige grensen (${capacity} kg).` : "Ingenting å pakke.")}
                 </p>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
@@ -77,11 +76,9 @@ export const PackTheBag: React.FC<PackTheBagProps> = ({
                             <button
                                 key={item.id}
                                 onClick={() => toggleItem(item.id)}
-                                className={`
-                                    p-4 rounded-xl border-2 text-left transition-all relative overflow-hidden group
-                                    ${isSelected
-                                        ? 'border-indigo-600 bg-indigo-50 shadow-md transform scale-[1.02]'
-                                        : 'border-slate-200 bg-white hover:border-indigo-200 hover:shadow-sm'}
+                                className={` p-4 rounded-xl border-2 text-left transition-all relative overflow-hidden group ${isSelected
+                                        ? 'border-indigo-600 bg-indigo-50 transform scale-[1.02]'
+                                        : 'border-slate-200 bg-white hover:border-indigo-200'}
                                 `}
                             >
                                 <div className="text-2xl mb-2">{item.icon}</div>
@@ -102,7 +99,7 @@ export const PackTheBag: React.FC<PackTheBagProps> = ({
 
                 <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between">
                     <div>
-                        <div className="text-xs text-slate-400 uppercase font-bold tracking-widest mb-1">Status</div>
+                        <div className="text-xs text-slate-500 font-bold mb-1">Status</div>
                         {isOverweight ? (
                             <div className="text-rose-600 font-bold flex items-center gap-2">
                                 <AlertTriangle className="w-4 h-4" />
@@ -114,7 +111,7 @@ export const PackTheBag: React.FC<PackTheBagProps> = ({
                                 {successLabel}
                             </div>
                         ) : (
-                            <div className="text-amber-500 font-bold flex items-center gap-2">
+                            <div className="text-amber-700 font-bold flex items-center gap-2">
                                 <Package className="w-4 h-4" />
                                 {pendingLabel}
                             </div>
@@ -122,7 +119,7 @@ export const PackTheBag: React.FC<PackTheBagProps> = ({
                     </div>
                     <div className="text-right">
                         <div className="text-2xl font-bold text-indigo-900">{currentValue}</div>
-                        <div className="text-xs text-slate-400">Verdi-poeng</div>
+                        <div className="text-xs text-slate-500">Verdi-poeng</div>
                     </div>
                 </div>
             </div>

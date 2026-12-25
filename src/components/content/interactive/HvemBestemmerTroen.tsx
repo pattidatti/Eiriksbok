@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, Compass, Heart, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookOpen, Check, Heart, RotateCcw, Sparkles, X } from 'lucide-react';
 
 // HvemBestemmerTroen: eleven møter seks personer som tror eller gjør noe åndelig. For hver
 // person velger eleven hvem som bestemmer: noe utenfor personen (en lære, en hellig skrift,
@@ -90,10 +90,10 @@ export function HvemBestemmerTroen({
                                 initial={{ scale: 0, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                                className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-xs text-slate-700 shadow-sm"
+                                className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-xs text-slate-700"
                             >
                                 {p.riktig ? (
-                                    <Check className="w-3 h-3 text-emerald-500" />
+                                    <Check className="w-3 h-3 text-emerald-700" />
                                 ) : (
                                     <X className="w-3 h-3 text-rose-500" />
                                 )}
@@ -106,13 +106,12 @@ export function HvemBestemmerTroen({
     );
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Compass className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les om personen. Hvem bestemmer hva hen tror og gjør?
                     </p>
                 </div>
@@ -166,21 +165,21 @@ export function HvemBestemmerTroen({
                                             }
                                             onClick={() => velg(k.id)}
                                             disabled={valgt !== null}
-                                            className={`text-left rounded-xl border px-4 py-3 shadow-sm ${
+                                            className={`text-left rounded-xl border px-4 py-3 ${
                                                 erRiktig
                                                     ? 'bg-emerald-50 border-emerald-300'
                                                     : erValgt
                                                       ? 'bg-rose-50 border-rose-300'
                                                       : valgt
                                                         ? 'bg-white border-slate-200 opacity-60'
-                                                        : 'bg-white border-slate-200 hover:shadow-md hover:border-indigo-300'
+                                                        : 'bg-white border-slate-200 hover:border-indigo-300'
                                             }`}
                                         >
                                             <div className="flex items-center gap-2 font-semibold text-slate-800">
                                                 {k.id === 'ytre' ? (
                                                     <BookOpen className="w-4 h-4 text-blue-500" />
                                                 ) : (
-                                                    <Heart className="w-4 h-4 text-amber-500" />
+                                                    <Heart className="w-4 h-4 text-amber-700" />
                                                 )}
                                                 {k.tittel}
                                             </div>
@@ -203,7 +202,7 @@ export function HvemBestemmerTroen({
                                     animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.3, 1] }}
                                     transition={{ duration: 0.8 }}
                                 >
-                                    <Sparkles className="w-5 h-5 text-emerald-500" />
+                                    <Sparkles className="w-5 h-5 text-emerald-700" />
                                 </motion.span>
                                 Du plasserte {riktige} av {personer.length} riktig
                             </div>
@@ -252,7 +251,7 @@ export function HvemBestemmerTroen({
                     <button
                         onClick={neste}
                         disabled={!valgt}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-blekk text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         {indeks >= personer.length - 1 ? 'Se resultatet' : 'Neste person'}
                     </button>

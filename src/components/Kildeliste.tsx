@@ -24,7 +24,7 @@ export const Kildeliste: React.FC<KildelisteProps> = ({ title = 'Kilder', source
         >
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="focus-ring group flex items-center gap-2 rounded-md px-1 py-1 text-sm font-medium text-slate-400 transition-colors hover:text-slate-600"
+                className="focus-ring group flex items-center gap-2 rounded-md px-1 py-1 min-h-11 text-under font-semibold text-dempet transition-colors hover:text-blekk"
                 aria-expanded={isOpen}
             >
                 <BookMarked size={15} />
@@ -49,7 +49,7 @@ export const Kildeliste: React.FC<KildelisteProps> = ({ title = 'Kilder', source
                         exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
                         transition={{ duration: 0.3, ease: 'easeInOut' }}
                     >
-                        <ol className="mt-3 space-y-2 pl-1 text-sm leading-relaxed text-slate-500">
+                        <ol className="mt-3 space-y-2 pl-1 text-sm leading-relaxed text-dempet">
                             {sources.map((source, index) => (
                                 <li key={index} className="pl-4 -indent-4">
                                     {renderInlineMarkdown(source)}

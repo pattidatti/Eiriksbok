@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Check, ArrowRight, Sparkles } from 'lucide-react';
+import { Check, ArrowRight, Sparkles } from 'lucide-react';
 
 interface BevishulletSpor {
     year: string;
@@ -116,13 +116,12 @@ export function Bevishullet({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Search className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Gjett først, se så hva kildene faktisk tillot.
                     </p>
                 </div>
@@ -158,7 +157,7 @@ export function Bevishullet({
                                 exit={{ opacity: 0, x: -12 }}
                                 transition={{ duration: 0.25 }}
                             >
-                                <p className="text-xs font-bold uppercase tracking-widest text-indigo-500">
+                                <p className="text-xs font-bold text-indigo-500">
                                     {current.year}
                                 </p>
                                 <h4 className="font-semibold text-slate-800 mt-0.5">
@@ -199,7 +198,7 @@ export function Bevishullet({
                         {/* Hull-linja */}
                         <div className="mt-4">
                             <div className="flex items-baseline justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <span className="text-xs font-semibold text-slate-500">
                                     Plass til ryktet
                                 </span>
                                 <span className="text-xs font-bold text-slate-700 tabular-nums">
@@ -208,7 +207,7 @@ export function Bevishullet({
                             </div>
                             <div className="mt-1.5 h-3 w-full rounded-full bg-slate-100 overflow-hidden">
                                 <motion.div
-                                    className="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-400"
+                                    className="h-full rounded-full bg-amber-400"
                                     animate={{ width: `${vistGap}%` }}
                                     transition={{ type: 'spring', stiffness: 120, damping: 18 }}
                                 />
@@ -255,14 +254,14 @@ export function Bevishullet({
                         {phase === 'gjett' ? (
                             <button
                                 onClick={handleVis}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                             >
                                 Vis hva kildene tillot
                             </button>
                         ) : (
                             <button
                                 onClick={handleNeste}
-                                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                                className="inline-flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                             >
                                 {sisteSpor ? 'Se konklusjonen' : 'Neste spor'}
                                 <ArrowRight className="w-4 h-4" />
@@ -270,7 +269,7 @@ export function Bevishullet({
                         )}
                         <button
                             onClick={handleReset}
-                            className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             Tilbakestill
                         </button>
@@ -310,7 +309,7 @@ export function Bevishullet({
                         </span>
                         <button
                             onClick={handleReset}
-                            className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                            className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                         >
                             Tilbakestill
                         </button>
@@ -318,7 +317,7 @@ export function Bevishullet({
                 </motion.div>
             )}
 
-            <p className="px-6 pb-5 text-xs text-slate-400 leading-relaxed">{note}</p>
+            <p className="px-6 pb-5 text-xs text-slate-500 leading-relaxed">{note}</p>
         </div>
     );
 }

@@ -105,14 +105,14 @@ export const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                 transition={transitions.springBouncy}
                 className="flex flex-col items-center gap-4"
             >
-                <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-xl shadow-amber-500/30">
+                <div className="w-24 h-24 rounded-3xl bg-amber-400 flex items-center justify-center">
                     <Flame className="w-12 h-12 text-white" />
                 </div>
                 <div>
                     <div className="text-6xl font-display font-bold text-slate-900">
                         {displayStreak}
                     </div>
-                    <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="text-sm font-semibold text-slate-400">
                         {streak === 1 ? 'dag på rad' : 'dager på rad'}
                     </p>
                 </div>
@@ -123,14 +123,14 @@ export const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={transitions.springBouncy}
-                    className="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl shadow-lg shadow-orange-300/40 px-6 py-4 flex items-center justify-center gap-3"
+                    className="w-full bg-amber-400 text-white rounded-2xl px-6 py-4 flex items-center justify-center gap-3"
                 >
                     <Trophy className="w-6 h-6 shrink-0" />
                     <p className="font-bold text-lg">{MILESTONE_TEXTS[milestone]}</p>
                 </motion.div>
             )}
 
-            <div className="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm px-8 py-4">
+            <div className="bg-side border border-slate-200 rounded-2xl px-8 py-4">
                 <p className="text-lg text-slate-700">
                     Du klarte <span className="font-bold text-indigo-600">{correct}</span> av{' '}
                     <span className="font-bold">{total}</span> oppgaver.
@@ -149,8 +149,8 @@ export const ReviewSummary: React.FC<ReviewSummaryProps> = ({
             </div>
 
             {exercises.length > 0 && (
-                <div className="w-full max-w-md bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm p-4 text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 text-center">
+                <div className="w-full max-w-md bg-side border border-slate-200 rounded-2xl p-4 text-left">
+                    <p className="text-xs font-bold text-slate-400 mb-2 text-center">
                         Dagens oppgaver
                     </p>
                     <ul className="max-h-48 overflow-y-auto divide-y divide-slate-100">
@@ -158,7 +158,7 @@ export const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                             const wasCorrect = results[i];
                             const label =
                                 exercise.kind === 'flashcard' || exercise.kind === 'match-pairs'
-                                    ? exercise.item.term ?? exercise.prompt
+                                    ? (exercise.item.term ?? exercise.prompt)
                                     : exercise.kind === 'mcq' || exercise.kind === 'image-mcq'
                                       ? (exercise.answer ?? exercise.prompt)
                                       : exercise.prompt;
@@ -199,7 +199,7 @@ export const ReviewSummary: React.FC<ReviewSummaryProps> = ({
             <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
                 <Link
                     to="/oving"
-                    className="flex-1 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20 text-center"
+                    className="flex-1 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors text-center"
                 >
                     Tilbake til Øving
                 </Link>

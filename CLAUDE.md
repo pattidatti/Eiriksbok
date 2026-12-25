@@ -55,7 +55,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Framework | React 19 |
 | Build tool | Vite 5 |
 | Language | TypeScript 5.9 |
-| Styling | Tailwind CSS v4 (utility-first, no dark mode by default) |
+| Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
 | Animations | Framer Motion 12 |
 | State | Zustand 5 |
 | Routing | React Router v6 (browser router, lazy-loaded pages) |
@@ -243,6 +243,7 @@ The app uses a manifest-driven routing system:
 
 /admin                          Admin dashboard (guarded)
 /admin/stats                    Bruksstatistikk
+/admin/design                   Farger, skrift og byggeklosser
 /admin/inventory                Innholdsinventar
 /admin/links                    Lenkesjekk
 /admin/scanner                  Innholdsskanner
@@ -298,6 +299,10 @@ The skeleton of the entire app. **Always update this when adding new content.**
 ```
 
 - Learning paths go under `tools`, **not** `lessons`
+- Et nytt emne må også inn i `topicGroups` på faget. Det er gruppene i sidemenyen på fagsiden, og de
+  bestemmer rekkefølgen på emnene. Glemmer du det, havner emnet under «Flere emner».
+- `image` på faget er banneret på fagsiden, og `image` på emnet er banneret på emnesiden
+- Stier i `tools` vises som «Læringssti» på emnesiden, andre verktøy som knapper under «Mer om emnet»
 - Tags must be consistent across articles and the global timeline
 
 ### Article JSON Files
@@ -344,7 +349,7 @@ Location: `public/content/[subjectId]/[topicId]/[lessonId].json`
 | Layout | Trigger | Sidebar |
 |---|---|---|
 | Standard | Default | `LessonSidebar` (concepts, quotes, links) |
-| Rich | `"layout": "rich"` | Interactive: timeline, maps, TOC |
+| Rich | `"layout": "rich"` | `RichSidebar`: innhold, kort fortalt, læringssti, les også, tidslinje, nøkkelord |
 | Norsk Rich | `"layout": "rich"` + `subject: "norsk"` | Genre info + related links |
 | Text Reader | Route `/norsk/bibliotek/:textId` | None (focus mode) |
 | Learning Path | `"layout": "learning-path"` | Path steps navigator |
@@ -423,7 +428,10 @@ Interactive components in articles are referenced by string name in JSON and res
 **To add a new interactive component:**
 1. Create the component in `src/components/content/interactive/`
 2. Add a lazy import and entry to `componentRegistry` in `ComponentRegistry.tsx`
-3. Reference in JSON: `{ "type": "component", "name": "MyComponent", "props": { ... } }`
+3. Bruk det felles skallet: `oppgave` ytterst, `oppgave-topp` med `oppgave-tittel` og `oppgave-under`
+   (ligger i `src/styles/tema.css`, vises på `/admin/design`). Ingen egen ramme, skygge eller gradient.
+   Hovedknappen er `bg-blekk text-white rounded-full`.
+4. Reference in JSON: `{ "type": "component", "name": "MyComponent", "props": { ... } }`
 
 ### Available Interactive Components (selection)
 
@@ -551,12 +559,31 @@ Historiske 3D-mini-spill bor under `/oving/spill` og bruker et gjenbrukbart ramm
 
 ### Styling
 
-- Tailwind CSS v4 utility classes only
-- Design system: **Modern Glassmorphism** — light `bg-slate-50` base, glass card effects
-- Custom theme tokens: `bg-main`, `bg-card`, `text-main`, `text-muted`, `neon-accent` (CSS variables)
-- Game-specific colors in `game.*` namespace (e.g. `game-gold`, `game-stone`)
-- Fonts: `Inter` (sans), `Outfit` (display)
-- `darkMode: 'class'` — dark mode is class-toggled, not system-automatic
+**Alt utseende styres fra `src/styles/tema.css`** (Tailwind v4 `@theme`): farger, fagfarger, skrift,
+tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
+
+- Nye sider bruker **rollene** i temaet: `text-blekk`, `text-dempet`, `bg-band`, `bg-pille`,
+  `border-linje`, `bg-aksent`, `text-tittel`, `text-seksjon`, `rounded-flate`, `rounded-bilde`,
+  `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
+- Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
+  `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`,
+  `Choices`, `SelectField`, `TextField`, `Tabs`, `Stats`, `ProgressBar`, og `PageTitle`/`Section` (`Headings.tsx`).
+  Toppen av en artikkel er `ArticleHeader` (`src/components/article/`), toppen av en læringssti er
+  `PathHeader` (`src/components/content/`).
+  Startsiden til et øvingsverktøy er `ToolPage`: gi den adressen (`to`), så henter den navn, tekst og
+  bilde fra `src/data/practice.ts`. Det samme navnet brukes i brødsmulene.
+  Mangler noe, utvid klossen - ikke lag en ny knapp eller et nytt kort ved siden av.
+- **Fagfarger** hentes med `getSubjectColor(fagId)` (`src/utils/subjectColors.ts`) eller klassene
+  `bg-fag-norsk`, `text-fag-historie-tekst` osv. Tekst oppå en hel fagflate bruker `onBg`.
+- Utseendet er lyst og flatt: hvit side, marine tekst, kobolt som aksent. Ingen gradienter eller
+  glasseffekt på nye sider.
+- `slate`, `indigo`, `violet` og `purple` er stemt om i temaet, så eldre sider følger samme tone.
+  `violet` og `purple` er med vilje ikke blå: oppgaver bruker dem til å skille ting fra hverandre.
+- Skrift: Schibsted Grotesk (selvhostet). Outfit lastes bare for mikrospill og filmer som nevner den.
+- Mikrospill og filmer har sin egen verden og velger farger og skrift selv.
+- `dark:` virker bare med klassen `.dark`. Appen har ikke mørk modus.
+- `scripts/check-dead-classes.mjs` (i `scan:content`) stopper klasser som viser til en temafarge som
+  ikke finnes.
 - **Chromebook-first**: De fleste brukere har Chromebook med lav skjermoppløsning (typisk 1366x768). Design for denne skjermstørrelsen som baseline - ikke full-HD. Unngå layout som kun ser bra ut på store skjermer.
 
 ### React Patterns
@@ -668,7 +695,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
 | `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
-| `scripts/update-learning-paths.cjs` | Updates learning path hub registry |
+| `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |
 | `scripts/content-manager.cjs` | Content management utilities |
 
 ---
@@ -683,6 +710,11 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `src/pages/AtlasPage.tsx` | Verdensatlas — fullskjerms kart-tidslinje (`/atlas`) |
 | `public/data/concepts.json` | Auto-generated concept/flashcard database |
 | `src/components/ComponentRegistry.tsx` | Maps component names to React components |
+| `src/styles/tema.css` | Temaet: farger, fagfarger, skrift, hjørner og skygger for hele appen |
+| `src/components/ui/` | Byggeklossene alle nye sider bygges av. Vises på `/admin/design` |
+| `src/components/SiteHeader.tsx` | Toppmenyen |
+| `src/data/practice.ts` | Alt som vises på Øving-siden, i grupper. Nye øvingsverktøy legges til her |
+| `src/data/dailyQuestions.ts` | Bildespørsmålene øverst på Øving-siden, ett per dag |
 | `src/App.tsx` | Router setup, context providers |
 | `src/routes.ts` | Lazy-load route factories |
 | `src/lib/firebase.ts` | Firebase configuration |

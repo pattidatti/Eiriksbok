@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Gavel, CheckCircle2, XCircle, RotateCcw, ArrowRight } from 'lucide-react';
+import { Scale, CheckCircle2, XCircle, RotateCcw, ArrowRight } from 'lucide-react';
 
 interface RettsoppgjoretsSakerProps {
     title?: string;
@@ -110,13 +110,12 @@ export function RettsoppgjoretsSaker({
     const utenDom = SAKER.filter((s) => !s.lovOgDom);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Gavel className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les saken og gjett hvordan den endte etter krigen.
                     </p>
                 </div>
@@ -150,7 +149,7 @@ export function RettsoppgjoretsSaker({
                             exit={{ opacity: 0, x: -24 }}
                         >
                             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 mb-4">
-                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">
+                                <p className="text-xs font-semibold text-slate-500 mb-1">
                                     Sak {index + 1} av {SAKER.length}
                                 </p>
                                 <p className="font-semibold text-slate-800">{sak.hvem}</p>
@@ -176,8 +175,8 @@ export function RettsoppgjoretsSaker({
                                                     : feil
                                                       ? 'bg-rose-50 border-rose-300 text-rose-700'
                                                       : phase === 'idle'
-                                                        ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md'
-                                                        : 'bg-white border-slate-200 text-slate-400'
+                                                        ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
+                                                        : 'bg-white border-slate-200 text-slate-500'
                                             }`}
                                         >
                                             {u.label}
@@ -313,7 +312,7 @@ export function RettsoppgjoretsSaker({
                     disabled={phase !== 'answered'}
                     className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium ${
                         phase === 'answered'
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400'
                     }`}
                 >
@@ -322,7 +321,7 @@ export function RettsoppgjoretsSaker({
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

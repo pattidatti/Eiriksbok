@@ -38,7 +38,7 @@ export const LanguageMixer: React.FC = () => {
                             <motion.button
                                 key={index}
                                 onClick={() => toggleReveal(index)}
-                                className="w-full bg-white p-4 rounded-lg shadow-sm border border-amber-100 flex items-center justify-between group hover:border-amber-300 transition-colors"
+                                className="w-full bg-white p-4 rounded-lg border border-amber-100 flex items-center justify-between group hover:border-amber-300 transition-colors"
                             >
                                 <div className="font-bold text-lg w-1/3 text-left pl-4 text-slate-700">
                                     {word.eng}

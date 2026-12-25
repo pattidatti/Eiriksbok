@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    Baby,
-    Briefcase,
-    CheckCircle2,
-    HandCoins,
-    HeartPulse,
-    Lightbulb,
-    RotateCcw,
-    Ticket,
-    UserRound,
-    XCircle,
-} from 'lucide-react';
+import { Baby, Briefcase, CheckCircle2, HandCoins, HeartPulse, Lightbulb, RotateCcw, UserRound, XCircle } from 'lucide-react';
 
 // NavKoen: fire personer står i samme kø på Nav-kontoret, av fire ulike grunner. Eleven finner
 // riktig ytelse for hver av dem. Etter hvert riktig valg vises hva personen får, og hva som kreves
@@ -181,13 +170,12 @@ export function NavKoen({
     const ytelseNavn = (id: YtelseId) => ytelser.find((y) => y.id === id)?.navn ?? id;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Ticket className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fire mennesker venter i køen. Finn ordningen som passer for hver av dem.
                     </p>
                 </div>
@@ -233,7 +221,7 @@ export function NavKoen({
                         </div>
 
                         {/* Ytelsene */}
-                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mt-4 mb-2">
+                        <p className="text-xs font-medium text-slate-500 mt-4 mb-2">
                             Hva kan {person.navn} søke om?
                         </p>
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -260,10 +248,10 @@ export function NavKoen({
                                             erDenneRiktig
                                                 ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
                                                 : harFeilet
-                                                  ? 'bg-rose-50 border-rose-200 text-rose-400 line-through'
+                                                  ? 'bg-rose-50 border-rose-200 text-rose-600 line-through'
                                                   : erRiktig
-                                                    ? 'bg-white border-slate-100 text-slate-300'
-                                                    : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:shadow-md'
+                                                    ? 'bg-white border-slate-100 text-slate-500'
+                                                    : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
                                         }`}
                                     >
                                         <Ikon className="w-5 h-5" />
@@ -397,7 +385,7 @@ export function NavKoen({
                         whileTap={erRiktig ? { scale: 0.95 } : undefined}
                         className={`rounded-full px-6 py-2 text-sm font-medium ${
                             erRiktig
-                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                ? 'bg-blekk hover:bg-slate-800 text-white'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         }`}
                     >

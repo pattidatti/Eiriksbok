@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Waves, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 // Lyspære-øyeblikket: havet steg for sakte for at noen skulle merke det i sitt
 // eget liv - men summen over tusen år flyttet kysten flere mil og slukte
@@ -100,13 +100,12 @@ export function DenLangsommeFlommen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Waves className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra spaken og se hvor lite havet steg i ett liv - og hvor mye det ble til
                         sammen.
                     </p>
@@ -219,19 +218,19 @@ export function DenLangsommeFlommen({
             {/* Tallene: det som står stille, og det som løper */}
             <div className="px-5 pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5">
-                    <p className="text-[11px] uppercase tracking-wide text-blue-700 font-semibold">
+                    <p className="text-xs text-blue-700 font-semibold">
                         I ett menneskeliv
                     </p>
                     <p className="text-xl font-bold text-blue-900 tabular-nums">{ettLivCm} cm</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                         Menneskeliv gått
                     </p>
                     <p className="text-xl font-bold text-slate-800 tabular-nums">{generasjoner}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                         Havet har steget
                     </p>
                     <p className="text-xl font-bold text-slate-800 tabular-nums">
@@ -239,7 +238,7 @@ export function DenLangsommeFlommen({
                     </p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                         Kysten har flyttet seg
                     </p>
                     <p className="text-xl font-bold text-slate-800 tabular-nums">
@@ -267,7 +266,7 @@ export function DenLangsommeFlommen({
                     onChange={(e) => dra(Number(e.target.value))}
                     className="w-full h-3 accent-indigo-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
                     <span>0 år</span>
                     <span>{maksAar} år</span>
                 </div>
@@ -317,13 +316,13 @@ export function DenLangsommeFlommen({
                 <button
                     onClick={() => dra(maksAar)}
                     disabled={aar >= maksAar}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 >
                     Spol tusen år fram
                 </button>
                 <button
                     onClick={tilbakestill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

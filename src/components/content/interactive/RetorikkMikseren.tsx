@@ -1,18 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import {
-    Sparkles,
-    RotateCcw,
-    ChevronLeft,
-    ChevronRight,
-    Repeat,
-    GitCompare,
-    HelpCircle,
-    Layers3,
-    Type,
-    Megaphone,
-} from 'lucide-react';
+import { Sparkles, RotateCcw, ChevronLeft, ChevronRight, Repeat, GitCompare, HelpCircle, Layers3, Type, Megaphone } from 'lucide-react';
 
 type IconKey = 'repeat' | 'compare' | 'question' | 'layers' | 'type' | 'megaphone';
 
@@ -56,42 +45,42 @@ const COLOR_MAP: Record<
 > = {
     indigo: {
         chip: 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-indigo-600 border-indigo-600 text-white shadow-md',
+        chipActive: 'bg-indigo-600 border-indigo-600 text-white',
         ring: 'ring-indigo-200',
         pill: 'bg-indigo-50 text-indigo-700 border-indigo-200',
         bar: 'bg-indigo-100 text-indigo-900',
     },
     rose: {
         chip: 'bg-white hover:bg-rose-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-rose-600 border-rose-600 text-white shadow-md',
+        chipActive: 'bg-rose-600 border-rose-600 text-white',
         ring: 'ring-rose-200',
         pill: 'bg-rose-50 text-rose-700 border-rose-200',
         bar: 'bg-rose-100 text-rose-900',
     },
     emerald: {
         chip: 'bg-white hover:bg-emerald-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-emerald-600 border-emerald-600 text-white shadow-md',
+        chipActive: 'bg-emerald-600 border-emerald-600 text-white',
         ring: 'ring-emerald-200',
         pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         bar: 'bg-emerald-100 text-emerald-900',
     },
     amber: {
         chip: 'bg-white hover:bg-amber-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-amber-500 border-amber-500 text-white shadow-md',
+        chipActive: 'bg-amber-500 border-amber-500 text-blekk',
         ring: 'ring-amber-200',
         pill: 'bg-amber-50 text-amber-700 border-amber-200',
         bar: 'bg-amber-100 text-amber-900',
     },
     sky: {
         chip: 'bg-white hover:bg-sky-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-sky-600 border-sky-600 text-white shadow-md',
+        chipActive: 'bg-sky-600 border-sky-600 text-white',
         ring: 'ring-sky-200',
         pill: 'bg-sky-50 text-sky-700 border-sky-200',
         bar: 'bg-sky-100 text-sky-900',
     },
     violet: {
         chip: 'bg-white hover:bg-violet-50 border-slate-200 text-slate-700',
-        chipActive: 'bg-violet-600 border-violet-600 text-white shadow-md',
+        chipActive: 'bg-violet-600 border-violet-600 text-white',
         ring: 'ring-violet-200',
         pill: 'bg-violet-50 text-violet-700 border-violet-200',
         bar: 'bg-violet-100 text-violet-900',
@@ -149,22 +138,21 @@ export const RetorikkMikseren = ({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg et retorisk grep og se hvordan setningen forvandles.
                     </p>
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     Eksempel {idx + 1} / {examples.length}
                 </div>
             </div>
 
             <div className="px-6 pt-5 pb-3">
-                <div className="text-xs uppercase tracking-wide text-slate-400 mb-1">
+                <div className="text-xs text-slate-500 mb-1">
                     Originalen
                 </div>
                 <div className="text-lg sm:text-xl leading-snug text-slate-700 italic">
@@ -203,7 +191,7 @@ export const RetorikkMikseren = ({
                             transition={{ duration: 0.25 }}
                             className={`rounded-lg border ${COLOR_MAP[activeDevice.color].pill} p-4`}
                         >
-                            <div className="text-xs uppercase tracking-wide text-slate-500 mb-1">
+                            <div className="text-xs text-slate-500 mb-1">
                                 Med {activeDevice.name.toLowerCase()}
                             </div>
                             <p className="text-lg leading-snug text-slate-800">
@@ -273,7 +261,7 @@ export const RetorikkMikseren = ({
                     </button>
                     <button
                         onClick={() => go(1)}
-                        className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
+                        className="flex items-center gap-1 bg-blekk hover:bg-slate-800 text-white rounded-full px-4 py-2 text-sm font-medium transition-colors"
                     >
                         Neste
                         <ChevronRight className="w-4 h-4" />
@@ -281,7 +269,7 @@ export const RetorikkMikseren = ({
                 </div>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

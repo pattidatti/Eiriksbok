@@ -67,13 +67,12 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                   : 'Brahma sover. Verden er løst opp. Ingenting av det du kjenner finnes nå.';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose">
+        <div className="oppgave not-prose">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <InfinityIcon className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk for å skifte mellom Brahmas dag og natt. Prøv å finne begynnelsen.
                     </p>
                 </div>
@@ -110,7 +109,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                         animate={{ rotate: spin }}
                         transition={{ type: 'spring', stiffness: 60, damping: 14 }}
                     >
-                        <div className="absolute left-1/2 top-[10px] -translate-x-1/2 w-5 h-5 rounded-full bg-white border-4 border-indigo-500 shadow-md" />
+                        <div className="absolute left-1/2 top-[10px] -translate-x-1/2 w-5 h-5 rounded-full bg-white border-4 border-indigo-500" />
                     </motion.div>
 
                     {/* Sentrum: finnes verden eller ikke */}
@@ -127,7 +126,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                                 {isDay ? (
                                     <>
                                         <div className="w-16 h-16 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center">
-                                            <Sun className="w-8 h-8 text-amber-500" />
+                                            <Sun className="w-8 h-8 text-amber-700" />
                                         </div>
                                         <span className="text-xs font-medium text-amber-700">
                                             Verden finnes
@@ -136,7 +135,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                                 ) : (
                                     <>
                                         <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
-                                            <Moon className="w-8 h-8 text-indigo-400" />
+                                            <Moon className="w-8 h-8 text-indigo-600" />
                                         </div>
                                         <span className="text-xs font-medium text-indigo-700">
                                             Alt er oppløst
@@ -159,7 +158,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                     </motion.p>
 
                     <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">
+                        <p className="text-xs text-slate-500">
                             Tid du har spolt gjennom
                         </p>
                         <motion.p
@@ -180,7 +179,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                         <button
                             onClick={advance}
                             disabled={phase !== 'cycling'}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {isDay ? 'La Brahma sovne' : 'Vekk Brahma'}
                         </button>
@@ -242,7 +241,7 @@ export function UniversetsAandedrag({ title = 'Universets åndedrag' }: Universe
                 </p>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1.5 transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1.5 transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

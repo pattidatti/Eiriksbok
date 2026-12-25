@@ -73,12 +73,11 @@ export function SupermaktDuell({ title = 'Supermakt-duellen' }: { title?: string
     const avslor = () => setAvslort((a) => ({ ...a, [front.id]: true }));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-blue-50 to-rose-50">
-                <Scale className="w-5 h-5 text-slate-600" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">USA mot Kina, front for front. Gjett hvem som leder.</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">USA mot Kina, front for front. Gjett hvem som leder.</p>
                 </div>
             </div>
 
@@ -95,7 +94,7 @@ export function SupermaktDuell({ title = 'Supermakt-duellen' }: { title?: string
                                 onClick={() => setAktiv(i)}
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                                     valgt
-                                        ? 'bg-slate-800 text-white border-slate-800'
+                                        ? 'bg-blekk text-white border-slate-800'
                                         : ferdig
                                           ? 'bg-slate-50 text-slate-500 border-slate-200'
                                           : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
@@ -131,7 +130,7 @@ export function SupermaktDuell({ title = 'Supermakt-duellen' }: { title?: string
                             >
                                 🇺🇸 USA
                             </div>
-                            <span className="text-xs font-bold text-slate-400">VS</span>
+                            <span className="text-xs font-bold text-slate-500">VS</span>
                             <div
                                 className={`flex-1 text-center py-2 rounded-lg border text-sm font-semibold ${
                                     erAvslort && front.leder === 'kina'
@@ -148,7 +147,7 @@ export function SupermaktDuell({ title = 'Supermakt-duellen' }: { title?: string
                                 <p className="text-sm text-slate-600 mb-3">{front.sporsmal}</p>
                                 <button
                                     onClick={avslor}
-                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition-colors"
+                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-blekk hover:bg-slate-800 text-white text-sm font-medium transition-colors"
                                 >
                                     <Eye className="w-4 h-4" /> Avslør hvem som leder
                                 </button>

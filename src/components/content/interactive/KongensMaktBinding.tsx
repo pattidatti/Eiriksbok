@@ -56,13 +56,12 @@ export function KongensMaktBinding({
     const handleReset = () => setBound(new Set());
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Crown className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk hver av kongens frie makter for å binde den til loven.
                     </p>
                 </div>
@@ -84,7 +83,7 @@ export function KongensMaktBinding({
                                 className={`text-left rounded-lg border px-4 py-3 transition-colors ${
                                     isBound
                                         ? 'bg-emerald-50 border-emerald-200 cursor-default'
-                                        : 'bg-rose-50 border-rose-200 hover:shadow-md'
+                                        : 'bg-rose-50 border-rose-200'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
@@ -136,13 +135,13 @@ export function KongensMaktBinding({
                         >
                             <Crown
                                 className={`w-9 h-9 ${
-                                    complete ? 'text-emerald-500' : 'text-amber-500'
+                                    complete ? 'text-emerald-700' : 'text-amber-700'
                                 }`}
                             />
                         </motion.div>
                         {/* Lov-linjen */}
                         <div className="absolute left-0 right-0 top-1/2 border-t-2 border-dashed border-indigo-400" />
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 text-[10px] font-bold text-indigo-500 bg-slate-50 px-1">
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 text-xs font-bold text-indigo-500 bg-slate-50 px-1">
                             LOVEN
                         </div>
                     </div>
@@ -181,7 +180,7 @@ export function KongensMaktBinding({
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

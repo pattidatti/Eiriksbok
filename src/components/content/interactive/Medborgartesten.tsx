@@ -1,15 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Vote,
-    Scale,
-    GraduationCap,
-    Check,
-    Minus,
-    X,
-    UserCheck,
-    Lightbulb,
-} from 'lucide-react';
+import { Vote, Scale, GraduationCap, Check, Minus, X, Lightbulb } from 'lucide-react';
 
 // Signaturkomponent for "Å være medborger".
 // Lyspære: forskjellen på å være innbygger og medborger er ikke om det finnes
@@ -144,17 +135,16 @@ export const Medborgartesten: React.FC = () => {
               : { label: 'Bare innbygger', color: '#be123c', bar: '#f43f5e' };
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-indigo-50 to-sky-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <UserCheck className="w-5 h-5 text-indigo-600" />
-                    <h3 className="font-display font-bold text-lg">Innbygger eller medborger?</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Innbygger eller medborger?</h3>
+                    <p className="oppgave-under">
                     Velg et politisk system og se hvilke medborgerhandlinger som faktisk er mulige.
                     Bytt mellom systemene og sammenlign - alle har innbyggere, men ikke alle gir deg
                     ekte makt.
                 </p>
+                </div>
             </div>
 
             {/* System-velger */}
@@ -181,7 +171,7 @@ export const Medborgartesten: React.FC = () => {
                             <span className="relative z-10 block text-sm font-bold text-slate-800 leading-tight">
                                 {s.name}
                             </span>
-                            <span className="relative z-10 block text-[11px] text-slate-500 mt-0.5">
+                            <span className="relative z-10 block text-xs text-slate-500 mt-0.5">
                                 {s.examples}
                             </span>
                         </button>
@@ -245,7 +235,7 @@ export const Medborgartesten: React.FC = () => {
                                 transition={{ type: 'spring', stiffness: 150, damping: 20 }}
                             />
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1.5">
+                        <p className="text-xs text-slate-500 mt-1.5">
                             Reelle rettigheter: {score} %
                         </p>
 
@@ -264,7 +254,7 @@ export const Medborgartesten: React.FC = () => {
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                        <span className="text-xs font-bold text-slate-500">
                             De tre rettighetstypene
                         </span>
                         <div className="mt-2 space-y-1.5">

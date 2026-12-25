@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, Sparkles, RotateCcw, Crown, Scroll } from 'lucide-react';
+import { Sparkles, RotateCcw, Crown, Scroll } from 'lucide-react';
 
 type Side = 'reform' | 'enevelde';
 type Phase = 'idle' | 'sorting' | 'complete';
@@ -110,12 +110,11 @@ export function NapoleonsArv() {
     const total = CARDS.length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Napoleons arv</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Napoleons arv</h3>
+                    <p className="oppgave-under">
                         Var Napoleon en reformator eller en enehersker? Sorter trekkene og se selv.
                     </p>
                 </div>
@@ -228,7 +227,7 @@ export function NapoleonsArv() {
                             initial={{ opacity: 0, scale: 0.96 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ type: 'spring', stiffness: 120, damping: 14 }}
-                            className="bg-gradient-to-br from-indigo-50 to-emerald-50 border border-indigo-200 rounded-xl p-5"
+                            className="bg-band border border-indigo-200 rounded-xl p-5"
                         >
                             <div className="flex items-center gap-2 mb-2">
                                 <Sparkles className="w-5 h-5 text-indigo-600" />
@@ -250,7 +249,7 @@ export function NapoleonsArv() {
             <div className="px-6 pb-5 flex items-center justify-end">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -37,21 +37,21 @@ const TankInterior: React.FC = () => {
     ];
 
     return (
-        <div className="w-full my-12 font-sans">
-            <div className="bg-[#1a1a1a] p-1 rounded-lg shadow-2xl overflow-hidden border border-stone-700 relative">
+        <div className="w-full my-12">
+            <div className="bg-[#1a1a1a] p-1 rounded-lg overflow-hidden border border-stone-700 relative">
                 {/* Blueprint Grid Overlay */}
                 <div style={{ backgroundImage: 'radial-gradient(circle, #333 1px, transparent 1px)', backgroundSize: '20px 20px' }} className="absolute inset-0 opacity-30 pointer-events-none" />
 
                 {/* Header */}
                 <div className="bg-[#222] p-4 flex justify-between items-center border-b border-stone-600 relative z-10">
-                    <h3 className="text-stone-300 font-mono tracking-widest text-sm uppercase">Mark I - Technical Schematic</h3>
+                    <h3 className="text-stone-300 font-mono text-sm">Mark I - Technical Schematic</h3>
                     <span className="text-stone-500 text-xs">Fig. 1916-A</span>
                 </div>
 
                 {/* Main Viewport */}
                 <div className="relative aspect-[16/9] bg-[#111] overflow-hidden">
                     {/* Simple SVG Representation of Mark I Tank (Rhomboid shape) */}
-                    <svg viewBox="0 0 100 60" className="w-full h-full drop-shadow-lg" style={{ filter: 'sepia(0.2)' }}>
+                    <svg viewBox="0 0 100 60" className="w-full h-full" style={{ filter: 'sepia(0.2)' }}>
                         {/* Tracks / Hull Outline */}
                         <path
                             d="M10,25 L20,10 L80,10 L95,45 L80,55 L20,55 L10,25 Z"
@@ -103,9 +103,9 @@ const TankInterior: React.FC = () => {
                                 initial={{ opacity: 0, x: 20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 20 }}
-                                className="absolute top-4 right-4 max-w-xs bg-black/80 backdrop-blur-md border-l-2 border-amber-500 p-4 text-stone-200 z-30 shadow-2xl"
+                                className="absolute top-4 right-4 max-w-xs bg-black/80 border-l-2 border-amber-500 p-4 text-stone-200 z-30"
                             >
-                                <h4 className="text-amber-500 font-bold uppercase tracking-wider mb-2 text-sm">
+                                <h4 className="text-amber-500 font-bold mb-2 text-sm">
                                     {hotspots.find(s => s.id === activeSpot)?.label}
                                 </h4>
                                 <p className="text-sm leading-relaxed font-mono text-stone-300">

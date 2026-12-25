@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Activity, School, Users, BedDouble, Hand, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { School, Users, BedDouble, Hand, RotateCcw, CheckCircle2 } from 'lucide-react';
 
 interface Measure {
     id: string;
@@ -68,15 +68,12 @@ export function FlatUtKurven({ title = 'Flat ut kurven' }: FlatUtKurvenProps) {
     const area = useMemo(() => curveArea(m), [m]);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center">
-                    <Activity className="w-5 h-5 text-indigo-500" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Skru på tiltak og se hva som skjer med smittetoppen.
                     </p>
                 </div>
@@ -135,7 +132,7 @@ export function FlatUtKurven({ title = 'Flat ut kurven' }: FlatUtKurvenProps) {
                             whileTap={{ scale: 0.96 }}
                             className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium border transition-colors ${
                                 on
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-blekk border-indigo-600 text-white'
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                             }`}
                         >
@@ -191,12 +188,12 @@ export function FlatUtKurven({ title = 'Flat ut kurven' }: FlatUtKurvenProps) {
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {m} av {MEASURES.length} tiltak aktive
                 </span>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

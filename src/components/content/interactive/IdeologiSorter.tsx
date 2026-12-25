@@ -155,14 +155,14 @@ export function IdeologiSorter() {
     const progress = Object.keys(placed).length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <div className="oppgave p-5">
             {/* Header */}
             <div className="flex items-start justify-between mb-3">
                 <div>
-                    <h3 className="font-bold text-slate-800 text-base">
+                    <h3 className="oppgave-tittel">
                         🌍 Tre ideologier kjempet om Europa
                     </h3>
-                    <p className="text-sm text-slate-500 mt-0.5">
+                    <p className="oppgave-under">
                         {done
                             ? 'Du kjenner de tre store ideologiene!'
                             : selected
@@ -172,7 +172,7 @@ export function IdeologiSorter() {
                 </div>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors shrink-0 ml-3"
+                    className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-600 transition-colors shrink-0 ml-3"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Nullstill
@@ -190,15 +190,15 @@ export function IdeologiSorter() {
                             whileTap={{ scale: 0.96 }}
                             className={`text-left px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
                                 selected === card.id
-                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-100'
-                                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:shadow-sm'
+                                    ? 'bg-blekk text-white border-indigo-600'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
                             }`}
                         >
                             {card.text}
                         </motion.button>
                     ))}
                     {remaining.length === 0 && !done && (
-                        <span className="text-sm text-slate-400 italic">Alle kort er plassert.</span>
+                        <span className="text-sm text-slate-500 italic">Alle kort er plassert.</span>
                     )}
                 </div>
             )}
@@ -220,7 +220,7 @@ export function IdeologiSorter() {
                                 disabled={!isTarget}
                                 className={`w-full rounded-xl border-2 p-3 text-left min-h-[90px] transition-all ${
                                     isTarget
-                                        ? `${bucket.activeBg} ${bucket.activeBorder} cursor-pointer hover:shadow-sm`
+                                        ? `${bucket.activeBg} ${bucket.activeBorder} cursor-pointer`
                                         : 'bg-slate-50 border-slate-200 cursor-default'
                                 }`}
                             >

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, AlertTriangle, CheckCircle, TrendingDown } from 'lucide-react';
+import { AlertTriangle, CheckCircle, TrendingDown } from 'lucide-react';
 
 const STAGES = [
     { label: 'Forbruksvarer', color: '#10b981', baseWidth: 1.0 },
@@ -72,12 +72,12 @@ export const HayekTriangle: React.FC = () => {
     const totalH = STAGES.length * (BAR_H + GAP) - GAP;
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 my-8">
-            <h3 className="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
-                <Layers className="w-6 h-6 text-indigo-600" />
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-2 flex items-center gap-2">
+                
                 Hayeks produksjonstriangel
             </h3>
-            <p className="text-slate-500 text-sm mb-6">
+            <p className="oppgave-under mb-6">
                 Se hvordan rentenivået endrer kapitalstrukturen i økonomien. Når renten presses ned, flyter ressurser bort fra forbruksvarer og inn i langsiktige prosjekter.
             </p>
 
@@ -85,7 +85,7 @@ export const HayekTriangle: React.FC = () => {
             <div className="mb-6 overflow-x-auto">
                 <div className="min-w-[340px] max-w-[500px] mx-auto">
                     {/* Axis labels */}
-                    <div className="flex justify-between text-xs text-slate-400 font-medium mb-2 px-1">
+                    <div className="flex justify-between text-xs text-slate-500 font-medium mb-2 px-1">
                         <span>Nær forbruker (i dag)</span>
                         <span>Langt fra forbruker (fremtid)</span>
                     </div>
@@ -117,7 +117,7 @@ export const HayekTriangle: React.FC = () => {
                     </div>
 
                     {/* Stage order labels */}
-                    <div className="flex justify-between text-xs text-slate-400 mt-3 px-1">
+                    <div className="flex justify-between text-xs text-slate-500 mt-3 px-1">
                         <span>Lavordenskapital</span>
                         <span>Høyordenskapital</span>
                     </div>
@@ -139,7 +139,7 @@ export const HayekTriangle: React.FC = () => {
                     onChange={(e) => setInterestRate(parseFloat(e.target.value))}
                     className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
-                <div className="flex justify-between text-xs text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
                     <span>1% (Kunstig lav)</span>
                     <span>5% (Naturlig)</span>
                     <span>10% (Høy)</span>

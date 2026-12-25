@@ -68,16 +68,16 @@ export const DTMSimulator = () => {
     const PhaseIcon = currentPhase.icon;
 
     return (
-        <div className="w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 font-sans">
-            <div className="bg-slate-900 p-6 text-white flex justify-between items-center">
+        <div className="oppgave w-full">
+            <div className="oppgave-topp justify-between">
                 <div>
-                    <h3 className="text-xl font-bold flex items-center gap-2">
-                        <Users className="w-5 h-5 text-indigo-400" />
+                    <h3 className="oppgave-tittel flex items-center gap-2">
+                        
                         Den demografiske overgangen
                     </h3>
-                    <p className="text-slate-400 text-sm mt-1">Utforsk hvordan befolkningen utvikler seg over tid.</p>
+                    <p className="oppgave-under">Utforsk hvordan befolkningen utvikler seg over tid.</p>
                 </div>
-                <div className="hidden md:block px-4 py-1 bg-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold uppercase tracking-wider">
+                <div className="hidden md:block px-4 py-1 bg-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold">
                     Interaktiv Modell
                 </div>
             </div>
@@ -104,22 +104,22 @@ export const DTMSimulator = () => {
                         <div className="w-full flex justify-around items-end h-full z-10 px-4 pb-2 gap-4">
                             <div className="relative flex-1 h-full flex items-end justify-center group">
                                 <div className="w-full bg-emerald-500/20 absolute bottom-0 rounded-t-lg transition-all duration-500" style={{ height: `${currentPhase.birthRate * 2.5}%` }}></div>
-                                <div className="z-10 bg-emerald-500 w-8 md:w-16 rounded-t-lg shadow-lg relative transition-all duration-500" style={{ height: `${currentPhase.birthRate * 2.5}%` }}>
-                                    <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-emerald-700 px-2 py-1 rounded shadow text-xs font-bold whitespace-nowrap">
+                                <div className="z-10 bg-emerald-500 w-8 md:w-16 rounded-t-lg relative transition-all duration-500" style={{ height: `${currentPhase.birthRate * 2.5}%` }}>
+                                    <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-emerald-700 px-2 py-1 rounded text-xs font-bold whitespace-nowrap">
                                         Fødsler: {currentPhase.birthRate}‰
                                     </span>
                                 </div>
-                                <span className="absolute bottom-[-24px] text-xs font-bold text-slate-500 uppercase tracking-wide">Fødselsrate</span>
+                                <span className="absolute bottom-[-24px] text-xs font-bold text-slate-500">Fødselsrate</span>
                             </div>
 
                             <div className="relative flex-1 h-full flex items-end justify-center group">
                                 <div className="w-full bg-rose-500/20 absolute bottom-0 rounded-t-lg transition-all duration-500" style={{ height: `${currentPhase.deathRate * 2.5}%` }}></div>
-                                <div className="z-10 bg-rose-500 w-8 md:w-16 rounded-t-lg shadow-lg relative transition-all duration-500" style={{ height: `${currentPhase.deathRate * 2.5}%` }}>
-                                    <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-rose-700 px-2 py-1 rounded shadow text-xs font-bold whitespace-nowrap">
+                                <div className="z-10 bg-rose-500 w-8 md:w-16 rounded-t-lg relative transition-all duration-500" style={{ height: `${currentPhase.deathRate * 2.5}%` }}>
+                                    <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-rose-700 px-2 py-1 rounded text-xs font-bold whitespace-nowrap">
                                         Døde: {currentPhase.deathRate}‰
                                     </span>
                                 </div>
-                                <span className="absolute bottom-[-24px] text-xs font-bold text-slate-500 uppercase tracking-wide">Dødsrate</span>
+                                <span className="absolute bottom-[-24px] text-xs font-bold text-slate-500">Dødsrate</span>
                             </div>
                         </div>
 
@@ -139,7 +139,7 @@ export const DTMSimulator = () => {
                             onChange={(e) => setPhase(parseInt(e.target.value))}
                             className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         />
-                        <div className="flex justify-between text-xs text-slate-400 mt-2 font-medium uppercase tracking-wider">
+                        <div className="flex justify-between text-xs text-slate-500 mt-2 font-medium">
                             <span>Høy likevekt</span>
                             <span>Vekst</span>
                             <span>Stabilt</span>

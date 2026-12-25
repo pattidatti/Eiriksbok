@@ -13,7 +13,7 @@ export function MicroGamePreviewPage() {
     if (gameId) {
         const entry = MICRO_GAMES[gameId];
         return (
-            <div className="min-h-screen bg-slate-50">
+            <div className="min-h-screen">
                 <div className="max-w-3xl mx-auto px-4 py-6">
                     <div className="flex items-center justify-between gap-3 mb-4">
                         <Link
@@ -42,7 +42,7 @@ export function MicroGamePreviewPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen">
             <div className="max-w-4xl mx-auto px-4 py-8">
                 <div className="flex items-center gap-3 mb-1">
                     <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">

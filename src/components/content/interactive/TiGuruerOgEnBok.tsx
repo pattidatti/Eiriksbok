@@ -97,12 +97,11 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
     const utenfor = PAASTANDER.filter((p) => svar[p.id] === false);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-amber-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les påstanden, og avgjør om den bærer guru-tittelen i sikhismen.
                     </p>
                 </div>
@@ -120,7 +119,7 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
                                 transition={{ duration: 0.28 }}
                                 className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 min-h-[7.5rem]"
                             >
-                                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                                <p className="text-xs font-medium text-slate-500">
                                     Påstand {index + 1} av {PAASTANDER.length}
                                 </p>
                                 <p className="mt-1 text-base sm:text-lg text-slate-800 leading-snug">
@@ -165,16 +164,16 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
                                                 stiffness: 300,
                                                 damping: 18,
                                             }}
-                                            className="w-6 h-6 rounded-full bg-white border border-amber-300 grid place-items-center shadow-sm"
+                                            className="w-6 h-6 rounded-full bg-white border border-amber-300 grid place-items-center"
                                         >
-                                            <Flame className="w-3.5 h-3.5 text-amber-500" />
+                                            <Flame className="w-3.5 h-3.5 text-amber-700" />
                                         </motion.span>
                                     ))}
                                     <motion.span
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: 1.2 }}
-                                        className="text-amber-500 text-sm font-semibold px-1"
+                                        className="text-amber-700 text-sm font-semibold px-1"
                                     >
                                         →
                                     </motion.span>
@@ -194,7 +193,7 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
                                             duration: 0.9,
                                             type: 'tween',
                                         }}
-                                        className="w-9 h-9 rounded-lg bg-amber-500 text-white grid place-items-center"
+                                        className="w-9 h-9 rounded-lg bg-amber-500 text-blekk grid place-items-center"
                                     >
                                         <BookOpen className="w-5 h-5" />
                                     </motion.span>
@@ -216,7 +215,7 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
                             disabled={ferdig}
                             whileHover={ferdig ? undefined : { y: -2 }}
                             whileTap={ferdig ? undefined : { scale: 0.97 }}
-                            className="rounded-full bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-default"
+                            className="rounded-full bg-amber-500 hover:bg-amber-400 text-blekk px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-default"
                         >
                             Bærer tittelen
                         </motion.button>
@@ -279,7 +278,7 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
                                 ))}
                             </AnimatePresence>
                             {utenfor.length === 0 && (
-                                <p className="text-xs text-slate-400 leading-snug">
+                                <p className="text-xs text-slate-500 leading-snug">
                                     Her havner det sikher ikke kaller guru.
                                 </p>
                             )}
@@ -321,13 +320,13 @@ export function TiGuruerOgEnBok({ title = 'Hvem bærer guru-tittelen?' }: TiGuru
             </div>
 
             <div className="px-5 py-4 flex items-center justify-between">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     {Object.keys(svar).length} av {PAASTANDER.length} avgjort
                 </p>
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

@@ -89,7 +89,7 @@ export const DreadnoughtDuel: React.FC = () => {
     };
 
     return (
-        <div className="w-full max-w-5xl mx-auto my-12 bg-slate-50 rounded-xl overflow-hidden shadow-2xl border-4 border-slate-900 font-mono text-slate-900 relative select-none">
+        <div className="oppgave w-full max-w-5xl mx-auto my-12 font-mono relative select-none">
             {/* Background Grid - Blueprint Style */}
             <div className="absolute inset-0 opacity-20 pointer-events-none"
                 style={{ backgroundImage: 'linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px)', backgroundSize: '40px 40px' }}>
@@ -99,9 +99,9 @@ export const DreadnoughtDuel: React.FC = () => {
             </div>
 
             {/* Header / Meters */}
-            <div className="relative z-10 bg-white border-b-4 border-slate-900 p-6 flex justify-between items-start shadow-sm">
+            <div className="relative z-10 bg-white border-b-4 border-slate-900 p-6 flex justify-between items-start">
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-2xl font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
                         <Anchor className="text-blue-600" size={28} /> Naval Arms Race
                     </h3>
                     <p className="text-sm font-bold text-slate-500">Dreadnought produksjon: 1906-1914</p>
@@ -109,14 +109,14 @@ export const DreadnoughtDuel: React.FC = () => {
 
                 <div className="flex gap-12 text-right">
                     <div>
-                        <div className="text-xs font-bold uppercase text-slate-500 tracking-wider">Diplomatisk Spenning</div>
-                        <div className={`text-3xl font-black ${tension > 80 ? 'text-red-600 animate-pulse' : 'text-orange-600'}`}>
+                        <div className="text-xs font-bold text-slate-500">Diplomatisk Spenning</div>
+                        <div className={`text-3xl font-bold ${tension > 80 ? 'text-red-600 animate-pulse' : 'text-orange-600'}`}>
                             {Math.min(tension, 100)}%
                         </div>
                     </div>
                     <div>
-                        <div className="text-xs font-bold uppercase text-slate-500 tracking-wider">Statsbudsjett (Underskudd)</div>
-                        <div className={`text-3xl font-black ${cost > 400 ? 'text-red-600' : 'text-emerald-700'}`}>
+                        <div className="text-xs font-bold text-slate-500">Statsbudsjett (Underskudd)</div>
+                        <div className={`text-3xl font-bold ${cost > 400 ? 'text-red-600' : 'text-emerald-700'}`}>
                             {cost}M Reichsmark
                         </div>
                     </div>
@@ -128,7 +128,7 @@ export const DreadnoughtDuel: React.FC = () => {
 
                 {/* Germany (Top) */}
                 <div className="bg-slate-200/50 border-b-4 border-dashed border-slate-400 p-6 relative overflow-hidden flex flex-col justify-end">
-                    <div className="absolute top-4 left-4 text-5xl font-black text-slate-900/10 uppercase tracking-tighter">Deutsches Reich</div>
+                    <div className="absolute top-4 left-4 text-5xl font-bold text-slate-900/10">Deutsches Reich</div>
 
                     <div className="flex flex-wrap gap-3 content-end mb-4 pr-32">
                         <AnimatePresence>
@@ -138,11 +138,11 @@ export const DreadnoughtDuel: React.FC = () => {
                                     initial={{ opacity: 0, y: 50, scale: 0.5 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     transition={{ type: "spring", bounce: 0.4 }}
-                                    className="bg-slate-700 w-20 h-10 rounded relative border-2 border-slate-900 shadow-xl"
+                                    className="bg-slate-700 w-20 h-10 rounded relative border-2 border-slate-900"
                                 >
                                     <div className="absolute -top-3 left-3 w-3 h-5 bg-slate-600 border-x-2 border-t-2 border-slate-900" /> {/* Smokestack */}
                                     <div className="absolute -top-4 left-8 w-8 h-2 bg-slate-800 rounded-full border-2 border-slate-900" /> {/* Gun */}
-                                    <div className="absolute bottom-1 right-2 text-[8px] text-white font-bold opacity-50">K{i + 1}</div>
+                                    <div className="absolute bottom-1 right-2 text-xs text-white font-bold opacity-50">K{i + 1}</div>
                                 </motion.div>
                             ))}
                         </AnimatePresence>
@@ -152,7 +152,7 @@ export const DreadnoughtDuel: React.FC = () => {
 
                 {/* UK (Bottom) */}
                 <div className="bg-blue-50/50 p-6 relative overflow-hidden flex flex-col justify-start">
-                    <div className="absolute bottom-4 right-4 text-5xl font-black text-blue-900/10 uppercase tracking-tighter text-right">Great Britain</div>
+                    <div className="absolute bottom-4 right-4 text-5xl font-bold text-blue-900/10 text-right">Great Britain</div>
 
                     <div className="flex flex-wrap gap-3 mb-4 pl-32">
                         <AnimatePresence>
@@ -162,12 +162,12 @@ export const DreadnoughtDuel: React.FC = () => {
                                     initial={{ opacity: 0, y: -50, scale: 0.5 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     transition={{ type: "spring", bounce: 0.4 }}
-                                    className="bg-blue-800 w-24 h-12 rounded relative border-2 border-blue-950 shadow-xl"
+                                    className="bg-blue-800 w-24 h-12 rounded relative border-2 border-blue-950"
                                 >
                                     <div className="absolute -top-4 left-4 w-3 h-8 bg-blue-700 border-x-2 border-t-2 border-blue-950" /> {/* Tall Smokestack */}
                                     <div className="absolute -top-4 left-12 w-3 h-8 bg-blue-700 border-x-2 border-t-2 border-blue-950" />
                                     <div className="absolute top-2 left-0 w-full h-[2px] bg-white/20" />
-                                    <div className="absolute bottom-1 left-2 text-[8px] text-white font-bold opacity-50">HMS-{i + 1}</div>
+                                    <div className="absolute bottom-1 left-2 text-xs text-white font-bold opacity-50">HMS-{i + 1}</div>
                                 </motion.div>
                             ))}
                         </AnimatePresence>
@@ -183,23 +183,23 @@ export const DreadnoughtDuel: React.FC = () => {
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={handleBuild}
-                            className="group relative bg-red-600 hover:bg-red-500 text-white w-40 h-40 rounded-full border-8 border-white shadow-[0_10px_30px_rgba(220,38,38,0.4)] flex flex-col items-center justify-center z-20 transition-colors"
+                            className="group relative bg-red-600 hover:bg-red-500 text-white w-40 h-40 rounded-full border-8 border-white flex flex-col items-center justify-center z-20 transition-colors"
                         >
                             <div className="absolute inset-0 rounded-full border-4 border-red-800 opacity-20 pointer-events-none" />
                             <Zap size={40} className="fill-white" strokeWidth={3} />
-                            <span className="text-sm font-black uppercase mt-1 tracking-wider">BYGG</span>
+                            <span className="text-sm font-bold mt-1">BYGG</span>
                             <span className="text-xs font-bold opacity-90 group-hover:opacity-100">(-1år)</span>
                         </motion.button>
                     ) : (
                         <motion.div
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="bg-white text-slate-900 p-8 rounded-xl border-4 border-red-600 shadow-2xl text-center z-50 max-w-md"
+                            className="bg-white text-slate-900 p-8 rounded-xl border-4 border-red-600 text-center z-50 max-w-md"
                         >
                             <div className="flex justify-center mb-4">
-                                {gameOver === 'war' ? <Skull size={64} className="text-red-600" /> : <Coins size={64} className="text-orange-500" />}
+                                {gameOver === 'war' ? <Skull size={64} className="text-red-600" /> : <Coins size={64} className="text-orange-700" />}
                             </div>
-                            <h2 className="text-4xl font-black mb-4 uppercase tracking-tight text-red-600">
+                            <h2 className="text-4xl font-bold mb-4 text-red-600">
                                 {gameOver === 'war' ? 'Verdenskrig!' : 'Statskonkurs!'}
                             </h2>
                             <p className="text-lg text-slate-600 mb-8 leading-relaxed font-medium">
@@ -215,7 +215,7 @@ export const DreadnoughtDuel: React.FC = () => {
                             </div>
                             <button
                                 onClick={() => window.location.reload()}
-                                className="px-6 py-3 bg-slate-900 text-white font-bold rounded-lg hover:bg-slate-700 transition-colors uppercase tracking-wider text-sm"
+                                className="px-6 py-3 bg-blekk text-white font-bold rounded-full hover:bg-slate-800 transition-colors text-sm"
                             >
                                 Prøv igjen
                             </button>
@@ -226,7 +226,7 @@ export const DreadnoughtDuel: React.FC = () => {
             </div>
 
             {/* Legend / Info */}
-            <div className="p-4 bg-white border-t-4 border-slate-900 flex justify-between text-xs font-bold uppercase text-slate-500 tracking-widest">
+            <div className="p-4 bg-white border-t-4 border-slate-900 flex justify-between text-xs font-bold text-slate-500">
                 <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-slate-700 rounded-sm" />
                     Din Flåte: {germanyShips} Skip

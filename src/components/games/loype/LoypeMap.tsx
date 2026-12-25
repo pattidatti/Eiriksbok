@@ -58,9 +58,7 @@ export const LoypeMap: React.FC<LoypeMapProps> = ({ map, currentNodeId, visited,
     useEffect(() => {
         const target = currentNodeId ?? map.find((n) => n.row === 0)?.id;
         if (!target) return;
-        nodeRefs.current
-            .get(target)
-            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nodeRefs.current.get(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, [currentNodeId, map]);
 
     const edgeStyle = (from: MapNode, toId: string) => {
@@ -128,7 +126,7 @@ export const LoypeMap: React.FC<LoypeMapProps> = ({ map, currentNodeId, visited,
                             onClick={() => isAvailable && onSelect(node.id)}
                             disabled={!isAvailable}
                             aria-label={`${NODE_LABEL[node.type]}${isAvailable ? ' - tilgjengelig' : ''}`}
-                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] flex items-center justify-center shadow-sm transition-colors ${size} ${
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] flex items-center justify-center transition-colors ${size} ${
                                 isVisited
                                     ? 'bg-emerald-500 border-emerald-600 text-white'
                                     : NODE_STYLE[node.type]

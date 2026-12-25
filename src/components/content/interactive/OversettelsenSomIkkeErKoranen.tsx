@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, Languages, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookOpen, Check, RotateCcw, Sparkles, X } from 'lucide-react';
 
 type Svar = 'arabisk' | 'oversettelse';
 
@@ -87,12 +87,11 @@ export function OversettelsenSomIkkeErKoranen({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Languages className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         I islam regnes den arabiske teksten som Koranen selv, mens en oversettelse
                         regnes som en tolkning av grunnteksten. Hva brukes i hver situasjon?
                     </p>
@@ -112,7 +111,7 @@ export function OversettelsenSomIkkeErKoranen({
                         animate={{ opacity: i === indeks && !ferdig ? 1 : 0.75 }}
                     />
                 ))}
-                <span className="text-xs text-slate-400 tabular-nums w-14 text-right">
+                <span className="text-xs text-slate-500 tabular-nums w-14 text-right">
                     {ferdig ? SITUASJONER.length : indeks + 1} av {SITUASJONER.length}
                 </span>
             </div>
@@ -168,7 +167,7 @@ export function OversettelsenSomIkkeErKoranen({
                                 transition={{ duration: 0.35 }}
                                 className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-5 flex items-start gap-3"
                             >
-                                <BookOpen className="w-5 h-5 text-slate-400 mt-0.5 shrink-0" />
+                                <BookOpen className="w-5 h-5 text-slate-500 mt-0.5 shrink-0" />
                                 <p className="text-slate-800 text-base leading-relaxed">
                                     {naa.tekst}
                                 </p>
@@ -205,7 +204,7 @@ export function OversettelsenSomIkkeErKoranen({
                                             onClick={() => velg(valg.verdi)}
                                             whileHover={valgt === null ? { y: -2 } : undefined}
                                             whileTap={valgt === null ? { scale: 0.98 } : undefined}
-                                            className={`text-left rounded-xl border px-4 py-3 shadow-sm ${stil}`}
+                                            className={`text-left rounded-xl border px-4 py-3 ${stil}`}
                                         >
                                             <span className="flex items-center justify-between gap-2">
                                                 <span className="font-medium text-slate-800">
@@ -286,13 +285,13 @@ export function OversettelsenSomIkkeErKoranen({
                 <button
                     onClick={neste}
                     disabled={ferdig || valgt === null}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {indeks === SITUASJONER.length - 1 ? 'Se mønsteret' : 'Neste situasjon'}
                 </button>
                 <button
                     onClick={tilbakestill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

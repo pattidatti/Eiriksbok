@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { DoorOpen, RotateCcw, Sparkles, Users } from 'lucide-react';
+import { RotateCcw, Sparkles, Users } from 'lucide-react';
 
 type Vei = 'lov' | 'utenlov' | 'hensyn';
 
@@ -110,12 +110,11 @@ export function AvgjorelsenSomAapnetDoren({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-start gap-3">
-                <DoorOpen className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Møtet i Jerusalem hadde tre mulige svar. Prøv alle tre og se hva hvert av
                         dem gjør med døren inn til menigheten.
                     </p>
@@ -141,10 +140,10 @@ export function AvgjorelsenSomAapnetDoren({
                     className="relative h-[184px] rounded-xl border border-slate-200 bg-slate-50 overflow-hidden"
                     style={{ perspective: 700 }}
                 >
-                    <span className="absolute left-3 top-2 text-[11px] uppercase tracking-wide text-slate-400">
+                    <span className="absolute left-3 top-2 text-xs text-slate-500">
                         Utenfor
                     </span>
-                    <span className="absolute right-3 top-2 text-[11px] uppercase tracking-wide text-slate-400">
+                    <span className="absolute right-3 top-2 text-xs text-slate-500">
                         Menigheten
                     </span>
 
@@ -169,7 +168,7 @@ export function AvgjorelsenSomAapnetDoren({
                                 className="absolute z-10"
                             >
                                 <div
-                                    className={`flex w-[124px] items-center gap-2 rounded-2xl border px-3 py-1.5 shadow-sm ${g.farge}`}
+                                    className={`flex w-[124px] items-center gap-2 rounded-2xl border px-3 py-1.5 ${g.farge}`}
                                 >
                                     <Users className={`w-4 h-4 shrink-0 ${g.ikon}`} />
                                     <span className="text-xs font-medium leading-tight">
@@ -267,13 +266,13 @@ export function AvgjorelsenSomAapnetDoren({
                 <button
                     onClick={() => setFasit(true)}
                     disabled={!alleProevd || fasit}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {alleProevd ? 'Se hvordan det gikk' : `Prøv alle tre (${proevd.length} av 3)`}
                 </button>
                 <button
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

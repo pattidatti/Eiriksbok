@@ -72,11 +72,11 @@ export function StationActivity({ stationId, activity, done, onDone }: StationAc
                                 {activity.subtitle}
                             </p>
                         )}
-                        <p className="font-display text-2xl sm:text-3xl font-black leading-tight">
+                        <p className="font-display text-2xl sm:text-3xl font-bold leading-tight">
                             {activity.title}
                         </p>
                         <p className="mt-1 max-w-xl text-sm text-white/85">{activity.pitch}</p>
-                        <span className="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 font-black text-amber-950 shadow-lg transition group-hover:bg-amber-300">
+                        <span className="mt-3 inline-flex items-center gap-2 min-h-11 rounded-full bg-gul px-5 font-bold text-amber-950 shadow-lg transition group-hover:bg-amber-300">
                             {done ? (
                                 <Check className="w-4 h-4" />
                             ) : (
@@ -120,7 +120,7 @@ export function StationActivity({ stationId, activity, done, onDone }: StationAc
                         <button
                             type="button"
                             onClick={() => onDone()}
-                            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
+                            className="mt-3 inline-flex items-center gap-2 min-h-11 rounded-full bg-blekk px-5 text-under font-bold text-white hover:bg-indigo-700"
                         >
                             <Check className="w-4 h-4" />
                             Jeg er ferdig

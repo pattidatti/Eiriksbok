@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hammer, Droplets, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Droplets, CheckCircle2, RotateCcw } from 'lucide-react';
 
 // Lyspære-øyeblikket:
 // "Etter denne interaksjonen skal eleven forstå at stavkirkene står ennå fordi
@@ -127,13 +127,12 @@ export function StavkirkeTesten({ title = 'Byggmesterens tre valg' }: StavkirkeT
     const handleReset = () => setPicked({});
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Hammer className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg ett alternativ i hver rad, og se hvor lenge kirken din blir stående.
                     </p>
                 </div>
@@ -147,7 +146,7 @@ export function StavkirkeTesten({ title = 'Byggmesterens tre valg' }: StavkirkeT
                             <p className="text-sm font-semibold text-slate-700">
                                 {choice.question}
                             </p>
-                            <span className="text-xs text-slate-400">{choice.hint}</span>
+                            <span className="text-xs text-slate-500">{choice.hint}</span>
                         </div>
                         <div className="grid sm:grid-cols-2 gap-3">
                             {choice.options.map((option) => {
@@ -169,7 +168,7 @@ export function StavkirkeTesten({ title = 'Byggmesterens tre valg' }: StavkirkeT
                                                 ? option.good
                                                     ? 'bg-emerald-50 border-emerald-200'
                                                     : 'bg-rose-50 border-rose-200'
-                                                : 'bg-slate-50 border-slate-200 hover:bg-white hover:shadow-md'
+                                                : 'bg-slate-50 border-slate-200 hover:bg-white'
                                         }`}
                                     >
                                         <span
@@ -237,7 +236,7 @@ export function StavkirkeTesten({ title = 'Byggmesterens tre valg' }: StavkirkeT
                             }`}
                         />
                     </div>
-                    <p className="text-xs text-slate-400 mt-1.5">
+                    <p className="text-xs text-slate-500 mt-1.5">
                         Borgund stavkirke ble bygd på 1180-tallet og står fortsatt. Det er over 840
                         år.
                     </p>
@@ -303,12 +302,12 @@ export function StavkirkeTesten({ title = 'Byggmesterens tre valg' }: StavkirkeT
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {answered} av {CHOICES.length} valg gjort
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

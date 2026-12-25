@@ -119,13 +119,12 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Search className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Trykk på hvert spor og se hvilken forklaring det styrker.
                     </p>
                 </div>
@@ -141,7 +140,7 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
                                 <span className={`text-sm font-medium ${t.textClass}`}>
                                     {t.label}
                                 </span>
-                                <span className="text-xs text-slate-400 tabular-nums">
+                                <span className="text-xs text-slate-500 tabular-nums">
                                     {val} / {PROVEN}
                                 </span>
                             </div>
@@ -157,7 +156,7 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
                     );
                 })}
                 <div className="flex items-center justify-end gap-1 pt-0.5">
-                    <span className="text-[11px] uppercase tracking-wide text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Linja helt til høyre = Bevist
                     </span>
                 </div>
@@ -182,7 +181,7 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
                                 {isDone ? (
                                     <Check className="w-4 h-4 text-emerald-600" />
                                 ) : (
-                                    <Search className="w-4 h-4 text-slate-400" />
+                                    <Search className="w-4 h-4 text-slate-500" />
                                 )}
                             </span>
                             <span>{clue.label}</span>
@@ -224,7 +223,7 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
                             key="placeholder"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-sm text-slate-400 px-1 py-2"
+                            className="text-sm text-slate-500 px-1 py-2"
                         >
                             Ingen spor undersøkt ennå. Start med stolpen der det stod CROATOAN.
                         </motion.p>
@@ -234,12 +233,12 @@ export function SporTavlen({ title = 'Spor-tavlen' }: SporTavlenProps) {
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400 tabular-nums">
+                <span className="text-xs text-slate-500 tabular-nums">
                     {examined.length} av {CLUES.length} spor undersøkt
                 </span>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

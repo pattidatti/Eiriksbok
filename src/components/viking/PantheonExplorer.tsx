@@ -8,7 +8,7 @@ const gods = [
         name: 'Odin',
         title: 'Allfaderen',
         icon: <CloudLightning size={48} />,
-        color: 'from-blue-700 to-indigo-900',
+        color: 'bg-indigo-900',
         desc: 'Sjefen over alle guder. Gud for visdom, krig og død. Ga bort det ene øyet sitt for å få drikke av visdommens brønn.'
     },
     {
@@ -16,7 +16,7 @@ const gods = [
         name: 'Tor',
         title: 'Torden-guden',
         icon: <Hammer size={48} />,
-        color: 'from-red-600 to-orange-800',
+        color: 'bg-orange-800',
         desc: 'Menneskenes beskytter mot jotnene. Hissigpropp med hammeren Mjølner. Gud for styrke og torden.'
     },
     {
@@ -24,7 +24,7 @@ const gods = [
         name: 'Frøya',
         title: 'Kjærlighets-gudinnen',
         icon: <Heart size={48} />,
-        color: 'from-pink-500 to-rose-700',
+        color: 'bg-rose-700',
         desc: 'Gudinne for fruktbarhet, kjærlighet, men også krig. Hun velger halvparten av de som dør i slag (den andre halvparten får Odin).'
     },
     {
@@ -32,7 +32,7 @@ const gods = [
         name: 'Loke',
         title: 'Luringen',
         icon: <Skull size={48} />,
-        color: 'from-green-600 to-emerald-800',
+        color: 'bg-emerald-800',
         desc: 'Egentlig halvt jotun. Skaper alltid trøbbel, men løser det også (ofte). Far til Midgardsormen, Fenrisulven og Hel.'
     }
 ];
@@ -50,7 +50,7 @@ export const PantheonExplorer: React.FC = () => {
                         key={god.id}
                         onClick={() => setActiveGod(god)}
                         className={`p-4 rounded-xl flex flex-col items-center gap-2 transition-all ${activeGod.id === god.id
-                                ? 'bg-slate-800 text-white shadow-xl scale-105'
+                                ? 'bg-blekk text-white scale-105'
                                 : 'bg-white hover:bg-slate-50 text-slate-600 border border-slate-200'
                             }`}
                     >
@@ -68,15 +68,15 @@ export const PantheonExplorer: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
-                    className={`rounded-2xl p-8 bg-gradient-to-br ${activeGod.color} text-white shadow-2xl relative overflow-hidden`}
+                    className={`rounded-2xl p-8 ${activeGod.color} text-white relative overflow-hidden`}
                 >
                     <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-                        <div className="p-6 bg-white/10 rounded-full backdrop-blur-sm">
+                        <div className="p-6 bg-white/10 rounded-full">
                             {activeGod.icon}
                         </div>
                         <div className="flex-1 text-center md:text-left">
                             <h2 className="text-4xl font-bold mb-2">{activeGod.name}</h2>
-                            <h3 className="text-xl opacity-75 mb-4 font-serif">{activeGod.title}</h3>
+                            <h3 className="text-xl opacity-75 mb-4">{activeGod.title}</h3>
                             <p className="text-lg leading-relaxed opacity-90">
                                 {activeGod.desc}
                             </p>

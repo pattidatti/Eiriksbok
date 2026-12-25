@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Footprints, Ship, Radio, Phone, Zap, RotateCcw } from 'lucide-react';
+import { Footprints, Ship, Radio, Phone, Zap, RotateCcw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface Method {
@@ -81,13 +81,12 @@ export function MessageSpeedExplorer({
     const handleResend = () => setSendId((n) => n + 1);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Send className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg en måte å sende beskjeden på, og se hvor lenge den bruker over
                         Atlanteren.
                     </p>
@@ -106,7 +105,7 @@ export function MessageSpeedExplorer({
                                 onClick={() => handleSelect(i)}
                                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                                     active
-                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk text-white'
                                         : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                                 }`}
                             >
@@ -124,7 +123,7 @@ export function MessageSpeedExplorer({
                     <span>Europa</span>
                     <span>Amerika</span>
                 </div>
-                <div className="relative h-16 rounded-xl bg-gradient-to-r from-sky-100 via-blue-100 to-sky-100 border border-slate-200 overflow-hidden">
+                <div className="relative h-16 rounded-xl bg-band border border-slate-200 overflow-hidden">
                     {/* Bølgemønster */}
                     <div className="absolute inset-0 flex items-center justify-around opacity-30">
                         {Array.from({ length: 14 }).map((_, i) => (
@@ -135,10 +134,10 @@ export function MessageSpeedExplorer({
                     </div>
 
                     {/* Start- og endepunkt */}
-                    <div className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-emerald-600 text-xs font-bold">
+                    <div className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white border border-slate-200 text-emerald-600 text-xs font-bold">
                         A
                     </div>
-                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-indigo-600 text-xs font-bold">
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white border border-slate-200 text-indigo-600 text-xs font-bold">
                         B
                     </div>
 
@@ -162,7 +161,7 @@ export function MessageSpeedExplorer({
                                     repeat: Infinity,
                                     duration: isFast ? 0.4 : 1.2,
                                 }}
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-amber-900 shadow-md"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-amber-900"
                             >
                                 <MethodIcon className="h-4 w-4" />
                             </motion.div>
@@ -185,7 +184,7 @@ export function MessageSpeedExplorer({
                             <span className="text-sm font-semibold text-slate-800">
                                 {method.label}
                             </span>
-                            <span className="text-xs text-slate-400">{method.year}</span>
+                            <span className="text-xs text-slate-500">{method.year}</span>
                         </div>
                         <p className="mt-1 text-2xl font-bold text-indigo-600">
                             {method.timeLabel}{' '}
@@ -217,12 +216,12 @@ export function MessageSpeedExplorer({
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                     Samme distanse over Atlanteren for alle metodene
                 </div>
                 <button
                     onClick={handleResend}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Send på nytt

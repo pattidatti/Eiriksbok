@@ -1,15 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Mountain,
-    Pickaxe,
-    Flame,
-    Coins,
-    Crown,
-    Landmark,
-    RotateCcw,
-    Sparkles,
-} from 'lucide-react';
+import { Mountain, Pickaxe, Flame, Coins, Crown, Landmark, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SolvetsReiseProps {
     title?: string;
@@ -114,13 +105,12 @@ export function SolvetsReise({ title = 'Sølvets reise' }: SolvetsReiseProps) {
     const remaining = SHUFFLED.filter((id) => !placed.includes(id));
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Coins className="w-5 h-5 text-amber-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk stegene i riktig rekkefølge og følg sølvet fra fjellet til kongens makt.
                     </p>
                 </div>
@@ -171,7 +161,7 @@ export function SolvetsReise({ title = 'Sølvets reise' }: SolvetsReiseProps) {
                                         <span
                                             key="empty"
                                             className={`text-sm leading-tight ${
-                                                isCurrent ? 'text-amber-600 font-medium' : 'text-slate-400'
+                                                isCurrent ? 'text-amber-600 font-medium' : 'text-slate-500'
                                             }`}
                                         >
                                             {isCurrent ? 'Hva skjer nå?' : '?'}
@@ -235,7 +225,7 @@ export function SolvetsReise({ title = 'Sølvets reise' }: SolvetsReiseProps) {
                                     className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
                                         isWrong
                                             ? 'bg-rose-50 border-rose-300 text-rose-700'
-                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 shadow-sm hover:shadow-md'
+                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300'
                                     }`}
                                 >
                                     <Icon className="w-4 h-4 text-indigo-500" />
@@ -268,7 +258,7 @@ export function SolvetsReise({ title = 'Sølvets reise' }: SolvetsReiseProps) {
                 <div className="px-6 pb-5 -mt-2 flex justify-end">
                     <button
                         onClick={handleReset}
-                        className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-4 h-4" /> Tilbakestill
                     </button>

@@ -34,10 +34,10 @@ export const DragDropTimeline: React.FC<DragDropTimelineProps> = ({ events, titl
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm max-w-lg mx-auto">
-            <h3 className="font-bold text-lg mb-4 text-slate-800 flex items-center justify-between">
+        <div className="oppgave p-6 max-w-lg mx-auto">
+            <h3 className="oppgave-tittel mb-4 flex items-center justify-between">
                 {title}
-                <span className="text-xs font-normal text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                <span className="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-1 rounded">
                     Dra og slipp
                 </span>
             </h3>
@@ -50,16 +50,14 @@ export const DragDropTimeline: React.FC<DragDropTimelineProps> = ({ events, titl
                         className="bg-white"
                         animate={status === 'success' ? correctPop : status === 'failure' ? wrongShake : undefined}
                     >
-                        <div className={`
-                            flex items-center gap-4 p-4 rounded-lg border-2 cursor-grab active:cursor-grabbing transition-colors
-                            ${status === 'success' ? 'border-emerald-200 bg-emerald-50' :
+                        <div className={` flex items-center gap-4 p-4 rounded-lg border-2 cursor-grab active:cursor-grabbing transition-colors ${status === 'success' ? 'border-emerald-200 bg-emerald-50' :
                                 status === 'failure' ? 'border-rose-200 bg-rose-50' : 'border-slate-100 hover:border-indigo-200'}
                         `}>
-                            <GripVertical className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                            <GripVertical className="w-5 h-5 text-slate-500 flex-shrink-0" />
                             <div className="flex-1">
                                 <span className="font-medium text-slate-700">{item.label}</span>
                                 {status !== 'idle' && (
-                                    <span className="ml-2 text-xs font-mono font-bold text-slate-400">
+                                    <span className="ml-2 text-xs font-mono font-bold text-slate-500">
                                         ({item.year})
                                     </span>
                                 )}
@@ -106,7 +104,7 @@ export const DragDropTimeline: React.FC<DragDropTimelineProps> = ({ events, titl
                     <button
                         onClick={checkOrder}
                         disabled={status === 'success'}
-                        className="pressable focus-ring px-6 py-2 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="pressable focus-ring px-6 py-2 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Sjekk svar
                     </button>

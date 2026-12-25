@@ -115,7 +115,7 @@ const SHAPES: ShapeConfig[] = [
 ];
 
 const SHAPE_COLORS: Record<ShapeId, { btn: string; active: string; dot: string }> = {
-    C: { btn: 'border-amber-400 text-amber-700 hover:bg-amber-100', active: 'bg-amber-500 text-white border-amber-500', dot: 'bg-amber-500' },
+    C: { btn: 'border-amber-400 text-amber-700 hover:bg-amber-100', active: 'bg-amber-500 text-blekk border-amber-500', dot: 'bg-amber-500' },
     A: { btn: 'border-violet-400 text-violet-700 hover:bg-violet-100', active: 'bg-violet-500 text-white border-violet-500', dot: 'bg-violet-500' },
     G: { btn: 'border-emerald-400 text-emerald-700 hover:bg-emerald-100', active: 'bg-emerald-500 text-white border-emerald-500', dot: 'bg-emerald-500' },
     E: { btn: 'border-sky-400 text-sky-700 hover:bg-sky-100', active: 'bg-sky-500 text-white border-sky-500', dot: 'bg-sky-500' },
@@ -160,11 +160,11 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
     }
 
     return (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 my-6 shadow-sm">
+        <div className="oppgave p-4 my-6">
             {/* Header */}
             <div className="flex items-center gap-2 mb-4">
                 <Guitar size={20} className="text-amber-700" />
-                <h3 className="font-bold text-amber-900 text-base">CAGED-utforskeren</h3>
+                <h3 className="oppgave-tittel">CAGED-utforskeren</h3>
                 {allVisited && (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -187,9 +187,7 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
                         <button
                             key={s.id}
                             onClick={() => handleShapeSelect(s.id)}
-                            className={`
-                                relative px-4 py-2 rounded-lg border-2 font-bold text-sm transition-all
-                                ${isActive ? c.active : c.btn}
+                            className={` relative px-4 py-2 rounded-lg border-2 font-bold text-sm transition-all ${isActive ? c.active : c.btn}
                             `}
                         >
                             {s.id}
@@ -264,17 +262,12 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
                                                     return (
                                                         <div
                                                             key={fret}
-                                                            className={`
-                                                                flex-1 h-8 flex items-center justify-center relative
-                                                                ${fret > 0 ? 'border-r border-slate-600' : ''}
+                                                            className={` flex-1 h-8 flex items-center justify-center relative ${fret > 0 ? 'border-r border-slate-600' : ''}
                                                             `}
                                                         >
                                                             {notePos ? (
                                                                 <div
-                                                                    className={`
-                                                                        w-7 h-7 rounded-full flex items-center justify-center
-                                                                        text-[11px] font-bold shadow-md z-20
-                                                                        ${notePos.role === 'root'
+                                                                    className={` w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold z-20 ${notePos.role === 'root'
                                                                             ? `${colors.dot} text-white`
                                                                             : notePos.role === 'third'
                                                                             ? 'bg-indigo-500 text-white'
@@ -285,7 +278,7 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
                                                                 </div>
                                                             ) : isPentatonic ? (
                                                                 <div className="w-4 h-4 rounded-full bg-emerald-400/50 border border-emerald-300 flex items-center justify-center z-10">
-                                                                    <span className="text-[8px] text-emerald-900 font-bold">{noteName}</span>
+                                                                    <span className="text-xs text-emerald-900 font-bold">{noteName}</span>
                                                                 </div>
                                                             ) : null}
                                                         </div>
@@ -301,7 +294,7 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
                             <div className="flex mt-1">
                                 <div className="w-[40px]" />
                                 {Array.from({ length: FRET_COUNT + 1 }, (_, fret) => (
-                                    <div key={fret} className="flex-1 text-center text-white/40 text-[10px]">
+                                    <div key={fret} className="flex-1 text-center text-white/40 text-xs">
                                         {fret > 0 ? fret : ''}
                                     </div>
                                 ))}
@@ -342,8 +335,7 @@ export const CAGEDExplorer: React.FC<CAGEDExplorerProps> = ({ showSoloToggle = t
                 {showSoloToggle && (
                     <button
                         onClick={() => setSoloMode((v) => !v)}
-                        className={`mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all
-                            ${soloMode
+                        className={`mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${soloMode
                                 ? 'bg-emerald-500 text-white border-emerald-500'
                                 : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'}`}
                     >

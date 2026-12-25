@@ -11,7 +11,7 @@ import {
     Legend,
     Filler
 } from 'chart.js';
-import { TrendingUp, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import type { TooltipItem } from 'chart.js';
 
 // Register ChartJS components
@@ -137,9 +137,9 @@ export const BusinessCycleGraph: React.FC = () => {
     const analysis = getAnalysis();
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 my-8">
-            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <TrendingUp className="w-6 h-6 text-indigo-600" />
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-4 flex items-center gap-2">
+                
                 Konjunktursyklusen Visualisert
             </h3>
 

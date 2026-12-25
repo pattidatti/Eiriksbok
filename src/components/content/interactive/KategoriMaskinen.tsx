@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IdCard, Lock, Stamp, RotateCcw, Sparkles } from 'lucide-react';
+import { Lock, Stamp, RotateCcw, Sparkles } from 'lucide-react';
 
 // Lyspære: Etter denne interaksjonen skal eleven forstå at forskjellen mellom hutu
 // og tutsi ikke var noe folk ble født med. Den fulgte hva folk gjorde og eide - helt
@@ -88,7 +88,7 @@ const gruppeAv = (kyr: number) => (kyr >= 10 ? 'tutsi' : 'hutu');
 const FARGER = {
     tutsi: {
         kort: 'bg-amber-50 border-amber-300',
-        merke: 'bg-amber-500 text-white',
+        merke: 'bg-amber-500 text-blekk',
     },
     hutu: {
         kort: 'bg-sky-50 border-sky-300',
@@ -193,13 +193,12 @@ export function KategoriMaskinen({
               : 'bg-blue-50 border-blue-200 text-blue-700';
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <IdCard className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{subtitle}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{subtitle}</p>
                 </div>
             </div>
 
@@ -245,7 +244,7 @@ export function KategoriMaskinen({
                                                 : { scale: 1 }
                                         }
                                         transition={{ duration: 0.45 }}
-                                        className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-1 rounded-full ${FARGER[gruppe].merke}`}
+                                        className={`shrink-0 inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${FARGER[gruppe].merke}`}
                                     >
                                         {erStemplet && <Lock className="w-3 h-3" />}
                                         {gruppe}
@@ -258,7 +257,7 @@ export function KategoriMaskinen({
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
-                                            className="text-[11px] text-slate-600 italic"
+                                            className="text-xs text-slate-600 italic"
                                         >
                                             {p.endring}
                                         </motion.p>
@@ -271,7 +270,7 @@ export function KategoriMaskinen({
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
-                                            className="text-[11px] text-rose-600 font-medium"
+                                            className="text-xs text-rose-600 font-medium"
                                         >
                                             Livet passer ikke lenger med kortet. Kortet gjelder
                                             likevel.
@@ -310,14 +309,14 @@ export function KategoriMaskinen({
                 <button
                     onClick={handleFolketelling}
                     disabled={laast}
-                    className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 bg-blekk hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     <Stamp className="w-4 h-4" />
                     Kjør folketellingen (1933)
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

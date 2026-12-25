@@ -96,11 +96,11 @@ export const LoanableFundsMarket: React.FC = () => {
     }, [centralRate, cbY, eqX, eqY]);
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 my-8">
-            <h3 className="text-xl font-bold text-slate-900 mb-2">
+        <div className="oppgave p-6 my-8">
+            <h3 className="oppgave-tittel mb-2">
                 Utlånsmarkedet: Sparing møter investering
             </h3>
-            <p className="text-slate-500 text-sm mb-6">
+            <p className="oppgave-under mb-6">
                 Dra slideren for å se hva som skjer når sentralbanken setter renten under eller over den naturlige renten.
             </p>
 
@@ -206,7 +206,7 @@ export const LoanableFundsMarket: React.FC = () => {
                     onChange={(e) => setCentralRate(parseFloat(e.target.value))}
                     className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
-                <div className="flex justify-between text-xs text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
                     <span>0,5% (Svart lav)</span>
                     <span>Naturlig ({NATURAL_RATE}%)</span>
                     <span>10% (Svart høy)</span>

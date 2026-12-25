@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Church, Leaf, Users, Brain, Sparkles, RotateCcw } from 'lucide-react';
+import { Church, Leaf, Users, Brain, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for artikkelen "Nihilisme i etikk".
 // Lyspaere: moralsk nihilisme river vekk grunnmuren under en moralsk paastand.
@@ -106,13 +106,12 @@ export function VerdiGrunnlaget() {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">Hva holder moralen oppe?</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">Hva holder moralen oppe?</h3>
+                    <p className="oppgave-under">
                         Klikk hver søyle og hør nihilistens innvending.
                     </p>
                 </div>
@@ -156,7 +155,7 @@ export function VerdiGrunnlaget() {
                             style={{ transformOrigin: 'bottom' }}
                             className="mx-auto max-w-xs text-center rounded-lg bg-emerald-100 border border-emerald-300 px-4 py-3 mb-4"
                         >
-                            <p className="text-xs uppercase tracking-wide text-emerald-700 font-bold">
+                            <p className="text-xs text-emerald-700 font-bold">
                                 Din søyle ({built.thinker})
                             </p>
                             <p className="text-sm text-emerald-800 mt-0.5">{built.label}</p>
@@ -185,17 +184,17 @@ export function VerdiGrunnlaget() {
                                     className={`flex-1 max-w-[120px] flex flex-col items-center justify-end gap-2 rounded-lg border px-2 py-4 ${
                                         down
                                             ? 'bg-slate-100 border-slate-200 cursor-default'
-                                            : 'bg-slate-50 border-slate-300 hover:border-indigo-400 hover:shadow-md cursor-pointer'
+                                            : 'bg-slate-50 border-slate-300 hover:border-indigo-400 cursor-pointer'
                                     }`}
                                     title={down ? 'Felt' : 'Klikk for å høre innvendingen'}
                                 >
                                     <f.Icon
-                                        className={`w-6 h-6 ${down ? 'text-slate-400' : 'text-indigo-500'}`}
+                                        className={`w-6 h-6 ${down ? 'text-slate-500' : 'text-indigo-500'}`}
                                     />
                                     <span
                                         className={`text-sm font-semibold ${
                                             down
-                                                ? 'text-slate-400 line-through'
+                                                ? 'text-slate-500 line-through'
                                                 : 'text-slate-700'
                                         }`}
                                     >
@@ -277,7 +276,7 @@ export function VerdiGrunnlaget() {
                                 <button
                                     key={o.id}
                                     onClick={() => setBuilt(o)}
-                                    className="flex-1 text-left rounded-lg border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-md px-3 py-2 transition-all"
+                                    className="flex-1 text-left rounded-lg border border-slate-200 bg-white hover:border-emerald-400 px-3 py-2 transition-all"
                                 >
                                     <span className="block text-xs font-bold text-emerald-600">
                                         {o.thinker}
@@ -304,7 +303,7 @@ export function VerdiGrunnlaget() {
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" /> Tilbakestill
                 </button>

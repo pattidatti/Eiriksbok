@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Check, CloudSun, RotateCcw, Ship, Sparkles, Swords, Wheat, Coins } from 'lucide-react';
+import { Check, CloudSun, RotateCcw, Ship, Sparkles, Swords, Wheat, Coins } from 'lucide-react';
 
 // MfecaneSkylda: eleven velger først selv hva som forklarer mfecane (krigene og
 // flukten i det sørlige Afrika ca. 1815-1840), og blar så gjennom hvordan
@@ -144,12 +144,11 @@ export function MfecaneSkylda({ title = 'Hvem fikk skylda for mfecane?' }: Mfeca
     ).syn;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         {phase === 'velg'
                             ? 'Trykk på de årsakene du tror forklarer krigene og flukten.'
                             : 'Trykk på hver historiker og se hvilke årsaker de la vekt på.'}
@@ -171,11 +170,11 @@ export function MfecaneSkylda({ title = 'Hvem fikk skylda for mfecane?' }: Mfeca
                                     animate={valgt ? { y: -2 } : { y: 0 }}
                                     className={`rounded-xl border px-3 py-2 text-left ${
                                         valgt
-                                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:shadow-md'
+                                            ? 'bg-blekk border-indigo-600 text-white'
+                                            : 'bg-slate-50 border-slate-200 text-slate-700'
                                     }`}
                                 >
-                                    <p className="text-[11px] uppercase tracking-wide opacity-70 flex items-center gap-1">
+                                    <p className="text-xs opacity-70 flex items-center gap-1">
                                         {s.tid}
                                         {harSett && !valgt && <Check className="w-3 h-3" />}
                                     </p>
@@ -204,13 +203,13 @@ export function MfecaneSkylda({ title = 'Hvem fikk skylda for mfecane?' }: Mfeca
                                 transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                                 className={`relative rounded-xl border px-3 py-2.5 text-left ${
                                     lys
-                                        ? 'bg-amber-50 border-amber-300 shadow-md'
+                                        ? 'bg-amber-50 border-amber-300'
                                         : 'bg-white border-slate-200'
-                                } ${phase === 'velg' ? 'hover:shadow-md' : ''}`}
+                                } ${phase === 'velg' ? '' : ''}`}
                             >
                                 <div className="flex items-center gap-2 mb-1">
                                     <Ikon
-                                        className={`w-4 h-4 shrink-0 ${lys ? 'text-amber-600' : 'text-slate-400'}`}
+                                        className={`w-4 h-4 shrink-0 ${lys ? 'text-amber-600' : 'text-slate-500'}`}
                                     />
                                     <span className="text-sm font-semibold text-slate-800 leading-tight">
                                         {navn}
@@ -218,7 +217,7 @@ export function MfecaneSkylda({ title = 'Hvem fikk skylda for mfecane?' }: Mfeca
                                 </div>
                                 <p className="text-xs text-slate-500 leading-snug">{forklaring}</p>
                                 {phase !== 'velg' && minValgt && (
-                                    <span className="absolute -top-2 -right-2 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold px-1.5 py-0.5">
+                                    <span className="absolute -top-2 -right-2 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold px-1.5 py-0.5">
                                         ditt valg
                                     </span>
                                 )}
@@ -287,7 +286,7 @@ export function MfecaneSkylda({ title = 'Hvem fikk skylda for mfecane?' }: Mfeca
                     <button
                         onClick={startSammenlign}
                         disabled={mine.length === 0}
-                        className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
+                        className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-6 py-2 text-sm font-medium"
                     >
                         Se hva historikerne mente
                     </button>

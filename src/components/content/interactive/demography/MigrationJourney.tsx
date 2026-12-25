@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, LogOut, LogIn, CheckCircle2 } from 'lucide-react';
+import { LogOut, LogIn, CheckCircle2 } from 'lucide-react';
 
 const scenarios = [
     { id: 'wars', text: 'Borgerkrig i hjemlandet', type: 'push' },
@@ -43,13 +43,13 @@ export const MigrationJourney = () => {
     const isComplete = pool.length === 0;
 
     return (
-        <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl shadow-sm font-sans overflow-hidden">
-            <div className="bg-indigo-900 p-6 text-white">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                    <ArrowRight className="w-6 h-6 text-indigo-400" />
+        <div className="oppgave w-full">
+            <div className="oppgave-topp flex-col !gap-0">
+                <h3 className="oppgave-tittel flex items-center gap-2">
+                    
                     Migrasjon: Push eller Pull?
                 </h3>
-                <p className="text-indigo-200 text-sm mt-1">Sorter faktorene: Hva dytter folk ut, og hva drar dem inn?</p>
+                <p className="oppgave-under">Sorter faktorene: Hva dytter folk ut, og hva drar dem inn?</p>
             </div>
 
             <div className="p-6">
@@ -68,7 +68,7 @@ export const MigrationJourney = () => {
                                         key={item.id}
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        className="bg-white p-3 rounded-lg shadow-sm border border-rose-100 text-sm text-slate-700 font-medium"
+                                        className="bg-white p-3 rounded-lg border border-rose-100 text-sm text-slate-700 font-medium"
                                     >
                                         {item.text}
                                     </motion.div>
@@ -85,7 +85,7 @@ export const MigrationJourney = () => {
                                 animate={{ scale: 1, opacity: 1 }}
                                 className="text-center p-6 bg-emerald-50 rounded-full w-48 h-48 flex flex-col items-center justify-center border-4 border-emerald-100"
                             >
-                                <CheckCircle2 className="w-12 h-12 text-emerald-500 mb-2" />
+                                <CheckCircle2 className="w-12 h-12 text-emerald-700 mb-2" />
                                 <h3 className="font-bold text-emerald-800 text-lg">Godt jobbet!</h3>
                                 <p className="text-emerald-600 text-xs">Du har identifisert alle faktorene.</p>
                             </motion.div>
@@ -99,7 +99,7 @@ export const MigrationJourney = () => {
                                             initial={{ opacity: 0, scale: 0.8 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             exit={{ opacity: 0, scale: 0.5 }}
-                                            className="bg-white p-6 rounded-xl shadow-lg border border-indigo-100 text-center relative z-10"
+                                            className="bg-white p-6 rounded-xl border border-indigo-100 text-center relative z-10"
                                             drag="x"
                                             dragConstraints={{ left: 0, right: 0 }}
                                             onDragEnd={(_, { offset }) => {
@@ -124,7 +124,7 @@ export const MigrationJourney = () => {
                                                 </button>
                                             </div>
 
-                                            <div className="mt-4 text-xs text-slate-400">
+                                            <div className="mt-4 text-xs text-slate-500">
                                                 Dra kortet eller bruk knappene
                                             </div>
                                         </motion.div>
@@ -151,7 +151,7 @@ export const MigrationJourney = () => {
                                         key={item.id}
                                         initial={{ opacity: 0, x: 20 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        className="bg-white p-3 rounded-lg shadow-sm border border-emerald-100 text-sm text-slate-700 font-medium"
+                                        className="bg-white p-3 rounded-lg border border-emerald-100 text-sm text-slate-700 font-medium"
                                     >
                                         {item.text}
                                     </motion.div>

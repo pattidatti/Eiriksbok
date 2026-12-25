@@ -93,9 +93,9 @@ export const TradeLoopComponent: React.FC = () => {
     const actor2Bg = mode === 'money' && step === 1 ? 'bg-yellow-100 border-yellow-200' : 'bg-amber-100 border-amber-200';
 
     return (
-        <div className="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200">
-            <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <RefreshCcw className="w-6 h-6 text-indigo-600" />
+        <div className="oppgave p-6 md:p-8">
+            <h3 className="oppgave-tittel mb-6 flex items-center gap-2">
+                
                 Handels-simulator: Friksjons-maleren
             </h3>
 
@@ -104,7 +104,7 @@ export const TradeLoopComponent: React.FC = () => {
                 <button
                     onClick={() => handleModeChange('barter')}
                     className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                        mode === 'barter' ? 'bg-white shadow text-slate-800' : 'text-slate-500 hover:text-slate-700'
+                        mode === 'barter' ? 'bg-white text-slate-800' : 'text-slate-500 hover:text-slate-700'
                     }`}
                 >
                     Naturalhandel
@@ -112,7 +112,7 @@ export const TradeLoopComponent: React.FC = () => {
                 <button
                     onClick={() => handleModeChange('money')}
                     className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                        mode === 'money' ? 'bg-white shadow text-indigo-700' : 'text-slate-500 hover:text-slate-700'
+                        mode === 'money' ? 'bg-white text-indigo-700' : 'text-slate-500 hover:text-slate-700'
                     }`}
                 >
                     Penger
@@ -172,18 +172,18 @@ export const TradeLoopComponent: React.FC = () => {
                             {(current.outcome === 'success' || current.outcome === 'final') && (
                                 <>
                                     <div className="flex items-center gap-1">
-                                        <ArrowRight className="w-4 h-4 text-green-500" />
-                                        <CheckCircle2 className="w-8 h-8 text-green-500" />
-                                        <ArrowRight className="w-4 h-4 text-green-500 rotate-180" />
+                                        <ArrowRight className="w-4 h-4 text-green-700" />
+                                        <CheckCircle2 className="w-8 h-8 text-green-700" />
+                                        <ArrowRight className="w-4 h-4 text-green-700 rotate-180" />
                                     </div>
                                     <span className="text-xs text-green-600 font-bold">Byttet!</span>
                                 </>
                             )}
                             {current.outcome === 'pending' && (
                                 <div className="flex items-center gap-1">
-                                    <ArrowRight className="w-4 h-4 text-slate-400" />
+                                    <ArrowRight className="w-4 h-4 text-slate-500" />
                                     <span className="text-2xl">🤝</span>
-                                    <ArrowRight className="w-4 h-4 text-slate-400 rotate-180" />
+                                    <ArrowRight className="w-4 h-4 text-slate-500 rotate-180" />
                                 </div>
                             )}
                         </div>
@@ -239,14 +239,14 @@ export const TradeLoopComponent: React.FC = () => {
             <div className="flex items-center justify-between mt-6">
                 <button
                     onClick={() => setStep(0)}
-                    className="text-xs text-slate-400 hover:text-slate-600 flex items-center gap-1 transition-colors"
+                    className="text-xs text-slate-500 hover:text-slate-600 flex items-center gap-1 transition-colors"
                 >
                     <RefreshCcw className="w-3 h-3" /> Start pa nytt
                 </button>
                 {!isLast ? (
                     <button
                         onClick={() => setStep((s) => s + 1)}
-                        className="bg-slate-900 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2"
+                        className="bg-blekk text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-slate-800 transition-colors flex items-center gap-2"
                     >
                         Neste steg <ArrowRight className="w-4 h-4" />
                     </button>
@@ -255,8 +255,8 @@ export const TradeLoopComponent: React.FC = () => {
                         onClick={() => handleModeChange(mode === 'barter' ? 'money' : 'barter')}
                         className={`px-5 py-2 rounded-full text-sm font-bold transition-colors flex items-center gap-2 ${
                             mode === 'barter'
-                                ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                : 'bg-slate-700 text-white hover:bg-slate-900'
+                                ? 'bg-blekk text-white hover:bg-slate-800'
+                                : 'bg-blekk text-white hover:bg-slate-800'
                         }`}
                     >
                         {mode === 'barter' ? 'Se med penger' : 'Se uten penger'}{' '}
@@ -268,7 +268,7 @@ export const TradeLoopComponent: React.FC = () => {
             {/* Friction meter */}
             <div className="mt-6 p-4 bg-white rounded-xl border border-slate-100">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Friksjon</span>
+                    <span className="text-xs font-bold text-slate-500">Friksjon</span>
                     <span className={`text-xs font-bold ${mode === 'barter' ? 'text-red-600' : 'text-green-600'}`}>
                         {mode === 'barter' ? 'HOY - 3 mellomsteg nodvendig' : 'LAV - 2 steg, direkte handel'}
                     </span>

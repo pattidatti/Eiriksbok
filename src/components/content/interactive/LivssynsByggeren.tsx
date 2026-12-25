@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, Check, RotateCcw, Sparkles, HelpCircle } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, HelpCircle } from 'lucide-react';
 
 interface ByggerOption {
     id: string;
@@ -64,16 +64,15 @@ export function LivssynsByggeren({
     }
 
     return (
-        <div className="my-8 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
+            <div className="oppgave-topp">
                 <div className="flex items-start gap-2.5">
-                    <Compass className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                        <h4 className="font-display font-bold text-slate-900 leading-tight">
+                        <h4 className="oppgave-tittel">
                             {title}
                         </h4>
-                        <p className="text-sm text-slate-600 mt-0.5 leading-snug">{intro}</p>
+                        <p className="oppgave-under">{intro}</p>
                     </div>
                 </div>
             </div>
@@ -92,13 +91,13 @@ export function LivssynsByggeren({
                                     answer
                                         ? 'bg-emerald-50 border-emerald-200'
                                         : isActive
-                                          ? 'bg-white border-indigo-300 shadow-sm'
+                                          ? 'bg-white border-indigo-300'
                                           : 'bg-slate-50 border-slate-200'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
                                     <span
-                                        className={`flex-shrink-0 w-5 h-5 rounded-full grid place-items-center text-[10px] font-bold ${
+                                        className={`flex-shrink-0 w-5 h-5 rounded-full grid place-items-center text-xs font-bold ${
                                             answer
                                                 ? 'bg-emerald-500 text-white'
                                                 : isActive
@@ -114,7 +113,7 @@ export function LivssynsByggeren({
                                                 ? 'text-emerald-900'
                                                 : isActive
                                                   ? 'text-slate-900'
-                                                  : 'text-slate-400'
+                                                  : 'text-slate-500'
                                         }`}
                                     >
                                         {slot.question}
@@ -148,7 +147,7 @@ export function LivssynsByggeren({
                                 exit={{ opacity: 0, y: -8 }}
                                 className="space-y-2"
                             >
-                                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                <p className="text-xs font-bold text-slate-500">
                                     Velg svaret
                                 </p>
                                 {active.options.map((opt) => (
@@ -159,7 +158,7 @@ export function LivssynsByggeren({
                                         animate={
                                             wrongId === opt.id ? { x: [0, -6, 6, -4, 0] } : { x: 0 }
                                         }
-                                        className="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:shadow-md shadow-sm transition text-sm text-slate-700 leading-snug"
+                                        className="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition text-sm text-slate-700 leading-snug"
                                     >
                                         {opt.label}
                                     </motion.button>
@@ -174,7 +173,7 @@ export function LivssynsByggeren({
                                 className="rounded-xl border border-emerald-200 bg-emerald-50 p-4"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Sparkles className="w-5 h-5 text-amber-500" />
+                                    <Sparkles className="w-5 h-5 text-amber-700" />
                                     <p className="font-bold text-emerald-900">{successTitle}</p>
                                 </div>
                                 <p className="text-sm text-emerald-800 mt-1.5 leading-relaxed">

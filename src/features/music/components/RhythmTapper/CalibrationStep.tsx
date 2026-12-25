@@ -97,7 +97,7 @@ export function CalibrationStep({ onComplete, onSkip }: Props) {
     };
 
     return (
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-2xl mx-auto">
+        <div className="bg-white rounded-2xl p-8 max-w-2xl mx-auto">
             <h2 className="text-2xl font-display font-bold mb-2">Kalibrering</h2>
             <p className="text-slate-600 mb-6">
                 Vi måler hvor lang tid det tar fra du trykker til datamaskinen registrerer det.
@@ -118,7 +118,7 @@ export function CalibrationStep({ onComplete, onSkip }: Props) {
                         <button
                             type="button"
                             onClick={begin}
-                            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                            className="px-5 py-2.5 bg-blekk hover:bg-slate-800 text-white font-semibold rounded-lg transition"
                         >
                             Start kalibrering
                         </button>
@@ -146,7 +146,7 @@ export function CalibrationStep({ onComplete, onSkip }: Props) {
                     <button
                         type="button"
                         onClick={handleTap}
-                        className="w-48 h-48 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-full text-xl font-bold mx-auto block transition"
+                        className="w-48 h-48 bg-blekk hover:bg-slate-800 active:bg-indigo-800 text-white rounded-full text-xl font-bold mx-auto block transition"
                     >
                         TAP
                     </button>
@@ -173,7 +173,7 @@ export function CalibrationStep({ onComplete, onSkip }: Props) {
                     <button
                         type="button"
                         onClick={() => onComplete(resultMs)}
-                        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                        className="px-5 py-2.5 bg-blekk hover:bg-slate-800 text-white font-semibold rounded-lg transition"
                     >
                         Fortsett
                     </button>

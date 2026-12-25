@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, Check, X, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, X, RotateCcw, Sparkles } from 'lucide-react';
 
 interface HvaSomSkillerDemProps {
     title?: string;
@@ -135,12 +135,11 @@ export function HvaSomSkillerDem({ title = 'Tre grunner, én tro' }: HvaSomSkill
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Compass className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på grunnen du tror Jehovas vitner selv gir for hvert særtrekk.
                     </p>
                 </div>
@@ -157,7 +156,7 @@ export function HvaSomSkillerDem({ title = 'Tre grunner, én tro' }: HvaSomSkill
                             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                             className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4"
                         >
-                            <p className="text-xs uppercase tracking-wide text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 Særtrekk {index + 1} av {ITEMS.length}
                             </p>
                             <p className="text-base font-medium text-slate-800 mt-1">
@@ -206,7 +205,7 @@ export function HvaSomSkillerDem({ title = 'Tre grunner, én tro' }: HvaSomSkill
                             disabled={!active}
                             className={`text-left rounded-xl border p-3 transition-colors ${bin.box} ${
                                 active
-                                    ? 'cursor-pointer shadow-sm hover:shadow-md'
+                                    ? 'cursor-pointer'
                                     : 'cursor-default'
                             }`}
                         >
@@ -286,7 +285,7 @@ export function HvaSomSkillerDem({ title = 'Tre grunner, én tro' }: HvaSomSkill
                     disabled={!pending}
                     className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                         pending
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            ? 'bg-blekk hover:bg-slate-800 text-white'
                             : 'bg-slate-100 text-slate-400'
                     }`}
                 >
@@ -295,7 +294,7 @@ export function HvaSomSkillerDem({ title = 'Tre grunner, én tro' }: HvaSomSkill
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Start på nytt

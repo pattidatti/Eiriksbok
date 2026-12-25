@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Baby, Check, RotateCcw, Trophy, Users } from 'lucide-react';
+import { Check, RotateCcw, Trophy, Users } from 'lucide-react';
 
 // Barnetallsmaskinen: eleven stiller inn hvor mange barn hver kvinne får i snitt, og ser hvordan
 // befolkningspyramiden i et tenkt land ser ut om 50 år.
@@ -139,13 +139,12 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Baby className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg hvor mange barn hver kvinne får, og se landet om 50 år.
                     </p>
                 </div>
@@ -178,7 +177,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                             aria-label="Barn per kvinne"
                             className="w-full mt-2 accent-indigo-600"
                         />
-                        <div className="flex justify-between text-xs text-slate-400">
+                        <div className="flex justify-between text-xs text-slate-500">
                             <span>1,0</span>
                             <span>2,6</span>
                         </div>
@@ -195,7 +194,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                                     onClick={() => velg(f.hundredeler)}
                                     className={`rounded-full px-3 py-1.5 text-sm border flex items-center gap-1.5 ${
                                         aktiv
-                                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                                            ? 'bg-blekk border-indigo-600 text-white'
                                             : sett
                                               ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                               : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -223,7 +222,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                             <div className="text-lg font-bold tabular-nums text-slate-800">
                                 {sluttTall.andelEldre} %
                             </div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-xs text-slate-500">
                                 i dag {startTall.andelEldre} %
                             </div>
                         </div>
@@ -232,7 +231,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                             <div className="text-lg font-bold tabular-nums text-slate-800">
                                 {komma(sluttTall.perEldre, 1)}
                             </div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-xs text-slate-500">
                                 i dag {komma(startTall.perEldre, 1)}
                             </div>
                         </div>
@@ -258,7 +257,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                             const iDagBredde = (iDag[i] / skala) * 100;
                             return (
                                 <div key={etikett} className="flex items-center gap-2">
-                                    <span className="w-10 text-right text-[11px] text-slate-500 tabular-nums">
+                                    <span className="w-10 text-right text-xs text-slate-500 tabular-nums">
                                         {etikett}
                                     </span>
                                     <div className="relative flex-1 h-5 flex justify-center">
@@ -280,7 +279,7 @@ export function Barnetallsmaskinen({ title = 'Barnetallsmaskinen' }: Barnetallsm
                             );
                         })}
                     </div>
-                    <p className="mt-2 text-[11px] text-slate-400">
+                    <p className="mt-2 text-xs text-slate-500">
                         Tenkt land: ingen flytter inn eller ut. Ikke en prognose for Norge.
                     </p>
                 </div>

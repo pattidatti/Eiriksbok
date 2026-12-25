@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, RotateCcw, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 
 type UnityId = 'gud' | 'religion' | 'menneskehet';
 
@@ -193,12 +193,11 @@ export function TreEnheter({ title = 'Tre enheter, én tanke' }: TreEnheterProps
     const fillRadius = (count: number) => (count === 0 ? 0 : count === 1 ? 15 : 25);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-6">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Svar slik en bahá&rsquo;í ville svart. Hvert riktig svar fyller én av de tre
                         enhetene.
                     </p>
@@ -207,7 +206,7 @@ export function TreEnheter({ title = 'Tre enheter, én tanke' }: TreEnheterProps
 
             <div className="p-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_250px] md:items-start">
                 <div>
-                    <div className="text-xs font-medium text-slate-400 mb-2">
+                    <div className="text-xs font-medium text-slate-500 mb-2">
                         {complete
                             ? 'Alle seks spørsmål er løst'
                             : `Spørsmål ${Math.min(index + 1, SPORSMAL.length)} av ${SPORSMAL.length}`}
@@ -264,7 +263,7 @@ export function TreEnheter({ title = 'Tre enheter, én tanke' }: TreEnheterProps
                                                             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                                                             : isWrong
                                                               ? 'bg-rose-50 border-rose-200 text-rose-700'
-                                                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:shadow-md'
+                                                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                                     }`}
                                                 >
                                                     <span className="flex items-start gap-2">
@@ -442,13 +441,13 @@ export function TreEnheter({ title = 'Tre enheter, én tanke' }: TreEnheterProps
                 <button
                     onClick={handleNext}
                     disabled={!answered || complete}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     {index >= SPORSMAL.length - 1 ? 'Se sammenhengen' : 'Neste spørsmål'}
                 </button>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

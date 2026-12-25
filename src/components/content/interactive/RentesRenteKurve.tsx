@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Coins, Info, RotateCcw, Sprout, TrendingUp, Trophy } from 'lucide-react';
+import { Clock, Coins, Info, RotateCcw, Sprout, Trophy } from 'lucide-react';
 
 // RentesRenteKurve: eleven velger når hen begynner å spare, hvor mye hver måned og hvilken
 // rente pengene får. Kurven viser to ting: pengene eleven har satt inn selv (grå), og hvor mye
@@ -135,13 +135,12 @@ export function RentesRenteKurve({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <TrendingUp className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Flytt startalderen og se hvor mye av pengene som blir renter innen du
                         er {sluttAlder}.
                     </p>
@@ -290,7 +289,7 @@ export function RentesRenteKurve({
                                     onClick={() => setRentePst(r)}
                                     className={`flex-1 rounded-full py-1.5 text-sm font-medium border ${
                                         rentePst === r
-                                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                                            ? 'bg-blekk border-indigo-600 text-white'
                                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                                 >
@@ -349,7 +348,7 @@ export function RentesRenteKurve({
 
             {/* Kontrollrad */}
             <div className="px-5 pb-5 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                <span className="flex items-center gap-1.5 text-xs text-slate-500">
                     <Sprout className="w-4 h-4" /> Tenkt eksempel. Ingen kan love deg en fast rente.
                 </span>
                 <button

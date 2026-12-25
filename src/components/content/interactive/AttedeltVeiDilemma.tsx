@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, CheckCircle2, RotateCcw, ArrowRight } from 'lucide-react';
+import { CheckCircle2, RotateCcw, ArrowRight } from 'lucide-react';
 
 // Signaturkomponent for artikkelen om Den åttedelte vei.
 // Lyspære-øyeblikket: veien er ikke bare for munker i et kloster - den er en
@@ -143,14 +143,13 @@ export function AttedeltVeiDilemma({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div className="oppgave-topp justify-between">
                 <div className="flex items-center gap-3">
-                    <Compass className="w-5 h-5 text-indigo-500" />
                     <div>
-                        <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                        <p className="text-sm text-slate-500">
+                        <h3 className="oppgave-tittel">{title}</h3>
+                        <p className="oppgave-under">
                             Hvilken del av veien hjelper deg her?
                         </p>
                     </div>
@@ -161,7 +160,7 @@ export function AttedeltVeiDilemma({
                     </span>
                     <button
                         onClick={reset}
-                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-600 transition-colors"
                         title="Start på nytt"
                     >
                         <RotateCcw size={14} />
@@ -204,7 +203,7 @@ export function AttedeltVeiDilemma({
                     </p>
                     <button
                         onClick={reset}
-                        className="mt-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                        className="mt-5 bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                     >
                         Prøv igjen
                     </button>
@@ -292,7 +291,7 @@ export function AttedeltVeiDilemma({
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
-                                    className="text-sm text-slate-400"
+                                    className="text-sm text-slate-500"
                                 >
                                     Velg den delen av veien du tror passer best.
                                 </motion.p>
@@ -307,7 +306,7 @@ export function AttedeltVeiDilemma({
                             disabled={!answered}
                             className={`inline-flex items-center gap-1.5 rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                                 answered
-                                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                    ? 'bg-blekk hover:bg-slate-800 text-white'
                                     : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             }`}
                         >

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wind, Ship, Compass, RotateCcw, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { Wind, Ship, RotateCcw, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal forstå at polynesierne lette etter nye øyer
 // MOT vinden, fordi det var den eneste veien som ga dem en sikker vei hjem.
@@ -84,13 +84,12 @@ export function MotVindenUtforsker({
     }
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-start gap-3">
-                <Compass className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 leading-snug">{title}</h3>
-                    <p className="text-sm text-slate-500 mt-0.5">{question}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{question}</p>
                 </div>
             </div>
 
@@ -117,15 +116,15 @@ export function MotVindenUtforsker({
                     ))}
 
                     {/* Kompassrose langs bunnen */}
-                    <div className="absolute bottom-1.5 left-0 right-0 flex justify-between px-3 text-[11px] font-semibold text-white/80">
+                    <div className="absolute bottom-1.5 left-0 right-0 flex justify-between px-3 text-xs font-semibold text-white/80">
                         <span>Vest</span>
                         <span>Øst</span>
                     </div>
 
                     {/* Hjemøya */}
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                        <div className="w-9 h-9 rounded-full bg-emerald-500 border-2 border-emerald-100 shadow-md" />
-                        <span className="block mt-1 text-[11px] font-bold text-white drop-shadow">
+                        <div className="w-9 h-9 rounded-full bg-emerald-500 border-2 border-emerald-100" />
+                        <span className="block mt-1 text-xs font-bold text-white drop-shadow">
                             Hjemøya
                         </span>
                     </div>
@@ -149,7 +148,7 @@ export function MotVindenUtforsker({
                                 duration: phase === 'seiler' && valg === 'ost' ? 1.1 : 2.4,
                                 repeat: Infinity,
                             }}
-                            className="w-9 h-9 -ml-4 rounded-full bg-white shadow-md flex items-center justify-center"
+                            className="w-9 h-9 -ml-4 rounded-full bg-white flex items-center justify-center"
                         >
                             <Ship className="w-5 h-5 text-amber-700" />
                         </motion.div>
@@ -176,7 +175,7 @@ export function MotVindenUtforsker({
                 <button
                     onClick={() => velg('vest')}
                     disabled={phase === 'seiler'}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-shadow shadow-sm hover:shadow-md disabled:opacity-60 ${
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-shadow disabled:opacity-60 ${
                         valg === 'vest'
                             ? 'bg-rose-50 border-rose-200'
                             : 'bg-slate-50 border-slate-200 hover:bg-white'
@@ -195,7 +194,7 @@ export function MotVindenUtforsker({
                 <button
                     onClick={() => velg('ost')}
                     disabled={phase === 'seiler'}
-                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-shadow shadow-sm hover:shadow-md disabled:opacity-60 ${
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-shadow disabled:opacity-60 ${
                         valg === 'ost'
                             ? 'bg-emerald-50 border-emerald-200'
                             : 'bg-slate-50 border-slate-200 hover:bg-white'
@@ -280,13 +279,13 @@ export function MotVindenUtforsker({
                 <button
                     onClick={() => setPhase('complete')}
                     disabled={!beggeProvd || phase === 'seiler' || phase === 'complete'}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                 >
                     {beggeProvd ? 'Så hva valgte de egentlig?' : 'Prøv begge kursene først'}
                 </button>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

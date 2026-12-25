@@ -72,9 +72,9 @@ export function BananaMaktnett({
     const lastNode = NODES.find((n) => n.id === last) ?? null;
 
     return (
-        <div className="my-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h3 className="mb-1 text-lg font-bold text-slate-900">{title}</h3>
-            <p className="mb-4 text-sm text-slate-500">
+        <div className="oppgave my-8 p-5 sm:p-6">
+            <h3 className="oppgave-tittel mb-1">{title}</h3>
+            <p className="oppgave-under mb-4">
                 I Guatemala på 1950-tallet eide ett amerikansk selskap nesten alt. Trykk på hver bit og
                 se hvor langt grepet rakk.
             </p>
@@ -82,7 +82,7 @@ export function BananaMaktnett({
             {/* Grep-måler */}
             <div className="mb-4">
                 <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                    <span className="text-xs font-semibold text-amber-700">
                         Selskapets grep
                     </span>
                     <span className="text-sm font-bold text-amber-700">
@@ -91,7 +91,7 @@ export function BananaMaktnett({
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
                     <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-600"
+                        className="h-full rounded-full bg-amber-400"
                         initial={false}
                         animate={{ width: `${(count / NODES.length) * 100}%` }}
                         transition={{ type: 'spring', stiffness: 120, damping: 16 }}
@@ -114,7 +114,7 @@ export function BananaMaktnett({
                                     : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/40'
                             } ${last === n.id ? 'ring-2 ring-amber-300' : ''}`}
                         >
-                            <Icon className={`h-5 w-5 ${on ? 'text-amber-600' : 'text-slate-400'}`} />
+                            <Icon className={`h-5 w-5 ${on ? 'text-amber-600' : 'text-slate-500'}`} />
                             <span
                                 className={`text-center text-xs font-semibold ${
                                     on ? 'text-amber-800' : 'text-slate-500'
@@ -176,7 +176,7 @@ export function BananaMaktnett({
                 <div className="mt-4 flex justify-end">
                     <button
                         onClick={reset}
-                        className="flex items-center gap-1 text-sm text-slate-400 transition-colors hover:text-slate-600"
+                        className="flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-600"
                     >
                         <RotateCcw className="h-4 w-4" /> Start på nytt
                     </button>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { List } from 'lucide-react';
 import type { ArticleHeading } from '../utils/articleHeadings';
 
 interface TableOfContentsProps {
     headings: ArticleHeading[];
+    /** Uten overskrift og høydetak, når lista står i en egen boks. */
+    bare?: boolean;
 }
 
 /**
@@ -13,7 +14,7 @@ interface TableOfContentsProps {
  * skjermen er 1366x768, og en artikkel med tolv seksjoner ville ellers dyttet
  * tidslinja og «Relatert innhold» ut av sidebaren.
  */
-export const TableOfContents: React.FC<TableOfContentsProps> = ({ headings }) => {
+export const TableOfContents: React.FC<TableOfContentsProps> = ({ headings, bare }) => {
     const [activeId, setActiveId] = useState<string | null>(null);
 
     useEffect(() => {
@@ -58,12 +59,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ headings }) =>
     if (headings.length < 2) return null;
 
     return (
-        <nav aria-label="Innhold i artikkelen" className="mb-8">
-            <h3 className="font-bold text-slate-900 mb-4 flex items-center uppercase tracking-wider text-sm">
-                <List className="w-4 h-4 mr-2 text-indigo-600" />
-                Innhold
-            </h3>
-            <ul className="space-y-1 max-h-72 overflow-y-auto pr-1">
+        <nav aria-label="Innhold i artikkelen">
+            {!bare && <h2 className="mb-3 text-kort text-blekk">Innhold</h2>}
+            <ul className={bare ? '' : 'max-h-72 overflow-y-auto pr-1'}>
                 {headings.map((h) => {
                     const isActive = h.id === activeId;
                     return (
@@ -71,10 +69,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ headings }) =>
                             <a
                                 href={`#${h.id}`}
                                 aria-current={isActive ? 'true' : undefined}
-                                className={`block border-l-2 pl-3 py-1.5 text-sm transition-colors ${
+                                className={`focus-ring block border-l-2 py-1.5 pl-3 text-under transition-colors ${
                                     isActive
-                                        ? 'border-indigo-500 text-indigo-700 font-semibold'
-                                        : 'border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-600'
+                                        ? 'border-blekk font-bold text-blekk'
+                                        : 'border-linje text-dempet hover:border-blekk hover:text-blekk'
                                 }`}
                             >
                                 {h.text}

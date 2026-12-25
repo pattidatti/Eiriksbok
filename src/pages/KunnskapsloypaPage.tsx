@@ -163,12 +163,12 @@ const KunnskapsloypaPage: React.FC = () => {
 
     const currentNode = state ? state.map.find((n) => n.id === state.currentNodeId) : undefined;
     const totalRows = state ? DIFFICULTY_CONFIG[state.config.difficulty].rows : 0;
-    const showHud =
-        state && ['map', 'encounter', 'rest', 'reward', 'boss'].includes(state.phase);
+    const showHud = state && ['map', 'encounter', 'rest', 'reward', 'boss'].includes(state.phase);
 
     return (
-        <div className="min-h-screen pt-20 pb-12 bg-slate-50">
-            <div className="mx-auto px-4 sm:px-6 max-w-3xl">
+        <div className={state ? 'pt-4 pb-18' : ''}>
+            <div className={state ? 'mx-auto max-w-3xl' : ''}>
+                {state && <h1 className="sr-only">Kunnskapsløypa</h1>}
                 {showHud && state && (
                     <LoypeHud
                         hearts={state.hearts}
@@ -220,7 +220,10 @@ const KunnskapsloypaPage: React.FC = () => {
                     )}
 
                     {(state?.phase === 'rest' || state?.phase === 'reward') && (
-                        <motion.div key={`reward-${state.currentNodeId}`} {...motionPresets.slideUp}>
+                        <motion.div
+                            key={`reward-${state.currentNodeId}`}
+                            {...motionPresets.slideUp}
+                        >
                             <LoypeReward
                                 mode={state.phase === 'rest' ? 'rest' : 'reward'}
                                 offered={state.offeredRelics}

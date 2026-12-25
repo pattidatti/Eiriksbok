@@ -101,14 +101,14 @@ export const SpiceRoutePrice: React.FC<SpiceRoutePriceProps> = ({
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="my-8 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50/40 to-white shadow-sm overflow-hidden"
+            className="oppgave my-8"
         >
-            <div className="p-6 border-b border-amber-100 bg-amber-50/60">
+            <div className="oppgave-topp">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="p-2 rounded-lg bg-amber-100 text-amber-700">
                         <TrendingUp size={20} />
                     </div>
-                    <h3 className="font-display font-bold text-xl text-amber-900">{title}</h3>
+                    <h3 className="oppgave-tittel">{title}</h3>
                 </div>
                 <p className="text-amber-800/80 text-sm leading-relaxed">{intro}</p>
             </div>
@@ -129,14 +129,14 @@ export const SpiceRoutePrice: React.FC<SpiceRoutePriceProps> = ({
                                     className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-base ${
                                         i <= currentStop
                                             ? 'border-amber-500 bg-amber-100 text-amber-700'
-                                            : 'border-slate-300 bg-white text-slate-400'
+                                            : 'border-slate-300 bg-white text-slate-500'
                                     }`}
                                 >
                                     {s.flag ?? <MapPin size={14} />}
                                 </div>
                                 <span
-                                    className={`text-[10px] font-medium ${
-                                        i <= currentStop ? 'text-amber-700' : 'text-slate-400'
+                                    className={`text-xs font-medium ${
+                                        i <= currentStop ? 'text-amber-700' : 'text-slate-500'
                                     }`}
                                 >
                                     {s.location}
@@ -161,11 +161,11 @@ export const SpiceRoutePrice: React.FC<SpiceRoutePriceProps> = ({
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
                         transition={{ duration: 0.25 }}
-                        className="rounded-xl border border-amber-100 bg-white p-5 shadow-sm"
+                        className="rounded-xl border border-amber-100 bg-white p-5"
                     >
                         <div className="flex items-start justify-between gap-4 mb-3">
                             <div>
-                                <div className="text-xs uppercase tracking-wider text-amber-600 font-semibold">
+                                <div className="text-xs text-amber-600 font-semibold">
                                     Stopp {currentStop + 1} av {stops.length} · {stop.region}
                                 </div>
                                 <div className="font-display font-bold text-2xl text-slate-900 mt-1">
@@ -174,13 +174,13 @@ export const SpiceRoutePrice: React.FC<SpiceRoutePriceProps> = ({
                                 <div className="text-sm text-slate-500 mt-0.5">{stop.actor}</div>
                             </div>
                             <div className="text-right shrink-0">
-                                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                                <div className="text-xs text-slate-500 font-semibold">
                                     Pris
                                 </div>
                                 <div className="font-display font-bold text-2xl text-amber-700 tabular-nums">
                                     {price.toLocaleString('nb-NO')}
                                 </div>
-                                <div className="text-[10px] text-slate-400">{unit}</div>
+                                <div className="text-xs text-slate-500">{unit}</div>
                             </div>
                         </div>
 
@@ -215,7 +215,7 @@ export const SpiceRoutePrice: React.FC<SpiceRoutePriceProps> = ({
                     {!isLast ? (
                         <button
                             onClick={handleNext}
-                            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition"
+                            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition"
                         >
                             Neste stopp <ArrowRight size={16} />
                         </button>

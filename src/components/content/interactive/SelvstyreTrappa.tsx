@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Landmark, RotateCcw, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 
 // SelvstyreTrappa: eleven plasserer fem urfolksgrupper i Arktis på en trapp med fire trinn,
 // fra «ingen egen folkevalgt forsamling» til «eget selvstyre og rett til å velge selvstendighet».
@@ -165,8 +165,8 @@ export function SelvstyreTrappa({ title = 'Selvstyre-trappa' }: SelvstyreTrappaP
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                 : 'bg-rose-50 border-rose-300 text-rose-800';
         }
-        if (erValgt) return 'bg-indigo-50 border-indigo-400 text-indigo-800 shadow-md';
-        return 'bg-white border-slate-200 text-slate-700 hover:shadow-md';
+        if (erValgt) return 'bg-indigo-50 border-indigo-400 text-indigo-800';
+        return 'bg-white border-slate-200 text-slate-700';
     };
 
     const kort = (g: Gruppe) => (
@@ -181,7 +181,7 @@ export function SelvstyreTrappa({ title = 'Selvstyre-trappa' }: SelvstyreTrappaP
             }}
             whileHover={{ scale: phase === 'complete' ? 1 : 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-left text-sm shadow-sm ${kortKlasse(g)}`}
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-left text-sm ${kortKlasse(g)}`}
         >
             {phase !== 'active' && plassering[g.id] !== undefined &&
                 (plassering[g.id] === g.riktig ? (
@@ -197,12 +197,11 @@ export function SelvstyreTrappa({ title = 'Selvstyre-trappa' }: SelvstyreTrappaP
     );
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
-                <Landmark className="h-5 w-5 text-indigo-500" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Hvor mye får hvert urfolk bestemme selv? Sett hvert kort på riktig trinn.
                     </p>
                 </div>
@@ -242,11 +241,11 @@ export function SelvstyreTrappa({ title = 'Selvstyre-trappa' }: SelvstyreTrappaP
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="text-xs font-semibold text-slate-500">
                         Kort som venter
                     </div>
                     {ventende.length === 0 ? (
-                        <div className="text-sm text-slate-400">Alle kortene står i trappa.</div>
+                        <div className="text-sm text-slate-500">Alle kortene står i trappa.</div>
                     ) : (
                         ventende.map((g) => kort(g))
                     )}
@@ -297,7 +296,7 @@ export function SelvstyreTrappa({ title = 'Selvstyre-trappa' }: SelvstyreTrappaP
                     type="button"
                     onClick={sjekk}
                     disabled={!alleplassert || phase === 'complete'}
-                    className="rounded-full bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-full bg-blekk px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     Sjekk trappa
                 </button>

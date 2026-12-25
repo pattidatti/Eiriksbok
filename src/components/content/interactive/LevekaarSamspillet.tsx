@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Landmark, Mountain, Hourglass, HeartPulse, Lightbulb, Globe2 } from 'lucide-react';
+import { Landmark, Mountain, Hourglass, HeartPulse, Lightbulb } from 'lucide-react';
 
 // Signaturkomponent for "Levekår rundt om i verden".
 // Lyspære: levekår er et SAMSPILL av tre krefter - politikk, geografi og historie -
@@ -121,21 +121,20 @@ export const LevekaarSamspillet: React.FC = () => {
     }
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-50 to-sky-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Globe2 className="w-5 h-5 text-emerald-600" />
-                    <h3 className="font-display font-bold text-lg">Tre krefter, ett liv</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Tre krefter, ett liv</h3>
+                    <p className="oppgave-under">
                     Vri på politikk, geografi og historie - eller hent fram et ekte land - og se
                     hvordan levekårene svarer. Følg med: én sterk kraft alene er ikke nok.
                 </p>
+                </div>
             </div>
 
             {/* Land-presets */}
             <div className="px-5 pt-4">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                <span className="text-xs font-bold text-slate-500">
                     Hent fram et land
                 </span>
                 <div className="mt-1.5 flex flex-wrap gap-2">
@@ -200,7 +199,7 @@ export const LevekaarSamspillet: React.FC = () => {
                                                 initial={{ opacity: 0, scale: 0.8 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 exit={{ opacity: 0, scale: 0.8 }}
-                                                className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700"
+                                                className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700"
                                             >
                                                 trekker ned
                                             </motion.span>
@@ -217,7 +216,7 @@ export const LevekaarSamspillet: React.FC = () => {
                                     style={{ accentColor: f.color }}
                                     aria-label={f.label}
                                 />
-                                <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+                                <div className="mt-1 flex justify-between text-xs text-slate-500">
                                     <span>{f.low}</span>
                                     <span>{f.high}</span>
                                 </div>
@@ -231,7 +230,7 @@ export const LevekaarSamspillet: React.FC = () => {
                     <div className="rounded-xl border border-slate-200 bg-white p-4">
                         <div className="flex items-end justify-between">
                             <div>
-                                <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Forventet levealder
                                 </span>
                                 <div className="flex items-baseline gap-1.5">
@@ -241,19 +240,19 @@ export const LevekaarSamspillet: React.FC = () => {
                                         initial={{ scale: 1.18, color: cat.color }}
                                         animate={{ scale: 1, color: '#0f172a' }}
                                         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                                        className="font-display text-4xl font-extrabold tabular-nums"
+                                        className="font-display text-4xl font-bold tabular-nums"
                                     >
                                         {levealder}
                                     </motion.span>
-                                    <span className="text-lg font-bold text-slate-400">år</span>
+                                    <span className="text-lg font-bold text-slate-500">år</span>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                <span className="text-xs font-bold text-slate-500">
                                     Levekår
                                 </span>
                                 <p
-                                    className="font-display text-lg font-extrabold"
+                                    className="font-display text-lg font-bold"
                                     style={{ color: cat.color }}
                                 >
                                     {cat.label}
@@ -271,7 +270,7 @@ export const LevekaarSamspillet: React.FC = () => {
                                     transition={{ type: 'spring', stiffness: 160, damping: 20 }}
                                 />
                             </div>
-                            <div className="mt-1 flex justify-between text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                            <div className="mt-1 flex justify-between text-xs font-semibold text-slate-500">
                                 <span>Svært lav</span>
                                 <span>Svært høy</span>
                             </div>

@@ -1,16 +1,7 @@
 import { useMemo, useState } from 'react';
 import { geoMercator, geoPath } from 'd3-geo';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    CheckCircle2,
-    Footprints,
-    Lightbulb,
-    Lock,
-    Mail,
-    MapPin,
-    RotateCcw,
-    Users,
-} from 'lucide-react';
+import { CheckCircle2, Footprints, Lightbulb, Lock, Mail, MapPin, RotateCcw } from 'lucide-react';
 import { useAtlasWorld } from '../../atlas/useAtlasWorld';
 
 // Vennenettet: eleven sender Hauge rundt i Norge og ser vennesamfunnene vokse fram,
@@ -213,12 +204,11 @@ export function Vennenettet({ title = 'Vennenettet' }: VennenettetProps) {
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk på stedene på kartet og send Hauge rundt i Norge.
                     </p>
                 </div>
@@ -474,7 +464,7 @@ export function Vennenettet({ title = 'Vennenettet' }: VennenettetProps) {
 
                     {/* Feedback-sone: alltid til stede */}
                     <div className="flex gap-2 text-xs text-slate-500 min-h-[2.5rem]">
-                        <Lightbulb className="w-4 h-4 shrink-0 text-amber-500" />
+                        <Lightbulb className="w-4 h-4 shrink-0 text-amber-700" />
                         <span>
                             {phase === 'reise' &&
                                 !alleBesokt &&
@@ -495,7 +485,7 @@ export function Vennenettet({ title = 'Vennenettet' }: VennenettetProps) {
                                 disabled={!alleBesokt}
                                 animate={alleBesokt ? { scale: [1, 1.05, 1] } : { scale: 1 }}
                                 transition={{ duration: 1.2, repeat: alleBesokt ? Infinity : 0 }}
-                                className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-full px-5 py-2 text-sm font-medium"
+                                className="bg-blekk hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-full px-5 py-2 text-sm font-medium"
                             >
                                 1804: Arrester Hauge
                             </motion.button>

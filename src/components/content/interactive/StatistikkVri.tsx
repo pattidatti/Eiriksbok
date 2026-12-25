@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Eye } from 'lucide-react';
 
 // Signaturkomponent for "Slik undersøker vi samfunnet".
 // Lyspære: tall lyver ikke, men samme datasett kan rope eller hviske alt etter
@@ -117,16 +117,15 @@ export const StatistikkVri: React.FC = () => {
     const meterColor = score >= 60 ? '#dc2626' : score >= 30 ? '#d97706' : '#16a34a';
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-50 to-indigo-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <TrendingUp className="w-5 h-5 text-indigo-600" />
-                    <h3 className="font-display font-bold text-lg">Samme tall - ulik historie</h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">Samme tall - ulik historie</h3>
+                    <p className="oppgave-under">
                     Datasettet er det samme hele tiden. Vri på bryterne og se hvordan en graf kan få
                     de samme tallene til å rope eller hviske.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -134,7 +133,7 @@ export const StatistikkVri: React.FC = () => {
                 <div>
                     {/* Auto-generert "avisoppslag" */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 mb-3">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                        <span className="text-xs font-bold text-slate-500">
                             Dagens oppslag
                         </span>
                         <AnimatePresence mode="wait">
@@ -146,7 +145,7 @@ export const StatistikkVri: React.FC = () => {
                                 transition={{ duration: 0.25 }}
                             >
                                 <p
-                                    className="font-display font-extrabold leading-tight text-slate-900"
+                                    className="font-display font-bold leading-tight text-slate-900"
                                     style={{ fontSize: score >= 45 ? '1.4rem' : '1.15rem' }}
                                 >
                                     {headline}
@@ -322,7 +321,7 @@ function Toggle({
 }) {
     return (
         <div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{label}</span>
+            <span className="text-xs font-bold text-slate-500">{label}</span>
             <div className="mt-1 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
                 {[optionA, optionB].map((opt) => {
                     const active = value === opt.id;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Gauge, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 interface OljeVapenetProps {
     title?: string;
@@ -30,13 +30,12 @@ export function OljeVapenet({ title = 'Oljeventilen som stoppet verden' }: OljeV
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden not-prose my-6">
+        <div className="oppgave not-prose my-6">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Gauge className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Oktober 1973: Trykk pa ventilen og se hva som skjer</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Oktober 1973: Trykk pa ventilen og se hva som skjer</p>
                 </div>
             </div>
 
@@ -66,7 +65,7 @@ export function OljeVapenet({ title = 'Oljeventilen som stoppet verden' }: OljeV
                             </div>
                         </motion.div>
                         <motion.div
-                            className={`absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            className={`absolute -bottom-1 left-1/2 -translate-x-1/2 text-xs font-bold px-2 py-0.5 rounded-full ${
                                 isOpen
                                     ? 'bg-emerald-100 text-emerald-700'
                                     : 'bg-rose-100 text-rose-700'
@@ -150,7 +149,7 @@ export function OljeVapenet({ title = 'Oljeventilen som stoppet verden' }: OljeV
             <div className="px-5 pb-4 flex justify-end">
                 <button
                     onClick={() => { setIsOpen(true); setHasToggled(false); }}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs transition-colors"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Tilbakestill

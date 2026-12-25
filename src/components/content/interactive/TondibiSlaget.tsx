@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, Users, Crosshair, Volume2, Mountain, Sparkles, RotateCcw, Trophy } from 'lucide-react';
+import { Users, Crosshair, Volume2, Mountain, Sparkles, RotateCcw, Trophy } from 'lucide-react';
 
 interface TondibiSlagetProps {
     title?: string;
@@ -68,13 +68,12 @@ export function TondibiSlaget({ title = 'Slaget ved Tondibi, 1591' }: TondibiSla
     const handleReset = () => setRevealed(new Set());
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Swords className="w-5 h-5 text-rose-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Songhai hadde ti ganger sa mange soldater. Klikk fram grunnene til at de likevel tapte.
                     </p>
                 </div>
@@ -119,12 +118,12 @@ export function TondibiSlaget({ title = 'Slaget ved Tondibi, 1591' }: TondibiSla
                             onClick={() => reveal(r.id)}
                             className={`text-left rounded-xl border px-4 py-3 transition-colors ${
                                 open
-                                    ? 'bg-emerald-50 border-emerald-200 shadow-sm'
-                                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100 hover:shadow-md'
+                                    ? 'bg-emerald-50 border-emerald-200'
+                                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                             }`}
                         >
                             <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                                <r.Icon className={`w-4 h-4 ${open ? 'text-emerald-600' : 'text-slate-400'}`} />
+                                <r.Icon className={`w-4 h-4 ${open ? 'text-emerald-600' : 'text-slate-500'}`} />
                                 {r.label}
                             </span>
                             <span className="block text-xs text-slate-500 mt-1">
@@ -180,7 +179,7 @@ export function TondibiSlaget({ title = 'Slaget ved Tondibi, 1591' }: TondibiSla
                                     animate={{ scale: 1, rotate: 0 }}
                                     transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                                 >
-                                    <Sparkles className="w-4 h-4 text-amber-500" />
+                                    <Sparkles className="w-4 h-4 text-amber-700" />
                                 </motion.span>
                             </span>
                             Hver fordel Songhai hadde, ble verdilos mot skytevapen. I 1591 falt Afrikas storste rike,
@@ -192,10 +191,10 @@ export function TondibiSlaget({ title = 'Slaget ved Tondibi, 1591' }: TondibiSla
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">Grunner avdekket: {count} / {REASONS.length}</span>
+                <span className="text-xs text-slate-500">Grunner avdekket: {count} / {REASONS.length}</span>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" /> Tilbakestill
                 </button>

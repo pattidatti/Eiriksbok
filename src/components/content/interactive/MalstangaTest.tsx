@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MoveHorizontal, Flag, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
+import { Flag, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
 
 // Lyspære-øyeblikket: eleven skal kjenne igjen forskjellen på en som endrer
 // påstanden sin når beviset kommer, og en som bare bytter ut kravet sitt.
@@ -113,13 +113,12 @@ export function MalstangaTest({
     const flagPct = phase === 'fasit' && current.verdict === 'flytter' ? 72 : 26;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MoveHorizontal className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -146,7 +145,7 @@ export function MalstangaTest({
                         </div>
                     </div>
 
-                    <p className="text-xs uppercase tracking-wide text-slate-400 mb-2">
+                    <p className="text-xs text-slate-500 mb-2">
                         {current.tema}
                     </p>
 
@@ -167,7 +166,7 @@ export function MalstangaTest({
                     {/* Målstang-banen */}
                     <div className="relative h-12 mt-4 rounded-lg bg-slate-100 border border-slate-200">
                         <div className="absolute left-3 top-2 bottom-2 w-0.5 rounded bg-blue-400" />
-                        <span className="absolute left-5 top-1 text-[11px] text-slate-500">
+                        <span className="absolute left-5 top-1 text-xs text-slate-500">
                             Beviset
                         </span>
                         <motion.div
@@ -182,7 +181,7 @@ export function MalstangaTest({
                                         : 'text-emerald-600'
                                 }`}
                             />
-                            <span className="text-[11px] font-medium text-slate-600">Kravet</span>
+                            <span className="text-xs font-medium text-slate-600">Kravet</span>
                         </motion.div>
                     </div>
 
@@ -272,7 +271,7 @@ export function MalstangaTest({
                         className="m-5 sm:m-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4"
                     >
                         <div className="flex items-start gap-2">
-                            <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                            <Sparkles className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                             <div className="min-w-0">
                                 <p className="font-semibold text-emerald-900">
                                     Du traff {correct} av {cases.length}.
@@ -295,7 +294,7 @@ export function MalstangaTest({
                     {phase === 'les' && (
                         <button
                             onClick={() => setPhase('svar')}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             Legg fram beviset
                         </button>
@@ -304,13 +303,13 @@ export function MalstangaTest({
                         <>
                             <button
                                 onClick={() => handleGuess('justerer')}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                             >
                                 Justerte påstanden
                             </button>
                             <button
                                 onClick={() => handleGuess('flytter')}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                                className="bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                             >
                                 Flyttet målstanga
                             </button>
@@ -319,7 +318,7 @@ export function MalstangaTest({
                     {phase === 'fasit' && (
                         <button
                             onClick={handleNext}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {index + 1 >= cases.length ? 'Se resultatet' : 'Neste sak'}
                         </button>
@@ -327,7 +326,7 @@ export function MalstangaTest({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

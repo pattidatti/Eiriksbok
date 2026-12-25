@@ -199,14 +199,11 @@ export function Plottmaskinen({
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
-                    <Layers className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -223,7 +220,7 @@ export function Plottmaskinen({
                             aria-pressed={erValgt}
                             className={`flex items-center gap-1 rounded-full border border-l-4 px-3 py-1 text-xs font-semibold transition-colors ${
                                 erValgt
-                                    ? 'border-slate-300 bg-slate-900 text-white'
+                                    ? 'border-slate-300 bg-blekk text-white'
                                     : ferdig
                                       ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -259,7 +256,7 @@ export function Plottmaskinen({
                                             {i + 1}. {ledd.label}
                                         </span>
                                         {ledd.hint && (
-                                            <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                                            <span className="mt-0.5 text-xs leading-snug text-slate-500">
                                                 {ledd.hint}
                                             </span>
                                         )}
@@ -286,7 +283,7 @@ export function Plottmaskinen({
                                         {fylt ? (
                                             <span>{kortTekst(fylt)}</span>
                                         ) : (
-                                            <span className="text-[11px] italic text-slate-400">
+                                            <span className="text-xs italic text-slate-500">
                                                 Tomt ledd
                                             </span>
                                         )}
@@ -298,7 +295,7 @@ export function Plottmaskinen({
 
                     {/* Kortstokken */}
                     <div className="mt-4 border-t border-slate-200 px-5 py-3">
-                        <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        <p className="mb-2 text-xs font-bold text-slate-500">
                             Kortstokk
                         </p>
                         <div className="flex min-h-[46px] flex-wrap gap-1.5">
@@ -320,17 +317,17 @@ export function Plottmaskinen({
                                             transition={{ type: 'tween', duration: 0.32 }}
                                             className={`max-w-full rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                                                 valgtKort === k.id
-                                                    ? 'border-slate-300 bg-slate-900 text-white shadow-md'
+                                                    ? 'border-slate-300 bg-blekk text-white'
                                                     : feilKort === k.id
                                                       ? 'border-rose-300 bg-rose-50 text-rose-800'
-                                                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:shadow-sm'
+                                                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                             }`}
                                         >
                                             {k.text}
                                         </motion.button>
                                     ))
                             ) : (
-                                <span className="text-xs italic text-slate-400">
+                                <span className="text-xs italic text-slate-500">
                                     Kortstokken er tom.
                                 </span>
                             )}
@@ -374,7 +371,7 @@ export function Plottmaskinen({
                                 className="mx-5 mt-3 flex items-start gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
                             >
                                 <Sparkles
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
                                     aria-hidden="true"
                                 />
                                 <span>
@@ -413,7 +410,7 @@ export function Plottmaskinen({
                                 }`}
                             >
                                 <p
-                                    className={`mb-2 text-[11px] font-bold uppercase tracking-wide ${
+                                    className={`mb-2 text-xs font-bold ${
                                         erRegi ? 'text-amber-700' : 'text-slate-500'
                                     }`}
                                 >
@@ -454,7 +451,7 @@ export function Plottmaskinen({
                                                     return (
                                                         <span
                                                             key={tid}
-                                                            className="absolute whitespace-nowrap text-[11px] font-bold"
+                                                            className="absolute whitespace-nowrap text-xs font-bold"
                                                             style={{
                                                                 left: `${Math.min(100, Math.max(0, pos * 100))}%`,
                                                                 transform: naerKant
@@ -488,7 +485,7 @@ export function Plottmaskinen({
                                                             delay: 0.5,
                                                         }}
                                                         title={t.name}
-                                                        className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow"
+                                                        className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
                                                         style={{
                                                             left: `${Math.min(100, Math.max(0, pos * 100))}%`,
                                                             backgroundColor: t.color,
@@ -497,7 +494,7 @@ export function Plottmaskinen({
                                                 );
                                             })}
                                         </div>
-                                        <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-slate-600">
+                                        <div className="mt-1.5 flex justify-between text-xs font-semibold text-slate-600">
                                             <span>{regiAxis.leftLabel ?? 'Du gjør jobben selv'}</span>
                                             <span className="text-right">
                                                 {regiAxis.rightLabel ?? 'Noe utenfor deg gjør jobben'}
@@ -510,7 +507,7 @@ export function Plottmaskinen({
                                                     .map((tid) => (
                                                         <li
                                                             key={tid}
-                                                            className="text-[11px] leading-snug text-slate-500"
+                                                            className="text-xs leading-snug text-slate-500"
                                                         >
                                                             {traditions.find((t) => t.id === tid)?.name}:{' '}
                                                             {regiAxis.notes?.[tid]}
@@ -543,7 +540,7 @@ export function Plottmaskinen({
                         <button
                             type="button"
                             onClick={() => setSammenstilling((s) => !s)}
-                            className="flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-slate-700"
+                            className="flex items-center gap-1.5 rounded-full bg-blekk px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
                         >
                             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                             {sammenstilling ? 'Tilbake til byggingen' : 'Legg dem oppå hverandre'}

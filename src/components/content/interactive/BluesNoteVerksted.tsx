@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Tone from 'tone';
-import { Music2, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { Play, RotateCcw, Sparkles } from 'lucide-react';
 
 interface BluesNoteVerkstedProps {
     title?: string;
@@ -140,13 +140,12 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
     })();
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Music2 className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sammenlign dur-skalaen med blues-skalaen — lytt etter de blå tonene.
                     </p>
                 </div>
@@ -158,7 +157,7 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
                     onClick={() => switchMode('dur')}
                     className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                         mode === 'dur'
-                            ? 'bg-emerald-600 text-white shadow-md'
+                            ? 'bg-emerald-600 text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
@@ -168,7 +167,7 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
                     onClick={() => switchMode('blues')}
                     className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                         mode === 'blues'
-                            ? 'bg-blue-600 text-white shadow-md'
+                            ? 'bg-blekk text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
@@ -195,13 +194,13 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
                                     disabled={!active}
                                     animate={isPressed ? { scale: 0.96 } : { scale: 1 }}
                                     transition={{ duration: 0.15 }}
-                                    className={`flex-1 rounded-b-lg border flex flex-col justify-end items-center pb-2 transition-colors shadow-sm ${
+                                    className={`flex-1 rounded-b-lg border flex flex-col justify-end items-center pb-2 transition-colors ${
                                         active
                                             ? `${colour} hover:brightness-105 cursor-pointer`
-                                            : 'bg-white border-slate-200 text-slate-300 cursor-not-allowed'
+                                            : 'bg-white border-slate-200 text-slate-500 cursor-not-allowed'
                                     } ${isPressed ? 'ring-2 ring-indigo-400' : ''}`}
                                 >
-                                    <span className="text-[10px] sm:text-xs font-bold">
+                                    <span className="text-xs font-bold">
                                         {active ? k.label : ''}
                                     </span>
                                 </motion.button>
@@ -247,10 +246,10 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
                                     }}
                                     className={`rounded-b-md border ${colour} ${
                                         active ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'
-                                    } ${isPressed ? 'ring-2 ring-amber-300' : ''} shadow-md flex items-end justify-center pb-1`}
+                                    } ${isPressed ? 'ring-2 ring-amber-300' : ''} flex items-end justify-center pb-1`}
                                 >
                                     {active && (
-                                        <span className="text-[9px] font-bold text-white">
+                                        <span className="text-xs font-bold text-white">
                                             {k.label}
                                         </span>
                                     )}
@@ -271,7 +270,7 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
                             ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                             : mode === 'dur'
                             ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-blekk hover:bg-slate-800 text-white'
                     }`}
                 >
                     <Play className="w-4 h-4" />
@@ -313,7 +312,7 @@ export function BluesNoteVerksted({ title = 'Blå-note-verkstedet' }: BluesNoteV
             <div className="px-6 py-4 flex items-center justify-end">
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm flex items-center gap-1 transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

@@ -1,22 +1,25 @@
-import React, { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { Button } from '../../components/ui/Button';
+import { TextField } from '../../components/ui/TextField';
+import { ToolPage } from '../../components/ui/ToolPage';
 import { db } from '../../lib/firebase';
 import { ref, get, set, child } from 'firebase/database';
 import { useNavigate } from 'react-router-dom';
 
-export const QuizLobby: React.FC = () => {
+export function QuizLobby() {
     const [pin, setPin] = useState('');
     const [name, setName] = useState('');
     const [error, setError] = useState('');
     const [joining, setJoining] = useState(false);
     const navigate = useNavigate();
 
-    const joinGame = async (e: React.FormEvent) => {
+    const joinGame = async (e: FormEvent) => {
         e.preventDefault();
         setError('');
         setJoining(true);
 
         if (!pin || !name) {
-            setError('Både PIN og navn må fylles ut');
+            setError('Skriv både kode og kallenavn.');
             setJoining(false);
             return;
         }
@@ -31,7 +34,7 @@ export const QuizLobby: React.FC = () => {
                 await set(child(roomRef, `players/${playerId}`), {
                     name: name,
                     score: 0,
-                    status: 'active'
+                    status: 'active',
                 });
 
                 sessionStorage.setItem('quiz_player_id', playerId);
@@ -39,11 +42,11 @@ export const QuizLobby: React.FC = () => {
 
                 navigate(`/quiz-battle/play/${pin}`);
             } else {
-                setError('Fant ikke rom med denne koden');
+                setError('Vi finner ikke noe spill med den koden. Sjekk tallene.');
             }
         } catch (err) {
             console.error(err);
-            setError('Noe gikk galt ved tilkobling');
+            setError('Vi fikk ikke koblet deg til. Sjekk nettet og prøv igjen.');
         } finally {
             setJoining(false);
         }
@@ -52,88 +55,74 @@ export const QuizLobby: React.FC = () => {
     const [showAdminInput, setShowAdminInput] = useState(false);
     const [adminPwd, setAdminPwd] = useState('');
 
+    const openAdmin = () => {
+        if (adminPwd === 'admin123') {
+            navigate('/quiz-battle/admin-999');
+        } else {
+            alert('Feil passord');
+            setShowAdminInput(false);
+            setAdminPwd('');
+        }
+    };
+
     return (
-        <div className="min-h-screen flex items-start justify-center p-4 pt-8 md:pt-20">
-            <div className="max-w-md w-full">
-                <div className="text-center mb-8">
-                    <h1 className="text-4xl font-black text-slate-800 tracking-tight mb-2">Quiz Battle</h1>
-                    <p className="text-slate-500 font-bold text-xl">Bli med i spillet!</p>
-                </div>
+        <ToolPage
+            to="/quiz-battle"
+            text="Skriv koden læreren viser på skjermen, og velg et kallenavn."
+        >
+            <form onSubmit={joinGame} className="flex w-full max-w-md flex-col gap-5">
+                <TextField
+                    label="Kode"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={4}
+                    placeholder="0000"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    className="h-20! text-center text-5xl! tracking-[0.3em] tabular-nums"
+                />
+                <TextField
+                    label="Kallenavn"
+                    autoComplete="off"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
+                {error && (
+                    <p role="alert" className="rounded-rad bg-rose-50 p-4 font-bold text-rose-900">
+                        {error}
+                    </p>
+                )}
+                <Button type="submit" disabled={joining} className="min-h-14 text-lg!">
+                    {joining ? 'Kobler til...' : 'Bli med'}
+                </Button>
+            </form>
 
-                <form onSubmit={joinGame} className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wider">PIN-kode</label>
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={4}
-                            placeholder="0000"
-                            value={pin}
-                            onChange={(e) => setPin(e.target.value)}
-                            className="w-full text-center text-5xl font-mono tracking-[0.5em] p-6 border-b-4 border-slate-300 bg-transparent focus:border-indigo-600 focus:outline-none transition-colors placeholder:opacity-30"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wider">Kallenavn</label>
-                        <input
-                            type="text"
-                            placeholder="Ditt navn..."
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="w-full text-center text-2xl font-bold p-4 border-b-4 border-slate-300 bg-transparent focus:border-indigo-600 focus:outline-none transition-colors"
-                        />
-                    </div>
-
-                    {error && (
-                        <div className="bg-red-50 text-red-600 p-4 rounded-xl text-center font-bold">
-                            {error}
-                        </div>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={joining}
-                        className="w-full bg-indigo-600 text-white text-2xl font-black py-6 rounded-full hover:bg-indigo-700 transform active:scale-95 transition-all shadow-xl disabled:opacity-50 mt-8"
-                    >
-                        {joining ? 'Kobler til...' : 'Bli med! 🚀'}
-                    </button>
-                </form>
-            </div>
-
-            {/* Admin Login UI */}
             {showAdminInput ? (
-                <div className="fixed bottom-4 right-4 bg-white p-2 rounded-xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-bottom-2">
-                    <input
-                        type="password"
-                        autoFocus
-                        placeholder="Passord..."
-                        className="p-2 border rounded-lg text-sm mr-2 w-32 focus:ring-2 focus:ring-indigo-500 outline-none"
-                        value={adminPwd}
-                        onChange={(e) => setAdminPwd(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                if (adminPwd === 'admin123') {
-                                    navigate('/quiz-battle/admin-999');
-                                } else {
-                                    alert('Feil passord');
-                                    setShowAdminInput(false);
-                                    setAdminPwd('');
-                                }
-                            }
-                            if (e.key === 'Escape') setShowAdminInput(false);
-                        }}
-                    />
-                    <button onClick={() => setShowAdminInput(false)} className="text-slate-400 hover:text-red-500 font-bold px-2">X</button>
+                <div className="flex max-w-md items-end gap-3">
+                    <div className="min-w-0 flex-1">
+                        <TextField
+                            label="Passord for lærere"
+                            type="password"
+                            autoFocus
+                            value={adminPwd}
+                            onChange={(e) => setAdminPwd(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') openAdmin();
+                                if (e.key === 'Escape') setShowAdminInput(false);
+                            }}
+                        />
+                    </div>
+                    <Button variant="rolig" onClick={openAdmin}>
+                        Åpne
+                    </Button>
                 </div>
             ) : (
-                <button
-                    onClick={() => setShowAdminInput(true)}
-                    className="fixed bottom-4 right-4 text-slate-400 hover:text-indigo-600 p-2 text-sm font-bold uppercase tracking-widest opacity-70 hover:opacity-100 transition-all z-50 cursor-pointer"
-                >
-                    Admin
-                </button>
+                <div>
+                    <Button variant="rolig" size="liten" onClick={() => setShowAdminInput(true)}>
+                        Jeg er lærer
+                    </Button>
+                </div>
             )}
-        </div>
+        </ToolPage>
     );
-};
+}

@@ -37,9 +37,9 @@ export const InterdisciplinaryBridge: React.FC<InterdisciplinaryBridgeProps> = (
     const radius = 100;
 
     return (
-        <div className="interdisciplinary-bridge-container my-8 p-5 sm:p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+        <div className="oppgave interdisciplinary-bridge-container my-8 p-5 sm:p-6">
             {title && (
-                <h3 className="text-lg sm:text-xl font-display font-bold text-slate-900 mb-5 text-center uppercase tracking-tight">
+                <h3 className="text-lg sm:text-xl font-display font-bold text-slate-900 mb-5 text-center">
                     {title}
                 </h3>
             )}
@@ -49,7 +49,7 @@ export const InterdisciplinaryBridge: React.FC<InterdisciplinaryBridgeProps> = (
                 <div className="w-full max-w-[240px] shrink-0">
                     <svg
                         viewBox={`0 0 ${size} ${size}`}
-                        className="w-full h-auto overflow-visible drop-shadow-sm"
+                        className="w-full h-auto overflow-visible"
                     >
                         {/* Bro-kurver */}
                         <g className="bridges">
@@ -120,7 +120,7 @@ export const InterdisciplinaryBridge: React.FC<InterdisciplinaryBridgeProps> = (
                                             y={y}
                                             textAnchor="middle"
                                             dominantBaseline="middle"
-                                            className={`text-[10px] font-bold select-none transition-colors duration-300 ${isActive ? 'fill-white' : 'fill-slate-600'}`}
+                                            className={`text-xs font-bold select-none transition-colors duration-300 ${isActive ? 'fill-white' : 'fill-slate-600'}`}
                                         >
                                             {node.subject.toUpperCase()}
                                         </text>
@@ -135,11 +135,11 @@ export const InterdisciplinaryBridge: React.FC<InterdisciplinaryBridgeProps> = (
                             animate={{ scale: 1 }}
                             transition={{ type: 'spring', stiffness: 200, damping: 15 }}
                         >
-                            <circle cx={center} cy={center} r={52} fill="white" stroke={DEFAULT_COLOR} strokeWidth={4} className="drop-shadow-lg" />
+                            <circle cx={center} cy={center} r={52} fill="white" stroke={DEFAULT_COLOR} strokeWidth={4} className="" />
                             <circle cx={center} cy={center} r={46} fill={DEFAULT_COLOR} />
                             <foreignObject x={center - 44} y={center - 44} width={88} height={88} className="pointer-events-none">
                                 <div className="flex items-center justify-center w-full h-full text-center px-1">
-                                    <span className="text-white font-black text-[10px] leading-tight break-words hyphens-auto">{centerEvent}</span>
+                                    <span className="text-white font-bold text-xs leading-tight break-words hyphens-auto">{centerEvent}</span>
                                 </div>
                             </foreignObject>
                         </motion.g>
@@ -179,7 +179,7 @@ export const InterdisciplinaryBridge: React.FC<InterdisciplinaryBridgeProps> = (
                                 />
                                 <div className="min-w-0">
                                     <div
-                                        className="text-xs font-bold uppercase tracking-wide mb-0.5"
+                                        className="text-xs font-bold mb-0.5"
                                         style={{ color }}
                                     >
                                         {node.subject}

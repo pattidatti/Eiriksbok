@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    ArrowRight,
-    Baby,
-    BookOpen,
-    Ear,
-    Eye,
-    Hand,
-    HeartHandshake,
-    RotateCcw,
-    Sparkles,
-    Sprout,
-    Wind,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Ear, Eye, Hand, HeartHandshake, RotateCcw, Sparkles, Sprout, Wind } from 'lucide-react';
 
 interface FosterkammeretProps {
     title?: string;
@@ -182,12 +170,11 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Baby className="w-5 h-5 text-rose-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">{runde.ledetekst}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{runde.ledetekst}</p>
                 </div>
             </div>
 
@@ -267,7 +254,7 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
                                                 ? 'bg-white border-emerald-200'
                                                 : er
                                                   ? 'bg-white border-slate-300'
-                                                  : 'bg-white/70 border-dashed border-slate-300 hover:border-indigo-400 hover:shadow-md'
+                                                  : 'bg-white/70 border-dashed border-slate-300 hover:border-indigo-400'
                                         }`}
                                     >
                                         <span className="flex items-center gap-2">
@@ -295,21 +282,21 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
                                                 {evne.navn}
                                             </span>
                                         </span>
-                                        <span className="block text-[11px] leading-snug mt-1 min-h-[42px]">
+                                        <span className="block text-xs leading-snug mt-1 min-h-[42px]">
                                             {!er ? (
-                                                <span className="text-slate-400">
+                                                <span className="text-slate-500">
                                                     Klikk for å utvikle
                                                 </span>
                                             ) : foedt ? (
                                                 <span className="text-emerald-700">
-                                                    <span className="block text-[10px] uppercase tracking-wide text-emerald-500">
+                                                    <span className="block text-xs text-emerald-700">
                                                         {runde.kolonneEtter}
                                                     </span>
                                                     {evne.etterpaa}
                                                 </span>
                                             ) : (
                                                 <span className="text-slate-500">
-                                                    <span className="block text-[10px] uppercase tracking-wide text-slate-400">
+                                                    <span className="block text-xs text-slate-500">
                                                         {runde.kolonneNaa}
                                                     </span>
                                                     {evne.naa}
@@ -371,7 +358,7 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
                         <button
                             onClick={handleFoedsel}
                             disabled={!alleUtviklet}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                         >
                             {runde.knapp}
                         </button>
@@ -379,7 +366,7 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
                     {foedt && rundeNr === 0 && (
                         <button
                             onClick={handleNesteRunde}
-                            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
+                            className="flex items-center gap-1.5 bg-blekk hover:bg-slate-800 text-white rounded-full px-5 py-2 text-sm font-medium transition-colors"
                         >
                             Nå sjelen i dette livet
                             <ArrowRight className="w-4 h-4" />
@@ -393,7 +380,7 @@ export function Fosterkammeret({ title = 'Fosterkammeret' }: FosterkammeretProps
                 </div>
                 <button
                     onClick={handleReset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

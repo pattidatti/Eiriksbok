@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Baby, Bone, Briefcase, CheckCircle2, RotateCcw, Scale, Users, User } from 'lucide-react';
+import { Baby, Bone, Briefcase, CheckCircle2, RotateCcw, Users, User } from 'lucide-react';
 
 // SammeLivToLand: den samme hendelsen skjer med en ungdom i Norge og en ungdom i USA. Eleven
 // velger en hendelse og ser hvem som tar regningen: fellesskapet eller deg selv.
@@ -90,7 +90,7 @@ const VEKT_TEKST: Record<Vekt, string> = {
 function Vektskala({ vekt, farge }: { vekt: Vekt; farge: string }) {
     return (
         <div>
-            <div className="flex justify-between text-[11px] text-slate-500 mb-1">
+            <div className="flex justify-between text-xs text-slate-500 mb-1">
                 <span className="flex items-center gap-1">
                     <Users className="w-3.5 h-3.5" /> Fellesskapet
                 </span>
@@ -100,7 +100,7 @@ function Vektskala({ vekt, farge }: { vekt: Vekt; farge: string }) {
             </div>
             <div className="relative h-3 rounded-full bg-gradient-to-r from-emerald-100 via-slate-100 to-rose-100 border border-slate-200">
                 <motion.div
-                    className={`absolute top-1/2 w-5 h-5 -mt-2.5 -ml-2.5 rounded-full border-2 border-white shadow-md ${farge}`}
+                    className={`absolute top-1/2 w-5 h-5 -mt-2.5 -ml-2.5 rounded-full border-2 border-white ${farge}`}
                     initial={{ left: '50%', scale: 0.6 }}
                     animate={{ left: VEKT_POS[vekt], scale: 1 }}
                     transition={{ type: 'spring', stiffness: 140, damping: 16 }}
@@ -131,12 +131,11 @@ export function SammeLivToLand({ title = 'Samme liv, to land' }: SammeLivToLandP
     const ikonFor = (id: HendelseId) => (id === 'bein' ? Bone : id === 'barn' ? Baby : Briefcase);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500" />
+        <div className="oppgave">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg noe som skjer i livet. Hvem tar regningen i Norge, og hvem i USA?
                     </p>
                 </div>
@@ -157,7 +156,7 @@ export function SammeLivToLand({ title = 'Samme liv, to land' }: SammeLivToLandP
                                 onClick={() => velg(h.id)}
                                 className={`rounded-xl border px-2 py-3 flex flex-col items-center gap-1 text-center ${
                                     aktiv
-                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                                        ? 'bg-blekk border-indigo-600 text-white'
                                         : harSett
                                           ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
                                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -251,7 +250,7 @@ export function SammeLivToLand({ title = 'Samme liv, to land' }: SammeLivToLandP
                         </motion.p>
                     )}
                 </AnimatePresence>
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                     Forenklet: Reglene i USA er ulike fra delstat til delstat og fra jobb til jobb.
                 </p>
             </div>

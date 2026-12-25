@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, HelpCircle, History, ScanEye } from 'lucide-react';
+import { BookOpen, HelpCircle, History } from 'lucide-react';
 
 // Symbolleksikonet: et lite galleri der hvert religiøst tegn settes opp i to spalter -
 // «mange tror» mot «kildene sier» - pluss en kort opprinnelseshistorie.
@@ -85,13 +85,12 @@ export function SymbolLeksikon({
     if (!symbols.length || !synlige.length || !valgt) return null;
 
     return (
-        <figure className="my-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <figure className="oppgave my-8 p-4 sm:p-6">
             <figcaption className="mb-4">
-                <h3 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900">
-                    <ScanEye className="h-5 w-5 text-amber-500" aria-hidden="true" />
+                <h3 className="oppgave-tittel flex items-center gap-2">
                     {title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{intro}</p>
+                <p className="oppgave-under">{intro}</p>
             </figcaption>
 
             <div className="mb-4 flex flex-wrap gap-2">
@@ -108,7 +107,7 @@ export function SymbolLeksikon({
                             }}
                             className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
                                 aktiv
-                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    ? 'border-slate-900 bg-blekk text-white'
                                     : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'
                             }`}
                         >
@@ -175,7 +174,7 @@ export function SymbolLeksikon({
                 >
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
+                            <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                                 {mythLabel}
                             </p>
@@ -191,7 +190,7 @@ export function SymbolLeksikon({
                             }}
                         >
                             <p
-                                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide"
+                                className="flex items-center gap-1.5 text-xs font-bold"
                                 style={{ color: valgt.color }}
                             >
                                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -204,7 +203,7 @@ export function SymbolLeksikon({
                     </div>
 
                     <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800">
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
                             <History className="h-3.5 w-3.5" aria-hidden="true" />
                             {originLabel}
                         </p>

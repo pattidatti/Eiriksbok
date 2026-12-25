@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scroll, ArrowRight, Skull, Trophy, RefreshCcw } from 'lucide-react';
+import { ArrowRight, Skull, Trophy, RefreshCcw } from 'lucide-react';
 import { renderInlineMarkdown } from '../../markdownUtils';
 import { celebrateCompletion } from '../../ui/answerFeedback';
 
@@ -60,23 +60,20 @@ export const ScenarioRoleplay: React.FC<ScenarioRoleplayProps> = ({ title, intro
 
     if (!currentScenario) {
         return (
-            <div className="p-6 bg-slate-100 rounded-xl text-center">
-                <p>Scenario not found.</p>
-                <button onClick={reset} className="mt-4 text-indigo-600 underline">Start over</button>
+            <div className="oppgave p-6 text-center">
+                <p>Fant ikke denne delen av historien.</p>
+                <button onClick={reset} className="mt-4 text-indigo-600 underline">Start på nytt</button>
             </div>
         );
     }
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm font-sans mx-auto max-w-2xl">
+        <div className="oppgave mx-auto max-w-2xl">
             {/* Header */}
-            <div className="bg-slate-900 text-white p-4 flex items-center gap-3">
-                <div className="p-2 bg-indigo-500 rounded-lg">
-                    <Scroll className="w-5 h-5" />
-                </div>
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-lg">{title}</h3>
-                    <p className="text-slate-400 text-sm">{currentId ? 'Din reise fortsetter...' : intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{currentId ? 'Din reise fortsetter...' : intro}</p>
                 </div>
             </div>
 
@@ -94,7 +91,7 @@ export const ScenarioRoleplay: React.FC<ScenarioRoleplayProps> = ({ title, intro
                             <img
                                 src={currentScenario.image}
                                 alt="Scenario"
-                                className="w-full h-48 object-cover rounded-lg mb-6 shadow-md"
+                                className="w-full h-48 object-cover rounded-lg mb-6"
                             />
                         )}
 
@@ -110,12 +107,12 @@ export const ScenarioRoleplay: React.FC<ScenarioRoleplayProps> = ({ title, intro
                                 <button
                                     key={idx}
                                     onClick={() => handleOptionClick(option)}
-                                    className="pressable focus-ring w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 transition-all group flex items-center justify-between shadow-sm hover:shadow"
+                                    className="pressable focus-ring w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 transition-all group flex items-center justify-between"
                                 >
                                     <span className="font-medium text-slate-800 group-hover:text-indigo-900">
                                         {option.label ?? option.text}
                                     </span>
-                                    <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-transform group-hover:translate-x-1" />
+                                    <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-500 transition-transform group-hover:translate-x-1" />
                                 </button>
                             ))}
 
@@ -130,13 +127,13 @@ export const ScenarioRoleplay: React.FC<ScenarioRoleplayProps> = ({ title, intro
                                         {isFailureEnding ? (
                                             <Skull className="w-8 h-8 text-slate-600" />
                                         ) : (
-                                            <Trophy className="w-8 h-8 text-amber-500" />
+                                            <Trophy className="w-8 h-8 text-amber-700" />
                                         )}
                                     </motion.div>
                                     <h4 className="text-xl font-bold mb-2">Historien er slutt</h4>
                                     <button
                                         onClick={reset}
-                                        className="pressable focus-ring inline-flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors"
+                                        className="pressable focus-ring inline-flex items-center gap-2 px-6 py-2 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 transition-colors"
                                     >
                                         <RefreshCcw className="w-4 h-4" />
                                         Prøv igjen

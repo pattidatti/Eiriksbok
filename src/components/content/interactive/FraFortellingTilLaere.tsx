@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 
 // Fra fortelling til lære.
 //
@@ -89,14 +89,11 @@ export function FraFortellingTilLaere({
     };
 
     return (
-        <div className="my-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <span className="mt-0.5 rounded-lg bg-indigo-100 p-2 text-indigo-700">
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                </span>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-                    <p className="text-sm text-slate-600">{intro}</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">{intro}</p>
                 </div>
             </div>
 
@@ -115,7 +112,7 @@ export function FraFortellingTilLaere({
                                 }}
                             />
                         ))}
-                        <span className="ml-2 shrink-0 text-[11px] font-semibold text-slate-400">
+                        <span className="ml-2 shrink-0 text-xs font-semibold text-slate-500">
                             {nr + 1}/{cards.length}
                         </span>
                     </div>
@@ -135,7 +132,7 @@ export function FraFortellingTilLaere({
                                     style={{ borderLeftWidth: '4px', borderLeftColor: kort.color }}
                                 >
                                     <span
-                                        className="text-[11px] font-bold uppercase tracking-wide"
+                                        className="text-xs font-bold"
                                         style={{ color: kort.color }}
                                     >
                                         {kort.tradition}
@@ -144,13 +141,13 @@ export function FraFortellingTilLaere({
                                         {kort.beat}
                                     </p>
                                     {kort.source && (
-                                        <p className="mt-1.5 text-[11px] text-slate-400">
+                                        <p className="mt-1.5 text-xs text-slate-500">
                                             {kort.source}
                                         </p>
                                     )}
                                 </div>
 
-                                <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <p className="mb-2 mt-4 text-xs font-semibold text-slate-500">
                                     {kort.question ?? questionLabel}
                                 </p>
 
@@ -212,7 +209,7 @@ export function FraFortellingTilLaere({
                                                 <button
                                                     type="button"
                                                     onClick={neste}
-                                                    className="mt-3 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                                                    className="mt-3 flex items-center gap-1.5 rounded-full bg-blekk px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
                                                 >
                                                     {sisteKort ? 'Se mønsteret' : 'Neste fortelling'}
                                                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -254,7 +251,7 @@ export function FraFortellingTilLaere({
                     >
                         {visVeien ? 'Skjul veien' : `Se hele veien, alle ${cards.length}`}
                         <ArrowRight
-                            className={`h-4 w-4 text-slate-400 transition-transform ${visVeien ? 'rotate-90' : ''}`}
+                            className={`h-4 w-4 text-slate-500 transition-transform ${visVeien ? 'rotate-90' : ''}`}
                             aria-hidden="true"
                         />
                     </button>
@@ -271,7 +268,7 @@ export function FraFortellingTilLaere({
                                         {c.beat}
                                     </span>
                                     <ArrowRight
-                                        className="hidden h-3.5 w-3.5 shrink-0 text-slate-300 sm:block"
+                                        className="hidden h-3.5 w-3.5 shrink-0 text-slate-500 sm:block"
                                         aria-hidden="true"
                                     />
                                     <span

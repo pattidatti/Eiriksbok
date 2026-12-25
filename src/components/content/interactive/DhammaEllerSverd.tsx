@@ -104,13 +104,12 @@ export function DhammaEllerSverd({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scroll className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Fire problemer traff Ashoka. Velg verktøyet han skulle bruke, og se hva han faktisk
                         gjorde.
                     </p>
@@ -287,7 +286,7 @@ export function DhammaEllerSverd({
             <div className="px-5 pb-5 flex items-center justify-end">
                 <button
                     onClick={nullstill}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

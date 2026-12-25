@@ -18,7 +18,12 @@ import {
     type Verdenshendelse,
 } from '../components/games/kjede/kjedeWorld';
 import { hentKjede, hentKjedeIndeks } from '../components/games/kjede/loadKjeder';
-import { hentStats, registrerRunde, type KjedeStats, type Rekordbrudd } from '../components/games/kjede/kjedeStats';
+import {
+    hentStats,
+    registrerRunde,
+    type KjedeStats,
+    type Rekordbrudd,
+} from '../components/games/kjede/kjedeStats';
 import { useStepSounds } from '../hooks/useStepSounds';
 import { useProgressStore } from '../features/progress/useProgressStore';
 
@@ -78,64 +83,58 @@ const KjedereaksjonenPage: React.FC = () => {
         };
     }, []);
 
-    const startKjede = useCallback(
-        async (id: string) => {
-            setFeil(null);
-            try {
-                const data = await hentKjede(id);
-                const ny = opprettVerden(data, Date.now() & 0x7fffffff);
-                verdenRef.current = ny;
-                registrertRef.current = false;
-                setKjede(data);
-                setVerden(ny);
-                setResultat(null);
-                setAktivFeil(null);
-                setTilbudte(null);
-                setDrivkrefter([]);
-                setRekordbrudd(null);
-                setSnapshot({ ...TOM_SNAPSHOT, totaltLedd: data.ledd.length });
-            } catch {
-                setFeil('Klarte ikke å laste kjeden. Prøv en annen.');
-            }
-        },
-        []
-    );
+    const startKjede = useCallback(async (id: string) => {
+        setFeil(null);
+        try {
+            const data = await hentKjede(id);
+            const ny = opprettVerden(data, Date.now() & 0x7fffffff);
+            verdenRef.current = ny;
+            registrertRef.current = false;
+            setKjede(data);
+            setVerden(ny);
+            setResultat(null);
+            setAktivFeil(null);
+            setTilbudte(null);
+            setDrivkrefter([]);
+            setRekordbrudd(null);
+            setSnapshot({ ...TOM_SNAPSHOT, totaltLedd: data.ledd.length });
+        } catch {
+            setFeil('Klarte ikke å laste kjeden. Prøv en annen.');
+        }
+    }, []);
 
-    const avsluttRunde = useCallback(
-        (w: KjedeVerden, fullfort: boolean) => {
-            if (registrertRef.current) return;
-            registrertRef.current = true;
-            const res: KjedeResultat = {
-                kjedeId: w.kjede.id,
-                title: w.kjede.title,
+    const avsluttRunde = useCallback((w: KjedeVerden, fullfort: boolean) => {
+        if (registrertRef.current) return;
+        registrertRef.current = true;
+        const res: KjedeResultat = {
+            kjedeId: w.kjede.id,
+            title: w.kjede.title,
+            subjectId: w.kjede.subjectId,
+            topicId: w.kjede.topicId,
+            fullfort,
+            ledd: w.resultater,
+            riktigeForsteForsok: w.riktigeForsteForsok,
+            bestStreak: w.bestStreak,
+            drivkrefter: w.drivkrefter,
+            tid: w.tid,
+        };
+        setResultat(res);
+        setRekordbrudd(registrerRunde(res, w.kjede.ledd.length));
+
+        // «Min læring»: bare fullførte kjeder teller. Broen er målet.
+        if (fullfort) {
+            useProgressStore.getState().recordActivity({
+                kind: 'practice-game',
+                activityId: `kjede/${w.kjede.id}`,
                 subjectId: w.kjede.subjectId,
                 topicId: w.kjede.topicId,
-                fullfort,
-                ledd: w.resultater,
-                riktigeForsteForsok: w.riktigeForsteForsok,
-                bestStreak: w.bestStreak,
-                drivkrefter: w.drivkrefter,
-                tid: w.tid,
-            };
-            setResultat(res);
-            setRekordbrudd(registrerRunde(res, w.kjede.ledd.length));
-
-            // «Min læring»: bare fullførte kjeder teller. Broen er målet.
-            if (fullfort) {
-                useProgressStore.getState().recordActivity({
-                    kind: 'practice-game',
-                    activityId: `kjede/${w.kjede.id}`,
-                    subjectId: w.kjede.subjectId,
-                    topicId: w.kjede.topicId,
-                    score: w.kjede.ledd.length
-                        ? w.riktigeForsteForsok / w.kjede.ledd.length
-                        : undefined,
-                    title: `Kjedereaksjonen: ${w.kjede.title}`,
-                });
-            }
-        },
-        []
-    );
+                score: w.kjede.ledd.length
+                    ? w.riktigeForsteForsok / w.kjede.ledd.length
+                    : undefined,
+                title: `Kjedereaksjonen: ${w.kjede.title}`,
+            });
+        }
+    }, []);
 
     const onHendelse = useCallback(
         (h: Verdenshendelse) => {
@@ -195,22 +194,20 @@ const KjedereaksjonenPage: React.FC = () => {
     // Setup-skjerm
     if (!verden || !kjede) {
         return (
-            <div className="min-h-screen bg-slate-50 px-4 pb-16 pt-8 sm:px-6">
-                <KjedeSetup
-                    kjeder={indeks}
-                    laster={laster}
-                    feil={feil}
-                    stats={stats}
-                    onStart={startKjede}
-                />
-            </div>
+            <KjedeSetup
+                kjeder={indeks}
+                laster={laster}
+                feil={feil}
+                stats={stats}
+                onStart={startKjede}
+            />
         );
     }
 
     // Oppsummering (broen)
     if (resultat) {
         return (
-            <div className="min-h-screen bg-slate-50 px-4 pb-16 pt-8 sm:px-6">
+            <div className="pt-4 pb-18">
                 <KjedeSummary
                     kjede={kjede}
                     resultat={resultat}
@@ -224,7 +221,7 @@ const KjedereaksjonenPage: React.FC = () => {
 
     // Selve spillet
     return (
-        <div className="min-h-screen bg-slate-50 px-3 pb-8 pt-4 sm:px-5">
+        <div className="pt-4 pb-8">
             <div className="mx-auto max-w-[1500px]">
                 <KjedeHud
                     snapshot={snapshot}
@@ -236,7 +233,11 @@ const KjedereaksjonenPage: React.FC = () => {
                 />
                 <div className="relative">
                     <AnimatePresence>
-                        <motion.div key={kjede.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                        <motion.div
+                            key={kjede.id}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                        >
                             <KjedeCanvas
                                 verden={verden}
                                 paused={false}

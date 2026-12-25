@@ -44,7 +44,7 @@ export const PianoDisplay: React.FC<PianoDisplayProps> = ({
     const whiteWidth = 100 / totalWhite;
 
     return (
-        <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+        <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="relative mx-auto w-full max-w-3xl" style={{ aspectRatio: `${totalWhite} / 4` }}>
                 <div className="absolute inset-0 flex">
                     {whiteKeys.map((k) => {
@@ -63,7 +63,7 @@ export const PianoDisplay: React.FC<PianoDisplayProps> = ({
                                 style={{ width: `${whiteWidth}%`, height: '100%' }}
                             >
                                 {(isHighlighted || isRoot || k.label.length > 1) && (
-                                    <span className={`text-[10px] sm:text-xs font-bold ${text}`}>{k.label}</span>
+                                    <span className={`text-xs sm:text-xs font-bold ${text}`}>{k.label}</span>
                                 )}
                             </div>
                         );

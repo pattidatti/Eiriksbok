@@ -7,6 +7,7 @@ export const LayoutProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const [manualFullWidth, setManualFullWidth] = useState(false);
     const [hideHeader, setHideHeader] = useState(false);
     const [hideBreadcrumbs, setHideBreadcrumbs] = useState(false);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     // Derive isFullWidth from URL OR manual override
     // This runs synchronously during render, preventing CLS for known paths
@@ -28,8 +29,11 @@ export const LayoutProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             setHideHeader,
             hideBreadcrumbs,
             setHideBreadcrumbs,
+            isSearchOpen,
+            openSearch: () => setIsSearchOpen(true),
+            closeSearch: () => setIsSearchOpen(false),
         }),
-        [isFullWidth, hideHeader, hideBreadcrumbs]
+        [isFullWidth, hideHeader, hideBreadcrumbs, isSearchOpen]
     );
 
     return <LayoutContext.Provider value={contextValue}>{children}</LayoutContext.Provider>;

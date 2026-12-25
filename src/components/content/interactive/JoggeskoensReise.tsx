@@ -1,19 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, animate, motion } from 'framer-motion';
-import {
-    ArrowDown,
-    ArrowUp,
-    Check,
-    Coins,
-    Factory,
-    Footprints,
-    PenTool,
-    Play,
-    RotateCcw,
-    Scissors,
-    Ship,
-    Store,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Coins, Factory, PenTool, Play, RotateCcw, Scissors, Ship, Store } from 'lucide-react';
 
 // Lyspære-øyeblikk: Etter denne interaksjonen skal eleven forstå at gevinsten
 // fra globaliseringen ble delt svært ujevnt. Eleven følger pengene i én
@@ -136,13 +123,12 @@ export function JoggeskoensReise({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Footprints className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Følg joggeskoen jorda rundt, og finn ut hvor pengene havner.
                     </p>
                 </div>
@@ -225,7 +211,7 @@ export function JoggeskoensReise({
                                         }
                                         className={`flex flex-col items-center rounded-xl border px-1 py-2 text-center transition-colors ${
                                             clickable
-                                                ? 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md cursor-pointer'
+                                                ? 'bg-white border-slate-200 hover:border-indigo-300 cursor-pointer'
                                                 : 'bg-white border-slate-200'
                                         }`}
                                     >
@@ -233,7 +219,7 @@ export function JoggeskoensReise({
                                         <span className="mt-1 text-xs font-semibold text-slate-800 leading-tight">
                                             {s.label}
                                         </span>
-                                        <span className="text-[10px] text-slate-500 leading-tight">
+                                        <span className="text-xs text-slate-500 leading-tight">
                                             {s.role}
                                         </span>
 
@@ -278,7 +264,7 @@ export function JoggeskoensReise({
                                                                     stiffness: 420,
                                                                     damping: 22,
                                                                 }}
-                                                                className={`h-3.5 w-7 rounded-full border border-amber-500 bg-amber-300 shadow-sm ${
+                                                                className={`h-3.5 w-7 rounded-full border border-amber-500 bg-amber-300 ${
                                                                     c > 0 ? '-mt-2' : ''
                                                                 }`}
                                                             />
@@ -304,20 +290,20 @@ export function JoggeskoensReise({
                                         {/* Tallrad */}
                                         <div className="mt-1 flex h-9 flex-col items-center justify-start">
                                             {phase === 'place' && (
-                                                <span className="text-[11px] font-semibold text-slate-700">
+                                                <span className="text-xs font-semibold text-slate-700">
                                                     {guessVal} kr
                                                 </span>
                                             )}
                                             {phase === 'reveal' && (
                                                 <>
-                                                    <span className="text-[11px] font-bold text-slate-800">
+                                                    <span className="text-xs font-bold text-slate-800">
                                                         <CountUp from={guessVal} to={s.real} /> kr
                                                     </span>
                                                     <motion.span
                                                         initial={{ opacity: 0, y: 4 }}
                                                         animate={{ opacity: 1, y: 0 }}
                                                         transition={{ delay: 1.3 }}
-                                                        className={`inline-flex items-center gap-0.5 text-[10px] font-medium ${
+                                                        className={`inline-flex items-center gap-0.5 text-xs font-medium ${
                                                             close
                                                                 ? 'text-emerald-600'
                                                                 : 'text-rose-600'
@@ -356,7 +342,7 @@ export function JoggeskoensReise({
                                     </p>
                                     <button
                                         onClick={() => setPhase('journey')}
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 px-5 py-2 text-sm font-medium text-white transition-colors"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-blekk hover:bg-slate-800 px-5 py-2 text-sm font-medium text-white transition-colors"
                                     >
                                         <Play className="w-4 h-4" /> Start reisen
                                     </button>
@@ -385,7 +371,7 @@ export function JoggeskoensReise({
                                 >
                                     <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
                                         <div className="flex items-start gap-2">
-                                            <Coins className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
+                                            <Coins className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
                                             <p className="text-sm text-amber-900 leading-snug">
                                                 Skoen koster 1000 kroner i butikken. Fordel de ti
                                                 myntene (100 kr hver) slik du tror pengene deles.
@@ -416,7 +402,7 @@ export function JoggeskoensReise({
                                     <div className="mt-3 flex items-center justify-between">
                                         <button
                                             onClick={handleReset}
-                                            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                                            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                                         >
                                             <RotateCcw className="w-4 h-4" /> Start på nytt
                                         </button>
@@ -425,7 +411,7 @@ export function JoggeskoensReise({
                                             disabled={placed < TOTAL_COINS}
                                             className={`rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                                                 placed >= TOTAL_COINS
-                                                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                                    ? 'bg-blekk hover:bg-slate-800 text-white'
                                                     : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                             }`}
                                         >
@@ -448,7 +434,7 @@ export function JoggeskoensReise({
                                         transition={{ delay: 1.4 }}
                                         className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm leading-snug flex gap-2"
                                     >
-                                        <Coins className="w-5 h-5 shrink-0 text-emerald-500" />
+                                        <Coins className="w-5 h-5 shrink-0 text-emerald-700" />
                                         <span>
                                             Syerskene i Vietnam får 25 kroner av tusenlappen, ikke
                                             engang en halv mynt. Merkevaren i USA får mest: 430
@@ -458,7 +444,7 @@ export function JoggeskoensReise({
                                     <div className="mt-3 flex items-center justify-between">
                                         <button
                                             onClick={handleReset}
-                                            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                                            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                                         >
                                             <RotateCcw className="w-4 h-4" /> Start på nytt
                                         </button>
@@ -467,7 +453,7 @@ export function JoggeskoensReise({
                                             animate={{ opacity: 1 }}
                                             transition={{ delay: 1.8 }}
                                             onClick={() => setPhase('complete')}
-                                            className="rounded-full bg-indigo-600 hover:bg-indigo-700 px-6 py-2 text-sm font-medium text-white transition-colors"
+                                            className="rounded-full bg-blekk hover:bg-slate-800 px-6 py-2 text-sm font-medium text-white transition-colors"
                                         >
                                             Fullfør
                                         </motion.button>

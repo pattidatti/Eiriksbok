@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Search,
-    RotateCcw,
-    Ship,
-    Gem,
-    Landmark,
-    MapPin,
-    Package,
-    Lock,
-    CheckCircle2,
-} from 'lucide-react';
+import { RotateCcw, Ship, Gem, Landmark, MapPin, Package, Lock, CheckCircle2 } from 'lucide-react';
 
 // Signaturkomponent for artikkelen "Merovingertiden: De stille århundrene".
 // Lyspære: når skriftlige kilder mangler, leser vi historien ut av bakken.
@@ -84,22 +74,19 @@ export function StilleKilder({ title = 'Grav fram de stille århundrene' }: { ti
     const pct = Math.round((revealed.size / CLUES.length) * 100);
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
-                    <Search className="w-5 h-5 text-amber-600" />
-                </span>
+            <div className="oppgave-topp">
                 <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-slate-800 leading-tight">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Nesten ingen skrev noe ned. Klikk hvert funn og les historien ut av bakken.
                     </p>
                 </div>
                 {revealed.size > 0 && (
                     <button
                         onClick={reset}
-                        className="flex-shrink-0 inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-xs font-medium transition-colors"
+                        className="flex-shrink-0 inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-xs font-medium transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Tilbakestill
@@ -176,7 +163,7 @@ export function StilleKilder({ title = 'Grav fram de stille århundrene' }: { ti
                 {/* Fremdrift */}
                 <div className="mt-4">
                     <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-700">
+                        <span className="text-xs font-bold text-amber-700">
                             Bildet av de stille århundrene
                         </span>
                         <span className="text-xs font-semibold text-slate-500">
@@ -185,7 +172,7 @@ export function StilleKilder({ title = 'Grav fram de stille århundrene' }: { ti
                     </div>
                     <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                         <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-500"
+                            className="h-full rounded-full bg-amber-400"
                             animate={{ width: `${pct}%` }}
                             transition={{ type: 'spring', stiffness: 120, damping: 20 }}
                         />

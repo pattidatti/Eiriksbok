@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, Shield, Anchor, RotateCcw, Check, X, Trophy } from 'lucide-react';
+import { Shield, Anchor, RotateCcw, Check, X, Trophy } from 'lucide-react';
 
 interface PeloponnesStrategiProps {
     title?: string;
@@ -137,13 +137,12 @@ export function PeloponnesStrategi({ title = 'Krigsrådet: Peloponneskrigen' }: 
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Swords className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Velg strategi mot Sparta, og finn ut hvorfor ingen kunne vinne raskt.
                     </p>
                 </div>
@@ -170,7 +169,7 @@ export function PeloponnesStrategi({ title = 'Krigsrådet: Peloponneskrigen' }: 
                         transition={{ type: 'spring', stiffness: 120, damping: 20 }}
                     />
                 </div>
-                <p className="mt-1.5 text-center text-[11px] text-slate-400">
+                <p className="mt-1.5 text-center text-xs text-slate-500">
                     Utmattelse: {exhaustion}% – for hvert år sliter krigen ut begge sider
                 </p>
             </div>
@@ -233,7 +232,7 @@ export function PeloponnesStrategi({ title = 'Krigsrådet: Peloponneskrigen' }: 
                             className="rounded-xl bg-emerald-50 border border-emerald-300 p-4"
                         >
                             <div className="flex items-start gap-2">
-                                <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                <Trophy className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                                 <p className="text-sm font-bold text-emerald-900">
                                     Krigen varte i 27 år (431–404 fvt) – og ingen vant egentlig.
                                 </p>
@@ -283,12 +282,12 @@ export function PeloponnesStrategi({ title = 'Krigsrådet: Peloponneskrigen' }: 
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Runde {Math.min(round + 1, ROUNDS.length)} av {ROUNDS.length}
                 </span>
                 <button
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Start på nytt

@@ -1,18 +1,11 @@
 // Fremdriften eleven har gjennom religionsrommet.
 //
-// Tre kilder, som til sammen svarer på «hvor langt er jeg kommet?»:
-//  - dimensjoner åpnet per religionsprofil (localStorage, skrives av profilen)
-//  - temaer besøkt på tvers (localStorage, skrives av tema-sidene)
-//  - artikler lest (useProgressStore, som eier XP og fullføringer)
-//
-// De to første ligger her fordi de er navigasjonsspor, ikke prestasjoner:
-// de skal fylle en ring med en gang eleven har vært innom, uten å gi XP.
+// Spørsmål lest per religion og temaer besøkt ligger i localStorage. Det er spor av
+// hvor eleven har vært, ikke prestasjoner, og gir derfor ikke XP.
 
-import { getDimension, DIMENSIONS, type DimensionKey } from '../../components/religion/dimensionMeta';
-import { useProgressStore } from '../progress/useProgressStore';
+import { getDimension, type DimensionKey } from '../../components/religion/dimensionMeta';
 
-export const profileStorageKey = (religionId: string) =>
-    `eiriksbok:religion-profil:${religionId}`;
+export const profileStorageKey = (religionId: string) => `eiriksbok:religion-profil:${religionId}`;
 
 const TOPIC_STORAGE_KEY = 'eiriksbok:krle-temaer';
 
@@ -55,40 +48,4 @@ export function markTopicVisited(slug: string): void {
     } catch {
         // Se over
     }
-}
-
-export interface ReligionProgress {
-    /** Av de sju dimensjonene i profilen */
-    dimensionsRead: number;
-    dimensionsTotal: number;
-    /** Av leksjonene religionen har i manifestet */
-    lessonsRead: number;
-    lessonsTotal: number;
-    /** Profilen er gjennomgått i sin helhet */
-    profileComplete: boolean;
-}
-
-/**
- * Slår sammen de tre kildene for én religion. `lessonsTotal` kommer fra
- * manifestet og må sendes inn - fremdriftsmodulen kjenner ikke innholdet.
- */
-export function religionProgress(religionId: string, lessonsTotal: number): ReligionProgress {
-    const dimensionsRead = loadVisitedDimensions(religionId).size;
-
-    // Artikkelfullføringer ligger som 'article-read:krle/religion/<id>/<slug>'
-    const prefix = `article-read:krle/religion/${religionId}/`;
-    const completions = useProgressStore.getState().firstCompletions;
-    const lessonsRead = Object.keys(completions).filter(
-        // Profilen registreres med samme prefiks, men slutter på /profil og er
-        // ikke en leksjon
-        (key) => key.startsWith(prefix) && !key.endsWith('/profil')
-    ).length;
-
-    return {
-        dimensionsRead,
-        dimensionsTotal: DIMENSIONS.length,
-        lessonsRead: Math.min(lessonsRead, lessonsTotal),
-        lessonsTotal,
-        profileComplete: dimensionsRead >= DIMENSIONS.length,
-    };
 }

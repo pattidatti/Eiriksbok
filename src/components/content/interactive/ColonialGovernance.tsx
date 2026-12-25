@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Globe,
-    Users,
-    Shield,
-    TrendingUp,
-    History,
-    Map,
-    type LucideIcon
-} from 'lucide-react';
+import { Globe, Users, Shield, TrendingUp, History, Map, type LucideIcon } from 'lucide-react';
 
 interface GovernanceModel {
     id: string;
@@ -93,15 +85,15 @@ export const ColonialGovernance: React.FC = () => {
     const [selectedModel, setSelectedModel] = useState<GovernanceModel>(models[0]);
 
     return (
-        <section className="my-12 bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <section className="oppgave my-12">
             <div className="p-6 md:p-10">
                 <div className="flex items-center gap-3 mb-6">
                     <div className="p-2 bg-indigo-50 rounded-xl">
                         <Map className="w-5 h-5 text-indigo-600" />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-slate-900">Styringsmodeller i koloniene</h2>
-                        <p className="text-sm text-slate-500">Klikk på en stormakt for å se detaljer</p>
+                        <h2 className="oppgave-tittel">Styringsmodeller i koloniene</h2>
+                        <p className="oppgave-under">Klikk på en stormakt for å se detaljer</p>
                     </div>
                 </div>
 
@@ -114,11 +106,11 @@ export const ColonialGovernance: React.FC = () => {
                                 key={model.id}
                                 onClick={() => setSelectedModel(model)}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all text-sm font-semibold ${selectedModel.id === model.id
-                                    ? `${colorMap[model.color].bg} text-white shadow-md`
+                                    ? `${colorMap[model.color].bg} text-white`
                                     : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200/50'
                                     }`}
                             >
-                                <model.icon className={`w-4 h-4 ${selectedModel.id === model.id ? 'text-white' : 'text-slate-400'
+                                <model.icon className={`w-4 h-4 ${selectedModel.id === model.id ? 'text-white' : 'text-slate-500'
                                     }`} />
                                 {model.nationNo}
                             </button>
@@ -137,7 +129,7 @@ export const ColonialGovernance: React.FC = () => {
                                 className="space-y-8"
                             >
                                 <div className="max-w-2xl">
-                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-3 ${colorMap[selectedModel.color].lightBg} ${colorMap[selectedModel.color].text}`}>
+                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold mb-3 ${colorMap[selectedModel.color].lightBg} ${colorMap[selectedModel.color].text}`}>
                                         {selectedModel.nation}
                                     </span>
                                     <p className="text-lg text-slate-800 leading-relaxed font-medium font-display italic">
@@ -179,7 +171,7 @@ export const ColonialGovernance: React.FC = () => {
 
             {/* Subtle Footer hint */}
             <div className="bg-slate-50 py-3 px-6 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Interaktiv Modell</span>
+                <span className="text-xs font-bold text-slate-500">Interaktiv Modell</span>
                 <div className="flex gap-1">
                     {models.map(m => (
                         <div key={m.id} className={`w-1.5 h-1.5 rounded-full ${selectedModel.id === m.id ? colorMap[m.color].bg : 'bg-slate-200'}`} />
@@ -193,10 +185,10 @@ export const ColonialGovernance: React.FC = () => {
 const InfoCard: React.FC<{ icon: LucideIcon, title: string, content: string, colorClass: string }> = ({ icon: Icon, title, content, colorClass }) => (
     <div className="group">
         <div className="flex items-center gap-2 mb-2">
-            <div className={`p-1.5 bg-white border border-slate-100 rounded-lg shadow-sm ${colorClass}`}>
+            <div className={`p-1.5 bg-white border border-slate-100 rounded-lg ${colorClass}`}>
                 <Icon className="w-3.5 h-3.5" />
             </div>
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-slate-400">{title}</span>
+            <span className="text-xs font-bold text-slate-500">{title}</span>
         </div>
         <p className="text-sm text-slate-600 leading-relaxed pl-1 transition-colors group-hover:text-slate-900">
             {content}

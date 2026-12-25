@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, Gavel, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, Users } from 'lucide-react';
+import { Gavel, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, Users } from 'lucide-react';
 
 // Reaksjonsruter: eleven får én hverdagsreaksjon om gangen og plasserer den i en av fire ruter:
 // positiv eller negativ, uformell eller formell. Det er sosiologenes egen tabell over
@@ -102,7 +102,7 @@ const RUTER: Rute[] = [
         tittel: 'Positiv og uformell',
         eksempel: 'ros fra folk rundt deg',
         stil: 'bg-emerald-50 border-emerald-200',
-        aktivStil: 'hover:border-emerald-400 hover:shadow-md',
+        aktivStil: 'hover:border-emerald-400',
         chipStil: 'bg-emerald-100 text-emerald-800',
     },
     {
@@ -111,7 +111,7 @@ const RUTER: Rute[] = [
         tittel: 'Positiv og formell',
         eksempel: 'offisiell belønning',
         stil: 'bg-sky-50 border-sky-200',
-        aktivStil: 'hover:border-sky-400 hover:shadow-md',
+        aktivStil: 'hover:border-sky-400',
         chipStil: 'bg-sky-100 text-sky-800',
     },
     {
@@ -120,7 +120,7 @@ const RUTER: Rute[] = [
         tittel: 'Negativ og uformell',
         eksempel: 'blikk, latter, å bli holdt utenfor',
         stil: 'bg-amber-50 border-amber-200',
-        aktivStil: 'hover:border-amber-400 hover:shadow-md',
+        aktivStil: 'hover:border-amber-400',
         chipStil: 'bg-amber-100 text-amber-800',
     },
     {
@@ -129,7 +129,7 @@ const RUTER: Rute[] = [
         tittel: 'Negativ og formell',
         eksempel: 'offisiell straff etter regler',
         stil: 'bg-rose-50 border-rose-200',
-        aktivStil: 'hover:border-rose-400 hover:shadow-md',
+        aktivStil: 'hover:border-rose-400',
         chipStil: 'bg-rose-100 text-rose-800',
     },
 ];
@@ -206,13 +206,12 @@ export function Reaksjonsruter({ title = 'Fra himling til bot' }: Reaksjonsruter
     const uformelle = REAKSJONER.filter((r) => r.form === 'uformell').length;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-6">
+        <div className="oppgave my-6">
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Eye className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Sorter reaksjonene: Er det belønning eller straff? Kommer den fra vanlige folk
                         eller fra noen med en offisiell oppgave?
                     </p>
@@ -230,7 +229,7 @@ export function Reaksjonsruter({ title = 'Fra himling til bot' }: Reaksjonsruter
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 24, scale: 0.9 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                                className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
+                                className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3"
                             >
                                 <span className="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-full px-2.5 py-1">
                                     {indeks + 1} / {REAKSJONER.length}
@@ -249,7 +248,7 @@ export function Reaksjonsruter({ title = 'Fra himling til bot' }: Reaksjonsruter
                                     animate={{ rotate: [0, -15, 15, -10, 0], scale: [1, 1.3, 1] }}
                                     transition={{ duration: 0.8 }}
                                 >
-                                    <Sparkles className="w-6 h-6 text-emerald-500" />
+                                    <Sparkles className="w-6 h-6 text-emerald-700" />
                                 </motion.div>
                                 <p className="text-emerald-800 font-medium">
                                     Alle åtte er sortert{feil === 0 ? ' uten en eneste feil' : ''}!{' '}
@@ -264,10 +263,10 @@ export function Reaksjonsruter({ title = 'Fra himling til bot' }: Reaksjonsruter
                 {/* Aksene */}
                 <div className="grid grid-cols-[auto_1fr_1fr] gap-2 items-stretch">
                     <div />
-                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500">
                         <Users className="w-3.5 h-3.5" /> Uformell
                     </div>
-                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500">
                         <Gavel className="w-3.5 h-3.5" /> Formell
                     </div>
 
@@ -301,14 +300,14 @@ export function Reaksjonsruter({ title = 'Fra himling til bot' }: Reaksjonsruter
 
             {/* Kontrollrad */}
             <div className="px-5 sm:px-6 pb-5 flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-500">
                     {plassert.length} av {REAKSJONER.length} sortert
                     {feil > 0 ? ` · ${feil} feil` : ''}
                 </span>
                 <button
                     type="button"
                     onClick={nullstill}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
@@ -330,7 +329,7 @@ function RadInnhold({ retning, fase, plassert, rist, onVelg }: RadInnholdProps) 
     const Ikon = retning === 'positiv' ? ThumbsUp : ThumbsDown;
     return (
         <>
-            <div className="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-500 uppercase tracking-wide px-1">
+            <div className="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-500 px-1">
                 <Ikon className="w-4 h-4" />
                 <span className="[writing-mode:vertical-rl] rotate-180 hidden sm:block">
                     {retning === 'positiv' ? 'Belønning' : 'Straff'}

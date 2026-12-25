@@ -1,19 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Heart,
-    Award,
-    ThumbsUp,
-    Trophy,
-    Shirt,
-    Compass,
-    Sparkles,
-    Users,
-    Shield,
-    Lightbulb,
-    CloudRain,
-    RotateCcw,
-} from 'lucide-react';
+import { Heart, Award, ThumbsUp, Trophy, Shirt, Compass, Sparkles, Users, Shield, Lightbulb, CloudRain, RotateCcw } from 'lucide-react';
 
 // Signaturkomponent for km-11 "Hvem er du? - identitet og egne grenser".
 // Lyspære: selvtillit hviler på prestasjon og svinger med dagsformen. Selvfølelse
@@ -106,23 +93,22 @@ export const Selvfolelsensfundament: React.FC = () => {
             : 'Du vakler litt, men blir stående. Den indre grunnmuren holder deg oppe.';
 
     return (
-        <div className="my-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-sky-50 to-indigo-50 px-5 py-4 border-b border-slate-200">
-                <div className="flex items-center gap-2 text-slate-800">
-                    <Shield className="w-5 h-5 text-indigo-600" />
-                    <h3 className="font-display font-bold text-lg">
+        <div className="oppgave my-10">
+            <div className="oppgave-topp">
+                <div>
+                    <h3 className="oppgave-tittel">
                         Hva hviler selvbildet ditt på?
                     </h3>
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
+                    <p className="oppgave-under">
                     Bygg tårnet ditt av ytre søyler og en indre grunnmur. Trykk så «En dårlig dag»
                     og se hva som blir stående.
                 </p>
+                </div>
             </div>
 
             <div className="p-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
                 {/* Venstre: scenen med tårnet */}
-                <div className="rounded-xl border border-slate-200 bg-gradient-to-b from-sky-50 to-slate-50 p-4 flex flex-col">
+                <div className="rounded-xl border border-slate-200 bg-band p-4 flex flex-col">
                     <div className="relative flex-1 flex flex-col justify-end items-center min-h-[300px]">
                         {/* Regn-ikon når den dårlige dagen treffer */}
                         <AnimatePresence>
@@ -168,7 +154,7 @@ export const Selvfolelsensfundament: React.FC = () => {
                                                     stiffness: 220,
                                                     damping: 16,
                                                 }}
-                                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 text-amber-950 text-xs font-bold shadow-sm border border-amber-300 w-[150px]"
+                                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-300 text-amber-950 text-xs font-bold border border-amber-300 w-[150px]"
                                             >
                                                 <b.Icon className="w-3.5 h-3.5 flex-shrink-0" />
                                                 <span className="truncate">{b.label}</span>
@@ -203,7 +189,7 @@ export const Selvfolelsensfundament: React.FC = () => {
                                                 stiffness: 240,
                                                 damping: 20,
                                             }}
-                                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-indigo-500 to-blue-600 text-white text-xs font-bold shadow-md border border-indigo-400 w-[210px]"
+                                            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blekk text-white text-xs font-bold border border-indigo-400 w-[210px]"
                                         >
                                             <b.Icon className="w-4 h-4 flex-shrink-0" />
                                             <span className="truncate">{b.label}</span>
@@ -212,7 +198,7 @@ export const Selvfolelsensfundament: React.FC = () => {
                                 })}
                             </AnimatePresence>
                             {added.length === 0 && (
-                                <div className="w-[210px] h-[46px] rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-[11px] text-slate-400">
+                                <div className="w-[210px] h-[46px] rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-500">
                                     Klikk en kloss for å bygge
                                 </div>
                             )}
@@ -265,7 +251,7 @@ export const Selvfolelsensfundament: React.FC = () => {
                                 transition={{ type: 'spring', stiffness: 160, damping: 20 }}
                             />
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1.5">
+                        <p className="text-xs text-slate-500 mt-1.5">
                             Bare den indre grunnmuren teller. De ytre søylene gjør tårnet høyere -
                             ikke stødigere.
                         </p>
@@ -275,7 +261,7 @@ export const Selvfolelsensfundament: React.FC = () => {
                         <button
                             onClick={() => setBadDay(true)}
                             disabled={added.length === 0 || badDay}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold transition bg-slate-700 text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold transition bg-blekk text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             <CloudRain className="w-4 h-4" />
                             En dårlig dag
@@ -396,10 +382,10 @@ function Palette({
     return (
         <div>
             <div className="flex items-baseline gap-2 mb-1.5">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <span className="text-xs font-bold text-slate-700">
                     {title}
                 </span>
-                <span className="text-[11px] text-slate-400">{hint}</span>
+                <span className="text-xs text-slate-500">{hint}</span>
             </div>
             <div className="flex flex-wrap gap-2">
                 {blocks.map((b) => {

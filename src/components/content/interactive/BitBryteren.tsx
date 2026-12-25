@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ToggleLeft, Check, Sparkles } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 
 // BitBryteren
 //
@@ -94,13 +94,12 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
     const sisteRunde = runde === RUNDER.length - 1;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
+        <div className="oppgave my-8">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <ToggleLeft className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk bryterne av og på. Se hva de åtte tallene blir til.
                     </p>
                 </div>
@@ -140,7 +139,7 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
                             aria-label={`Bryter for plassverdi ${PLASSVERDIER[i]}`}
                             className="group flex flex-col items-center gap-1 focus:outline-none"
                         >
-                            <span className="text-[10px] sm:text-xs font-semibold text-slate-400 tabular-nums">
+                            <span className="text-xs font-semibold text-slate-500 tabular-nums">
                                 {PLASSVERDIER[i]}
                             </span>
                             <motion.span
@@ -151,14 +150,14 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
                                 }}
                                 whileTap={{ scale: 0.92 }}
                                 transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                                className="w-full aspect-square rounded-xl border border-slate-200 flex items-center justify-center text-base sm:text-xl font-bold shadow-sm group-hover:shadow-md"
+                                className="w-full aspect-square rounded-xl border border-slate-200 flex items-center justify-center text-base sm:text-xl font-bold"
                             >
                                 {pa ? 1 : 0}
                             </motion.span>
                         </button>
                     ))}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-2 text-center">
+                <p className="text-xs text-slate-500 mt-2 text-center">
                     Åtte brytere er én byte. Hver bryter er enten av (0) eller på (1).
                 </p>
             </div>
@@ -166,7 +165,7 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
             {/* De tre avlesningene av den samme raden */}
             <div className="px-6 pt-4 grid grid-cols-3 gap-2 sm:gap-3">
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
+                    <p className="text-xs font-semibold text-blue-500">
                         Som tall
                     </p>
                     <motion.p
@@ -180,7 +179,7 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
                     </motion.p>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
+                    <p className="text-xs font-semibold text-blue-500">
                         Som bokstav
                     </p>
                     <motion.p
@@ -196,13 +195,13 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
                     </motion.p>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
+                    <p className="text-xs font-semibold text-blue-500">
                         Som bildepunkt
                     </p>
                     <motion.span
                         animate={{ backgroundColor: `rgb(${verdi}, ${verdi}, ${verdi})` }}
                         transition={{ duration: 0.18 }}
-                        className="mt-1 inline-block w-9 h-9 rounded-lg border border-blue-300 shadow-inner"
+                        className="mt-1 inline-block w-9 h-9 rounded-lg border border-blue-300"
                     />
                 </div>
             </div>
@@ -258,13 +257,13 @@ export function BitBryteren({ title = 'Bitbryteren' }: BitBryterenProps) {
                 <button
                     onClick={nesteRunde}
                     disabled={!treff || sisteRunde}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                    className="bg-blekk hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                 >
                     Neste oppgave
                 </button>
                 <button
                     onClick={nullstill}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     Tilbakestill
                 </button>

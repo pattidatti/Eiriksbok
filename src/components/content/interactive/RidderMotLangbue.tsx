@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Swords, ArrowRight, ShieldCheck, RotateCcw } from 'lucide-react';
+import { ArrowRight, ShieldCheck, RotateCcw } from 'lucide-react';
 
 interface RidderMotLangbueProps {
     title?: string;
@@ -47,13 +47,12 @@ export function RidderMotLangbue({ title = 'Langbuen mot ridderen' }: RidderMotL
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Swords className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Dra spaken: hvor mange bueskyttere trengs for aa stoppe ridderangrepet?
                     </p>
                 </div>
@@ -61,7 +60,7 @@ export function RidderMotLangbue({ title = 'Langbuen mot ridderen' }: RidderMotL
 
             {/* Slagmarken */}
             <div className="px-6 pt-5">
-                <div className="relative h-44 rounded-xl bg-gradient-to-b from-sky-50 to-emerald-50 border border-slate-200 overflow-hidden">
+                <div className="relative h-44 rounded-xl bg-band border border-slate-200 overflow-hidden">
                     {/* Bakken */}
                     <div className="absolute bottom-0 left-0 right-0 h-10 bg-emerald-100/70" />
 
@@ -74,7 +73,7 @@ export function RidderMotLangbue({ title = 'Langbuen mot ridderen' }: RidderMotL
                             </div>
                         ))}
                     </div>
-                    <div className="absolute left-1 top-2 text-[11px] font-semibold text-amber-800">
+                    <div className="absolute left-1 top-2 text-xs font-semibold text-amber-800">
                         Engelske langbuer
                     </div>
 
@@ -183,12 +182,12 @@ export function RidderMotLangbue({ title = 'Langbuen mot ridderen' }: RidderMotL
                     </span>
                 </div>
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                         Terskel for aa stanse angrepet: ca. {THRESHOLD} skyttere
                     </span>
                     <button
                         onClick={handleReset}
-                        className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                        className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                     >
                         <RotateCcw className="w-4 h-4" /> Tilbakestill
                     </button>

@@ -70,9 +70,9 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ segments, corr
     };
 
     return (
-        <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-xl border border-indigo-100 my-8 shadow-sm">
+        <div className="oppgave p-6 my-8">
             <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-                <h4 className="font-bold text-indigo-900">{instruction ? renderInlineMarkdown(instruction) : "Bygg setningen riktig"}</h4>
+                <h4 className="oppgave-tittel">{instruction ? renderInlineMarkdown(instruction) : "Bygg setningen riktig"}</h4>
                 <div className="flex gap-2">
                     {isCorrect === true && (
                         <span className="flex items-center gap-1 text-green-600 font-bold bg-green-100 px-3 py-1 rounded-full text-sm">
@@ -102,10 +102,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ segments, corr
                                 key={item.id}
                                 value={item}
                                 drag={!isCorrect} // Disable drag if correct
-                                className={`
-                                    px-4 py-3 rounded-lg shadow-sm font-medium text-lg cursor-grab active:cursor-grabbing border-b-4
-                                    transition-colors select-none
-                                    ${isCorrect === true ? 'bg-green-500 text-white border-green-600' : styleClass}
+                                className={` px-4 py-3 rounded-lg font-medium text-lg cursor-grab active:cursor-grabbing border-b-4 transition-colors select-none ${isCorrect === true ? 'bg-green-500 text-white border-green-600' : styleClass}
                                 `}
                             >
                                 {item.text}
@@ -119,7 +116,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ segments, corr
                 <button
                     onClick={checkAnswer}
                     disabled={isCorrect === true}
-                    className="px-6 py-2 bg-indigo-600 text-white rounded-full font-bold shadow-md hover:bg-indigo-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    className="px-6 py-2 bg-blekk text-white rounded-full font-bold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 >
                     Sjekk Setning
                 </button>
@@ -133,7 +130,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ segments, corr
                 )}
             </div>
 
-            <p className="text-center text-xs text-indigo-300 mt-4">
+            <p className="text-center text-xs text-indigo-600 mt-4">
                 Dra brikkene for å endre rekkefølge
             </p>
         </div>

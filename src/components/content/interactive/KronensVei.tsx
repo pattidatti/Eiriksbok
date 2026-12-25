@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Crown, Landmark, Swords, Check, X, RotateCcw, Sparkles, History } from 'lucide-react';
+import { Crown, Landmark, Swords, Check, X, RotateCcw, Sparkles } from 'lucide-react';
 
 // Signaturkomponent for artikkelen «Den engelske borgerkrigen».
 // Lyspære-øyeblikket: eleven skal se at makta i England svingte fram og
@@ -157,13 +157,12 @@ export function KronensVei({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <History className="w-5 h-5 text-indigo-500 shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Les hva som skjer, og trykk på den som sitter med makta etterpå.
                     </p>
                 </div>
@@ -182,7 +181,7 @@ export function KronensVei({
                                     vist ? sete?.dot : i === steg ? 'bg-slate-300' : 'bg-slate-100'
                                 }`}
                             />
-                            <span className="text-[10px] text-slate-400 tabular-nums">{e.year}</span>
+                            <span className="text-xs text-slate-500 tabular-nums">{e.year}</span>
                         </div>
                     );
                 })}
@@ -257,17 +256,17 @@ export function KronensVei({
                                     }
                                     className={`relative rounded-xl border px-2 pt-6 pb-3 flex flex-col items-center gap-1.5 transition-shadow ${
                                         erFasit
-                                            ? 'border-emerald-300 bg-emerald-50 shadow-md'
+                                            ? 'border-emerald-300 bg-emerald-50'
                                             : erValgt
                                               ? 'border-rose-200 bg-rose-50'
-                                              : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
+                                              : 'border-slate-200 bg-white'
                                     } ${fase === 'gjett' ? 'cursor-pointer' : 'cursor-default'}`}
                                 >
                                     {merkeHos === id && (
                                         <motion.div
                                             layoutId="makt-merke"
                                             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-                                            className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-white rounded-full p-1.5 shadow-md"
+                                            className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-blekk rounded-full p-1.5"
                                         >
                                             <Crown className="w-3.5 h-3.5" />
                                         </motion.div>
@@ -328,7 +327,7 @@ export function KronensVei({
                     {fase === 'svart' && (
                         <button
                             onClick={neste}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                            className="bg-blekk hover:bg-slate-800 text-white rounded-full px-6 py-2 text-sm font-medium transition-colors"
                         >
                             {steg + 1 >= events.length ? 'Se hele sporet' : 'Neste år'}
                         </button>
@@ -336,7 +335,7 @@ export function KronensVei({
                 </div>
                 <button
                     onClick={handleReset}
-                    className="text-slate-400 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
+                    className="text-slate-500 hover:text-slate-600 text-sm transition-colors flex items-center gap-1.5"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Start på nytt

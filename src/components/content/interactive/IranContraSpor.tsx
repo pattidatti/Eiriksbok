@@ -44,15 +44,15 @@ export function IranContraSpor({ title = 'Det forbudte kretsløpet' }: { title?:
     const reset = () => setStep(0);
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 my-6 not-prose">
+        <div className="oppgave not-prose p-5 my-6">
             {/* Header */}
             <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0">
                     <AlertCircle size={16} className="text-rose-600" />
                 </div>
                 <div>
-                    <h3 className="font-semibold text-slate-900 text-sm leading-tight">{title}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Klikk deg gjennom det hemmelige nettverket - ett steg av gangen</p>
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">Klikk deg gjennom det hemmelige nettverket - ett steg av gangen</p>
                 </div>
             </div>
 
@@ -73,12 +73,12 @@ export function IranContraSpor({ title = 'Det forbudte kretsløpet' }: { title?:
                             >
                                 <Icon
                                     size={18}
-                                    className={`mx-auto mb-1 ${isActive ? '' : 'text-slate-300'}`}
+                                    className={`mx-auto mb-1 ${isActive ? '' : 'text-slate-500'}`}
                                 />
-                                <div className={`text-[11px] font-semibold leading-tight ${isActive ? '' : 'text-slate-400'}`}>
+                                <div className={`text-xs font-semibold leading-tight ${isActive ? '' : 'text-slate-500'}`}>
                                     {actor.label}
                                 </div>
-                                <div className={`text-[9px] mt-0.5 ${isActive ? 'opacity-70' : 'text-slate-300'}`}>
+                                <div className={`text-xs mt-0.5 ${isActive ? 'opacity-70' : 'text-slate-500'}`}>
                                     {actor.sub}
                                 </div>
                             </motion.div>
@@ -89,7 +89,7 @@ export function IranContraSpor({ title = 'Det forbudte kretsløpet' }: { title?:
                                     {/* Boland barrier label above arrow 2→3 */}
                                     {i === 2 && (
                                         <motion.div
-                                            className={`flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                                            className={`flex items-center gap-0.5 text-xs font-bold px-1.5 py-0.5 rounded ${
                                                 step >= 3
                                                     ? 'bg-rose-600 text-white'
                                                     : 'bg-red-50 text-red-500 border border-red-200'
@@ -186,7 +186,7 @@ export function IranContraSpor({ title = 'Det forbudte kretsløpet' }: { title?:
             <div className="flex items-center justify-between">
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-600 transition-colors"
                 >
                     <RotateCcw size={11} />
                     Tilbakestill
@@ -197,7 +197,7 @@ export function IranContraSpor({ title = 'Det forbudte kretsløpet' }: { title?:
                         onClick={advance}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
-                        className="flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 transition-colors"
+                        className="flex items-center gap-1.5 rounded-full bg-blekk hover:bg-slate-800 text-white text-xs font-medium px-4 py-2 transition-colors"
                     >
                         {step === 0
                             ? 'Start avsløringen'

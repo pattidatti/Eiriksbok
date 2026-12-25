@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Factory, RefreshCcw, User, Briefcase, Sparkles } from 'lucide-react';
+import { RefreshCcw, User, Briefcase, Sparkles } from 'lucide-react';
 
 interface MerverdiSliderProps {
     title?: string;
@@ -112,14 +112,11 @@ export function MerverdiSlider({ title = 'Merverdimaskinen' }: MerverdiSliderPro
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div className="p-2 bg-indigo-50 rounded-lg">
-                    <Factory className="w-5 h-5 text-indigo-600" />
-                </div>
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-bold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Flytt glideren: hvor mye av verdien arbeideren skaper, skal hun selv beholde?
                     </p>
                 </div>
@@ -127,7 +124,7 @@ export function MerverdiSlider({ title = 'Merverdimaskinen' }: MerverdiSliderPro
 
             <div className="p-6 space-y-6">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
-                    <div className="flex items-center justify-between text-xs uppercase tracking-wider font-bold text-slate-500 mb-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
                         <span>Verdien arbeideren skaper på en dag</span>
                         <span className="text-slate-700">{TOTAL_VALUE} kr</span>
                     </div>
@@ -173,7 +170,7 @@ export function MerverdiSlider({ title = 'Merverdimaskinen' }: MerverdiSliderPro
                         className="w-full h-2 bg-slate-200 rounded-full appearance-none cursor-pointer accent-indigo-600"
                         aria-label="Andel av verdien som går til arbeideren"
                     />
-                    <div className="flex items-center justify-between text-xs text-slate-400 mt-2 font-medium">
+                    <div className="flex items-center justify-between text-xs text-slate-500 mt-2 font-medium">
                         <span>0%</span>
                         <span>25%</span>
                         <span>50%</span>
@@ -192,7 +189,7 @@ export function MerverdiSlider({ title = 'Merverdimaskinen' }: MerverdiSliderPro
                         className={`${styles.bg} ${styles.border} border rounded-lg p-4`}
                     >
                         <div className="flex items-center gap-2 mb-2">
-                            <span className={`text-xs uppercase tracking-wider font-bold ${styles.text}`}>
+                            <span className={`text-xs font-bold ${styles.text}`}>
                                 {zone.marxTerm}
                             </span>
                         </div>
@@ -230,7 +227,7 @@ export function MerverdiSlider({ title = 'Merverdimaskinen' }: MerverdiSliderPro
                     <button
                         type="button"
                         onClick={handleReset}
-                        className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-600 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-600 transition-colors"
                     >
                         <RefreshCcw className="w-3.5 h-3.5" />
                         Tilbakestill

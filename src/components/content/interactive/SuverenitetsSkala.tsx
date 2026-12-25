@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Scale, ShoppingCart, Vote, Landmark, Sparkles, RotateCcw } from 'lucide-react';
+import { ShoppingCart, Vote, Landmark, Sparkles, RotateCcw } from 'lucide-react';
 
 interface Posisjon {
     id: string;
@@ -98,13 +98,12 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Scale className="w-5 h-5 text-indigo-500 flex-shrink-0" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Klikk et valg og se hva Norge får og gir fra seg.
                     </p>
                 </div>
@@ -122,8 +121,8 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                                 onClick={() => velg(p.id)}
                                 className={`relative text-center rounded-xl border p-3 transition-colors ${
                                     aktiv
-                                        ? 'bg-indigo-50 border-indigo-300 shadow-md'
-                                        : 'bg-slate-50 border-slate-200 hover:shadow-sm hover:border-slate-300'
+                                        ? 'bg-indigo-50 border-indigo-300'
+                                        : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                                 }`}
                             >
                                 {sett && !aktiv && (
@@ -133,7 +132,7 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                                     {p.label}
                                 </span>
                                 {p.sub && (
-                                    <span className="block text-[11px] text-indigo-500 mt-0.5">
+                                    <span className="block text-xs text-indigo-500 mt-0.5">
                                         {p.sub}
                                     </span>
                                 )}
@@ -141,7 +140,7 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                         );
                     })}
                 </div>
-                <div className="mt-2 flex justify-between px-1 text-[11px] font-medium text-slate-400">
+                <div className="mt-2 flex justify-between px-1 text-xs font-medium text-slate-500">
                     <span>Mest selvstyre</span>
                     <span>Mest samarbeid</span>
                 </div>
@@ -159,7 +158,7 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                                     <Ikon className={`w-4 h-4 ${m.text}`} />
                                     {m.label}
                                 </span>
-                                <span className={`text-sm font-bold tabular-nums ${pos ? m.text : 'text-slate-300'}`}>
+                                <span className={`text-sm font-bold tabular-nums ${pos ? m.text : 'text-slate-500'}`}>
                                     {verdi}%
                                 </span>
                             </div>
@@ -170,7 +169,7 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                                     transition={{ type: 'spring', stiffness: 120, damping: 18 }}
                                 />
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-0.5">{m.desc}</p>
+                            <p className="text-xs text-slate-500 mt-0.5">{m.desc}</p>
                         </div>
                     );
                 })}
@@ -217,7 +216,7 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
                         className="mx-6 mb-4 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800"
                     >
                         <p className="flex items-center gap-2 text-sm font-bold">
-                            <Sparkles className="w-4 h-4 text-amber-500" />
+                            <Sparkles className="w-4 h-4 text-amber-700" />
                             Du har sett byttehandelen!
                         </p>
                         <p className="text-xs mt-1 leading-relaxed">
@@ -231,12 +230,12 @@ export function SuverenitetsSkala({ title = 'Hvor mye skal Norge samarbeide med 
 
             {/* Kontrollrad */}
             <div className="px-6 pb-5 flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     Utforsket {utforsket.length} av {POSISJONER.length}
                 </span>
                 <button
                     onClick={reset}
-                    className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Tilbakestill

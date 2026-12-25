@@ -72,10 +72,10 @@ export function SortActivity({ prompt, buckets, items, onComplete }: SortActivit
     };
 
     return (
-        <div className="rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 p-4 sm:p-5">
+        <div className="rounded-2xl bg-band p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3 mb-4">
                 <p className="font-bold text-slate-800">{prompt}</p>
-                <span className="text-xs font-black text-slate-400 bg-white border border-slate-200 rounded-full px-2.5 py-1 flex-shrink-0">
+                <span className="text-xs font-bold text-dempet bg-white border border-slate-200 rounded-full px-2.5 py-1 flex-shrink-0">
                     {Math.min(index + 1, deck.length)} / {deck.length}
                 </span>
             </div>
@@ -136,10 +136,10 @@ export function SortActivity({ prompt, buckets, items, onComplete }: SortActivit
                             animate={{ opacity: 1, scale: 1 }}
                             className="text-center"
                         >
-                            <p className="text-2xl font-black text-slate-900">
+                            <p className="text-2xl font-bold text-slate-900">
                                 {score} av {deck.length} riktig
                             </p>
-                            <p className="text-slate-500 text-sm mt-1">
+                            <p className="text-dempet text-sm mt-1">
                                 {score === deck.length
                                     ? 'Perfekt sortert!'
                                     : 'Bra jobbet. Nå vet du forskjellen.'}
@@ -159,7 +159,7 @@ export function SortActivity({ prompt, buckets, items, onComplete }: SortActivit
                         animate={{ opacity: 1, y: 0 }}
                         whileHover={{ scale: 1.04 }}
                         whileTap={{ scale: 0.96 }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold shadow-md"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blekk text-white font-bold hover:bg-slate-800"
                     >
                         {index === deck.length - 1 ? 'Se resultatet' : 'Neste kort'}
                         <ArrowRight className="w-4 h-4" />
@@ -216,7 +216,7 @@ export function SortActivity({ prompt, buckets, items, onComplete }: SortActivit
                                     ))}
                                 </AnimatePresence>
                                 {clickable && inBucket.length === 0 && (
-                                    <span className="text-xs text-slate-400 italic px-1 py-1">
+                                    <span className="text-xs text-dempet italic px-1 py-1">
                                         Trykk her
                                     </span>
                                 )}

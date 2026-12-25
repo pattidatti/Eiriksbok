@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Church, Check, RotateCcw, Triangle, Grid3x3, MoveUpRight } from 'lucide-react';
+import { Check, RotateCcw, Triangle, Grid3x3, MoveUpRight } from 'lucide-react';
 
 interface KatedralKrefteneProps {
     title?: string;
@@ -72,13 +72,12 @@ export function KatedralKreftene({ title = 'Bygg katedralen mot himmelen' }: Kat
     const feedback = sist ? GREP.find((g) => g.id === sist) : null;
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="oppgave">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <Church className="w-5 h-5 text-indigo-500" />
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Slå på de tre byggegrepene og se hvordan katedralen kan strekke seg høyere og
                         slippe inn mer lys.
                     </p>
@@ -211,7 +210,7 @@ export function KatedralKreftene({ title = 'Bygg katedralen mot himmelen' }: Kat
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                            className="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1.5 shadow-md"
+                            className="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1.5"
                         >
                             <Check className="w-4 h-4" />
                         </motion.div>
@@ -290,7 +289,7 @@ export function KatedralKreftene({ title = 'Bygg katedralen mot himmelen' }: Kat
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="px-4 py-3 text-sm text-slate-400"
+                            className="px-4 py-3 text-sm text-slate-500"
                         >
                             Trykk på et byggegrep for å se hva det gjør med katedralen.
                         </motion.p>
@@ -303,7 +302,7 @@ export function KatedralKreftene({ title = 'Bygg katedralen mot himmelen' }: Kat
                 <span className="text-sm text-slate-500">{antall} av 3 byggegrep på</span>
                 <button
                     onClick={reset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill

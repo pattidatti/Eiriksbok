@@ -32,7 +32,7 @@ description: Performs a comprehensive "ULTRATHINK" analysis of the codebase, cov
    - Search for "TODO", "FIXME", or deprecated patterns.
    
    ```bash
-   grep -r "ImmersiveCard" src/components
+   grep -rlE "bg-gradient|bg-linear|backdrop-blur|shadow-(xl|2xl)" src/pages src/components  # gammel stil som gjenstår
    grep -r "TODO" src
    ```
 

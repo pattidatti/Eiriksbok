@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, MousePointerClick, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 
 interface ToSomHengerSammenProps {
     title?: string;
@@ -167,12 +167,11 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden my-8">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                <MousePointerClick className="w-5 h-5 text-indigo-500 shrink-0" />
+        <div className="oppgave my-8">
+            <div className="oppgave-topp">
                 <div>
-                    <h3 className="font-semibold text-slate-800">{title}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="oppgave-tittel">{title}</h3>
+                    <p className="oppgave-under">
                         Ni kort, tre personer. Plasser hvert kort der det hører hjemme.
                     </p>
                 </div>
@@ -205,7 +204,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                                     <span className="font-semibold text-slate-800">
                                         {column.name}
                                     </span>
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-xs text-slate-500">
                                         {cards.length}/3
                                     </span>
                                 </div>
@@ -222,7 +221,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                                                 damping: 18,
                                                 delay: COLUMNS.indexOf(column) * 0.15,
                                             }}
-                                            className={`inline-block mb-2 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                                            className={`inline-block mb-2 rounded-full px-2.5 py-1 text-xs font-semibold ${
                                                 column.isMessenger
                                                     ? 'bg-amber-100 text-amber-800'
                                                     : 'bg-sky-100 text-sky-800'
@@ -240,7 +239,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                                             layoutId={card.id}
                                             className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 flex items-start gap-1.5"
                                         >
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
                                             <span>{card.text}</span>
                                         </motion.div>
                                     ))}
@@ -263,8 +262,8 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                                 transition={{ type: 'spring', stiffness: 420, damping: 26 }}
                                 className={`rounded-lg border px-3 py-2 text-xs text-left max-w-[15rem] ${
                                     selectedId === card.id
-                                        ? 'border-indigo-400 bg-indigo-50 text-indigo-800 shadow-md'
-                                        : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300'
+                                        ? 'border-indigo-400 bg-indigo-50 text-indigo-800'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                                 }`}
                             >
                                 {card.text}
@@ -272,7 +271,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                         ))}
                     </AnimatePresence>
                     {pool.length === 0 && (
-                        <p className="text-xs text-slate-400">Kortstokken er tom.</p>
+                        <p className="text-xs text-slate-500">Kortstokken er tom.</p>
                     )}
                 </div>
             </div>
@@ -306,7 +305,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                                 animate={{ rotate: 0, scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                             >
-                                <Sparkles className="w-5 h-5 text-amber-500 shrink-0" />
+                                <Sparkles className="w-5 h-5 text-amber-700 shrink-0" />
                             </motion.span>
                             <p className="text-sm text-amber-900">
                                 {
@@ -325,7 +324,7 @@ export function ToSomHengerSammen({ title = 'Hvem har hvilken rolle?' }: ToSomHe
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-600 text-sm transition-colors"
+                    className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-600 text-sm transition-colors"
                 >
                     <RotateCcw className="w-4 h-4" />
                     Tilbakestill
