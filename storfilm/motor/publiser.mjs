@@ -10,9 +10,9 @@ const les = (f) => JSON.parse(fs.readFileSync(path.join(ROT, 'storfilm/filmer', 
 const kilde = m.kilde.replace(/\/$/, ''); if (!fs.existsSync(path.join(ROT, 'public/content', `${kilde}.json`))) stopp(`artikkelen ${kilde} finnes ikke`);
 const n = m.scener.reduce((s, x) => s + x.replikker.length, 0); if (n !== tl.replikker.length) stopp(`${n} replikker i manus, men ${tl.replikker.length} i tidslinja`);
 let nr = 0; const kapitler = m.scener.map((s, i) => { if (!s.kapittel) stopp(`scenen «${s.id}» mangler "kapittel" i manus.json`); const start = i ? Math.max(0, Math.round((tl.replikker[nr].start - 0.5) * 10) / 10) : 0; nr += s.replikker.length; return { navn: s.kapittel, start }; });
-let utgave = ''; for (const [f, type] of [['film-720.mp4', 'video/mp4'], ['film-1080.mp4', 'video/mp4'], ['tekst.vtt', 'text/vtt'], ['plakat.jpg', 'image/jpeg']]) {
+let utgave = ''; for (const [f, type] of [['film.mp4', 'video/mp4'], ['tekst.vtt', 'text/vtt'], ['plakat.jpg', 'image/jpeg']]) {
     const r = await fetch(`${BASE}/video/${film}/${f}?sjekk=${Date.now()}`, { headers: { Range: 'bytes=0-99' } }); if (r.status !== 206 || !(r.headers.get('content-type') || '').startsWith(type)) stopp(`${f} svarer ${r.status} ${r.headers.get('content-type')}`);
-    if (f === 'film-720.mp4') utgave = (r.headers.get('etag') || '').replace(/[^a-z0-9]/gi, '').slice(-8); await r.arrayBuffer();
+    if (f === 'film.mp4') utgave = (r.headers.get('etag') || '').replace(/[^a-z0-9]/gi, '').slice(-8); await r.arrayBuffer();
 }
 const ut = path.join(ROT, 'src/features/film/video', `${kilde}.json`); fs.mkdirSync(path.dirname(ut), { recursive: true });
 fs.writeFileSync(ut, JSON.stringify({ film, tittel: m.tittel, kilde, varighet: tl.slutt, laget: new Date().toISOString().slice(0, 10), utgave, kapitler }, null, 2) + '\n'); console.log('Skrev', path.relative(ROT, ut));

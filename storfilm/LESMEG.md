@@ -24,7 +24,7 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 | `motor/papirtegning.js` | tegneverktøy for papirklipp i SVG: strek, border, hår, blader, runer, ujevn håndstrek |
 | `motor/render.mjs` | tar ett og ett bilde i en usynlig nettleser og sender dem til ffmpeg |
 | `motor/lyd.py` | orkester, effekter, stemme og miks |
-| `motor/teksting.py`, `monter.py` | teksting, og sammensetting til tre utgaver |
+| `motor/teksting.py`, `monter.py` | teksting, og sammensetting til én ferdig fil |
 | `motor/ko.mjs` | den ene køen: dagens artikkel først, så resten |
 | `motor/stemme.py` | leser inn nye manus i skyen (`storfilm-stemme.yml`) |
 | `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
@@ -48,7 +48,7 @@ Kjøres fra `storfilm/`. `FFMPEG` peker på ffmpeg, for eksempel den som følger
     python filmer/titanic/lyd.py stemme.mp3 mg.sf2 miks.wav
     python motor/monter.py titanic <bitmappe> miks.wav <utmappe>
 
-I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til `eiriksbok-lyd/video/<film>/` i R2.
+I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg`.
 Biter som går over tida, kan rendres alene med `gjenbruk` i `rendre.json` (kjøringen de ferdige ligger i, hvilke som mangler, og hvor mange deler hver skal deles i).
 
 ## Lydnivåer

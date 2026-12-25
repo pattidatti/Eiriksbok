@@ -86,7 +86,7 @@ Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og 
 
     { "biter": 48, "n": 1, "plakat": 60 }
 
-`plakat` er sekundet som blir bildet på nettsiden: velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2 under `video/<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
+`plakat` er sekundet som blir bildet på nettsiden: velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
 
 Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre.
 

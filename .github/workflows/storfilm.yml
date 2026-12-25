@@ -1,7 +1,7 @@
 name: Storfilm
 
 # Rendrer en ferdig film (storfilm/filmer/<film>/) uten skjermkort, delt på mange maskiner,
-# og legger videoen i R2-bøtta `eiriksbok-lyd` under video/<film>/. Video havner aldri i repoet.
+# og legger videoen i R2-bøtta `eiriksbok-film` under <film>/. Video havner aldri i repoet.
 # Startes ved å endre storfilm/filmer/<film>/rendre.json på grenen claude/storfilm-<film>, eller for hånd med navnet på filmen.
 
 on:
@@ -143,15 +143,15 @@ jobs:
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
           python storfilm/motor/monter.py $FILM inn inn/miks/miks.wav ut
       - uses: actions/upload-artifact@v4
-        with: { name: ferdig, path: "ut/film-*.mp4\nut/tekst.*\nut/plakat.jpg", retention-days: 7, compression-level: 0 }
+        with: { name: ferdig, path: "ut/film.mp4\nut/tekst.*\nut/plakat.jpg", retention-days: 7, compression-level: 0 }
       - name: Last opp til R2
         run: |
-          for f in film-1080.mp4 film-720.mp4 film-720-med-tekst.mp4 tekst.vtt plakat.jpg; do
+          for f in film.mp4 tekst.vtt plakat.jpg; do
             case $f in *.mp4) t=video/mp4;; *.jpg) t=image/jpeg;; *) t='text/vtt; charset=utf-8';; esac
-            npx --yes wrangler@4 r2 object put "eiriksbok-lyd/video/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
+            npx --yes wrangler@4 r2 object put "eiriksbok-film/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
           done
       # Til slutt, så videoen er lagret selv om en port er rød.
       - name: Porter for tempo, overganger og lengde
         run: |
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
-          python storfilm/motor/porter.py $FILM ut/film-720.mp4
+          python storfilm/motor/porter.py $FILM ut/film.mp4

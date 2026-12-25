@@ -7,3 +7,7 @@ workers_dev = true
 [[r2_buckets]]
 binding = "LYD"
 bucket_name = "eiriksbok-lyd"
+
+[[r2_buckets]]
+binding = "FILM"
+bucket_name = "eiriksbok-film"

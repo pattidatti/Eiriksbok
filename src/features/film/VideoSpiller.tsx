@@ -18,7 +18,7 @@ import { useProgressStore } from '../progress/useProgressStore';
 import { merkSomSett } from './filmIndex';
 import { FilmSlutt } from './FilmSlutt';
 import { LysbildeNav, useFraSti } from './lysbildeNav';
-import { videoAdresse, type Filmvideo, type Videofil } from './filmvideo';
+import { videoAdresse, type Filmvideo } from './filmvideo';
 
 type Status = 'klar' | 'spiller' | 'pause' | 'ferdig';
 
@@ -36,13 +36,6 @@ function kapittelNr(video: Filmvideo, tid: number) {
     return nr;
 }
 
-/** Full HD bare på store skjermer. En Chromebook (1366 bred) får 720p, som er halve nedlastingen. */
-function velgFil(): Videofil {
-    const bredde = window.innerWidth * (window.devicePixelRatio || 1);
-    const sparer = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    return bredde > 1500 && !sparer ? 'film-1080.mp4' : 'film-720.mp4';
-}
-
 /**
  * Spiller en ferdigrendret film. Tekstingen er alltid på og står i eget felt under bildet, så
  * den aldri dekker noe. `onFeil` kalles når videoen ikke kan lastes.
@@ -53,7 +46,6 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
     const rammeRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const sporRef = useRef<HTMLTrackElement>(null);
-    const [fil] = useState(velgFil);
     const [status, setStatus] = useState<Status>('klar');
     const [venter, setVenter] = useState(false);
     const [tid, setTid] = useState(0);
@@ -205,7 +197,7 @@ export function VideoSpiller({ video, onFeil }: { video: Filmvideo; onFeil: () =
                     <div className="relative aspect-video overflow-hidden bg-slate-900">
                         <video
                             ref={videoRef}
-                            src={videoAdresse(video, fil)}
+                            src={videoAdresse(video, 'film.mp4')}
                             poster={videoAdresse(video, 'plakat.jpg')}
                             crossOrigin="anonymous"
                             preload="metadata"

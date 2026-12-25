@@ -21,7 +21,7 @@ const BASE =
     (import.meta.env.VITE_FILM_LYD_BASE as string | undefined) ??
     'https://eiriksbok-lyd.eiriksbok.workers.dev';
 
-export type Videofil = 'film-720.mp4' | 'film-1080.mp4' | 'tekst.vtt' | 'plakat.jpg';
+export type Videofil = 'film.mp4' | 'tekst.vtt' | 'plakat.jpg';
 
 export const videoAdresse = (v: Filmvideo, fil: Videofil) =>
     `${BASE}/video/${v.film}/${fil}?u=${v.utgave}`;

@@ -1,6 +1,6 @@
 name: Film-Worker
 
-# Publiserer Workeren i cloudflare/lyd-worker/, døra inn til lyd og video i R2-bøtta `eiriksbok-lyd`.
+# Publiserer Workeren i cloudflare/lyd-worker/, døra inn til lyden (`eiriksbok-lyd`) og videoene (`eiriksbok-film`) i R2.
 
 on:
   push:
