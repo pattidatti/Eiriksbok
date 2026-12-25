@@ -1,5 +1,5 @@
 """Leser inn manuset til en storfilm (filmer/<film>/manus.json) med samme stemme, regi og kvote som scripts/film-lyd/lag_lyd.py.
-Legger film/storfilm/<film>.json og mp3-en i R2. Hopper over manus som alt er lest inn. python motor/stemme.py [--bare-telle]
+Legger film/storfilm/<film>.json og mp3-en i R2. Hopper over manus som alt er lest inn. python motor/stemme.py <film> [--bare-telle]. Bare den ene filmen: ellers kunne en endret regi lest inn alle filmene på nytt og brukt opp kvoten.
 Bytter stemmen klang underveis (stemmesjekk.py), leses filmen inn én gang til, og det jevneste opptaket beholdes. Vil du ha et nytt opptak av samme manus: øk "opptak" (1, 2 ...) i manus.json.
 Manus: {"tittel", "kilde": "/fag/emne/artikkel", "scener": [{"id", "replikker": [{"si", "uttale"?}]}]}"""
 import json, sys, urllib.error, urllib.request; from pathlib import Path
@@ -10,7 +10,7 @@ def lagret(film):
     except urllib.error.HTTPError as e:
         if e.code == 404: return {}
         raise
-M = [(p.parent.name, json.loads(p.read_text('utf8'))) for p in sorted((R / 'storfilm/filmer').glob('*/manus.json'))]; G = {f: lagret(f) for f, _ in M}; mangler = [(f, m) for f, m in M if G[f].get('hash') != L.fingeravtrykk(L.replikker(m)) or G[f].get('opptak', 1) < m.get('opptak', 1)]
+M = [(p.parent.name, json.loads(p.read_text('utf8'))) for p in [R / 'storfilm/filmer' / sys.argv[1] / 'manus.json']]; G = {f: lagret(f) for f, _ in M}; mangler = [(f, m) for f, m in M if G[f].get('hash') != L.fingeravtrykk(L.replikker(m)) or G[f].get('opptak', 1) < m.get('opptak', 1)]
 if '--bare-telle' in sys.argv: print(len(mangler)); sys.exit()
 lager = L.R2(); feil = []
 for film, m in mangler:

@@ -1,0 +1,72 @@
+{
+  "opptak": 2,
+  "tittel": "Kartet inni hodet",
+  "kilde": "/historie/menneskets-tidlige-historie/stillehavets-sjofarere",
+  "scener": [
+    {
+      "id": "stranda",
+      "kapittel": "Avreise om natta",
+      "replikker": [
+        { "si": "Det er natt i Stillehavet, for rundt tusen år siden. En stor kano glir ut fra stranda." },
+        { "si": "Folkene om bord skal ikke fiske. De har med seg griser, høner, matplanter og vann. De skal finne en øy som ingen har sett." },
+        { "si": "De har ikke kart, og de har ikke kompass. Finner de ingenting, må de klare å komme hjem igjen." }
+      ]
+    },
+    {
+      "id": "havet",
+      "kapittel": "Et enormt hav",
+      "replikker": [
+        { "si": "Havet foran dem er enormt. Øyene ligger der som små prikker, og mange er bare noen kilometer brede." },
+        { "si": "Tenk deg at du slipper en ert på en fotballbane, snur deg bort, og så skal finne den igjen." },
+        { "si": "Bommer du her ute, mister du livet." },
+        { "si": "Men de som seiler, vet hva de gjør. Vi kaller dem polynesiere. Kanoen deres har to skrog, bundet sammen med en plattform. Den ligger støtt, selv i høye bølger." }
+      ]
+    },
+    {
+      "id": "stjernene",
+      "kapittel": "Stjernene som vei",
+      "replikker": [
+        { "si": "Bakerst står navigatøren, den som skal finne veien." },
+        { "si": "Se på den stjernen. Den stiger opp fra ett bestemt punkt på horisonten. Navigatøren styrer rett mot den." },
+        { "si": "Men stjernen blir ikke stående. Den glir videre over himmelen. Da kommer en ny stjerne opp på samme sted. Og så en til." },
+        { "si": "En slik rekke kalles en stjernesti. Navigatøren kan den utenat, for hver eneste rute, og for hele året." }
+      ]
+    },
+    {
+      "id": "dagen",
+      "kapittel": "Bølger og fugler",
+      "replikker": [
+        { "si": "Når sola står opp, blir stjernene borte. Nå er det havet som viser vei. Lange bølger, som kalles dønninger, ruller under kanoen i et fast mønster." },
+        { "si": "Og se på skyene. De fleste driver forbi. Men en sky som blir stående stille, står som regel over en øy." },
+        { "si": "Om kvelden flyr noen av sjøfuglene hjem. Følg dem med øynene, så peker de mot land." }
+      ]
+    },
+    {
+      "id": "vinden",
+      "kapittel": "Mot vinden",
+      "replikker": [
+        { "si": "Men hvorfor lette de mot øst? Vinden her blåser mest fra øst. De valgte altså den tunge veien." },
+        { "si": "Det var et smart valg. De kunne lete så lenge vannet rakk. Så kunne de snu, og la vinden blåse dem hjem." },
+        { "si": "Slik fant de øy etter øy, helt til det ikke var flere igjen." }
+      ]
+    },
+    {
+      "id": "hokulea",
+      "kapittel": "Hokulea",
+      "replikker": [
+        { "si": "Lenge trodde mange at det var flaks. At folk bare hadde drevet av gårde og havnet på øyene ved et uhell." },
+        { "si": "I 1976 ble det prøvd. Kanoen Hokulea la ut fra Hawaii, bygd på gamlemåten, uten et eneste instrument.", "uttale": "I 1976 ble det prøvd. Kanoen Hokule-a la ut fra Hawaii, bygd på gamlemåten, uten et eneste instrument." },
+        { "si": "Mannen som fant veien, het Mau Piailug. Han måtte hentes fra Mikronesia, for på Hawaii var det ingen igjen som kunne kunsten.", "uttale": "Mannen som fant veien, het Mau Pi-ailug. Han måtte hentes fra Mikronesia, for på Hawaii var det ingen igjen som kunne kunsten." },
+        { "si": "Etter 31 døgn nådde de land. Og på Tahiti sto over 17 000 mennesker og ventet." }
+      ]
+    },
+    {
+      "id": "kartet",
+      "kapittel": "Kartet inni hodet",
+      "replikker": [
+        { "si": "Det som bare finnes i hodet til folk, kan bli borte på én generasjon. Hvis ingen lærer det videre." },
+        { "si": "De fant de siste øyene på jorda. Uten kart, trodde vi. Men kartet var med hele tida. Det lå inni dem." }
+      ]
+    }
+  ]
+}

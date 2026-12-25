@@ -1,8 +1,6 @@
-# Oppdrag: ekte prøvefilm i egen stil, laget helt i skyen
+# Slik blir en stilfilm god
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Startmeldingen sier hvilken stil, artikkel og replikker du har fått. Lag utdraget som en ferdig film med stemme, musikk, lydeffekter og teksting. Fem økter lager hver sin film samtidig, og eieren skal sammenligne dem. Målet er at en 14-åring vil se resten.
-
-Les `storfilm/LESMEG.md` først (motoren, hva eieren liker, lydnivåer, feil vi har gjort). Se så på alt i `storfilm/stiler/`.
+Håndverket bak filmene som tegnes i nettleseren. Rekkefølgen, kravene og leveringen står i `FILMRUTINE.md`, og den går foran der de er uenige.
 
 ## Utgangspunktet
 
@@ -24,13 +22,9 @@ Les `storfilm/LESMEG.md` først (motoren, hva eieren liker, lydnivåer, feil vi 
 
 Egen, nyskrevet musikk som passer tid, sted og stemning, og som følger filmen: tema, utvikling, pauser. Aldri noe som ligner en kjent låt. `motor/lyd.py` har orkesteret og effektene; lydfonten har alle vanlige instrumenter, og du kan legge til flere (også trommer) i din egen `lyd.py`. Lag effekter til det som skjer i bildet. **Behold nivåene i `NIVÅ`:** eieren har to ganger syntes at musikk og effekter var for høye. Du kan ikke høre lyden, så mål den, og kjør talegjenkjenning på miksen.
 
-## Det du lager
+## Filene
 
-1. `python storfilm/motor/tidslinje.py <artikkel> <film> <replikker>` lager `data/tidslinje.json` med den innspilte stemmen. Replikkene er ordrette og skal ikke endres.
-2. `storfilm/filmer/<film>/film.js` og `lyd.py`, og flere filer der hvis det gir orden.
-3. `storfilm/rendre.json`: `{ "film": "<film>", "stemme": "<mappa til artikkelen, f.eks. historie/vikingtiden>", "biter": 16, "n": 1 }`
-
-Verktøy for stilen som andre filmer kan bruke, legger du i `storfilm/stiler/<stil>.js`. **Ikke endre andre filer utenfor filmens egen mappe,** for de andre øktene bruker dem også. Må noe i `motor/` rettes, så skriv det i rapporten og gjør den minste endringen som virker.
+`storfilm/filmer/<film>/film.js` og `lyd.py`, og flere filer der hvis det gir orden. Verktøy for stilen som andre filmer kan bruke, legger du i `storfilm/stiler/<stil>.js`. Må noe i `motor/` rettes, gjør du den minste endringen som virker, og skriver det i rapporten.
 
 ## Sjekk
 
@@ -41,9 +35,3 @@ Verktøy for stilen som andre filmer kan bruke, legger du i `storfilm/stiler/<st
 - Rendre hele filmen i liten størrelse og let etter hopp med `motor/kontroll.py`.
 - Under 6 sekunder per bilde i 1080p uten skjermkort (trefigurer: under 9).
 - Store baner med skygge på et lerret (`shadowBlur`) kan forsvinne uten feilmelding. Tegn uten skygge først, og legg skyggen på når lerretet tegnes videre.
-
-## Levering
-
-Push til grenen din. Når `rendre.json` endres, rendrer GitHub filmen og legger den i R2 under `video/<film>/`. Følg kjøringen til den er ferdig, og rett og push igjen hvis den feiler. Ikke lag pull request, og ikke rør `main`.
-
-Skriv til slutt `storfilm/filmer/<film>/RAPPORT.md` og push den: tidsbruk, sekunder per bilde, hvor lenge GitHub rendret, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig. Bokmål, uten tankestrek.

@@ -1,3 +1,5 @@
+> **Historisk.** Oppdraget til den første papirfilmen. Dagens regler står i `FILMRUTINE.md`.
+
 # Oppdrag: papirfilm laget helt i skyen
 
 Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Lag en prøvefilm på 73 sekunder i en ny stil: **en utbrettsbok av papir som forteller Åsatru**. Den skal være så flott at en 14-åring vil se resten.

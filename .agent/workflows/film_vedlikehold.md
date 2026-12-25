@@ -2,6 +2,8 @@
 description: Instruksen til rutinen eiriksbok-film-vedlikehold (mandager 05 UTC). Leser lærdommene filmrutina har meldt siste uke og retter verktøyene og guiden, så samme feil ikke meldes igjen og igjen.
 ---
 
+> **Ute av bruk fra 2026-12-25.** Gjaldt verktøyene til de gamle filmene. Er du en rutine som ble sendt hit: stopp, ikke gjør noe.
+
 Du er verktøymakeren for artikkelfilmene i Gravity Eiriksbok (https://bok.haaland.de/). Git-repoet
 er sjekket ut i arbeidsmappen din. Filmrutina (`daily_film_routine.md`) lager fire filmer i døgnet
 og melder hver gang en «Lærdom til guiden» på issue #12. Før denne rutina fantes, ble den samme

@@ -6,6 +6,8 @@ import { useManifest } from '../hooks/useManifest';
 import { Image } from '../components/Image';
 import { alleFilmer, setteFilmer } from '../features/film/filmIndex';
 import { LYD_BASE } from '../features/film/useFilmNarrator';
+import { videoAdresse } from '../features/film/filmvideo';
+import { VIDEOER } from '../features/film/videoer';
 import { getSubjectColor } from '../utils/subjectColors';
 import type { Manifest } from '../types';
 
@@ -64,18 +66,22 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                     const sti = `${mappe}/${l.id}`;
                     if (!finnes.has(sti)) continue;
                     const info = lyd?.filmer?.[sti];
+                    const video = VIDEOER[sti];
                     ut.push({
                         sti,
                         tittel: l.title,
                         beskrivelse: l.description,
-                        bilde: l.image,
+                        bilde: video ? videoAdresse(video, 'plakat.jpg') : l.image,
                         fag: fag.id,
                         emneId: emne.id,
                         emne: emne.title,
-                        // Uten innspilt lyd er filmen så ny at lyden ikke er laget ennå (den
-                        // lages hver time): da står den først blant de nyeste.
-                        laget: info?.laget ? Date.parse(info.laget) : Date.now(),
-                        varighet: info?.varighet,
+                        // Eldre filmer uten innspilt lyd har ingen dato, og står sist.
+                        laget: video
+                            ? Date.parse(video.laget)
+                            : info?.laget
+                              ? Date.parse(info.laget)
+                              : 0,
+                        varighet: video?.varighet ?? info?.varighet,
                     });
                 }
             }

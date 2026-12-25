@@ -5,9 +5,11 @@ name: Storfilm stemme
 
 on:
   push:
-    branches: ['storfilm*', 'claude/storfilm*']
+    branches: ['claude/storfilm-*']
     paths: ['storfilm/filmer/*/manus.json']
   workflow_dispatch:
+    inputs:
+      film: { description: 'Mappenavnet under storfilm/filmer/', required: true }
 
 concurrency:
   group: storfilm-stemme-${{ github.ref }}
@@ -35,4 +37,5 @@ jobs:
       - run: pip install -q -r scripts/film-lyd/requirements.txt
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: nb-whisper-medium-ct2 }
-      - run: python storfilm/motor/stemme.py
+      - env: { FILM: '${{ inputs.film || github.ref_name }}' }
+        run: python storfilm/motor/stemme.py "${FILM#claude/storfilm-}"

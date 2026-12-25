@@ -4,6 +4,7 @@
  "scener": [
   {
    "id": "natt",
+   "kapittel": "Midnatt i klosteret",
    "replikker": [
     {
      "si": "Klokka er to om natta. Det er mørkt og kaldt i sovesalen, og ingen lamper brenner."
@@ -24,6 +25,7 @@
   },
   {
    "id": "regelen",
+   "kapittel": "Livet etter regelen",
    "replikker": [
     {
      "si": "Munkene var menn. Nonnene var kvinner, og de hadde sine egne klostre."
@@ -41,6 +43,7 @@
   },
   {
    "id": "skriverommet",
+   "kapittel": "Skriverommet",
    "replikker": [
     {
      "si": "I skriveverkstedet sitter en munk med en gammel bok fra Roma. Han skriver den av for hånd, én bokstav om gangen."
@@ -64,6 +67,7 @@
   },
   {
    "id": "storgarden",
+   "kapittel": "Hagen og gården",
    "replikker": [
     {
      "si": "Utenfor lå urtehagen, med planter til medisin. Folk fra bygdene kom hit når de ble syke."
@@ -84,6 +88,7 @@
   },
   {
    "id": "jorda",
+   "kapittel": "Gaver til kirken",
    "replikker": [
     {
      "si": "Mange bønder ga bort jord til kirken. Til gjengjeld skulle munkene be for dem etter at de var døde."
@@ -98,6 +103,7 @@
   },
   {
    "id": "kongen",
+   "kapittel": "Kongen tar alt",
    "replikker": [
     {
      "si": "I 1536 bryter Norge med den katolske kirken. Alle klostrene blir stengt, og kongen tar jorda."
@@ -112,6 +118,7 @@
   },
   {
    "id": "i dag",
+   "kapittel": "Ruinene i dag",
    "replikker": [
     {
      "si": "I dag er flere av klostrene ruiner."

@@ -2,13 +2,15 @@ name: Storfilm
 
 # Rendrer en ferdig film (storfilm/filmer/<film>/) uten skjermkort, delt på mange maskiner,
 # og legger videoen i R2-bøtta `eiriksbok-lyd` under video/<film>/. Video havner aldri i repoet.
-# Startes ved å endre storfilm/rendre.json på en gren som heter storfilm* eller claude/storfilm* (rutiner i skyen), eller for hånd.
+# Startes ved å endre storfilm/filmer/<film>/rendre.json på grenen claude/storfilm-<film>, eller for hånd med navnet på filmen.
 
 on:
   push:
-    branches: ['storfilm*', 'claude/storfilm*']
-    paths: ['storfilm/rendre.json']
+    branches: ['claude/storfilm-*']
+    paths: ['storfilm/filmer/*/rendre.json']
   workflow_dispatch:
+    inputs:
+      film: { description: 'Mappenavnet under storfilm/filmer/', required: true }
 
 concurrency:
   group: storfilm-${{ github.ref }}
@@ -22,7 +24,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      film: ${{ steps.p.outputs.film }}
+      film: ${{ steps.f.outputs.film }}
       n: ${{ steps.p.outputs.n }}
       antall: ${{ steps.p.outputs.antall }}
       biter: ${{ steps.p.outputs.biter }}
@@ -30,11 +32,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: storfilm }
+      - id: f
+        env: { FILM: '${{ inputs.film || github.ref_name }}' }
+        run: |
+          FILM="${FILM#claude/storfilm-}"
+          [ -f "storfilm/filmer/$FILM/rendre.json" ] || { echo "::error::storfilm/filmer/$FILM/rendre.json finnes ikke. Grenen må hete claude/storfilm-<film>, med samme navn som mappa."; exit 1; }
+          echo "film=$FILM" >> "$GITHUB_OUTPUT"
       - id: p
-        run: python3 storfilm/motor/plan.py >> "$GITHUB_OUTPUT"
+        run: python3 storfilm/motor/plan.py ${{ steps.f.outputs.film }} >> "$GITHUB_OUTPUT"
       # Blender hentes én gang her. Laster alle maskinene ned samtidig, svarer blender.org 403.
       - id: type
-        run: '[ -f storfilm/filmer/${{ steps.p.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
+        run: '[ -f storfilm/filmer/${{ steps.f.outputs.film }}/film.py ] && echo blender=1 >> "$GITHUB_OUTPUT" || true'
       - uses: actions/cache@v4
         if: steps.type.outputs.blender
         with: { path: ~/blender, key: blender-4.5.18 }
@@ -58,7 +66,7 @@ jobs:
         run: |
           mkdir -p ~/orkester
           [ -s ~/orkester/mg.sf2 ] || curl -fsSL --retry 3 -o ~/orkester/mg.sf2 https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
-          curl -fsSL --retry 3 -o stemme.mp3 "$(python3 storfilm/motor/plan.py --stemme)"
+          curl -fsSL --retry 3 -o stemme.mp3 "$(python3 storfilm/motor/plan.py $FILM --stemme)"
       - name: Lag lyden
         run: |
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
@@ -135,11 +143,11 @@ jobs:
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
           python storfilm/motor/monter.py $FILM inn inn/miks/miks.wav ut
       - uses: actions/upload-artifact@v4
-        with: { name: ferdig, path: "ut/film-*.mp4\nut/tekst.*", retention-days: 7, compression-level: 0 }
+        with: { name: ferdig, path: "ut/film-*.mp4\nut/tekst.*\nut/plakat.jpg", retention-days: 7, compression-level: 0 }
       - name: Last opp til R2
         run: |
-          for f in film-1080.mp4 film-720.mp4 film-720-med-tekst.mp4 tekst.vtt; do
-            case $f in *.mp4) t=video/mp4;; *) t='text/vtt; charset=utf-8';; esac
+          for f in film-1080.mp4 film-720.mp4 film-720-med-tekst.mp4 tekst.vtt plakat.jpg; do
+            case $f in *.mp4) t=video/mp4;; *.jpg) t=image/jpeg;; *) t='text/vtt; charset=utf-8';; esac
             npx --yes wrangler@4 r2 object put "eiriksbok-lyd/video/$FILM/$f" --file "ut/$f" --content-type "$t" --remote
           done
       # Til slutt, så videoen er lagret selv om en port er rød.

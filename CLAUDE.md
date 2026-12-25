@@ -247,8 +247,8 @@ The app uses a manifest-driven routing system:
 /admin/links                    Lenkesjekk
 /admin/scanner                  Innholdsskanner
 
-/film/:subjectId/:topicId/:lessonId                Artikkelfilm - artikkelen spilt av med stemme, teksting og 2D/3D (se build_film.md)
-                                                   Stemmen er innspilt (Gemini TTS, `scripts/film-lyd/`, Cloudflare R2 + Worker); nettleserstemmen er reserve
+/film/:subjectId/:topicId/:lessonId                Artikkelfilm. Nye filmer er ferdig video (`storfilm/`, spilles fra Cloudflare R2); de eldre tegnes i nettleseren (se build_film.md)
+                                                   Finnes begge, vises videoen. Eldre filmer har innspilt stemme (`scripts/film-lyd/`)
 /:subjectId/:topicId/present/:lessonId             Presentasjonsmodus for leksjon
 /:subjectId/:topicId/present/:lessonId/projector   Presentasjon — projektor-view
 ```
@@ -660,9 +660,10 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/guide-microgame.mjs` | Skriver ut delene av `build_microgame.md` én rolle i nattrutinen trenger (`--rolle designer\|bygg\|forbedrer\|dirigent`), valgt på overskrift |
 | `scripts/kvittering-microgame.mjs` | Hva et mikrospill kostet å lage: tokens, steg, leseandel og rettelses-commits, fra de lokale Claude Code-loggene. `--alle --skriv` oppdaterer `docs/microgames/kvitteringer.md` (sammenligningsgrunnlaget) |
 | `scripts/kontaktark-microgame.mjs` | Setter skjermbildene fra selvspill og scene-audit sammen til ark på 6 ruter med filnavn (`.screenshots/kontaktark/`) - ett bilde å lese i stedet for seks |
-| `scripts/film-lyd/lag_lyd.py` | Fortellerstemmen til artikkelfilmene: hele filmen i ett Gemini TTS-kall (gratisnivå, 10 filmer i døgnet), tidene per replikk med Whisper (bare klokke, opptak forkastes aldri), kvote holdes av til dagens nye filmer, én mp3 + tidsfil per film i R2-bøtta `eiriksbok-lyd`. Kjøres av `.github/workflows/film-lyd.yml` hver time; Workeren i `cloudflare/lyd-worker/` viser lyden. Jobben blir rød når lyden feiler |
+| `scripts/film-lyd/lag_lyd.py` | Fortellerstemmen (Gemini TTS, gratisnivå, 10 opptak i døgnet, tider med Whisper). Brukes av `storfilm/motor/stemme.py` for nye filmer. `.github/workflows/film-lyd.yml` lager stemme til de eldre filmene, bare for hånd |
 | `scripts/validate-film.mjs` | Validerer manus for artikkelfilmer: skjema, props per visual, beats, norsk, og at alle tall står i artikkelen |
-| `scripts/film-etterslep.mjs` | Køen til filmrutina (fire kjøringer i døgnet): læringssti-artikler først, så norsk, KRLE, historie, musikk, samfunnskunnskap. `--nyeste` gir nyeste artikkel uten film, `--oversikt` hvor mye som gjenstår |
+| `storfilm/motor/ko.mjs` | Køen til filmrutinen: dagens artikkel, halvferdige filmer, eierens kø, så resten. `--oversikt` viser hvor mye som gjenstår (`scripts/film-etterslep.mjs` er den gamle køen) |
+| `storfilm/motor/publiser.mjs` | Gjør en ferdigrendret film synlig: sjekker at videoen kan spilles av fra R2 og skriver `src/features/film/video/<sti>.json` |
 | `scripts/shots-film.mjs` | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
@@ -740,7 +741,8 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - `.agent/workflows/LEARNING_PATH_GUIDE.md` — Learning path JSON schema and guide
 - `docs/LEARNING_PATH_V3.md` — Læringssti v3 («Stien»): skjema, aktivitetstyper og prinsipper
 - `.agent/workflows/BUILD_GAME_GUIDE.md` — Guide for å lage nye historiske 3D-mini-spill
-- `.agent/workflows/build_film.md` — Artikkelfilmer (`src/features/film/`): manusformat, visualer, tone, porter. Rutinen `eiriksbok-daily-film` (4x i døgnet) følger `daily_film_routine.md`
+- `storfilm/FILMRUTINE.md` — Artikkelfilmer som ferdig video: manus, stil, porter, rendring og levering. Følges av rutinen `eiriksbok-daily-film`. Håndverket står i `storfilm/STILFILM.md`, motoren i `storfilm/LESMEG.md`
+- `.agent/workflows/build_film.md` — De eldre filmene (`src/features/film/manus/`), som tegnes i nettleseren
 - `.agent/workflows/plan_minigame.md` — Designfase for nytt mini-spill
 - `.agent/workflows/build_interactive.md` — Bygge ny interaktiv komponent
 - `Ideer/` — Ideas and planning documents (Norwegian)

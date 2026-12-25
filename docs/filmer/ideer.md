@@ -1,10 +1,10 @@
 # Filmer - idékø
 
-Nattrutinen `eiriksbok-daily-film` tar den første linja under «Kø» som ikke er merket ferdig,
-før den ser på nyeste artikkel (kl. 10 UTC) eller etterslepet (`scripts/film-etterslep.mjs`). Skriv artikkelens sti, og eventuelt `ØNSKE:` med
+Rutinen `eiriksbok-daily-film` tar dagens artikkel først. Så tar den første linja under «Kø» som
+ikke er merket ferdig, og til slutt etterslepet (`storfilm/motor/ko.mjs`). Skriv artikkelens sti, og eventuelt `ØNSKE:` med
 det du vil ha i filmen.
 
-Eksempel: `- /historie/andre-verdenskrig/d-dagen ØNSKE: flåten i 3D, kart over de fem strendene`
+Eksempel: `- /historie/andre-verdenskrig/d-dagen ØNSKE: flåten i skumringen, kart over de fem strendene`
 
 ## Kø
 

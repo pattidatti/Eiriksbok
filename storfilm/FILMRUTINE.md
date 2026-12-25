@@ -2,29 +2,35 @@
 
 Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Startmeldingen sier hvilken artikkel, film-id og gren du har, og om stilen er kjent eller ny. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
 
-Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`.
+Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film.
+
+**Alt går av seg selv.** Du spør ingen, og hver kjøring ender med en film som er synlig på nettsiden, eller en rapport som sier nøyaktig hvor det stoppet.
 
 ## 0. Artikkel
 
-Har startmeldingen ikke gitt deg en artikkel, tar du den første i køen:
+Kjør køen fra en oppdatert `main`:
 
+    git fetch origin main && git checkout -B arbeid origin/main
     node storfilm/motor/ko.mjs
 
-**Dagens artikkel går alltid først**, også foran eierens egen kø. Den regnes som ny i tre døgn, så en kjøring som feiler, ikke gjør at den blir glemt. Se `ko.mjs` for resten av rekkefølgen. Står det `ØNSKE:` på linja, er det eierens bestilling.
+**Dagens artikkel går alltid først**, også foran eierens egen kø. Den regnes som ny i tre døgn. Står det `ØNSKE:` på linja, er det eierens bestilling.
 
-Ta artikkelen før du gjør noe annet, så ingen andre økter lager den samme: lag grenen `claude/storfilm-<film>`, skriv artikkelstien i `storfilm/filmer/<film>/kilde.txt` og push.
+- **Ny artikkel:** velg et kort navn på filmen (bare a-z, 0-9 og bindestrek). Lag grenen `claude/storfilm-<film>` fra `origin/main`, skriv artikkelstien i `storfilm/filmer/<film>/kilde.txt` og push med en gang, så ingen andre økter tar den samme. Grenen og mappa må ha samme navn.
+- **HALVFERDIG:** en tidligere kjøring stoppet. Hent grenen, flett inn `origin/main`, legg til linja `forsøk <n>` nederst i `kilde.txt`, og fortsett der den slapp. Les `RAPPORT.md` hvis den finnes, og se på siste kjøring i GitHub Actions.
+
+Handler artikkelen om folkemord, overgrep eller død, skal filmen være rolig og verdig. Vis steder, ting og spor, ikke vold. Skyggeteater og akvarell passer. Dropp ikke artikkelen.
 
 ## 1. Manus
 
 Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 
-    {"tittel": "...", "kilde": "/fag/emne/artikkel", "scener": [{"id": "...", "replikker": [{"si": "...", "uttale": "bare når stemmen vil lese feil"}]}]}
+    {"tittel": "...", "kilde": "/fag/emne/artikkel", "scener": [{"id": "...", "kapittel": "to til fire ord", "replikker": [{"si": "...", "uttale": "bare når stemmen vil lese feil"}]}]}
 
 - **350-550 ord.** Velg kjernen: ett spørsmål, én historie, de få tingene eleven skal huske. Resten står i artikkelen.
 - Bare fakta fra artikkelen. Ingen nye tall eller påstander.
 - Åpne med et bilde eleven kan se for seg. Noe skal stå på spill. Slutt med en tanke som blir igjen.
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
-- **4-7 scener**, ikke flere. En scene er et sted vi blir værende.
+- **4-7 scener**, ikke flere. En scene er et sted vi blir værende. `kapittel` er navnet eleven ser i tidslinja på nettsiden.
 
 Les manuset høyt for deg selv, og skriv det om minst én gang. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok, så **push manuset bare når det er helt ferdig**. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
@@ -37,7 +43,11 @@ Hent tidene når jobben er grønn:
 
 ## 2. Stil
 
-**Kjent stil:** velg den som passer temaet best, og som de siste filmene ikke har brukt. Bruk verktøyene, men tegn alt nytt til denne filmen.
+**Kjent stil:** velg den som passer temaet best, og som de tre siste filmene ikke har brukt (`git log --oneline -8 origin/main -- src/features/film/video`, og les `RAPPORT.md` til dem). Bruk verktøyene, men tegn alt nytt til denne filmen.
+
+**Mål farten før du bygger filmen.** Et bilde i 1080p skal ta under 6 sekunder uten skjermkort. Mål det tyngste bildet du planlegger: `UTEN_GPU=1 node storfilm/motor/render.mjs <film> film 0 1 prove.mp4 --n 1`, og del tida på 24. GitHub bruker tre til fire ganger så lang tid som skyøkta, så sikt mot under 1,5 sekunder her. Er det for tregt, gjør du tegningen enklere eller bytter stil.
+
+**Tegnede stiler er det vanlige.** Ekte 3D (Three.js med lys og skygge) bare når stoffet virkelig trenger det, når ingen av de tre siste filmene var i 3D, og når farten holder. Stillehavet i 3D tok tre timer hos GitHub, Klostrene i glass rundt én.
 
 **Ny stil:** finn en billedverden som hører til stoffet: et håndverk, et materiale eller en kunstform fra tida og stedet. Den skal være tydelig ulik alle i biblioteket. Aldri tresnitt. Så prøver du den før du bygger filmen:
 
@@ -64,10 +74,38 @@ Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene.
     python storfilm/motor/porter.py <film>               # manus og tidslinje
     python storfilm/motor/porter.py <film> <video.mp4>   # også klipp, svart, hvitt og stillstand
 
-Alle portene skal være grønne før du leverer. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
+Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
 
-## 5. Levering
+## 5. Rendring
 
-Sett `storfilm/rendre.json` til `{ "film": "<film>", "stemme": "storfilm", "biter": 48, "n": 1 }` og push til grenen din. GitHub rendrer, legger videoen i R2 under `video/<film>/` og kjører portene til slutt. Følg kjøringen til den er ferdig, og rett til den er grønn. Ingen pull request, og ikke rør `main`.
+Se først at ingen annen film rendres. To samtidig deler på de samme maskinene, og begge blir trege:
 
-Skriv `storfilm/filmer/<film>/RAPPORT.md` og push den: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
+    gh api "repos/pattidatti/eiriksbok/actions/workflows/storfilm.yml/runs?per_page=5" --jq '.workflow_runs[] | [.head_branch,.status,.conclusion] | @tsv'
+
+Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og push:
+
+    { "biter": 48, "n": 1, "plakat": 60 }
+
+`plakat` er sekundet som blir bildet på nettsiden: velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2 under `video/<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
+
+Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre.
+
+## 6. Ut på nettsiden
+
+    node storfilm/motor/publiser.mjs <film>
+
+Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
+
+Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
+
+Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
+
+    gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/storfilm-<film>" -f title="film: <Tittel> (<fag>)" -f body="Film til <artikkelsti>. Spill av: https://bok.haaland.de/film/<artikkelsti>
+
+    eiriksbok-daily-film"
+
+Ordet `eiriksbok-daily-film` gjør at den merges av seg selv når Lint er grønn. Sjekk etter et kvarter at den ble det (`gh api repos/pattidatti/eiriksbok/pulls/<nr> --jq .merged`). Aldri `push --force`, og aldri push rett til `main`.
+
+## 7. Rapport
+
+Kommenter på issue #12: `## Film <dato>: <Tittel>`, lenke til filmen, stil, lengde, tid brukt, sekunder per bilde hos GitHub, og det du er minst fornøyd med. Ble filmen ikke ferdig, skriver du hva som stoppet den og hva neste kjøring må gjøre.

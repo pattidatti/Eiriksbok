@@ -29,12 +29,15 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 | `motor/stemme.py` | leser inn nye manus i skyen (`storfilm-stemme.yml`) |
 | `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
 | `motor/render_bl.py`, `stiler/bl.py` | Blender-filmer, også uten skjermkort |
+| `motor/publiser.mjs` | gjør en ferdig film synlig på nettsiden (`src/features/film/video/`), etter å ha sjekket at videoen kan spilles av |
 | `motor/plan.py`, `kontroll.py` | deler filmen i biter til skyen, og leter etter hopp mellom bilder |
 | `filmer/<film>/film.js`, `lyd.py`, `data/` | det som er eget for hver film: klipp, partitur, tidslinje |
 | `titanic/` | den første filmen, beholdt som den var |
 
 Tidene i `data/tidslinje.json` kommer fra den innspilte stemmen. Bilde, musikk og teksting henger på replikkene, ikke på faste sekunder.
 Hvert bilde er snittet av 10 delbilder. Det gir myke kanter, bevegelsesuskarphet og dybde.
+
+På nettsiden spilles videoen av `src/features/film/VideoSpiller.tsx` på `/film/<artikkelsti>`. Har artikkelen også en gammel film (manus som tegnes i nettleseren), vises videoen, og den gamle er reserve hvis videoen ikke kan lastes. Døra inn til R2 er `cloudflare/lyd-worker/`.
 
 ## Lage og se på en film
 
@@ -45,7 +48,7 @@ Kjøres fra `storfilm/`. `FFMPEG` peker på ffmpeg, for eksempel den som følger
     python filmer/titanic/lyd.py stemme.mp3 mg.sf2 miks.wav
     python motor/monter.py titanic <bitmappe> miks.wav <utmappe>
 
-I skyen: endre `rendre.json` og push til en gren som begynner på `storfilm`. Da kjører `.github/workflows/storfilm.yml` og laster opp til `eiriksbok-lyd/video/<film>/` i R2.
+I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til `eiriksbok-lyd/video/<film>/` i R2.
 Biter som går over tida, kan rendres alene med `gjenbruk` i `rendre.json` (kjøringen de ferdige ligger i, hvilke som mangler, og hvor mange deler hver skal deles i).
 
 ## Lydnivåer
@@ -81,4 +84,3 @@ Endres bare lyden, trenger ikke bildene rendres på nytt: legg ny lyd på den fe
 - Menneskene er enkle og dukkeaktige på nært hold.
 - Gjenspeilingene under søylene og de 31 nordmennene er litt skjeve i skyutgaven, men rette på skjermkort. Årsaken er ikke funnet.
 - Alt er modellert i kode. Det gir få detaljer per arbeidstime, og er grunnen til at vi undersøker Blender og andre løsninger.
-- Workeren på `main` slipper bare ut lyd, så videoene i R2 kan ikke spilles av på siden ennå.
