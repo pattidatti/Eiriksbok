@@ -1,0 +1,29 @@
+{
+  "film": "klipp-ordgrensa",
+  "tittel": "Ordet som ble stoppet i passkontrollen",
+  "kilde": "/norsk/sprakhistorie/lanord",
+  "varighet": 86.13,
+  "laget": "2026-12-25",
+  "utgave": "f3de158b14c2",
+  "kapitler": [
+    {
+      "navn": "Stopp!",
+      "start": 0
+    },
+    {
+      "navn": "Hele køen",
+      "start": 26.5
+    },
+    {
+      "navn": "Navneskiltet",
+      "start": 44.4
+    },
+    {
+      "navn": "Neste!",
+      "start": 65.8
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "Herr Klok vokter grensa til norsk, og bare norske ord skal inn. Så kommer Begynne med kofferten full av hemmeligheter, og snart er det Herr Klok selv som svetter.",
+  "avsender": "Ordgrensa"
+}
