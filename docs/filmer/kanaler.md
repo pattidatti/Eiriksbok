@@ -51,11 +51,11 @@ Stemmene er valgt ut fra beskrivelsene til Gemini. Ingen er hørt av eieren enn�
 
 ## Tidsklipp
 
-Kanalen `klipp` har ingen fast vert. Der ligger alt det andre YouTube er fullt av: talkshow, mobilfilm, matlaging og værmeldinger, fra alle tider. Rutinen finner på ideene selv og lager to klipp annethvert oppdrag. Reglene står under «Klipp» i `storfilm/KANALRUTINE.md`. Vil du bestille et klipp, skriv det på issue #12 med ordet «ønske».
+Kanalen `klipp` har ingen fast vert. Der ligger alt det andre YouTube er fullt av: talkshow, mobilfilm, matlaging og værmeldinger, fra alle tider. Rutinen finner på ideene selv og lager ett klipp annethvert oppdrag. Reglene står under «Klipp» i `storfilm/KANALRUTINE.md`. Vil du bestille et klipp, skriv det på issue #12 med ordet «ønske».
 
 ## Idékø
 
-Rutinen (`storfilm/KANALRUTINE.md`) går to ganger i døgnet: én kanalvideo og to klipp, der det ene er uten stemme. Kanaler og klipp bruker høyst to av de ti stemmeopptakene i døgnet, så artikkelfilmene har åtte. Kanalen som har ventet lengst, er neste, og den tar sin første ubrukte linje her. Vil du ha noe laget snart, legg det øverst.
+Rutinen (`storfilm/KANALRUTINE.md`) går to ganger i døgnet: én kanalvideo og ett klipp, begge med stemme. Kanaler og klipp bruker høyst to av de ti stemmeopptakene i døgnet, så artikkelfilmene har åtte. Kanalen som har ventet lengst, er neste, og den tar sin første ubrukte linje her. Vil du ha noe laget snart, legg det øverst.
 
 - tuva: /historie/romerriket/pompeii Jeg spiste lunsj i Pompeii
 - tuva: /historie/middelalderen/klostrene 24 timer som munk

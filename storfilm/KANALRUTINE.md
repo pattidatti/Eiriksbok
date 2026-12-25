@@ -1,6 +1,6 @@
 # Oppskriften på en kanalvideo og på klipp
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang to korte klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
+Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang ett kort klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
 
 `storfilm/FILMRUTINE.md` er grunnoppskriften, og den gjelder også her. Denne fila sier bare hva som er annerledes. Der de er uenige, gjelder denne.
 
@@ -69,15 +69,27 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 0. Se etter kommentarer fra eieren (`pattidatti`) på issue #12 med ordet «ønske» som ikke er laget ennå. De går foran.
 1. Bla i `public/content` på tvers av fag og tidsaldre, ikke bare i kjent historie. KRLE, norsk, samfunnsfag og musikk teller like mye.
 2. Skriv ti ideer på én linje hver: hva slags klipp, hvem som la det ut, hvor og når, og **hva eleven lærer**.
-3. Velg de to beste. De skal være ulike i sjanger, fag og tid, og ulike de siste klippene i køen. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
-4. Skriv de åtte andre i rapporten. De kan brukes senere.
+3. Velg den beste. Den skal være ulik de siste klippene i køen, både i sjanger, fag og tid. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
+4. Skriv de ni andre i rapporten. De kan brukes senere.
+
+### Forbildet: passkontrollen
+
+Eieren kalte «Ordet som ble stoppet i passkontrollen» suverent. Les `storfilm/filmer/klipp-ordgrensa/manus.json` før du skriver. Lær av oppskriften, men ikke lag en kopi. Det skal ikke bli passkontroll og kofferter igjen.
+
+- **To som vil hver sin ting.** Det er en krangel fra første replikk, ikke en forklaring.
+- **Faget er våpenet i krangelen.** Lånordene er argumentene. Ingen stopper opp for å undervise.
+- **Et kjent sted med en rar regel.** Alle vet hvordan en passkontroll virker, så eleven skjønner spillet med en gang.
+- **Det snur.** Den som er skråsikker, blir tatt av sin egen regel (Herr Klok har et navn av to lånord).
+- **Korte replikker**, mest under ti ord, og en siste vits etter at alt er løst.
+
+Prøv manuset ditt mot disse fem før du bruker opptaket. Mangler krangelen eller vendingen, skriver du om.
 
 ### Krav
 
 - **30 til 110 sekunder, og 60 til 230 ord.** Én idé, én ting å lære, og en slutt som sitter. Kortere er bedre.
 - `manus.json` har `"format": "klipp"`, `"kanal": "klipp"`, `"kilde"`, `"beskrivelse"` og `"avsender"`: den oppdiktede personen eller kanalen som la det ut, for eksempel «Nilen i kveld». Portene bruker da grensene for klipp.
 - `kanal.txt`: linje 1 `klipp`, linje 2 artikkelstien. Navnet på filmen begynner med `klipp-`. Ett klipp, én gren og én pull request.
-- **Ett klipp med stemme og ett uten.** Klippet uten stemme bruker ikke kvote: `"stum": true` og `"lengde"` i manuset, og hver replikk er en kort tekst med `"fra"` og `"til"`. `python storfilm/motor/stum.py <film>` lager tidslinja, og du hopper over `pust.py`, `munn.py` og `Storfilm stemme`. Det skal fortelles med bilder og lyder, som en mobilfilm, et overvåkingskamera eller en oppskrift. Velg ideen som blir bedre uten prat.
+- **Alltid med stemme.** Eieren så det første klippet uten stemme (Dørkameraet, 2026-12-25) og syntes det var kjedelig og litt forvirrende. Ikke bruk `"stum"` uten at han ber om det.
 - **To stemmer** (vert og gjest) går i samme opptak: `"stemmer": {"vert": {"stemme": "Puck", "regi": "..."}, "gjest": {"stemme": "Kore", "regi": "..."}}`, og `"hvem": "vert"` på hver replikk. Høyst to som snakker. Velg stemmer kanalene ikke bruker, og bytt fra klipp til klipp. Regien er på engelsk og sier alltid `Norwegian` og `clear pronunciation`.
 - `munn.py` måler hele opptaket. Bruk tallet bare på den som har replikken.
 - Faktaene står i artikkelen. Vitsen kan være at noen tar feil, men da må klippet vise hva som er riktig.
@@ -92,6 +104,6 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 - Pynten på skjermen (dato, seertall, kanalnavn) er liten og kort. Bare det som er morsomt eller lærer bort noe.
 - Lyden hører til stedet: publikum i studio, bølger, gate. Musikk bare når sjangeren har det.
 
-### To klipp på rad
+### Til slutt
 
-Lag det med stemme helt ferdig, med pull request, før du begynner på det uten. Rekker du bare ett, er det greit. Skriv det i rapporten. `rendre.json` kan ha `"biter": 16`. Rapporten på issue #12 heter `## Klipp <dato>: <Tittel>`.
+`rendre.json` kan ha `"biter": 16`. Rapporten på issue #12 heter `## Klipp <dato>: <Tittel>`.
