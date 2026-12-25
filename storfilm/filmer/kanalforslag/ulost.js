@@ -1,34 +1,31 @@
-import { W, H, til, kl, flate, strek, ell, boks, lem, ved, ansikt, haand, P } from '/stiler/vlogg.js'; import { raster, trykk } from '/stiler/tegneserie.js';
-// Uløst med Vera Natt: svart blekk, raster og én farge, rødt. En lampe, en korktavle og spor som veies mot hverandre.
-const B = '#131017', PA = '#f1e4c8', R = '#d62f24', M = '#8d8478', L = '#2b2630';
-const lapp = (g, x, y, w, h, r, fn, f = PA) => ved(g, x, y, 1, r, (q) => { q.fillStyle = 'rgba(0,0,0,.55)'; q.fillRect(-w / 2 + 10, -h / 2 + 14, w, h); flate(q, boks(-w / 2, -h / 2, w, h), f, { w: 6, strek: B }); fn(q); flate(q, ell(0, -h / 2 + 12, 11), R, { w: 4, strek: B }); });
-const tekst = (g, s, x, y, px, f = B, font = 'Anton') => { g.font = `${px}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = f; g.fillText(s, x, y); };
+import { W, H, til, ell, P } from '/stiler/vlogg.js';
+// Uløst: gammel kriminalfilm i svart og hvitt. Bare lys og skygge, ingen strek og ingen tegneserieøyne. Rødt er spor.
+const S = '#08080a', LY = '#e9e6dd', RO = '#c8201c';
+const fyll = (g, d, f) => { g.fillStyle = f; g.fill(P(d)); };
 export function ulost(g, t) {
-    g.fillStyle = B; g.fillRect(0, 0, W, H); const lx = 1240, ly = 330;
-    const T = boks(760, 70, 1100, 800); flate(g, boks(738, 48, 1144, 844), L, { w: 0 }); flate(g, T, '#b98a5a', { w: 0 }); raster(g, T, B, (x, y) => kl(Math.hypot((x - lx) * .85, y - ly) / 760 - .22) * 1.05, 12, [760, 70, 1860, 870]);
-    // kart over øyene
-    lapp(g, 1010, 300, 400, 330, -.04, (q) => { raster(q, boks(-197, -162, 394, 324), M, (x, y) => (x > -40 ? .1 : 0), 10, [-200, -165, 200, 165]); flate(q, 'M-197,-162 L-70,-162 C-40,-110 -90,-70 -56,-20 C-30,30 -86,70 -70,162 L-197,162 Z', '#cdbf9f', { w: 5, strek: B }); flate(q, 'M20,-90 C44,-70 40,-30 26,-8 C6,-20 4,-66 20,-90 Z', B, { w: 0 }); flate(q, 'M96,20 C120,60 100,120 40,140 C80,100 84,60 96,20 Z', B, { w: 0 }); tekst(q, 'ROANOKE', 106, -56, 34); tekst(q, 'CROATOAN', 100, 6, 30, R); strek(q, 'M30,20 q20,30 34,58', 6, R); });
-    lapp(g, 1640, 236, 300, 220, .05, (q) => { tekst(q, '117', 0, -14, 116, R); tekst(q, 'kolonister. Borte.', 0, 74, 27, B, 'Marker'); });
-    lapp(g, 1650, 640, 300, 260, -.03, (q) => { tekst(q, 'IKKE NOE KORS', 0, 72, 42); strek(q, 'M0,-84 L0,24 M-34,-48 L34,-48', 16); strek(q, 'M-74,-92 L74,30', 13, R); });
-    lapp(g, 960, 700, 270, 210, .06, (q) => { tekst(q, '1587', 0, -36, 72); strek(q, 'M-70,6 L70,6 M52,-8 L72,6 L52,20', 8, R); tekst(q, '1590', 0, 56, 72); });
-    // stolpen
-    lapp(g, 1310, 560, 300, 500, -.015, (q) => { q.save(); q.clip(boks(-147, -247, 294, 494)); q.fillStyle = '#3a333d'; q.fillRect(-150, -250, 300, 500); raster(q, null, B, (x, y) => kl((y + 100) / 420), 10, [-150, -250, 150, 250]); for (const x of [-120, 118]) flate(q, `M${x - 44},260 L${x - 40},-150 L${x},-206 L${x + 40},-150 L${x + 44},260 Z`, '#6d6257', { w: 6, strek: B }); flate(q, 'M-74,260 L-70,-166 L0,-236 L70,-166 L74,260 Z', PA, { w: 7, strek: B }); raster(q, P('M-74,260 L-70,-166 L0,-236 L70,-166 L74,260 Z'), B, (x) => kl((x - 4) / 100), 9, [-80, -240, 80, 260]); [...'CROATOAN'].forEach((b, i) => { tekst(q, b, 0, -138 + i * 49, 50, B); }); q.restore(); });
-    strek(g, 'M1010,142 L1310,318 L1640,132 M1310,318 L1650,516 M1310,318 L960,604', 7, R);
-    // lampelys
-    g.save(); g.globalCompositeOperation = 'screen'; const l = g.createRadialGradient(lx, ly, 0, lx, ly, 620); l.addColorStop(0, 'rgba(255,220,150,.34)'); l.addColorStop(1, 'rgba(255,180,80,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.restore();
-    // Vera
-    ved(g, 420, 850, 1.24, 0, (q) => { flate(q, 'M-330,400 C-330,150 -240,50 -90,10 L90,10 C240,50 330,150 330,400 Z', L, { w: 9, strek: '#000' }); raster(q, P('M20,400 L60,10 L90,10 C240,50 330,150 330,400 Z'), PA, (x, y) => kl((x - 90) / 300) * .5, 11, [0, 0, 340, 400]); flate(q, 'M-74,-110 L74,-110 L92,40 C40,66 -40,66 -92,40 Z', B, { w: 6, strek: '#000' }); strek(q, 'M-70,-20 q70,26 140,0 M-80,12 q80,28 160,0', 5, M); flate(q, 'M-90,10 L-176,60 L-100,230 L0,400 L-30,120 Z M90,10 L176,60 L100,230 L10,400 L40,120 Z', '#4a424c', { w: 8, strek: '#000' }); });
-    ved(g, 430, 500, 1.18, .02, (q) => {
-        flate(q, 'M-206,120 C-250,-90 -210,-270 0,-276 C210,-270 250,-90 206,120 C196,156 150,150 140,130 L-140,130 C-150,150 -196,156 -206,120 Z', '#c9c0b2', { w: 9, strek: B }); raster(q, P('M-206,120 C-250,-90 -210,-270 0,-276 L-40,130 L-140,130 C-150,150 -196,156 -206,120 Z'), B, (x) => kl((20 - x) / 260), 10, [-250, -280, 0, 160]);
-        ansikt(q, { hud: PA, skygge: '#bfae93', iris: '#6b6258', brynfarge: B, brynW: 13, kinn: 'rgba(0,0,0,0)', munn: 'skeptisk', bryn: [.1, .9], blikk: [.9, -.1], vri: .8, lokk: .22, vipper: true, utenOrer: true });
-        raster(q, P('M-158,-70 C-166,40 -140,120 -78,172 C-50,192 -20,198 0,198 C-60,120 -70,0 -60,-160 Z'), B, (x) => kl((-40 - x) / 130) * .85, 9, [-170, -200, 0, 200]);
-        strek(q, 'M-14,128 Q20,116 44,118 T84,103', 13, R); flate(q, 'M-206,60 C-226,-130 -170,-236 -10,-246 C150,-246 226,-140 206,60 C190,-20 170,-70 120,-112 C20,-84 -100,-100 -150,-90 C-180,-60 -196,0 -206,60 Z', '#e6dccb', { w: 9, strek: B }); raster(q, P('M-206,60 C-226,-130 -170,-236 -60,-240 C-100,-160 -120,-100 -150,-90 C-180,-60 -196,0 -206,60 Z'), B, (x) => kl((-60 - x) / 170), 10, [-220, -250, -40, 60]); strek(q, 'M-20,-226 C10,-180 60,-140 120,-124 M-70,-210 C-60,-170 -30,-130 0,-110', 6);
-        for (const x of [-39, 93]) { q.lineWidth = 9; q.strokeStyle = B; q.stroke(ell(x, -4, 57, 55)); } strek(q, 'M18,-12 q9,-10 18,0 M150,-10 l34,-14', 8); strek(q, 'M118,-36 l16,-10', 7, '#fff');
-    });
-    lem(g, [['M660,1060 C770,1010 800,930 792,850', 104]], '#4a424c', 8, L); ved(g, 790, 830, 1.05, .22, (q) => { haand(q, 'pek', PA, '#bfae93'); });
-    // bordlampe og opptaker foran
-    flate(g, 'M-20,1000 L1940,1000 L1940,1100 L-20,1100 Z', '#1d1820', { w: 0 }); strek(g, 'M-20,1000 L1940,1000', 6, M);
-    ved(g, 1140, 1000, 1, 0, (q) => { flate(q, boks(-150, -84, 300, 90, 12), M, { w: 8, strek: B }); for (const x of [-84, 84]) { flate(q, ell(x, -44, 30), B, { w: 0 }); strek(q, `M${x},-66 L${x},-22 M${x - 20},-32 L${x + 20},-56`, 6, PA); } flate(q, ell(0, -44, 13), R, { w: 5, strek: B }); });
-    trykk(g, t);
-    ved(g, 1650, 960, 1, -.03, (q) => { flate(q, boks(-230, -78, 460, 150), R, { w: 0 }); tekst(q, 'ULØST', 0, 0, 112, PA); });
+    let l = g.createLinearGradient(0, 0, W, 0); l.addColorStop(0, '#141416'); l.addColorStop(.45, '#55534f'); l.addColorStop(1, '#1b1b1d'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+    // lyset gjennom persiennene faller skrått over veggen
+    g.save(); g.filter = 'blur(5px)'; for (let i = 0; i < 13; i++) { const y = -60 + i * 84; g.fillStyle = `rgba(236,230,214,${.62 - Math.abs(i - 5) * .05})`; g.beginPath(); g.moveTo(560, y); g.lineTo(1660, y - 150); g.lineTo(1660, y - 104); g.lineTo(560, y + 46); g.fill(); } g.restore();
+    // stolpen med ordet, midt i lyset
+    g.save(); g.filter = 'blur(14px)'; fyll(g, 'M1330,1080 L1344,250 L1440,150 L1560,240 L1590,1080 Z', 'rgba(0,0,0,.75)'); g.restore();
+    const st = 'M1240,1080 L1250,220 L1352,110 L1470,214 L1486,1080 Z'; l = g.createLinearGradient(1240, 0, 1490, 0); l.addColorStop(0, '#f1ecdf'); l.addColorStop(.55, '#a8a297'); l.addColorStop(1, '#151517'); fyll(g, st, l);
+    g.save(); g.clip(P(st)); for (let i = 0; i < 80; i++) { const x = 1240 + til(i) * 250, y = til(i + 50) * 1000 + 100; g.strokeStyle = `rgba(20,18,18,${.15 + til(i + 7) * .3})`; g.lineWidth = 1 + til(i + 3) * 4; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 6, y + 90, x - 8, y + 190, x + 3, y + 300); g.stroke(); }
+    g.font = '118px Stencil'; g.textAlign = 'center'; g.textBaseline = 'middle'; [...'CROATOAN'].forEach((b, i) => { const y = 272 + i * 104; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(b, 1361, y + 5); g.fillStyle = '#17130f'; g.fillText(b, 1356, y); }); g.restore();
+    // Vera i profil: en svart form med hatt og høy krage, og lys bare der lampa treffer
+    const vera = 'M0,1080 L0,900 C80,800 210,760 300,742 L318,650 C262,600 236,520 240,430 L120,420 C96,410 98,392 122,386 L262,352 C276,250 330,176 450,170 C530,168 590,196 622,232 C650,262 664,300 668,336 L862,372 C884,380 880,402 858,404 L700,408 C704,436 700,454 712,478 L764,556 C770,568 764,576 746,580 L728,584 C734,600 744,606 742,620 C740,630 730,632 732,642 C738,654 726,668 716,672 C722,706 700,736 654,736 C620,736 596,730 580,726 L574,760 C680,780 800,860 850,1080 Z';
+    fyll(g, vera, S);
+    // lyset på ansiktet: pannen, nesa, haka og kanten på hatten
+    fyll(g, 'M650,408 L698,408 C702,436 698,454 710,478 L762,556 C768,568 762,576 744,580 L726,584 C732,600 742,606 740,618 L700,622 C694,590 676,574 684,548 C672,500 650,452 650,408 Z', LY); fyll(g, 'M712,640 L730,642 C736,654 724,668 714,672 C720,706 698,734 654,734 C690,716 690,690 684,668 Z', LY);
+    fyll(g, 'M700,618 L742,617 C742,630 732,632 732,642 L698,642 C688,634 688,624 700,618 Z', RO); g.fillStyle = S; g.fillRect(694, 627, 44, 4);
+    fyll(g, 'M668,336 L862,372 C876,378 878,390 868,394 L640,348 Z', LY); fyll(g, 'M622,232 C650,262 664,300 666,334 L640,330 C642,296 636,262 622,232 Z', LY); fyll(g, 'M262,352 C400,372 540,360 668,336 L668,304 C540,330 400,342 266,322 Z', RO);
+    // brillene blender. Øyet ser vi ikke.
+    g.save(); g.translate(690, 476); g.rotate(.06); g.fillStyle = S; g.fill(ell(0, 0, 42, 46)); g.fillStyle = '#fffdf4'; g.fill(ell(3, 0, 32, 37)); g.fillStyle = S; g.beginPath(); g.moveTo(-14, 34); g.lineTo(10, -40); g.lineTo(20, -36); g.lineTo(-4, 40); g.fill(); g.fillRect(-190, -8, 156, 9); g.restore();
+    // kragen og hånda med lupa
+    fyll(g, 'M574,742 L650,880 L600,1080 L560,1080 L596,880 L548,770 Z', '#8b877e'); fyll(g, 'M850,1080 C860,960 900,880 960,820 L1034,870 C1000,940 990,1010 990,1080 Z', S); fyll(g, 'M960,820 L1034,870 L1020,896 L944,842 Z', LY);
+    fyll(g, 'M952,808 C940,760 966,716 1010,694 C1040,680 1060,700 1052,716 L1022,742 L1076,724 C1096,720 1100,742 1086,750 L1064,760 C1082,762 1082,782 1066,788 C1074,800 1064,814 1050,814 C1052,840 1040,862 1032,872 Z', LY); g.strokeStyle = S; g.lineWidth = 4; g.stroke(P('M1022,742 L1000,762 M1064,760 L1026,774 M1066,788 L1030,798'));
+    g.lineCap = 'round'; g.strokeStyle = S; g.lineWidth = 26; g.stroke(P('M1030,760 L1130,640')); g.lineWidth = 20; g.stroke(ell(1226, 540, 136)); g.save(); g.clip(ell(1226, 540, 126)); g.fillStyle = 'rgba(255,250,235,.28)'; g.fillRect(1080, 390, 300, 300); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(1120, 520); g.lineTo(1230, 400); g.lineTo(1262, 420); g.lineTo(1136, 560); g.fill(); g.restore();
+    // røyken fra lampa er støv, og filmen har korn og riper
+    for (let i = 0; i < 26000; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.16)'; g.fillRect(til(i) * W, til(i + .37) * H, 2.6, 2.6); } g.fillStyle = 'rgba(255,255,255,.16)'; for (const x of [412, 1130, 1742]) g.fillRect(x, 0, 2, H);
+    l = g.createRadialGradient(1050, 500, 420, 960, 540, 1180); l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+    g.fillStyle = LY; g.textAlign = 'right'; g.font = '104px Stencil'; g.fillText('ULØST', 1860, 880); g.fillStyle = RO; g.font = '42px Stencil'; g.fillText('ROANOKE, 1590', 1858, 982);
 }

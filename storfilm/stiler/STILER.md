@@ -18,7 +18,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Miniatyrby | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `silkeveien-miniatyr` | samme motor som leire, med dobbelt så mange bilder |
 | Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
 | Perlemor i tre | godkjent («skamnice»), men **ikke i bruk** før den er tre ganger så rask | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D. **For treg:** rundt 19 s per bilde hos GitHub |
-| Vlogg | prøve, bare til youtuber-kanaler (`docs/filmer/kanaler.md`) | `vlogg.js`, `tuva.js` | `kanalforslag`, `tuva-prove` | figurer som snakker til kamera. Rask: under 1 s per bilde |
+| Vlogg | prøve, bare til youtuber-kanaler (`docs/filmer/kanaler.md`) | `vlogg.js`, `tuva.js` | `kanalforslag`, `tuva-prove` | bare Tuva. Andre kanaler får sin egen teknikk. Rask: under 1 s per bilde |
 | Tresnitt | **aldri** | | | |
 
 **Ikke lag filmer i Blender.** Eieren vurderte det 2026-12-24 som bortkastet når ett bilde tar nesten et minutt. En ny stil skal tegnes i nettleseren og ta under 6 sekunder per bilde i 1080p uten skjermkort.

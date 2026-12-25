@@ -1,29 +1,32 @@
-import { W, H, til, flate, strek, ell, boks, lerret, ansikt, ved, lem, P } from '/stiler/vlogg.js';
-// Samfunn speedrun: samfunnet som pikselspill, med spilleren i en rute i hjørnet. Alt tegnes på 480 x 270 og blåses opp.
-const w = 480, h = 270, D = 4, FARGER = ['#1a1433', '#2c2354', '#443a80', '#6a5ab8', '#a89be0', '#f6f0ff', '#ff4f6d', '#c22f55', '#ff9a3d', '#ffd84a', '#4fd08a', '#23835f', '#43b8e8', '#2468b0', '#8a4a3a', '#c98255', '#f0b98a', '#5a2c34'].map((x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)));
-let c, g, ut, u;
-const FONT = { A: '0e11111f111111', B: '1e11111e11111e', C: '0f10101010100f', D: '1e11111111111e', E: '1f10101e10101f', F: '1f10101e101010', G: '0f10101711110f', I: '0e04040404040e', K: '11121418141211', L: '1010101010101f', M: '111b1515111111', N: '11191513111111', O: '0e11111111110e', P: '1e11111e101010', R: '1e11111e141211', S: '0f10100e01011e', T: '1f040404040404', U: '1111111111110e', V: '11111111110a04', Y: '11110a04040404', Z: '1f01020408101f', J: '0701010111110e', H: '1111111f111111', Ø: '0e13151515190e', Å: '04000e111f1111', 0: '0e13151515190e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', ':': '00040000000400', '.': '00000000000004', '/': '01010204081010', '?': '0e110102040004', '!': '04040404040004', '%': '18190204081303' };
-const skriv = (s, x, y, f, k = 1) => { u.fillStyle = f; for (const b of s) { const m = FONT[b]; if (m) for (let r = 0; r < 7; r++) { const v = parseInt(m.slice(r * 2, r * 2 + 2), 16); for (let i = 0; i < 5; i++) if (v & (16 >> i)) u.fillRect((x + i * k) * D, (y + r * k) * D, k * D, k * D); } x += (b === '.' || b === ':' ? 5 : 6) * k; } };
-const br = (s, k = 1) => [...s].reduce((n, b) => n + (b === '.' || b === ':' ? 5 : 6) * k, -k), r = (x, y, a, b, f) => { g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y), a, b); };
-export function speedrun(ute, t) {
-    if (!c) { [c, g] = lerret(w, h); [ut, u] = lerret(); g = c.getContext('2d', { willReadFrequently: true }); }
-    r(0, 0, w, h, '#2c2354'); for (let i = 0; i < 16; i++) { r(i * 32 - 4, 28, 6, 96, '#443a80'); r(i * 32 - 4, 28, 2, 96, '#6a5ab8'); } r(0, 24, w, 6, '#ffd84a'); r(0, 30, w, 2, '#ff9a3d'); r(0, 122, w, 148, '#8a4a3a'); for (let i = 0; i < 400; i++) r(til(i) * w, 124 + til(i + 500) * 146, 2 + til(i) * 5, 1, til(i + 3) > .5 ? '#5a2c34' : '#c98255');
-    // maleri og talerstol i midten
-    r(196, 40, 88, 52, '#ffd84a'); r(200, 44, 80, 44, '#c98255'); r(204, 48, 72, 36, '#43b8e8'); r(204, 70, 72, 14, '#23835f'); for (let i = 0; i < 9; i++) { r(208 + i * 7.4, 66 - (i % 3), 5, 13, ['#1a1433', '#c22f55', '#2468b0'][i % 3]); r(209 + i * 7.4, 62 - (i % 3), 3, 4, '#f0b98a'); }
-    // 169 seter i halvsirkel: 85 har sagt ja
-    const S = []; const rader = [17, 21, 26, 30, 35, 40]; rader.forEach((n, j) => { for (let i = 0; i < n; i++) { const a = Math.PI * (1.0 - i / (n - 1)), R = 74 + j * 21; S.push([240 + Math.cos(a) * R * 1.12, 128 + Math.sin(a) * R * .62, i / (n - 1)]); } }); const rekke = [...S].sort((a, b) => a[2] - b[2]); rekke.forEach((s, i) => (s[3] = i < 85));
-    S.sort((a, b) => a[1] - b[1]).forEach(([x, y, , ja], i) => { r(x - 4, y - 1, 9, 6, '#5a2c34'); r(x - 3, y - 4, 7, 6, ja ? '#4fd08a' : '#6a5ab8'); r(x - 3, y, 7, 2, ja ? '#23835f' : '#443a80'); r(x - 2, y - 9, 5, 5, ['#f0b98a', '#c98255', '#8a4a3a'][Math.floor(til(i + 2) * 2.6)]); r(x - 3, y - 11, 7, 3, ['#1a1433', '#ffd84a', '#5a2c34', '#a89be0'][Math.floor(til(i) * 4)]); if (ja && til(i + 60) > .82) { r(x + 4, y - 14, 2, 8, '#4fd08a'); } });
-    r(222, 104, 36, 32, '#5a2c34'); r(224, 106, 32, 28, '#c98255'); r(236, 112, 8, 10, '#ffd84a'); r(234, 82, 12, 12, '#f0b98a'); r(232, 78, 16, 6, '#1a1433'); r(230, 94, 20, 12, '#ff4f6d'); r(237, 87, 2, 2, '#1a1433'); r(243, 87, 2, 2, '#1a1433');
-    // spilleren i hjørnet
-    r(334, 146, 142, 120, '#ff4f6d'); r(337, 149, 136, 114, '#1a1433'); g.save(); g.beginPath(); g.rect(337, 149, 136, 114); g.clip(); r(337, 149, 136, 114, '#443a80'); r(345, 156, 34, 24, '#43b8e8'); r(436, 158, 28, 40, '#ff9a3d'); r(337, 208, 136, 60, '#2c2354');
-    g.translate(405, 206); g.scale(.232, .232);
-    flate(g, 'M-250,300 C-240,170 -120,150 0,170 C120,150 240,170 250,300 Z', '#4fd08a', { mork: '#23835f', w: 10, strek: '#1a1433' }); flate(g, 'M-200,60 C-240,-120 -200,-250 0,-256 C200,-250 240,-120 200,60 C230,150 210,220 170,226 L-170,226 C-210,220 -230,150 -200,60 Z', '#1a1433', { w: 0 });
-    flate(g, 'M-50,140 L50,140 L50,200 L-50,200 Z', '#8a4a3a', { w: 0 }); ansikt(g, { hud: '#c98255', skygge: '#8a4a3a', iris: '#5a2c34', kinn: 'rgba(255,79,109,.45)', munn: 'glis', aapen: .7, bryn: [.9, .9], brynW: 20, brynfarge: '#1a1433', blikk: [-.8, -.3], strek: '#1a1433', utenOrer: true });
-    flate(g, 'M-172,10 C-190,-130 -130,-210 20,-206 C130,-206 190,-130 172,10 C150,-60 130,-100 60,-128 C-20,-90 -110,-90 -140,-60 C-158,-40 -166,-20 -172,10 Z', '#2c2354', { w: 0 }); strek(g, 'M-200,0 C-220,-290 220,-290 200,0', 34, '#ff4f6d'); for (const k of [-1, 1]) flate(g, boks(k * 200 - 34, -40, 68, 120, 30), '#ff4f6d', { mork: '#c22f55', w: 0 }); strek(g, 'M-196,70 Q-170,170 -70,150', 14, '#f6f0ff'); g.restore();
-    // til paletten
-    const d = g.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { let b = 1e9, v; for (const f of FARGER) { const e = (a[i] - f[0]) ** 2 + (a[i + 1] - f[1]) ** 2 + (a[i + 2] - f[2]) ** 2; if (e < b) { b = e; v = f; } } a[i] = v[0]; a[i + 1] = v[1]; a[i + 2] = v[2]; } g.putImageData(d, 0, 0);
-    u.imageSmoothingEnabled = false; u.drawImage(c, 0, 0, W, H); const R = (x, y, a_, b, f) => { u.fillStyle = f; u.fillRect(x * D, y * D, a_ * D, b * D); };
-    R(0, 0, w, 24, '#1a1433'); skriv('NIVÅ 3: STORTINGET', 8, 5, '#ffd84a', 2); const ti = '02:14.7'; skriv(ti, w - 8 - br(ti, 2), 5, '#4fd08a', 2);
-    R(6, 214, 208, 50, '#1a1433'); R(8, 216, 204, 46, '#443a80'); R(10, 218, 200, 42, '#1a1433'); skriv('FLERTALL!', 18, 223, '#f6f0ff', 2); skriv('85/169', 136, 223, '#4fd08a', 2); R(18, 244, 184, 10, '#443a80'); R(18, 244, 93, 10, '#4fd08a'); R(18, 244, 93, 3, '#f6f0ff'); R(110, 241, 2, 16, '#ff4f6d');
-    R(337, 149, 40, 13, '#1a1433'); skriv('ZARA', 342, 152, '#f6f0ff', 1); R(369, 153, 4, 4, '#ff4f6d'); ute.imageSmoothingEnabled = false; ute.drawImage(ut, 0, 0);
+import { W, H, til } from '/stiler/vlogg.js';
+// Samfunn speedrun: byggeklosser i skrå fugleperspektiv, som et modellspill. Ingen strek og ingen runde former. Zara er bygd av klosser som alt annet.
+const lys = (f, k) => '#' + [1, 3, 5].map((i) => Math.round(Math.min(255, Math.max(0, parseInt(f.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+/** Liste med klosser [x, y, z, bredde, dybde, høyde, farge]. x går mot høyre ned, y mot venstre ned, z opp. */
+function bygg(g, ox, oy, a, L, sorter = true) {
+    const p = (x, y, z) => [ox + (x - y) * a, oy + (x + y) * a / 2 - z * a], flate = (P, f) => { g.fillStyle = g.strokeStyle = f; g.lineWidth = 1; g.beginPath(); P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fill(); g.stroke(); };
+    if (sorter) L = [...L].sort((m, n) => m[0] + m[1] + m[2] * .01 - n[0] - n[1] - n[2] * .01);
+    for (const [x, y, z, b, d, h, f] of L) { flate([p(x, y + d, z), p(x + b, y + d, z), p(x + b, y + d, z + h), p(x, y + d, z + h)], lys(f, .86)); flate([p(x + b, y, z), p(x + b, y + d, z), p(x + b, y + d, z + h), p(x + b, y, z + h)], lys(f, .64)); flate([p(x, y, z + h), p(x + b, y, z + h), p(x + b, y + d, z + h), p(x, y + d, z + h)], lys(f, 1.12)); }
+}
+export function speedrun(g, t) {
+    const h = g.createLinearGradient(0, 0, 0, H); h.addColorStop(0, '#6fd6f2'); h.addColorStop(1, '#d8f6e6'); g.fillStyle = h; g.fillRect(0, 0, W, H);
+    for (const [x, y, s] of [[180, 250, 15], [1690, 190, 13], [960, 1010, 18]]) bygg(g, x, y, s, [[0, 0, 0, 9, 4, 2, '#ffffff'], [2, 1, 2, 4, 3, 2, '#ffffff']], false);
+    // salen: en øy av klosser. Bakveggene først, så gulv og folk.
+    const ox = 790, oy = 300, a = 21; bygg(g, ox, oy, a, [[-1, -1, -5, 32, 32, 3, '#a8704a'], [-1, -1, -2, 32, 32, 2, '#6cc66a']], false);
+    const rute = []; for (let x = 0; x < 30; x += 3) for (let y = 0; y < 30; y += 3) rute.push([x, y, 0, 3, 3, .3, (x + y) % 2 ? '#c8463e' : '#d65a4c']); bygg(g, ox, oy, a, rute);
+    const vegg = []; for (let i = 0; i < 10; i++) { vegg.push([i * 3, -1, 0, 3, 1, 7, i % 2 ? '#f3dfae' : '#ead095'], [-1, i * 3, 0, 1, 3, 7, i % 2 ? '#f3dfae' : '#ead095']); if (i % 2) vegg.push([i * 3 + .6, 0, 2, 1.8, .2, 3.6, '#58b7e0'], [0, i * 3 + .6, 2, .2, 1.8, 3.6, '#58b7e0']); } bygg(g, ox, oy, a, vegg);
+    // talerstolen, og 169 seter der 85 er grønne
+    const S = []; [13, 18, 22, 26, 30, 30, 30].forEach((n, j) => { for (let i = 0; i < n; i++) { const v = (i / (n - 1)) * Math.PI * .5 * 1.0, r = 9 + j * 3.05; S.push([r * Math.cos(v) + .3, r * Math.sin(v) + .3, i / (n - 1)]); } });
+    const rekke = [...S].sort((m, n) => n[2] - m[2]); rekke.forEach((s, i) => (s[3] = i < 85)); const folk = [[2.4, 2.4, .3, 3.4, 3.4, 2.4, '#8a5a36'], [3, 3, 2.7, 1.8, 1.8, 2, '#f2b233'], [3.2, 3.2, 4.7, 1.4, 1.4, 1.4, '#e8b088']];
+    S.forEach(([x, y, , ja], i) => { const hud = ['#f0c09a', '#b9794e', '#7c4b30'][Math.floor(til(i + 2) * 3)]; folk.push([x, y, .3, 1.15, 1.15, 1.2, ja ? '#35c46b' : '#7a6be0'], [x + .12, y + .12, 1.5, .9, .9, .85, hud], [x + .08, y + .08, 2.35, 1, 1, .3, ['#2a2030', '#e0b04a', '#7a3f26', '#d8d2e4'][Math.floor(til(i + 9) * 4)]]); }); bygg(g, ox, oy, a, folk);
+    // Zara, stor og foran til høyre
+    const zx = 1580, zy = 610, z = 46, H1 = '#b9794e', HA = '#2b2140', GE = '#ff9d2e';
+    bygg(g, zx, zy, z, [[-.8, -.8, -1, 5.6, 5.6, 1, '#ff4f79'], [.4, 1, 0, 1.2, 1.6, 2, '#34467c'], [2.2, 1, 0, 1.2, 1.6, 2, '#34467c'], [0, .8, 2, 3.8, 2, 2.6, GE], [-.9, 1, 2.2, .9, 1.4, 2.2, lys(GE, .9)], [3.8, 1, 2.2, .9, 1.4, 2.2, lys(GE, .9)], [-.7, 2.4, 2.4, .7, 1.7, .7, H1], [3.8, 2.4, 2.4, .7, 1.7, .7, H1], [-.2, 3.4, 2.3, 4.2, .8, 1.1, '#f4f4fa'],
+        [-.5, -.2, 4.6, 4.8, 3.2, 3.6, HA], [-.1, .3, 4.6, 4, 3, 3.6, H1], [-.5, -.2, 7.9, 4.8, 3.7, .9, HA], [-.5, 2.6, 6.9, .8, .9, 1.2, HA], [-.9, .8, 8.8, 5.6, 1, .5, '#ff4f79'], [4.1, .6, 5.6, .7, 1.5, 2, '#ff4f79'], [4.2, .8, 7.6, .5, 1, 1.3, '#ff4f79']], false);
+    // ansiktet males rett på klossen: firkanter, ikke tegneserieøyne
+    g.save(); g.setTransform(z, z / 2, 0, z, zx + (-.1 - 3.3) * z, zy + (-.1 + 3.3) * z / 2 - 7.9 * z); const f = (x, y, b, d, c) => { g.fillStyle = c; g.fillRect(x, y, b, d); }; f(.75, 1.05, .8, .85, '#fff'); f(2.45, 1.05, .8, .85, '#fff'); f(.75, 1.2, .45, .7, '#2b2140'); f(2.45, 1.2, .45, .7, '#2b2140'); f(.65, .62, 1, .2, HA); f(2.35, .5, 1, .2, HA); f(1.1, 2.35, 1.8, .62, '#6d1f35'); f(1.1, 2.35, 1.8, .24, '#fff'); f(.2, 2, .5, .3, '#e0705a'); f(3.3, 2, .5, .3, '#e0705a'); g.restore();
+    g.save(); g.setTransform(z, z / 2, 0, z, zx + (-.2 - 4.2) * z, zy + (-.2 + 4.2) * z / 2 - 3.4 * z); f(.5, .4, .25, .65, '#2b2140'); f(.3, .6, .65, .25, '#2b2140'); f(3, .35, .32, .32, '#ff4f79'); f(3.45, .6, .32, .32, '#35c46b'); g.restore();
+    // skilt
+    const skilt = (x, y, b, d, c) => { g.fillStyle = lys(c, .6); g.fillRect(x + 12, y + 12, b, d); g.fillStyle = c; g.fillRect(x, y, b, d); }, ord = (s, x, y, px, c, m = 'left') => { g.font = `${px * .86}px Outfit`; g.textAlign = m; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y); };
+    skilt(50, 46, 560, 104, '#2b2140'); ord('NIVÅ 3: STORTINGET', 80, 100, 54, '#ffd84a'); skilt(1560, 46, 300, 104, '#ff4f79'); ord('02:14.7', 1710, 102, 68, '#fff', 'center');
+    skilt(50, 870, 600, 150, '#2b2140'); ord('FLERTALL!', 80, 920, 58, '#fff'); ord('85 av 169', 620, 920, 58, '#6ff09c', 'right'); g.fillStyle = '#51437a'; g.fillRect(80, 968, 540, 28); g.fillStyle = '#35c46b'; g.fillRect(80, 968, 540 * 85 / 169, 28);
 }

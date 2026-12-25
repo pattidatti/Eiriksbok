@@ -10,6 +10,7 @@ Kanalene står i `src/features/film/kanaler.ts`. En youtuber vises i menyen når
 - **Én idé per video**, med en tittel eleven vil trykke på. Tittelen lover aldri mer enn videoen holder.
 - **Figuren vil noe.** Den er sulten, nysgjerrig, irritert eller redd. Faget er det som skjer på veien.
 - **Et fast grep** eleven kjenner igjen, og en fast slutt.
+- **Hver kanal ser ut som sin egen verden.** Ulik teknikk, ikke bare andre farger: egen måte å bygge figurer og ansikter på, egen skrift, eget kamera og egen musikk. `ansikt()` og `kropp()` i vloggstilen er bare Tuvas. Prøven: legg bildene ved siden av hverandre. Kan to av dem være fra samme kanal, må den ene endres.
 - **Alvor får ro.** Når noen dør eller lider, slutter spøkene. Holocaust, folkemord og overgrep er aldri tema i en youtuber-kanal.
 - Ingen tigging om likes eller abonnement, og ingen merkevarer. Figuren ligner aldri en ekte youtuber.
 - Ellers gjelder `storfilm/FILMRUTINE.md`: 350-550 ord, 3-5 minutter, rolig kamera, lite tekst i bildet og grønne porter. I vloggstilen er det høyst ett klistremerke om gangen.
@@ -28,14 +29,14 @@ Kanalene står i `src/features/film/kanaler.ts`. En youtuber vises i menyen når
 
 ## Forslag, ikke bestemt
 
-Bildene ligger i `storfilm/filmer/kanalforslag/` (`node motor/render.mjs kanalforslag bilder 4,5,6,7`).
+Bildene ligger i `storfilm/filmer/kanalforslag/` (`node motor/render.mjs kanalforslag bilder 4,5,6,7`). `gym.js`, `kraaka.js`, `speedrun.js` og `ulost.js` har hver sin teknikk, som blir en egen stil når kanalen velges.
 
 | Kanal | Vert | Fag | Grep | Stil |
 |---|---|---|---|---|
-| Grammatikk-gymmen | Kåre, treneren med barten | norsk | Setninger er vekter. Han løfter dem, mister dem og retter på teknikken | plakat med solstråler |
-| Kråka spør | Kråka, som aldri er fornøyd med svaret | KRLE | Ett vanskelig spørsmål, to svar, og hun krangler med begge. Seeren velger selv | klipt papir |
-| Samfunn speedrun | Zara, som spiller samfunnet som et spill | samfunnskunnskap | Hun prøver å runde Stortinget på tid, og reglene stopper henne | pikselspill med rute i hjørnet |
-| Uløst | Vera Natt, detektiv i fortida | historiens store gåter | Hun henger opp spor, veier dem, og sier høyt hva vi ikke vet | svart blekk og raster, én farge |
+| Grammatikk-gymmen | Kåre, treneren med barten | norsk | Setninger er vekter. Han løfter dem, mister dem og retter på teknikken | silketrykt idrettsplakat: fire trykkfarger, korn, ingen strek, enorm kropp og lite hode |
+| Kråka spør | Kråka, som aldri er fornøyd med svaret | KRLE | Ett vanskelig spørsmål, to svar, og hun krangler med begge. Seeren velger selv | klipt papir i lag med skygger |
+| Samfunn speedrun | Zara, som spiller samfunnet som et spill | samfunnskunnskap | Hun prøver å runde Stortinget på tid, og reglene stopper henne | byggeklosser i skrå fugleperspektiv. Zara er bygd av klosser, som alt annet |
+| Uløst | Vera Natt, detektiv i fortida | historiens store gåter | Hun henger opp spor, veier dem, og sier høyt hva vi ikke vet | gammel kriminalfilm i svart og hvitt: silhuetter, lys og skygge, bare rødt som farge |
 
 ## Lage en video til en youtuber
 
