@@ -27,7 +27,7 @@ export const KjedeHud: React.FC<Props> = ({
     const fare = snapshot.forsprang < 0.28;
 
     return (
-        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm backdrop-blur">
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-side px-4 py-3">
             <div className="flex items-center gap-2">
                 <Link2 className="h-5 w-5 text-amber-600" />
                 <span className="font-display text-lg font-bold text-slate-900">{tittel}</span>

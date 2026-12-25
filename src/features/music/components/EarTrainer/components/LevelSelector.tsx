@@ -23,7 +23,7 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({ levels, current, o
                         onClick={() => onChange(lvl.id)}
                         className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                             active
-                                ? 'bg-indigo-600 text-white shadow-sm'
+                                ? 'bg-blekk text-white'
                                 : 'bg-white text-slate-700 border border-slate-300 hover:border-indigo-400 hover:bg-indigo-50'
                         }`}
                     >

@@ -1,15 +1,9 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { HangmanGame } from '../components/games/Hangman/HangmanGame';
-
-// Types
-type Manifest = {
-    subjects: {
-        id: string;
-        title: string;
-        topics?: { id: string; title: string }[];
-    }[];
-};
+import { Button } from '../components/ui/Button';
+import { Choices } from '../components/ui/Choices';
+import { ToolPage } from '../components/ui/ToolPage';
+import { useManifest } from '../hooks/useManifest';
 
 type Concept = {
     id?: string;
@@ -19,104 +13,68 @@ type Concept = {
     topic?: string;
 };
 
+const ALL = 'alle';
+
 export const HangmanPage = () => {
-    const [manifest, setManifest] = useState<Manifest | null>(null);
+    const { data: manifest } = useManifest();
     const [concepts, setConcepts] = useState<Concept[]>([]);
-    const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+    const [subject, setSubject] = useState(ALL);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
-        Promise.all([
-            fetch('/content/manifest.json').then(res => res.json()),
-            fetch('/data/glossary.json').then(res => res.json())
-        ]).then(([manifestData, glossaryData]) => {
-            setManifest(manifestData);
-            const validWords: Concept[] = glossaryData
-                .map((entry: Record<string, unknown>) => ({
+        fetch('/data/glossary.json')
+            .then((res) => res.json())
+            .then((entries: Record<string, unknown>[]) => {
+                const words = entries.map((entry) => ({
                     ...entry,
                     definition: (entry.definition || entry.description || '') as string,
-                }))
-                .filter((entry: Concept) =>
-                    entry.definition &&
-                    /^[a-zA-ZæøåÆØÅ \-:,]+$/.test(entry.term)
+                })) as Concept[];
+                setConcepts(
+                    words.filter(
+                        (entry) => entry.definition && /^[a-zA-ZæøåÆØÅ \-:,]+$/.test(entry.term)
+                    )
                 );
-            setConcepts(validWords);
-        }).catch(err => console.error("Failed to load game data:", err));
+            })
+            .catch(() => setFailed(true));
     }, []);
 
-    const filteredWords = selectedSubject
-        ? concepts.filter(c => c.subject === selectedSubject)
-        : concepts;
+    const countOf = (id: string) => concepts.filter((c) => c.subject === id).length;
+    const words = subject === ALL ? concepts : concepts.filter((c) => c.subject === subject);
 
-    // Filter out subjects that have no concepts
-    const availableSubjects = manifest?.subjects.filter(subject =>
-        concepts.some(c => c.subject === subject.id)
-    ) || [];
-
-    if (!manifest) {
-        return <div className="min-h-screen flex items-center justify-center">Laster spilldata...</div>;
+    if (isPlaying) {
+        return (
+            <div className="pt-4 pb-18">
+                <h1 className="sr-only">Hengemann</h1>
+                <HangmanGame words={words} onExit={() => setIsPlaying(false)} />
+            </div>
+        );
     }
 
     return (
-        <div className="min-h-screen text-slate-900 py-12 px-4">
-            <div className="max-w-6xl mx-auto">
-                <header className="text-center mb-12">
-                    <h1 className="text-4xl md:text-6xl font-black mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                        Hengemann
-                    </h1>
-                    <p className="text-xl text-slate-600">
-                        Gjett fagbegrepene før det er for sent!
-                    </p>
-                </header>
-
-                {!isPlaying ? (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-                    >
-                        {/* Option to play with ALL words */}
-                        <button
-                            onClick={() => {
-                                setSelectedSubject(null);
-                                setIsPlaying(true);
-                            }}
-                            className="p-8 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all text-left group"
-                        >
-                            <h3 className="text-2xl font-bold mb-2">Alle fag</h3>
-                            <p className="opacity-90 group-hover:opacity-100">Blandede drops fra hele pensum. ({concepts.length} ord)</p>
-                        </button>
-
-                        {availableSubjects.map(subject => {
-                            const count = concepts.filter(c => c.subject === subject.id).length;
-                            return (
-                                <button
-                                    key={subject.id}
-                                    onClick={() => {
-                                        setSelectedSubject(subject.id);
-                                        setIsPlaying(true);
-                                    }}
-                                    className="p-8 rounded-2xl bg-white shadow-lg hover:shadow-xl border border-slate-200 transform hover:-translate-y-1 transition-all text-left"
-                                >
-                                    <h3 className="text-2xl font-bold mb-2 text-slate-800 capitalize">{subject.title}</h3>
-                                    <p className="text-slate-500">{count} ord</p>
-                                </button>
-                            );
-                        })}
-                    </motion.div>
-                ) : (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                    >
-                        <HangmanGame
-                            words={filteredWords}
-                            onExit={() => setIsPlaying(false)}
-                        />
-                    </motion.div>
-                )}
+        <ToolPage to="/oving/hengemann" text="Gjett ordet før tegningen er ferdig.">
+            <Choices
+                label="Hvilke ord vil du ha?"
+                value={subject}
+                onChange={setSubject}
+                options={[
+                    { id: ALL, label: 'Alle fag', count: concepts.length },
+                    ...(manifest?.subjects ?? [])
+                        .filter((s) => countOf(s.id) > 0)
+                        .map((s) => ({ id: s.id, label: s.title, count: countOf(s.id) })),
+                ]}
+            />
+            {failed && (
+                <p role="alert" className="font-bold text-blekk">
+                    Fikk ikke tak i ordene. Last siden på nytt.
+                </p>
+            )}
+            <div>
+                <Button onClick={() => setIsPlaying(true)} disabled={words.length === 0}>
+                    Start spillet
+                </Button>
             </div>
-        </div>
+        </ToolPage>
     );
 };
 

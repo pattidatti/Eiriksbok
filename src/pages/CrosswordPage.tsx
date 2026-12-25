@@ -407,7 +407,7 @@ export const CrosswordPage = () => {
     return (
         <>
             {buildError && (
-                <p className="mx-auto mt-4 w-fit max-w-2xl rounded-xl bg-rose-50 px-4 py-2 text-center text-sm font-semibold text-rose-700">
+                <p className="mx-auto max-w-side px-4 pt-4 font-bold text-blekk sm:px-6">
                     {buildError}
                 </p>
             )}

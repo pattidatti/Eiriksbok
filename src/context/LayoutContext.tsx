@@ -16,11 +16,12 @@ export interface LayoutContextType {
 export const LayoutContext = createContext<LayoutContextType | undefined>(undefined);
 
 export const FULL_WIDTH_PATHS = [
-    '/oving/detektiv',
+    // Skråstrek til slutt: selve saken er i full bredde, oversikten er en vanlig side
+    '/oving/detektiv/',
     '/colonization',
     '/tidslinje',
     '/atlas',
-    '/oving/tidsreise',
+    '/oving/tidsreise/',
     '/oving/etikk',
     '/oving/simulering',
     '/infrastruktur-atlas',

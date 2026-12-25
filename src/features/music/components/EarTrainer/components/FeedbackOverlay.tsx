@@ -69,7 +69,7 @@ export const FeedbackOverlay: React.FC<FeedbackOverlayProps> = ({
                     <button
                         type="button"
                         onClick={onReplay}
-                        className="rounded-xl border-2 border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-indigo-400 hover:bg-indigo-50"
+                        className="rounded-xl border-2 border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50"
                     >
                         Spill begge igjen
                     </button>
@@ -78,7 +78,7 @@ export const FeedbackOverlay: React.FC<FeedbackOverlayProps> = ({
                     type="button"
                     onClick={onNext}
                     autoFocus
-                    className="rounded-xl bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-md transition-colors hover:bg-indigo-700"
+                    className="rounded-xl bg-blekk px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-slate-800"
                 >
                     Neste →
                 </button>

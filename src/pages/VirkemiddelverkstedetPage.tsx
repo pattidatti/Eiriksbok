@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { usePageTitle } from '../hooks/usePageTitle';
-import type { ViewState, Level, ApplyLevel, WorkshopMode } from '../data/virkemiddelverkstedet/types';
+import { Button } from '../components/ui/Button';
+import { Choices } from '../components/ui/Choices';
+import { ToolPage } from '../components/ui/ToolPage';
+import type {
+    ViewState,
+    Level,
+    ApplyLevel,
+    WorkshopMode,
+} from '../data/virkemiddelverkstedet/types';
 import { getDevice } from '../data/virkemiddelverkstedet/devices';
 import { getExerciseCountForDevice } from '../data/virkemiddelverkstedet/exercises';
 import { getApplyExerciseCountForDevice } from '../data/virkemiddelverkstedet/exercises/apply';
@@ -15,10 +21,10 @@ import { CompletionScreen } from '../components/virkemiddelverkstedet/Completion
 import { MasteryScreen } from '../components/virkemiddelverkstedet/MasteryScreen';
 
 export const VirkemiddelverkstedetPage = () => {
-    usePageTitle('Virkemiddelverkstedet');
     const [viewState, setViewState] = useState<ViewState>({ view: 'grid' });
     const [mode, setMode] = useState<WorkshopMode>('analyser');
-    const { getDeviceProgress, getApplyDeviceProgress, resetAll } = useVirkemiddelStore();
+    const { getDeviceProgress, getApplyDeviceProgress, resetAll, totalPoints, applyTotalPoints } =
+        useVirkemiddelStore();
 
     const getProgress = (deviceId: string) =>
         mode === 'analyser' ? getDeviceProgress(deviceId) : getApplyDeviceProgress(deviceId);
@@ -41,15 +47,6 @@ export const VirkemiddelverkstedetPage = () => {
 
     const renderView = () => {
         switch (viewState.view) {
-            case 'grid':
-                return (
-                    <DeviceGrid
-                        key={`grid-${mode}`}
-                        mode={mode}
-                        onSelectDevice={handleSelectDevice}
-                    />
-                );
-
             case 'theory': {
                 const device = getDevice(viewState.deviceId);
                 if (!device) return null;
@@ -174,60 +171,52 @@ export const VirkemiddelverkstedetPage = () => {
         }
     };
 
-    return (
-        <div className="min-h-screen py-8 pb-16">
-            <div className="max-w-5xl mx-auto px-4">
-                {viewState.view === 'grid' && (
-                    <>
-                        <div className="mb-6 flex items-center justify-between">
-                            <Link
-                                to="/oving"
-                                className="text-sm text-slate-500 hover:text-slate-800 transition-colors"
-                            >
-                                ← Tilbake til Oving
-                            </Link>
-                            <button
-                                onClick={() => {
-                                    if (window.confirm('Vil du nullstille all fremgang?')) {
-                                        resetAll();
-                                    }
-                                }}
-                                className="text-xs text-slate-400 hover:text-red-500 transition-colors"
-                            >
-                                Nullstill
-                            </button>
-                        </div>
-
-                        {/* Mode tabs */}
-                        <div className="flex justify-center mb-6">
-                            <div className="inline-flex bg-slate-100 rounded-full p-1">
-                                <button
-                                    onClick={() => handleModeChange('analyser')}
-                                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${
-                                        mode === 'analyser'
-                                            ? 'bg-white text-slate-900 shadow-sm'
-                                            : 'text-slate-500 hover:text-slate-700'
-                                    }`}
-                                >
-                                    🔍 Analyser
-                                </button>
-                                <button
-                                    onClick={() => handleModeChange('bruk')}
-                                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${
-                                        mode === 'bruk'
-                                            ? 'bg-white text-slate-900 shadow-sm'
-                                            : 'text-slate-500 hover:text-slate-700'
-                                    }`}
-                                >
-                                    ✏️ Bruk
-                                </button>
-                            </div>
-                        </div>
-                    </>
-                )}
-
+    if (viewState.view !== 'grid') {
+        return (
+            <div className="mx-auto max-w-5xl pt-4 pb-18">
+                <h1 className="sr-only">Virkemiddelverkstedet</h1>
                 <AnimatePresence mode="wait">{renderView()}</AnimatePresence>
             </div>
-        </div>
+        );
+    }
+
+    const points = mode === 'analyser' ? totalPoints : applyTotalPoints;
+
+    return (
+        <ToolPage
+            to="/oving/virkemidler"
+            text="Lær knepene forfattere bruker. Kjenn dem igjen, og bruk dem selv."
+        >
+            <div className="flex flex-wrap items-end justify-between gap-5">
+                <Choices
+                    label="Hva vil du øve på?"
+                    value={mode}
+                    onChange={handleModeChange}
+                    options={[
+                        { id: 'analyser', label: 'Finne dem i en tekst' },
+                        { id: 'bruk', label: 'Bruke dem selv' },
+                    ]}
+                />
+                {points > 0 && (
+                    <p className="flex items-center gap-4 text-dempet">
+                        <span className="font-bold text-blekk">
+                            {points.toLocaleString('nb-NO')} poeng
+                        </span>
+                        <Button
+                            variant="rolig"
+                            size="liten"
+                            onClick={() => {
+                                if (window.confirm('Vil du slette alt du har gjort her?')) {
+                                    resetAll();
+                                }
+                            }}
+                        >
+                            Start på nytt
+                        </Button>
+                    </p>
+                )}
+            </div>
+            <DeviceGrid mode={mode} onSelectDevice={handleSelectDevice} />
+        </ToolPage>
     );
 };

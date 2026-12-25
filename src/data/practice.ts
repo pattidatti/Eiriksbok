@@ -239,3 +239,7 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         ],
     },
 ];
+
+/** Finn et verktøy på adressen. Brukes av toppen på verktøysidene og brødsmulene. */
+export const findPractice = (to: string): PracticeItem | undefined =>
+    PRACTICE_GROUPS.flatMap((group) => group.items).find((item) => item.to === to);

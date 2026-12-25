@@ -8,6 +8,8 @@ interface PictureCardProps {
     image?: string;
     /** Lite merke nede til høyre på bildet, for eksempel spilletid. */
     badge?: string;
+    /** Fakta på egen linje under teksten: «1916 · Vanskelig». */
+    meta?: string;
     /** Tittelnivået. h3 passer under en SectionHeading. */
     as?: 'h2' | 'h3';
 }
@@ -19,6 +21,7 @@ export function PictureCard({
     subtitle,
     image,
     badge,
+    meta,
     as: Title = 'h3',
 }: PictureCardProps) {
     return (
@@ -46,6 +49,7 @@ export function PictureCard({
                 {subtitle && (
                     <span className="line-clamp-3 text-under text-dempet">{subtitle}</span>
                 )}
+                {meta && <span className="mt-1 block text-sm font-bold text-dempet">{meta}</span>}
             </span>
         </Link>
     );

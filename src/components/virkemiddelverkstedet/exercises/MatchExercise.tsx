@@ -39,7 +39,9 @@ export const MatchExercise = ({ exercise, onCorrect, onWrong }: MatchExercisePro
 
             // All matched?
             if (newMatched.size === data.pairs.length) {
-                onCorrect(attempts === 0 ? 100 : Math.max(50, 100 - (attempts - data.pairs.length) * 10));
+                onCorrect(
+                    attempts === 0 ? 100 : Math.max(50, 100 - (attempts - data.pairs.length) * 10)
+                );
             }
         } else {
             // Wrong match
@@ -81,9 +83,7 @@ export const MatchExercise = ({ exercise, onCorrect, onWrong }: MatchExercisePro
             <div className="grid grid-cols-2 gap-4">
                 {/* Examples (left side) */}
                 <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
-                        Eksempler
-                    </p>
+                    <p className="text-xs font-bold text-slate-400 mb-2">Eksempler</p>
                     {data.pairs.map((pair, i) => {
                         const isMatched = matched.has(i);
                         const isSelected = selectedExample === i;
@@ -100,14 +100,16 @@ export const MatchExercise = ({ exercise, onCorrect, onWrong }: MatchExercisePro
                                         : isWrong
                                           ? 'border-red-400 bg-red-50'
                                           : isSelected
-                                            ? 'border-indigo-400 bg-indigo-50 shadow-sm'
-                                            : 'border-slate-200 bg-white hover:border-indigo-300 cursor-pointer'
+                                            ? 'border-aksent bg-band'
+                                            : 'border-slate-200 bg-white hover:border-aksent cursor-pointer'
                                 }`}
                                 animate={isWrong ? { x: [0, -5, 5, -3, 3, 0] } : { x: 0 }}
                                 transition={{ duration: 0.3 }}
                             >
                                 <div className="flex items-start gap-2">
-                                    {isMatched && <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />}
+                                    {isMatched && (
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                                    )}
                                     <span className="italic">"{pair.example}"</span>
                                 </div>
                             </motion.button>
@@ -117,9 +119,7 @@ export const MatchExercise = ({ exercise, onCorrect, onWrong }: MatchExercisePro
 
                 {/* Labels (right side) */}
                 <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
-                        Virkemidler
-                    </p>
+                    <p className="text-xs font-bold text-slate-400 mb-2">Virkemidler</p>
                     {shuffledLabelIndices.map((actualIndex, displayIndex) => {
                         const isMatched = [...matched.values()].includes(displayIndex);
                         const isSelected = selectedLabel === displayIndex;
@@ -136,14 +136,16 @@ export const MatchExercise = ({ exercise, onCorrect, onWrong }: MatchExercisePro
                                         : isWrong
                                           ? 'border-red-400 bg-red-50'
                                           : isSelected
-                                            ? 'border-indigo-400 bg-indigo-50 shadow-sm'
-                                            : 'border-slate-200 bg-white hover:border-indigo-300 cursor-pointer'
+                                            ? 'border-aksent bg-band'
+                                            : 'border-slate-200 bg-white hover:border-aksent cursor-pointer'
                                 }`}
                                 animate={isWrong ? { x: [0, -5, 5, -3, 3, 0] } : { x: 0 }}
                                 transition={{ duration: 0.3 }}
                             >
                                 <div className="flex items-center gap-2">
-                                    {isMatched && <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />}
+                                    {isMatched && (
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                                    )}
                                     {data.pairs[actualIndex].label}
                                 </div>
                             </motion.button>

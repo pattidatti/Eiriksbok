@@ -4,7 +4,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { useProgressStore, buildMetrics, isStreakAlive } from '../features/progress/useProgressStore';
+import {
+    useProgressStore,
+    buildMetrics,
+    isStreakAlive,
+} from '../features/progress/useProgressStore';
 import { streakMultiplier } from '../features/progress/streak';
 import { useReviewStore } from '../stores/useReviewStore';
 import { useLearningPathProfile } from '../stores/useLearningPathProfile';
@@ -15,7 +19,10 @@ import {
     findNextArticle,
 } from '../features/progress/recommendations/engine';
 import { useRecommendations } from '../features/progress/useRecommendations';
-import { buildRecentlyRead, buildStartedArticles } from '../features/progress/recommendations/history';
+import {
+    buildRecentlyRead,
+    buildStartedArticles,
+} from '../features/progress/recommendations/history';
 import { useUserHistory } from '../hooks/useUserHistory';
 import { getAvatar } from '../features/progress/avatars';
 import { todayLocal } from '../utils/reviewScheduler';
@@ -71,9 +78,7 @@ export const MyLearningPage = () => {
         return buildWelcomeRecommendations(manifest).map((rec) => ({
             subjectId: rec.subjectId ?? '',
             title:
-                manifest.subjects.find((s) => s.id === rec.subjectId)?.title ??
-                rec.subjectId ??
-                '',
+                manifest.subjects.find((s) => s.id === rec.subjectId)?.title ?? rec.subjectId ?? '',
             image: rec.image,
             link: rec.link,
         }));
@@ -127,7 +132,12 @@ export const MyLearningPage = () => {
                         a.topic.completedLessons / a.topic.totalLessons
                 )[0];
             if (started) {
-                nextArticle = findNextArticle(manifest, started.subject, started.topic.topicId, isRead);
+                nextArticle = findNextArticle(
+                    manifest,
+                    started.subject,
+                    started.topic.topicId,
+                    isRead
+                );
             }
         }
 
@@ -196,51 +206,33 @@ export const MyLearningPage = () => {
     }, [goals, goalsWithProgress, lastSurpriseBonusDay, today, awardSurpriseGoalBonus]);
 
     return (
-        <div className="pb-16">
-            <div className="mb-6">
-                <h1 className="text-4xl md:text-5xl font-display font-bold mb-2 text-slate-900">
-                    Min læring
-                </h1>
-                <p className="text-slate-600">
-                    Fremgangen din, målene dine og det som venter på deg.
-                </p>
-            </div>
+        <div className="flex flex-col gap-10 pt-4 pb-18 lg:gap-13 lg:pt-6">
+            <HeroCard
+                nickname={profile.nickname}
+                avatarEmoji={getAvatar(profile.avatarId).emoji}
+                streak={streak.current}
+                streakAlive={streakAlive}
+                bestStreak={streak.best}
+                freezes={streak.freezes ?? 0}
+                multiplier={multiplier}
+                totalXp={totalXp}
+                badgeCount={Object.keys(badges).length}
+                primaryAction={primaryAction}
+                goals={goalsWithProgress}
+                bonusGoalId={goals?.day === today ? (goals.bonusGoalId ?? null) : null}
+                streakAtRisk={streakAtRisk}
+                onEditProfile={() => setProfileOpen(true)}
+                welcome={welcomeSubjects}
+            />
 
-            <div className="space-y-4">
-                <HeroCard
-                    nickname={profile.nickname}
-                    avatarEmoji={getAvatar(profile.avatarId).emoji}
-                    streak={streak.current}
-                    streakAlive={streakAlive}
-                    bestStreak={streak.best}
-                    freezes={streak.freezes ?? 0}
-                    multiplier={multiplier}
-                    totalXp={totalXp}
-                    badgeCount={Object.keys(badges).length}
-                    primaryAction={primaryAction}
-                    goals={goalsWithProgress}
-                    bonusGoalId={goals?.day === today ? (goals.bonusGoalId ?? null) : null}
-                    streakAtRisk={streakAtRisk}
-                    onEditProfile={() => setProfileOpen(true)}
-                    welcome={welcomeSubjects}
-                />
-
-                {/* Ny elev får fagvalget i heroen - da er lista bare duplikat. */}
-                {!isNewStudent && <RecommendationsSection items={restRecommendations} />}
-                <ArticleListSection title="Påbegynte artikler" items={startedArticles} />
-                <ArticleListSection title="Nylig lest" items={recentlyRead} />
-                <SubjectRings mastery={mastery} />
-                <ActivitySection dayLog={dayLog} />
-
-                <div className="grid lg:grid-cols-3 gap-4 items-start">
-                    <div className="lg:col-span-2">
-                        <BadgeGallery unlocked={badges} metrics={metrics} />
-                    </div>
-                    <div className="lg:col-span-1">
-                        <SyncCard />
-                    </div>
-                </div>
-            </div>
+            {/* Ny elev får fagvalget i heroen - da er lista bare duplikat. */}
+            {!isNewStudent && <RecommendationsSection items={restRecommendations} />}
+            <ArticleListSection title="Påbegynte artikler" items={startedArticles} />
+            <ArticleListSection title="Nylig lest" items={recentlyRead} />
+            <SubjectRings mastery={mastery} />
+            <BadgeGallery unlocked={badges} metrics={metrics} />
+            <ActivitySection dayLog={dayLog} />
+            <SyncCard />
 
             <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
         </div>

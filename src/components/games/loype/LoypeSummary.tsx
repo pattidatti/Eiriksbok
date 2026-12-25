@@ -75,14 +75,12 @@ export const LoypeSummary: React.FC<LoypeSummaryProps> = ({
                         initial={{ y: 16, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.15 + i * 0.08 }}
-                        className="bg-white/80 backdrop-blur border border-slate-200 rounded-2xl shadow-sm p-4"
+                        className="bg-side border border-slate-200 rounded-2xl p-4"
                     >
                         <p className="text-2xl font-display font-bold text-indigo-600">
                             {stat.value}
                         </p>
-                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                            {stat.label}
-                        </p>
+                        <p className="text-xs font-semibold text-slate-500">{stat.label}</p>
                     </motion.div>
                 ))}
             </div>
@@ -99,8 +97,8 @@ export const LoypeSummary: React.FC<LoypeSummaryProps> = ({
             )}
 
             {misses.length > 0 && (
-                <div className="mb-6 text-left bg-white/80 backdrop-blur border border-slate-200 rounded-2xl shadow-sm p-5">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">
+                <div className="mb-6 text-left bg-side border border-slate-200 rounded-2xl p-5">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-3">
                         <BookOpen className="w-4 h-4 text-indigo-500" />
                         Verdt å repetere
                     </h3>
@@ -126,7 +124,7 @@ export const LoypeSummary: React.FC<LoypeSummaryProps> = ({
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                     onClick={onRetry}
-                    className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                    className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                 >
                     <RotateCcw className="w-5 h-5" />
                     {won ? 'Ny løype' : 'Prøv igjen'}

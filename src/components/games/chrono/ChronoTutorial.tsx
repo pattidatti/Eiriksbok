@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, X, Hand, Move, Flame } from 'lucide-react';
+import { Button } from '../../ui/Button';
 import { markTutorialSeen } from '../../../utils/chronoStats';
 
 interface ChronoTutorialProps {
@@ -9,19 +10,19 @@ interface ChronoTutorialProps {
 
 const STEPS = [
     {
-        title: 'Bygg en kronologisk tidslinje',
-        body: 'Du får ett historisk kort om gangen. Plasser hvert kort i riktig posisjon i forhold til de andre. Det som skjedde først skal stå først.',
+        title: 'Legg kortene i rekkefølge',
+        body: 'Du får ett historisk kort om gangen. Det som skjedde først skal stå først.',
         icon: '🕰️',
     },
     {
         title: 'Dra eller trykk for å plassere',
-        body: 'Dra kortet til en drop-sone mellom andre kort, eller trykk direkte på sonen der du tror kortet hører hjemme. Det fungerer både med mus og finger.',
+        body: 'Dra kortet dit du tror det hører hjemme, eller trykk på plassen. Du kan bruke både mus og finger.',
         icon: <Hand className="w-12 h-12" />,
         secondaryIcon: <Move className="w-12 h-12" />,
     },
     {
-        title: 'Streak gir bonuspoeng',
-        body: 'Treff flere på rad og bygg en streak. Hvert treff over 3 gir bonuspoeng, og hver femte streak gir konfetti! Men pass på: du har bare 3 liv før spillet er slutt.',
+        title: 'Flere på rad gir mer poeng',
+        body: 'Treffer du mer enn tre på rad, får du ekstra poeng. Men pass på: du har bare 3 liv.',
         icon: <Flame className="w-12 h-12 text-orange-500" />,
     },
 ];
@@ -42,14 +43,14 @@ export const ChronoTutorial: React.FC<ChronoTutorialProps> = ({ onComplete }) =>
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4"
         >
             <motion.div
                 key={step}
                 initial={{ scale: 0.94, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden"
+                className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full overflow-hidden"
             >
                 <div className="relative p-6 md:p-8">
                     <button
@@ -61,7 +62,7 @@ export const ChronoTutorial: React.FC<ChronoTutorialProps> = ({ onComplete }) =>
                     </button>
 
                     <div className="flex flex-col items-center text-center">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500 mb-2">
+                        <span className="text-xs font-bold text-indigo-500 mb-2">
                             Steg {step + 1} av {STEPS.length}
                         </span>
 
@@ -87,7 +88,7 @@ export const ChronoTutorial: React.FC<ChronoTutorialProps> = ({ onComplete }) =>
                             </motion.div>
                         </AnimatePresence>
 
-                        <h2 className="text-2xl font-black text-slate-800 mb-2 leading-tight">
+                        <h2 className="text-2xl font-bold text-slate-800 mb-2 leading-tight">
                             {current.title}
                         </h2>
                         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
@@ -103,26 +104,21 @@ export const ChronoTutorial: React.FC<ChronoTutorialProps> = ({ onComplete }) =>
                                 onClick={() => setStep(i)}
                                 aria-label={`Gå til steg ${i + 1}`}
                                 className={`h-2 rounded-full transition-all ${
-                                    i === step ? 'w-8 bg-indigo-600' : 'w-2 bg-slate-200 hover:bg-slate-300'
+                                    i === step
+                                        ? 'w-8 bg-indigo-600'
+                                        : 'w-2 bg-slate-200 hover:bg-slate-300'
                                 }`}
                             />
                         ))}
                     </div>
 
-                    <div className="flex justify-between items-center mt-6 gap-2">
-                        <button
-                            onClick={finish}
-                            className="text-sm font-bold text-slate-500 hover:text-slate-800 px-3 py-2 transition-colors"
-                        >
+                    <div className="mt-6 flex items-center justify-between gap-2">
+                        <Button variant="rolig" onClick={finish}>
                             Hopp over
-                        </button>
-                        <button
-                            onClick={() => (isLast ? finish() : setStep(step + 1))}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-black text-sm shadow-lg shadow-indigo-200 transition-all active:scale-95 flex items-center gap-2"
-                        >
-                            {isLast ? 'Start spillet!' : 'Neste'}
-                            <ArrowRight className="w-4 h-4" />
-                        </button>
+                        </Button>
+                        <Button onClick={() => (isLast ? finish() : setStep(step + 1))}>
+                            {isLast ? 'Start' : 'Neste'}
+                        </Button>
                     </div>
                 </div>
             </motion.div>

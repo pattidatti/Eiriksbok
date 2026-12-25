@@ -25,7 +25,7 @@ export const PlayButton: React.FC<PlayButtonProps> = ({
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className={`relative inline-flex items-center justify-center gap-3 rounded-2xl bg-indigo-600 px-10 py-6 text-xl font-semibold text-white shadow-lg transition-all hover:bg-indigo-700 hover:shadow-xl disabled:opacity-70 ${
+            className={`relative inline-flex items-center justify-center gap-3 rounded-2xl bg-blekk px-10 py-6 text-xl font-semibold text-white transition-all hover:bg-slate-800 disabled:opacity-70 ${
                 pulse && !disabled ? 'animate-pulse' : ''
             }`}
         >

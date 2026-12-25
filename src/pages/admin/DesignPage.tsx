@@ -4,6 +4,7 @@ import { ArticleHeader } from '../../components/article/ArticleHeader';
 import { PathHeader } from '../../components/content/PathHeader';
 import { Band } from '../../components/ui/Band';
 import { Button } from '../../components/ui/Button';
+import { Choices, SelectField } from '../../components/ui/Choices';
 import { Door } from '../../components/ui/Door';
 import { PageTitle, Section } from '../../components/ui/Headings';
 import { PictureCard, PICTURE_GRID } from '../../components/ui/PictureCard';
@@ -12,6 +13,8 @@ import { Pill } from '../../components/ui/Pill';
 import { SearchButton, SearchField } from '../../components/ui/SearchField';
 import { SideMenu } from '../../components/ui/SideMenu';
 import { SplitBanner } from '../../components/ui/SplitBanner';
+import { ProgressBar, Stats } from '../../components/ui/Stats';
+import { ToolHeader } from '../../components/ui/ToolPage';
 import { useLayout } from '../../context/LayoutContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { SUBJECT_COLORS } from '../../utils/subjectColors';
@@ -63,6 +66,7 @@ function Prove({ fil, children }: { fil: string; children: ReactNode }) {
 }
 
 export function DesignPage() {
+    const [fag, setFag] = useState('historie');
     usePageTitle('Design');
     const { openSearch } = useLayout();
     const [sok, setSok] = useState('');
@@ -282,6 +286,50 @@ export function DesignPage() {
                             Dagens økt
                         </Button>
                     </Band>
+                </Prove>
+            </Section>
+
+            <Section title="Øving og Min læring">
+                <Prove fil="ToolPage">
+                    <ToolHeader
+                        title="Hengemann"
+                        text="Gjett ordet før tegningen er ferdig."
+                        image="/images/oving/hengemann.webp"
+                    />
+                </Prove>
+                <Prove fil="Choices">
+                    <div className="flex flex-col gap-5">
+                        <Choices
+                            label="Velg fag"
+                            value={fag}
+                            onChange={setFag}
+                            options={[
+                                { id: 'historie', label: 'Historie', count: 12 },
+                                { id: 'norsk', label: 'Norsk', hint: 'Med forklaring' },
+                                { id: 'musikk', label: 'Musikk', disabled: true },
+                            ]}
+                        />
+                        <SelectField
+                            label="Velg emne"
+                            value={fag}
+                            onChange={setFag}
+                            options={[
+                                { id: 'historie', label: 'Romerriket' },
+                                { id: 'norsk', label: 'Vikingtiden' },
+                            ]}
+                        />
+                    </div>
+                </Prove>
+                <Prove fil="Stats">
+                    <div className="flex max-w-md flex-col gap-5">
+                        <Stats
+                            items={[
+                                { value: 4, label: 'dager på rad' },
+                                { value: 12, label: 'utmerkelser' },
+                            ]}
+                        />
+                        <ProgressBar value={0.6} label="Eksempel" />
+                    </div>
                 </Prove>
             </Section>
 

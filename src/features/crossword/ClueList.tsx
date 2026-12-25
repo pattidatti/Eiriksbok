@@ -36,9 +36,7 @@ export const ClueList = ({
     return (
         <section className="flex min-h-0 flex-1 flex-col">
             <header className="mb-2 flex items-baseline justify-between px-1">
-                <h3 className="text-sm font-bold tracking-wide text-slate-500 uppercase">
-                    {title}
-                </h3>
+                <h3 className="text-sm font-bold text-slate-500">{title}</h3>
                 <span className="text-xs font-semibold text-slate-400">
                     {solved}/{list.length}
                 </span>
@@ -56,18 +54,18 @@ export const ClueList = ({
                                 whileTap={{ scale: 0.98 }}
                                 className={`flex w-full gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
                                     isActive
-                                        ? 'border-indigo-300 bg-indigo-50 shadow-sm'
+                                        ? 'border-indigo-300 bg-indigo-50'
                                         : isSolved
                                           ? 'border-transparent bg-emerald-50/60'
-                                          : 'border-transparent bg-white/60 hover:bg-slate-100'
+                                          : 'border-transparent bg-side hover:bg-slate-100'
                                 }`}
                             >
                                 <span
-                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${
+                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                                         isSolved
                                             ? 'bg-emerald-500 text-white'
                                             : isActive
-                                              ? 'bg-indigo-600 text-white'
+                                              ? 'bg-blekk text-white'
                                               : 'bg-slate-200 text-slate-600'
                                     }`}
                                 >
@@ -83,7 +81,7 @@ export const ClueList = ({
                                     >
                                         {word.clue}
                                     </span>
-                                    <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                                    <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
                                         {word.kind === 'person' && <User size={11} />}
                                         {word.answer.length} bokstaver
                                         {isSolved && (
@@ -112,7 +110,7 @@ export const ClueList = ({
                                         target="_blank"
                                         rel="noreferrer"
                                         title={`Les «${word.source.label}» i ny fane`}
-                                        className="group mt-0.5 ml-7 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-800"
+                                        className="group mt-0.5 ml-7 flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-800"
                                     >
                                         <BookOpen size={11} className="shrink-0" />
                                         <span className="truncate">
@@ -120,7 +118,7 @@ export const ClueList = ({
                                         </span>
                                         <ArrowUpRight
                                             size={11}
-                                            className="-ml-0.5 shrink-0 text-indigo-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                            className="-ml-0.5 shrink-0 text-indigo-400 transition-transform group-hover:translate-x-0.5"
                                         />
                                     </Link>
                                 </motion.div>

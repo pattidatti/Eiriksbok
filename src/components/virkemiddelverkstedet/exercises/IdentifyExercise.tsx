@@ -40,11 +40,7 @@ export const IdentifyExercise = ({ exercise, onCorrect, onWrong }: IdentifyExerc
 
     return (
         <motion.div
-            animate={
-                wrongKey > 0
-                    ? { x: [0, -8, 8, -6, 6, 0] }
-                    : { x: 0 }
-            }
+            animate={wrongKey > 0 ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
             key={wrongKey}
             transition={{ duration: 0.4 }}
         >
@@ -75,7 +71,7 @@ export const IdentifyExercise = ({ exercise, onCorrect, onWrong }: IdentifyExerc
                                         : 'border-red-400 bg-red-50 text-red-800'
                                     : feedback?.correct
                                       ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
-                                      : 'border-slate-200 bg-white hover:border-indigo-400 hover:shadow-md cursor-pointer text-slate-700'
+                                      : 'border-slate-200 bg-white hover:border-aksent cursor-pointer text-slate-700'
                             }`}
                             whileHover={!feedback?.correct ? { scale: 1.02 } : undefined}
                             whileTap={!feedback?.correct ? { scale: 0.98 } : undefined}

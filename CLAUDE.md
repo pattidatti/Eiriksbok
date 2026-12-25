@@ -563,9 +563,12 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
   `border-linje`, `bg-aksent`, `text-tittel`, `text-seksjon`, `rounded-flate`, `rounded-bilde`,
   `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
 - Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
-  `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`, og `PageTitle`/`Section` (`Headings.tsx`).
+  `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`,
+  `Choices`, `SelectField`, `Stats`, `ProgressBar`, og `PageTitle`/`Section` (`Headings.tsx`).
   Toppen av en artikkel er `ArticleHeader` (`src/components/article/`), toppen av en læringssti er
   `PathHeader` (`src/components/content/`).
+  Startsiden til et øvingsverktøy er `ToolPage`: gi den adressen (`to`), så henter den navn, tekst og
+  bilde fra `src/data/practice.ts`. Det samme navnet brukes i brødsmulene.
   Mangler noe, utvid klossen - ikke lag en ny knapp eller et nytt kort ved siden av.
 - **Fagfarger** hentes med `getSubjectColor(fagId)` (`src/utils/subjectColors.ts`) eller klassene
   `bg-fag-norsk`, `text-fag-historie-tekst` osv. Tekst oppå en hel fagflate bruker `onBg`.

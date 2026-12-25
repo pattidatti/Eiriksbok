@@ -97,19 +97,22 @@ export const HighlightExercise = ({ exercise, onCorrect, onWrong }: HighlightExe
                     const isSelected = selected.has(i);
                     const isCorrect = correctIndices.indices.has(i);
 
-                    let className = 'px-1.5 py-0.5 rounded cursor-pointer border-b-2 transition-all ';
+                    let className =
+                        'px-1.5 py-0.5 rounded cursor-pointer border-b-2 transition-all ';
 
                     if (!checked) {
                         if (isSelected) {
-                            className += `bg-indigo-100 border-indigo-400 text-indigo-800`;
+                            className += `bg-band border-aksent text-blekk`;
                         } else {
                             className += 'border-transparent hover:bg-slate-200';
                         }
                     } else {
                         if (isCorrect && isSelected) {
-                            className += 'bg-emerald-100 border-emerald-400 text-emerald-800 ring-2 ring-emerald-300/50';
+                            className +=
+                                'bg-emerald-100 border-emerald-400 text-emerald-800 ring-2 ring-emerald-300/50';
                         } else if (isCorrect && !isSelected) {
-                            className += 'bg-transparent border-dashed border-amber-400 text-slate-400';
+                            className +=
+                                'bg-transparent border-dashed border-amber-400 text-slate-400';
                         } else if (!isCorrect && isSelected) {
                             className += 'bg-red-50 border-red-200 text-red-400 line-through';
                         } else {
@@ -156,7 +159,7 @@ export const HighlightExercise = ({ exercise, onCorrect, onWrong }: HighlightExe
                         <button
                             onClick={checkAnswer}
                             disabled={selected.size === 0}
-                            className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
+                            className="px-6 py-2 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all"
                         >
                             <Check className="w-4 h-4" /> Sjekk svar
                         </button>
@@ -164,7 +167,7 @@ export const HighlightExercise = ({ exercise, onCorrect, onWrong }: HighlightExe
                 ) : !isCorrectAnswer ? (
                     <button
                         onClick={retry}
-                        className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 flex items-center gap-2 transition-all"
+                        className="px-6 py-2 bg-blekk text-white rounded-lg font-medium hover:bg-slate-800 flex items-center gap-2 transition-all"
                     >
                         Prøv igjen
                     </button>

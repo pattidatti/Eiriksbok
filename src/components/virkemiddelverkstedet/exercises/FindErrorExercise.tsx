@@ -77,7 +77,7 @@ export const FindErrorExercise = ({ exercise, onCorrect, onWrong }: FindErrorExe
                                         : 'border-red-400 bg-red-50'
                                     : feedback?.correct
                                       ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
-                                      : 'border-slate-200 bg-white hover:border-indigo-400 hover:shadow-sm cursor-pointer'
+                                      : 'border-slate-200 bg-white hover:border-aksent cursor-pointer'
                             }`}
                             whileHover={!feedback?.correct ? { scale: 1.01 } : undefined}
                             whileTap={!feedback?.correct ? { scale: 0.99 } : undefined}
@@ -89,7 +89,9 @@ export const FindErrorExercise = ({ exercise, onCorrect, onWrong }: FindErrorExe
                                 {showResult && !feedback.correct && (
                                     <XCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
                                 )}
-                                <span className="text-sm font-medium text-slate-700">{option.text}</span>
+                                <span className="text-sm font-medium text-slate-700">
+                                    {option.text}
+                                </span>
                             </div>
                         </motion.button>
                     );

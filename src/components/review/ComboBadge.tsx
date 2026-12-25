@@ -24,7 +24,7 @@ export const ComboBadge: React.FC<ComboBadgeProps> = ({ combo }) => (
                 transition={{ type: 'spring', stiffness: 500, damping: 22 }}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
                     combo >= 5
-                        ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md shadow-orange-300/50'
+                        ? 'bg-amber-400 text-white'
                         : combo >= 3
                           ? 'bg-amber-100 text-amber-700'
                           : 'bg-indigo-50 text-indigo-600'

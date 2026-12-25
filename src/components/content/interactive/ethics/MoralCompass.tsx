@@ -16,19 +16,26 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
         { id: 'virtue-ethics', label: 'Dyd' },
         { id: 'social-contract', label: 'Kontrakt' },
         { id: 'existentialism', label: 'Frihet' },
-        { id: 'christianity', label: 'Barmhjertighet' }
+        { id: 'christianity', label: 'Barmhjertighet' },
     ];
 
-    categories.forEach(cat => systemScores[cat.id] = 0);
+    categories.forEach((cat) => (systemScores[cat.id] = 0));
 
     let totalWeight = 0;
 
     Object.entries(choices).forEach(([dilemmaId, choiceId]) => {
-        const dilemma = dilemmas.find(d => d.id === dilemmaId);
-        const choice = dilemma?.choices.find(c => c.id === choiceId);
+        const dilemma = dilemmas.find((d) => d.id === dilemmaId);
+        const choice = dilemma?.choices.find((c) => c.id === choiceId);
 
-        choice?.responses.forEach(resp => {
-            const weight = resp.verdict === 'accept' ? 1 : resp.verdict === 'complex' ? 0.5 : resp.verdict === 'nuanced' ? 0.4 : 0;
+        choice?.responses.forEach((resp) => {
+            const weight =
+                resp.verdict === 'accept'
+                    ? 1
+                    : resp.verdict === 'complex'
+                      ? 0.5
+                      : resp.verdict === 'nuanced'
+                        ? 0.4
+                        : 0;
             if (systemScores[resp.systemId] !== undefined) {
                 systemScores[resp.systemId] += weight;
             }
@@ -53,7 +60,10 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
 
     return (
         <div className="relative w-full h-full flex items-center justify-center">
-            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="overflow-visible">
+            <svg
+                viewBox={`0 0 ${size} ${size}`}
+                className="h-full w-full max-w-[400px] overflow-visible"
+            >
                 {/* Background Circles */}
                 {[0.2, 0.4, 0.6, 0.8, 1].map((step, i) => (
                     <circle
@@ -63,8 +73,8 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
                         r={radius * step}
                         fill="none"
                         stroke="black"
-                        strokeOpacity="0.05"
-                        strokeDasharray={i === 4 ? "0" : "4 4"}
+                        strokeOpacity="0.15"
+                        strokeDasharray={i === 4 ? '0' : '4 4'}
                     />
                 ))}
 
@@ -79,7 +89,7 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
                             x2={p.x}
                             y2={p.y}
                             stroke="black"
-                            strokeOpacity="0.05"
+                            strokeOpacity="0.15"
                         />
                     );
                 })}
@@ -88,10 +98,11 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
                 <motion.path
                     initial={{ pathLength: 0, opacity: 0 }}
                     animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 2, ease: "easeOut" }}
+                    transition={{ duration: 2, ease: 'easeOut' }}
                     d={pathData}
-                    fill="rgba(99, 102, 241, 0.3)"
-                    stroke="#6366f1"
+                    fill="var(--color-himmel)"
+                    fillOpacity="0.7"
+                    stroke="var(--color-aksent)"
                     strokeWidth="3"
                     strokeLinejoin="round"
                 />
@@ -106,16 +117,13 @@ export const MoralCompass: React.FC<MoralCompassProps> = ({ choices }) => {
                             y={p.y}
                             textAnchor="middle"
                             dominantBaseline="middle"
-                            className="text-[10px] font-black uppercase tracking-widest fill-slate-500"
+                            className="fill-blekk text-sm font-bold"
                         >
                             {cat.label}
                         </text>
                     );
                 })}
             </svg>
-
-            {/* Central Glow */}
-            <div className="absolute w-4 h-4 bg-indigo-500 rounded-full blur-md opacity-50" />
         </div>
     );
 };

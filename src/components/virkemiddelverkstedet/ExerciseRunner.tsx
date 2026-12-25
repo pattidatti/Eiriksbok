@@ -1,6 +1,11 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { Exercise, Level, ApplyLevel, WorkshopMode } from '../../data/virkemiddelverkstedet/types';
+import type {
+    Exercise,
+    Level,
+    ApplyLevel,
+    WorkshopMode,
+} from '../../data/virkemiddelverkstedet/types';
 import { getDevice } from '../../data/virkemiddelverkstedet/devices';
 import { getExercisesForDevice } from '../../data/virkemiddelverkstedet/exercises';
 import { getApplyExercisesForDevice } from '../../data/virkemiddelverkstedet/exercises/apply';
@@ -25,7 +30,13 @@ interface ExerciseRunnerProps {
     onBack: () => void;
 }
 
-export const ExerciseRunner = ({ deviceId, level, mode, onComplete, onBack }: ExerciseRunnerProps) => {
+export const ExerciseRunner = ({
+    deviceId,
+    level,
+    mode,
+    onComplete,
+    onBack,
+}: ExerciseRunnerProps) => {
     const device = getDevice(deviceId);
     const isApply = mode === 'bruk';
     const exercises = isApply
@@ -151,9 +162,7 @@ export const ExerciseRunner = ({ deviceId, level, mode, onComplete, onBack }: Ex
                     <h2 className="font-bold text-slate-900">
                         {device.name}
                         {isApply && (
-                            <span className="text-indigo-500 text-sm font-medium ml-2">
-                                Bruk
-                            </span>
+                            <span className="text-aksent text-sm font-medium ml-2">Bruk</span>
                         )}
                     </h2>
                     <p className="text-xs text-slate-400">
@@ -170,7 +179,7 @@ export const ExerciseRunner = ({ deviceId, level, mode, onComplete, onBack }: Ex
             />
 
             {/* Exercise card */}
-            <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentExercise.id}
@@ -193,7 +202,7 @@ export const ExerciseRunner = ({ deviceId, level, mode, onComplete, onBack }: Ex
                     >
                         <motion.button
                             onClick={handleNext}
-                            className="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
+                            className="bg-blekk text-white px-8 py-3 rounded-full font-bold hover:bg-slate-800 transition-colors"
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                         >

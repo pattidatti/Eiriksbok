@@ -20,7 +20,7 @@ export function AccuracyTimeline({ result }: Props) {
     const { perBeat, hitRate, averageDeviationMs, score } = result;
 
     return (
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div className="bg-white rounded-xl p-5 border border-slate-200">
             <div className="flex items-baseline justify-between mb-4">
                 <h3 className="font-display font-semibold text-lg">Resultat</h3>
                 <div className="text-right">

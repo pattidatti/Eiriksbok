@@ -1,6 +1,13 @@
 import { motion } from 'framer-motion';
 import { Lock, CheckCircle2, ChevronRight } from 'lucide-react';
-import type { LiteraryDevice, DeviceProgress, Level, ApplyLevel, WorkshopMode } from '../../data/virkemiddelverkstedet/types';
+import { Button } from '../ui/Button';
+import type {
+    LiteraryDevice,
+    DeviceProgress,
+    Level,
+    ApplyLevel,
+    WorkshopMode,
+} from '../../data/virkemiddelverkstedet/types';
 import { deviceColorMap } from '../../data/virkemiddelverkstedet/devices';
 import { getLevelExerciseCount } from '../../data/virkemiddelverkstedet/exercises';
 import { getApplyLevelExerciseCount } from '../../data/virkemiddelverkstedet/exercises/apply';
@@ -14,7 +21,13 @@ interface LevelSelectorProps {
     onBack: () => void;
 }
 
-export const LevelSelector = ({ device, mode, progress, onSelectLevel, onBack }: LevelSelectorProps) => {
+export const LevelSelector = ({
+    device,
+    mode,
+    progress,
+    onSelectLevel,
+    onBack,
+}: LevelSelectorProps) => {
     const colors = deviceColorMap[device.color];
     const isApply = mode === 'bruk';
     const levelInfo = isApply ? APPLY_LEVEL_INFO : LEVEL_INFO;
@@ -37,18 +50,15 @@ export const LevelSelector = ({ device, mode, progress, onSelectLevel, onBack }:
             exit={{ opacity: 0, y: -20 }}
             className="max-w-2xl mx-auto"
         >
-            <button
-                onClick={onBack}
-                className="text-sm text-slate-500 hover:text-slate-800 font-medium mb-4 inline-block transition-colors"
-            >
-                ← Tilbake til {device.name}
-            </button>
+            <Button variant="rolig" size="liten" onClick={onBack} className="mb-5">
+                Tilbake til {device.name}
+            </Button>
 
             <div className="text-center mb-6">
                 <span className="text-4xl mb-2 block">{device.emoji}</span>
                 <h2 className="text-2xl font-display font-bold text-slate-900">{device.name}</h2>
                 <p className="text-slate-500 mt-1">
-                    {isApply ? 'Velg nivå — Bruk virkemiddelet' : 'Velg nivå'}
+                    {isApply ? 'Velg nivå og bruk virkemiddelet selv' : 'Velg nivå'}
                 </p>
             </div>
 
@@ -63,7 +73,11 @@ export const LevelSelector = ({ device, mode, progress, onSelectLevel, onBack }:
                     return (
                         <motion.button
                             key={level}
-                            onClick={() => isUnlocked && hasContent && onSelectLevel(level as Level | ApplyLevel)}
+                            onClick={() =>
+                                isUnlocked &&
+                                hasContent &&
+                                onSelectLevel(level as Level | ApplyLevel)
+                            }
                             disabled={!isUnlocked || !hasContent}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -74,8 +88,8 @@ export const LevelSelector = ({ device, mode, progress, onSelectLevel, onBack }:
                                     : !isUnlocked
                                       ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
                                       : isComplete
-                                        ? 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer hover:shadow-md'
-                                        : 'bg-white border-slate-200 hover:border-indigo-400 cursor-pointer hover:shadow-md'
+                                        ? 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 cursor-pointer'
+                                        : 'bg-white border-slate-200 hover:border-aksent cursor-pointer'
                             }`}
                         >
                             <div className="flex items-center justify-between">
@@ -98,7 +112,9 @@ export const LevelSelector = ({ device, mode, progress, onSelectLevel, onBack }:
                                         )}
                                     </div>
                                     <div>
-                                        <div className="font-bold text-slate-800 text-sm">{title}</div>
+                                        <div className="font-bold text-slate-800 text-sm">
+                                            {title}
+                                        </div>
                                         <div className="text-xs text-slate-500">{description}</div>
                                     </div>
                                 </div>

@@ -167,9 +167,7 @@ export const DailyReviewPage: React.FC = () => {
         const correct = resultsRef.current.filter(Boolean).length;
         store.completeSession({ completedAt: Date.now(), correct, total: exercises.length }, today);
         const newStreak = useReviewStore.getState().streak.current;
-        setMilestone(
-            MILESTONES.includes(newStreak) && newStreak !== prevStreak ? newStreak : null
-        );
+        setMilestone(MILESTONES.includes(newStreak) && newStreak !== prevStreak ? newStreak : null);
         play('complete');
         setPhase(game && !isBonus ? 'finale' : 'summary');
     };
@@ -193,9 +191,13 @@ export const DailyReviewPage: React.FC = () => {
     const accent = subjectAccent(exercise?.subjectId);
 
     return (
-        <div className="min-h-screen pt-20 pb-12">
+        <div className="pt-4 pb-18">
             <div
-                className={`mx-auto px-4 sm:px-6 transition-all ${phase === 'finale' ? 'max-w-4xl' : 'max-w-2xl'}`}
+                className={
+                    phase === 'intro'
+                        ? ''
+                        : `mx-auto ${phase === 'finale' ? 'max-w-4xl' : 'max-w-2xl'}`
+                }
             >
                 <AnimatePresence mode="wait">
                     {phase === 'intro' && (

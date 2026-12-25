@@ -1,7 +1,7 @@
 // Historikk: ukesoppsummering, aktivitetskalender (GitHub-stil) og
 // XP-graf over de siste 30 dagene.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Line } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -12,12 +12,17 @@ import {
     Filler,
     Tooltip,
 } from 'chart.js';
+import { Section } from '../../../components/ui/Headings';
 import { addDays, todayLocal } from '../../../utils/reviewScheduler';
 import type { DayStats } from '../types';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
 const WEEKS_IN_CALENDAR = 16;
+
+// Chart.js tegner på canvas og kan ikke lese klasser. Fargene hentes fra temaet.
+const themeColor = (name: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 
 interface ActivitySectionProps {
     dayLog: Record<string, DayStats>;
@@ -32,14 +37,20 @@ const mondayOf = (day: string): string => {
 };
 
 const intensityClass = (activities: number): string => {
-    if (activities === 0) return 'bg-slate-100';
-    if (activities <= 2) return 'bg-indigo-200';
+    if (activities === 0) return 'bg-pille';
+    if (activities <= 2) return 'bg-himmel';
     if (activities <= 5) return 'bg-indigo-400';
-    return 'bg-indigo-600';
+    return 'bg-aksent';
 };
 
 export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
     const today = todayLocal();
+    const [chartColors] = useState(() => ({
+        line: themeColor('aksent'),
+        fill: themeColor('band'),
+        text: themeColor('dempet'),
+        grid: themeColor('linje'),
+    }));
 
     const { weekXp, weekActivities } = useMemo(() => {
         const monday = mondayOf(today);
@@ -78,11 +89,13 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
         const data: number[] = [];
         for (let i = 29; i >= 0; i--) {
             const day = addDays(today, -i);
-            labels.push(day.slice(5).replace('-', '.'));
+            labels.push(`${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`);
             data.push(dayLog[day]?.xp ?? 0);
         }
         return { labels, data };
     }, [dayLog, today]);
+
+    const weekText = `Denne uka: ${weekXp} XP og ${weekActivities} ${weekActivities === 1 ? 'aktivitet' : 'aktiviteter'}.`;
 
     // Ny elev: 16 uker tomme ruter og en flat graf demotiverer. Vis heller en
     // vennlig start-tilstand - og ikke montér Chart.js i det hele tatt
@@ -94,54 +107,30 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
             return { day, active: (dayLog[day]?.activities ?? 0) > 0 };
         });
         return (
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <h2 className="text-lg font-display font-bold text-slate-900 mb-1">
-                    Historien din starter her
-                </h2>
-                <p className="text-sm text-slate-500 mb-4">
-                    Hver dag du øver, tennes en rute i aktivitetskalenderen din. Kom tilbake i
-                    morgen og hold rekka i gang!
+            <Section title="Aktiviteten din">
+                <p className="-mt-2 text-dempet">
+                    Hver dag du øver, får du en blå rute.
+                    {weekXp > 0 && ` ${weekText}`}
                 </p>
                 <div className="flex items-center gap-2">
                     {last7.map(({ day, active }) => (
                         <div
                             key={day}
-                            className={`h-8 w-8 rounded-lg ${
-                                active
-                                    ? 'bg-indigo-500 shadow-md shadow-indigo-300/50'
-                                    : 'bg-slate-100'
-                            }`}
+                            className={`h-9 w-9 rounded-mini ${active ? 'bg-aksent' : 'bg-pille'}`}
                         />
                     ))}
                 </div>
-                {weekXp > 0 && (
-                    <p className="mt-3 text-xs text-slate-500">
-                        Denne uka: <span className="font-bold text-slate-700">{weekXp} XP</span> ·{' '}
-                        <span className="font-bold text-slate-700">{weekActivities}</span>{' '}
-                        {weekActivities === 1 ? 'aktivitet' : 'aktiviteter'}
-                    </p>
-                )}
-            </div>
+            </Section>
         );
     }
 
     return (
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-            <div className="flex items-baseline justify-between mb-4">
-                <h2 className="text-lg font-display font-bold text-slate-900">Aktiviteten din</h2>
-                <p className="text-xs text-slate-500">
-                    Denne uka: <span className="font-bold text-slate-700">{weekXp} XP</span> ·{' '}
-                    <span className="font-bold text-slate-700">{weekActivities}</span>{' '}
-                    {weekActivities === 1 ? 'aktivitet' : 'aktiviteter'}
-                </p>
-            </div>
-
-            <div className="grid lg:grid-cols-2 gap-6">
+        <Section title="Aktiviteten din">
+            <p className="-mt-2 text-dempet">{weekText}</p>
+            <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2">
                 {/* Kalender */}
                 <div>
-                    <p className="text-xs font-semibold text-slate-500 mb-2">
-                        Siste {WEEKS_IN_CALENDAR} uker
-                    </p>
+                    <p className="mb-2 font-bold text-blekk">Siste {WEEKS_IN_CALENDAR} uker</p>
                     <div className="flex gap-[3px]">
                         {calendarWeeks.map((week, wi) => (
                             <div
@@ -167,21 +156,19 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
                             </div>
                         ))}
                     </div>
-                    <div className="flex items-center gap-1.5 mt-2 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-1.5 mt-2 text-sm text-dempet">
                         <span>Mindre</span>
-                        <span className="w-2.5 h-2.5 rounded-[3px] bg-slate-100" />
-                        <span className="w-2.5 h-2.5 rounded-[3px] bg-indigo-200" />
+                        <span className="w-2.5 h-2.5 rounded-[3px] bg-pille" />
+                        <span className="w-2.5 h-2.5 rounded-[3px] bg-himmel" />
                         <span className="w-2.5 h-2.5 rounded-[3px] bg-indigo-400" />
-                        <span className="w-2.5 h-2.5 rounded-[3px] bg-indigo-600" />
+                        <span className="w-2.5 h-2.5 rounded-[3px] bg-aksent" />
                         <span>Mer</span>
                     </div>
                 </div>
 
                 {/* XP-graf */}
                 <div>
-                    <p className="text-xs font-semibold text-slate-500 mb-2">
-                        XP siste 30 dager
-                    </p>
+                    <p className="mb-2 font-bold text-blekk">XP siste 30 dager</p>
                     <div className="h-36">
                         <Line
                             data={{
@@ -189,8 +176,8 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
                                 datasets: [
                                     {
                                         data: chart.data,
-                                        borderColor: '#6366f1',
-                                        backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                                        borderColor: chartColors.line,
+                                        backgroundColor: chartColors.fill,
                                         fill: true,
                                         tension: 0.35,
                                         pointRadius: 0,
@@ -207,17 +194,17 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
                                         grid: { display: false },
                                         ticks: {
                                             maxTicksLimit: 6,
-                                            font: { size: 10 },
-                                            color: '#94a3b8',
+                                            font: { size: 13 },
+                                            color: chartColors.text,
                                         },
                                     },
                                     y: {
                                         beginAtZero: true,
-                                        grid: { color: '#f1f5f9' },
+                                        grid: { color: chartColors.grid },
                                         ticks: {
                                             maxTicksLimit: 4,
-                                            font: { size: 10 },
-                                            color: '#94a3b8',
+                                            font: { size: 13 },
+                                            color: chartColors.text,
                                         },
                                     },
                                 },
@@ -226,6 +213,6 @@ export const ActivitySection = ({ dayLog }: ActivitySectionProps) => {
                     </div>
                 </div>
             </div>
-        </div>
+        </Section>
     );
 };

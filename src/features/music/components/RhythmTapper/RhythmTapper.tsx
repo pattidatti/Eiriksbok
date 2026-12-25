@@ -40,6 +40,7 @@ export function RhythmTapper() {
     if (!calibrated || showCalibration) {
         return (
             <div className="max-w-5xl mx-auto px-4 py-6">
+                <h1 className="sr-only">Rytmetrening</h1>
                 <CalibrationStep
                     onComplete={handleCalibrationComplete}
                     onSkip={() => {
@@ -80,7 +81,7 @@ export function RhythmTapper() {
                         onClick={() => setMode(tab.id)}
                         className={`px-3 py-2.5 rounded-lg text-sm font-semibold transition ${
                             mode === tab.id
-                                ? 'bg-white shadow-sm text-indigo-700'
+                                ? 'bg-white text-indigo-700'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >

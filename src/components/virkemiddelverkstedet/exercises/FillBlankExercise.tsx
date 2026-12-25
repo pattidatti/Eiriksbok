@@ -20,14 +20,10 @@ export const FillBlankExercise = ({ exercise, onCorrect, onWrong }: FillBlankExe
     const checkAnswer = () => {
         const normalized = answer.trim().toLowerCase();
 
-        const isExactMatch = data.correctAnswers.some(
-            (a) => a.toLowerCase() === normalized
-        );
+        const isExactMatch = data.correctAnswers.some((a) => a.toLowerCase() === normalized);
 
         const isKeywordMatch =
-            data.acceptKeywords?.some((kw) =>
-                normalized.includes(kw.toLowerCase())
-            ) ?? false;
+            data.acceptKeywords?.some((kw) => normalized.includes(kw.toLowerCase())) ?? false;
 
         const isCorrect = isExactMatch || isKeywordMatch;
 
@@ -39,9 +35,7 @@ export const FillBlankExercise = ({ exercise, onCorrect, onWrong }: FillBlankExe
             onCorrect(attempts === 0 ? 100 : 50);
         } else {
             const feedbackText =
-                newAttempts >= 2 && data.hint
-                    ? data.hint
-                    : 'Ikke helt. Prøv igjen!';
+                newAttempts >= 2 && data.hint ? data.hint : 'Ikke helt. Prøv igjen!';
             setFeedback({ correct: false, text: feedbackText });
             setWrongKey((k) => k + 1);
             onWrong();
@@ -87,7 +81,7 @@ export const FillBlankExercise = ({ exercise, onCorrect, onWrong }: FillBlankExe
                                 onChange={(e) => setAnswer(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder="____"
-                                className="w-48 px-3 py-1 border-2 border-dashed border-indigo-300 rounded-lg text-center font-bold text-indigo-700 bg-white focus:border-indigo-500 focus:outline-none"
+                                className="w-48 px-3 py-1 border-2 border-dashed border-aksent rounded-lg text-center font-bold text-blekk bg-white focus:border-aksent focus:outline-none"
                                 autoFocus
                             />
                         )}

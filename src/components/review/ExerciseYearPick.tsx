@@ -22,7 +22,7 @@ export const ExerciseYearPick: React.FC<ExerciseYearPickProps> = ({
         kicker="Når skjedde dette?"
         media={
             exercise.imageSrc ? (
-                <div className="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div className="bg-side border border-slate-200 rounded-2xl overflow-hidden">
                     <img
                         src={exercise.imageSrc}
                         alt=""

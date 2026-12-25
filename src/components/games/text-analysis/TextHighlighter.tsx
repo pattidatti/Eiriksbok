@@ -12,7 +12,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
     text,
     foundSpans,
     categories,
-    onSelectionChange
+    onSelectionChange,
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,8 +34,8 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
 
         // Calculate absolute start/end indices relative to the text content
         // This is tricky with DOM nodes. We need a robust way to map DOM offset to text offset.
-        // For this V1, we will render the text as a sequence of spans to make it easier, 
-        // OR we try to calculate offsets. 
+        // For this V1, we will render the text as a sequence of spans to make it easier,
+        // OR we try to calculate offsets.
 
         // Simplified approach: reliable offset calculation is hard.
         // Let's use the browser's selection to get the text, find it in the source string.
@@ -58,7 +58,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
 
     // Helper to get category color
     const getCategoryColor = (categoryId: string) => {
-        const cat = categories.find(c => c.id === categoryId);
+        const cat = categories.find((c) => c.id === categoryId);
         // Map common tailwind colors to their light background versions for highlighting
         // OR we can use inline styles if we want exact control
         const colorMap: Record<string, string> = {
@@ -91,9 +91,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
             // Push text before the span
             if (span.start > lastIndex) {
                 elements.push(
-                    <span key={`text-${lastIndex}`}>
-                        {text.slice(lastIndex, span.start)}
-                    </span>
+                    <span key={`text-${lastIndex}`}>{text.slice(lastIndex, span.start)}</span>
                 );
             }
 
@@ -113,11 +111,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
 
         // Push remaining text
         if (lastIndex < text.length) {
-            elements.push(
-                <span key={`text-${lastIndex}`}>
-                    {text.slice(lastIndex)}
-                </span>
-            );
+            elements.push(<span key={`text-${lastIndex}`}>{text.slice(lastIndex)}</span>);
         }
 
         return elements;
@@ -126,7 +120,7 @@ export const TextHighlighter: React.FC<TextHighlighterProps> = ({
     return (
         <div
             ref={containerRef}
-            className="text-lg leading-relaxed font-serif p-6 bg-white rounded-lg shadow-sm border border-slate-100 select-text"
+            className="text-lg leading-relaxed p-6 bg-white rounded-lg border border-slate-100 select-text"
             onMouseUp={handleMouseUp}
             onTouchEnd={handleMouseUp} // Basic touch support
         >

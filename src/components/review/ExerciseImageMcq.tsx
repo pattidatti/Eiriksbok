@@ -27,7 +27,7 @@ export const ExerciseImageMcq: React.FC<ExerciseImageMcqProps> = ({
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.35 }}
-                className="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
+                className="bg-side border border-slate-200 rounded-2xl overflow-hidden"
             >
                 <img
                     src={exercise.imageSrc}

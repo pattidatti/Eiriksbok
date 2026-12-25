@@ -32,10 +32,8 @@ const formatTime = (seconds: number): string => {
 const Stat = ({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) => (
     <div className="flex flex-col items-center rounded-2xl bg-slate-50 px-4 py-3">
         <span className="mb-1 text-indigo-500">{icon}</span>
-        <span className="text-xl font-black text-slate-800">{value}</span>
-        <span className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-            {label}
-        </span>
+        <span className="text-xl font-bold text-slate-800">{value}</span>
+        <span className="text-xs font-semibold text-slate-400">{label}</span>
     </div>
 );
 
@@ -129,33 +127,31 @@ export const VictoryOverlay = ({
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
         >
             <motion.div
                 initial={{ scale: 0.85, y: 30, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/60 bg-white p-6 shadow-2xl"
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/60 bg-white p-6"
             >
                 <div className="mb-4 text-center">
                     <motion.span
                         initial={{ scale: 0, rotate: -25 }}
                         animate={{ scale: 1, rotate: 0 }}
                         transition={{ delay: 0.15, type: 'spring', stiffness: 300, damping: 12 }}
-                        className="mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-amber-500/40"
+                        className="mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-400 text-white"
                     >
                         <Trophy size={30} />
                     </motion.span>
                     {isDaily && (
                         <p className="mb-1">
-                            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-700 uppercase">
+                            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">
                                 Dagens kryssord
                             </span>
                         </p>
                     )}
-                    <h2 className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text text-3xl font-black text-transparent">
-                        Alle rutene fylt!
-                    </h2>
+                    <h2 className="text-blekk text-3xl font-bold">Alle rutene fylt!</h2>
                     <p className="mt-1 text-slate-500">
                         {isDaily
                             ? `Du løste dagens brett på ${words.length} ord.`
@@ -194,9 +190,7 @@ export const VictoryOverlay = ({
                     </p>
                 )}
 
-                <h3 className="mb-1 text-sm font-bold tracking-wide text-slate-500 uppercase">
-                    Ordene du løste
-                </h3>
+                <h3 className="mb-1 text-sm font-bold text-slate-500">Ordene du løste</h3>
                 <p className="mb-2 text-xs text-slate-400">
                     Trykk på et ord for å lese artikkelen det kommer fra.
                 </p>
@@ -237,7 +231,7 @@ export const VictoryOverlay = ({
                         onClick={onNew}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.96 }}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 font-bold text-white shadow-lg shadow-indigo-500/30"
+                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blekk px-5 py-3 font-bold text-white"
                     >
                         <RotateCcw size={18} />
                         Nytt kryssord

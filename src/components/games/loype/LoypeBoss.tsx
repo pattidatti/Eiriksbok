@@ -77,7 +77,7 @@ export const LoypeBoss: React.FC<LoypeBossProps> = ({
 
     const optionClasses = (option: string) => {
         if (!answered) {
-            return 'bg-white/80 border-slate-200 hover:border-rose-300 hover:bg-rose-50/50';
+            return 'bg-side border-slate-200 hover:border-rose-300 hover:bg-rose-50/50';
         }
         if (option === exercise.answer) return 'bg-emerald-50 border-emerald-400 text-emerald-800';
         if (option === selected) return 'bg-rose-50 border-rose-300 text-rose-700';
@@ -86,12 +86,16 @@ export const LoypeBoss: React.FC<LoypeBossProps> = ({
 
     const timerFraction = secondsLeft / TIMER_SECONDS;
     const timerColor =
-        timerFraction > 0.5 ? 'bg-emerald-500' : timerFraction > 0.25 ? 'bg-amber-500' : 'bg-rose-500';
+        timerFraction > 0.5
+            ? 'bg-emerald-500'
+            : timerFraction > 0.25
+              ? 'bg-amber-500'
+              : 'bg-rose-500';
 
     return (
         <div className="max-w-2xl mx-auto">
             {/* Bossen + HP-baren */}
-            <div className="bg-white/80 backdrop-blur border border-rose-200 rounded-2xl shadow-sm p-5 mb-5">
+            <div className="bg-side border border-rose-200 rounded-2xl p-5 mb-5">
                 <div className="flex items-center gap-4">
                     <motion.span
                         key={bossHp}
@@ -114,14 +118,18 @@ export const LoypeBoss: React.FC<LoypeBossProps> = ({
                         </div>
                         <div className="flex gap-1.5">
                             <AnimatePresence>
-                                {Array.from({ length: bossMaxHp }, (_, i) => i < bossHp && (
-                                    <motion.div
-                                        key={i}
-                                        className="flex-1 h-4 rounded bg-gradient-to-b from-rose-400 to-rose-600"
-                                        exit={{ y: 24, opacity: 0, rotate: 12 }}
-                                        transition={{ duration: 0.4 }}
-                                    />
-                                ))}
+                                {Array.from(
+                                    { length: bossMaxHp },
+                                    (_, i) =>
+                                        i < bossHp && (
+                                            <motion.div
+                                                key={i}
+                                                className="flex-1 h-4 rounded bg-rose-400"
+                                                exit={{ y: 24, opacity: 0, rotate: 12 }}
+                                                transition={{ duration: 0.4 }}
+                                            />
+                                        )
+                                )}
                             </AnimatePresence>
                             {Array.from({ length: bossMaxHp - bossHp }, (_, i) => (
                                 <div key={`tom-${i}`} className="flex-1 h-4 rounded bg-slate-100" />
@@ -169,11 +177,11 @@ export const LoypeBoss: React.FC<LoypeBossProps> = ({
                 )}
             </div>
 
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-400 text-center mb-3">
+            <p className="text-sm font-semibold text-slate-400 text-center mb-3">
                 Angrep {questionNumber} - svar riktig for å skade bossen!
             </p>
 
-            <div className="bg-white/80 backdrop-blur border border-slate-200 rounded-2xl shadow-sm p-6 text-center mb-4">
+            <div className="bg-side border border-slate-200 rounded-2xl p-6 text-center mb-4">
                 <p className="text-2xl md:text-3xl font-semibold text-slate-800 leading-snug">
                     {exercise.prompt}
                 </p>
@@ -213,7 +221,7 @@ export const LoypeBoss: React.FC<LoypeBossProps> = ({
                     )}
                     <button
                         onClick={onNext}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-rose-600 text-white font-bold text-lg hover:bg-rose-700 transition-colors shadow-lg shadow-rose-500/20"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-rose-600 text-white font-bold text-lg hover:bg-rose-700 transition-colors"
                     >
                         {wasCorrect ? 'Fortsett angrepet!' : 'Neste'}
                         <ArrowRight className="w-5 h-5" />

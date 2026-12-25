@@ -48,14 +48,14 @@ const SortableRow: React.FC<RowProps> = ({ option, index, total, checked, correc
             ? 'bg-emerald-50 border-emerald-300'
             : 'bg-rose-50 border-rose-300'
         : isDragging
-          ? 'bg-indigo-50 border-indigo-300 shadow-lg z-10'
-          : 'bg-white/70 border-slate-200';
+          ? 'bg-indigo-50 border-indigo-300 z-10'
+          : 'bg-side border-slate-200';
 
     return (
         <div
             ref={setNodeRef}
             style={{ transform: CSS.Transform.toString(transform), transition }}
-            className={`relative flex items-center gap-2 rounded-xl border-2 px-3 py-3 backdrop-blur transition-colors ${rowClasses}`}
+            className={`relative flex items-center gap-2 rounded-xl border-2 px-3 py-3 transition-colors ${rowClasses}`}
         >
             {!checked && (
                 <button
@@ -67,9 +67,7 @@ const SortableRow: React.FC<RowProps> = ({ option, index, total, checked, correc
                     <GripVertical className="w-5 h-5" />
                 </button>
             )}
-            <span className="flex-1 font-semibold text-slate-700 leading-snug">
-                {option.title}
-            </span>
+            <span className="flex-1 font-semibold text-slate-700 leading-snug">{option.title}</span>
             {checked ? (
                 <motion.span
                     initial={{ opacity: 0, scale: 0.6 }}
@@ -149,9 +147,7 @@ export const ExerciseTimelineOrder: React.FC<ExerciseTimelineOrderProps> = ({
 
     return (
         <div className="flex flex-col gap-5">
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-400 text-center">
-                {exercise.prompt}
-            </p>
+            <p className="text-sm font-semibold text-slate-400 text-center">{exercise.prompt}</p>
 
             <DndContext
                 sensors={sensors}
@@ -182,7 +178,7 @@ export const ExerciseTimelineOrder: React.FC<ExerciseTimelineOrderProps> = ({
             {!checked && (
                 <button
                     onClick={handleCheck}
-                    className="w-full px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                    className="w-full px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                 >
                     Sjekk rekkefølgen
                 </button>
@@ -204,7 +200,7 @@ export const ExerciseTimelineOrder: React.FC<ExerciseTimelineOrderProps> = ({
                     )}
                     <button
                         onClick={onNext}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blekk text-white font-bold hover:bg-slate-800 transition-colors"
                     >
                         Neste
                         <ArrowRight className="w-5 h-5" />

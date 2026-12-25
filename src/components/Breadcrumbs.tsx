@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { fetchManifest } from '../utils/contentLoader';
 import type { Manifest } from '../types';
+import { findPractice } from '../data/practice';
 
 export const Breadcrumbs: React.FC = () => {
     const location = useLocation();
@@ -23,9 +24,13 @@ export const Breadcrumbs: React.FC = () => {
     const getTitle = (id: string, index: number): string => {
         // Manual overrides - Check these first!
         if (id === 'oving') return 'Øving';
-        if (id === 'arkade') return 'Arkaden';
         if (id === 'filmer') return 'Filmer';
-        if (id === 'flashcards') return 'Fagbegreper';
+        if (id === 'dagens-okt') return 'Dagens økt';
+        if (id === 'gehortrening') return 'Gehørtrening';
+        if (id === 'rytme') return 'Rytmetrening';
+        // Verktøyene på Øving-siden heter det samme her som der
+        const tool = findPractice(`/${pathSegments.slice(0, index + 1).join('/')}`);
+        if (tool) return tool.title.replace(/\u00ad/g, '');
         // KRLE-religionsrommet er ruter uten emne i manifestet
         if (id === 'religionsrommet') return 'Religionsrommet';
         if (id === 'sammenlign') return 'Sammenlign';
