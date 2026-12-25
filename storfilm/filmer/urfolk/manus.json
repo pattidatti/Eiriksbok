@@ -1,0 +1,165 @@
+{
+ "tittel": "Nord-Amerikas urfolk: de vant, men mistet landet",
+ "kilde": "/historie/kolonialisering/nordamerikas-urfolk",
+ "scener": [
+  {
+   "id": "rekka",
+   "kapittel": "Rekka i snøen",
+   "replikker": [
+    {
+     "si": "Det er vinter i Nord-Amerika. En lang rekke mennesker går vestover, med det de klarer å bære."
+    },
+    {
+     "si": "De heter cherokeene. De er et av Nord-Amerikas urfolk, altså folkene som bodde her først.",
+     "uttale": "De heter tsjerokiene. De er et av Nord-Amerikas urfolk, altså folkene som bodde her først."
+    },
+    {
+     "si": "For seks år siden vant de en sak i USAs høyesterett, den øverste domstolen i landet. Dommerne sa at delstaten Georgia ikke fikk bestemme over landet deres."
+    },
+    {
+     "si": "De vant. Hvorfor må de gå likevel?"
+    }
+   ]
+  },
+  {
+   "id": "landet",
+   "kapittel": "Landet var ikke tomt",
+   "replikker": [
+    {
+     "si": "Mennesker har bodd i Nord-Amerika i minst 14 000 år.",
+     "uttale": "Mennesker har bodd i Nord-Amerika i minst fjorten tusen år."
+    },
+    {
+     "si": "Her lever hundrevis av folk. De har egne språk, egne lover og egne måter å skaffe mat på."
+    },
+    {
+     "si": "I 1830 får USA en ny lov. Folk i øst skal bytte bort landet sitt og få nytt land i vest. På papiret er byttet frivillig.",
+     "uttale": "I attentretti får USA en ny lov. Folk i øst skal bytte bort landet sitt og få nytt land i vest. På papiret er byttet frivillig."
+    },
+    {
+     "si": "Samme år blir det funnet gull hos cherokeene. Nybyggere strømmer til.",
+     "uttale": "Samme år blir det funnet gull hos tsjerokiene. Nybyggere strømmer til."
+    }
+   ]
+  },
+  {
+   "id": "papiret",
+   "kapittel": "Dommen og avtalen",
+   "replikker": [
+    {
+     "si": "Cherokeene går til retten. Der vinner de, i 1832.",
+     "uttale": "Tsjerokiene går til retten. Der vinner de, i attentrettito."
+    },
+    {
+     "si": "Men president Andrew Jackson nekter å sørge for at dommen blir fulgt. En dom er bare ord hvis ingen står bak den."
+    },
+    {
+     "si": "Så kommer et nytt papir, en avtale. Der står det at cherokeene gir fra seg alt land i øst.",
+     "uttale": "Så kommer et nytt papir, en avtale. Der står det at tsjerokiene gir fra seg alt land i øst."
+    },
+    {
+     "si": "Tjue menn skriver under. Ingen av dem er valgt av folket."
+    },
+    {
+     "si": "De fleste cherokeene protesterer. USA bruker avtalen likevel.",
+     "uttale": "De fleste tsjerokiene protesterer. USA bruker avtalen likevel."
+    }
+   ]
+  },
+  {
+   "id": "veien",
+   "kapittel": "Tårenes vei",
+   "replikker": [
+    {
+     "si": "I 1838 samler soldater folk i leirer. Rundt 17 000 mennesker blir drevet vestover, over tusen kilometer.",
+     "uttale": "I attentrettiåtte samler soldater folk i leirer. Rundt sytten tusen mennesker blir drevet vestover, over tusen kilometer."
+    },
+    {
+     "si": "En lege som fulgte dem, mente at nesten hver femte døde på veien."
+    },
+    {
+     "si": "Turen har fått navnet Tårenes vei."
+    }
+   ]
+  },
+  {
+   "id": "boffelen",
+   "kapittel": "Bøffelen som forsvant",
+   "replikker": [
+    {
+     "si": "Lenger vest ligger de store slettene. Her lever blant andre lakotaene av bøffelen."
+    },
+    {
+     "si": "Kjøttet blir mat. Skinnet blir klær og telt. Hornene blir skjeer."
+    },
+    {
+     "si": "Trolig går det minst 60 millioner bøfler her.",
+     "uttale": "Trolig går det minst seksti millioner bøfler her."
+    },
+    {
+     "si": "Så kommer jernbanen. Nå kan jegerne sende skinn østover med toget. De skyter tusenvis av dyr hver dag."
+    },
+    {
+     "si": "En minister i USA sier det rett ut: Så lenge bøffelen finnes, kan ikke urfolk kontrolleres. Hæren deler ut ammunisjon til jegerne."
+    },
+    {
+     "si": "I 1884 er det bare noen få hundre bøfler igjen.",
+     "uttale": "I attenåttifire er det bare noen få hundre bøfler igjen."
+    }
+   ]
+  },
+  {
+   "id": "rutene",
+   "kapittel": "Landet blir delt opp",
+   "replikker": [
+    {
+     "si": "Lakotaene og andre folk kjemper også. I 1876 vinner de et stort slag ved Little Bighorn.",
+     "uttale": "Lakotaene og andre folk kjemper også. I attensyttiseks vinner de et stort slag ved Little Bighorn."
+    },
+    {
+     "si": "Men uten bøffelen klarer de ikke vinteren på sletta. Gruppe etter gruppe må inn på reservater, områder USA har satt av til dem."
+    },
+    {
+     "si": "I desember 1890 blir en gruppe tatt med til en militærleir ved Wounded Knee. Rundt 300 av dem blir drept. De fleste er kvinner og barn.",
+     "uttale": "I desember attennitti blir en gruppe tatt med til en militærleir ved Wounded Knee. Rundt tre hundre av dem blir drept. De fleste er kvinner og barn."
+    },
+    {
+     "si": "Også papiret tar land. En lov fra 1887 deler reservatene opp i små gårder.",
+     "uttale": "Også papiret tar land. En lov fra attenåttisju deler reservatene opp i små gårder."
+    },
+    {
+     "si": "Hver familie får en bit. Resten blir kalt overskudd og solgt til andre. På 45 år er to tredjedeler av landet borte.",
+     "uttale": "Hver familie får en bit. Resten blir kalt overskudd og solgt til andre. På førtifem år er to tredjedeler av landet borte."
+    },
+    {
+     "si": "Samtidig blir barn hentet til skoler der de ikke får snakke sitt eget språk."
+    }
+   ]
+  },
+  {
+   "id": "idag",
+   "kapittel": "Fortsatt her",
+   "replikker": [
+    {
+     "si": "På 1930-tallet stopper USA oppdelingen. Men det meste av landet kommer aldri tilbake.",
+     "uttale": "På nittentrettitallet stopper USA oppdelingen. Men det meste av landet kommer aldri tilbake."
+    },
+    {
+     "si": "Folkene er her fortsatt. USA anerkjenner over 570 stammer som egne folk. De har egne domstoler og egne lover.",
+     "uttale": "Folkene er her fortsatt. USA anerkjenner over fem hundre og sytti stammer som egne folk. De har egne domstoler og egne lover."
+    },
+    {
+     "si": "Hver sommer møtes mange til powwow, store stevner med dans og sang.",
+     "uttale": "Hver sommer møtes mange til pau-wau, store stevner med dans og sang."
+    },
+    {
+     "si": "Cherokeene vant i retten. Lakotaene vant på slagmarken. Begge mistet landet likevel.",
+     "uttale": "Tsjerokiene vant i retten. Lakotaene vant på slagmarken. Begge mistet landet likevel."
+    },
+    {
+     "si": "Hva er et løfte verdt når den som gir det, også bestemmer hva det betyr?"
+    }
+   ]
+  }
+ ]
+}
