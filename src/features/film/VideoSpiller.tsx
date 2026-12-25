@@ -205,7 +205,8 @@ export function VideoSpiller({
                 </header>
             )}
 
-            <div className={
+            <div
+                className={
                     innfelt && !fullskjerm
                         ? ''
                         : 'flex-1 min-h-0 flex items-center justify-center p-2'
@@ -256,9 +257,12 @@ export function VideoSpiller({
                                 className="group absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-slate-950/10"
                                 aria-label="Spill av filmen"
                             >
-                                <span className="max-w-3xl text-3xl font-black text-white drop-shadow-xl @3xl:text-5xl">
-                                    {video.tittel}
-                                </span>
+                                {/* Innfelt står tittelen rett under spilleren. */}
+                                {!innfelt && (
+                                    <span className="max-w-3xl text-3xl font-black text-white drop-shadow-xl @3xl:text-5xl">
+                                        {video.tittel}
+                                    </span>
+                                )}
                                 <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-2xl transition-transform group-hover:scale-105 group-active:scale-95 @3xl:h-24 @3xl:w-24">
                                     <Play className="ml-1.5 h-10 w-10 text-slate-900 group-hover:text-indigo-600" />
                                 </span>

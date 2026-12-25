@@ -403,10 +403,12 @@ function Hylle({
         <section aria-label={tittel}>
             <div className="mb-4 flex items-center gap-3">
                 {ikon}
-                <h2 className="text-2xl font-extrabold text-slate-900">{tittel}</h2>
+                <h2 className="min-w-0 text-xl font-extrabold break-words sm:text-2xl text-slate-900">
+                    {tittel}
+                </h2>
                 <Link
                     to={lenke}
-                    className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:underline"
+                    className="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-bold text-indigo-700 hover:underline"
                 >
                     Se alle <ArrowRight className="h-4 w-4" />
                 </Link>
