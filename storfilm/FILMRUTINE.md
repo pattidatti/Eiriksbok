@@ -76,7 +76,24 @@ Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene.
 
 Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
 
-## 5. Rendring
+## 5. Miniatyrbildet
+
+**Alle filmer skal ha en miniatyr som gir lyst til å trykke, som på YouTube.** Uten den stopper `publiser.mjs`. Skriv `storfilm/filmer/<film>/miniatyr.js` og lag bildet før rendringen, så blir det med:
+
+    node storfilm/motor/render.mjs <film> miniatyr
+
+Det skriver `miniatyr.jpg`, og `miniatyr-prove.png` der du står. Den viser bildet i tre størrelser. Ikke commit prøvebildet. Verktøyene ligger i `motor/miniatyr.js`: `utsnitt` (nærbilde fra filmen), `skygge`, `ord`, `klistremerke` og `straaler`. Se på `klostrene`, `stillehavet`, `ar-null` og `tuva-pompeii` først.
+
+1. **Én ting i nærbilde.** Et ansikt med en tydelig følelse, eller én merkelig ting. Fyll minst halve høyden. Et helt landskap virker ikke.
+2. **Ett til tre ord, kjempestore.** De skal vekke et spørsmål, ikke gjenta tittelen: «UTEN KART», «1 BOK = 1 ÅR», «SNEGLER?!». Kan du ikke lese dem i den minste ruta, er de for små.
+3. **Tydelig kontrast.** Lyst mot mørkt, og farger som skiller seg fra de siste filmene på forsiden.
+4. **Aldri lureri.** Det bildet lover, må komme i filmen og stå i artikkelen.
+5. **Alvorlige temaer** skal også vekke nysgjerrighet, men med ro: ingen «?!», ingen stråler, ingen ofre som blikkfang. «Bare tre dager» er løftet fra soldatene i filmen om Kambodsja.
+6. **Hold nedre høyre hjørne fritt.** Der står varigheten. Ikke la ordene dekke ansiktet.
+
+Lag to ulike forslag, se på begge i minste størrelse, og velg det du selv ville trykket på. Skal bare bildet byttes senere, holder det å pushe ny `miniatyr.jpg` til en `claude/`-gren. «Miniatyrbilde» på GitHub laster den opp uten å rendre filmen. Kjør så `publiser.mjs` igjen.
+
+## 5b. Rendring
 
 Se først at ingen annen film rendres. To samtidig deler på de samme maskinene, og begge blir trege:
 
@@ -86,34 +103,25 @@ Vent til den andre er ferdig. Skriv så `storfilm/filmer/<film>/rendre.json` og 
 
     { "biter": 48, "n": 1, "plakat": 60 }
 
-`plakat` er sekundet som blir startbildet i spilleren (filmkortet har egen miniatyr, se punkt 6): velg et tydelig og vakkert øyeblikk, gjerne med et menneske, og lite tekst. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
+`plakat` er bare en reserve. Bildet på nettsiden er miniatyren, se under. GitHub rendrer, legger alt i R2-bøtta `eiriksbok-film` under `<film>/` og kjører portene til slutt. Trenger du en ny rendring uten andre endringer i fila, øker du `"utgave"`.
 
 Følg kjøringen til den er ferdig, uten å spørre oftere enn hvert femte minutt. Er den rød, retter du og pusher på nytt. Hent den ferdige videoen, og se på hele i tette kontaktark før du går videre. Sammenlign den så med bildene slik de blir i økta di:
 
     UTEN_GPU=1 python storfilm/motor/sammenlign.py <film>
 
-Nettleseren hos GitHub kan la figurer fra én scene henge igjen i den neste, og portene ser det ikke. Er den rød, viser `avvik.png` hvor. I skyggeteater er feilen rettet i `leggLag`. Lager du egne lag på egne lerret, kaller du `merk()` fra `stiler/skygge.js` på dem.
+Nettleseren hos GitHub kan miste figurer, eller la dem henge igjen i neste scene, og portene ser det ikke alltid. Er den rød, viser `avvik.png` hvor. I skyggeteater er feilen rettet i `leggLag`. Lager du egne lag på egne lerret, kaller du `merk()` fra `stiler/skygge.js` på dem.
 
-## 6. Tittel, miniatyr og ut på nettsiden
+## 6. Tittel og ut på nettsiden
 
-**Tittelen** står alene på filmsiden, uten artikkelen ved siden av. En elev som aldri har hørt om emnet, skal skjønne hva filmen handler om. Skriv emnet først, så kolon og det mest spennende: «Røde Khmer: folkemordet i Kambodsja», «Stillehavets sjøfarere: veien uten kart». Ikke «År null» eller «Kartet inni hodet». Høyst rundt 50 tegn. Tittelen kan endres til slutt uten nytt opptak.
-
-**Miniatyren** er bildet eleven ser før hen trykker, som på YouTube. Den skal gi lyst til å se filmen. Lag `storfilm/filmer/<film>/miniatyr.js` (se `ar-null`, `klostrene` og `stillehavet`, og `motor/miniatyr.js`), og kjør `UTEN_GPU=1 node storfilm/motor/render.mjs <film> miniatyr`.
-
-- **Ett motiv, tett på:** helst et ansikt eller én ting med spenning i, og det fyller minst halve høyden. Ikke et landskap med små folk. Bruk et utsnitt av filmen, eller tegn motivet stort på nytt.
-- **To til fire store ord** som vekker et spørsmål, og som ikke gjentar tittelen: «UTEN KART», «1 BOK = 1 ÅR». Ett av ordene i gult. Ordene er sanne og står i manuset med samme mening. Aldri lokk med noe filmen ikke gir.
-- **Tydelig på avstand:** sterk kontrast, ordene på den rolige siden, og ikke noe viktig nederst til høyre, for der står lengden.
-- Handler filmen om overgrep eller død, er miniatyren alvorlig: ingen vold, ingen utropstegn og ingen spøk.
-
-Lag to ulike forslag, se på begge i 320 punkters bredde, og velg det du selv ville trykket på.
+**Tittelen** står alene på filmsiden, uten artikkelen ved siden av. En elev som aldri har hørt om emnet, skal skjønne hva filmen handler om. Skriv emnet først, så kolon og det mest spennende: «Røde Khmer: folkemordet i Kambodsja», «Stillehavets sjøfarere: veien uten kart». Ikke «År null» eller «Kartet inni hodet». Høyst rundt 50 tegn. Tittelen må ha med et ord fra emnet foran kolon i artikkeltittelen, ellers stopper `publiser.mjs`. Er de ordene bare et bilde («Den usynlige revolusjonen: rent vann og kloakk»), bruker du det egentlige emnet og skriver grunnen i `"tittelvalg"` i `manus.json`. Den kan endres til slutt uten nytt opptak.
 
     node storfilm/motor/publiser.mjs <film>
 
-Skriptet sjekker tittelen, miniatyren og at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
+Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
 
 Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
 
-Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, miniatyren `public/images/film/<film>.webp`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
+Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
 
     gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/storfilm-<film>" -f title="film: <Tittel> (<fag>)" -f body="Film til <artikkelsti>. Spill av: https://bok.haaland.de/film/<artikkelsti>
 

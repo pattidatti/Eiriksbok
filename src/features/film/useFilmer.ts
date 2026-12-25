@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useManifest } from '../../hooks/useManifest';
 import type { Manifest } from '../../types';
 import { alleFilmer } from './filmIndex';
-import { filmSti, miniatyrTil } from './filmvideo';
+import { filmSti, videoAdresse } from './filmvideo';
 import { kanalTil, type Kanal } from './kanaler';
 import { LYD_BASE } from './useFilmNarrator';
 import { VIDEOER } from './videoer';
@@ -24,6 +24,8 @@ export interface Film {
     laget: number;
     varighet?: number;
     kanal: Kanal;
+    /** Vises i stedet for kanalnavnet på klipp. */
+    avsender?: string;
     /** Den nye typen: ferdig video. De vises alltid foran arkivet. */
     ny: boolean;
 }
@@ -75,7 +77,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                             sti: artikkel,
                             tittel: video?.tittel ?? l.title,
                             beskrivelse: l.description,
-                            bilde: video ? miniatyrTil(video) : l.image,
+                            bilde: video ? videoAdresse(video, 'plakat.jpg') : l.image,
                             laget: Date.parse(video?.laget ?? info?.laget ?? '') || 0,
                             varighet: video?.varighet ?? info?.varighet,
                             kanal: kanalTil(video),
@@ -89,10 +91,11 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                             sti: filmSti(v).slice(1),
                             tittel: v.tittel,
                             beskrivelse: v.beskrivelse,
-                            bilde: miniatyrTil(v),
+                            bilde: videoAdresse(v, 'plakat.jpg'),
                             laget: Date.parse(v.laget) || 0,
                             varighet: v.varighet,
                             kanal: kanalTil(v),
+                            avsender: v.avsender,
                             ny: true,
                         });
                     }

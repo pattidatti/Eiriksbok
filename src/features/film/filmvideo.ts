@@ -7,8 +7,6 @@ export interface Filmvideo {
     /** Mappenavnet i R2 og under storfilm/filmer/. */
     film: string;
     tittel: string;
-    /** Bildet på filmkortet, i public/images/film/. Tegnet for seg, med noen få store ord. */
-    miniatyr?: string;
     /** Lenke tilbake til artikkelen. */
     kilde: string;
     /** Sekunder. */
@@ -21,6 +19,8 @@ export interface Filmvideo {
     kanal?: string;
     /** Én eller to setninger under videoen. Artikkelfilmer bruker beskrivelsen fra artikkelen. */
     beskrivelse?: string;
+    /** Hvem som «la ut» et klipp i Tidsklipp, for eksempel «Nilen i kveld». Alltid oppdiktet. */
+    avsender?: string;
 }
 
 /**
@@ -37,5 +37,3 @@ export type Videofil = 'film.mp4' | 'tekst.vtt' | 'plakat.jpg';
 
 export const videoAdresse = (v: Filmvideo, fil: Videofil) =>
     `${BASE}/video/${v.film}/${fil}?u=${v.utgave}`;
-
-export const miniatyrTil = (v: Filmvideo) => v.miniatyr ?? videoAdresse(v, 'plakat.jpg');

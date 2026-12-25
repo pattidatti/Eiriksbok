@@ -1,3 +1,4 @@
-import * as F from './film.js'; import { utsnitt, skygge, ord } from '../../motor/miniatyr.js';
-export const start = () => F.start();
-export async function tegn() { const [c, g] = utsnitt(await F.tegn(146), 1080, 560, 1.3); skygge(g, 'v', 0.7, 0.6); ord(g, ['DE VILLE', 'SLETTE', ['ALT', '#ffd23f']], { x: 80, y: 110, st: 225 }); return c; }
+// Jenta med skjerfet. Kroken er løftet fra soldatene: borte i bare tre dager. Alvorlig tema, så ingen skrikende farger og ingen skråstilt tekst.
+import * as film from './film.js'; import { fonter, lerret, ord, skygge, utsnitt } from '/motor/miniatyr.js';
+export async function start() { await film.start(); await fonter(); }
+export async function tegn() { const b = await film.tegn(40), [c, g] = lerret(); utsnitt(g, b, 1000, 560, 1.75, { til: [1500, 600], lys: 1.15 }); skygge(g, 'venstre', '20,8,4', .92, .72); ord(g, [['«BARE', '#fff4dc', 250], ['TRE DAGER»', '#ffd08a', 235]], 90, 400, { venstre: true }); return c; }

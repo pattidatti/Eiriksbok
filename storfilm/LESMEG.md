@@ -30,7 +30,6 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 | `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
 | `motor/render_bl.py`, `stiler/bl.py` | Blender-filmer, også uten skjermkort |
 | `motor/publiser.mjs` | gjør en ferdig film synlig på nettsiden (`src/features/film/video/`), etter å ha sjekket at videoen kan spilles av |
-| `motor/miniatyr.js` | utsnitt og store ord til miniatyrbildet på filmsiden |
 | `motor/sammenlign.py` | finner feil som bare oppstår når GitHub rendrer |
 | `motor/plan.py`, `kontroll.py` | deler filmen i biter til skyen, og leter etter hopp mellom bilder |
 | `filmer/<film>/film.js`, `lyd.py`, `data/` | det som er eget for hver film: klipp, partitur, tidslinje |
@@ -50,7 +49,7 @@ Kjøres fra `storfilm/`. `FFMPEG` peker på ffmpeg, for eksempel den som følger
     python filmer/titanic/lyd.py stemme.mp3 mg.sf2 miks.wav
     python motor/monter.py titanic <bitmappe> miks.wav <utmappe>
 
-I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg`.
+I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg` (miniatyrbildet, laget av `filmer/<film>/miniatyr.js`).
 Biter som går over tida, kan rendres alene med `gjenbruk` i `rendre.json` (kjøringen de ferdige ligger i, hvilke som mangler, og hvor mange deler hver skal deles i).
 
 ## Lydnivåer

@@ -1,0 +1,40 @@
+{
+  "film": "tuva-pompeii",
+  "tittel": "Jeg spiste lunsj i Pompeii",
+  "kilde": "/historie/romerriket/pompeii",
+  "varighet": 223.18,
+  "laget": "2026-12-25",
+  "utgave": "5c3b8d80e162",
+  "kapitler": [
+    {
+      "navn": "Tuva og Mikke",
+      "start": 0
+    },
+    {
+      "navn": "En helt vanlig dag",
+      "start": 30.4
+    },
+    {
+      "navn": "Skrift på veggene",
+      "start": 49.6
+    },
+    {
+      "navn": "Lunsj på gatekjøkkenet",
+      "start": 76.6
+    },
+    {
+      "navn": "Hvordan vi vet det",
+      "start": 113.5
+    },
+    {
+      "navn": "Fjellet",
+      "start": 137.5
+    },
+    {
+      "navn": "Mannen bak disken",
+      "start": 178.2
+    }
+  ],
+  "kanal": "tuva",
+  "beskrivelse": "Tuva stiller mikrobølgeovnen på 79 sekunder og havner på et romersk gatekjøkken. Hva var det egentlig i krukkene, og hvordan kan vi vite det?"
+}
