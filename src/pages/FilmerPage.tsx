@@ -70,7 +70,7 @@ export function FilmerPage() {
                     (!emne || f.emneId === emne) &&
                     (!ikkeSett || !sett.has(f.sti)) &&
                     (!q ||
-                        `${f.tittel} ${f.emne} ${f.kanal.navn} ${f.beskrivelse ?? ''}`
+                        `${f.tittel} ${f.emne} ${f.kanal.navn} ${f.avsender ?? ''} ${f.beskrivelse ?? ''}`
                             .toLowerCase()
                             .includes(q))
             )
@@ -359,7 +359,7 @@ function Forside({
                 </section>
             )}
             {kanaler
-                .filter((k) => k.vert)
+                .filter((k) => k.vert || k.id === 'klipp')
                 .map((k) => (
                     <Hylle
                         key={k.id}

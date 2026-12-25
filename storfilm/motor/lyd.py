@@ -70,6 +70,7 @@ class Film:
         return t
     # ---- stemme og miks
     def stemme(self, kilde, replikker):
+        if not os.path.getsize(kilde): return np.zeros((self.N, 2)), np.zeros(self.N)  # klipp uten stemme (motor/stum.py)
         raa = np.frombuffer(subprocess.run([FF, '-loglevel', 'error', '-i', str(kilde), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32).astype(float); st = np.zeros(self.N); fri = 0
         for i, k in enumerate(replikker):
             x = raa[int(max(0, k['fra'] - .06) * SR):int((k['til'] + .25) * SR)].copy(); a = int(max(0, k['start'] - min(.06, k['fra'])) * SR); f = int(.02 * SR); x[:f] *= np.linspace(0, 1, f); x[-f * 5:] *= np.linspace(1, 0, f * 5)
@@ -80,7 +81,7 @@ class Film:
     def miks(self, musikk, stem, env, ut, seksjoner, **nivå):
         v = {**NIVÅ, **{k: float(os.environ[k.upper()]) for k in NIVÅ if k.upper() in os.environ}, **nivå}; G = {k: 10 ** (x / 20) for k, x in v.items()}; print('nivåer (dB)', v)
         g = np.arange(0, self.slutt, .05); h = np.hanning(18); duk = np.interp(self.t, g, np.convolve(np.interp(g, self.t, (env > .012).astype(float)), h / h.sum(), 'same'))[:, None]
-        akt = np.abs(musikk).max(1) > .002; mus = musikk / np.sqrt((musikk[akt] ** 2).mean()) * .052 * G['musikk']; fx = (self.fx + romklang(self.fx, 3.6, 3500) * .5) * G['effekt']; stem = stem * G['stemme']; md = mus * (1 - (1 - G['musikk_tale']) * duk); fd = fx * (1 - (1 - G['effekt_tale']) * duk); x = md + fd + stem
+        akt = np.abs(musikk).max(1) > .002; mus = (musikk / np.sqrt((musikk[akt] ** 2).mean()) if akt.any() else musikk) * .052 * G['musikk']; fx = (self.fx + romklang(self.fx, 3.6, 3500) * .5) * G['effekt']; stem = stem * G['stemme']; md = mus * (1 - (1 - G['musikk_tale']) * duk); fd = fx * (1 - (1 - G['effekt_tale']) * duk); x = md + fd + stem
         tale = duk[:, 0] > .9; print('mens fortelleren snakker, under stemmen: musikk %.1f dB, effekter %.1f dB' % (db(stem[tale]) - db(md[tale]), db(stem[tale]) - db(fd[tale])))
         for n, a, b in seksjoner: s = slice(int(a * SR), int(b * SR)); print(f'{n:12} {a:5.0f}-{b:5.0f}  musikk {db(mus[s]):6.1f}  effekt {db(fx[s]):6.1f}  stemme {db(stem[s]):6.1f}')
         x = np.tanh(x * 1.55 / .95) * .95; print('topp', round(float(np.abs(x).max()), 3)); sf.write(ut, x.astype(np.float32), SR, subtype='PCM_16')

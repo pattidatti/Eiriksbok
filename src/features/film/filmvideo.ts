@@ -19,6 +19,8 @@ export interface Filmvideo {
     kanal?: string;
     /** Én eller to setninger under videoen. Artikkelfilmer bruker beskrivelsen fra artikkelen. */
     beskrivelse?: string;
+    /** Hvem som «la ut» et klipp i Tidsklipp, for eksempel «Nilen i kveld». Alltid oppdiktet. */
+    avsender?: string;
 }
 
 /**
