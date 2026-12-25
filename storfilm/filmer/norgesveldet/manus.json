@@ -1,0 +1,146 @@
+{
+ "tittel": "Norgesveldet: riket som hang i en tråd",
+ "kilde": "/historie/norsk-middelalder/norgesveldet",
+ "scener": [
+  {
+   "id": "tinget",
+   "kapittel": "Et ja på tinget",
+   "replikker": [
+    {
+     "si": "Sommeren 1262 sitter høvdingene på Island samlet til ting, et stort møte under åpen himmel.",
+     "uttale": "Sommeren tolvhundreogsekstito sitter høvdingene på Island samlet til ting, et stort møte under åpen himmel."
+    },
+    {
+     "si": "De har skjøvet det samme spørsmålet foran seg i mange år. Skal de høre til en konge på den andre siden av havet?"
+    },
+    {
+     "si": "Ingen hær har gått i land. Ingen borg er bygget."
+    },
+    {
+     "si": "Likevel svarer de ja. Hva får de igjen for det?"
+    }
+   ]
+  },
+  {
+   "id": "kongen",
+   "kapittel": "Kongen i Bergen",
+   "replikker": [
+    {
+     "si": "Kongen heter Håkon Håkonsson. Han var bare 13 år da han ble valgt."
+    },
+    {
+     "si": "I over hundre år hadde nordmenn kjempet mot nordmenn om kronen. I 1240 fikk Håkon slutt på det.",
+     "uttale": "I over hundre år hadde nordmenn kjempet mot nordmenn om kronen. I tolvhundreogførti fikk Håkon slutt på det."
+    },
+    {
+     "si": "Sju år senere blir han kronet i Bergen. Nå er det fred hjemme, og kongen kan se ut over havet."
+    }
+   ]
+  },
+  {
+   "id": "riket",
+   "kapittel": "Riket på havet",
+   "replikker": [
+    {
+     "si": "Der ute ligger øyer og kyster som betaler skatt til ham. De kalles skattland."
+    },
+    {
+     "si": "Orknøyene og Shetland. Færøyene. Hebridene og øya Man, tett ved Skottland."
+    },
+    {
+     "si": "I 1261 sier Grønland ja. Året etter kommer Island.",
+     "uttale": "I tolvhundreogsekstien sier Grønland ja. Året etter kommer Island."
+    },
+    {
+     "si": "Nå har Norge mer land enn noe annet rike i Europa."
+    },
+    {
+     "si": "Men kongen har verken soldater eller borger der ute. Det han har, er avtaler."
+    }
+   ]
+  },
+  {
+   "id": "avtalen",
+   "kapittel": "Seks skip i året",
+   "replikker": [
+    {
+     "si": "Islendingene lover å betale skatt hvert år og å være tro mot kongen."
+    },
+    {
+     "si": "Kongen lover to ting tilbake. De skal få beholde sine egne lover. Og hvert eneste år skal han sende seks skip til øya."
+    },
+    {
+     "si": "På Island vokser det verken korn eller skog. Uten skipene får de ikke mel til brød eller tømmer til hus og båter."
+    },
+    {
+     "si": "Så dette er ingen gave. Det er et bytte."
+    }
+   ]
+  },
+  {
+   "id": "havet",
+   "kapittel": "Et brev på reise",
+   "replikker": [
+    {
+     "si": "Men havet er stort. Til Shetland tar det noen dager med god vind. Til Island tar det uker."
+    },
+    {
+     "si": "Til Grønland kan et skip bruke hele sommeren. Så må mannskapet vente til neste år før de kommer seg hjem."
+    },
+    {
+     "si": "Tenk deg at to bønder på Færøyene krangler om et beite. Når brevet fra kongen kommer, er saken avgjort for lenge siden."
+    },
+    {
+     "si": "Derfor styrer skattlandene seg selv til daglig."
+    }
+   ]
+  },
+  {
+   "id": "vest",
+   "kapittel": "Kongen som ikke kom hjem",
+   "replikker": [
+    {
+     "si": "Den skotske kongen mener at Hebridene og Man er hans."
+    },
+    {
+     "si": "I 1263 seiler Håkon vestover med en stor flåte for å beholde øyene.",
+     "uttale": "I tolvhundreogsekstitre seiler Håkon vestover med en stor flåte for å beholde øyene."
+    },
+    {
+     "si": "Han vinner ikke. På Orknøyene blir han syk, og der dør han i desember."
+    },
+    {
+     "si": "Sønnen Magnus velger fred. Han gir fra seg Hebridene og Man, og får sølv igjen."
+    }
+   ]
+  },
+  {
+   "id": "rakner",
+   "kapittel": "Bit for bit",
+   "replikker": [
+    {
+     "si": "Så begynner riket å rakne. Tyske kjøpmenn tar over stadig mer av handelen i Bergen."
+    },
+    {
+     "si": "Kongens folk prøver å stramme inn. Da stanser tyskerne all handel med Norge, og kongen taper."
+    },
+    {
+     "si": "Skipene til øyene blir færre. Etter hvert sitter kongen i København."
+    },
+    {
+     "si": "I 1468 og 1469 blir Orknøyene og Shetland gitt bort som pant, altså som sikkerhet for penger. Norge kjøpte dem aldri tilbake.",
+     "uttale": "I fjortenhundreogsekstiåtte og fjortenhundreogsekstini blir Orknøyene og Shetland gitt bort som pant, altså som sikkerhet for penger. Norge kjøpte dem aldri tilbake."
+    },
+    {
+     "si": "Riket ble ikke borte i én krig. Det ble borte bit for bit."
+    },
+    {
+     "si": "Så lenge kongen holdt sin del av avtalen, holdt riket."
+    },
+    {
+     "si": "Hva er et løfte verdt når bare den ene holder det?"
+    }
+   ]
+  }
+ ]
+}
