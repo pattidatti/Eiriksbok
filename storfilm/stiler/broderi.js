@@ -99,7 +99,9 @@ function bilde(n, F, s) {
     const [c, g] = lerret(Math.max(1, Math.ceil((x1 - x0) * s)), Math.max(1, Math.ceil((y1 - y0) * s))); g.scale(s, s); g.translate(-x0, -y0); for (const f of F) syForm(g, f); b = { c, x: x0, y: y0, w: c.width / s, h: c.height / s, px: c.width * c.height }; LAGER.set(k, b); lagret += b.px;
     while (lagret > 1.5e8 && LAGER.size > 1) { const [e, v] = LAGER.entries().next().value; LAGER.delete(e); lagret -= v.px; v.c.width = 0; } return b;
 }
-const legg = (g, n, F) => { const m = g.getTransform(), z = Math.hypot(m.a, m.b), s = TRINN.find((x) => x >= z * 0.96) ?? 4, b = bilde(n, F, s); g.drawImage(b.c, b.x, b.y, b.w, b.h); };
+/** Tømmer nettleserens tegneliste. Chromium hos GitHub kan miste det som alt er tegnet når mange store bilder står i samme liste, så vi tømmer den selv i tide. */
+export const toem = (g) => { g.getImageData(0, 0, 1, 1); brukt = 0; }; let brukt = 0; const GRENSE = 6e6;
+const legg = (g, n, F) => { const m = g.getTransform(), z = Math.hypot(m.a, m.b), s = TRINN.find((x) => x >= z * 0.96) ?? 4, b = bilde(n, F, s); g.drawImage(b.c, b.x, b.y, b.w, b.h); if ((brukt += b.px) > GRENSE) toem(g); };
 const [skisse, SK] = lerret();
 /** Samler deler: d.ny(nøkkel, () => [former], DOMMatrix). */
 export class Deler { constructor() { this.l = []; } ny(n, lag, m) { this.l.push([n, lag, m]); return this; } }

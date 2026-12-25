@@ -1,6 +1,6 @@
 // Norgesveldet i broderi. Ett teppe uten klipp: tinget på Island, havet, hallen i Bergen. Kongens blå kappe foldes ut og blir kartet,
 // og på kartet sys tre runde bilder som kameraet går inn i. Steder: R = duken, K = kartet i kappen, A, B og C = de runde bildene.
-import { G, Deler, gruppe, linduk, skrift, former, spiss, naal, flate, strek, satin, sirkel, syForm } from '/stiler/broderi.js'; import { W, H, TAU, klem, myk, bland, lerret, tilf } from '/stiler/kunst.js';
+import { G, Deler, gruppe, linduk, skrift, former, spiss, naal, flate, strek, satin, sirkel, syForm, toem } from '/stiler/broderi.js'; import { W, H, TAU, klem, myk, bland, lerret, tilf } from '/stiler/kunst.js';
 import { noling } from '/motor/kamera.js'; import { T, paa, mann, konge, trone, hode, rundskjold, sverd, krone } from '../normandie-broderi/folk.js'; import { vann, bakke } from '../normandie-broderi/ting.js';
 import * as Q from './ting.js'; import { kart, startKart, DEL, traad, navn } from './kart.js'; import { avtalen, brevet, kirkwall, kant, RAD, ISLENDING } from './medaljong.js';
 const tl = await (await fetch('/filmer/norgesveldet/data/tidslinje.json')).json(), SLUTT = tl.slutt, N = (i) => tl.replikker[i].start, E = (i) => tl.replikker[i].slutt;
@@ -98,15 +98,16 @@ function bergen(g, t) {
 }
 // ---------------------------------------------------------------- de runde bildene
 const VINDU = { A: [() => E(11) - 0.7, () => N(16) + 0.4, avtalen], B: [() => E(17) - 0.3, () => N(19) + 1.4, brevet], C: [() => N(22) + 0.7, () => N(23) + 1.2, kirkwall] };
-function runde(g, t) { for (const k of 'ABC') { const [a, b, f] = VINDU[k], q = myk(a(), a() + 1, t) * (1 - myk(b() - 0.9, b(), t)); if (q <= 0) continue; g.save(); g.translate(KX, KY); g.scale(KS, KS); g.translate(...MED[k]); g.scale(MS * q, MS * q); const s = Math.hypot(g.getTransform().a, g.getTransform().b); g.save(); g.beginPath(); g.arc(0, 0, RAD, 0, TAU); g.clip(); g.fillStyle = mal[s > 1.25 ? 0 : s > 0.85 ? 1 : 2]; g.fillRect(-RAD, -RAD, 2 * RAD, 2 * RAD); f(g, t, N, E); g.restore(); if (s < 1.0) DEL(g, kant); g.restore(); } }
+const [rund_, RG] = lerret(); /** Hvert rundt bilde tegnes ferdig på sitt eget lerret først. */
+function runde(ut_, t) { const g = RG, S0 = ut_.getTransform(); for (const k of 'ABC') { const [a, b, f] = VINDU[k], q = myk(a(), a() + 1, t) * (1 - myk(b() - 0.9, b(), t)); if (q <= 0) continue; toem(ut_); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(S0); g.imageSmoothingQuality = 'high'; g.save(); g.translate(KX, KY); g.scale(KS, KS); g.translate(...MED[k]); g.scale(MS * q, MS * q); const s = Math.hypot(g.getTransform().a, g.getTransform().b); g.save(); g.beginPath(); g.arc(0, 0, RAD, 0, TAU); g.clip(); g.fillStyle = mal[s > 1.25 ? 0 : s > 0.85 ? 1 : 2]; g.fillRect(-RAD, -RAD, 2 * RAD, 2 * RAD); f(g, t, N, E); g.restore(); if (s < 1.0) DEL(g, kant); g.restore(); toem(g); ut_.save(); ut_.setTransform(1, 0, 0, 1, 0, 0); ut_.drawImage(rund_, 0, 0); ut_.restore(); toem(ut_); } }
 // ---------------------------------------------------------------- hele bildet
 const [ut, U] = lerret(), [delb, DB] = lerret();
 let kam_ = 0; function tegnEn(g, t, k) {
     kam_ = k.x;
-    const s = k.z, x0 = k.x - W / 2 / s, x1 = k.x + W / 2 / s; g.setTransform(s, 0, 0, s, W / 2 - k.x * s, H / 2 - k.y * s); g.imageSmoothingQuality = 'high';
+    const s = k.z, x0 = k.x - W / 2 / s, x1 = k.x + W / 2 / s; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#d9c9a3'; g.fillRect(0, 0, W, H); toem(g); g.setTransform(s, 0, 0, s, W / 2 - k.x * s, H / 2 - k.y * s); g.imageSmoothingQuality = 'high';
     if (s < 40) { if (s < 6) { g.fillStyle = mal[s > 1.25 ? 0 : s > 0.85 ? 1 : 2]; g.fillRect(x0 - 5, k.y - H / 2 / s - 5, W / s + 10, H / s + 10); for (let a = Math.floor(x0 / 2600) * 2600; a < x1; a += 2600) g.drawImage(FOLD, a, -300, 2600, 1700); DEL(g, (d) => bord(d, x0, x1)); if (x0 < 3900) tinget(g, t); }
         if (x1 > 3000 && t > E(3)) bergen(g, t); if (s < 6) { if (x0 < 2400) stranda(g, t); if (!(t < N(4) && kam_ < 2300)) langTraad(g, t); } }
-    runde(g, t); g.setTransform(1, 0, 0, 1, 0, 0);
+    runde(g, t); toem(g); g.setTransform(1, 0, 0, 1, 0, 0);
 }
 export function tegn(t) {
     const a = kamera(t), b = kamera(t + 1 / 60), fart = Math.hypot((b.x - a.x) * a.z, (b.y - a.y) * a.z) + Math.abs(b.z / a.z - 1) * 500, n = fart > 14 ? Math.min(5, Math.ceil(fart / 11)) : 1;
