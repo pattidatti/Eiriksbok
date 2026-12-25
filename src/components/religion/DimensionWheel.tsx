@@ -119,11 +119,9 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                                 pathRefs.current[index] = el;
                             }}
                             d={wedgePath(index * SLICE + GAP / 2, (index + 1) * SLICE - GAP / 2)}
-                            fill={dim.color}
-                            fillOpacity={
-                                isSelected ? 0.92 : isPicker ? 0.3 : isVisited ? 0.34 : 0.13
-                            }
-                            stroke={dim.color}
+                            fill={isSelected ? 'var(--color-blekk)' : dim.color}
+                            fillOpacity={isSelected ? 1 : isPicker ? 0.3 : isVisited ? 0.34 : 0.13}
+                            stroke={isSelected ? 'var(--color-blekk)' : dim.color}
                             strokeOpacity={isSelected ? 1 : 0.35}
                             strokeWidth={isSelected ? 2 : 1}
                             animate={{
@@ -158,7 +156,7 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                     cy={CENTER}
                     r={R_HUB}
                     fill="none"
-                    stroke={isPicker ? activeMeta?.color || color : color}
+                    stroke={color}
                     strokeOpacity={isPicker ? 0.35 : 0.15}
                     strokeWidth={4}
                 />
@@ -195,7 +193,7 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                             left: `${(x / SIZE) * 100}%`,
                             top: `${(y / SIZE) * 100}%`,
                             transform: 'translate(-50%, -50%)',
-                            width: `${72 * scale}px`,
+                            width: `${80 * scale}px`,
                         }}
                     >
                         <Icon
@@ -205,9 +203,9 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                         />
                         <span
                             className={`leading-tight font-bold text-center ${
-                                isSelected ? 'text-white' : 'text-slate-700'
+                                isSelected ? 'text-white' : 'text-blekk'
                             }`}
-                            style={{ fontSize: `${10 * scale}px` }}
+                            style={{ fontSize: `${11.5 * scale}px` }}
                         >
                             {dim.short}
                         </span>
@@ -218,8 +216,8 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
             {/* Navteksten */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span
-                    className="font-bold uppercase tracking-widest text-slate-500 text-center"
-                    style={{ fontSize: `${11 * scale}px`, paddingInline: `${24 * scale}px` }}
+                    className="font-bold text-blekk text-center leading-tight"
+                    style={{ fontSize: `${14 * scale}px`, paddingInline: `${24 * scale}px` }}
                 >
                     {religionName}
                 </span>
@@ -227,7 +225,7 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                     <span
                         className="font-bold text-center leading-tight"
                         style={{
-                            color: activeMeta?.color || color,
+                            color: 'var(--color-blekk)',
                             fontSize: `${14 * scale}px`,
                             paddingInline: `${20 * scale}px`,
                         }}
@@ -236,16 +234,10 @@ export const DimensionWheel: React.FC<DimensionWheelProps> = ({
                     </span>
                 ) : (
                     <>
-                        <span
-                            className="font-bold"
-                            style={{ color, fontSize: `${18 * scale}px` }}
-                        >
+                        <span className="font-bold" style={{ color, fontSize: `${18 * scale}px` }}>
                             {visited.size}/{DIMENSIONS.length}
                         </span>
-                        <span
-                            className="uppercase tracking-wider text-slate-400"
-                            style={{ fontSize: `${9 * scale}px` }}
-                        >
+                        <span className="text-dempet" style={{ fontSize: `${13 * scale}px` }}>
                             lest
                         </span>
                     </>

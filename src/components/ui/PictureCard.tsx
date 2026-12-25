@@ -10,6 +10,8 @@ interface PictureCardProps {
     badge?: string;
     /** Fakta på egen linje under teksten: «1916 · Vanskelig». */
     meta?: string;
+    /** Vis hele underteksten, også når den er lang. */
+    fullText?: boolean;
     /** Tittelnivået. h3 passer under en SectionHeading. */
     as?: 'h2' | 'h3';
 }
@@ -22,6 +24,7 @@ export function PictureCard({
     image,
     badge,
     meta,
+    fullText,
     as: Title = 'h3',
 }: PictureCardProps) {
     return (
@@ -47,7 +50,11 @@ export function PictureCard({
                     {title}
                 </Title>
                 {subtitle && (
-                    <span className="line-clamp-3 text-under text-dempet">{subtitle}</span>
+                    <span
+                        className={`text-under text-dempet ${fullText ? 'block' : 'line-clamp-3'}`}
+                    >
+                        {subtitle}
+                    </span>
                 )}
                 {meta && <span className="mt-1 block text-sm font-bold text-dempet">{meta}</span>}
             </span>

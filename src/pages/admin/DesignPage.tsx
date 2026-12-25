@@ -13,6 +13,7 @@ import { Pill } from '../../components/ui/Pill';
 import { SearchButton, SearchField } from '../../components/ui/SearchField';
 import { SideMenu } from '../../components/ui/SideMenu';
 import { SplitBanner } from '../../components/ui/SplitBanner';
+import { Tabs } from '../../components/ui/Tabs';
 import { ProgressBar, Stats } from '../../components/ui/Stats';
 import { ToolHeader } from '../../components/ui/ToolPage';
 import { useLayout } from '../../context/LayoutContext';
@@ -319,6 +320,16 @@ export function DesignPage() {
                             ]}
                         />
                     </div>
+                </Prove>
+                <Prove fil="Tabs">
+                    <Tabs
+                        label="Eksempel"
+                        active="artikler"
+                        items={[
+                            { id: 'artikler', label: 'Artikler', to: '/admin/design' },
+                            { id: 'sporsmal', label: 'Sju spørsmål', to: '/admin/design' },
+                        ]}
+                    />
                 </Prove>
                 <Prove fil="Stats">
                     <div className="flex max-w-md flex-col gap-5">

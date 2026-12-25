@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import type { ManifestEntity } from './types';
 
 interface EntityPickerProps {
+    label: string;
     entities: ManifestEntity[];
     selected: string[];
     onToggle: (id: string) => void;
@@ -13,33 +13,24 @@ interface EntityPickerProps {
 // Fast epokerekkefølge for filosofi; religioner har ikke group og havner i én rad
 const GROUP_ORDER = ['Antikken', 'Middelalderen', 'Opplysningstiden', 'Moderne'];
 
-const shakeAnimation = {
-    x: [0, -6, 6, -4, 4, 0],
-    transition: { duration: 0.4 },
-};
-
 export const EntityPicker: React.FC<EntityPickerProps> = ({
+    label,
     entities,
     selected,
     onToggle,
     maxSelected,
     minSelected,
 }) => {
-    const [shakeId, setShakeId] = useState<string | null>(null);
     const [hint, setHint] = useState<string | null>(null);
 
     const handleClick = (id: string) => {
         const isSelected = selected.includes(id);
         if (!isSelected && selected.length >= maxSelected) {
-            setShakeId(id);
-            setHint(`Fjern en først (maks ${maxSelected})`);
-            window.setTimeout(() => setShakeId(null), 450);
+            setHint(`Fjern en først. Du kan velge ${maxSelected}.`);
             return;
         }
         if (isSelected && selected.length <= minSelected) {
-            setShakeId(id);
-            setHint(`Velg minst ${minSelected} å sammenligne`);
-            window.setTimeout(() => setShakeId(null), 450);
+            setHint(`Du må ha med minst ${minSelected}.`);
             return;
         }
         setHint(null);
@@ -55,46 +46,41 @@ export const EntityPicker: React.FC<EntityPickerProps> = ({
         : [{ group: null as string | null, items: entities }];
 
     return (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-4">
+            <h2 className="text-base font-bold text-blekk">
+                {label}{' '}
+                <span className="font-medium text-dempet">
+                    ({minSelected} til {maxSelected})
+                </span>
+            </h2>
             {groups.map(({ group, items }) => (
-                <div key={group ?? 'alle'} className="flex flex-wrap items-center gap-1.5">
-                    {group && (
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 w-full">
-                            {group}
-                        </span>
-                    )}
-                    {items.map((entity) => {
-                        const isSelected = selected.includes(entity.id);
-                        return (
-                            <motion.button
-                                key={entity.id}
-                                type="button"
-                                layout
-                                aria-pressed={isSelected}
-                                animate={shakeId === entity.id ? shakeAnimation : undefined}
-                                whileTap={{ scale: 0.94 }}
-                                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                                onClick={() => handleClick(entity.id)}
-                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${
-                                    isSelected
-                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25'
-                                        : 'bg-white text-slate-500 border-slate-200 hover:text-slate-900 hover:border-indigo-400'
-                                }`}
-                            >
-                                <span
-                                    aria-hidden
-                                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                                    style={{ backgroundColor: entity.color || '#94a3b8' }}
-                                />
-                                {entity.name}
-                            </motion.button>
-                        );
-                    })}
+                <div key={group ?? 'alle'}>
+                    {group && <h3 className="mb-2 text-under text-dempet">{group}</h3>}
+                    <div className="flex flex-wrap gap-2">
+                        {items.map(({ id, name }) => {
+                            const isSelected = selected.includes(id);
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => handleClick(id)}
+                                    className={`pressable focus-ring min-h-10 rounded-full px-4 text-under leading-tight font-bold transition-colors ${
+                                        isSelected
+                                            ? 'bg-blekk text-white'
+                                            : 'bg-pille text-blekk hover:bg-valgt'
+                                    }`}
+                                >
+                                    {name}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             ))}
-            <div aria-live="polite" className="min-h-[1.25rem]">
-                {hint && <span className="text-xs text-amber-600 font-medium">{hint}</span>}
-            </div>
+            <p aria-live="polite" className="font-bold text-blekk empty:hidden">
+                {hint}
+            </p>
         </div>
     );
 };

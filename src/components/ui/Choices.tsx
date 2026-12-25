@@ -22,6 +22,8 @@ interface SingleProps<T extends string> extends BaseProps<T> {
     value: T;
     onChange: (id: T) => void;
     multiple?: false;
+    /** Lange valg blir en nedtrekksliste på telefon, der de ellers fyller skjermen. */
+    listOnPhone?: boolean;
 }
 
 interface MultipleProps<T extends string> extends BaseProps<T> {
@@ -45,7 +47,7 @@ export function Choices<T extends string>(props: SingleProps<T> | MultipleProps<
         );
     };
 
-    return (
+    const pills = (
         <fieldset className="min-w-0">
             <legend className="mb-2.5 text-base font-bold text-blekk">{label}</legend>
             <div className="flex flex-wrap gap-2">
@@ -83,6 +85,21 @@ export function Choices<T extends string>(props: SingleProps<T> | MultipleProps<
             </div>
             {children}
         </fieldset>
+    );
+    if (props.multiple || !props.listOnPhone) return pills;
+    return (
+        <>
+            <div className="hidden sm:block">{pills}</div>
+            <div className="sm:hidden">
+                <SelectField
+                    label={label}
+                    value={props.value}
+                    onChange={(id) => props.onChange(id as T)}
+                    options={options}
+                />
+                {children}
+            </div>
+        </>
     );
 }
 

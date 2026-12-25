@@ -567,7 +567,7 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
   `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
 - Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
   `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`,
-  `Choices`, `SelectField`, `Stats`, `ProgressBar`, og `PageTitle`/`Section` (`Headings.tsx`).
+  `Choices`, `SelectField`, `Tabs`, `Stats`, `ProgressBar`, og `PageTitle`/`Section` (`Headings.tsx`).
   Toppen av en artikkel er `ArticleHeader` (`src/components/article/`), toppen av en læringssti er
   `PathHeader` (`src/components/content/`).
   Startsiden til et øvingsverktøy er `ToolPage`: gi den adressen (`to`), så henter den navn, tekst og

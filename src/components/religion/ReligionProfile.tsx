@@ -1,19 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Columns3, PartyPopper } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Button } from '../ui/Button';
 import { DimensionWheel } from './DimensionWheel';
 import { DimensionPanel, type DimensionArticleLink } from './DimensionPanel';
 import { DIMENSIONS, getDimension, type DimensionKey } from './dimensionMeta';
 import { useComparisonManifest } from '../../features/comparison/manifest';
 import { resolveLens, storeLens, compareHref } from '../../features/religion-nav/links';
 import { loadVisitedDimensions, saveVisitedDimensions } from '../../features/religion-nav/progress';
+import { nameInText } from '../../features/religion-nav/names';
 import { bestTopicForLink } from '../../features/religion-nav/topics';
 import { useProgressStore } from '../../features/progress/useProgressStore';
 import { celebrateCompletion } from '../ui/answerFeedback';
 import { normalizeDimension } from '../../utils/religionDimensions';
 import type { Religion } from '../../types';
-import { GLASS_PANEL } from './surfaces';
 
 interface ReligionProfileProps {
     religion: Religion;
@@ -22,7 +21,6 @@ interface ReligionProfileProps {
 export const ReligionProfile: React.FC<ReligionProfileProps> = ({ religion }) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const manifestQuery = useComparisonManifest();
-    const color = religion.color || '#6366f1';
 
     // Linsen kommer fra URL-en, ellers fra forrige side i økta
     const selected = resolveLens(searchParams.get('dim'));
@@ -140,67 +138,42 @@ export const ReligionProfile: React.FC<ReligionProfileProps> = ({ religion }) =>
     };
 
     return (
-        <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
-            <div className="lg:sticky lg:top-24 space-y-4">
+        <div className="grid items-start gap-8 lg:grid-cols-[320px_1fr] lg:gap-12">
+            <div className="flex flex-col gap-4 lg:sticky lg:top-24">
                 <DimensionWheel
                     religionName={religion.name}
-                    color={color}
+                    color="var(--color-aksent)"
                     selected={selected}
                     visited={visited}
                     available={available}
                     onSelect={handleSelect}
+                    maxWidth={320}
                 />
-
-                <div className={`${GLASS_PANEL} p-4 text-center`}>
-                    <p className="text-sm text-slate-600 leading-relaxed">{dimension.blurb}</p>
-                </div>
-
-                <AnimatePresence>
-                    {complete && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0 }}
-                            className="rounded-2xl border p-4 space-y-3"
-                            style={{ borderColor: `${color}55`, backgroundColor: `${color}12` }}
-                        >
-                            <div className="flex gap-3 items-start">
-                                <PartyPopper size={20} style={{ color }} className="flex-shrink-0" />
-                                <p className="text-sm text-slate-700 leading-relaxed">
-                                    Du har vært innom alle sju sidene av{' '}
-                                    {religion.name.toLowerCase()}. Nå kan du sammenligne dem med en
-                                    annen religion.
-                                </p>
-                            </div>
-                            <Link
-                                to={compareHref([religion.id], selected)}
-                                className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:brightness-110 transition-all"
-                                style={{ backgroundColor: color }}
-                            >
-                                <Columns3 size={16} />
-                                Ta med {religion.name} inn i sammenligningen
-                            </Link>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                <p className="text-xs text-slate-400 leading-relaxed px-1">
-                    De sju dimensjonene er en måte religionsforskeren Ninian Smart fant på for å
-                    beskrive alle religioner med de samme spørsmålene. Klikk deg gjennom hele
-                    hjulet.
-                </p>
+                {complete ? (
+                    <div className="flex flex-col items-start gap-3 rounded-flate bg-band p-5">
+                        <p>
+                            Du har lest alle svarene om {nameInText(religion.name)}. Sammenlign med
+                            en annen religion!
+                        </p>
+                        <Button size="liten" to={compareHref([religion.id], selected)}>
+                            Sammenlign
+                        </Button>
+                    </div>
+                ) : (
+                    <p className="text-center text-under text-dempet">
+                        Sju spørsmål du kan stille til alle religioner. Trykk deg gjennom hjulet.
+                    </p>
+                )}
             </div>
 
-            <AnimatePresence mode="wait">
-                <DimensionPanel
-                    key={selected}
-                    dimension={dimension}
-                    entry={entries.get(selected) ?? null}
-                    religionId={religion.id}
-                    religionName={religion.name}
-                    articles={articles}
-                />
-            </AnimatePresence>
+            <DimensionPanel
+                key={`${religion.id}-${selected}`}
+                dimension={dimension}
+                entry={entries.get(selected) ?? null}
+                religionId={religion.id}
+                religionName={religion.name}
+                articles={articles}
+            />
         </div>
     );
 };
