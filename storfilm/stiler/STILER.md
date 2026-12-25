@@ -9,7 +9,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Papirteater (utbrettsbok) | godkjent, mest behagelig å se | `motor/papir.js`, `papirtegning.js` | `asatro-papir` | myter, eventyr, religion |
 | Glassmaleri | godkjent, «nydelig» | `glass.js` (`verksted()`) | `klostrene`, referansen for en hel film | middelalder, kirke, lys og tro |
 | Tegneserie i halvtone | godkjent | `tegneserie.js` | `ajax-tegneserie` | 1900-tallet, spioner, politikk |
-| Broderi | godkjent | `broderi.js` | `normandie-broderi` | vikinger, middelalder |
+| Broderi | godkjent | `broderi.js` | `normandie-broderi`, `norgesveldet` (hel film uten klipp, med kart) | vikinger, middelalder, kart. Ta med `norgesveldet/cpu.js`, ellers kan lag falle ut hos GitHub |
 | Skyggeteater | godkjent | `skygge.js` | `finnmark-skygge` | krig, flukt, alvor |
 | Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser |
 | Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
