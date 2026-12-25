@@ -51,3 +51,7 @@ export function PictureCard({
 
 /** Rutenettet kortene står i: fire i bredden, to på telefon. */
 export const PICTURE_GRID = 'grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8';
+
+/** Samme kort ved siden av en sidemeny: tre i bredden. */
+export const PICTURE_GRID_3 =
+    'grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-7';

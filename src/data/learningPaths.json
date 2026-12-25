@@ -1,23 +1,13 @@
 {
-  "updatedAt": "2026-09-28T09:17:29.992Z",
+  "updatedAt": "2026-12-25T19:41:10.484Z",
   "count": 21,
   "paths": [
     {
-      "id": "vikingtiden-sti",
-      "title": "Læringssti: Vikingtiden",
-      "description": "En omfattende reise fra skipssmedens verksted til dannelsen av det norske riket. Denne stien tar deg gjennom 22 steg med fordypning, refleksjon og oppgaver som forbereder deg på en storstilt emneoppgave.",
-      "subjectId": "historie",
-      "subjectName": "Historie",
-      "topicId": "vikingtiden",
-      "year": "750-1066",
-      "readTime": "2-3 timer aktiv læring",
-      "path": "/historie/vikingtiden/vikingtiden-sti",
-      "fileRelativePath": "historie/vikingtiden/vikingtiden-sti.json",
-      "version": 1
-    },
-    {
       "id": "romerriket-sti",
       "title": "Læringssti: Romerriket",
+      "shortTitle": "Romerriket",
+      "steps": 12,
+      "image": "/images/romerriket/hero-overview.webp",
       "description": "Reis gjennom 1200 år med romersk historie. Du bygger Roma, marsjerer med legionen, er til stede når Cæsar blir drept, og ser riket falle.",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -29,8 +19,27 @@
       "version": 3
     },
     {
+      "id": "vikingtiden-sti",
+      "title": "Læringssti: Vikingtiden",
+      "shortTitle": "Vikingtiden",
+      "steps": 22,
+      "image": "/images/lessons/vikingtiden/viking_main.webp",
+      "description": "En omfattende reise fra skipssmedens verksted til dannelsen av det norske riket. Denne stien tar deg gjennom 22 steg med fordypning, refleksjon og oppgaver som forbereder deg på en storstilt emneoppgave.",
+      "subjectId": "historie",
+      "subjectName": "Historie",
+      "topicId": "vikingtiden",
+      "year": "750-1066",
+      "readTime": "2-3 timer aktiv læring",
+      "path": "/historie/vikingtiden/vikingtiden-sti",
+      "fileRelativePath": "historie/vikingtiden/vikingtiden-sti.json",
+      "version": 1
+    },
+    {
       "id": "svartedauden-sti",
       "title": "Læringssti: Svartedauden",
+      "shortTitle": "Svartedauden",
+      "steps": 5,
+      "image": "/images/middelalderen/klostrene-hero.webp",
       "description": "Bli med på en reise gjennom en av historiens mest dramatiske hendelser. Denne stien tar deg fra de første utbruddene til de store samfunnsendringene som fulgte i kjølvannet av pesten.",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -44,6 +53,9 @@
     {
       "id": "dekolonisering-sti",
       "title": "Læringssti: Frihetens Maraton",
+      "shortTitle": "Frihetens maraton",
+      "steps": 18,
+      "image": "/images/historie/dekolonisering/oversikt_hero.webp",
       "description": "Følg frihetskampen gjennom 200 år og 3 kontinenter. Fra Washingtons sverd til Gandhis salt.",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -57,6 +69,9 @@
     {
       "id": "ww1-sti",
       "title": "Læringssti: Første verdenskrig",
+      "shortTitle": "Første verdenskrig",
+      "steps": 14,
+      "image": "/images/historie/forste-verdenskrig/oversikt_hero.webp",
       "description": "En reise fra 1914-optimismen til skyttergravenes helvete. Klarer du å forstå valgene som ødela en hel generasjon?",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -70,6 +85,9 @@
     {
       "id": "mellomkrigstiden-sti",
       "title": "Læringssti: Mellomkrigstiden",
+      "shortTitle": "Mellomkrigstiden",
+      "steps": 13,
+      "image": "/images/mellomkrigstiden/hero_oversikt.webp",
       "description": "Fra Versailles til verdenskrig - en reise gjennom epoken som formet det 20. århundret.",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -83,6 +101,9 @@
     {
       "id": "kald-krig-sti",
       "title": "Læringssti: Den Kalde Krigen",
+      "shortTitle": "Den kalde krigen",
+      "steps": 14,
+      "image": "/images/lessons/den-kalde-krigen/oversikt.webp",
       "description": "Bli med agenten 'Null' gjennom en verden delt av jernteppet. Fra ruinene av Berlin til Cubas jungel – du er vitne til spillet som kunne endt verden.",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -96,6 +117,9 @@
     {
       "id": "etterkrigstiden-sti",
       "title": "Læringssti: Etterkrigstiden",
+      "shortTitle": "Etterkrigstiden",
+      "steps": 17,
+      "image": "/images/etterkrigstiden/etterkrigstiden-sti-hero.webp",
       "description": "Følg pengene, oljen og våpnene fra 1945 til i dag. Hvem bestemmer i verden - og hvordan?",
       "subjectId": "historie",
       "subjectName": "Historie",
@@ -109,6 +133,9 @@
     {
       "id": "skapelse-sti",
       "title": "Læringssti: Før alt fantes",
+      "shortTitle": "Før alt fantes",
+      "steps": 13,
+      "image": "/images/sammenligning/skapelse-hero.webp",
       "description": "Ni tradisjoner forteller hver sin historie om hvordan verden ble til. Du skal oppdage at læresetningene ikke kom først. De ble trukket ut av fortellingene etterpå.",
       "subjectId": "krle",
       "subjectName": "KRLE",
@@ -121,6 +148,9 @@
     {
       "id": "lidelse-og-frelse-sti",
       "title": "Læringssti: Lidelse og frelse",
+      "shortTitle": "Lidelse og frelse",
+      "steps": 10,
+      "image": "/images/sammenligning/lidelse-hero.webp",
       "description": "Alle religioner forteller den samme historien: noe er galt, og noe skal fikse det. De er dypt uenige om hvem som er helten.",
       "subjectId": "krle",
       "subjectName": "KRLE",
@@ -133,6 +163,9 @@
     {
       "id": "overgangsriter-sti",
       "title": "Læringssti: Overgangsritualer",
+      "shortTitle": "Overgangsritualer",
+      "steps": 8,
+      "image": "/images/sikhisme/overgangsriter-hero.webp",
       "description": "Fire overganger, ni tradisjoner og mønsteret som ligger under. Du starter med ditt eget svar, og henter det fram igjen til slutt.",
       "subjectId": "krle",
       "subjectName": "KRLE",
@@ -145,6 +178,9 @@
     {
       "id": "romantikken-sti",
       "title": "Læringssti: Romantikken",
+      "shortTitle": "Romantikken",
+      "steps": 6,
+      "image": "/images/lessons/norsk/litteraturhistorie/nasjonalromantikken.webp",
       "description": "Da Norge fant sin sjel. En reise gjennom 1800-tallets føleri og nasjonsbygging.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -158,6 +194,9 @@
     {
       "id": "realismen-sti",
       "title": "Læringssti: Realismen",
+      "shortTitle": "Realismen",
+      "steps": 5,
+      "image": "/images/norsk/litteraturhistorie/realismen-hero.webp",
       "description": "Fra dukkehjem til folkefiender. Når litteraturen skulle forandre samfunnet.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -171,6 +210,9 @@
     {
       "id": "nyromantikken-sti",
       "title": "Læringssti: Nyromantikken",
+      "shortTitle": "Nyromantikken",
+      "steps": 11,
+      "image": "/images/norsk/litteraturhistorie/ny-romantikken-hero.webp",
       "description": "En reise inn i 1890-årenes mystiske, emosjonelle og ofte mørke litteratur.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -184,6 +226,9 @@
     {
       "id": "nyrealismen-sti",
       "title": "Læringssti: Nyrealismen",
+      "shortTitle": "Nyrealismen",
+      "steps": 5,
+      "image": "/images/norsk/litteraturhistorie/ny-realismen-hero.webp",
       "description": "Etter 1905 skulle landet bygges. En tid for historie, røtter og fabrikkpiper.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -197,6 +242,9 @@
     {
       "id": "reflekterende-skriving-sti",
       "title": "Læringssti: Hvordan skrive reflekterende",
+      "shortTitle": "Reflekterende skriving",
+      "steps": 11,
+      "image": "/images/lessons/norsk/hvordan-skrive-reflekterende-hero.webp",
       "description": "Lær å gå fra kjedelige referater til spennende refleksjoner. Vi guider deg steg for steg!",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -210,6 +258,9 @@
     {
       "id": "kildeforing-sti",
       "title": "Læringssti: Kildeføring (APA 7)",
+      "shortTitle": "Kildeføring",
+      "steps": 11,
+      "image": "/images/lessons/norsk/citation_hero.webp",
       "description": "Lær å føre kilder steg for steg — fra parenteshenvisning til kildeliste og spesialtilfeller.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -223,6 +274,9 @@
     {
       "id": "tekstanalyse-sti",
       "title": "Læringssti: Fra lesning til analysetekst",
+      "shortTitle": "Tekstanalyse",
+      "steps": 14,
+      "image": "/images/topics/analyse_hero.webp",
       "description": "Lær å finne virkemidler, koble dem til tema, og skrive overbevisende analysetekster.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -235,6 +289,9 @@
     {
       "id": "skapende-skriving-sti",
       "title": "Læringssti: Skrive gode historier",
+      "shortTitle": "Skrive gode historier",
+      "steps": 19,
+      "image": "/images/topics/virkemidler_hero.webp",
       "description": "Bygg din egen verktøykasse for skjønnlitterær skriving — fra tema og karakter til ferdig novelle.",
       "subjectId": "norsk",
       "subjectName": "Norsk",
@@ -247,6 +304,9 @@
     {
       "id": "store-sykluser-sti",
       "title": "Læringssti: Imperienes sykluser",
+      "shortTitle": "Imperienes sykluser",
+      "steps": 7,
+      "image": "/images/samfunnskunnskap/imperienes-fall/hvorfor-imperier-faller-hero.webp",
       "description": "Forstå hvorfor stormakter stiger og faller - og hva det betyr for verden i dag.",
       "subjectId": "samfunnskunnskap",
       "subjectName": "Samfunnskunnskap",
@@ -260,6 +320,9 @@
     {
       "id": "handel-og-infrastruktur-sti",
       "title": "Læringssti: Verdens årer",
+      "shortTitle": "Verdens årer",
+      "steps": 7,
+      "image": "/images/lessons/handel/global-handel-hero.webp",
       "description": "Fra komparativt fortrinn til kaskadefeil - utforsk nettverkene som binder verden sammen og holder sivilisasjonen i gang.",
       "subjectId": "samfunnskunnskap",
       "subjectName": "Samfunnskunnskap",

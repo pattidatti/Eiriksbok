@@ -16,6 +16,8 @@ export const Breadcrumbs: React.FC = () => {
     if (location.pathname.startsWith('/sim')) return null;
 
     const pathSegments = location.pathname.split('/').filter(Boolean);
+    // Rett under forsiden sier toppmenyen og tittelen det samme.
+    if (pathSegments.length < 2) return null;
 
     // Helper to find title for an ID
     const getTitle = (id: string, index: number): string => {
@@ -33,15 +35,15 @@ export const Breadcrumbs: React.FC = () => {
 
         // Subject (Index 0)
         if (index === 0) {
-            const subject = manifest.subjects.find(s => s.id === id);
+            const subject = manifest.subjects.find((s) => s.id === id);
             return subject ? subject.title : id;
         }
 
         // Topic (Index 1)
         if (index === 1) {
             const subjectId = pathSegments[0];
-            const subject = manifest.subjects.find(s => s.id === subjectId);
-            const topic = subject?.topics.find(t => t.id === id);
+            const subject = manifest.subjects.find((s) => s.id === subjectId);
+            const topic = subject?.topics.find((t) => t.id === id);
             return topic ? topic.title : id;
         }
 
@@ -49,15 +51,12 @@ export const Breadcrumbs: React.FC = () => {
         // This is a simplified lookup and might need recursion for deep structures
         // For now, we return the ID formatted nicely if not found easily
 
-        return id.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        return id.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
     };
 
     return (
         <nav className="flex items-center space-x-2 text-sm text-slate-500 mb-2 overflow-x-auto whitespace-nowrap py-2">
-            <Link
-                to="/"
-                className="flex items-center hover:text-slate-900 transition-colors"
-            >
+            <Link to="/" className="flex items-center hover:text-slate-900 transition-colors">
                 <Home className="w-4 h-4" />
             </Link>
 
@@ -70,14 +69,9 @@ export const Breadcrumbs: React.FC = () => {
                     <React.Fragment key={path}>
                         <ChevronRight className="w-4 h-4 text-slate-300 flex-shrink-0" />
                         {isLast ? (
-                            <span className="font-medium text-slate-900">
-                                {title}
-                            </span>
+                            <span className="font-medium text-slate-900">{title}</span>
                         ) : (
-                            <Link
-                                to={path}
-                                className="hover:text-slate-900 transition-colors"
-                            >
+                            <Link to={path} className="hover:text-slate-900 transition-colors">
                                 {title}
                             </Link>
                         )}

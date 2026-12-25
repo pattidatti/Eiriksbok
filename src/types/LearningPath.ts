@@ -1,6 +1,10 @@
 export interface LearningPathMetadata {
     id: string;
     title: string;
+    /** Navnet uten «Læringssti:», til lister. */
+    shortTitle: string;
+    steps: number;
+    image?: string;
     description: string;
     subjectId: string;
     subjectName: string;

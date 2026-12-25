@@ -23,6 +23,8 @@ export function SideMenu({ label, items, active, onSelect }: SideMenuProps) {
                     onChange={(e) => onSelect(e.target.value)}
                     className="focus-ring h-12 w-full rounded-full border-2 border-blekk bg-side px-5 text-base font-bold text-blekk"
                 >
+                    {/* Ingenting valgt, for eksempel mens eleven søker. */}
+                    {!items.some((i) => i.id === active) && <option value="">{label}</option>}
                     {items.map((item) => (
                         <option key={item.id} value={item.id}>
                             {item.label}

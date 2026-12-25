@@ -233,9 +233,18 @@ export interface TopicContentBlock {
     alt?: string;
 }
 
+/** En linje i sidemenyen på fagsiden, med id-ene til emnene i den rekkefølgen de vises. */
+export interface TopicGroup {
+    title: string;
+    topics: string[];
+}
+
 export interface ManifestSubject {
     id: string;
     title: string;
+    /** Banneret på fagsiden. */
+    image?: string;
+    topicGroups?: TopicGroup[];
     topics: ManifestTopic[];
     tools?: TopicTool[];
 }

@@ -75,6 +75,7 @@ Each with a descriptive `alt` (5–10 words, Norwegian, concrete scene descripti
 Images are generated separately by running `/bilde`.
 
 ### Global Data Sync
+- Nytt emne: legg emne-id-en i riktig gruppe under `topicGroups` på faget i `manifest.json` (sidemenyen på fagsiden)
 - Set `year` (or `date`) on the article JSON top level for timeline inclusion
 - Add new terms to `public/content/concepts/`
 - Add historical figures to `public/content/people/`

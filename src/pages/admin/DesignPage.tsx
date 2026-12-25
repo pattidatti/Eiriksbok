@@ -5,10 +5,11 @@ import { Button } from '../../components/ui/Button';
 import { Door } from '../../components/ui/Door';
 import { PageTitle, Section } from '../../components/ui/Headings';
 import { PictureCard, PICTURE_GRID } from '../../components/ui/PictureCard';
-import { PictureRow, ROW_GRID } from '../../components/ui/PictureRow';
+import { PictureLine, PictureRow, ROW_GRID } from '../../components/ui/PictureRow';
 import { Pill } from '../../components/ui/Pill';
 import { SearchButton, SearchField } from '../../components/ui/SearchField';
 import { SideMenu } from '../../components/ui/SideMenu';
+import { SplitBanner } from '../../components/ui/SplitBanner';
 import { useLayout } from '../../context/LayoutContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { SUBJECT_COLORS } from '../../utils/subjectColors';
@@ -239,10 +240,37 @@ export function DesignPage() {
                         />
                         <PictureRow to="/historie" title="Uten undertekst" image={BILDE} />
                     </div>
+                    <div className="mt-3 max-w-xl">
+                        <PictureLine
+                            to="/historie/vikingtiden"
+                            title="Linje i en liste (PictureLine)"
+                            info="22 steg"
+                            image={BILDE}
+                        />
+                    </div>
                 </Prove>
                 <Prove fil="SideMenu">
                     <div className="max-w-64">
-                        <SideMenu label="Velg emne" items={MENY} active={valgt} onSelect={setValgt} />
+                        <SideMenu
+                            label="Velg emne"
+                            items={MENY}
+                            active={valgt}
+                            onSelect={setValgt}
+                        />
+                    </div>
+                </Prove>
+                <Prove fil="SplitBanner">
+                    <div className="flex flex-col gap-4">
+                        <SplitBanner label="Eksempel" image={BILDE}>
+                            <h3 className="text-seksjon">Fortsett med Vikingtiden</h3>
+                            <p>Steg 4 av 22</p>
+                            <Button to="/laeringsstier" variant="gul" className="mt-3">
+                                Fortsett
+                            </Button>
+                        </SplitBanner>
+                        <SplitBanner tone="bg-gul text-blekk" image={BILDE} height="lav">
+                            <p className="text-tittel">Fagbanner</p>
+                        </SplitBanner>
                     </div>
                 </Prove>
                 <Prove fil="Band">

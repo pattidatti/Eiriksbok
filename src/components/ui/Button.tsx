@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-type Variant = 'mork' | 'lys' | 'rolig' | 'aksent';
+type Variant = 'mork' | 'lys' | 'rolig' | 'aksent' | 'gul';
 type Size = 'vanlig' | 'liten';
 
 const VARIANTS: Record<Variant, string> = {
@@ -11,6 +11,8 @@ const VARIANTS: Record<Variant, string> = {
     lys: 'bg-side text-blekk hover:bg-pille',
     // Ligger rett på siden.
     rolig: 'bg-pille text-blekk hover:bg-valgt',
+    // Hovedhandlingen på en mørk flate.
+    gul: 'bg-gul text-blekk hover:brightness-95',
     aksent: 'bg-aksent text-white hover:bg-aksent-mork',
 };
 

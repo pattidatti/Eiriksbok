@@ -299,6 +299,9 @@ The skeleton of the entire app. **Always update this when adding new content.**
 ```
 
 - Learning paths go under `tools`, **not** `lessons`
+- Et nytt emne må også inn i `topicGroups` på faget. Det er gruppene i sidemenyen på fagsiden, og de
+  bestemmer rekkefølgen på emnene. Glemmer du det, havner emnet under «Flere emner».
+- `image` på faget er banneret på fagsiden
 - Tags must be consistent across articles and the global timeline
 
 ### Article JSON Files
@@ -559,7 +562,7 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
   `border-linje`, `bg-aksent`, `text-tittel`, `text-seksjon`, `rounded-flate`, `rounded-bilde`,
   `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
 - Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
-  `Door`, `PictureCard`, `PictureRow`, `SideMenu`, `Band`, og `PageTitle`/`Section` (`Headings.tsx`).
+  `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`, og `PageTitle`/`Section` (`Headings.tsx`).
   Mangler noe, utvid klossen - ikke lag en ny knapp eller et nytt kort ved siden av.
 - **Fagfarger** hentes med `getSubjectColor(fagId)` (`src/utils/subjectColors.ts`) eller klassene
   `bg-fag-norsk`, `text-fag-historie-tekst` osv. Tekst oppå en hel fagflate bruker `onBg`.
@@ -683,7 +686,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
 | `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
-| `scripts/update-learning-paths.cjs` | Updates learning path hub registry |
+| `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |
 | `scripts/content-manager.cjs` | Content management utilities |
 
 ---
@@ -701,6 +704,8 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `src/styles/tema.css` | Temaet: farger, fagfarger, skrift, hjørner og skygger for hele appen |
 | `src/components/ui/` | Byggeklossene alle nye sider bygges av. Vises på `/admin/design` |
 | `src/components/SiteHeader.tsx` | Toppmenyen |
+| `src/data/practice.ts` | Alt som vises på Øving-siden, i grupper. Nye øvingsverktøy legges til her |
+| `src/data/dailyQuestions.ts` | Bildespørsmålene øverst på Øving-siden, ett per dag |
 | `src/App.tsx` | Router setup, context providers |
 | `src/routes.ts` | Lazy-load route factories |
 | `src/lib/firebase.ts` | Firebase configuration |
