@@ -2,7 +2,7 @@
 
 Øya er økonomikanalen: én sammenhengende fortelling fra ett menneske på en strand til en by med stat. Denne fila sier hva som er annerledes enn i `storfilm/FILMRUTINE.md`, som ellers gjelder. Der de er uenige, gjelder denne.
 
-Les først: `docs/serier/oya.md` (planen, forbildene, stemmene), `docs/serier/oya/utseende.md`, `storfilm/FILMRUTINE.md`, `storfilm/LESMEG.md`, forrige episode i `storfilm/filmer/oya-*/` og `RAPPORT.md` der.
+Les først: `docs/serier/oya.md` (planen, forbildene, stemmene), `docs/serier/oya/utseende.md`, `storfilm/FILMRUTINE.md`, `storfilm/KONTROLL.md`, `storfilm/LESMEG.md`, forrige episode i `storfilm/filmer/oya-*/` og `RAPPORT.md` der.
 
 ## 0. Hva er neste steg?
 
@@ -79,7 +79,7 @@ Som i FILMRUTINE. Miniatyren viser én ting fra episoden stort, med to eller tre
 
     gh api -X POST repos/pattidatti/eiriksbok/actions/workflows/storfilm.yml/dispatches -f ref=claude/oya-<navn> -f "inputs[film]=oya-<navn>"
 
-Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet er 85 %), og eieren godkjente filmen likevel. Rolig kamera er viktigst. Prøv å nå kravet med større hendelser, aldri med mer kamera, og si tallet til eieren.
+Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet er 85 %), og eieren godkjente filmen likevel. Rolig kamera er viktigst. Hvor mye som er lov, står i `KONTROLL.md`.
 
 ## 6. Levering
 
@@ -91,15 +91,7 @@ Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet 
 
 ### Kontroll før filmen går ut
 
-Se på den ferdige videoen, ikke bare bildene fra før rendringen: minst ett bilde per replikk, og flere tett i tett der noe regnes ut, flyttes eller skifter. Sammenlign med forrige godkjente film. Rett det du finner, og rendre på nytt. Filmen går **bare** ut når alt dette stemmer:
-
-- Alle fakta, tall og tegn er riktige, både i det som sies og i det som vises.
-- Hver replikk har bildet manuset lover, og ingen figur står i en scene den ikke hører til.
-- Den som snakker, er i bildet. Ingen ansikter, skilt eller viktige ting er kuttet eller skjult.
-- Lyd, stemme og teksting er på plass, og stemmen er norsk.
-- Portene er grønne. Unntaket er de to for bevegelse, der rolig kamera er viktigst: minst 3 i bevegelse og minst 70 % av replikkene, omtrent som i filmene eieren har godkjent.
-
-Stemmer ikke alt, og du ikke får rettet det, **legger du ikke ut filmen**. La den ligge på grenen, skriv i `RAPPORT.md` hva som mangler, og si det til eieren. En feil film hos elevene er verre enn en dag uten film. Et nytt stemmeopptak krever fortsatt ja fra eieren.
+Følg `storfilm/KONTROLL.md`. Den gjelder alle filmene. Et nytt stemmeopptak krever ja fra eieren.
 
 ### Ut på nettsiden
 

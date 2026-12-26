@@ -2,11 +2,11 @@
 
 Mattebyen er et oppslagsverk: én video per konsept, fra telling til R2, i samme by. Denne fila sier hva som er annerledes enn i `storfilm/OYARUTINE.md`, som ellers gjelder, også for grener, godkjenning, stemme, kamera og levering. Bytt `claude/oya-<navn>` med `claude/matte-<navn>`, og mappa med `storfilm/filmer/matte-<navn>`.
 
-Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storfilm/FILMRUTINE.md` og forrige video i `storfilm/filmer/matte-*/`.
+Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storfilm/FILMRUTINE.md`, `storfilm/KONTROLL.md` og forrige video i `storfilm/filmer/matte-*/`.
 
 ## Rekkefølgen
 
-Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at filmen går ut uten godkjenning når kontrollen i punkt 6 der er i orden. Adressen er `https://bok.haaland.de/film/kanal/matte/matte-<navn>`.
+Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at filmen går ut uten godkjenning når kontrollen i `storfilm/KONTROLL.md` er i orden. Adressen er `https://bok.haaland.de/film/kanal/matte/matte-<navn>`.
 
 1. Følg «Stilen» under. Mønsterfilmen er `storfilm/filmer/matte-brok/`.
 2. Lag «Første kjede» i kartet, i rekkefølge. Neste er den første som verken står under «Ferdige videoer» eller har en ferdig film på en gren. Er hele kjeden laget, spør du eieren hvilken bydel som er neste, og avslutter.
@@ -21,7 +21,7 @@ Valgt av eieren 2026-12-26. Byen er en hvit modell sett skrått ovenfra. Koden e
 - **Lengder regnes ut.** Gulvet har ruter, og 12 ruter er en hel. Lengder kan bare sammenlignes langs samme akse.
 - **Mal rutene på gulvet** (`felt` i filmen) i takt med ordene. Det viser tallet en gang til, og gir liv i bildet uten å flytte kameraet.
 - Hele hodet til Selma og Gjert skal være i bildet når kameraet hviler. Sjekk også toppen av skiltet.
-- `matte-brok` fikk 3,2 i bevegelse (kravet er 4), og eieren godkjente den. Prøv å nå kravet med større hendelser, aldri med mer kamera, og si tallet til eieren.
+- `matte-brok` fikk 3,2 i bevegelse (kravet er 4), og eieren godkjente den. Hvor mye som er lov, står i `KONTROLL.md`.
 - Hvite skilt og smale streker gir lite bevegelse i målingen. Bruk store flater og løft hele biter når noe skal merkes.
 - **Stemmer:** fortelleren er Algieba, Selma er Aoede. Regien til Selma begynner med «Norwegian, natural teenage girl».
 

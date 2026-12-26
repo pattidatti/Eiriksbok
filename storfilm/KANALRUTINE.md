@@ -4,7 +4,7 @@ Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang l
 
 `storfilm/FILMRUTINE.md` er grunnoppskriften, og den gjelder også her. Denne fila sier bare hva som er annerledes. Der de er uenige, gjelder denne.
 
-Les først: hele `docs/filmer/kanaler.md` (figurene og reglene), `storfilm/FILMRUTINE.md`, `storfilm/LESMEG.md`, `storfilm/STILFILM.md` og `storfilm/stiler/STILER.md`. Se så på prøveklippet til kanalen din, og på forrige video i kanalen hvis den finnes.
+Les først: hele `docs/filmer/kanaler.md` (figurene og reglene), `storfilm/FILMRUTINE.md`, `storfilm/KONTROLL.md`, `storfilm/LESMEG.md`, `storfilm/STILFILM.md` og `storfilm/stiler/STILER.md`. Se så på prøveklippet til kanalen din, og på forrige video i kanalen hvis den finnes.
 
 ## 0. Kanal og idé
 
@@ -50,7 +50,7 @@ Som punkt 3 og 4 i FILMRUTINE: rolig kamera, lange innstillinger, aldri hvitt bl
 
 ## 4. Rendring og ut på nettsiden
 
-Som punkt 5 til 7 i FILMRUTINE. Forskjellene:
+Som punkt 5 til 7 i FILMRUTINE. Kanalvideoer har de samme kravene som alle andre filmer, også til bevegelse og tale. Følg `storfilm/KONTROLL.md` før noe går ut, også for klipp. Forskjellene:
 
 - **Miniatyren er halve videoen.** Kanalvideoer har verten i nærbilde med et tydelig uttrykk, `klistremerke` med hvit kant og kanalens egne farger og skrift, så man kjenner igjen kanalen. Klipp skal se ut som det de later som de er: et talkshow, en mobilfilm, en nyhetssending.
 - Artikkelfilmene går foran. Er en annen `Storfilm`-kjøring i gang, venter du til den er ferdig.

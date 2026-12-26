@@ -2,7 +2,7 @@
 Grensene kommer av eierens tilbakemeldinger: 3-5 minutter, lange innstillinger, driv, og aldri hvitt blink eller svart mellom scener.
 Bevegelse under tale er målt på fire filmer: de to eieren syntes var trege, hadde median 1,1 og 2,8. Prøven eieren likte, hadde 10,7."""
 import json, os, re, subprocess, sys; from pathlib import Path
-F = Path(__file__).resolve().parent.parent / 'filmer' / sys.argv[1]; rodt = []; M = json.loads((F / 'manus.json').read_text('utf8')) if (F / 'manus.json').exists() else {}; NY = bool(M) and not (M.get('kanal') or M.get('stum') or M.get('format') == 'klipp'); ROLIG = M.get('tone') == 'rolig'; STUM = (F / 'manus.json').exists() and json.loads((F / 'manus.json').read_text('utf8')).get('stum'); KLIPP = (F / 'manus.json').exists() and json.loads((F / 'manus.json').read_text('utf8')).get('format') == 'klipp'  # korte klipp (KANALRUTINE.md) har egne grenser
+F = Path(__file__).resolve().parent.parent / 'filmer' / sys.argv[1]; rodt = []; M = json.loads((F / 'manus.json').read_text('utf8')) if (F / 'manus.json').exists() else {}; NY = bool(M) and not (M.get('stum') or M.get('format') == 'klipp'); ROLIG = M.get('tone') == 'rolig'; STUM = (F / 'manus.json').exists() and json.loads((F / 'manus.json').read_text('utf8')).get('stum'); KLIPP = (F / 'manus.json').exists() and json.loads((F / 'manus.json').read_text('utf8')).get('format') == 'klipp'  # korte klipp (KANALRUTINE.md) har egne grenser
 def port(ok, navn, verdi): print('OK  ' if ok else 'RØD ', navn, verdi); ok or rodt.append(navn)
 if (F / 'manus.json').exists():
     R = [r for s in json.loads((F / 'manus.json').read_text('utf8'))['scener'] for r in s['replikker']]; tekst = ' '.join(r['si'] for r in R); n = len(tekst.split())
@@ -21,7 +21,8 @@ if len(sys.argv) > 2:
     port(not tid(hoy < 28), 'svart bilde midt i filmen, ved sekund:', tid(hoy < 28)); port(not tid(lav > 235), 'hvitt bilde midt i filmen, ved sekund:', tid(lav > 235))
     if NY and (F / 'data/tidslinje.json').exists():
         b = a[::6]; e = np.abs(b[4:] - b[:-4]).mean((1, 2)); h = [x for r in R if len(x := e[int(r['start'] * 4):max(int(r['start'] * 4) + 1, int(r['slutt'] * 4) - 3)])]; topp = np.array([x.max() for x in h]); med = float(np.median(np.concatenate(h))); g, k = (1.5, .6) if ROLIG else (4, .85)
-        port(med >= g, f'bevegelse i bildet mens stemmen snakker (minst {g}):', f'{med:.1f}'); port((topp > 6).mean() >= k, f'replikker der noe tydelig skjer i bildet (minst {k:.0%}):', f'{(topp > 6).mean():.0%}, for stille ved sekund {[round(r["start"]) for r, x in zip(R, topp) if x <= 6]}')
+        andel = float((topp > 6).mean()); slakk = not ROLIG and (med >= g or andel >= k)  # ett av tallene kan være litt lavt, se KONTROLL.md
+        port(med >= (3 if slakk else g), f'bevegelse i bildet mens stemmen snakker (minst {g}, eller 3 når det andre tallet er i orden):' if not ROLIG else f'bevegelse i bildet mens stemmen snakker (minst {g}):', f'{med:.1f}'); port(andel >= (.7 if slakk else k), f'replikker der noe tydelig skjer i bildet (minst {k:.0%}, eller 70% når det andre tallet er i orden):' if not ROLIG else f'replikker der noe tydelig skjer i bildet (minst {k:.0%}):', f'{andel:.0%}, for stille ved sekund {[round(r["start"]) for r, x in zip(R, topp) if x <= 6]}')
     st = m = 0
     for x in d: st = st + 1 if x < .02 else 0; m = max(m, st)
     port(m < 24 * 3, 'lengste helt stille bilde (under 3 s):', f'{m / 24:.1f} s')

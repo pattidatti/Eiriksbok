@@ -27,7 +27,7 @@ Titanic (7:32) er referansen. Den er laget i skyen uten skjermkort og ligger i R
 | `motor/teksting.py`, `monter.py` | teksting, og sammensetting til én ferdig fil |
 | `motor/ko.mjs` | den ene køen: dagens artikkel først, så resten |
 | `motor/stemme.py` | leser inn nye manus i skyen (`storfilm-stemme.yml`) |
-| `motor/porter.py` | målbare krav til lengde, tale, pauser, klipp og svarte eller hvite bilder |
+| `motor/porter.py` | målbare krav til lengde, tale, pauser, bevegelse, klipp og svarte eller hvite bilder. Like for alle filmene, se `KONTROLL.md` |
 | `motor/render_bl.py`, `stiler/bl.py` | Blender-filmer, også uten skjermkort |
 | `motor/publiser.mjs` | gjør en ferdig film synlig på nettsiden (`src/features/film/video/`), etter å ha sjekket at videoen kan spilles av |
 | `motor/sammenlign.py` | finner feil som bare oppstår når GitHub rendrer |

@@ -2,7 +2,7 @@
 
 Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Køen gir deg artikkelen, og du velger stilen selv. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
 
-Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film, og `filmer/kommunen/`, som er referansen for **tempo**. Første minutt ble prøvd alene, og eieren kalte det «mye mye bedre» enn filmene før.
+Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/KONTROLL.md` (kravene filmen må klare før den går ut), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film, og `filmer/kommunen/`, som er referansen for **tempo**. Første minutt ble prøvd alene, og eieren kalte det «mye mye bedre» enn filmene før.
 
 **Tempoet er det viktigste.** Eieren syntes de første filmene var «ørlite treige og kjedelige», med Kurzgesagt som forbilde. Feilen var at bildet sto nesten stille mens stemmen snakket, og først levde i pausen etterpå. Lån drivet derfra, ikke utseendet.
 
@@ -84,7 +84,7 @@ Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene. Stemmen skal vær
     python storfilm/motor/porter.py <film>               # manus og tidslinje
     python storfilm/motor/porter.py <film> <video.mp4>   # også bevegelse under tale, klipp, svart, hvitt og stillstand
 
-Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
+Kravene står i `storfilm/KONTROLL.md` og er like for alle filmene i Eiriksbok. Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
 
 ## 5. Miniatyrbildet
 
@@ -129,7 +129,7 @@ Nettleseren hos GitHub har mistet figurer, og latt dem henge igjen i neste scene
 
     node storfilm/motor/publiser.mjs <film>
 
-Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når portene er grønne og du selv har sett på den ferdige filmen.**
+Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen synlig. **Kjør det bare når alt i `storfilm/KONTROLL.md` stemmer.** Ellers holder du filmen tilbake slik det står der.
 
 Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
 
