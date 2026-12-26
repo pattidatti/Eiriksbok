@@ -2,7 +2,7 @@
 
 Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Køen gir deg artikkelen, og du velger stilen selv. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
 
-Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film, og `filmer/kommunen-prove/`, som er referansen for **tempo**. Den er ett minutt, og eieren kalte den «mye mye bedre» enn filmene før den.
+Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film, og `filmer/kommunen/`, som er referansen for **tempo**. Den er ett minutt, og eieren kalte den «mye mye bedre» enn filmene før den.
 
 **Tempoet er det viktigste.** Eieren syntes de første filmene var «ørlite treige og kjedelige», med Kurzgesagt som forbilde. Feilen var at bildet sto nesten stille mens stemmen snakket, og først levde i pausen etterpå. Lån drivet derfra, ikke utseendet.
 
