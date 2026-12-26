@@ -73,11 +73,13 @@ class Film:
         if not os.path.getsize(kilde): return np.zeros((self.N, 2)), np.zeros(self.N)  # klipp uten stemme (motor/stum.py)
         raa = np.frombuffer(subprocess.run([FF, '-loglevel', 'error', '-i', str(kilde), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32).astype(float); st = np.zeros(self.N); fri = 0
         for i, k in enumerate(replikker):
-            x = raa[int(max(0, k['fra'] - .06) * SR):int((k['til'] + .25) * SR)].copy(); a = int(max(0, k['start'] - min(.06, k['fra'])) * SR); f = int(.02 * SR); x[:f] *= np.linspace(0, 1, f); x[-f * 5:] *= np.linspace(1, 0, f * 5)
+            x = raa[int(max(0, k['fra'] - .06) * SR):int((k['til'] + .25) * SR)].copy(); a = int(max(0, k['start'] - min(.06, k['fra'])) * SR); f = int(.02 * SR)
+            if i + 1 < len(replikker): b = replikker[i + 1]; x = x[:max(int((k['slutt'] + .02) * SR), int(max(0, b['start'] - min(.06, b['fra'])) * SR)) - a]  # tette replikker: halen går ikke inn i den neste
+            x[:f] *= np.linspace(0, 1, f); x[-f * 5:] *= np.linspace(1, 0, f * 5)
             if a < fri: print('OVERLAPP', i)
             fri = a + len(x); st[a:a + len(x)] += x
         st = filt(st[:, None], 75)[:, 0]; st = st + filt(st[:, None], None, 190)[:, 0] * .18; env = np.sqrt(np.maximum(1e-9, filt((st ** 2)[:, None], None, 9, 1)[:, 0])); st *= np.minimum(1, (np.maximum(env, 1e-5) / .075) ** -.42); akt = np.abs(st) > .01; st *= .092 / np.sqrt((st[akt] ** 2).mean()); st += filt(st[:, None], 5200)[:, 0] * .2
-        stem = np.stack([st, st], 1); return stem + romklang(stem, 1.3, 4200, 260, .018, 7) * .06, env
+        return np.stack([st, st], 1), env  # tørr stemme, uten romklang: eieren hørte klangen med en gang
     def miks(self, musikk, stem, env, ut, seksjoner, **nivå):
         v = {**NIVÅ, **{k: float(os.environ[k.upper()]) for k in NIVÅ if k.upper() in os.environ}, **nivå}; G = {k: 10 ** (x / 20) for k, x in v.items()}; print('nivåer (dB)', v)
         g = np.arange(0, self.slutt, .05); h = np.hanning(18); duk = np.interp(self.t, g, np.convolve(np.interp(g, self.t, (env > .012).astype(float)), h / h.sum(), 'same'))[:, None]

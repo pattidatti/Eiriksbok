@@ -10,7 +10,7 @@ Håndverket bak filmene som tegnes i nettleseren. Rekkefølgen, kravene og lever
 ## Slik blir den god
 
 - **Fortell, ikke pynt.** Bildet viser det stemmen sier, akkurat når den sier det. Skriv først en liste med ett bilde per tanke, og gjerne to eller tre per replikk når den er lang.
-- **Filmspråk.** Få, lange innstillinger der noe skjer i bildet. Ikke nytt klipp per replikk. La bildet stå noen sekunder uten tale når noe er vakkert eller viktig (`motor/pust.py` legger inn pausen). Aldri hvitt blink eller fade til svart mellom scener. Bli helst i én verden hele filmen, og la kameraet flytte seg eller la noe i bildet bli til det neste.
+- **Filmspråk.** Få, lange innstillinger der noe skjer i bildet. Ikke nytt klipp per replikk. Noe skal skje til hver setning, mens stemmen sier den. Bare noen få ganger i filmen står bildet uten tale, når noe er vakkert eller viktig (`motor/pust.py` legger inn pausen). Aldri hvitt blink eller fade til svart mellom scener. Bli helst i én verden hele filmen, og la kameraet flytte seg eller la noe i bildet bli til det neste.
 - **Overganger som hører til stilen.** Broderiet sys og rulles videre. Skyggeteateret bytter lys og klipp. Akvarellen flyter utover. Plakaten bygges lag for lag. Trelekene snurres inn på scenen.
 - **Folk skal være noen.** Ansikt, holdning og drakt som passer tid og sted. De gjør noe, og de viser hva de føler. Tegn dem i stor nok størrelse til nærbilder.
 - **Én ting i fokus om gangen.** Mye som rører seg samtidig, blir kaos.
