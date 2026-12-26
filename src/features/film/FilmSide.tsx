@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, ListVideo } from 'lucide-react';
 import { Avatar, FilmkortLite } from './Filmkort';
 import { filmSti, type Filmvideo } from './filmvideo';
 import { setteFilmer } from './filmIndex';
 import { kanalLenke, kanalTil } from './kanaler';
 import { nesteFilmer, useFilmer } from './useFilmer';
+import { Forkunnskaper } from './Serieplan';
 import { VideoSpiller } from './VideoSpiller';
 
 /** Siden rundt en video: spilleren, kanalen, artikkelen den bygger på, og hva du kan se etterpå. */
@@ -48,10 +49,18 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                             </span>
                         </Link>
                         <Link
-                            to={video.kilde}
+                            to={video.kilde || kanalLenke(kanal.id)}
                             className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 sm:ml-auto"
                         >
-                            <BookOpen className="h-4 w-4" /> Les artikkelen
+                            {video.kilde ? (
+                                <>
+                                    <BookOpen className="h-4 w-4" /> Les artikkelen
+                                </>
+                            ) : (
+                                <>
+                                    <ListVideo className="h-4 w-4" /> Se hele serien
+                                </>
+                            )}
                         </Link>
                     </div>
                     {beskrivelse && (
@@ -59,6 +68,7 @@ export function FilmSide({ video, onFeil }: { video: Filmvideo; onFeil: () => vo
                             {beskrivelse}
                         </p>
                     )}
+                    {kanal.serie && <Forkunnskaper serie={kanal.id} nr={video.nr} />}
                     {video.kanal === 'klipp' && (
                         <p className="mt-3 max-w-3xl text-sm text-slate-600">
                             Klippet er diktet opp. Det du lærer i det, står i artikkelen.

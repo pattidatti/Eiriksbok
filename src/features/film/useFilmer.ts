@@ -6,13 +6,14 @@ import { alleFilmer } from './filmIndex';
 import { filmSti, videoAdresse } from './filmvideo';
 import { kanalTil, type Kanal } from './kanaler';
 import { LYD_BASE } from './useFilmNarrator';
+import { finnPost } from './serier';
 import { VIDEOER } from './videoer';
 
 /** En film slik lista på /oving/filmer og siden rundt spilleren trenger den. */
 export interface Film {
     /** Stien på /film, uten skråstrek foran. */
     sti: string;
-    /** Artikkelen filmen bygger på, uten skråstrek foran. */
+    /** Artikkelen filmen bygger på, uten skråstrek foran. Tom for seriene. */
     artikkel: string;
     tittel: string;
     beskrivelse?: string;
@@ -46,7 +47,7 @@ function useLydOversikt() {
     });
 }
 
-/** Slår opp hver film i manifestet. Filmer uten artikkel i manifestet tas ikke med. */
+/** Slår opp hver film i manifestet. Filmer uten artikkel i manifestet tas bare med når de hører til en serie. */
 function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Film[] {
     const finnes = new Set(alleFilmer());
     const kanalvideoer = Object.values(VIDEOER).filter((v) => v.kanal);
@@ -85,7 +86,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                         });
                     }
                     for (const v of kanalvideoer) {
-                        if (v.kilde !== `/${artikkel}`) continue;
+                        if (v.kilde !== `/${artikkel}` || kanalTil(v).serie) continue;
                         ut.push({
                             ...felles,
                             sti: filmSti(v).slice(1),
@@ -102,6 +103,25 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
                 }
             }
         }
+    }
+    // Seriene bygger ikke på en artikkel, så de finnes ikke i manifestet.
+    for (const v of kanalvideoer) {
+        const kanal = kanalTil(v);
+        if (!kanal.serie) continue;
+        ut.push({
+            sti: filmSti(v).slice(1),
+            artikkel: '',
+            fag: kanal.serie.fag,
+            emneId: kanal.id,
+            emne: finnPost(kanal.id, v.nr)?.del.navn ?? kanal.navn,
+            tittel: v.tittel,
+            beskrivelse: v.beskrivelse,
+            bilde: videoAdresse(v, 'plakat.jpg'),
+            laget: Date.parse(v.laget) || 0,
+            varighet: v.varighet,
+            kanal,
+            ny: true,
+        });
     }
     return ut.sort(nyestForst);
 }

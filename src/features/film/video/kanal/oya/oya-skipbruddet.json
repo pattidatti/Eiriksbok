@@ -1,0 +1,41 @@
+{
+  "film": "oya-skipbruddet",
+  "tittel": "Skipbruddet: hvorfor gjør vi det vi gjør?",
+  "kilde": "",
+  "varighet": 217.64,
+  "laget": "2026-12-26T15:03:52Z",
+  "utgave": "b903e12ace4c",
+  "kapitler": [
+    {
+      "navn": "Morgenen etter",
+      "start": 0
+    },
+    {
+      "navn": "Tre planker",
+      "start": 35.3
+    },
+    {
+      "navn": "Veggen på stranda",
+      "start": 64.3
+    },
+    {
+      "navn": "Oppe ved treet",
+      "start": 105.9
+    },
+    {
+      "navn": "Det første hakket",
+      "start": 143
+    },
+    {
+      "navn": "Du gjør det også",
+      "start": 173
+    },
+    {
+      "navn": "Før det blir mørkt",
+      "start": 195.8
+    }
+  ],
+  "kanal": "oya",
+  "nr": "1",
+  "beskrivelse": "Liv strander på ei øde øy med ei kjeks, en kniv og ei frekk måke. Hvorfor gjør hun det hun gjør, og hvorfor gjør vi det samme?"
+}

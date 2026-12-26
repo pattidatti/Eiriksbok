@@ -19,6 +19,7 @@ import { merkSomSett } from './filmIndex';
 import { FilmSlutt } from './FilmSlutt';
 import { LysbildeNav, useFraSti } from './lysbildeNav';
 import { filmSti, videoAdresse, type Filmvideo } from './filmvideo';
+import { kanalLenke, kanalTil } from './kanaler';
 
 type Status = 'klar' | 'spiller' | 'pause' | 'ferdig';
 
@@ -149,7 +150,8 @@ export function VideoSpiller({
         setStatus('ferdig');
         merkSomSett(sti);
         sporFilm(sti, { type: 'ferdig' });
-        const [fag, emne] = video.kilde.replace(/^\//, '').split('/');
+        const serie = kanalTil(video).serie;
+        const [fag, emne] = serie ? [serie.fag] : video.kilde.replace(/^\//, '').split('/');
         useProgressStore.getState().recordActivity({
             kind: 'film-watched',
             activityId: sti.replace(/^\//, ''),
@@ -187,9 +189,16 @@ export function VideoSpiller({
                             <ArrowLeft className="w-4 h-4" /> Forrige lysbilde
                         </button>
                     ) : (
-                        <Link to={fraSti ?? video.kilde} className={lenke}>
+                        <Link
+                            to={fraSti ?? (video.kilde || kanalLenke(kanalTil(video).id))}
+                            className={lenke}
+                        >
                             <ArrowLeft className="w-4 h-4" />{' '}
-                            {fraSti ? 'Tilbake til stien' : 'Til artikkelen'}
+                            {fraSti
+                                ? 'Tilbake til stien'
+                                : video.kilde
+                                  ? 'Til artikkelen'
+                                  : 'Til kanalen'}
                         </Link>
                     )}
                     <div className="flex-1 min-w-0 text-center truncate font-black text-slate-900">

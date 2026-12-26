@@ -4,6 +4,7 @@ import { ArrowRight, Eye, House, Search, X } from 'lucide-react';
 import { setteFilmer } from '../features/film/filmIndex';
 import { Avatar, Filmkort } from '../features/film/Filmkort';
 import { finnKanal, KANALER, kanalLenke, type Kanal } from '../features/film/kanaler';
+import { Serieplan } from '../features/film/Serieplan';
 import { nyestForst, useFilmer, type Film } from '../features/film/useFilmer';
 import { getSubjectColor } from '../utils/subjectColors';
 
@@ -226,9 +227,12 @@ export function FilmerPage() {
                                     <p className="rounded-xl border border-dashed border-slate-300 px-6 py-14 text-center text-lg font-semibold text-slate-700">
                                         {kanal && !kanaler.includes(kanal)
                                             ? 'Den første videoen er ikke klar ennå.'
-                                            : 'Ingen filmer passer med det du har valgt.'}
+                                            : kanal?.serie && sok
+                                              ? 'Ingen ferdige filmer passer med søket. Se om den er planlagt under.'
+                                              : 'Ingen filmer passer med det du har valgt.'}
                                     </p>
                                 )}
+                                {kanal?.serie && <Serieplan kanal={kanal} sok={sok} />}
                             </>
                         )}
                     </main>
@@ -359,7 +363,7 @@ function Forside({
                 </section>
             )}
             {kanaler
-                .filter((k) => k.vert || k.id === 'klipp')
+                .filter((k) => k.serie || k.vert || k.id === 'klipp')
                 .map((k) => (
                     <Hylle
                         key={k.id}

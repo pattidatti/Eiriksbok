@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BookMarked, BookOpen, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookMarked, BookOpen, Check, Clapperboard, RotateCcw, X } from 'lucide-react';
 import { renderInlineMarkdown } from '../../components/markdownUtils';
 import { sporFilm } from '../../lib/analytics';
+import { kanalLenke } from './kanaler';
 import { getQuizCorrectAnswer } from '../../utils/quizUtils';
 import type { QuizQuestion } from '../../types';
 
@@ -80,6 +81,7 @@ function velgSporsmal(alle: QuizSporsmal[], filmtekst: string, antall = ANTALL_S
 function useArtikkelgrunnlag(sti: string) {
     const [grunnlag, setGrunnlag] = useState<Artikkelgrunnlag | null>(null);
     useEffect(() => {
+        if (!sti) return;
         let aktiv = true;
         fetch(`/content${sti}.json`)
             .then((r) => (r.ok ? r.json() : null))
@@ -101,7 +103,7 @@ export function FilmSlutt({
     lysbilde,
     omigjen,
 }: {
-    /** Artikkelen filmen bygger på. */
+    /** Artikkelen filmen bygger på. Tom for seriene, som viser neste film i stedet. */
     kilde: string;
     /** Filmens egen sti, når den ikke er den samme som artikkelens (kanalvideoer). */
     sti?: string;
@@ -162,7 +164,7 @@ export function FilmSlutt({
                     <Minitest sporsmal={sporsmal} sti={sti} />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-slate-500">
-                        {grunnlag ? 'Les artikkelen for å lære mer.' : ''}
+                        {kilde ? grunnlag && 'Les artikkelen for å lære mer.' : `Du har sett «${tittel}».`}
                     </div>
                 )}
             </div>
@@ -184,7 +186,15 @@ export function FilmSlutt({
                         <ArrowLeft className="w-5 h-5" /> Tilbake til stien
                     </Link>
                 )}
-                {!lysbilde && (
+                {!lysbilde && !kilde && (
+                    <Link
+                        to={kanalLenke(sti.split('/')[2])}
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-base font-bold shadow-lg hover:bg-indigo-700"
+                    >
+                        <Clapperboard className="w-5 h-5" /> Flere filmer i serien
+                    </Link>
+                )}
+                {!lysbilde && kilde && (
                     <Link
                         to={kilde}
                         className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-base font-bold shadow-lg hover:bg-indigo-700"

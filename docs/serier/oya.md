@@ -131,7 +131,7 @@ Noen må bestemme, men hvor mye?
 
 ## Del 7: Gjestenes tur
 
-Det basisbøkene legger lite vekt på, eller er uenige i.
+Folk med andre ideer kommer i båt og sier hva de mener.
 
 | Nr | Episode | Det eleven lærer | Murphy | Gjest | Artikkel i dag |
 |---|---|---|---|---|---|

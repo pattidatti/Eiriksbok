@@ -65,7 +65,11 @@ export function Miniatyr({ film, sett, stor }: { film: Film; sett: boolean; stor
 function Undertekst({ film }: { film: Film }) {
     return (
         <p className="truncate text-sm text-slate-500">
-            {[getSubjectColor(film.fag).label, film.emne, film.ny && alder(film.laget)]
+            {[
+                film.kanal.serie?.fagnavn ?? getSubjectColor(film.fag).label,
+                film.emne,
+                film.ny && alder(film.laget),
+            ]
                 .filter(Boolean)
                 .join(' · ')}
         </p>

@@ -16,6 +16,11 @@ export interface Kanal {
     banner?: string;
     /** Tailwind-klasser til avataren og banneret når bildet mangler. */
     farge: string;
+    /**
+     * Bare for seriene (Øya og Mattebyen): faget slik det vises, og faget filmene telles under.
+     * Filmene i en serie bygger ikke på en artikkel, og planen ligger i serier.json.
+     */
+    serie?: { fagnavn: string; fag: string; enhet: string };
     /** Figuren som er vert. Bare youtuberne har en. */
     vert?: string;
 }
@@ -27,6 +32,26 @@ export const KANALER: Kanal[] = [
         slagord: 'De nye, håndlagde filmene',
         om: 'Hver film har sin egen stil: glassmaleri, akvarell, papirteater og mer. Det kommer nye filmer hele tiden.',
         farge: 'bg-gradient-to-br from-rose-500 to-orange-500',
+    },
+    {
+        id: 'oya',
+        navn: 'Øya',
+        slagord: 'Økonomi fra begynnelsen',
+        om: 'Liv har mistet båten og strander på ei øde øy. Der må hun velge, spare og bytte, og etter hvert blir øya til en hel by. Se episodene i rekkefølge, for historien henger sammen.',
+        avatar: '/images/kanaler/oya-avatar.webp',
+        banner: '/images/kanaler/oya-banner.webp',
+        farge: 'bg-amber-600',
+        serie: { fagnavn: 'Økonomi', fag: 'samfunnskunnskap', enhet: 'Episode' },
+    },
+    {
+        id: 'matte',
+        navn: 'Mattebyen',
+        slagord: 'Én film for hver ting du lurer på',
+        om: 'Selma og Gjert løser problemer i en by der hver bydel er en del av matematikken. Finn det du lurer på, og se hvorfor det virker før du lærer regelen.',
+        avatar: '/images/kanaler/matte-avatar.webp',
+        banner: '/images/kanaler/matte-banner.webp',
+        farge: 'bg-red-600',
+        serie: { fagnavn: 'Matematikk', fag: 'matematikk', enhet: 'Film' },
     },
     {
         id: 'tuva',

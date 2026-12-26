@@ -7,7 +7,7 @@ export interface Filmvideo {
     /** Mappenavnet i R2 og under storfilm/filmer/. */
     film: string;
     tittel: string;
-    /** Lenke tilbake til artikkelen. */
+    /** Lenke tilbake til artikkelen. Tom for seriene (Øya og Mattebyen), som ikke bygger på en artikkel. */
     kilde: string;
     /** Sekunder. */
     varighet: number;
@@ -19,6 +19,8 @@ export interface Filmvideo {
     kanal?: string;
     /** Én eller to setninger under videoen. Artikkelfilmer bruker beskrivelsen fra artikkelen. */
     beskrivelse?: string;
+    /** Nummeret i planen til en serie, for eksempel «1» eller «T16» (se serier.ts). */
+    nr?: string;
     /** Hvem som «la ut» et klipp i Tidsklipp, for eksempel «Nilen i kveld». Alltid oppdiktet. */
     avsender?: string;
 }

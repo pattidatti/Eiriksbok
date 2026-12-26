@@ -1,0 +1,1819 @@
+{
+ "oya": [
+  {
+   "navn": "Alene på øya",
+   "om": "Ett menneske, en strand og for lite tid.",
+   "poster": [
+    {
+     "nr": "1",
+     "tittel": "Skipbruddet",
+     "om": "Alt vi gjør, gjør vi for å få det litt bedre"
+    },
+    {
+     "nr": "2",
+     "tittel": "Fisk eller hytte?",
+     "om": "Knapphet og valg"
+    },
+    {
+     "nr": "3",
+     "tittel": "Det du ga opp",
+     "om": "Alternativkostnad: verdien av det beste du valgte bort"
+    },
+    {
+     "nr": "4",
+     "tittel": "Den femte krukka med vann",
+     "om": "Hver ny enhet er verdt litt mindre for deg (grensenytte)"
+    },
+    {
+     "nr": "5",
+     "tittel": "Fiskegarnet",
+     "om": "Spare i dag for å fange mer i morgen: kapital og investering"
+    },
+    {
+     "nr": "6",
+     "tittel": "Nå eller senere?",
+     "om": "Tålmodighet, og hvorfor framtida teller mindre"
+    }
+   ]
+  },
+  {
+   "navn": "Flere kommer i land",
+   "om": "Noen å bytte med, og noen å krangle med.",
+   "poster": [
+    {
+     "nr": "7",
+     "tittel": "Hvem eier treet?",
+     "om": "Eiendomsrett og hva den løser"
+    },
+    {
+     "nr": "8",
+     "tittel": "Bytte uten taper",
+     "om": "Begge kan tjene på et bytte"
+    },
+    {
+     "nr": "9",
+     "tittel": "Hun er best til alt",
+     "om": "Komparativt fortrinn: det lønner seg å samarbeide likevel"
+    },
+    {
+     "nr": "10",
+     "tittel": "Bakeren, snekkeren og fiskeren",
+     "om": "Arbeidsdeling"
+    },
+    {
+     "nr": "11",
+     "tittel": "Hva er en fisk verdt?",
+     "om": "Verdi ligger i øyet som ser. Marx mente at arbeidet bak teller"
+    }
+   ]
+  },
+  {
+   "navn": "Penger",
+   "om": "Fisk råtner, og ingen vil bytte bort en halv ku.",
+   "poster": [
+    {
+     "nr": "12",
+     "tittel": "Skomakeren som ikke fikk fisk",
+     "om": "Problemet med byttehandel"
+    },
+    {
+     "nr": "13",
+     "tittel": "Skjellene alle ville ha",
+     "om": "Hvordan noe blir til penger. Noen mener staten skapte dem"
+    },
+    {
+     "nr": "14",
+     "tittel": "Prisen som ingen bestemte",
+     "om": "Tilbud og etterspørsel"
+    },
+    {
+     "nr": "15",
+     "tittel": "Stormen tar båtene",
+     "om": "Priser som signaler: hva skjer når noe blir knapt?"
+    },
+    {
+     "nr": "16",
+     "tittel": "Lånet",
+     "om": "Rente som prisen på tid"
+    },
+    {
+     "nr": "17",
+     "tittel": "Den første banken",
+     "om": "Hvordan bankpenger blir til"
+    }
+   ]
+  },
+  {
+   "navn": "Byen",
+   "om": "Verksteder, gründere og noen som går konkurs.",
+   "poster": [
+    {
+     "nr": "18",
+     "tittel": "Kaféen ingen trodde på",
+     "om": "Gründeren tar risiko på en gjetning om framtida"
+    },
+    {
+     "nr": "19",
+     "tittel": "Pluss eller minus?",
+     "om": "Regnskap: profitt og tap som tilbakemelding"
+    },
+    {
+     "nr": "20",
+     "tittel": "Naboen åpner også",
+     "om": "Konkurranse"
+    },
+    {
+     "nr": "21",
+     "tittel": "Han som kjøpte alle båtene",
+     "om": "Monopol: går det over av seg selv, eller må noen gripe inn?"
+    },
+    {
+     "nr": "22",
+     "tittel": "Hva er en time verdt?",
+     "om": "Lønn, ferdigheter og forhandling"
+    },
+    {
+     "nr": "23",
+     "tittel": "Eie en bit av fabrikken",
+     "om": "Aksjer og børs"
+    }
+   ]
+  },
+  {
+   "navn": "Naboøya der alt er planlagt",
+   "om": "Vi seiler over til en øy med en annen idé.",
+   "poster": [
+    {
+     "nr": "24",
+     "tittel": "Drømmen om det rettferdige",
+     "om": "Hvorfor mange ønsket seg en planlagt økonomi"
+    },
+    {
+     "nr": "25",
+     "tittel": "Tusen spiker eller én stor?",
+     "om": "Hva skjer når du måles på feil ting"
+    },
+    {
+     "nr": "26",
+     "tittel": "Hvor mange sko trengs i morgen?",
+     "om": "Kunnskap som ligger spredt, og priser som mangler"
+    },
+    {
+     "nr": "27",
+     "tittel": "Øyene som prøvde",
+     "om": "Sovjetunionen, Kina og Øst-Europa"
+    }
+   ]
+  },
+  {
+   "navn": "Øya får en stat",
+   "om": "Noen må bestemme, men hvor mye?",
+   "poster": [
+    {
+     "nr": "28",
+     "tittel": "Hvem betaler for fyrtårnet?",
+     "om": "Fellesgoder"
+    },
+    {
+     "nr": "29",
+     "tittel": "Skatten",
+     "om": "Hvem betaler, og hva endrer folk på?"
+    },
+    {
+     "nr": "30",
+     "tittel": "Taket på husleia",
+     "om": "Pristak: hvem får bolig, og hvem får ikke?"
+    },
+    {
+     "nr": "31",
+     "tittel": "Den laveste lønna",
+     "om": "Minstelønn: her er forskerne uenige"
+    },
+    {
+     "nr": "32",
+     "tittel": "Toll på naboens fisk",
+     "om": "Toll og kvoter"
+    },
+    {
+     "nr": "33",
+     "tittel": "Forbudet",
+     "om": "Svarte markeder, med forbudstida for alkohol som eksempel"
+    },
+    {
+     "nr": "34",
+     "tittel": "Flere skjell, samme fisk",
+     "om": "Inflasjon"
+    },
+    {
+     "nr": "35",
+     "tittel": "Staten låner",
+     "om": "Statsgjeld: når er den en byrde, og når er den lur?"
+    },
+    {
+     "nr": "36",
+     "tittel": "Husene som aldri ble ferdige",
+     "om": "Oppgang og krise, slik østerrikerne forklarer det"
+    }
+   ]
+  },
+  {
+   "navn": "Gjestenes tur",
+   "om": "Folk med andre ideer kommer i båt og sier hva de mener.",
+   "poster": [
+    {
+     "nr": "37",
+     "tittel": "Alle sparer på én gang",
+     "om": "Kriser der markedet ikke snur av seg selv"
+    },
+    {
+     "nr": "38",
+     "tittel": "Røyken fra fabrikken",
+     "om": "Kostnader som rammer noen utenfor handelen"
+    },
+    {
+     "nr": "39",
+     "tittel": "Fjorden alle fisker i",
+     "om": "Allmenningen, og folk som løser det sammen"
+    },
+    {
+     "nr": "40",
+     "tittel": "Den rikeste familien",
+     "om": "Ulikhet og arv"
+    },
+    {
+     "nr": "41",
+     "tittel": "Den nordiske øya",
+     "om": "Marked og velferdsstat side om side"
+    },
+    {
+     "nr": "42",
+     "tittel": "Sølvskatten under havet",
+     "om": "Oljefondet"
+    },
+    {
+     "nr": "43",
+     "tittel": "Hva måler vi egentlig?",
+     "om": "BNP, og det tallet ikke ser"
+    },
+    {
+     "nr": "44",
+     "tittel": "Fire leger ved samme seng",
+     "om": "Skolene forklarer den samme krisen"
+    }
+   ]
+  }
+ ],
+ "matte": [
+  {
+   "navn": "Torget",
+   "om": "Tall og regning. Boder, varer, vekt og vekslepenger.",
+   "poster": [
+    {
+     "nr": "T1",
+     "tittel": "Telle og sammenligne mengder",
+     "trinn": "1-4",
+     "forst": []
+    },
+    {
+     "nr": "T2",
+     "tittel": "Tiere og enere (posisjonssystemet)",
+     "trinn": "1-4",
+     "forst": [
+      "T1"
+     ]
+    },
+    {
+     "nr": "T3",
+     "tittel": "Tallinja",
+     "trinn": "1-4",
+     "forst": [
+      "T1"
+     ]
+    },
+    {
+     "nr": "T4",
+     "tittel": "Pluss",
+     "trinn": "1-4",
+     "forst": [
+      "T2",
+      "T3"
+     ]
+    },
+    {
+     "nr": "T5",
+     "tittel": "Minus",
+     "trinn": "1-4",
+     "forst": [
+      "T4"
+     ]
+    },
+    {
+     "nr": "T6",
+     "tittel": "Likhetstegnet",
+     "trinn": "1-4",
+     "forst": [
+      "T4",
+      "T5"
+     ]
+    },
+    {
+     "nr": "T7",
+     "tittel": "Gange",
+     "trinn": "1-4",
+     "forst": [
+      "T4"
+     ]
+    },
+    {
+     "nr": "T8",
+     "tittel": "Lure triks med gange",
+     "trinn": "1-4",
+     "forst": [
+      "T7"
+     ]
+    },
+    {
+     "nr": "T9",
+     "tittel": "Dele",
+     "trinn": "1-4",
+     "forst": [
+      "T5",
+      "T7"
+     ]
+    },
+    {
+     "nr": "T10",
+     "tittel": "Overslag",
+     "trinn": "1-4",
+     "forst": [
+      "T4",
+      "T7"
+     ]
+    },
+    {
+     "nr": "T11",
+     "tittel": "Regne med store tall på papir",
+     "trinn": "5-7",
+     "forst": [
+      "T8",
+      "T9"
+     ]
+    },
+    {
+     "nr": "T12",
+     "tittel": "Regnerekkefølgen",
+     "trinn": "5-7",
+     "forst": [
+      "T4",
+      "T5",
+      "T7",
+      "T9"
+     ]
+    },
+    {
+     "nr": "T13",
+     "tittel": "Negative tall",
+     "trinn": "5-7",
+     "forst": [
+      "T3",
+      "T5"
+     ]
+    },
+    {
+     "nr": "T14",
+     "tittel": "Desimaltall",
+     "trinn": "5-7",
+     "forst": [
+      "T2",
+      "T3"
+     ]
+    },
+    {
+     "nr": "T15",
+     "tittel": "Regne med desimaltall",
+     "trinn": "5-7",
+     "forst": [
+      "T11",
+      "T14"
+     ]
+    },
+    {
+     "nr": "T16",
+     "tittel": "Hva er en brøk?",
+     "trinn": "5-7",
+     "forst": [
+      "T3",
+      "T9"
+     ]
+    },
+    {
+     "nr": "T17",
+     "tittel": "Like store brøker",
+     "trinn": "5-7",
+     "forst": [
+      "T7",
+      "T16"
+     ]
+    },
+    {
+     "nr": "T18",
+     "tittel": "Pluss og minus med brøk",
+     "trinn": "5-7",
+     "forst": [
+      "T17"
+     ]
+    },
+    {
+     "nr": "T19",
+     "tittel": "Gange med brøk",
+     "trinn": "5-7",
+     "forst": [
+      "T7",
+      "T17"
+     ]
+    },
+    {
+     "nr": "T20",
+     "tittel": "Dele med brøk",
+     "trinn": "5-7",
+     "forst": [
+      "T9",
+      "T19"
+     ]
+    },
+    {
+     "nr": "T21",
+     "tittel": "Hva er prosent?",
+     "trinn": "5-7",
+     "forst": [
+      "T14",
+      "T16"
+     ]
+    },
+    {
+     "nr": "T22",
+     "tittel": "Finn prosenten av et tall",
+     "trinn": "5-7",
+     "forst": [
+      "T15",
+      "T21"
+     ]
+    },
+    {
+     "nr": "T23",
+     "tittel": "Hvor mange prosent er det?",
+     "trinn": "8-10",
+     "forst": [
+      "T21",
+      "T22"
+     ]
+    },
+    {
+     "nr": "T24",
+     "tittel": "Prosent opp og ned (vekstfaktor)",
+     "trinn": "8-10",
+     "forst": [
+      "T22",
+      "T23"
+     ]
+    },
+    {
+     "nr": "T25",
+     "tittel": "Finn det som var før",
+     "trinn": "8-10",
+     "forst": [
+      "T24"
+     ]
+    },
+    {
+     "nr": "T26",
+     "tittel": "Prosent og prosentpoeng",
+     "trinn": "8-10",
+     "forst": [
+      "T23"
+     ]
+    },
+    {
+     "nr": "T27",
+     "tittel": "Forhold og blanding",
+     "trinn": "8-10",
+     "forst": [
+      "T17"
+     ]
+    },
+    {
+     "nr": "T28",
+     "tittel": "Primtall og faktorisering",
+     "trinn": "8-10",
+     "forst": [
+      "T7",
+      "T9"
+     ]
+    },
+    {
+     "nr": "T29",
+     "tittel": "Potenser",
+     "trinn": "8-10",
+     "forst": [
+      "T7"
+     ]
+    },
+    {
+     "nr": "T30",
+     "tittel": "Regneregler for potenser",
+     "trinn": "8-10",
+     "forst": [
+      "T13",
+      "T17",
+      "T29"
+     ]
+    },
+    {
+     "nr": "T31",
+     "tittel": "Standardform",
+     "trinn": "8-10",
+     "forst": [
+      "T14",
+      "T30"
+     ]
+    },
+    {
+     "nr": "T32",
+     "tittel": "Kvadratrot",
+     "trinn": "8-10",
+     "forst": [
+      "T29"
+     ]
+    },
+    {
+     "nr": "T33",
+     "tittel": "Prosent som gjentar seg",
+     "trinn": "8-10",
+     "forst": [
+      "T24",
+      "T29"
+     ]
+    },
+    {
+     "nr": "T34",
+     "tittel": "Røtter og brøk som eksponent",
+     "trinn": "1T",
+     "forst": [
+      "T30",
+      "T32"
+     ]
+    }
+   ]
+  },
+  {
+   "navn": "Verkstedet",
+   "om": "Algebra. Maskiner, vekter og deler som passer sammen.",
+   "poster": [
+    {
+     "nr": "V1",
+     "tittel": "Mønster og regler",
+     "trinn": "1-4",
+     "forst": [
+      "T4"
+     ]
+    },
+    {
+     "nr": "V2",
+     "tittel": "Finn det ukjente tallet",
+     "trinn": "5-7",
+     "forst": [
+      "T6"
+     ]
+    },
+    {
+     "nr": "V3",
+     "tittel": "Bokstaver som tall (variabler)",
+     "trinn": "5-7",
+     "forst": [
+      "V1",
+      "V2"
+     ]
+    },
+    {
+     "nr": "V4",
+     "tittel": "Sett tall inn i en formel",
+     "trinn": "8-10",
+     "forst": [
+      "T12",
+      "V3"
+     ]
+    },
+    {
+     "nr": "V5",
+     "tittel": "Trekk sammen uttrykk",
+     "trinn": "8-10",
+     "forst": [
+      "T13",
+      "V3"
+     ]
+    },
+    {
+     "nr": "V6",
+     "tittel": "Gange inn i parentes",
+     "trinn": "8-10",
+     "forst": [
+      "T8",
+      "V5"
+     ]
+    },
+    {
+     "nr": "V7",
+     "tittel": "Løs en likning",
+     "trinn": "8-10",
+     "forst": [
+      "T6",
+      "V2",
+      "V5"
+     ]
+    },
+    {
+     "nr": "V8",
+     "tittel": "Likninger med parentes og brøk",
+     "trinn": "8-10",
+     "forst": [
+      "T18",
+      "V6",
+      "V7"
+     ]
+    },
+    {
+     "nr": "V9",
+     "tittel": "Fra tekst til likning",
+     "trinn": "8-10",
+     "forst": [
+      "V7"
+     ]
+    },
+    {
+     "nr": "V10",
+     "tittel": "Ulikheter",
+     "trinn": "8-10",
+     "forst": [
+      "T13",
+      "V7"
+     ]
+    },
+    {
+     "nr": "V11",
+     "tittel": "Snu på en formel",
+     "trinn": "8-10",
+     "forst": [
+      "V4",
+      "V8"
+     ]
+    },
+    {
+     "nr": "V12",
+     "tittel": "Mønster med bokstaver",
+     "trinn": "8-10",
+     "forst": [
+      "V1",
+      "V3"
+     ]
+    },
+    {
+     "nr": "V13",
+     "tittel": "Likningssett",
+     "trinn": "8-10",
+     "forst": [
+      "V8",
+      "V9"
+     ]
+    },
+    {
+     "nr": "V14",
+     "tittel": "Gange to parenteser",
+     "trinn": "8-10",
+     "forst": [
+      "V6"
+     ]
+    },
+    {
+     "nr": "V15",
+     "tittel": "Kvadratsetningene",
+     "trinn": "8-10",
+     "forst": [
+      "T29",
+      "V14"
+     ]
+    },
+    {
+     "nr": "V16",
+     "tittel": "Faktoriser uttrykk",
+     "trinn": "8-10",
+     "forst": [
+      "T28",
+      "V15"
+     ]
+    },
+    {
+     "nr": "V17",
+     "tittel": "Andregradslikninger uten formel",
+     "trinn": "1T",
+     "forst": [
+      "T32",
+      "V7",
+      "V16"
+     ]
+    },
+    {
+     "nr": "V18",
+     "tittel": "abc-formelen",
+     "trinn": "1T",
+     "forst": [
+      "V15",
+      "V17"
+     ]
+    },
+    {
+     "nr": "V19",
+     "tittel": "Andregradsulikheter",
+     "trinn": "1T",
+     "forst": [
+      "V10",
+      "V18"
+     ]
+    },
+    {
+     "nr": "V20",
+     "tittel": "Brøkuttrykk med bokstaver",
+     "trinn": "1T",
+     "forst": [
+      "T18",
+      "T19",
+      "V16"
+     ]
+    },
+    {
+     "nr": "V21",
+     "tittel": "Polynomdivisjon",
+     "trinn": "1T",
+     "forst": [
+      "T11",
+      "V16"
+     ]
+    },
+    {
+     "nr": "V22",
+     "tittel": "Identitet, likning, uttrykk, funksjon",
+     "trinn": "1T",
+     "forst": [
+      "V7",
+      "V15",
+      "H1"
+     ]
+    },
+    {
+     "nr": "V23",
+     "tittel": "Logaritmer",
+     "trinn": "R1",
+     "forst": [
+      "T30",
+      "T34"
+     ]
+    },
+    {
+     "nr": "V24",
+     "tittel": "Regneregler for logaritmer",
+     "trinn": "R1",
+     "forst": [
+      "V23"
+     ]
+    },
+    {
+     "nr": "V25",
+     "tittel": "Eksponentiallikninger",
+     "trinn": "R1",
+     "forst": [
+      "V8",
+      "V24"
+     ]
+    },
+    {
+     "nr": "V26",
+     "tittel": "Logaritmelikninger",
+     "trinn": "R1",
+     "forst": [
+      "V18",
+      "V24"
+     ]
+    },
+    {
+     "nr": "V27",
+     "tittel": "Hva er et bevis?",
+     "trinn": "1T",
+     "forst": [
+      "T28",
+      "V22"
+     ]
+    },
+    {
+     "nr": "V28",
+     "tittel": "Motsigelsesbevis",
+     "trinn": "R2",
+     "forst": [
+      "T32",
+      "V27"
+     ]
+    },
+    {
+     "nr": "V29",
+     "tittel": "Induksjonsbevis",
+     "trinn": "R2",
+     "forst": [
+      "V12",
+      "V27"
+     ]
+    }
+   ]
+  },
+  {
+   "navn": "Byggeplassen",
+   "om": "Geometri. Stillas, tomter, tak og broer.",
+   "poster": [
+    {
+     "nr": "B1",
+     "tittel": "Former",
+     "trinn": "1-4",
+     "forst": []
+    },
+    {
+     "nr": "B2",
+     "tittel": "Måle lengde",
+     "trinn": "1-4",
+     "forst": [
+      "T3"
+     ]
+    },
+    {
+     "nr": "B3",
+     "tittel": "Omkrets",
+     "trinn": "5-7",
+     "forst": [
+      "T4",
+      "B2"
+     ]
+    },
+    {
+     "nr": "B4",
+     "tittel": "Areal av rektangel",
+     "trinn": "5-7",
+     "forst": [
+      "T7",
+      "B2"
+     ]
+    },
+    {
+     "nr": "B5",
+     "tittel": "Gjøre om enheter",
+     "trinn": "5-7",
+     "forst": [
+      "T15",
+      "B2"
+     ]
+    },
+    {
+     "nr": "B6",
+     "tittel": "Vinkler",
+     "trinn": "5-7",
+     "forst": [
+      "B1"
+     ]
+    },
+    {
+     "nr": "B7",
+     "tittel": "Speiling, dreining og flytting",
+     "trinn": "5-7",
+     "forst": [
+      "B6"
+     ]
+    },
+    {
+     "nr": "B8",
+     "tittel": "Areal av trekant",
+     "trinn": "5-7",
+     "forst": [
+      "T19",
+      "B4"
+     ]
+    },
+    {
+     "nr": "B9",
+     "tittel": "Vinklene i en trekant",
+     "trinn": "8-10",
+     "forst": [
+      "B6"
+     ]
+    },
+    {
+     "nr": "B10",
+     "tittel": "Sirkelen og pi",
+     "trinn": "5-7",
+     "forst": [
+      "T15",
+      "B3"
+     ]
+    },
+    {
+     "nr": "B11",
+     "tittel": "Areal av sirkel",
+     "trinn": "8-10",
+     "forst": [
+      "T29",
+      "B4",
+      "B10"
+     ]
+    },
+    {
+     "nr": "B12",
+     "tittel": "Volum av boks",
+     "trinn": "5-7",
+     "forst": [
+      "B4"
+     ]
+    },
+    {
+     "nr": "B13",
+     "tittel": "Volum av sylinder",
+     "trinn": "8-10",
+     "forst": [
+      "B11",
+      "B12"
+     ]
+    },
+    {
+     "nr": "B14",
+     "tittel": "Volum av kjegle, pyramide og kule",
+     "trinn": "8-10",
+     "forst": [
+      "B13"
+     ]
+    },
+    {
+     "nr": "B15",
+     "tittel": "Overflate",
+     "trinn": "8-10",
+     "forst": [
+      "B5",
+      "B8",
+      "B11",
+      "B12"
+     ]
+    },
+    {
+     "nr": "B16",
+     "tittel": "Målestokk",
+     "trinn": "8-10",
+     "forst": [
+      "T27",
+      "B5"
+     ]
+    },
+    {
+     "nr": "B17",
+     "tittel": "Like former (formlikhet)",
+     "trinn": "8-10",
+     "forst": [
+      "T27",
+      "V8",
+      "B9"
+     ]
+    },
+    {
+     "nr": "B18",
+     "tittel": "Pytagoras",
+     "trinn": "8-10",
+     "forst": [
+      "T32",
+      "V7",
+      "B8"
+     ]
+    },
+    {
+     "nr": "B19",
+     "tittel": "Bevis for Pytagoras",
+     "trinn": "1T",
+     "forst": [
+      "V15",
+      "V27",
+      "B18"
+     ]
+    },
+    {
+     "nr": "B20",
+     "tittel": "Fart og andre sammensatte enheter",
+     "trinn": "8-10",
+     "forst": [
+      "T15",
+      "V11",
+      "B5"
+     ]
+    },
+    {
+     "nr": "B21",
+     "tittel": "Sinus, cosinus og tangens",
+     "trinn": "1T",
+     "forst": [
+      "B17",
+      "B18"
+     ]
+    },
+    {
+     "nr": "B22",
+     "tittel": "Finn sider og vinkler i rettvinklede trekanter",
+     "trinn": "1T",
+     "forst": [
+      "V11",
+      "B21"
+     ]
+    },
+    {
+     "nr": "B23",
+     "tittel": "Arealsetningen",
+     "trinn": "1T",
+     "forst": [
+      "B8",
+      "B22"
+     ]
+    },
+    {
+     "nr": "B24",
+     "tittel": "Sinussetningen",
+     "trinn": "1T",
+     "forst": [
+      "B23"
+     ]
+    },
+    {
+     "nr": "B25",
+     "tittel": "Cosinussetningen",
+     "trinn": "1T",
+     "forst": [
+      "V18",
+      "B19",
+      "B22"
+     ]
+    },
+    {
+     "nr": "B26",
+     "tittel": "Hva er en vektor?",
+     "trinn": "R1",
+     "forst": [
+      "H2",
+      "B18"
+     ]
+    },
+    {
+     "nr": "B27",
+     "tittel": "Regne med vektorer",
+     "trinn": "R1",
+     "forst": [
+      "T13",
+      "B26"
+     ]
+    },
+    {
+     "nr": "B28",
+     "tittel": "Skalarprodukt",
+     "trinn": "R1",
+     "forst": [
+      "B25",
+      "B27"
+     ]
+    },
+    {
+     "nr": "B29",
+     "tittel": "Linjer med parameter",
+     "trinn": "R1",
+     "forst": [
+      "H5",
+      "B27"
+     ]
+    },
+    {
+     "nr": "B30",
+     "tittel": "Vektorer i rommet",
+     "trinn": "R2",
+     "forst": [
+      "B28"
+     ]
+    },
+    {
+     "nr": "B31",
+     "tittel": "Vektorprodukt",
+     "trinn": "R2",
+     "forst": [
+      "B23",
+      "B30"
+     ]
+    },
+    {
+     "nr": "B32",
+     "tittel": "Plan i rommet",
+     "trinn": "R2",
+     "forst": [
+      "B29",
+      "B31"
+     ]
+    },
+    {
+     "nr": "B33",
+     "tittel": "Avstander i rommet",
+     "trinn": "R2",
+     "forst": [
+      "B32"
+     ]
+    },
+    {
+     "nr": "B34",
+     "tittel": "Kula som likning",
+     "trinn": "R2",
+     "forst": [
+      "V15",
+      "B30"
+     ]
+    }
+   ]
+  },
+  {
+   "navn": "Havna",
+   "om": "Funksjoner. Kart, kurs, fart og tidevann.",
+   "poster": [
+    {
+     "nr": "H1",
+     "tittel": "Hva er en funksjon?",
+     "trinn": "8-10",
+     "forst": [
+      "V4"
+     ]
+    },
+    {
+     "nr": "H2",
+     "tittel": "Koordinatsystemet",
+     "trinn": "1-4",
+     "forst": [
+      "T3"
+     ]
+    },
+    {
+     "nr": "H3",
+     "tittel": "Les en graf",
+     "trinn": "8-10",
+     "forst": [
+      "T13",
+      "H2"
+     ]
+    },
+    {
+     "nr": "H4",
+     "tittel": "Tegn en graf fra tabell",
+     "trinn": "8-10",
+     "forst": [
+      "H1",
+      "H3"
+     ]
+    },
+    {
+     "nr": "H5",
+     "tittel": "Rette linjer",
+     "trinn": "8-10",
+     "forst": [
+      "H4"
+     ]
+    },
+    {
+     "nr": "H6",
+     "tittel": "Stigningstall",
+     "trinn": "8-10",
+     "forst": [
+      "T13",
+      "H5"
+     ]
+    },
+    {
+     "nr": "H7",
+     "tittel": "Finn linja gjennom to punkter",
+     "trinn": "8-10",
+     "forst": [
+      "V7",
+      "H6"
+     ]
+    },
+    {
+     "nr": "H8",
+     "tittel": "Der to linjer møtes",
+     "trinn": "8-10",
+     "forst": [
+      "V13",
+      "H5"
+     ]
+    },
+    {
+     "nr": "H9",
+     "tittel": "Omvendt proporsjonal",
+     "trinn": "8-10",
+     "forst": [
+      "T17",
+      "H4"
+     ]
+    },
+    {
+     "nr": "H10",
+     "tittel": "Andregradsfunksjoner",
+     "trinn": "8-10",
+     "forst": [
+      "T29",
+      "H4"
+     ]
+    },
+    {
+     "nr": "H11",
+     "tittel": "Eksponentialfunksjoner",
+     "trinn": "8-10",
+     "forst": [
+      "T33",
+      "H4"
+     ]
+    },
+    {
+     "nr": "H12",
+     "tittel": "Nullpunkter, topp og bunn",
+     "trinn": "1T",
+     "forst": [
+      "V18",
+      "H10"
+     ]
+    },
+    {
+     "nr": "H13",
+     "tittel": "Polynomfunksjoner",
+     "trinn": "1T",
+     "forst": [
+      "V21",
+      "H12"
+     ]
+    },
+    {
+     "nr": "H14",
+     "tittel": "Rasjonale funksjoner og asymptoter",
+     "trinn": "1T",
+     "forst": [
+      "V20",
+      "H9"
+     ]
+    },
+    {
+     "nr": "H15",
+     "tittel": "Potensfunksjoner",
+     "trinn": "1T",
+     "forst": [
+      "T34",
+      "H10"
+     ]
+    },
+    {
+     "nr": "H16",
+     "tittel": "Lag en modell fra målinger",
+     "trinn": "1T",
+     "forst": [
+      "H7",
+      "H11",
+      "H15"
+     ]
+    },
+    {
+     "nr": "H17",
+     "tittel": "Er modellen gyldig?",
+     "trinn": "1T",
+     "forst": [
+      "H16"
+     ]
+    },
+    {
+     "nr": "H18",
+     "tittel": "Gjennomsnittlig vekstfart",
+     "trinn": "1T",
+     "forst": [
+      "H6",
+      "H10"
+     ]
+    },
+    {
+     "nr": "H19",
+     "tittel": "Tallet e og naturlig logaritme",
+     "trinn": "R1",
+     "forst": [
+      "V24",
+      "H11"
+     ]
+    },
+    {
+     "nr": "H20",
+     "tittel": "Omvendte funksjoner",
+     "trinn": "R1",
+     "forst": [
+      "V11",
+      "V22",
+      "H19"
+     ]
+    },
+    {
+     "nr": "H21",
+     "tittel": "Logistisk vekst",
+     "trinn": "R1",
+     "forst": [
+      "H17",
+      "H19"
+     ]
+    },
+    {
+     "nr": "H22",
+     "tittel": "Funksjoner med hopp (delt forskrift)",
+     "trinn": "R1",
+     "forst": [
+      "V10",
+      "H5"
+     ]
+    },
+    {
+     "nr": "H23",
+     "tittel": "Radianer",
+     "trinn": "R2",
+     "forst": [
+      "B10",
+      "B21"
+     ]
+    },
+    {
+     "nr": "H24",
+     "tittel": "Enhetssirkelen",
+     "trinn": "R2",
+     "forst": [
+      "H2",
+      "H23"
+     ]
+    },
+    {
+     "nr": "H25",
+     "tittel": "Sinuskurven",
+     "trinn": "R2",
+     "forst": [
+      "H4",
+      "H24"
+     ]
+    },
+    {
+     "nr": "H26",
+     "tittel": "Trigonometriske likninger",
+     "trinn": "R2",
+     "forst": [
+      "V17",
+      "H25"
+     ]
+    },
+    {
+     "nr": "H27",
+     "tittel": "Trigonometriske identiteter",
+     "trinn": "R2",
+     "forst": [
+      "V22",
+      "B18",
+      "H24"
+     ]
+    },
+    {
+     "nr": "H28",
+     "tittel": "Kurver med parameter",
+     "trinn": "R2",
+     "forst": [
+      "B29",
+      "H25"
+     ]
+    }
+   ]
+  },
+  {
+   "navn": "Tivoliet",
+   "om": "Sannsynlighet og statistikk. Lykkehjul, terninger og køer.",
+   "poster": [
+    {
+     "nr": "L1",
+     "tittel": "Sorter og tell opp",
+     "trinn": "1-4",
+     "forst": [
+      "T1"
+     ]
+    },
+    {
+     "nr": "L2",
+     "tittel": "Diagrammer",
+     "trinn": "5-7",
+     "forst": [
+      "T21",
+      "L1"
+     ]
+    },
+    {
+     "nr": "L3",
+     "tittel": "Gjennomsnitt, median og typetall",
+     "trinn": "5-7",
+     "forst": [
+      "T9",
+      "T14",
+      "L1"
+     ]
+    },
+    {
+     "nr": "L4",
+     "tittel": "Spredning",
+     "trinn": "8-10",
+     "forst": [
+      "L3"
+     ]
+    },
+    {
+     "nr": "L5",
+     "tittel": "Diagrammer som lurer",
+     "trinn": "8-10",
+     "forst": [
+      "L2",
+      "L3"
+     ]
+    },
+    {
+     "nr": "L6",
+     "tittel": "Tilfeldig eller ikke?",
+     "trinn": "5-7",
+     "forst": [
+      "T16"
+     ]
+    },
+    {
+     "nr": "L7",
+     "tittel": "Sannsynlighet",
+     "trinn": "8-10",
+     "forst": [
+      "T23",
+      "L6"
+     ]
+    },
+    {
+     "nr": "L8",
+     "tittel": "Flere ting på rad",
+     "trinn": "8-10",
+     "forst": [
+      "T19",
+      "L7"
+     ]
+    },
+    {
+     "nr": "L9",
+     "tittel": "Minst én",
+     "trinn": "8-10",
+     "forst": [
+      "L8"
+     ]
+    },
+    {
+     "nr": "L10",
+     "tittel": "Simulering",
+     "trinn": "8-10",
+     "forst": [
+      "L7"
+     ]
+    },
+    {
+     "nr": "L11",
+     "tittel": "Forventet verdi",
+     "trinn": "S",
+     "forst": [
+      "L3",
+      "L8"
+     ]
+    },
+    {
+     "nr": "L12",
+     "tittel": "Hvor mange måter?",
+     "trinn": "S",
+     "forst": [
+      "T29",
+      "L8"
+     ]
+    },
+    {
+     "nr": "L13",
+     "tittel": "Binomisk sannsynlighet",
+     "trinn": "S",
+     "forst": [
+      "L9",
+      "L12"
+     ]
+    },
+    {
+     "nr": "L14",
+     "tittel": "Standardavvik",
+     "trinn": "S",
+     "forst": [
+      "T32",
+      "L4",
+      "L11"
+     ]
+    },
+    {
+     "nr": "L15",
+     "tittel": "Normalfordelingen",
+     "trinn": "S",
+     "forst": [
+      "L13",
+      "L14"
+     ]
+    },
+    {
+     "nr": "L16",
+     "tittel": "Hypotesetest",
+     "trinn": "S",
+     "forst": [
+      "V27",
+      "L15"
+     ]
+    }
+   ]
+  },
+  {
+   "navn": "Observatoriet",
+   "om": "Følger, grenser, derivasjon og integrasjon. Øverst i byen, med utsikt over alt.",
+   "poster": [
+    {
+     "nr": "O1",
+     "tittel": "Grenseverdi",
+     "trinn": "R1",
+     "forst": [
+      "V20",
+      "H14"
+     ]
+    },
+    {
+     "nr": "O2",
+     "tittel": "Kontinuitet",
+     "trinn": "R1",
+     "forst": [
+      "H22",
+      "O1"
+     ]
+    },
+    {
+     "nr": "O3",
+     "tittel": "Momentan vekstfart",
+     "trinn": "1T",
+     "forst": [
+      "H18"
+     ]
+    },
+    {
+     "nr": "O4",
+     "tittel": "Den deriverte",
+     "trinn": "R1",
+     "forst": [
+      "O1",
+      "O3"
+     ]
+    },
+    {
+     "nr": "O5",
+     "tittel": "Når den deriverte ikke finnes",
+     "trinn": "R1",
+     "forst": [
+      "O2",
+      "O4"
+     ]
+    },
+    {
+     "nr": "O6",
+     "tittel": "Deriver polynomer",
+     "trinn": "R1",
+     "forst": [
+      "H13",
+      "O4"
+     ]
+    },
+    {
+     "nr": "O7",
+     "tittel": "Topp og bunn med derivasjon",
+     "trinn": "R1",
+     "forst": [
+      "V19",
+      "O6"
+     ]
+    },
+    {
+     "nr": "O8",
+     "tittel": "Kjerneregelen",
+     "trinn": "R1",
+     "forst": [
+      "O6"
+     ]
+    },
+    {
+     "nr": "O9",
+     "tittel": "Produkt- og kvotientregelen",
+     "trinn": "R1",
+     "forst": [
+      "O6"
+     ]
+    },
+    {
+     "nr": "O10",
+     "tittel": "Deriver eˣ og ln x",
+     "trinn": "R1",
+     "forst": [
+      "H19",
+      "O8"
+     ]
+    },
+    {
+     "nr": "O11",
+     "tittel": "Den andrederiverte",
+     "trinn": "R1",
+     "forst": [
+      "O7"
+     ]
+    },
+    {
+     "nr": "O12",
+     "tittel": "Drøft en funksjon",
+     "trinn": "R1",
+     "forst": [
+      "O9",
+      "O10",
+      "O11"
+     ]
+    },
+    {
+     "nr": "O13",
+     "tittel": "Størst og minst i praksis",
+     "trinn": "R1",
+     "forst": [
+      "V9",
+      "O7"
+     ]
+    },
+    {
+     "nr": "O14",
+     "tittel": "Derivert av omvendt funksjon",
+     "trinn": "R1",
+     "forst": [
+      "H20",
+      "O8"
+     ]
+    },
+    {
+     "nr": "O15",
+     "tittel": "Følger",
+     "trinn": "R2",
+     "forst": [
+      "V12"
+     ]
+    },
+    {
+     "nr": "O16",
+     "tittel": "Rekursjon",
+     "trinn": "R2",
+     "forst": [
+      "O15"
+     ]
+    },
+    {
+     "nr": "O17",
+     "tittel": "Aritmetiske rekker",
+     "trinn": "R2",
+     "forst": [
+      "O15"
+     ]
+    },
+    {
+     "nr": "O18",
+     "tittel": "Geometriske rekker",
+     "trinn": "R2",
+     "forst": [
+      "T33",
+      "V16",
+      "O15"
+     ]
+    },
+    {
+     "nr": "O19",
+     "tittel": "Uendelige rekker",
+     "trinn": "R2",
+     "forst": [
+      "O1",
+      "O18"
+     ]
+    },
+    {
+     "nr": "O20",
+     "tittel": "Integralet som sum",
+     "trinn": "R2",
+     "forst": [
+      "B4",
+      "O1",
+      "O15"
+     ]
+    },
+    {
+     "nr": "O21",
+     "tittel": "Regn ut integraler med datamaskin",
+     "trinn": "R2",
+     "forst": [
+      "O20"
+     ]
+    },
+    {
+     "nr": "O22",
+     "tittel": "Antiderivert",
+     "trinn": "R2",
+     "forst": [
+      "O10"
+     ]
+    },
+    {
+     "nr": "O23",
+     "tittel": "Fundamentalteoremet",
+     "trinn": "R2",
+     "forst": [
+      "O20",
+      "O22"
+     ]
+    },
+    {
+     "nr": "O24",
+     "tittel": "Areal mellom grafer",
+     "trinn": "R2",
+     "forst": [
+      "V18",
+      "O23"
+     ]
+    },
+    {
+     "nr": "O25",
+     "tittel": "Integrasjon med variabelskifte",
+     "trinn": "R2",
+     "forst": [
+      "O8",
+      "O23"
+     ]
+    },
+    {
+     "nr": "O26",
+     "tittel": "Delvis integrasjon",
+     "trinn": "R2",
+     "forst": [
+      "O9",
+      "O23"
+     ]
+    },
+    {
+     "nr": "O27",
+     "tittel": "Volum av omdreiningslegemer",
+     "trinn": "R2",
+     "forst": [
+      "B13",
+      "O23"
+     ]
+    },
+    {
+     "nr": "O28",
+     "tittel": "Deriver sinus og cosinus",
+     "trinn": "R2",
+     "forst": [
+      "H25",
+      "O8"
+     ]
+    },
+    {
+     "nr": "O29",
+     "tittel": "Fart og akselerasjon langs en kurve",
+     "trinn": "R2",
+     "forst": [
+      "H28",
+      "O11",
+      "O28"
+     ]
+    },
+    {
+     "nr": "O30",
+     "tittel": "Differensiallikninger",
+     "trinn": "U",
+     "forst": [
+      "O10",
+      "O25"
+     ]
+    }
+   ]
+  }
+ ]
+}

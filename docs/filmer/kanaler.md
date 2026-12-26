@@ -4,6 +4,10 @@ På `/oving/filmer` har hver film en kanal. To er Eiriksboks egne: **Eiriksbok F
 **Eiriksbok Arkiv** (de eldre). Resten er youtubere: figurer med egen personlighet, stil, stemme og tone.
 Kanalene står i `src/features/film/kanaler.ts`. En youtuber vises i menyen når den første videoen er publisert.
 
+To kanaler er serier og ikke youtubere: **Øya** (økonomi) og **Mattebyen** (matematikk). De bygger ikke på
+artikler, men på planene i `docs/serier/`. Kanalsiden viser hele planen, med de ferdige filmene først. Reglene
+under gjelder ikke dem. De har `storfilm/OYARUTINE.md` og `storfilm/MATTERUTINE.md`.
+
 ## Regler for alle youtuberne
 
 - **Faget først.** Figuren kan være morsom, men alle påstander om faget skal stå i artikkelen videoen bygger på. Det som er dikt (tidsmaskinen, samtaler), skal være tydelig dikt.
