@@ -1,0 +1,150 @@
+{
+  "tittel": "Jeg prøvde å vedta en lov på to minutter",
+  "kilde": "/samfunnskunnskap/styringsformer/stortinget",
+  "kanal": "zara",
+  "beskrivelse": "Zara har forsovet seg og vil ha en lov om at skolen begynner klokka ti. Hun har to minutter på seg. Så finner hun en juksekode som virker altfor godt.",
+  "stemme": "Laomedeia",
+  "regi": "fast and upbeat Norwegian teenage gamer commenting on her own game, playful, clear pronunciation, never so fast that words are lost",
+  "opptak": 1,
+  "scener": [
+    {
+      "id": "krok",
+      "kapittel": "Loven om klokka ti",
+      "replikker": [
+        {
+          "si": "Jeg kom for sent på skolen i dag. Igjen. Så nå endrer jeg loven!"
+        },
+        {
+          "si": "Loven min er på liksom, men reglene er ekte. Den er kort: Skolen begynner klokka ti."
+        },
+        {
+          "si": "Og den skal vedtas på to minutter. Klar, ferdig, klokka går!"
+        }
+      ]
+    },
+    {
+      "id": "snarvei",
+      "kapittel": "Arket på døra",
+      "replikker": [
+        {
+          "si": "Nivå én! Jeg skriver loven på et ark, og henger det på skoledøra. Ferdig! Elleve sekunder!"
+        },
+        {
+          "si": "Hva? Ugyldig? Å. En lov kommer ikke fra meg. Den må komme fra Stortinget."
+        }
+      ]
+    },
+    {
+      "id": "sletta",
+      "kapittel": "Alle på en slette",
+      "replikker": [
+        {
+          "si": "Men hvorfor kan vi ikke bare spørre alle? For tusen år siden møttes folk på tinget, og der vedtok de nye lover."
+        },
+        {
+          "si": "Nivå to! Jeg inviterer hele Norge. 5,6 millioner mennesker, på én slette. Rop ja eller nei!",
+          "uttale": "Nivå to! Jeg inviterer hele Norge. Fem komma seks millioner mennesker, på én slette. Rop ja eller nei!"
+        },
+        {
+          "si": "Au, ørene mine! Hva sa dere? Nei, dette går ikke. Vi er altfor mange."
+        },
+        {
+          "si": "Derfor velger vi noen som bestemmer for oss. 169 stykker, fra hele landet. De møtes på Stortinget, i huset med de to løvene.",
+          "uttale": "Derfor velger vi noen som bestemmer for oss. Hundre og sekstini stykker, fra hele landet. De møtes på Stortinget, i huset med de to løvene."
+        },
+        {
+          "si": "Men det er valg bare hvert fjerde år. Og det forrige var i går! Fire år? Jeg har to minutter! Spol fram!"
+        }
+      ]
+    },
+    {
+      "id": "juks",
+      "kapittel": "Juksekoden",
+      "replikker": [
+        {
+          "si": "Vent. Jeg fant en juksekode. Den heter: Én bestemmer alt."
+        },
+        {
+          "si": "Krone på! Skolen begynner klokka ti. Vedtatt! Fire sekunder! Verdensrekord!"
+        },
+        {
+          "si": "Men kronen sitter løst. Hei! Nå har naboen min den. Han heter Odd, og han elsker morgener."
+        },
+        {
+          "si": "Skolen begynner klokka fem, sier Odd. Klokka fem! Og ingen kan stoppe ham, for han bestemmer alt."
+        },
+        {
+          "si": "Å. Kan én person lage en god lov på fire sekunder, kan han lage en dårlig lov like fort."
+        },
+        {
+          "si": "Slett juksekoden. Vi gjør det ordentlig."
+        }
+      ]
+    },
+    {
+      "id": "salen",
+      "kapittel": "85 av 169",
+      "replikker": [
+        {
+          "si": "Nivå tre: salen! Her sitter alle de 169, i ulike partier. Et parti er folk som er enige om hvordan samfunnet bør være.",
+          "uttale": "Nivå tre: salen! Her sitter alle de hundre og sekstini, i ulike partier. Et parti er folk som er enige om hvordan samfunnet bør være."
+        },
+        {
+          "si": "Ett parti liker loven min. Men jeg trenger flertall, altså mer enn halvparten. Av 169 er det 85.",
+          "uttale": "Ett parti liker loven min. Men jeg trenger flertall, altså mer enn halvparten. Av hundre og sekstini er det åttifem."
+        },
+        {
+          "si": "Stem! Tjue! Femti! Åtti! Åttito! Åttitre! Åttifire!"
+        },
+        {
+          "si": "Åttifire. Jeg mangler én. Én!"
+        },
+        {
+          "si": "Hun der er fra Finnmark. Hun sier at hvis skolen begynner klokka ti, rekker ikke elevene bussen hjem."
+        },
+        {
+          "si": "Å. Det tenkte jeg ikke på. Hva om vi sier klokka ni? Hun tenker. Hun tenker fortsatt."
+        },
+        {
+          "si": "Ja! Åttifem! Vi har flertall! Loven er vedtatt!"
+        }
+      ]
+    },
+    {
+      "id": "taarn",
+      "kapittel": "Tre tårn",
+      "replikker": [
+        {
+          "si": "Da kan jeg vel styre resten også? Nei. Døra er låst."
+        },
+        {
+          "si": "For Stortinget lager lovene. Regjeringen setter dem ut i livet. Og domstolene dømmer når noen bryter dem."
+        },
+        {
+          "si": "Makten er delt i tre, så ingen får hele kronen. Ikke jeg. Og heldigvis ikke Odd."
+        }
+      ]
+    },
+    {
+      "id": "maal",
+      "kapittel": "Målstreken",
+      "replikker": [
+        {
+          "si": "Stopp klokka! Hva ble tida?"
+        },
+        {
+          "si": "Fire år og to minutter."
+        },
+        {
+          "si": "Det er ganske tregt. Men mange har tenkt på loven, og den ble bedre enn min."
+        },
+        {
+          "si": "Og skolen begynner klokka ni. Vent. Hva er klokka nå? Å nei!"
+        },
+        {
+          "si": "Ny rekord. Nesten."
+        }
+      ]
+    }
+  ]
+}
