@@ -5,7 +5,7 @@
   "year": "1837",
   "category": "Demokrati",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/styringsformer/kommunen-hero.webp",
   "details": [
     "Norge har 357 kommuner, og kommunestyret bestemmer mest i hver av dem",
     "Loven krever skole og bibliotek, men ikke ungdomsklubb",
@@ -26,7 +26,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/kommunen-01.webp",
       "alt": "Kvinner rundt et møtebord på Utsira i 1926",
       "caption": "Elleve kvinner og én mann styrte Utsira fra 1926. Aasa Helgesen ledet møtene som ordfører."
     },
@@ -88,7 +88,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/kommunen-02.webp",
       "alt": "Politikere rekker opp hånden i en kommunestyresal",
       "caption": "Kommunestyret stemmer over sakene. Ordføreren leder møtet, og alle medlemmene kan stemme."
     },
@@ -154,7 +154,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/kommunen-03.webp",
       "alt": "Ungdommer samler underskrifter på et torg",
       "caption": "Med nok underskrifter må kommunestyret ta stilling til forslaget ditt."
     },
