@@ -2,7 +2,9 @@
 
 Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Du lager én hel film av én artikkel: eget manus, innspilt stemme, bilder, musikk, effekter og teksting. Køen gir deg artikkelen, og du velger stilen selv. Målet er at en 14-åring vil se den ferdig, og at filmen er så vakker at eieren vil vise den fram.
 
-Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film.
+Les først: `storfilm/LESMEG.md` (motoren og det eieren har sagt), `storfilm/STILFILM.md` (slik blir den god, og sjekkene), `storfilm/stiler/STILER.md` og bildene i `stiler/referanser/`. Se også på koden til `filmer/klostrene/`, som er referansen for en hel film, og `filmer/kommunen-prove/`, som er referansen for **tempo**. Den er ett minutt, og eieren kalte den «mye mye bedre» enn filmene før den.
+
+**Tempoet er det viktigste.** Eieren syntes de første filmene var «ørlite treige og kjedelige», med Kurzgesagt som forbilde. Feilen var at bildet sto nesten stille mens stemmen snakket, og først levde i pausen etterpå. Lån drivet derfra, ikke utseendet.
 
 **Alt går av seg selv.** Du spør ingen, og hver kjøring ender med en film som er synlig på nettsiden, eller en rapport som sier nøyaktig hvor det stoppet.
 
@@ -24,11 +26,14 @@ Handler artikkelen om folkemord, overgrep eller død, skal filmen være rolig og
 
 Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 
-    {"tittel": "...", "kilde": "/fag/emne/artikkel", "scener": [{"id": "...", "kapittel": "to til fire ord", "replikker": [{"si": "...", "uttale": "bare når stemmen vil lese feil"}]}]}
+    {"tittel": "...", "kilde": "/fag/emne/artikkel", "regi": "...", "scener": [{"id": "...", "kapittel": "to til fire ord", "replikker": [{"si": "...", "uttale": "bare når stemmen vil lese feil"}]}]}
 
-- **350-550 ord.** Velg kjernen: ett spørsmål, én historie, de få tingene eleven skal huske. Resten står i artikkelen.
+- **`regi`** er tonen til stemmen. Vanlige filmer: `warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only`. Alvorlige filmer: dropp `regi`, og sett `"tone": "rolig"`. Da er kravene til tale og bevegelse lavere. Bruk det bare når temaet er alvorlig.
+- **400-580 ord.** Velg kjernen: ett spørsmål, én historie, de få tingene eleven skal huske. Resten står i artikkelen.
 - Bare fakta fra artikkelen. Ingen nye tall eller påstander.
-- Åpne med et bilde eleven kan se for seg. Noe skal stå på spill. Slutt med en tanke som blir igjen.
+- Åpne med et bilde eleven kan se for seg. Noe skal stå på spill. **Et spørsmål eleven vil ha svar på, kommer i de første 15 sekundene.**
+- La historien snu flere ganger: «men», «derfor», «helt til». Hver replikk skal gi et nytt bilde. Klarer du ikke å se for deg hva som skjer i bildet, skriver du replikken om.
+- Bruk gjerne en overraskende sammenligning eller en liten vits som kommer av stoffet. Aldri i alvorlige temaer. Slutt med en tanke som blir igjen.
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
 - **4-7 scener**, ikke flere. En scene er et sted vi blir værende. `kapittel` er navnet eleven ser i tidslinja på nettsiden.
 
@@ -39,7 +44,7 @@ Hent tidene når jobben er grønn:
     python storfilm/motor/tidslinje.py storfilm/<film> <film>
     python storfilm/motor/pust.py <film> 3:4.0,8:3.5
 
-`pust.py` legger pauser etter replikkene du velger. I pausene skal bildet gjøre noe som er verdt å se på.
+`pust.py` legger pauser etter replikkene du velger. **Få pauser:** 1-6 på minst tre sekunder i hele filmen, der noe er vakkert, morsomt eller viktig. Stemmen snakker rundt 80 % av tida. Et minustall korter ned en pause. I pausene skal bildet gjøre noe som er verdt å se på.
 
 ## 2. Stil
 
@@ -59,20 +64,24 @@ Legg verktøyene for en ny stil i `stiler/<stil>.js`, et ark med seks bilder i `
 
 ## 3. Film
 
-Skriv en plan først: hva ser vi i hver scene, hva skjer i bildet mens stemmen snakker, og hvordan blir den ene scenen til den neste.
+Skriv en plan først: hva ser vi i hver scene, hva skjer i bildet mens stemmen snakker, og hvordan blir den ene scenen til den neste. Lag en tabell med én linje per replikk: hva skjer i bildet, og på hvilket ord.
+
+- **Noe skjer til hver setning, mens stemmen sier den.** En hatt flyr av, en klubbe slår, et hus får vann. Hendelsen treffer ordet. Tenk tegnet forklaring, ikke maleri med stemme over. Å bare flytte kameraet teller ikke.
+- **Figurene reagerer.** De ser på det som skjer, rister på hodet, blir overrasket.
+- **Musikken har puls** og treffer de store hendelsene i bildet. Alvorlige filmer har roligere musikk.
 
 - **Bli i verden.** Scener glir over i hverandre inne i bildet: kameraet flytter seg, noe vokser og blir til det neste, dagen blir natt. Aldri hvitt blink. Aldri fade til svart før helt til slutt.
-- **Kameraet vet hvor det skal.** Enten står det helt stille, eller så er det på vei til noe seeren skal se. Aldri en liten bevegelse én vei og så en stor en annen vei: eieren kalte det «usikkert». La tingene i bildet leve mens kameraet hviler. Begynn bevegelsen i en pause eller når replikken nevner det nye, og bruk én bevegelse per mål. Tegnede filmer bruker `kamera()` i `motor/kamera.js`, som varsler «Kamera nøler» med tidspunkt når du rendrer. Rett alle varsler før full rendring; `rolig()` gjør nølingene om til ro.
+- **Kameraet vet hvor det skal.** Enten står det helt stille, eller så er det på vei til noe seeren skal se. Aldri en liten bevegelse én vei og så en stor en annen vei: eieren kalte det «usikkert». La tingene i bildet leve mens kameraet hviler. Begynn bevegelsen når replikken nevner det nye, og bruk én bevegelse per mål. Tegnede filmer bruker `kamera()` i `motor/kamera.js`, som varsler «Kamera nøler» med tidspunkt når du rendrer. Rett alle varsler før full rendring; `rolig()` gjør nølingene om til ro.
 - **Lange innstillinger**, minst ti sekunder i snitt. Det er figurene og tingene som gir liv, ikke klippingen.
 - **Én ting i fokus om gangen**, og ro nok til å se den.
 - Overflater og materialer skal stå i ro. Bare det som beveger seg, skal endre seg.
 
-Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene.
+Lyden lages i `lyd.py` slik STILFILM.md sier. Behold nivåene. Stemmen skal være tørr: ingen romklang eller ekko på den.
 
 ## 4. Porter
 
     python storfilm/motor/porter.py <film>               # manus og tidslinje
-    python storfilm/motor/porter.py <film> <video.mp4>   # også klipp, svart, hvitt og stillstand
+    python storfilm/motor/porter.py <film> <video.mp4>   # også bevegelse under tale, klipp, svart, hvitt og stillstand
 
 Alle portene skal være grønne før filmen kommer på nettsiden. Rendre en liten utgave av hele filmen først, kjør portene på den, og se på kontaktark tett over hver overgang. Portene ser ikke om filmen er god. Det må du.
 

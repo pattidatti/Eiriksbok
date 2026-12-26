@@ -13,7 +13,7 @@ Kanalene står i `src/features/film/kanaler.ts`. En youtuber vises i menyen når
 - **Hver kanal ser ut som sin egen verden.** Ulik teknikk, ikke bare andre farger: egen måte å bygge figurer og ansikter på, egen skrift, eget kamera og egen musikk. `ansikt()` og `kropp()` i vloggstilen er bare Tuvas. Prøven: legg bildene ved siden av hverandre. Kan to av dem være fra samme kanal, må den ene endres.
 - **Alvor får ro.** Når noen dør eller lider, slutter spøkene. Holocaust, folkemord og overgrep er aldri tema i en youtuber-kanal.
 - Ingen tigging om likes eller abonnement, og ingen merkevarer. Figuren ligner aldri en ekte youtuber.
-- Ellers gjelder `storfilm/FILMRUTINE.md`: 350-550 ord, 3-5 minutter, rolig kamera, lite tekst i bildet og grønne porter. I vloggstilen er det høyst ett klistremerke om gangen.
+- Ellers gjelder `storfilm/FILMRUTINE.md`, men med egne tall: 350-550 ord, stemmen høyst 70 % av tida, 3-5 minutter, rolig kamera, lite tekst i bildet og grønne porter. I vloggstilen er det høyst ett klistremerke om gangen.
 
 ## Tuva i feil tid
 
