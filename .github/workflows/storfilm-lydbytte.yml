@@ -1,0 +1,58 @@
+name: Storfilm lydbytte
+
+# Lager lydsporet til ferdige filmer på nytt og bytter det i R2, uten å rendre bildet igjen.
+# Brukes når noe i storfilm/motor/lyd.py er rettet. Skriv filmene i storfilm/lydbytte.txt og push til claude/lydbytte-<navn>.
+# Kjør så storfilm/motor/publiser.mjs <film> for hver av dem, så nettleseren henter den nye fila.
+
+on:
+  push:
+    branches: ['claude/lydbytte-*']
+    paths: ['storfilm/lydbytte.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { filmer: '${{ steps.f.outputs.filmer }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - id: f
+        run: echo "filmer=$(grep -E '^[a-z0-9-]+$' storfilm/lydbytte.txt | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+  bytt:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: { film: '${{ fromJSON(needs.plan.outputs.filmer) }}' }
+    env:
+      FILM: ${{ matrix.film }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: storfilm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: pip install -q -r storfilm/motor/krav.txt && pip install -q --no-deps tinysoundfont==0.3.7
+      - uses: actions/cache@v4
+        with: { path: ~/orkester, key: musescore-general-1 }
+      - name: Lag lyden og bytt spor
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')
+          mkdir -p ~/orkester
+          [ -s ~/orkester/mg.sf2 ] || curl -fsSL --retry 3 -o ~/orkester/mg.sf2 https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
+          curl -fsSL --retry 3 -o gammel.mp4 "https://eiriksbok-lyd.eiriksbok.workers.dev/video/$FILM/film.mp4?lydbytte=${{ github.run_id }}"
+          python storfilm/motor/hent_stemme.py $FILM stemme.mp3
+          python storfilm/filmer/$FILM/lyd.py stemme.mp3 ~/orkester/mg.sf2 miks.wav
+          python storfilm/motor/lydbytte.py $FILM gammel.mp4 miks.wav ny.mp4
+      # Den gamle fila ligger her i 14 dager, i tilfelle noe må tilbake.
+      - uses: actions/upload-artifact@v4
+        with: { name: 'gammel-${{ matrix.film }}', path: gammel.mp4, retention-days: 14, compression-level: 0 }
+      - run: npx --yes wrangler@4 r2 object put "eiriksbok-film/$FILM/film.mp4" --file ny.mp4 --content-type video/mp4 --remote
