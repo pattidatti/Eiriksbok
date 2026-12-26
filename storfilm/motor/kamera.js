@@ -14,6 +14,12 @@ export function noling(P) {
     }
     return ut;
 }
+/** Flyttinger som går for fort. Eieren om første Skipbruddet: «kaos i kamera, som zoomer raskt inn og flyr rundt». Grensene er skjermbredder og zoom (log) per sekund.
+ *  Brukes av Øya: for (const h of hast(KP)) console.warn('Kamera haster', JSON.stringify(h)); */
+export function hast(P, { flytt = 0.4, zoomfart = 0.25 } = {}) {
+    const ut = []; for (let i = 0; i < P.length - 1; i++) { const [a, b] = [P[i], P[i + 1]], s = b[0] - a[0], f = avst(a, b) / s, z = Math.abs(zoom(a, b)) / s; if (f > flytt || z > zoomfart) ut.push({ fra: +a[0].toFixed(1), til: +b[0].toFixed(1), flytt: +f.toFixed(2), zoom: +z.toFixed(2) }); }
+    return ut;
+}
 /** Gjør nølingene om til ro: kameraet står helt stille til neste bevegelse begynner. */
 export function rolig(P) { const Q = P.map((p) => [...p]); for (let i = 0; i < Q.length - 1; i++) if (liten(Q[i], Q[i + 1]) && i < Q.length - 2) Q[i + 1] = [Q[i + 1][0], ...Q[i].slice(1)]; return Q; }
 /** Kamerakurve: myk start og stopp ved hvile, jevn fart gjennom punkter på veien. Skyter aldri forbi. */

@@ -12,7 +12,7 @@ _m = json.loads((R / 'storfilm/filmer' / sys.argv[1] / 'manus.json').read_text('
 if _m.get('stum'): print(0 if '--bare-telle' in sys.argv else 'Stumt klipp: ingen stemme og ingen kvote. Kjør motor/stum.py.'); sys.exit()
 STD = L.STEMME, L.REGI
 SAMMEN_ORD = 520
-# To som snakker sammen (klipp): "stemmer": {"vert": {"stemme", "regi"}, "gjest": {...}} i manus.json, og "hvem": "vert" på hver replikk. Alt leses inn i ett opptak. Gemini tar høyst to stemmer.
+# To som snakker sammen (klipp): "stemmer": {"vert": {"stemme", "regi"}, "gjest": {...}} i manus.json, og "hvem": "vert" på hver replikk. Alt leses inn i ett opptak. Gemini tar høyst to stemmer. En replikk kan ha sin egen korte "regi". "omtak": false gir aldri mer enn ett opptak.
 def roller(m):
     """Hvem som sier hver replikk, og fingeravtrykket. En youtuber har egen "stemme" og "regi". Uten dem brukes fortellerstemmen."""
     S = m.get('stemmer'); n = sum(len(s['replikker']) for s in m['scener'])
@@ -20,16 +20,16 @@ def roller(m):
     if len(S) != 2: sys.exit('"stemmer" må ha nøyaktig to navn. Er det bare én som snakker, bruk "stemme" og "regi".')
     hvem = [r.get('hvem') for s in m['scener'] for r in s['replikker']]
     if set(hvem) != set(S): sys.exit(f'Hver replikk må ha "hvem", og begge må si noe: {sorted(S)}. Fant {sorted(map(str, set(hvem)))}')
-    L.STEMME = ' og '.join(v['stemme'] for v in S.values()); L.REGI = json.dumps([S, hvem], ensure_ascii=False, sort_keys=True); return S, hvem
+    L.STEMME = ' og '.join(v['stemme'] for v in S.values()); egen = [r.get('regi') for s in m['scener'] for r in s['replikker']]; L.REGI = json.dumps([S, hvem] + ([egen] if any(egen) else []), ensure_ascii=False, sort_keys=True); return S, hvem
 def avtrykk(m): roller(m); return L.fingeravtrykk(L.replikker(m))
 def les_inn(ms):
     if len(ms) == 1 and not ms[0].get('stemmer'): roller(ms[0]); return L.tts(L.filmtekst(L.replikker(ms[0])))
     innhold, stemmer = [], {}
     for m in ms:
         S, hvem = roller(m); std = {'stemme': L.STEMME, 'regi': L.REGI}
-        for r, h in zip(L.replikker(m), hvem):
+        for r, h, egen in zip(L.replikker(m), hvem, [r.get('regi') for s in m['scener'] for r in s['replikker']]):
             v = S[h] if S else std; navn = h if len(ms) == 1 else v['stemme']; stemmer[navn] = v['stemme']
-            innhold.append({'type': 'text', 'text': r['tekst'], 'annotations': [{'type': 'speech_metadata', 'speaker': navn, 'style': v['regi']}]})
+            innhold.append({'type': 'text', 'text': r['tekst'], 'annotations': [{'type': 'speech_metadata', 'speaker': navn, 'style': S and egen or v['regi']}]})
     if len(stemmer) == 1:
         for x in innhold: del x['annotations'][0]['speaker']
         return L.tts('', innhold, [{'voice': v} for v in stemmer.values()])
@@ -81,7 +81,7 @@ for film, m in mangler:
     if m.get('kanal') and kanalbruk(lager, kvote) >= KANAL: feil.append(f'{film}: kanalene har brukt sine {KANAL} opptak i dag. Resten er til artikkelfilmene. Kjør jobben på nytt etter 08 UTC'); continue
     if G[film] and not m.get('kanal') and omtak(lager, kvote) >= EKSTRA: feil.append(f'{film}: dagens {EKSTRA} omtak er brukt, så resten av kvoten er til nye filmer. Kjør jobben på nytt etter 08 UTC'); continue
     for forsok in range(2):
-        if forsok and m.get('kanal'): break  # et omtak ville tatt opptaket til neste klipp
+        if forsok and (m.get('kanal') or m.get('omtak') is False): break  # et omtak ville tatt opptaket til neste klipp
         if forsok and omtak(lager, kvote) >= EKSTRA: print('  dagens omtak er brukt', flush=True); break
         if m.get('kanal'): kanalbruk(lager, kvote, 1)  # telles før kallet, så et feilet forsøk også teller
         try: pcm = les_inn(MS)

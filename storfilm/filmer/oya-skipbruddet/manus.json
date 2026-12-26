@@ -1,0 +1,232 @@
+{
+ "tittel": "Skipbruddet: hvorfor gjør vi det vi gjør?",
+ "kilde": "",
+ "serie": "oya",
+ "episode": 1,
+ "omtak": false,
+ "stemmer": {
+  "forteller": {
+   "stemme": "Algieba",
+   "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only"
+  },
+  "liv": {
+   "stemme": "Autonoe",
+   "regi": "Norwegian, natural and playful"
+  }
+ },
+ "scener": [
+  {
+   "id": "morgenenetter",
+   "kapittel": "Morgenen etter",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Ei måke drar lua av hodet til Liv."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun våkner med sand i munnen. I natt sank båten hennes, og på denne øya bor det ingen."
+    },
+    {
+     "hvem": "liv",
+     "si": "Hallo? Er det noen her? Jeg har bare en kniv, en kjeks og veldig våte støvler!",
+     "regi": "Norwegian, natural and playful, calling out over the sea, then a little helpless"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Bare måka svarer. Og så har hun ingen kjeks."
+    },
+    {
+     "hvem": "liv",
+     "si": "Hei! Den var min! Det var den siste kjeksen på hele øya!",
+     "regi": "Norwegian, natural and playful, indignant, calling after a thief"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Liv kaller måka Måkon. Han ser ikke ut til å angre."
+    }
+   ]
+  },
+  {
+   "id": "treplanker",
+   "kapittel": "Tre planker",
+   "replikker": [
+    {
+     "hvem": "liv",
+     "si": "Jeg kan jo bare bli liggende her. Det er også et valg.",
+     "regi": "Norwegian, natural and playful, lying down, tired, a little stubborn"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Men vinden blåser rett gjennom de våte klærne, og hun rister så tennene klaprer."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Da skyller havet inn tre planker. Det er alt som er igjen av båten."
+    },
+    {
+     "hvem": "liv",
+     "si": "Når de tørker, kan jeg lage et bål. Eller et tak. Eller en flåte, hvis den flyter.",
+     "regi": "Norwegian, natural and playful, thinking aloud, getting ideas"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Plankene er akkurat de samme. Men hva de er verdt, kommer an på hva Liv vil."
+    },
+    {
+     "hvem": "liv",
+     "si": "Akkurat nå vil jeg bare bort fra den vinden.",
+     "regi": "Norwegian, natural and playful, cold and determined"
+    }
+   ]
+  },
+  {
+   "id": "veggenpastranda",
+   "kapittel": "Veggen på stranda",
+   "replikker": [
+    {
+     "hvem": "liv",
+     "si": "Hva om jeg bygger en vegg? Her, med plankene på høykant. Da må vinden gå rundt.",
+     "regi": "Norwegian, natural and playful, getting an idea, eager"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun graver, løfter og dytter plankene ned i sanda. Så kryper hun inn bak dem."
+    },
+    {
+     "hvem": "liv",
+     "si": "Det virker! Kjenner du det, Måkon? Nesten ingen vind!",
+     "regi": "Norwegian, natural and playful, happy and proud"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Helt til havet stiger, slik det gjør hver dag. En bølge tar tak i veggen og velter den."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Måkon sitter tørt på en stein og ser på."
+    },
+    {
+     "hvem": "liv",
+     "si": "Okei. Ikke der. Neste gang bygger jeg lenger opp.",
+     "regi": "Norwegian, natural and playful, wry, a little embarrassed"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Var Liv dum? Nei. Hun gjorde det hun trodde ville hjelpe. Hun visste bare ikke hvor høyt vannet gikk."
+    }
+   ]
+  },
+  {
+   "id": "oppevedtreet",
+   "kapittel": "Oppe ved treet",
+   "replikker": [
+    {
+     "hvem": "liv",
+     "si": "Se på tangen! Så langt går vannet. Da må veggen stå over den streken.",
+     "regi": "Norwegian, natural and playful, discovering something, eager"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Én planke er på vei ut igjen. Liv løper etter, men havet er raskere."
+    },
+    {
+     "hvem": "liv",
+     "si": "Greit, havet, du får den ene. De to andre skal jeg ha med meg opp til treet.",
+     "regi": "Norwegian, natural and playful, annoyed, then determined"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun lener dem mot stammen og tetter hullene med greiner. Måkon hjelper til ved å stjele én."
+    },
+    {
+     "hvem": "liv",
+     "si": "Måkon! Den greina trenger jeg!",
+     "regi": "Norwegian, natural and playful, scolding with a smile"
+    },
+    {
+     "hvem": "forteller",
+     "si": "En ny bølge kommer. Den stopper langt nedenfor."
+    },
+    {
+     "hvem": "liv",
+     "si": "Jeg er fortsatt våt og sulten. Men jeg fryser litt mindre enn i stad.",
+     "regi": "Norwegian, natural and playful, tired and content"
+    }
+   ]
+  },
+  {
+   "id": "detforstehakket",
+   "kapittel": "Det første hakket",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Se på det hun gjorde en gang til. Noe plaget henne."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun så for seg noe bedre. Og hun trodde hun kunne få det til."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Noen økonomer kaller dette å handle. Ikke å handle melk i butikken, men å gjøre noe med vilje."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Vinden gjorde ikke noe med vilje. Bølgen heller ikke. Det gjorde Liv."
+    },
+    {
+     "hvem": "liv",
+     "si": "Ett hakk i pinnen for hver ting jeg lærer. Det første er lett: Bygg over tangen.",
+     "regi": "Norwegian, natural and playful, quiet and pleased"
+    }
+   ]
+  },
+  {
+   "id": "dugjordetogsa",
+   "kapittel": "Du gjør det også",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Du gjør det samme hele dagen. Du fryser, og tar på deg jakka."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Du trykker på slumreknappen fordi senga er god. En halvtime senere løper du etter bussen."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Du kan også handle for andre. Kanskje bruker du kvelden på en venn som har det vondt."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Å begynne med ett menneske som velger, er én måte å forstå økonomi på. Andre begynner et annet sted."
+    }
+   ]
+  },
+  {
+   "id": "fordetblirmorkt",
+   "kapittel": "Før det blir mørkt",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Sola synker. I bukta hopper en fisk, og over hodet til Liv blir skyene mørke."
+    },
+    {
+     "hvem": "liv",
+     "si": "Jeg er så sulten. Men det kommer til å regne, og jeg har ikke noe tak.",
+     "regi": "Norwegian, natural and playful, hungry and worried"
+    },
+    {
+     "hvem": "liv",
+     "si": "Fisk, eller tak? Jeg rekker bare én av delene før det blir mørkt.",
+     "regi": "Norwegian, natural and playful, unsure, weighing two things"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hva ville du valgt?"
+    }
+   ]
+  }
+ ]
+}
