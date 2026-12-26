@@ -11,7 +11,7 @@ Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origi
 1. Følg «Stilen» under. Mønsterfilmen er `storfilm/filmer/matte-brok/`.
 2. Lag «Første kjede» i kartet, i rekkefølge. Neste er den første som verken står under «Ferdige videoer» eller har en ferdig film på en gren. Er hele kjeden laget, spør du eieren hvilken bydel som er neste, og avslutter.
 
-Videoene er nummerert etter rekkefølgen de kommer ut i, for eksempel «1: Hva er en brøk?». `publiser.mjs` gir neste ledige nummer. Kodene i kartet (T16) er bare for oss, og eleven ser dem ikke.
+Videoene er nummerert etter rekkefølgen de kommer ut i, for eksempel «1: Hva er en brøk?». `publiser.mjs` gir neste ledige nummer.
 
 En video er ferdig når den står under «Ferdige videoer» i kartet.
 

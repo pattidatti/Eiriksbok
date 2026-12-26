@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Clock, Play } from 'lucide-react';
+import { ChevronDown, Play } from 'lucide-react';
 import { filmSti, type Filmvideo } from './filmvideo';
 import type { Kanal } from './kanaler';
 import { finnPost, seriedeler, type Seriepost } from './serier';
@@ -23,22 +23,16 @@ function trinntekst(trinn: string) {
 
 function Post({ post, video, enhet }: { post: Seriepost; video?: Filmvideo; enhet: string }) {
     const under = post.om ?? (post.trinn && trinntekst(post.trinn));
-    // Kodene i Mattebyen (T16) er bare for oss. Der får filmen nummer når den kommer.
-    const visNr = /^\d+$/.test(post.nr);
     const innhold = (
         <>
             <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${video ? 'bg-aksent text-white' : 'bg-pille text-dempet'}`}
             >
-                {video ? (
-                    <Play className="ml-0.5 h-4 w-4 fill-current" />
-                ) : (
-                    <Clock className="h-4 w-4" />
-                )}
+                {video ? <Play className="ml-0.5 h-4 w-4 fill-current" /> : post.nr}
             </span>
             <span className="min-w-0">
                 <span className="block leading-snug font-bold text-blekk">
-                    {video?.tittel ?? (visNr ? `${post.nr}: ${post.tittel}` : post.tittel)}
+                    {post.tittel}
                     {video && <span className="sr-only">, {enhet.toLowerCase()} klar</span>}
                 </span>
                 {under && <span className="block text-sm leading-snug text-dempet">{under}</span>}
