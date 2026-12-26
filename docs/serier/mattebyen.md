@@ -1,6 +1,6 @@
 ---
 description: Konseptkart for mattekanalen "Mattebyen". Én video per konsept, fra telling til R2.
-status: utforsking (ingen filmer lages før eieren sier fra)
+status: forslag til figurer og første manus venter på eieren. Oppskriften ligger i storfilm/MATTERUTINE.md
 opprettet: 2026-12-26
 ---
 
@@ -243,6 +243,18 @@ Følger, grenser, derivasjon og integrasjon. Øverst i byen, med utsikt over alt
 | O29 | Fart og akselerasjon langs en kurve | R2 | H28, O11, O28 | deriver hver koordinat | satellittbane |
 | O30 | Differensiallikninger | U | O10, O25 | likninger der svaret er en funksjon | smitte, kaffe som blir kald |
 
+## Hvem bor i byen? (forslag, ikke godkjent)
+
+- **Selma** spør, prøver og gjør feilen det er lett å gjøre. Så finner hun ut av den.
+- **Byggmester Gjert** sier aldri noe. Han måler, bygger og peker, og det han lager, viser hvorfor det virker.
+- **Fortelleren** setter navn på ting.
+
+Byen kan lages i samme klippede papir som Øya, med egne farger, så figurkoden kan brukes om igjen.
+
+## Ferdige videoer
+
+Ingen ennå. Første manus: `docs/serier/mattebyen/manus/T16-hva-er-en-brok.md`
+
 ## Første kjede
 
 Ikke bygg byen nedenfra. Lag først én tråd som går gjennom flere bydeler, så vi ser om den samme
@@ -255,7 +267,6 @@ Tråden er et utvalg. Alt som ligger under den deriverte i kartet, er 40 videoer
 
 ## Åpent
 
-- Hvem bor i byen? To eller tre faste figurer holder, for eksempel en som spør og en som bygger.
 - Videoen for 6-åringen og videoen for R2-eleven kan ha samme verden, men ikke samme språk og tempo.
 - Matematikk finnes ikke som fag på siden. Kanalen trenger bykartet som egen side, og søk på konsept.
 - Utregninger må kontrolleres automatisk, og en mattelærer bør lese kartet og de første manusene.
