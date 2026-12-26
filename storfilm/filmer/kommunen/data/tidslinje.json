@@ -1,278 +1,284 @@
 {
- "lyd": "kommunen-621161e793ec4259.mp3",
- "slutt": 279.81,
+ "lyd": "kommunen-85bd8f48ab4fbe65.mp3",
+ "slutt": 225.48,
  "replikker": [
   {
    "nr": 0,
-   "si": "Utsira, høsten 1925. En liten øy langt ute i havet. Folk skal velge tolv personer som skal styre øya.",
+   "si": "I 1925 skal en bitte liten øy velge hvem som skal bestemme. Og noen har en plan.",
    "start": 2.0,
-   "slutt": 12.346,
-   "fra": 0.0,
-   "til": 10.346
+   "slutt": 8.424,
+   "fra": 0.003,
+   "til": 6.427
   },
   {
    "nr": 1,
-   "si": "Noen har laget en liste med tolv kvinnenavn.",
-   "start": 15.675,
-   "slutt": 18.314,
-   "fra": 11.175,
-   "til": 13.814
+   "si": "Øya heter Utsira, og den trenger tolv ledere. Så noen lager en liste med tolv navn. Alle er kvinner.",
+   "start": 8.869,
+   "slutt": 16.718,
+   "fra": 6.872,
+   "til": 14.721
   },
   {
    "nr": 2,
-   "si": "Stemmene blir talt. Elleve kvinner og én mann er valgt.",
-   "start": 20.944,
-   "slutt": 25.639,
-   "fra": 14.444,
-   "til": 19.139
+   "si": "Så telles stemmene. Kvinne. Kvinne. Kvinne. Kvinne. Elleve kvinner! Og én mann.",
+   "start": 18.3,
+   "slutt": 25.8,
+   "fra": 15.303,
+   "til": 22.803
   },
   {
    "nr": 3,
-   "si": "Mannen vil ikke være leder. Da blir det jordmoren Aasa Helgesen. En jordmor hjelper til når barn blir født.",
-   "start": 27.929,
-   "slutt": 35.912,
-   "fra": 19.929,
-   "til": 27.912
+   "si": "Han vil ikke være leder. Så da blir jordmoren sjef for hele øya.",
+   "start": 27.5,
+   "slutt": 32.081,
+   "fra": 23.803,
+   "til": 28.384
   },
   {
    "nr": 4,
-   "si": "Den forrige lederen er mannen hennes, Sivert. I januar 1926 gir han klubba til sin egen kone.",
-   "start": 39.477,
-   "slutt": 46.921,
-   "fra": 28.477,
-   "til": 35.921
+   "si": "Hun heter Aasa Helgesen. Og hvem må gi fra seg klubba til henne? Den forrige lederen. Sivert. Mannen hennes.",
+   "start": 32.548,
+   "slutt": 40.332,
+   "fra": 28.851,
+   "til": 36.635
   },
   {
    "nr": 5,
-   "si": "Aasa er den første kvinnelige ordføreren i Norge. Mange tror det vil gå dårlig.",
-   "start": 50.546,
-   "slutt": 56.355,
-   "fra": 36.546,
-   "til": 42.355
+   "si": "Aasa blir den første kvinnelige ordføreren i Norge. Og mange tror det vil gå dårlig.",
+   "start": 40.74,
+   "slutt": 46.411,
+   "fra": 37.043,
+   "til": 42.714
   },
   {
    "nr": 6,
    "si": "Men hva er det egentlig hun har fått ansvaret for?",
-   "start": 58.193,
-   "slutt": 60.991,
-   "fra": 42.693,
-   "til": 45.491
+   "start": 47.118,
+   "slutt": 50.651,
+   "fra": 43.421,
+   "til": 46.954
   },
   {
    "nr": 7,
-   "si": "Hun har fått en kommune. Det er et område som folk der styrer selv. Du bor også i en.",
-   "start": 65.491,
-   "slutt": 71.774,
-   "fra": 46.491,
-   "til": 52.774
+   "si": "En kommune. Og den er med deg hele dagen, uten at du ser den.",
+   "start": 53.151,
+   "slutt": 57.06,
+   "fra": 47.954,
+   "til": 51.863
   },
   {
    "nr": 8,
-   "si": "Slik var det ikke før. Lenge var det kongens menn som bestemte i bygdene og byene.",
-   "start": 74.517,
-   "slutt": 79.311,
-   "fra": 53.517,
-   "til": 58.311
+   "si": "Vannet i springen? Kommunen. Skolen din? Kommunen. Søppelet du kastet i går? Også kommunen.",
+   "start": 57.547,
+   "slutt": 64.149,
+   "fra": 52.35,
+   "til": 58.952
   },
   {
    "nr": 9,
-   "si": "I 1837 kom loven som snudde det. Nå skulle hver kommune ha ledere som folk hadde valgt.",
-   "start": 81.784,
-   "slutt": 89.075,
-   "fra": 58.784,
-   "til": 66.075
+   "si": "Så hvem bestemmer over alt dette? Kongen? Ikke nå lenger.",
+   "start": 64.73,
+   "slutt": 68.393,
+   "fra": 59.533,
+   "til": 63.196
   },
   {
    "nr": 10,
-   "si": "I dag har Norge 357 kommuner.",
-   "start": 92.621,
-   "slutt": 95.978,
-   "fra": 66.621,
-   "til": 69.978
+   "si": "Det gjør helt vanlige folk. Kanskje naboen din.",
+   "start": 68.884,
+   "slutt": 72.231,
+   "fra": 63.687,
+   "til": 67.034
   },
   {
    "nr": 11,
-   "si": "For hvem vet hvilken skolevei som er farlig der du bor? Ikke politikerne på Stortinget. Det gjør naboen din.",
-   "start": 99.926,
-   "slutt": 107.108,
-   "fra": 70.426,
-   "til": 77.608
+   "si": "Slik har det ikke alltid vært. Før var det kongens menn som bestemte i bygdene og byene.",
+   "start": 73.231,
+   "slutt": 78.133,
+   "fra": 68.034,
+   "til": 72.936
   },
   {
    "nr": 12,
-   "si": "Øverst i kommunen sitter kommunestyret. Det er en gruppe politikere som blir valgt for fire år om gangen.",
-   "start": 112.108,
-   "slutt": 117.924,
-   "fra": 78.608,
-   "til": 84.424
+   "si": "Men i 1837 kom en lov som snudde alt. Nå skulle folk velge lederne i kommunen selv.",
+   "start": 78.347,
+   "slutt": 85.432,
+   "fra": 73.15,
+   "til": 80.235
   },
   {
    "nr": 13,
-   "si": "Ordføreren leder møtene. Men hun kan vanligvis ikke bestemme noe alene.",
-   "start": 119.953,
-   "slutt": 124.998,
-   "fra": 84.953,
-   "til": 89.998
+   "si": "Tanken er enkel. Hvilken skolevei er farlig der du bor? Det vet ikke politikerne på Stortinget. Det vet naboen din.",
+   "start": 86.03,
+   "slutt": 92.737,
+   "fra": 80.833,
+   "til": 87.54
   },
   {
    "nr": 14,
-   "si": "Vil hun bygge en ny skole, må hun få med seg flertallet. Det er mer enn halvparten av stemmene.",
-   "start": 128.757,
-   "slutt": 133.991,
-   "fra": 90.757,
-   "til": 95.991
+   "si": "I dag har Norge 357 kommuner. Og du bor i en av dem.",
+   "start": 94.391,
+   "slutt": 99.245,
+   "fra": 88.194,
+   "til": 93.048
   },
   {
    "nr": 15,
-   "si": "Noen ting må kommunen gjøre, fordi loven sier det. Skole. Hjelp til de eldre. Bibliotek.",
-   "start": 138.991,
-   "slutt": 145.565,
-   "fra": 96.991,
-   "til": 103.565
+   "si": "Men kan ordføreren bare bestemme alt? Mange tror det. Det stemmer ikke.",
+   "start": 100.745,
+   "slutt": 105.513,
+   "fra": 94.048,
+   "til": 98.816
   },
   {
    "nr": 16,
-   "si": "Men ingen lov sier at det må finnes en ungdomsklubb.",
-   "start": 147.115,
-   "slutt": 150.275,
-   "fra": 104.115,
-   "til": 107.275
+   "si": "Øverst står kommunestyret. Det er politikere som folk har valgt, for fire år om gangen.",
+   "start": 105.955,
+   "slutt": 111.433,
+   "fra": 99.258,
+   "til": 104.736
   },
   {
    "nr": 17,
-   "si": "Og kommunen kan ikke planlegge å bruke mer penger enn den har. Hva blir borte når pengene ikke strekker til?",
-   "start": 153.547,
-   "slutt": 160.362,
-   "fra": 108.047,
-   "til": 114.862
+   "si": "Vil ordføreren bygge en ny skole? Da må over halvparten av dem si ja.",
+   "start": 111.97,
+   "slutt": 115.867,
+   "fra": 105.273,
+   "til": 109.17
   },
   {
    "nr": 18,
-   "si": "Høsten 2024 skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene.",
-   "start": 163.901,
-   "slutt": 169.953,
-   "fra": 115.401,
-   "til": 121.453
+   "si": "Så kommer det vanskelige: pengene. Skolen? Den må kommunen ha. Hjelp til de eldre? Må. Bibliotek? Må. Alt dette står i loven.",
+   "start": 119.067,
+   "slutt": 130.418,
+   "fra": 110.17,
+   "til": 121.521
   },
   {
    "nr": 19,
-   "si": "I bydelen Søndre Nordstrand møtte flere tusen mennesker opp for å protestere.",
-   "start": 172.512,
-   "slutt": 177.164,
-   "fra": 122.012,
-   "til": 126.664
+   "si": "Men ungdomsklubben din? Den står ikke i noen lov.",
+   "start": 130.605,
+   "slutt": 133.936,
+   "fra": 121.708,
+   "til": 125.039
   },
   {
    "nr": 20,
-   "si": "En lov kan beskytte klubben. Men jo mer Stortinget krever, jo mindre er det igjen å bestemme for dem som bor der.",
-   "start": 181.326,
-   "slutt": 188.646,
-   "fra": 127.326,
-   "til": 134.646
+   "si": "Så når pengene ikke strekker til, hva kan politikerne kutte?",
+   "start": 134.804,
+   "slutt": 138.408,
+   "fra": 125.407,
+   "til": 129.011
   },
   {
    "nr": 21,
-   "si": "Du kan stemme det året du fyller 18. Men du trenger ikke vente så lenge.",
-   "start": 193.646,
-   "slutt": 199.139,
-   "fra": 135.646,
-   "til": 141.139
+   "si": "Høsten 2024 skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene.",
+   "start": 139.076,
+   "slutt": 145.097,
+   "fra": 129.679,
+   "til": 135.7
   },
   {
    "nr": 22,
-   "si": "Alle kommuner skal ha et ungdomsråd, eller noe som ligner. Det har rett til å si hva det mener i saker som gjelder unge.",
-   "start": 202.103,
-   "slutt": 210.16,
-   "fra": 141.603,
-   "til": 149.66
+   "si": "Da møtte flere tusen mennesker opp for å protestere. Bare i én bydel.",
+   "start": 145.751,
+   "slutt": 150.158,
+   "fra": 136.354,
+   "til": 140.761
   },
   {
    "nr": 23,
-   "si": "Og du kan samle underskrifter. Med 300 navn fra folk i kommunen må politikerne svare deg innen seks måneder.",
-   "start": 213.671,
-   "slutt": 221.548,
-   "fra": 150.171,
-   "til": 158.048
+   "si": "Kan ikke Stortinget bare lage en lov som beskytter klubben? Jo. Men jo mer loven bestemmer, jo mindre får folk i kommunen bestemme selv.",
+   "start": 153.46,
+   "slutt": 161.854,
+   "fra": 141.263,
+   "til": 149.657
   },
   {
    "nr": 24,
-   "si": "På Utsira bor det bare rundt 200 mennesker. Der holder det med fire eller fem navn.",
-   "start": 225.63,
-   "slutt": 231.074,
-   "fra": 158.63,
-   "til": 164.074
+   "si": "Så hva kan du gjøre? Du kan stemme det året du fyller 18. Men du trenger ikke vente så lenge.",
+   "start": 164.354,
+   "slutt": 169.842,
+   "fra": 150.657,
+   "til": 156.145
   },
   {
    "nr": 25,
-   "si": "Hvordan gikk det med Aasa? Etter et halvt år skrev avisa at arbeidet gikk ganske bra. Kommunen hadde ikke lånt en eneste krone.",
-   "start": 236.074,
-   "slutt": 245.269,
-   "fra": 165.074,
-   "til": 174.269
+   "si": "Alle kommuner skal ha et ungdomsråd, eller noe som ligner. Politikerne må ikke gjøre som rådet sier. Men de må vite hva det mener.",
+   "start": 170.189,
+   "slutt": 178.836,
+   "fra": 156.492,
+   "til": 165.139
   },
   {
    "nr": 26,
-   "si": "I 1928 var det valg igjen. Bare menn ble valgt, og Sivert fikk klubba tilbake.",
-   "start": 247.781,
-   "slutt": 253.708,
-   "fra": 174.781,
-   "til": 180.708
+   "si": "Og du har et triks til. Samle 300 underskrifter, så må kommunestyret svare deg innen seks måneder.",
+   "start": 179.336,
+   "slutt": 184.848,
+   "fra": 165.639,
+   "til": 171.151
   },
   {
    "nr": 27,
-   "si": "Men i tre år hadde en jordmor og ti andre kvinner vist noe viktig.",
-   "start": 258.244,
-   "slutt": 262.838,
-   "fra": 181.244,
-   "til": 185.838
+   "si": "Bor du på Utsira, holder det med fire eller fem.",
+   "start": 184.957,
+   "slutt": 187.506,
+   "fra": 171.26,
+   "til": 173.809
   },
   {
    "nr": 28,
-   "si": "De som styrer en kommune, er helt vanlige folk som bor der.",
-   "start": 264.955,
-   "slutt": 268.653,
-   "fra": 186.455,
-   "til": 190.153
+   "si": "Men hvordan gikk det med Aasa? Mange trodde jo at det ville gå dårlig.",
+   "start": 190.006,
+   "slutt": 193.666,
+   "fra": 174.809,
+   "til": 178.469
   },
   {
    "nr": 29,
-   "si": "Så hvem skal holde klubba der du bor?",
-   "start": 271.308,
-   "slutt": 273.811,
-   "fra": 190.808,
-   "til": 193.311
+   "si": "Et halvt år senere skrev avisa at det gikk ganske bra. Og kommunen hadde ikke lånt en eneste krone.",
+   "start": 193.903,
+   "slutt": 199.961,
+   "fra": 178.706,
+   "til": 184.764
+  },
+  {
+   "nr": 30,
+   "si": "Så kom neste valg, i 1928. Bare menn ble valgt. Og hvem fikk klubba? Sivert.",
+   "start": 200.382,
+   "slutt": 206.502,
+   "fra": 185.185,
+   "til": 191.305
+  },
+  {
+   "nr": 31,
+   "si": "Men i tre år hadde en jordmor og ti andre kvinner vist noe viktig. De som styrer en kommune, er helt vanlige folk som bor der.",
+   "start": 208.195,
+   "slutt": 215.767,
+   "fra": 191.798,
+   "til": 199.37
+  },
+  {
+   "nr": 32,
+   "si": "Så hvem skal holde klubba der du bor? En dag kan det være deg.",
+   "start": 217.013,
+   "slutt": 221.985,
+   "fra": 199.816,
+   "til": 204.788
   }
  ],
  "pust": {
-  "0": 2.5,
-  "1": 2.0,
-  "2": 1.5,
-  "3": 3.0,
-  "4": 3.0,
-  "5": 1.5,
-  "6": 3.5,
-  "7": 2.0,
-  "8": 2.0,
-  "9": 3.0,
-  "10": 3.5,
-  "11": 4.0,
-  "12": 1.5,
-  "13": 3.0,
-  "14": 4.0,
-  "15": 1.0,
-  "16": 2.5,
-  "17": 3.0,
-  "18": 2.0,
-  "19": 3.5,
-  "20": 4.0,
-  "21": 2.5,
-  "22": 3.0,
-  "23": 3.5,
-  "24": 4.0,
-  "25": 2.0,
-  "26": 4.0,
+  "1": 1.0,
+  "2": 0.7,
+  "6": 1.5,
+  "13": 1.0,
+  "14": 0.5,
+  "17": 2.2,
+  "19": 0.5,
+  "22": 2.8,
+  "23": 1.5,
   "27": 1.5,
-  "28": 2.0,
-  "29": 2.5
+  "30": 1.2,
+  "31": 0.8
  }
 }

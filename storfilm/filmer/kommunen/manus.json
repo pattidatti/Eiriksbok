@@ -1,144 +1,56 @@
 {
  "tittel": "Kommunen: da elleve kvinner styrte øya",
  "kilde": "/samfunnskunnskap/styringsformer/kommunen",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
  "scener": [
-  {
-   "id": "utsira",
-   "kapittel": "Valget på Utsira",
-   "replikker": [
-    {
-     "si": "Utsira, høsten 1925. En liten øy langt ute i havet. Folk skal velge tolv personer som skal styre øya.",
-     "uttale": "Utsira, høsten nittentjuefem. En liten øy langt ute i havet. Folk skal velge tolv personer som skal styre øya."
-    },
-    {
-     "si": "Noen har laget en liste med tolv kvinnenavn."
-    },
-    {
-     "si": "Stemmene blir talt. Elleve kvinner og én mann er valgt."
-    },
-    {
-     "si": "Mannen vil ikke være leder. Da blir det jordmoren Aasa Helgesen. En jordmor hjelper til når barn blir født.",
-     "uttale": "Mannen vil ikke være leder. Da blir det jordmoren Åsa Helgesen. En jordmor hjelper til når barn blir født."
-    },
-    {
-     "si": "Den forrige lederen er mannen hennes, Sivert. I januar 1926 gir han klubba til sin egen kone.",
-     "uttale": "Den forrige lederen er mannen hennes, Sivert. I januar nittentjueseks gir han klubba til sin egen kone."
-    },
-    {
-     "si": "Aasa er den første kvinnelige ordføreren i Norge. Mange tror det vil gå dårlig.",
-     "uttale": "Åsa er den første kvinnelige ordføreren i Norge. Mange tror det vil gå dårlig."
-    },
-    {
-     "si": "Men hva er det egentlig hun har fått ansvaret for?"
-    }
-   ]
-  },
-  {
-   "id": "loven",
-   "kapittel": "Da folk fikk bestemme",
-   "replikker": [
-    {
-     "si": "Hun har fått en kommune. Det er et område som folk der styrer selv. Du bor også i en."
-    },
-    {
-     "si": "Slik var det ikke før. Lenge var det kongens menn som bestemte i bygdene og byene."
-    },
-    {
-     "si": "I 1837 kom loven som snudde det. Nå skulle hver kommune ha ledere som folk hadde valgt.",
-     "uttale": "I attentrettisju kom loven som snudde det. Nå skulle hver kommune ha ledere som folk hadde valgt."
-    },
-    {
-     "si": "I dag har Norge 357 kommuner.",
-     "uttale": "I dag har Norge tre hundre og femtisju kommuner."
-    },
-    {
-     "si": "For hvem vet hvilken skolevei som er farlig der du bor? Ikke politikerne på Stortinget. Det gjør naboen din."
-    }
-   ]
-  },
-  {
-   "id": "bordet",
-   "kapittel": "Rundt bordet",
-   "replikker": [
-    {
-     "si": "Øverst i kommunen sitter kommunestyret. Det er en gruppe politikere som blir valgt for fire år om gangen."
-    },
-    {
-     "si": "Ordføreren leder møtene. Men hun kan vanligvis ikke bestemme noe alene."
-    },
-    {
-     "si": "Vil hun bygge en ny skole, må hun få med seg flertallet. Det er mer enn halvparten av stemmene."
-    }
-   ]
-  },
-  {
-   "id": "skalkan",
-   "kapittel": "Skal eller kan",
-   "replikker": [
-    {
-     "si": "Noen ting må kommunen gjøre, fordi loven sier det. Skole. Hjelp til de eldre. Bibliotek."
-    },
-    {
-     "si": "Men ingen lov sier at det må finnes en ungdomsklubb."
-    },
-    {
-     "si": "Og kommunen kan ikke planlegge å bruke mer penger enn den har. Hva blir borte når pengene ikke strekker til?"
-    },
-    {
-     "si": "Høsten 2024 skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene.",
-     "uttale": "Høsten tjuetjuefire skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene."
-    },
-    {
-     "si": "I bydelen Søndre Nordstrand møtte flere tusen mennesker opp for å protestere."
-    },
-    {
-     "si": "En lov kan beskytte klubben. Men jo mer Stortinget krever, jo mindre er det igjen å bestemme for dem som bor der."
-    }
-   ]
-  },
-  {
-   "id": "navn",
-   "kapittel": "Tre hundre navn",
-   "replikker": [
-    {
-     "si": "Du kan stemme det året du fyller 18. Men du trenger ikke vente så lenge.",
-     "uttale": "Du kan stemme det året du fyller atten. Men du trenger ikke vente så lenge."
-    },
-    {
-     "si": "Alle kommuner skal ha et ungdomsråd, eller noe som ligner. Det har rett til å si hva det mener i saker som gjelder unge."
-    },
-    {
-     "si": "Og du kan samle underskrifter. Med 300 navn fra folk i kommunen må politikerne svare deg innen seks måneder.",
-     "uttale": "Og du kan samle underskrifter. Med tre hundre navn fra folk i kommunen må politikerne svare deg innen seks måneder."
-    },
-    {
-     "si": "På Utsira bor det bare rundt 200 mennesker. Der holder det med fire eller fem navn.",
-     "uttale": "På Utsira bor det bare rundt to hundre mennesker. Der holder det med fire eller fem navn."
-    }
-   ]
-  },
-  {
-   "id": "klubba",
-   "kapittel": "Klubba går videre",
-   "replikker": [
-    {
-     "si": "Hvordan gikk det med Aasa? Etter et halvt år skrev avisa at arbeidet gikk ganske bra. Kommunen hadde ikke lånt en eneste krone.",
-     "uttale": "Hvordan gikk det med Åsa? Etter et halvt år skrev avisa at arbeidet gikk ganske bra. Kommunen hadde ikke lånt en eneste krone."
-    },
-    {
-     "si": "I 1928 var det valg igjen. Bare menn ble valgt, og Sivert fikk klubba tilbake.",
-     "uttale": "I nittentjueåtte var det valg igjen. Bare menn ble valgt, og Sivert fikk klubba tilbake."
-    },
-    {
-     "si": "Men i tre år hadde en jordmor og ti andre kvinner vist noe viktig."
-    },
-    {
-     "si": "De som styrer en kommune, er helt vanlige folk som bor der."
-    },
-    {
-     "si": "Så hvem skal holde klubba der du bor?"
-    }
-   ]
-  }
+  { "id": "liste", "kapittel": "Noen har en plan", "replikker": [
+   {"si": "I 1925 skal en bitte liten øy velge hvem som skal bestemme. Og noen har en plan.", "uttale": "I nittentjuefem skal en bitte liten øy velge hvem som skal bestemme. Og noen har en plan."},
+   {"si": "Øya heter Utsira, og den trenger tolv ledere. Så noen lager en liste med tolv navn. Alle er kvinner."},
+   {"si": "Så telles stemmene. Kvinne. Kvinne. Kvinne. Kvinne. Elleve kvinner! Og én mann."}
+  ] },
+  { "id": "klubba", "kapittel": "Klubba bytter eier", "replikker": [
+   {"si": "Han vil ikke være leder. Så da blir jordmoren sjef for hele øya."},
+   {"si": "Hun heter Aasa Helgesen. Og hvem må gi fra seg klubba til henne? Den forrige lederen. Sivert. Mannen hennes.", "uttale": "Hun heter Åsa Helgesen. Og hvem må gi fra seg klubba til henne? Den forrige lederen. Sivert. Mannen hennes."},
+   {"si": "Aasa blir den første kvinnelige ordføreren i Norge. Og mange tror det vil gå dårlig.", "uttale": "Åsa blir den første kvinnelige ordføreren i Norge. Og mange tror det vil gå dårlig."},
+   {"si": "Men hva er det egentlig hun har fått ansvaret for?"}
+  ] },
+  { "id": "kommune", "kapittel": "Den er overalt", "replikker": [
+   {"si": "En kommune. Og den er med deg hele dagen, uten at du ser den."},
+   {"si": "Vannet i springen? Kommunen. Skolen din? Kommunen. Søppelet du kastet i går? Også kommunen."},
+   {"si": "Så hvem bestemmer over alt dette? Kongen? Ikke nå lenger."},
+   {"si": "Det gjør helt vanlige folk. Kanskje naboen din."}
+  ] },
+  { "id": "loven", "kapittel": "Da folk fikk bestemme", "replikker": [
+   {"si": "Slik har det ikke alltid vært. Før var det kongens menn som bestemte i bygdene og byene."},
+   {"si": "Men i 1837 kom en lov som snudde alt. Nå skulle folk velge lederne i kommunen selv.", "uttale": "Men i attentrettisju kom en lov som snudde alt. Nå skulle folk velge lederne i kommunen selv."},
+   {"si": "Tanken er enkel. Hvilken skolevei er farlig der du bor? Det vet ikke politikerne på Stortinget. Det vet naboen din."},
+   {"si": "I dag har Norge 357 kommuner. Og du bor i en av dem.", "uttale": "I dag har Norge tre hundre og femtisju kommuner. Og du bor i en av dem."}
+  ] },
+  { "id": "bordet", "kapittel": "Kan sjefen bestemme alt?", "replikker": [
+   {"si": "Men kan ordføreren bare bestemme alt? Mange tror det. Det stemmer ikke."},
+   {"si": "Øverst står kommunestyret. Det er politikere som folk har valgt, for fire år om gangen."},
+   {"si": "Vil ordføreren bygge en ny skole? Da må over halvparten av dem si ja."}
+  ] },
+  { "id": "skalkan", "kapittel": "Skal eller kan", "replikker": [
+   {"si": "Så kommer det vanskelige: pengene. Skolen? Den må kommunen ha. Hjelp til de eldre? Må. Bibliotek? Må. Alt dette står i loven."},
+   {"si": "Men ungdomsklubben din? Den står ikke i noen lov."},
+   {"si": "Så når pengene ikke strekker til, hva kan politikerne kutte?"},
+   {"si": "Høsten 2024 skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene.", "uttale": "Høsten tjuetjuefire skulle Oslo spare. Flere bydeler foreslo å kutte i fritidsklubbene."},
+   {"si": "Da møtte flere tusen mennesker opp for å protestere. Bare i én bydel."},
+   {"si": "Kan ikke Stortinget bare lage en lov som beskytter klubben? Jo. Men jo mer loven bestemmer, jo mindre får folk i kommunen bestemme selv."}
+  ] },
+  { "id": "navn", "kapittel": "Du trenger ikke vente", "replikker": [
+   {"si": "Så hva kan du gjøre? Du kan stemme det året du fyller 18. Men du trenger ikke vente så lenge.", "uttale": "Så hva kan du gjøre? Du kan stemme det året du fyller atten. Men du trenger ikke vente så lenge."},
+   {"si": "Alle kommuner skal ha et ungdomsråd, eller noe som ligner. Politikerne må ikke gjøre som rådet sier. Men de må vite hva det mener."},
+   {"si": "Og du har et triks til. Samle 300 underskrifter, så må kommunestyret svare deg innen seks måneder.", "uttale": "Og du har et triks til. Samle tre hundre underskrifter, så må kommunestyret svare deg innen seks måneder."},
+   {"si": "Bor du på Utsira, holder det med fire eller fem."}
+  ] },
+  { "id": "videre", "kapittel": "Klubba går videre", "replikker": [
+   {"si": "Men hvordan gikk det med Aasa? Mange trodde jo at det ville gå dårlig.", "uttale": "Men hvordan gikk det med Åsa? Mange trodde jo at det ville gå dårlig."},
+   {"si": "Et halvt år senere skrev avisa at det gikk ganske bra. Og kommunen hadde ikke lånt en eneste krone."},
+   {"si": "Så kom neste valg, i 1928. Bare menn ble valgt. Og hvem fikk klubba? Sivert.", "uttale": "Så kom neste valg, i nittentjueåtte. Bare menn ble valgt. Og hvem fikk klubba? Sivert."},
+   {"si": "Men i tre år hadde en jordmor og ti andre kvinner vist noe viktig. De som styrer en kommune, er helt vanlige folk som bor der."},
+   {"si": "Så hvem skal holde klubba der du bor? En dag kan det være deg."}
+  ] }
  ]
 }
