@@ -59,7 +59,7 @@ Kanalen `klipp` har ingen fast vert. Der ligger alt det andre YouTube er fullt a
 
 ## Idékø
 
-Rutinen (`storfilm/KANALRUTINE.md`) går to ganger i døgnet: én kanalvideo og to klipp, alle med stemme. De to klippene deler ett opptak. Kanaler og klipp bruker høyst to av de ti stemmeopptakene i døgnet, så artikkelfilmene har åtte. Kanalen som har ventet lengst, er neste, og den tar sin første ubrukte linje her. Vil du ha noe laget snart, legg det øverst.
+Rutinen (`storfilm/KANALRUTINE.md`) går mandag, torsdag og søndag, annenhver gang med én kanalvideo og annenhver gang med to klipp, alle med stemme. De to klippene deler ett opptak. En kjøring bruker ett av de ti stemmeopptakene i døgnet, så artikkelfilmene har åtte. Kanalen som har ventet lengst, er neste, og den tar sin første ubrukte linje her. Vil du ha noe laget snart, legg det øverst.
 
 - tuva: /historie/romerriket/pompeii Jeg spiste lunsj i Pompeii
 - tuva: /historie/middelalderen/klostrene 24 timer som munk

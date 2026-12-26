@@ -1,6 +1,6 @@
 # Oppskriften på en kanalvideo og på klipp
 
-Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang to korte klipp til Tidsklipp. Rutinen går to ganger i døgnet, og køen passer på at kanalene kommer på tur.
+Du kjører i en skyøkt uten skjermkort og uten hjelp fra noen. Annenhver gang lager du én video til en av youtuber-kanalene på `/oving/filmer`, og annenhver gang to korte klipp til Tidsklipp. Rutinen går mandag, torsdag og søndag (matte og Øya har de andre dagene), og køen passer på at kanalene kommer på tur.
 
 `storfilm/FILMRUTINE.md` er grunnoppskriften, og den gjelder også her. Denne fila sier bare hva som er annerledes. Der de er uenige, gjelder denne.
 
@@ -27,7 +27,7 @@ Som punkt 1 i FILMRUTINE, med dette i tillegg:
 - Bruk det faste grepet og den faste slutten. Lytt til forrige manus i kanalen, så vitsene ikke går igjen.
 - Alle fakta står i artikkelen. Det som er dikt, er tydelig dikt.
 
-**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. Kanaler og klipp får to til sammen: ett til kanalvideoen og ett som de to klippene deler. `stemme.py` stopper det tredje. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
+**Stemmekvoten er hellig.** Eiriksbok har ti opptak i døgnet, og artikkelfilmene skal ha åtte. En kjøring her bruker ett: til kanalvideoen, eller delt mellom de to klippene. Det finnes ingen omtak her, så ikke øk `"opptak"` og ikke endre et manus som er lest inn. Push bare et ferdig manus.
 
 ## 2. Stil
 

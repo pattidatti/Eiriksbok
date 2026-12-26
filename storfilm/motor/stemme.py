@@ -1,7 +1,7 @@
 """Leser inn manuset til en storfilm (filmer/<film>/manus.json) med samme stemme, regi og kvote som scripts/film-lyd/lag_lyd.py.
 Legger film/storfilm/<film>.json og mp3-en i R2. Hopper over manus som alt er lest inn. python motor/stemme.py <film> [--bare-telle]. Bare den ene filmen: ellers kunne en endret regi lest inn alle filmene på nytt og brukt opp kvoten.
 Bytter stemmen klang underveis (stemmesjekk.py), leses filmen inn én gang til, og det jevneste opptaket beholdes.
-Hele Eiriksbok har høyst EKSTRA slike omtak i døgnet, så de åtte andre opptakene alltid er til nye filmer. Alt som ikke er en films første opptak, er et omtak. Vil du ha et nytt opptak av samme manus: øk "opptak" (1, 2 ...) i manus.json.
+Hele Eiriksbok har høyst EKSTRA slike omtak i døgnet, så omtak aldri tar plassen til en ny film. Alt som ikke er en films første opptak, er et omtak. Vil du ha et nytt opptak av samme manus: øk "opptak" (1, 2 ...) i manus.json.
 Flere klipp i ett opptak: "sammen": ["klipp-b"] i manus.json til det første. Manusene leses inn etter hverandre i samme forespørsel, og hvert klipp får sin egen <film>.json som peker på sin del av lydfila. Det koster ett opptak.
 Til sammen høyst to ulike stemmer og SAMMEN_ORD ord. Regien kan være ulik fra klipp til klipp.
 Manus: {"tittel", "kilde": "/fag/emne/artikkel", "scener": [{"id", "replikker": [{"si", "uttale"?}]}]}"""
@@ -50,8 +50,8 @@ def del_opp(data, ms):
         n = sum(len(s['replikker']) for s in m['scener']); fp = avtrykk(m); ut.append({**data, 'hash': fp, 'stemme': L.STEMME, 'opptak': m.get('opptak', 1), 'replikker': [dict(r) for r in data['replikker'][i:i + n]]}); i += n
     assert i == len(data['replikker']); return ut
 LYD = 'https://eiriksbok-lyd.eiriksbok.workers.dev/film/storfilm/'
-EKSTRA = 2
-# Kanalvideoer og klipp får til sammen KANAL opptak i døgnet, medregnet omtak. De åtte andre er til artikkelfilmene. Eieren har bestemt det.
+EKSTRA = 1
+# Kanalvideoer og klipp får til sammen KANAL opptak i døgnet, medregnet omtak. Artikkelfilmene har åtte til nye filmer. Eieren har bestemt det.
 KANAL = 2
 def kanalbruk(lager, kvote, pluss=0):
     d = L.les_json(lager, 'film/storfilm/kanalbruk.json', {}); n = (d.get('antall', 0) if d.get('dag') == kvote._dag() else 0) + pluss
