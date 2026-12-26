@@ -1,5 +1,5 @@
 {
-  "buildId": 61172898651577,
+  "buildId": 158886259453185,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -5041,6 +5041,9 @@
     "km-8-terror-folkemord": [
       "content/samfunnskunnskap/styringsformer/km-8-terror-folkemord.json"
     ],
+    "kommunen": [
+      "content/samfunnskunnskap/styringsformer/kommunen.json"
+    ],
     "makt-og-legitimitet": [
       "content/samfunnskunnskap/styringsformer/makt-og-legitimitet.json"
     ],
@@ -6806,6 +6809,7 @@
     "samfunnskunnskap/styringsformer/km-5-kamp-for-endring": "content/samfunnskunnskap/styringsformer/km-5-kamp-for-endring.json",
     "samfunnskunnskap/styringsformer/km-7-konfliktar": "content/samfunnskunnskap/styringsformer/km-7-konfliktar.json",
     "samfunnskunnskap/styringsformer/km-8-terror-folkemord": "content/samfunnskunnskap/styringsformer/km-8-terror-folkemord.json",
+    "samfunnskunnskap/styringsformer/kommunen": "content/samfunnskunnskap/styringsformer/kommunen.json",
     "samfunnskunnskap/styringsformer/makt-og-legitimitet": "content/samfunnskunnskap/styringsformer/makt-og-legitimitet.json",
     "samfunnskunnskap/styringsformer/monarkiet": "content/samfunnskunnskap/styringsformer/monarkiet.json",
     "samfunnskunnskap/styringsformer/opplysningstid": "content/samfunnskunnskap/styringsformer/opplysningstid.json",

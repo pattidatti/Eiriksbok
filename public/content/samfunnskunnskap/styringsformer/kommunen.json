@@ -1,0 +1,275 @@
+{
+  "id": "kommunen",
+  "title": "Kommunen: Hvem bestemmer der du bor?",
+  "layout": "rich",
+  "year": "1837",
+  "category": "Demokrati",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Norge har 357 kommuner, og kommunestyret bestemmer mest i hver av dem",
+    "Loven krever skole og bibliotek, men ikke ungdomsklubb",
+    "300 underskrifter er alltid nok til at politikerne må svare deg"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Høsten 1925 skulle folk på Utsira stemme. Utsira er en liten øy langt ute i havet vest for Karmøy, og øya hadde nettopp blitt en egen kommune. Tolv personer skulle velges til å styre den. Noen laget en liste med tolv kvinnenavn. Da stemmene var talt, hadde øya valgt elleve kvinner og én mann (Haugland, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Mannen ville ikke være leder. Valget sto derfor mellom de elleve kvinnene, og det ble jordmoren Aasa Helgesen. Den forrige lederen het Sivert Helgesen og var mannen hennes. Så i januar 1926 ga han ordførerklubba til sin egen kone. Hun ble den første kvinnelige ordføreren i Norge (Haugland, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Mange trodde det ville gå dårlig. Men et halvt år senere skrev Haugesunds Avis at arbeidet gikk ganske bra, og at kommunen ikke hadde lånt en eneste krone (Haugland, 2026). Hva var det egentlig de elleve kvinnene hadde fått ansvaret for? Og hvem bestemmer der du bor?"
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Kvinner rundt et møtebord på Utsira i 1926",
+      "caption": "Elleve kvinner og én mann styrte Utsira fra 1926. Aasa Helgesen ledet møtene som ordfører."
+    },
+    {
+      "type": "header",
+      "text": "Hva er en kommune?"
+    },
+    {
+      "type": "text",
+      "content": "En kommune er et område med sin egen ledelse, som folk der har valgt. Norge har 357 kommuner (Thorsnæs mfl., 2026). Du bor i en av dem. Når du går på skolen, tømmer søppel eller drikker vann fra springen, bruker du noe kommunen har ansvar for (Ung.no, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Kommunene er veldig ulike. På Utsira bor det rundt 200 mennesker. I Oslo bor det flere hundre tusen. Likevel har de stort sett de samme oppgavene (Thorsnæs mfl., 2026). Den bitte lille øya må altså også sørge for skole, bibliotek og hjelp til de eldre."
+    },
+    {
+      "type": "text",
+      "content": "Hvorfor styres ikke alt fra Oslo? Tanken er at de som bor et sted, kjenner problemene der best (Ung.no, 2026). Politikerne på [Stortinget](/samfunnskunnskap/styringsformer/stortinget) vet ikke hvilken skolevei som er farlig hos deg. Det gjør naboen din. Når folk styrer sitt eget område på denne måten, kaller vi det lokaldemokrati."
+    },
+    {
+      "type": "header",
+      "text": "Loven fra 1837"
+    },
+    {
+      "type": "text",
+      "content": "Slik har det ikke alltid vært. I 1687 mistet folk det siste de hadde av styre over sitt eget område. Da var det kongens menn som bestemte i bygdene og byene. I 1814 fikk Norge sin egen [grunnlov](/samfunnskunnskap/styringsformer/grunnloven), men bygdene og byene styrte fortsatt ikke seg selv (Thorsnæs mfl., 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Det endret seg 14. januar 1837. Da kom formannskapslovene, som sa at hver kommune skulle ha ledere som folk hadde valgt (Store norske leksikon, 2026). Det var to lover: én for byene og én for landet. Grensene fulgte for det meste områdene til kirken (Thorsnæs mfl., 2026)."
+    },
+    {
+      "type": "text",
+      "content": "I starten bestemte ikke kommunene over alt som var viktig. Skolen og hjelpen til fattige hadde egne styrer. Først på 1860-tallet fikk kommunestyrene ansvar for dem også (Hansen & Vabo, 2026). Siden har Stortinget gitt kommunene flere og flere oppgaver."
+    },
+    {
+      "type": "header",
+      "text": "Hvem gjør hva i kommunen?"
+    },
+    {
+      "type": "text",
+      "content": "Øverst står kommunestyret. Noen steder heter det bystyret. Det er en gruppe politikere som blir valgt for fire år om gangen. Små kommuner må ha minst 11 medlemmer, og de aller største må ha minst 43 (Hansen & Vabo, 2026). De møtes, diskuterer og stemmer. Forslaget som får flertall, vinner."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Fire du bør kjenne",
+        "content": "1. **Kommunestyret** tar de viktigste valgene, for eksempel om penger.\n2. **Formannskapet** er en mindre gruppe fra kommunestyret. Den går gjennom de store sakene først.\n3. **Ordføreren** er politiker og leder møtene.\n4. **Kommunedirektøren** er ansatt, ikke valgt. Hen leder dem som jobber i kommunen."
+      }
+    },
+    {
+      "type": "text",
+      "content": "Mange tror at ordføreren kan bestemme alt. Det stemmer ikke. Ordføreren leder møtene og er med på å velge hva politikerne skal snakke om, men kan vanligvis ikke bestemme noe alene (Hansen & Vabo, 2026). Når ordføreren vil bygge en ny skole, må hen få med seg flertallet."
+    },
+    {
+      "type": "text",
+      "content": "Oslo, Bergen og Trondheim gjør det litt annerledes. De har et byråd, som ligner på en liten regjering for byen. Flertallet i bystyret kan kaste byrådet (Hansen & Vabo, 2026)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Politikere rekker opp hånden i en kommunestyresal",
+      "caption": "Kommunestyret stemmer over sakene. Ordføreren leder møtet, og alle medlemmene kan stemme."
+    },
+    {
+      "type": "header",
+      "text": "Skal eller kan?"
+    },
+    {
+      "type": "text",
+      "content": "Her kommer det viktigste du bør vite om kommunen. Noen oppgaver må den gjøre, fordi loven sier det. Vi sier at de er lovpålagte. Andre oppgaver velger kommunen selv."
+    },
+    {
+      "type": "text",
+      "content": "Grunnskole, hjelp til de eldre og helsetjenester står i loven (Hansen & Vabo, 2026). Biblioteket gjør det også, for alle kommuner skal ha et folkebibliotek (Folkebibliotekloven, 1985, § 4). Kommunen skal til og med ha en kulturskole (Opplæringslova, 2023, § 26-1). Men ingen lov sier at det må finnes en ungdomsklubb (Lie mfl., 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Hva skjer når pengene ikke strekker til? Kommunen får penger fra skatt, avgifter og staten (Ung.no, 2026). Og den kan ikke planlegge å bruke mer enn den har. Loven sier at budsjettet skal gå i balanse (Kommuneloven, 2018, § 14-4). Det er litt som et [budsjett for dine egne penger](/samfunnskunnskap/personlig-okonomi/budsjett), men her merker tusenvis av andre hva du velger."
+    },
+    {
+      "type": "text",
+      "content": "Nå er det du som sitter i kommunestyret. Prøv å spare ni millioner."
+    },
+    {
+      "type": "component",
+      "name": "KommuneKuttet",
+      "props": {
+        "title": "Fjordvik kommune må spare 9 millioner"
+      }
+    },
+    {
+      "type": "text",
+      "content": "Dette skjer på ordentlig. Høsten 2024 skulle Oslo spare penger. Flere bydeler foreslo da å kutte i fritidsklubbene, slik at de fikk råd til det loven krever. I bydelen Søndre Nordstrand møtte flere tusen mennesker opp for å protestere. Det skrev seks stortingspolitikere fra SV og MDG, som ville at en lov skulle beskytte tilbud til unge på fritiden (Lie mfl., 2025). Komiteen som behandlet forslaget, var ikke overbevist. Den pekte på at ingen hadde regnet på hva en slik lov ville koste, og at kommunene har mange andre oppgaver de må gjøre (Familie- og kulturkomiteen, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Begge sider har et poeng. En lov kan beskytte klubben din. Men jo mer Stortinget krever, jo mindre er det igjen å bestemme for dem som bor i kommunen."
+    },
+    {
+      "type": "header",
+      "text": "Slik kan du påvirke"
+    },
+    {
+      "type": "text",
+      "content": "Du kan stemme det året du fyller 18 (Valgloven, 2023, § 2-2). Kommunevalget kommer hvert fjerde år, to år etter stortingsvalget (Thorsnæs mfl., 2026). Neste gang er i 2027. I 2023 stemte 62,4 prosent av dem som hadde lov. Blant 18- og 19-åringene var det 55,6 prosent, og blant dem mellom 20 og 24 år bare 45,5 prosent (Statistisk sentralbyrå, 2025)."
+    },
+    {
+      "type": "text",
+      "content": "Men du trenger ikke vente så lenge. Alle kommuner skal ha et ungdomsråd eller noe som ligner. Ungdomsrådet har rett til å si hva det mener i alle saker som gjelder unge, før politikerne bestemmer seg (Vabo, 2026). Politikerne må ikke gjøre som rådet sier. De må likevel vite hva det mener."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Ta kontakt med ungdomsrådet der du bor, eller still til valg selv.",
+        "Skriv til en politiker i kommunestyret. Navnene står på nettsiden til kommunen.",
+        "Skriv et innlegg i lokalavisen.",
+        "Samle underskrifter til et innbyggerforslag."
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Et innbyggerforslag er et forslag fra vanlige folk. Får du med deg to prosent av dem som bor i kommunen, må kommunestyret svare på forslaget innen seks måneder. Uansett hvor stor kommunen er, er 300 underskrifter alltid nok (Kommuneloven, 2018, § 12-1). På Utsira holder det altså med fire eller fem navn. Du trenger gode grunner, og de kan du øve på i artikkelen om å skrive [debattinnlegg](/norsk/tekstsjangre/debattinnlegg)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Ungdommer samler underskrifter på et torg",
+      "caption": "Med nok underskrifter må kommunestyret ta stilling til forslaget ditt."
+    },
+    {
+      "type": "text",
+      "content": "I 1928 var det valg på Utsira igjen. Kvinnene hadde ikke særlig lyst til å fortsette, og bare menn ble valgt. Sivert Helgesen fikk klubba tilbake (Haugland, 2026). Men i tre år hadde en jordmor og ti andre kvinner vist noe viktig: De som styrer en kommune, er helt vanlige folk som bor der."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Familie- og kulturkomiteen. (2025). *Innstilling om Representantforslag om lovfesting av fritidstilbud* (Innst. 229 S (2024–2025)). Stortinget. [stortinget.no](https://www.stortinget.no/no/Saker-og-publikasjoner/Publikasjoner/Innstillinger/Stortinget/2024-2025/inns-202425-229s/)",
+          "Folkebibliotekloven. (1985). *Lov om folkebibliotek* (LOV-1985-12-20-108). Lovdata. Hentet 26.12.2026 fra [lovdata.no/lov/1985-12-20-108](https://lovdata.no/lov/1985-12-20-108)",
+          "Hansen, T. & Vabo, S. I. (2026). *Kommunestyre*. Store norske leksikon. Hentet 26.12.2026 fra [snl.no/kommunestyre](https://snl.no/kommunestyre)",
+          "Haugland, Å. (2026). *Aasa Helgesen*. Store norske leksikon. Hentet 26.12.2026 fra [snl.no/Aasa_Helgesen](https://snl.no/Aasa_Helgesen)",
+          "Kommuneloven. (2018). *Lov om kommuner og fylkeskommuner* (LOV-2018-06-22-83). Lovdata. Hentet 26.12.2026 fra [lovdata.no/lov/2018-06-22-83](https://lovdata.no/lov/2018-06-22-83)",
+          "Lie, K., Wold, G., Hussein, M., Heiberg, S. Z., Bastholm, U. & Hansson, R. (2025). *Representantforslag om lovfesting av fritidstilbud* (Dokument 8:52 S (2024–2025)). Stortinget. [stortinget.no](https://stortinget.no/no/Saker-og-publikasjoner/Publikasjoner/Representantforslag/2024-2025/dok8-202425-052s/)",
+          "Opplæringslova. (2023). *Lov om grunnskoleopplæringa og den vidaregåande opplæringa* (LOV-2023-06-09-30). Lovdata. Hentet 26.12.2026 fra [lovdata.no/lov/2023-06-09-30](https://lovdata.no/lov/2023-06-09-30)",
+          "Statistisk sentralbyrå. (2025). *Valgdeltakelse*. Hentet 26.12.2026 fra [ssb.no/valgdeltakelse](https://www.ssb.no/valgdeltakelse)",
+          "Store norske leksikon. (2026). *Formannskapslovene*. Hentet 26.12.2026 fra [snl.no/formannskapslovene](https://snl.no/formannskapslovene)",
+          "Thorsnæs, G., Berg, O. T. & Vabo, S. I. (2026). *Kommune*. Store norske leksikon. Hentet 26.12.2026 fra [snl.no/kommune](https://snl.no/kommune)",
+          "Ung.no. (2026). *Kommunens oppgaver*. Hentet 26.12.2026 fra [ung.no](https://www.ung.no/demokrati-og-valg/653_Kommunens_oppgaver.html)",
+          "Valgloven. (2023). *Lov om valg til Stortinget, fylkesting og kommunestyrer* (LOV-2023-06-16-62). Lovdata. Hentet 26.12.2026 fra [lovdata.no/lov/2023-06-16-62](https://lovdata.no/lov/2023-06-16-62)",
+          "Vabo, S. I. (2026). *Ungdomsråd*. Store norske leksikon. Hentet 26.12.2026 fra [snl.no/ungdomsråd](https://snl.no/ungdomsr%C3%A5d)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva skjedde ved valget på Utsira i 1925?",
+          "Hva sa formannskapslovene fra 1837?",
+          "Hva er forskjellen på kommunestyret, ordføreren og kommunedirektøren?",
+          "Hva betyr det at en oppgave er lovpålagt? Gi to eksempler."
+        ],
+        "reflekter": [
+          "Hvorfor kan det være lurt at de som bor et sted, bestemmer over stedet?",
+          "Hvorfor er det ofte ungdomsklubber som blir kuttet når en kommune har dårlig råd?",
+          "Bør en lov si at alle kommuner må ha ungdomsklubb? Skriv én grunn for og én grunn mot.",
+          "Hvorfor tror du færre i 20-årene stemmer enn folk som er eldre?"
+        ],
+        "gaaVidere": [
+          "Finn nettsiden til kommunen din. Hvem er ordfører, og når er neste møte i kommunestyret? Finn én sak som gjelder unge.",
+          "Skriv et innbyggerforslag til kommunen din på høyst én side. Forklar hva du vil endre, hvorfor, og hvor pengene kan komme fra.",
+          "Lek kommunestyre i klassen. Del dere i partier, velg en ordfører, og stem over om skolen eller kommunen skal bruke penger på en skatepark eller en ny scene."
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv: kommunen",
+        "questions": [
+          {
+            "question": "Hva var spesielt med Aasa Helgesen?",
+            "options": [
+              "Hun skrev formannskapslovene",
+              "Hun var den første kvinnelige ordføreren i Norge",
+              "Hun var den første kvinnen på Stortinget",
+              "Hun startet den første ungdomsklubben"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Hun ble ordfører på Utsira i 1926, etter at øya hadde valgt elleve kvinner og én mann."
+          },
+          {
+            "question": "Hvem tar de viktigste valgene i en kommune?",
+            "options": [
+              "Ordføreren alene",
+              "Kommunedirektøren",
+              "Statsministeren",
+              "Kommunestyret"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Kommunestyret er øverst. Ordføreren leder møtene, men må ha flertallet med seg."
+          },
+          {
+            "question": "En kommune har dårlig råd. Hvilket tilbud kan den stryke helt, uten å bryte loven?",
+            "options": [
+              "Ungdomsklubben",
+              "Grunnskolen",
+              "Biblioteket",
+              "Kulturskolen"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Skole, bibliotek og kulturskole står i loven. Ungdomsklubben er noe kommunen velger selv."
+          },
+          {
+            "question": "Hvor mange underskrifter er alltid nok til at kommunestyret må svare på et innbyggerforslag?",
+            "options": [
+              "30",
+              "3000",
+              "300",
+              "Halvparten av alle som bor i kommunen"
+            ],
+            "correctAnswer": 2,
+            "explanation": "To prosent av innbyggerne er nok, og 300 underskrifter er alltid nok uansett hvor stor kommunen er."
+          },
+          {
+            "question": "Hva kan et ungdomsråd gjøre?",
+            "options": [
+              "Kaste ordføreren",
+              "Si hva det mener i saker som gjelder unge",
+              "Bestemme over budsjettet",
+              "Lage nye lover"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Politikerne må høre hva ungdomsrådet mener, men de bestemmer selv til slutt."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
