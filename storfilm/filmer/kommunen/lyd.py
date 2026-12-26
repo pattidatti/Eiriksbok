@@ -20,7 +20,7 @@ def plopp(t, h, g=.02, p=0): q = np.arange(int(.13 * SR)) / SR; F.legg(t, np.sin
 def svisj(t, d_=.6, g=.02): x = F.slag(d_, 400, 4200, .1); F.legg(t, x * np.sin(np.pi * np.linspace(0, 1, len(x))) ** 2, g)
 def bank(t, g=1.0): F.legg(t, F.slag(.14, 160, 2200, 30), .06 * g); F.dunk(t, .11 * g, 110, 55, .6)
 def treff(t, ak, v=52): n(t, .5, SLO, A[ak][0], v); n(t, .5, HORN, A[ak][0], v - 10); n(t, .5, BAS, A[ak][1], v)
-# ---- første minutt ble skrevet til prøven (filmer/kommunen-prove). m() flytter tidene dit de samme ordene ligger nå
+# ---- første minutt ble skrevet først, til en prøve. m() flytter tidene dit de samme ordene ligger nå
 GML = [0, 2.0, 4.23, 6.98, 8.75, 10.2, 12.51, 15.24, 19.33, 20.5, 21.37, 22.3, 22.95, 24.53, 26.95, 28.82, 30.7, 32.24, 34.3, 36.81, 38.39, 39.12, 40.3, 43.23, 46.09, 49.35, 51.19, 52.44, 54.21, 55.5, 56.82, 57.6, 58.49, 59.24, 60.89, 62.07, 64.78, 65.78, 66.75, 68.67, 70.75]
 NYE = [0, 2.0, 4.94, 7.04, 9.3, 11.66, 12.9, 15.5, 19.98, 20.82, 21.58, 22.32, 23.22, 24.9, 27.6, 29.6, 31.1, 33.2, 35.0, 37.54, 38.92, 39.72, 40.8, 44.7, 47.15, 51.4, 53.38, 54.42, 56.2, 57.55, 58.86, 59.74, 60.68, 61.5, 63.6, 64.9, 66.95, 67.94, 69.3, 71.1, 72.6]
 m = lambda t: float(np.interp(t, GML, NYE))

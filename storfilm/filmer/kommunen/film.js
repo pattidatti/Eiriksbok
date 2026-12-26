@@ -1,5 +1,5 @@
 // Kommunen: da elleve kvinner styrte øya. Valgplakat i sprayet trykk. Hver frase får sin egen hendelse, og bildet lever mens stemmen snakker.
-// Tidene er målt ord for ord i opptaket. Første minutt ble prøvd ut i filmer/kommunen-prove.
+// Tidene er målt ord for ord i opptaket.
 import { klem, bland, W, H } from '/stiler/kunst.js'; import { Ark, straaler, smett } from '/stiler/plakat.js'; import { kamera } from '/motor/kamera.js'; import { fonter } from '/motor/miniatyr.js';
 import * as T from './ting.js'; import * as Q from './kommune.js'; import { folk, ARM, STAA, gaa, gaaArm, miks, K } from './folk.js'; import { STREK, hand } from './figurer.js';
 const { boks, rund, KREM, GULL, ROD, TEAL } = T, a = new Ark(); let SL = 72;
