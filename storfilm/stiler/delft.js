@@ -11,6 +11,12 @@ export const ell = (x, y, a, b = a, r = 0) => { const p = new Path2D(); p.ellips
 /** Myk kurve gjennom punkter */
 export const kurve = (P, lukk) => { const p = new Path2D(), n = P.length, q = (i) => (lukk ? P[(i + n) % n] : P[klem(i, 0, n - 1)]); p.moveTo(...P[0]); for (let i = 0; i < (lukk ? n : n - 1); i++) { const [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; p.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); } if (lukk) p.closePath(); return p; };
 const ny = (b = W, h = H) => { const k = document.createElement('canvas'); k.width = b; k.height = h; const g = k.getContext('2d'); g.lineJoin = g.lineCap = 'round'; return [k, g]; };
+/** Glasur uten fuger: hvit, med svake skyer og noen få prikker. Eieren syntes fugene ødela bildet (2026-12-26). */
+function glasur() {
+    const S = FLIS * 8, [k, g] = ny(S, S), r = tilf(7); g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 46; i++) { const x = r() * S, y = r() * S, R = 160 + r() * 260, a = 0.008 + r() * 0.016; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { const G = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, R); G.addColorStop(0, `rgba(120,140,185,${a})`); G.addColorStop(1, 'rgba(120,140,185,0)'); g.fillStyle = G; g.fillRect(x + dx - R, y + dy - R, 2 * R, 2 * R); } }
+    for (let i = 0; i < 150; i++) { g.fillStyle = `rgba(70,80,110,${0.12 + r() * 0.2})`; g.beginPath(); g.arc(8 + r() * (S - 16), 8 + r() * (S - 16), 0.6 + r(), 0, 7); g.fill(); } return k;
+}
 function vegg() { // fuger, fargeforskjell og kanter: ganges inn
     const S = FLIS * 8, [k, g] = ny(S, S), r = tilf(7); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const X = x * FLIS, Y = y * FLIS, a = r(), b = r();
@@ -27,8 +33,9 @@ function pensel() { // ujevn farge i det blå: hvitt forblir hvitt (screen)
     for (let i = 0; i < 1500; i++) { const x = r() * S, y = r() * S, L = 20 + r() * 80, b = (r() - 0.5) * 14; g.strokeStyle = `rgba(130,160,210,${0.02 + r() * 0.075})`; g.lineWidth = 1 + r() * 4; om(x, y, 100, (X, Y) => { g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + L / 2, Y + b, X + L, Y + b * 0.3); g.stroke(); }); }
     return k;
 }
-export function delft() {
-    const [M, g] = ny(), [U, u] = ny(), [L, l] = ny(320, 180), VK = vegg(), PK = pensel(), VP = u.createPattern(VK, 'repeat'), PP = u.createPattern(PK, 'repeat'), lys = tilf(19), vipp = Array.from({ length: 997 }, () => [lys() - 0.5, lys() - 0.5]); let K = [960, 540, 1], S = 1, blek = 0; const bm = new Map(), bl = (f) => { if (!blek || !f || f[0] !== '#' || f.length !== 7) return f; const k = f + ((blek * 24) | 0); let q = bm.get(k); if (!q) { const u = ((blek * 24) | 0) / 24; q = '#' + [1, 3, 5].map((i, n) => { const v = parseInt(f.slice(i, i + 2), 16); return Math.round(v + ([244, 247, 250][n] - v) * u).toString(16).padStart(2, '0'); }).join(''); bm.set(k, q); } return q; };
+/** fuger: true gir synlige fliser med fuger mellom. Bruk det bare hvis eieren ber om det. */
+export function delft({ fuger = false } = {}) {
+    const [M, g] = ny(), [U, u] = ny(), [L, l] = ny(320, 180), VK = fuger ? vegg() : glasur(), PK = pensel(), VP = u.createPattern(VK, 'repeat'), PP = u.createPattern(PK, 'repeat'), lys = tilf(19), vipp = Array.from({ length: 997 }, () => [lys() - 0.5, lys() - 0.5]); let K = [960, 540, 1], S = 1, blek = 0; const bm = new Map(), bl = (f) => { if (!blek || !f || f[0] !== '#' || f.length !== 7) return f; const k = f + ((blek * 24) | 0); let q = bm.get(k); if (!q) { const u = ((blek * 24) | 0) / 24; q = '#' + [1, 3, 5].map((i, n) => { const v = parseInt(f.slice(i, i + 2), 16); return Math.round(v + ([244, 247, 250][n] - v) * u).toString(16).padStart(2, '0'); }).join(''); bm.set(k, q); } return q; };
     const D = { g, M, get S() { return S; }, get K() { return K; },
         kam(x, y, z) { K = [x, y, z]; S = z; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = B[0]; g.fillRect(0, 0, W, H); g.setTransform(z, 0, 0, z, W / 2 - x * z, H / 2 - y * z); },
         i(x, y, s, fn, { r = 0, sx = 1, sy = 1 } = {}) { const S0 = S; g.save(); g.translate(x, y); if (r) g.rotate(r); g.scale(s * sx, s * sy); S *= s; fn(); S = S0; g.restore(); },
@@ -48,7 +55,7 @@ export function delft() {
             PP.setTransform(m); u.globalCompositeOperation = 'screen'; u.fillStyle = PP; u.fillRect(0, 0, W, H); VP.setTransform(m); u.globalCompositeOperation = 'multiply'; u.fillStyle = VP; u.fillRect(0, 0, W, H);
             // vinduslyset treffer hver flis litt forskjellig, fordi ingen fliser er satt helt rett
             u.globalCompositeOperation = 'screen'; const F = FLIS * z, i0 = Math.floor((x - W / 2 / z) / FLIS), i1 = Math.floor((x + W / 2 / z) / FLIS), j0 = Math.floor((y - H / 2 / z) / FLIS), j1 = Math.floor((y + H / 2 / z) / FLIS);
-            if (F > 60) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const X = W / 2 + (i * FLIS - x) * z, Y = H / 2 + (j * FLIS - y) * z, q = vipp[(((i * 73 + j * 179) % 997) + 997) % 997], a = Math.exp(-(((X + F / 2) - 520 + q[0] * 700) ** 2 / 5.2e5 + ((Y + F / 2) - 250 + q[1] * 460) ** 2 / 1.7e5)); if (a < 0.05) continue; const G = u.createLinearGradient(X, Y, X + F, Y + F); G.addColorStop(0, `rgba(255,252,240,${0.34 * a})`); G.addColorStop(0.35 + q[0] * 0.3, `rgba(255,252,240,${0.1 * a})`); G.addColorStop(1, 'rgba(255,252,240,0)'); u.fillStyle = G; u.fillRect(X + 2, Y + 2, F - 4, F - 4); }
+            if (!fuger) { const G = u.createRadialGradient(480, 230, 0, 480, 230, 1000); G.addColorStop(0, 'rgba(255,252,240,.2)'); G.addColorStop(1, 'rgba(255,252,240,0)'); u.fillStyle = G; u.fillRect(0, 0, W, H); } else if (F > 60) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const X = W / 2 + (i * FLIS - x) * z, Y = H / 2 + (j * FLIS - y) * z, q = vipp[(((i * 73 + j * 179) % 997) + 997) % 997], a = Math.exp(-(((X + F / 2) - 520 + q[0] * 700) ** 2 / 5.2e5 + ((Y + F / 2) - 250 + q[1] * 460) ** 2 / 1.7e5)); if (a < 0.05) continue; const G = u.createLinearGradient(X, Y, X + F, Y + F); G.addColorStop(0, `rgba(255,252,240,${0.34 * a})`); G.addColorStop(0.35 + q[0] * 0.3, `rgba(255,252,240,${0.1 * a})`); G.addColorStop(1, 'rgba(255,252,240,0)'); u.fillStyle = G; u.fillRect(X + 2, Y + 2, F - 4, F - 4); }
             u.globalCompositeOperation = 'source-over'; const vg = u.createRadialGradient(W / 2, H / 2, 620, W / 2, H / 2, 1250); vg.addColorStop(0, 'rgba(18,24,60,0)'); vg.addColorStop(1, 'rgba(18,24,60,.34)'); u.fillStyle = vg; u.fillRect(0, 0, W, H); return U;
         } };
     return D;

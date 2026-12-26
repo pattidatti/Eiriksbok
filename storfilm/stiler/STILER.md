@@ -20,7 +20,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Perlemor i tre | godkjent («skamnice»), men **ikke i bruk** før den er tre ganger så rask | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D. **For treg:** rundt 19 s per bilde hos GitHub |
 | Vlogg | prøve, bare til youtuber-kanaler (`docs/filmer/kanaler.md`) | `vlogg.js`, `tuva.js` | `kanalforslag`, `tuva-prove` | bare Tuva. Andre kanaler får sin egen teknikk. Rask: under 1 s per bilde |
 | Jukset dybde | prøve | `dybde.js` | `kanal-kraaka`, `kanal-kaare` | 3D-følelse uten 3D. Under 1 s per bilde i skyøkta |
-| Delfter fliser | prøve | `delft.js` | `bill-of-rights` | 1600- og 1700-tallet, Nederland, England, handel, lov og makt. Blått på hvit glasur, og gull bare på det viktigste. Hele filmen er én vegg, så kameraet glir fra felt til felt. Rask: under 1 s per bilde |
+| Delfter fliser | godkjent | `delft.js` | `bill-of-rights` | 1600- og 1700-tallet, Nederland, England, handel, lov og makt. Blått på hvit glasur, og gull bare på det viktigste. Hele filmen er én vegg, så kameraet glir fra felt til felt. **Uten fuger:** eieren likte stilen, men ikke strekene mellom flisene (2026-12-26). Rask: under 1 s per bilde |
 | Tresnitt | **aldri** | | | |
 
 **Ikke lag filmer i Blender.** Eieren vurderte det 2026-12-24 som bortkastet når ett bilde tar nesten et minutt. En ny stil skal tegnes i nettleseren og ta under 6 sekunder per bilde i 1080p uten skjermkort.
