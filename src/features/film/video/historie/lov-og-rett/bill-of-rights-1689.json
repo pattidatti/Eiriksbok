@@ -1,0 +1,34 @@
+{
+  "film": "bill-of-rights",
+  "tittel": "Bill of Rights: da kongen måtte spørre først",
+  "kilde": "/historie/lov-og-rett/bill-of-rights-1689",
+  "varighet": 223.01,
+  "laget": "2026-12-26",
+  "utgave": "c5699c9c29d8",
+  "kapitler": [
+    {
+      "navn": "Slaget alle ventet på",
+      "start": 0
+    },
+    {
+      "navn": "Kongen ingen ville forsvare",
+      "start": 37.6
+    },
+    {
+      "navn": "Den tomme tronen",
+      "start": 94.9
+    },
+    {
+      "navn": "Spør først",
+      "start": 124.7
+    },
+    {
+      "navn": "Ikke for alle",
+      "start": 176.4
+    },
+    {
+      "navn": "Loven som reiste videre",
+      "start": 191.2
+    }
+  ]
+}
