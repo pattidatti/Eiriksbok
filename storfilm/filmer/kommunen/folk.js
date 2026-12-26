@@ -33,7 +33,7 @@ export const K = {
     nabo: kv('l2', 'graa', ['#8a3f6a', '#5f274a'], { lang: 0, forkle: ['#fbeccb', '#d9b98c'], skjort: ['#8a3f6a', '#5f274a'] }, { haar: 'krollKort', brille: '#17182f', rynke: 1, smil: 0.5 }),
 };
 export const KVINNER = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10'], MENN = ['m1', 'm4', 'm5', 'm6', 'm7', 'm8', 'm2', 'm3'];
-export const STAA = [[[-60, 330], [-66, 640]], [[62, 330], [74, 640]]], blunk = (t, f = 0) => ((t + f * 1.37) % 4.3 < 0.13 ? 1 : 0);
+export const STAA = [[[-60, 330], [-66, 640]], [[62, 330], [74, 640]]], blunk = (t, f = 0) => ((t + Math.abs(f) * 1.37) % 4.3 < 0.13 ? 1 : 0);
 /** Ferdige armstillinger, [bakre, fremre]. */
 export const ARM = { ned: [{ h: [-150, -30], t: 'neve', b: 1 }, { h: [156, -30], t: 'neve', b: -1 }], bord: [{ h: [-70, -96], t: 'neve', b: 1 }, { h: [100, -92], t: 'neve', b: -1 }], kors: [{ h: [70, -250], t: 'neve', b: 1 }, { h: [-60, -232], t: 'neve', b: -1 }], sekk: [{ h: [-70, -330], t: 'neve', b: 1 }, { h: [84, -330], t: 'neve', b: -1 }] };
 const mik = (a, b, u) => a.map((q, i) => ({ ...(u < 0.5 ? q : b[i]), h: [q.h[0] + (b[i].h[0] - q.h[0]) * u, q.h[1] + (b[i].h[1] - q.h[1]) * u] })); export const miks = mik;

@@ -34,7 +34,7 @@ sus(a[4] - 1, e[6] + 2.6, 250, 1100, .009); rekke(a[4] - .3, a[5] - 2.6, [EM, C_
 klubbe(S, 1.5); n(S, 4, HARPE, 'G3 D4 G4 B4 D5', 46); [n(S + .12 * i, 3, KLOKKE, x, 30) for i, x in enumerate(('G5', 'B5', 'D6', 'G6'))]
 # ---- kartet
 rekke(S + .2, a[8] - .6, [G_, C_, G_, D_], 30); plukk(S + 1, a[8] - .8, 'G4 B4 D5 B4 C5 E5 G5 E5', .28, HARPE, 32); F.legg(a[7] + 5.1, F.slag(.1, 300, 2500, 40), .03)
-kv = a[8] - .2; lov = a[9] + .5; n(kv, lov - kv, BAS, 'E1 E2', 40); n(kv, lov - kv, TREM, 'E3 G3', 26); mel(kv + .4, .52, HORN, MOLL, 44, opp=-12); [(dunk(kv + 1.6 + i * .42, .8), n(kv + 1.6 + i * .42, .4, CEL, 'E2 B2', 46)) for i in range(int((lov - kv - 1.6) / .42))]
+kv = a[8] - .2; lov = a[9] + .5; n(kv, lov - kv, BAS, 'E1 E2', 40); n(kv, lov - kv, TREM, 'E3 G3', 26); mel(kv + .4, .52, HORN, MOLL, 44, opp=-12); [(dunk(kv + 1.6 + i * .62, .8), n(kv + 1.6 + i * .62, .4, CEL, 'E2 B2', 46)) for i in range(int((lov - kv - 1.6) / .62))]
 papir(lov, .03, 0, .7); dunk(lov + .25, .7); rekke(lov + .4, a[10] - .2, [G_, C_, EM, D_], 36); mel(lov + 1.2, .48, FI, KL, 46); mel(lov + 5.6, .42, HORN, KL2, 38); [n(lov + 1.5 + i * .16, .5, PIZZ, x, 38) for i, x in enumerate('G3 A3 B3 D4 E4 G4 A4 B4 D5 E5 G5'.split())]
 rekke(a[10] - .2, a[11] - .4, [C_, D_, G_], 40); n(a[10] + .6, 3, KOR, 'G3 D4 B4', 34); plukk(a[10] + .5, a[10] + 2.7, 'G4 A4 B4 D5 E5 G5 A5 B5 D6', .11, KLOKKE, 26); sving(e[10] + .8, 3.2, .013)
 # ---- skoleveien
