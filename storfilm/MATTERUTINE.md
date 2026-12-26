@@ -6,7 +6,7 @@ Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storf
 
 ## Rekkefølgen
 
-1. Figurene, torget, brødet, brøkskiltet og tallinja ligger i `storfilm/stiler/matte.js`. Er tegningene ikke godkjent av eieren ennå (se `status` i kartet), venter du med stemmen.
+1. Stilen er ikke valgt ennå (se `status` i kartet). Figurkoden i `storfilm/stiler/matte.js` er papirversjonen, som er lagt bort. Vent med stemmen til eieren har valgt stil.
 2. Så kommer «Første kjede» i kartet, i rekkefølge. Deretter spør du eieren hvilken bydel som er neste.
 
 En video er ferdig når den står under «Ferdige videoer» i kartet.

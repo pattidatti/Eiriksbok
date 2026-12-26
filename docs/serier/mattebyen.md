@@ -1,6 +1,6 @@
 ---
 description: Konseptkart for mattekanalen "Mattebyen". Én video per konsept, fra telling til R2.
-status: figurer og første manus er godkjent, tegningene venter på eieren. Oppskriften ligger i storfilm/MATTERUTINE.md
+status: figurer og første manus er godkjent. Eieren vil ha en annen teknikk enn på Øya, og velger mellom stilprøvene stil-*.jpg. Oppskriften ligger i storfilm/MATTERUTINE.md
 opprettet: 2026-12-26
 ---
 
@@ -249,7 +249,7 @@ Følger, grenser, derivasjon og integrasjon. Øverst i byen, med utsikt over alt
 - **Byggmester Gjert** sier aldri noe. Han måler, bygger og peker, og det han lager, viser hvorfor det virker.
 - **Fortelleren** setter navn på ting.
 
-Byen lages i samme klippede papir som Øya, med egne farger. Koden ligger i `storfilm/stiler/matte.js`, og bildene i `docs/serier/mattebyen/` lages av `skisser.mjs`. Bak torget vises landemerket til hver bydel: observatoriet, krana, tannhjulene på klokketårnet, pariserhjulet og havna.
+Papirversjonen er lagt bort: eieren vil ha en annen teknikk enn på Øya. Koden til den ligger i `storfilm/stiler/matte.js`, og bildene i `docs/serier/mattebyen/` lages av `skisser.mjs`. Bak torget vises landemerket til hver bydel: observatoriet, krana, tannhjulene på klokketårnet, pariserhjulet og havna.
 
 ## Ferdige videoer
 
