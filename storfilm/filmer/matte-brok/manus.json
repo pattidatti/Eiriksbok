@@ -1,0 +1,227 @@
+{
+ "tittel": "Hva er en brøk?",
+ "kilde": "",
+ "serie": "matte",
+ "episode": "T16",
+ "omtak": false,
+ "stemmer": {
+  "forteller": {
+   "stemme": "Algieba",
+   "regi": "warm, clear Norwegian narrator for teenagers, curious and slightly playful, natural forward-moving pace, clear pronunciation of numbers, short pauses only"
+  },
+  "selma": {
+   "stemme": "Aoede",
+   "regi": "Norwegian, natural and lively teenage girl"
+  }
+ },
+ "scener": [
+  {
+   "id": "brodet",
+   "kapittel": "Det siste brødet",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "På torget ligger det siste brødet."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Selma og to venner er akkurat like sultne."
+    },
+    {
+     "hvem": "selma",
+     "si": "Ta det med ro, jeg deler på tre!",
+     "regi": "Norwegian, natural teenage girl, cheerful and confident, calming down hungry friends"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun kutter to ganger, og det blir tre biter."
+    },
+    {
+     "hvem": "selma",
+     "si": "Se, en tredel til hver av oss!",
+     "regi": "Norwegian, natural teenage girl, proud, showing off"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Vennene ser på den minste biten. Den er på størrelse med en tommel."
+    },
+    {
+     "hvem": "selma",
+     "si": "Men det er jo tre biter, så hva er galt?",
+     "regi": "Norwegian, natural teenage girl, puzzled, honestly wondering"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Byggmester Gjert sier ingenting. Han finner fram målebåndet."
+    }
+   ]
+  },
+  {
+   "id": "like",
+   "kapittel": "Like deler",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Han henter et nytt brød, og setter merker med lik avstand."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Så kutter han. Nå er alle bitene like store."
+    },
+    {
+     "hvem": "selma",
+     "si": "Å! Det er ikke nok med tre deler, de må være like!",
+     "regi": "Norwegian, natural teenage girl, sudden realisation, delighted"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Der er hele hemmeligheten. En brøk teller like deler."
+    }
+   ]
+  },
+  {
+   "id": "skiltet",
+   "kapittel": "Teller og nevner",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Se på skiltet Gjert maler."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Under streken skriver han hvor mange like deler brødet er delt i. Tre."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Over streken skriver han hvor mange deler du har. Én."
+    },
+    {
+     "hvem": "selma",
+     "si": "Så nederst er kuttene, og øverst er det jeg får spise.",
+     "regi": "Norwegian, natural teenage girl, thinking it through, pleased"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Nesten. Tallet nederst teller bitene, ikke kuttene. To kutt ga tre biter."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Tallet nederst heter nevner. Tallet øverst heter teller."
+    }
+   ]
+  },
+  {
+   "id": "firedeler",
+   "kapittel": "Tre firedeler",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Nå kommer det en fjerde venn løpende."
+    },
+    {
+     "hvem": "selma",
+     "si": "Da deler jeg et nytt brød i fire like deler.",
+     "regi": "Norwegian, natural teenage girl, eager, taking charge"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Selma pakker tre av dem i kurven. Hvor mye av brødet er det?"
+    },
+    {
+     "hvem": "selma",
+     "si": "Fire like deler nederst, og jeg har tre. Tre firedeler!",
+     "regi": "Norwegian, natural teenage girl, working it out aloud, then triumphant"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Den siste biten ligger igjen på disken. Den er én firedel."
+    },
+    {
+     "hvem": "selma",
+     "si": "Og legger jeg den i kurven også, har jeg fire firedeler.",
+     "regi": "Norwegian, natural teenage girl, curious, trying it out"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Fire firedeler er hele brødet, altså én."
+    }
+   ]
+  },
+  {
+   "id": "tallinja",
+   "kapittel": "Brøken er et tall",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Men en brøk er ikke bare en bit mat. Den er et tall."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Gjert skriver null i den ene enden og én i den andre."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Så deler han planken i fire like lange steg."
+    },
+    {
+     "hvem": "selma",
+     "si": "Jeg går ett, to, tre steg. Her bor tre firedeler!",
+     "regi": "Norwegian, natural teenage girl, counting steps aloud, then happy"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Mellom null og én er det altså plass til tall."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Du ser det på batteriet i mobilen. Er tre av fire like felt fulle, har du tre firedeler igjen."
+    }
+   ]
+  },
+  {
+   "id": "dintur",
+   "kapittel": "Din tur",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Nå er det din tur."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hva er størst: en tredel eller en firedel av det samme brødet?"
+    },
+    {
+     "hvem": "selma",
+     "si": "Fire er mer enn tre, så jeg tar firedelen!",
+     "regi": "Norwegian, natural teenage girl, very sure of the answer, a little greedy"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Den feilen er lett å gjøre. Legg bitene ved siden av hverandre."
+    },
+    {
+     "hvem": "selma",
+     "si": "Tredelen er størst, for da er vi færre om brødet!",
+     "regi": "Norwegian, natural teenage girl, surprised laugh at own mistake, now understanding"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Flere deler gir mindre biter."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Men se på disken. Gjert har delt et brød i åtte, og tatt to."
+    },
+    {
+     "hvem": "selma",
+     "si": "Vent litt. To åttedeler er jo akkurat like mye som en firedel!",
+     "regi": "Norwegian, natural teenage girl, surprised, discovering something"
+    },
+    {
+     "hvem": "forteller",
+     "si": "To ulike brøker, og like mye brød. Hvordan går det an?"
+    }
+   ]
+  }
+ ]
+}
