@@ -19,10 +19,10 @@
 
 Ett opptak, uten omtak. Fortelleren er Algieba, Selma er Aoede. **Stemmeskifte er 1,07 i replikk 15, og grensen er 1,0.** Opptaket er brukt likevel, for alle ordene er norske og blir kjent igjen.
 
-## Målt på prøverendringen
+## Målt på videoen (utgave 1)
 
-Ingen harde klipp, svarte eller hvite bilder. Tale 72 %. Noe tydelig skjer i nok av replikkene (kravet er 85 %).
-**Én port er rød:** bevegelse mens stemmen snakker er 3,3, og kravet er 4. Grensen er ikke endret. Første utgave hadde 1,8. Resten kunne bare hentes med mer kamera, og det vil eieren ikke ha.
+Ingen harde klipp, svarte eller hvite bilder. Tale 72 %. Noe tydelig skjer i 90 % av replikkene (kravet er 85 %).
+**Én port er rød:** bevegelse mens stemmen snakker er 3,2, og kravet er 4. Grensen er ikke endret. Første utgave hadde 1,8. Resten kunne bare hentes med mer kamera, og det vil eieren ikke ha.
 
 ## Lært
 
