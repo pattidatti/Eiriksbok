@@ -12,7 +12,7 @@ import { getSubjectColor } from '../utils/subjectColors';
 // fag for fag. Velger eleven kanal, fag eller emne, eller søker, vises ett rutenett. Alle valg
 // står i adressen, så en lærer kan dele en lenke til «alle KRLE-filmene» eller til en kanal.
 
-type Sortering = 'nyeste' | 'kortest' | 'alfabetisk';
+type Sortering = 'rekkefolge' | 'nyeste' | 'kortest' | 'alfabetisk';
 
 const FAG_REKKEFOLGE = ['historie', 'norsk', 'krle', 'samfunnskunnskap', 'musikk'];
 const RUTENETT = 'grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
@@ -28,7 +28,9 @@ export function FilmerPage() {
     const fag = params.get('fag') ?? '';
     const emne = params.get('emne') ?? '';
     const sok = params.get('sok') ?? '';
-    const sortering = (params.get('sorter') as Sortering) || 'nyeste';
+    // En serie skal ses i rekkefølge, så der kommer episode 1 først.
+    const standard: Sortering = kanal?.serie ? 'rekkefolge' : 'nyeste';
+    const sortering = (params.get('sorter') as Sortering) || standard;
     const ikkeSett = params.get('vis') === 'ikke-sett';
     const forside = !(kanal || fag || emne || sok || ikkeSett || sortering !== 'nyeste');
 
@@ -78,6 +80,7 @@ export function FilmerPage() {
             .sort((a, b) => {
                 if (sortering === 'kortest')
                     return (a.varighet ?? Infinity) - (b.varighet ?? Infinity);
+                if (sortering === 'rekkefolge') return (a.episode ?? 0) - (b.episode ?? 0);
                 if (sortering === 'alfabetisk') return a.tittel.localeCompare(b.tittel, 'nb');
                 return nyestForst(a, b);
             });
@@ -197,7 +200,7 @@ export function FilmerPage() {
                                         onChange={(e) =>
                                             oppdater({
                                                 sorter:
-                                                    e.target.value === 'nyeste'
+                                                    e.target.value === standard
                                                         ? ''
                                                         : e.target.value,
                                             })
@@ -205,6 +208,9 @@ export function FilmerPage() {
                                         aria-label="Sorter"
                                         className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
                                     >
+                                        {kanal?.serie && (
+                                            <option value="rekkefolge">I rekkefølge</option>
+                                        )}
                                         <option value="nyeste">Nyeste først</option>
                                         <option value="kortest">Kortest først</option>
                                         <option value="alfabetisk">A-Å</option>

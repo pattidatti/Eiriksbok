@@ -1,6 +1,6 @@
 {
   "film": "matte-brok",
-  "tittel": "Hva er en brøk?",
+  "tittel": "1: Hva er en brøk?",
   "kilde": "",
   "varighet": 180.25,
   "laget": "2026-12-26T15:03:53Z",
@@ -33,5 +33,6 @@
   ],
   "kanal": "matte",
   "nr": "T16",
+  "episode": 1,
   "beskrivelse": "Tre venner skal dele ett brød. Se hvorfor delene må være like store, og hva teller og nevner forteller deg."
 }

@@ -21,6 +21,8 @@ export interface Filmvideo {
     beskrivelse?: string;
     /** Nummeret i planen til en serie, for eksempel «1» eller «T16» (se serier.ts). */
     nr?: string;
+    /** Nummeret eleven ser i en serie. Står også først i tittelen: «1: Skipbruddet». */
+    episode?: number;
     /** Hvem som «la ut» et klipp i Tidsklipp, for eksempel «Nilen i kveld». Alltid oppdiktet. */
     avsender?: string;
 }

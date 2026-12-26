@@ -8,11 +8,17 @@ const film = process.argv[2], stopp = (x) => { console.error('Ikke publisert:', 
 if (!/^[a-z0-9-]+$/.test(film || '')) stopp('skriv navnet på filmen, bare a-z, 0-9 og bindestrek');
 const les = (f) => JSON.parse(fs.readFileSync(path.join(ROT, 'storfilm/filmer', film, f), 'utf8')), m = les('manus.json'), tl = les('data/tidslinje.json');
 // Seriene Øya og Mattebyen ("serie" og "episode" i manus.json) bygger ikke på en artikkel, men på planen i docs/serier/.
-const serie = m.serie, nrIPlan = serie && String(m.episode), kanal = m.kanal || serie;
+let episode = 0; const serie = m.serie, nrIPlan = serie && String(m.episode), kanal = m.kanal || serie;
 if (serie) {
     execFileSync('node', [path.join(ROT, 'storfilm/motor/serier.mjs')], { stdio: 'inherit' });
     const post = (JSON.parse(fs.readFileSync(path.join(ROT, 'src/features/film/serier.json'), 'utf8'))[serie] || []).flatMap((d) => d.poster).find((p) => p.nr === nrIPlan);
     if (!post) stopp(`nummer ${nrIPlan} finnes ikke i planen til ${serie} i docs/serier/`); if (!m.beskrivelse) stopp('en film i en serie må ha "beskrivelse" i manus.json: én eller to setninger til eleven');
+    // Seriene er nummerert: «1: Skipbruddet». Øya følger nummeret i planen. Mattebyen lages på tvers av bydelene og får neste ledige nummer.
+    // En film som alt er ute, beholder nummeret sitt.
+    const mappe = path.join(ROT, 'src/features/film/video/kanal', serie), ute = fs.existsSync(mappe) ? fs.readdirSync(mappe).map((f) => JSON.parse(fs.readFileSync(path.join(mappe, f), 'utf8'))) : [];
+    episode = /^\d+$/.test(nrIPlan) ? +nrIPlan : ute.find((v) => v.film === film)?.episode ?? 1 + Math.max(0, ...ute.map((v) => v.episode || 0));
+    if (ute.some((v) => v.film !== film && v.episode === episode)) stopp(`episode ${episode} finnes alt i ${serie}`);
+    m.tittel = `${episode}: ${post.tittel}`;
 }
 const kilde = (m.kilde || '').replace(/\/$/, ''); if (!serie && !fs.existsSync(path.join(ROT, 'public/content', `${kilde}.json`))) stopp(`artikkelen ${kilde} finnes ikke`);
 // Tittelen skal si hva filmen handler om, også for en elev som ikke har lest artikkelen. Kanalvideoer har friere titler.
@@ -33,4 +39,4 @@ if (kanal && !fs.readFileSync(path.join(ROT, 'src/features/film/kanaler.ts'), 'u
 if (m.kanal === 'klipp' && !m.avsender) stopp('et klipp må ha "avsender" i manus.json: hvem la det ut?');
 // "laget" har klokkeslett: kanalkøen må se hva som kom sist, også når to videoer kommer samme dag.
 const ut = path.join(ROT, 'src/features/film/video', kanal ? `kanal/${kanal}/${film}.json` : `${kilde}.json`); fs.mkdirSync(path.dirname(ut), { recursive: true });
-fs.writeFileSync(ut, JSON.stringify({ film, tittel: m.tittel, kilde, varighet: tl.slutt, laget: new Date().toISOString().slice(0, 19) + 'Z', utgave, kapitler, ...(kanal && { kanal, ...(serie && { nr: nrIPlan }), beskrivelse: m.beskrivelse, avsender: m.avsender }) }, null, 2) + '\n'); console.log('Skrev', path.relative(ROT, ut));
+fs.writeFileSync(ut, JSON.stringify({ film, tittel: m.tittel, kilde, varighet: tl.slutt, laget: new Date().toISOString().slice(0, 19) + 'Z', utgave, kapitler, ...(kanal && { kanal, ...(serie && { nr: nrIPlan, episode }), beskrivelse: m.beskrivelse, avsender: m.avsender }) }, null, 2) + '\n'); console.log('Skrev', path.relative(ROT, ut));

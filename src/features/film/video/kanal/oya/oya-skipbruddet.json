@@ -1,6 +1,6 @@
 {
   "film": "oya-skipbruddet",
-  "tittel": "Skipbruddet: hvorfor gjør vi det vi gjør?",
+  "tittel": "1: Skipbruddet",
   "kilde": "",
   "varighet": 217.64,
   "laget": "2026-12-26T15:03:52Z",
@@ -37,5 +37,6 @@
   ],
   "kanal": "oya",
   "nr": "1",
+  "episode": 1,
   "beskrivelse": "Liv strander på ei øde øy med ei kjeks, en kniv og ei frekk måke. Hvorfor gjør hun det hun gjør, og hvorfor gjør vi det samme?"
 }

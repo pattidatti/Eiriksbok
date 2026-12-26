@@ -27,6 +27,8 @@ export interface Film {
     kanal: Kanal;
     /** Vises i stedet for kanalnavnet på klipp. */
     avsender?: string;
+    /** Nummeret i en serie (Øya og Mattebyen). */
+    episode?: number;
     /** Den nye typen: ferdig video. De vises alltid foran arkivet. */
     ny: boolean;
 }
@@ -120,6 +122,7 @@ function byggFilmer(manifest: Manifest, lyd: LydOversikt | null | undefined): Fi
             laget: Date.parse(v.laget) || 0,
             varighet: v.varighet,
             kanal,
+            episode: v.episode,
             ny: true,
         });
     }
@@ -139,6 +142,8 @@ export function useFilmer() {
 /** Hva som er naturlig å se etterpå: samme kanal og emne først, så samme fag, helst noe nytt. */
 export function nesteFilmer(filmer: Film[], naa: Film, sett: Set<string>, antall: number): Film[] {
     const poeng = (f: Film) =>
+        // I en serie er neste episode alltid først.
+        (naa.episode && f.kanal.id === naa.kanal.id && f.episode === naa.episode + 1 ? 100 : 0) +
         (f.emneId === naa.emneId && f.fag === naa.fag ? 4 : 0) +
         (f.kanal.id === naa.kanal.id ? 3 : 0) +
         (f.ny ? 3 : 0) +

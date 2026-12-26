@@ -84,7 +84,7 @@ Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet 
 ## 6. Levering
 
 - Film, miniatyr og `RAPPORT.md` ligger på grenen. Se hele videoen som et ark med ett bilde per replikk etter rendring, ikke bare før.
-- **Filmen skal ligge på kanalsiden.** Skriv `"serie"`, `"episode"` (nummeret i planen) og `"beskrivelse"` (én eller to setninger til eleven) i `manus.json`. Når filmen er ferdig rendret, kjører du `node storfilm/motor/publiser.mjs <film>` på grenen. Den lager fila i `src/features/film/video/kanal/`, og filmen blir synlig for elevene når grenen er i `main`.
+- **Filmen skal ligge på kanalsiden.** Skriv `"serie"`, `"episode"` (nummeret i planen) og `"beskrivelse"` (én eller to setninger til eleven) i `manus.json`. Når filmen er ferdig rendret, kjører du `node storfilm/motor/publiser.mjs <film>` på grenen. Episodene er nummerert på nettsiden: `publiser.mjs` lager tittelen av nummeret og navnet i planen, for eksempel «1: Skipbruddet». Navnet i planen må derfor si hva episoden handler om. Skriptet lager fila i `src/features/film/video/kanal/`, og filmen blir synlig for elevene når grenen er i `main`.
 - Endrer du planen i `docs/serier/`, kjører du `node storfilm/motor/serier.mjs`, så siden viser den nye planen.
 - Sett `status: ferdig film <dato>` i manusfila.
 - Skriv hva du lærte i `RAPPORT.md`. Er lærdommen nyttig for alle episoder, skriver du den også her.
