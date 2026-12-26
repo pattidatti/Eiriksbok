@@ -1,6 +1,6 @@
 ---
 description: Episodeplan for økonomikanalen "Øya". Én sammenhengende fortelling fra ett menneske til en stat.
-status: episode 1 er godkjent av eieren. Oppskriften på flere ligger i storfilm/OYARUTINE.md
+status: episode 1 er ute. Nye episoder går ut uten godkjenning. Oppskriften på flere ligger i storfilm/OYARUTINE.md
 opprettet: 2026-12-26
 ---
 

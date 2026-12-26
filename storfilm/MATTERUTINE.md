@@ -6,7 +6,7 @@ Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storf
 
 ## Rekkefølgen
 
-Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at ferdige filmer blir på grenen til eieren sier ja.
+Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at filmen går ut uten godkjenning når kontrollen i punkt 6 der er i orden. Adressen er `https://bok.haaland.de/film/kanal/matte/matte-<navn>`.
 
 1. Følg «Stilen» under. Mønsterfilmen er `storfilm/filmer/matte-brok/`.
 2. Lag «Første kjede» i kartet, i rekkefølge. Neste er den første som verken står under «Ferdige videoer» eller har en ferdig film på en gren. Er hele kjeden laget, spør du eieren hvilken bydel som er neste, og avslutter.
@@ -44,4 +44,5 @@ Eieren er ikke mattelærer og kan ikke være kontrollen.
 - Regn ut alt med kode (`python3` med `fractions` eller `sympy`), ikke i hodet, og skriv i `RAPPORT.md` hva du kjørte.
 - Tegn deler, vinkler og grafer ut fra tallene, aldri på øyemål. En tredel skal være nøyaktig en tredel av bredden.
 - Se på bildet for hver utregning etter rendring, og les av tallene en gang til.
-- Er du i tvil om en regel eller når den gjelder, sier du det til eieren.
+- Skiltet skal alltid vise noe sant. Gjøres det samme med teller og nevner, skal det stå **ved begge**, og begge tallene skiftes samtidig. En prøve viste «: 2» bare oppe og 3/8 midt i veien fra 6/8 til 3/4. Det lærer bort feilen eleven skal unngå.
+- Er du i tvil om en regel eller når den gjelder, legger du ikke ut filmen. Si til eieren hva du er i tvil om.

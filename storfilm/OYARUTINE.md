@@ -8,16 +8,16 @@ Les først: `docs/serier/oya.md` (planen, forbildene, stemmene), `docs/serier/oy
 
     git fetch origin main '+refs/heads/claude/oya-*:refs/remotes/origin/claude/oya-*' && git checkout -B arbeid origin/main
 
-**Alt om en episode ligger på grenen `claude/oya-<navn>` til eieren har sagt ja til filmen.** Mappa heter `storfilm/filmer/oya-<navn>`. Bruk aldri `claude/storfilm-...`: da tror artikkelkøen at det er en halvferdig artikkelfilm, og manuset blir lest inn med en gang du pusher.
+**Alt om en episode ligger på grenen `claude/oya-<navn>` til filmen er ute.** Mappa heter `storfilm/filmer/oya-<navn>`. Bruk aldri `claude/storfilm-...`: da tror artikkelkøen at det er en halvferdig artikkelfilm, og manuset blir lest inn med en gang du pusher.
 
-Eieren stoler på manusene og rekker ikke å godkjenne alle (sagt 2026-12-26). **Du er kontrollen**, og neste episode venter ikke på et ja. Finn den siste episoden i `docs/serier/oya.md` som har en gren, og gjør ett av disse:
+Eieren stoler på manusene og rekker ikke å godkjenne alle (sagt 2026-12-26). **Du er kontrollen**, og neste episode venter ikke på et ja. En episode er ute når den står under «Ferdige episoder» i `docs/serier/oya.md` på `main`. Finn den siste episoden som har en gren, og gjør ett av disse:
 
 1. **Filmen på grenen er ikke ferdig:** har grenen fått en push de siste åtte timene, holder en annen økt på, og du avslutter. Ellers gjør du den ferdig.
 2. **Filmen er ferdig, eller ingen gren finnes:** begynn på neste episode i planen. Er forrige episode ikke i `main` ennå, starter du den nye grenen fra den forrige, så historien henger sammen.
 
 Skriv manuset om minst én gang. Gå så gjennom det replikk for replikk mot kravene under, planen og kildene. Skriv `status: kontrollert av rutinen <dato>`, aldri at eieren har godkjent det, og lag filmen i samme økt.
 
-Ferdige filmer blir på grenen. Sier eieren selv ja til en film i økta, fører du den opp under «Ferdige episoder» og legger den inn i `main` som én commit.
+**Filmen skal ut uten at eieren godkjenner den** (sagt 2026-12-26). Du er siste kontroll før elevene ser den. Følg punkt 6.
 
 ## 1. Manus
 
@@ -84,8 +84,29 @@ Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet 
 ## 6. Levering
 
 - Film, miniatyr og `RAPPORT.md` ligger på grenen. Se hele videoen som et ark med ett bilde per replikk etter rendring, ikke bare før.
-- **Filmen skal ligge på kanalsiden.** Skriv `"serie"`, `"episode"` (nummeret i planen) og `"beskrivelse"` (én eller to setninger til eleven) i `manus.json`. Når filmen er ferdig rendret, kjører du `node storfilm/motor/publiser.mjs <film>` på grenen. Den lager fila i `src/features/film/video/kanal/`, og filmen blir synlig for elevene når eieren har sagt ja og grenen er i `main`.
+- **Filmen skal ligge på kanalsiden.** Skriv `"serie"`, `"episode"` (nummeret i planen) og `"beskrivelse"` (én eller to setninger til eleven) i `manus.json`. Når filmen er ferdig rendret, kjører du `node storfilm/motor/publiser.mjs <film>` på grenen. Den lager fila i `src/features/film/video/kanal/`, og filmen blir synlig for elevene når grenen er i `main`.
 - Endrer du planen i `docs/serier/`, kjører du `node storfilm/motor/serier.mjs`, så siden viser den nye planen.
-- Send eieren lenka til videoen og miniatyren.
-- Sett `status: ferdig film <dato>` i manusfila, push, og send lenka til eieren.
+- Sett `status: ferdig film <dato>` i manusfila.
 - Skriv hva du lærte i `RAPPORT.md`. Er lærdommen nyttig for alle episoder, skriver du den også her.
+
+### Kontroll før filmen går ut
+
+Se på den ferdige videoen, ikke bare bildene fra før rendringen: minst ett bilde per replikk, og flere tett i tett der noe regnes ut, flyttes eller skifter. Sammenlign med forrige godkjente film. Rett det du finner, og rendre på nytt. Filmen går **bare** ut når alt dette stemmer:
+
+- Alle fakta, tall og tegn er riktige, både i det som sies og i det som vises.
+- Hver replikk har bildet manuset lover, og ingen figur står i en scene den ikke hører til.
+- Den som snakker, er i bildet. Ingen ansikter, skilt eller viktige ting er kuttet eller skjult.
+- Lyd, stemme og teksting er på plass, og stemmen er norsk.
+- Portene er grønne. Unntaket er de to for bevegelse, der rolig kamera er viktigst: minst 3 i bevegelse og minst 70 % av replikkene, omtrent som i filmene eieren har godkjent.
+
+Stemmer ikke alt, og du ikke får rettet det, **legger du ikke ut filmen**. La den ligge på grenen, skriv i `RAPPORT.md` hva som mangler, og si det til eieren. En feil film hos elevene er verre enn en dag uten film. Et nytt stemmeopptak krever fortsatt ja fra eieren.
+
+### Ut på nettsiden
+
+Før filmen opp under «Ferdige episoder» (i matte: «Ferdige videoer») med dato og «kontrollert av rutinen». Flett inn `origin/main`, og sjekk med `git diff --stat origin/main` at du bare har endret det som hører til filmen. Push grenen, og lag en pull request:
+
+    gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/oya-<navn>" -f title="film: <Tittel> (Øya)" -f body="Spill av: https://bok.haaland.de/film/kanal/oya/oya-<navn>
+
+    eiriksbok-daily-film"
+
+Ordet `eiriksbok-daily-film` gjør at den går inn av seg selv når Lint er grønn. Sjekk etter et kvarter at den gjorde det (`gh api repos/pattidatti/eiriksbok/pulls/<nr> --jq .merged`), og rett det som eventuelt er rødt. Aldri `push --force`, og aldri push rett til `main`. Send så eieren lenka til filmen på nettsiden.
