@@ -1,5 +1,8 @@
 {
  "lyd": "stillehavet-4c5916262b64d5a4.mp3",
+ "lyd_mer": [
+  "stillehavet-b0c0eb4970b118eb.mp3"
+ ],
  "slutt": 264.74,
  "replikker": [
   {
@@ -143,48 +146,48 @@
    "si": "Lenge trodde mange at det var flaks. At folk bare hadde drevet av gårde og havnet på øyene ved et uhell.",
    "start": 187.645,
    "slutt": 194.348,
-   "fra": 125.153,
-   "til": 131.856
+   "fra": 303.965,
+   "til": 310.649
   },
   {
    "nr": 18,
    "si": "I 1976 ble det prøvd. Kanoen Hokulea la ut fra Hawaii, bygd på gamlemåten, uten et eneste instrument.",
    "start": 197.993,
    "slutt": 207.946,
-   "fra": 132.501,
-   "til": 142.454
+   "fra": 311.07,
+   "til": 320.773
   },
   {
    "nr": 19,
    "si": "Mannen som fant veien, het Mau Piailug. Han måtte hentes fra Mikronesia, for på Hawaii var det ingen igjen som kunne kunsten.",
    "start": 210.924,
    "slutt": 219.363,
-   "fra": 143.432,
-   "til": 151.871
+   "fra": 321.166,
+   "til": 329.428
   },
   {
    "nr": 20,
    "si": "Etter 31 døgn nådde de land. Og på Tahiti sto over 17 000 mennesker og ventet.",
    "start": 222.559,
    "slutt": 230.351,
-   "fra": 153.067,
-   "til": 160.859
+   "fra": 329.839,
+   "til": 336.543
   },
   {
    "nr": 21,
    "si": "Det som bare finnes i hodet til folk, kan bli borte på én generasjon. Hvis ingen lærer det videre.",
    "start": 236.499,
    "slutt": 242.177,
-   "fra": 162.007,
-   "til": 167.685
+   "fra": 337.543,
+   "til": 344.346
   },
   {
    "nr": 22,
    "si": "De fant de siste øyene på jorda. Uten kart, trodde vi. Men kartet var med hele tida. Det lå inni dem.",
    "start": 245.968,
    "slutt": 255.237,
-   "fra": 168.476,
-   "til": 177.745
+   "fra": 345.032,
+   "til": 353.458
   }
  ],
  "forspill": 3.5,

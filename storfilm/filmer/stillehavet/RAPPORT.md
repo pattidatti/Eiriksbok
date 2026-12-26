@@ -94,4 +94,4 @@ Alle portene er grønne på den ferdige videoen: 433 ord, 265 sekunder, 61 % tal
 
 ## Lyden ble byttet etterpå
 
-Eieren hørte at stemmen skiftet klang midt i den første utgaven. Videoen på nettsiden har samme bilder som kjøring 51687050636, men stemmen er satt sammen av to opptak: replikk 1 til 17 fra det nye, og 18 til 23 fra det gamle, som passet bedre sammen. Rendres filmen på nytt, får den det nye opptaket alene fra R2.
+Eieren hørte at stemmen skiftet klang midt i den første utgaven. Videoen på nettsiden har samme bilder som kjøring 51687050636, men stemmen er satt sammen av to opptak: replikk 1 til 17 fra det nye, og 18 til 23 fra det gamle, som passet bedre sammen. Begge opptakene står nå i `data/tidslinje.json` (`lyd` og `lyd_mer`), så en ny rendring får den samme stemmen.
