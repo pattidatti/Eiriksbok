@@ -71,8 +71,7 @@ jobs:
         run: |
           mkdir -p ~/orkester
           [ -s ~/orkester/mg.sf2 ] || curl -fsSL --retry 3 -o ~/orkester/mg.sf2 https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
-          URL="$(python3 storfilm/motor/plan.py $FILM --stemme)"
-          if [ -n "$URL" ]; then curl -fsSL --retry 3 -o stemme.mp3 "$URL"; else : > stemme.mp3; fi
+          python storfilm/motor/hent_stemme.py $FILM stemme.mp3
       - name: Lag lyden
         run: |
           export FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')

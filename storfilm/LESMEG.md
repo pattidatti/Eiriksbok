@@ -50,6 +50,7 @@ Kjøres fra `storfilm/`. `FFMPEG` peker på ffmpeg, for eksempel den som følger
     python motor/monter.py titanic <bitmappe> miks.wav <utmappe>
 
 I skyen: endre `filmer/<film>/rendre.json` og push til grenen `claude/storfilm-<film>`. Da kjører `.github/workflows/storfilm.yml` og laster opp til den egne bøtta `eiriksbok-film/<film>/` i R2: `film.mp4` (én fil i full HD, rundt 90 MB), `tekst.vtt` og `plakat.jpg` (miniatyrbildet, laget av `filmer/<film>/miniatyr.js`).
+Er bare lyden endret, holder det å bytte lydsporet: skriv filmene i `storfilm/lydbytte.txt`, push til `claude/lydbytte-<navn>`, og kjør `publiser.mjs` for hver etterpå. `motor/lydbytte.py` stopper hvis bildet, musikken eller stemmen ikke er den samme.
 Biter som går over tida, kan rendres alene med `gjenbruk` i `rendre.json` (kjøringen de ferdige ligger i, hvilke som mangler, og hvor mange deler hver skal deles i).
 
 ## Lydnivåer
