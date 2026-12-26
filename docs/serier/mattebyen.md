@@ -253,7 +253,7 @@ Papirversjonen er lagt bort: eieren vil ha en annen teknikk enn på Øya. Koden 
 
 ## Ferdige videoer
 
-- T16 Hva er en brøk? `storfilm/filmer/matte-brok/` (2026-12-26, venter på at eieren godkjenner filmen)
+- T16 Hva er en brøk? `storfilm/filmer/matte-brok/` (2026-12-26, godkjent av eieren)
 
 ## Første kjede
 
