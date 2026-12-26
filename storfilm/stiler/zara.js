@@ -94,7 +94,8 @@ export function himmel(g, t, topp = '#6fd6f2', bunn = '#d8f6e6', kx = 0, ky = 0,
     const h = g.createLinearGradient(0, 0, 0, H); h.addColorStop(0, topp); h.addColorStop(1, bunn); g.fillStyle = h; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 11; i++) { const d = .18 + .22 * til(i + 40), b = 2700, x = ((til(i) * b - kx * d + t * (5 + 9 * d)) % b + b) % b - 380, y = ((til(i + 20) * 1500 - ky * d) % 1500 + 1500) % 1500 - 180, S = new Sted(x, y, 9 + 26 * d); S.rad(g, [[0, 0, 0, 9, 4, 2, sky], [2, 1, 2, 4 + 2 * til(i + 7), 2.4, 1.6, sky]]); }
 }
-export const tekst = (g, s, x, y, px, c = '#fff', m = 'center') => { g.font = `${px * .86}px Outfit`; g.textAlign = m; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y); };
+// Bitte små skrifter (på klossene) tegnes i 100 px og krympes: nettleseren hos GitHub runder ellers bredden på bokstavene, så de havner oppå hverandre.
+export const tekst = (g, s, x, y, px, c = '#fff', m = 'center') => { if (px < 20) { g.save(); g.translate(x, y); g.scale(px / 100, px / 100); tekst(g, s, 0, 0, 100, c, m); g.restore(); return; } g.font = `${px * .86}px Outfit`; g.textAlign = m; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x, y); };
 /** Flatt skilt med hard skygge, som i et spill. u: 0 borte, 1 framme. Midten er (x, y). */
 export function skilt(g, s, x, y, px, u = 1, o = {}) { const k = sprett(u * 1.4) * (o.ned ?? 1); if (k < .01) return; g.save(); g.translate(x, y); g.scale(k, k); g.rotate(o.r ?? 0); g.font = `${px * .86}px Outfit`; const b = o.b ?? g.measureText(s).width + px * .9, h = px * 1.55, f = o.farge ?? MORK; g.fillStyle = tone(f, .6); g.fillRect(-b / 2 + 12, -h / 2 + 12, b, h); g.fillStyle = f; g.fillRect(-b / 2, -h / 2, b, h); tekst(g, s, 0, px * .05, px, o.t ?? '#fff'); g.restore(); }
 export const tid = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${(Math.floor((s % 60) * 10 + 1e-6) / 10).toFixed(1).padStart(4, '0')}`;
