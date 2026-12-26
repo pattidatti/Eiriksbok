@@ -2,33 +2,41 @@
   "film": "kommunen",
   "tittel": "Kommunen: da elleve kvinner styrte øya",
   "kilde": "/samfunnskunnskap/styringsformer/kommunen",
-  "varighet": 279.81,
+  "varighet": 225.48,
   "laget": "2026-12-26",
-  "utgave": "d770d5fee9e3",
+  "utgave": "df360357e9e3",
   "kapitler": [
     {
-      "navn": "Valget på Utsira",
+      "navn": "Noen har en plan",
       "start": 0
     },
     {
-      "navn": "Da folk fikk bestemme",
-      "start": 65
+      "navn": "Klubba bytter eier",
+      "start": 27
     },
     {
-      "navn": "Rundt bordet",
-      "start": 111.6
+      "navn": "Den er overalt",
+      "start": 52.7
+    },
+    {
+      "navn": "Da folk fikk bestemme",
+      "start": 72.7
+    },
+    {
+      "navn": "Kan sjefen bestemme alt?",
+      "start": 100.2
     },
     {
       "navn": "Skal eller kan",
-      "start": 138.5
+      "start": 118.6
     },
     {
-      "navn": "Tre hundre navn",
-      "start": 193.1
+      "navn": "Du trenger ikke vente",
+      "start": 163.9
     },
     {
       "navn": "Klubba går videre",
-      "start": 235.6
+      "start": 189.5
     }
   ]
 }
