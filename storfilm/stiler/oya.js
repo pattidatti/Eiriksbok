@@ -25,13 +25,13 @@ export const LIV = { hud: 'oliven', haar: '#33262a', topp: F.gul, topp2: F.gul2,
 export const ELEV = { hud: 'lys', haar: '#6a4230', topp: F.gul, topp2: F.gul2, bukse: F.bla, sko: F.rod, kort: 1 };
 export const VENN = { hud: 'mork', haar: '#231a1c', topp: F.lilla, topp2: '#634676', bukse: '#4a3b52', sko: F.papir, kort: 1, kroll: 1 };
 export const lua = (sx = 1, sy = 1) => paa(0, -20, () => { p('M-44 6C-50 -46 50 -46 44 6Q0 -8 -44 6Z', F.rod, 1); p('M-47 12Q0 -8 47 12L46 -4Q0 -22 -46 -4Z', F.rod2); c(0, -38, 11, F.rod2); }, { kx: sx, ky: sy });
-/** q: x y k sp r, hip (hvor dypt den sitter, 0-85), len (lener seg), hh/vh (hender), hf/vf (føtter), hode (vinkel), hdy, blikk [x,y], smil, bryn, munn 0-1, lukket, lue, gispe, tegn: {bak, hh, vh, foran} */
+/** q: x y k sp r, hip (hvor dypt den sitter, 0-85), len (lener seg), hh/vh (hender), hf/vf (føtter), hode (vinkel), hdy, blikk [x,y], smil, bryn, munn 0-1, lukket, lue, gispe, tegn: {bak, hh, vh, foran, kropp, hodebak, hode} */
 export function folk(M, q) {
     const [h, m] = HUD[M.hud], hip = q.hip ?? 0, len = q.len ?? 0, H = -112 + hip, dreie = (x, y) => { const X = x, Y = y + 112; return [X * Math.cos(len) - Y * Math.sin(len), X * Math.sin(len) + Y * Math.cos(len) + H]; };
     paa(q.x, q.y, () => {
         const kropp = (fn) => paa(0, H, () => paa(0, 112, fn), { r: len }), hodet = (fn) => kropp(() => paa(0, -290 + (q.hdy ?? 0), fn, { r: q.hode ?? 0 }));
         q.tegn?.bak?.();
-        hodet(() => { p(M.kort ? 'M-42 -16C-48 10 -44 24 -36 30L36 30C44 24 48 10 42 -16Z' : 'M-40 -20C-52 26 -44 40 -34 44L34 44C44 40 52 26 40 -20Z', M.haar, 1); if (M.kroll) for (const [x, y] of [[-40, -20], [-46, 4], [40, -20], [46, 4], [-24, -44], [0, -52], [24, -44]]) c(x, y, 21, M.haar); });
+        hodet(() => { p(M.kort ? 'M-42 -16C-48 10 -44 24 -36 30L36 30C44 24 48 10 42 -16Z' : 'M-40 -20C-52 26 -44 40 -34 44L34 44C44 40 52 26 40 -20Z', M.haar, 1); if (M.kroll) for (const [x, y] of [[-40, -20], [-46, 4], [40, -20], [46, 4], [-24, -44], [0, -52], [24, -44]]) c(x, y, 21, M.haar); q.tegn?.hodebak?.(); });
         for (const [s, f] of [[-1, q.vf], [1, q.hf]]) { const [fx, fy] = f ?? [0, 0], [fot, d] = lem(dreie(17 * s, -112), [22 * s + fx, -16 + fy], 118, -s, 97); l(d, M.bukse, 33, 1); const v = q.sokk === s; paa(fot[0], fot[1], () => { p(v ? 'M-15 -14H14L17 8Q17 15 10 15H-10Q-17 15 -17 8Z' : 'M-18 -18H17L20 8Q20 16 12 16H-12Q-20 16 -20 8Z', v ? F.papir : M.sko, 1); }, { r: q.fotr ?? 0 }); }
         const [vh, dv] = lem(dreie(-40, -212), q.vh ?? [-58, -128], 122, -1); l(dv, M.topp2, 25, 1); c(vh[0], vh[1], 12.5, h);
         q.tegn?.vh?.(vh);
@@ -44,7 +44,7 @@ export function folk(M, q) {
             const y0 = -(q.stor ?? 0) * 7; l(`M-24 ${-14 + bn * 0.6 + y0}Q-16 ${-20 + y0} -8 ${-15 - bn * 0.6 + y0}M10 ${-15 - bn * 0.6 + y0}Q18 ${-20 + y0} 26 ${-14 + bn * 0.6 + y0}`, M.haar, 4.2);
             if (au > 0.12) { c(1, 29, 9 + 3 * au, '#6b2c22', 0, 2 + 11 * au); if (au > 0.5) c(1, 29 + 7 * au, 6, '#d47a6a', 0, 3); } else l(`M-10 ${27 - sm}Q1 ${28 + sm * 6} 13 ${27 - sm}`, '#8c3a30', 3.6);
             if (M.kroll) p('M-42 2C-52 -68 52 -68 42 2C40 -14 32 -24 0 -27C-14 -27 -36 -18 -42 2Z', M.haar, 1); else p(`M-42 2C-52 -68 52 -68 42 2C40 -14 32 -24 ${M.kort ? 14 : -4} -27C-14 -27 -36 -18 -42 2Z`, M.haar, 1);
-            if (M.flette && q.lue !== 0) lua();
+            if (M.flette && q.lue !== 0) lua(); q.tegn?.hode?.();
         });
         if (M.flette) hodet(() => paa(-36, 42, () => { l('M0 0C-10 20 -8 38 -2 50', M.haar, 15, 1); c(-1, 56, 6, F.rod); }, { r: q.flette ?? 0 }));
         const [hh, dh] = lem(dreie(40, -212), q.hh ?? [58, -130], 122, 1); q.tegn?.hh?.(hh); l(dh, M.topp2, 25, 1); c(hh[0], hh[1], 12.5, h); q.tegn?.foran?.(hh, vh);

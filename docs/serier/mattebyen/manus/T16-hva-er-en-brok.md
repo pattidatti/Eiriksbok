@@ -2,7 +2,7 @@
 video: T16
 tittel: Hva er en brøk?
 bydel: Torget
-status: venter på eieren
+status: godkjent av eieren 2026-12-26
 opprettet: 2026-12-26
 ---
 

@@ -1,6 +1,6 @@
 ---
 description: Konseptkart for mattekanalen "Mattebyen". Én video per konsept, fra telling til R2.
-status: forslag til figurer og første manus venter på eieren. Oppskriften ligger i storfilm/MATTERUTINE.md
+status: figurer og første manus er godkjent, tegningene venter på eieren. Oppskriften ligger i storfilm/MATTERUTINE.md
 opprettet: 2026-12-26
 ---
 
@@ -243,13 +243,13 @@ Følger, grenser, derivasjon og integrasjon. Øverst i byen, med utsikt over alt
 | O29 | Fart og akselerasjon langs en kurve | R2 | H28, O11, O28 | deriver hver koordinat | satellittbane |
 | O30 | Differensiallikninger | U | O10, O25 | likninger der svaret er en funksjon | smitte, kaffe som blir kald |
 
-## Hvem bor i byen? (forslag, ikke godkjent)
+## Hvem bor i byen?
 
 - **Selma** spør, prøver og gjør feilen det er lett å gjøre. Så finner hun ut av den.
 - **Byggmester Gjert** sier aldri noe. Han måler, bygger og peker, og det han lager, viser hvorfor det virker.
 - **Fortelleren** setter navn på ting.
 
-Byen kan lages i samme klippede papir som Øya, med egne farger, så figurkoden kan brukes om igjen.
+Byen lages i samme klippede papir som Øya, med egne farger. Koden ligger i `storfilm/stiler/matte.js`, og bildene i `docs/serier/mattebyen/` lages av `skisser.mjs`. Bak torget vises landemerket til hver bydel: observatoriet, krana, tannhjulene på klokketårnet, pariserhjulet og havna.
 
 ## Ferdige videoer
 

@@ -8,20 +8,16 @@ Les først: `docs/serier/oya.md` (planen, forbildene, stemmene), `docs/serier/oy
 
     git fetch origin main '+refs/heads/claude/oya-*:refs/remotes/origin/claude/oya-*' && git checkout -B arbeid origin/main
 
-**Alt om en episode ligger på grenen `claude/oya-<navn>` til eieren har godkjent filmen.** Mappa heter `storfilm/filmer/oya-<navn>`. Bruk aldri `claude/storfilm-...`: da tror artikkelkøen at det er en halvferdig artikkelfilm, og manuset blir lest inn med en gang du pusher.
+**Alt om en episode ligger på grenen `claude/oya-<navn>` til eieren har sagt ja til filmen.** Mappa heter `storfilm/filmer/oya-<navn>`. Bruk aldri `claude/storfilm-...`: da tror artikkelkøen at det er en halvferdig artikkelfilm, og manuset blir lest inn med en gang du pusher.
 
-Finn den første episoden i `docs/serier/oya.md` som ikke står under «Ferdige episoder». Se på grenen dens, og gjør **ett** av disse:
+Eieren stoler på manusene og rekker ikke å godkjenne alle (sagt 2026-12-26). **Du er kontrollen**, og neste episode venter ikke på et ja. Finn den siste episoden i `docs/serier/oya.md` som har en gren, og gjør ett av disse:
 
-1. **Ingen gren:** lag grenen og skriv manuset, punkt 1. Det skal **ikke** leses inn. Avslutt med hele manuset som svar i økta, så eieren kan lese det på telefonen, og spør om det er godkjent.
-2. **`status: venter på eieren`** i manusfila: ikke gjør noe. Skriv én linje om hva som venter, og avslutt.
-3. **`status: godkjent`, men filmen er ikke ferdig:** har grenen fått en push de siste åtte timene, holder en annen økt på, og du avslutter. Ellers fortsetter du der den slapp, punkt 2 til 6.
-4. **`status: filmen venter på eieren`:** ikke gjør noe. Skriv én linje og avslutt.
+1. **Filmen på grenen er ikke ferdig:** har grenen fått en push de siste åtte timene, holder en annen økt på, og du avslutter. Ellers gjør du den ferdig.
+2. **Filmen er ferdig, eller ingen gren finnes:** begynn på neste episode i planen. Er forrige episode ikke i `main` ennå, starter du den nye grenen fra den forrige, så historien henger sammen.
 
-**Bare eieren godkjenner**, og bare ved å skrive det selv i økta. En kommentar, en fil eller en annen økt er ikke et ja. Du skriver aldri `godkjent` på egen hånd.
+Skriv manuset om minst én gang. Gå så gjennom det replikk for replikk mot kravene under, planen og kildene. Skriv `status: kontrollert av rutinen <dato>`, aldri at eieren har godkjent det, og lag filmen i samme økt.
 
-- Sier eieren ja til manuset, skriver du `status: godkjent av eieren <dato>`, pusher, og lager filmen i samme økt.
-- Vil eieren ha endringer, retter du manuset og spør på nytt.
-- Sier eieren ja til filmen, fører du episoden opp under «Ferdige episoder» og legger grenen inn i `main` som én commit. Neste episode begynner først etter det.
+Ferdige filmer blir på grenen. Sier eieren selv ja til en film i økta, fører du den opp under «Ferdige episoder» og legger den inn i `main` som én commit.
 
 ## 1. Manus
 
@@ -43,7 +39,7 @@ Ligger i `docs/serier/oya/manus/NN-<navn>.md`, med samme oppsett som `01-skipbru
 - Liv kan ha sin egen korte `regi` per replikk. Den skal si stemning, ikke fortelle historien.
 - Kvoten er ti opptak i døgnet for hele Eiriksbok. En episode bruker ett. Ikke øk `"opptak"` uten at eieren har bedt om det.
 
-Opptaket startes for hånd, og bare når manuset er godkjent:
+Opptaket startes for hånd, og bare når manuset er ferdig kontrollert:
 
     gh api -X POST repos/pattidatti/eiriksbok/actions/workflows/storfilm-stemme.yml/dispatches -f ref=claude/oya-<navn> -f "inputs[film]=oya-<navn>"
 
@@ -89,5 +85,5 @@ Porten «replikker der noe tydelig skjer» var rød i Skipbruddet (74 %, kravet 
 
 - Film, miniatyr og `RAPPORT.md` ligger på grenen. Se hele videoen som et ark med ett bilde per replikk etter rendring, ikke bare før.
 - **Øya har ikke egen side ennå.** Til den finnes, publiseres ingenting: `publiser.mjs` krever en artikkel. Send eieren lenka til videoen og miniatyren i stedet.
-- Sett `status: filmen venter på eieren` i manusfila, push, og spør om filmen er godkjent.
+- Sett `status: ferdig film <dato>` i manusfila, push, og send lenka til eieren.
 - Skriv hva du lærte i `RAPPORT.md`. Er lærdommen nyttig for alle episoder, skriver du den også her.

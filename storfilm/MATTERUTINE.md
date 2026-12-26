@@ -6,7 +6,7 @@ Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storf
 
 ## Rekkefølgen
 
-1. Er figurene og byen ikke godkjent av eieren ennå, tegner du dem først: ett bilde av Torget og ett av Selma og Gjert, med koden i `storfilm/stiler/matte.js`. Send bildene og spør. Ingen stemme før det er godkjent.
+1. Figurene, torget, brødet, brøkskiltet og tallinja ligger i `storfilm/stiler/matte.js`. Er tegningene ikke godkjent av eieren ennå (se `status` i kartet), venter du med stemmen.
 2. Så kommer «Første kjede» i kartet, i rekkefølge. Deretter spør du eieren hvilken bydel som er neste.
 
 En video er ferdig når den står under «Ferdige videoer» i kartet.
