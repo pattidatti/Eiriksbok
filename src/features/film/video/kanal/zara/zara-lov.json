@@ -1,0 +1,40 @@
+{
+  "film": "zara-lov",
+  "tittel": "Jeg prøvde å vedta en lov på to minutter",
+  "kilde": "/samfunnskunnskap/styringsformer/stortinget",
+  "varighet": 215.75,
+  "laget": "2026-12-26",
+  "utgave": "0795fdb198c3",
+  "kapitler": [
+    {
+      "navn": "Loven om klokka ti",
+      "start": 0
+    },
+    {
+      "navn": "Arket på døra",
+      "start": 18
+    },
+    {
+      "navn": "Alle på en slette",
+      "start": 34.5
+    },
+    {
+      "navn": "Juksekoden",
+      "start": 79.8
+    },
+    {
+      "navn": "85 av 169",
+      "start": 121.5
+    },
+    {
+      "navn": "Tre tårn",
+      "start": 171.2
+    },
+    {
+      "navn": "Målstreken",
+      "start": 191.5
+    }
+  ],
+  "kanal": "zara",
+  "beskrivelse": "Zara har forsovet seg og vil ha en lov om at skolen begynner klokka ti. Hun har to minutter på seg. Så finner hun en juksekode som virker altfor godt."
+}
