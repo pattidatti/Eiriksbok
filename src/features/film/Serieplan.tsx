@@ -32,15 +32,13 @@ function Post({ post, video, enhet }: { post: Seriepost; video?: Filmvideo; enhe
             >
                 {video ? (
                     <Play className="ml-0.5 h-4 w-4 fill-current" />
-                ) : visNr ? (
-                    post.nr
                 ) : (
                     <Clock className="h-4 w-4" />
                 )}
             </span>
             <span className="min-w-0">
                 <span className="block leading-snug font-bold text-blekk">
-                    {video?.tittel ?? post.tittel}
+                    {video?.tittel ?? (visNr ? `${post.nr}: ${post.tittel}` : post.tittel)}
                     {video && <span className="sr-only">, {enhet.toLowerCase()} klar</span>}
                 </span>
                 {under && <span className="block text-sm leading-snug text-dempet">{under}</span>}
