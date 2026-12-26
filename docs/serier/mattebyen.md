@@ -1,6 +1,6 @@
 ---
 description: Konseptkart for mattekanalen "Mattebyen". Én video per konsept, fra telling til R2.
-status: figurer og første manus er godkjent. Eieren vil ha en annen teknikk enn på Øya, og velger mellom stilprøvene stil-*.jpg. Oppskriften ligger i storfilm/MATTERUTINE.md
+status: figurer og første manus er godkjent. Eieren valgte arkitektmodellen 2026-12-26 (hvit bymodell sett skrått ovenfra, storfilm/stiler/modell.js). Oppskriften ligger i storfilm/MATTERUTINE.md
 opprettet: 2026-12-26
 ---
 
