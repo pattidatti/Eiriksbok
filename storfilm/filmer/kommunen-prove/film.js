@@ -12,7 +12,7 @@ const F = { velge: 4.23, plan: 6.98, tolv: 10.2, liste: 12.51, kvinner: 15.24, t
 export async function start() { await fonter(); SL = (await (await fetch('/filmer/kommunen-prove/data/tidslinje.json')).json()).slutt; BY = kamera([[0, 2850, 330, 0.52], [F.med + 0.2, 2850, 330, 0.52], [F.vann - 0.1, 900, 470, 1.12], [F.k1 + 0.45, 900, 470, 1.12], [F.skole + 0.55, 2700, 420, 1.0], [F.k2 + 0.45, 2700, 420, 1.0], [F.soppel + 0.75, 4500, 460, 1.05], [F.k3 + 0.6, 4500, 460, 1.05], [F.hvemb + 1.1, 2850, 60, 0.44], [90, 2850, 60, 0.44]]); }
 let BY;
 const skilt = (s, x, y, u, o = {}) => u > 0.01 && a.i({ x, y, s: u * (o.s ?? 1), r: o.r ?? 0 }, () => { const b = s.length * 34 + 70; a.f(boks(-b / 2, -56, b, 92, 12), o.bg ?? KREM, { mork: o.bm ?? '#d9b98c', d: [0, -9] }); a.tekst(s, 0, 12, 62, o.f ?? STREK, 'Anton', { sperr: 4 }); });
-const stempel = (s, x, y, t, t0, r = -0.09, S = 1) => { if (t < t0) return; const u = klem((t - t0) / 0.13), b = s.length * 62 + 90, k = bland(2.4, 1, u * u) * S; a.i({ x, y, r, s: k }, () => { a.f(boks(-b / 2, -92, b, 164, 18), ROD, { mork: '#93281f', d: [0, -12] }); a.s(boks(-b / 2 + 14, -78, b - 28, 136, 10), KREM, 7); a.tekst(s, 0, 38, 124, KREM, 'Anton', { sperr: 6 }); }); };
+const stempel = (s, x, y, t, t0, r = -0.09, S = 1) => { if (t < t0) return; const u = klem((t - t0) / 0.2), b = s.length * 62 + 90, k = bland(1.45, 1, u * u) * S; a.i({ x, y: y - 130 * (1 - u * u), r, s: k }, () => { a.f(boks(-b / 2, -92, b, 164, 18), ROD, { mork: '#93281f', d: [0, -12] }); a.s(boks(-b / 2 + 14, -78, b - 28, 136, 10), KREM, 7); a.tekst(s, 0, 38, 124, KREM, 'Anton', { sperr: 6 }); }); };
 const sporsmal = (x, y, s, r = 0, f = GULL) => s > 0.01 && a.i({ x, y, s, r }, () => a.tekst('?', 0, 90, 260, f, 'Anton', { kant: STREK, kw: 14 }));
 // ---------------------------------------------------------------- 1. Øya som nesten ikke er der
 const VI = [1012, 610, 64, 36];
@@ -52,7 +52,7 @@ const sted = (n, i) => (n <= 4 ? [960 + (i - (n - 1) / 2) * [0, 0, 620, 500, 420
 const FARG = [['#3f9a9e', '#37898e'], ['#e8a24a', '#df933c'], ['#c9503c', '#bb4433'], ['#5a7aa8', '#4f6d9a'], ['#f2b441', '#e8a532']];
 function telling(t) {
     const n = TID.filter((x) => t >= x).length, sist = n ? TID[n - 1] : 17, f = FARG[Math.min(4, n)], u = n > 0 ? inn(t, sist, n > 4 ? 0.3 : 0.32) : 1, m = pop(t, F.mann, 0.35, 1.8), ser = inn(t, F.mann + 0.25, 0.3), nei = inn(t, F.nei, 0.25) * ut(t, F.jord - 0.4, 0.2), ned = inn(t, F.jord - 0.35, 0.3), vekk = inn(t, F.jord - 0.1, 0.6);
-    const bunn = (q) => { a.f(boks(-50, -50, 2020, 1180), q[0]); straaler(a, 960, 620, 20, q[0], q[1], t * 0.05); }, sv = n && n < 5 ? inn(t, sist, 0.3) : 1; if (sv < 1) { bunn(FARG[n - 1]); a.i({ klipp: rund(960, 620, 1200 * sv + 1) }, () => bunn(f)); } else bunn(f); // ny farge sveiper ut fra midten, den blinker aldri
+    const bunn = (q) => { a.f(boks(-50, -50, 2020, 1180), q[0]); straaler(a, 960, 620, 20, q[0], q[1], t * 0.05); }, sv = n && n < 5 ? inn(t, sist, 0.55) : 1; if (sv < 1) { bunn(FARG[n - 1]); a.i({ klipp: rund(960, 620, 1200 * sv + 1) }, () => bunn(f)); } else bunn(f); // ny farge sveiper ut fra midten, den blinker aldri
    
     if (n > 0 && vekk < 1) a.i({ x: 960, y: 330 - 700 * vekk, s: 1 + 0.35 * Math.exp(-(t - sist) * 9) }, () => a.tekst(String(n), 0, 130, 460, KREM, 'Anton', { kant: f[1], kw: 10 }));
     // urna. Sedlene hopper opp av den
@@ -128,7 +128,7 @@ function by(t) {
 const krona = (x, y, s, r) => a.i({ x, y, s, r }, () => { a.f('M-260,120 L-310,-150 L-150,-20 L0,-220 L150,-20 L310,-150 L260,120Z', GULL, { mork: '#b87a24', d: [18, -14], ly: [80, -60, 200, 0.6] }); a.f(boks(-270, 90, 540, 80, 14), ROD, { mork: '#93281f', d: [0, -10] }); for (const [X, Y] of [[-310, -160], [0, -232], [310, -160]]) a.f(rund(X, Y, 34), KREM); for (const X of [-160, 0, 160]) a.f(rund(X, 130, 24), KREM); });
 const FOLK = [['p2', 190], ['p5', 450], ['p3', 700], ['p8', 1220], ['p7', 1470], ['u3', 1730]];
 function slutten(t) {
-    const kn = klem((t - F.konge + 0.55) / 0.5), q = Math.max(0, t - F.ikke - 0.15), duk = inn(t, F.nabo - 0.25, 0.35);
+    const kn = klem((t - F.konge + 0.55) / 0.5), q = Math.max(0, t - F.ikke - 0.15), duk = inn(t, F.nabo - 0.45, 0.6);
     for (let i = 0; i < 3; i++) sporsmal([480, 960, 1440][i], 210 + 12 * sin(t * 3 + i), 0.9 * pop(t, F.hvemb + 0.9 + i * 0.22, 0.3) * ut(t, F.konge - 0.5, 0.2), 0.15 * sin(t * 2.5 + i), i % 2 ? KREM : GULL);
     if (kn > 0 && q < 2) { const spr = t > F.konge ? Math.exp(-(t - F.konge) * 7) * sin((t - F.konge) * 30) : 0; krona(960 + 900 * q, bland(-420, 610, kn * kn) - 1500 * q + 1500 * q * q - 20 * spr, 1.15, 0.02 * sin(t * 5) + 5 * q); }
     FOLK.forEach(([n, x], i) => { const u = pop(t, F.vanlige - 0.15 + i * 0.09, 0.4, 1.3); if (u <= 0.01 || duk >= 1) return; folk(a, n, x, 1160 + 900 * (1 - u) + 1000 * duk * duk, 1.0, t, { speil: x > 960 ? 1 : 0, armer: [ARM.ned[0], { h: [185 + 16 * sin(t * 7 + i), -725], t: 'apen', b: 1 }], mine: { smil: 0.9, bryn: 0.4, blikk: 0.4 } }); });
