@@ -1,5 +1,8 @@
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, Clapperboard, Pause, Play, Volume2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Breadcrumbs } from '../Breadcrumbs';
 import { ImageWithFallback } from '../ImageWithFallback';
 import { Button } from '../ui/Button';
 import { PageTitle } from '../ui/Headings';
@@ -17,8 +20,9 @@ interface ArticleHeaderProps {
 }
 
 /**
- * Toppen av en artikkel: tittel og valg til venstre, bilde til høyre. Bildet er
- * lavt nok til at teksten begynner på den første skjermen, også på Chromebook.
+ * Toppen av en artikkel: bilde i full bredde, og tittelen på et hvitt slør som toner
+ * ut over nedre venstre hjørne. Brødsmulene ligger på sløret, så bildet kan gå helt
+ * opp til toppmenyen (tema.css skjuler de vanlige når `data-hero` er på siden).
  */
 export function ArticleHeader({
     title,
@@ -31,39 +35,80 @@ export function ArticleHeader({
 }: ArticleHeaderProps) {
     const facts = [category, year, readTime].filter(Boolean);
     return (
-        <header className="grid items-center gap-x-10 gap-y-5 lg:grid-cols-2">
-            <div className="order-2 flex min-w-0 flex-col items-start gap-4 lg:order-none">
-                <BackLink />
-                <PageTitle>{title}</PageTitle>
-                {facts.length > 0 && <p className="text-under text-dempet">{facts.join(' · ')}</p>}
-                {(film || audio) && (
-                    <div className="flex flex-wrap gap-2.5">
-                        {film && (
-                            <Button to={film} icon={<Clapperboard className="h-5 w-5" />}>
-                                Se som film
-                            </Button>
-                        )}
-                        {audio && (
-                            <Button
-                                variant="rolig"
-                                onClick={audio.onToggle}
-                                icon={<AudioIcon {...audio} />}
-                            >
-                                {!audio.isPlaying ? 'Lytt' : audio.isPaused ? 'Fortsett' : 'Pause'}
-                            </Button>
-                        )}
+        <header data-hero className="relative -mt-4 mx-[calc(50%-50vw)]">
+            <HeroImage image={image} seed={title} />
+            <div className="relative -mt-4 lg:-mt-32">
+                <div aria-hidden className="hero-slor" />
+                <div className="relative mx-auto flex max-w-side flex-col items-start gap-3 px-4 pt-5 sm:px-6 lg:pt-6">
+                    <div>
+                        <Breadcrumbs />
+                        <BackLink />
                     </div>
-                )}
+                    <PageTitle>{title}</PageTitle>
+                    {facts.length > 0 && (
+                        <p className="text-under text-dempet">{facts.join(' · ')}</p>
+                    )}
+                    {(film || audio) && (
+                        <div className="mt-1 flex flex-wrap gap-2.5">
+                            {film && (
+                                <Button to={film} icon={<Clapperboard className="h-5 w-5" />}>
+                                    Se som film
+                                </Button>
+                            )}
+                            {audio && (
+                                <Button
+                                    variant="rolig"
+                                    onClick={audio.onToggle}
+                                    icon={<AudioIcon {...audio} />}
+                                >
+                                    {!audio.isPlaying
+                                        ? 'Lytt'
+                                        : audio.isPaused
+                                          ? 'Fortsett'
+                                          : 'Pause'}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
-            <div className="aspect-video overflow-hidden rounded-flate bg-band">
+        </header>
+    );
+}
+
+/** Hvor mye raskere enn siden bildet glir. 0 slår effekten av. */
+const GLID = 0.6;
+
+/**
+ * Bildet starter litt over midten. Når eleven ruller, glir det oppover inne i
+ * rammen, så den nedre delen kommer til syne. Det stopper ved bildets nedre kant.
+ */
+function HeroImage({ image, seed }: { image?: string; seed: string }) {
+    const layer = useRef<HTMLDivElement>(null);
+    const still = useReducedMotion();
+    const { scrollY } = useScroll();
+    const y = useTransform(scrollY, (scrolled) => {
+        const frame = layer.current;
+        const picture = frame?.firstElementChild as HTMLElement | null | undefined;
+        if (still || !frame || !picture) return 0;
+        // 0.7 er det som ligger under utsnittet, siden bildet starter på 30 %.
+        const below = (picture.offsetHeight - frame.offsetHeight) * 0.7;
+        return -Math.max(0, Math.min(scrolled * GLID, below));
+    });
+
+    return (
+        <div className="relative h-[clamp(13rem,40vh,30rem)] lg:h-[clamp(14rem,55vh,30rem)] overflow-hidden bg-band">
+            <motion.div ref={layer} style={{ y }} className="absolute inset-0">
                 <ImageWithFallback
                     src={image}
                     alt=""
-                    className="h-full w-full object-cover"
-                    seed={title}
+                    className="absolute top-[30%] left-0 h-auto min-h-full w-full -translate-y-[30%] object-cover"
+                    seed={seed}
                 />
-            </div>
-        </header>
+            </motion.div>
+            {/* Toner bildet ned i siden, så det ikke slutter i en skarp strek. */}
+            <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-side to-transparent lg:h-28" />
+        </div>
     );
 }
 
