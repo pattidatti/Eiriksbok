@@ -1,0 +1,150 @@
+{
+ "tittel": "Datamaskinen og internettet: fra sal til lomme",
+ "kilde": "/historie/teknologi-og-hverdagsliv/datamaskinen-og-internettet",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "rommet",
+   "kapittel": "Maskinen som var et rom",
+   "replikker": [
+    {
+     "si": "Året er 1946. Dette er ikke et rom med en maskin i. Rommet er maskinen.",
+     "uttale": "Året er nittenførtiseks. Dette er ikke et rom med en maskin i. Rommet er maskinen."
+    },
+    {
+     "si": "I dag har du en datamaskin i lomma. Den viser film og sender bilder til andre siden av jorda. Hvordan gikk det til?"
+    },
+    {
+     "si": "Kjempen heter ENIAC, og er den første store elektroniske regnemaskinen. Den dekker 167 kvadratmeter gulv, og klarer 357 regnestykker i sekundet.",
+     "uttale": "Kjempen heter Eniak, og er den første store elektroniske regnemaskinen. Den dekker hundre og sekstisju kvadratmeter gulv, og klarer tre hundre og femtisju regnestykker i sekundet."
+    },
+    {
+     "si": "Men den har nesten ingen lagringsplass. Setningen du hører akkurat nå, er faktisk altfor lang til at maskinen får plass til den."
+    }
+   ]
+  },
+  {
+   "id": "brytere",
+   "kapittel": "Bare av og på",
+   "replikker": [
+    {
+     "si": "Så hvordan kan en maskin lære å vise film? Hemmeligheten er at den bare gjør én ting. Den er full av brytere, som er av eller på."
+    },
+    {
+     "si": "Av er null. På er én. En slik bryter kalles en bit. Med åtte av dem kan du lage 256 forskjellige mønstre.",
+     "uttale": "Av er null. På er én. En slik bryter kalles en bitt. Med åtte av dem kan du lage to hundre og femtiseks forskjellige mønstre."
+    },
+    {
+     "si": "Hvert mønster er et tall. Og nå kommer trikset: Vi mennesker avtaler hva tallene skal bety."
+    },
+    {
+     "si": "Sier vi at 65 betyr bokstaven A, kan maskinen skrive.",
+     "uttale": "Sier vi at sekstifem betyr bokstaven A, kan maskinen skrive."
+    },
+    {
+     "si": "Sier vi at tallet er hvor lyst et punkt skal være, kan den vise en katt."
+    },
+    {
+     "si": "Og sier vi at tallet er hvor hardt en høyttaler skal dytte på lufta, kan den spille musikk."
+    },
+    {
+     "si": "Maskinen merker ikke forskjell på en katt og en sang. Den bare teller."
+    }
+   ]
+  },
+  {
+   "id": "hjem",
+   "kapittel": "Fra sal til skrivebord",
+   "replikker": [
+    {
+     "si": "Den kan også ta vare på selve oppskriften på jobben. Bytt oppskrift, og maskinen som regnet skatt om morgenen, kan styre en rakett om kvelden."
+    },
+    {
+     "si": "Og maskinene krymper. I 1968 får en av dem plass på et skrivebord. I 1977 kommer Apple II, og datamaskinen flytter hjem til folk.",
+     "uttale": "Og maskinene krymper. I nittensekstiåtte får en av dem plass på et skrivebord. I nittensyttisju kommer Æppel to, og datamaskinen flytter hjem til folk."
+    },
+    {
+     "si": "Men en maskin som står alene, har ingen å snakke med. Så vi må en tur tilbake."
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "kapittel": "Fire maskiner og Kjeller",
+   "replikker": [
+    {
+     "si": "Høsten 1969 blir fire maskiner på vestkysten av USA koblet sammen. Nettet heter ARPANET. Fire maskiner. Det er alt.",
+     "uttale": "Høsten nittensekstini blir fire maskiner på vestkysten av U S A koblet sammen. Nettet heter Arpanett. Fire maskiner. Det er alt."
+    },
+    {
+     "si": "Og linja er treg. Et vanlig mobilbilde ville brukt nesten ti minutter på å komme fram."
+    },
+    {
+     "si": "I 1973 skal nettet ut av USA for aller første gang. Til London? Til Paris? Nei. Til Kjeller, rett utenfor Oslo.",
+     "uttale": "I nittensyttitre skal nettet ut av U S A for aller første gang. Til London? Til Paris? Nei. Til Kjeller, rett utenfor Oslo."
+    },
+    {
+     "si": "Norge blir det første landet utenfor USA på nettet som senere blir til internett.",
+     "uttale": "Norge blir det første landet utenfor U S A på nettet som senere blir til internett."
+    }
+   ]
+  },
+  {
+   "id": "pakker",
+   "kapittel": "Pakkene uten sjef",
+   "replikker": [
+    {
+     "si": "Men hvordan finner et bilde veien gjennom et slikt nett? Det reiser ikke i ett stykke. Det blir delt opp i mange små pakker."
+    },
+    {
+     "si": "Hver pakke får med seg en liten del av bildet, en adresse og et nummer."
+    },
+    {
+     "si": "Så drar de av gårde, gjerne hver sin vei. Ingen sjef i midten bestemmer ruta. Hver maskin vet bare hvor den skal sende pakken videre."
+    },
+    {
+     "si": "Så ryker en kabel! Men pakkene tar bare en annen vei."
+    },
+    {
+     "si": "Nummer sju kommer fram før nummer to. Det gjør ingenting. Numrene viser hvor hver del hører hjemme."
+    },
+    {
+     "si": "Er en pakke ødelagt, ber mottakeren om å få den på nytt. Og der er katten."
+    }
+   ]
+  },
+  {
+   "id": "veven",
+   "kapittel": "Veiene og nettsidene",
+   "replikker": [
+    {
+     "si": "I mange år er nettet mest for forskere. På forskningssenteret CERN vil Tim Berners-Lee gjøre det lett for fysikere å dele dokumenter.",
+     "uttale": "I mange år er nettet mest for forskere. På forskningssenteret Sern vil Tim Børners Li gjøre det lett for fysikere å dele dokumenter."
+    },
+    {
+     "si": "Derfor lager han World Wide Web. Internett er veiene. World Wide Web er nettsidene som kjører på dem."
+    },
+    {
+     "si": "I 1993 kan alle bruke det fritt. Samme år kommer en nettleser som viser bilder, ikke bare tekst. Nå åpner nettet seg for folk flest.",
+     "uttale": "I nittennittitre kan alle bruke det fritt. Samme år kommer en nettleser som viser bilder, ikke bare tekst. Nå åpner nettet seg for folk flest."
+    }
+   ]
+  },
+  {
+   "id": "naa",
+   "kapittel": "I lomma di",
+   "replikker": [
+    {
+     "si": "Fra fire maskiner i 1969 til dette: I 2025 er 96 av 100 i Norge på nett en helt vanlig dag.",
+     "uttale": "Fra fire maskiner i nittensekstini til dette: I tjuetjuefem er nittiseks av hundre i Norge på nett en helt vanlig dag."
+    },
+    {
+     "si": "Men innerst inne er det fortsatt bare brytere. Av og på. Også nå, mens du ser denne filmen."
+    },
+    {
+     "si": "Og neste gang du sender et bilde, hvem bestemmer veien det tar? Ingen. Det er nettopp derfor det kommer fram."
+    }
+   ]
+  }
+ ]
+}

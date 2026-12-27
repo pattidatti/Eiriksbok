@@ -1,0 +1,38 @@
+{
+  "film": "datamaskinen",
+  "tittel": "Datamaskinen og internettet: fra sal til lomme",
+  "kilde": "/historie/teknologi-og-hverdagsliv/datamaskinen-og-internettet",
+  "varighet": 241.05,
+  "laget": "2026-12-27T19:53:55Z",
+  "utgave": "5feffcccf290",
+  "kapitler": [
+    {
+      "navn": "Maskinen som var et rom",
+      "start": 0
+    },
+    {
+      "navn": "Bare av og på",
+      "start": 39.7
+    },
+    {
+      "navn": "Fra sal til skrivebord",
+      "start": 88.5
+    },
+    {
+      "navn": "Fire maskiner og Kjeller",
+      "start": 113.1
+    },
+    {
+      "navn": "Pakkene uten sjef",
+      "start": 145.3
+    },
+    {
+      "navn": "Veiene og nettsidene",
+      "start": 185.4
+    },
+    {
+      "navn": "I lomma di",
+      "start": 213.6
+    }
+  ]
+}
