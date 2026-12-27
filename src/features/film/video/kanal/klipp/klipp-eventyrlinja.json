@@ -1,0 +1,29 @@
+{
+  "film": "klipp-eventyrlinja",
+  "tittel": "Trollet ringte kundeservice",
+  "kilde": "/norsk/tekstsjangre/eventyr",
+  "varighet": 94.69,
+  "laget": "2026-12-27T10:43:54Z",
+  "utgave": "8f3e683df69f",
+  "kapitler": [
+    {
+      "navn": "Klagen",
+      "start": 0
+    },
+    {
+      "navn": "Reglene",
+      "start": 22.6
+    },
+    {
+      "navn": "Tredje gang",
+      "start": 48.6
+    },
+    {
+      "navn": "Halve kongeriket",
+      "start": 78.1
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "Trollet er lei av å tape mot Askeladden, så det ringer Eventyrlinja for å klage. Men i eventyr er det reglene som bestemmer, og den viktigste handler om tallet tre.",
+  "avsender": "Eventyrlinja"
+}
