@@ -302,7 +302,7 @@ export const InteractiveArticle: React.FC<InteractiveArticleProps> = ({
 
     return (
         <div
-            className="flex flex-col gap-10 pt-3 pb-20 lg:gap-12 lg:pt-4"
+            className="flex flex-col gap-10 pb-20 lg:gap-12"
             data-article-rendering="true"
         >
             <ArticleHeader

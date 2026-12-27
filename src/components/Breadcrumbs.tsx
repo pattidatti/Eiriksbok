@@ -69,7 +69,10 @@ export const Breadcrumbs: React.FC = () => {
     };
 
     return (
-        <nav className="flex items-center space-x-2 text-sm text-dempet mb-2 overflow-x-auto whitespace-nowrap py-2">
+        <nav
+            data-brodsmuler
+            className="flex items-center space-x-2 text-sm text-dempet mb-2 overflow-x-auto whitespace-nowrap py-2"
+        >
             <Link to="/" className="flex items-center hover:text-slate-900 transition-colors">
                 <Home className="w-4 h-4" />
             </Link>
