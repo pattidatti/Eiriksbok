@@ -22,36 +22,42 @@ import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 import { X } from 'lucide-react';
 import { SildKapittel } from './SildKapittel';
+import { DELER, type DelId } from './sildDeler';
+import { lesStatus } from './sildLagring';
+import { tegnBybilde } from './hansaTegn';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
 
 // Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
 // tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
 
-type Kapittel = 'sild' | 'oster' | 'hansa' | 'pest';
+type Kapittel = DelId | 'hansa' | 'pest';
 
 // Svartedauden er parkert (kjedelig i første spilltest). Den kan fortsatt åpnes med ?kapittel=pest.
-const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string; grep: string }[] = [
+const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string }[] = [
     {
         id: 'sild',
         aar: 'Del 1',
         tittel: 'Sild og salt',
         tekst: 'Bygg fiskebuer, saltverk og veier. Få saltet fram til Skanør før silda kommer til høsten.',
-        grep: 'Du kan ikke tape, og spillet lagres',
     },
     {
         id: 'oster',
         aar: 'Del 2',
         tittel: 'Korn og is',
         tekst: 'Bytt korn fra Danzig mot jern fra Stockholm. Om vinteren stenger havet, så lagrene må være fulle.',
-        grep: 'Du kan ikke tape, og spillet lagres',
+    },
+    {
+        id: 'nord',
+        aar: 'Del 3',
+        tittel: 'Ull og tørrfisk',
+        tekst: 'Handle rundt Nordsjøen. Fremmede byer tar toll, helt til du får ditt eget kontor der.',
     },
     {
         id: 'hansa',
         aar: 'Rask utgave',
         tittel: 'Hansaen',
         tekst: 'Bergen har tørrfisk, men mangler korn. Bygg ruter, tjen penger og hold byene i gang i ti år.',
-        grep: 'Du bygger nettet',
     },
 ];
 
@@ -105,20 +111,12 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
-            {kapittel === 'sild' && (
+            {(kapittel === 'sild' || kapittel === 'oster' || kapittel === 'nord') && (
                 <SildKapittel
-                    key={`sild${runde}`}
-                    del="sild"
+                    key={`${kapittel}${runde}`}
+                    del={kapittel}
                     onIgjen={igjen}
-                    onNeste={() => setKapittel('oster')}
-                    onMeny={() => setKapittel(null)}
-                />
-            )}
-            {kapittel === 'oster' && (
-                <SildKapittel
-                    key={`oster${runde}`}
-                    del="oster"
-                    onIgjen={igjen}
+                    onNeste={NESTE[kapittel] && (() => setKapittel(NESTE[kapittel]!))}
                     onMeny={() => setKapittel(null)}
                 />
             )}
@@ -128,41 +126,131 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
             {kapittel === 'pest' && (
                 <PestKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
-            {!kapittel && (
-                <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto p-6">
-                    <h1 className="text-center text-5xl font-extrabold tracking-tight">Nettverk</h1>
-                    <div className="grid w-full max-w-6xl gap-5 md:grid-cols-3">
-                        {KAPITLER.map((k) => (
+            {!kapittel && <Meny velg={setKapittel} avslutt={avslutt} />}
+        </div>,
+        document.body
+    );
+}
+
+const NESTE: Partial<Record<Kapittel, DelId>> = { sild: 'oster', oster: 'nord' };
+/** Byene som pryder kortene i menyen. */
+const BYER: Partial<Record<Kapittel, string[]>> = {
+    sild: ['skanor', 'lubeck'],
+    oster: ['danzig', 'stockholm'],
+    nord: ['bergen', 'london'],
+};
+
+/** To byer ved vannet, tegnet med de samme strekene som på kartet. */
+function Bybilde({ byer }: { byer: string[] }) {
+    const ref = useRef<HTMLCanvasElement>(null);
+    useEffect(() => {
+        const c = ref.current?.getContext('2d');
+        if (!c) return;
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        const himmel = c.createLinearGradient(0, 0, 0, 130);
+        himmel.addColorStop(0, '#f6e3b0');
+        himmel.addColorStop(1, '#e3d79a');
+        c.fillStyle = himmel;
+        c.fillRect(0, 0, 340, 130);
+        c.beginPath();
+        c.moveTo(0, 98);
+        for (let x = 0; x <= 340; x += 10) c.lineTo(x, 99 + Math.sin(x / 26) * 2.5);
+        c.lineTo(340, 130);
+        c.lineTo(0, 130);
+        c.closePath();
+        c.fillStyle = '#5d9296';
+        c.fill();
+        c.strokeStyle = '#38220f';
+        c.lineWidth = 2;
+        c.stroke();
+        byer.forEach((b, i) => {
+            c.save();
+            c.translate(98 + i * 146, 80);
+            c.scale(1.4, 1.4);
+            tegnBybilde(c, b, 2.8);
+            c.restore();
+        });
+    }, [byer]);
+    return (
+        <canvas
+            ref={ref}
+            width={680}
+            height={260}
+            className="block w-full border-b-2 border-[#6b431c]"
+            aria-hidden
+        />
+    );
+}
+
+function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => void }) {
+    const aapne = (k: Kapittel) => {
+        void fullskjerm(true);
+        velg(k);
+    };
+    const rask = KAPITLER.find((k) => k.id === 'hansa')!;
+    return (
+        <div className="nv-hansa h-full overflow-y-auto bg-[#d9bd84] text-[#38220f]">
+            <div className="flex min-h-full flex-col items-center justify-center gap-5 p-6">
+                <h1 className="nv-tittel text-center text-5xl">Nettverk</h1>
+                <div className="grid w-full max-w-6xl gap-5 md:grid-cols-3">
+                    {KAPITLER.filter((k) => BYER[k.id]).map((k) => {
+                        const id = k.id as DelId;
+                        const st = lesStatus(id);
+                        const antall = DELER[id].oppdrag.length;
+                        return (
                             <button
                                 key={k.id}
                                 type="button"
-                                onClick={() => {
-                                    void fullskjerm(true);
-                                    setKapittel(k.id);
-                                }}
-                                className={`flex flex-col rounded-2xl p-6 text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833] ${
-                                    k.id !== 'pest' ? 'bg-[#fffdf6]' : 'bg-[#2b2029] text-[#fffdf6]'
-                                }`}
+                                onClick={() => aapne(k.id)}
+                                className="nv-papir flex flex-col overflow-hidden rounded-2xl text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
                             >
-                                <span className="text-lg font-bold opacity-70">{k.aar}</span>
-                                <span className="text-3xl font-extrabold">{k.tittel}</span>
-                                <span className="mt-2 text-lg leading-snug">{k.tekst}</span>
-                                <span className="mt-4 text-base font-bold">{k.grep}</span>
-                                <Rekord kapittel={k.id} />
+                                <Bybilde byer={BYER[k.id]!} />
+                                <span className="flex flex-1 flex-col px-5 pb-4 pt-3">
+                                    <span className="flex justify-between text-base font-bold">
+                                        {k.aar}
+                                        <span
+                                            className="text-xl leading-none"
+                                            aria-label={`${st.stjerner} av 3 stjerner`}
+                                        >
+                                            <span className="text-[#b9770a]">
+                                                {'★'.repeat(st.stjerner)}
+                                            </span>
+                                            <span className="text-[#cdb27a]">
+                                                {'★'.repeat(3 - st.stjerner)}
+                                            </span>
+                                        </span>
+                                    </span>
+                                    <span className="nv-tittel text-3xl">{k.tittel}</span>
+                                    <span className="mt-1 text-lg leading-snug">{k.tekst}</span>
+                                    <span className="mt-auto pt-3 text-base font-bold">
+                                        {st.oppdrag === null
+                                            ? 'Begynn'
+                                            : st.oppdrag >= antall
+                                              ? 'Alle oppdrag er løst. Bygg videre'
+                                              : `Fortsett på oppdrag ${st.oppdrag + 1} av ${antall}`}
+                                    </span>
+                                </span>
                             </button>
-                        ))}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={avslutt}
-                        className="rounded-full px-5 py-2 text-lg font-bold underline underline-offset-4"
-                    >
-                        Tilbake til Eiriksbok
-                    </button>
+                        );
+                    })}
                 </div>
-            )}
-        </div>,
-        document.body
+                <button
+                    type="button"
+                    onClick={() => aapne('hansa')}
+                    className="nv-papir w-full max-w-6xl rounded-2xl px-5 py-3 text-left text-lg leading-snug hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
+                >
+                    <span className="nv-tittel mr-3 text-2xl">Hansaen på tid</span>
+                    {rask.tekst} <Rekord kapittel="hansa" />
+                </button>
+                <button
+                    type="button"
+                    onClick={avslutt}
+                    className="rounded-full px-5 py-2 text-lg font-bold underline underline-offset-4"
+                >
+                    Tilbake til Eiriksbok
+                </button>
+            </div>
+        </div>
     );
 }
 

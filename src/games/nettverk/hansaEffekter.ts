@@ -365,14 +365,16 @@ export function tegnTordensky(c: C, x: number, y: number, ur: number, styrke: nu
 }
 
 /** Tre små måkeflokker som sirkler over havet. */
-export function tegnMaaker(c: C, ur: number) {
+const FLOKKER = [
+    [250, 500, 70, 0.21],
+    [560, 60, 60, -0.17],
+    [905, 300, 48, 0.24],
+];
+/** Hver flokk er x, y, hvor stor sirkel de flyr i, og farten. */
+export function tegnMaaker(c: C, ur: number, flokker = FLOKKER) {
     c.save();
     c.lineCap = 'round';
-    for (const [fx, fy, r, fart] of [
-        [250, 500, 70, 0.21],
-        [560, 60, 60, -0.17],
-        [905, 300, 48, 0.24],
-    ])
+    for (const [fx, fy, r, fart] of flokker)
         for (let i = 0; i < 3; i++) {
             const a = ur * fart + i * 0.42;
             const x = fx + Math.cos(a) * (r + i * 9);

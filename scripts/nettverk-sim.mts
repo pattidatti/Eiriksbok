@@ -7,6 +7,7 @@ import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
 import { Sild, TALL as SILD } from '../src/games/nettverk/sild';
 import { DELER } from '../src/games/nettverk/sildDeler';
 import {
+    NORD_ROBOTER,
     OSTER_ROBOTER,
     SILD_ROBOTER,
     sildFeil,
@@ -183,6 +184,9 @@ krev(
     o.sparerIkke > o.planlegger,
     'Korn og is: den som ikke sparer til vinteren, skal bli hengende'
 );
+
+const n = rolig('nord', 'Ull og tørrfisk', NORD_ROBOTER);
+krev(n.utenKontor > AAR, 'Ull og tørrfisk: kontorene skal trengs');
 
 console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
 process.exit(feil.length ? 1 : 0);

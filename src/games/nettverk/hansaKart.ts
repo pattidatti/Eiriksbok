@@ -800,8 +800,8 @@ function skilt(c: C, { x, y, tittel, under }: Kartpynt['skilt']) {
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.fillStyle = '#8c2a18';
-    c.font = `${tittel.length > 8 ? 31 : 38}px ${KARTSKRIFT}`;
-    c.letterSpacing = tittel.length > 8 ? '3px' : '5px';
+    c.font = `${tittel.length > 13 ? 26 : tittel.length > 8 ? 31 : 38}px ${KARTSKRIFT}`;
+    c.letterSpacing = tittel.length > 13 ? '1.5px' : tittel.length > 8 ? '3px' : '5px';
     c.fillText(tittel, 2, -4);
     c.letterSpacing = '0px';
     c.fillStyle = SEPIA;

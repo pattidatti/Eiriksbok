@@ -3,6 +3,8 @@ import natur from './kart/sild-natur.json';
 import kart from './kart/sild.json';
 import osterNatur from './kart/oster-natur.json';
 import osterKart from './kart/oster.json';
+import nordNatur from './kart/nord-natur.json';
+import nordKart from './kart/nord.json';
 import { aaker, hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
 import { bilde, medKant, tegnBybilde } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
@@ -55,7 +57,33 @@ const OSTERPYNT: Kartpynt = {
     sor: 0,
     luft: 1.45,
 };
-export const PYNT: Record<DelId, Kartpynt> = { sild: SILDPYNT, oster: OSTERPYNT };
+const NORDPYNT: Kartpynt = {
+    natur: nordNatur,
+    byer: nordKart.byer,
+    navn: [
+        ['ENGLAND', 415, 640, 25, -1.2, 7],
+        ['SKOTTLAND', 372, 330, 21, -1.0, 4],
+        ['IRLAND', 105, 560, 24, -0.2, 7],
+        ['NORGE', 1075, 105, 32, -0.4, 11],
+        ['SVERIGE', 1290, 215, 30, -1.1, 10],
+        ['DANMARK', 1056, 420, 20, -1.45, 4],
+        ['DET TYSK-ROMERSKE RIKET', 1245, 705, 25, -0.04, 5],
+        ['FRANKRIKE', 775, 885, 26, 0.02, 9],
+        ['Nordsjøen', 660, 400, 38, -0.12, 4, true],
+        ['Østersjøen', 1450, 425, 24, -0.9, 2, true],
+    ],
+    skilt: { x: 1330, y: 800, tittel: 'ULL OG TØRRFISK', under: 'Hansaen, del 3' },
+    kompass: { x: 165, y: 790 },
+    sjoorm: { x: 690, y: 190 },
+    hval: { x: 180, y: 250 },
+    sor: 60,
+    luft: 1.45,
+};
+export const PYNT: Record<DelId, Kartpynt> = {
+    sild: SILDPYNT,
+    oster: OSTERPYNT,
+    nord: NORDPYNT,
+};
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
 export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
@@ -209,11 +237,45 @@ function nyeVarer(c: C, v: 'ol' | 'jern' | 'redskap', r: number) {
     c.restore();
 }
 
+/** To torsk uten hode, bundet sammen i halen og tørket. */
+function toerrfisk(c: C, r: number) {
+    c.save();
+    c.scale(r / 10, r / 10);
+    for (const s of [-1, 1]) {
+        c.save();
+        c.translate(0, -8);
+        c.rotate(s * -0.34);
+        c.beginPath();
+        c.moveTo(-1.4, 0);
+        c.lineTo(-3.6, -3);
+        c.lineTo(3.6, -3);
+        c.lineTo(1.4, 0);
+        c.quadraticCurveTo(5.6, 8, 3.6, 18);
+        c.lineTo(-3.6, 18);
+        c.quadraticCurveTo(-5.6, 8, -1.4, 0);
+        c.closePath();
+        c.fillStyle = s < 0 ? '#e9cf93' : '#dbb974';
+        c.fill();
+        strek(c, 1.8, '#2a2833');
+        c.beginPath();
+        c.moveTo(0, 3);
+        c.lineTo(0, 15);
+        strek(c, 1.1, '#9a7434');
+        c.restore();
+    }
+    c.beginPath();
+    c.moveTo(-3, -8);
+    c.lineTo(3, -8);
+    strek(c, 3, '#a8412a');
+    c.restore();
+}
+
 /** Tegner varen midt på (0, 0). `r` er omtrent halve bredden. */
 export function tegnSildvare(c: C, v: SildVare, r: number) {
     c.lineCap = c.lineJoin = 'round';
     if (v === 'sild') return tegnVare(c, 'fisk', r);
-    if (v === 'salt' || v === 'korn') return tegnVare(c, v, r);
+    if (v === 'torrfisk') return toerrfisk(c, r);
+    if (v === 'salt' || v === 'korn' || v === 'ull' || v === 'klede') return tegnVare(c, v, r);
     if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
     if (v === 'saltsild') {
@@ -592,6 +654,184 @@ const BYGGTEGN: Record<Byggslag, (c: C) => void> = {
         strek(c, 1);
         stabel(c, -21, 14, 3);
     },
+    // Sjøbod og hjell med fisk til tørk
+    torrfisk: (c) => {
+        hus(c, -30, 7, 13, 15, '#8c3a22', 14);
+        c.beginPath();
+        c.rect(-26, -3, 6, 10);
+        c.fillStyle = '#4a2c14';
+        c.fill();
+        for (const x of [2, 17, 31]) {
+            c.beginPath();
+            c.moveTo(x - 4, 11);
+            c.lineTo(x + 1, -16);
+            c.moveTo(x + 5, 11);
+            c.lineTo(x - 1, -16);
+            strek(c, 1.7, '#7a4c22');
+        }
+        for (const y of [-13, -1]) {
+            c.beginPath();
+            c.moveTo(-1, y);
+            c.lineTo(34, y);
+            strek(c, 1.6, '#6b431c');
+            for (let x = 4; x < 33; x += 5.6) {
+                c.save();
+                c.translate(x, y + 4.4);
+                toerrfisk(c, 4.3);
+                c.restore();
+            }
+        }
+        toenne(c, -9, 12, 4.4);
+    },
+    sauegard: (c) => {
+        c.beginPath();
+        c.ellipse(4, 4, 33, 12, 0, 0, 7);
+        c.fillStyle = '#9fb56a';
+        c.fill();
+        strek(c, 0.9, 'rgba(56,80,30,.7)');
+        hus(c, -30, -1, 11, 10, TRE, 15);
+        for (const [x, y, s] of [
+            [8, -3, 1],
+            [23, 1, -1],
+            [-6, 9, 1],
+            [14, 11, 1],
+        ]) {
+            c.save();
+            c.translate(x, y);
+            c.scale(s, 1);
+            c.beginPath();
+            for (const b of [-3, 3]) {
+                c.moveTo(b, 2);
+                c.lineTo(b, 6.4);
+            }
+            strek(c, 1.5, '#3a2a1c');
+            c.beginPath();
+            for (const [a, b, q] of [
+                [-4, 0, 3.4],
+                [0, -2, 3.8],
+                [4, 0, 3.3],
+                [0, 1.6, 3.6],
+            ]) {
+                c.moveTo(a + q, b);
+                c.arc(a, b, q, 0, 7);
+            }
+            strek(c, 1.8);
+            c.fillStyle = '#fffdf6';
+            c.fill();
+            c.beginPath();
+            c.ellipse(8.4, -1.6, 2.7, 2, 0.5, 0, 7);
+            c.fillStyle = '#4a3a30';
+            c.fill();
+            c.restore();
+        }
+        c.beginPath();
+        for (let x = -28; x <= 34; x += 8.8) {
+            c.moveTo(x, 11);
+            c.lineTo(x, 18);
+        }
+        c.moveTo(-30, 14);
+        c.lineTo(36, 14);
+        strek(c, 1.5, '#7a4c22');
+    },
+    // Klede i sterke farger henger til tørk ved siden av huset
+    veveri: (c) => {
+        hus(c, -29, 6, 14, 15, TEGL, 18);
+        c.beginPath();
+        c.rect(-10, -4, 11, 8);
+        c.fillStyle = '#fbf1d6';
+        c.fill();
+        strek(c, 0.9);
+        c.beginPath();
+        for (let x = -8; x < 1; x += 2) {
+            c.moveTo(x, -4);
+            c.lineTo(x, 4);
+        }
+        strek(c, 0.5);
+        for (const x of [8, 33]) {
+            c.beginPath();
+            c.moveTo(x, 13);
+            c.lineTo(x, -15);
+            strek(c, 1.8, '#6b431c');
+        }
+        ['#b3301e', '#1f5fa8', '#d99a1c'].forEach((f, i) => {
+            const x = 9.4 + i * 7.8;
+            c.beginPath();
+            c.moveTo(x, -14);
+            c.lineTo(x + 7, -14);
+            c.quadraticCurveTo(x + 8.4, -2, x + 6.6, 9 - i * 2);
+            c.quadraticCurveTo(x + 3, 11 - i * 2, x + 0.4, 9 - i * 2);
+            c.closePath();
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 0.9);
+            c.beginPath();
+            c.moveTo(x + 3.4, -12);
+            c.lineTo(x + 3.2, 6 - i * 2);
+            strek(c, 0.9, 'rgba(255,255,255,.35)');
+        });
+        c.beginPath();
+        c.moveTo(6, -14.5);
+        c.lineTo(35, -14.5);
+        strek(c, 1.6, '#6b431c');
+    },
+    // Smale trehus side om side, slik de står på Bryggen
+    kontor: (c) => {
+        ['#a8412a', '#d99a2c', '#8c3a22', '#efe0b8'].forEach((f, i) => {
+            const x = -31 + i * 15.6;
+            const topp = i % 2 ? -23 : -20;
+            c.beginPath();
+            c.moveTo(x, 11);
+            c.lineTo(x, -9);
+            c.lineTo(x + 7.6, topp);
+            c.lineTo(x + 15.2, -9);
+            c.lineTo(x + 15.2, 11);
+            c.closePath();
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 1.1);
+            c.beginPath();
+            for (let y = -7; y < 11; y += 3.4) {
+                c.moveTo(x + 1, y);
+                c.lineTo(x + 14.2, y);
+            }
+            strek(c, 0.45, 'rgba(56,24,10,.45)');
+            c.beginPath();
+            c.moveTo(x - 1, -8);
+            c.lineTo(x + 7.6, topp - 1);
+            c.lineTo(x + 16.2, -8);
+            strek(c, 2, '#5a3516');
+            for (const [a, b] of [
+                [3, -5],
+                [8.8, -5],
+            ]) {
+                c.beginPath();
+                c.rect(x + a, b, 3.6, 4.6);
+                c.fillStyle = '#fbf1d6';
+                c.fill();
+                strek(c, 0.7);
+            }
+            c.beginPath();
+            c.rect(x + 5, 3, 5.4, 8);
+            c.fillStyle = '#3a1d0c';
+            c.fill();
+        });
+        // Skjoldet i hvitt og rødt
+        c.beginPath();
+        c.moveTo(-6, -16);
+        c.lineTo(6, -16);
+        c.lineTo(6, -9);
+        c.quadraticCurveTo(5, -4, 0, -2);
+        c.quadraticCurveTo(-5, -4, -6, -9);
+        c.closePath();
+        c.fillStyle = '#fffdf6';
+        c.fill();
+        c.save();
+        c.clip();
+        c.fillStyle = '#b3301e';
+        c.fillRect(-7, -9, 14, 9);
+        c.restore();
+        strek(c, 1.1);
+    },
     raadhus: (c) => {
         const G = '#3f7a68';
         hus(c, -31, 9, 10, 15, TEGL, 5);
@@ -699,6 +939,9 @@ const VANN: Record<string, Vann> = {
     danzig: 'elv',
     visby: 'strand',
     stockholm: 'elv',
+    bergen: 'elv',
+    brugge: 'elv',
+    london: 'elv',
     luneburg: null,
 };
 

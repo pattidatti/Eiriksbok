@@ -10,7 +10,15 @@ export interface Styrbar {
     lyd: { isMuted: () => boolean; setMuted: (m: boolean) => void };
 }
 
-export function Knapper({ scene, onMeny }: { scene: () => Styrbar | null; onMeny: () => void }) {
+export function Knapper({
+    scene,
+    onMeny,
+    children,
+}: {
+    scene: () => Styrbar | null;
+    onMeny: () => void;
+    children?: ReactNode;
+}) {
     const [pause, setPause] = useState(false);
     const [rask, setRask] = useState(false);
     const [stum, setStum] = useState(false);
@@ -68,6 +76,7 @@ export function Knapper({ scene, onMeny }: { scene: () => Styrbar | null; onMeny
             >
                 {stum ? <VolumeX size={20} /> : <Volume2 size={20} />}
             </button>
+            {children}
             <button
                 type="button"
                 className={RUND}

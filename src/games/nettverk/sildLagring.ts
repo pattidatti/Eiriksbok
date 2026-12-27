@@ -32,3 +32,26 @@ export function slettSild(del: DelId) {
         // Ingenting å slette
     }
 }
+
+const stjerneNokkel = (del: DelId) => `nettverk-${del}-stjerner`;
+/** Beholder det beste resultatet, også når eleven begynner på nytt. */
+export function lagreStjerner(del: DelId, n: number) {
+    try {
+        const for_ = Number(localStorage.getItem(stjerneNokkel(del))) || 0;
+        if (n > for_) localStorage.setItem(stjerneNokkel(del), String(n));
+    } catch {
+        // Uten lagring vises ingen stjerner i menyen
+    }
+}
+/** Hvor langt eleven er kommet, til menyen. */
+export function lesStatus(del: DelId): { stjerner: number; oppdrag: number | null } {
+    try {
+        const t = JSON.parse(localStorage.getItem(nokkel(del)) ?? 'null') as Tilstand | null;
+        return {
+            stjerner: Number(localStorage.getItem(stjerneNokkel(del))) || 0,
+            oppdrag: t?.v === 2 ? t.oppdrag : null,
+        };
+    } catch {
+        return { stjerner: 0, oppdrag: null };
+    }
+}

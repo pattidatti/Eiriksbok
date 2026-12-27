@@ -68,6 +68,33 @@ const OSTERPLAN: Grep[] = [
     ['utvid', 'lubeck', 'hogst'],
 ];
 
+const NORDPLAN: Grep[] = [
+    ['korngard', 'hamburg'],
+    ['torrfisk', 'bergen'],
+    ['sjo', 'hamburg', 'bergen'],
+    ['lager', 'hamburg'],
+    ['sauegard', 'london'],
+    ['veveri', 'brugge'],
+    ['sjo', 'london', 'brugge'],
+    ['sjo', 'bergen', 'brugge'],
+    ['farkost', 'hamburg', 'bergen'],
+    ['korngard', 'hamburg'],
+    ['kontor', 'brugge'],
+    ['kontor', 'bergen'],
+    ['kontor', 'london'],
+    ['lager', 'bergen'],
+    ['farkost', 'bergen', 'brugge'],
+    ['utvid', 'london', 'sauegard'],
+    ['utvid', 'brugge', 'veveri'],
+    ['utvid', 'hamburg', 'korngard'],
+    ['utvid', 'hamburg', 'lager'],
+    ['farkost', 'london', 'brugge'],
+    ['farkost', 'hamburg', 'bergen'],
+    ['utvid', 'london', 'sauegard'],
+    ['utvid', 'brugge', 'veveri'],
+    ['farkost', 'bergen', 'brugge'],
+];
+
 /** Gjør neste ting på lista når det er råd til den. */
 function folg(g: Sild, plan: Grep[]) {
     const brukt = new Map<string, number>();
@@ -168,6 +195,22 @@ export const OSTER_ROBOTER: SildRobot[] = [
     { navn: 'treg', takt: 14, gjor: osterMed },
     // Glemmer at havet stenger
     { navn: 'sparerIkke', takt: 4, gjor: (g) => folg(g, OSTERPLAN) },
+    ...FELLES,
+];
+
+export const NORD_ROBOTER: SildRobot[] = [
+    { navn: 'planlegger', takt: 2, gjor: (g) => folg(g, NORDPLAN) },
+    { navn: 'treg', takt: 14, gjor: (g) => folg(g, NORDPLAN) },
+    // Betaler toll i stedet for å bygge kontorer
+    {
+        navn: 'utenKontor',
+        takt: 4,
+        gjor: (g) =>
+            folg(
+                g,
+                NORDPLAN.filter((p) => p[0] !== 'kontor')
+            ),
+    },
     ...FELLES,
 ];
 

@@ -161,3 +161,18 @@ Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og s
 - **Årstider:** snø, isflak, løv, sildestimer og folk som bærer varene til kaia. Vinterlaget males
   én gang og legges over med gjennomsiktighet.
 - Lagringen fra runde 11 leses ikke, fordi reglene er endret.
+
+## Runde 13: del 3 «Ull og tørrfisk», og en runde med småting
+
+- **Del 3.** Bergen, Hamburg, Brugge og London. Fagregelen er at fremmede byer tar halvparten i toll
+  til eleven har kontor der. Byen må ha kjøpt 25 varer før den gir kontor, fordi hansaen fikk
+  rettigheter av byer som trengte varene. Hvert tredje år er tollen enda høyere. Om høsten stormer
+  det, og skipene går saktere.
+- **Ekstramål:** tre i hver del, for den som vil spille videre. De gir ingen penger.
+- **Bedre svar på «hva er flaskehalsen?»:** kortet for en vei sier hvor fulle farkostene går, og
+  kortet for et bygg sier hvor mye av tida det arbeider.
+- **Pek på en by**, og veiene som ikke går dit, tones ned.
+- **Menyen** viser stjerner og hvor langt eleven er kommet. Stjernene beholdes ved ny start.
+- **Musikk** (`musikk.ts`): korte vers med pauser, egen av-knapp som huskes.
+- **Oppstart:** kartet males én gang, etter at skrifta er lastet, og eleven ser en ventebeskjed.
+  Med prosessoren bremset fire ganger tar det 5-7 sekunder. Vinterlaget males samtidig.
