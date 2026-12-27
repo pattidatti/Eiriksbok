@@ -22,6 +22,8 @@ const MAX_WITHOUT_MENU = 12;
 const MAX_PATHS = 8;
 const MAX_ARTICLE_HITS = 9;
 const ALL = 'alle';
+/** Fag der «Alle emner» står øverst i menyen og er valgt fra start. */
+const ALL_FIRST = ['historie', 'samfunnskunnskap'];
 
 export function SubjectPage() {
     const { subjectId = '' } = useParams<{ subjectId: string }>();
@@ -129,8 +131,10 @@ function TopicBrowser({ subject }: { subject: ManifestSubject }) {
 
     const groups = resolveTopicGroups(subject);
     const wanted = params.get('emner');
+    const allFirst = ALL_FIRST.includes(subject.id);
+    const fallback = allFirst ? ALL : groups[0].title;
     const active =
-        wanted === ALL ? ALL : (groups.find((g) => g.title === wanted) ?? groups[0]).title;
+        wanted === ALL ? ALL : (groups.find((g) => g.title === wanted)?.title ?? fallback);
     const all = groups.flatMap((g) => g.topics);
 
     const topics = query
@@ -139,6 +143,8 @@ function TopicBrowser({ subject }: { subject: ManifestSubject }) {
           ? all
           : groups.find((g) => g.title === active)!.topics;
     const articles = query ? findArticles(subject, query) : [];
+    const groupItems = groups.map((g) => ({ id: g.title, label: g.title, count: g.topics.length }));
+    const allItem = { id: ALL, label: 'Alle emner', count: all.length };
 
     return (
         <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
@@ -151,14 +157,7 @@ function TopicBrowser({ subject }: { subject: ManifestSubject }) {
                 />
                 <SideMenu
                     label="Velg type emne"
-                    items={[
-                        ...groups.map((g) => ({
-                            id: g.title,
-                            label: g.title,
-                            count: g.topics.length,
-                        })),
-                        { id: ALL, label: 'Alle emner', count: all.length },
-                    ]}
+                    items={allFirst ? [allItem, ...groupItems] : [...groupItems, allItem]}
                     active={query ? '' : active}
                     onSelect={(id) => {
                         setSearch('');

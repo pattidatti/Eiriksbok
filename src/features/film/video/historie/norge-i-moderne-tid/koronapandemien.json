@@ -1,0 +1,38 @@
+{
+  "film": "korona",
+  "tittel": "Koronapandemien: da Norge stengte på én dag",
+  "kilde": "/historie/norge-i-moderne-tid/koronapandemien",
+  "varighet": 225.64,
+  "laget": "2026-12-27T16:38:01Z",
+  "utgave": "7581affadc22",
+  "kapitler": [
+    {
+      "navn": "Dagen alt stengte",
+      "start": 0
+    },
+    {
+      "navn": "Viruset som dobler seg",
+      "start": 26.9
+    },
+    {
+      "navn": "Sykehuset og bremsen",
+      "start": 64.5
+    },
+    {
+      "navn": "Regningen",
+      "start": 96.5
+    },
+    {
+      "navn": "Et år når du er 16",
+      "start": 121.3
+    },
+    {
+      "navn": "Nok til noen",
+      "start": 148
+    },
+    {
+      "navn": "Neste gang",
+      "start": 196.2
+    }
+  ]
+}

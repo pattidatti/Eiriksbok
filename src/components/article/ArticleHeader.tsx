@@ -20,8 +20,8 @@ interface ArticleHeaderProps {
 }
 
 /**
- * Toppen av en artikkel: bilde i full bredde, og tittelen på et hvitt slør som toner
- * ut over nedre venstre hjørne. Brødsmulene ligger på sløret, så bildet kan gå helt
+ * Toppen av en artikkel: bilde i full bredde, og tittelen på et hvitt ark som går
+ * opp i nedre venstre hjørne. Brødsmulene ligger på arket, så bildet kan gå helt
  * opp til toppmenyen (tema.css skjuler de vanlige når `data-hero` er på siden).
  */
 export function ArticleHeader({
@@ -37,10 +37,9 @@ export function ArticleHeader({
     return (
         <header data-hero className="relative -mt-4 mx-[calc(50%-50vw)]">
             <HeroImage image={image} seed={title} />
-            <div className="relative -mt-4 lg:-mt-32">
-                <div aria-hidden className="hero-slor" />
-                <div className="relative mx-auto flex max-w-side flex-col items-start gap-3 px-4 pt-5 sm:px-6 lg:pt-6">
-                    <div>
+            <div className="relative mx-auto max-w-side px-4 sm:px-6 lg:-mt-32">
+                <div className="-ml-4 flex flex-col items-start gap-3 bg-side pt-5 pr-6 pl-4 sm:-ml-6 sm:pl-6 lg:-ml-10 lg:w-[50rem] lg:rounded-tr-flate lg:pt-6 lg:pr-10 lg:pl-10">
+                    <div className="w-full min-w-0">
                         <Breadcrumbs />
                         <BackLink />
                     </div>
@@ -106,8 +105,6 @@ function HeroImage({ image, seed }: { image?: string; seed: string }) {
                     seed={seed}
                 />
             </motion.div>
-            {/* Toner bildet ned i siden, så det ikke slutter i en skarp strek. */}
-            <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-side to-transparent lg:h-28" />
         </div>
     );
 }

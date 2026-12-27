@@ -1,0 +1,151 @@
+{
+ "tittel": "Koronapandemien: da Norge stengte på én dag",
+ "kilde": "/historie/norge-i-moderne-tid/koronapandemien",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "blokka",
+   "kapittel": "Dagen alt stengte",
+   "replikker": [
+    {
+     "si": "Torsdag 12. mars 2020, litt over klokka to. I en helt vanlig blokk ser alle på det samme.",
+     "uttale": "Torsdag tolvte mars tjuetjue, litt over klokka to. I en helt vanlig blokk ser alle på det samme."
+    },
+    {
+     "si": "Regjeringen stenger Norge. Skoler, kinoer, frisører. Alt på én dag."
+    },
+    {
+     "si": "Men hvorfor stenger man et helt land? Og hvem får regningen?"
+    },
+    {
+     "si": "Kan du jobbe hjemmefra, skal du bli hjemme. Ingen vet hvor lenge det skal vare. Det blir nesten to år."
+    }
+   ]
+  },
+  {
+   "id": "dobler",
+   "kapittel": "Viruset som dobler seg",
+   "replikker": [
+    {
+     "si": "Det begynner noen måneder tidligere. I Kina blir folk syke av et nytt koronavirus. Sykdommen får navnet covid-19.",
+     "uttale": "Det begynner noen måneder tidligere. I Kina blir folk syke av et nytt koronavirus. Sykdommen får navnet kovid nitten."
+    },
+    {
+     "si": "Viruset sprer seg til Italia, Iran og Sør-Korea. Snart er det over hele kloden. Da kalles det en pandemi."
+    },
+    {
+     "si": "26. februar blir den første smittede funnet i Norge. Én person. Det høres ikke så farlig ut.",
+     "uttale": "Tjuesjette februar blir den første smittede funnet i Norge. Én person. Det høres ikke så farlig ut."
+    },
+    {
+     "si": "Men et virus kan doble seg. Ti smittede blir til tjue. Tjue blir til førti. Førti blir til åtti."
+    },
+    {
+     "si": "Lenge ser det nesten ut som om ingenting skjer. Og så går kurven rett til værs."
+    }
+   ]
+  },
+  {
+   "id": "sykehuset",
+   "kapittel": "Sykehuset og bremsen",
+   "replikker": [
+    {
+     "si": "Problemet er at sykehuset ikke kan doble seg. Det har bare så mange pustemaskiner, og så mange sykepleiere som kan bruke dem."
+    },
+    {
+     "si": "Blir for mange alvorlig syke samtidig, må legene velge hvem som får hjelp."
+    },
+    {
+     "si": "Så planen er ikke at ingen skal bli syke. Planen er at ikke alle skal bli det på én gang."
+    },
+    {
+     "si": "Når folk møtes sjeldnere, får viruset færre å hoppe til. Det er som å tråkke på bremsen."
+    },
+    {
+     "si": "Og bremsen virker. I 2020 dør det faktisk 73 færre mennesker i Norge enn året før, selv om viruset tar liv.",
+     "uttale": "Og bremsen virker. I tjuetjue dør det faktisk syttitre færre mennesker i Norge enn året før, selv om viruset tar liv."
+    }
+   ]
+  },
+  {
+   "id": "regningen",
+   "kapittel": "Regningen",
+   "replikker": [
+    {
+     "si": "Men å bremse koster. På to uker mister rundt 270 000 mennesker jobben, eller blir permittert.",
+     "uttale": "Men å bremse koster. På to uker mister rundt to hundre og sytti tusen mennesker jobben, eller blir permittert."
+    },
+    {
+     "si": "Permittert betyr at du fortsatt har en jobb, men ikke får møte opp. Og ikke får vanlig lønn."
+    },
+    {
+     "si": "Jobber du på kontor, tar du med deg maskinen hjem. Men en frisør kan ikke klippe noen gjennom en skjerm."
+    },
+    {
+     "si": "Derfor rammer det skjevt. Folk med lav lønn er blant dem som får det verst."
+    }
+   ]
+  },
+  {
+   "id": "unge",
+   "kapittel": "Et år når du er 16",
+   "replikker": [
+    {
+     "si": "Og så er det noen som betaler uten å få en regning. Barn og unge."
+    },
+    {
+     "si": "De blir sjelden alvorlig syke av viruset. Likevel mister de klassen, treningen, vennene og festene."
+    },
+    {
+     "si": "Over halvparten av lærerne sier at de bare delvis klarer å sikre at elevene lærer det de skal."
+    },
+    {
+     "si": "Et år er vel et år? Nei. Et år uten venner er et større tap når du er 16 enn når du er 45.",
+     "uttale": "Et år er vel et år? Nei. Et år uten venner er et større tap når du er seksten enn når du er førtifem."
+    }
+   ]
+  },
+  {
+   "id": "vaksinen",
+   "kapittel": "Nok til noen",
+   "replikker": [
+    {
+     "si": "27. desember 2020 blir de første vaksinene satt. En vaksine lærer kroppen å kjenne igjen viruset, så færre blir alvorlig syke.",
+     "uttale": "Tjuesjuende desember tjuetjue blir de første vaksinene satt. En vaksine lærer kroppen å kjenne igjen viruset, så færre blir alvorlig syke."
+    },
+    {
+     "si": "Men Norge har over fem millioner innbyggere, og det kommer bare litt vaksine om gangen. Hvem skal få først?"
+    },
+    {
+     "si": "Ekspertene peker på dem som lettest blir alvorlig syke, og på dem som jobber med de syke."
+    },
+    {
+     "si": "Stiger smitten fort, bør helsearbeiderne gå foran. For hvem skal hjelpe oss hvis de ligger syke selv?"
+    },
+    {
+     "si": "Dose for dose blir flere beskyttet. Til slutt mener regjeringen at reglene gjør mer skade enn smitten."
+    },
+    {
+     "si": "Så 12. februar 2022 forsvinner reglene. Norge er åpent igjen.",
+     "uttale": "Så, tolvte februar tjuetjueto, forsvinner reglene. Norge er åpent igjen."
+    }
+   ]
+  },
+  {
+   "id": "etterpaa",
+   "kapittel": "Neste gang",
+   "replikker": [
+    {
+     "si": "Men ikke alle er her lenger. Før året er omme, har rundt 5000 mennesker i Norge dødd av covid-19.",
+     "uttale": "Men ikke alle er her lenger. Før året er omme, har rundt fem tusen mennesker i Norge dødd av kovid nitten."
+    },
+    {
+     "si": "En gruppe eksperter gransker alt som skjedde. De mener Norge håndterte det godt, men at landet ikke var forberedt."
+    },
+    {
+     "si": "Neste gang vet vi mer. Men ett spørsmål er like vanskelig: Når alle må bremse, hvem skal betale for det?"
+    }
+   ]
+  }
+ ]
+}
