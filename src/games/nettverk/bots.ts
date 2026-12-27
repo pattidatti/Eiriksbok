@@ -29,26 +29,13 @@ function handle(g: Hansa, rng: Rng, rang: Kjop[] = []) {
     if (b) g.byggKontor(b.id);
 }
 
-/** Sett ledige skip der det ligger mest og venter. */
-function bemann(g: Hansa) {
-    while (g.ledige > 0 && g.ruter.length) {
-        const r = [...g.ruter].sort((a, b) => trykk(g, b.stopp, b.id) - trykk(g, a.stopp, a.id))[0];
-        if (!g.leggTilSkip(r.id)) return;
-    }
-}
-const trykk = (g: Hansa, stopp: string[], id: number) => {
-    const lengde = stopp.slice(1).reduce((s, b, i) => s + g.kart.vei(stopp[i], b).lengde, 0);
-    const ko = stopp.reduce((s, b) => s + (g.byer.get(b)?.kai.length ?? 0), 0);
-    return (lengde / 200 + ko) / (1 + g.skip.filter((s) => s.rute === id).length);
-};
-
 /** Koble en by til nettet på billigste måte, blant byene i `til`. */
 function kobleBilligst(g: Hansa, by: string, til: string[]): boolean {
     const mulig: { kost: number; gjor: () => boolean }[] = [];
     for (const m of til) {
         if (m === by) continue;
         const l = g.kart.vei(m, by).lengde;
-        if (g.ruter.length < g.maksRuter && g.ledige > 0)
+        if (g.ruter.length < g.maksRuter)
             mulig.push({ kost: l * 0.9, gjor: () => !!g.koble(m, by) });
         for (const r of g.ruter)
             if (!r.stopp.includes(by) && (r.stopp[0] === m || r.stopp[r.stopp.length - 1] === m))
@@ -90,7 +77,6 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             const r = g.ruter.length ? velgTilfeldig(g.ruter, rng) : null;
             const x = rng();
             if (r && x < 0.15) g.fjernRute(r.id);
-            else if (r && x < 0.4) g.leggTilSkip(r.id);
             else if (r && x < 0.65) g.koble(r.stopp[r.stopp.length - 1], b, r.id);
             else g.koble(a, b);
         },
@@ -104,7 +90,6 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             handle(g, rng, ['skip']);
             const ute = [...g.byer.keys()].find((id) => !g.ruter.some((r) => r.stopp.includes(id)));
             if (ute) kobleBilligst(g, ute, [...g.byer.keys()]);
-            else if (g.ruter.length) g.leggTilSkip(g.ruter[0].id);
         },
     },
     {
@@ -204,11 +189,7 @@ function planlagt(g: Hansa) {
         const r = g.ruter.find((x) => x.id === mine.get(i));
         if (!r) {
             if (i > mine.size || maal.length < 2) continue;
-            if (g.ledige < 1) {
-                const rik = g.ruter.find((x) => g.skip.filter((s) => s.rute === x.id).length > 2);
-                if (rik && g.ruter.length < g.maksRuter) g.fjernSkip(rik.id);
-            }
-            const ny = g.ledige > 0 ? g.koble(maal[0], maal[maal.length - 1]) : null;
+            const ny = g.koble(maal[0], maal[maal.length - 1]);
             if (ny) return void mine.set(i, ny.id);
             continue;
         }
@@ -220,7 +201,6 @@ function planlagt(g: Hansa) {
         else g.koble(plass ? foran : maal[1], mangler, r.id);
         return;
     }
-    bemann(g);
 }
 
 function seende(g: Hansa) {
@@ -237,7 +217,6 @@ function seende(g: Hansa) {
         if (kobleBilligst(g, b.id, [...nett])) return;
         for (const k of kilder) if (kobleBilligst(g, k, [b.id])) return;
     }
-    bemann(g);
 }
 
 export const PEST_ROBOTER: Robot<Pest>[] = [

@@ -121,20 +121,21 @@ export const LANDVEI = 90;
 export const TALL = {
     fart: 105,
     kai: 0.7,
+    /** Hvor mye travlere en annen rute må være før et tomt skip bytter. */
+    byttGrense: 1.6,
     last: 4,
     startRuter: 2,
     startSkip: 2,
-    maksRuter: 12,
     /** Så lenge en ny by er rolig, og naboene venter med å be om varen dens uten rute. */
     nyByTid: 40,
     aarLengde: 26,
     maalAar: 10,
     grense: 6,
     kontorGrense: 10,
-    kriseTid: 24,
+    kriseTid: 22,
     // Sekunder mellom hver gang en by mangler noe nytt, først og sist
     behovStart: 9,
-    behovSlutt: 1.8,
+    behovSlutt: 2.2,
     behovKurve: 1,
     kjerreFart: 22,
     kjerreLast: 3,
@@ -147,8 +148,8 @@ export type Kjop = 'skip' | 'rute' | 'last' | 'seil' | 'kontor';
 
 /** Prisen etter n kjøp, og hvor mange man kan kjøpe. */
 export const BUTIKK: Record<Kjop, { opp: (n: number) => number; maks: number }> = {
-    skip: { opp: (n) => 40 + n * 10, maks: 99 },
-    rute: { opp: (n) => 60 + n * 25, maks: 5 },
+    skip: { opp: (n) => 40 + n * 16, maks: 99 },
+    rute: { opp: (n) => 60 + n * 25, maks: 2 },
     last: { opp: (n) => 130 * 1.7 ** n, maks: 4 },
     seil: { opp: (n) => 110 * 1.7 ** n, maks: 4 },
     kontor: { opp: (n) => 120 * 1.5 ** n, maks: 4 },
@@ -342,6 +343,7 @@ export class Hansa {
         this.ruter.push(r);
         this.leggTilSkip(id);
         this.endret();
+        this.settUtLedige();
         this.si('koblet', { by: b });
         return r;
     }
@@ -382,6 +384,61 @@ export class Hansa {
         this.ruter = this.ruter.filter((r) => r.id !== id);
         this.endret();
         this.si('kuttet');
+    }
+
+    // --- Flåten ---------------------------------------------------------------
+    // Eleven tegner ruter. Skipene finner selv ut hvor det er mest å gjøre, så en stille rute
+    // ikke binder noe og aldri trenger å slettes.
+
+    /** Varer på vei med ruta: på kaia og om bord. 0 = stille. */
+    arbeid(ruteId: number): number {
+        let n = this.venter(ruteId);
+        for (const s of this.skip) if (s.rute === ruteId) n += s.last.length;
+        return n;
+    }
+
+    private antallSkip(ruteId: number) {
+        return this.skip.reduce((n, s) => n + +(s.rute === ruteId), 0);
+    }
+
+    private settUtLedige() {
+        while (this.ledige > 0 && this.ruter.length) {
+            const trang = (r: Rute) => (this.arbeid(r.id) + 0.5) / (this.antallSkip(r.id) + 0.5);
+            const r = this.ruter.reduce((a, b) => (trang(b) > trang(a) ? b : a));
+            this.leggTilSkip(r.id);
+        }
+    }
+
+    /** Nærmeste stopp på ruta skipet kan seile til nå. */
+    private naermesteStopp(fra: string, r: Rute): { by: string; d: number } | null {
+        let best: { by: string; d: number } | null = null;
+        for (const by of r.stopp) {
+            const d = by === fra ? 0 : this.kart.vei(fra, by).lengde;
+            if (by !== fra && this.sperret(fra, by)) continue;
+            if (!best || d < best.d) best = { by, d };
+        }
+        return best;
+    }
+
+    /** Et tomt skip uten noe å hente her ser etter en rute som trenger det mer. */
+    private byttRute(s: HansaSkip, r: Rute): Rute {
+        if (s.rute === LANDVEI || s.last.length) return r;
+        const her = this.byer.get(s.fra)?.kai ?? [];
+        if (her.some((p) => this.bord(p.maal, r.id, s.fra) <= this.kai(p.maal, s.fra) + 1))
+            return r;
+        const naa = this.arbeid(r.id) / this.antallSkip(r.id);
+        let best = Math.max(naa * TALL.byttGrense, 0.3);
+        let valgt: Rute | null = null;
+        for (const x of this.ruter) {
+            if (x === r) continue;
+            const stopp = this.naermesteStopp(s.fra, x);
+            if (!stopp) continue;
+            const verdi = this.arbeid(x.id) / (this.antallSkip(x.id) + 1) / (1 + stopp.d / 900);
+            if (verdi > best) [best, valgt] = [verdi, x];
+        }
+        if (!valgt) return r;
+        s.rute = valgt.id;
+        return valgt;
     }
 
     leggTilSkip(ruteId: number): boolean {
@@ -460,10 +517,13 @@ export class Hansa {
         }
         if (this.fase !== 'spiller' || !this.harRad(k)) return false;
         this.betal(k);
-        if (k === 'skip') this.ledige++;
-        else if (k === 'rute') {
+        if (k === 'skip') {
+            this.ledige++;
+            this.settUtLedige();
+        } else if (k === 'rute') {
             this.maksRuter++;
             this.ledige++;
+            this.settUtLedige();
         } else if (k === 'last') this.last += 2;
         else this.fart *= 1.15;
         return true;
@@ -798,6 +858,7 @@ export class Hansa {
     steg(dt: number) {
         if (this.fase !== 'spiller' || !this.startet) return;
         this.tid += dt;
+        if (this.ledige > 0) this.settUtLedige();
         for (const s of [...this.skip]) this.flytt(s, dt);
         this.planTid -= dt;
         if (this.planTid <= 0) this.planlegg();
@@ -855,11 +916,12 @@ export class Hansa {
     }
 
     private flytt(s: HansaSkip, dt: number) {
-        const r = this.finnRute(s.rute);
+        let r = this.finnRute(s.rute);
         if (!r) return;
         if (s.kai > 0) {
             s.kai -= dt;
             if (s.kai > 0) return;
+            r = this.byttRute(s, r);
             const n = this.neste(r, s);
             if (n === 'vent') {
                 s.til = s.fra;
@@ -867,11 +929,18 @@ export class Hansa {
                 return;
             }
             if (!n) {
-                // Stoppet er tatt bort fra ruta: begynn på nytt fra enden
+                // Skipet ligger utenfor ruta si: seil tomt til nærmeste stopp
                 for (const p of s.last) this.slipp(p);
                 s.last = [];
-                s.fra = s.til = r.stopp[0];
-                s.kai = TALL.kai;
+                const stopp = this.naermesteStopp(s.fra, r);
+                if (!stopp) {
+                    s.til = s.fra;
+                    s.kai = TALL.kai;
+                    return;
+                }
+                s.til = stopp.by;
+                s.d = 0;
+                s.retning = r.stopp[0] === stopp.by ? 1 : -1;
                 return;
             }
             s.retning = n.retning;

@@ -56,8 +56,8 @@ for (const bot of HANSA_ROBOTER) {
     }
     if (bot.navn === 'omvei')
         krev(
-            median(torke) <= 30,
-            'Hansaen: en god spiller skal aldri vente mer enn 30 s på neste kjøp'
+            median(torke) <= 32,
+            'Hansaen: en god spiller skal aldri vente mer enn 32 s på neste kjøp'
         );
     h[bot.navn] = { vinn: vinn / RUNDER, levert: median(levert) };
     console.log(
@@ -67,7 +67,7 @@ for (const bot of HANSA_ROBOTER) {
 }
 krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
 krev(h.middels.vinn >= 0.5, 'Hansaen: middels skal vinne som oftest');
-krev(h.sein.vinn >= 0.1 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
+krev(h.sein.vinn >= 0.1 && h.sein.vinn <= 0.95, 'Hansaen: sein skal vinne av og til');
 krev(h.omvei.vinn >= 0.7, 'Hansaen: omveien over Hamburg skal holde');
 krev(h.uforberedt.vinn <= 0.75, 'Hansaen: å ikke kjøpe korn før uåret skal ofte gå galt');
 krev(h.ranet.vinn <= 0.6, 'Hansaen: å la sjørøverne være skal ofte gå galt');

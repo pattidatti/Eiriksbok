@@ -37,7 +37,6 @@ export interface RuteHud {
     skip: number;
     venter: number;
     /** Mange varer venter per skip på ruta. */
-    travel: boolean;
     stopp: { id: string; navn: string }[];
 }
 
@@ -140,7 +139,8 @@ export class HansaScene extends Lerret {
     private trykkPunkt: Punkt = { x: 0, y: 0 };
     private harDratt = false;
     /** Har eleven funnet ut at skip kan settes inn fra kartet? Da slutter spillet å mase. */
-    private brukteKart = false;
+    /** Når det sist var varer på hver rute. Stille ruter blekner, så de ikke er i veien. */
+    private iBruk = new Map<number, number>();
     private panel: Panel | null = null;
     private fremhevet: number | null = null;
     /** Ruta musa står over. */
@@ -298,7 +298,12 @@ export class HansaScene extends Lerret {
                 (r) => r.stopp.length === 2 && r.stopp.includes(id) && r.stopp.includes(d.fra)
             );
             // Er rutene brukt opp, kjøpes en ny i samme drag
-            if (!finnes && g.ruter.length >= g.maksRuter && !g.kjop('rute')) {
+            if (
+                !finnes &&
+                g.ruter.length >= g.maksRuter &&
+                !g.kjop('rute') &&
+                !this.byttUtStille()
+            ) {
                 const pris = g.pris('rute');
                 this.si(
                     pris === null
@@ -314,11 +319,10 @@ export class HansaScene extends Lerret {
             if (!r) {
                 this.nei();
                 this.si(
-                    `Det går alt en rute mellom ${navn(d.fra)} og ${navn(id)}. Trykk på + for flere skip.`,
+                    `Det går alt en rute mellom ${navn(d.fra)} og ${navn(id)}. Trenger den flere skip, kommer de av seg selv.`,
                     5
                 );
-            } else if (!g.skip.some((s) => s.rute === r.id))
-                this.si('Ruta mangler skip. Trykk på + for å kjøpe et.', 5);
+            }
         } else if (d.type === 'ende') {
             const r = g.ruter.find((x) => x.id === d.rute);
             if (!r) return void (this.drag = null);
@@ -333,6 +337,21 @@ export class HansaScene extends Lerret {
                 this.si(`${g.kart.by(id).navn} er alt med på denne ruta.`, 4);
             }
         } else if (g.settInn(d.rute, d.etter, id)) this.drag = null;
+    }
+
+    /** Når butikken er tom for ruter, overtar en ny rute plassen til den som har vært stille lengst. */
+    private byttUtStille(): boolean {
+        const g = this.spill;
+        if (g.pris('rute') !== null) return false;
+        const r = g.ruter
+            .filter((x) => this.erStille(x.id))
+            .sort((a, b) => this.iBruk.get(a.id)! - this.iBruk.get(b.id)!)[0];
+        if (!r) return false;
+        const navn = (i: number) => g.kart.by(r.stopp[i]).navn;
+        this.si(`Byttet ut ruta ${navn(0)} - ${navn(r.stopp.length - 1)}, som ikke var i bruk.`, 5);
+        g.fjernRute(r.id);
+        this.iBruk.delete(r.id);
+        return true;
     }
 
     private nei() {
@@ -481,6 +500,9 @@ export class HansaScene extends Lerret {
                     this.lyd.tone(392, 587, 0.1, 'triangle', 0.12);
                     this.lyd.noise(0.08, 0.08, 500);
                     break;
+                case 'skip':
+                    if (g.aar > 0) this.flyt(b!.x - 40, b!.y - 6, '+1 skip', '#2a2833');
+                    break;
                 case 'kuttet':
                     this.lyd.tone(420, 210, 0.12, 'triangle', 0.09);
                     break;
@@ -602,12 +624,8 @@ export class HansaScene extends Lerret {
         if (!g.ruter.length)
             return 'Bergen mangler korn. Danzig har korn. Dra en rute mellom byene.';
         if (this.banner && this.banner.til > this.ur) return this.banner.tekst;
-        if (g.ledige > 0) return 'Du har et ledig skip. Trykk på + ved en rute.';
         if (g.aar < 2 && g.kjopTotalt === 0 && g.harRad('skip'))
-            return 'Du har råd til et skip til. Trykk på + ved ruta.';
-        const travel = g.ruter.find((r) => this.ruteHud(r).travel);
-        if (travel && !this.brukteKart && (g.ledige > 0 || g.harRad('skip')))
-            return 'En rute har for få skip. Trykk på linja i kartet for å sette inn flere.';
+            return 'Du har råd til et skip til. Skipene seiler selv dit det er varer.';
         if (g.aar < 4 && g.sund !== 'stengt')
             for (const b of g.byer.values()) {
                 const o = b.onsker.find((x) => g.utenVei(x) && x.alder > 5);
@@ -626,7 +644,6 @@ export class HansaScene extends Lerret {
             farge: RUTEFARGER[r.id],
             skip,
             venter,
-            travel: skip ? venter >= skip * 4.5 : venter > 0,
             stopp: r.stopp.map((id) => ({ id, navn: g.kart.by(id).navn })),
         };
     }
@@ -791,10 +808,16 @@ export class HansaScene extends Lerret {
         return null;
     }
 
+    private erStille(id: number) {
+        return this.ur - (this.iBruk.get(id) ?? this.ur) > 5;
+    }
+
     private oppdaterStyrke() {
         const f = this.fokus();
         for (const r of this.spill.ruter) {
-            const maal = !f || f.ruter.includes(r.id) ? 1 : f.svak;
+            if (this.spill.arbeid(r.id) > 0 || !this.iBruk.has(r.id)) this.iBruk.set(r.id, this.ur);
+            const stille = this.erStille(r.id) ? 0.3 : 1;
+            const maal = !f ? stille : f.ruter.includes(r.id) ? 1 : f.svak * stille;
             const naa = this.styrke.get(r.id) ?? 1;
             this.styrke.set(r.id, this.rolig ? maal : naa + (maal - naa) * 0.22);
         }
@@ -894,7 +917,7 @@ export class HansaScene extends Lerret {
             (x, y) => +!!fokus?.ruter.includes(x.id) - +!!fokus?.ruter.includes(y.id)
         );
         for (const r of ruter) {
-            const tykk = fokus?.ruter.includes(r.id) ? 3 : 0;
+            const tykk = fokus?.ruter.includes(r.id) ? 3 : this.erStille(r.id) ? -3 : 0;
             c.globalAlpha = this.styrke.get(r.id) ?? 1;
             for (let i = 0; i + 1 < r.stopp.length; i++) {
                 const p = this.sti(r.stopp[i], r.stopp[i + 1], r.id);
@@ -1312,34 +1335,42 @@ export class HansaScene extends Lerret {
 
         this.tekst(by.navn, by.x, by.y + (by.over ? 38 : 38), 19);
 
-        // Det byen mangler, i bobler over byen. Stiplet rød = ingen rute kommer fram.
-        const n = b.onsker.length;
-        const perRad = 6;
-        b.onsker.forEach((o, i) => {
-            const rad = Math.floor(i / perRad);
-            const iRad = Math.min(perRad, n - rad * perRad);
-            const x = by.x + ((i % perRad) - (iRad - 1) / 2) * 27;
-            const y =
-                by.y -
-                46 -
-                rad * 27 +
-                (krise && !this.rolig ? Math.sin(this.ur * 18 + i) * 1.5 : 0);
-            const f = this.rolig ? 1 : Math.min(1, 0.4 + o.alder * 4 + (g.aar === 0 ? 1 : 0));
+        // Det byen mangler, i bobler over byen. Like varer deler én boble med et tall.
+        // Stiplet rød = ingen rute kommer fram.
+        const grupper = new Map<string, { vare: Vare; ute: boolean; antall: number; ny: number }>();
+        for (const o of b.onsker) {
             const ute = g.utenVei(o);
+            const k = o.vare + ute;
+            const x = grupper.get(k) ?? { vare: o.vare, ute, antall: 0, ny: Infinity };
+            x.antall++;
+            x.ny = Math.min(x.ny, o.alder);
+            grupper.set(k, x);
+        }
+        const alle = [...grupper.values()].sort((x, y) => x.vare.localeCompare(y.vare));
+        const bredde = (x: { antall: number }) => (x.antall > 1 ? 45 : 28);
+        let x0 = by.x - alle.reduce((sum, x) => sum + bredde(x) + 3, -3) / 2;
+        alle.forEach((x, i) => {
+            const br = bredde(x);
+            const y = by.y - 47 + (krise && !this.rolig ? Math.sin(this.ur * 18 + i) * 1.5 : 0);
+            const f = this.rolig ? 1 : 1 + 0.25 * Math.max(0, 1 - x.ny * 4) * +(g.aar > 0);
             c.save();
-            c.translate(x, y);
+            c.translate(x0 + br / 2, y);
+            x0 += br + 3;
             c.scale(f, f);
             c.beginPath();
-            c.arc(0, 0, 12, 0, 7);
-            c.fillStyle = ute ? '#ffe3dc' : '#fffdf6';
+            c.roundRect(-br / 2, -14, br, 28, 14);
+            c.fillStyle = x.ute ? '#ffe3dc' : '#fffdf6';
             c.fill();
-            c.strokeStyle = ute ? '#c81e1e' : '#8d8778';
-            c.lineWidth = ute ? 2.6 : 1.6;
-            if (ute) c.setLineDash([4, 3.4]);
+            c.strokeStyle = x.ute ? '#c81e1e' : '#8d8778';
+            c.lineWidth = x.ute ? 2.6 : 1.6;
+            if (x.ute) c.setLineDash([4, 3.4]);
             c.stroke();
             c.setLineDash([]);
-            tegnVare(c, o.vare, 7.4);
+            c.translate(-br / 2 + 14, 0);
+            tegnVare(c, x.vare, 8.6);
             c.restore();
+            if (x.antall > 1)
+                this.tekst(`${x.antall}`, x0 - 3 - 15, y, 20, x.ute ? '#b41e1e' : BLEKK, 800);
         });
     }
 
@@ -1388,14 +1419,6 @@ export class HansaScene extends Lerret {
         tegnVare(c, 'korn', 8);
         c.restore();
         this.tekst(`${antall}`, x + 10, y, 19, BLEKK, 800);
-    }
-
-    /** Pluss på en rute: bruk et ledig skip, eller kjøp et rett til ruta. */
-    skipTil(rute: number) {
-        const g = this.spill;
-        this.lyd.unlock();
-        if (g.ledige < 1 && !g.kjop('skip')) return this.nei();
-        if (g.leggTilSkip(rute) && this.panel) this.brukteKart = true;
     }
 
     kjop(k: Kjop) {

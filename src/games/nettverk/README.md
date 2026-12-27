@@ -84,3 +84,12 @@ dette uåret i Danzig er diktet.
 
 Øresund stenger alltid først (1363). Så kommer to hendelser til etter `PLANER` i `hansa.ts`. Planen bytter når eleven har
 nådd år fem (localStorage `nettverk-plan-hansa`). Simuleringen spiller alle etter tur, eller én med `--plan 0..3`.
+
+## Ro på skjermen (runde 6)
+
+Eleven sa: «Veldig kaos etter hvert» og «ikke lyst til å slette ruter». Årsaken var at skipene var bundet til ruta si.
+- Skipene velger rute selv: et tomt skip uten noe å hente seiler dit det er mest å gjøre (`byttRute` i `hansa.ts`).
+  Plussknappene og raden med ruter nederst er borte.
+- En stille rute blekner og koster ingenting. Den våkner når det kommer varer, for eksempel neste gang sundet stenger.
+- Er butikken tom for ruter, overtar en ny rute plassen til den som har vært stille lengst.
+- Like varer over en by er én boble med et tall. Færre ruter å kjøpe, dyrere skip og litt roligere etterspørsel.

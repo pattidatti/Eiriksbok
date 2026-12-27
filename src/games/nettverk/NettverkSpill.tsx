@@ -10,16 +10,14 @@ import {
     type LucideIcon,
     FastForward,
     Maximize,
-    Minus,
     Pause,
     Play,
-    Plus,
     Volume2,
     VolumeX,
     X,
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
-import { HansaScene, PANEL_B, type HansaHud, type RuteHud } from './hansaScene';
+import { HansaScene, PANEL_B, type HansaHud } from './hansaScene';
 import { ROVERE, SUND, TALL, UAAR, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
@@ -320,8 +318,8 @@ function Butikk(p: { hud: HansaHud; kjop: (k: Kjop) => void }) {
 }
 
 /** Rutene eleven trykket på i kartet: hvor de går, hva som venter, og pluss og minus. */
-function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene | null }) {
-    const { panel, ledige } = p.hud;
+function RutePanel(p: { hud: HansaHud; scene: () => HansaScene | null }) {
+    const { panel } = p.hud;
     if (!panel) return null;
     const ruter = panel.ruter.flatMap((id) => p.hud.ruter.filter((r) => r.id === id));
     const en = ruter.length === 1 ? ruter[0] : null;
@@ -365,17 +363,12 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
                         <span className="block truncate text-[15px] font-extrabold">
                             {r.stopp[0].navn} - {r.stopp[r.stopp.length - 1].navn}
                         </span>
-                        <span
-                            className={`block text-[13px] ${r.travel ? 'font-bold text-[#b41e1e]' : ''}`}
-                        >
+                        <span className="block text-[13px]">
                             {r.venter === 1 ? '1 vare venter' : `${r.venter} varer venter`}
                         </span>
                     </button>
-                    <span
-                        className="flex shrink-0 items-center rounded-full p-1 text-white"
-                        style={{ background: r.farge }}
-                    >
-                        <SkipKnapper r={r} {...p} />
+                    <span className="flex shrink-0 items-center gap-1 pr-1.5 text-base font-extrabold tabular-nums">
+                        {r.skip} <Ship size={18} aria-label="skip" />
                     </span>
                 </div>
             ))}
@@ -403,9 +396,7 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
                 </div>
             )}
             <p className="px-2 pt-1 text-[13px] leading-tight">
-                {ledige > 0
-                    ? `Du har ${ledige === 1 ? 'ett ledig skip' : `${ledige} ledige skip`}.`
-                    : `Pluss kjøper et skip for ${p.skipPris} mark.`}
+                Skipene seiler selv dit det er varer.
             </p>
         </div>
     );
@@ -577,7 +568,6 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
     }, []);
 
     const g = () => scene.current?.spill;
-    const skipPris = hud?.butikk.find((b) => b.id === 'skip')?.pris ?? 0;
     return (
         <>
             <canvas
@@ -605,9 +595,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                         </div>
                     </div>
                     <Knapper scene={hent} onMeny={onMeny} />
-                    {hud.fase === 'spiller' && (
-                        <RutePanel hud={hud} skipPris={skipPris} scene={hent} />
-                    )}
+                    {hud.fase === 'spiller' && <RutePanel hud={hud} scene={hent} />}
                     {hud.rover && hud.fase === 'spiller' && (
                         <RoverKort rover={hud.rover} scene={hent} />
                     )}
@@ -626,35 +614,11 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                 </p>
                             </div>
                         )}
-                        {hud.ruter.map((r) => (
-                            <div
-                                key={r.id}
-                                onPointerEnter={() => scene.current?.fremhev(r.id)}
-                                onPointerLeave={() => scene.current?.fremhev(null)}
-                                className="pointer-events-auto relative flex items-center rounded-full p-1 text-white"
-                                style={{ background: r.farge }}
-                            >
-                                <SkipKnapper r={r} hud={hud} skipPris={skipPris} scene={hent} vis />
-                                {r.travel && (
-                                    <span
-                                        className="pointer-events-none absolute -right-1 -top-2 min-w-6 rounded-full bg-[#b41e1e] px-1.5 text-center text-sm font-extrabold tabular-nums outline-2 outline-[#fffdf6]"
-                                        title="Varer som venter på denne ruta"
-                                    >
-                                        {r.venter}
-                                    </span>
-                                )}
-                            </div>
-                        ))}
                         {hud.maksRuter > hud.ruter.length && (
                             <div className="rounded-full border-[3px] border-dashed border-[#2a2833]/50 bg-[#fffdf6]/70 px-4 py-1.5 text-base font-bold">
                                 {hud.maksRuter - hud.ruter.length === 1
                                     ? '1 ledig rute'
                                     : `${hud.maksRuter - hud.ruter.length} ledige ruter`}
-                            </div>
-                        )}
-                        {hud.ledige > 0 && (
-                            <div className="rounded-full bg-[#fffdf6] px-4 py-2 text-base font-bold tabular-nums">
-                                {hud.ledige === 1 ? '1 ledig skip' : `${hud.ledige} ledige skip`}
                             </div>
                         )}
                     </div>
@@ -733,73 +697,6 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                 </>
             )}
         </>
-    );
-}
-
-function SkipKnapper(p: {
-    r: RuteHud;
-    hud: HansaHud;
-    skipPris: number;
-    scene: () => HansaScene | null;
-    /** Tallet kan trykkes på for å finne ruta i kartet. */
-    vis?: boolean;
-}) {
-    const { r, hud, scene } = p;
-    const tall = 'flex h-9 min-w-7 items-center justify-center text-lg font-extrabold tabular-nums';
-    return (
-        <>
-            <RuteKnapp
-                navn={r.skip ? 'Ta bort et skip' : 'Slett ruta'}
-                onClick={() =>
-                    r.skip ? scene()?.spill.fjernSkip(r.id) : scene()?.spill.fjernRute(r.id)
-                }
-            >
-                {r.skip ? <Minus size={18} /> : <X size={16} />}
-            </RuteKnapp>
-            {p.vis ? (
-                <button
-                    type="button"
-                    className={`${tall} ${r.skip ? '' : 'animate-pulse'}`}
-                    aria-label={`${r.skip} skip. Vis ruta ${r.stopp.map((s) => s.navn).join(' - ')}`}
-                    onClick={() => scene()?.visRute(r.id)}
-                >
-                    {r.skip}
-                </button>
-            ) : (
-                <span className={tall}>{r.skip}</span>
-            )}
-            <RuteKnapp
-                navn={hud.ledige ? 'Sett inn et skip' : `Kjøp et skip hit (${p.skipPris} mark)`}
-                av={!hud.ledige && hud.mark < p.skipPris}
-                lys
-                onClick={() => scene()?.skipTil(r.id)}
-            >
-                <Plus size={18} />
-            </RuteKnapp>
-        </>
-    );
-}
-
-function RuteKnapp(p: {
-    navn: string;
-    av?: boolean;
-    lys?: boolean;
-    onClick: () => void;
-    children: ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            aria-label={p.navn}
-            title={p.navn}
-            disabled={p.av}
-            onClick={p.onClick}
-            className={`flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-35 focus-visible:outline-3 focus-visible:outline-white ${
-                p.lys ? 'bg-white text-[#2a2833]' : 'bg-black/20 hover:bg-black/35'
-            }`}
-        >
-            {p.children}
-        </button>
     );
 }
 
