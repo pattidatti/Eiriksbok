@@ -21,7 +21,7 @@
      "si": "En halv time senere kommer han tilbake. Og der sitter det en ny bit!"
     },
     {
-     "si": "Han ringer politiet. De leter gjennom bygget. Og på et kontor finner de fem menn som gjemmer seg."
+     "si": "Han ringer politiet. De leter gjennom bygget, som heter Watergate. Og på et kontor finner de fem menn som gjemmer seg."
     }
    ]
   },
@@ -30,7 +30,7 @@
    "kapittel": "Fem menn og en president",
    "replikker": [
     {
-     "si": "Kontoret tilhører Demokratene, et av de to store partiene i USA. Så hva gjør de fem der?"
+     "si": "Kontoret tilhører Demokratene, et av de to store partiene i USA. Så hva gjør de fem der? De er der for å avlytte telefonene!"
     },
     {
      "si": "Alle fem har bånd til folk som jobber for å få presidenten valgt på nytt. Han heter Richard Nixon, og er fra det andre partiet."
@@ -77,8 +77,11 @@
      "si": "Så kommer det viktigste beviset: lydbånd. Og hvem har tatt dem opp i hemmelighet? Nixon selv!"
     },
     {
-     "si": "I august 1974 går han av. Det har ingen president i USA gjort før.",
-     "uttale": "I august nittensyttifire går han av. Det har ingen president i USA gjort før."
+     "si": "På et av dem planlegger han å få politiet til å slutte å undersøke innbruddet. Nixon har altså skjult sannheten, og løyet til folket."
+    },
+    {
+     "si": "Nå vil politikerne kaste ham ut. Men i august 1974 går han av selv. Det har ingen president i USA gjort før.",
+     "uttale": "Nå vil politikerne kaste ham ut. Men i august nittensyttifire går han av selv. Det har ingen president i USA gjort før."
     }
    ]
   },

@@ -27,6 +27,7 @@ Mangler det bevegelse, gjør du hendelsene i bildet større. **Aldri mer kamera.
 Ikke bare bildene fra før rendringen. Se minst ett bilde per replikk, og flere tett i tett der noe regnes ut, flyttes eller skifter. Legg dem ved siden av en film eieren har godkjent. Alt dette skal stemme:
 
 - **Fakta.** Alle fakta, tall og tegn er riktige og har dekning i artikkelen eller en kilde, både i det som sies og i det som vises, også midt i en overgang.
+- **Historien henger sammen.** En som aldri har hørt om saken, kan si hva som skjedde og hvorfor, bare ut fra det stemmen sier. Se Fremmedtesten i `FILMRUTINE.md`.
 - **Bildet viser det stemmen sier.** Hver replikk har bildet manuset lover.
 - **Riktige figurer.** Ingen står i en scene de ikke hører til. En figur som snakker, er i bildet.
 - **Ingenting er kuttet eller skjult:** ansikter, skilt og viktige ting er hele når kameraet hviler.

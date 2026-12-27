@@ -1,3 +1,31 @@
+# Rapport: Den fjerde statsmakt, teipbiten og presidenten (andre utgave)
+
+Film til `/samfunnskunnskap/styringsformer/den-fjerde-statsmakt`. 30 replikker, 562 ord, 251 sekunder (4:11).
+
+## Hvorfor den ble laget på nytt
+
+Eieren likte første utgave, men skjønte ikke hva Watergate var, eller hvorfor Nixon gikk av. Stemmen sa aldri «Watergate», filmen spurte hva de fem gjorde der uten å svare, og lydbåndene var «bevis» uten at vi fikk vite for hva. De to siste manglet i artikkelen også, så den er rettet først, med fem nye kilder.
+
+## Fremmedtesten, bare med det stemmen sier
+
+1. **Hva handler det om?** Et innbrudd hos Demokratene i et bygg som heter Watergate.
+2. **Hva gjorde de, og hvorfor?** Fem menn skulle avlytte telefonene. De hadde bånd til folk som jobbet for å få Nixon valgt på nytt.
+3. **Hvorfor endte det slik?** Et lydbånd viste at Nixon ville få politiet til å slutte å undersøke innbruddet, og at han hadde løyet. Politikerne ville kaste ham ut, og så gikk han selv.
+4. **Får spørsmålene svar?** Ja: hvordan en teipbit kan felle en president, hva de fem gjorde der, hvor lenge navnet var hemmelig, og hvem som tok opp båndene. De to siste, «Hvem står bak dette? Og hvordan vet de det?», er spørsmål eleven skal stille selv.
+
+## Ny kontroll
+
+- Alle porter er grønne på den ferdige videoen: 83 % tale, 4 pauser på minst tre sekunder, bevegelse 12,8 og 0 harde klipp.
+- `sammenlign.py`: fire bilder i helikopterscenen fikk 18,7 til 18,9 (grensen er 18). Det er de samme rasterprikkene som i første utgave, og innholdet er likt.
+- Ett nytt opptak, uten bytte av klang (0,58, grensen er 1,0). Grensen mellom replikk 15 og 16, og mellom 18 og 19, var lagt feil i opptaksfila. Den er rettet for hånd i `data/tidslinje.json` og `data/ord.json`. **Kjøres `tidslinje.py` på nytt, må det rettes igjen.**
+- Musikken ligger 19,2 dB og effektene 25,2 dB under stemmen.
+- Opptaket fra 23. juni 1972 er bekreftet av Miller Center og Nixon Library. Avlyttingen er bekreftet av History.com. Mannen ved siden av Nixon i den scenen er tegnet fritt.
+- Kildene sier at samtalen gikk ut på å la CIA be FBI om å stoppe. Filmen sier bare «få politiet til å slutte», for å holde det enkelt.
+
+Resten av rapporten er fra første utgave. Tidene og måltallene der gjelder den.
+
+---
+
 # Rapport: Den fjerde statsmakt, teipbiten og presidenten
 
 Film til `/samfunnskunnskap/styringsformer/den-fjerde-statsmakt`. 29 replikker, 520 ord, 227 sekunder (3:47). Ingen harde klipp.
