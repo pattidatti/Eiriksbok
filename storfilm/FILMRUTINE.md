@@ -30,12 +30,21 @@ Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 
 - **`regi`** er tonen til stemmen. Vanlige filmer: `warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only`. Alvorlige filmer: dropp `regi`, og sett `"tone": "rolig"`. Da er kravene til tale og bevegelse lavere. Bruk det bare når temaet er alvorlig.
 - **400-580 ord.** Velg kjernen: ett spørsmål, én historie, de få tingene eleven skal huske. Resten står i artikkelen.
-- Bare fakta fra artikkelen. Ingen nye tall eller påstander.
+- Bare fakta fra artikkelen. Ingen nye tall eller påstander. Mangler artikkelen noe eleven må vite for å forstå saken, retter du den først (se Fremmedtesten under).
 - Åpne med et bilde eleven kan se for seg. Noe skal stå på spill. **Et spørsmål eleven vil ha svar på, kommer i de første 15 sekundene.**
 - La historien snu flere ganger: «men», «derfor», «helt til». Hver replikk skal gi et nytt bilde. Klarer du ikke å se for deg hva som skjer i bildet, skriver du replikken om.
 - Bruk gjerne en overraskende sammenligning eller en liten vits som kommer av stoffet. Aldri i alvorlige temaer. Slutt med en tanke som blir igjen.
 - Skriv for øret og for en 14-åring: korte setninger, vanlige ord, fagord forklart med en gang. Ingen tankestrek. Bokmål.
 - **4-7 scener**, ikke flere. En scene er et sted vi blir værende. `kapittel` er navnet eleven ser i tidslinja på nettsiden.
+
+**Fremmedtesten.** Før du pusher manuset, svarer du på disse spørsmålene bare med ord stemmen sier, som om du aldri har hørt om saken:
+
+1. Hva er det filmen handler om? Navnet blir sagt og forklart.
+2. Hva gjorde de som er med, og hvorfor?
+3. Hvorfor endte det slik? Hvert «derfor» har en grunn eleven har hørt.
+4. Får alle spørsmål filmen stiller, et svar?
+
+Mangler et svar i manuset, skriver du det inn og kutter heller et sidetema. Mangler det i artikkelen også, finner du det i en god kilde og retter artikkelen først, med kilden i kildelista. Skriv de fire svarene i `RAPPORT.md`. Første utgave av «Den fjerde statsmakt» sa aldri hva Watergate var, eller hvorfor Nixon gikk av. Alle portene var grønne, og eieren så det med en gang.
 
 Les manuset høyt for deg selv, og skriv det om minst én gang. Gå så gjennom det replikk for replikk mot artikkelen: hvert tall, navn og årstall, og hver «fordi», skal stå der. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok: åtte til nye artikkelfilmer, ett til kanal, matte eller Øya, og høyst ett omtak. Et endret manus er også et omtak, så **push manuset bare når det er helt ferdig**. Sier jobben at dagens omtak er brukt, lar du filmen ligge halvferdig på grenen med en linje om det i `RAPPORT.md`; en senere kjøring øker `"opptak"` og fortsetter. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
@@ -133,7 +142,7 @@ Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen syn
 
 Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
 
-Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, og eventuelt stilen din under `storfilm/stiler/`. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
+Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, eventuelt stilen din under `storfilm/stiler/`, og artikkelen hvis Fremmedtesten krevde det. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
 
     gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/storfilm-<film>" -f title="film: <Tittel> (<fag>)" -f body="Film til <artikkelsti>. Spill av: https://bok.haaland.de/film/<artikkelsti>
 
