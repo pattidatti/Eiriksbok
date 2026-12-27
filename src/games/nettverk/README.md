@@ -118,3 +118,14 @@ om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informa
 - Zoom ligger i `lerret.ts`: musehjul, to fingre, knappene nede til venstre og tastene +, - og 0. Dra i tomt kart
   for å flytte deg. Dras en rute mot kanten, følger kartet med. Byer i krise utenfor bildet får et rødt merke.
 - Kartet males i høy oppløsning én gang, så det er skarpt også når det er zoomet. Pestkapittelet har ikke zoom.
+
+## Lager og overskudd (runde 10)
+
+- Hver by legger det den lager på lager. Er det ledig plass om bord etter at bestillingene er lastet, tar skipet
+  med overskudd til en by på ruta som bruker varen, eller til et knutepunkt der en annen rute kan hente den.
+- Byen bruker eget lager først, og resten kan sendes videre. Eleven får betalt når varen blir brukt.
+- Bestillinger går alltid først: trengs plassen, losses overskuddet der skipet er. Overskudd teller ikke som
+  arbeid når skipene fordeler seg på rutene.
+- Plass til to av hver vare, fem med kontor (`TALL.plass`). Mer enn det gjør hendelsene ufarlige: da vant roboten
+  som ignorerer alt, nesten hver andre runde. Byene ber også litt oftere om varer enn før (`behovSlutt` 1,75).
+- I uåret sendes ikke korn som overskudd. Det som ligger i byene fra før, er bufferen.

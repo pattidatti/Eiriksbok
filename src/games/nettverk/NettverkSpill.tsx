@@ -270,7 +270,7 @@ const VARER: Record<Kjop, { tittel: string; tekst: string; ikon: LucideIcon }> =
     rute: { tittel: 'Ny rute', tekst: 'Med ett skip', ikon: Route },
     last: { tittel: 'Større skip', tekst: 'Alle tar 2 varer mer', ikon: Package },
     seil: { tittel: 'Bedre seil', tekst: 'Alle skip går fortere', ikon: Wind },
-    kontor: { tittel: 'Kontor', tekst: 'En by tåler mer', ikon: House },
+    kontor: { tittel: 'Kontor', tekst: 'Mer lager, tåler mer', ikon: House },
 };
 
 function Butikk(p: { hud: HansaHud; kjop: (k: Kjop) => void }) {
@@ -493,10 +493,10 @@ function UaarKort(p: { uaar: NonNullable<HansaHud['uaar']>; scene: () => HansaSc
             tekst={
                 her
                     ? lager
-                        ? `Korn er dyrt nå. Du har ${lager} på lager i Lübeck.`
-                        : 'Korn er dyrt nå, og lageret ditt er tomt.'
+                        ? `Korn er dyrt nå. Byene dine har ${lager} på lager.`
+                        : 'Korn er dyrt nå, og lagrene er tomme.'
                     : lager
-                      ? `Du har ${lager} korn på lager i Lübeck.${pris ? ' Trenger du mer?' : ' Lageret er fullt.'}`
+                      ? `Byene dine har ${lager} korn på lager.${pris ? ' Trenger du mer?' : ' Du får ikke kjøpt mer.'}`
                       : 'Kjøp korn på lager i Lübeck mens det er billig.'
             }
             del={del}

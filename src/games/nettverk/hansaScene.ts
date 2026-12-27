@@ -167,6 +167,7 @@ export class HansaScene extends Lerret {
         sted: '',
     };
     /** Byen musa står over, og når den kom dit. */
+    private lagerVist = false;
     private hoverBy: { by: string; fra: number } | null = null;
     /** Hvor tydelig hver rute tegnes nå. Glir mot målet, så ingenting blinker. */
     private styrke = new Map<number, number>();
@@ -558,6 +559,16 @@ export class HansaScene extends Lerret {
         for (const h of g.hendelser) {
             const b = h.by ? g.kart.by(h.by) : null;
             switch (h.type) {
+                case 'lagret':
+                    this.sprett.set(h.by!, 0.4);
+                    if (!this.lagerVist) {
+                        this.lagerVist = true;
+                        this.si(
+                            `Skipet hadde plass til overs, så ${b!.navn} fikk ${VARENAVN[h.vare as Vare]} på lager.`,
+                            7
+                        );
+                    }
+                    break;
                 case 'levert':
                     this.til.set(h.by!, (this.til.get(h.by!) ?? 0) + 1);
                     this.sprett.set(h.by!, 1);
@@ -703,7 +714,10 @@ export class HansaScene extends Lerret {
                 case 'kontor':
                     this.sprett.set(h.by!, 1);
                     this.fx.nyBy(b!);
-                    this.si(`Hansaen har fått kontor i ${b!.navn}. Byen tåler mer.`, 5);
+                    this.si(
+                        `Hansaen har fått kontor i ${b!.navn}. Byen tåler mer og har større lager.`,
+                        5
+                    );
                     this.lyd.arp(262, [0, 7, 12], 0.09, 0.06);
                     break;
                 case 'kjopt':
@@ -936,7 +950,9 @@ export class HansaScene extends Lerret {
     private oppdaterStyrke() {
         const f = this.fokus();
         for (const r of this.spill.ruter) {
-            if (this.spill.arbeid(r.id) > 0 || !this.iBruk.has(r.id)) this.iBruk.set(r.id, this.ur);
+            const last = this.spill.skip.some((s) => s.rute === r.id && s.last.length);
+            if (last || this.spill.venter(r.id) > 0 || !this.iBruk.has(r.id))
+                this.iBruk.set(r.id, this.ur);
             const stille = this.erStille(r.id) ? 0.3 : 1;
             const maal = !f ? stille : f.ruter.includes(r.id) ? 1 : f.svak * stille;
             const naa = this.styrke.get(r.id) ?? 1;
@@ -996,7 +1012,7 @@ export class HansaScene extends Lerret {
                 her: g.uaar.her,
                 igjen: Math.ceil(g.uaar.igjen),
                 del: g.uaar.igjen / g.uaar.total,
-                lager: g.lager.get('lubeck') ?? 0,
+                lager: g.kornLager,
                 pris: g.kornPris,
                 harRad: g.kornPris !== null && g.mark >= g.kornPris,
             },
@@ -1545,8 +1561,10 @@ export class HansaScene extends Lerret {
             c.stroke();
         }
         c.restore();
-        const korn = g.lager.get(b.id) ?? 0;
-        if (g.uaar && (korn > 0 || b.id === 'lubeck')) this.tegnLager(by.x, by.y + 68, korn);
+        const korn = g.paaLager(b.id, 'korn');
+        const visKorn = !!g.uaar && b.id !== 'danzig' && (korn > 0 || b.id === 'lubeck');
+        if (visKorn) this.tegnLager(by.x, by.y + 68, korn);
+        this.tegnHylle(b, by.x, by.y + (visKorn ? 97 : 69), visKorn);
 
         this.bynavn(by.navn, by.x, by.y + 41, 26);
 
@@ -1579,6 +1597,40 @@ export class HansaScene extends Lerret {
             if (x.antall > 1)
                 this.tekst(`${x.antall}`, x0 - 5 - 15, y + 1, 23, x.ute ? '#b41e1e' : BLEKK, 800);
         });
+    }
+
+    /** Kasser under byen: varene skipene har lagt igjen her. Tallene kommer når eleven peker på byen. */
+    private tegnHylle(b: BySt, x: number, y: number, utenKorn: boolean) {
+        const egen = BYDATA[b.id].lager;
+        const varer = [...b.lager].filter(
+            ([v, n]) => n > 0 && v !== egen && !(utenKorn && v === 'korn')
+        );
+        if (!varer.length) return;
+        const c = this.c;
+        const stor = this.hoverBy?.by === b.id;
+        const br = stor ? 58 : 32;
+        c.save();
+        // Hamburg ligger tett på, så Lübeck får kassene sine mot høyre
+        c.translate(b.id === 'lubeck' ? x - 18 : x - (varer.length * br) / 2, y);
+        for (const [v, n] of varer) {
+            // Er det mer enn én, stikker en kasse til fram bak
+            for (let i = stor ? 0 : Math.min(2, n - 1); i >= 0; i--) {
+                c.beginPath();
+                c.roundRect(1.5 + i * 2.5, -13 - i * 3, br - 5, 26, 3.5);
+                c.fillStyle = i ? '#a9773c' : '#e9c586';
+                c.fill();
+                c.strokeStyle = '#2a1606';
+                c.lineWidth = 2;
+                c.stroke();
+            }
+            c.save();
+            c.translate(stor ? 16 : br / 2 - 1, 0);
+            tegnVare(c, v, 10);
+            c.restore();
+            if (stor) this.tekst(`${n}`, 39, 1, 21, BLEKK, 800, '#fff3d6');
+            c.translate(br, 0);
+        }
+        c.restore();
     }
 
     /** Skilt under byen: så mye korn er igjen på lager. */
