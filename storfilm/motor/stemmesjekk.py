@@ -1,8 +1,9 @@
 """Finner opptak der fortelleren høres ut som en annen person fra et sted og ut. python motor/stemmesjekk.py <opptak.mp3> <tider.json>
 Hver replikk får et klangavtrykk (MFCC). Målet er hvor ulike replikkene før og etter det verste skillet er, i forhold til vanlig variasjon.
-Stillehavet, der eieren hørte et bytte ved «I 1976 ble det prøvd», får 1,31. Alle andre opptak i desember 2026 (244 målt) lå på 0,79 eller lavere."""
+Stillehavet, der eieren hørte et bytte ved «I 1976 ble det prøvd», får 1,31. Alle andre opptak i desember 2026 (244 målt) lå på 0,79 eller lavere.
+Grensen var 1,0 til «Datamaskinen og internettet» fikk 1,11 og eieren ikke syntes det gjorde noe. Den ble da hevet til 1,2 (27. desember 2026)."""
 import json, subprocess, sys; import numpy as np
-GRENSE = 1.0; SR, N = 16000, 1024
+GRENSE = 1.2; SR, N = 16000, 1024
 _mel = np.linspace(2595 * np.log10(1 + 100 / 700), 2595 * np.log10(1 + 6500 / 700), 30); _P = 700 * (10 ** (_mel / 2595) - 1); _f = np.fft.rfftfreq(N, 1 / SR)
 _FB = np.array([np.interp(_f, _P[i:i + 3], [0, 1, 0]) for i in range(28)]); _DCT = np.cos(np.pi / 28 * np.outer(np.arange(1, 14), np.arange(28) + .5))
 def skifte(mp3: bytes, replikker: list, ffmpeg='ffmpeg') -> tuple[float, int]:

@@ -4,6 +4,8 @@ Film til `/historie/teknologi-og-hverdagsliv/datamaskinen-og-internettet`. 30 re
 
 ## Stemmen bytter klang, og eieren har sagt ja til det
 
+**Avgjort 27. desember 2026.** Eieren har sett filmen: «Super denne, ingen store nok avvik i stemmen til at det gjør noe.» Stemmen skal ikke byttes, og grensen er hevet til 1,2.
+
 Opptaket får 1,11 i `stemmesjekk.py`, med skillet ved replikk 19 (2:33, «Hver pakke får med seg»). Grensen er 1,0. Dagens omtak var brukt, og filmen lå halvferdig til eieren skrev 27. desember 2026: «Bruk stemmen du har fått, kan evt bytte senere.»
 
 **Vil du bytte stemmen senere:** øk `"opptak"` til 2 i `manus.json` og push til grenen `claude/storfilm-datamaskinen`. Bildet er knyttet til ordene, så kjør `tidslinje.py`, `ordtid.py` og `pust.py datamaskinen 3:2.4,10:2.3,17:2.6,23:2.8,26:1.2,29:1.2`, og rendre på nytt. Bare å bytte lyden går ikke, for tidene blir andre.
