@@ -239,3 +239,32 @@
         }
     }
 }
+
+/* Sider med bilde i full bredde (data-hero) har brødsmulene på tittelarket. */
+main:has([data-hero]) [data-brodsmuler]:not([data-hero] *) {
+    display: none;
+}
+
+/* Sløret bak tittelen på toppbildet: tett nede til venstre, borte før kantene. */
+.hero-slor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    top: -3rem;
+    width: 150%;
+    pointer-events: none;
+    background: radial-gradient(
+        100% 100% at 0% 100%,
+        var(--color-side) 50%,
+        color-mix(in srgb, var(--color-side) 82%, transparent) 65%,
+        color-mix(in srgb, var(--color-side) 40%, transparent) 82%,
+        transparent 100%
+    );
+}
+
+@media (min-width: 1024px) {
+    .hero-slor {
+        top: -7rem;
+        width: min(100%, 76rem);
+    }
+}
