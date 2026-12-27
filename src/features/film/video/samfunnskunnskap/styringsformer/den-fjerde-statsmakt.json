@@ -1,0 +1,38 @@
+{
+  "film": "watergate",
+  "tittel": "Den fjerde statsmakt: teipbiten og presidenten",
+  "kilde": "/samfunnskunnskap/styringsformer/den-fjerde-statsmakt",
+  "varighet": 227.34,
+  "laget": "2026-12-27T10:34:24Z",
+  "utgave": "65a30496d849",
+  "kapitler": [
+    {
+      "navn": "Teip på døra",
+      "start": 0
+    },
+    {
+      "navn": "Fem menn og en president",
+      "start": 38.3
+    },
+    {
+      "navn": "Mannen i parkeringshuset",
+      "start": 65.6
+    },
+    {
+      "navn": "Det hemmelige opptaket",
+      "start": 103.4
+    },
+    {
+      "navn": "Vaktbikkja",
+      "start": 127.5
+    },
+    {
+      "navn": "Når bikkja tar feil",
+      "start": 166.7
+    },
+    {
+      "navn": "Noe som ikke stemmer",
+      "start": 204.9
+    }
+  ]
+}
