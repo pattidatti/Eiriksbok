@@ -1,7 +1,17 @@
 // Tegner Hansa-kapittelet og tar imot drag. Reglene ligger i hansa.ts.
 import { createArcadeSynth } from '../../components/microgames/arcade/synth';
 import { type Rute } from './felles';
-import { BYDATA, Hansa, TALL, VARENAVN, type Kjop, type BySt, type Vare } from './hansa';
+import {
+    BYDATA,
+    Hansa,
+    LANDVEI,
+    SUND,
+    TALL,
+    VARENAVN,
+    type Kjop,
+    type BySt,
+    type Vare,
+} from './hansa';
 import { BLEKK, Lerret, type Punkt } from './lerret';
 import { tegnVare } from './varer';
 
@@ -51,6 +61,16 @@ export interface HansaHud {
     tjent: number;
     butikk: { id: Kjop; pris: number | null; antall: number }[];
     velgerKontor: boolean;
+    /** Kortet øverst når kongen truer med å stenge, eller har stengt, Øresund. */
+    sund: {
+        stengt: boolean;
+        nr: number;
+        igjen: number;
+        del: number;
+        betaler: boolean;
+        harRad: boolean;
+    } | null;
+    tollBetalt: number;
     fase: Hansa['fase'];
     melding: string;
     taptBy: string | null;
@@ -104,6 +124,9 @@ export class HansaScene extends Lerret {
     private fremhevet: number | null = null;
     /** Ruta musa står over. */
     private hover: number | null = null;
+    /** Musa står på kortet om Øresund: vis rutene som går gjennom sundet. */
+    private visSund = false;
+    private saaSnu = false;
     /** Byen musa står over, og når den kom dit. */
     private hoverBy: { by: string; fra: number } | null = null;
     /** Hvor tydelig hver rute tegnes nå. Glir mot målet, så ingenting blinker. */
@@ -424,11 +447,38 @@ export class HansaScene extends Lerret {
                     break;
                 case 'nyby':
                     this.vist.set(h.by!, 0);
-                    this.si(
-                        `Ny by: ${b!.navn} lager ${VARENAVN[BYDATA[h.by!].lager]}. Du får en rute og et skip.`,
-                        7
-                    );
+                    {
+                        const lager = BYDATA[h.by!].lager;
+                        this.si(
+                            lager
+                                ? `Ny by: ${b!.navn} lager ${VARENAVN[lager]}. Du får en rute og et skip.`
+                                : `Ny by: ${b!.navn}. Kjerrer tar varene til og fra Lübeck. Du får en rute og et skip.`,
+                            8
+                        );
+                    }
                     this.lyd.arp(330, [0, 4, 7], 0.08, 0.05);
+                    break;
+                case 'toll':
+                    this.flyt(SUND.x + 30, SUND.y, `-${h.tall}`, '#b41e1e');
+                    this.lyd.tone(260, 220, 0.08, 'triangle', 0.05);
+                    break;
+                case 'snudd':
+                    this.lyd.tone(200, 140, 0.12, 'triangle', 0.05);
+                    if (!this.saaSnu && !g.betalerToll) {
+                        this.saaSnu = true;
+                        this.si('Skipene slipper ikke gjennom Øresund og må snu.', 5);
+                    }
+                    break;
+                case 'sund-varsel':
+                    this.lyd.arp(294, [0, 3, 0], 0.14, 0.07);
+                    break;
+                case 'sund-stengt':
+                    this.lyd.arp(233, [0, -4, -7], 0.16, 0.08);
+                    this.lyd.noise(0.25, 0.1, 300);
+                    break;
+                case 'sund-apent':
+                    this.si('Øresund er åpent igjen!', 6);
+                    this.lyd.arp(392, [0, 4, 7, 12], 0.09, 0.06);
                     break;
                 case 'krise':
                     this.si(`${b!.navn} mangler for mye! Få skip dit før ringen er full.`, 5);
@@ -447,7 +497,7 @@ export class HansaScene extends Lerret {
                     if (g.kommer.length === 1 && !(this.banner && this.banner.til > this.ur)) {
                         const id = g.kommer[0];
                         this.si(
-                            `Neste år vil ${g.kart.by(id).navn} handle med ${VARENAVN[BYDATA[id].lager]}.`,
+                            `Neste år vil ${g.kart.by(id).navn} handle med ${VARENAVN[BYDATA[id].lager!]}.`,
                             6
                         );
                     }
@@ -477,7 +527,7 @@ export class HansaScene extends Lerret {
         const travel = g.ruter.find((r) => this.ruteHud(r).travel);
         if (travel && !this.brukteKart && (g.ledige > 0 || g.harRad('skip')))
             return 'En rute har for få skip. Trykk på linja i kartet for å sette inn flere.';
-        if (g.aar < 4)
+        if (g.aar < 4 && g.sund !== 'stengt')
             for (const b of g.byer.values()) {
                 const o = b.onsker.find((x) => g.utenVei(x) && x.alder > 5);
                 if (o)
@@ -527,6 +577,7 @@ export class HansaScene extends Lerret {
         const byer = [...this.spill.byer.keys()].map((id) =>
             this.tilSkjerm(this.spill.kart.by(id))
         );
+        if (this.spill.sund !== 'apent') byer.push(this.tilSkjerm(SUND));
         let best = { x: 12, y: 68, kost: Infinity };
         for (const x of [q.x + 60, q.x - b - 60, q.x - b / 2, 12, w - this.luftHoyre - b - 20])
             for (const y of [q.y + 50, q.y - l - 50, q.y - l / 2, 68, h - l - 72]) {
@@ -581,9 +632,29 @@ export class HansaScene extends Lerret {
         this.hudTid = 0;
     }
 
+    fremhevSund(ja: boolean) {
+        this.visSund = ja;
+    }
+
+    betalToll(ja: boolean) {
+        this.lyd.unlock();
+        this.spill.betalToll(ja);
+        this.lyd.arp(ja ? 330 : 440, [0, ja ? 5 : -5], 0.08, 0.06);
+        this.hudTid = 0;
+    }
+
+    private gjennomSundet(r: Rute) {
+        return r.stopp.some((b, i) => i > 0 && this.spill.gjennomSundet(r.stopp[i - 1], b));
+    }
+
     /** Rutene eleven ser på akkurat nå, og hvor svake de andre skal være. */
     private fokus(): { ruter: number[]; svak: number } | null {
         if (this.fremhevet !== null) return { ruter: [this.fremhevet], svak: 0.14 };
+        if (this.visSund)
+            return {
+                ruter: this.spill.ruter.filter((r) => this.gjennomSundet(r)).map((r) => r.id),
+                svak: 0.14,
+            };
         if (this.drag) {
             const d = this.drag;
             return d.type === 'ny' || !this.harDratt ? null : { ruter: [d.rute], svak: 0.35 };
@@ -636,6 +707,18 @@ export class HansaScene extends Lerret {
             tjent: g.tjent,
             butikk: KJOP.map((id) => ({ id, pris: g.pris(id), antall: g.kjopt[id] })),
             velgerKontor: g.velgerKontor,
+            sund:
+                g.sund === 'apent'
+                    ? null
+                    : {
+                          stengt: g.sund === 'stengt',
+                          nr: g.sundNr,
+                          igjen: Math.ceil(g.sundIgjen),
+                          del: g.sundIgjen / g.sundTotal,
+                          betaler: g.betalerToll,
+                          harRad: g.mark >= SUND.toll,
+                      },
+            tollBetalt: g.tollBetalt,
             fase: g.fase,
             melding: this.melding(),
             taptBy: tapt ? g.kart.by(tapt.id).navn : null,
@@ -658,6 +741,7 @@ export class HansaScene extends Lerret {
     protected tegn() {
         const c = this.c;
         const g = this.spill;
+        this.tegnLandvei();
         const fokus = this.oppdaterStyrke();
         // De dempede rutene først, så den eleven ser på, ligger øverst
         const ruter = [...g.ruter].sort(
@@ -668,12 +752,15 @@ export class HansaScene extends Lerret {
             c.globalAlpha = this.styrke.get(r.id) ?? 1;
             for (let i = 0; i + 1 < r.stopp.length; i++) {
                 const p = this.sti(r.stopp[i], r.stopp[i + 1], r.id);
+                // Stiplet når skipene ikke kommer fram
+                if (g.sperret(r.stopp[i], r.stopp[i + 1])) c.setLineDash([2, 17]);
                 c.strokeStyle = '#fffdf6';
                 c.lineWidth = 11 + tykk;
                 c.stroke(p);
                 c.strokeStyle = RUTEFARGER[r.id];
                 c.lineWidth = 7 + tykk;
                 c.stroke(p);
+                c.setLineDash([]);
             }
             for (const e of [0, 1] as const) {
                 const b = g.kart.by(r.stopp[e ? r.stopp.length - 1 : 0]);
@@ -723,10 +810,109 @@ export class HansaScene extends Lerret {
             });
             c.restore();
         }
+        c.globalAlpha = 1;
+        this.tegnSund();
         for (const id of g.kommer) this.tegnKommer(id);
         for (const b of g.byer.values()) this.tegnBy(b);
         this.tegnMaal();
         if (!g.ruter.length) this.tegnHaand();
+    }
+
+    /** En kjerre sett fra siden, med midten i 0,0. */
+    private kjerre(st: number) {
+        const c = this.c;
+        c.save();
+        c.scale(st, st);
+        c.strokeStyle = BLEKK;
+        c.lineWidth = 2;
+        c.fillStyle = '#b9854a';
+        c.beginPath();
+        c.roundRect(-10, -7, 20, 9, 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#fffdf6';
+        for (const x of [-5.5, 5.5]) {
+            c.beginPath();
+            c.arc(x, 4.5, 4, 0, 7);
+            c.fill();
+            c.stroke();
+        }
+        c.restore();
+    }
+
+    private tegnLandvei() {
+        const g = this.spill;
+        if (!g.landvei) return;
+        const c = this.c;
+        const [a, b] = g.landvei.stopp.map((id) => g.kart.by(id));
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.lineTo(b.x, b.y);
+        c.strokeStyle = '#8a6a43';
+        c.lineWidth = 11;
+        c.stroke();
+        c.strokeStyle = '#e3cda4';
+        c.lineWidth = 7;
+        c.stroke();
+        for (const s of g.skip) {
+            if (s.rute !== LANDVEI || s.kai > 0) continue;
+            const v = g.veiFor(LANDVEI, s.fra, s.til);
+            const t = s.d / v.lengde;
+            c.save();
+            c.translate(v.p[0] + (v.p[2] - v.p[0]) * t, v.p[1] + (v.p[3] - v.p[1]) * t - 5);
+            this.kjerre(1);
+            s.last.forEach((p, i) => {
+                c.save();
+                c.translate((i - (s.last.length - 1) / 2) * 7, -9);
+                tegnVare(c, p.vare, 4.6);
+                c.restore();
+            });
+            c.restore();
+        }
+    }
+
+    /** Bommen over Øresund: blinker som varsel, rød når den er nede, grønn når eleven betaler. */
+    private tegnSund() {
+        const g = this.spill;
+        if (g.sund === 'apent') return;
+        const c = this.c;
+        const puls = this.rolig ? 0.5 : (Math.sin(this.ur * 5) + 1) / 2;
+        const farge = g.sund === 'varsel' ? '#d18a0e' : g.betalerToll ? '#1d7a45' : '#b41e1e';
+        c.save();
+        c.translate(SUND.x, SUND.y);
+        c.beginPath();
+        c.arc(0, 0, 32 + puls * 7, 0, 7);
+        c.globalAlpha = 0.28;
+        c.fillStyle = farge;
+        c.fill();
+        c.globalAlpha = 1;
+        c.beginPath();
+        c.arc(0, 0, 20, 0, 7);
+        c.fillStyle = farge;
+        c.fill();
+        c.strokeStyle = '#fffdf6';
+        c.lineWidth = 4;
+        c.stroke();
+        if (g.sund === 'stengt' && !g.betalerToll) {
+            c.fillStyle = '#fffdf6';
+            c.beginPath();
+            c.roundRect(-12, -4, 24, 8, 2);
+            c.fill();
+        } else {
+            // Kongens krone
+            c.fillStyle = '#fffdf6';
+            c.beginPath();
+            c.moveTo(-10, 7);
+            c.lineTo(-11, -6);
+            c.lineTo(-5, 0);
+            c.lineTo(0, -9);
+            c.lineTo(5, 0);
+            c.lineTo(11, -6);
+            c.lineTo(10, 7);
+            c.closePath();
+            c.fill();
+        }
+        c.restore();
     }
 
     private tegnDrag() {
@@ -813,7 +999,7 @@ export class HansaScene extends Lerret {
         c.setLineDash([5, 7]);
         c.stroke();
         c.setLineDash([]);
-        tegnVare(c, BYDATA[id].lager, 12);
+        tegnVare(c, BYDATA[id].lager!, 12);
         c.restore();
         this.tekst(`${by.navn} ${TALL.startaar + BYDATA[id].aar}`, by.x, by.y + 38, 17, '#5b5866');
     }
@@ -862,7 +1048,9 @@ export class HansaScene extends Lerret {
         c.strokeStyle = krise ? '#c81e1e' : BLEKK;
         c.lineWidth = 4.5;
         c.stroke();
-        tegnVare(c, BYDATA[b.id].lager, 13);
+        const lager = BYDATA[b.id].lager;
+        if (lager) tegnVare(c, lager, 13);
+        else this.kjerre(1.15);
         c.restore();
 
         this.tekst(by.navn, by.x, by.y + (by.over ? 38 : 38), 19);

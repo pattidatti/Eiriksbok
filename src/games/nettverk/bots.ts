@@ -56,6 +56,25 @@ function kobleBilligst(g: Hansa, by: string, til: string[]): boolean {
     return false;
 }
 
+/** Betaler toll så lenge det er penger igjen. */
+const betal = (g: Hansa) => g.betalToll(g.sund === 'stengt' && g.mark > 60);
+
+/** Seiler til Hamburg og lar kjerrene ta resten når Øresund stenger. */
+function omvei(g: Hansa) {
+    if (!g.byer.has('hamburg')) return;
+    for (const b of ['bergen', 'brugge', 'london'])
+        if (
+            g.byer.has(b) &&
+            g.ruter.length < g.maksRuter &&
+            !g.ruter.some((r) => r.stopp.includes('hamburg') && r.stopp.includes(b))
+        ) {
+            if (!g.koble('hamburg', b)) continue;
+            return;
+        }
+}
+
+const KJOPSPLAN: Kjop[] = ['skip', 'rute', 'skip', 'last', 'skip', 'seil', 'skip', 'kontor'];
+
 export const HANSA_ROBOTER: Robot<Hansa>[] = [
     { navn: 'passiv', takt: 5, gjor: () => {} },
     {
@@ -91,6 +110,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         takt: 6,
         gjor: (g, rng) => {
             handle(g, rng);
+            betal(g);
             seende(g);
         },
     },
@@ -99,6 +119,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         takt: 10,
         gjor: (g, rng) => {
             handle(g, rng, ['skip', 'rute', 'skip']);
+            betal(g);
             seende(g);
         },
     },
@@ -106,7 +127,25 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         navn: 'seende',
         takt: 1.5,
         gjor: (g, rng) => {
-            handle(g, rng, ['skip', 'rute', 'skip', 'last', 'skip', 'seil', 'skip', 'kontor']);
+            handle(g, rng, KJOPSPLAN);
+            betal(g);
+            planlagt(g);
+        },
+    },
+    {
+        navn: 'omvei', // som seende, men bygger over Hamburg i stedet for å betale
+        takt: 1.5,
+        gjor: (g, rng) => {
+            handle(g, rng, KJOPSPLAN);
+            omvei(g);
+            planlagt(g);
+        },
+    },
+    {
+        navn: 'ignorerer', // som seende, men gjør ingenting med Øresund
+        takt: 1.5,
+        gjor: (g, rng) => {
+            handle(g, rng, KJOPSPLAN);
             planlagt(g);
         },
     },
@@ -123,25 +162,31 @@ const PLAN = [
     ['danzig', 'bergen'],
 ];
 
+/** Hvilken rute som hører til hver linje i planen, så andre ruter ikke forveksles med den. */
+const bygd = new WeakMap<Hansa, Map<number, number>>();
+
 function planlagt(g: Hansa) {
+    const mine = bygd.get(g) ?? new Map<number, number>();
+    bygd.set(g, mine);
     for (let i = 0; i < PLAN.length; i++) {
         const maal = PLAN[i].filter((b) => g.byer.has(b));
-        const r = g.ruter.find((x) => x.id === i);
+        const r = g.ruter.find((x) => x.id === mine.get(i));
         if (!r) {
-            if (i > g.ruter.length || maal.length < 2) continue;
+            if (i > mine.size || maal.length < 2) continue;
             if (g.ledige < 1) {
                 const rik = g.ruter.find((x) => g.skip.filter((s) => s.rute === x.id).length > 2);
                 if (rik && g.ruter.length < g.maksRuter) g.fjernSkip(rik.id);
             }
-            if (g.ledige > 0 && g.koble(maal[0], maal[maal.length - 1])) return;
+            const ny = g.ledige > 0 ? g.koble(maal[0], maal[maal.length - 1]) : null;
+            if (ny) return void mine.set(i, ny.id);
             continue;
         }
         const mangler = maal.find((b) => !r.stopp.includes(b));
         if (!mangler) continue;
         const plass = maal.indexOf(mangler);
         const foran = maal[plass - 1];
-        if (plass > 0 && plass < maal.length - 1) g.settInn(i, r.stopp.indexOf(foran), mangler);
-        else g.koble(plass ? foran : maal[1], mangler, i);
+        if (plass > 0 && plass < maal.length - 1) g.settInn(r.id, r.stopp.indexOf(foran), mangler);
+        else g.koble(plass ? foran : maal[1], mangler, r.id);
         return;
     }
     bemann(g);

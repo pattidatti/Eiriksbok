@@ -4,13 +4,13 @@
 import kartJson from './kart/hansa.json';
 import {
     lagRng,
-    nesteStopp,
     Sjokart,
     type Hendelse,
     type Kart,
     type Rng,
     type Rute,
     type Skip,
+    type Vei,
 } from './felles';
 
 export type Vare = 'fisk' | 'korn' | 'salt' | 'klede' | 'ull' | 'pels';
@@ -25,7 +25,8 @@ export const VARENAVN: Record<Vare, string> = {
 };
 
 interface ByData {
-    lager: Vare;
+    /** null = byen lager ingenting selv, men er et sted å laste om. */
+    lager: Vare | null;
     mangler: Vare[];
     /** Året byen blir med. 0 = fra start. */
     aar: number;
@@ -42,7 +43,27 @@ export const BYDATA: Record<string, ByData> = {
     london: { lager: 'ull', mangler: ['fisk', 'pels', 'klede'], aar: 3, kontor: true },
     reval: { lager: 'korn', mangler: ['salt', 'klede'], aar: 4 },
     novgorod: { lager: 'pels', mangler: ['salt', 'klede', 'fisk'], aar: 6, kontor: true },
+    // Åpner sammen med den første stengingen av Øresund, ikke et fast år
+    hamburg: { lager: null, mangler: [], aar: 99 },
 };
+
+/**
+ * Hendelsen «Stengt Øresund». Alle sjøveier mellom Østersjøen og Nordsjøen går gjennom sundet.
+ * Tidene er i år fra start: 7,8 er høsten 1367, da Hansaen gikk til krig mot den danske kongen.
+ */
+export const SUND = {
+    x: 715,
+    y: 440,
+    ost: new Set(['lubeck', 'danzig', 'skanor', 'reval', 'novgorod']),
+    toll: 20,
+    ganger: [
+        { varsel: 3.2, fra: 3.7, til: 4.6 },
+        { varsel: 7.3, fra: 7.8, til: 9.3 },
+    ],
+};
+
+/** Veien over land mellom Lübeck og Hamburg. Kjerrene går av seg selv. */
+export const LANDVEI = 90;
 
 export const TALL = {
     fart: 105,
@@ -62,6 +83,9 @@ export const TALL = {
     behovStart: 9,
     behovSlutt: 1.8,
     behovKurve: 1,
+    kjerreFart: 22,
+    kjerreLast: 3,
+    kjerrer: 2,
     startaar: 1360,
 };
 
@@ -145,6 +169,17 @@ export class Hansa {
     videre = false;
     taptBy: string | null = null;
     hendelser: Hendelse[] = [];
+    sund: 'apent' | 'varsel' | 'stengt' = 'apent';
+    /** Hvor mange ganger kongen har stengt eller truet med det. */
+    sundNr = 0;
+    /** Sekunder til sundet stenger eller åpner, og hvor lang den ventetida er i alt. */
+    sundIgjen = 0;
+    sundTotal = 1;
+    betalerToll = false;
+    tollBetalt = 0;
+    landvei: Rute | null = null;
+    private landVeier = new Map<string, Vei>();
+    private sundAvstand = new Map<string, number>();
     private nr = 1;
     private planTid = 0;
     /** Hvor lang veien er hjem til målet: om bord på en rute, og på kaia. */
@@ -376,6 +411,130 @@ export class Hansa {
         this.videre = true;
     }
 
+    // --- Øresund ---------------------------------------------------------------
+
+    /** Går sjøveien mellom byene gjennom Øresund? */
+    gjennomSundet(a: string, b: string) {
+        return SUND.ost.has(a) !== SUND.ost.has(b);
+    }
+
+    /** Skipene kommer ikke fram her nå. */
+    sperret(a: string, b: string) {
+        return this.sund === 'stengt' && !this.betalerToll && this.gjennomSundet(a, b);
+    }
+
+    betalToll(ja: boolean) {
+        if (this.betalerToll === ja) return;
+        this.betalerToll = ja;
+        this.endret();
+    }
+
+    private sundD(a: string, b: string): number {
+        const k = `${a}|${b}`;
+        let best = this.sundAvstand.get(k);
+        if (best === undefined) {
+            const v = this.kart.vei(a, b);
+            let naer = Infinity;
+            best = 0;
+            v.l.forEach((l, i) => {
+                const d = Math.hypot(v.p[i * 2] - SUND.x, v.p[i * 2 + 1] - SUND.y);
+                if (d < naer) [naer, best] = [d, l];
+            });
+            this.sundAvstand.set(k, best);
+        }
+        return best;
+    }
+
+    private oppdaterSund() {
+        const t = this.aar + this.aarTid / TALL.aarLengde;
+        const i = SUND.ganger.findIndex((x) => t >= x.varsel && t < x.til);
+        const naa = i < 0 ? 'apent' : t < SUND.ganger[i].fra ? 'varsel' : 'stengt';
+        if (i >= 0) {
+            const x = SUND.ganger[i];
+            const [fra, til] = naa === 'varsel' ? [x.varsel, x.fra] : [x.fra, x.til];
+            this.sundIgjen = (til - t) * TALL.aarLengde;
+            this.sundTotal = (til - fra) * TALL.aarLengde;
+        }
+        if (naa === this.sund) return;
+        this.sund = naa;
+        if (naa === 'varsel') {
+            this.sundNr = i + 1;
+            if (!this.byer.has('hamburg')) this.apneHamburg();
+        }
+        if (naa === 'apent') this.betalerToll = false;
+        this.endret();
+        this.si(`sund-${naa}`);
+    }
+
+    private apneHamburg() {
+        this.apne('hamburg');
+        this.maksRuter++;
+        this.ledige++;
+        const [a, b] = [this.kart.by('lubeck'), this.kart.by('hamburg')];
+        const lengde = Math.hypot(a.x - b.x, a.y - b.y);
+        const vei = (p: number[]): Vei => ({ p, l: [0, lengde], lengde });
+        this.landVeier.set('lubeck|hamburg', vei([a.x, a.y, b.x, b.y]));
+        this.landVeier.set('hamburg|lubeck', vei([b.x, b.y, a.x, a.y]));
+        this.landvei = { id: LANDVEI, stopp: ['lubeck', 'hamburg'] };
+        for (let i = 0; i < TALL.kjerrer; i++) {
+            const by = this.landvei.stopp[i % 2];
+            this.skip.push({
+                id: this.nr++,
+                rute: LANDVEI,
+                fra: by,
+                til: by,
+                d: 0,
+                retning: i % 2 ? -1 : 1,
+                kai: TALL.kai,
+                last: [],
+            });
+        }
+    }
+
+    /** Veien et skip eller en kjerre følger mellom to stopp. */
+    veiFor(rute: number, a: string, b: string): Vei {
+        return rute === LANDVEI ? this.landVeier.get(`${a}|${b}`)! : this.kart.vei(a, b);
+    }
+
+    private get alleRuter(): Rute[] {
+        return this.landvei ? [...this.ruter, this.landvei] : this.ruter;
+    }
+
+    private finnRute(id: number) {
+        return id === LANDVEI ? this.landvei : this.ruter.find((r) => r.id === id);
+    }
+
+    /** Neste stopp skipet kan nå. null = ruta er lagt om, 'vent' = sundet er stengt på alle kanter. */
+    private neste(r: Rute, s: HansaSkip): { til: string; retning: 1 | -1 } | 'vent' | null {
+        const i = r.stopp.indexOf(s.fra);
+        if (i < 0) return null;
+        for (const ret of [s.retning, -s.retning as 1 | -1]) {
+            const til = r.stopp[i + ret];
+            if (til && !(r.id !== LANDVEI && this.sperret(s.fra, til)))
+                return { til, retning: ret };
+        }
+        return 'vent';
+    }
+
+    /** Skipet slipper ikke gjennom og seiler tilbake. Last som skulle videre, gis opp. */
+    private snu(s: HansaSkip, d: number) {
+        const lengde = this.kart.vei(s.fra, s.til).lengde;
+        [s.fra, s.til] = [s.til, s.fra];
+        s.d = lengde - d;
+        s.retning = -s.retning as 1 | -1;
+        this.sjekkLast(s);
+        this.si('snudd', { skip: s.id });
+    }
+
+    private sjekkLast(s: HansaSkip) {
+        const til = s.kai > 0 ? s.fra : s.til;
+        s.last = s.last.filter((p) => {
+            const ok = this.bord(p.maal, s.rute, til) < Infinity;
+            if (!ok) this.slipp(p);
+            return ok;
+        });
+    }
+
     // --- Tiden går ------------------------------------------------------------
 
     steg(dt: number) {
@@ -388,6 +547,7 @@ export class Hansa {
         // De første leveransene er fredet: året begynner når eleven har fått det til én gang
         if (this.levert < 2 && this.aar === 0) return;
         this.aarTid += dt;
+        this.oppdaterSund();
         const p = (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar;
         // Etter år ti fortsetter det å øke, så «hold ut lenger» alltid tar slutt en gang
         const takt = Math.max(
@@ -435,12 +595,17 @@ export class Hansa {
     }
 
     private flytt(s: HansaSkip, dt: number) {
-        const r = this.ruter.find((x) => x.id === s.rute);
+        const r = this.finnRute(s.rute);
         if (!r) return;
         if (s.kai > 0) {
             s.kai -= dt;
             if (s.kai > 0) return;
-            const n = nesteStopp(r, s);
+            const n = this.neste(r, s);
+            if (n === 'vent') {
+                s.til = s.fra;
+                s.kai = TALL.kai;
+                return;
+            }
             if (!n) {
                 // Stoppet er tatt bort fra ruta: begynn på nytt fra enden
                 for (const p of s.last) this.slipp(p);
@@ -455,8 +620,19 @@ export class Hansa {
             s.d = 0;
             return;
         }
-        s.d += this.fart * dt;
-        if (s.d < this.kart.vei(s.fra, s.til).lengde) return;
+        const for_ = s.d;
+        const land = s.rute === LANDVEI;
+        s.d += (land ? TALL.kjerreFart : this.fart) * dt;
+        if (!land && this.sund === 'stengt' && this.gjennomSundet(s.fra, s.til)) {
+            const port = this.sundD(s.fra, s.til);
+            if (for_ < port && s.d >= port) {
+                if (!this.betalerToll || this.mark < SUND.toll) return this.snu(s, for_);
+                this.mark -= SUND.toll;
+                this.tollBetalt += SUND.toll;
+                this.si('toll', { tall: SUND.toll });
+            }
+        }
+        if (s.d < this.veiFor(s.rute, s.fra, s.til).lengde) return;
         s.fra = s.til;
         s.d = 0;
         s.kai = TALL.kai;
@@ -499,7 +675,10 @@ export class Hansa {
                 naa <= this.kai(p.maal, by.id) + 1
             );
         });
-        for (const p of mine.slice(0, Math.max(0, this.last - s.last.length))) {
+        for (const p of mine.slice(
+            0,
+            Math.max(0, (s.rute === LANDVEI ? TALL.kjerreLast : this.last) - s.last.length)
+        )) {
             by.kai = by.kai.filter((x) => x !== p);
             p.by = null;
             s.last.push(p);
@@ -516,22 +695,23 @@ export class Hansa {
 
     private endret() {
         const BYTTE = 260; // det koster tid å laste om
+        const ruter = this.alleRuter;
         this.omBord.clear();
         this.paaKai.clear();
         for (const maal of this.byer.keys()) {
             this.paaKai.set(`${maal}|${maal}`, 0);
             for (let runde = 0; runde < 12; runde++) {
                 let nytt = false;
-                for (const r of this.ruter)
+                for (const r of ruter)
                     for (let i = 0; i < r.stopp.length; i++) {
                         const by = r.stopp[i];
                         let best = by === maal ? 0 : this.kai(maal, by) + BYTTE;
                         for (const j of [i - 1, i + 1])
-                            if (r.stopp[j])
+                            if (r.stopp[j] && !(r.id !== LANDVEI && this.sperret(by, r.stopp[j])))
                                 best = Math.min(
                                     best,
                                     this.bord(maal, r.id, r.stopp[j]) +
-                                        this.kart.vei(by, r.stopp[j]).lengde
+                                        this.veiFor(r.id, by, r.stopp[j]).lengde
                                 );
                         if (best < this.bord(maal, r.id, by) - 0.01) {
                             this.omBord.set(`${maal}|${r.id}|${by}`, best);
@@ -546,13 +726,7 @@ export class Hansa {
             }
         }
         // Last som ikke lenger kommer fram, gis opp
-        for (const s of this.skip)
-            s.last = s.last.filter((p) => {
-                const til = s.kai > 0 ? s.fra : s.til;
-                const ok = this.bord(p.maal, s.rute, til) < Infinity;
-                if (!ok) this.slipp(p);
-                return ok;
-            });
+        for (const s of this.skip) this.sjekkLast(s);
         for (const b of this.byer.values())
             b.kai = b.kai.filter((p) => {
                 const ok = this.kai(p.maal, b.id) < Infinity;

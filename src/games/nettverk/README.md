@@ -48,3 +48,14 @@ hverandre, vises alle. Resten av rutene dempes, og ruter med for få skip får e
 **Fjerde runde (gjøre det lett å legge om nettet før hendelsene kommer):** musa over en by løfter fram rutene dit,
 trykk på en by viser rutene med pluss og minus, ett stopp kan tas ut av en rute, alt kan bygges på pause, og
 panelet legger seg der det dekker færrest byer. Ti år «går fint nå», så motstanden skal komme fra hendelsene.
+
+## Hendelse 1: Stengt Øresund
+
+Kongen varsler, og så er sundet stengt en stund: først i 1363 (kort), så høsten 1367 (lang). Alle sjøveier mellom
+Østersjøen og Nordsjøen går gjennom sundet, så nettet deles i to. Valget er toll (20 mark per skip, enkelt, men dyrt)
+eller omvei: Hamburg åpner med varselet, og kjerrer tar varene over land til Lübeck. Porten i simuleringen: både toll
+og omvei skal holde, å ignorere det skal som oftest gå galt.
+
+**Fakta:** Valdemar Atterdag krevde avgift og plaget hansaskip i Øresund. Köln-forbundet kom i 1367, freden i Stralsund
+i 1370. Landveien Lübeck-Hamburg var i bruk. At sundet stenges helt på et bestemt klokkeslett, er en forenkling.
+Hamburg er tegnet litt for langt vest, ellers ligger byen oppå Lübeck.

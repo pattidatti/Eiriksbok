@@ -46,6 +46,8 @@ const KAPITLER: Kapittel[] = [
             london: { navn: 'London', pos: [0.2, 51.5] },
             reval: { navn: 'Reval', pos: [24.75, 59.4] },
             novgorod: { navn: 'Novgorod', pos: [30.6, 58.9] },
+            // Litt vest for den ekte byen, ellers ligger den oppå Lübeck
+            hamburg: { navn: 'Hamburg', pos: [8.7, 53.35] },
         },
         sund: [
             ORESUND,

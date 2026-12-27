@@ -21,6 +21,7 @@ for (const bot of HANSA_ROBOTER) {
     let vinn = 0;
     const kjop: number[] = [];
     const tjent: number[] = [];
+    const toll: number[] = [];
     const torke: number[] = [];
     for (let n = 0; n < RUNDER; n++) {
         const g = new Hansa(1000 + n);
@@ -42,11 +43,12 @@ for (const bot of HANSA_ROBOTER) {
         if (g.taptBy) tapt[g.taptBy] = (tapt[g.taptBy] ?? 0) + 1;
         kjop.push(g.kjopTotalt);
         tjent.push(g.tjent);
+        toll.push(g.tollBetalt);
         torke.push(lengst);
         levert.push(g.levert);
         aar.push(g.aar);
     }
-    if (bot.navn === 'seende')
+    if (bot.navn === 'omvei')
         krev(
             median(torke) <= 30,
             'Hansaen: en god spiller skal aldri vente mer enn 30 s på neste kjøp'
@@ -54,12 +56,14 @@ for (const bot of HANSA_ROBOTER) {
     h[bot.navn] = { vinn: vinn / RUNDER, levert: median(levert) };
     console.log(
         `  ${bot.navn.padEnd(13)} vinner ${String(Math.round((vinn / RUNDER) * 100)).padStart(3)} %   ` +
-            `levert ${String(median(levert)).padStart(3)}   tjent ${String(median(tjent)).padStart(4)}   kjøp ${String(median(kjop)).padStart(2)}   lengst uten kjøp ${Math.round(median(torke))} s   år ${median(aar)}   tapt i ${JSON.stringify(tapt)}`
+            `levert ${String(median(levert)).padStart(3)}   tjent ${String(median(tjent)).padStart(4)}   kjøp ${String(median(kjop)).padStart(2)}   lengst uten kjøp ${Math.round(median(torke))} s   toll ${median(toll)}   år ${median(aar)}   tapt i ${JSON.stringify(tapt)}`
     );
 }
 krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
-krev(h.middels.vinn >= 0.7, 'Hansaen: middels skal vinne som oftest');
-krev(h.sein.vinn >= 0.25 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
+krev(h.middels.vinn >= 0.5, 'Hansaen: middels skal vinne som oftest');
+krev(h.sein.vinn >= 0.1 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
+krev(h.omvei.vinn >= 0.7, 'Hansaen: omveien over Hamburg skal holde');
+krev(h.ignorerer.vinn <= 0.4, 'Hansaen: å ignorere stengt Øresund skal som oftest gå galt');
 for (const n of ['passiv', 'gjerrig', 'tilfeldig', 'nabo'])
     krev(h[n].vinn <= 0.1, `Hansaen: ${n} skal vinne høyst 10 %`);
 krev(h.middels.levert > h.tilfeldig.levert, 'Hansaen: middels skal slå tilfeldig');

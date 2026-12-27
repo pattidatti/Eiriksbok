@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
 import { HansaScene, PANEL_B, type HansaHud, type RuteHud } from './hansaScene';
-import { TALL, type Kjop } from './hansa';
+import { SUND, TALL, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 
@@ -394,6 +394,56 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
     );
 }
 
+/** Kongen truer med å stenge Øresund, eller har gjort det. Valget står her så lenge det varer. */
+function SundKort(p: { sund: NonNullable<HansaHud['sund']>; scene: () => HansaScene | null }) {
+    const { stengt, betaler, harRad, nr, igjen, del } = p.sund;
+    useEffect(() => {
+        const s = p.scene;
+        return () => s()?.fremhevSund(false);
+    }, [p.scene]);
+    return (
+        <div
+            className={`absolute left-1/2 top-3 z-[5] w-[500px] max-w-[calc(100%-620px)] -translate-x-1/2 overflow-hidden rounded-2xl text-[#fffdf6] ${
+                stengt ? (betaler ? 'bg-[#1d6b3e]' : 'bg-[#8f1d1d]') : 'bg-[#2a2833]'
+            }`}
+            role="status"
+            onPointerEnter={() => p.scene()?.fremhevSund(true)}
+            onPointerLeave={() => p.scene()?.fremhevSund(false)}
+        >
+            <div className="flex items-center gap-3 px-4 pb-2 pt-1.5">
+                <div className="min-w-0 flex-1 leading-tight">
+                    <p className="text-base font-extrabold">
+                        {!stengt
+                            ? `Kongen stenger Øresund${nr > 1 ? ' igjen' : ''} om ${igjen} s`
+                            : betaler
+                              ? `Du betaler toll i ${igjen} s til`
+                              : `Øresund er stengt i ${igjen} s til`}
+                    </p>
+                    <p className="text-[13px]">
+                        {!stengt
+                            ? 'Bygg en rute til Hamburg. Kjerrer tar varene til Lübeck.'
+                            : betaler
+                              ? harRad
+                                  ? `Kongen tar ${SUND.toll} mark for hvert skip.`
+                                  : 'Du mangler penger, så skipene må snu.'
+                              : `Seil til Hamburg, eller betal ${SUND.toll} mark per skip.`}
+                    </p>
+                </div>
+                {stengt && (
+                    <button
+                        type="button"
+                        onClick={() => p.scene()?.betalToll(!betaler)}
+                        className="h-10 shrink-0 rounded-full bg-[#fffdf6] px-4 text-base font-bold text-[#2a2833] active:scale-95"
+                    >
+                        {betaler ? 'Ikke betal' : 'Betal toll'}
+                    </button>
+                )}
+            </div>
+            <div className="h-1 bg-[#fffdf6]" style={{ width: `${del * 100}%` }} />
+        </div>
+    );
+}
+
 function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () => void }) {
     const lerret = useRef<HTMLCanvasElement>(null);
     const scene = useRef<HansaScene | null>(null);
@@ -454,6 +504,9 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     <Knapper scene={hent} onMeny={onMeny} />
                     {hud.fase === 'spiller' && (
                         <RutePanel hud={hud} skipPris={skipPris} scene={hent} />
+                    )}
+                    {hud.sund && hud.fase === 'spiller' && (
+                        <SundKort sund={hud.sund} scene={hent} />
                     )}
                     <Butikk hud={hud} kjop={(k) => scene.current?.kjop(k)} />
                     <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 px-2">
@@ -524,6 +577,15 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                 tørrfisk, men for lite korn. Derfor lønte det seg å seile korn
                                 nordover og fisk sørover. Den som hadde skipene, fikk stor makt over
                                 byene som trengte varene.
+                                {hud.aar >= 4 && (
+                                    <span className="mt-2 block">
+                                        Danskekongen Valdemar Atterdag ville ha penger av skipene i
+                                        Øresund. I 1367 gikk hansabyene sammen om å krige mot ham,
+                                        og i 1370 vant de.
+                                        {hud.tollBetalt > 0 &&
+                                            ` Du betalte ${hud.tollBetalt} mark i toll.`}
+                                    </span>
+                                )}
                             </p>
                             <div className="mt-5 flex flex-wrap justify-center gap-3">
                                 <button type="button" className={HOVED} onClick={onIgjen}>
