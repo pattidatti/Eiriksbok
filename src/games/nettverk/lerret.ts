@@ -160,6 +160,12 @@ export abstract class Lerret {
         };
     }
 
+    /** Fra kartet til piksler i lerretet, for det som tegnes i HTML oppå. */
+    protected tilSkjerm(p: Punkt): Punkt {
+        const k = this.lerret.clientWidth / this.lerret.width;
+        return { x: (p.x * this.skala + this.ox) * k, y: (p.y * this.skala + this.oy) * k };
+    }
+
     private ned = (e: PointerEvent) => {
         if (e.button !== 0) return;
         this.lerret.setPointerCapture(e.pointerId);

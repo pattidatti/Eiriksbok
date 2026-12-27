@@ -581,6 +581,17 @@ export class Hansa {
             }
     }
 
+    /** Varene som står på kaia og skal med denne ruta. Viser hvor det trengs flere skip. */
+    venter(ruteId: number): number {
+        const r = this.ruter.find((x) => x.id === ruteId);
+        if (!r) return 0;
+        let n = 0;
+        for (const id of r.stopp)
+            for (const p of this.byer.get(id)?.kai ?? [])
+                if (this.bord(p.maal, ruteId, id) <= this.kai(p.maal, id) + 1) n++;
+        return n;
+    }
+
     /** Når noen lager varen byen mangler, men ingen rute kommer fram. */
     utenVei(o: Onske) {
         return o.pakke === null;
