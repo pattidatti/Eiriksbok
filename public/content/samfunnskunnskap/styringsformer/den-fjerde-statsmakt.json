@@ -1,0 +1,310 @@
+{
+  "id": "den-fjerde-statsmakt",
+  "title": "Den fjerde statsmakt: Hvem passer på dem som bestemmer?",
+  "layout": "rich",
+  "year": "1972",
+  "category": "Demokrati",
+  "readTime": "9 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Pressen følger med på Stortinget, regjeringen og domstolene",
+    "Et tips er ikke en nyhet før noen har sjekket det",
+    "Journalister har rett til å holde kildene sine hemmelige"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "Natt til 17. juni 1972 gikk vekteren Frank Wills runden sin i et kontorbygg i Washington. På en dør så han en bit teip over låsen, slik at døren ikke gikk i lås. Han fjernet teipen. En halv time senere kom han tilbake. Da satt det en ny bit der (Ligon, 2022)."
+    },
+    {
+      "type": "text",
+      "content": "Wills ringte politiet. De lette gjennom bygget og fant fem menn som gjemte seg på kontoret til Demokratene, det ene av de to store partiene i USA. Alle fem hadde bånd til dem som jobbet for å få president Richard Nixon valgt på nytt (Ligon, 2022). Nixon var fra det andre store partiet, Republikanerne. Bygget het Watergate."
+    },
+    {
+      "type": "text",
+      "content": "Nixon sa at han ikke hadde noe med innbruddet å gjøre, og samme høst vant han valget stort (Ligon, 2022). Saken kunne ha stoppet der. Men to unge journalister ga seg ikke."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Vekter lyser med lommelykt på teip over en dørlås",
+      "caption": "Frank Wills fant teip på en dør natt til 17. juni 1972. Funnet ble starten på Watergate-saken."
+    },
+    {
+      "type": "header",
+      "text": "To journalister og en hemmelig kilde"
+    },
+    {
+      "type": "text",
+      "content": "Bob Woodward og Carl Bernstein jobbet i avisen The Washington Post. De fulgte sporene fra innbruddet og skrev sak etter sak. En av dem som hjalp dem, var en mann med svært høy stilling i politiet. Han ville ikke at noen skulle vite hvem han var. Noen ganger møtte Woodward ham i et parkeringshus (McDermott, 2018)."
+    },
+    {
+      "type": "text",
+      "content": "En person som gir opplysninger til en journalist, kaller vi en kilde. Denne kilden var Mark Felt, nummer to i FBI, det føderale politiet i USA. Journalistene holdt navnet hemmelig i over 30 år. Først i 2005 fortalte Felt selv at det var ham (McDermott, 2018)."
+    },
+    {
+      "type": "text",
+      "content": "Avisen felte ikke presidenten alene. Politiet og domstolene gjorde sin del, og politikerne i Kongressen gransket Nixon. Det viktigste beviset var lydbånd som Nixon selv hadde tatt opp i hemmelighet. I august 1974 gikk han av, som den første presidenten i USA noen gang (Sirevåg, 2025)."
+    },
+    {
+      "type": "header",
+      "text": "Hvorfor «den fjerde»?"
+    },
+    {
+      "type": "text",
+      "content": "I et demokrati er makten delt i tre. [Stortinget](/samfunnskunnskap/styringsformer/stortinget) lager lovene, regjeringen styrer landet, og [domstolene](/samfunnskunnskap/rettsstaten/domstolene) dømmer. Disse tre kalles statsmaktene. De skal passe på hverandre, slik at ingen får bestemme alt."
+    },
+    {
+      "type": "text",
+      "content": "Pressen kalles ofte den fjerde statsmakt. Med pressen mener vi de som lager nyheter i aviser, på nett, på radio og på TV. Navnet er ikke offisielt, og ingen lov har gitt pressen jobben. Den har tatt den på seg selv: å følge med på de tre andre og si fra når noen misbruker makten sin (Orgeret, 2024a). Du kan tenke på en vaktbikkje. Den bestemmer ikke i huset, men den bjeffer når noe er galt."
+    },
+    {
+      "type": "text",
+      "content": "Hvorfor trenger vi den? Du har ikke tid til å lese alle papirene i kommunen din eller sitte i alle møtene på Stortinget. Journalister gjør det for deg. Får du ikke vite hva politikerne gjør, er det også vanskelig å vite hvem du bør stemme på."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Tre ting pressen får lov til",
+        "content": "1. **Skrive uten å spørre først.** Staten kan ikke kreve å lese saken før den kommer ut. Dette er en del av pressefriheten (Larsen & Orgeret, 2026).\n2. **Be om å få se papirer.** Som hovedregel kan alle få se dokumentene i staten og kommunen. Det gjelder deg også (Store norske leksikon, 2024).\n3. **Holde kilder hemmelige.** Dette heter kildevern (Keiserud mfl., 2024)."
+      }
+    },
+    {
+      "type": "header",
+      "text": "Tre brødre på Tolga"
+    },
+    {
+      "type": "text",
+      "content": "Pressen passer ikke bare på presidenter. 6. oktober 2018 skrev VG om tre brødre fra den lille kommunen Tolga. Alle tre hadde fått en verge, mot sin egen vilje. En verge er en person som hjelper noen med for eksempel penger og viktige valg. Brødrene mente også at de hadde fått en diagnose uten å vite om det: psykisk utviklingshemming (Statens helsetilsyn, 2019)."
+    },
+    {
+      "type": "text",
+      "content": "Saken ble så stor at departementene ba om en gransking. Nye undersøkelser viste at bare én av de tre hadde diagnosen. Alle tre slapp å ha verge til slutt (Statens helsetilsyn, 2019)."
+    },
+    {
+      "type": "text",
+      "content": "Tenk deg at du er en av brødrene. Myndighetene har bestemt noe om livet ditt, og du mener det er feil. Hvem hører på deg? Pressen skal være et sted å gå når de som har makt, ikke lytter. Det står i journalistenes egne regler at de skal beskytte mennesker mot overgrep fra myndighetene (Norsk Presseforbund, u.å., punkt 1.5)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Journalist med notatblokk snakker med en mann ved kjøkkenbordet",
+      "caption": "Mye av jobben til en journalist er å lytte til folk, og så sjekke om det de sier, stemmer."
+    },
+    {
+      "type": "header",
+      "text": "Fra tips til nyhet"
+    },
+    {
+      "type": "text",
+      "content": "En avis kan også ta feil. Da kan den ødelegge mye for den det gjelder. Derfor har norske journalister regler, og de heter Vær varsom-plakaten. Den første utgaven kom i 1936. Den slutter fortsatt med de samme ordene som den gangen: «Ord og bilder er mektige våpen. Misbruk dem ikke!» (Orgeret, 2024b)."
+    },
+    {
+      "type": "text",
+      "content": "Tre av reglene er ekstra viktige når noen får kritikk. Journalisten skal sjekke at opplysningene stemmer. Den som blir anklaget for noe alvorlig, skal få svare i den samme saken. Og kilder som har fått løfte om å være hemmelige, skal være det (Norsk Presseforbund, u.å., punkt 3.2, 3.5 og 4.14)."
+    },
+    {
+      "type": "text",
+      "content": "Nå er det du som har fått et tips. Hva rekker du før avisen skal ut?"
+    },
+    {
+      "type": "component",
+      "name": "RedaksjonenForFrist",
+      "props": {
+        "title": "Tre timer til avisen skal ut"
+      }
+    },
+    {
+      "type": "text",
+      "content": "Tipset ditt var ikke løgn. Det var bare ikke helt riktig. Slik er det ofte, for folk husker feil eller har bare sett en liten del av saken. Hadde du trykket det med en gang, ville ordføreren hatt rett i å kalle det en feil. Da kunne alle ha glemt det som faktisk var galt."
+    },
+    {
+      "type": "header",
+      "text": "Hvorfor noen kilder er hemmelige"
+    },
+    {
+      "type": "text",
+      "content": "Vanligvis skal du få vite hvem som har sagt hva i en avis. Men noen har mye å miste. Tenk på en ansatt som oppdager at sjefen jukser. Hen kan få sparken for å fortelle det. Hvis avisen ikke kan love å holde navnet hemmelig, er det mange som aldri tør å si noe."
+    },
+    {
+      "type": "text",
+      "content": "Derfor har journalister kildevern. De kan nekte å svare når noen spør hvem kilden er, også når de er vitner i retten. En domstol kan bare kreve svar i spesielle tilfeller, når det er svært viktig for samfunnet (Keiserud mfl., 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Et hemmelig navn har også en ulempe. Du som leser, kan ikke selv vurdere om kilden er til å stole på. Derfor skal journalister være ekstra forsiktige med hva hemmelige kilder forteller (Norsk Presseforbund, u.å., punkt 3.2)."
+    },
+    {
+      "type": "header",
+      "text": "Hvem passer på pressen?"
+    },
+    {
+      "type": "text",
+      "content": "Pressen har også makt. Den velger hva du får høre om, og hvem som ser dum ut. Hvem sier fra når pressen gjør feil? Det kan du gjøre. Har en avis behandlet deg dårlig, kan du klage til Pressens faglige utvalg, som forkortes PFU. Får du rett, må avisen selv fortelle leserne sine at den brøt reglene (Orgeret, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Det skjer med de største også. I 2024 fikk NRK kritikk av PFU for en dokumentarserie, blant annet fordi den hadde latt være å fortelle noe viktig (Orgeret, 2024b)."
+    },
+    {
+      "type": "text",
+      "content": "Noen synes likevel at dette er for snilt. Tre av de sju i PFU er vanlige folk utenfra, men de fire andre er redaktører og journalister (Orgeret, 2026). Er det greit at pressen dømmer seg selv? Andre svarer at det ville vært verre om politikerne gjorde det. Da kunne de straffet aviser som skrev noe de ikke likte."
+    },
+    {
+      "type": "header",
+      "text": "Hva med feeden din?"
+    },
+    {
+      "type": "text",
+      "content": "Mange unge møter nyhetene et annet sted enn i avisen. I 2024 sa 51 prosent av dem mellom 9 og 18 år at de ofte får nyheter fra sosiale medier (Medietilsynet, 2024). En konto på TikTok kan spre et rykte uten å ringe noen først. Den har ingen redaktør, altså en sjef som har ansvaret for alt som blir publisert. Du kan heller ikke klage den inn for PFU, for Vær varsom-plakaten gjelder bare medier med redaktør (Norsk Presseforbund, u.å.)."
+    },
+    {
+      "type": "text",
+      "content": "Det betyr ikke at alt på sosiale medier er feil. Mange aviser legger ut sakene sine der. Men du må oftere gjøre jobben til journalisten selv. Spør deg:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Hvem står bak dette, og hvordan vet de det?",
+        "Skriver andre det samme, eller deler alle det samme innlegget?",
+        "Har den som får kritikk, fått svare?"
+      ]
+    },
+    {
+      "type": "text",
+      "content": "Du kan lese mer om hvorfor feeden viser deg det den gjør, i artikkelen om [ekkokamre](/samfunnskunnskap/mennesket-kultur-samfunn/ekkokamre)."
+    },
+    {
+      "type": "header",
+      "text": "Ikke en selvfølge"
+    },
+    {
+      "type": "text",
+      "content": "I Norge står pressefriheten i [Grunnloven](/samfunnskunnskap/styringsformer/grunnloven). Organisasjonen Reportere uten grenser lager hvert år en liste over hvor fri pressen er i 180 land, og Norge har ligget øverst hvert år siden 2017 (Larsen & Orgeret, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Ellers i verden går det feil vei. I 2026 var pressefriheten vanskelig eller svært dårlig i over halvparten av landene. Det har aldri skjedd før i de 25 årene listen har vært laget (Reporters Without Borders, 2026). Mange steder kan en journalist havne i fengsel for å stille de samme spørsmålene som Woodward og Bernstein stilte."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Journalister rekker mikrofoner mot en politiker på en trapp",
+      "caption": "Journalister kan stille spørsmål som politikere helst vil slippe å svare på."
+    },
+    {
+      "type": "text",
+      "content": "Frank Wills så en teipbit som ikke skulle være der, og lot det ikke bare gå. Det er det pressen skal gjøre: legge merke til at noe er rart, sjekke det skikkelig og så si fra."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Keiserud, E., Gisle, J. & Orgeret, K. S. (2024). *Kildevern*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/kildevern](https://snl.no/kildevern)",
+          "Larsen, K. M. & Orgeret, K. S. (2026). *Pressefrihet*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/pressefrihet](https://snl.no/pressefrihet)",
+          "Ligon, T. L. (2022). *“Wills on Duty:” The Guard that Discovered the Watergate Break-in*. National Archives. [rediscovering-black-history.blogs.archives.gov](https://rediscovering-black-history.blogs.archives.gov/2022/06/17/frank-wills)",
+          "McDermott, A. (2018). *How ‘Deep Throat’ Took Down Nixon From Inside the FBI*. History. Hentet 27.12.2026 fra [history.com](https://www.history.com/articles/watergate-deep-throat-fbi-informant-nixon)",
+          "Medietilsynet. (2024). *Barn og medier 2024: Barn og unges nyhetsbruk, og erfaring med falske nyheter*. [medietilsynet.no](https://medietilsynet.no/globalassets/publikasjoner/barn-og-medier-undersokelser/2024/delrapport-3_bom_fom_nyheter_falske_nyheter_.pdf)",
+          "Norsk Presseforbund. (u.å.). *Vær Varsom-plakaten*. Hentet 27.12.2026 fra [presse.no](https://presse.no/pfu/etiske-regler/vaer-varsom-plakaten/)",
+          "Orgeret, K. S. (2024a). *Fjerde statsmakt*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/fjerde_statsmakt](https://snl.no/fjerde_statsmakt)",
+          "Orgeret, K. S. (2024b). *Vær varsom-plakaten*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/Vær_varsom-plakaten](https://snl.no/V%C3%A6r_varsom-plakaten)",
+          "Orgeret, K. S. (2026). *Pressens faglige utvalg*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/Pressens_faglige_utvalg](https://snl.no/Pressens_faglige_utvalg)",
+          "Reporters Without Borders. (2026). *2026 RSF Index: Press freedom at a 25-year low*. [rsf.org](https://rsf.org/en/2026-rsf-index-press-freedom-25-year-low)",
+          "Sirevåg, T. (2025). *Watergate-saken*. Store norske leksikon. Hentet 27.12.2026 fra [snl.no/Watergate-saken](https://snl.no/Watergate-saken)",
+          "Statens helsetilsyn. (2019). *Statens helsetilsyns gjennomgang av diagnostiseringen av tre brødre fra Tolga*. [helsetilsynet.no](https://www.helsetilsynet.no/globalassets/opplastinger/tilsyn/tolgasaken_diagnostisering_2019.pdf)",
+          "Store norske leksikon. (2024). *Offentlighetsprinsippet*. Hentet 27.12.2026 fra [snl.no/offentlighetsprinsippet](https://snl.no/offentlighetsprinsippet)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva oppdaget Frank Wills, og hvorfor ringte han politiet?",
+          "Hvilke tre statsmakter har vi, og hvorfor kalles pressen den fjerde?",
+          "Hva er en kilde, og hva betyr kildevern?",
+          "Hva kan du gjøre hvis en avis har behandlet deg dårlig?"
+        ],
+        "reflekter": [
+          "Hvorfor holdt journalistene navnet til Mark Felt hemmelig i over 30 år? Hva kunne ha skjedd hvis de ikke gjorde det?",
+          "Hvorfor skal den som får kritikk, få svare i den samme saken og ikke uka etter?",
+          "Hva er bra, og hva er dumt, med at aviser bruker hemmelige kilder?",
+          "Bør pressen dømme seg selv gjennom PFU, eller bør noen andre gjøre det? Skriv én grunn for og én grunn mot."
+        ],
+        "gaaVidere": [
+          "Finn en nyhet som kritiserer noen med makt. Hvor mange kilder har den? Har den som får kritikk, fått svare?",
+          "Finn den samme nyheten i en avis og i et innlegg på sosiale medier. Hva er med i avisen som mangler i innlegget?",
+          "Lag en redaksjon i klassen. Finn en sak på skolen, snakk med minst to kilder, la den det gjelder få svare, og skriv saken."
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv: den fjerde statsmakt",
+        "questions": [
+          {
+            "question": "Hvorfor kalles pressen den fjerde statsmakt?",
+            "options": [
+              "Fordi den følger med på Stortinget, regjeringen og domstolene",
+              "Fordi den lager lovene sammen med Stortinget",
+              "Fordi Grunnloven gir den lov til å dømme folk",
+              "Fordi staten eier alle avisene"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Navnet er ikke offisielt. Pressen har selv tatt på seg jobben med å passe på de tre andre."
+          },
+          {
+            "question": "Hva betyr kildevern?",
+            "options": [
+              "At bare politiet får vite hvem kilden er",
+              "At kilden får betalt for å snakke",
+              "At journalister kan holde kildene sine hemmelige",
+              "At kilder alltid snakker sant"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Kildevernet gjør at folk tør å si fra, selv når de har mye å miste."
+          },
+          {
+            "question": "Du får et tips om at rektor har brukt skolens penger på en ferie. Hva bør en journalist gjøre først?",
+            "options": [
+              "Legge ut tipset og spørre hva folk tror",
+              "Sjekke om det stemmer",
+              "Skrive navnet på den som tipset",
+              "Vente til noen andre skriver om det"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Et tips er bare en start. Det må sjekkes, og rektor må få svare."
+          },
+          {
+            "question": "Hva skjer når PFU mener at en avis har brutt reglene?",
+            "options": [
+              "Avisen blir stengt",
+              "Redaktøren må i fengsel",
+              "Staten tar over avisen",
+              "Avisen må fortelle leserne om det"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Avisen må publisere det PFU har skrevet, slik at leserne får vite om feilen."
+          },
+          {
+            "question": "Hvorfor kan du ikke klage en vanlig TikTok-konto inn for PFU?",
+            "options": [
+              "Fordi klager bare gjelder papiraviser",
+              "Fordi Vær varsom-plakaten bare gjelder medier med redaktør",
+              "Fordi du må være 18 år for å klage",
+              "Fordi alt på TikTok er sant"
+            ],
+            "correctAnswer": 1,
+            "explanation": "En vanlig konto har ingen redaktør som har lovet å følge reglene. Da må du sjekke mer selv."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}

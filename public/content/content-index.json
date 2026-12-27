@@ -1,5 +1,5 @@
 {
-  "buildId": 158886259453185,
+  "buildId": 82271460504665,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -5005,6 +5005,9 @@
     "demokrati-ansikter": [
       "content/samfunnskunnskap/styringsformer/demokrati-ansikter.json"
     ],
+    "den-fjerde-statsmakt": [
+      "content/samfunnskunnskap/styringsformer/den-fjerde-statsmakt.json"
+    ],
     "diktaturet": [
       "content/samfunnskunnskap/styringsformer/diktaturet.json"
     ],
@@ -6797,6 +6800,7 @@
     "samfunnskunnskap/samfunnet-og-deg/ungdomskultur": "content/samfunnskunnskap/samfunnet-og-deg/ungdomskultur.json",
     "samfunnskunnskap/styringsformer/antikken-visjoner": "content/samfunnskunnskap/styringsformer/antikken-visjoner.json",
     "samfunnskunnskap/styringsformer/demokrati-ansikter": "content/samfunnskunnskap/styringsformer/demokrati-ansikter.json",
+    "samfunnskunnskap/styringsformer/den-fjerde-statsmakt": "content/samfunnskunnskap/styringsformer/den-fjerde-statsmakt.json",
     "samfunnskunnskap/styringsformer/diktaturet": "content/samfunnskunnskap/styringsformer/diktaturet.json",
     "samfunnskunnskap/styringsformer/elitenes-herredomme": "content/samfunnskunnskap/styringsformer/elitenes-herredomme.json",
     "samfunnskunnskap/styringsformer/eu-og-eos": "content/samfunnskunnskap/styringsformer/eu-og-eos.json",
