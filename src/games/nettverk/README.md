@@ -146,3 +146,18 @@ Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og s
 - **Filer:** `sild.ts` (regler, tilstanden er ren JSON), `sildBots.ts`, `sildScene.ts` (kart og by),
   `sildTegn.ts` (varer, bygg, bykart), `SildKapittel.tsx` (knapper og kort). `hansaKart.ts` maler nå
   begge kartene ut fra en `Kartpynt`.
+
+## Runde 12: del 2 «Korn og is», og mer å gjøre i del 1
+
+- **Deler.** `sildDeler.ts` beskriver hver del: kart, byer, bygg, priser, oppdrag, hjelpetekster og
+  sluttfakta. En ny del er et nytt innslag der, et kartutsnitt i `scripts/nettverk-kart.mts`, pynt i
+  `sildTegn.ts` og en robotplan i `sildBots.ts`.
+- **Del 2.** Fagregelen er at havet stenger om vinteren. Kornet må ligge i Stockholm før det. Eleven
+  trykker «Spar til vinteren», og da fylles lageret før noen får kjøpe. Roboten `sparerIkke` passer
+  på at oppdraget ikke kan løses uten.
+- **Noe å bruke penger på.** Bygg kan utvides i to trinn, og et rådhus gjør at folk betaler mer.
+- **Rapport etter sesongen** sier hva som stoppet eleven. **Spådommer** varsler hvert tredje år.
+- **Varer kan slås av** for en vei, så vogna ikke fylles med feil ting.
+- **Årstider:** snø, isflak, løv, sildestimer og folk som bærer varene til kaia. Vinterlaget males
+  én gang og legges over med gjennomsiktighet.
+- Lagringen fra runde 11 leses ikke, fordi reglene er endret.

@@ -28,15 +28,22 @@ import { BI, HOVED, RUND } from './klasser';
 // Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
 // tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
 
-type Kapittel = 'sild' | 'hansa' | 'pest';
+type Kapittel = 'sild' | 'oster' | 'hansa' | 'pest';
 
 // Svartedauden er parkert (kjedelig i første spilltest). Den kan fortsatt åpnes med ?kapittel=pest.
 const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string; grep: string }[] = [
     {
         id: 'sild',
-        aar: 'Rolig utgave, del 1',
+        aar: 'Del 1',
         tittel: 'Sild og salt',
         tekst: 'Bygg fiskebuer, saltverk og veier. Få saltet fram til Skanør før silda kommer til høsten.',
+        grep: 'Du kan ikke tape, og spillet lagres',
+    },
+    {
+        id: 'oster',
+        aar: 'Del 2',
+        tittel: 'Korn og is',
+        tekst: 'Bytt korn fra Danzig mot jern fra Stockholm. Om vinteren stenger havet, så lagrene må være fulle.',
         grep: 'Du kan ikke tape, og spillet lagres',
     },
     {
@@ -99,7 +106,21 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
             {kapittel === 'sild' && (
-                <SildKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
+                <SildKapittel
+                    key={`sild${runde}`}
+                    del="sild"
+                    onIgjen={igjen}
+                    onNeste={() => setKapittel('oster')}
+                    onMeny={() => setKapittel(null)}
+                />
+            )}
+            {kapittel === 'oster' && (
+                <SildKapittel
+                    key={`oster${runde}`}
+                    del="oster"
+                    onIgjen={igjen}
+                    onMeny={() => setKapittel(null)}
+                />
             )}
             {kapittel === 'hansa' && (
                 <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
@@ -110,7 +131,7 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
             {!kapittel && (
                 <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto p-6">
                     <h1 className="text-center text-5xl font-extrabold tracking-tight">Nettverk</h1>
-                    <div className="grid w-full max-w-4xl gap-5 md:grid-cols-2">
+                    <div className="grid w-full max-w-6xl gap-5 md:grid-cols-3">
                         {KAPITLER.map((k) => (
                             <button
                                 key={k.id}

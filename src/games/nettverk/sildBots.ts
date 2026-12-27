@@ -1,6 +1,6 @@
 // Robotene som prøver «Sild og salt». Brukes av scripts/nettverk-sim.mts.
 import { type Rng } from './felles';
-import { BYGG, type Byggslag, type Sild, SILDVARER, type Veislag } from './sild';
+import { type Byggslag, type Sild, SILDVARER, type Veislag } from './sild';
 
 export interface SildRobot {
     navn: string;
@@ -9,8 +9,12 @@ export interface SildRobot {
     gjor: (g: Sild, rng: Rng) => void;
 }
 
-type Grep = [Byggslag, string] | [Veislag, string, string] | ['farkost', string, string];
-const PLAN: Grep[] = [
+type Grep =
+    | ['utvid', string, Byggslag]
+    | [Byggslag, string]
+    | [Veislag, string, string]
+    | ['farkost', string, string];
+const SILDPLAN: Grep[] = [
     ['hogst', 'lubeck'],
     ['saltverk', 'luneburg'],
     ['land', 'lubeck', 'luneburg'],
@@ -22,18 +26,46 @@ const PLAN: Grep[] = [
     ['lager', 'skanor'],
     ['land', 'lubeck', 'hamburg'],
     ['fiske', 'skanor'],
-    ['saltverk', 'luneburg'],
-    ['hogst', 'lubeck'],
+    ['utvid', 'luneburg', 'saltverk'],
+    ['utvid', 'lubeck', 'hogst'],
+    ['raadhus', 'lubeck'],
     ['farkost', 'lubeck', 'hamburg'],
     ['farkost', 'lubeck', 'skanor'],
-    ['bokker', 'lubeck'],
+    ['farkost', 'lubeck', 'luneburg'],
+    ['utvid', 'skanor', 'lager'],
+    ['utvid', 'luneburg', 'saltverk'],
+    ['utvid', 'skanor', 'salteri'],
     ['farkost', 'lubeck', 'hamburg'],
-    ['lager', 'lubeck'],
     ['lager', 'hamburg'],
-    ['farkost', 'lubeck', 'hamburg'],
-    ['farkost', 'lubeck', 'luneburg'],
-    ['farkost', 'lubeck', 'luneburg'],
+    ['utvid', 'lubeck', 'hogst'],
+    ['utvid', 'skanor', 'fiske'],
     ['farkost', 'lubeck', 'skanor'],
+];
+
+const OSTERPLAN: Grep[] = [
+    ['korngard', 'danzig'],
+    ['sjo', 'danzig', 'stockholm'],
+    ['lager', 'danzig'],
+    ['gruve', 'stockholm'],
+    ['lager', 'stockholm'],
+    ['sjo', 'lubeck', 'stockholm'],
+    ['korngard', 'danzig'],
+    ['hogst', 'lubeck'],
+    ['smie', 'lubeck'],
+    ['sjo', 'danzig', 'lubeck'],
+    ['farkost', 'danzig', 'stockholm'],
+    ['farkost', 'danzig', 'stockholm'],
+    ['raadhus', 'danzig'],
+    ['utvid', 'danzig', 'korngard'],
+    ['utvid', 'stockholm', 'lager'],
+    ['utvid', 'danzig', 'lager'],
+    ['utvid', 'stockholm', 'gruve'],
+    ['utvid', 'lubeck', 'smie'],
+    ['sjo', 'visby', 'lubeck'],
+    ['farkost', 'lubeck', 'stockholm'],
+    ['utvid', 'danzig', 'korngard'],
+    ['farkost', 'danzig', 'lubeck'],
+    ['utvid', 'lubeck', 'hogst'],
 ];
 
 /** Gjør neste ting på lista når det er råd til den. */
@@ -44,13 +76,24 @@ function folg(g: Sild, plan: Grep[]) {
         const nr = (brukt.get(k) ?? 0) + 1;
         brukt.set(k, nr);
         if (p.length === 2) {
-            if (g.antall(p[1], p[0]) >= nr) continue;
+            if (g.antall(p[1], p[0]) >= nr || !g.kanBygge(p[1]).includes(p[0])) continue;
             const tomt = g.s.byer[p[1]].tomter.indexOf(null);
             if (tomt < 0) continue;
             g.bygg(p[1], tomt, p[0]);
             return;
         }
         const [hva, a, b] = p;
+        if (hva === 'utvid') {
+            const i = g.s.byer[a].tomter.findIndex((t) => t?.slag === b && t.trinn < 3);
+            // Hver gang grepet står på lista, betyr ett trinn til
+            const trinn = g.s.byer[a].tomter.reduce(
+                (n, t) => n + (t?.slag === b ? t.trinn - 1 : 0),
+                0
+            );
+            if (i < 0 || trinn >= nr) continue;
+            g.utvid(a, i);
+            return;
+        }
         if (hva === 'farkost') {
             const r = g.finnRute('land', a, b) ?? g.finnRute('sjo', a, b);
             if (!r || r.farkoster.length > nr) continue;
@@ -63,31 +106,10 @@ function folg(g: Sild, plan: Grep[]) {
     }
 }
 
-const uten = (f: (p: Grep) => boolean) => PLAN.filter((p) => !f(p));
+const uten = (f: (p: Grep) => boolean) => SILDPLAN.filter((p) => !f(p));
 
-export const SILD_ROBOTER: SildRobot[] = [
-    { navn: 'planlegger', takt: 2, gjor: (g) => folg(g, PLAN) },
-    { navn: 'treg', takt: 14, gjor: (g) => folg(g, PLAN) },
-    // Glemmer Hamburg, og ser at Lübeck alene ikke spiser nok
-    {
-        navn: 'bareLubeck',
-        takt: 4,
-        gjor: (g) =>
-            folg(
-                g,
-                uten((p) => p.includes('hamburg'))
-            ),
-    },
-    // Salter i Lübeck i stedet for ved fisket, så silda råtner på veien
-    {
-        navn: 'fraktSild',
-        takt: 4,
-        gjor: (g) =>
-            folg(
-                g,
-                PLAN.map((p) => (p[0] === 'salteri' ? ['salteri', 'lubeck'] : p) as Grep)
-            ),
-    },
+/** Robotene som ikke tenker. De er like i alle delene. */
+const FELLES: SildRobot[] = [
     {
         navn: 'tilfeldig',
         takt: 5,
@@ -108,6 +130,47 @@ export const SILD_ROBOTER: SildRobot[] = [
     { navn: 'passiv', takt: 5, gjor: () => {} },
 ];
 
+export const SILD_ROBOTER: SildRobot[] = [
+    { navn: 'planlegger', takt: 2, gjor: (g) => folg(g, SILDPLAN) },
+    { navn: 'treg', takt: 14, gjor: (g) => folg(g, SILDPLAN) },
+    // Glemmer Hamburg, og ser at Lübeck alene ikke spiser nok
+    {
+        navn: 'bareLubeck',
+        takt: 4,
+        gjor: (g) =>
+            folg(
+                g,
+                uten((p) => p.includes('hamburg'))
+            ),
+    },
+    // Salter i Lübeck i stedet for ved fisket, så silda råtner på veien
+    {
+        navn: 'fraktSild',
+        takt: 4,
+        gjor: (g) =>
+            folg(
+                g,
+                SILDPLAN.map((p) => (p[0] === 'salteri' ? ['salteri', 'lubeck'] : p) as Grep)
+            ),
+    },
+    ...FELLES,
+];
+
+/** Sparer korn i Stockholm fra høsten av, når oppdraget ber om det. */
+function osterMed(g: Sild) {
+    if (g.s.oppdrag >= 2 && !g.s.byer.stockholm.spar && g.dag > 0.6) g.spar('stockholm');
+    if (g.s.oppdrag >= 3 && g.s.byer.stockholm.spar) g.spar('stockholm');
+    folg(g, OSTERPLAN);
+}
+
+export const OSTER_ROBOTER: SildRobot[] = [
+    { navn: 'planlegger', takt: 2, gjor: osterMed },
+    { navn: 'treg', takt: 14, gjor: osterMed },
+    // Glemmer at havet stenger
+    { navn: 'sparerIkke', takt: 4, gjor: (g) => folg(g, OSTERPLAN) },
+    ...FELLES,
+];
+
 /** Feil i regnskapet: varer eller penger som ikke kan stemme. */
 export function sildFeil(g: Sild): string | null {
     if (!Number.isFinite(g.s.mark) || g.s.mark < 0) return `mark ${g.s.mark}`;
@@ -117,6 +180,6 @@ export function sildFeil(g: Sild): string | null {
                 return `${b.id} har ${b.lager[v]} ${v}`;
     for (const b of g.byer)
         for (const t of b.tomter)
-            if (t && !BYGG[t.slag].byer.includes(b.id)) return `${t.slag} i ${b.id}`;
+            if (t && !g.del.byer[b.id].bygg.includes(t.slag)) return `${t.slag} i ${b.id}`;
     return null;
 }

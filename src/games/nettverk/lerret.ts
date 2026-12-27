@@ -39,7 +39,7 @@ export abstract class Lerret {
     private readonly farger: Kartfarger | Bunnmaler;
     protected readonly c: CanvasRenderingContext2D;
     private readonly bunn = document.createElement('canvas');
-    private readonly landSti: Path2D;
+    protected readonly landSti: Path2D;
     private raf = 0;
     private sist = 0;
     private rest = 0;

@@ -4,8 +4,14 @@
 import { lagRng, STEG } from '../src/games/nettverk/felles';
 import { Hansa, TALL } from '../src/games/nettverk/hansa';
 import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
-import { OPPDRAG, Sild, sildStjerner, TALL as SILD } from '../src/games/nettverk/sild';
-import { SILD_ROBOTER, sildFeil } from '../src/games/nettverk/sildBots';
+import { Sild, TALL as SILD } from '../src/games/nettverk/sild';
+import { DELER } from '../src/games/nettverk/sildDeler';
+import {
+    OSTER_ROBOTER,
+    SILD_ROBOTER,
+    sildFeil,
+    type SildRobot,
+} from '../src/games/nettverk/sildBots';
 import { HANSA_ROBOTER, PEST_ROBOTER } from '../src/games/nettverk/bots';
 
 const i = process.argv.indexOf('--runder');
@@ -124,45 +130,59 @@ krev(
     'Svartedauden: blind stenging skal ikke gi stjerner'
 );
 
-console.log('\nSild og salt');
-const s: Record<string, number> = {};
 const AAR = 14;
-for (const bot of SILD_ROBOTER) {
-    // Bare den tilfeldige bruker terningen, de andre spiller likt hver gang
-    const antall = bot.navn === 'tilfeldig' ? 20 : 1;
-    const aar: number[] = [];
-    const oppdrag: number[] = [];
-    for (let n = 0; n < antall; n++) {
-        let g = new Sild();
-        const rng = lagRng(n + 7);
-        let neste = 1;
-        let galt: string | null = null;
-        while (g.s.tid < SILD.aar * AAR && !g.ferdig && neste < SILD.aar * AAR) {
-            bot.gjor(g, rng);
-            neste += bot.takt;
-            for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
-            g.hendelser.length = 0;
-            galt ??= sildFeil(g);
-            // Lagre og hent igjen underveis: spillet skal gå videre som før
-            if (g.aar === 2) g = new Sild(JSON.parse(JSON.stringify(g.s)));
+/** Lar robotene spille en rolig del, og gir hvor mange år hver av dem brukte. */
+function rolig(del: keyof typeof DELER, tittel: string, roboter: SildRobot[]) {
+    console.log(`\n${tittel}`);
+    const ut: Record<string, number> = {};
+    for (const bot of roboter) {
+        // Bare den tilfeldige bruker terningen, de andre spiller likt hver gang
+        const antall = bot.navn === 'tilfeldig' ? 12 : 1;
+        const aar: number[] = [];
+        const oppdrag: number[] = [];
+        let stjerner = 0;
+        for (let n = 0; n < antall; n++) {
+            let g = new Sild(DELER[del]);
+            const rng = lagRng(n + 7);
+            let galt: string | null = null;
+            let lagret = false;
+            for (let tid = 0; tid < SILD.aar * AAR && !g.ferdig; tid += bot.takt) {
+                bot.gjor(g, rng);
+                for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
+                g.hendelser.length = 0;
+                galt ??= sildFeil(g);
+                // Lagre og hent igjen underveis: spillet skal gå videre som før
+                if (g.aar === 2 && !lagret) {
+                    lagret = true;
+                    g = new Sild(DELER[del], JSON.parse(JSON.stringify(g.s)));
+                }
+            }
+            krev(!galt, `${tittel}: regnskapet stemmer ikke for ${bot.navn}: ${galt}`);
+            aar.push(g.s.ferdigAar === null ? AAR + 1 : g.s.ferdigAar + 1);
+            oppdrag.push(g.s.oppdrag);
+            stjerner = g.stjerner;
         }
-        krev(!galt, `Sild og salt: regnskapet stemmer ikke for ${bot.navn}: ${galt}`);
-        aar.push(g.s.ferdigAar === null ? AAR + 1 : g.s.ferdigAar + 1);
-        oppdrag.push(g.s.oppdrag);
+        ut[bot.navn] = median(aar);
+        console.log(
+            `  ${bot.navn.padEnd(13)} oppdrag ${median(oppdrag)}/${DELER[del].oppdrag.length}   ` +
+                (ut[bot.navn] > AAR
+                    ? 'ikke ferdig'
+                    : `ferdig på ${ut[bot.navn]} år, ${stjerner} stjerner`)
+        );
     }
-    s[bot.navn] = median(aar);
-    console.log(
-        `  ${bot.navn.padEnd(13)} oppdrag ${median(oppdrag)}/${OPPDRAG.length}   ` +
-            (s[bot.navn] > AAR
-                ? 'ikke ferdig'
-                : `ferdig på ${s[bot.navn]} år, ${sildStjerner(s[bot.navn])} stjerner`)
-    );
+    krev(ut.planlegger >= 4 && ut.planlegger <= 8, `${tittel}: planleggeren skal bruke 4-8 år`);
+    krev(ut.treg <= 11, `${tittel}: den som er treg, skal også komme i mål`);
+    krev(ut.tilfeldig > AAR && ut.passiv > AAR, `${tittel}: gjetting skal ikke holde`);
+    return ut;
 }
-krev(s.planlegger >= 4 && s.planlegger <= 7, 'Sild og salt: planleggeren skal bruke 4-7 år');
-krev(s.treg <= 10, 'Sild og salt: den som er treg, skal også komme i mål');
+const s = rolig('sild', 'Sild og salt', SILD_ROBOTER);
 krev(s.bareLubeck > s.planlegger, 'Sild og salt: Hamburg skal lønne seg');
 krev(s.fraktSild > AAR, 'Sild og salt: silda må saltes i Skanør');
-krev(s.tilfeldig > AAR && s.passiv > AAR, 'Sild og salt: gjetting skal ikke holde');
+const o = rolig('oster', 'Korn og is', OSTER_ROBOTER);
+krev(
+    o.sparerIkke > o.planlegger,
+    'Korn og is: den som ikke sparer til vinteren, skal bli hengende'
+);
 
 console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
 process.exit(feil.length ? 1 : 0);

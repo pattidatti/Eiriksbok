@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Coins, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Coins, Minus, Plus, X } from 'lucide-react';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
 import { BYGG, type Byggslag, type SildVare, TALL, type Tilstand, VARENAVN } from './sild';
+import { type DelId, DELER } from './sildDeler';
 import { SildScene, type SildHud } from './sildScene';
 import { slettSild, lagreSild, lesSild } from './sildLagring';
 import { tegnBygg, tegnSildvare } from './sildTegn';
 
-// Knappene og kortene i «Sild og salt». Reglene står i sild.ts, tegningen i sildScene.ts.
+// Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
 
 /** En vare eller et bygg, tegnet med de samme strekene som på kartet. */
 function Ikon({ vare, bygg, str }: { vare?: SildVare; bygg?: Byggslag; str: number }) {
@@ -53,30 +54,35 @@ function Oppskrift({ slag }: { slag: Byggslag }) {
 
 const AARSTIDER = ['Vinter', 'Vår', 'Sommer', 'Høst'];
 
-function Topp({ hud }: { hud: SildHud }) {
-    const tid = hud.host ? 3 : hud.dag < 0.2 || hud.dag > 0.92 ? 0 : hud.dag < 0.4 ? 1 : 2;
-    const [a, b] = TALL.host;
+function Topp({ hud, startaar }: { hud: SildHud; startaar: number }) {
+    const d = hud.dag;
+    const tid = d < 0.2 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
     return (
         <div className="nv-papir pointer-events-none absolute left-3 top-3 flex items-center gap-4 rounded-2xl px-4 py-2">
             <div className="w-40">
                 <div className="flex justify-between text-lg font-extrabold leading-tight tabular-nums">
-                    <span>{TALL.startaar + hud.aar}</span>
+                    <span>{startaar + hud.aar}</span>
                     <span>{AARSTIDER[tid]}</span>
                 </div>
                 <div className="relative mt-1 h-2.5 overflow-hidden rounded-full bg-[#e0cb9c]">
-                    <div
-                        className="absolute inset-y-0 bg-[#3b82b8]"
-                        style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }}
-                    />
+                    {hud.soner.map((z) => (
+                        <div
+                            key={z.fra}
+                            className="absolute inset-y-0"
+                            style={{
+                                left: `${z.fra * 100}%`,
+                                width: `${(z.til - z.fra) * 100}%`,
+                                background: z.farge,
+                            }}
+                        />
+                    ))}
                     <div
                         className="absolute inset-y-0 w-1.5 bg-[#38220f]"
                         style={{ left: `${hud.dag * 97}%` }}
                     />
                 </div>
-                <div className="mt-0.5 text-sm font-bold tabular-nums">
-                    {hud.host
-                        ? `Silda drar om ${hud.tilSilda} s`
-                        : `Silda kommer om ${hud.tilSilda} s`}
+                <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums">
+                    {hud.neste.tekst} {hud.neste.sek} s
                 </div>
             </div>
             <div className="flex items-center gap-1.5 text-2xl font-extrabold tabular-nums">
@@ -93,7 +99,7 @@ function Oppdrag({ o }: { o: NonNullable<SildHud['oppdrag']> }) {
             key={o.nr}
             className="nv-papir nv-aar pointer-events-none absolute right-3 top-[68px] w-[236px] rounded-2xl px-4 py-3"
         >
-            <div className="text-sm font-bold">Oppdrag {o.nr} av 4</div>
+            <div className="text-sm font-bold">Oppdrag {o.nr} av 5</div>
             <div className="nv-tittel text-2xl leading-tight">{o.tittel}</div>
             <div className="text-base font-bold leading-snug">{o.tekst}</div>
             <div className="mt-2 flex items-center gap-2">
@@ -111,7 +117,8 @@ function Oppdrag({ o }: { o: NonNullable<SildHud['oppdrag']> }) {
     );
 }
 
-function Lager({ by, ut }: { by: NonNullable<SildHud['by']>; ut: () => void }) {
+function Lager(p: { by: NonNullable<SildHud['by']>; ut: () => void; spar: () => void }) {
+    const { by, ut } = p;
     return (
         <div className="absolute left-3 top-[104px] flex w-[236px] flex-col gap-2">
             <button
@@ -152,9 +159,23 @@ function Lager({ by, ut }: { by: NonNullable<SildHud['by']>; ut: () => void }) {
                     </div>
                 ))}
             </div>
+            {by.spar !== null && (
+                <button
+                    type="button"
+                    aria-pressed={by.spar}
+                    onClick={p.spar}
+                    className={`rounded-2xl border-2 px-4 py-2 text-left text-base font-bold leading-snug focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${by.spar ? 'border-[#38220f] bg-[#38220f] text-[#fffdf6]' : 'border-[#8a6535] bg-[#fffaf0] hover:brightness-105'}`}
+                >
+                    {by.spar ? 'Sparer korn til vinteren' : 'Spar til vinteren'}
+                    <span className="block text-sm">
+                        {by.spar ? 'Trykk for å slutte' : 'Lageret fylles før noen får kjøpe'}
+                    </span>
+                </button>
+            )}
             {by.vokser !== null && (
                 <div className="nv-papir rounded-2xl px-4 py-2 text-base font-bold leading-snug">
-                    Byen vokser når folk har spist {by.vokser} tønner saltsild. Nå: {by.spist}
+                    Byen vokser når folk har spist {by.vokser}{' '}
+                    {by.mat === 'korn' ? 'korn' : 'tønner saltsild'}. Nå: {by.spist}
                 </div>
             )}
         </div>
@@ -168,7 +189,7 @@ function Tomt(p: {
 }) {
     const { bygg, valg, x, y } = p.tomt;
     const bredde = 340;
-    const hoyde = bygg ? 190 : 58 + valg.length * 78;
+    const hoyde = bygg ? 240 : 58 + valg.length * 68;
     // Kortet legger seg ved siden av tomta, på den siden det er plass
     const hoyre = x + 120 + bredde < window.innerWidth - 12;
     const left = hoyre ? x + 100 : Math.max(12, x - 100 - bredde);
@@ -186,13 +207,32 @@ function Tomt(p: {
                     <Oppskrift slag={bygg.slag} />
                     <p className="mt-1 text-base leading-snug">{BYGG[bygg.slag].tekst}</p>
                     <p className="mt-1 text-base font-bold leading-snug">{bygg.status}</p>
-                    <button
-                        type="button"
-                        onClick={() => p.scene()?.riv()}
-                        className="mt-2 rounded-full border-2 border-[#8a6535] px-3 py-1 text-base font-bold hover:bg-[#e6cf9f] focus-visible:outline-4 focus-visible:outline-[#2a2833]"
-                    >
-                        Riv og få {Math.floor(BYGG[bygg.slag].pris / 2)} mark
-                    </button>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {bygg.utvid !== null && (
+                            <button
+                                type="button"
+                                disabled={p.mark < bygg.utvid}
+                                onClick={() => p.scene()?.utvid()}
+                                className={`rounded-full px-4 py-1.5 text-base font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${p.mark < bygg.utvid ? 'bg-[#dcc696]' : 'bg-[#38220f] text-[#fffdf6] hover:bg-[#54361b]'}`}
+                            >
+                                Utvid for {bygg.utvid} mark
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => p.scene()?.riv()}
+                            className="rounded-full border-2 border-[#8a6535] px-3 py-1 text-base font-bold hover:bg-[#e6cf9f] focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                        >
+                            Riv og få {bygg.riv}
+                        </button>
+                    </div>
+                    {bygg.utvid !== null && (
+                        <p className="mt-1 text-sm font-bold">
+                            {bygg.slag === 'lager'
+                                ? `Utvidelsen gir plass til ${TALL.lagerhus} mer.`
+                                : 'Et større bygg arbeider nesten dobbelt så fort.'}
+                        </p>
+                    )}
                 </>
             ) : (
                 <>
@@ -208,9 +248,9 @@ function Tomt(p: {
                                     disabled={!rad}
                                     title={b.tekst}
                                     onClick={() => p.scene()?.bygg(slag)}
-                                    className={`flex h-[72px] items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${rad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                                    className={`flex h-[62px] items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${rad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
                                 >
-                                    <Ikon bygg={slag} str={60} />
+                                    <Ikon bygg={slag} str={54} />
                                     <span className="flex-1">
                                         <span className="block text-lg font-extrabold leading-tight">
                                             {b.navn}
@@ -219,7 +259,9 @@ function Tomt(p: {
                                             <Oppskrift slag={slag} />
                                         ) : (
                                             <span className="text-sm font-bold">
-                                                Plass til {TALL.lagerhus} mer
+                                                {slag === 'lager'
+                                                    ? `Plass til ${TALL.lagerhus} mer`
+                                                    : 'Folk betaler mer'}
                                             </span>
                                         )}
                                     </span>
@@ -289,7 +331,7 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
             style={{
                 left: Math.max(12, Math.min(window.innerWidth - 282, r.x - 135)),
                 // Under veien, eller over den når det er lite plass ned til beskjeden
-                top: r.y + 260 < window.innerHeight ? r.y + 22 : Math.max(76, r.y - 170),
+                top: r.y + 330 < window.innerHeight ? r.y + 22 : Math.max(76, r.y - 246),
             }}
             role="dialog"
             aria-label={`Veien ${r.navn.join(' - ')}`}
@@ -319,11 +361,69 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                 </button>
             </div>
             <p className="mt-1 text-center text-base font-bold">En til koster {r.pris} mark</p>
+            {r.varer.length > 0 && (
+                <>
+                    <p className="mt-2 text-sm font-bold">Trykk på varene som ikke skal være med</p>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                        {r.varer.map((x) => (
+                            <button
+                                key={x.vare}
+                                type="button"
+                                aria-pressed={!x.av}
+                                aria-label={VARENAVN[x.vare]}
+                                title={VARENAVN[x.vare]}
+                                onClick={() => scene()?.veksle(x.vare)}
+                                className={`relative rounded-lg border-2 p-1 focus-visible:outline-4 focus-visible:outline-[#2a2833] ${x.av ? 'border-[#b89a66] bg-[#dcc696]' : 'border-[#8a6535] bg-[#fffaf0]'}`}
+                            >
+                                <span className={x.av ? 'block opacity-40' : 'block'}>
+                                    <Ikon vare={x.vare} str={26} />
+                                </span>
+                                {x.av && (
+                                    <X
+                                        size={26}
+                                        strokeWidth={3}
+                                        className="absolute inset-1 text-[#a01414]"
+                                        aria-hidden
+                                    />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
         </div>
     );
 }
 
-export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () => void }) {
+function Rapport({ tekst, lukk }: { tekst: string; lukk: () => void }) {
+    return (
+        <div className="nv-papir nv-aar absolute bottom-24 left-3 w-[300px] rounded-2xl px-4 py-3">
+            <div className="nv-tittel text-2xl leading-tight">Slik gikk det</div>
+            <p className="mt-1 text-base font-bold leading-snug">{tekst}</p>
+            <button
+                type="button"
+                onClick={lukk}
+                className="mt-2 rounded-full bg-[#38220f] px-4 py-1.5 text-base font-bold text-[#fffdf6] hover:bg-[#54361b] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]"
+            >
+                Greit
+            </button>
+        </div>
+    );
+}
+
+export function SildKapittel({
+    del,
+    onIgjen,
+    onNeste,
+    onMeny,
+}: {
+    del: DelId;
+    onIgjen: () => void;
+    /** Går til neste del, når den finnes. */
+    onNeste?: () => void;
+    onMeny: () => void;
+}) {
+    const d = DELER[del];
     const lerret = useRef<HTMLCanvasElement>(null);
     const scene = useRef<SildScene | null>(null);
     const [hud, setHud] = useState<SildHud | null>(null);
@@ -332,8 +432,8 @@ export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny:
     useEffect(() => {
         if (!lerret.current) return;
         let av = false;
-        const s = new SildScene(lerret.current, lesSild(), setHud, (t: Tilstand) => {
-            if (!av) lagreSild(t);
+        const s = new SildScene(lerret.current, del, lesSild(del), setHud, (t: Tilstand) => {
+            if (!av) lagreSild(del, t);
         });
         scene.current = s;
         if (import.meta.env.DEV) (window as unknown as { __nettverk?: SildScene }).__nettverk = s;
@@ -351,21 +451,30 @@ export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny:
             s.dispose();
             av = true;
         };
-    }, []);
+    }, [del]);
 
     return (
         <div className="nv-hansa absolute inset-0">
             <canvas
                 ref={lerret}
                 className="absolute inset-0 h-full w-full touch-none"
-                aria-label="Kart over Lübeck, Hamburg, Lüneburg og Skanør. Trykk på en by for å bygge der. Dra mellom byer for å lage en vei."
+                aria-label={`Kart over ${d.kart.kart.byer.map((b) => b.navn).join(', ')}. Trykk på en by for å bygge der. Dra mellom byer for å lage en vei.`}
             />
             {hud && (
                 <>
-                    <Topp hud={hud} />
+                    <Topp hud={hud} startaar={d.startaar} />
                     <Knapper scene={hent} onMeny={onMeny} />
                     {hud.oppdrag && <Oppdrag o={hud.oppdrag} />}
-                    {hud.by && <Lager by={hud.by} ut={() => scene.current?.gaaUt()} />}
+                    {hud.by && (
+                        <Lager
+                            by={hud.by}
+                            ut={() => scene.current?.gaaUt()}
+                            spar={() => scene.current?.spar()}
+                        />
+                    )}
+                    {hud.rapport && !hud.by && !hud.ferdig && (
+                        <Rapport tekst={hud.rapport} lukk={() => scene.current?.lukkRapport()} />
+                    )}
                     {hud.tomt && <Tomt tomt={hud.tomt} mark={hud.mark} scene={hent} />}
                     {hud.vei && <Vei hud={hud} scene={hent} />}
                     {hud.rute && !hud.by && <Ruta hud={hud} scene={hent} />}
@@ -381,7 +490,7 @@ export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny:
                     )}
                     {hud.ferdig && (
                         <Kort>
-                            <h2 className="nv-tittel text-4xl">Du styrer sildehandelen!</h2>
+                            <h2 className="nv-tittel text-4xl">{d.slutt.tittel}</h2>
                             <p
                                 className="mt-1 text-5xl text-[#d18a0e]"
                                 aria-label={`${hud.ferdig.stjerner} av 3 stjerner`}
@@ -392,21 +501,21 @@ export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny:
                                 </span>
                             </p>
                             <p className="text-lg font-bold">
-                                Det tok {hud.ferdig.aar} år. Du solgte {hud.ferdig.solgt} tønner
-                                saltsild, og {hud.ferdig.raatnet} sild råtnet.
+                                Det tok {hud.ferdig.aar} år. Du solgte {hud.ferdig.solgt}{' '}
+                                {del === 'sild' ? 'tønner saltsild' : 'redskaper'}.
                             </p>
                             <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
-                                Slik var det på ordentlig: Hver høst kom enorme mengder sild til
-                                Øresund. Fersk sild råtner fort, så den måtte saltes med en gang.
-                                Saltet kom fra Lüneburg, og kjøpmenn fra Lübeck fraktet det til
-                                Skanør. Kirken sa at folk ikke fikk spise kjøtt på mange av dagene i
-                                året. Da spiste de fisk. Den som hadde salt på riktig sted til
-                                riktig tid, tjente derfor godt.
+                                {d.slutt.fakta}
                             </p>
                             <div className="mt-4 flex flex-wrap justify-center gap-3">
+                                {onNeste && (
+                                    <button type="button" className={HOVED} onClick={onNeste}>
+                                        Neste del
+                                    </button>
+                                )}
                                 <button
                                     type="button"
-                                    className={HOVED}
+                                    className={onNeste ? BI : HOVED}
                                     onClick={() => scene.current?.spillVidere()}
                                 >
                                     Bygg videre
@@ -415,7 +524,7 @@ export function SildKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny:
                                     type="button"
                                     className={BI}
                                     onClick={() => {
-                                        slettSild();
+                                        slettSild(del);
                                         onIgjen();
                                     }}
                                 >

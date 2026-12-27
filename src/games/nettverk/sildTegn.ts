@@ -1,9 +1,12 @@
 // Tegningene til «Sild og salt»: varene, byggene og bykartene. Lyset kommer fra øverst til venstre.
 import natur from './kart/sild-natur.json';
 import kart from './kart/sild.json';
-import { aaker, hus, type Kartpynt, SEPIA, stoy, tilfeldig, tre } from './hansaKart';
+import osterNatur from './kart/oster-natur.json';
+import osterKart from './kart/oster.json';
+import { aaker, hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
 import { bilde, medKant, tegnBybilde } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
+import { type DelId } from './sildDeler';
 import { tegnVare } from './varer';
 
 type C = CanvasRenderingContext2D;
@@ -13,7 +16,7 @@ const strek = (c: C, b: number, f = SEPIA) => {
     c.stroke();
 };
 
-export const SILDPYNT: Kartpynt = {
+const SILDPYNT: Kartpynt = {
     natur,
     byer: kart.byer,
     navn: [
@@ -31,6 +34,79 @@ export const SILDPYNT: Kartpynt = {
     sor: 170,
     luft: 1.45,
 };
+
+const OSTERPYNT: Kartpynt = {
+    natur: osterNatur,
+    byer: osterKart.byer,
+    navn: [
+        ['DANMARK', 353, 560, 21, -1.45, 5],
+        ['SVERIGE', 620, 290, 38, -1.1, 16],
+        ['NORGE', 345, 130, 32, -0.3, 11],
+        ['DET TYSK-ROMERSKE RIKET', 600, 838, 24, -0.02, 5],
+        ['POLEN', 1010, 838, 26, 0.02, 9],
+        ['LITAUEN', 1300, 640, 32, -0.1, 13],
+        ['Østersjøen', 1010, 520, 32, -1.2, 3, true],
+        ['Nordsjøen', 150, 480, 34, -0.06, 3, true],
+    ],
+    skilt: { x: 1330, y: 800, tittel: 'KORN OG IS', under: 'Hansaen, del 2' },
+    kompass: { x: 150, y: 640 },
+    sjoorm: { x: 1045, y: 330 },
+    hval: { x: 110, y: 330 },
+    sor: 0,
+    luft: 1.45,
+};
+export const PYNT: Record<DelId, Kartpynt> = { sild: SILDPYNT, oster: OSTERPYNT };
+
+/** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
+export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
+export function malVinter(land: Path2D, is: boolean): HTMLCanvasElement {
+    const k = 0.7;
+    const l = document.createElement('canvas');
+    l.width = VINTERFELT.b * k;
+    l.height = VINTERFELT.h * k;
+    const c = l.getContext('2d')!;
+    c.setTransform(k, 0, 0, k, -VINTERFELT.x * k, -VINTERFELT.y * k);
+    c.lineJoin = 'round';
+    const r = tilfeldig(12);
+    if (is) {
+        for (const [b, a] of [
+            [96, 0.16],
+            [60, 0.22],
+            [30, 0.4],
+        ])
+            strek2(c, land, b, `rgba(238,247,250,${a})`);
+        // Isflak
+        for (let i = 0; i < 900; i++) {
+            const [x, y] = [-200 + r() * 2000, -100 + r() * 1100];
+            const [a, d] = [(x - VINTERFELT.x) * k, (y - VINTERFELT.y) * k];
+            if (c.isPointInPath(land, a, d)) continue;
+            const s = 7 + r() * 17;
+            const n = 5 + ((r() * 3) | 0);
+            c.beginPath();
+            for (let j = 0; j < n; j++) {
+                const v = (j / n) * Math.PI * 2 + r() * 0.5;
+                const q = s * (0.7 + r() * 0.4);
+                c.lineTo(x + Math.cos(v) * q, y + Math.sin(v) * q * 0.62);
+            }
+            c.closePath();
+            c.fillStyle = 'rgba(246,251,252,.82)';
+            c.fill();
+            strek(c, 1.2, 'rgba(70,110,125,.5)');
+        }
+    }
+    c.save();
+    c.clip(land);
+    c.fillStyle = 'rgba(250,252,253,.6)';
+    c.fillRect(-300, -150, 2200, 1200);
+    for (let i = 0; i < 1500; i++) {
+        c.beginPath();
+        c.ellipse(-250 + r() * 2100, -100 + r() * 1100, 12 + r() * 34, 5 + r() * 12, 0, 0, 7);
+        c.fillStyle = 'rgba(255,255,255,.13)';
+        c.fill();
+    }
+    c.restore();
+    return l;
+}
 
 // --- Varene ----------------------------------------------------------------------------
 
@@ -61,11 +137,84 @@ function toenne(c: C, x: number, y: number, r: number) {
     c.restore();
 }
 
+function nyeVarer(c: C, v: 'ol' | 'jern' | 'redskap', r: number) {
+    const M = '#2a2833';
+    c.save();
+    c.scale(r / 10, r / 10);
+    if (v === 'ol') {
+        c.beginPath();
+        c.arc(6, 1.5, 4, -1.4, 1.4);
+        strek(c, 4.6, M);
+        strek(c, 1.8, '#c98f4e');
+        c.beginPath();
+        c.moveTo(-7.5, -4);
+        c.lineTo(-6.5, 9);
+        c.lineTo(5, 9);
+        c.lineTo(6, -4);
+        c.closePath();
+        c.fillStyle = '#e39a1c';
+        c.fill();
+        strek(c, 1.8, M);
+        c.beginPath();
+        for (const [x, y, q] of [
+            [-5, -5, 3.4],
+            [0, -7, 4],
+            [4.4, -5, 3],
+        ]) {
+            c.moveTo(x + q, y);
+            c.arc(x, y, q, 0, 7);
+        }
+        strek(c, 3, M);
+        c.fillStyle = '#fffdf6';
+        c.fill();
+    } else if (v === 'jern') {
+        for (const [x, y] of [
+            [-4.8, 5],
+            [4.8, 5],
+            [0, -2.5],
+        ]) {
+            c.beginPath();
+            c.moveTo(x - 5.4, y + 3.6);
+            c.lineTo(x - 3.4, y - 3.4);
+            c.lineTo(x + 3.4, y - 3.4);
+            c.lineTo(x + 5.4, y + 3.6);
+            c.closePath();
+            c.fillStyle = '#8796a3';
+            c.fill();
+            strek(c, 1.6, M);
+            c.beginPath();
+            c.moveTo(x - 2.4, y - 1.4);
+            c.lineTo(x + 1.6, y - 1.4);
+            strek(c, 1.4, '#dbe4ea');
+        }
+    } else {
+        c.rotate(0.7);
+        c.beginPath();
+        c.moveTo(0, -6);
+        c.lineTo(0, 10);
+        strek(c, 5, M);
+        strek(c, 2.4, '#c98f4e');
+        c.beginPath();
+        c.moveTo(-1, -9);
+        c.lineTo(3, -9);
+        c.quadraticCurveTo(9, -9.5, 9.5, -12);
+        c.quadraticCurveTo(12, -5, 9.5, 1);
+        c.quadraticCurveTo(8, -3, 3, -3.5);
+        c.lineTo(-1, -3.5);
+        c.closePath();
+        c.fillStyle = '#aebac4';
+        c.fill();
+        strek(c, 1.8, M);
+    }
+    c.restore();
+}
+
 /** Tegner varen midt på (0, 0). `r` er omtrent halve bredden. */
 export function tegnSildvare(c: C, v: SildVare, r: number) {
     c.lineCap = c.lineJoin = 'round';
     if (v === 'sild') return tegnVare(c, 'fisk', r);
-    if (v === 'salt') return tegnVare(c, 'salt', r);
+    if (v === 'salt' || v === 'korn') return tegnVare(c, v, r);
+    if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
     if (v === 'saltsild') {
         // Silda stikker opp av tønna
@@ -290,6 +439,216 @@ const BYGGTEGN: Record<Byggslag, (c: C) => void> = {
         c.fill();
         strek(c, 0.9);
     },
+    korngard: (c) => {
+        const r = tilfeldig(9);
+        for (let i = 0; i < 5; i++) {
+            c.beginPath();
+            c.moveTo(-32 + i * 2, 1 + i * 3);
+            c.lineTo(32 - i * 1.5, 1 + i * 3);
+            strek(c, 2.6, i % 2 ? '#d9a02c' : '#efc04a');
+        }
+        for (let i = 0; i < 46; i++) {
+            const [x, y] = [-29 + r() * 58, 3 + r() * 11];
+            c.beginPath();
+            c.moveTo(x, y);
+            c.lineTo(x + 0.8, y - 4.5);
+            strek(c, 1, r() > 0.5 ? '#a86f14' : '#fbe08a');
+        }
+        hus(c, -25, 0, 13, 12, TEGL, 20);
+        // Kornband på rekke
+        for (const x of [16, 23, 30]) {
+            c.beginPath();
+            c.moveTo(x - 3.4, 5);
+            c.lineTo(x, -7);
+            c.lineTo(x + 3.4, 5);
+            c.closePath();
+            c.fillStyle = '#f2c14e';
+            c.fill();
+            strek(c, 0.9);
+        }
+    },
+    gruve: (c) => {
+        const berg = new Path2D('M-31 8L-22 -9L-14 -14L-7 -25L3 -19L11 -11L17 8Z');
+        c.fillStyle = '#a99f8c';
+        c.fill(berg);
+        c.save();
+        c.clip(berg);
+        c.beginPath();
+        c.moveTo(-7, -25);
+        c.lineTo(0, -6);
+        c.lineTo(-2, 9);
+        c.lineTo(20, 9);
+        c.lineTo(20, -25);
+        c.fillStyle = 'rgba(56,40,24,.32)';
+        c.fill();
+        c.restore();
+        strek2(c, berg, 1.1, SEPIA);
+        c.beginPath();
+        c.moveTo(-15, 8);
+        c.lineTo(-13, -5);
+        c.lineTo(-3, -5);
+        c.lineTo(-1, 8);
+        c.closePath();
+        c.fillStyle = '#231408';
+        c.fill();
+        strek(c, 2.4, '#8c6b35');
+        // Vogna med malm på skinner
+        c.beginPath();
+        c.moveTo(-10, 13.5);
+        c.lineTo(31, 13.5);
+        strek(c, 1.4, '#6b431c');
+        for (const [x, y, q] of [
+            [14, 2, 3.6],
+            [20, 0.5, 4],
+            [26, 2.4, 3.4],
+        ]) {
+            c.beginPath();
+            c.arc(x, y, q, 0, 7);
+            c.fillStyle = '#76838f';
+            c.fill();
+            strek(c, 0.9);
+        }
+        c.beginPath();
+        c.moveTo(8, 2.5);
+        c.lineTo(31, 2.5);
+        c.lineTo(28, 10.5);
+        c.lineTo(11, 10.5);
+        c.closePath();
+        c.fillStyle = '#8c5a2b';
+        c.fill();
+        strek(c, 1);
+        for (const x of [14.5, 25]) {
+            c.beginPath();
+            c.arc(x, 11.5, 2.6, 0, 7);
+            c.fillStyle = '#4a4650';
+            c.fill();
+            strek(c, 0.8);
+        }
+    },
+    bryggeri: (c) => {
+        hus(c, -28, 5, 13, 13, TEGL, 22);
+        c.beginPath();
+        c.rect(-3, -21, 5, 9);
+        c.fillStyle = '#b9876a';
+        c.fill();
+        strek(c, 0.9);
+        // Kobberkjelen over ilden
+        c.beginPath();
+        c.arc(18, 10, 4, Math.PI, 0);
+        c.closePath();
+        c.fillStyle = '#f08a24';
+        c.fill();
+        c.beginPath();
+        c.moveTo(8, -5);
+        c.quadraticCurveTo(7, 7, 18, 7);
+        c.quadraticCurveTo(29, 7, 28, -5);
+        c.closePath();
+        c.fillStyle = '#c8733a';
+        c.fill();
+        strek(c, 1.1);
+        c.beginPath();
+        c.ellipse(18, -5, 10.5, 3, 0, 0, 7);
+        c.fillStyle = '#fbe9b0';
+        c.fill();
+        strek(c, 1);
+        for (const [x, y] of [
+            [-23, 12],
+            [-13, 13],
+        ])
+            toenne(c, x, y, 4.8);
+    },
+    smie: (c) => {
+        hus(c, -27, 5, 14, 12, '#5d5a66', 26);
+        c.beginPath();
+        c.rect(-1, -21, 7, 10);
+        c.fillStyle = '#8c4a34';
+        c.fill();
+        strek(c, 0.9);
+        c.fillStyle = '#3a1d0c';
+        c.fillRect(-9, -4, 17, 9);
+        c.beginPath();
+        c.ellipse(-0.5, 4.5, 6, 4.5, 0, Math.PI, 0);
+        c.fillStyle = '#f5a02c';
+        c.fill();
+        c.beginPath();
+        c.ellipse(-0.5, 4.5, 3, 2.6, 0, Math.PI, 0);
+        c.fillStyle = '#ffe07a';
+        c.fill();
+        // Ambolten
+        c.beginPath();
+        c.rect(19, 9, 6, 5);
+        c.fillStyle = '#8c5a2b';
+        c.fill();
+        strek(c, 0.9);
+        c.beginPath();
+        c.moveTo(12, 3);
+        c.lineTo(30, 3);
+        c.lineTo(28, 6.5);
+        c.lineTo(24.5, 9);
+        c.lineTo(19.5, 9);
+        c.closePath();
+        c.fillStyle = '#76838f';
+        c.fill();
+        strek(c, 1);
+        stabel(c, -21, 14, 3);
+    },
+    raadhus: (c) => {
+        const G = '#3f7a68';
+        hus(c, -31, 9, 10, 15, TEGL, 5);
+        hus(c, 18, 9, 9, 15, TEGL, 4);
+        // Den høye forsiden med takker, slik de bygde i Hansabyene
+        c.beginPath();
+        c.moveTo(-15, 10);
+        c.lineTo(-15, -13);
+        for (const [x, y] of [
+            [-15, -17],
+            [-9, -17],
+            [-9, -23],
+            [-3, -23],
+            [-3, -28],
+            [4, -28],
+            [4, -23],
+            [10, -23],
+            [10, -17],
+            [16, -17],
+        ])
+            c.lineTo(x, y);
+        c.lineTo(16, 10);
+        c.closePath();
+        c.fillStyle = '#c4573a';
+        c.fill();
+        c.save();
+        c.clip();
+        c.fillStyle = 'rgba(56,24,10,.22)';
+        c.fillRect(8, -30, 10, 42);
+        c.restore();
+        strek(c, 1.2);
+        for (const x of [-11, -2.5, 6]) {
+            for (const y of [-6, -15]) {
+                c.beginPath();
+                c.rect(x, y, 5, 6);
+                c.fillStyle = '#fbf1d6';
+                c.fill();
+                strek(c, 0.8);
+            }
+        }
+        for (const x of [-11, -2.5, 6]) {
+            c.beginPath();
+            c.moveTo(x, 10);
+            c.lineTo(x, 5);
+            c.arc(x + 2.5, 5, 2.5, Math.PI, 0);
+            c.lineTo(x + 5, 10);
+            c.fillStyle = '#4a2414';
+            c.fill();
+        }
+        taarn(c, -20, 10, 6, 31, 12, G);
+        taarn(c, 15, 10, 6, 31, 12, G);
+        c.beginPath();
+        c.arc(0.5, -21, 2.6, 0, 7);
+        c.fillStyle = '#f2c14e';
+        c.fill();
+        strek(c, 0.8);
+    },
     lager: (c) => {
         hus(c, -20, 11, 20, 20, TEGL, 20);
         c.fillStyle = '#4a2c14';
@@ -337,6 +696,9 @@ const VANN: Record<string, Vann> = {
     lubeck: 'elv',
     hamburg: 'elv',
     skanor: 'strand',
+    danzig: 'elv',
+    visby: 'strand',
+    stockholm: 'elv',
     luneburg: null,
 };
 

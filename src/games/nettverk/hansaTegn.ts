@@ -200,6 +200,7 @@ export function tegnKjolvann(c: C, ur: number) {
 
 // --- Byer ----------------------------------------------------------------------------
 
+const STEIN = '#9a8f78';
 const TEGL = '#a8412a';
 const SKIFER = '#4b6470';
 const IRR = '#5f9183';
@@ -322,6 +323,29 @@ const BYER: Record<string, (c: C) => void> = {
         hus(c, 12, 13, 9, 11, '#8c6b35', 16);
         hus(c, -9, 9, 13, 19, TEGL, 14);
         taarn(c, -15, 11, 9, 32, 18, IRR);
+    },
+    // Ringmuren med tårn på rekke
+    visby: (c) => {
+        taarn(c, -39, 13, 9, 25, 0.1, STEIN);
+        taarn(c, 29, 13, 9, 25, 0.1, STEIN);
+        hus(c, 5, 8, 11, 15, TEGL, 10);
+        taarn(c, -15, 10, 11, 30, 13, IRR);
+        c.beginPath();
+        c.rect(-31, 1, 61, 12);
+        c.fillStyle = '#d8c9a4';
+        c.fill();
+        strek(c, 1.1);
+        c.beginPath();
+        for (let x = -27; x < 28; x += 8) c.rect(x, -3, 4, 4);
+        c.fill();
+        strek(c, 0.8);
+    },
+    // Borgen Tre kronor og husene på holmen
+    stockholm: (c) => {
+        hus(c, -39, 13, 10, 10, TEGL, 6);
+        hus(c, 23, 13, 10, 11, TEGL, 6);
+        hus(c, -21, 11, 13, 15, TEGL, 24);
+        taarn(c, -5, 11, 12, 37, 11, IRR);
     },
     // Lagerhus der vognene lastes
     hamburg: (c) => {
