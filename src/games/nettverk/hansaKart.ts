@@ -1,8 +1,8 @@
 // Maler sjøkartet i bunnen av Hansaen: pergament, relieff, elver, skog, fjell, byer i det fjerne og pynt.
 // Alt her tegnes én gang når spillet starter eller vinduet endrer størrelse, så det kan være rikt uten
 // at spillet går tregere. Lyset kommer alltid fra øverst til venstre.
-import natur from './kart/hansa-natur.json';
-import kart from './kart/hansa.json';
+import hansaNatur from './kart/hansa-natur.json';
+import hansaKart from './kart/hansa.json';
 
 type C = CanvasRenderingContext2D;
 /** Det som synes på skjermen, i kartenheter. */
@@ -27,13 +27,33 @@ export function tilfeldig(fro: number) {
     };
 }
 
+/** Det som skiller ett kart fra et annet. */
+export interface Kartpynt {
+    natur: {
+        elver: number[][];
+        sjoer: number[][];
+        fjell: { hoyde: number; bredde: number; p: number[] }[];
+    };
+    byer: { x: number; y: number }[];
+    /** Tekst, x, y, størrelse, vinkel, luft mellom bokstavene, og om det er hav. */
+    navn: [string, number, number, number, number, number, boolean?][];
+    skilt: { x: number; y: number; tittel: string; under: string };
+    kompass: { x: number; y: number };
+    sjoorm: { x: number; y: number };
+    hval: { x: number; y: number };
+    /** Hvor mye lenger sør kartet ligger enn det store. Sør er det mer løvskog og åker. */
+    sor: number;
+    /** Hvor mye plass som holdes fri rundt byene. */
+    luft: number;
+}
+
 // --- Støy og høyder -------------------------------------------------------------------
 
 const TAB = (() => {
     const r = tilfeldig(77);
     return Float32Array.from({ length: 65536 }, () => r());
 })();
-function stoy(x: number, y: number) {
+export function stoy(x: number, y: number) {
     const ix = Math.floor(x);
     const iy = Math.floor(y);
     const u = x - ix;
@@ -58,7 +78,7 @@ function fbm(x: number, y: number, okt: number) {
 }
 function regnFjell(x: number, y: number) {
     let best = 0;
-    for (const f of natur.fjell)
+    for (const f of K.natur.fjell)
         for (let i = 0; i + 3 < f.p.length; i += 2) {
             const [ax, ay, bx, by] = [f.p[i], f.p[i + 1], f.p[i + 2], f.p[i + 3]];
             const dx = bx - ax;
@@ -161,7 +181,7 @@ function flater(u: Utsnitt) {
             let f = bland([239, 222, 176], [186, 190, 128], (fukt - 0.38) * 3.4);
             f = bland(f, [214, 178, 118], (0.4 - fukt) * 3);
             f = bland(f, [196, 160, 112], M[k] * 1.25);
-            f = bland(f, [150, 152, 120], Math.max(0, (330 - y) / 900));
+            f = bland(f, [150, 152, 120], Math.max(0, (330 - y - K.sor) / 900));
             const s = lys > 0 ? 1 + lys * 0.2 : 1 + lys * 0.42;
             land.d.data.set([f[0] * s, f[1] * s, f[2] * s, 255], k * 4);
             const n = fbm(x / 210 + 90, y / 130 + 3, 4);
@@ -270,7 +290,7 @@ function fjell(c: C, x: number, y: number, s: number, r: () => number, sno: bool
     c.restore();
 }
 
-function tre(c: C, x: number, y: number, s: number, gran: boolean, r: () => number) {
+export function tre(c: C, x: number, y: number, s: number, gran: boolean, r: () => number) {
     c.save();
     c.translate(x, y);
     c.scale(s, s);
@@ -404,7 +424,7 @@ export function taarn(c: C, x: number, y: number, b: number, h: number, spir: nu
     c.fillRect(x + b / 2 - 0.7, y - h + 2.5, 1.4, 3);
 }
 
-function moelle(c: C, x: number, y: number, v: number) {
+export function moelle(c: C, x: number, y: number, v: number) {
     c.beginPath();
     c.moveTo(x - 4, y);
     c.lineTo(x - 2.6, y - 11);
@@ -437,7 +457,7 @@ function moelle(c: C, x: number, y: number, v: number) {
 }
 
 /** Åkerlapper i ulike farger, med plogfurer. */
-function aaker(c: C, x: number, y: number, r: () => number) {
+export function aaker(c: C, x: number, y: number, r: () => number) {
     c.save();
     c.translate(x, y);
     c.rotate(-0.25 + r() * 0.5);
@@ -718,7 +738,7 @@ function hval(c: C, x: number, y: number, s: number) {
 }
 
 /** Tittelskilt med rullede ender, våpenskjold og målestokk. */
-function skilt(c: C, x: number, y: number) {
+function skilt(c: C, { x, y, tittel, under }: Kartpynt['skilt']) {
     c.save();
     c.translate(x, y);
     c.lineJoin = c.lineCap = 'round';
@@ -780,13 +800,13 @@ function skilt(c: C, x: number, y: number) {
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.fillStyle = '#8c2a18';
-    c.font = `38px ${KARTSKRIFT}`;
-    c.letterSpacing = '5px';
-    c.fillText('HANSAEN', 2, -4);
+    c.font = `${tittel.length > 8 ? 31 : 38}px ${KARTSKRIFT}`;
+    c.letterSpacing = tittel.length > 8 ? '3px' : '5px';
+    c.fillText(tittel, 2, -4);
     c.letterSpacing = '0px';
     c.fillStyle = SEPIA;
     c.font = `italic 15px ${KARTSKRIFT}`;
-    c.fillText('Handelsbyene i nord', 0, 14);
+    c.fillText(under, 0, 14);
     // Lübecks farger: hvitt over rødt
     c.beginPath();
     c.moveTo(-17, -78);
@@ -842,7 +862,7 @@ interface Ting {
     mal: () => void;
 }
 
-const NAVN: [string, number, number, number, number, number, boolean?][] = [
+const HANSA_NAVN: Kartpynt['navn'] = [
     ['NORGE', 588, 238, 31, -0.95, 7],
     ['SVERIGE', 796, 268, 32, -1.2, 11],
     ['DANMARK', 601, 494, 18, -1.42, 3],
@@ -853,22 +873,40 @@ const NAVN: [string, number, number, number, number, number, boolean?][] = [
     ['Nordsjøen', 312, 474, 34, -0.06, 3, true],
     ['Østersjøen', 902, 420, 27, -1.2, 3, true],
 ];
+const HANSA: Kartpynt = {
+    natur: hansaNatur,
+    byer: hansaKart.byer.filter((b) => !b.id.startsWith('hav')),
+    navn: HANSA_NAVN,
+    skilt: { x: 1262, y: 742, tittel: 'HANSAEN', under: 'Handelsbyene i nord' },
+    kompass: { x: 300, y: 330 },
+    sjoorm: { x: 966, y: 152 },
+    hval: { x: 120, y: 270 },
+    sor: 0,
+    luft: 1,
+};
+/** Kartet som males akkurat nå. */
+let K = HANSA;
+
 /** Under navnene står det ikke noe, så de alltid kan leses. */
 const underNavn = (x: number, y: number) =>
-    NAVN.some(([t, nx, ny, str, v, luft]) => {
+    K.navn.some(([t, nx, ny, str, v, luft]) => {
         const [dx, dy] = [x - nx, y - 5 - ny];
         const [a, d] = [dx * Math.cos(v) + dy * Math.sin(v), dy * Math.cos(v) - dx * Math.sin(v)];
         return Math.abs(a) < (t.length * (str * 0.66 + luft)) / 2 + 8 && Math.abs(d) < str * 0.72;
     });
-const BYER = kart.byer.filter((b) => !b.id.startsWith('hav'));
-const SKILT = { x: 1262, y: 742 };
 /** Holder byene, varene over dem og tittelskiltet fritt. */
 const opptatt = (x: number, y: number) =>
     underNavn(x, y) ||
-    BYER.some((b) => Math.abs(b.x - x) < 62 && y > b.y - 82 && y < b.y + 72) ||
-    (Math.abs(x - SKILT.x) < 188 && y > SKILT.y - 92 && y < SKILT.y + 62);
+    K.byer.some(
+        (b) => Math.abs(b.x - x) < 62 * K.luft && y > b.y - 82 * K.luft && y < b.y + 72 * K.luft
+    ) ||
+    (Math.abs(x - K.skilt.x) < 188 && y > K.skilt.y - 92 && y < K.skilt.y + 62);
 
-export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
+export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
+    if (K !== pynt) fjellnett = null;
+    K = pynt;
+    const natur = K.natur;
+    const [KX, KY] = [K.kompass.x, K.kompass.y];
     const r = tilfeldig(1361);
     const m = c.getTransform();
     const inne = maske(u, (g) => g.fill(landSti));
@@ -888,7 +926,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
     // Kompasslinjer på kryss og tvers, som på ekte sjøkart
     c.save();
     for (const [x, y] of [
-        [300, 330],
+        [KX, KY],
         [985, 60],
         [870, 480],
     ])
@@ -939,7 +977,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
             const d = y + (r() - 0.5) * 16;
             if (r() < 0.42 || inne(a, d) || inne(a - 42, d) || inne(a + 42, d) || inne(a, d + 34))
                 continue;
-            if (inne(a, d - 34) || Math.hypot(a - 300, d - 330) < 118) continue;
+            if (inne(a, d - 34) || Math.hypot(a - KX, d - KY) < 118) continue;
             const l = 7 + r() * 5;
             for (const [o, f] of [
                 [1.6, 'rgba(232,244,224,.5)'],
@@ -1092,7 +1130,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
     proev(
         260,
         46,
-        (x, y) => fjellhoyde(x, y) < 0.1 && y > 260,
+        (x, y) => fjellhoyde(x, y) < 0.1 && y + K.sor > 260,
         (x, y) => {
             const t = r();
             return () => {
@@ -1121,11 +1159,11 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
         15000,
         9.5,
         (x, y) =>
-            fbm(x / 74 + 11, y / 74 + 31, 3) > 0.5 - (y < 420 ? 0.05 : 0) + r() * 0.06 &&
+            fbm(x / 74 + 11, y / 74 + 31, 3) > 0.5 - (y + K.sor < 420 ? 0.05 : 0) + r() * 0.06 &&
             fjellhoyde(x, y) < 0.5,
         (x, y) => {
             const s = 0.68 + r() * 0.3;
-            const gran = r() < (y < 330 ? 0.95 : y < 520 ? 0.6 : 0.22);
+            const gran = r() < (y + K.sor < 330 ? 0.95 : y + K.sor < 520 ? 0.6 : 0.22);
             return () => tre(c, x, y, s, gran, r);
         }
     );
@@ -1152,21 +1190,21 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
     // Enda blekere rett rundt byene
     c.clip(landSti);
     c.globalAlpha = 1;
-    for (const y of BYER) {
-        const g = c.createRadialGradient(y.x, y.y - 14, 24, y.x, y.y - 14, 104);
+    for (const y of K.byer) {
+        const g = c.createRadialGradient(y.x, y.y - 14, 24, y.x, y.y - 14, 104 * K.luft);
         g.addColorStop(0, 'rgba(240,224,182,.8)');
         g.addColorStop(1, 'rgba(240,224,182,0)');
         c.fillStyle = g;
-        c.fillRect(y.x - 110, y.y - 124, 220, 220);
+        c.fillRect(y.x - 110 * K.luft, y.y - 14 - 110 * K.luft, 220 * K.luft, 220 * K.luft);
     }
     c.restore();
 
     // Navn, skapninger og pynt
-    for (const n of NAVN) navn(c, ...n);
-    kompass(c, 300, 330);
-    sjoorm(c, 966, 152, 0.7);
-    hval(c, 120, 270, 1.05);
-    skilt(c, SKILT.x, SKILT.y);
+    for (const n of K.navn) navn(c, ...n);
+    kompass(c, KX, KY);
+    sjoorm(c, K.sjoorm.x, K.sjoorm.y, 0.7);
+    hval(c, K.hval.x, K.hval.y, 1.05);
+    skilt(c, K.skilt);
 }
 
 /** Slitasje oppå alt: korn, mørke kanter og en målt ramme. Tegnes i piksler. */

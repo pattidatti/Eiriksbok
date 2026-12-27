@@ -129,3 +129,20 @@ om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informa
 - Plass til to av hver vare, fem med kontor (`TALL.plass`). Mer enn det gjør hendelsene ufarlige: da vant roboten
   som ignorerer alt, nesten hver andre runde. Byene ber også litt oftere om varer enn før (`behovSlutt` 1,75).
 - I uåret sendes ikke korn som overskudd. Det som ligger i byene fra før, er bufferen.
+
+## Runde 11: «Sild og salt», del 1 av den rolige utgaven
+
+Eieren likte ideen om å begynne i det små: fire byer, og eleven setter opp produksjonen selv.
+Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og salt, 2 Østersjøen,
+3 Nordsjøen, 4 Hansaen mot kongen. Hver del får sitt eget kartutsnitt.
+
+- **To nivåer.** På kartet drar eleven veier mellom byene. Trykk på en by, eller zoom helt inn på
+  den, og bykartet kommer opp. Der står tomtene, lageret og kaia.
+- **Kjeden.** Skog gir ved. Ved gir salt i Lüneburg og tønner hos bøkkeren. Sild + salt + tønne gir
+  saltsild. Silda kommer bare om høsten og råtner fort, så lagrene må fylles før den kommer. Det er
+  fagregelen, og robotene `fraktSild` og `bareLubeck` passer på at den og Hamburg faktisk betyr noe.
+- **Ingenting kan tapes.** Oppdrag i stedet for klokke, spillet lagres (`sildLagring.ts`), og den
+  som går tom for penger, får litt av byrådet.
+- **Filer:** `sild.ts` (regler, tilstanden er ren JSON), `sildBots.ts`, `sildScene.ts` (kart og by),
+  `sildTegn.ts` (varer, bygg, bykart), `SildKapittel.tsx` (knapper og kort). `hansaKart.ts` maler nå
+  begge kartene ut fra en `Kartpynt`.

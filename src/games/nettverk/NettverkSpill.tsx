@@ -2,7 +2,7 @@ import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource/im-fell-english/latin-400-italic.css';
 import './kart.css';
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Coins,
     House,
@@ -11,33 +11,37 @@ import {
     Ship,
     Wind,
     type LucideIcon,
-    FastForward,
-    Maximize,
     Minus,
     Plus,
     Scan,
-    Pause,
-    Play,
-    Volume2,
-    VolumeX,
-    X,
 } from 'lucide-react';
-import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
+import { fullskjerm } from '../bryggen/ui/fullskjerm';
 import { HansaScene, PANEL_B, type HansaHud } from './hansaScene';
 import { ROVERE, SUND, TALL, UAAR, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
+import { X } from 'lucide-react';
+import { SildKapittel } from './SildKapittel';
+import { Knapper, Kort } from './Deler';
+import { BI, HOVED, RUND } from './klasser';
 
 // Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
 // tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
 
-type Kapittel = 'hansa' | 'pest';
+type Kapittel = 'sild' | 'hansa' | 'pest';
 
 // Svartedauden er parkert (kjedelig i første spilltest). Den kan fortsatt åpnes med ?kapittel=pest.
 const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string; grep: string }[] = [
     {
+        id: 'sild',
+        aar: 'Rolig utgave, del 1',
+        tittel: 'Sild og salt',
+        tekst: 'Bygg fiskebuer, saltverk og veier. Få saltet fram til Skanør før silda kommer til høsten.',
+        grep: 'Du kan ikke tape, og spillet lagres',
+    },
+    {
         id: 'hansa',
-        aar: '1360',
+        aar: 'Rask utgave',
         tittel: 'Hansaen',
         tekst: 'Bergen har tørrfisk, men mangler korn. Bygg ruter, tjen penger og hold byene i gang i ti år.',
         grep: 'Du bygger nettet',
@@ -94,6 +98,9 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
+            {kapittel === 'sild' && (
+                <SildKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
+            )}
             {kapittel === 'hansa' && (
                 <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
@@ -103,7 +110,7 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
             {!kapittel && (
                 <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto p-6">
                     <h1 className="text-center text-5xl font-extrabold tracking-tight">Nettverk</h1>
-                    <div className="flex w-full max-w-md flex-col gap-5">
+                    <div className="grid w-full max-w-4xl gap-5 md:grid-cols-2">
                         {KAPITLER.map((k) => (
                             <button
                                 key={k.id}
@@ -113,9 +120,7 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
                                     setKapittel(k.id);
                                 }}
                                 className={`flex flex-col rounded-2xl p-6 text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833] ${
-                                    k.id === 'hansa'
-                                        ? 'bg-[#fffdf6]'
-                                        : 'bg-[#2b2029] text-[#fffdf6]'
+                                    k.id !== 'pest' ? 'bg-[#fffdf6]' : 'bg-[#2b2029] text-[#fffdf6]'
                                 }`}
                             >
                                 <span className="text-lg font-bold opacity-70">{k.aar}</span>
@@ -145,98 +150,12 @@ function Rekord({ kapittel }: { kapittel: Kapittel }) {
     if (!r) return null;
     return (
         <span className="text-base opacity-80">
-            {kapittel === 'hansa' ? `Rekord: ${r} mark` : `Rekord: ${r} % overlevde`}
+            {kapittel !== 'pest' ? `Rekord: ${r} mark` : `Rekord: ${r} % overlevde`}
         </span>
     );
 }
 
 // --- Felles deler ---------------------------------------------------------------
-
-const RUND =
-    'flex h-11 w-11 items-center justify-center nv-papir rounded-full bg-[#fffdf6] text-[#2a2833] hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
-const HOVED =
-    'rounded-full bg-[#2a2833] px-6 py-3 text-lg font-bold text-[#fffdf6] hover:bg-black focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
-const BI =
-    'rounded-full bg-[#e6dfcc] px-6 py-3 text-lg font-bold hover:bg-[#dcd3ba] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
-
-interface Styrbar {
-    pause: boolean;
-    fart: number;
-    lyd: { isMuted: () => boolean; setMuted: (m: boolean) => void };
-}
-
-function Knapper({ scene, onMeny }: { scene: () => Styrbar | null; onMeny: () => void }) {
-    const [pause, setPause] = useState(false);
-    const [rask, setRask] = useState(false);
-    const [stum, setStum] = useState(false);
-    const byttPause = () => {
-        const s = scene();
-        if (s) setPause((s.pause = !s.pause));
-    };
-    useEffect(() => {
-        const tast = (e: KeyboardEvent) => {
-            if (e.code !== 'Space' || (e.target as HTMLElement | null)?.tagName === 'BUTTON')
-                return;
-            e.preventDefault();
-            const s = scene();
-            if (s) setPause((s.pause = !s.pause));
-        };
-        window.addEventListener('keydown', tast);
-        return () => window.removeEventListener('keydown', tast);
-    }, [scene]);
-    return (
-        <div className="absolute right-3 top-3 flex gap-2">
-            <button
-                type="button"
-                className={RUND}
-                onClick={byttPause}
-                aria-label={pause ? 'Fortsett' : 'Pause'}
-                title="Pause (mellomrom)"
-            >
-                {pause ? <Play size={20} /> : <Pause size={20} />}
-            </button>
-            <button
-                type="button"
-                className={`${RUND} ${rask ? '!bg-[#ffc928]' : ''}`}
-                aria-pressed={rask}
-                aria-label="Dobbel fart"
-                title="Dobbel fart"
-                onClick={() => {
-                    const s = scene();
-                    if (!s) return;
-                    s.fart = rask ? 1 : 2;
-                    setRask(!rask);
-                }}
-            >
-                <FastForward size={20} />
-            </button>
-            <button
-                type="button"
-                className={RUND}
-                aria-label={stum ? 'Slå på lyd' : 'Slå av lyd'}
-                onClick={() => {
-                    const s = scene();
-                    if (!s) return;
-                    s.lyd.setMuted(!s.lyd.isMuted());
-                    setStum(s.lyd.isMuted());
-                }}
-            >
-                {stum ? <VolumeX size={20} /> : <Volume2 size={20} />}
-            </button>
-            <button
-                type="button"
-                className={RUND}
-                onClick={() => void byttFullskjerm()}
-                aria-label="Fullskjerm"
-            >
-                <Maximize size={20} />
-            </button>
-            <button type="button" className={RUND} onClick={onMeny} aria-label="Til menyen">
-                <X size={20} />
-            </button>
-        </div>
-    );
-}
 
 function Melding({ tekst, oppe = false }: { tekst: string; oppe?: boolean }) {
     return (
@@ -249,16 +168,6 @@ function Melding({ tekst, oppe = false }: { tekst: string; oppe?: boolean }) {
                     {tekst}
                 </p>
             )}
-        </div>
-    );
-}
-
-function Kort({ children }: { children: ReactNode }) {
-    return (
-        <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#2a2833]/45 p-4">
-            <div className="nv-papir m-auto w-full max-w-xl rounded-3xl bg-[#fffdf6] p-7 text-center">
-                {children}
-            </div>
         </div>
     );
 }

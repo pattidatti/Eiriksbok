@@ -4,6 +4,8 @@
 import { lagRng, STEG } from '../src/games/nettverk/felles';
 import { Hansa, TALL } from '../src/games/nettverk/hansa';
 import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
+import { OPPDRAG, Sild, sildStjerner, TALL as SILD } from '../src/games/nettverk/sild';
+import { SILD_ROBOTER, sildFeil } from '../src/games/nettverk/sildBots';
 import { HANSA_ROBOTER, PEST_ROBOTER } from '../src/games/nettverk/bots';
 
 const i = process.argv.indexOf('--runder');
@@ -121,6 +123,46 @@ krev(
     p.tilfeldig >= 0.36 && p.stengOgGlem >= 0.36,
     'Svartedauden: blind stenging skal ikke gi stjerner'
 );
+
+console.log('\nSild og salt');
+const s: Record<string, number> = {};
+const AAR = 14;
+for (const bot of SILD_ROBOTER) {
+    // Bare den tilfeldige bruker terningen, de andre spiller likt hver gang
+    const antall = bot.navn === 'tilfeldig' ? 20 : 1;
+    const aar: number[] = [];
+    const oppdrag: number[] = [];
+    for (let n = 0; n < antall; n++) {
+        let g = new Sild();
+        const rng = lagRng(n + 7);
+        let neste = 1;
+        let galt: string | null = null;
+        while (g.s.tid < SILD.aar * AAR && !g.ferdig && neste < SILD.aar * AAR) {
+            bot.gjor(g, rng);
+            neste += bot.takt;
+            for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
+            g.hendelser.length = 0;
+            galt ??= sildFeil(g);
+            // Lagre og hent igjen underveis: spillet skal gå videre som før
+            if (g.aar === 2) g = new Sild(JSON.parse(JSON.stringify(g.s)));
+        }
+        krev(!galt, `Sild og salt: regnskapet stemmer ikke for ${bot.navn}: ${galt}`);
+        aar.push(g.s.ferdigAar === null ? AAR + 1 : g.s.ferdigAar + 1);
+        oppdrag.push(g.s.oppdrag);
+    }
+    s[bot.navn] = median(aar);
+    console.log(
+        `  ${bot.navn.padEnd(13)} oppdrag ${median(oppdrag)}/${OPPDRAG.length}   ` +
+            (s[bot.navn] > AAR
+                ? 'ikke ferdig'
+                : `ferdig på ${s[bot.navn]} år, ${sildStjerner(s[bot.navn])} stjerner`)
+    );
+}
+krev(s.planlegger >= 4 && s.planlegger <= 7, 'Sild og salt: planleggeren skal bruke 4-7 år');
+krev(s.treg <= 10, 'Sild og salt: den som er treg, skal også komme i mål');
+krev(s.bareLubeck > s.planlegger, 'Sild og salt: Hamburg skal lønne seg');
+krev(s.fraktSild > AAR, 'Sild og salt: silda må saltes i Skanør');
+krev(s.tilfeldig > AAR && s.passiv > AAR, 'Sild og salt: gjetting skal ikke holde');
 
 console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
 process.exit(feil.length ? 1 : 0);

@@ -9,11 +9,15 @@ type P = [number, number];
 interface Kapittel {
     id: string;
     ramme: [P, P]; // lengde/bredde, sørvest og nordøst
-    byer: Record<string, { navn: string; pos: P; etikett?: P }>;
+    byer: Record<string, { navn: string; pos: P; etikett?: P; innland?: true }>;
     /** Luft øverst, til boblene over den nordligste byen. */
     topp: number;
     /** Trange sund som kartet ellers ville lukket. */
     sund: P[][];
+    /** Alt nord for `y` (i kartenheter) presses sammen, og kartet strekkes i bredden. Gamle kart gjorde det samme. */
+    press?: { y: number; k: number; bredere: number };
+    /** Et punkt som sikkert er hav. */
+    hav: P;
 }
 
 const W = 1600;
@@ -31,7 +35,32 @@ const ORESUND: P[] = [
 
 const KAPITLER: Kapittel[] = [
     {
+        // Del 1 av den rolige utgaven. Byene er dratt litt fra hverandre, så de får plass.
+        id: 'sild',
+        topp: 235,
+        press: { y: 215, k: 0.34, bredere: 1.22 },
+        hav: [6.5, 55.5],
+        ramme: [
+            [6.4, 52.6],
+            [16.2, 56.0],
+        ],
+        byer: {
+            lubeck: { navn: 'Lübeck', pos: [11.0, 53.85] },
+            hamburg: { navn: 'Hamburg', pos: [8.9, 53.35] },
+            luneburg: { navn: 'Lüneburg', pos: [10.75, 52.75], innland: true },
+            skanor: { navn: 'Skanør', pos: [13.15, 55.5] },
+        },
+        sund: [
+            ORESUND,
+            [
+                [8.0, 54.0],
+                [8.8, 53.9],
+            ],
+        ],
+    },
+    {
         id: 'hansa',
+        hav: [3, 56],
         topp: 85,
         ramme: [
             [-2, 50.6],
@@ -64,6 +93,7 @@ const KAPITLER: Kapittel[] = [
     },
     {
         id: 'pest',
+        hav: [-11, 45],
         topp: 60,
         ramme: [
             [-13, 31],
@@ -116,6 +146,40 @@ const NATUR: Record<
     string,
     { elver: P[][]; sjoer: P[][]; fjell: { hoyde: number; bredde: number; p: P[] }[] }
 > = {
+    sild: {
+        elver: [
+            [
+                [13.7, 51.1],
+                [12.7, 51.8],
+                [11.7, 52.4],
+                [11.3, 53.05],
+                [10.2, 53.25],
+                [9.2, 53.55],
+                [8.7, 53.9],
+            ],
+            [
+                [9.4, 51.8],
+                [9.1, 52.5],
+                [8.6, 53.0],
+                [8.4, 53.6],
+            ],
+            [
+                [15.6, 51.9],
+                [14.7, 52.5],
+                [14.4, 53.3],
+                [14.3, 53.8],
+            ],
+        ],
+        sjoer: [
+            [
+                [12.5, 53.35],
+                [12.6, 53.5],
+                [12.85, 53.45],
+                [12.8, 53.3],
+            ],
+        ],
+        fjell: [],
+    },
     hansa: {
         elver: [
             [
@@ -402,16 +466,28 @@ for (const k of KAPITLER) {
             { type: 'MultiPoint', coordinates: punkter }
         )
         .clipExtent([
-            [-KANT, -KANT],
+            [-KANT, -KANT / (k.press?.k ?? 1)],
             [W + KANT, H + KANT],
         ]);
+
+    const kart = (p: P): P => {
+        const [x, y] = proj(p) as P;
+        return press([x, y]);
+    };
+    const press = ([x, y]: P): P =>
+        k.press
+            ? [
+                  W / 2 + (x - W / 2) * k.press.bredere,
+                  y < k.press.y ? k.press.y - (k.press.y - y) * k.press.k : y,
+              ]
+            : [x, y];
 
     // Kystlinja som ringer
     const ringer: P[][] = [];
     let ring: P[] = [];
     geoPath(proj, {
-        moveTo: (x: number, y: number) => void (ring = [[x, y]]),
-        lineTo: (x: number, y: number) => void ring.push([x, y]),
+        moveTo: (x: number, y: number) => void (ring = [press([x, y])]),
+        lineTo: (x: number, y: number) => void ring.push(press([x, y])),
         closePath: () => void ringer.push(ring),
         arc: () => {},
         beginPath: () => {},
@@ -467,8 +543,8 @@ for (const k of KAPITLER) {
     const trangt = new Uint8Array(nx * ny);
     for (const s of k.sund)
         for (let n = 0; n + 1 < s.length; n++) {
-            const a = proj(s[n]) as P;
-            const b = proj(s[n + 1]) as P;
+            const a = kart(s[n]);
+            const b = kart(s[n + 1]);
             for (let t = 0; t <= 1; t += 0.01) {
                 const [i, j] = celle([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
                 for (const [di, dj] of [
@@ -496,7 +572,7 @@ for (const k of KAPITLER) {
         }
 
     const byer = Object.entries(k.byer).map(([id, b]) => {
-        const p = proj(b.pos) as P;
+        const p = kart(b.pos);
         return {
             id,
             navn: b.navn,
@@ -509,7 +585,7 @@ for (const k of KAPITLER) {
     // Største sammenhengende hav, så ingen by havner i en innsjø
     const hav = new Uint8Array(nx * ny);
     {
-        const start = celle(proj(k.id === 'hansa' ? [3, 56] : [-11, 45]) as P);
+        const start = celle(kart(k.hav));
         const ko = [start[1] * nx + start[0]];
         hav[ko[0]] = 1;
         while (ko.length) {
@@ -535,10 +611,12 @@ for (const k of KAPITLER) {
         console.log(`  ${b.id}: ${Math.round(bd * C)} enheter til sjøen`);
         return best;
     };
-    const fra = byer.map(havn);
+    const innland = (id: string) => !!k.byer[id].innland;
+    const fra = byer.map((b) => (innland(b.id) ? -1 : havn(b)));
 
     const veier: Record<string, number[]> = {};
     for (let a = 0; a < byer.length; a++) {
+        if (innland(byer[a].id)) continue;
         // Dijkstra fra havna til alle celler
         const kost = new Float32Array(nx * ny).fill(1e9);
         const forrige = new Int32Array(nx * ny).fill(-1);
@@ -568,6 +646,7 @@ for (const k of KAPITLER) {
                     }
             }
         for (let b = a + 1; b < byer.length; b++) {
+            if (innland(byer[b].id)) continue;
             const raa: P[] = [];
             for (let c = fra[b]; c >= 0; c = forrige[c])
                 raa.push([(c % nx) * C - M + 2, ((c / nx) | 0) * C - M + 2]);
@@ -596,7 +675,7 @@ for (const k of KAPITLER) {
     }
     const natur = NATUR[k.id];
     if (natur) {
-        const xy = (l: P[]) => l.flatMap((p) => proj(p)!.map((v) => Math.round(v)));
+        const xy = (l: P[]) => l.flatMap((p) => kart(p).map((v) => Math.round(v)));
         const ut = {
             elver: natur.elver.map(xy),
             sjoer: natur.sjoer.map(xy),

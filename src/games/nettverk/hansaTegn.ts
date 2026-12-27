@@ -5,7 +5,7 @@ type C = CanvasRenderingContext2D;
 
 const bilder = new Map<string, HTMLCanvasElement>();
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve siden i kartenheter, `px` piksler per enhet. */
-function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void) {
+export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
     px = 1.25 ** Math.ceil(Math.log(px) / Math.log(1.25) - 0.01);
     const k = `${navn}|${px.toFixed(3)}`;
@@ -316,6 +316,13 @@ const BYER: Record<string, (c: C) => void> = {
         kuppel(14, -11, 8, 9, '#7d99a0');
         kuppel(0, -11, 11, 14, '#dba534');
     },
+    // Kirken og de lange kokehusene der saltet lages
+    luneburg: (c) => {
+        hus(c, -38, 13, 9, 11, '#8c6b35', 14);
+        hus(c, 12, 13, 9, 11, '#8c6b35', 16);
+        hus(c, -9, 9, 13, 19, TEGL, 14);
+        taarn(c, -15, 11, 9, 32, 18, IRR);
+    },
     // Lagerhus der vognene lastes
     hamburg: (c) => {
         hus(c, -34, 13, 12, 14, '#8c6b35', 8);
@@ -335,7 +342,7 @@ export function tegnBybilde(c: C, id: string, px: number) {
 }
 
 /** Lys kant og en mørk strek rundt hele tegningen, så den løfter seg fra kartet. */
-function medKant(g: C, px: number) {
+export function medKant(g: C, px: number) {
     const { width: w, height: h } = g.canvas;
     const kopi = document.createElement('canvas');
     kopi.width = w;

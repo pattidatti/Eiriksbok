@@ -121,6 +121,10 @@ export abstract class Lerret {
     protected harTak() {
         return true;
     }
+    /** Sant når kartet skal følge med et drag mot kanten av skjermen. */
+    protected kantdrag() {
+        return this.harTak();
+    }
     /** To fingre på skjermen: slipp det som var i gang. */
     protected avbrytTrykk() {}
     /** Utsnittet er zoomet eller flyttet. */
@@ -269,7 +273,7 @@ export abstract class Lerret {
             );
         }
         // Dras en rute mot kanten av skjermen, følger kartet med
-        if (this.z > 1 && this.ledPeker && !this.holder && !this.klyp && this.harTak()) {
+        if (this.z > 1 && this.ledPeker && !this.holder && !this.klyp && this.kantdrag()) {
             const [p, m] = [this.pekerPx, 56 * this.dpr];
             const fart = (v: number, side: number) =>
                 v < m ? 1 - Math.max(0, v) / m : v > side - m ? (side - v) / m - 1 : 0;
