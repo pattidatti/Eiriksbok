@@ -13,4 +13,7 @@ const S = Object.fromEntries(Object.entries({ kilwa: [39.5, -8.96], cambay: [72.
 const afrika = ut.filter((r) => !r.hull).sort((a, b) => b.p.length - a.p.length)[0].p, naer = (s) => afrika.reduce((m, q, i) => { const d = Math.hypot(q[0] - s[0], q[1] - s[1]); return d < m[0] ? [d, i] : m; }, [1e9, 0])[1];
 const i0 = naer(S.mogadishu), i1 = naer(S.sofala), bit = i0 < i1 ? afrika.slice(i0, i1 + 1) : afrika.slice(i1, i0 + 1).reverse(), L = [0]; for (let i = 1; i < bit.length; i++) L.push(L[i - 1] + Math.hypot(bit[i][0] - bit[i - 1][0], bit[i][1] - bit[i - 1][1]));
 const byer = []; for (let k = 0; k < 34; k++) { const m = (L.at(-1) * k) / 33; let i = 0; while (i < bit.length - 2 && L[i + 1] < m) i++; const u = (m - L[i]) / (L[i + 1] - L[i]); byer.push([0, 1].map((c) => Math.round(bit[i][c] + (bit[i + 1][c] - bit[i][c]) * u))); }
-fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify({ afrika: afr, ringer: ut, S, byer })); console.log(ut.length, bit.length, L.at(-1), S, fs.statSync(new URL('data/kart.json', import.meta.url)).size);
+// Landene langs kysten i dag, tegnet inn på kartet over byene.
+const land2 = (navn) => merge(v, v.objects.countries.geometries.filter((q) => navn.includes(q.properties.name))).coordinates.map((c) => c[0].map(pr).map((q) => q.map(Math.round))).filter((q) => q.length > 25);
+const land3 = { somalia: land2(['Somalia', 'Somaliland']), kenya: land2(['Kenya']), tanzania: land2(['Tanzania']), mosambik: land2(['Mozambique']) };
+fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify({ land: land3, afrika: afr, ringer: ut, S, byer })); console.log(ut.length, bit.length, L.at(-1), S, fs.statSync(new URL('data/kart.json', import.meta.url)).size);
