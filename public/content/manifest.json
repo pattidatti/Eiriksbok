@@ -1925,6 +1925,22 @@
               "createdDate": "2026-12-26T00:00:00Z"
             },
             {
+              "id": "den-fjerde-statsmakt",
+              "title": "Den fjerde statsmakt: Hvem passer på dem som bestemmer?",
+              "description": "Hvordan pressen passer på dem som bestemmer, og hvorfor et tips må sjekkes før det blir en nyhet.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "norge",
+                "usa",
+                "demokrati",
+                "presse",
+                "journalistikk",
+                "watergate",
+                "1972"
+              ],
+              "createdDate": "2026-12-27T00:00:00Z"
+            },
+            {
               "id": "grunnloven",
               "title": "Grunnloven 1814",
               "description": "Hvordan 112 menn på Eidsvoll skrev en grunnlov som fortsatt styrer Norge.",
