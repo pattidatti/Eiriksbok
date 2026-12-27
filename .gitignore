@@ -51,3 +51,10 @@ public/data/forelesninger/
 
 # Wranglers lokale tilstand (Worker-testing)
 .wrangler/
+
+# Utdata fra skript og lokal verktøytilstand - ikke i git
+feedback_data.json
+content_audit_results.json
+test-output.mp3
+.antigravitycli/
+/cache/
