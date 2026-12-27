@@ -11,7 +11,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Tegneserie i halvtone | godkjent | `tegneserie.js` | `ajax-tegneserie` | 1900-tallet, spioner, politikk |
 | Broderi | godkjent | `broderi.js` | `normandie-broderi`, `norgesveldet` (hel film uten klipp, med kart) | vikinger, middelalder, kart. Ta med `norgesveldet/cpu.js`, ellers kan lag falle ut hos GitHub |
 | Skyggeteater | godkjent | `skygge.js` | `finnmark-skygge` | krig, flukt, alvor |
-| Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser |
+| Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser, eventyr. Figurer og delt skjerm uten klipp: se `klipp-eventyrlinja` |
 | Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
 | Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |
 | Leire | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `doggerland-leire` | eieren likte den svært godt, men den tar over 45 s per bilde uten skjermkort |
@@ -19,6 +19,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
 | Perlemor i tre | godkjent («skamnice»), men **ikke i bruk** før den er tre ganger så rask | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D. **For treg:** rundt 19 s per bilde hos GitHub |
 | Vlogg | prøve, bare til youtuber-kanaler (`docs/filmer/kanaler.md`) | `vlogg.js`, `tuva.js` | `kanalforslag`, `tuva-prove` | bare Tuva. Andre kanaler får sin egen teknikk. Rask: under 1 s per bilde |
+| Utklippet papir | godkjent, «amazing» | `Papir` i `filmer/klipp-tvbytte/figurer.js` | `klipp-tvbytte` | humor, studio, økonomi, hverdag. Flate ark med skygge under, sterke farger. Svært rask: rundt 0,2 s per bilde i skyøkta |
 | Jukset dybde | prøve | `dybde.js` | `kanal-kraaka`, `kanal-kaare` | 3D-følelse uten 3D. Under 1 s per bilde i skyøkta |
 | Delfter fliser | godkjent | `delft.js` | `bill-of-rights` | 1600- og 1700-tallet, Nederland, England, handel, lov og makt. Blått på hvit glasur, og gull bare på det viktigste. Hele filmen er én vegg, så kameraet glir fra felt til felt. **Uten fuger:** eieren likte stilen, men ikke strekene mellom flisene (2026-12-26). Rask: under 1 s per bilde |
 | Tresnitt | **aldri** | | | |

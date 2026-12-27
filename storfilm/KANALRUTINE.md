@@ -72,14 +72,14 @@ YouTube er ikke bare kanaler. Det er alt mulig: talkshow, mobilfilm, utpakking, 
 3. Velg de to beste. De skal være ulike i sjanger, fag og tid, og ulike de siste klippene i køen. En god idé får deg til å le eller undre deg bare av tittelen, og den faller sammen hvis du tar bort faget.
 4. Skriv de åtte andre i rapporten. De kan brukes senere.
 
-### Forbildet: passkontrollen
+### Forbildene
 
-Eieren kalte «Ordet som ble stoppet i passkontrollen» suverent. Les `storfilm/filmer/klipp-ordgrensa/manus.json` før du skriver. Lær av oppskriften, men ikke lag en kopi. Det skal ikke bli passkontroll og kofferter igjen.
+Eieren kalte «Ordet som ble stoppet i passkontrollen» suverent. Les `storfilm/filmer/klipp-ordgrensa/manus.json` før du skriver. «Trollet ringte kundeservice» og «Ring nå! Øksa koster tre sekker salt» kalte han «amazing» (2026-12-27): les `klipp-eventyrlinja` og `klipp-tvbytte` også. Lær av oppskriften, men ikke lag en kopi. Det skal ikke bli passkontroll, klagetelefon eller TV-shop igjen.
 
 - **To som vil hver sin ting.** Det er en krangel fra første replikk, ikke en forklaring.
 - **Faget er våpenet i krangelen.** Lånordene er argumentene. Ingen stopper opp for å undervise.
 - **Et kjent sted med en rar regel.** Alle vet hvordan en passkontroll virker, så eleven skjønner spillet med en gang.
-- **Det snur.** Den som er skråsikker, blir tatt av sin egen regel (Herr Klok har et navn av to lånord).
+- **Det snur.** Den som er skråsikker, blir tatt av sin egen regel (Herr Klok har et navn av to lånord, trollet ringer for tredje gang, og bakeren tar bare imot det han trenger).
 - **Korte replikker**, mest under ti ord, og en siste vits etter at alt er løst.
 
 Prøv manuset ditt mot disse fem før du bruker opptaket. Mangler krangelen eller vendingen, skriver du om.
