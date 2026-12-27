@@ -1169,7 +1169,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
     skilt(c, SKILT.x, SKILT.y);
 }
 
-/** Slitasje oppå alt: korn, flekker, mørke kanter og en målt ramme. Tegnes i piksler. */
+/** Slitasje oppå alt: korn, mørke kanter og en målt ramme. Tegnes i piksler. */
 export function malSlitasje(c: C, w: number, h: number, dpr: number) {
     const r = tilfeldig(9);
     c.save();
@@ -1200,17 +1200,6 @@ export function malSlitasje(c: C, w: number, h: number, dpr: number) {
     }
     c.fillStyle = c.createPattern(flis, 'repeat')!;
     c.fillRect(0, 0, w, h);
-    // Flekker etter fukt, med mørkere rand
-    for (let i = 0; i < 9; i++) {
-        const [x, y, s] = [r() * w, r() * h, (50 + r() * 130) * dpr];
-        const g = c.createRadialGradient(x, y, 0, x, y, s);
-        g.addColorStop(0, 'rgba(120,72,20,.05)');
-        g.addColorStop(0.86, 'rgba(120,72,20,.09)');
-        g.addColorStop(0.95, 'rgba(96,52,12,.15)');
-        g.addColorStop(1, 'rgba(96,52,12,0)');
-        c.fillStyle = g;
-        c.fillRect(x - s, y - s, s * 2, s * 2);
-    }
     // Mørke, brune kanter
     const g = c.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, Math.hypot(w, h) * 0.54);
     g.addColorStop(0, 'rgba(70,34,6,0)');
