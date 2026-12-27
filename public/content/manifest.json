@@ -12011,8 +12011,8 @@
         },
         {
           "id": "rytmeklikker-tool",
-          "title": "Rytme-klikker",
-          "description": "Tren rytmesansen - trykk i takt og se nøyaktigheten din.",
+          "title": "Rytmetrening",
+          "description": "Spill noter på mellomrom, herm rytmer og hold takten.",
           "link": "/musikk/oving/rytme",
           "icon": "music"
         },

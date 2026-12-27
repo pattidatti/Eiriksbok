@@ -1,100 +1,65 @@
-import type { AccuracyResult, RhythmPattern, TapResult } from './rhythmTypes';
-import { HIT_WINDOWS } from './rhythmTypes';
-import { eventsToTapTimes } from './rhythmGenerator';
+import type { PhraseResult, Rating, Tap } from './rhythmTypes';
 
-function rateDeviation(absMs: number): TapResult['rating'] {
-    if (absMs <= HIT_WINDOWS.perfect) return 'perfect';
-    if (absMs <= HIT_WINDOWS.good) return 'good';
+/** Så langt unna slaget (i millisekunder) kan trykket være. */
+export const WINDOWS = { perfect: 60, good: 120, off: 200 } as const;
+
+const POINTS: Record<Rating, number> = { perfect: 100, good: 65, off: 20, miss: 0 };
+const EXTRA_TAP_COST = 35;
+
+export function rate(deviationMs: number): Rating {
+    const abs = Math.abs(deviationMs);
+    if (abs <= WINDOWS.perfect) return 'perfect';
+    if (abs <= WINDOWS.good) return 'good';
+    if (abs <= WINDOWS.off) return 'off';
     return 'miss';
 }
 
-export function calculateAccuracy(
-    pattern: RhythmPattern,
-    tapTimesSec: number[],
-    latencyOffsetMs: number,
-    startTimeSec: number
-): AccuracyResult {
-    const expectedRel = eventsToTapTimes(pattern);
-    const expectedAbs = expectedRel.map((t) => startTimeSec + t);
-
-    const corrected = tapTimesSec.map((t) => t - latencyOffsetMs / 1000);
-    const usedTaps = new Set<number>();
-
-    const perBeat: TapResult[] = expectedAbs.map((expected, i) => {
-        let bestIdx = -1;
-        let bestDiff = Infinity;
-        corrected.forEach((tap, idx) => {
-            if (usedTaps.has(idx)) return;
-            const diff = Math.abs(tap - expected);
-            if (diff < bestDiff) {
-                bestDiff = diff;
-                bestIdx = idx;
-            }
-        });
-
-        const diffMs = bestDiff * 1000;
-        if (bestIdx === -1 || diffMs > HIT_WINDOWS.miss) {
-            return {
-                expectedBeat: expectedRel[i],
-                expectedTime: expected,
-                actualTime: null,
-                deviationMs: null,
-                rating: 'miss',
-            };
+/** Knytter ett trykk til den nærmeste tonen som ikke alt er tatt. */
+export function judgeTap(
+    beat: number,
+    notes: number[],
+    earlier: Tap[],
+    secondsPerBeat: number
+): Tap {
+    const taken = new Set(earlier.map((tap) => tap.note));
+    let note: number | null = null;
+    let deviationMs = Infinity;
+    notes.forEach((expected, i) => {
+        if (taken.has(i)) return;
+        const diff = (beat - expected) * secondsPerBeat * 1000;
+        if (Math.abs(diff) < Math.abs(deviationMs)) {
+            deviationMs = diff;
+            note = i;
         }
-        usedTaps.add(bestIdx);
-        const signedDeviationMs = (corrected[bestIdx] - expected) * 1000;
-        return {
-            expectedBeat: expectedRel[i],
-            expectedTime: expected,
-            actualTime: corrected[bestIdx],
-            deviationMs: signedDeviationMs,
-            rating: rateDeviation(diffMs),
-        };
     });
-
-    const hits = perBeat.filter((b) => b.rating !== 'miss');
-    const hitRate = perBeat.length === 0 ? 0 : hits.length / perBeat.length;
-    const averageDeviationMs =
-        hits.length === 0
-            ? 0
-            : hits.reduce((sum, b) => sum + Math.abs(b.deviationMs ?? 0), 0) / hits.length;
-
-    const score = Math.round(
-        perBeat.reduce((sum, b) => {
-            if (b.rating === 'perfect') return sum + 100;
-            if (b.rating === 'good') return sum + 60;
-            return sum;
-        }, 0) / Math.max(1, perBeat.length)
-    );
-
-    return { perBeat, hitRate, averageDeviationMs, score };
+    const rating = rate(deviationMs);
+    return rating === 'miss'
+        ? { beat, note: null, deviationMs: 0, rating }
+        : { beat, note, deviationMs, rating };
 }
 
-export function calibrationOffsetFromTaps(
-    tapTimesSec: number[],
-    expectedTimesSec: number[]
-): number {
-    const deviations: number[] = [];
-    expectedTimesSec.forEach((expected) => {
-        let bestDiff = Infinity;
-        let signed = 0;
-        tapTimesSec.forEach((tap) => {
-            const diff = Math.abs(tap - expected);
-            if (diff < bestDiff) {
-                bestDiff = diff;
-                signed = (tap - expected) * 1000;
-            }
-        });
-        if (Math.abs(signed) <= 300) {
-            deviations.push(signed);
-        }
-    });
+export function median(values: number[]): number {
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
-    if (deviations.length === 0) return 0;
-    deviations.sort((a, b) => a - b);
-    const mid = Math.floor(deviations.length / 2);
-    return deviations.length % 2 === 0
-        ? (deviations[mid - 1] + deviations[mid]) / 2
-        : deviations[mid];
+export function starsFor(score: number): number {
+    if (score >= 90) return 3;
+    if (score >= 75) return 2;
+    return score >= 50 ? 1 : 0;
+}
+
+export function scorePhrase(notes: number[], taps: Tap[]): PhraseResult {
+    const ratings = notes.map((_, i) => taps.find((tap) => tap.note === i)?.rating ?? 'miss');
+    const extraTaps = taps.filter((tap) => tap.note === null).length;
+    const points =
+        ratings.reduce((sum, rating) => sum + POINTS[rating], 0) - extraTaps * EXTRA_TAP_COST;
+    const score = Math.max(0, Math.round(points / Math.max(1, notes.length)));
+
+    const deviations = taps.filter((tap) => tap.note !== null).map((tap) => tap.deviationMs);
+    const medianMs = median(deviations);
+    const spreadMs = median(deviations.map((d) => Math.abs(d - medianMs)));
+    return { score, stars: starsFor(score), ratings, extraTaps, medianMs, spreadMs };
 }

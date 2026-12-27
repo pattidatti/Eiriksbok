@@ -1,129 +1,136 @@
 import { useState } from 'react';
-import { Settings } from 'lucide-react';
-import { CalibrationStep } from './CalibrationStep';
-import { ModeASeeAndTap } from './ModeASeeAndTap';
-import { ModeBCallResponse } from './ModeBCallResponse';
-import { ModeCFreeMetronome } from './ModeCFreeMetronome';
-import { LevelSelector } from './LevelSelector';
-import { loadCalibration, loadProgress } from '../../lib/progressStore';
-import type { LevelProgress } from '../../lib/rhythmTypes';
+import { useSearchParams } from 'react-router-dom';
+import { Minus, Plus } from 'lucide-react';
+import { Choices } from '../../../../components/ui/Choices';
+import { PageTitle } from '../../../../components/ui/Headings';
+import { Tabs } from '../../../../components/ui/Tabs';
+import { starsFor } from '../../lib/accuracy';
+import { loadDelay, loadProgress, recordAttempt, saveDelay } from '../../lib/progressStore';
+import { LEVELS } from '../../lib/rhythmGenerator';
+import { MetronomeMode } from './MetronomeMode';
+import { PhraseMode } from './PhraseMode';
 
-type Mode = 'A' | 'B' | 'C';
-
-const MODE_TABS: { id: Mode; title: string; description: string }[] = [
-    { id: 'A', title: 'Se og tapp', description: 'Les noter, tapp i takt' },
-    { id: 'B', title: 'Hør og tapp', description: 'Lytt og gjengi' },
-    { id: 'C', title: 'Fri metronom', description: 'Tap fritt mot puls' },
+const MODES = [
+    { id: 'noter', label: 'Spill notene', to: '?ov=noter' },
+    { id: 'herm', label: 'Hermegås', to: '?ov=herm' },
+    { id: 'metronom', label: 'Metronom', to: '?ov=metronom' },
 ];
 
-export function RhythmTapper() {
-    const [calibrated, setCalibrated] = useState<boolean>(() => loadCalibration() !== null);
-    const [latencyOffsetMs, setLatencyOffsetMs] = useState(
-        () => loadCalibration()?.latencyOffsetMs ?? 0
-    );
-    const [showCalibration, setShowCalibration] = useState(false);
-    const [mode, setMode] = useState<Mode>('A');
-    const [level, setLevel] = useState(1);
-    const [bpm, setBpm] = useState(80);
-    const [progress, setProgress] = useState<Record<number, LevelProgress>>(() => loadProgress());
+const MIN_BPM = 40;
+const MAX_BPM = 160;
 
-    const handleScoreRecorded = () => {
-        setProgress(loadProgress());
-    };
-
-    const handleCalibrationComplete = (offset: number) => {
-        setLatencyOffsetMs(offset);
-        setCalibrated(true);
-        setShowCalibration(false);
-    };
-
-    if (!calibrated || showCalibration) {
-        return (
-            <div className="max-w-5xl mx-auto px-4 py-6">
-                <h1 className="sr-only">Rytmetrening</h1>
-                <CalibrationStep
-                    onComplete={handleCalibrationComplete}
-                    onSkip={() => {
-                        setLatencyOffsetMs(0);
-                        setCalibrated(true);
-                        setShowCalibration(false);
-                    }}
-                />
-            </div>
-        );
-    }
-
+function TempoStepper({ bpm, onChange }: { bpm: number; onChange: (bpm: number) => void }) {
+    const button =
+        'pressable focus-ring grid size-11 place-items-center rounded-full bg-pille text-blekk hover:bg-valgt disabled:opacity-45';
     return (
-        <div className="max-w-5xl mx-auto px-4 py-6">
-            <header className="flex items-center justify-between mb-5">
-                <div>
-                    <h1 className="text-2xl font-display font-bold text-slate-900">Rytme-klikker</h1>
-                    <p className="text-sm text-slate-600">
-                        Tren rytmesansen og se nøyaktigheten din
-                    </p>
+        <div role="group" aria-label="Tempo">
+            <p className="mb-2.5 text-base font-bold text-blekk">Tempo</p>
+            <div className="flex items-center gap-2.5">
+                <button
+                    type="button"
+                    className={button}
+                    aria-label="Saktere"
+                    disabled={bpm <= MIN_BPM}
+                    onClick={() => onChange(bpm - 10)}
+                >
+                    <Minus className="size-5" />
+                </button>
+                <div className="w-28 text-center leading-tight" aria-live="polite">
+                    <span className="text-xl font-extrabold text-blekk tabular-nums">{bpm}</span>
+                    <span className="block text-sm text-dempet">slag i minuttet</span>
                 </div>
                 <button
                     type="button"
-                    onClick={() => setShowCalibration(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition"
-                    title="Kalibrer på nytt"
+                    className={button}
+                    aria-label="Raskere"
+                    disabled={bpm >= MAX_BPM}
+                    onClick={() => onChange(bpm + 10)}
                 >
-                    <Settings className="w-4 h-4" />
-                    Kalibrering ({Math.round(latencyOffsetMs)} ms)
+                    <Plus className="size-5" />
                 </button>
+            </div>
+        </div>
+    );
+}
+
+export function RhythmTapper() {
+    const [params] = useSearchParams();
+    const mode = MODES.find(({ id }) => id === params.get('ov'))?.id ?? 'noter';
+    const [level, setLevel] = useState(1);
+    const [bpm, setBpm] = useState(80);
+    const [delayMs, setDelayMs] = useState(loadDelay);
+    const [progress, setProgress] = useState(loadProgress);
+
+    const changeDelay = (ms: number) => {
+        saveDelay(ms);
+        setDelayMs(ms);
+    };
+
+    return (
+        <div
+            className="mx-auto flex max-w-side flex-col gap-5 pb-10"
+            onClick={(e) => {
+                // En knapp som er klikket med mus, beholder fokus og ville tatt neste mellomrom.
+                // Med tastatur er detail 0, og da skal fokus bli stående.
+                if (e.detail > 0 && document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            }}
+        >
+            <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+                <PageTitle>Rytmetrening</PageTitle>
+                <Tabs label="Øvelser" items={MODES} active={mode} replace />
             </header>
 
-            <div className="bg-slate-100 rounded-xl p-1.5 mb-5 grid grid-cols-3 gap-1.5">
-                {MODE_TABS.map((tab) => (
-                    <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setMode(tab.id)}
-                        className={`px-3 py-2.5 rounded-lg text-sm font-semibold transition ${
-                            mode === tab.id
-                                ? 'bg-white text-indigo-700'
-                                : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                    >
-                        <div>{tab.title}</div>
-                        <div className="text-xs font-normal text-slate-500">{tab.description}</div>
-                    </button>
-                ))}
+            <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+                {mode === 'metronom' ? (
+                    <p className="max-w-xl text-lg text-dempet">
+                        Klarer du å holde pulsen? Start rolig, og øk tempoet når det sitter.
+                    </p>
+                ) : (
+                    <Choices
+                        label="Nivå"
+                        value={String(level)}
+                        onChange={(id) => setLevel(Number(id))}
+                        options={LEVELS.map(({ id, name }) => {
+                            const stars = starsFor(progress[id].bestScore);
+                            return {
+                                id: String(id),
+                                label: `${id}. ${name}`,
+                                hint: '★'.repeat(stars) + '☆'.repeat(3 - stars),
+                            };
+                        })}
+                    />
+                )}
+                <TempoStepper bpm={bpm} onChange={setBpm} />
             </div>
 
-            {(mode === 'A' || mode === 'B') && (
-                <div className="mb-5">
-                    <LevelSelector
-                        progress={progress}
-                        activeLevel={level}
-                        onSelect={setLevel}
-                    />
-                </div>
+            {mode === 'metronom' ? (
+                <MetronomeMode bpm={bpm} delayMs={delayMs} />
+            ) : (
+                <PhraseMode
+                    key={`${mode}-${level}`}
+                    level={level}
+                    bpm={bpm}
+                    echo={mode === 'herm'}
+                    delayMs={delayMs}
+                    onDelayChange={changeDelay}
+                    onScore={(at, score) => setProgress(recordAttempt(at, score))}
+                    onNextLevel={() => setLevel(level + 1)}
+                />
             )}
 
-            {mode === 'A' && (
-                <ModeASeeAndTap
-                    level={level}
-                    bpm={bpm}
-                    latencyOffsetMs={latencyOffsetMs}
-                    onScoreRecorded={handleScoreRecorded}
-                    onChangeBpm={setBpm}
-                />
-            )}
-            {mode === 'B' && (
-                <ModeBCallResponse
-                    level={level}
-                    bpm={bpm}
-                    latencyOffsetMs={latencyOffsetMs}
-                    onChangeBpm={setBpm}
-                />
-            )}
-            {mode === 'C' && (
-                <ModeCFreeMetronome
-                    bpm={bpm}
-                    onChangeBpm={setBpm}
-                    latencyOffsetMs={latencyOffsetMs}
-                />
+            {delayMs !== 0 && (
+                <p className="text-under text-dempet">
+                    Lyden er rettet opp med {delayMs} ms.{' '}
+                    <button
+                        type="button"
+                        onClick={() => changeDelay(0)}
+                        className="focus-ring font-bold text-aksent underline"
+                    >
+                        Slå av
+                    </button>
+                </p>
             )}
         </div>
     );
