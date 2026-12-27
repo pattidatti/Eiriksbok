@@ -30,7 +30,7 @@ const strek = (c: C, b: number, f = SEPIA) => {
 
 // --- Skip ----------------------------------------------------------------------------
 
-export type Skipsslag = 'kogge' | 'rover' | 'vakt';
+export type Skipsslag = 'kogge' | 'rover' | 'vakt' | 'konge';
 
 /** En kogge fra siden, med baugen mot høyre. Vannlinja ligger på y = 8. */
 function malKogge(c: C, farge: string, slag: Skipsslag) {
@@ -78,6 +78,13 @@ function malKogge(c: C, farge: string, slag: Skipsslag) {
     if (slag === 'vakt') {
         c.fillStyle = '#b3301e';
         c.fillRect(-20, -20, 50, 20);
+    } else if (slag === 'konge') {
+        // Dannebrog
+        c.fillStyle = '#b3301e';
+        c.fillRect(-20, -40, 50, 40);
+        c.fillStyle = '#fbf1d6';
+        c.fillRect(-1, -40, 5, 40);
+        c.fillRect(-20, -22, 50, 5);
     } else {
         c.strokeStyle = farge;
         c.lineWidth = 6.2;

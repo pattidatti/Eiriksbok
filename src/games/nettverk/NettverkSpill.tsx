@@ -582,7 +582,10 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                 <>
                     <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-4 nv-papir rounded-2xl px-4 py-2">
                         <div>
-                            <div className="text-xl font-extrabold leading-tight tabular-nums">
+                            <div
+                                key={hud.aar}
+                                className="nv-aar text-xl font-extrabold leading-tight tabular-nums"
+                            >
                                 {TALL.startaar + hud.aar}
                             </div>
                             <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-[#e6dfcc]">
@@ -593,7 +596,12 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                             </div>
                         </div>
                         <div className="flex items-center gap-1.5 text-2xl font-extrabold tabular-nums">
-                            <Coins size={24} className="text-[#d18a0e]" aria-hidden />
+                            <Coins
+                                key={hud.tjent}
+                                size={24}
+                                className="nv-penger text-[#d18a0e]"
+                                aria-hidden
+                            />
                             {hud.mark} mark
                         </div>
                     </div>

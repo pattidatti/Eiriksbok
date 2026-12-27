@@ -103,3 +103,10 @@ Eleven valgte sjøkartet blant fire stilprøver, men ville ha mer dybde og flere
 - `kart/hansa-natur.json` har elver, innsjøer og fjellkjeder, laget av `scripts/nettverk-kart.mts`.
 - `kart.css` gir knapper og kort pergament og messing. Svartedauden bruker fortsatt det enkle utseendet.
 - Lyset kommer alltid fra øverst til venstre. Landskapet ligger under et tynt slør, så rutene er tydeligst.
+
+## Effekter (runde 8)
+
+`hansaEffekter.ts` tegner mynter ved levering, streken som løper fram på en ny rute, regn og skyer i uåret,
+kongens skip på tvers i Øresund, piler når sjørøverne raner, og jakta der røverskipet går ned.
+Effektene er bare pynt: de lytter på hendelsene fra `hansa.ts` og endrer aldri reglene. Høyst 220 småbiter
+om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informasjon er der fortsatt.

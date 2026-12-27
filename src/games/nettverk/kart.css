@@ -41,3 +41,35 @@
     font-family: 'IM Fell English', Georgia, serif;
     font-weight: 400;
 }
+/* Pungen hopper når det kommer penger, og kortene faller ned når noe skjer. */
+.nv-hansa .nv-penger {
+    animation: nv-penger 0.32s ease-out;
+}
+.nv-hansa .nv-aar {
+    animation: nv-aar 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.nv-hansa .nv-kort {
+    animation: nv-ned 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes nv-penger {
+    40% {
+        transform: scale(1.35) rotate(-10deg);
+    }
+}
+@keyframes nv-aar {
+    0% {
+        transform: rotateX(90deg);
+    }
+}
+@keyframes nv-ned {
+    0% {
+        translate: -50% -110px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nv-hansa .nv-penger,
+    .nv-hansa .nv-aar,
+    .nv-hansa .nv-kort {
+        animation: none;
+    }
+}
