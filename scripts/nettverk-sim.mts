@@ -1,0 +1,98 @@
+// Spiller kapitlene i nettverksspillet med roboter, uten nettleser.
+//   npx tsx scripts/nettverk-sim.mts [--runder 60]
+// Portene: den som følger fagregelen, klarer det. Den som ikke gjør noe eller trykker i vei, gjør det ikke.
+import { lagRng, STEG } from '../src/games/nettverk/felles';
+import { Hansa, TALL } from '../src/games/nettverk/hansa';
+import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
+import { HANSA_ROBOTER, PEST_ROBOTER } from '../src/games/nettverk/bots';
+
+const i = process.argv.indexOf('--runder');
+const RUNDER = i > 0 ? Number(process.argv[i + 1]) : 60;
+const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const feil: string[] = [];
+const krev = (ok: boolean, tekst: string) => ok || feil.push(tekst);
+
+console.log(`HANSAEN (${RUNDER} runder per robot, mål: ${TALL.maalAar} år)`);
+const h: Record<string, { vinn: number; levert: number }> = {};
+for (const bot of HANSA_ROBOTER) {
+    const levert: number[] = [];
+    const aar: number[] = [];
+    const tapt: Record<string, number> = {};
+    let vinn = 0;
+    for (let n = 0; n < RUNDER; n++) {
+        const g = new Hansa(1000 + n);
+        const rng = lagRng(n + 7);
+        let neste = 1;
+        for (let t = 0; t < 600 && g.fase === 'spiller'; t += STEG) {
+            if (t >= neste) {
+                bot.gjor(g, rng);
+                neste += bot.takt;
+            }
+            g.steg(STEG);
+            g.hendelser.length = 0;
+        }
+        if (g.fase === 'vunnet') vinn++;
+        if (g.taptBy) tapt[g.taptBy] = (tapt[g.taptBy] ?? 0) + 1;
+        levert.push(g.levert);
+        aar.push(g.aar);
+    }
+    h[bot.navn] = { vinn: vinn / RUNDER, levert: median(levert) };
+    console.log(
+        `  ${bot.navn.padEnd(13)} vinner ${String(Math.round((vinn / RUNDER) * 100)).padStart(3)} %   ` +
+            `levert ${String(median(levert)).padStart(3)}   år ${median(aar)}   tapt i ${JSON.stringify(tapt)}`
+    );
+}
+krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
+krev(h.middels.vinn >= 0.25 && h.middels.vinn <= 0.75, 'Hansaen: middels skal vinne av og til');
+for (const n of ['passiv', 'startOgSlutt', 'tilfeldig', 'nabo'])
+    krev(h[n].vinn <= 0.1, `Hansaen: ${n} skal vinne høyst 10 %`);
+krev(h.middels.levert > h.tilfeldig.levert, 'Hansaen: middels skal slå tilfeldig');
+
+console.log(`\nSVARTEDAUDEN (${PEST.lengde} s)`);
+const p: Record<string, number> = {};
+for (const bot of PEST_ROBOTER) {
+    const tapt: number[] = [];
+    const sult: number[] = [];
+    const smittet: number[] = [];
+    const st = [0, 0, 0, 0];
+    for (let n = 0; n < RUNDER; n++) {
+        const g = new Pest(2000 + n);
+        const rng = lagRng(n + 7);
+        let neste = 1;
+        for (let t = 0; t < 400 && g.fase === 'spiller'; t += STEG) {
+            if (t >= neste) {
+                bot.gjor(g, rng);
+                neste += bot.takt;
+            }
+            g.steg(STEG);
+            g.hendelser.length = 0;
+        }
+        const b = [...g.byer.values()];
+        tapt.push(g.tapt);
+        sult.push(b.reduce((s, x) => s + x.doede.sult, 0) / b.length);
+        smittet.push(b.filter((x) => x.tilstand !== 'frisk').length);
+        st[stjerner(g.tapt)]++;
+    }
+    p[bot.navn] = median(tapt);
+    console.log(
+        `  ${bot.navn.padEnd(13)} døde ${String(Math.round(median(tapt) * 100)).padStart(3)} %   ` +
+            `sult ${Math.round(median(sult) * 100)} %   smittede byer ${median(smittet)}/15   stjerner 0-3: ${st.join('/')}`
+    );
+}
+krev(
+    p.passiv >= 0.42 && p.passiv <= 0.58,
+    'Svartedauden: uten grep skal omtrent halvparten dø, som i virkeligheten'
+);
+krev(p.seende <= 0.25, 'Svartedauden: seende skal berge minst tre av fire');
+krev(
+    p.bareSyke < p.passiv - 0.05 && p.bareSyke > p.seende,
+    'Svartedauden: å stenge syke havner skal hjelpe, men ikke være best'
+);
+krev(p.middels < p.passiv - 0.05, 'Svartedauden: den som er treg, skal også få noe igjen');
+krev(
+    p.tilfeldig >= 0.36 && p.stengOgGlem >= 0.36,
+    'Svartedauden: blind stenging skal ikke gi stjerner'
+);
+
+console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
+process.exit(feil.length ? 1 : 0);

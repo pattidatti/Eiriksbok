@@ -1,0 +1,257 @@
+// Felles scene for kapitlene: lerret i full størrelse, kamera, fast tidssteg og kartet i bunnen.
+// Kartet tegnes én gang til et eget lerret, så Chromebooken bare tegner ruter, skip og byer hvert bilde.
+import { punktPaa, STEG, type Sjokart, type Vei } from './felles';
+
+export const BLEKK = '#2a2833';
+export const SKRIFT = "'Schibsted Grotesk Variable', system-ui, sans-serif";
+
+export interface Kartfarger {
+    sjo: string;
+    sjoKyst: string;
+    land: string;
+    kyst: string;
+}
+
+interface Flyter {
+    x: number;
+    y: number;
+    tekst: string;
+    farge: string;
+    t: number;
+}
+
+export interface Punkt {
+    x: number;
+    y: number;
+}
+
+export abstract class Lerret {
+    protected readonly lerret: HTMLCanvasElement;
+    private readonly sjokart: Sjokart;
+    private readonly farger: Kartfarger;
+    protected readonly c: CanvasRenderingContext2D;
+    private readonly bunn = document.createElement('canvas');
+    private readonly landSti: Path2D;
+    private raf = 0;
+    private sist = 0;
+    private rest = 0;
+    private readonly ro: ResizeObserver;
+    protected skala = 1;
+    protected ox = 0;
+    protected oy = 0;
+    protected ur = 0;
+    protected peker: Punkt = { x: -999, y: -999 };
+    protected ledPeker = false;
+    pause = false;
+    fart = 1;
+    private flytere: Flyter[] = [];
+    /** Sprett per by eller skip: 1 rett etter noe skjedde, ned mot 0. */
+    protected sprett = new Map<string, number>();
+    protected readonly rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    constructor(lerret: HTMLCanvasElement, sjokart: Sjokart, farger: Kartfarger) {
+        this.lerret = lerret;
+        this.sjokart = sjokart;
+        this.farger = farger;
+        this.c = lerret.getContext('2d', { alpha: false })!;
+        this.landSti = new Path2D(sjokart.kart.land);
+        this.ro = new ResizeObserver(() => this.tilpass());
+        this.ro.observe(lerret);
+        lerret.addEventListener('pointerdown', this.ned);
+        lerret.addEventListener('pointermove', this.flytt);
+        lerret.addEventListener('pointerup', this.opp);
+        lerret.addEventListener('pointercancel', this.opp);
+    }
+
+    start() {
+        this.tilpass();
+        this.sist = performance.now();
+        this.raf = requestAnimationFrame(this.bilde);
+    }
+
+    dispose() {
+        cancelAnimationFrame(this.raf);
+        this.ro.disconnect();
+        this.lerret.removeEventListener('pointerdown', this.ned);
+        this.lerret.removeEventListener('pointermove', this.flytt);
+        this.lerret.removeEventListener('pointerup', this.opp);
+        this.lerret.removeEventListener('pointercancel', this.opp);
+    }
+
+    protected abstract steg(dt: number): void;
+    protected abstract tegn(): void;
+    protected abstract etterBilde(): void;
+    protected trykk(_p: Punkt) {}
+    protected dra(_p: Punkt) {}
+    protected slipp(_p: Punkt) {}
+
+    private tilpass() {
+        const { clientWidth: w, clientHeight: h } = this.lerret;
+        if (!w || !h) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const { bredde, hoyde } = this.sjokart.kart;
+        this.lerret.width = this.bunn.width = Math.round(w * dpr);
+        this.lerret.height = this.bunn.height = Math.round(h * dpr);
+        // Toppen og bunnen har knapper, så selve spillkartet får litt luft der
+        const s = Math.min(w / bredde, (h - 40) / hoyde);
+        this.skala = s * dpr;
+        this.ox = ((w - bredde * s) / 2) * dpr;
+        this.oy = ((h - hoyde * s) / 2) * dpr;
+
+        const b = this.bunn.getContext('2d', { alpha: false })!;
+        b.fillStyle = this.farger.sjo;
+        b.fillRect(0, 0, this.bunn.width, this.bunn.height);
+        b.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
+        const sti = this.landSti;
+        b.lineJoin = 'round';
+        b.strokeStyle = this.farger.sjoKyst;
+        for (const br of [26, 13]) {
+            b.globalAlpha = 0.5;
+            b.lineWidth = br;
+            b.stroke(sti);
+        }
+        b.globalAlpha = 1;
+        b.fillStyle = this.farger.land;
+        b.fill(sti);
+        b.strokeStyle = this.farger.kyst;
+        b.lineWidth = 1.6;
+        b.stroke(sti);
+        b.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    private bilde = (naa: number) => {
+        this.raf = requestAnimationFrame(this.bilde);
+        const dt = Math.min(0.1, (naa - this.sist) / 1000);
+        this.sist = naa;
+        this.ur += dt;
+        if (!this.pause) {
+            this.rest += dt * this.fart;
+            while (this.rest >= STEG) {
+                this.steg(STEG);
+                this.rest -= STEG;
+            }
+        }
+        for (const [k, v] of this.sprett) {
+            if (v <= dt * 3) this.sprett.delete(k);
+            else this.sprett.set(k, v - dt * 3);
+        }
+        const c = this.c;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(this.bunn, 0, 0);
+        c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
+        c.lineCap = c.lineJoin = 'round';
+        this.tegn();
+        this.tegnFlytere(dt);
+        this.etterBilde();
+    };
+
+    private tilKart(e: PointerEvent): Punkt {
+        const r = this.lerret.getBoundingClientRect();
+        const k = this.lerret.width / r.width;
+        return {
+            x: ((e.clientX - r.left) * k - this.ox) / this.skala,
+            y: ((e.clientY - r.top) * k - this.oy) / this.skala,
+        };
+    }
+
+    private ned = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        this.lerret.setPointerCapture(e.pointerId);
+        this.peker = this.tilKart(e);
+        this.ledPeker = true;
+        this.trykk(this.peker);
+    };
+    private flytt = (e: PointerEvent) => {
+        this.peker = this.tilKart(e);
+        this.dra(this.peker);
+    };
+    private opp = (e: PointerEvent) => {
+        if (!this.ledPeker) return;
+        this.ledPeker = false;
+        this.peker = this.tilKart(e);
+        this.slipp(this.peker);
+    };
+
+    protected flyt(x: number, y: number, tekst: string, farge: string) {
+        this.flytere.push({ x, y, tekst, farge, t: 0 });
+    }
+
+    private tegnFlytere(dt: number) {
+        for (const f of this.flytere) {
+            f.t += dt;
+            this.c.globalAlpha = Math.max(0, Math.min(1, (1.3 - f.t) * 2));
+            this.tekst(f.tekst, f.x, f.y - f.t * 30, 22, f.farge, 800);
+        }
+        this.c.globalAlpha = 1;
+        this.flytere = this.flytere.filter((f) => f.t < 1.3);
+    }
+
+    /** Tekst med lys kant, så den leses både over sjø, land og ruter. */
+    protected tekst(
+        t: string,
+        x: number,
+        y: number,
+        str: number,
+        farge = BLEKK,
+        vekt = 700,
+        kant = '#fffdf6'
+    ) {
+        const c = this.c;
+        c.font = `${vekt} ${str}px ${SKRIFT}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.strokeStyle = kant;
+        c.lineWidth = str / 3.5;
+        c.strokeText(t, x, y);
+        c.fillStyle = farge;
+        c.fillText(t, x, y);
+    }
+
+    /** En sjøvei, skjøvet litt til siden så ruter som følges ad, ligger ved siden av hverandre. */
+    protected veiSti(v: Vei, skyv: number): Path2D {
+        const p = new Path2D();
+        const n = v.p.length / 2;
+        for (let i = 0; i < n; i++) {
+            const a = Math.max(0, i - 1);
+            const b = Math.min(n - 1, i + 1);
+            const dx = v.p[b * 2] - v.p[a * 2];
+            const dy = v.p[b * 2 + 1] - v.p[a * 2 + 1];
+            const l = Math.hypot(dx, dy) || 1;
+            // Samme side uansett hvilken vei ruta går
+            const side = dx + dy * 0.01 >= 0 ? 1 : -1;
+            const k = skyv * side * Math.min(1, Math.min(v.l[i], v.lengde - v.l[i]) / 40);
+            const x = v.p[i * 2] - (dy / l) * k;
+            const y = v.p[i * 2 + 1] + (dx / l) * k;
+            if (i) p.lineTo(x, y);
+            else p.moveTo(x, y);
+        }
+        return p;
+    }
+
+    protected skipPunkt(v: Vei, d: number, skyv: number) {
+        const a = punktPaa(v, d - 6);
+        const b = punktPaa(v, d + 6);
+        const vinkel = Math.atan2(b.y - a.y, b.x - a.x);
+        const p = punktPaa(v, d);
+        const side = Math.cos(vinkel) + Math.sin(vinkel) * 0.01 >= 0 ? 1 : -1;
+        const k = skyv * side * Math.min(1, Math.min(d, v.lengde - d) / 40);
+        return { x: p.x - Math.sin(vinkel) * k, y: p.y + Math.cos(vinkel) * k, vinkel };
+    }
+
+    /** Et skip sett ovenfra. Baugen peker mot høyre før det dreies. */
+    protected skrog(lengde: number, bredde: number, farge: string, kant: string) {
+        const c = this.c;
+        c.beginPath();
+        c.moveTo(lengde / 2, 0);
+        c.quadraticCurveTo(lengde / 5, -bredde / 2, -lengde / 3, -bredde / 2);
+        c.quadraticCurveTo(-lengde / 2, -bredde / 2, -lengde / 2, 0);
+        c.quadraticCurveTo(-lengde / 2, bredde / 2, -lengde / 3, bredde / 2);
+        c.quadraticCurveTo(lengde / 5, bredde / 2, lengde / 2, 0);
+        c.closePath();
+        c.fillStyle = farge;
+        c.fill();
+        c.strokeStyle = kant;
+        c.lineWidth = 2.5;
+        c.stroke();
+    }
+}

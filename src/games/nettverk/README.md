@@ -1,0 +1,33 @@
+# Nettverk (arbeidstittel)
+
+Et kjernespill som vokser med kapitler. Hvert kapittel har samme kart-, rute- og skipssystem, men
+eget kart og **én ny regel som er fagstoffet**. Status: gråboks, venter på eierens spilltest.
+
+- Spill: `/test/nettverk`, eller rett inn med `?kapittel=hansa` / `?kapittel=pest`
+- Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)
+- Kart: `npx tsx scripts/nettverk-kart.mts` (når et kapittel får nye byer)
+
+| Fil | Hva |
+|---|---|
+| `felles.ts` | Kart, veier, ruter, skip, fast tilfeldighet. Ingen tegning |
+| `hansa.ts`, `pest.ts` | Reglene og tallene til hvert kapittel (`TALL`, `PEST`) |
+| `bots.ts` | Robotene |
+| `lerret.ts` | Lerret, kamera, tidssteg og pekerhendelser som scenene arver |
+| `hansaScene.ts`, `pestScene.ts` | Tegning, lyd, drag og meldinger |
+| `NettverkSpill.tsx` | Meny, knapper og sluttkort |
+| `kart/*.json` | Ferdige kart, laget av skriptet. Ikke rediger for hånd |
+
+## Kapitlene
+
+| | Hansaen | Svartedauden |
+|---|---|---|
+| Eleven | bygger nettet | bryter nettet |
+| Grep | dra mellom byer | klikk for å stenge en havn |
+| Regel | koble den som mangler noe, til den som har det | smitten følger rutene, men det gjør maten også |
+| Slutt | ti år, eller en by gir opp | våren 1351, stjerner etter hvor mange som lever |
+
+## Nytt kapittel
+
+1. Legg byene i `scripts/nettverk-kart.mts` og kjør det.
+2. Skriv reglene i en egen fil uten tegning, og roboter i `bots.ts`. Simuleringen skal være grønn først.
+3. Lag scenen. Høyst én ny regel. Kapittelet skal kunne spilles rett fra en artikkel på rundt ti minutter.

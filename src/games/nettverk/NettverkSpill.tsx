@@ -1,0 +1,568 @@
+import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+    Anchor,
+    FastForward,
+    Maximize,
+    Minus,
+    Pause,
+    Play,
+    Plus,
+    Volume2,
+    VolumeX,
+    X,
+} from 'lucide-react';
+import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
+import { HansaScene, type HansaHud } from './hansaScene';
+import { TALL, type Belonning } from './hansa';
+import { PestScene, type PestHud } from './pestScene';
+import { stjerner } from './pest';
+
+// Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
+// tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
+
+type Kapittel = 'hansa' | 'pest';
+
+const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string; grep: string }[] = [
+    {
+        id: 'hansa',
+        aar: '1360',
+        tittel: 'Hansaen',
+        tekst: 'Bergen har tørrfisk, men mangler korn. Bygg rutene som holder byene i gang i ti år.',
+        grep: 'Du bygger nettet',
+    },
+    {
+        id: 'pest',
+        aar: '1347',
+        tittel: 'Svartedauden',
+        tekst: 'Handelsskipene har fått pesten om bord. Hvilke havner stenger du, og hvor lenge?',
+        grep: 'Du bryter nettet',
+    },
+];
+
+const nokkel = (k: Kapittel) => `nettverk-rekord-${k}`;
+function lesRekord(k: Kapittel): number {
+    try {
+        return Number(localStorage.getItem(nokkel(k))) || 0;
+    } catch {
+        return 0;
+    }
+}
+/** Lagrer hvis det er best til nå, og gir tilbake den gamle rekorden. */
+function lagreRekord(k: Kapittel, v: number): number {
+    const for_ = lesRekord(k);
+    try {
+        if (v > for_) localStorage.setItem(nokkel(k), String(v));
+    } catch {
+        // Uten lagring virker spillet likevel
+    }
+    return for_;
+}
+
+const nyttFro = () => Math.floor(Math.random() * 1e9);
+
+export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslutt: () => void }) {
+    const [kapittel, setKapittel] = useState<Kapittel | null>(start ?? null);
+    const [runde, setRunde] = useState(0);
+    const igjen = () => setRunde((r) => r + 1);
+    const avslutt = () => {
+        void fullskjerm(false);
+        onAvslutt();
+    };
+
+    // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
+    return createPortal(
+        <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
+            {kapittel === 'hansa' && (
+                <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
+            )}
+            {kapittel === 'pest' && (
+                <PestKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
+            )}
+            {!kapittel && (
+                <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto p-6">
+                    <h1 className="text-center text-5xl font-extrabold tracking-tight">Nettverk</h1>
+                    <div className="grid w-full max-w-4xl gap-5 sm:grid-cols-2">
+                        {KAPITLER.map((k) => (
+                            <button
+                                key={k.id}
+                                type="button"
+                                onClick={() => {
+                                    void fullskjerm(true);
+                                    setKapittel(k.id);
+                                }}
+                                className={`flex flex-col rounded-2xl p-6 text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833] ${
+                                    k.id === 'hansa'
+                                        ? 'bg-[#fffdf6]'
+                                        : 'bg-[#2b2029] text-[#fffdf6]'
+                                }`}
+                            >
+                                <span className="text-lg font-bold opacity-70">{k.aar}</span>
+                                <span className="text-3xl font-extrabold">{k.tittel}</span>
+                                <span className="mt-2 text-lg leading-snug">{k.tekst}</span>
+                                <span className="mt-4 text-base font-bold">{k.grep}</span>
+                                <Rekord kapittel={k.id} />
+                            </button>
+                        ))}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={avslutt}
+                        className="rounded-full px-5 py-2 text-lg font-bold underline underline-offset-4"
+                    >
+                        Tilbake til Eiriksbok
+                    </button>
+                </div>
+            )}
+        </div>,
+        document.body
+    );
+}
+
+function Rekord({ kapittel }: { kapittel: Kapittel }) {
+    const r = lesRekord(kapittel);
+    if (!r) return null;
+    return (
+        <span className="text-base opacity-80">
+            {kapittel === 'hansa' ? `Rekord: ${r} leveranser` : `Rekord: ${r} % overlevde`}
+        </span>
+    );
+}
+
+// --- Felles deler ---------------------------------------------------------------
+
+const RUND =
+    'flex h-11 w-11 items-center justify-center rounded-full bg-[#fffdf6] text-[#2a2833] hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
+const HOVED =
+    'rounded-full bg-[#2a2833] px-6 py-3 text-lg font-bold text-[#fffdf6] hover:bg-black focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
+const BI =
+    'rounded-full bg-[#e6dfcc] px-6 py-3 text-lg font-bold hover:bg-[#dcd3ba] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
+
+interface Styrbar {
+    pause: boolean;
+    fart: number;
+    lyd: { isMuted: () => boolean; setMuted: (m: boolean) => void };
+}
+
+function Knapper({ scene, onMeny }: { scene: () => Styrbar | null; onMeny: () => void }) {
+    const [pause, setPause] = useState(false);
+    const [rask, setRask] = useState(false);
+    const [stum, setStum] = useState(false);
+    const byttPause = () => {
+        const s = scene();
+        if (s) setPause((s.pause = !s.pause));
+    };
+    useEffect(() => {
+        const tast = (e: KeyboardEvent) => {
+            if (e.code !== 'Space' || (e.target as HTMLElement | null)?.tagName === 'BUTTON')
+                return;
+            e.preventDefault();
+            const s = scene();
+            if (s) setPause((s.pause = !s.pause));
+        };
+        window.addEventListener('keydown', tast);
+        return () => window.removeEventListener('keydown', tast);
+    }, [scene]);
+    return (
+        <div className="absolute right-3 top-3 flex gap-2">
+            <button
+                type="button"
+                className={RUND}
+                onClick={byttPause}
+                aria-label={pause ? 'Fortsett' : 'Pause'}
+                title="Pause (mellomrom)"
+            >
+                {pause ? <Play size={20} /> : <Pause size={20} />}
+            </button>
+            <button
+                type="button"
+                className={`${RUND} ${rask ? '!bg-[#ffc928]' : ''}`}
+                aria-pressed={rask}
+                aria-label="Dobbel fart"
+                title="Dobbel fart"
+                onClick={() => {
+                    const s = scene();
+                    if (!s) return;
+                    s.fart = rask ? 1 : 2;
+                    setRask(!rask);
+                }}
+            >
+                <FastForward size={20} />
+            </button>
+            <button
+                type="button"
+                className={RUND}
+                aria-label={stum ? 'Slå på lyd' : 'Slå av lyd'}
+                onClick={() => {
+                    const s = scene();
+                    if (!s) return;
+                    s.lyd.setMuted(!s.lyd.isMuted());
+                    setStum(s.lyd.isMuted());
+                }}
+            >
+                {stum ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+            <button
+                type="button"
+                className={RUND}
+                onClick={() => void byttFullskjerm()}
+                aria-label="Fullskjerm"
+            >
+                <Maximize size={20} />
+            </button>
+            <button type="button" className={RUND} onClick={onMeny} aria-label="Til menyen">
+                <X size={20} />
+            </button>
+        </div>
+    );
+}
+
+function Melding({ tekst, oppe = false }: { tekst: string; oppe?: boolean }) {
+    return (
+        <div
+            className={`pointer-events-none absolute inset-x-0 flex justify-center px-4 ${oppe ? 'top-3' : 'bottom-[76px]'}`}
+            aria-live="polite"
+        >
+            {tekst && (
+                <p className="max-w-xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                    {tekst}
+                </p>
+            )}
+        </div>
+    );
+}
+
+function Kort({ children }: { children: ReactNode }) {
+    return (
+        <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#2a2833]/45 p-4">
+            <div className="m-auto w-full max-w-xl rounded-3xl bg-[#fffdf6] p-7 text-center">
+                {children}
+            </div>
+        </div>
+    );
+}
+
+// --- Hansaen ----------------------------------------------------------------------
+
+const VALG: Record<Belonning, { tittel: string; tekst: string }> = {
+    skip: { tittel: 'To skip', tekst: 'Sett dem på rutene der varene hoper seg opp.' },
+    rute: { tittel: 'Ny rute', tekst: 'En rute til, med ett skip.' },
+    last: { tittel: 'Kogger', tekst: 'Større skip. Alle skipene tar to varer mer.' },
+    kontor: {
+        tittel: 'Kontor',
+        tekst: 'Et tysk handelssted i en fremmed by. Byen tåler å vente lenger.',
+    },
+};
+
+function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () => void }) {
+    const lerret = useRef<HTMLCanvasElement>(null);
+    const scene = useRef<HansaScene | null>(null);
+    const [hud, setHud] = useState<HansaHud | null>(null);
+    const [gammel, setGammel] = useState<number | null>(null);
+    const [hent] = useState(() => () => scene.current);
+
+    useEffect(() => {
+        if (!lerret.current) return;
+        let lagret = false;
+        const s = new HansaScene(lerret.current, nyttFro(), (h) => {
+            setHud(h);
+            if (h.fase !== 'spiller' && !lagret) {
+                lagret = true;
+                setGammel(lagreRekord('hansa', h.levert));
+            }
+        });
+        scene.current = s;
+        if (import.meta.env.DEV) (window as unknown as { __nettverk?: HansaScene }).__nettverk = s;
+        s.start();
+        return () => s.dispose();
+    }, []);
+
+    const g = () => scene.current?.spill;
+    return (
+        <>
+            <canvas
+                ref={lerret}
+                className="absolute inset-0 h-full w-full touch-none"
+                aria-label="Kart over Nord-Europa. Dra mellom byene for å lage ruter."
+            />
+            {hud && (
+                <>
+                    <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-4 rounded-2xl bg-[#fffdf6] px-4 py-2">
+                        <div>
+                            <div className="text-xl font-extrabold leading-tight tabular-nums">
+                                {TALL.startaar + hud.aar}
+                            </div>
+                            <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-[#e6dfcc]">
+                                <div
+                                    className="h-full bg-[#2a2833]"
+                                    style={{ width: `${hud.aarDel * 100}%` }}
+                                />
+                            </div>
+                        </div>
+                        <div className="text-lg font-bold tabular-nums">{hud.levert} levert</div>
+                    </div>
+                    <Knapper scene={hent} onMeny={onMeny} />
+                    <Melding tekst={hud.fase === 'spiller' && !hud.tilbud ? hud.melding : ''} />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-2 px-3">
+                        {hud.ruter.map((r) => (
+                            <div
+                                key={r.id}
+                                className="pointer-events-auto flex items-center gap-1 rounded-full p-1 text-white"
+                                style={{ background: r.farge }}
+                            >
+                                <RuteKnapp
+                                    navn="Ta bort et skip"
+                                    av={r.skip < 1}
+                                    onClick={() => g()?.fjernSkip(r.id)}
+                                >
+                                    <Minus size={18} />
+                                </RuteKnapp>
+                                <span
+                                    className={`flex min-w-12 items-center justify-center gap-1 text-lg font-extrabold tabular-nums ${r.skip ? '' : 'animate-pulse'}`}
+                                >
+                                    <Anchor size={17} /> {r.skip}
+                                </span>
+                                <RuteKnapp
+                                    navn="Sett inn et skip"
+                                    av={hud.ledige < 1}
+                                    lys={hud.ledige > 0}
+                                    onClick={() => g()?.leggTilSkip(r.id)}
+                                >
+                                    <Plus size={18} />
+                                </RuteKnapp>
+                                <RuteKnapp navn="Slett ruta" onClick={() => g()?.fjernRute(r.id)}>
+                                    <X size={16} />
+                                </RuteKnapp>
+                            </div>
+                        ))}
+                        {Array.from({ length: hud.maksRuter - hud.ruter.length }, (_, i) => (
+                            <div
+                                key={i}
+                                className="rounded-full border-[3px] border-dashed border-[#2a2833]/50 bg-[#fffdf6]/70 px-4 py-1.5 text-base font-bold"
+                            >
+                                Ledig rute
+                            </div>
+                        ))}
+                        <div className="rounded-full bg-[#fffdf6] px-4 py-2 text-base font-bold tabular-nums">
+                            {hud.ledige === 1 ? '1 ledig skip' : `${hud.ledige} ledige skip`}
+                        </div>
+                    </div>
+                    {hud.tilbud && (
+                        <Kort>
+                            <h2 className="text-3xl font-extrabold">
+                                {TALL.startaar + hud.aar}: velg én ting
+                            </h2>
+                            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                                {hud.tilbud.map((b) => (
+                                    <button
+                                        key={b}
+                                        type="button"
+                                        onClick={() => g()?.velg(b)}
+                                        className="rounded-2xl bg-[#e6dfcc] p-5 text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]"
+                                    >
+                                        <span className="block text-2xl font-extrabold">
+                                            {VALG[b].tittel}
+                                        </span>
+                                        <span className="mt-1 block text-base leading-snug">
+                                            {VALG[b].tekst}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </Kort>
+                    )}
+                    {hud.fase !== 'spiller' && (
+                        <Kort>
+                            <h2 className="text-3xl font-extrabold">
+                                {hud.fase === 'vunnet'
+                                    ? 'Nettet holdt i ti år!'
+                                    : `${hud.taptBy} ga opp handelen`}
+                            </h2>
+                            <p className="mt-2 text-lg">
+                                {hud.fase === 'vunnet'
+                                    ? 'Byene fikk det de manglet, fordi du koblet dem til byer som hadde det.'
+                                    : `Byen ventet for lenge på varer. Mest av alt manglet den ${hud.taptVare}.`}
+                            </p>
+                            <p className="mt-4 text-5xl font-extrabold tabular-nums">
+                                {hud.levert}
+                            </p>
+                            <p className="text-base font-bold">
+                                leveranser
+                                {gammel !== null &&
+                                    (hud.levert > gammel
+                                        ? ' - ny rekord!'
+                                        : ` - rekorden er ${gammel}`)}
+                            </p>
+                            <p className="mt-4 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
+                                Slik tjente Hansaen penger. Bergen hadde mye tørrfisk, men i Norge
+                                ble det ikke dyrket nok korn til alle i byen. Kjøpmennene tok korn
+                                med nordover og fisk med sørover. Den som styrte skipene, fikk stor
+                                makt over byene som trengte varene.
+                            </p>
+                            <div className="mt-5 flex flex-wrap justify-center gap-3">
+                                <button type="button" className={HOVED} onClick={onIgjen}>
+                                    Prøv igjen
+                                </button>
+                                {hud.fase === 'vunnet' && (
+                                    <button
+                                        type="button"
+                                        className={BI}
+                                        onClick={() => g()?.spillVidere()}
+                                    >
+                                        Hold ut lenger
+                                    </button>
+                                )}
+                                <button type="button" className={BI} onClick={onMeny}>
+                                    Kapitler
+                                </button>
+                            </div>
+                        </Kort>
+                    )}
+                </>
+            )}
+        </>
+    );
+}
+
+function RuteKnapp(p: {
+    navn: string;
+    av?: boolean;
+    lys?: boolean;
+    onClick: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            aria-label={p.navn}
+            title={p.navn}
+            disabled={p.av}
+            onClick={p.onClick}
+            className={`flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-35 focus-visible:outline-3 focus-visible:outline-white ${
+                p.lys ? 'bg-white text-[#2a2833]' : 'bg-black/20 hover:bg-black/35'
+            }`}
+        >
+            {p.children}
+        </button>
+    );
+}
+
+// --- Svartedauden -------------------------------------------------------------------
+
+function PestKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () => void }) {
+    const lerret = useRef<HTMLCanvasElement>(null);
+    const scene = useRef<PestScene | null>(null);
+    const [hud, setHud] = useState<PestHud | null>(null);
+    const [gammel, setGammel] = useState<number | null>(null);
+    const [hent] = useState(() => () => scene.current);
+
+    useEffect(() => {
+        if (!lerret.current) return;
+        let lagret = false;
+        const s = new PestScene(lerret.current, nyttFro(), (h) => {
+            setHud(h);
+            if (h.fase === 'ferdig' && !lagret) {
+                lagret = true;
+                setGammel(lagreRekord('pest', Math.round(h.iLive * 100)));
+            }
+        });
+        scene.current = s;
+        if (import.meta.env.DEV) (window as unknown as { __nettverk?: PestScene }).__nettverk = s;
+        s.start();
+        return () => s.dispose();
+    }, []);
+
+    const pst = (v: number) => Math.round(v * 100);
+    return (
+        <>
+            <canvas
+                ref={lerret}
+                className="absolute inset-0 h-full w-full touch-none"
+                aria-label="Kart over Europa. Klikk på en by for å stenge eller åpne havna."
+            />
+            {hud && (
+                <>
+                    <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-5 rounded-2xl bg-[#fffdf6] px-4 py-2">
+                        <div>
+                            <div className="text-lg font-extrabold leading-tight">{hud.dato}</div>
+                            <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-[#e6dfcc]">
+                                <div
+                                    className="h-full bg-[#2a2833]"
+                                    style={{ width: `${hud.del * 100}%` }}
+                                />
+                            </div>
+                        </div>
+                        <div className="text-lg font-bold tabular-nums">
+                            {pst(hud.iLive)} % i live
+                        </div>
+                    </div>
+                    <Knapper scene={hent} onMeny={onMeny} />
+                    <Melding oppe tekst={hud.fase === 'spiller' ? hud.melding : ''} />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                        <div className="flex items-center gap-3 rounded-full bg-[#fffdf6] px-5 py-2 text-lg font-bold tabular-nums">
+                            <span className="flex gap-1.5" aria-hidden>
+                                {Array.from({ length: hud.kjettinger }, (_, i) => (
+                                    <span
+                                        key={i}
+                                        className={`h-4 w-8 rounded-full border-[4px] border-[#2a2833] ${i < hud.ledige ? 'bg-[#ffc928]' : 'opacity-25'}`}
+                                    />
+                                ))}
+                            </span>
+                            {hud.ledige === 1
+                                ? '1 kjetting igjen'
+                                : `${hud.ledige} kjettinger igjen`}
+                        </div>
+                    </div>
+                    {hud.fase === 'ferdig' && (
+                        <Kort>
+                            <h2 className="text-3xl font-extrabold">
+                                {pst(hud.iLive)} av 100 overlevde
+                            </h2>
+                            <p
+                                className="mt-2 text-4xl text-[#d18a0e]"
+                                aria-label={`${stjerner(hud.tapt)} av 3 stjerner`}
+                            >
+                                {'★'.repeat(stjerner(hud.tapt))}
+                                <span className="text-[#d8cfb8]">
+                                    {'★'.repeat(3 - stjerner(hud.tapt))}
+                                </span>
+                            </p>
+                            <p className="mt-2 text-lg">
+                                I virkeligheten døde trolig rundt halvparten av folket i Europa.
+                                {hud.sult > 0.02 &&
+                                    ` Hos deg sultet ${pst(hud.sult)} av 100 i hjel bak stengte havner.`}
+                            </p>
+                            {hud.frie.length > 0 && (
+                                <p className="mt-2 text-lg font-bold">
+                                    Slapp unna pesten: {hud.frie.join(', ')}
+                                </p>
+                            )}
+                            <p className="mt-4 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
+                                Du kunne se hvilke skip som var smittet. Det kunne ikke folk i 1347,
+                                og ingen visste hva som spredte pesten. Den fulgte skipene langs
+                                handelsveiene. Først i 1377 bestemte byen Ragusa, som i dag heter
+                                Dubrovnik, at skip måtte vente i 30 dager før de fikk komme i land.
+                                Senere ble det 40 dager. Derfra kommer ordet karantene.
+                            </p>
+                            <p className="mt-3 text-base font-bold">
+                                {gammel !== null &&
+                                    gammel > 0 &&
+                                    (pst(hud.iLive) > gammel
+                                        ? 'Ny rekord!'
+                                        : `Rekorden er ${gammel} av 100.`)}
+                            </p>
+                            <div className="mt-4 flex flex-wrap justify-center gap-3">
+                                <button type="button" className={HOVED} onClick={onIgjen}>
+                                    Prøv igjen
+                                </button>
+                                <button type="button" className={BI} onClick={onMeny}>
+                                    Kapitler
+                                </button>
+                            </div>
+                        </Kort>
+                    )}
+                </>
+            )}
+        </>
+    );
+}

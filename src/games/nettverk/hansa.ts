@@ -1,0 +1,497 @@
+// Kapittel 1: Hansaen. Eleven BYGGER nettet.
+// Fagregelen: hver by lager én ting og mangler andre. Handel er å koble den som mangler noe,
+// til den som har det. Bergen har tørrfisk, men får ikke nok korn til å mette byen.
+import kartJson from './kart/hansa.json';
+import {
+    lagRng,
+    nesteStopp,
+    Sjokart,
+    type Hendelse,
+    type Kart,
+    type Rng,
+    type Rute,
+    type Skip,
+} from './felles';
+
+export type Vare = 'fisk' | 'korn' | 'salt' | 'klede' | 'ull' | 'pels';
+
+export const VARENAVN: Record<Vare, string> = {
+    fisk: 'fisk',
+    korn: 'korn',
+    salt: 'salt',
+    klede: 'tøy',
+    ull: 'ull',
+    pels: 'pels',
+};
+
+interface ByData {
+    lager: Vare;
+    mangler: Vare[];
+    /** Året byen blir med. 0 = fra start. */
+    aar: number;
+    /** Hansaen hadde kontor her: et eget handelssamfunn i en fremmed by. */
+    kontor?: boolean;
+}
+
+export const BYDATA: Record<string, ByData> = {
+    bergen: { lager: 'fisk', mangler: ['korn', 'korn', 'klede'], aar: 0, kontor: true },
+    danzig: { lager: 'korn', mangler: ['fisk', 'salt', 'klede'], aar: 0 },
+    lubeck: { lager: 'salt', mangler: ['fisk', 'korn', 'pels'], aar: 0 },
+    brugge: { lager: 'klede', mangler: ['ull', 'fisk', 'korn', 'pels'], aar: 1, kontor: true },
+    skanor: { lager: 'fisk', mangler: ['salt', 'salt', 'korn'], aar: 2 },
+    london: { lager: 'ull', mangler: ['fisk', 'pels', 'klede'], aar: 3, kontor: true },
+    reval: { lager: 'korn', mangler: ['salt', 'klede'], aar: 4 },
+    novgorod: { lager: 'pels', mangler: ['salt', 'klede', 'fisk'], aar: 6, kontor: true },
+};
+
+export const TALL = {
+    fart: 105,
+    kai: 0.7,
+    last: 4,
+    startRuter: 2,
+    startSkip: 2,
+    maksRuter: 6,
+    aarLengde: 26,
+    maalAar: 10,
+    grense: 6,
+    kontorGrense: 10,
+    kriseTid: 24,
+    // Sekunder mellom hver gang en by mangler noe nytt, først og sist
+    behovStart: 9,
+    behovSlutt: 4.2,
+    startaar: 1360,
+};
+
+export type Belonning = 'skip' | 'rute' | 'last' | 'kontor';
+
+export interface Pakke {
+    id: number;
+    vare: Vare;
+    /** Byen som mangler varen. */
+    maal: string;
+    /** Byen pakka ligger i, eller null når den er om bord. */
+    by: string | null;
+}
+
+export interface Onske {
+    id: number;
+    vare: Vare;
+    pakke: Pakke | null;
+    alder: number;
+}
+
+export interface BySt {
+    id: string;
+    onsker: Onske[];
+    neste: number;
+    krise: number;
+    kontor: boolean;
+    kai: Pakke[];
+}
+
+export interface HansaSkip extends Skip {
+    last: Pakke[];
+}
+
+const kart = new Sjokart(kartJson as unknown as Kart);
+
+export class Hansa {
+    readonly kart = kart;
+    readonly rng: Rng;
+    tid = 0;
+    aar = 0;
+    aarTid = 0;
+    byer = new Map<string, BySt>();
+    ruter: Rute[] = [];
+    skip: HansaSkip[] = [];
+    maksRuter = TALL.startRuter;
+    ledige = TALL.startSkip;
+    last = TALL.last;
+    levert = 0;
+    tilbud: Belonning[] | null = null;
+    velgerKontor = false;
+    fase: 'spiller' | 'vunnet' | 'tapt' = 'spiller';
+    videre = false;
+    taptBy: string | null = null;
+    hendelser: Hendelse[] = [];
+    private nr = 1;
+    private planTid = 0;
+    /** Hvor lang veien er hjem til målet: om bord på en rute, og på kaia. */
+    private omBord = new Map<string, number>();
+    private paaKai = new Map<string, number>();
+
+    constructor(fro: number) {
+        this.rng = lagRng(fro);
+        for (const [id, d] of Object.entries(BYDATA)) if (d.aar === 0) this.apne(id);
+        // Bergen mangler korn fra første bilde. Det er hele opplæringen.
+        this.nyttOnske(this.byer.get('bergen')!, 'korn');
+        this.nyttOnske(this.byer.get('bergen')!, 'korn');
+    }
+
+    /** Presset starter først når eleven har laget den første ruta. */
+    get startet() {
+        return this.ruter.length > 0 || this.tid > 0;
+    }
+
+    grense(b: BySt) {
+        return b.kontor ? TALL.kontorGrense : TALL.grense;
+    }
+
+    private si(type: string, h: Partial<Hendelse> = {}) {
+        this.hendelser.push({ type, ...h });
+    }
+
+    private apne(id: string) {
+        this.byer.set(id, {
+            id,
+            onsker: [],
+            neste: 4 + this.rng() * 5,
+            krise: 0,
+            kontor: false,
+            kai: [],
+        });
+        if (this.tid > 0) this.si('nyby', { by: id });
+    }
+
+    private nyttOnske(b: BySt, vare?: Vare) {
+        const mulige = BYDATA[b.id].mangler.filter((v) =>
+            [...this.byer.keys()].some((id) => BYDATA[id].lager === v)
+        );
+        const v = vare ?? mulige[Math.floor(this.rng() * mulige.length)];
+        if (!v) return;
+        b.onsker.push({ id: this.nr++, vare: v, pakke: null, alder: 0 });
+        this.si('mangler', { by: b.id, vare: v });
+    }
+
+    // --- Elevens grep ---------------------------------------------------------
+
+    /** Ny rute, forleng en ende, eller null når det ikke går. */
+    koble(a: string, b: string, ruteId?: number): Rute | null {
+        if (a === b || !this.byer.has(a) || !this.byer.has(b)) return null;
+        if (ruteId !== undefined) {
+            const r = this.ruter.find((x) => x.id === ruteId);
+            if (!r || r.stopp.includes(b)) return null;
+            if (r.stopp[r.stopp.length - 1] === a) r.stopp.push(b);
+            else if (r.stopp[0] === a) r.stopp.unshift(b);
+            else return null;
+            this.endret();
+            this.si('koblet', { by: b });
+            return r;
+        }
+        if (this.ruter.length >= this.maksRuter) return null;
+        const finnes = this.ruter.some(
+            (r) => r.stopp.length === 2 && r.stopp.includes(a) && r.stopp.includes(b)
+        );
+        if (finnes) return null;
+        let id = 0;
+        while (this.ruter.some((r) => r.id === id)) id++;
+        const r: Rute = { id, stopp: [a, b] };
+        this.ruter.push(r);
+        this.leggTilSkip(id);
+        this.endret();
+        this.si('koblet', { by: b });
+        return r;
+    }
+
+    /** Dra en rute innom en by midt på. */
+    settInn(ruteId: number, etter: number, by: string): boolean {
+        const r = this.ruter.find((x) => x.id === ruteId);
+        if (!r || r.stopp.includes(by) || !this.byer.has(by)) return false;
+        r.stopp.splice(etter + 1, 0, by);
+        this.endret();
+        this.si('koblet', { by });
+        return true;
+    }
+
+    /** Ta bort et stopp i enden. Siste to stopp = hele ruta forsvinner. */
+    kortNed(ruteId: number, ende: 'start' | 'slutt') {
+        const r = this.ruter.find((x) => x.id === ruteId);
+        if (!r) return;
+        if (r.stopp.length <= 2) return this.fjernRute(ruteId);
+        if (ende === 'start') r.stopp.shift();
+        else r.stopp.pop();
+        this.endret();
+        this.si('kuttet');
+    }
+
+    fjernRute(id: number) {
+        for (const s of this.skip.filter((x) => x.rute === id)) this.taUtSkip(s);
+        this.ruter = this.ruter.filter((r) => r.id !== id);
+        this.endret();
+        this.si('kuttet');
+    }
+
+    leggTilSkip(ruteId: number): boolean {
+        const r = this.ruter.find((x) => x.id === ruteId);
+        if (!r || this.ledige < 1) return false;
+        this.ledige--;
+        const antall = this.skip.filter((s) => s.rute === ruteId).length;
+        const start = antall % 2 ? r.stopp.length - 1 : 0;
+        this.skip.push({
+            id: this.nr++,
+            rute: ruteId,
+            fra: r.stopp[start],
+            til: r.stopp[start],
+            d: 0,
+            retning: antall % 2 ? -1 : 1,
+            kai: 0.25,
+            last: [],
+        });
+        this.si('skip', { by: r.stopp[start] });
+        return true;
+    }
+
+    fjernSkip(ruteId: number): boolean {
+        const s = this.skip
+            .filter((x) => x.rute === ruteId)
+            .sort((a, b) => a.last.length - b.last.length)[0];
+        if (!s) return false;
+        this.taUtSkip(s);
+        return true;
+    }
+
+    private taUtSkip(s: HansaSkip) {
+        for (const p of s.last) this.slipp(p);
+        this.skip = this.skip.filter((x) => x !== s);
+        this.ledige++;
+    }
+
+    /** Pakka gis opp. Ønsket står, og en ny pakke hentes når det finnes en vei. */
+    private slipp(p: Pakke) {
+        const o = this.byer.get(p.maal)?.onsker.find((x) => x.pakke === p);
+        if (o) o.pakke = null;
+    }
+
+    velg(b: Belonning) {
+        if (!this.tilbud?.includes(b)) return;
+        this.tilbud = null;
+        if (b === 'skip') this.ledige += 2;
+        else if (b === 'rute') {
+            this.maksRuter++;
+            this.ledige++;
+        } else if (b === 'last') this.last += 2;
+        else this.velgerKontor = true;
+        this.si('belonning');
+    }
+
+    kanFaKontor(id: string) {
+        const b = this.byer.get(id);
+        return !!b && !!BYDATA[id].kontor && !b.kontor;
+    }
+
+    byggKontor(id: string): boolean {
+        if (!this.velgerKontor || !this.kanFaKontor(id)) return false;
+        this.byer.get(id)!.kontor = true;
+        this.velgerKontor = false;
+        this.si('kontor', { by: id });
+        return true;
+    }
+
+    spillVidere() {
+        if (this.fase !== 'vunnet') return;
+        this.fase = 'spiller';
+        this.videre = true;
+    }
+
+    // --- Tiden går ------------------------------------------------------------
+
+    steg(dt: number) {
+        if (this.fase !== 'spiller' || this.tilbud || this.velgerKontor || !this.startet) return;
+        this.tid += dt;
+        for (const s of [...this.skip]) this.flytt(s, dt);
+        this.planTid -= dt;
+        if (this.planTid <= 0) this.planlegg();
+
+        // De første leveransene er fredet: året begynner når eleven har fått det til én gang
+        if (this.levert < 2 && this.aar === 0) return;
+        this.aarTid += dt;
+        const p = Math.min(1.35, (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar);
+        const takt = TALL.behovStart + (TALL.behovSlutt - TALL.behovStart) * p;
+        for (const b of this.byer.values()) {
+            b.neste -= dt;
+            if (b.neste <= 0) {
+                b.neste = takt * (0.75 + this.rng() * 0.5);
+                if (b.onsker.length < this.grense(b) + 3) this.nyttOnske(b);
+            }
+            for (const o of b.onsker) o.alder += dt;
+            const for_ = b.krise;
+            if (b.onsker.length > this.grense(b)) b.krise += dt / TALL.kriseTid;
+            else b.krise = Math.max(0, b.krise - dt / 8);
+            if (for_ === 0 && b.krise > 0) this.si('krise', { by: b.id });
+            if (b.krise >= 1) {
+                this.fase = 'tapt';
+                this.taptBy = b.id;
+                this.si('tapt', { by: b.id });
+                return;
+            }
+        }
+        if (this.aarTid >= TALL.aarLengde) this.nyttAar();
+    }
+
+    private nyttAar() {
+        this.aar++;
+        this.aarTid = 0;
+        for (const [id, d] of Object.entries(BYDATA)) if (d.aar === this.aar) this.apne(id);
+        if (this.aar === TALL.maalAar && !this.videre) {
+            this.fase = 'vunnet';
+            this.si('vunnet');
+            return;
+        }
+        const alle: Belonning[] = ['skip', 'skip', 'last'];
+        if (this.maksRuter < TALL.maksRuter) alle.push('rute', 'rute');
+        if (this.aar >= 2 && [...this.byer.keys()].some((id) => this.kanFaKontor(id)))
+            alle.push('kontor');
+        const forste = alle[Math.floor(this.rng() * alle.length)];
+        const rest = alle.filter((x) => x !== forste);
+        this.tilbud = [forste, rest[Math.floor(this.rng() * rest.length)]];
+        // Det første valget er alltid det samme: flere skip eller en rute til
+        if (this.aar === 1) this.tilbud = ['skip', 'rute'];
+        this.si('aar');
+    }
+
+    private flytt(s: HansaSkip, dt: number) {
+        const r = this.ruter.find((x) => x.id === s.rute);
+        if (!r) return;
+        if (s.kai > 0) {
+            s.kai -= dt;
+            if (s.kai > 0) return;
+            const n = nesteStopp(r, s);
+            if (!n) {
+                // Stoppet er tatt bort fra ruta: begynn på nytt fra enden
+                for (const p of s.last) this.slipp(p);
+                s.last = [];
+                s.fra = s.til = r.stopp[0];
+                s.kai = TALL.kai;
+                return;
+            }
+            s.retning = n.retning;
+            this.lastOm(s, n.til);
+            s.til = n.til;
+            s.d = 0;
+            return;
+        }
+        s.d += TALL.fart * dt;
+        if (s.d < this.kart.vei(s.fra, s.til).lengde) return;
+        s.fra = s.til;
+        s.d = 0;
+        s.kai = TALL.kai;
+        this.loss(s);
+    }
+
+    private loss(s: HansaSkip) {
+        const by = this.byer.get(s.fra)!;
+        const igjen: Pakke[] = [];
+        for (const p of s.last) {
+            if (p.maal === by.id) {
+                by.onsker = by.onsker.filter((o) => o.pakke !== p);
+                this.levert++;
+                this.si('levert', { by: by.id, vare: p.vare });
+            } else if (this.kai(p.maal, by.id) < this.bord(p.maal, s.rute, by.id) - 1) {
+                p.by = by.id;
+                by.kai.push(p);
+            } else igjen.push(p);
+        }
+        s.last = igjen;
+    }
+
+    private lastOm(s: HansaSkip, til: string) {
+        const by = this.byer.get(s.fra)!;
+        const mine = by.kai.filter((p) => {
+            const naa = this.bord(p.maal, s.rute, by.id);
+            return (
+                naa < Infinity &&
+                this.bord(p.maal, s.rute, til) < naa &&
+                naa <= this.kai(p.maal, by.id) + 1
+            );
+        });
+        for (const p of mine.slice(0, Math.max(0, this.last - s.last.length))) {
+            by.kai = by.kai.filter((x) => x !== p);
+            p.by = null;
+            s.last.push(p);
+            this.si('lastet', { by: by.id, vare: p.vare });
+        }
+    }
+
+    private bord(maal: string, rute: number, by: string) {
+        return this.omBord.get(`${maal}|${rute}|${by}`) ?? Infinity;
+    }
+    private kai(maal: string, by: string) {
+        return this.paaKai.get(`${maal}|${by}`) ?? Infinity;
+    }
+
+    private endret() {
+        const BYTTE = 260; // det koster tid å laste om
+        this.omBord.clear();
+        this.paaKai.clear();
+        for (const maal of this.byer.keys()) {
+            this.paaKai.set(`${maal}|${maal}`, 0);
+            for (let runde = 0; runde < 12; runde++) {
+                let nytt = false;
+                for (const r of this.ruter)
+                    for (let i = 0; i < r.stopp.length; i++) {
+                        const by = r.stopp[i];
+                        let best = by === maal ? 0 : this.kai(maal, by) + BYTTE;
+                        for (const j of [i - 1, i + 1])
+                            if (r.stopp[j])
+                                best = Math.min(
+                                    best,
+                                    this.bord(maal, r.id, r.stopp[j]) +
+                                        this.kart.vei(by, r.stopp[j]).lengde
+                                );
+                        if (best < this.bord(maal, r.id, by) - 0.01) {
+                            this.omBord.set(`${maal}|${r.id}|${by}`, best);
+                            nytt = true;
+                        }
+                        if (best < this.kai(maal, by) - 0.01) {
+                            this.paaKai.set(`${maal}|${by}`, best);
+                            nytt = true;
+                        }
+                    }
+                if (!nytt) break;
+            }
+        }
+        // Last som ikke lenger kommer fram, gis opp
+        for (const s of this.skip)
+            s.last = s.last.filter((p) => {
+                const til = s.kai > 0 ? s.fra : s.til;
+                const ok = this.bord(p.maal, s.rute, til) < Infinity;
+                if (!ok) this.slipp(p);
+                return ok;
+            });
+        for (const b of this.byer.values())
+            b.kai = b.kai.filter((p) => {
+                const ok = this.kai(p.maal, b.id) < Infinity;
+                if (!ok) this.slipp(p);
+                return ok;
+            });
+        this.planlegg();
+    }
+
+    /** Gi hvert ønske en pakke fra den nærmeste byen som lager varen. */
+    private planlegg() {
+        this.planTid = 0.4;
+        for (const b of this.byer.values())
+            for (const o of b.onsker) {
+                if (o.pakke) continue;
+                let best = Infinity;
+                let fra: BySt | null = null;
+                for (const k of this.byer.values()) {
+                    if (BYDATA[k.id].lager !== o.vare) continue;
+                    // En full kai teller som lengre vei, så lasten fordeler seg
+                    const v = this.kai(b.id, k.id) + k.kai.length * 60;
+                    if (v < best) {
+                        best = v;
+                        fra = k;
+                    }
+                }
+                if (!fra) continue;
+                o.pakke = { id: this.nr++, vare: o.vare, maal: b.id, by: fra.id };
+                fra.kai.push(o.pakke);
+            }
+    }
+
+    /** Når noen lager varen byen mangler, men ingen rute kommer fram. */
+    utenVei(o: Onske) {
+        return o.pakke === null;
+    }
+}

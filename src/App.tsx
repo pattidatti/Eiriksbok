@@ -76,6 +76,7 @@ const MiniGamesPage = React.lazy(routeFactories.MiniGamesPage);
 const GamePage = React.lazy(routeFactories.GamePage);
 const BryggenGraboksPage = React.lazy(routeFactories.BryggenGraboksPage);
 const BryggenGardPage = React.lazy(routeFactories.BryggenGardPage);
+const NettverkPage = React.lazy(routeFactories.NettverkPage);
 const RpgPage = React.lazy(routeFactories.RpgPage);
 const CompetencyGoalsPage = React.lazy(routeFactories.CompetencyGoalsPage);
 const MicroGamePreviewPage = React.lazy(routeFactories.MicroGamePreviewPage);
@@ -168,6 +169,8 @@ const router = createBrowserRouter([
       // Motorprøve for Bryggen-spillet. Bevisst ikke lenket fra galleriet.
       { path: "test/bryggen-graboks", element: <BryggenGraboksPage /> },
       { path: "test/bryggen-gard", element: <BryggenGardPage /> },
+      // Gråboks for nettverksspillet (src/games/nettverk). Lenkes fra Øving når eieren har godkjent den.
+      { path: "test/nettverk", element: <NettverkPage /> },
       { path: "oving/rpg", element: <RpgPage /> },
       { path: "oving/pengeliv", element: <Pengeliv /> },
       { path: "film/:subjectId/:topicId/:lessonId", element: <FilmPage /> },
