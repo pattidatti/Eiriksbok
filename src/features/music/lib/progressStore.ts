@@ -1,81 +1,52 @@
-import type { CalibrationData, LevelProgress } from './rhythmTypes';
+import type { LevelProgress } from './rhythmTypes';
+import { LEVELS } from './rhythmGenerator';
 
-const KEY_CALIBRATION = 'rhythmTapper.calibration';
+// v2: den gamle kalibreringen målte også en feil på 0,1 sekund i klokka, og kan ikke brukes videre.
+const KEY_DELAY = 'rhythmTapper.lydforsinkelse.v2';
 const KEY_PROGRESS = 'rhythmTapper.progress';
 
-export function loadCalibration(): CalibrationData | null {
+/** Ekstra forsinkelse på elevens utstyr (trådløse hodetelefoner), i millisekunder. */
+export function loadDelay(): number {
     try {
-        const raw = localStorage.getItem(KEY_CALIBRATION);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as CalibrationData;
-        if (typeof parsed.latencyOffsetMs !== 'number') return null;
-        return parsed;
+        const value = Number(localStorage.getItem(KEY_DELAY));
+        return Number.isFinite(value) ? value : 0;
     } catch {
-        return null;
+        return 0;
     }
 }
 
-export function saveCalibration(data: CalibrationData): void {
+export function saveDelay(ms: number): void {
     try {
-        localStorage.setItem(KEY_CALIBRATION, JSON.stringify(data));
+        localStorage.setItem(KEY_DELAY, String(Math.round(ms)));
     } catch {
-        // localStorage full or disabled - graceful degradation
+        // Uten lagring gjelder den bare til siden lukkes.
     }
 }
-
-export function clearCalibration(): void {
-    try {
-        localStorage.removeItem(KEY_CALIBRATION);
-    } catch {
-        // ignore
-    }
-}
-
-const MAX_LEVEL = 5;
-const UNLOCK_THRESHOLD = 80;
 
 export function loadProgress(): Record<number, LevelProgress> {
-    const defaults: Record<number, LevelProgress> = {};
-    for (let i = 1; i <= MAX_LEVEL; i++) {
-        defaults[i] = { level: i, bestScore: 0, attempts: 0, unlocked: i === 1 };
-    }
+    const progress: Record<number, LevelProgress> = {};
+    LEVELS.forEach(({ id }) => {
+        progress[id] = { level: id, bestScore: 0, attempts: 0 };
+    });
     try {
-        const raw = localStorage.getItem(KEY_PROGRESS);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw) as Record<number, LevelProgress>;
-        return { ...defaults, ...parsed };
+        return { ...progress, ...JSON.parse(localStorage.getItem(KEY_PROGRESS) ?? '{}') };
     } catch {
-        return defaults;
+        return progress;
     }
 }
 
 export function recordAttempt(level: number, score: number): Record<number, LevelProgress> {
     const progress = loadProgress();
-    const current = progress[level] ?? {
-        level,
-        bestScore: 0,
-        attempts: 0,
-        unlocked: level === 1,
+    const current = progress[level];
+    progress[level] = {
+        ...current,
+        attempts: current.attempts + 1,
+        bestScore: Math.max(current.bestScore, score),
     };
-    current.attempts += 1;
-    if (score > current.bestScore) current.bestScore = score;
-    progress[level] = current;
-
-    if (score >= UNLOCK_THRESHOLD && level + 1 <= MAX_LEVEL) {
-        const next = progress[level + 1] ?? {
-            level: level + 1,
-            bestScore: 0,
-            attempts: 0,
-            unlocked: false,
-        };
-        next.unlocked = true;
-        progress[level + 1] = next;
-    }
-
     try {
         localStorage.setItem(KEY_PROGRESS, JSON.stringify(progress));
     } catch {
-        // ignore
+        // Uten lagring vises stjernene bare til siden lukkes.
     }
     return progress;
 }

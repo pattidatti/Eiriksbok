@@ -742,3 +742,17 @@ body.mg-pseudo-open .fixed:not([data-microgame] .fixed):not(.mg-frame .fixed) {
 .mg-frame--fill .arc-stage {
   height: calc(100dvh - 76px) !important;
 }
+
+/* Glimtet i trommeflaten når eleven trykker (Rytmetrening). */
+.rytme-glimt {
+  animation: rytme-glimt 0.4s ease-out forwards;
+}
+
+@keyframes rytme-glimt {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

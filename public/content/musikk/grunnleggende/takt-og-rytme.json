@@ -59,14 +59,14 @@
         },
         {
             "type": "text",
-            "content": "Det er én ting å lese om rytme - det er noe annet å kjenne den i kroppen. I Rytme-klikkeren får du noter på skjermen og en metronom i øret. Du tapper i takt, og verktøyet måler hvor presis du er - ned til millisekundet."
+            "content": "Det er én ting å lese om rytme - det er noe annet å kjenne den i kroppen. I Rytmetrening får du noter på skjermen og en metronom i øret. Du trykker i takt, og ser med en gang om du er for tidlig, for sen eller midt på slaget."
         },
         {
             "type": "component",
             "component": "LinkButton",
             "props": {
                 "to": "/musikk/oving/rytme",
-                "text": "Åpne Rytme-klikkeren",
+                "text": "Åpne Rytmetrening",
                 "variant": "primary"
             }
         },
@@ -89,7 +89,7 @@
                 "gaaVidere": [
                     "Sett på en sang du liker og prøv å tramp pulsen mens den spiller. Teller du mest naturlig til fire eller til tre? Skriv ned hva du fant ut.",
                     "Bruk Beat Builderen: legg stortromme på rute 1, 5, 9 og 13, og legg deretter skarptromme på rute 5 og 13. Beskriv hvordan rytmen forandrer seg når du legger til skarptromma.",
-                    "Åpne Rytme-klikkeren og tapp i takt med metronomen. Øv til du får en god skår, og skriv en setning om hva som var vanskeligst med å treffe presist."
+                    "Åpne Rytmetrening og trykk i takt med metronomen. Øv til du får en god skår, og skriv en setning om hva som var vanskeligst med å treffe presist."
                 ]
             }
         },
