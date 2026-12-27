@@ -28,6 +28,7 @@ Ikke bare bildene fra før rendringen. Se minst ett bilde per replikk, og flere 
 
 - **Fakta.** Alle fakta, tall og tegn er riktige og har dekning i artikkelen eller en kilde, både i det som sies og i det som vises, også midt i en overgang.
 - **Historien henger sammen.** En som aldri har hørt om saken, kan si hva som skjedde og hvorfor, bare ut fra det stemmen sier. Se Fremmedtesten i `FILMRUTINE.md`.
+- **Hvor, hvilket land og når.** Handler filmen om et sted eller en hendelse, får eleven vite hvor det er, hvilket land det er i dag, og når det skjedde.
 - **Bildet viser det stemmen sier.** Hver replikk har bildet manuset lover.
 - **Riktige figurer.** Ingen står i en scene de ikke hører til. En figur som snakker, er i bildet.
 - **Ingenting er kuttet eller skjult:** ansikter, skilt og viktige ting er hele når kameraet hviler.
@@ -46,3 +47,9 @@ Rett det du finner, og rendre på nytt. Skriv i `RAPPORT.md` hva du kontrollerte
 - **Stemmer ikke alt, og du får ikke rettet det:** filmen blir liggende på grenen. Skriv i `RAPPORT.md` hva som mangler, og si det til eieren til slutt i økta og på issue #12. En feil film hos elevene er verre enn en dag uten film.
 
 Trenger feilen et nytt stemmeopptak, følger du reglene for opptak i oppskriften din.
+
+## 4. Dette har eieren sagt
+
+Én linje per tilbakemelding: dato, film, hva eieren sa, og regelen som følger av det. Nyeste øverst. Får du en tilbakemelding, skriver du den her samme dag, ikke bare i rapporten til filmen. Eldre tilbakemeldinger står i `LESMEG.md` og `FILMRUTINE.md`.
+
+- **2026-12-27, Swahilikysten:** «Suveren video. God stil.» Men eieren savnet å få vite hvilket land byen lå i. **Regel:** si og vis hvor det er, hvilket land det er i dag, og når det skjedde.
