@@ -211,14 +211,13 @@ export abstract class Lerret {
     protected veiSti(v: Vei, skyv: number): Path2D {
         const p = new Path2D();
         const n = v.p.length / 2;
+        const side = veiSide(v);
         for (let i = 0; i < n; i++) {
             const a = Math.max(0, i - 1);
             const b = Math.min(n - 1, i + 1);
             const dx = v.p[b * 2] - v.p[a * 2];
             const dy = v.p[b * 2 + 1] - v.p[a * 2 + 1];
             const l = Math.hypot(dx, dy) || 1;
-            // Samme side uansett hvilken vei ruta går
-            const side = dx + dy * 0.01 >= 0 ? 1 : -1;
             const k = skyv * side * Math.min(1, Math.min(v.l[i], v.lengde - v.l[i]) / 40);
             const x = v.p[i * 2] - (dy / l) * k;
             const y = v.p[i * 2 + 1] + (dx / l) * k;
@@ -233,7 +232,7 @@ export abstract class Lerret {
         const b = punktPaa(v, d + 6);
         const vinkel = Math.atan2(b.y - a.y, b.x - a.x);
         const p = punktPaa(v, d);
-        const side = Math.cos(vinkel) + Math.sin(vinkel) * 0.01 >= 0 ? 1 : -1;
+        const side = veiSide(v);
         const k = skyv * side * Math.min(1, Math.min(d, v.lengde - d) / 40);
         return { x: p.x - Math.sin(vinkel) * k, y: p.y + Math.cos(vinkel) * k, vinkel };
     }
@@ -254,4 +253,11 @@ export abstract class Lerret {
         c.lineWidth = 2.5;
         c.stroke();
     }
+}
+
+/** Hvilken side en rute skyves til. Snus med retningen, så a-b og b-a havner på samme sted. */
+function veiSide(v: Vei): 1 | -1 {
+    const dx = v.p[v.p.length - 2] - v.p[0];
+    const dy = v.p[v.p.length - 1] - v.p[1];
+    return dx + dy * 0.01 >= 0 ? 1 : -1;
 }

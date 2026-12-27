@@ -50,7 +50,7 @@ export const TALL = {
     last: 4,
     startRuter: 2,
     startSkip: 2,
-    maksRuter: 6,
+    maksRuter: 8,
     aarLengde: 26,
     maalAar: 10,
     grense: 6,
@@ -58,11 +58,32 @@ export const TALL = {
     kriseTid: 24,
     // Sekunder mellom hver gang en by mangler noe nytt, først og sist
     behovStart: 9,
-    behovSlutt: 4.2,
+    behovSlutt: 2,
+    behovKurve: 1,
     startaar: 1360,
 };
 
-export type Belonning = 'skip' | 'rute' | 'last' | 'kontor';
+/** Det som er til salgs i butikken. */
+export type Kjop = 'skip' | 'rute' | 'last' | 'seil' | 'kontor';
+
+/** Prisen etter n kjøp, og hvor mange man kan kjøpe. */
+export const BUTIKK: Record<Kjop, { opp: (n: number) => number; maks: number }> = {
+    skip: { opp: (n) => 40 + n * 10, maks: 99 },
+    rute: { opp: (n) => 90 * 1.45 ** n, maks: 6 },
+    last: { opp: (n) => 130 * 1.7 ** n, maks: 4 },
+    seil: { opp: (n) => 110 * 1.7 ** n, maks: 4 },
+    kontor: { opp: (n) => 120 * 1.5 ** n, maks: 4 },
+};
+
+/** Det varen er verdt før reisen og mangelen legges til. */
+export const VERDI: Record<Vare, number> = {
+    fisk: 7,
+    korn: 6,
+    salt: 6,
+    ull: 8,
+    klede: 11,
+    pels: 14,
+};
 
 export interface Pakke {
     id: number;
@@ -71,6 +92,8 @@ export interface Pakke {
     maal: string;
     /** Byen pakka ligger i, eller null når den er om bord. */
     by: string | null;
+    /** Hvor langt varen har reist fra byen som lagde den. */
+    reise: number;
 }
 
 export interface Onske {
@@ -108,7 +131,11 @@ export class Hansa {
     ledige = TALL.startSkip;
     last = TALL.last;
     levert = 0;
-    tilbud: Belonning[] | null = null;
+    /** Pengene eleven har, i mark, og alt som er tjent til nå. */
+    mark = 0;
+    tjent = 0;
+    kjopt: Record<Kjop, number> = { skip: 0, rute: 0, last: 0, seil: 0, kontor: 0 };
+    fart = TALL.fart;
     velgerKontor = false;
     fase: 'spiller' | 'vunnet' | 'tapt' = 'spiller';
     videre = false;
@@ -262,16 +289,46 @@ export class Hansa {
         if (o) o.pakke = null;
     }
 
-    velg(b: Belonning) {
-        if (!this.tilbud?.includes(b)) return;
-        this.tilbud = null;
-        if (b === 'skip') this.ledige += 2;
-        else if (b === 'rute') {
+    get kjopTotalt() {
+        return Object.values(this.kjopt).reduce((a, b) => a + b, 0);
+    }
+
+    /** Prisen nå, eller null når det er utsolgt. */
+    pris(k: Kjop): number | null {
+        const v = BUTIKK[k];
+        const n = this.kjopt[k];
+        if (n >= v.maks) return null;
+        if (k === 'kontor' && ![...this.byer.keys()].some((id) => this.kanFaKontor(id)))
+            return null;
+        return Math.round(v.opp(n) / 5) * 5;
+    }
+
+    harRad(k: Kjop) {
+        const p = this.pris(k);
+        return p !== null && this.mark >= p;
+    }
+
+    private betal(k: Kjop) {
+        this.mark -= this.pris(k)!;
+        this.kjopt[k]++;
+        this.si('kjopt', { tekst: k });
+    }
+
+    kjop(k: Kjop): boolean {
+        if (k === 'kontor') {
+            // Betales først når byen er valgt. Et klikk til angrer.
+            this.velgerKontor = !this.velgerKontor && this.harRad(k);
+            return this.velgerKontor;
+        }
+        if (this.fase !== 'spiller' || !this.harRad(k)) return false;
+        this.betal(k);
+        if (k === 'skip') this.ledige++;
+        else if (k === 'rute') {
             this.maksRuter++;
             this.ledige++;
-        } else if (b === 'last') this.last += 2;
-        else this.velgerKontor = true;
-        this.si('belonning');
+        } else if (k === 'last') this.last += 2;
+        else this.fart *= 1.15;
+        return true;
     }
 
     kanFaKontor(id: string) {
@@ -280,7 +337,8 @@ export class Hansa {
     }
 
     byggKontor(id: string): boolean {
-        if (!this.velgerKontor || !this.kanFaKontor(id)) return false;
+        if (!this.velgerKontor || !this.kanFaKontor(id) || !this.harRad('kontor')) return false;
+        this.betal('kontor');
         this.byer.get(id)!.kontor = true;
         this.velgerKontor = false;
         this.si('kontor', { by: id });
@@ -296,7 +354,7 @@ export class Hansa {
     // --- Tiden går ------------------------------------------------------------
 
     steg(dt: number) {
-        if (this.fase !== 'spiller' || this.tilbud || this.velgerKontor || !this.startet) return;
+        if (this.fase !== 'spiller' || !this.startet) return;
         this.tid += dt;
         for (const s of [...this.skip]) this.flytt(s, dt);
         this.planTid -= dt;
@@ -305,8 +363,12 @@ export class Hansa {
         // De første leveransene er fredet: året begynner når eleven har fått det til én gang
         if (this.levert < 2 && this.aar === 0) return;
         this.aarTid += dt;
-        const p = Math.min(1.35, (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar);
-        const takt = TALL.behovStart + (TALL.behovSlutt - TALL.behovStart) * p;
+        const p = (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar;
+        // Etter år ti fortsetter det å øke, så «hold ut lenger» alltid tar slutt en gang
+        const takt = Math.max(
+            1.4,
+            TALL.behovStart + (TALL.behovSlutt - TALL.behovStart) * p ** TALL.behovKurve
+        );
         for (const b of this.byer.values()) {
             b.neste -= dt;
             if (b.neste <= 0) {
@@ -337,15 +399,6 @@ export class Hansa {
             this.si('vunnet');
             return;
         }
-        const alle: Belonning[] = ['skip', 'skip', 'last'];
-        if (this.maksRuter < TALL.maksRuter) alle.push('rute', 'rute');
-        if (this.aar >= 2 && [...this.byer.keys()].some((id) => this.kanFaKontor(id)))
-            alle.push('kontor');
-        const forste = alle[Math.floor(this.rng() * alle.length)];
-        const rest = alle.filter((x) => x !== forste);
-        this.tilbud = [forste, rest[Math.floor(this.rng() * rest.length)]];
-        // Det første valget er alltid det samme: flere skip eller en rute til
-        if (this.aar === 1) this.tilbud = ['skip', 'rute'];
         this.si('aar');
     }
 
@@ -370,7 +423,7 @@ export class Hansa {
             s.d = 0;
             return;
         }
-        s.d += TALL.fart * dt;
+        s.d += this.fart * dt;
         if (s.d < this.kart.vei(s.fra, s.til).lengde) return;
         s.fra = s.til;
         s.d = 0;
@@ -383,15 +436,25 @@ export class Hansa {
         const igjen: Pakke[] = [];
         for (const p of s.last) {
             if (p.maal === by.id) {
+                const mark = this.betaling(by, p);
                 by.onsker = by.onsker.filter((o) => o.pakke !== p);
                 this.levert++;
-                this.si('levert', { by: by.id, vare: p.vare });
+                this.mark += mark;
+                this.tjent += mark;
+                this.si('levert', { by: by.id, vare: p.vare, tall: mark });
             } else if (this.kai(p.maal, by.id) < this.bord(p.maal, s.rute, by.id) - 1) {
                 p.by = by.id;
                 by.kai.push(p);
             } else igjen.push(p);
         }
         s.last = igjen;
+    }
+
+    /** Jo mer byen mangler varen, og jo lenger den har reist, jo bedre betaler byen. */
+    private betaling(by: BySt, p: Pakke) {
+        const mangler = by.onsker.filter((o) => o.vare === p.vare).length;
+        const knapt = 1 + 0.15 * Math.min(4, mangler - 1);
+        return Math.round((VERDI[p.vare] + p.reise / 130) * knapt);
     }
 
     private lastOm(s: HansaSkip, til: string) {
@@ -485,7 +548,13 @@ export class Hansa {
                     }
                 }
                 if (!fra) continue;
-                o.pakke = { id: this.nr++, vare: o.vare, maal: b.id, by: fra.id };
+                o.pakke = {
+                    id: this.nr++,
+                    vare: o.vare,
+                    maal: b.id,
+                    by: fra.id,
+                    reise: this.kart.vei(fra.id, b.id).lengde,
+                };
                 fra.kai.push(o.pakke);
             }
     }

@@ -1,11 +1,20 @@
 // Tegner Hansa-kapittelet og tar imot drag. Reglene ligger i hansa.ts.
 import { createArcadeSynth } from '../../components/microgames/arcade/synth';
 import { STEG, type Rute } from './felles';
-import { BYDATA, Hansa, TALL, VARENAVN, type Belonning, type BySt, type Vare } from './hansa';
+import { BYDATA, Hansa, TALL, VARENAVN, type Kjop, type BySt, type Vare } from './hansa';
 import { BLEKK, Lerret, type Punkt } from './lerret';
 import { tegnVare } from './varer';
 
-export const RUTEFARGER = ['#c8402c', '#1f6db0', '#2f8f57', '#d18a0e', '#7a4aa8', '#0f8f96'];
+export const RUTEFARGER = [
+    '#c8402c',
+    '#1f6db0',
+    '#2f8f57',
+    '#d18a0e',
+    '#7a4aa8',
+    '#0f8f96',
+    '#c2478a',
+    '#6b5a45',
+];
 
 export interface HansaHud {
     aar: number;
@@ -14,7 +23,9 @@ export interface HansaHud {
     ledige: number;
     maksRuter: number;
     ruter: { id: number; farge: string; skip: number; ko: number }[];
-    tilbud: Belonning[] | null;
+    mark: number;
+    tjent: number;
+    butikk: { id: Kjop; pris: number | null; antall: number }[];
     velgerKontor: boolean;
     fase: Hansa['fase'];
     melding: string;
@@ -29,7 +40,8 @@ type Drag =
     | { type: 'midt'; rute: number; etter: number };
 
 const RADIUS = 21;
-const HANDTAK = [0.12, 0.88, -0.14, 1.14, 0.3, 0.7];
+const HANDTAK = [0.12, 0.88, -0.14, 1.14, 0.3, 0.7, 0, 1];
+const KJOP: Kjop[] = ['skip', 'rute', 'last', 'seil', 'kontor'];
 const TREFF = 36;
 
 export class HansaScene extends Lerret {
@@ -88,10 +100,11 @@ export class HansaScene extends Lerret {
     protected override trykk(p: Punkt) {
         this.lyd.unlock();
         const g = this.spill;
-        if (g.fase !== 'spiller' || g.tilbud) return;
+        if (g.fase !== 'spiller') return;
         if (g.velgerKontor) {
             const by = this.naermesteBy(p, TREFF * 1.4);
-            if (by) g.byggKontor(by);
+            // Et klikk utenfor de gule byene angrer
+            if (!by || !g.byggKontor(by)) g.velgerKontor = false;
             return;
         }
         for (const r of [...g.ruter].reverse())
@@ -112,7 +125,7 @@ export class HansaScene extends Lerret {
             this.sprett.set(by, 1);
             this.lyd.tone(330, 340, 0.07, 'triangle', 0.1);
             if (g.ruter.length >= g.maksRuter)
-                this.si('Alle rutene er i bruk. Dra i enden av en rute for å gjøre den lengre.', 4);
+                this.si('Alle rutene er i bruk. Kjøp en ny, eller dra i enden av en du har.', 4);
             return;
         }
         const linje = this.linjeVed(p);
@@ -192,7 +205,8 @@ export class HansaScene extends Lerret {
                 case 'levert':
                     this.til.set(h.by!, (this.til.get(h.by!) ?? 0) + 1);
                     this.sprett.set(h.by!, 1);
-                    this.flyt(b!.x + 50, b!.y + 6, '+1', '#1d7a45');
+                    this.flyt(b!.x + 50, b!.y + 6, `+${h.tall}`, '#1d7a45');
+                    this.lyd.tone(1568, 1580, 0.05, 'triangle', 0.035, 0.12);
                     this.lyd.tone(
                         523 + (g.levert % 5) * 65,
                         540 + (g.levert % 5) * 65,
@@ -211,7 +225,7 @@ export class HansaScene extends Lerret {
                     if (!this.forsteLevert) {
                         this.forsteLevert = true;
                         this.si(
-                            `${b!.navn} fikk ${VARENAVN[h.vare as Vare]}! Skipene seiler fram og tilbake av seg selv.`,
+                            `${b!.navn} fikk ${VARENAVN[h.vare as Vare]}! Byen betaler for hver last. Bruk pengene i butikken.`,
                             5
                         );
                     }
@@ -238,6 +252,9 @@ export class HansaScene extends Lerret {
                     this.si(`Hansaen har fått kontor i ${b!.navn}. Byen tåler mer.`, 5);
                     this.lyd.arp(262, [0, 7, 12], 0.09, 0.06);
                     break;
+                case 'kjopt':
+                    this.lyd.arp(523, [0, 4, 7, 12], 0.05, 0.06);
+                    break;
                 case 'aar':
                     this.lyd.arp(392, [0, 5, 9], 0.09, 0.05);
                     break;
@@ -260,6 +277,8 @@ export class HansaScene extends Lerret {
             return 'Bergen mangler korn. Danzig har korn. Dra en rute mellom byene.';
         if (this.banner && this.banner.til > this.ur) return this.banner.tekst;
         if (g.ledige > 0) return 'Du har et ledig skip. Trykk på + ved en rute.';
+        if (g.aar < 2 && g.kjopTotalt === 0 && g.harRad('skip'))
+            return 'Du har råd til et skip til. Trykk på + ved ruta.';
         if (g.aar < 4)
             for (const b of g.byer.values()) {
                 const o = b.onsker.find((x) => g.utenVei(x) && x.alder > 5);
@@ -290,7 +309,9 @@ export class HansaScene extends Lerret {
                 skip: g.skip.filter((s) => s.rute === r.id).length,
                 ko: r.stopp.reduce((s, b) => s + g.byer.get(b)!.kai.length, 0),
             })),
-            tilbud: g.tilbud,
+            mark: g.mark,
+            tjent: g.tjent,
+            butikk: KJOP.map((id) => ({ id, pris: g.pris(id), antall: g.kjopt[id] })),
             velgerKontor: g.velgerKontor,
             fase: g.fase,
             melding: this.melding(),
@@ -357,11 +378,11 @@ export class HansaScene extends Lerret {
             c.save();
             c.translate(p.x, p.y);
             c.rotate(p.vinkel);
-            const l = g.last > 4 ? 44 : 38;
+            const l = 29 + g.last * 2.4;
             this.skrog(l, 19, RUTEFARGER[s.rute], '#fffdf6');
             s.last.forEach((pk, n) => {
                 c.save();
-                c.translate(-l / 2 + 8 + Math.floor(n / 2) * 9, n % 2 ? 4 : -4);
+                c.translate(-l / 2 + 8 + Math.floor(n / 2) * 8, n % 2 ? 4 : -4);
                 c.rotate(-p.vinkel);
                 tegnVare(c, pk.vare, 4.6);
                 c.restore();
@@ -489,6 +510,19 @@ export class HansaScene extends Lerret {
             tegnVare(c, o.vare, 7.4);
             c.restore();
         });
+    }
+
+    /** Pluss på en rute: bruk et ledig skip, eller kjøp et rett til ruta. */
+    skipTil(rute: number) {
+        const g = this.spill;
+        this.lyd.unlock();
+        if (g.ledige < 1 && !g.kjop('skip')) return this.nei();
+        g.leggTilSkip(rute);
+    }
+
+    kjop(k: Kjop) {
+        this.lyd.unlock();
+        if (!this.spill.kjop(k) && k !== 'kontor') this.nei();
     }
 
     /** Første bilde: en hånd som viser draget fra Danzig til Bergen. */

@@ -1,6 +1,6 @@
 // Robotene som sjekker at kapitlene er mulige, men ikke gratis. Brukes av scripts/nettverk-sim.mts.
 import { type Rng } from './felles';
-import { BYDATA, type Belonning, type Hansa } from './hansa';
+import { BYDATA, type Kjop, type Hansa } from './hansa';
 import { type Pest } from './pest';
 
 export interface Robot<T> {
@@ -12,22 +12,19 @@ export interface Robot<T> {
 
 const velgTilfeldig = <T>(a: T[], rng: Rng) => a[Math.floor(rng() * a.length)];
 
-function svarPaaValg(g: Hansa, rang: Belonning[], rng: Rng): boolean {
-    if (g.tilbud) {
-        const valg = rang.length
-            ? [...g.tilbud].sort((a, b) => rang.indexOf(a) - rang.indexOf(b))[0]
-            : velgTilfeldig(g.tilbud, rng);
-        g.velg(valg);
-        return true;
-    }
-    if (g.velgerKontor) {
-        const b = [...g.byer.values()]
-            .filter((x) => g.kanFaKontor(x.id))
-            .sort((a, c) => c.onsker.length - a.onsker.length)[0];
-        if (b) g.byggKontor(b.id);
-        return true;
-    }
-    return false;
+/** Handler i butikken. `rang` = ønsket antall av hver ting, tom = tilfeldig. */
+function handle(g: Hansa, rng: Rng, rang: Kjop[] = []) {
+    const alle: Kjop[] = ['skip', 'rute', 'last', 'seil', 'kontor'];
+    const k = rang.length ? rang[g.kjopTotalt % rang.length] : velgTilfeldig(alle, rng);
+    // Er varen utsolgt, tas et skip i stedet
+    const hva = g.pris(k) === null ? 'skip' : k;
+    if (!g.harRad(hva)) return;
+    g.kjop(hva);
+    if (!g.velgerKontor) return;
+    const b = [...g.byer.values()]
+        .filter((x) => g.kanFaKontor(x.id))
+        .sort((x, y) => y.onsker.length - x.onsker.length)[0];
+    if (b) g.byggKontor(b.id);
 }
 
 /** Sett ledige skip der det ligger mest og venter. */
@@ -60,19 +57,12 @@ function kobleBilligst(g: Hansa, by: string, til: string[]): boolean {
 }
 
 export const HANSA_ROBOTER: Robot<Hansa>[] = [
-    { navn: 'passiv', takt: 5, gjor: (g, rng) => void svarPaaValg(g, [], rng) },
-    {
-        navn: 'startOgSlutt', // lager den første ruta og gjør ingenting mer
-        takt: 2,
-        gjor: (g, rng) => {
-            if (!svarPaaValg(g, [], rng) && !g.ruter.length) g.koble('danzig', 'bergen');
-        },
-    },
+    { navn: 'passiv', takt: 5, gjor: () => {} },
     {
         navn: 'tilfeldig',
         takt: 2.5,
         gjor: (g, rng) => {
-            if (svarPaaValg(g, [], rng)) return;
+            handle(g, rng);
             const ids = [...g.byer.keys()];
             const a = velgTilfeldig(ids, rng);
             const b = velgTilfeldig(ids, rng);
@@ -84,21 +74,34 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             else g.koble(a, b);
         },
     },
+    // Bygger godt, men bruker aldri pengene
+    { navn: 'gjerrig', takt: 1.5, gjor: (g) => planlagt(g) },
     {
-        navn: 'nabo', // kobler nærmeste by uansett hva den lager, glemmer skipene
+        navn: 'nabo', // kobler nærmeste by uansett hva den lager, kjøper bare skip
         takt: 3,
         gjor: (g, rng) => {
-            if (svarPaaValg(g, [], rng)) return;
+            handle(g, rng, ['skip']);
             const ute = [...g.byer.keys()].find((id) => !g.ruter.some((r) => r.stopp.includes(id)));
             if (ute) kobleBilligst(g, ute, [...g.byer.keys()]);
+            else if (g.ruter.length) g.leggTilSkip(g.ruter[0].id);
         },
     },
     {
-        navn: 'middels', // ser hva som mangler, men er treg
+        navn: 'middels', // ser hva som mangler og handler på måfå, men er treg
         takt: 6,
-        gjor: (g, rng) => seende(g, rng, []),
+        gjor: (g, rng) => {
+            handle(g, rng);
+            seende(g);
+        },
     },
-    { navn: 'seende', takt: 1.5, gjor: planlagt },
+    {
+        navn: 'seende',
+        takt: 1.5,
+        gjor: (g, rng) => {
+            handle(g, rng, ['skip', 'rute', 'skip', 'last', 'skip', 'seil', 'skip', 'kontor']);
+            planlagt(g);
+        },
+    },
 ];
 
 /** Korte ruter som møtes i knutepunkter: slik en elev som har skjønt spillet, ville bygd. */
@@ -107,10 +110,12 @@ const PLAN = [
     ['bergen', 'brugge', 'london'],
     ['lubeck', 'danzig', 'reval', 'novgorod'],
     ['danzig', 'brugge'],
+    ['brugge', 'novgorod'],
+    ['lubeck', 'brugge', 'london'],
+    ['danzig', 'bergen'],
 ];
 
-function planlagt(g: Hansa, rng: Rng) {
-    if (svarPaaValg(g, ['rute', 'skip', 'last', 'kontor'], rng)) return;
+function planlagt(g: Hansa) {
     for (let i = 0; i < PLAN.length; i++) {
         const maal = PLAN[i].filter((b) => g.byer.has(b));
         const r = g.ruter.find((x) => x.id === i);
@@ -134,8 +139,7 @@ function planlagt(g: Hansa, rng: Rng) {
     bemann(g);
 }
 
-function seende(g: Hansa, rng: Rng, rang: Belonning[]) {
-    if (svarPaaValg(g, rang, rng)) return;
+function seende(g: Hansa) {
     const byer = [...g.byer.values()].sort((a, b) => b.onsker.length - a.onsker.length);
     for (const b of byer) {
         const o = b.onsker.find((x) => !x.pakke);

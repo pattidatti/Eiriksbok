@@ -2,6 +2,13 @@ import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     Anchor,
+    Coins,
+    House,
+    Package,
+    Route,
+    Ship,
+    Wind,
+    type LucideIcon,
     FastForward,
     Maximize,
     Minus,
@@ -14,7 +21,7 @@ import {
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
 import { HansaScene, type HansaHud } from './hansaScene';
-import { TALL, type Belonning } from './hansa';
+import { TALL, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 
@@ -23,24 +30,18 @@ import { stjerner } from './pest';
 
 type Kapittel = 'hansa' | 'pest';
 
+// Svartedauden er parkert (kjedelig i første spilltest). Den kan fortsatt åpnes med ?kapittel=pest.
 const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string; grep: string }[] = [
     {
         id: 'hansa',
         aar: '1360',
         tittel: 'Hansaen',
-        tekst: 'Bergen har tørrfisk, men mangler korn. Bygg rutene som holder byene i gang i ti år.',
+        tekst: 'Bergen har tørrfisk, men mangler korn. Bygg ruter, tjen penger og hold byene i gang i ti år.',
         grep: 'Du bygger nettet',
-    },
-    {
-        id: 'pest',
-        aar: '1347',
-        tittel: 'Svartedauden',
-        tekst: 'Handelsskipene har fått pesten om bord. Hvilke havner stenger du, og hvor lenge?',
-        grep: 'Du bryter nettet',
     },
 ];
 
-const nokkel = (k: Kapittel) => `nettverk-rekord-${k}`;
+const nokkel = (k: Kapittel) => `nettverk-rekord2-${k}`;
 function lesRekord(k: Kapittel): number {
     try {
         return Number(localStorage.getItem(nokkel(k))) || 0;
@@ -82,7 +83,7 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
             {!kapittel && (
                 <div className="flex h-full flex-col items-center justify-center gap-6 overflow-y-auto p-6">
                     <h1 className="text-center text-5xl font-extrabold tracking-tight">Nettverk</h1>
-                    <div className="grid w-full max-w-4xl gap-5 sm:grid-cols-2">
+                    <div className="flex w-full max-w-md flex-col gap-5">
                         {KAPITLER.map((k) => (
                             <button
                                 key={k.id}
@@ -124,7 +125,7 @@ function Rekord({ kapittel }: { kapittel: Kapittel }) {
     if (!r) return null;
     return (
         <span className="text-base opacity-80">
-            {kapittel === 'hansa' ? `Rekord: ${r} leveranser` : `Rekord: ${r} % overlevde`}
+            {kapittel === 'hansa' ? `Rekord: ${r} mark` : `Rekord: ${r} % overlevde`}
         </span>
     );
 }
@@ -244,15 +245,63 @@ function Kort({ children }: { children: ReactNode }) {
 
 // --- Hansaen ----------------------------------------------------------------------
 
-const VALG: Record<Belonning, { tittel: string; tekst: string }> = {
-    skip: { tittel: 'To skip', tekst: 'Sett dem på rutene der varene hoper seg opp.' },
-    rute: { tittel: 'Ny rute', tekst: 'En rute til, med ett skip.' },
-    last: { tittel: 'Kogger', tekst: 'Større skip. Alle skipene tar to varer mer.' },
-    kontor: {
-        tittel: 'Kontor',
-        tekst: 'Et tysk handelssted i en fremmed by. Byen tåler å vente lenger.',
-    },
+const VARER: Record<Kjop, { tittel: string; tekst: string; ikon: LucideIcon }> = {
+    skip: { tittel: 'Skip', tekst: 'Et skip til', ikon: Ship },
+    rute: { tittel: 'Ny rute', tekst: 'Med ett skip', ikon: Route },
+    last: { tittel: 'Større skip', tekst: 'Alle tar 2 varer mer', ikon: Package },
+    seil: { tittel: 'Bedre seil', tekst: 'Alle skip går fortere', ikon: Wind },
+    kontor: { tittel: 'Kontor', tekst: 'Byen tåler å vente mer', ikon: House },
 };
+
+function Butikk(p: { hud: HansaHud; kjop: (k: Kjop) => void }) {
+    return (
+        <div
+            className="absolute right-3 top-[68px] flex w-[196px] flex-col gap-1.5"
+            aria-label="Butikk"
+        >
+            {p.hud.butikk.map(({ id, pris, antall }) => {
+                const v = VARER[id];
+                const rad = pris !== null && p.hud.mark >= pris;
+                const valgt = id === 'kontor' && p.hud.velgerKontor;
+                return (
+                    <button
+                        key={id}
+                        type="button"
+                        disabled={!rad && !valgt}
+                        aria-pressed={id === 'kontor' ? valgt : undefined}
+                        onClick={() => p.kjop(id)}
+                        className={`relative flex items-center gap-2.5 overflow-hidden rounded-xl px-3 py-2 text-left focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${
+                            valgt
+                                ? 'bg-[#ffc928]'
+                                : rad
+                                  ? 'bg-[#fffdf6] transition-transform hover:-translate-x-1 active:scale-95'
+                                  : 'bg-[#e6dfcc]'
+                        }`}
+                    >
+                        {!rad && pris !== null && (
+                            <span
+                                className="absolute inset-y-0 left-0 bg-[#fffdf6]/70"
+                                style={{ width: `${(p.hud.mark / pris) * 100}%` }}
+                                aria-hidden
+                            />
+                        )}
+                        <v.ikon size={22} className="relative shrink-0" aria-hidden />
+                        <span className="relative min-w-0 flex-1">
+                            <span className="flex items-baseline justify-between gap-1 text-base font-extrabold leading-tight">
+                                <span>{v.tittel}</span>
+                                <span className="tabular-nums">{pris ?? 'Maks'}</span>
+                            </span>
+                            <span className="block text-[13px] leading-tight">
+                                {valgt ? 'Velg en by' : v.tekst}
+                                {antall > 0 && id !== 'skip' && id !== 'rute' && ` (${antall})`}
+                            </span>
+                        </span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
 
 function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () => void }) {
     const lerret = useRef<HTMLCanvasElement>(null);
@@ -268,7 +317,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
             setHud(h);
             if (h.fase !== 'spiller' && !lagret) {
                 lagret = true;
-                setGammel(lagreRekord('hansa', h.levert));
+                setGammel(lagreRekord('hansa', h.tjent));
             }
         });
         scene.current = s;
@@ -278,6 +327,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
     }, []);
 
     const g = () => scene.current?.spill;
+    const skipPris = hud?.butikk.find((b) => b.id === 'skip')?.pris ?? 0;
     return (
         <>
             <canvas
@@ -299,11 +349,21 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                 />
                             </div>
                         </div>
-                        <div className="text-lg font-bold tabular-nums">{hud.levert} levert</div>
+                        <div className="flex items-center gap-1.5 text-2xl font-extrabold tabular-nums">
+                            <Coins size={24} className="text-[#d18a0e]" aria-hidden />
+                            {hud.mark} mark
+                        </div>
                     </div>
                     <Knapper scene={hent} onMeny={onMeny} />
-                    <Melding tekst={hud.fase === 'spiller' && !hud.tilbud ? hud.melding : ''} />
+                    <Butikk hud={hud} kjop={(k) => scene.current?.kjop(k)} />
                     <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-2 px-3">
+                        {hud.fase === 'spiller' && hud.melding && (
+                            <div className="flex w-full justify-center" aria-live="polite">
+                                <p className="max-w-2xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                                    {hud.melding}
+                                </p>
+                            </div>
+                        )}
                         {hud.ruter.map((r) => (
                             <div
                                 key={r.id}
@@ -323,10 +383,14 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                     <Anchor size={17} /> {r.skip}
                                 </span>
                                 <RuteKnapp
-                                    navn="Sett inn et skip"
-                                    av={hud.ledige < 1}
-                                    lys={hud.ledige > 0}
-                                    onClick={() => g()?.leggTilSkip(r.id)}
+                                    navn={
+                                        hud.ledige
+                                            ? 'Sett inn et skip'
+                                            : `Kjøp et skip hit (${skipPris} mark)`
+                                    }
+                                    av={!hud.ledige && hud.mark < skipPris}
+                                    lys
+                                    onClick={() => scene.current?.skipTil(r.id)}
                                 >
                                     <Plus size={18} />
                                 </RuteKnapp>
@@ -335,42 +399,19 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                 </RuteKnapp>
                             </div>
                         ))}
-                        {Array.from({ length: hud.maksRuter - hud.ruter.length }, (_, i) => (
-                            <div
-                                key={i}
-                                className="rounded-full border-[3px] border-dashed border-[#2a2833]/50 bg-[#fffdf6]/70 px-4 py-1.5 text-base font-bold"
-                            >
-                                Ledig rute
+                        {hud.maksRuter > hud.ruter.length && (
+                            <div className="rounded-full border-[3px] border-dashed border-[#2a2833]/50 bg-[#fffdf6]/70 px-4 py-1.5 text-base font-bold">
+                                {hud.maksRuter - hud.ruter.length === 1
+                                    ? '1 ledig rute'
+                                    : `${hud.maksRuter - hud.ruter.length} ledige ruter`}
                             </div>
-                        ))}
-                        <div className="rounded-full bg-[#fffdf6] px-4 py-2 text-base font-bold tabular-nums">
-                            {hud.ledige === 1 ? '1 ledig skip' : `${hud.ledige} ledige skip`}
-                        </div>
+                        )}
+                        {hud.ledige > 0 && (
+                            <div className="rounded-full bg-[#fffdf6] px-4 py-2 text-base font-bold tabular-nums">
+                                {hud.ledige === 1 ? '1 ledig skip' : `${hud.ledige} ledige skip`}
+                            </div>
+                        )}
                     </div>
-                    {hud.tilbud && (
-                        <Kort>
-                            <h2 className="text-3xl font-extrabold">
-                                {TALL.startaar + hud.aar}: velg én ting
-                            </h2>
-                            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                                {hud.tilbud.map((b) => (
-                                    <button
-                                        key={b}
-                                        type="button"
-                                        onClick={() => g()?.velg(b)}
-                                        className="rounded-2xl bg-[#e6dfcc] p-5 text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]"
-                                    >
-                                        <span className="block text-2xl font-extrabold">
-                                            {VALG[b].tittel}
-                                        </span>
-                                        <span className="mt-1 block text-base leading-snug">
-                                            {VALG[b].tekst}
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </Kort>
-                    )}
                     {hud.fase !== 'spiller' && (
                         <Kort>
                             <h2 className="text-3xl font-extrabold">
@@ -384,20 +425,21 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                     : `Byen ventet for lenge på varer. Mest av alt manglet den ${hud.taptVare}.`}
                             </p>
                             <p className="mt-4 text-5xl font-extrabold tabular-nums">
-                                {hud.levert}
+                                {hud.tjent} mark
                             </p>
                             <p className="text-base font-bold">
-                                leveranser
+                                {hud.levert} leveranser
                                 {gammel !== null &&
-                                    (hud.levert > gammel
+                                    (hud.tjent > gammel
                                         ? ' - ny rekord!'
                                         : ` - rekorden er ${gammel}`)}
                             </p>
                             <p className="mt-4 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
-                                Slik tjente Hansaen penger. Bergen hadde mye tørrfisk, men i Norge
-                                ble det ikke dyrket nok korn til alle i byen. Kjøpmennene tok korn
-                                med nordover og fisk med sørover. Den som styrte skipene, fikk stor
-                                makt over byene som trengte varene.
+                                Slik tjente Hansaen penger: De kjøpte en vare der det var mye av
+                                den, og solgte den der folk manglet den. I Bergen var det mye
+                                tørrfisk, men for lite korn. Derfor lønte det seg å seile korn
+                                nordover og fisk sørover. Den som hadde skipene, fikk stor makt over
+                                byene som trengte varene.
                             </p>
                             <div className="mt-5 flex flex-wrap justify-center gap-3">
                                 <button type="button" className={HOVED} onClick={onIgjen}>
@@ -413,7 +455,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                     </button>
                                 )}
                                 <button type="button" className={BI} onClick={onMeny}>
-                                    Kapitler
+                                    Til startsiden
                                 </button>
                             </div>
                         </Kort>

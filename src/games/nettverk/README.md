@@ -1,7 +1,11 @@
 # Nettverk (arbeidstittel)
 
 Et kjernespill som vokser med kapitler. Hvert kapittel har samme kart-, rute- og skipssystem, men
-eget kart og **én ny regel som er fagstoffet**. Status: gråboks, venter på eierens spilltest.
+eget kart og **én ny regel som er fagstoffet**. Status: gråboks.
+
+**Eierens spilltest 27.12.2026:** Hansaen «har virkelig nok for seg», men det var frustrerende å ikke
+kunne få flere ruter og skip. Derfor penger og butikk i stedet for ett tilfeldig valg i året.
+Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kapittel=pest`.
 
 - Spill: `/test/nettverk`, eller rett inn med `?kapittel=hansa` / `?kapittel=pest`
 - Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)
@@ -23,7 +27,7 @@ eget kart og **én ny regel som er fagstoffet**. Status: gråboks, venter på ei
 |---|---|---|
 | Eleven | bygger nettet | bryter nettet |
 | Grep | dra mellom byer | klikk for å stenge en havn |
-| Regel | koble den som mangler noe, til den som har det | smitten følger rutene, men det gjør maten også |
+| Regel | varen er mest verdt der den mangler: koble den som mangler noe, til den som har det | smitten følger rutene, men det gjør maten også |
 | Slutt | ti år, eller en by gir opp | våren 1351, stjerner etter hvor mange som lever |
 
 ## Nytt kapittel

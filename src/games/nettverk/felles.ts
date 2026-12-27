@@ -51,6 +51,7 @@ export interface Hendelse {
     skip?: number;
     vare?: string;
     tekst?: string;
+    tall?: number;
 }
 
 export type Rng = () => number;
