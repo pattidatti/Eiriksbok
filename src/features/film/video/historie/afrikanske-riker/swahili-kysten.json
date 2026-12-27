@@ -1,0 +1,34 @@
+{
+  "film": "swahili",
+  "tittel": "Swahilikysten: byen som ble rik av vinden",
+  "kilde": "/historie/afrikanske-riker/swahili-kysten",
+  "varighet": 238.86,
+  "laget": "2026-12-27T13:12:51Z",
+  "utgave": "1aa42f7be650",
+  "kapitler": [
+    {
+      "navn": "Byen på øya",
+      "start": 0
+    },
+    {
+      "navn": "Vinden som snur",
+      "start": 39.6
+    },
+    {
+      "navn": "Fast i havna",
+      "start": 73.8
+    },
+    {
+      "navn": "Midt imellom",
+      "start": 121.6
+    },
+    {
+      "navn": "De som ville eie havet",
+      "start": 170.9
+    },
+    {
+      "navn": "Det som ble igjen",
+      "start": 203.8
+    }
+  ]
+}
