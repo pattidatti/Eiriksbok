@@ -1,82 +1,111 @@
-import React, { useEffect, useState } from 'react';
-import { Music, Layers, Drum, BarChart3 } from 'lucide-react';
-import { IntervalMode } from './IntervalMode';
-import { ChordMode } from './ChordMode';
-import { RhythmMode } from './RhythmMode';
-import { StatsTab } from './StatsTab';
-import { loadState, saveLastSession } from './logic/storage';
-import type { ModeId } from './logic/levels';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Choices } from '../../../../components/ui/Choices';
+import { PageTitle } from '../../../../components/ui/Headings';
+import { Tabs } from '../../../../components/ui/Tabs';
+import { useProgressStore } from '../../../progress/useProgressStore';
+import { Exercise, type RoundAnswer } from './Exercise';
+import { MODES, optionOf, ROUND_LENGTH, starsFor } from './logic/exercises';
+import { answerKey, levelKey, loadSaved, store } from './logic/storage';
 
-type Tab = ModeId | 'stats';
-
-const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'interval', label: 'Intervall', icon: Music },
-    { id: 'chord', label: 'Akkord', icon: Layers },
-    { id: 'rhythm', label: 'Rytme', icon: Drum },
-    { id: 'stats', label: 'Statistikk', icon: BarChart3 },
+const TABS = [
+    { id: 'interval', label: 'Toner', to: '?ov=toner' },
+    { id: 'chord', label: 'Akkorder', to: '?ov=akkorder' },
+    { id: 'rhythm', label: 'Takt', to: '?ov=takt' },
 ];
 
-export const EarTrainer: React.FC = () => {
-    const initial = React.useMemo(() => loadState().lastSession, []);
-    const [tab, setTab] = useState<Tab>(initial.mode);
-    const [intervalLevel, setIntervalLevel] = useState(initial.mode === 'interval' ? initial.level : 1);
-    const [chordLevel, setChordLevel] = useState(initial.mode === 'chord' ? initial.level : 1);
-    const [rhythmLevel, setRhythmLevel] = useState(initial.mode === 'rhythm' ? initial.level : 1);
+/** Vis treffene for et svar først når det er nok forsøk til å si noe. */
+const ENOUGH_TRIES = 5;
 
-    useEffect(() => {
-        if (tab !== 'stats') {
-            const level = tab === 'interval' ? intervalLevel : tab === 'chord' ? chordLevel : rhythmLevel;
-            saveLastSession(tab, level);
-        }
-    }, [tab, intervalLevel, chordLevel, rhythmLevel]);
+export function EarTrainer() {
+    const [params] = useSearchParams();
+    const tab = TABS.find(({ to }) => to === `?ov=${params.get('ov')}`) ?? TABS[0];
+    const mode = MODES.find(({ id }) => id === tab.id) ?? MODES[0];
+    const [levels, setLevels] = useState<Record<string, number>>({});
+    const [saved, setSaved] = useState(loadSaved);
+    useEffect(() => store(saved), [saved]);
 
-    const handleIntervalLevel = (l: number) => setIntervalLevel(l);
-    const handleChordLevel = (l: number) => setChordLevel(l);
-    const handleRhythmLevel = (l: number) => setRhythmLevel(l);
+    const level = mode.levels.find(({ id }) => id === levels[mode.id]) ?? mode.levels[0];
+    const nextLevel = mode.levels.find(({ id }) => id === level.id + 1);
+    const goTo = (id: number) => setLevels((all) => ({ ...all, [mode.id]: id }));
+
+    const saveAnswer = ({ option, correct }: RoundAnswer) => {
+        const key = answerKey(mode.id, option);
+        setSaved((all) => {
+            const old = all.answers[key] ?? { correct: 0, total: 0 };
+            const entry = { correct: old.correct + (correct ? 1 : 0), total: old.total + 1 };
+            return { ...all, answers: { ...all.answers, [key]: entry } };
+        });
+    };
+
+    const saveRound = (correct: number) => {
+        const key = levelKey(mode.id, level.id);
+        setSaved((all) => ({
+            ...all,
+            best: { ...all.best, [key]: Math.max(all.best[key] ?? 0, correct) },
+        }));
+        useProgressStore.getState().recordActivity({
+            kind: 'practice-game',
+            activityId: `musikk/gehor/${mode.id}/niv${level.id}`,
+            subjectId: 'musikk',
+            title: 'Gehørtrening',
+            score: correct / ROUND_LENGTH,
+        });
+    };
+
+    const hardest = mode.options
+        .map(({ id }) => ({ id, ...saved.answers[answerKey(mode.id, id)] }))
+        .filter(({ total }) => total >= ENOUGH_TRIES)
+        .map(({ id, correct, total }) => ({ id, correct, total, share: correct / total }))
+        .sort((a, b) => a.share - b.share)[0];
 
     return (
-        <div className="mx-auto w-full max-w-4xl px-4 py-6">
-            <header className="mb-6">
-                <h1 className="text-3xl font-bold text-slate-900">Gehørtrening</h1>
-                <p className="mt-1 text-slate-600">
-                    Tren øret til å gjenkjenne intervaller, akkorder og taktarter. Hør, gjett, lær.
-                </p>
+        <div
+            className="mx-auto flex max-w-side flex-col gap-5 pb-10"
+            onClick={(e) => {
+                // En knapp som er klikket med mus, beholder fokus og ville tatt neste mellomrom.
+                if (e.detail > 0 && document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            }}
+        >
+            <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+                <PageTitle>Gehørtrening</PageTitle>
+                <Tabs label="Øvelser" items={TABS} active={mode.id} replace />
             </header>
 
-            <nav className="mb-6 flex flex-wrap gap-1 border-b border-slate-200">
-                {TABS.map((t) => {
-                    const Icon = t.icon;
-                    const active = tab === t.id;
-                    return (
-                        <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setTab(t.id)}
-                            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
-                                active
-                                    ? 'border-b-2 border-indigo-600 text-indigo-700'
-                                    : 'border-b-2 border-transparent text-slate-600 hover:text-slate-900'
-                            }`}
-                        >
-                            <Icon className="h-4 w-4" />
-                            {t.label}
-                        </button>
-                    );
+            <Choices
+                label="Nivå"
+                value={String(level.id)}
+                onChange={(id) => goTo(Number(id))}
+                options={mode.levels.map(({ id, name }) => {
+                    const stars = starsFor(saved.best[levelKey(mode.id, id)] ?? 0);
+                    return {
+                        id: String(id),
+                        label: `${id}. ${name}`,
+                        hint: '★'.repeat(stars) + '☆'.repeat(3 - stars),
+                    };
                 })}
-            </nav>
+            />
 
-            <main>
-                {tab === 'interval' && (
-                    <IntervalMode initialLevel={intervalLevel} onLevelChange={handleIntervalLevel} />
+            <Exercise
+                key={`${mode.id}-${level.id}`}
+                mode={mode}
+                level={level}
+                onAnswer={saveAnswer}
+                onRoundDone={saveRound}
+                onNextLevel={nextLevel && (() => goTo(nextLevel.id))}
+            />
+
+            <p className="text-under text-dempet">
+                {hardest && hardest.share < 0.9 && (
+                    <>
+                        Vanskeligst for deg: {optionOf(mode, hardest.id).name.toLowerCase()} (
+                        {hardest.correct} av {hardest.total} riktige).{' '}
+                    </>
                 )}
-                {tab === 'chord' && (
-                    <ChordMode initialLevel={chordLevel} onLevelChange={handleChordLevel} />
-                )}
-                {tab === 'rhythm' && (
-                    <RhythmMode initialLevel={rhythmLevel} onLevelChange={handleRhythmLevel} />
-                )}
-                {tab === 'stats' && <StatsTab />}
-            </main>
+                Pianolyd: Salamander Grand Piano av Alexander Holm, CC BY 3.0.
+            </p>
         </div>
     );
-};
+}
