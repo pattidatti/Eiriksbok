@@ -22,6 +22,8 @@ Kjør køen fra en oppdatert `main`:
 
 Handler artikkelen om folkemord, overgrep eller død, skal filmen være rolig og verdig. Vis steder, ting og spor, ikke vold. Skyggeteater og akvarell passer. Dropp ikke artikkelen.
 
+**Lær av de siste filmene.** Les «Ikke bra nok» i `RAPPORT.md` til de tre siste artikkelfilmene, og «Dette har eieren sagt» i `KONTROLL.md`. Skriv i din egen rapport hvilke av svakhetene du unngikk, og hvordan.
+
 ## 1. Manus
 
 Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
@@ -43,8 +45,9 @@ Les artikkelen i `public/content/`. Skriv `storfilm/filmer/<film>/manus.json`:
 2. Hva gjorde de som er med, og hvorfor?
 3. Hvorfor endte det slik? Hvert «derfor» har en grunn eleven har hørt.
 4. Får alle spørsmål filmen stiller, et svar?
+5. Hvor er vi, hvilket land er det i dag, og når skjer det? Stemmen sier det tidlig, og bildet viser det også. Handler filmen ikke om et sted eller en tid, skriver du det.
 
-Mangler et svar i manuset, skriver du det inn og kutter heller et sidetema. Mangler det i artikkelen også, finner du det i en god kilde og retter artikkelen først, med kilden i kildelista. Skriv de fire svarene i `RAPPORT.md`. Første utgave av «Den fjerde statsmakt» sa aldri hva Watergate var, eller hvorfor Nixon gikk av. Alle portene var grønne, og eieren så det med en gang.
+Mangler et svar i manuset, skriver du det inn og kutter heller et sidetema. Mangler det i artikkelen også, finner du det i en god kilde og retter artikkelen først, med kilden i kildelista. Skriv de fem svarene i `RAPPORT.md`. Eieren likte «Swahilikysten», men savnet å få vite hvilket land byen lå i. Første utgave av «Den fjerde statsmakt» sa aldri hva Watergate var, eller hvorfor Nixon gikk av. Alle portene var grønne, og eieren så det med en gang.
 
 Les manuset høyt for deg selv, og skriv det om minst én gang. Gå så gjennom det replikk for replikk mot artikkelen: hvert tall, navn og årstall, og hver «fordi», skal stå der. Push det. Actionen `Storfilm stemme` leser det inn på rundt fem minutter. Jobben måler om stemmen bytter klang underveis og prøver da én gang til. Blir den rød for «bytter klang», øker du `"opptak"` i `manus.json` med én og pusher. Ikke begynn på filmen med et slikt opptak: eieren hører det med en gang. Kvoten er ti opptak i døgnet for hele Eiriksbok: åtte til nye artikkelfilmer, ett til kanal, matte eller Øya, og høyst ett omtak. Et endret manus er også et omtak, så **push manuset bare når det er helt ferdig**. Sier jobben at dagens omtak er brukt, lar du filmen ligge halvferdig på grenen med en linje om det i `RAPPORT.md`; en senere kjøring øker `"opptak"` og fortsetter. Er kvoten brukt opp, blir jobben rød: tegn så lenge, og kjør jobben om igjen etter 08 UTC.
 
@@ -142,7 +145,7 @@ Skriptet sjekker at videoen kan spilles av, og skriver fila som gjør filmen syn
 
 Skriv `storfilm/filmer/<film>/RAPPORT.md`: valg av stil og hvorfor, tidsbruk, sekunder per bilde, resultatet av portene, hva du er fornøyd med, hva som ikke er bra nok, og hva du ikke fikk sjekket. Vær ærlig.
 
-Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, eventuelt stilen din under `storfilm/stiler/`, og artikkelen hvis Fremmedtesten krevde det. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
+Flett inn `origin/main` i grenen, og sjekk med `git diff --stat origin/main` at du bare har endret filmens mappe under `storfilm/filmer/`, fila under `src/features/film/video/`, eventuelt stilen din under `storfilm/stiler/`, artikkelen hvis Fremmedtesten krevde det, og `storfilm/KONTROLL.md` hvis du lærte noe som gjelder alle filmene. Kom artikkelen fra eierens kø, merker du også linja i `docs/filmer/ideer.md` med `(ferdig: <dato>)`. Push, og lag en pull request:
 
     gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/storfilm-<film>" -f title="film: <Tittel> (<fag>)" -f body="Film til <artikkelsti>. Spill av: https://bok.haaland.de/film/<artikkelsti>
 

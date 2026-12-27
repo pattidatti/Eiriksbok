@@ -2,6 +2,12 @@
 
 Film til `/historie/afrikanske-riker/swahili-kysten`. 30 replikker, 518 ord, 239 sekunder (3:59). Ingen harde klipp.
 
+## Andre utgave
+
+Eieren likte filmen, men savnet å få vite hvilket land byen ligger i. Nå står «I dagens Tanzania» under navnet Kilwa. Kartet over byene viser grensene til Somalia, Kenya, Tanzania og Mosambik slik de er i dag, og det står «Tanzania i dag» over ruinene. Stemmen og musikken er de samme. **Lært:** en film om et sted skal vise hvilket land det er i dag.
+
+Alle porter er grønne på den nye videoen også: bevegelse 5,6, 0 harde klipp, og største avvik i `sammenlign.py` er 6,7. Jeg så på tolv bilder rundt de nye skiltene.
+
 ## Stil og idé
 
 Utklippet papir. Eieren har godkjent stilen («amazing») fra klippet `klipp-tvbytte`, og ingen artikkelfilm har brukt den før. De tre siste er tegneserie (`watergate`), Delfter fliser (`bill-of-rights`) og plakat (`kommunen`). `Papir` er hentet fra `klipp-tvbytte/figurer.js`. Alt annet er tegnet nytt.
