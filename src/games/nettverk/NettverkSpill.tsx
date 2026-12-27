@@ -21,9 +21,10 @@ import { ROVERE, SUND, TALL, UAAR, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 import { X } from 'lucide-react';
-import { SildKapittel } from './SildKapittel';
-import { DELER, type DelId } from './sildDeler';
-import { lesStatus } from './sildLagring';
+import { SildKapittel, Stjerner } from './SildKapittel';
+import { DELER, type DelId, DELNR } from './sildDeler';
+import { lesReise, settReise, slettReise } from './sildLagring';
+import type { Tilstand } from './sild';
 import { tegnBybilde } from './hansaTegn';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
@@ -31,41 +32,29 @@ import { BI, HOVED, RUND } from './klasser';
 // Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
 // tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
 
-type Kapittel = DelId | 'hansa' | 'pest';
+type Kapittel = 'reisen' | 'hansa' | 'pest';
+export type Start = Kapittel | DelId;
 
-// Svartedauden er parkert (kjedelig i første spilltest). Den kan fortsatt åpnes med ?kapittel=pest.
-const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string }[] = [
+/** Kapitlene i reisen, slik de står i menyen. */
+const REISEN: { byer: string[]; tekst: string }[] = [
     {
-        id: 'sild',
-        aar: 'Del 1',
-        tittel: 'Sild og salt',
-        tekst: 'Bygg fiskebuer, saltverk og veier. Få saltet fram til Skanør før silda kommer til høsten.',
+        byer: ['luneburg', 'lubeck'],
+        tekst: 'Få saltet fram til Skanør før silda kommer til høsten.',
     },
-    {
-        id: 'oster',
-        aar: 'Del 2',
-        tittel: 'Korn og is',
-        tekst: 'Bytt korn fra Danzig mot jern fra Stockholm. Om vinteren stenger havet, så lagrene må være fulle.',
-    },
-    {
-        id: 'nord',
-        aar: 'Del 3',
-        tittel: 'Ull og tørrfisk',
-        tekst: 'Handle rundt Nordsjøen. Fremmede byer tar toll, helt til du får ditt eget kontor der.',
-    },
-    {
-        id: 'konge',
-        aar: 'Del 4',
-        tittel: 'Byene mot kongen',
-        tekst: 'Kong Valdemar tar varer fra skipene i Øresund. Få byene til å stå sammen, og bygg en felles flåte.',
-    },
-    {
-        id: 'hansa',
-        aar: 'Rask utgave',
-        tittel: 'Hansaen',
-        tekst: 'Bergen har tørrfisk, men mangler korn. Bygg ruter, tjen penger og hold byene i gang i ti år.',
-    },
+    { byer: ['danzig', 'stockholm'], tekst: 'Bytt korn mot jern. Fyll lagrene før havet fryser.' },
+    { byer: ['bergen', 'london'], tekst: 'Handle rundt Nordsjøen, og bygg dine egne kontorer.' },
+    { byer: ['stralsund', 'visby'], tekst: 'Få byene til å stå sammen, og bygg en felles flåte.' },
 ];
+/** En reise der de tidligere kapitlene er spilt ferdig, for den som vil rett til et senere. */
+const STARTPUNKT: (() => Promise<{ default: unknown }>)[] = [
+    () => import('./start/oster.json'),
+    () => import('./start/nord.json'),
+    () => import('./start/konge.json'),
+];
+async function hoppTil(kap: number) {
+    if (!kap) return slettReise();
+    settReise((await STARTPUNKT[kap - 1]()).default as Tilstand);
+}
 
 const nokkel = (k: Kapittel) => `nettverk-rekord2-${k}`;
 function lesRekord(k: Kapittel): number {
@@ -105,9 +94,22 @@ function lagrePlan(n: number) {
 
 const nyttFro = () => Math.floor(Math.random() * 1e9);
 
-export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslutt: () => void }) {
-    const [kapittel, setKapittel] = useState<Kapittel | null>(start ?? null);
+export function NettverkSpill({ start, onAvslutt }: { start?: Start; onAvslutt: () => void }) {
+    const [kapittel, setKapittel] = useState<Kapittel | null>(() =>
+        start === 'hansa' || start === 'pest' || start === 'reisen' ? start : null
+    );
     const [runde, setRunde] = useState(0);
+    // En artikkel kan åpne reisen i et bestemt kapittel, hvis eleven ikke er kommet så langt selv
+    const [henter, setHenter] = useState(!!start && start in DELNR);
+    useEffect(() => {
+        if (!henter) return;
+        const kap = DELNR[start as DelId];
+        const klar = (lesReise()?.kap ?? -1) >= kap ? Promise.resolve() : hoppTil(kap);
+        void klar.then(() => {
+            setHenter(false);
+            setKapittel('reisen');
+        });
+    }, [henter, start]);
     const igjen = () => setRunde((r) => r + 1);
     const avslutt = () => {
         void fullskjerm(false);
@@ -117,35 +119,18 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
-            {kapittel && kapittel !== 'hansa' && kapittel !== 'pest' && (
-                <SildKapittel
-                    key={`${kapittel}${runde}`}
-                    del={kapittel}
-                    onIgjen={igjen}
-                    onNeste={NESTE[kapittel] && (() => setKapittel(NESTE[kapittel]!))}
-                    onMeny={() => setKapittel(null)}
-                />
-            )}
+            {kapittel === 'reisen' && <SildKapittel onMeny={() => setKapittel(null)} />}
             {kapittel === 'hansa' && (
                 <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
             {kapittel === 'pest' && (
                 <PestKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
-            {!kapittel && <Meny velg={setKapittel} avslutt={avslutt} />}
+            {!kapittel && !henter && <Meny velg={setKapittel} avslutt={avslutt} />}
         </div>,
         document.body
     );
 }
-
-const NESTE: Partial<Record<Kapittel, DelId>> = { sild: 'oster', oster: 'nord', nord: 'konge' };
-/** Byene som pryder kortene i menyen. */
-const BYER: Partial<Record<Kapittel, string[]>> = {
-    sild: ['skanor', 'lubeck'],
-    oster: ['danzig', 'stockholm'],
-    nord: ['bergen', 'london'],
-    konge: ['stralsund', 'kampen'],
-};
 
 /** To byer ved vannet, tegnet med de samme strekene som på kartet. */
 function Bybilde({ byer }: { byer: string[] }) {
@@ -190,72 +175,114 @@ function Bybilde({ byer }: { byer: string[] }) {
 }
 
 function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => void }) {
+    const [reise, setReise] = useState(lesReise);
+    /** Det eleven må bekrefte, fordi reisen som er lagret, blir borte. */
+    const [sikker, setSikker] = useState<number | null>(null);
     const aapne = (k: Kapittel) => {
         void fullskjerm(true);
         velg(k);
     };
-    const rask = KAPITLER.find((k) => k.id === 'hansa')!;
+    const hopp = async (kap: number) => {
+        if (reise && sikker !== kap) return setSikker(kap);
+        await hoppTil(kap);
+        setReise(lesReise());
+        aapne('reisen');
+    };
+    const her = reise?.kap ?? 0;
+    const antall = DELER[her].oppdrag.length;
+    const nr = reise ? Math.min(antall, reise.oppdrag) : 0;
     return (
         <div className="nv-hansa h-full overflow-y-auto bg-[#d9bd84] text-[#38220f]">
-            <div className="flex min-h-full flex-col items-center justify-center gap-5 p-6">
-                <h1 className="nv-tittel text-center text-5xl">Nettverk</h1>
-                <div className="grid w-full max-w-[1320px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {KAPITLER.filter((k) => BYER[k.id]).map((k) => {
-                        const id = k.id as DelId;
-                        const st = lesStatus(id);
-                        const antall = DELER[id].oppdrag.length;
+            <div className="mx-auto flex min-h-full max-w-[1240px] flex-col justify-center gap-5 p-6">
+                <div className="text-center">
+                    <h1 className="nv-tittel text-5xl">Reisen gjennom Hansaen</h1>
+                    <p className="mt-1 text-xl">
+                        Begynn med én skog i Lübeck. Byene du bygger, blir med hele veien.
+                    </p>
+                </div>
+                <ol className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {DELER.map((d, i) => {
+                        const naa = i === her;
                         return (
-                            <button
-                                key={k.id}
-                                type="button"
-                                onClick={() => aapne(k.id)}
-                                className="nv-papir flex flex-col overflow-hidden rounded-2xl text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
+                            <li
+                                key={d.id}
+                                aria-current={naa ? 'step' : undefined}
+                                className={`nv-papir relative flex flex-col overflow-hidden rounded-2xl ${naa ? 'outline-4 outline-[#1d7a45]' : ''}`}
                             >
-                                <Bybilde byer={BYER[k.id]!} />
-                                <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
-                                    <span className="flex justify-between text-base font-bold">
-                                        {k.aar}
-                                        <span
-                                            className="text-xl leading-none"
-                                            aria-label={`${st.stjerner} av 3 stjerner`}
-                                        >
-                                            <span className="text-[#b9770a]">
-                                                {'★'.repeat(st.stjerner)}
-                                            </span>
-                                            <span className="text-[#cdb27a]">
-                                                {'★'.repeat(3 - st.stjerner)}
-                                            </span>
+                                <div className={i > her ? 'opacity-60 sepia' : ''}>
+                                    <Bybilde byer={REISEN[i].byer} />
+                                </div>
+                                <div className="flex flex-1 flex-col px-4 pb-3 pt-2">
+                                    <div className="flex items-baseline justify-between text-base font-bold">
+                                        Kapittel {d.nr}
+                                        <span className="text-xl leading-none">
+                                            <Stjerner antall={reise?.stjerner[i] ?? 0} />
                                         </span>
-                                    </span>
-                                    <span className="nv-tittel text-3xl">{k.tittel}</span>
-                                    <span className="mt-1 text-lg leading-snug">{k.tekst}</span>
-                                    <span className="mt-auto pt-3 text-base font-bold">
-                                        {st.oppdrag === null
-                                            ? 'Begynn'
-                                            : st.oppdrag >= antall
-                                              ? 'Alle oppdrag er løst. Bygg videre'
-                                              : `Fortsett på oppdrag ${st.oppdrag + 1} av ${antall}`}
-                                    </span>
-                                </span>
-                            </button>
+                                    </div>
+                                    <div className="nv-tittel text-3xl leading-tight">
+                                        {d.tittel}
+                                    </div>
+                                    <p className="mt-1 text-base leading-snug">{REISEN[i].tekst}</p>
+                                    <div className="mt-auto pt-2 text-base font-bold">
+                                        {i < her && 'Ferdig'}
+                                        {naa && reise && (
+                                            <span className="text-[#17653a]">
+                                                {nr < antall
+                                                    ? `Du er på oppdrag ${nr + 1} av ${antall}`
+                                                    : 'Alle oppdrag er løst'}
+                                            </span>
+                                        )}
+                                        {i > her && (
+                                            <button
+                                                type="button"
+                                                onClick={() => void hopp(i)}
+                                                className="text-left underline underline-offset-4 focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                                            >
+                                                {sikker === i
+                                                    ? 'Reisen din blir byttet ut. Hopp likevel?'
+                                                    : 'Hopp rett hit'}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </li>
                         );
                     })}
+                </ol>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                        type="button"
+                        autoFocus
+                        onClick={() => aapne('reisen')}
+                        className={`${HOVED} !px-12 !py-4 !text-2xl`}
+                    >
+                        {reise ? 'Fortsett reisen' : 'Begynn reisen'}
+                    </button>
+                    {reise && (
+                        <button type="button" onClick={() => void hopp(0)} className={BI}>
+                            {sikker === 0
+                                ? 'Alt du har bygd, blir borte. Sikker?'
+                                : 'Begynn på nytt'}
+                        </button>
+                    )}
                 </div>
-                <button
-                    type="button"
-                    onClick={() => aapne('hansa')}
-                    className="nv-papir w-full max-w-[1320px] rounded-2xl px-5 py-3 text-left text-lg leading-snug hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
-                >
-                    <span className="nv-tittel mr-3 text-2xl">Hansaen på tid</span>
-                    {rask.tekst} <Rekord kapittel="hansa" />
-                </button>
-                <button
-                    type="button"
-                    onClick={avslutt}
-                    className="rounded-full px-5 py-2 text-lg font-bold underline underline-offset-4"
-                >
-                    Tilbake til Eiriksbok
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-lg font-bold">
+                    <button
+                        type="button"
+                        onClick={() => aapne('hansa')}
+                        className="underline underline-offset-4"
+                    >
+                        Hansaen på tid (rask utgave)
+                    </button>
+                    <Rekord kapittel="hansa" />
+                    <button
+                        type="button"
+                        onClick={avslutt}
+                        className="underline underline-offset-4"
+                    >
+                        Tilbake til Eiriksbok
+                    </button>
+                </div>
             </div>
         </div>
     );

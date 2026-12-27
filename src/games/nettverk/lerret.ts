@@ -35,11 +35,11 @@ export interface Punkt {
 
 export abstract class Lerret {
     protected readonly lerret: HTMLCanvasElement;
-    private readonly sjokart: Sjokart;
+    private sjokart: Sjokart;
     private readonly farger: Kartfarger | Bunnmaler;
     protected readonly c: CanvasRenderingContext2D;
     private readonly bunn = document.createElement('canvas');
-    protected readonly landSti: Path2D;
+    protected landSti: Path2D;
     private raf = 0;
     private sist = 0;
     private rest = 0;
@@ -134,6 +134,13 @@ export abstract class Lerret {
     protected nyttUtsnitt() {}
     /** Musa forlot kartet, for eksempel inn på en knapp. */
     protected forlot() {}
+
+    /** Bytter til et annet kart og maler det med en gang. Utsnittet begynner på nytt. */
+    protected byttKart(kart: Sjokart) {
+        this.sjokart = kart;
+        this.landSti = new Path2D(kart.kart.land);
+        this.tilpass();
+    }
 
     private maleVent = 0;
     protected tilpass(rolig = false) {
@@ -366,7 +373,7 @@ export abstract class Lerret {
 
     private bilde = (naa: number) => {
         this.raf = requestAnimationFrame(this.bilde);
-        const dt = Math.min(0.1, (naa - this.sist) / 1000);
+        const dt = Math.max(0, Math.min(0.1, (naa - this.sist) / 1000));
         this.sist = naa;
         this.ur += dt;
         this.flyttKamera(dt);

@@ -3,11 +3,9 @@ import natur from './kart/sild-natur.json';
 import kart from './kart/sild.json';
 import osterNatur from './kart/oster-natur.json';
 import osterKart from './kart/oster.json';
-import nordNatur from './kart/nord-natur.json';
-import nordKart from './kart/nord.json';
-import kongeNatur from './kart/konge-natur.json';
-import kongeKart from './kart/konge.json';
-import { aaker, hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
+import vestNatur from './kart/vest-natur.json';
+import vestKart from './kart/vest.json';
+import { hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
 import { bilde, medKant } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
 import { type DelId } from './sildDeler';
@@ -31,7 +29,7 @@ const SILDPYNT: Kartpynt = {
         ['Nordsjøen', 230, 250, 36, -0.06, 3, true],
         ['Østersjøen', 1235, 415, 32, -0.12, 3, true],
     ],
-    skilt: { x: 1190, y: 800, tittel: 'SILD OG SALT', under: 'Hansaen, del 1' },
+    skilt: { x: 1190, y: 800, tittel: 'SILD OG SALT', under: 'Kapittel 1' },
     kompass: { x: 215, y: 445 },
     sjoorm: { x: 1330, y: 300 },
     hval: { x: 110, y: 170 },
@@ -43,72 +41,56 @@ const OSTERPYNT: Kartpynt = {
     natur: osterNatur,
     byer: osterKart.byer,
     navn: [
-        ['DANMARK', 353, 560, 21, -1.45, 5],
-        ['SVERIGE', 620, 290, 38, -1.1, 16],
-        ['NORGE', 345, 130, 32, -0.3, 11],
-        ['DET TYSK-ROMERSKE RIKET', 600, 838, 24, -0.02, 5],
-        ['POLEN', 1010, 838, 26, 0.02, 9],
-        ['LITAUEN', 1300, 640, 32, -0.1, 13],
-        ['Østersjøen', 1010, 520, 32, -1.2, 3, true],
-        ['Nordsjøen', 150, 480, 34, -0.06, 3, true],
+        ['DANMARK', 330, 470, 22, -1.45, 6],
+        ['SVERIGE', 780, 250, 36, -0.9, 14],
+        ['NORGE', 370, 110, 32, -0.2, 12],
+        ['DET TYSK-ROMERSKE RIKET', 800, 815, 26, -0.02, 6],
+        ['POLEN', 1120, 760, 28, 0.02, 10],
+        ['LITAUEN', 1400, 560, 32, -0.1, 12],
+        ['Østersjøen', 930, 470, 28, -0.25, 3, true],
+        ['Nordsjøen', 120, 330, 34, -0.06, 3, true],
     ],
-    skilt: { x: 1330, y: 800, tittel: 'KORN OG IS', under: 'Hansaen, del 2' },
-    kompass: { x: 150, y: 640 },
-    sjoorm: { x: 1045, y: 330 },
-    hval: { x: 110, y: 330 },
+    skilt: { x: 1330, y: 800, tittel: 'KORN OG IS', under: 'Kapittel 2' },
+    kompass: { x: 130, y: 480 },
+    sjoorm: { x: 1190, y: 420 },
+    hval: { x: 90, y: 200 },
     sor: 0,
     luft: 1.45,
 };
-const NORDPYNT: Kartpynt = {
-    natur: nordNatur,
-    byer: nordKart.byer,
+const VESTPYNT: Kartpynt = {
+    natur: vestNatur,
+    byer: vestKart.byer,
     navn: [
-        ['ENGLAND', 415, 640, 25, -1.2, 7],
-        ['SKOTTLAND', 372, 330, 21, -1.0, 4],
-        ['IRLAND', 105, 560, 24, -0.2, 7],
-        ['NORGE', 1075, 105, 32, -0.4, 11],
-        ['SVERIGE', 1290, 215, 30, -1.1, 10],
-        ['DANMARK', 1056, 420, 20, -1.45, 4],
-        ['DET TYSK-ROMERSKE RIKET', 1245, 705, 25, -0.04, 5],
-        ['FRANKRIKE', 775, 885, 26, 0.02, 9],
-        ['Nordsjøen', 660, 400, 38, -0.12, 4, true],
-        ['Østersjøen', 1450, 425, 24, -0.9, 2, true],
+        ['ENGLAND', 175, 560, 24, -1.2, 7],
+        ['SKOTTLAND', 175, 310, 20, -1.0, 4],
+        ['NORGE', 850, 105, 28, -0.45, 9],
+        ['SVERIGE', 1050, 215, 28, -1.1, 9],
+        ['DANMARK', 740, 415, 19, -1.45, 4],
+        ['DET TYSK-ROMERSKE RIKET', 830, 800, 24, -0.02, 6],
+        ['POLEN', 1230, 690, 27, 0.02, 9],
+        ['Nordsjøen', 410, 420, 36, -0.4, 4, true],
+        ['Østersjøen', 1130, 445, 22, -0.3, 2, true],
     ],
-    skilt: { x: 1330, y: 800, tittel: 'ULL OG TØRRFISK', under: 'Hansaen, del 3' },
-    kompass: { x: 165, y: 790 },
-    sjoorm: { x: 690, y: 190 },
-    hval: { x: 180, y: 250 },
+    skilt: { x: 1340, y: 800, tittel: 'ULL OG TØRRFISK', under: 'Kapittel 3' },
+    kompass: { x: 330, y: 200 },
+    sjoorm: { x: 480, y: 250 },
+    hval: { x: 330, y: 520 },
     sor: 60,
-    luft: 1.45,
-};
-const KONGEPYNT: Kartpynt = {
-    natur: kongeNatur,
-    byer: kongeKart.byer,
-    navn: [
-        ['DANMARK', 596, 330, 25, -1.45, 6],
-        ['SVERIGE', 1010, 120, 34, -0.5, 13],
-        ['DET TYSK-ROMERSKE RIKET', 760, 790, 28, -0.03, 8],
-        ['POLEN', 1160, 655, 28, -0.05, 9],
-        ['Nordsjøen', 250, 330, 36, -0.5, 4, true],
-        ['Østersjøen', 1190, 330, 32, -0.35, 3, true],
-    ],
-    skilt: { x: 1330, y: 800, tittel: 'BYENE MOT KONGEN', under: 'Hansaen, del 4' },
-    kompass: { x: 165, y: 190 },
-    sjoorm: { x: 380, y: 190 },
-    hval: { x: 165, y: 480 },
-    sor: 90,
     luft: 1.45,
 };
 export const PYNT: Record<DelId, Kartpynt> = {
     sild: SILDPYNT,
     oster: OSTERPYNT,
-    nord: NORDPYNT,
-    konge: KONGEPYNT,
+    nord: VESTPYNT,
+    konge: {
+        ...VESTPYNT,
+        skilt: { x: 1340, y: 800, tittel: 'BYENE MOT KONGEN', under: 'Kapittel 4' },
+    },
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
 export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
-export function malVinter(land: Path2D, is: boolean): HTMLCanvasElement {
+export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement {
     const k = 0.7;
     const l = document.createElement('canvas');
     l.width = VINTERFELT.b * k;
@@ -117,7 +99,12 @@ export function malVinter(land: Path2D, is: boolean): HTMLCanvasElement {
     c.setTransform(k, 0, 0, k, -VINTERFELT.x * k, -VINTERFELT.y * k);
     c.lineJoin = 'round';
     const r = tilfeldig(12);
-    if (is) {
+    if (isFra !== null) {
+        // Bare havet i øst fryser
+        c.save();
+        c.beginPath();
+        c.rect(isFra, -150, 2200, 1200);
+        c.clip();
         for (const [b, a] of [
             [96, 0.16],
             [60, 0.22],
@@ -126,7 +113,7 @@ export function malVinter(land: Path2D, is: boolean): HTMLCanvasElement {
             strek2(c, land, b, `rgba(238,247,250,${a})`);
         // Isflak
         for (let i = 0; i < 900; i++) {
-            const [x, y] = [-200 + r() * 2000, -100 + r() * 1100];
+            const [x, y] = [isFra + 14 + r() * (1800 - isFra), -100 + r() * 1100];
             const [a, d] = [(x - VINTERFELT.x) * k, (y - VINTERFELT.y) * k];
             if (c.isPointInPath(land, a, d)) continue;
             const s = 7 + r() * 17;
@@ -142,6 +129,7 @@ export function malVinter(land: Path2D, is: boolean): HTMLCanvasElement {
             c.fill();
             strek(c, 1.2, 'rgba(70,110,125,.5)');
         }
+        c.restore();
     }
     c.save();
     c.clip(land);
@@ -1074,255 +1062,10 @@ export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9, trinn = 3) {
     );
 }
 
-// --- Bykartene ---------------------------------------------------------------------------
+// --- Bykartet ----------------------------------------------------------------------------
 
-/** Midten av tomtene. De siste åpner når byen vokser. */
-export const TOMTPLASS: [number, number][] = [
-    [560, 335],
-    [830, 335],
-    [560, 555],
-    [830, 555],
-    [1100, 335],
-    [1100, 555],
-];
-export const KAI = { x: 830, y: 735 };
-
-type Vann = 'elv' | 'strand' | null;
-const VANN: Record<string, Vann> = {
-    lubeck: 'elv',
-    hamburg: 'elv',
-    skanor: 'strand',
-    stralsund: 'elv',
-    kampen: 'elv',
-    danzig: 'elv',
-    visby: 'strand',
-    stockholm: 'elv',
-    bergen: 'elv',
-    brugge: 'elv',
-    london: 'elv',
-    luneburg: null,
-};
-
-/** Der kirken eller borgen står i bykartet. Den tegnes for seg, for den er den samme som på det store kartet. */
-export const MERKE = { x: 830, y: 178, st: 2.15 };
-
-/** Bakken, gatene, havna og husene rundt tomtene. Males én gang for hver by. */
-export function malBykart(
-    c: C,
-    id: string,
-    antall: number,
-    u: { x0: number; y0: number; x1: number; y1: number }
-) {
-    const r = tilfeldig(id.length * 31 + id.charCodeAt(1));
-    const strand = VANN[id] === 'strand';
-    const [b, h] = [u.x1 - u.x0, u.y1 - u.y0];
-    // Gress eller sand, med myke flekker
-    const g = document.createElement('canvas');
-    g.width = Math.ceil(b / 8);
-    g.height = Math.ceil(h / 8);
-    const gc = g.getContext('2d')!;
-    const d = gc.createImageData(g.width, g.height);
-    const [lys, mork] = strand
-        ? [
-              [240, 222, 172],
-              [206, 196, 132],
-          ]
-        : [
-              [226, 212, 158],
-              [176, 184, 118],
-          ];
-    for (let j = 0; j < g.height; j++)
-        for (let i = 0; i < g.width; i++) {
-            const n = stoy(i / 13 + id.length * 9, j / 13) * 0.7 + stoy(i / 4, j / 4) * 0.3;
-            d.data.set(
-                [0, 1, 2].map((k) => lys[k] + (mork[k] - lys[k]) * n).concat(255),
-                (j * g.width + i) * 4
-            );
-        }
-    gc.putImageData(d, 0, 0);
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(g, u.x0, u.y0, b, h);
-    c.lineJoin = c.lineCap = 'round';
-
-    // Gatene
-    const gate = (p: [number, number][], bred: number) => {
-        for (const [w, f] of [
-            [bred + 7, 'rgba(96,62,26,.45)'],
-            [bred, '#dcc08c'],
-            [bred - 12, '#e6cf9f'],
-        ] as const) {
-            c.beginPath();
-            p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-            strek(c, w, f);
-        }
-    };
-    const vann = VANN[id] ? 712 : u.y1 + 80;
-    const ned = VANN[id] ? 730 : u.y1 + 40;
-    gate(
-        [
-            [u.x0 - 40, 470],
-            [420, 446],
-            [1260, 446],
-            [u.x1 + 40, 415],
-        ],
-        38
-    );
-    gate(
-        [
-            [695, 225],
-            [695, ned],
-        ],
-        34
-    );
-    if (antall > 4)
-        gate(
-            [
-                [965, 225],
-                [965, 660],
-                [700, 668],
-            ],
-            30
-        );
-
-    // Hav eller elv nederst
-    if (VANN[id]) {
-        const kant = new Path2D();
-        kant.moveTo(u.x0 - 20, u.y1 + 20);
-        for (let x = u.x0 - 20; x <= u.x1 + 20; x += 40)
-            kant.lineTo(x, vann + Math.sin(x / 130) * (strand ? 14 : 5) + (strand ? 0 : 4));
-        kant.lineTo(u.x1 + 20, u.y1 + 20);
-        kant.closePath();
-        if (strand) strek2(c, kant, 74, 'rgba(250,236,192,.8)');
-        const v = c.createLinearGradient(0, vann, 0, u.y1);
-        v.addColorStop(0, '#8fbcb0');
-        v.addColorStop(1, '#4f8086');
-        c.fillStyle = v;
-        c.fill(kant);
-        c.save();
-        c.clip(kant);
-        for (const [w, a] of [
-            [70, 0.16],
-            [44, 0.24],
-            [22, 0.34],
-        ])
-            strek2(c, kant, w, `rgba(232,244,224,${a})`);
-        for (let i = 0; i < 90; i++) {
-            const x = u.x0 + r() * b;
-            const y = vann + 36 + r() * (u.y1 - vann);
-            c.beginPath();
-            c.moveTo(x - 11, y);
-            c.quadraticCurveTo(x - 5, y - 5, x, y);
-            c.quadraticCurveTo(x + 5, y - 5, x + 11, y);
-            strek(c, 1.6, 'rgba(18,58,66,.4)');
-        }
-        c.restore();
-        strek2(c, kant, 3, SEPIA);
-        // Kai av tre, med påler
-        const [k0, k1] = strand ? [640, 760] : [420, 1210];
-        const kb = strand ? 92 : 40;
-        c.fillStyle = 'rgba(16,40,44,.35)';
-        c.fillRect(k0 + 5, vann - 6, k1 - k0, kb + 12);
-        c.beginPath();
-        c.rect(k0, vann - 12, k1 - k0, kb);
-        c.fillStyle = '#c4955a';
-        c.fill();
-        strek(c, 3);
-        c.beginPath();
-        for (let x = k0 + 15; x < k1; x += 15) {
-            c.moveTo(x, vann - 11);
-            c.lineTo(x, vann - 13 + kb);
-        }
-        strek(c, 1.2, 'rgba(56,30,10,.5)');
-        for (let x = k0 + 12; x <= k1; x += strand ? 48 : 86) {
-            c.beginPath();
-            c.rect(x - 5, vann + kb - 20, 10, 24);
-            c.fillStyle = '#7a4c22';
-            c.fill();
-            strek(c, 2);
-        }
-    }
-
-    // Tomtene: tråkket jord med stolper i hjørnene
-    TOMTPLASS.slice(0, antall).forEach(([x, y]) => {
-        c.save();
-        c.translate(x, y);
-        c.beginPath();
-        c.roundRect(-108, -66, 216, 142, 22);
-        c.fillStyle = 'rgba(120,78,34,.3)';
-        c.fill();
-        c.beginPath();
-        c.roundRect(-102, -61, 204, 131, 18);
-        c.fillStyle = '#d8b67c';
-        c.fill();
-        strek(c, 2, 'rgba(86,52,20,.55)');
-        for (let i = 0; i < 26; i++) {
-            c.beginPath();
-            c.ellipse(-90 + r() * 180, -50 + r() * 110, 3 + r() * 5, 2, 0, 0, 7);
-            c.fillStyle = r() > 0.5 ? 'rgba(110,70,28,.16)' : 'rgba(255,240,200,.28)';
-            c.fill();
-        }
-        c.restore();
-    });
-
-    // Husene og trærne rundt. Alt sorteres nedover, så det nærmeste dekker det bak.
-    const ting: { y: number; mal: () => void }[] = [];
-    const tatt = (x: number, y: number) =>
-        (Math.abs(x - 830) < 420 && y > 235 && y < 690) ||
-        (y > 390 && y < 500) ||
-        y > vann - 55 ||
-        (Math.abs(x - 695) < 45 && y > 200);
-    const tak = strand ? ['#fbf1d6', TRE, TRE] : [TEGL, '#8c3a22', TRE, '#b5702c'];
-    const plass: [number, number][] = [];
-    for (let i = 0; i < 420; i++) {
-        const x = u.x0 + r() * b;
-        const y = u.y0 + 40 + r() * h;
-        const naer = Math.abs(x - 830) < 640 && y > 90 && y < 690;
-        if (
-            tatt(x + 20, y - 10) ||
-            plass.some(([a, e]) => Math.abs(a - x) < 82 && Math.abs(e - y) < 60)
-        )
-            continue;
-        if (Math.abs(x - 830) < 150 && y < 250) continue;
-        plass.push([x, y]);
-        const t = r();
-        const s = 2.1 + r() * 0.35;
-        if (naer && t < (strand ? 0.3 : 0.72)) {
-            const f = tak[(r() * tak.length) | 0];
-            const [hb, hh] = [11 + r() * 4, 9 + r() * 6];
-            ting.push({
-                y,
-                mal: () => {
-                    c.save();
-                    c.translate(x - 22, y);
-                    c.scale(s, s);
-                    c.beginPath();
-                    c.ellipse(13, 0.5, 17, 4, 0, 0, 7);
-                    c.fillStyle = 'rgba(56,30,10,.25)';
-                    c.fill();
-                    hus(c, 0, 0, hb, hh, f, 11);
-                    c.restore();
-                },
-            });
-        } else if (t < 0.8 && !naer && !strand) {
-            ting.push({
-                y: y - 30,
-                mal: () => {
-                    c.save();
-                    c.translate(x, y);
-                    c.scale(2.4, 2.4);
-                    aaker(c, 0, 0, r);
-                    c.restore();
-                },
-            });
-        } else
-            for (let k = 0; k < 3; k++) {
-                const [a, e] = [x + r() * 46 - 23, y + r() * 26 - 13];
-                ting.push({ y: e, mal: () => tre(c, a, e, 2 + r() * 0.5, strand || r() < 0.3, r) });
-            }
-    }
-    ting.sort((a, e) => a.y - e.y);
-    for (const t of ting) t.mal();
-}
+/** Størrelsen på kirken eller borgen i bykartet. Den er den samme som på det store kartet. */
+export const MERKE_ST = 2.15;
 
 /** En myk, ujevn flekk. Gir bykartet kanter som går over i det store kartet. */
 export function malFlekk(farge = '#fff') {

@@ -6,14 +6,7 @@ import { Hansa, TALL } from '../src/games/nettverk/hansa';
 import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
 import { Sild, TALL as SILD } from '../src/games/nettverk/sild';
 import { DELER } from '../src/games/nettverk/sildDeler';
-import {
-    KONGE_ROBOTER,
-    NORD_ROBOTER,
-    OSTER_ROBOTER,
-    SILD_ROBOTER,
-    sildFeil,
-    type SildRobot,
-} from '../src/games/nettverk/sildBots';
+import { REISE_ROBOTER, sildFeil, type SildRobot } from '../src/games/nettverk/sildBots';
 import { HANSA_ROBOTER, PEST_ROBOTER } from '../src/games/nettverk/bots';
 
 const i = process.argv.indexOf('--runder');
@@ -133,63 +126,68 @@ krev(
 );
 
 const AAR = 14;
-/** Lar robotene spille en rolig del, og gir hvor mange år hver av dem brukte. */
-function rolig(del: keyof typeof DELER, tittel: string, roboter: SildRobot[]) {
-    console.log(`\n${tittel}`);
-    const ut: Record<string, number> = {};
-    for (const bot of roboter) {
-        // Bare den tilfeldige bruker terningen, de andre spiller likt hver gang
-        const antall = bot.navn === 'tilfeldig' ? 12 : 1;
-        const aar: number[] = [];
-        const oppdrag: number[] = [];
-        let stjerner = 0;
-        for (let n = 0; n < antall; n++) {
-            let g = new Sild(DELER[del]);
-            const rng = lagRng(n + 7);
-            let galt: string | null = null;
-            let lagret = false;
-            for (let tid = 0; tid < SILD.aar * AAR && !g.ferdig; tid += bot.takt) {
-                bot.gjor(g, rng);
-                for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
-                g.hendelser.length = 0;
-                galt ??= sildFeil(g);
-                // Lagre og hent igjen underveis: spillet skal gå videre som før
-                if (g.aar === 2 && !lagret) {
-                    lagret = true;
-                    g = new Sild(DELER[del], JSON.parse(JSON.stringify(g.s)));
-                }
-            }
-            krev(!galt, `${tittel}: regnskapet stemmer ikke for ${bot.navn}: ${galt}`);
-            aar.push(g.s.ferdigAar === null ? AAR + 1 : g.s.ferdigAar + 1);
-            oppdrag.push(g.s.oppdrag);
-            stjerner = g.stjerner;
+/** Lar en robot spille hele reisen i ett strekk. Gir årene den brukte på hvert kapittel. */
+function reise(bot: SildRobot, fro: number, tak: number, spor = false) {
+    let g = new Sild();
+    const rng = lagRng(fro);
+    const kapitler: string[] = [];
+    let galt: string | null = null;
+    let lagret = -1;
+    let siste = -1;
+    let grep = 0;
+    while (g.s.kap < DELER.length) {
+        // Tida står stille til noe er bygd, så antall grep teller også
+        if (g.kapAar > tak || ++grep * bot.takt > SILD.aar * 60) break;
+        bot.gjor(g, rng);
+        for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
+        g.hendelser.length = 0;
+        galt ??= sildFeil(g);
+        // Lagre og hent igjen en gang i hvert kapittel: spillet skal gå videre som før
+        if (g.kapAar === 2 && lagret < g.s.kap) {
+            lagret = g.s.kap;
+            g = new Sild(JSON.parse(JSON.stringify(g.s)));
         }
-        ut[bot.navn] = median(aar);
-        console.log(
-            `  ${bot.navn.padEnd(13)} oppdrag ${median(oppdrag)}/${DELER[del].oppdrag.length}   ` +
-                (ut[bot.navn] > AAR
-                    ? 'ikke ferdig'
-                    : `ferdig på ${ut[bot.navn]} år, ${stjerner} stjerner`)
-        );
+        const nr = g.s.kap * 10 + g.s.oppdrag;
+        if (spor && nr !== siste) {
+            siste = nr;
+            const aar = ((g.s.tid - g.s.kapTid) / SILD.aar).toFixed(1);
+            console.log(
+                `    kap ${g.s.kap + 1} oppdrag ${g.s.oppdrag} etter ${aar} år, ${g.s.mark} mark`
+            );
+        }
+        if (!g.ferdig) continue;
+        kapitler.push(`${g.kapAar} år/${g.s.stjerner[g.s.kap]}★`);
+        if (!g.nesteKapittel()) return { kapitler, galt, g, ferdig: true };
     }
-    krev(ut.planlegger >= 4 && ut.planlegger <= 8, `${tittel}: planleggeren skal bruke 4-8 år`);
-    krev(ut.treg <= 11, `${tittel}: den som er treg, skal også komme i mål`);
-    krev(ut.tilfeldig > AAR && ut.passiv > AAR, `${tittel}: gjetting skal ikke holde`);
-    return ut;
+    return { kapitler, galt, g, ferdig: false };
 }
-const s = rolig('sild', 'Sild og salt', SILD_ROBOTER);
-krev(s.bareLubeck > s.planlegger, 'Sild og salt: Hamburg skal lønne seg');
-krev(s.fraktSild > AAR, 'Sild og salt: silda må saltes i Skanør');
-const o = rolig('oster', 'Korn og is', OSTER_ROBOTER);
-krev(
-    o.sparerIkke > o.planlegger,
-    'Korn og is: den som ikke sparer til vinteren, skal bli hengende'
-);
-
-const n = rolig('nord', 'Ull og tørrfisk', NORD_ROBOTER);
-krev(n.utenKontor > AAR, 'Ull og tørrfisk: kontorene skal trengs');
-const k = rolig('konge', 'Byene mot kongen', KONGE_ROBOTER);
-krev(k.utenMat > AAR, 'Byene mot kongen: flåten skal trenge korn');
+console.log('\nREISEN GJENNOM HANSAEN');
+const SPOR = process.argv.includes('--spor');
+for (const bot of REISE_ROBOTER) {
+    // Bare den tilfeldige bruker terningen, de andre spiller likt hver gang
+    for (let n = 0; n < (bot.navn === 'tilfeldig' ? 8 : 1); n++) {
+        const r = reise(bot, n + 7, 12, SPOR && bot.kap === undefined);
+        console.log(
+            `  ${bot.navn.padEnd(12)} ${r.kapitler.join('  ')}` +
+                (r.ferdig
+                    ? '  i mål'
+                    : `  stopper i kapittel ${r.g.s.kap + 1}, oppdrag ${r.g.s.oppdrag + 1}`)
+        );
+        krev(!r.galt, `regnskapet stemmer ikke for ${bot.navn}: ${r.galt}`);
+        if (bot.kap === undefined) krev(r.ferdig, `${bot.navn} skal komme i mål`);
+        else if (bot.navn === 'tilfeldig') krev(r.g.s.kap <= bot.kap, 'gjetting skal ikke holde');
+        else
+            krev(
+                !r.ferdig && r.g.s.kap === bot.kap,
+                `${bot.navn} skal bli hengende i kapittel ${bot.kap + 1}`
+            );
+        if (bot.navn === 'planlegger')
+            krev(
+                r.kapitler.every((k) => parseInt(k) >= 3 && parseInt(k) <= 8),
+                'planleggeren skal bruke 3-8 år på hvert kapittel'
+            );
+    }
+}
 
 console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
 process.exit(feil.length ? 1 : 0);

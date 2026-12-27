@@ -1,24 +1,17 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { NettverkSpill } from '../games/nettverk/NettverkSpill';
+import { NettverkSpill, type Start } from '../games/nettverk/NettverkSpill';
 
 // Gråboksen til nettverksspillet: /test/nettverk. Ikke lenket fra Øving ennå.
-// ?kapittel=sild, ?kapittel=oster, ?kapittel=nord, ?kapittel=konge, ?kapittel=hansa eller ?kapittel=pest går rett inn i kapittelet, slik en artikkel skal gjøre.
+// ?kapittel= sild, oster, nord eller konge åpner reisen der, slik en artikkel skal gjøre.
+// ?kapittel=hansa er den raske utgaven, og ?kapittel=pest er Svartedauden, som er parkert.
+const KAPITLER: Start[] = ['reisen', 'sild', 'oster', 'nord', 'konge', 'hansa', 'pest'];
+
 export function NettverkPage() {
     const navigate = useNavigate();
     const [params] = useSearchParams();
-    const k = params.get('kapittel');
     return (
         <NettverkSpill
-            start={
-                k === 'sild' ||
-                k === 'oster' ||
-                k === 'nord' ||
-                k === 'konge' ||
-                k === 'hansa' ||
-                k === 'pest'
-                    ? k
-                    : undefined
-            }
+            start={KAPITLER.find((k) => k === params.get('kapittel'))}
             onAvslutt={() => navigate('/oving')}
         />
     );

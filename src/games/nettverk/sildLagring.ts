@@ -1,57 +1,37 @@
-// Lagrer den rolige utgaven i nettleseren, så eleven kan fortsette en annen dag.
-// Hver del har sin egen lagring.
+// Lagrer reisen gjennom Hansaen i nettleseren, så eleven kan fortsette en annen dag.
 import { type Tilstand } from './sild';
-import { type DelId } from './sildDeler';
 
-const nokkel = (del: DelId) => `nettverk-${del}-2`;
+const NOKKEL = 'nettverk-reisen';
 /** Settes når eleven vil begynne på nytt, så scenen som lukkes ikke lagrer det gamle igjen. */
 let slettet = false;
 
-export function lesSild(del: DelId): Tilstand | undefined {
+export function lesReise(): Tilstand | undefined {
     slettet = false;
     try {
-        const t = JSON.parse(localStorage.getItem(nokkel(del)) ?? 'null') as Tilstand | null;
-        return t?.v === 2 ? t : undefined;
+        const t = JSON.parse(localStorage.getItem(NOKKEL) ?? 'null') as Tilstand | null;
+        return t?.v === 3 ? t : undefined;
     } catch {
         return undefined;
     }
 }
-export function lagreSild(del: DelId, t: Tilstand) {
+export function lagreReise(t: Tilstand) {
     if (slettet || !t.startet) return;
     try {
-        localStorage.setItem(nokkel(del), JSON.stringify(t));
+        localStorage.setItem(NOKKEL, JSON.stringify(t));
     } catch {
         // Uten lagring virker spillet likevel
     }
 }
-export function slettSild(del: DelId) {
+export function slettReise() {
     slettet = true;
     try {
-        localStorage.removeItem(nokkel(del));
+        localStorage.removeItem(NOKKEL);
     } catch {
         // Ingenting å slette
     }
 }
-
-const stjerneNokkel = (del: DelId) => `nettverk-${del}-stjerner`;
-/** Beholder det beste resultatet, også når eleven begynner på nytt. */
-export function lagreStjerner(del: DelId, n: number) {
-    try {
-        const for_ = Number(localStorage.getItem(stjerneNokkel(del))) || 0;
-        if (n > for_) localStorage.setItem(stjerneNokkel(del), String(n));
-    } catch {
-        // Uten lagring vises ingen stjerner i menyen
-    }
-}
-/** Hvor langt eleven er kommet, til menyen. */
-export function lesStatus(del: DelId): { stjerner: number; oppdrag: number | null } {
-    try {
-        const t = JSON.parse(localStorage.getItem(nokkel(del)) ?? 'null') as Tilstand | null;
-        return {
-            stjerner: Number(localStorage.getItem(stjerneNokkel(del))) || 0,
-            oppdrag: t?.v === 2 ? t.oppdrag : null,
-        };
-    } catch {
-        return { stjerner: 0, oppdrag: null };
-    }
+/** Legger inn en ferdig spilt reise, så eleven kan begynne på et senere kapittel. */
+export function settReise(t: Tilstand) {
+    slettet = false;
+    lagreReise(t);
 }

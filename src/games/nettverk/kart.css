@@ -51,6 +51,43 @@
 .nv-hansa .nv-kort {
     animation: nv-ned 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
+/* Kapittelnavnet kommer fram og blir borte igjen av seg selv. */
+.nv-hansa .nv-kapittel {
+    animation: nv-kapittel 5s ease-in-out both;
+}
+.nv-hansa .nv-puls {
+    animation: nv-puls 1.3s ease-in-out infinite;
+}
+.nv-hansa .nv-stjerner {
+    animation: nv-stjerner 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes nv-kapittel {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+    }
+    14%,
+    80% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+@keyframes nv-puls {
+    50% {
+        transform: scale(1.035);
+        box-shadow: 0 0 0 6px rgb(29 122 69 / 0.22);
+    }
+}
+@keyframes nv-stjerner {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
 @keyframes nv-penger {
     40% {
         transform: scale(1.35) rotate(-10deg);
@@ -69,7 +106,10 @@
 @media (prefers-reduced-motion: reduce) {
     .nv-hansa .nv-penger,
     .nv-hansa .nv-aar,
-    .nv-hansa .nv-kort {
+    .nv-hansa .nv-kort,
+    .nv-hansa .nv-kapittel,
+    .nv-hansa .nv-puls,
+    .nv-hansa .nv-stjerner {
         animation: none;
     }
 }

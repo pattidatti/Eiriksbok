@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Coins, Minus, Music, Plus, Star, X } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    Check,
+    Coins,
+    Minus,
+    Music,
+    Plus,
+    Star,
+    X,
+} from 'lucide-react';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
 import { BYGG, type Byggslag, type SildVare, TALL, type Tilstand, VARENAVN } from './sild';
-import { type DelId, DELER } from './sildDeler';
+import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
-import { lagreSild, lagreStjerner, lesSild, slettSild } from './sildLagring';
+import { lagreReise, lesReise } from './sildLagring';
 import { tegnBygg, tegnSildvare } from './sildTegn';
 
 // Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
@@ -55,14 +66,14 @@ function Oppskrift({ slag }: { slag: Byggslag }) {
 
 const AARSTIDER = ['Vinter', 'Vår', 'Sommer', 'Høst'];
 
-function Topp({ hud, startaar }: { hud: SildHud; startaar: number }) {
+function Topp({ hud }: { hud: SildHud }) {
     const d = hud.dag;
     const tid = d < 0.2 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
     return (
         <div className="nv-papir pointer-events-none absolute left-3 top-3 flex items-center gap-4 rounded-2xl px-4 py-2">
             <div className="w-40">
                 <div className="flex justify-between text-lg font-extrabold leading-tight tabular-nums">
-                    <span>{startaar + hud.aar}</span>
+                    <span>{STARTAAR + hud.aar}</span>
                     <span>{AARSTIDER[tid]}</span>
                 </div>
                 <div className="relative mt-1 h-2.5 overflow-hidden rounded-full bg-[#e0cb9c]">
@@ -94,13 +105,15 @@ function Topp({ hud, startaar }: { hud: SildHud; startaar: number }) {
     );
 }
 
-function Oppdrag({ o }: { o: NonNullable<SildHud['oppdrag']> }) {
+function Oppdrag({ o, kapittel }: { o: NonNullable<SildHud['oppdrag']>; kapittel: number }) {
     return (
         <div
             key={o.nr}
             className="nv-papir nv-aar pointer-events-none w-[236px] rounded-2xl px-4 py-3"
         >
-            <div className="text-sm font-bold">Oppdrag {o.nr} av 5</div>
+            <div className="text-sm font-bold">
+                Kapittel {kapittel} · Oppdrag {o.nr} av {DELER[kapittel - 1].oppdrag.length}
+            </div>
             <div className="nv-tittel text-2xl leading-tight">{o.tittel}</div>
             <div className="text-base font-bold leading-snug">{o.tekst}</div>
             <div className="mt-2 flex items-center gap-2">
@@ -158,12 +171,25 @@ function Kongen({ k }: { k: NonNullable<SildHud['kongen']> }) {
 }
 
 /** Ekstramålene. De ligger bak en knapp til oppdragene er løst. */
-function Bragder({ hud }: { hud: SildHud }) {
+function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
     const [aapen, setAapen] = useState(false);
     const vis = aapen || !hud.oppdrag;
     const klare = hud.bragder.filter((b) => b.klar).length;
+    // Det er mange mål mot slutten. Da vises de som er igjen, og ikke flere enn det er plass til
+    const igjen =
+        hud.bragder.length > 4 ? hud.bragder.filter((b) => !b.klar).slice(0, 4) : hud.bragder;
     return (
         <div className="flex flex-col items-end gap-2">
+            {!hud.oppdrag && hud.kapittel < DELER.length && (
+                <button
+                    type="button"
+                    onClick={neste}
+                    className="nv-valgt flex w-[236px] items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-lg font-extrabold leading-tight hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]"
+                >
+                    Videre til kapittel {hud.kapittel + 1}
+                    <ArrowRight size={22} aria-hidden />
+                </button>
+            )}
             {hud.oppdrag && (
                 <button
                     type="button"
@@ -177,9 +203,13 @@ function Bragder({ hud }: { hud: SildHud }) {
             )}
             {vis && (
                 <div className="nv-papir w-[236px] rounded-2xl px-4 py-3">
-                    {!hud.oppdrag && <div className="nv-tittel text-2xl">Ekstramål</div>}
+                    {!hud.oppdrag && (
+                        <div className="nv-tittel text-2xl">
+                            Ekstramål {klare}/{hud.bragder.length}
+                        </div>
+                    )}
                     <ul className="flex flex-col gap-2">
-                        {hud.bragder.map((b) => (
+                        {igjen.map((b) => (
                             <li key={b.tittel} className="flex gap-2 leading-snug">
                                 <span
                                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#6b431c] ${b.klar ? 'bg-[#1d7a45] text-white' : 'bg-[#fffaf0]'}`}
@@ -203,12 +233,77 @@ function Bragder({ hud }: { hud: SildHud }) {
     );
 }
 
-const MATNAVN: Partial<Record<SildVare, string>> = { saltsild: 'tønner saltsild' };
+/** Hva folk trenger før byen kan vokse, og knappen som får den til å gjøre det. */
+function Vekst({
+    by,
+    mark,
+    voks,
+}: {
+    by: NonNullable<SildHud['by']>;
+    mark: number;
+    voks: () => void;
+}) {
+    if (!by.behov.length)
+        return (
+            <div className="nv-papir rounded-2xl px-4 py-2 text-base font-bold">
+                {by.navn} er blitt en storby!
+            </div>
+        );
+    const rad = mark >= by.vokspris;
+    return (
+        <div className="nv-papir rounded-2xl px-4 py-3">
+            <div className="flex items-baseline justify-between">
+                <span className="nv-tittel text-xl leading-tight">
+                    {by.klar ? 'Klar til å vokse!' : 'Folk trenger'}
+                </span>
+                <span className="text-sm font-bold">
+                    {by.nivaa ? `Trinn ${by.nivaa}` : 'Liten by'}
+                </span>
+            </div>
+            {!by.klar &&
+                by.behov.map((x) => (
+                    <div key={x.vare} className="mt-1 flex items-center gap-2">
+                        <Ikon vare={x.vare} str={24} />
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#e0cb9c]">
+                            <div
+                                className="h-full bg-[#1d7a45] transition-[width] duration-300"
+                                style={{ width: `${Math.min(1, x.antall / x.maal) * 100}%` }}
+                            />
+                        </div>
+                        <span className="text-sm font-extrabold tabular-nums">
+                            <span className="sr-only">{VARENAVN[x.vare]} </span>
+                            {Math.min(x.maal, Math.floor(x.antall))}/{x.maal}
+                        </span>
+                    </div>
+                ))}
+            {by.klar && (
+                <button
+                    type="button"
+                    disabled={!rad}
+                    onClick={voks}
+                    className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-base font-extrabold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${rad ? 'nv-puls bg-[#1d7a45] text-white hover:brightness-110' : 'bg-[#dcc696]'}`}
+                >
+                    <ArrowUp size={22} strokeWidth={3} className="shrink-0" aria-hidden />
+                    <span className="leading-tight">
+                        La byen vokse
+                        <span className="block text-sm">{by.vokspris} mark</span>
+                    </span>
+                </button>
+            )}
+        </div>
+    );
+}
 
-function Lager(p: { by: NonNullable<SildHud['by']>; ut: () => void; spar: () => void }) {
+function Lager(p: {
+    by: NonNullable<SildHud['by']>;
+    mark: number;
+    ut: () => void;
+    spar: () => void;
+    voks: () => void;
+}) {
     const { by, ut } = p;
     return (
-        <div className="absolute left-3 top-[104px] flex w-[236px] flex-col gap-2">
+        <div className="absolute bottom-3 left-3 top-[104px] flex w-[236px] flex-col gap-2 overflow-y-auto">
             <button
                 type="button"
                 onClick={ut}
@@ -216,6 +311,7 @@ function Lager(p: { by: NonNullable<SildHud['by']>; ut: () => void; spar: () => 
             >
                 <ArrowLeft size={20} aria-hidden /> Til kartet
             </button>
+            <Vekst by={by} mark={p.mark} voks={p.voks} />
             <div className="nv-papir rounded-2xl px-4 py-3">
                 <div>
                     <div className="nv-tittel text-3xl leading-tight">{by.navn}</div>
@@ -230,24 +326,27 @@ function Lager(p: { by: NonNullable<SildHud['by']>; ut: () => void; spar: () => 
                     <p className="text-base leading-snug">Tomt. Bygg noe på en ledig tomt.</p>
                 )}
                 {by.lager.map((x) => (
-                    <div key={x.vare} className="mt-1.5 flex items-center gap-2">
-                        <Ikon vare={x.vare} str={28} />
+                    <div key={x.vare} className="mt-1 flex items-center gap-2">
+                        <Ikon vare={x.vare} str={24} />
                         <div className="flex-1">
-                            <div className="flex justify-between text-base font-bold leading-tight">
-                                <span>{VARENAVN[x.vare]}</span>
-                                <span className="tabular-nums">{x.antall}</span>
+                            <div className="flex items-baseline gap-1 text-base font-bold leading-tight">
+                                <span className="flex-1">{VARENAVN[x.vare]}</span>
+                                {x.kjoper !== null && (
+                                    <span
+                                        className="whitespace-nowrap text-sm text-[#17653a] tabular-nums"
+                                        title={by.toll > 0 ? 'Du får etter toll' : 'Folk betaler'}
+                                    >
+                                        {x.kjoper} mark
+                                    </span>
+                                )}
+                                <span className="w-5 text-right tabular-nums">{x.antall}</span>
                             </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-[#e0cb9c]">
+                            <div className="h-1 overflow-hidden rounded-full bg-[#e0cb9c]">
                                 <div
                                     className="h-full bg-[#38220f]"
                                     style={{ width: `${(x.antall / by.plass) * 100}%` }}
                                 />
                             </div>
-                            {x.kjoper !== null && (
-                                <div className="text-sm font-bold text-[#17653a]">
-                                    {by.toll > 0 ? 'Du får' : 'Folk betaler'} {x.kjoper} mark
-                                </div>
-                            )}
                         </div>
                     </div>
                 ))}
@@ -264,12 +363,6 @@ function Lager(p: { by: NonNullable<SildHud['by']>; ut: () => void; spar: () => 
                         {by.spar ? 'Trykk for å slutte' : 'Lageret fylles før noen får kjøpe'}
                     </span>
                 </button>
-            )}
-            {by.vokser !== null && (
-                <div className="nv-papir rounded-2xl px-4 py-2 text-base font-bold leading-snug">
-                    Byen vokser når folk har spist {by.vokser} {MATNAVN[by.mat] ?? VARENAVN[by.mat]}
-                    . Nå: {by.spist}
-                </div>
             )}
         </div>
     );
@@ -346,9 +439,9 @@ function Tomt(p: {
                 <>
                     <div className="nv-tittel mb-1 text-2xl">Hva vil du bygge?</div>
                     <div className="flex flex-col gap-1.5">
-                        {valg.map((slag) => {
+                        {valg.map(({ slag, pris }) => {
                             const b = BYGG[slag];
-                            const rad = p.mark >= b.pris;
+                            const rad = p.mark >= pris;
                             return (
                                 <button
                                     key={slag}
@@ -380,7 +473,7 @@ function Tomt(p: {
                                         )}
                                     </span>
                                     <span className="text-lg font-extrabold tabular-nums">
-                                        {b.pris}
+                                        {pris}
                                     </span>
                                 </button>
                             );
@@ -409,6 +502,7 @@ function Tomt(p: {
 
 function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const v = hud.vei!;
+    const { skipfart } = DELER[hud.kapittel - 1];
     return (
         <div className="absolute bottom-[88px] right-3">
             <div className="nv-papir w-[270px] rounded-2xl p-4" role="dialog" aria-label="Velg vei">
@@ -433,7 +527,11 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                                 </span>
                                 <span className="block text-base leading-snug">
                                     {x.slag === 'land' ? 'Vogn' : 'Skip'} med plass til {t.last}{' '}
-                                    varer. Turen tar {Math.round(x.lengde / t.fart)} sekunder.
+                                    varer. Turen tar{' '}
+                                    {Math.round(
+                                        x.lengde / t.fart / (x.slag === 'sjo' ? skipfart : 1)
+                                    )}{' '}
+                                    sekunder.
                                 </span>
                             </button>
                         );
@@ -569,19 +667,90 @@ function Rapport({ tekst, lukk }: { tekst: string; lukk: () => void }) {
     );
 }
 
-export function SildKapittel({
-    del,
-    onIgjen,
-    onNeste,
+/** Sluttkortet for et kapittel. Etter det siste vises hele reisen. */
+function Slutt({
+    hud,
+    neste,
+    videre,
     onMeny,
 }: {
-    del: DelId;
-    onIgjen: () => void;
-    /** Går til neste del, når den finnes. */
-    onNeste?: () => void;
+    hud: SildHud;
+    neste: () => void;
+    videre: () => void;
     onMeny: () => void;
 }) {
-    const d = DELER[del];
+    const d = DELER[hud.kapittel - 1];
+    const f = hud.ferdig!;
+    return (
+        <Kort>
+            <div className="text-base font-bold">Kapittel {hud.kapittel} er ferdig</div>
+            <h2 className="nv-tittel text-4xl leading-tight">{d.slutt.tittel}</h2>
+            {f.siste ? (
+                <ol className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1 text-left">
+                    {DELER.map((x, i) => (
+                        <li
+                            key={x.id}
+                            className="flex items-baseline justify-between text-base font-bold"
+                        >
+                            {x.tittel} <Stjerner antall={hud.stjerner[i] ?? 0} />
+                        </li>
+                    ))}
+                </ol>
+            ) : (
+                <p className="nv-stjerner mt-1 text-5xl">
+                    <Stjerner antall={f.stjerner} />
+                </p>
+            )}
+            <p className="mt-1 text-lg font-bold">
+                {f.siste
+                    ? `Fra én skog til en hel handelsverden på ${hud.aar} år. Du har solgt ${f.solgt} varer.`
+                    : `Det tok ${f.aar} år.`}
+            </p>
+            <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
+                {d.slutt.fakta}
+            </p>
+            {d.slutt.videre && (
+                <p className="mt-3 text-lg font-bold leading-snug">{d.slutt.videre}</p>
+            )}
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+                {!f.siste && (
+                    <button type="button" className={HOVED} onClick={neste}>
+                        Seil videre
+                    </button>
+                )}
+                <button type="button" className={f.siste ? HOVED : BI} onClick={videre}>
+                    {f.siste ? 'Bygg videre' : 'Bli her litt til'}
+                </button>
+                <button type="button" className={BI} onClick={onMeny}>
+                    Til startsiden
+                </button>
+            </div>
+        </Kort>
+    );
+}
+
+export function Stjerner({ antall }: { antall: number }) {
+    return (
+        <span role="img" aria-label={`${antall} av 3 stjerner`} className="whitespace-nowrap">
+            <span className="text-[#b9770a]">{'★'.repeat(antall)}</span>
+            <span className="text-[#cdb27a]">{'★'.repeat(3 - antall)}</span>
+        </span>
+    );
+}
+
+/** Navnet på kapittelet, mens kameraet glir ut over det nye kartet. */
+function Kapitteltittel({ nr, tittel }: { nr: number; tittel: string }) {
+    return (
+        <div className="pointer-events-none absolute inset-x-0 top-[24%] flex justify-center">
+            <div key={nr} className="nv-kapittel nv-papir rounded-2xl px-12 py-5 text-center">
+                <div className="text-lg font-bold">Kapittel {nr}</div>
+                <div className="nv-tittel text-6xl leading-none">{tittel}</div>
+            </div>
+        </div>
+    );
+}
+
+export function SildKapittel({ onMeny }: { onMeny: () => void }) {
     const lerret = useRef<HTMLCanvasElement>(null);
     const scene = useRef<SildScene | null>(null);
     const [hud, setHud] = useState<SildHud | null>(null);
@@ -594,8 +763,8 @@ export function SildKapittel({
         let rydd = () => {};
         const begynn = () => {
             if (av) return;
-            const s = new SildScene(l, del, lesSild(del), setHud, (t: Tilstand) => {
-                if (!av) lagreSild(del, t);
+            const s = new SildScene(l, lesReise(), setHud, (t: Tilstand) => {
+                if (!av) lagreReise(t);
             });
             scene.current = s;
             if (import.meta.env.DEV)
@@ -624,12 +793,9 @@ export function SildKapittel({
             rydd();
             av = true;
         };
-    }, [del]);
-
-    const stjerner = hud?.ferdig?.stjerner;
-    useEffect(() => {
-        if (stjerner) lagreStjerner(del, stjerner);
-    }, [del, stjerner]);
+    }, []);
+    const d = DELER[(hud?.kapittel ?? 1) - 1];
+    const neste = () => scene.current?.neste();
 
     return (
         <div className="nv-hansa absolute inset-0">
@@ -645,20 +811,27 @@ export function SildKapittel({
                     </p>
                 </div>
             )}
-            {hud && (
+            {hud?.tittel && !hud.ferdig && <Kapitteltittel nr={hud.kapittel} tittel={hud.tittel} />}
+            {hud && !hud.bytter && (
                 <>
-                    <Topp hud={hud} startaar={d.startaar} />
+                    <Topp hud={hud} />
                     <Knapper scene={hent} onMeny={onMeny}>
                         <Musikknapp scene={hent} />
                     </Knapper>
                     <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
-                        {hud.oppdrag && <Oppdrag o={hud.oppdrag} />}
-                        {hud.kongen && !hud.ferdig && !hud.vei && <Kongen k={hud.kongen} />}
-                        {!hud.ferdig && !hud.vei && <Bragder hud={hud} />}
+                        {hud.oppdrag && <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />}
+                        {!hud.ferdig && !hud.vei && <Bragder hud={hud} neste={neste} />}
                     </div>
+                    {hud.kongen && !hud.ferdig && !hud.by && (
+                        <div className="absolute left-3 top-[104px]">
+                            <Kongen k={hud.kongen} />
+                        </div>
+                    )}
                     {hud.by && (
                         <Lager
                             by={hud.by}
+                            mark={hud.mark}
+                            voks={() => scene.current?.voks()}
                             ut={() => scene.current?.gaaUt()}
                             spar={() => scene.current?.spar()}
                         />
@@ -687,56 +860,12 @@ export function SildKapittel({
                         </div>
                     )}
                     {hud.ferdig && (
-                        <Kort>
-                            <h2 className="nv-tittel text-4xl">{d.slutt.tittel}</h2>
-                            <p
-                                className="mt-1 text-5xl text-[#d18a0e]"
-                                aria-label={`${hud.ferdig.stjerner} av 3 stjerner`}
-                            >
-                                {'★'.repeat(hud.ferdig.stjerner)}
-                                <span className="text-[#d8c79c]">
-                                    {'★'.repeat(3 - hud.ferdig.stjerner)}
-                                </span>
-                            </p>
-                            <p className="text-lg font-bold">
-                                Det tok {hud.ferdig.aar} år. Du solgte {hud.ferdig.solgt}{' '}
-                                {d.hovedby
-                                    ? 'varer'
-                                    : (MATNAVN[d.hovedvare] ?? VARENAVN[d.hovedvare])}
-                                . Ekstramål: {hud.bragder.filter((b) => b.klar).length} av{' '}
-                                {hud.bragder.length}.
-                            </p>
-                            <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
-                                {d.slutt.fakta}
-                            </p>
-                            <div className="mt-4 flex flex-wrap justify-center gap-3">
-                                {onNeste && (
-                                    <button type="button" className={HOVED} onClick={onNeste}>
-                                        Neste del
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    className={onNeste ? BI : HOVED}
-                                    onClick={() => scene.current?.spillVidere()}
-                                >
-                                    Bygg videre
-                                </button>
-                                <button
-                                    type="button"
-                                    className={BI}
-                                    onClick={() => {
-                                        slettSild(del);
-                                        onIgjen();
-                                    }}
-                                >
-                                    Begynn på nytt
-                                </button>
-                                <button type="button" className={BI} onClick={onMeny}>
-                                    Til startsiden
-                                </button>
-                            </div>
-                        </Kort>
+                        <Slutt
+                            hud={hud}
+                            neste={neste}
+                            videre={() => scene.current?.spillVidere()}
+                            onMeny={onMeny}
+                        />
                     )}
                 </>
             )}

@@ -59,35 +59,54 @@ const KAPITLER: Kapittel[] = [
         ],
     },
     {
+        // Kapittel 2: kartet vokser østover. Byene fra kapittel 1 er med.
         id: 'oster',
-        topp: 90,
+        topp: 110,
+        press: { y: 420, k: 0.62, bredere: 1.22 },
         hav: [19.5, 56.5],
         ramme: [
-            [8.6, 53.2],
-            [24.5, 60.0],
+            [6.4, 52.3],
+            [23.6, 58.0],
         ],
         byer: {
-            lubeck: { navn: 'Lübeck', pos: [10.8, 53.85] },
-            danzig: { navn: 'Danzig', pos: [18.7, 54.25] },
+            lubeck: { navn: 'Lübeck', pos: [11.0, 53.75] },
+            hamburg: { navn: 'Hamburg', pos: [8.9, 53.35] },
+            luneburg: { navn: 'Lüneburg', pos: [10.6, 52.72], innland: true },
+            skanor: { navn: 'Skanør', pos: [13.3, 55.75] },
+            danzig: { navn: 'Danzig', pos: [18.7, 54.2] },
             visby: { navn: 'Visby', pos: [18.75, 57.2] },
             stockholm: { navn: 'Stockholm', pos: [17.7, 59.3] },
         },
-        sund: [ORESUND],
+        sund: [
+            ORESUND,
+            [
+                [8.0, 54.0],
+                [8.8, 53.9],
+            ],
+        ],
     },
     {
-        id: 'nord',
-        topp: 235,
-        press: { y: 235, k: 0.34, bredere: 1.12 },
-        hav: [3, 55.5],
+        // Kapittel 3 og 4: hele hansaens verden
+        id: 'vest',
+        topp: 200,
+        press: { y: 330, k: 0.5, bredere: 1.16 },
+        hav: [3, 56],
         ramme: [
-            [-3.5, 51.0],
-            [12.5, 57.6],
+            [-1.6, 50.8],
+            [21.0, 57.8],
         ],
         byer: {
-            bergen: { navn: 'Bergen', pos: [6.1, 59.6] },
-            hamburg: { navn: 'Hamburg', pos: [9.6, 53.3] },
-            brugge: { navn: 'Brugge', pos: [3.6, 51.35] },
-            london: { navn: 'London', pos: [-0.6, 51.75] },
+            lubeck: { navn: 'Lübeck', pos: [10.9, 53.7] },
+            hamburg: { navn: 'Hamburg', pos: [8.5, 53.2] },
+            luneburg: { navn: 'Lüneburg', pos: [10.9, 52.3], innland: true },
+            skanor: { navn: 'Skanør', pos: [13.6, 55.8] },
+            danzig: { navn: 'Danzig', pos: [18.7, 54.1] },
+            visby: { navn: 'Visby', pos: [19.0, 56.95] },
+            stockholm: { navn: 'Stockholm', pos: [17.0, 59.7] },
+            bergen: { navn: 'Bergen', pos: [6.1, 60.1] },
+            brugge: { navn: 'Brugge', pos: [3.6, 51.3] },
+            london: { navn: 'London', pos: [-0.3, 51.7] },
+            stralsund: { navn: 'Stralsund', pos: [13.7, 53.9] },
         },
         sund: [
             ORESUND,
@@ -98,29 +117,6 @@ const KAPITLER: Kapittel[] = [
             [
                 [1.6, 51.5],
                 [0.6, 51.5],
-            ],
-        ],
-    },
-    {
-        id: 'konge',
-        topp: 60,
-        hav: [18.5, 55.5],
-        ramme: [
-            [4.8, 52.4],
-            [20.0, 57.6],
-        ],
-        byer: {
-            kampen: { navn: 'Kampen', pos: [5.7, 52.75] },
-            lubeck: { navn: 'Lübeck', pos: [10.5, 53.75] },
-            stralsund: { navn: 'Stralsund', pos: [13.2, 54.15] },
-            danzig: { navn: 'Danzig', pos: [18.7, 54.25] },
-            skanor: { navn: 'Skanør', pos: [13.3, 55.75] },
-        },
-        sund: [
-            ORESUND,
-            [
-                [4.6, 53.1],
-                [5.3, 52.95],
             ],
         ],
     },
@@ -287,15 +283,13 @@ const NATUR: Record<
         ],
         fjell: [],
     },
-    konge: {
+    vest: {
         elver: [
             [
-                [13.7, 51.1],
-                [12.7, 51.8],
-                [11.7, 52.4],
-                [11.3, 53.05],
-                [10.2, 53.4],
-                [9.2, 53.6],
+                [19.6, 51.0],
+                [18.8, 52.6],
+                [18.9, 53.5],
+                [18.95, 54.2],
             ],
             [
                 [15.0, 51.2],
@@ -303,18 +297,6 @@ const NATUR: Record<
                 [14.4, 53.2],
                 [14.5, 53.8],
             ],
-            [
-                [20.5, 51.8],
-                [19.0, 52.7],
-                [18.8, 53.6],
-                [18.9, 54.3],
-            ],
-        ],
-        sjoer: [],
-        fjell: [],
-    },
-    nord: {
-        elver: [
             [
                 [13.7, 51.1],
                 [12.7, 51.8],
@@ -337,7 +319,20 @@ const NATUR: Record<
                 [0.6, 51.5],
             ],
         ],
-        sjoer: [],
+        sjoer: [
+            [
+                [12.6, 58.6],
+                [13.4, 59.2],
+                [14.0, 58.9],
+                [13.4, 58.5],
+            ],
+            [
+                [14.4, 58.0],
+                [14.6, 58.7],
+                [14.9, 58.7],
+                [14.7, 58.1],
+            ],
+        ],
         fjell: [
             {
                 hoyde: 1,

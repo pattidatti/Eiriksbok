@@ -1,9 +1,9 @@
-// Delene i den rolige utgaven av Hansaen. Hver del har sitt eget kart, sine byer og sin egen
-// vri på årstidene. Reglene som gjelder alle delene, står i sild.ts.
-import kongeJson from './kart/konge.json';
-import nordJson from './kart/nord.json';
+// Reisen gjennom Hansaen: ett spill i fire kapitler. Byene, pengene, veiene og skipene følger med
+// hele veien. Hvert kapittel gjør kartet større og gir de gamle byene noe nytt å ønske seg.
+// Reglene som alltid gjelder, står i sild.ts.
 import osterJson from './kart/oster.json';
 import sildJson from './kart/sild.json';
+import vestJson from './kart/vest.json';
 import { type Kart, Sjokart } from './felles';
 import { type Byggslag, type Sild, type SildVare } from './sild';
 
@@ -22,126 +22,292 @@ export interface Bragd {
     naa: (g: Sild) => boolean;
 }
 export type DelId = 'sild' | 'oster' | 'nord' | 'konge';
+/** Når noe dukker opp: kapittel og oppdrag, begge fra 0. */
+type Naar = [number, number];
+
+/** Alt om en by, for hele reisen. Rekkefølgen i `marked` må ikke endres, for lagringen teller i den. */
+export interface Bydata {
+    fra: Naar;
+    tomter: number;
+    bygg: [Byggslag, ...Naar][];
+    /** Det folk kjøper, hva de betaler, sekunder mellom hvert kjøp, og kapittelet det begynner i. */
+    marked: { vare: SildVare; pris: number; tid: number; kap: number }[];
+    /** Det folk må ha fått for at byen skal vokse, trinn for trinn. */
+    vokser: Partial<Record<SildVare, number>>[];
+}
+const m = (vare: SildVare, pris: number, tid: number, kap: number) => ({ vare, pris, tid, kap });
+
+export const BYER: Record<string, Bydata> = {
+    lubeck: {
+        fra: [0, 0],
+        tomter: 4,
+        bygg: [
+            ['hogst', 0, 0],
+            ['bokker', 0, 2],
+            ['salteri', 0, 2],
+            ['lager', 0, 2],
+            ['raadhus', 0, 4],
+            ['smie', 1, 1],
+            ['bryggeri', 1, 1],
+            ['verft', 3, 1],
+            ['katedral', 2, 0],
+        ],
+        marked: [
+            m('saltsild', 12, 7, 0),
+            m('salt', 9, 7, 0),
+            m('sild', 2, 3, 0),
+            m('korn', 5, 8, 1),
+            m('ol', 8, 7, 1),
+            m('redskap', 13, 10, 1),
+            m('torrfisk', 9, 8, 2),
+            m('klede', 17, 8, 2),
+        ],
+        vokser: [{ saltsild: 8 }, { korn: 20, ol: 10 }, { torrfisk: 15, klede: 15 }],
+    },
+    luneburg: {
+        fra: [0, 1],
+        tomter: 3,
+        bygg: [
+            ['saltverk', 0, 0],
+            ['lager', 0, 2],
+        ],
+        marked: [
+            m('saltsild', 13, 14, 0),
+            m('korn', 6, 8, 1),
+            m('ol', 10, 9, 1),
+            m('klede', 18, 11, 2),
+        ],
+        vokser: [{ saltsild: 10 }, { korn: 15, ol: 8 }, { klede: 10 }],
+    },
+    skanor: {
+        fra: [0, 2],
+        tomter: 4,
+        bygg: [
+            ['fiske', 0, 0],
+            ['salteri', 0, 0],
+            ['bokker', 0, 0],
+            ['lager', 0, 0],
+        ],
+        marked: [m('korn', 7, 7, 1), m('ol', 12, 8, 1), m('klede', 20, 8, 2)],
+        vokser: [{ korn: 12, ol: 8 }, { klede: 12 }],
+    },
+    hamburg: {
+        fra: [0, 3],
+        tomter: 3,
+        bygg: [
+            ['hogst', 0, 0],
+            ['bokker', 0, 0],
+            ['lager', 0, 0],
+            ['korngard', 2, 0],
+            ['bryggeri', 1, 1],
+        ],
+        marked: [
+            m('saltsild', 15, 2.4, 0),
+            m('salt', 10, 8, 0),
+            m('korn', 6, 8, 1),
+            m('ol', 9, 8, 1),
+            m('torrfisk', 9, 6, 2),
+            m('klede', 16, 7, 2),
+        ],
+        vokser: [{ saltsild: 20 }, { korn: 15, ol: 10 }, { torrfisk: 15, klede: 15 }],
+    },
+    danzig: {
+        fra: [1, 0],
+        tomter: 4,
+        bygg: [
+            ['korngard', 0, 0],
+            ['lager', 0, 0],
+            ['hogst', 1, 1],
+            ['bokker', 1, 1],
+            ['bryggeri', 1, 1],
+        ],
+        marked: [
+            m('saltsild', 14, 6, 1),
+            m('ol', 9, 7, 1),
+            m('redskap', 18, 5, 1),
+            m('klede', 18, 7, 2),
+        ],
+        vokser: [{ saltsild: 12 }, { redskap: 15, ol: 10 }, { klede: 15 }],
+    },
+    stockholm: {
+        fra: [1, 0],
+        tomter: 3,
+        bygg: [
+            ['gruve', 1, 1],
+            ['hogst', 1, 1],
+            ['lager', 1, 1],
+        ],
+        marked: [
+            m('korn', 6, 1.8, 1),
+            m('saltsild', 14, 9, 1),
+            m('ol', 13, 7, 1),
+            m('klede', 20, 9, 2),
+        ],
+        vokser: [{ korn: 25 }, { saltsild: 12, ol: 12 }, { klede: 12 }],
+    },
+    visby: {
+        fra: [1, 3],
+        tomter: 3,
+        bygg: [
+            ['bryggeri', 0, 0],
+            ['smie', 0, 0],
+            ['hogst', 0, 0],
+            ['lager', 0, 0],
+        ],
+        marked: [
+            m('korn', 7, 8, 1),
+            m('ol', 12, 7, 1),
+            m('redskap', 17, 9, 1),
+            m('saltsild', 15, 9, 1),
+            m('klede', 20, 9, 2),
+        ],
+        vokser: [{ korn: 12 }, { saltsild: 10, redskap: 8 }, { klede: 10 }],
+    },
+    bergen: {
+        fra: [2, 0],
+        tomter: 3,
+        bygg: [
+            ['torrfisk', 0, 0],
+            ['lager', 0, 0],
+            ['kontor', 2, 2],
+        ],
+        marked: [
+            m('korn', 6, 5, 2),
+            m('ol', 14, 6, 2),
+            m('klede', 22, 6, 2),
+            m('redskap', 18, 9, 2),
+        ],
+        vokser: [{ korn: 15 }, { ol: 12 }, { klede: 12, redskap: 8 }],
+    },
+    brugge: {
+        fra: [2, 1],
+        tomter: 3,
+        bygg: [
+            ['veveri', 0, 0],
+            ['lager', 0, 0],
+            ['kontor', 2, 2],
+        ],
+        marked: [
+            m('torrfisk', 12, 5, 2),
+            m('ol', 13, 6, 2),
+            m('klede', 15, 8, 2),
+            m('saltsild', 15, 7, 2),
+        ],
+        vokser: [{ torrfisk: 15 }, { ol: 10, saltsild: 10 }, { klede: 15 }],
+    },
+    london: {
+        fra: [2, 1],
+        tomter: 3,
+        bygg: [
+            ['sauegard', 0, 0],
+            ['lager', 0, 0],
+            ['kontor', 2, 2],
+        ],
+        marked: [
+            m('torrfisk', 11, 6, 2),
+            m('klede', 18, 6, 2),
+            m('korn', 7, 7, 2),
+            m('saltsild', 15, 8, 2),
+        ],
+        vokser: [{ torrfisk: 15 }, { korn: 15, saltsild: 10 }, { klede: 15 }],
+    },
+    stralsund: {
+        fra: [3, 0],
+        tomter: 3,
+        bygg: [
+            ['hogst', 0, 0],
+            ['lager', 0, 0],
+            ['bryggeri', 0, 0],
+            ['verft', 3, 1],
+        ],
+        marked: [
+            m('saltsild', 14, 8, 3),
+            m('ol', 13, 6, 3),
+            m('klede', 19, 8, 3),
+            m('torrfisk', 10, 8, 3),
+        ],
+        vokser: [{ ol: 10 }, { klede: 10, torrfisk: 10 }],
+    },
+};
+
+/** Landeveiene, hvor mye de buer sørover, og kapittelet de åpner i. */
+export const LANDEVEIER: Record<string, [number, number]> = {
+    'hamburg|lubeck': [0, 0],
+    'lubeck|luneburg': [0, 0],
+    'hamburg|luneburg': [0, 0],
+    'danzig|lubeck': [110, 1],
+    'brugge|hamburg': [60, 2],
+    'lubeck|stralsund': [20, 3],
+    'danzig|stralsund': [60, 3],
+};
+/** Byen uten havn. */
+export const INNLAND = 'luneburg';
+/** Byene i øst, der havet fryser om vinteren. */
+export const ISBYER = ['danzig', 'stockholm', 'visby'];
+/** Fremmede byer, som tar toll av alt som selges til eleven har kontor der. */
+export const FREMMEDE = ['bergen', 'brugge', 'london'];
+/** Skip mellom disse byene og resten må gjennom Øresund. */
+export const VESTPAA = ['bergen', 'brugge', 'london', 'hamburg'];
+/** Kongen tar denne byen, og flåten ligger i den andre. */
+export const KONGEN = { by: 'skanor', havn: 'stralsund' };
+
 export interface Del {
     id: DelId;
     nr: number;
+    tittel: string;
     kart: Sjokart;
-    startaar: number;
-    startmark: number;
-    /** Hvor på året spillet begynner, fra 0 til 1. */
-    startdag: number;
-    byer: Record<
-        string,
-        {
-            tomter: number;
-            bygg: Byggslag[];
-            /** Det folk kjøper, hva de betaler, og sekunder mellom hvert kjøp. */
-            marked: { vare: SildVare; pris: number; tid: number }[];
-        }
-    >;
-    /** Byene uten havn. */
-    innland: string[];
-    /** Landeveiene som går an, «a|b» i alfabetisk rekkefølge, og hvor mye de buer sørover. */
-    land: Record<string, number>;
-    /** Når havet stenger om høsten og åpner om våren. */
+    /** Når havet i øst stenger om høsten og åpner om våren. */
     is: [number, number] | null;
     /** Når det stormer på havet. */
     storm: [number, number] | null;
-    /** Fremmede byer, som tar toll av alt som selges til eleven har kontor der. */
-    toll: string[];
+    /** Alt nytt koster mer etter hvert som byene blir rike. */
+    dyrere: number;
     /** Hvor mye fortere skipene går på et kart med lange avstander. */
-    skipfart?: number;
-    /** Kongens by, byen der flåten ligger, og byen vest for Øresund. */
-    kongen?: { by: string; havn: string; vest: string };
+    skipfart: number;
     /** Byene som har varehylla på venstre side, så den ikke dekker veiene. */
     venstre: string[];
     /** Hvor det dyrkes korn, til beskjeden om innhøstingen. */
     kornby: string;
-    /** Varen som telles for hvert år, og maten som får byene til å vokse. */
-    hovedvare: SildVare;
-    /** Er den satt, telles alt som selges i denne byen i stedet. */
-    hovedby?: string;
-    /** Der katedralen kan bygges når alle oppdragene er løst. */
-    hjemby: string;
-    mat: SildVare;
     oppdrag: Oppdrag[];
     bragder: Bragd[];
-    /** Årene som gir tre og to stjerner. */
+    /** Hvor mange år på kapittelet som gir tre og to stjerner. */
     stjerner: [number, number];
     /** Det som sies når året blir uvanlig. */
     spaadom: string;
     /** Neste fornuftige grep, til hjelpeteksten nederst. */
     hint: (g: Sild) => string;
-    slutt: { tittel: string; fakta: string };
+    /** Kortet når kapittelet er slutt. `videre` peker mot det neste. */
+    slutt: { tittel: string; fakta: string; videre?: string };
 }
 
+const finnes = (g: Sild, by: string) => by in g.s.byer;
 const har = (g: Sild, slag: Byggslag, by?: string) =>
     g.byer.some((b) => (!by || b.id === by) && g.antall(b.id, slag) > 0);
 const vei = (g: Sild, a: string, b: string) =>
     !!(g.finnRute('land', a, b) || g.finnRute('sjo', a, b));
-const rik: Bragd = {
-    id: 'rik',
-    tittel: 'Full pengekiste',
-    tekst: 'Ha 1000 mark',
-    naa: (g) => g.s.mark >= 1000,
-};
-const katedral = (navn: string): Bragd => ({
-    id: 'katedral',
-    tittel: 'Katedralen',
-    tekst: `Bygg den ferdig i ${navn}, når oppdragene er løst`,
-    naa: (g) => g.byer.some((b) => b.tomter.some((t) => t?.slag === 'katedral' && t.trinn > 2)),
-});
-const raadhus = (navn: string): Oppdrag => ({
-    tittel: 'Byens stolthet',
-    tekst: `Bygg et rådhus i ${navn}`,
-    maal: 1,
-    lonn: 60,
-    naa: (g) => (har(g, 'raadhus') ? 1 : 0),
-});
+const koblet = (g: Sild, by: string) => g.s.ruter.some((r) => r.a === by || r.b === by);
+const nivaa = (g: Sild, by: string) => g.s.byer[by]?.nivaa ?? 0;
+const beste = (g: Sild, v: SildVare) => Math.max(g.s.iAar[v] ?? 0, g.s.bestAar[v] ?? 0);
 
 const SILD: Del = {
     id: 'sild',
     nr: 1,
+    tittel: 'Sild og salt',
     kart: new Sjokart(sildJson as unknown as Kart),
-    startaar: 1360,
-    startmark: 200,
-    startdag: 0,
-    byer: {
-        lubeck: {
-            tomter: 4,
-            bygg: ['hogst', 'bokker', 'salteri', 'lager', 'raadhus', 'katedral'],
-            marked: [
-                { vare: 'saltsild', pris: 12, tid: 7 },
-                { vare: 'salt', pris: 9, tid: 7 },
-                { vare: 'sild', pris: 2, tid: 3 },
-            ],
-        },
-        hamburg: {
-            tomter: 3,
-            bygg: ['hogst', 'bokker', 'lager'],
-            marked: [
-                { vare: 'saltsild', pris: 15, tid: 2.4 },
-                { vare: 'salt', pris: 10, tid: 8 },
-            ],
-        },
-        luneburg: {
-            tomter: 3,
-            bygg: ['saltverk', 'lager'],
-            marked: [{ vare: 'saltsild', pris: 13, tid: 14 }],
-        },
-        skanor: { tomter: 4, bygg: ['fiske', 'salteri', 'bokker', 'lager'], marked: [] },
-    },
-    innland: ['luneburg'],
-    land: { 'hamburg|lubeck': 0, 'lubeck|luneburg': 0, 'hamburg|luneburg': 0 },
     is: null,
     storm: null,
-    toll: [],
+    dyrere: 1,
+    skipfart: 1,
     venstre: ['hamburg'],
     kornby: '',
-    hovedvare: 'saltsild',
-    hjemby: 'lubeck',
-    mat: 'saltsild',
     oppdrag: [
+        {
+            tittel: 'De første tømmerstokkene',
+            tekst: 'Skaff 5 ved i Lübeck',
+            maal: 5,
+            lonn: 40,
+            naa: (g) => g.s.laget.ved,
+        },
         {
             tittel: 'Hvitt gull',
             tekst: 'Selg 6 salt i Lübeck',
@@ -163,23 +329,27 @@ const SILD: Del = {
             lonn: 120,
             naa: (g) => g.s.solgt.saltsild,
         },
-        raadhus('Lübeck'),
+        {
+            tittel: 'Byen vokser',
+            tekst: 'Folk i Lübeck er mette. Gå inn og la byen vokse',
+            maal: 1,
+            lonn: 80,
+            naa: (g) => nivaa(g, 'lubeck'),
+        },
         {
             tittel: 'Det store sildeåret',
-            tekst: 'Selg 33 tønner saltsild på ett år',
-            maal: 33,
-            lonn: 0,
-            naa: (g) => Math.max(g.s.iAar, g.s.bestAar),
+            tekst: 'Selg 30 tønner saltsild på ett år',
+            maal: 30,
+            lonn: 100,
+            naa: (g) => beste(g, 'saltsild'),
         },
     ],
     bragder: [
-        rik,
-        katedral('Lübeck'),
         {
-            id: 'storby',
-            tittel: 'To storbyer',
-            tekst: 'Få Lübeck og Hamburg til å vokse to ganger',
-            naa: (g) => g.s.byer.lubeck.nivaa > 1 && g.s.byer.hamburg.nivaa > 1,
+            id: 'raadhus',
+            tittel: 'Byens stolthet',
+            tekst: 'Bygg et rådhus i Lübeck',
+            naa: (g) => har(g, 'raadhus'),
         },
         {
             id: 'host',
@@ -188,19 +358,22 @@ const SILD: Del = {
             naa: (g) => g.s.sesong.laget >= 40,
         },
     ],
-    stjerner: [5, 8],
+    stjerner: [6, 9],
     spaadom: 'Fiskerne spår mye sild til høsten. Legg ekstra salt og tønner på lager!',
     hint: (g) => {
         const s = g.s;
-        if (s.oppdrag === 0) {
-            if (!har(g, 'hogst')) return 'Lübeck har skog. Trykk på byen og bygg skogshogst.';
+        if (s.oppdrag === 0)
+            return har(g, 'hogst')
+                ? 'Folk feller trær i skogen og bærer veden ned til kaia.'
+                : 'Velkommen til Lübeck! Trykk på en ledig tomt og bygg skogshogst.';
+        if (s.oppdrag === 1) {
             if (!har(g, 'saltverk'))
-                return 'Lüneburg har saltvann i grunnen. Bygg et saltverk der.';
+                return 'Lüneburg har saltvann i grunnen. Trykk på byen og bygg et saltverk.';
             if (!vei(g, 'lubeck', 'luneburg'))
-                return 'Saltverket trenger ved fra Lübeck. Dra en vei mellom byene.';
+                return 'Saltverket trenger ved. Dra en vei fra Lübeck til Lüneburg.';
             return 'Vogna tar ved den ene veien og salt den andre.';
         }
-        if (s.oppdrag === 1) {
+        if (s.oppdrag === 2) {
             if (!har(g, 'fiske'))
                 return 'Silda svømmer inn til Skanør hver høst. Bygg fiskebuer der.';
             if (!har(g, 'salteri')) return 'Fersk sild råtner fort. Bygg et salteri i Skanør.';
@@ -209,111 +382,77 @@ const SILD: Del = {
             if (!g.host) return 'Få salt og tønner på lager i Skanør før silda kommer til høsten.';
             return 'Silda er her! Nå trengs både salt og tønner i Skanør.';
         }
-        if (!s.ruter.some((r) => r.a === 'hamburg' || r.b === 'hamburg'))
+        if (!koblet(g, 'hamburg'))
             return 'Hamburg kjøper også saltsild, og betaler mer. Koble den til.';
-        if (s.oppdrag === 3) return 'Et rådhus er dyrt, men da betaler folk i byen mer for varene.';
+        if (s.oppdrag === 4)
+            return g.klar('lubeck')
+                ? 'Gå inn i Lübeck og trykk «La byen vokse». Da får du en ny tomt, og flere folk handler.'
+                : 'Folk i Lübeck trenger litt mer saltsild før byen kan vokse.';
         if (!g.host && s.byer.skanor.lager.salt < 10)
             return 'Lite salt i Skanør. Prøv å utvide saltverket, eller send flere vogner.';
         return '';
     },
     slutt: {
         tittel: 'Du styrer sildehandelen!',
-        fakta: 'Slik var det på ordentlig: Hver høst kom enorme mengder sild til Øresund. Fersk sild råtner fort, så den måtte saltes med en gang. Saltet kom fra Lüneburg, og kjøpmenn fra Lübeck fraktet det til Skanør. Kirken sa at folk ikke fikk spise kjøtt på mange av dagene i året. Da spiste de fisk. Den som hadde salt på riktig sted til riktig tid, tjente derfor godt.',
+        fakta: 'Slik var det på ordentlig: Hver høst kom enorme mengder sild til Øresund. Fersk sild råtner fort, så den måtte saltes med en gang. Saltet kom fra Lüneburg, og kjøpmenn fra Lübeck fraktet det til Skanør. Kirken sa at folk ikke fikk spise kjøtt på mange av dagene i året. Da spiste de fisk.',
+        videre: 'Folk i øst vil også ha saltsild. Skipene dine er klare til å seile lenger enn før.',
     },
 };
 
 const OSTER: Del = {
     id: 'oster',
     nr: 2,
+    tittel: 'Korn og is',
     kart: new Sjokart(osterJson as unknown as Kart),
-    startaar: 1370,
-    startmark: 260,
-    startdag: 0.22,
-    byer: {
-        danzig: {
-            tomter: 4,
-            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager', 'raadhus', 'katedral'],
-            marked: [
-                { vare: 'ol', pris: 8, tid: 7 },
-                { vare: 'redskap', pris: 18, tid: 5 },
-            ],
-        },
-        lubeck: {
-            tomter: 4,
-            bygg: ['smie', 'bryggeri', 'hogst', 'bokker', 'lager'],
-            marked: [
-                { vare: 'korn', pris: 5, tid: 8 },
-                { vare: 'ol', pris: 8, tid: 7 },
-                { vare: 'redskap', pris: 13, tid: 10 },
-            ],
-        },
-        visby: {
-            tomter: 3,
-            bygg: ['bryggeri', 'smie', 'lager'],
-            marked: [
-                { vare: 'korn', pris: 7, tid: 8 },
-                { vare: 'ol', pris: 12, tid: 7 },
-                { vare: 'redskap', pris: 17, tid: 9 },
-            ],
-        },
-        stockholm: {
-            tomter: 3,
-            bygg: ['gruve', 'hogst', 'lager'],
-            marked: [
-                { vare: 'korn', pris: 6, tid: 1.8 },
-                { vare: 'ol', pris: 13, tid: 7 },
-            ],
-        },
-    },
-    innland: [],
-    land: { 'danzig|lubeck': 110 },
     is: [0.9, 0.18],
     storm: null,
-    toll: [],
-    venstre: [],
+    dyrere: 2.5,
+    skipfart: 1,
+    venstre: ['hamburg'],
     kornby: 'Danzig',
-    hovedvare: 'redskap',
-    hjemby: 'danzig',
-    mat: 'korn',
     oppdrag: [
         {
             tittel: 'Korn over havet',
             tekst: 'Selg 10 korn i Stockholm',
             maal: 10,
-            lonn: 90,
+            lonn: 150,
             naa: (g) => g.solgtI('stockholm', 'korn'),
         },
         {
             tittel: 'Jern fra nord',
             tekst: 'Hent opp 12 jern i Stockholm',
             maal: 12,
-            lonn: 100,
+            lonn: 150,
             naa: (g) => g.s.laget.jern,
         },
         {
             tittel: 'Når havet stenger',
             tekst: 'Selg 16 korn i Stockholm på én vinter, mens skipene ligger i havn',
             maal: 16,
-            lonn: 120,
+            lonn: 200,
             naa: (g) => Math.max(g.s.vinter, g.s.bestVinter),
         },
-        raadhus('Danzig'),
+        {
+            tittel: 'Lübeck vokser',
+            tekst: 'Gi folk i Lübeck korn og øl, og la byen vokse til trinn 2',
+            maal: 2,
+            lonn: 200,
+            naa: (g) => nivaa(g, 'lubeck'),
+        },
         {
             tittel: 'Østersjøens smeder',
             tekst: 'Selg 24 redskaper på ett år',
             maal: 24,
-            lonn: 0,
-            naa: (g) => Math.max(g.s.iAar, g.s.bestAar),
+            lonn: 250,
+            naa: (g) => beste(g, 'redskap'),
         },
     ],
     bragder: [
-        rik,
-        katedral('Danzig'),
         {
-            id: 'ol',
-            tittel: 'Øl til alle',
-            tekst: 'Selg 5 øl i hver by',
-            naa: (g) => g.byer.every((b) => g.solgtI(b.id, 'ol') >= 5),
+            id: 'fiskost',
+            tittel: 'Sild til hele Østersjøen',
+            tekst: 'Selg 10 saltsild i Danzig, Stockholm og Visby',
+            naa: (g) => ISBYER.every((b) => finnes(g, b) && g.solgtI(b, 'saltsild') >= 10),
         },
         {
             id: 'mett',
@@ -322,15 +461,16 @@ const OSTER: Del = {
             naa: (g) => Math.max(g.s.vinter, g.s.bestVinter) >= 24,
         },
     ],
-    stjerner: [7, 10],
+    stjerner: [6, 9],
     spaadom: 'Bøndene spår en lang vinter. Fyll lagrene i nord før havet stenger!',
     hint: (g) => {
         const s = g.s;
         if (s.oppdrag === 0) {
             if (!har(g, 'korngard'))
                 return 'Rundt Danzig er det god jord. Trykk på byen og bygg en korngård.';
-            if (!vei(g, 'danzig', 'stockholm') && !vei(g, 'danzig', 'visby'))
-                return 'Stockholm trenger korn. Dra en sjøvei fra Danzig.';
+            if (!koblet(g, 'stockholm')) return 'Stockholm trenger korn. Dra en sjøvei fra Danzig.';
+            if (!vei(g, 'danzig', 'lubeck') && !vei(g, 'lubeck', 'stockholm'))
+                return 'Koble de nye byene til Lübeck også. Folk i øst kjøper saltsilda di.';
             return 'Kornet høstes på sensommeren. Et lagerhus i Danzig gir plass til mer.';
         }
         if (s.oppdrag === 1) {
@@ -339,139 +479,105 @@ const OSTER: Del = {
         }
         if (s.oppdrag === 2) {
             if (!har(g, 'lager', 'stockholm'))
-                return 'Om vinteren seiler ingen skip. Bygg et lagerhus i Stockholm.';
+                return 'Om vinteren fryser havet i øst. Bygg et lagerhus i Stockholm.';
             if (!s.byer.stockholm.spar)
                 return 'Gå inn i Stockholm og trykk «Spar til vinteren», så lageret fylles opp.';
             return 'Fyll Stockholm med korn før havet stenger. Flere skip fra Danzig går fortere.';
         }
+        if (s.oppdrag === 3) {
+            if (!har(g, 'bryggeri'))
+                return 'Et bryggeri lager øl av korn. Bygg et i Lübeck, der bøkkeren er.';
+            if (!vei(g, 'danzig', 'lubeck')) return 'Kornet må fram til Lübeck. Dra en vei dit.';
+            return 'Gå inn i Lübeck og se hva folk trenger for at byen skal vokse.';
+        }
         if (!har(g, 'smie'))
             return 'Jern og ved blir til redskaper i en smie. Danzig betaler best.';
-        if (s.oppdrag === 3) return 'Et rådhus er dyrt, men da betaler folk i byen mer for varene.';
         return '';
     },
     slutt: {
-        tittel: 'Du holdt Østersjøen i gang!',
+        tittel: 'Du holder Østersjøen i gang!',
         fakta: 'Slik var det på ordentlig: Om vinteren lå skipene i havn, for stormer, mørke og is gjorde seilas farlig. Det som trengtes, måtte være på plass før vinteren. Kornet kom fra de store slettene rundt Danzig. Sverige hadde jern i fjellene og sendte det ut over Stockholm. Hver by hadde noe de andre manglet, og derfor trengte de hverandre.',
+        videre: 'I vest ligger Bergen, Brugge og London. De har tørrfisk, ull og klede, men de tar toll av fremmede.',
     },
 };
 
-const FREMMEDE = ['bergen', 'brugge', 'london'];
 const NORD: Del = {
     id: 'nord',
     nr: 3,
-    kart: new Sjokart(nordJson as unknown as Kart),
-    startaar: 1380,
-    startmark: 260,
-    startdag: 0.3,
-    byer: {
-        hamburg: {
-            tomter: 4,
-            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager', 'katedral'],
-            marked: [
-                { vare: 'torrfisk', pris: 8, tid: 6 },
-                { vare: 'klede', pris: 16, tid: 7 },
-            ],
-        },
-        bergen: {
-            tomter: 3,
-            bygg: ['torrfisk', 'lager', 'kontor'],
-            marked: [
-                { vare: 'korn', pris: 6, tid: 5 },
-                { vare: 'ol', pris: 14, tid: 6 },
-                { vare: 'klede', pris: 22, tid: 6 },
-            ],
-        },
-        brugge: {
-            tomter: 3,
-            bygg: ['veveri', 'lager', 'kontor'],
-            marked: [
-                { vare: 'torrfisk', pris: 12, tid: 5 },
-                { vare: 'ol', pris: 13, tid: 6 },
-                { vare: 'klede', pris: 15, tid: 8 },
-            ],
-        },
-        london: {
-            tomter: 3,
-            bygg: ['sauegard', 'lager', 'kontor'],
-            marked: [
-                { vare: 'torrfisk', pris: 11, tid: 6 },
-                { vare: 'klede', pris: 18, tid: 6 },
-            ],
-        },
-    },
-    innland: [],
-    land: { 'brugge|hamburg': 60 },
-    is: null,
-    storm: [0.8, 0.94],
-    toll: FREMMEDE,
-    venstre: ['london'],
-    kornby: 'Hamburg',
-    hovedvare: 'klede',
-    hjemby: 'hamburg',
-    mat: 'torrfisk',
+    tittel: 'Ull og tørrfisk',
+    kart: new Sjokart(vestJson as unknown as Kart),
+    is: [0.9, 0.18],
+    storm: [0.8, 0.9],
+    dyrere: 5,
+    skipfart: 1.5,
+    venstre: ['london', 'hamburg'],
+    kornby: 'Danzig',
     oppdrag: [
         {
             tittel: 'Fisk mot korn',
             tekst: 'Skaff 10 tørrfisk i Bergen',
             maal: 10,
-            lonn: 90,
+            lonn: 250,
             naa: (g) => g.s.laget.torrfisk,
         },
         {
             tittel: 'Ull over havet',
             tekst: 'Vev 10 klede i Brugge',
             maal: 10,
-            lonn: 100,
+            lonn: 250,
             naa: (g) => g.s.laget.klede,
         },
         {
             tittel: 'Slutt på tollen',
             tekst: 'Bygg et kontor i en fremmed by',
             maal: 1,
-            lonn: 100,
+            lonn: 250,
             naa: (g) => FREMMEDE.filter((b) => har(g, 'kontor', b)).length,
         },
         {
             tittel: 'Hansaens kontorer',
             tekst: 'Ha kontor i Bergen, Brugge og London',
             maal: 3,
-            lonn: 120,
+            lonn: 300,
             naa: (g) => FREMMEDE.filter((b) => har(g, 'kontor', b)).length,
         },
         {
             tittel: 'Klede til alle',
-            tekst: 'Selg 50 klede på ett år',
-            maal: 50,
-            lonn: 0,
-            naa: (g) => Math.max(g.s.iAar, g.s.bestAar),
+            tekst: 'Selg 4 klede i hver av 7 byer',
+            maal: 28,
+            lonn: 300,
+            naa: (g) =>
+                g.byer
+                    .map((b) => Math.min(4, g.solgtI(b.id, 'klede')))
+                    .sort((a, b) => b - a)
+                    .slice(0, 7)
+                    .reduce((n, x) => n + x, 0),
         },
     ],
     bragder: [
-        rik,
-        katedral('Hamburg'),
         {
             id: 'ol',
-            tittel: 'Hamburger øl',
+            tittel: 'Øl til vest',
             tekst: 'Selg 10 øl i Bergen og 10 i Brugge',
-            naa: (g) => g.solgtI('bergen', 'ol') >= 10 && g.solgtI('brugge', 'ol') >= 10,
+            naa: (g) => ['bergen', 'brugge'].every((b) => finnes(g, b) && g.solgtI(b, 'ol') >= 10),
         },
         {
-            id: 'storby',
-            tittel: 'Mat til storbyene',
-            tekst: 'Få Hamburg, Brugge og London til å vokse to ganger',
-            naa: (g) => ['hamburg', 'brugge', 'london'].every((b) => g.s.byer[b].nivaa > 1),
+            id: 'storbyer',
+            tittel: 'Fem byer i vekst',
+            tekst: 'Få fem byer til å vokse til trinn 2',
+            naa: (g) => g.byer.filter((b) => b.nivaa > 1).length >= 5,
         },
     ],
-    stjerner: [7, 10],
+    stjerner: [6, 9],
     spaadom: 'Kongene trenger penger til krig. I år er tollen ekstra høy!',
     hint: (g) => {
         const s = g.s;
         if (s.oppdrag === 0) {
-            if (!har(g, 'korngard')) return 'Trykk på Hamburg og bygg en korngård.';
             if (!har(g, 'torrfisk'))
                 return 'I Bergen kan du bytte korn mot tørrfisk. Bygg en tørrfiskbrygge der.';
-            if (!vei(g, 'bergen', 'hamburg')) return 'Dra en sjøvei fra Hamburg til Bergen.';
-            return 'Fiskerne vil ha korn for fisken. Et lagerhus i Hamburg gir plass til mer.';
+            if (!koblet(g, 'bergen'))
+                return 'Fiskerne i Bergen vil ha korn. Dra en sjøvei dit fra Lübeck eller Danzig.';
+            return 'En korngård i Hamburg gir kortere vei til Bergen enn kornet fra Danzig.';
         }
         if (s.oppdrag === 1) {
             if (!har(g, 'sauegard')) return 'England har mye ull. Bygg en sauegård i London.';
@@ -490,152 +596,101 @@ const NORD: Del = {
                 ? `Byen må trenge deg først. Selg ${g.tilKontor(b)} varer til i ${g.kart.by(b).navn}.`
                 : '';
         }
-        return s.oppdrag === 4 ? 'Bergen betaler best for klede. Får veveriet nok ull?' : '';
+        if (s.oppdrag === 4 && !vei(g, 'brugge', 'hamburg'))
+            return 'Kledet må ut til de andre byene. Koble Brugge til Hamburg.';
+        return s.oppdrag === 4
+            ? 'De gamle byene dine vil også ha klede. Når det fram til dem?'
+            : '';
     },
     slutt: {
         tittel: 'Du har kontorer rundt hele Nordsjøen!',
         fakta: 'Slik var det på ordentlig: Hansaen hadde fire store kontorer i utlandet: i Bergen, Brugge, London og Novgorod. Kongene og byene trengte varene kjøpmennene kom med. Derfor fikk hansaen egne rettigheter, som lavere toll. I Bergen byttet de korn mot tørrfisk fra Nord-Norge. Kontoret deres lå på Bryggen, og husrekkene der kan du se i dag.',
+        videre: 'Men noen liker ikke at byene er blitt så rike. Kongen av Danmark ser mot Øresund ...',
     },
 };
 
-const FORBUND = ['stralsund', 'danzig', 'kampen'];
+const FORBUND = ['stralsund', 'danzig', 'hamburg'];
 const KONGE: Del = {
+    ...NORD,
     id: 'konge',
     nr: 4,
-    kart: new Sjokart(kongeJson as unknown as Kart),
-    startaar: 1367,
-    startmark: 400,
-    startdag: 0.4,
-    byer: {
-        lubeck: {
-            tomter: 4,
-            bygg: ['hogst', 'bokker', 'bryggeri', 'verft', 'lager', 'katedral'],
-            marked: [
-                { vare: 'korn', pris: 5, tid: 7 },
-                { vare: 'klede', pris: 16, tid: 8 },
-            ],
-        },
-        stralsund: {
-            tomter: 3,
-            bygg: ['hogst', 'verft', 'lager'],
-            marked: [
-                { vare: 'ol', pris: 12, tid: 9 },
-                { vare: 'klede', pris: 18, tid: 9 },
-            ],
-        },
-        danzig: {
-            tomter: 4,
-            bygg: ['korngard', 'hogst', 'bokker', 'lager'],
-            marked: [
-                { vare: 'ol', pris: 14, tid: 4 },
-                { vare: 'klede', pris: 18, tid: 7 },
-            ],
-        },
-        kampen: {
-            tomter: 3,
-            bygg: ['sauegard', 'veveri', 'lager'],
-            marked: [
-                { vare: 'korn', pris: 8, tid: 4 },
-                { vare: 'ol', pris: 13, tid: 6 },
-                { vare: 'ved', pris: 4, tid: 4 },
-            ],
-        },
-        skanor: {
-            tomter: 3,
-            bygg: ['bryggeri', 'lager'],
-            marked: [
-                { vare: 'korn', pris: 7, tid: 4 },
-                { vare: 'ol', pris: 13, tid: 4 },
-                { vare: 'klede', pris: 22, tid: 5 },
-            ],
-        },
-    },
-    innland: [],
-    land: { 'lubeck|stralsund': 20, 'danzig|stralsund': 60 },
-    is: null,
-    storm: null,
-    toll: [],
-    skipfart: 1.6,
-    kongen: { by: 'skanor', havn: 'stralsund', vest: 'kampen' },
-    venstre: ['lubeck'],
-    kornby: 'Danzig',
-    hovedvare: 'klede',
-    hovedby: 'skanor',
-    hjemby: 'lubeck',
-    mat: 'korn',
+    tittel: 'Byene mot kongen',
+    dyrere: 9,
     oppdrag: [
         {
             tittel: 'Byene må stå sammen',
-            tekst: 'Selg 6 varer i Stralsund, i Danzig og i Kampen',
-            maal: 18,
-            lonn: 120,
-            naa: (g) => FORBUND.reduce((n, b) => n + Math.min(6, g.handel(b)), 0),
+            tekst: 'Selg 8 varer i Stralsund, i Danzig og i Hamburg',
+            maal: 24,
+            lonn: 300,
+            naa: (g) => FORBUND.reduce((n, b) => n + Math.min(8, g.nyHandel(b)), 0),
         },
         {
             tittel: 'En felles flåte',
             tekst: 'Bygg 3 kogger',
             maal: 3,
-            lonn: 120,
+            lonn: 300,
             naa: (g) => g.s.kongen.kogger,
         },
         {
             tittel: 'Fri vei i Øresund',
             tekst: 'Press kongens makt under 50',
             maal: 50,
-            lonn: 100,
+            lonn: 300,
             naa: (g) => (g.s.kongen.fred ? 50 : Math.ceil(100 - g.s.kongen.makt)),
         },
         {
             tittel: 'Freden i Stralsund',
-            tekst: 'Press kongens makt ned til 0',
+            tekst: 'Press kongens makt ned til 0, så Skanør blir fri',
             maal: 100,
-            lonn: 150,
+            lonn: 400,
             naa: (g) => (g.s.kongen.fred ? 100 : Math.min(99, Math.floor(100 - g.s.kongen.makt))),
         },
         {
-            tittel: 'Handel i fred',
-            tekst: 'Selg 25 varer i Skanør på ett år',
-            maal: 25,
-            lonn: 0,
-            naa: (g) => Math.max(g.s.iAar, g.s.bestAar),
+            tittel: 'Hansaens gullalder',
+            tekst: 'Få 6 byer til å vokse til trinn 2 eller mer',
+            maal: 6,
+            lonn: 500,
+            naa: (g) => g.byer.filter((b) => b.nivaa > 1).length,
         },
     ],
     bragder: [
-        rik,
-        katedral('Lübeck'),
         {
             id: 'flaate',
             tittel: 'Hele flåten',
             tekst: 'Ha 8 kogger før freden kommer',
             naa: (g) => g.s.kongen.kogger >= 8,
         },
+        {
+            id: 'katedral',
+            tittel: 'Katedralen',
+            tekst: 'Bygg den ferdig i Lübeck, i tre trinn',
+            naa: (g) =>
+                g.byer.some((b) => b.tomter.some((t) => t?.slag === 'katedral' && t.trinn > 2)),
+        },
+        {
+            id: 'verden',
+            tittel: 'Lübeck, Hansaens dronning',
+            tekst: 'Få Lübeck til å vokse til trinn 3',
+            naa: (g) => nivaa(g, 'lubeck') > 2,
+        },
     ],
-    stjerner: [8, 11],
+    stjerner: [6, 9],
     spaadom: 'Kongen har fått nye venner. I år vokser makta hans fortere!',
     hint: (g) => {
         const s = g.s;
         const k = s.kongen;
         if (s.oppdrag === 0) {
-            if (!har(g, 'korngard')) return 'Danzig har god jord. Bygg en korngård der.';
-            if (!har(g, 'bryggeri'))
-                return 'Alle byene vil ha øl. Bygg et bryggeri i Lübeck, med hogst og bøkker ved siden av.';
-            if (!har(g, 'bokker')) return 'Øl må ha tønner. Bygg en bøkker.';
-            if (!har(g, 'hogst')) return 'Bøkkeren trenger ved. Bygg skogshogst.';
-            const uten = ['danzig', 'stralsund', 'kampen'].find(
-                (b) => !s.ruter.some((r) => r.a === b || r.b === b)
-            );
-            if (uten) return `${g.kart.by(uten).navn} har ingen vei ennå. Koble den til de andre.`;
-            const igjen = FORBUND.find((b) => g.handel(b) < 6);
+            if (!koblet(g, 'stralsund'))
+                return 'Stralsund vil være med mot kongen. Dra en vei dit fra Lübeck eller Danzig.';
+            const igjen = FORBUND.find((b) => g.nyHandel(b) < 8);
             return igjen
-                ? `${g.kart.by(igjen).navn} blir med når du har solgt ${6 - g.handel(igjen)} varer til der.`
+                ? `${g.kart.by(igjen).navn} blir med når du har solgt ${8 - g.nyHandel(igjen)} varer til der.`
                 : '';
         }
         if (s.oppdrag === 1) {
-            if (!har(g, 'veveri') || !har(g, 'sauegard'))
-                return 'Seil lages av klede. Bygg sauegård og veveri i Kampen.';
             if (!har(g, 'verft'))
                 return 'Nå er byene enige. Bygg et skipsverft i Lübeck eller Stralsund.';
-            return 'Verftet trenger 3 ved og 3 klede til hver kogge.';
+            return 'Verftet trenger 3 ved og 3 klede til hver kogge. Får det nok klede fra Brugge?';
         }
         if (s.oppdrag < 4) {
             if (k.sulten) return 'Flåten har ikke mat! Send korn fra Danzig til Stralsund.';
@@ -643,14 +698,17 @@ const KONGE: Del = {
                 return 'Flere kogger tar makta fra kongen fortere. Men alle må ha mat.';
             return 'Flåten stenger kongen inne. Pass på at det er korn i Stralsund.';
         }
-        if (s.oppdrag === 4 && !s.ruter.some((r) => r.a === 'skanor' || r.b === 'skanor'))
-            return 'Det er fred, og Skanør er åpen for handel. Dra en vei dit!';
-        return '';
+        return s.oppdrag === 4
+            ? 'Det er fred! Gå inn i byene og se hva folk trenger for å vokse.'
+            : '';
     },
     slutt: {
-        tittel: 'Kongen måtte gi seg!',
-        fakta: 'Slik var det på ordentlig: Kong Valdemar av Danmark tok Visby i 1361 og ville ha høyere toll i Øresund. I 1367 ble mange byer enige om å stå sammen mot ham. De bygde en felles flåte, stengte handelen og angrep borgene hans. I freden i Stralsund i 1370 fikk hansaen styre fire borger i Skåne i 15 år. Byene hadde ingen konge selv, men sammen var de sterkere enn én.',
+        tittel: 'Byene er sterkest når de står sammen!',
+        fakta: 'Slik var det på ordentlig: Kong Valdemar av Danmark tok Visby i 1361 og ville tjene mer på Øresund. I 1367 ble mange byer enige om å stå sammen mot ham. De bygde en felles flåte og angrep borgene hans. I freden i Stralsund i 1370 fikk hansaen styre fire borger i Skåne i 15 år, og Skanør var en av dem. Byene hadde ingen konge selv, men sammen var de sterkere enn én.',
     },
 };
 
-export const DELER: Record<DelId, Del> = { sild: SILD, oster: OSTER, nord: NORD, konge: KONGE };
+/** Året spillet begynner. */
+export const STARTAAR = 1343;
+export const DELER: Del[] = [SILD, OSTER, NORD, KONGE];
+export const DELNR = { sild: 0, oster: 1, nord: 2, konge: 3 } satisfies Record<DelId, number>;
