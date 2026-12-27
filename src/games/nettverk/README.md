@@ -35,3 +35,8 @@ Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kap
 1. Legg byene i `scripts/nettverk-kart.mts` og kjør det.
 2. Skriv reglene i en egen fil uten tegning, og roboter i `bots.ts`. Simuleringen skal være grønn først.
 3. Lag scenen. Høyst én ny regel. Kapittelet skal kunne spilles rett fra en artikkel på rundt ti minutter.
+
+**Andre spilltest (Hansaen med butikk):** gøy, men ruter var flaskehalsen, Novgorod kom som et sjokk, og det var
+fysisk vanskelig å koble. Derfor: hver ny by gir en rute med skip, ny rute kjøpes rett i draget, neste by vises
+et år på forhånd, og naboene ber ikke om varen dens før noen seiler dit (eller etter 40 s). Koble ved å dra
+eller med to trykk. Byen vinner alltid over håndtakene, og treffområdene måles i piksler på skjermen.

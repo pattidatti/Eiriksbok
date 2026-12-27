@@ -58,7 +58,8 @@ for (const bot of HANSA_ROBOTER) {
     );
 }
 krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
-krev(h.middels.vinn >= 0.25 && h.middels.vinn <= 0.92, 'Hansaen: middels skal vinne av og til');
+krev(h.middels.vinn >= 0.7, 'Hansaen: middels skal vinne som oftest');
+krev(h.sein.vinn >= 0.25 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
 for (const n of ['passiv', 'gjerrig', 'tilfeldig', 'nabo'])
     krev(h[n].vinn <= 0.1, `Hansaen: ${n} skal vinne høyst 10 %`);
 krev(h.middels.levert > h.tilfeldig.levert, 'Hansaen: middels skal slå tilfeldig');

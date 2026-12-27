@@ -50,7 +50,9 @@ export const TALL = {
     last: 4,
     startRuter: 2,
     startSkip: 2,
-    maksRuter: 8,
+    maksRuter: 12,
+    /** Så lenge en ny by er rolig, og naboene venter med å be om varen dens uten rute. */
+    nyByTid: 40,
     aarLengde: 26,
     maalAar: 10,
     grense: 6,
@@ -58,7 +60,7 @@ export const TALL = {
     kriseTid: 24,
     // Sekunder mellom hver gang en by mangler noe nytt, først og sist
     behovStart: 9,
-    behovSlutt: 2,
+    behovSlutt: 1.8,
     behovKurve: 1,
     startaar: 1360,
 };
@@ -69,7 +71,7 @@ export type Kjop = 'skip' | 'rute' | 'last' | 'seil' | 'kontor';
 /** Prisen etter n kjøp, og hvor mange man kan kjøpe. */
 export const BUTIKK: Record<Kjop, { opp: (n: number) => number; maks: number }> = {
     skip: { opp: (n) => 40 + n * 10, maks: 99 },
-    rute: { opp: (n) => 90 * 1.45 ** n, maks: 6 },
+    rute: { opp: (n) => 60 + n * 25, maks: 5 },
     last: { opp: (n) => 130 * 1.7 ** n, maks: 4 },
     seil: { opp: (n) => 110 * 1.7 ** n, maks: 4 },
     kontor: { opp: (n) => 120 * 1.5 ** n, maks: 4 },
@@ -109,6 +111,8 @@ export interface BySt {
     neste: number;
     krise: number;
     kontor: boolean;
+    /** Når byen ble med. De tre første har alltid vært der. */
+    apnet: number;
     kai: Pakke[];
 }
 
@@ -172,17 +176,28 @@ export class Hansa {
         this.byer.set(id, {
             id,
             onsker: [],
-            neste: 4 + this.rng() * 5,
+            neste: (this.tid > 0 ? 9 : 4) + this.rng() * 5,
             krise: 0,
             kontor: false,
+            apnet: this.tid > 0 ? this.tid : -1000,
             kai: [],
         });
         if (this.tid > 0) this.si('nyby', { by: id });
     }
 
+    /** Folk ber ikke om pels samme dag som Novgorod dukker opp: først når noen seiler dit, eller etter en stund. */
+    private kjent(b: BySt) {
+        return this.tid - b.apnet > TALL.nyByTid || this.ruter.some((r) => r.stopp.includes(b.id));
+    }
+
+    /** Byene som blir med neste år, så eleven kan spare og planlegge. */
+    get kommer(): string[] {
+        return Object.keys(BYDATA).filter((id) => BYDATA[id].aar === this.aar + 1);
+    }
+
     private nyttOnske(b: BySt, vare?: Vare) {
         const mulige = BYDATA[b.id].mangler.filter((v) =>
-            [...this.byer.keys()].some((id) => BYDATA[id].lager === v)
+            [...this.byer.values()].some((k) => BYDATA[k.id].lager === v && this.kjent(k))
         );
         const v = vare ?? mulige[Math.floor(this.rng() * mulige.length)];
         if (!v) return;
@@ -372,7 +387,8 @@ export class Hansa {
         for (const b of this.byer.values()) {
             b.neste -= dt;
             if (b.neste <= 0) {
-                b.neste = takt * (0.75 + this.rng() * 0.5);
+                const ny = Math.max(0, 1 - (this.tid - b.apnet) / TALL.nyByTid);
+                b.neste = takt * (1 + 1.5 * ny) * (0.75 + this.rng() * 0.5);
                 if (b.onsker.length < this.grense(b) + 3) this.nyttOnske(b);
             }
             for (const o of b.onsker) o.alder += dt;
@@ -393,7 +409,13 @@ export class Hansa {
     private nyttAar() {
         this.aar++;
         this.aarTid = 0;
-        for (const [id, d] of Object.entries(BYDATA)) if (d.aar === this.aar) this.apne(id);
+        for (const [id, d] of Object.entries(BYDATA))
+            if (d.aar === this.aar) {
+                this.apne(id);
+                // Ruter skal ikke være flaskehalsen: hver ny by gir en rute med skip
+                this.maksRuter++;
+                this.ledige++;
+            }
         if (this.aar === TALL.maalAar && !this.videre) {
             this.fase = 'vunnet';
             this.si('vunnet');

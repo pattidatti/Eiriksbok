@@ -95,6 +95,14 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         },
     },
     {
+        navn: 'sein', // som middels, men bruker ti sekunder på hvert grep
+        takt: 10,
+        gjor: (g, rng) => {
+            handle(g, rng, ['skip', 'rute', 'skip']);
+            seende(g);
+        },
+    },
+    {
         navn: 'seende',
         takt: 1.5,
         gjor: (g, rng) => {

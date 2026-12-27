@@ -42,6 +42,10 @@ export abstract class Lerret {
     protected ur = 0;
     protected peker: Punkt = { x: -999, y: -999 };
     protected ledPeker = false;
+    /** Kartenheter per piksel på skjermen, så treffområdene er like store på en liten skjerm. */
+    protected perPiksel = 1;
+    /** Plass til butikken på høyre side. */
+    protected luftHoyre = 0;
     pause = false;
     fart = 1;
     private flytere: Flyter[] = [];
@@ -93,10 +97,12 @@ export abstract class Lerret {
         this.lerret.width = this.bunn.width = Math.round(w * dpr);
         this.lerret.height = this.bunn.height = Math.round(h * dpr);
         // Toppen og bunnen har knapper, så selve spillkartet får litt luft der
-        const s = Math.min(w / bredde, (h - 40) / hoyde);
+        const s = Math.min(w / bredde, (h - 56) / hoyde);
         this.skala = s * dpr;
-        this.ox = ((w - bredde * s) / 2) * dpr;
-        this.oy = ((h - hoyde * s) / 2) * dpr;
+        this.perPiksel = 1 / s;
+        const ledig = w - bredde * s;
+        this.ox = Math.max(Math.min(0, ledig / 2), (ledig - this.luftHoyre) / 2) * dpr;
+        this.oy = ((h - 56 - hoyde * s) / 2) * dpr;
 
         const b = this.bunn.getContext('2d', { alpha: false })!;
         b.fillStyle = this.farger.sjo;

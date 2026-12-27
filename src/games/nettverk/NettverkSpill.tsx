@@ -1,7 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-    Anchor,
     Coins,
     House,
     Package,
@@ -367,20 +366,21 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                         {hud.ruter.map((r) => (
                             <div
                                 key={r.id}
-                                className="pointer-events-auto flex items-center gap-1 rounded-full p-1 text-white"
+                                className="pointer-events-auto flex items-center rounded-full p-1 text-white"
                                 style={{ background: r.farge }}
                             >
                                 <RuteKnapp
-                                    navn="Ta bort et skip"
-                                    av={r.skip < 1}
-                                    onClick={() => g()?.fjernSkip(r.id)}
+                                    navn={r.skip ? 'Ta bort et skip' : 'Slett ruta'}
+                                    onClick={() =>
+                                        r.skip ? g()?.fjernSkip(r.id) : g()?.fjernRute(r.id)
+                                    }
                                 >
-                                    <Minus size={18} />
+                                    {r.skip ? <Minus size={18} /> : <X size={16} />}
                                 </RuteKnapp>
                                 <span
-                                    className={`flex min-w-12 items-center justify-center gap-1 text-lg font-extrabold tabular-nums ${r.skip ? '' : 'animate-pulse'}`}
+                                    className={`flex min-w-6 items-center justify-center text-lg font-extrabold tabular-nums ${r.skip ? '' : 'animate-pulse'}`}
                                 >
-                                    <Anchor size={17} /> {r.skip}
+                                    {r.skip}
                                 </span>
                                 <RuteKnapp
                                     navn={
@@ -393,9 +393,6 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                     onClick={() => scene.current?.skipTil(r.id)}
                                 >
                                     <Plus size={18} />
-                                </RuteKnapp>
-                                <RuteKnapp navn="Slett ruta" onClick={() => g()?.fjernRute(r.id)}>
-                                    <X size={16} />
                                 </RuteKnapp>
                             </div>
                         ))}
