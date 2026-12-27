@@ -80,7 +80,7 @@ export function DrumGrid({ rhythm, step, onToggle, drums, editable, wrong }: Dru
             {rows.map(({ id, name, color }, row) => (
                 <div key={id} className="flex items-center gap-2 sm:gap-3">
                     <span
-                        className={`w-20 shrink-0 text-sm leading-tight font-bold sm:w-28 sm:text-base ${
+                        className={`w-24 shrink-0 text-sm leading-tight font-bold sm:w-32 sm:text-base ${
                             canEdit(id) ? 'text-blekk' : 'text-dempet'
                         }`}
                     >
