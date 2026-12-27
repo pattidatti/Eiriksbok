@@ -41,3 +41,44 @@ Pikselkunst, som er godkjent. Ingen av de siste filmene har brukt den. Den passe
 ## Lyd
 
 Nyskrevet musikk, 112 slag i minuttet. Den begynner med lave strykere og klikk, og får firkantbølger som i et dataspill når bryterne kommer. Musikken ligger 19,8 dB og effektene 27,3 dB under stemmen. `NIVÅ` er ikke endret. Talegjenkjenning på miksen fant nesten alle replikkene. Noen få falt ut i skjøtene mellom bitene den hørte på, men de ble hørt i opptaket alene.
+
+## Porter og kontroll av den ferdige videoen
+
+Alle portene er grønne: 571 ord, 241 sekunder, 85 % tale, 4 pauser på minst tre sekunder, bevegelse 7,0 mens stemmen snakker (minst 4), noe tydelig skjer i alle replikkene, 0 harde klipp, ingen svarte eller hvite bilder, og 2,1 sekunder som lengste stille bilde. `sammenlign.py` på 121 bilder ga største avvik 6,8 (grensen er 18). Kameraet verken nøler eller haster.
+
+Jeg har sett hele den ferdige videoen med litt over ett bilde i sekundet. Første rendring hadde fire feil som portene ikke så: A-en falt før stemmen sa den, «HEI!» ble ikke ferdig, kortet «RAKETT» forsvant før det kunne leses, og telleren mot 256 sa ikke hva den telte. De er rettet, og de fire bitene er rendret på nytt og sett på.
+
+## Tid
+
+| | |
+|---|---|
+| Første økt, til stemmen stoppet den | fra 18.31 UTC |
+| Første rendring ferdig | 19.43 UTC, 14 minutter hos GitHub |
+| Ferdig film i R2 | 19.52 UTC |
+| Et bilde i 1080p i skyøkta | 0,9 sekunder |
+| Et bilde i 1080p hos GitHub | 0,9 til 1,6 sekunder (stikkprøve på 6 av 48 biter) |
+
+## Fornøyd med
+
+- Setningen som skrives inn mens den blir sagt, og faller ut av maskinen.
+- Rutene med tall som blir til en katt.
+- Pakkene på små bein, og filmen som til slutt blir til brytere selv.
+
+## Ikke bra nok
+
+- Stemmen bytter klang, se øverst.
+- ENIAC-scenen står med samme utsnitt i rundt 30 sekunder.
+- Regnestykkene som spretter ut, ligger litt oppå hverandre og øynene.
+- Pakkene står tett ved mottakeren når mange kommer samtidig.
+- Mange overganger er den samme: bildet vendes flis for flis.
+- Andelen tale er 85 %, rett under grensen på 86.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Den er bare målt og kjørt gjennom talegjenkjenning. Lytt gjerne til «Tim Berners-Lee» og «CERN».
+- Filmen er sett som bilder, ikke i vanlig fart.
+
+## Til de neste
+
+- `O(replikk, 'ord')` tar det første ordet som *begynner* med bokstavene. `'a'` traff «at», og `'og'` traff «også». Bruk tallet bak for å velge riktig treff.
+- `verktoy.js` har folk, katt, skrift og kamera i piksler. Kamera og overganger skjer på det store lerretet, så pikslene ikke flimrer.
