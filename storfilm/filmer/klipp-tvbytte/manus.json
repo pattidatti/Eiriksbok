@@ -1,0 +1,157 @@
+{
+  "tittel": "Ring nå! Øksa koster tre sekker salt",
+  "kilde": "/samfunnskunnskap/okonomi/pengesystem-vs-naturalhandel",
+  "kanal": "klipp",
+  "format": "klipp",
+  "avsender": "TV-Bytte",
+  "beskrivelse": "En TV-shop på et oppdiktet sted uten penger. Frida vil kjøpe en øks og har bare fisk, men selgeren vil ha salt. Så blir han sulten, og da biter regelen hans tilbake.",
+  "stemmer": {
+    "selger": {
+      "stemme": "Fenrir",
+      "regi": "over-excited Norwegian TV shopping host in a comedy sketch, fast bright sales voice with a big smile, clear pronunciation, very sure of himself, then confused and desperately hungry"
+    },
+    "kunde": {
+      "stemme": "Kore",
+      "regi": "tired but clever Norwegian fisherwoman in a comedy sketch, down to earth and warm, clear pronunciation, annoyed at first, then slyly amused because she knows how this ends"
+    }
+  },
+  "opptak": 1,
+  "scener": [
+    {
+      "id": "tilbud",
+      "kapittel": "Dagens tilbud",
+      "replikker": [
+        {
+          "hvem": "selger",
+          "si": "Se på denne øksa! Skarp, blank, og bare tre sekker salt!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Jeg tar den! Her er fem ferske fisker."
+        },
+        {
+          "hvem": "selger",
+          "si": "Fisk? Jeg har nok fisk. Jeg vil ha salt!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Men jeg er fisker. Jeg har bare fisk!"
+        },
+        {
+          "hvem": "selger",
+          "si": "Da bytter du fisken mot salt, da."
+        }
+      ]
+    },
+    {
+      "id": "runden",
+      "kapittel": "Hele runden",
+      "replikker": [
+        {
+          "hvem": "kunde",
+          "si": "Det har jeg prøvd! Saltmannen vil ha brød. Bakeren vil ha kniv. Og knivsmeden vil ha øks!"
+        },
+        {
+          "hvem": "selger",
+          "si": "Å, jeg har en øks!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Jeg vet det!"
+        },
+        {
+          "hvem": "selger",
+          "si": "Regelen er enkel. Jeg tar bare imot det jeg trenger selv."
+        },
+        {
+          "hvem": "kunde",
+          "si": "Så jeg må finne en som har øks, og som vil ha fisk? Akkurat nå?"
+        },
+        {
+          "hvem": "selger",
+          "si": "Ja! Lykke til!"
+        }
+      ]
+    },
+    {
+      "id": "skjellet",
+      "kapittel": "Skjellet",
+      "replikker": [
+        {
+          "hvem": "kunde",
+          "si": "Kan jeg betale med et skjell?"
+        },
+        {
+          "hvem": "selger",
+          "si": "Et skjell? Det kan jeg verken spise eller hogge med!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Nei. Men saltmannen tar imot skjell. Bakeren også."
+        },
+        {
+          "hvem": "selger",
+          "si": "Hvorfor det?"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Fordi alle de andre tar imot dem."
+        },
+        {
+          "hvem": "selger",
+          "si": "Tull! Vent. Hva er det som lukter så godt?"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Bakeren har kommet. Med varmt brød."
+        },
+        {
+          "hvem": "selger",
+          "si": "Brød! Jeg er så sulten! Han får en øks!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Han har nok økser. Han tar bare imot det han trenger. Eller skjell."
+        },
+        {
+          "hvem": "selger",
+          "si": "Men det er jo min regel!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Ti skjell for øksa?"
+        },
+        {
+          "hvem": "selger",
+          "si": "Solgt!"
+        }
+      ]
+    },
+    {
+      "id": "veksel",
+      "kapittel": "Har du veksel?",
+      "replikker": [
+        {
+          "hvem": "selger",
+          "si": "Så skjellet er verdt noe bare fordi vi er enige om det?"
+        },
+        {
+          "hvem": "kunde",
+          "si": "Ja. Det kalles penger. Har du veksel på denne?"
+        },
+        {
+          "hvem": "selger",
+          "si": "Det er jo en diger stein!"
+        },
+        {
+          "hvem": "kunde",
+          "si": "På en øy i Stillehavet er den penger."
+        },
+        {
+          "hvem": "selger",
+          "si": "Da trenger jeg en større lommebok."
+        }
+      ]
+    }
+  ]
+}
