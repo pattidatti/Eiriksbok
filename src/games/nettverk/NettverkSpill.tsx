@@ -1,3 +1,6 @@
+import '@fontsource/im-fell-english/latin-400.css';
+import '@fontsource/im-fell-english/latin-400-italic.css';
+import './kart.css';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -147,7 +150,7 @@ function Rekord({ kapittel }: { kapittel: Kapittel }) {
 // --- Felles deler ---------------------------------------------------------------
 
 const RUND =
-    'flex h-11 w-11 items-center justify-center rounded-full bg-[#fffdf6] text-[#2a2833] hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
+    'flex h-11 w-11 items-center justify-center nv-papir rounded-full bg-[#fffdf6] text-[#2a2833] hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
 const HOVED =
     'rounded-full bg-[#2a2833] px-6 py-3 text-lg font-bold text-[#fffdf6] hover:bg-black focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
 const BI =
@@ -239,7 +242,7 @@ function Melding({ tekst, oppe = false }: { tekst: string; oppe?: boolean }) {
             aria-live="polite"
         >
             {tekst && (
-                <p className="max-w-xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                <p className="nv-beskjed max-w-xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
                     {tekst}
                 </p>
             )}
@@ -250,7 +253,7 @@ function Melding({ tekst, oppe = false }: { tekst: string; oppe?: boolean }) {
 function Kort({ children }: { children: ReactNode }) {
     return (
         <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#2a2833]/45 p-4">
-            <div className="m-auto w-full max-w-xl rounded-3xl bg-[#fffdf6] p-7 text-center">
+            <div className="nv-papir m-auto w-full max-w-xl rounded-3xl bg-[#fffdf6] p-7 text-center">
                 {children}
             </div>
         </div>
@@ -286,15 +289,15 @@ function Butikk(p: { hud: HansaHud; kjop: (k: Kjop) => void }) {
                         onClick={() => p.kjop(id)}
                         className={`relative flex items-center gap-2.5 overflow-hidden rounded-xl px-3 py-2 text-left focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${
                             valgt
-                                ? 'bg-[#ffc928]'
+                                ? 'nv-valgt bg-[#ffc928]'
                                 : rad
-                                  ? 'bg-[#fffdf6] transition-transform hover:-translate-x-1 active:scale-95'
-                                  : 'bg-[#e6dfcc]'
+                                  ? 'nv-papir bg-[#fffdf6] transition-transform hover:-translate-x-1 active:scale-95'
+                                  : 'nv-dyr bg-[#e6dfcc]'
                         }`}
                     >
                         {!rad && pris !== null && (
                             <span
-                                className="absolute inset-y-0 left-0 bg-[#fffdf6]/70"
+                                className="nv-spart absolute inset-y-0 left-0 bg-[#fffdf6]/70"
                                 style={{ width: `${(p.hud.mark / pris) * 100}%` }}
                                 aria-hidden
                             />
@@ -326,7 +329,7 @@ function RutePanel(p: { hud: HansaHud; scene: () => HansaScene | null }) {
     const by = panel.by && ruter[0]?.stopp.find((s) => s.id === panel.by)?.navn;
     return (
         <div
-            className="absolute z-10 rounded-2xl bg-[#fffdf6] p-2 outline-2 outline-[#2a2833]"
+            className="nv-papir absolute z-10 rounded-2xl p-2"
             style={{ left: panel.x, top: panel.y, width: PANEL_B }}
             aria-label="Ruter"
         >
@@ -415,7 +418,7 @@ function HendelseKort(p: {
     useEffect(() => () => scene()?.fremhevRammet(false), [scene]);
     return (
         <div
-            className={`absolute left-1/2 top-3 z-[5] w-[500px] max-w-[calc(100%-620px)] -translate-x-1/2 overflow-hidden rounded-2xl text-[#fffdf6] ${p.farge}`}
+            className={`absolute left-1/2 top-3 z-[5] w-[500px] max-w-[calc(100%-620px)] -translate-x-1/2 nv-kort overflow-hidden rounded-2xl text-[#fffdf6] ${p.farge}`}
             role="status"
             onPointerEnter={() => scene()?.fremhevRammet(true)}
             onPointerLeave={() => scene()?.fremhevRammet(false)}
@@ -569,7 +572,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
 
     const g = () => scene.current?.spill;
     return (
-        <>
+        <div className="nv-hansa absolute inset-0">
             <canvas
                 ref={lerret}
                 className="absolute inset-0 h-full w-full touch-none"
@@ -577,7 +580,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
             />
             {hud && (
                 <>
-                    <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-4 rounded-2xl bg-[#fffdf6] px-4 py-2">
+                    <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-4 nv-papir rounded-2xl px-4 py-2">
                         <div>
                             <div className="text-xl font-extrabold leading-tight tabular-nums">
                                 {TALL.startaar + hud.aar}
@@ -609,13 +612,13 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 px-2">
                         {hud.fase === 'spiller' && hud.melding && (
                             <div className="flex w-full justify-center" aria-live="polite">
-                                <p className="max-w-2xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                                <p className="nv-beskjed max-w-2xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
                                     {hud.melding}
                                 </p>
                             </div>
                         )}
                         {hud.maksRuter > hud.ruter.length && (
-                            <div className="rounded-full border-[3px] border-dashed border-[#2a2833]/50 bg-[#fffdf6]/70 px-4 py-1.5 text-base font-bold">
+                            <div className="rounded-full border-[3px] border-dashed border-[#38220f]/60 bg-[#fdf3d6]/85 px-4 py-1.5 text-base font-bold">
                                 {hud.maksRuter - hud.ruter.length === 1
                                     ? '1 ledig rute'
                                     : `${hud.maksRuter - hud.ruter.length} ledige ruter`}
@@ -624,7 +627,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     </div>
                     {hud.fase !== 'spiller' && (
                         <Kort>
-                            <h2 className="text-3xl font-extrabold">
+                            <h2 className="nv-tittel text-4xl font-extrabold">
                                 {hud.fase === 'vunnet'
                                     ? 'Nettet holdt i ti år!'
                                     : `${hud.taptBy} ga opp handelen`}
@@ -696,7 +699,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     )}
                 </>
             )}
-        </>
+        </div>
     );
 }
 

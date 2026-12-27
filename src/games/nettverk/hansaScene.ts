@@ -13,6 +13,16 @@ import {
     type BySt,
     type Vare,
 } from './hansa';
+import { KARTSKRIFT, malHansakart, malSlitasje, SEPIA } from './hansaKart';
+import {
+    tegnBybilde,
+    tegnKjolvann,
+    tegnLapp,
+    tegnSkilt,
+    tegnSkip,
+    tegnSkyer,
+    type Skipsslag,
+} from './hansaTegn';
 import { BLEKK, Lerret, type Punkt } from './lerret';
 import { tegnVare } from './varer';
 
@@ -119,7 +129,6 @@ const HANDTAK: [number, number][] = [
     [1.12, 88],
 ];
 
-const RADIUS = 21;
 const KJOP: Kjop[] = ['skip', 'rute', 'last', 'seil', 'kontor'];
 // Treffområder i piksler på skjermen
 const TREFF_BY = 44;
@@ -174,19 +183,35 @@ export class HansaScene extends Lerret {
         paaHud: (h: HansaHud) => void
     ) {
         const spill = new Hansa(fro, plan);
-        super(lerret, spill.kart, {
-            sjo: '#b9d5dc',
-            sjoKyst: '#a9c9d2',
-            land: '#f2e8d0',
-            kyst: '#b9a988',
+        super(lerret, spill.kart, (c, land, u, dpr) => {
+            if (!this.klarSkrift) {
+                c.fillStyle = '#6f9f9c';
+                c.fillRect(u.x0, u.y0, u.x1 - u.x0, u.y1 - u.y0);
+                return;
+            }
+            malHansakart(c, land, u);
+            malSlitasje(c, c.canvas.width, c.canvas.height, dpr);
         });
         this.spill = spill;
         this.paaHud = paaHud;
         this.luftHoyre = 200;
         for (const id of spill.byer.keys()) this.vist.set(id, 1);
+        // Skrifta på kartet må være lastet før navnene males. Kommer den sent, males kartet på nytt.
+        // Den er liten og følger med siden, så spillet venter heller et øyeblikk enn å male to ganger.
+        const fonter = [`20px ${KARTSKRIFT}`, `italic 20px ${KARTSKRIFT}`];
+        if (!fonter.every((f) => document.fonts.check(f))) {
+            this.klarSkrift = false;
+            void Promise.all(fonter.map((f) => document.fonts.load(f, 'Østersjøen'))).then(() => {
+                this.klarSkrift = true;
+                if (!this.slutt) this.tilpass();
+            });
+        }
     }
 
+    private slutt = false;
+    private klarSkrift = true;
     override dispose() {
+        this.slutt = true;
         super.dispose();
         this.lyd.dispose();
     }
@@ -225,7 +250,7 @@ export class HansaScene extends Lerret {
         const by = this.naermesteBy(p, TREFF_BY * px);
         const pos = by ? this.spill.kart.by(by) : null;
         const tilBy = pos ? Math.hypot(pos.x - p.x, pos.y - p.y) : Infinity;
-        if (by && tilBy < Math.max(RADIUS + 5, 21 * px)) return { type: 'ny', fra: by };
+        if (by && tilBy < Math.max(26, 21 * px)) return { type: 'ny', fra: by };
         let best: Drag | null = null;
         let bd = TREFF_HAANDTAK * px;
         for (const r of this.spill.ruter)
@@ -910,6 +935,7 @@ export class HansaScene extends Lerret {
     protected tegn() {
         const c = this.c;
         const g = this.spill;
+        tegnSkyer(c, this.rolig ? 0 : this.ur);
         this.tegnLandvei();
         const fokus = this.oppdaterStyrke();
         // De dempede rutene først, så den eleven ser på, ligger øverst
@@ -923,11 +949,14 @@ export class HansaScene extends Lerret {
                 const p = this.sti(r.stopp[i], r.stopp[i + 1], r.id);
                 // Stiplet når skipene ikke kommer fram
                 if (g.sperret(r.stopp[i], r.stopp[i + 1])) c.setLineDash([2, 17]);
-                c.strokeStyle = '#fffdf6';
-                c.lineWidth = 11 + tykk;
+                c.strokeStyle = SEPIA;
+                c.lineWidth = 10.5 + tykk;
+                c.stroke(p);
+                c.strokeStyle = '#fdf1cf';
+                c.lineWidth = 8.6 + tykk;
                 c.stroke(p);
                 c.strokeStyle = RUTEFARGER[r.id];
-                c.lineWidth = 7 + tykk;
+                c.lineWidth = 5.8 + tykk;
                 c.stroke(p);
                 c.setLineDash([]);
             }
@@ -937,22 +966,30 @@ export class HansaScene extends Lerret {
                 const naer =
                     Math.hypot(h.x - this.peker.x, h.y - this.peker.y) <
                     TREFF_HAANDTAK * this.perPiksel;
-                c.strokeStyle = RUTEFARGER[r.id];
-                c.lineWidth = 6;
                 c.beginPath();
                 c.moveTo(b.x, b.y);
                 c.lineTo(h.x, h.y);
+                c.strokeStyle = SEPIA;
+                c.lineWidth = 8;
+                c.stroke();
+                c.strokeStyle = RUTEFARGER[r.id];
+                c.lineWidth = 5;
                 c.stroke();
                 c.beginPath();
                 c.arc(h.x, h.y, naer ? 13 : 9, 0, 7);
-                c.fillStyle = '#fffdf6';
+                c.fillStyle = '#fdf3d6';
                 c.fill();
-                c.lineWidth = 5;
+                c.strokeStyle = SEPIA;
+                c.lineWidth = 7;
+                c.stroke();
+                c.strokeStyle = RUTEFARGER[r.id];
+                c.lineWidth = 4.4;
                 c.stroke();
             }
         }
         c.globalAlpha = 1;
         this.tegnDrag();
+        const seil: { y: number; mal: () => void }[] = [];
         for (const s of g.skip) {
             const r = g.ruter.find((x) => x.id === s.rute);
             if (!r) continue;
@@ -964,21 +1001,26 @@ export class HansaScene extends Lerret {
                     ? this.skipPunkt(v, s.d, skyv(s.rute))
                     : { x: b.x + 4, y: b.y + 4, vinkel: 0 };
             if (iKai) continue; // ved kai er skipet inne i byen
-            c.save();
-            c.globalAlpha = this.styrke.get(s.rute) ?? 1;
-            c.translate(p.x, p.y);
-            c.rotate(p.vinkel);
-            const l = 29 + g.last * 2.4;
-            this.skrog(l, 19, RUTEFARGER[s.rute], '#fffdf6');
-            s.last.forEach((pk, n) => {
-                c.save();
-                c.translate(-l / 2 + 8 + Math.floor(n / 2) * 8, n % 2 ? 4 : -4);
-                c.rotate(-p.vinkel);
-                tegnVare(c, pk.vare, 4.6);
-                c.restore();
+            const snu = g.kart.by(s.til).x < g.kart.by(s.fra).x ? -1 : 1;
+            seil.push({
+                y: p.y,
+                mal: () => {
+                    c.globalAlpha = this.styrke.get(s.rute) ?? 1;
+                    this.seilskip(
+                        p,
+                        snu,
+                        RUTEFARGER[s.rute],
+                        'kogge',
+                        0.86 + Math.min(g.last, 14) * 0.016,
+                        s.d / 40,
+                        s.last.map((x) => x.vare)
+                    );
+                },
             });
-            c.restore();
         }
+        // Skip lenger sør ligger foran
+        seil.sort((a, b) => a.y - b.y);
+        for (const s of seil) s.mal();
         c.globalAlpha = 1;
         this.tegnRovere();
         this.tegnVakt();
@@ -987,6 +1029,41 @@ export class HansaScene extends Lerret {
         for (const b of g.byer.values()) this.tegnBy(b);
         this.tegnMaal();
         if (!g.ruter.length) this.tegnHaand();
+    }
+
+    /** Et seilskip fra siden med kjølvann, som vugger på bølgene. Varene ligger på dekk. */
+    private seilskip(
+        p: Punkt & { vinkel: number },
+        snu: number,
+        farge: string,
+        slag: Skipsslag,
+        st: number,
+        fase: number,
+        varer: Vare[] = []
+    ) {
+        const c = this.c;
+        c.save();
+        c.translate(p.x, p.y);
+        c.save();
+        c.rotate(p.vinkel);
+        tegnKjolvann(c, this.rolig ? 0 : this.ur + fase);
+        c.restore();
+        const vugg = this.rolig ? 0 : Math.sin(this.ur * 2.1 + fase);
+        c.translate(0, -3 + vugg * 0.9);
+        c.scale(st, st);
+        c.save();
+        c.scale(snu, 1);
+        c.rotate(vugg * 0.045);
+        tegnSkip(c, farge, slag, this.skala * st);
+        c.restore();
+        const bredde = Math.min(8.4, 32 / Math.max(1, varer.length));
+        varer.forEach((v, i) => {
+            c.save();
+            c.translate((i - (varer.length - 1) / 2) * bredde, -4.5 - (i % 2) * 1.5);
+            tegnVare(c, v, 5.4);
+            c.restore();
+        });
+        c.restore();
     }
 
     /** En kjerre sett fra siden, med midten i 0,0. */
@@ -1083,58 +1160,28 @@ export class HansaScene extends Lerret {
         c.lineWidth = 3;
         c.stroke();
         c.setLineDash([]);
-        c.translate(pos.x, pos.y);
-        c.rotate(pos.vinkel);
-        c.scale(1.35, 1.35);
-        c.strokeStyle = BLEKK;
-        c.lineWidth = 3;
-        const tak = this.rolig ? 0 : Math.sin(this.ur * 7) * 4;
-        for (const x of [-9, 0, 9]) {
-            c.beginPath();
-            c.moveTo(x, 0);
-            c.lineTo(x + tak, 18);
-            c.moveTo(x, 0);
-            c.lineTo(x + tak, -18);
-            c.stroke();
-        }
-        this.skrog(50, 23, BLEKK, '#fffdf6');
-        // Mørkerødt seil på tvers
-        c.beginPath();
-        c.moveTo(-3, -16);
-        c.quadraticCurveTo(13, 0, -3, 16);
-        c.quadraticCurveTo(3, 0, -3, -16);
-        c.fillStyle = '#d2332f';
-        c.fill();
         c.restore();
+        // Snur bare når det tydelig seiler andre veien, så seilet ikke blafrer fram og tilbake
+        const retning = Math.cos(pos.vinkel);
+        if (Math.abs(retning) > 0.25) this.roverSnu = retning < 0 ? -1 : 1;
+        this.seilskip(pos, this.roverSnu, '#b41e1e', 'rover', 1.45, 0);
         if (r.bytte)
             this.tekst(`Bytte: ${r.bytte}`, b.x, b.y + ROVERE.radius + 16, 19, '#b41e1e', 800);
     }
+
+    private roverSnu = 1;
 
     /** Vaktskipet: hvitt og rødt som hansaflaggene, og større enn handelsskipene. */
     private tegnVakt() {
         const g = this.spill;
         const v = g.vakt;
         if (!v) return;
-        const c = this.c;
         const b = g.kart.by(v.sted);
         const p = v.maal
             ? this.skipPunkt(g.kart.vei(v.sted, v.maal), v.d, 0)
             : { x: b.x, y: b.y + (this.rolig ? 0 : Math.sin(this.ur * 1.6) * 3), vinkel: 0 };
-        c.save();
-        c.translate(p.x, p.y);
-        c.rotate(p.vinkel);
-        c.scale(1.2, 1.2);
-        this.skrog(56, 28, '#fffdf6', BLEKK);
-        c.beginPath();
-        c.moveTo(-4, -20);
-        c.quadraticCurveTo(18, 0, -4, 20);
-        c.quadraticCurveTo(4, 0, -4, -20);
-        c.fillStyle = '#d2332f';
-        c.fill();
-        c.strokeStyle = BLEKK;
-        c.lineWidth = 2;
-        c.stroke();
-        c.restore();
+        const mot = v.maal ? g.kart.by(v.maal).x : b.x + 1;
+        this.seilskip(p, mot < b.x ? -1 : 1, '#b3301e', 'vakt', 1.4, 2);
     }
 
     /** Bommen over Øresund: blinker som varsel, rød når den er nede, grønn når eleven betaler. */
@@ -1256,18 +1303,17 @@ export class HansaScene extends Lerret {
         c.save();
         c.globalAlpha = 0.55;
         c.translate(by.x, by.y);
-        c.beginPath();
-        c.arc(0, 0, RADIUS, 0, 7);
-        c.fillStyle = '#fffdf6';
-        c.fill();
-        c.strokeStyle = BLEKK;
-        c.lineWidth = 3;
-        c.setLineDash([5, 7]);
-        c.stroke();
-        c.setLineDash([]);
-        tegnVare(c, BYDATA[id].lager!, 12);
+        tegnBybilde(c, id, this.skala);
+        c.translate(0, 5);
+        tegnSkilt(c, false, false, this.skala);
+        tegnVare(c, BYDATA[id].lager!, 11.5);
         c.restore();
-        this.tekst(`${by.navn} ${TALL.startaar + BYDATA[id].aar}`, by.x, by.y + 38, 17, '#5b5866');
+        this.bynavn(by.navn, by.x, by.y + 36, 22);
+        this.tekst(`${TALL.startaar + BYDATA[id].aar}`, by.x, by.y + 56, 16, SEPIA, 800, '#fbf0d0');
+    }
+
+    private bynavn(t: string, x: number, y: number, str: number) {
+        this.tekst(t, x, y, str, SEPIA, 400, '#fbf0d0', KARTSKRIFT);
     }
 
     private nesteId() {
@@ -1288,6 +1334,7 @@ export class HansaScene extends Lerret {
         c.translate(by.x, by.y);
         c.scale(st, st);
         const krise = b.onsker.length > g.grense(b);
+        tegnBybilde(c, b.id, this.skala);
         if (g.velgerKontor && g.kanFaKontor(b.id)) {
             c.beginPath();
             c.arc(0, 0, 32 + Math.sin(this.ur * 6) * 3, 0, 7);
@@ -1306,19 +1353,13 @@ export class HansaScene extends Lerret {
             c.strokeStyle = '#c81e1e';
             c.stroke();
         }
-        c.beginPath();
-        if (b.kontor) c.roundRect(-RADIUS - 2, -RADIUS - 2, RADIUS * 2 + 4, RADIUS * 2 + 4, 8);
-        else c.arc(0, 0, RADIUS, 0, 7);
-        c.fillStyle = '#fffdf6';
-        c.fill();
-        c.strokeStyle = krise ? '#c81e1e' : BLEKK;
-        c.lineWidth = 4.5;
-        c.stroke();
+        c.translate(0, 5);
+        tegnSkilt(c, b.kontor, krise, this.skala);
         const lager = BYDATA[b.id].lager;
         const tomt = lager === 'korn' && !!g.uaar?.her && !g.har(b.id, 'korn');
         if (tomt) c.globalAlpha *= 0.3;
-        if (lager) tegnVare(c, lager, 13);
-        else this.kjerre(1.15);
+        if (lager) tegnVare(c, lager, 11.5);
+        else this.kjerre(1.05);
         if (tomt) {
             c.globalAlpha = 1;
             c.beginPath();
@@ -1331,9 +1372,9 @@ export class HansaScene extends Lerret {
         c.restore();
         if (g.uaar && b.id === 'danzig') this.tegnUvaer(by.x + 34, by.y - 12);
         const korn = g.lager.get(b.id) ?? 0;
-        if (g.uaar && (korn > 0 || b.id === 'lubeck')) this.tegnLager(by.x, by.y + 60, korn);
+        if (g.uaar && (korn > 0 || b.id === 'lubeck')) this.tegnLager(by.x, by.y + 61, korn);
 
-        this.tekst(by.navn, by.x, by.y + (by.over ? 38 : 38), 19);
+        this.bynavn(by.navn, by.x, by.y + 36, 24);
 
         // Det byen mangler, i bobler over byen. Like varer deler én boble med et tall.
         // Stiplet rød = ingen rute kommer fram.
@@ -1351,21 +1392,13 @@ export class HansaScene extends Lerret {
         let x0 = by.x - alle.reduce((sum, x) => sum + bredde(x) + 3, -3) / 2;
         alle.forEach((x, i) => {
             const br = bredde(x);
-            const y = by.y - 47 + (krise && !this.rolig ? Math.sin(this.ur * 18 + i) * 1.5 : 0);
+            const y = by.y - 66 + (krise && !this.rolig ? Math.sin(this.ur * 18 + i) * 1.5 : 0);
             const f = this.rolig ? 1 : 1 + 0.25 * Math.max(0, 1 - x.ny * 4) * +(g.aar > 0);
             c.save();
             c.translate(x0 + br / 2, y);
             x0 += br + 3;
             c.scale(f, f);
-            c.beginPath();
-            c.roundRect(-br / 2, -14, br, 28, 14);
-            c.fillStyle = x.ute ? '#ffe3dc' : '#fffdf6';
-            c.fill();
-            c.strokeStyle = x.ute ? '#c81e1e' : '#8d8778';
-            c.lineWidth = x.ute ? 2.6 : 1.6;
-            if (x.ute) c.setLineDash([4, 3.4]);
-            c.stroke();
-            c.setLineDash([]);
+            tegnLapp(c, br, x.ute, this.skala);
             c.translate(-br / 2 + 14, 0);
             tegnVare(c, x.vare, 8.6);
             c.restore();

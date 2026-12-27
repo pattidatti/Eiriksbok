@@ -1,0 +1,426 @@
+// Skip og byer i Hansaen. Hver tegning lages én gang og gjenbrukes som et lite bilde.
+import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
+
+type C = CanvasRenderingContext2D;
+
+const bilder = new Map<string, HTMLCanvasElement>();
+/** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve siden i kartenheter, `px` piksler per enhet. */
+function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void) {
+    const k = `${navn}|${px.toFixed(3)}`;
+    let b = bilder.get(k);
+    if (!b) {
+        // Vinduet har endret størrelse: de gamle bildene kan gå
+        if (bilder.size > 90) bilder.clear();
+        b = document.createElement('canvas');
+        b.width = b.height = Math.ceil(s * 2 * px);
+        const g = b.getContext('2d')!;
+        g.setTransform(px, 0, 0, px, b.width / 2, b.height / 2);
+        g.lineJoin = g.lineCap = 'round';
+        mal(g);
+        bilder.set(k, b);
+    }
+    c.drawImage(b, -b.width / 2 / px, -b.height / 2 / px, b.width / px, b.height / px);
+}
+
+const strek = (c: C, b: number, f = SEPIA) => {
+    c.strokeStyle = f;
+    c.lineWidth = b;
+    c.stroke();
+};
+
+// --- Skip ----------------------------------------------------------------------------
+
+export type Skipsslag = 'kogge' | 'rover' | 'vakt';
+
+/** En kogge fra siden, med baugen mot høyre. Vannlinja ligger på y = 8. */
+function malKogge(c: C, farge: string, slag: Skipsslag) {
+    const rover = slag === 'rover';
+    const treLys = rover ? '#6b5140' : '#c98f4e';
+    const treMork = rover ? '#2c1d15' : '#6f4119';
+    // Speiling og skygge i vannet
+    const sk = c.createRadialGradient(2, 11, 2, 2, 11, 27);
+    sk.addColorStop(0, 'rgba(10,34,40,.6)');
+    sk.addColorStop(1, 'rgba(10,34,40,0)');
+    c.save();
+    c.scale(1, 0.42);
+    c.translate(0, 17);
+    c.fillStyle = sk;
+    c.fillRect(-32, -20, 68, 60);
+    c.restore();
+    // Mast og stag
+    c.beginPath();
+    c.moveTo(-21, -7);
+    c.lineTo(0, -37);
+    c.lineTo(23, -7);
+    strek(c, 0.7, 'rgba(56,34,15,.8)');
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(0, -39);
+    strek(c, 2.6);
+    strek(c, 1.2, treLys);
+    // Vimpel
+    c.beginPath();
+    c.moveTo(0, -39);
+    c.quadraticCurveTo(6, -43, 11, -39);
+    c.quadraticCurveTo(14, -37, 18, -40);
+    c.quadraticCurveTo(13, -33, 8, -35);
+    c.quadraticCurveTo(4, -36, 0, -34);
+    c.closePath();
+    c.fillStyle = slag === 'vakt' ? '#b3301e' : farge;
+    c.fill();
+    strek(c, 0.8);
+    // Seil fylt av vind
+    const seil = new Path2D('M-13,-32 Q1,-35 14,-32 Q22,-20 15,-7 Q2,-3 -12,-7 Q-5,-19 -13,-32 Z');
+    c.fillStyle = rover ? '#2b2523' : '#fbf1d6';
+    c.fill(seil);
+    c.save();
+    c.clip(seil);
+    if (slag === 'vakt') {
+        c.fillStyle = '#b3301e';
+        c.fillRect(-20, -20, 50, 20);
+    } else {
+        c.strokeStyle = farge;
+        c.lineWidth = 6.2;
+        for (const x of [-9, 2.5, 14]) {
+            c.beginPath();
+            c.moveTo(x - 2, -36);
+            c.quadraticCurveTo(x + 8, -19, x - 1, -2);
+            c.stroke();
+        }
+    }
+    const vind = c.createLinearGradient(-14, 0, 20, 0);
+    vind.addColorStop(0, 'rgba(60,30,10,.42)');
+    vind.addColorStop(0.35, 'rgba(255,250,230,.12)');
+    vind.addColorStop(0.62, 'rgba(255,250,230,.42)');
+    vind.addColorStop(1, 'rgba(60,30,10,.3)');
+    c.fillStyle = vind;
+    c.fillRect(-16, -38, 42, 38);
+    c.restore();
+    c.strokeStyle = SEPIA;
+    c.lineWidth = 1.2;
+    c.stroke(seil);
+    c.beginPath();
+    c.moveTo(-15, -32.5);
+    c.quadraticCurveTo(0, -35.5, 16, -32.5);
+    strek(c, 2.4);
+    if (rover) {
+        // Bein og hodeskalle
+        c.strokeStyle = '#f3e6c6';
+        c.lineWidth = 1.7;
+        c.beginPath();
+        c.moveTo(-3, -13);
+        c.lineTo(10, -22);
+        c.moveTo(-3, -22);
+        c.lineTo(10, -13);
+        c.stroke();
+        c.beginPath();
+        c.arc(3.5, -19, 4, 0, 7);
+        c.rect(1.4, -17, 4.2, 4);
+        c.fillStyle = '#f3e6c6';
+        c.fill();
+        c.fillStyle = '#2b2523';
+        c.fillRect(1.4, -20, 1.6, 1.8);
+        c.fillRect(4.2, -20, 1.6, 1.8);
+    }
+    // Skrog med bordganger
+    const skrog = new Path2D(
+        'M-23,-9 L-22,-3 L18,-3 Q23,-6 25,-11 Q26,3 15,9 L-13,9 Q-22,7 -23,-9 Z'
+    );
+    const tre = c.createLinearGradient(0, -9, 0, 9);
+    tre.addColorStop(0, treLys);
+    tre.addColorStop(1, treMork);
+    c.fillStyle = tre;
+    c.fill(skrog);
+    c.save();
+    c.clip(skrog);
+    c.beginPath();
+    for (const y of [0.4, 3.4, 6.2]) {
+        c.moveTo(-24, y - 1);
+        c.quadraticCurveTo(0, y + 1.6, 25, y - 3);
+    }
+    strek(c, 0.7, 'rgba(40,18,4,.75)');
+    c.beginPath();
+    c.moveTo(-24, -1.8);
+    c.quadraticCurveTo(0, 0, 25, -4.6);
+    strek(c, 1.7, farge);
+    c.restore();
+    c.strokeStyle = SEPIA;
+    c.lineWidth = 1.4;
+    c.stroke(skrog);
+    // Kasteller foran og bak, med tinder
+    for (const [x, b] of [
+        [-25, 11],
+        [16, 9.5],
+    ]) {
+        c.beginPath();
+        c.rect(x, -11.5, b, 4.4);
+        for (let i = 0; i < 3; i++) c.rect(x + (i * (b - 2.4)) / 2, -14, 2.4, 2.8);
+        c.fillStyle = treLys;
+        c.fill();
+        strek(c, 0.9);
+    }
+    // Skum langs vannlinja
+    c.beginPath();
+    c.moveTo(-26, 9);
+    c.quadraticCurveTo(-18, 6.4, -12, 9);
+    c.quadraticCurveTo(-5, 6.6, 2, 9);
+    c.quadraticCurveTo(10, 6.2, 17, 8.4);
+    c.quadraticCurveTo(23, 4, 28, 8);
+    strek(c, 2.6, 'rgba(240,249,238,.95)');
+    c.beginPath();
+    c.moveTo(-24, 12);
+    c.quadraticCurveTo(-14, 10, -6, 12);
+    c.moveTo(3, 12);
+    c.quadraticCurveTo(12, 9.8, 21, 11.6);
+    strek(c, 1.2, 'rgba(240,249,238,.6)');
+}
+
+export function tegnSkip(c: C, farge: string, slag: Skipsslag, px: number) {
+    bilde(c, `skip-${slag}-${farge}`, 46, px, (g) => malKogge(g, farge, slag));
+}
+
+/** Kjølvann bak skipet. Kalles med baugen dreid mot høyre. */
+export function tegnKjolvann(c: C, ur: number) {
+    c.beginPath();
+    for (const s of [-1, 1]) {
+        c.moveTo(-10, s * 3);
+        c.quadraticCurveTo(-30, s * (5 + Math.sin(ur * 3)), -46, s * 11);
+    }
+    strek(c, 1.7, 'rgba(238,248,236,.6)');
+}
+
+// --- Byer ----------------------------------------------------------------------------
+
+const TEGL = '#a8412a';
+const SKIFER = '#4b6470';
+const IRR = '#5f9183';
+
+/** Silhuetten av byen bak vareskiltet. Hver by har sitt eget kjennetegn. */
+const BYER: Record<string, (c: C) => void> = {
+    // Rekka av gavler på Bryggen, under fjellet
+    bergen: (c) => {
+        ['#a8412a', '#c98a2c', '#8c3a22', '#d8c08a', '#a8412a', '#b5702c'].forEach((t, i) =>
+            hus(c, -35 + i * 11.4, 13 - (i % 2), 10, 17 + (i % 3) * 2, t, 2)
+        );
+    },
+    // Kirken med de to spirene
+    lubeck: (c) => {
+        hus(c, -35, 13, 10, 13, TEGL);
+        hus(c, 21, 13, 9, 12, TEGL, 5);
+        hus(c, -17, 9, 14, 21, IRR, 19);
+        taarn(c, -20, 11, 9, 28, 21, IRR);
+        taarn(c, 9, 11, 9, 28, 21, IRR);
+    },
+    // Klokketårnet over markedsplassen
+    brugge: (c) => {
+        for (const x of [-35, -24, 14, 25]) hus(c, x, 13, 9.5, 14, x % 2 ? TEGL : '#b5702c', 2);
+        hus(c, -14, 11, 12, 17, SKIFER, 15);
+        taarn(c, -8, 11, 16, 31, 0.1, SKIFER);
+        taarn(c, -5, -20, 10, 12, 12, SKIFER);
+    },
+    // Tower: firkantet borg med fire tårn
+    london: (c) => {
+        hus(c, -36, 13, 9, 11, TEGL, 5);
+        hus(c, 25, 13, 8, 11, TEGL, 3);
+        c.beginPath();
+        c.rect(-19, -24, 38, 36);
+        for (let i = 0; i < 6; i++) c.rect(-17 + i * 6.2, -27.5, 3.4, 4);
+        c.fillStyle = '#ead7aa';
+        c.fill();
+        strek(c, 1.1);
+        for (const x of [-23, 15]) taarn(c, x, 13, 9, 41, 10, SKIFER);
+    },
+    // Kirken og havna
+    danzig: (c) => {
+        for (const x of [-35, -24, 24]) hus(c, x, 13, 10, 13, TEGL, 2);
+        hus(c, -9, 11, 14, 22, TEGL, 18);
+        taarn(c, -15, 12, 13, 37, 9, TEGL);
+        taarn(c, 21, 12, 4, 25, 12, IRR);
+    },
+    // Sildemarkedet: telt og boder ved borgen
+    skanor: (c) => {
+        taarn(c, -7, 6, 14, 30, 11, TEGL);
+        for (const [x, f] of [
+            [-34, '#b3301e'],
+            [-20, '#2f5a68'],
+            [9, '#c98a2c'],
+            [22, '#b3301e'],
+        ] as const) {
+            c.beginPath();
+            c.moveTo(x, 13);
+            c.lineTo(x + 1.5, 0);
+            c.lineTo(x + 7, -11);
+            c.lineTo(x + 12.5, 0);
+            c.lineTo(x + 14, 13);
+            c.closePath();
+            c.fillStyle = '#fbf1d6';
+            c.fill();
+            c.save();
+            c.clip();
+            c.fillStyle = f;
+            c.fillRect(x + 4.6, -14, 4.8, 30);
+            c.fillStyle = 'rgba(56,30,10,.25)';
+            c.fillRect(x + 7, -14, 9, 30);
+            c.restore();
+            strek(c, 1);
+        }
+    },
+    // Bymur med runde tårn
+    reval: (c) => {
+        taarn(c, -4, 6, 8, 34, 17, IRR);
+        hus(c, -14, 6, 9, 16, TEGL, 4);
+        hus(c, 6, 6, 9, 14, TEGL, 4);
+        c.beginPath();
+        c.rect(-31, -5, 62, 18);
+        for (let i = 0; i < 10; i++) c.rect(-30 + i * 6.3, -8, 3.3, 3.6);
+        c.fillStyle = '#dcc592';
+        c.fill();
+        strek(c, 1);
+        for (const x of [-36, -18, 8, 26]) taarn(c, x, 13, 10, 21, 12, TEGL);
+    },
+    // Hvite kirker med løkkupler
+    novgorod: (c) => {
+        const kuppel = (x: number, y: number, b: number, h: number, f: string) => {
+            taarn(c, x - b / 2, y, b, h, 0.1, f);
+            const t = y - h;
+            c.beginPath();
+            c.moveTo(x - b * 0.42, t);
+            c.bezierCurveTo(x - b * 1.05, t - b * 0.7, x - b * 0.3, t - b, x, t - b * 1.5);
+            c.bezierCurveTo(x + b * 0.3, t - b, x + b * 1.05, t - b * 0.7, x + b * 0.42, t);
+            c.closePath();
+            const g = c.createLinearGradient(x - b / 2, 0, x + b / 2, 0);
+            g.addColorStop(0, '#fff0b8');
+            g.addColorStop(0.45, f);
+            g.addColorStop(1, '#5b3c14');
+            c.fillStyle = g;
+            c.fill();
+            strek(c, 0.9);
+        };
+        hus(c, -37, 13, 9, 10, '#8c6b35', 4);
+        hus(c, 25, 13, 8, 10, '#8c6b35', 3);
+        c.beginPath();
+        c.rect(-20, -13, 40, 26);
+        c.fillStyle = '#fbf1d6';
+        c.fill();
+        strek(c, 1);
+        kuppel(-14, -11, 8, 9, '#7d99a0');
+        kuppel(14, -11, 8, 9, '#7d99a0');
+        kuppel(0, -11, 11, 14, '#dba534');
+    },
+    // Lagerhus der vognene lastes
+    hamburg: (c) => {
+        hus(c, -34, 13, 12, 14, '#8c6b35', 8);
+        hus(c, 14, 13, 12, 14, '#8c6b35', 6);
+        hus(c, -10, 10, 12, 18, TEGL, 12);
+        taarn(c, -14, 11, 8, 30, 17, IRR);
+    },
+};
+
+export function tegnBybilde(c: C, id: string, px: number) {
+    bilde(c, `by-${id}`, 66, px, (g) => {
+        const sk = g.createRadialGradient(4, 0, 6, 4, 0, 46);
+        sk.addColorStop(0, 'rgba(46,24,6,.62)');
+        sk.addColorStop(1, 'rgba(46,24,6,0)');
+        g.save();
+        g.translate(3, 15);
+        g.scale(1, 0.38);
+        g.fillStyle = sk;
+        g.fillRect(-50, -46, 104, 92);
+        g.restore();
+        g.translate(0, -4);
+        g.scale(1.18, 1.18);
+        BYER[id]?.(g);
+    });
+}
+
+/** Rundt skilt i voks og gull der varen ligger. Firkantet når byen har kontor. */
+export function tegnSkilt(c: C, kontor: boolean, krise: boolean, px: number) {
+    bilde(c, `skilt-${kontor}-${krise}`, 34, px, (g) => {
+        const form = (r: number) => {
+            g.beginPath();
+            if (kontor) g.roundRect(-r, -r, r * 2, r * 2, r * 0.32);
+            else g.arc(0, 0, r, 0, 7);
+        };
+        g.save();
+        g.shadowColor = 'rgba(30,14,2,.7)';
+        g.shadowBlur = 6 * px;
+        g.shadowOffsetY = 3 * px;
+        form(20);
+        g.fillStyle = SEPIA;
+        g.fill();
+        g.restore();
+        const kant = g.createLinearGradient(-18, -18, 18, 18);
+        if (krise) {
+            kant.addColorStop(0, '#ff8a70');
+            kant.addColorStop(1, '#9c1c12');
+        } else {
+            kant.addColorStop(0, '#ffe9a8');
+            kant.addColorStop(0.5, '#cf9a3a');
+            kant.addColorStop(1, '#7d4f14');
+        }
+        form(18.8);
+        g.fillStyle = kant;
+        g.fill();
+        form(15.4);
+        const flate = g.createRadialGradient(-5, -7, 2, 0, 0, 20);
+        flate.addColorStop(0, '#fffaf0');
+        flate.addColorStop(1, '#f0dcae');
+        g.fillStyle = flate;
+        g.fill();
+        strek(g, 1, 'rgba(56,34,15,.75)');
+    });
+}
+
+/** Liten pergamentlapp til varene byen mangler. */
+export function tegnLapp(c: C, bredde: number, ute: boolean, px: number) {
+    bilde(c, `lapp-${bredde}-${ute}`, 32, px, (g) => {
+        g.save();
+        g.shadowColor = 'rgba(30,14,2,.55)';
+        g.shadowBlur = 5 * px;
+        g.shadowOffsetY = 2.5 * px;
+        g.beginPath();
+        g.roundRect(-bredde / 2, -14, bredde, 28, 6);
+        g.fillStyle = ute ? '#ffdccf' : '#fdf3d6';
+        g.fill();
+        g.restore();
+        const f = g.createLinearGradient(0, -14, 0, 14);
+        f.addColorStop(0, ute ? '#fff0e8' : '#fffaea');
+        f.addColorStop(1, ute ? '#fbc9b8' : '#eedaa9');
+        g.fillStyle = f;
+        g.fill();
+        g.strokeStyle = ute ? '#c81e1e' : SEPIA;
+        g.lineWidth = ute ? 2.6 : 1.5;
+        if (ute) g.setLineDash([4, 3.4]);
+        g.stroke();
+    });
+}
+
+/** Skygger av skyer som driver over kartet. Ett bilde, tegnet tre ganger. */
+export function tegnSkyer(c: C, ur: number) {
+    for (const [x, y, s, fart] of [
+        [100, 120, 1.25, 9],
+        [900, 420, 1, 7],
+        [1500, 60, 1.5, 8],
+    ]) {
+        c.save();
+        c.translate(((x + ur * fart + 500) % 2700) - 500, y);
+        c.scale(s, s);
+        bilde(c, 'sky', 230, 0.35, (g) => {
+            for (const [a, b, r] of [
+                [-90, 10, 95],
+                [0, -20, 125],
+                [95, 15, 100],
+                [20, 50, 95],
+            ]) {
+                const k = g.createRadialGradient(a, b, 0, a, b, r);
+                k.addColorStop(0, 'rgba(12,30,36,.1)');
+                k.addColorStop(1, 'rgba(12,30,36,0)');
+                g.fillStyle = k;
+                g.fillRect(-230, -230, 460, 460);
+            }
+        });
+        c.restore();
+    }
+}
+
+export const byskrift = (str: number) => `${str}px ${KARTSKRIFT}`;

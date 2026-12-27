@@ -93,3 +93,13 @@ Eleven sa: «Veldig kaos etter hvert» og «ikke lyst til å slette ruter». År
 - En stille rute blekner og koster ingenting. Den våkner når det kommer varer, for eksempel neste gang sundet stenger.
 - Er butikken tom for ruter, overtar en ny rute plassen til den som har vært stille lengst.
 - Like varer over en by er én boble med et tall. Færre ruter å kjøpe, dyrere skip og litt roligere etterspørsel.
+
+## Utseendet: gammelt sjøkart (runde 7)
+
+Eleven valgte sjøkartet blant fire stilprøver, men ville ha mer dybde og flere detaljer.
+- `hansaKart.ts` maler bunnen: relieff, gravyrlinjer langs kysten, elver, fjell, skog, landsbyer, navn og slitasje.
+  Den males én gang per vindusstørrelse, så detaljene koster ingenting mens spillet går.
+- `hansaTegn.ts` tegner skip, byer, vareskilt og lapper. Hver tegning lagres som et lite bilde og gjenbrukes.
+- `kart/hansa-natur.json` har elver, innsjøer og fjellkjeder, laget av `scripts/nettverk-kart.mts`.
+- `kart.css` gir knapper og kort pergament og messing. Svartedauden bruker fortsatt det enkle utseendet.
+- Lyset kommer alltid fra øverst til venstre. Landskapet ligger under et tynt slør, så rutene er tydeligst.

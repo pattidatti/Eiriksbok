@@ -12,6 +12,14 @@ export interface Kartfarger {
     kyst: string;
 }
 
+/** Egen maler for bunnen. Får hele flata som synes, i kartenheter. */
+export type Bunnmaler = (
+    c: CanvasRenderingContext2D,
+    land: Path2D,
+    u: { x0: number; y0: number; x1: number; y1: number },
+    dpr: number
+) => void;
+
 interface Flyter {
     x: number;
     y: number;
@@ -28,7 +36,7 @@ export interface Punkt {
 export abstract class Lerret {
     protected readonly lerret: HTMLCanvasElement;
     private readonly sjokart: Sjokart;
-    private readonly farger: Kartfarger;
+    private readonly farger: Kartfarger | Bunnmaler;
     protected readonly c: CanvasRenderingContext2D;
     private readonly bunn = document.createElement('canvas');
     private readonly landSti: Path2D;
@@ -40,6 +48,8 @@ export abstract class Lerret {
     protected ox = 0;
     protected oy = 0;
     protected ur = 0;
+    private dpr = 1;
+    private klar = false;
     protected peker: Punkt = { x: -999, y: -999 };
     protected ledPeker = false;
     /** Kartenheter per piksel på skjermen, så treffområdene er like store på en liten skjerm. */
@@ -53,13 +63,13 @@ export abstract class Lerret {
     protected sprett = new Map<string, number>();
     protected readonly rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    constructor(lerret: HTMLCanvasElement, sjokart: Sjokart, farger: Kartfarger) {
+    constructor(lerret: HTMLCanvasElement, sjokart: Sjokart, farger: Kartfarger | Bunnmaler) {
         this.lerret = lerret;
         this.sjokart = sjokart;
         this.farger = farger;
         this.c = lerret.getContext('2d', { alpha: false })!;
         this.landSti = new Path2D(sjokart.kart.land);
-        this.ro = new ResizeObserver(() => this.tilpass());
+        this.ro = new ResizeObserver(() => this.tilpass(true));
         this.ro.observe(lerret);
         lerret.addEventListener('pointerdown', this.ned);
         lerret.addEventListener('pointermove', this.flytt);
@@ -76,6 +86,7 @@ export abstract class Lerret {
 
     dispose() {
         cancelAnimationFrame(this.raf);
+        clearTimeout(this.maleVent);
         this.ro.disconnect();
         this.lerret.removeEventListener('pointerdown', this.ned);
         this.lerret.removeEventListener('pointermove', this.flytt);
@@ -93,10 +104,21 @@ export abstract class Lerret {
     /** Musa forlot kartet, for eksempel inn på en knapp. */
     protected forlot() {}
 
-    private tilpass() {
+    private maleVent = 0;
+    protected tilpass(rolig = false) {
         const { clientWidth: w, clientHeight: h } = this.lerret;
         if (!w || !h) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        // Et malt kart tar litt tid. Dras vinduet i, strekkes det gamle til det blir ro.
+        clearTimeout(this.maleVent);
+        const malt = typeof this.farger === 'function';
+        if (rolig && malt && this.klar) {
+            if (Math.round(w * this.dpr) === this.bunn.width && h * this.dpr === this.bunn.height)
+                return;
+            this.maleVent = window.setTimeout(() => this.tilpass(), 160);
+            return;
+        }
+        const dpr = (this.dpr = Math.min(window.devicePixelRatio || 1, 1.5));
+        this.klar = true;
         const { bredde, hoyde } = this.sjokart.kart;
         this.lerret.width = this.bunn.width = Math.round(w * dpr);
         this.lerret.height = this.bunn.height = Math.round(h * dpr);
@@ -109,21 +131,39 @@ export abstract class Lerret {
         this.oy = ((h - 56 - hoyde * s) / 2) * dpr;
 
         const b = this.bunn.getContext('2d', { alpha: false })!;
-        b.fillStyle = this.farger.sjo;
+        const farger = this.farger;
+        if (typeof farger === 'function') {
+            b.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
+            const [x0, y0] = [-this.ox / this.skala, -this.oy / this.skala];
+            farger(
+                b,
+                this.landSti,
+                {
+                    x0,
+                    y0,
+                    x1: x0 + this.bunn.width / this.skala,
+                    y1: y0 + this.bunn.height / this.skala,
+                },
+                dpr
+            );
+            b.setTransform(1, 0, 0, 1, 0, 0);
+            return;
+        }
+        b.fillStyle = farger.sjo;
         b.fillRect(0, 0, this.bunn.width, this.bunn.height);
         b.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
         const sti = this.landSti;
         b.lineJoin = 'round';
-        b.strokeStyle = this.farger.sjoKyst;
+        b.strokeStyle = farger.sjoKyst;
         for (const br of [26, 13]) {
             b.globalAlpha = 0.5;
             b.lineWidth = br;
             b.stroke(sti);
         }
         b.globalAlpha = 1;
-        b.fillStyle = this.farger.land;
+        b.fillStyle = farger.land;
         b.fill(sti);
-        b.strokeStyle = this.farger.kyst;
+        b.strokeStyle = farger.kyst;
         b.lineWidth = 1.6;
         b.stroke(sti);
         b.setTransform(1, 0, 0, 1, 0, 0);
@@ -213,10 +253,11 @@ export abstract class Lerret {
         str: number,
         farge = BLEKK,
         vekt = 700,
-        kant = '#fffdf6'
+        kant = '#fffdf6',
+        skrift = SKRIFT
     ) {
         const c = this.c;
-        c.font = `${vekt} ${str}px ${SKRIFT}`;
+        c.font = `${vekt} ${str}px ${skrift}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.strokeStyle = kant;

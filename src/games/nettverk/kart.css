@@ -1,0 +1,43 @@
+/* Pergament og messing til knapper og kort i Hansaen. Klassene legges oppå det vanlige oppsettet. */
+.nv-hansa {
+    --nv-blekk: #38220f;
+    color: var(--nv-blekk);
+}
+.nv-hansa .nv-papir {
+    background:
+        radial-gradient(120% 90% at 20% 0%, rgb(255 252 238 / 0.9), transparent 60%),
+        linear-gradient(#fbf0d0, #ecd6a4);
+    border: 2px solid #6b431c;
+    box-shadow:
+        inset 0 0 0 2px rgb(255 248 222 / 0.75),
+        inset 0 0 14px rgb(150 95 35 / 0.35),
+        0 5px 12px rgb(40 20 4 / 0.42);
+}
+.nv-hansa .nv-dyr {
+    background: linear-gradient(#dcc696, #ccb078);
+    border: 2px solid #8a6535;
+    box-shadow: 0 3px 7px rgb(40 20 4 / 0.32);
+}
+.nv-hansa .nv-dyr .nv-spart {
+    background: rgb(253 243 214 / 0.62);
+}
+.nv-hansa .nv-valgt {
+    background: linear-gradient(#ffe08a, #e9ae34);
+    border: 2px solid #6b431c;
+    box-shadow: 0 5px 12px rgb(40 20 4 / 0.42);
+}
+.nv-hansa .nv-kort {
+    border: 2px solid #38220f;
+    box-shadow:
+        inset 0 0 0 2px rgb(255 226 160 / 0.45),
+        0 5px 14px rgb(40 20 4 / 0.5);
+}
+.nv-hansa .nv-beskjed {
+    background: #38220f;
+    border: 2px solid #b98a3e;
+    box-shadow: 0 5px 14px rgb(40 20 4 / 0.45);
+}
+.nv-hansa .nv-tittel {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-weight: 400;
+}
