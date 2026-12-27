@@ -69,3 +69,18 @@ Porten: å jage dem skal holde (`omvei`), å la dem være skal ofte gå galt (`r
 
 **Fakta:** Vitaliebrødrene er med vilje ikke nevnt. De herjet på 1390-tallet (Bergen 1393), lenge etter at spillet slutter,
 og passer bedre i et eget kapittel. At skip seilte i følge mot sjørøvere, er belagt. Vaktskipet er en forenkling.
+
+## Hendelse 3: Uår
+
+Regnet ødelegger kornet i Danzig. I varseltida kan eleven kjøpe korn på lager i Lübeck (10 om gangen, høyst tre ganger,
+dyrere for hver gang). Under uåret er det bare lagrene som har korn (Reval har 3), folk ber mest om korn, og byene
+betaler 2,5 ganger så mye. Det som er igjen når uåret er over, selges billig. Fagpoenget: mangel gjør en vare dyr, og
+den som har den, får makt. Porten: `uforberedt` skal klare seg merkbart dårligere enn `omvei`.
+
+**Fakta:** Norge var avhengig av korn fra østersjøområdet, og kornet ble stoppet i 1284 (SNL, Hansaforbundet). Akkurat
+dette uåret i Danzig er diktet.
+
+## Rekkefølgen veksler
+
+Øresund stenger alltid først (1363). Så kommer to hendelser til etter `PLANER` i `hansa.ts`. Planen bytter når eleven har
+nådd år fem (localStorage `nettverk-plan-hansa`). Simuleringen spiller alle etter tur, eller én med `--plan 0..3`.

@@ -79,6 +79,17 @@ export interface HansaHud {
         vakt: 'ingen' | 'klar' | 'underveis';
         harRad: boolean;
     } | null;
+    /** Kortet øverst når kornet i Danzig slår feil. */
+    uaar: {
+        her: boolean;
+        igjen: number;
+        del: number;
+        lager: number;
+        pris: number | null;
+        harRad: boolean;
+    } | null;
+    /** Hendelsen sluttkortet forteller om. */
+    fakta: 'uaar' | 'rovere' | 'sund' | null;
     fanget: number;
     tollBetalt: number;
     fase: Hansa['fase'];
@@ -156,8 +167,13 @@ export class HansaScene extends Lerret {
     private til = new Map<string, number>();
     private forsteLevert = false;
 
-    constructor(lerret: HTMLCanvasElement, fro: number, paaHud: (h: HansaHud) => void) {
-        const spill = new Hansa(fro);
+    constructor(
+        lerret: HTMLCanvasElement,
+        fro: number,
+        plan: number,
+        paaHud: (h: HansaHud) => void
+    ) {
+        const spill = new Hansa(fro, plan);
         super(lerret, spill.kart, {
             sjo: '#b9d5dc',
             sjoKyst: '#a9c9d2',
@@ -492,6 +508,28 @@ export class HansaScene extends Lerret {
                         this.si('Skipene slipper ikke gjennom Øresund og må snu.', 5);
                     }
                     break;
+                case 'uaar-varsel':
+                    this.lyd.arp(262, [0, -2, -5], 0.16, 0.07);
+                    break;
+                case 'korn-kjopt':
+                    this.sprett.set(h.by!, 1);
+                    this.flyt(b!.x + 40, b!.y - 30, `+${h.tall} korn`, '#1d7a45');
+                    this.lyd.arp(392, [0, 4], 0.07, 0.08);
+                    this.lyd.noise(0.14, 0.1, 900);
+                    break;
+                case 'uaar-her':
+                    this.si('Danzig har ikke korn i år. Det lille som finnes, er dyrt.', 6);
+                    this.lyd.arp(220, [0, -3, -7], 0.18, 0.08);
+                    break;
+                case 'uaar-slutt':
+                    this.si(
+                        h.tall
+                            ? `Nytt korn i Danzig! Du solgte ${h.tall} korn du hadde igjen, billig.`
+                            : 'Nytt korn i Danzig! Uåret er over.',
+                        6
+                    );
+                    this.lyd.arp(392, [0, 4, 7, 12], 0.09, 0.06);
+                    break;
                 case 'rovere':
                     this.lyd.arp(220, [0, 1, 0, -4], 0.12, 0.08);
                     break;
@@ -692,6 +730,12 @@ export class HansaScene extends Lerret {
         return `${sted === 'havNordsjoen' || sted === 'havSkagerrak' ? 'i' : 'ved'} ${navn}`;
     }
 
+    kjopKorn() {
+        this.lyd.unlock();
+        if (!this.spill.kjopKorn()) this.nei();
+        this.hudTid = 0;
+    }
+
     /** Kjøper eller sender vaktskipet mot sjørøverne. */
     jag() {
         this.lyd.unlock();
@@ -719,6 +763,8 @@ export class HansaScene extends Lerret {
         return r.stopp.some((b, i) => {
             const a = r.stopp[i - 1];
             if (!a) return false;
+            // Uåret: rutene som er innom korn på lager
+            if (g.uaar) return a === 'lubeck' || b === 'lubeck';
             return g.rover ? g.passerer(a, b, g.rover.sted) : g.gjennomSundet(a, b);
         });
     }
@@ -801,6 +847,22 @@ export class HansaScene extends Lerret {
                 vakt: !g.vakt ? 'ingen' : g.vakt.maal ? 'underveis' : 'klar',
                 harRad: g.mark >= ROVERE.pris,
             },
+            uaar: g.uaar && {
+                her: g.uaar.her,
+                igjen: Math.ceil(g.uaar.igjen),
+                del: g.uaar.igjen / g.uaar.total,
+                lager: g.lager.get('lubeck') ?? 0,
+                pris: g.kornPris,
+                harRad: g.kornPris !== null && g.mark >= g.kornPris,
+            },
+            fakta:
+                g.uaarSett && g.plan[0] === 'uaar'
+                    ? 'uaar'
+                    : g.ranet + g.fanget > 0
+                      ? 'rovere'
+                      : g.sundNr > 0
+                        ? 'sund'
+                        : null,
             fanget: g.fanget,
             tollBetalt: g.tollBetalt,
             fase: g.fase,
@@ -1230,9 +1292,23 @@ export class HansaScene extends Lerret {
         c.lineWidth = 4.5;
         c.stroke();
         const lager = BYDATA[b.id].lager;
+        const tomt = lager === 'korn' && !!g.uaar?.her && !g.har(b.id, 'korn');
+        if (tomt) c.globalAlpha *= 0.3;
         if (lager) tegnVare(c, lager, 13);
         else this.kjerre(1.15);
+        if (tomt) {
+            c.globalAlpha = 1;
+            c.beginPath();
+            c.moveTo(-13, 13);
+            c.lineTo(13, -13);
+            c.strokeStyle = '#c81e1e';
+            c.lineWidth = 5;
+            c.stroke();
+        }
         c.restore();
+        if (g.uaar && b.id === 'danzig') this.tegnUvaer(by.x + 34, by.y - 12);
+        const korn = g.lager.get(b.id) ?? 0;
+        if (g.uaar && (korn > 0 || b.id === 'lubeck')) this.tegnLager(by.x, by.y + 60, korn);
 
         this.tekst(by.navn, by.x, by.y + (by.over ? 38 : 38), 19);
 
@@ -1265,6 +1341,53 @@ export class HansaScene extends Lerret {
             tegnVare(c, o.vare, 7.4);
             c.restore();
         });
+    }
+
+    /** Regnsky over Danzig, så eleven ser hvor uåret kommer fra. */
+    private tegnUvaer(x: number, y: number) {
+        const c = this.c;
+        c.save();
+        c.translate(x, y);
+        c.strokeStyle = '#3f6f8c';
+        c.lineWidth = 2.6;
+        c.beginPath();
+        for (let i = 0; i < 5; i++) {
+            const t = this.rolig ? 0.4 : (this.ur * 1.6 + i * 0.37) % 1;
+            c.moveTo(-12 + i * 6, 8 + t * 14);
+            c.lineTo(-14 + i * 6, 14 + t * 14);
+        }
+        c.stroke();
+        for (const kant of [true, false]) {
+            c.beginPath();
+            for (const [cx, cy, r] of [
+                [-10, 2, 8],
+                [1, -3, 11],
+                [12, 2, 8],
+            ]) {
+                c.moveTo(cx + r, cy);
+                c.arc(cx, cy, r + (kant ? 2.5 : 0), 0, 7);
+            }
+            c.fillStyle = kant ? '#fffdf6' : '#5b5866';
+            c.fill();
+        }
+        c.restore();
+    }
+
+    /** Skilt under byen: så mye korn er igjen på lager. */
+    private tegnLager(x: number, y: number, antall: number) {
+        const c = this.c;
+        c.beginPath();
+        c.roundRect(x - 27, y - 13, 54, 26, 13);
+        c.fillStyle = antall ? '#ffc928' : '#e6dfcc';
+        c.fill();
+        c.strokeStyle = BLEKK;
+        c.lineWidth = 2.5;
+        c.stroke();
+        c.save();
+        c.translate(x - 12, y);
+        tegnVare(c, 'korn', 8);
+        c.restore();
+        this.tekst(`${antall}`, x + 10, y, 19, BLEKK, 800);
     }
 
     /** Pluss på en rute: bruk et ledig skip, eller kjøp et rett til ruta. */

@@ -1,6 +1,6 @@
 // Robotene som sjekker at kapitlene er mulige, men ikke gratis. Brukes av scripts/nettverk-sim.mts.
 import { type Rng } from './felles';
-import { BYDATA, type Kjop, type Hansa } from './hansa';
+import { type Kjop, type Hansa } from './hansa';
 import { type Pest } from './pest';
 
 export interface Robot<T> {
@@ -8,6 +8,8 @@ export interface Robot<T> {
     /** Sekunder mellom hvert grep. */
     takt: number;
     gjor: (g: T, rng: Rng) => void;
+    /** Bare denne hendelsesplanen (Hansaen). Ellers spilles alle etter tur. */
+    plan?: number;
 }
 
 const velgTilfeldig = <T>(a: T[], rng: Rng) => a[Math.floor(rng() * a.length)];
@@ -112,6 +114,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             handle(g, rng);
             betal(g);
             g.jag();
+            g.kjopKorn();
             seende(g);
         },
     },
@@ -122,6 +125,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             handle(g, rng, ['skip', 'rute', 'skip']);
             betal(g);
             g.jag();
+            g.kjopKorn();
             seende(g);
         },
     },
@@ -132,6 +136,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             handle(g, rng, KJOPSPLAN);
             betal(g);
             g.jag();
+            g.kjopKorn();
             planlagt(g);
         },
     },
@@ -142,11 +147,24 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
             handle(g, rng, KJOPSPLAN);
             omvei(g);
             g.jag();
+            g.kjopKorn();
             planlagt(g);
         },
     },
     {
+        navn: 'uforberedt', // som omvei, men kjøper ikke korn før uåret
+        plan: 0,
+        gjor: (g, rng) => {
+            handle(g, rng, KJOPSPLAN);
+            omvei(g);
+            g.jag();
+            planlagt(g);
+        },
+        takt: 1.5,
+    },
+    {
         navn: 'ranet', // som omvei, men lar sjørøverne holde på
+        plan: 3,
         takt: 1.5,
         gjor: (g, rng) => {
             handle(g, rng, KJOPSPLAN);
@@ -210,7 +228,7 @@ function seende(g: Hansa) {
     for (const b of byer) {
         const o = b.onsker.find((x) => !x.pakke);
         if (!o) continue;
-        const kilder = [...g.byer.keys()].filter((id) => BYDATA[id].lager === o.vare);
+        const kilder = [...g.byer.keys()].filter((id) => g.har(id, o.vare));
         // Alt som alt henger sammen med en kilde, duger like godt
         const nett = new Set(kilder);
         for (let i = 0; i < 6; i++)

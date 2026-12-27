@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
 import { HansaScene, PANEL_B, type HansaHud, type RuteHud } from './hansaScene';
-import { ROVERE, SUND, TALL, type Kjop } from './hansa';
+import { ROVERE, SUND, TALL, UAAR, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 
@@ -57,6 +57,23 @@ function lagreRekord(k: Kapittel, v: number): number {
         // Uten lagring virker spillet likevel
     }
     return for_;
+}
+
+// Hendelsene kommer i ny rekkefølge neste gang, men først når eleven har møtt dem
+const PLANNOKKEL = 'nettverk-plan-hansa';
+function lesPlan(): number {
+    try {
+        return Number(localStorage.getItem(PLANNOKKEL)) || 0;
+    } catch {
+        return 0;
+    }
+}
+function lagrePlan(n: number) {
+    try {
+        localStorage.setItem(PLANNOKKEL, String(n));
+    } catch {
+        // Uten lagring kommer hendelsene i samme rekkefølge
+    }
 }
 
 const nyttFro = () => Math.floor(Math.random() * 1e9);
@@ -470,6 +487,36 @@ function SundKort(p: { sund: NonNullable<HansaHud['sund']>; scene: () => HansaSc
     );
 }
 
+function UaarKort(p: { uaar: NonNullable<HansaHud['uaar']>; scene: () => HansaScene | null }) {
+    const { her, igjen, del, lager, pris, harRad } = p.uaar;
+    return (
+        <HendelseKort
+            farge={her ? 'bg-[#7a4310]' : 'bg-[#2a2833]'}
+            tittel={her ? `Uår i Danzig i ${igjen} s til` : `Regnet ødelegger kornet om ${igjen} s`}
+            tekst={
+                her
+                    ? lager
+                        ? `Korn er dyrt nå. Du har ${lager} på lager i Lübeck.`
+                        : 'Korn er dyrt nå, og lageret ditt er tomt.'
+                    : lager
+                      ? `Du har ${lager} korn på lager i Lübeck.${pris ? ' Trenger du mer?' : ' Lageret er fullt.'}`
+                      : 'Kjøp korn på lager i Lübeck mens det er billig.'
+            }
+            del={del}
+            knapp={
+                pris === null
+                    ? null
+                    : {
+                          tekst: `${UAAR.sekk} korn: ${pris}`,
+                          av: !harRad,
+                          trykk: () => p.scene()?.kjopKorn(),
+                      }
+            }
+            scene={p.scene}
+        />
+    );
+}
+
 function RoverKort(p: { rover: NonNullable<HansaHud['rover']>; scene: () => HansaScene | null }) {
     const { sted, del, vakt, harRad } = p.rover;
     return (
@@ -508,7 +555,9 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
     useEffect(() => {
         if (!lerret.current) return;
         let lagret = false;
-        const s = new HansaScene(lerret.current, nyttFro(), (h) => {
+        const plan = lesPlan();
+        const s = new HansaScene(lerret.current, nyttFro(), plan, (h) => {
+            if (h.aar >= 5) lagrePlan(plan + 1);
             setHud(h);
             if (h.fase !== 'spiller' && !lagret) {
                 lagret = true;
@@ -561,6 +610,9 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     )}
                     {hud.rover && hud.fase === 'spiller' && (
                         <RoverKort rover={hud.rover} scene={hent} />
+                    )}
+                    {hud.uaar && !hud.rover && hud.fase === 'spiller' && (
+                        <UaarKort uaar={hud.uaar} scene={hent} />
                     )}
                     {hud.sund && !hud.rover && hud.fase === 'spiller' && (
                         <SundKort sund={hud.sund} scene={hent} />
@@ -634,7 +686,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                 tørrfisk, men for lite korn. Derfor lønte det seg å seile korn
                                 nordover og fisk sørover. Den som hadde skipene, fikk stor makt over
                                 byene som trengte varene.
-                                {hud.aar >= 4 && (
+                                {hud.fakta === 'sund' && (
                                     <span className="mt-2 block">
                                         Danskekongen Valdemar Atterdag ville ha penger av skipene i
                                         Øresund. I 1367 gikk hansabyene sammen om å krige mot ham,
@@ -643,7 +695,14 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                             ` Du betalte ${hud.tollBetalt} mark i toll.`}
                                     </span>
                                 )}
-                                {hud.aar >= 5 && (
+                                {hud.fakta === 'uaar' && (
+                                    <span className="mt-2 block">
+                                        Ble kornet ødelagt, steg prisen, og de fattige sultet. Norge
+                                        trengte korn sørfra. Det ga hansabyene makt: I 1284 stoppet
+                                        de kornet til Norge for å få viljen sin.
+                                    </span>
+                                )}
+                                {hud.fakta === 'rovere' && (
                                     <span className="mt-2 block">
                                         Sjørøvere var en ekte fare. Handelsskipene seilte ofte flere
                                         sammen for å være tryggere.

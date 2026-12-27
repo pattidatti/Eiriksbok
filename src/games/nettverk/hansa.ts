@@ -69,11 +69,13 @@ export const SUND = {
  */
 export const ROVERE = {
     steder: ['havGotland', 'havBornholm', 'havNordsjoen', 'havSkagerrak'],
-    /** År: nye røvere fra, nye røvere til, og når de siste gir seg. Aldri samtidig med Øresund. */
+    /** År: nye røvere fra, nye røvere til, og når de siste gir seg. En per plass i planen. */
     perioder: [
         [4.9, 6.5, 7.4],
-        [10.4, Infinity, Infinity],
+        [7.6, 8.8, 9.7],
     ],
+    /** I «hold ut lenger» kommer de alltid tilbake. */
+    sent: 10.4,
     radius: 75,
     bli: 60,
     pause: 6,
@@ -81,6 +83,37 @@ export const ROVERE = {
     pris: 90,
     premie: 30,
 };
+
+/**
+ * Hendelsen «Uår». Kornet i Danzig slår feil. Reval har bare litt igjen, så eleven må kjøpe korn
+ * på lager i Lübeck mens det er billig. Mangel gjør kornet dyrt: det er hele fagpoenget.
+ */
+export const UAAR = {
+    ganger: [
+        { varsel: 5, fra: 5.6, til: 7.4 },
+        { varsel: 7.6, fra: 8.3, til: 9.8 },
+    ],
+    sekk: 10,
+    maksKjop: 3,
+    pris: (n: number) => 40 + n * 20,
+    reval: 3,
+    /** Så mange ganger mer betaler byene for korn. */
+    dyr: 2.5,
+    /** Så ofte et nytt ønske er korn, i byer som trenger det. */
+    onske: 0.9,
+};
+
+/**
+ * Øresund stenger alltid først. Etter det kommer to hendelser til, og rekkefølgen veksler fra
+ * spill til spill, så eleven ikke kan pugge den.
+ */
+type Slag = 'uaar' | 'rovere' | 'sund';
+export const PLANER: [Slag, Slag][] = [
+    ['uaar', 'sund'],
+    ['rovere', 'uaar'],
+    ['uaar', 'rovere'],
+    ['rovere', 'sund'],
+];
 
 /** Veien over land mellom Lübeck og Hamburg. Kjerrene går av seg selv. */
 export const LANDVEI = 90;
@@ -140,6 +173,8 @@ export interface Pakke {
     by: string | null;
     /** Hvor langt varen har reist fra byen som lagde den. */
     reise: number;
+    /** Tatt fra et kornlager som kan gå tomt. */
+    fraLager?: string;
 }
 
 export interface Onske {
@@ -207,6 +242,13 @@ export class Hansa {
     vakt: { sted: string; maal: string | null; d: number } | null = null;
     fanget = 0;
     ranet = 0;
+    /** Uåret: kommer, eller er her. */
+    uaar: { her: boolean; igjen: number; total: number } | null = null;
+    /** Korn igjen på lager under uåret, per by. */
+    lager = new Map<string, number>();
+    kornKjop = 0;
+    uaarSett = false;
+    readonly plan: [Slag, Slag];
     private roverPause = 0;
     private avstander = new Map<string, number>();
     private nr = 1;
@@ -215,7 +257,8 @@ export class Hansa {
     private omBord = new Map<string, number>();
     private paaKai = new Map<string, number>();
 
-    constructor(fro: number) {
+    constructor(fro: number, plan = fro) {
+        this.plan = PLANER[plan % PLANER.length];
         this.rng = lagRng(fro);
         for (const [id, d] of Object.entries(BYDATA)) if (d.aar === 0) this.apne(id);
         // Bergen mangler korn fra første bilde. Det er hele opplæringen.
@@ -263,7 +306,11 @@ export class Hansa {
         const mulige = BYDATA[b.id].mangler.filter((v) =>
             [...this.byer.values()].some((k) => BYDATA[k.id].lager === v && this.kjent(k))
         );
-        const v = vare ?? mulige[Math.floor(this.rng() * mulige.length)];
+        const v =
+            vare ??
+            (this.uaar?.her && mulige.includes('korn') && this.rng() < UAAR.onske
+                ? 'korn'
+                : mulige[Math.floor(this.rng() * mulige.length)]);
         if (!v) return;
         b.onsker.push({ id: this.nr++, vare: v, pakke: null, alder: 0 });
         this.si('mangler', { by: b.id, vare: v });
@@ -374,6 +421,8 @@ export class Hansa {
 
     /** Pakka gis opp. Ønsket står, og en ny pakke hentes når det finnes en vei. */
     private slipp(p: Pakke) {
+        if (p.fraLager && this.lager.has(p.fraLager))
+            this.lager.set(p.fraLager, this.lager.get(p.fraLager)! + 1);
         const o = this.byer.get(p.maal)?.onsker.find((x) => x.pakke === p);
         if (o) o.pakke = null;
     }
@@ -476,7 +525,9 @@ export class Hansa {
 
     private oppdaterSund() {
         const t = this.aar + this.aarTid / TALL.aarLengde;
-        const i = SUND.ganger.findIndex((x) => t >= x.varsel && t < x.til);
+        const i = SUND.ganger.findIndex(
+            (x, n) => t >= x.varsel && t < x.til && (n === 0 || this.plan[1] === 'sund')
+        );
         const naa = i < 0 ? 'apent' : t < SUND.ganger[i].fra ? 'varsel' : 'stengt';
         if (i >= 0) {
             const x = SUND.ganger[i];
@@ -622,7 +673,12 @@ export class Hansa {
         if (!r) {
             this.roverPause -= dt;
             const t = this.aar + this.aarTid / TALL.aarLengde;
-            const periode = ROVERE.perioder.find(([a, b]) => t >= a && t < b);
+            const periode =
+                t >= ROVERE.sent
+                    ? [0, 0, Infinity]
+                    : ROVERE.perioder.find(
+                          ([a, b], i) => this.plan[i] === 'rovere' && t >= a && t < b
+                      );
             if (this.roverPause <= 0 && periode)
                 this.nyeRovere(Math.min(ROVERE.bli, (periode[2] - t) * TALL.aarLengde));
             return;
@@ -683,6 +739,60 @@ export class Hansa {
         this.si('rovere', { by: this.rover.sted });
     }
 
+    // --- Uår ------------------------------------------------------------------
+
+    /** Prisen på neste last korn til lageret, eller null når det ikke går an å kjøpe. */
+    get kornPris(): number | null {
+        if (!this.uaar || this.uaar.her || this.kornKjop >= UAAR.maksKjop) return null;
+        return UAAR.pris(this.kornKjop);
+    }
+
+    kjopKorn(): boolean {
+        const pris = this.kornPris;
+        if (pris === null || this.mark < pris || this.fase !== 'spiller') return false;
+        this.mark -= pris;
+        this.kornKjop++;
+        this.lager.set('lubeck', (this.lager.get('lubeck') ?? 0) + UAAR.sekk);
+        this.si('korn-kjopt', { by: 'lubeck', tall: UAAR.sekk });
+        return true;
+    }
+
+    /** Kan byen sende varen nå? Under uåret er det bare lagrene som har korn. */
+    har(by: string, vare: Vare) {
+        if (vare === 'korn' && this.uaar?.her) return (this.lager.get(by) ?? 0) > 0;
+        return BYDATA[by].lager === vare;
+    }
+
+    private oppdaterUaar() {
+        const t = this.aar + this.aarTid / TALL.aarLengde;
+        const x = UAAR.ganger.find((u, i) => this.plan[i] === 'uaar' && t >= u.varsel && t < u.til);
+        if (!x) {
+            if (!this.uaar) return;
+            this.uaar = null;
+            const rest = this.lager.get('lubeck') ?? 0;
+            this.lager.clear();
+            // Det som er igjen, er ikke verdt stort når det nye kornet kommer
+            this.mark += rest * 2;
+            this.si('uaar-slutt', { tall: rest });
+            return;
+        }
+        const her = t >= x.fra;
+        const [fra, til] = her ? [x.fra, x.til] : [x.varsel, x.fra];
+        if (!this.uaar) {
+            this.uaarSett = true;
+            this.kornKjop = 0;
+            this.si('uaar-varsel');
+        } else if (her && !this.uaar.her) {
+            this.lager.set('reval', UAAR.reval);
+            this.si('uaar-her');
+        }
+        this.uaar = {
+            her,
+            igjen: (til - t) * TALL.aarLengde,
+            total: (til - fra) * TALL.aarLengde,
+        };
+    }
+
     // --- Tiden går ------------------------------------------------------------
 
     steg(dt: number) {
@@ -697,6 +807,7 @@ export class Hansa {
         this.aarTid += dt;
         this.oppdaterSund();
         this.oppdaterRovere(dt);
+        this.oppdaterUaar();
         const p = (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar;
         // Etter år ti fortsetter det å øke, så «hold ut lenger» alltid tar slutt en gang
         const takt = Math.max(
@@ -793,12 +904,7 @@ export class Hansa {
         const igjen: Pakke[] = [];
         for (const p of s.last) {
             if (p.maal === by.id) {
-                const mark = this.betaling(by, p);
-                by.onsker = by.onsker.filter((o) => o.pakke !== p);
-                this.levert++;
-                this.mark += mark;
-                this.tjent += mark;
-                this.si('levert', { by: by.id, vare: p.vare, tall: mark });
+                this.lever(by, p);
             } else if (this.kai(p.maal, by.id) < this.bord(p.maal, s.rute, by.id) - 1) {
                 p.by = by.id;
                 by.kai.push(p);
@@ -807,11 +913,21 @@ export class Hansa {
         s.last = igjen;
     }
 
+    private lever(by: BySt, p: Pakke) {
+        const mark = this.betaling(by, p);
+        by.onsker = by.onsker.filter((o) => o.pakke !== p);
+        this.levert++;
+        this.mark += mark;
+        this.tjent += mark;
+        this.si('levert', { by: by.id, vare: p.vare, tall: mark });
+    }
+
     /** Jo mer byen mangler varen, og jo lenger den har reist, jo bedre betaler byen. */
     private betaling(by: BySt, p: Pakke) {
         const mangler = by.onsker.filter((o) => o.vare === p.vare).length;
         const knapt = 1 + 0.15 * Math.min(4, mangler - 1);
-        return Math.round((VERDI[p.vare] + p.reise / 130) * knapt);
+        const dyr = p.vare === 'korn' && this.uaar?.her ? UAAR.dyr : 1;
+        return Math.round((VERDI[p.vare] + p.reise / 130) * knapt * dyr);
     }
 
     private lastOm(s: HansaSkip, til: string) {
@@ -894,7 +1010,7 @@ export class Hansa {
                 let best = Infinity;
                 let fra: BySt | null = null;
                 for (const k of this.byer.values()) {
-                    if (BYDATA[k.id].lager !== o.vare) continue;
+                    if (!this.har(k.id, o.vare)) continue;
                     // En full kai teller som lengre vei, så lasten fordeler seg
                     const v = this.kai(b.id, k.id) + k.kai.length * 60;
                     if (v < best) {
@@ -908,9 +1024,15 @@ export class Hansa {
                     vare: o.vare,
                     maal: b.id,
                     by: fra.id,
-                    reise: this.kart.vei(fra.id, b.id).lengde,
+                    reise: fra === b ? 0 : this.kart.vei(fra.id, b.id).lengde,
                 };
-                fra.kai.push(o.pakke);
+                if (this.uaar?.her && o.vare === 'korn') {
+                    o.pakke.fraLager = fra.id;
+                    this.lager.set(fra.id, this.lager.get(fra.id)! - 1);
+                }
+                // Lübeck spiser av sitt eget lager
+                if (fra === b) this.lever(b, o.pakke);
+                else fra.kai.push(o.pakke);
             }
     }
 

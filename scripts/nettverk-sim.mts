@@ -8,6 +8,8 @@ import { HANSA_ROBOTER, PEST_ROBOTER } from '../src/games/nettverk/bots';
 
 const i = process.argv.indexOf('--runder');
 const RUNDER = i > 0 ? Number(process.argv[i + 1]) : 60;
+const pl = process.argv.indexOf('--plan');
+const PLAN = pl > 0 ? Number(process.argv[pl + 1]) : undefined;
 const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const feil: string[] = [];
 const krev = (ok: boolean, tekst: string) => ok || feil.push(tekst);
@@ -26,7 +28,7 @@ for (const bot of HANSA_ROBOTER) {
     const fanget: number[] = [];
     const torke: number[] = [];
     for (let n = 0; n < RUNDER; n++) {
-        const g = new Hansa(1000 + n);
+        const g = new Hansa(1000 + n, PLAN ?? bot.plan ?? n);
         const rng = lagRng(n + 7);
         let neste = 1;
         let sistKjop = 0;
@@ -67,6 +69,7 @@ krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
 krev(h.middels.vinn >= 0.5, 'Hansaen: middels skal vinne som oftest');
 krev(h.sein.vinn >= 0.1 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
 krev(h.omvei.vinn >= 0.7, 'Hansaen: omveien over Hamburg skal holde');
+krev(h.uforberedt.vinn <= 0.75, 'Hansaen: å ikke kjøpe korn før uåret skal ofte gå galt');
 krev(h.ranet.vinn <= 0.6, 'Hansaen: å la sjørøverne være skal ofte gå galt');
 krev(h.ignorerer.vinn <= 0.4, 'Hansaen: å ignorere stengt Øresund skal som oftest gå galt');
 for (const n of ['passiv', 'gjerrig', 'tilfeldig', 'nabo'])
