@@ -756,3 +756,8 @@ body.mg-pseudo-open .fixed:not([data-microgame] .fixed):not(.mg-frame .fixed) {
     opacity: 0;
   }
 }
+
+/* Toner som klinger akkurat nå (Låtverksted). */
+.lat-klinger > span {
+  background: var(--color-korall);
+}
