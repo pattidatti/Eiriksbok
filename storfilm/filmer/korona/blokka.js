@@ -85,7 +85,7 @@ export function gate(t, zekstra = 1) {
             for (let k = 0; k < 70; k++) { const q = (t - T.norge + 0.2 - (k % 9) * 0.05) / 3.4; if (q > 0 && q < 1) { const x = (k * 353) % 3200 - 1600, y = -1500 + 1500 * q + 0 * k; a.i({ x: x + 60 * sin(q * 9 + k), y: y + ((k * 71) % 300) - 100, r: q * 8 + k, sy: cos(q * 14 + k) }, () => a.f(boks(-16, -9, 32, 18), [GUL, KORALL, MINT, KREM][k % 4])); } } }
         if (F29) sluttgate(t);
     }));
-    if (F1 && t > T.aar - 0.35) { const til = t > S(4) - 0.1; const i = Math.min(8, Math.floor(u3 / 1.95 * 8.99)); V.skilt(MND[i], 960, 130, pop(t, T.aar - 0.35, 0.3), { s: 1.6, b: 640, bg: GUL, bm: GULM }); }
+    if (F1 && t > T.aar - 0.35) { const i = u3 > 1.88 ? 8 : Math.min(7, Math.floor(u3 * 4 + 0.4)); V.skilt(MND[i], 960, 130, pop(t, T.aar - 0.35, 0.3), { s: 1.6, b: 640, bg: GUL, bm: GULM }); }
     if (t < S(1)) V.skilt('12. MARS 2020', 960, 130, pop(t, O(0, '12') - 0.1, 0.4) * ut(t, S(1) - 0.5, 0.35), { s: 1.6, b: 500, bg: GUL, bm: GULM });
     if (FR && t > T.n[0] - 0.2) { const n = [10, 20, 40, 80].filter((_, k) => t > T.n[k] + 0.25).pop(); if (n) { const sist = T.n[[10, 20, 40, 80].indexOf(n)] + 0.25; V.stor(String(n), 230, 220, 300, SMITT, 1 + 0.35 * Math.exp(-(t - sist) * 8), { kant: KREM, kw: 26 }); } }
     if (F25) { if (t < T.ikke) V.skilt('12. FEBRUAR 2022', 960, 110, pop(t, T.feb + 0.3, 0.4) * ut(t, T.ikke - 0.7, 0.4), { s: 1.6, b: 600, bg: GUL, bm: GULM }); vekt(t); }
