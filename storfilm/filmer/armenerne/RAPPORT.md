@@ -56,3 +56,47 @@ Den sa ikke hvilket land Musch ligger i, eller hva hovedstaden heter i dag. Det 
 
 Nyskrevet musikk med klarinett, hakkebrett, cello og strykere. Den blir nesten borte når barna forsvinner fra benken. De fire kildene får hver sin tone, og blir én akkord når de peker samme vei. Musikken ligger 20,7 dB og effektene 27,3 dB under stemmen. `NIVÅ` er ikke endret. Ett opptak, uten bytte av klang (0,61, grensen er 1,2). Talegjenkjenning på miksen fant alle replikkene.
 
+## Porter og kontroll av den ferdige videoen
+
+Alle er grønne: 521 ord, 248 sekunder, 80 % tale, 6 pauser på minst tre sekunder, bevegelse 6,3 mens stemmen snakker (minst 1,5), noe tydelig skjer i alle replikkene, 0 harde klipp, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. `sammenlign.py` på 124 bilder ga største avvik 9,6 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med to bilder hvert tredje sekund, og de nye bitene med litt over ett i sekundet.
+
+Første rendring var rød i `sammenlign.py` (20,7). To bakker hadde samme navn i hurtigminnet til `huskKurve`, så dynene i ørkenen fikk ulik form etter hvilken bit som ble rendret. «Misjonsarbeid» stakk også utenfor lappen på esken. Begge deler er rettet, og ti av 48 biter er rendret på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 21.31 til 21.59 UTC |
+| Første kjøring hos GitHub | 22 minutter |
+| Andre kjøring | bare ti biter |
+| Et bilde i 1080p i skyøkta | 1,0 sekunder |
+| Et bilde i 1080p hos GitHub | 1,1 til 2,2 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Fornøyd med
+
+- Klassebildet som blir til benken der bare dukka er igjen.
+- Tingene som blir liggende etter de fire mennene.
+- De fire kildene som lyser på samme sted, i bilde og musikk samtidig.
+- Lappen på esken, som er både åpning og slutt.
+
+## Ikke bra nok
+
+- Folk som går, står fortsatt i profil og går litt stivt.
+- I det røde kveldslyset 10. juli er guttene så mørke at ansiktene nesten ikke synes.
+- Mennene som blir hentet natta 24. april, er mørke mot mørke hus.
+- Arrestasjonen kommer rett etter kartet, så det tar noen sekunder før stemmen sier at vi er i hovedstaden.
+- Den svarte bakken nederst er en tom stripe i mange bilder.
+- Mørk skygge bak teksten på lys himmel ligner litt på en flekk («1908», «1917» og «Syria»).
+- Historikerne under de fire platene står nesten stille mellom hver gang de peker.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Den er bare målt og kjørt gjennom talegjenkjenning. Lytt gjerne til «Musch», «Biørn» og «Lemkin».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Drakter, kirke, korssteiner og uniformer er tegnet etter det jeg vet, ikke sammenlignet med fotografier.
+
+## Til de neste
+
+- Gi hver kurve i `huskKurve` et navn ingen andre scener bruker. Like navn gir ulike bilder i ulike biter, og bare `sammenlign.py` ser det.
