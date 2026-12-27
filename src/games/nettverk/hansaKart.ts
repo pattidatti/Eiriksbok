@@ -800,7 +800,7 @@ function skilt(c: C, { x, y, tittel, under }: Kartpynt['skilt']) {
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.fillStyle = '#8c2a18';
-    c.font = `${tittel.length > 13 ? 26 : tittel.length > 8 ? 31 : 38}px ${KARTSKRIFT}`;
+    c.font = `${tittel.length > 15 ? 22 : tittel.length > 13 ? 26 : tittel.length > 8 ? 31 : 38}px ${KARTSKRIFT}`;
     c.letterSpacing = tittel.length > 13 ? '1.5px' : tittel.length > 8 ? '3px' : '5px';
     c.fillText(tittel, 2, -4);
     c.letterSpacing = '0px';
@@ -1208,7 +1208,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
 }
 
 /** Slitasje oppå alt: korn, mørke kanter og en målt ramme. Tegnes i piksler. */
-export function malSlitasje(c: C, w: number, h: number, dpr: number) {
+export function malSlitasje(c: C, w: number, h: number, dpr: number, bareKorn = false) {
     const r = tilfeldig(9);
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1238,6 +1238,7 @@ export function malSlitasje(c: C, w: number, h: number, dpr: number) {
     }
     c.fillStyle = c.createPattern(flis, 'repeat')!;
     c.fillRect(0, 0, w, h);
+    if (bareKorn) return c.restore();
     // Mørke, brune kanter
     const g = c.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, Math.hypot(w, h) * 0.54);
     g.addColorStop(0, 'rgba(70,34,6,0)');

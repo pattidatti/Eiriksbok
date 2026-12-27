@@ -5,8 +5,10 @@ import osterNatur from './kart/oster-natur.json';
 import osterKart from './kart/oster.json';
 import nordNatur from './kart/nord-natur.json';
 import nordKart from './kart/nord.json';
+import kongeNatur from './kart/konge-natur.json';
+import kongeKart from './kart/konge.json';
 import { aaker, hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
-import { bilde, medKant, tegnBybilde } from './hansaTegn';
+import { bilde, medKant } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
 import { type DelId } from './sildDeler';
 import { tegnVare } from './varer';
@@ -79,10 +81,29 @@ const NORDPYNT: Kartpynt = {
     sor: 60,
     luft: 1.45,
 };
+const KONGEPYNT: Kartpynt = {
+    natur: kongeNatur,
+    byer: kongeKart.byer,
+    navn: [
+        ['DANMARK', 596, 330, 25, -1.45, 6],
+        ['SVERIGE', 1010, 120, 34, -0.5, 13],
+        ['DET TYSK-ROMERSKE RIKET', 760, 790, 28, -0.03, 8],
+        ['POLEN', 1160, 655, 28, -0.05, 9],
+        ['Nordsjøen', 250, 330, 36, -0.5, 4, true],
+        ['Østersjøen', 1190, 330, 32, -0.35, 3, true],
+    ],
+    skilt: { x: 1330, y: 800, tittel: 'BYENE MOT KONGEN', under: 'Hansaen, del 4' },
+    kompass: { x: 165, y: 190 },
+    sjoorm: { x: 380, y: 190 },
+    hval: { x: 165, y: 480 },
+    sor: 90,
+    luft: 1.45,
+};
 export const PYNT: Record<DelId, Kartpynt> = {
     sild: SILDPYNT,
     oster: OSTERPYNT,
     nord: NORDPYNT,
+    konge: KONGEPYNT,
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
@@ -324,7 +345,7 @@ const stabel = (c: C, x: number, y: number, n: number) => {
         }
 };
 
-const BYGGTEGN: Record<Byggslag, (c: C) => void> = {
+const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
     hogst: (c) => {
         const r = tilfeldig(4);
         for (const [x, y, s] of [
@@ -832,6 +853,135 @@ const BYGGTEGN: Record<Byggslag, (c: C) => void> = {
         c.restore();
         strek(c, 1.1);
     },
+    // En kogge på beddingen, halvferdig, med planker og en kran
+    verft: (c) => {
+        hus(c, -35, 6, 11, 11, '#8c6b35', 12);
+        c.beginPath();
+        c.moveTo(-14, 12);
+        c.lineTo(34, 12);
+        c.moveTo(-8, 12);
+        c.lineTo(-5, 6);
+        c.moveTo(8, 12);
+        c.lineTo(8, 7);
+        c.moveTo(24, 12);
+        c.lineTo(22, 6);
+        strek(c, 2.4, '#6b431c');
+        // Spantene stikker opp der bordene mangler
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+            c.moveTo(-3 + i * 5, 4);
+            c.quadraticCurveTo(-5 + i * 5.2, -4, -4 + i * 5.6, -12);
+        }
+        strek(c, 2.6);
+        strek(c, 1.3, '#d9a765');
+        const skrog = new Path2D(
+            'M-14,-8 L-12,-2 L26,-2 Q31,-5 34,-11 Q34,2 23,7 L-3,7 Q-12,5 -14,-8 Z'
+        );
+        c.fillStyle = '#c98f4e';
+        c.fill(skrog);
+        c.save();
+        c.clip(skrog);
+        c.beginPath();
+        for (const y of [0.6, 3.6]) {
+            c.moveTo(-15, y - 2);
+            c.quadraticCurveTo(8, y + 2, 34, y - 4);
+        }
+        strek(c, 0.8, 'rgba(40,18,4,.75)');
+        c.restore();
+        c.strokeStyle = SEPIA;
+        c.lineWidth = 1.3;
+        c.stroke(skrog);
+        // Masta med seilet på plass
+        c.beginPath();
+        c.moveTo(9, -3);
+        c.lineTo(9, -34);
+        strek(c, 2.8);
+        strek(c, 1.4, '#c98f4e');
+        c.beginPath();
+        c.moveTo(-2, -29);
+        c.quadraticCurveTo(10, -32, 21, -29);
+        c.quadraticCurveTo(26, -20, 20, -12);
+        c.quadraticCurveTo(9, -9, -1, -12);
+        c.quadraticCurveTo(5, -20, -2, -29);
+        c.closePath();
+        c.fillStyle = '#fbf1d6';
+        c.fill();
+        c.save();
+        c.clip();
+        c.fillStyle = '#b3301e';
+        c.fillRect(-4, -20, 32, 12);
+        c.restore();
+        strek(c, 1.1);
+        for (let i = 0; i < 3; i++) {
+            c.beginPath();
+            c.rect(-37 + i, 9 - i * 2.6, 17, 2.4);
+            c.fillStyle = i % 2 ? '#e0b377' : '#c98f4e';
+            c.fill();
+            strek(c, 0.8);
+        }
+    },
+    // Vokser for hvert trinn: først skipet med stillas, så ett tårn, til slutt begge spirene
+    katedral: (c, trinn = 3) => {
+        const s = (x: number, y: number, b: number, h: number, f: string) => {
+            c.beginPath();
+            c.rect(x, y - h, b, h);
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 1.1);
+        };
+        const G = '#3f7a68';
+        s(-7, 11, 40, 21, '#c4573a');
+        c.beginPath();
+        c.moveTo(-9, -10);
+        c.lineTo(-2, -24);
+        c.lineTo(31, -24);
+        c.lineTo(35, -10);
+        c.closePath();
+        c.fillStyle = trinn > 1 ? G : '#a9834e';
+        c.fill();
+        strek(c, 1.1);
+        for (let i = 0; i < 4; i++) {
+            const x = -2 + i * 9;
+            c.beginPath();
+            c.moveTo(x, 6);
+            c.lineTo(x, -3);
+            c.quadraticCurveTo(x + 0.4, -6.5, x + 2.5, -8);
+            c.quadraticCurveTo(x + 4.6, -6.5, x + 5, -3);
+            c.lineTo(x + 5, 6);
+            c.closePath();
+            c.fillStyle = ['#3e6f8c', '#d8a531', '#a8412a', '#3e6f8c'][i];
+            c.fill();
+            strek(c, 0.9);
+        }
+        if (trinn > 2) taarn(c, -13, 9, 9, 33, 19, G);
+        if (trinn > 1) taarn(c, -29, 11, 11, 35, 19, G);
+        else {
+            s(-29, 11, 11, 20, '#c4573a');
+            c.beginPath();
+            for (const x of [-32, -24, -16]) {
+                c.moveTo(x, 12);
+                c.lineTo(x, -22);
+            }
+            for (const y of [2, -8, -18]) {
+                c.moveTo(-34, y);
+                c.lineTo(-14, y);
+            }
+            strek(c, 1.4, '#7a4c22');
+        }
+        s(-18, 11, 12, 19, '#cf6446');
+        c.beginPath();
+        c.arc(-12, -2, 3.4, 0, 7);
+        c.fillStyle = '#f2c14e';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(-15, 11);
+        c.lineTo(-15, 7);
+        c.arc(-12, 7, 3, Math.PI, 0);
+        c.lineTo(-9, 11);
+        c.fillStyle = '#3a1d0c';
+        c.fill();
+    },
     raadhus: (c) => {
         const G = '#3f7a68';
         hus(c, -31, 9, 10, 15, TEGL, 5);
@@ -910,12 +1060,18 @@ const BYGGTEGN: Record<Byggslag, (c: C) => void> = {
 };
 
 /** Bygget med en mørk strek rundt. `px` er skjermpiksler per enhet i bykartet. */
-export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9) {
-    bilde(c, `bygg-${slag}-${k}`, 36 * k, px, (g) => {
-        g.scale(k, k);
-        BYGGTEGN[slag](g);
-        medKant(g, px);
-    });
+export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9, trinn = 3) {
+    bilde(
+        c,
+        `bygg-${slag}-${k}${slag === 'katedral' ? trinn : ''}`,
+        (slag === 'katedral' ? 52 : 36) * k,
+        px,
+        (g) => {
+            g.scale(k, k);
+            BYGGTEGN[slag](g, trinn);
+            medKant(g, px);
+        }
+    );
 }
 
 // --- Bykartene ---------------------------------------------------------------------------
@@ -936,6 +1092,8 @@ const VANN: Record<string, Vann> = {
     lubeck: 'elv',
     hamburg: 'elv',
     skanor: 'strand',
+    stralsund: 'elv',
+    kampen: 'elv',
     danzig: 'elv',
     visby: 'strand',
     stockholm: 'elv',
@@ -945,13 +1103,15 @@ const VANN: Record<string, Vann> = {
     luneburg: null,
 };
 
-/** Bakken, gatene, havna og husene rundt tomtene. Males én gang når eleven går inn i byen. */
+/** Der kirken eller borgen står i bykartet. Den tegnes for seg, for den er den samme som på det store kartet. */
+export const MERKE = { x: 830, y: 178, st: 2.15 };
+
+/** Bakken, gatene, havna og husene rundt tomtene. Males én gang for hver by. */
 export function malBykart(
     c: C,
     id: string,
     antall: number,
-    u: { x0: number; y0: number; x1: number; y1: number },
-    px: number
+    u: { x0: number; y0: number; x1: number; y1: number }
 ) {
     const r = tilfeldig(id.length * 31 + id.charCodeAt(1));
     const strand = VANN[id] === 'strand';
@@ -1160,19 +1320,28 @@ export function malBykart(
                 ting.push({ y: e, mal: () => tre(c, a, e, 2 + r() * 0.5, strand || r() < 0.3, r) });
             }
     }
-    ting.push({
-        y: 206,
-        mal: () => {
-            // Kirken eller borgen byen er kjent for
-            c.save();
-            c.translate(830, 178);
-            c.scale(2.15, 2.15);
-            tegnBybilde(c, id, px * 2.15);
-            c.restore();
-        },
-    });
     ting.sort((a, e) => a.y - e.y);
     for (const t of ting) t.mal();
+}
+
+/** En myk, ujevn flekk. Gir bykartet kanter som går over i det store kartet. */
+export function malFlekk(farge = '#fff') {
+    const l = document.createElement('canvas');
+    [l.width, l.height] = [192, 108];
+    const c = l.getContext('2d')!;
+    const d = c.createImageData(192, 108);
+    c.fillStyle = farge;
+    c.fillRect(0, 0, 1, 1);
+    const f = c.getImageData(0, 0, 1, 1).data;
+    for (let j = 0; j < 108; j++)
+        for (let i = 0; i < 192; i++) {
+            const kant = Math.min(i / 192, 1 - i / 192, j / 108, 1 - j / 108) / 0.12;
+            const n = stoy(i / 9, j / 9) * 0.55 + stoy(i / 3.5, j / 3.5) * 0.25;
+            const a = Math.max(0, Math.min(1, kant * 1.75 - n));
+            d.data.set([f[0], f[1], f[2], 255 * a * a * (3 - 2 * a)], (j * 192 + i) * 4);
+        }
+    c.putImageData(d, 0, 0);
+    return l;
 }
 
 function strek2(c: C, p: Path2D, b: number, f: string) {

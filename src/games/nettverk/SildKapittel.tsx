@@ -118,6 +118,45 @@ function Oppdrag({ o }: { o: NonNullable<SildHud['oppdrag']> }) {
     );
 }
 
+/** Kampen mellom byene og kongen, med det flåten trenger for å holde ut. */
+function Kongen({ k }: { k: NonNullable<SildHud['kongen']> }) {
+    if (k.fred) return null;
+    const pil = k.retning < 0 ? 'minker' : k.retning > 0 ? 'vokser' : 'er på topp';
+    return (
+        <div className="nv-papir pointer-events-none w-[236px] rounded-2xl px-4 py-3">
+            <div className="flex items-baseline justify-between">
+                <span className="nv-tittel text-2xl leading-tight">Kongens makt</span>
+                <span className="text-lg font-extrabold tabular-nums">{k.makt}</span>
+            </div>
+            <div className="relative mt-1 h-4 overflow-hidden rounded-full bg-[#e0cb9c]">
+                <div
+                    className="h-full bg-[#b3301e] transition-[width] duration-500"
+                    style={{ width: `${k.makt}%` }}
+                />
+                <div
+                    className="absolute inset-y-0 w-0.5 bg-[#38220f]"
+                    style={{ left: `${k.grense}%` }}
+                />
+            </div>
+            <div className="mt-1 text-sm font-bold">
+                {k.kogger === 0
+                    ? 'Skipene hans tar varer i Øresund'
+                    : k.sulten
+                      ? 'Vokser: flåten har ikke korn'
+                      : `Makta ${pil}`}
+            </div>
+            {k.kogger > 0 && (
+                <div className="mt-1 flex justify-between text-base font-bold tabular-nums">
+                    <span>
+                        Flåte {k.kogger}/{k.maks}
+                    </span>
+                    <span className={k.korn < 3 ? 'text-[#a01414]' : ''}>Korn {k.korn}</span>
+                </div>
+            )}
+        </div>
+    );
+}
+
 /** Ekstramålene. De ligger bak en knapp til oppdragene er løst. */
 function Bragder({ hud }: { hud: SildHud }) {
     const [aapen, setAapen] = useState(false);
@@ -281,7 +320,8 @@ function Tomt(p: {
                                 onClick={() => p.scene()?.utvid()}
                                 className={`rounded-full px-4 py-1.5 text-base font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${p.mark < bygg.utvid ? 'bg-[#dcc696]' : 'bg-[#38220f] text-[#fffdf6] hover:bg-[#54361b]'}`}
                             >
-                                Utvid for {bygg.utvid} mark
+                                {bygg.slag === 'katedral' ? 'Bygg videre' : 'Utvid'} for{' '}
+                                {bygg.utvid} mark
                             </button>
                         )}
                         <button
@@ -296,7 +336,9 @@ function Tomt(p: {
                         <p className="mt-1 text-sm font-bold">
                             {bygg.slag === 'lager'
                                 ? `Utvidelsen gir plass til ${TALL.lagerhus} mer.`
-                                : 'Et større bygg arbeider nesten dobbelt så fort.'}
+                                : bygg.slag === 'katedral'
+                                  ? 'Hvert trinn gjør kirken større.'
+                                  : 'Et større bygg arbeider nesten dobbelt så fort.'}
                         </p>
                     )}
                 </>
@@ -329,7 +371,11 @@ function Tomt(p: {
                                                     ? `Plass til ${TALL.lagerhus} mer`
                                                     : slag === 'kontor'
                                                       ? 'Du slipper tollen her'
-                                                      : 'Folk betaler mer'}
+                                                      : slag === 'verft'
+                                                        ? 'Av 3 ved og 3 klede'
+                                                        : slag === 'katedral'
+                                                          ? 'Bygges i tre trinn'
+                                                          : 'Folk betaler mer'}
                                             </span>
                                         )}
                                     </span>
@@ -509,7 +555,7 @@ function Musikknapp({ scene }: { scene: () => SildScene | null }) {
 
 function Rapport({ tekst, lukk }: { tekst: string; lukk: () => void }) {
     return (
-        <div className="nv-papir nv-aar absolute bottom-24 left-3 w-[300px] rounded-2xl px-4 py-3">
+        <div className="nv-papir nv-aar absolute bottom-20 right-3 w-[300px] rounded-2xl px-4 py-3">
             <div className="nv-tittel text-2xl leading-tight">Slik gikk det</div>
             <p className="mt-1 text-base font-bold leading-snug">{tekst}</p>
             <button
@@ -607,6 +653,7 @@ export function SildKapittel({
                     </Knapper>
                     <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
                         {hud.oppdrag && <Oppdrag o={hud.oppdrag} />}
+                        {hud.kongen && !hud.ferdig && !hud.vei && <Kongen k={hud.kongen} />}
                         {!hud.ferdig && !hud.vei && <Bragder hud={hud} />}
                     </div>
                     {hud.by && (
@@ -616,7 +663,7 @@ export function SildKapittel({
                             spar={() => scene.current?.spar()}
                         />
                     )}
-                    {hud.rapport && !hud.by && !hud.ferdig && (
+                    {hud.rapport && !hud.by && !hud.vei && !hud.ferdig && (
                         <Rapport tekst={hud.rapport} lukk={() => scene.current?.lukkRapport()} />
                     )}
                     {hud.tomt && (
@@ -653,8 +700,11 @@ export function SildKapittel({
                             </p>
                             <p className="text-lg font-bold">
                                 Det tok {hud.ferdig.aar} år. Du solgte {hud.ferdig.solgt}{' '}
-                                {MATNAVN[d.hovedvare] ?? VARENAVN[d.hovedvare]}. Ekstramål:{' '}
-                                {hud.bragder.filter((b) => b.klar).length} av {hud.bragder.length}.
+                                {d.hovedby
+                                    ? 'varer'
+                                    : (MATNAVN[d.hovedvare] ?? VARENAVN[d.hovedvare])}
+                                . Ekstramål: {hud.bragder.filter((b) => b.klar).length} av{' '}
+                                {hud.bragder.length}.
                             </p>
                             <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
                                 {d.slutt.fakta}

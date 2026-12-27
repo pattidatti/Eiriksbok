@@ -275,6 +275,42 @@ const BYER: Record<string, (c: C) => void> = {
             strek(c, 1);
         }
     },
+    // Kirken med den runde åpne gavlen, og lagerhus ved vannet
+    stralsund: (c) => {
+        for (const [x, f] of [
+            [-36, TEGL],
+            [-25, '#c98a2c'],
+            [24, TEGL],
+        ] as const)
+            hus(c, x, 13, 9.5, 13, f, 2);
+        hus(c, -13, 10, 15, 19, IRR, 17);
+        taarn(c, 9, 12, 11, 33, 12, IRR);
+        for (const x of [-10, -5.5, -1]) {
+            c.beginPath();
+            c.arc(x, -6, 1.8, 0, 7);
+            c.fillStyle = '#4a2414';
+            c.fill();
+        }
+    },
+    // Porten med de to spisse tårnene
+    kampen: (c) => {
+        for (const x of [-37, 26]) hus(c, x, 13, 10, 12, TEGL, 2);
+        hus(c, -23, 12, 11, 14, '#b5702c', 4);
+        c.beginPath();
+        c.rect(-4, -11, 20, 24);
+        c.fillStyle = '#e3c79a';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(1, 13);
+        c.lineTo(1, 3);
+        c.arc(6, 3, 5, Math.PI, 0);
+        c.lineTo(11, 13);
+        c.fillStyle = '#3a1d0c';
+        c.fill();
+        taarn(c, -10, 13, 9, 27, 19, SKIFER);
+        taarn(c, 14, 13, 9, 27, 19, SKIFER);
+    },
     // Bymur med runde tårn
     reval: (c) => {
         taarn(c, -4, 6, 8, 34, 17, IRR);

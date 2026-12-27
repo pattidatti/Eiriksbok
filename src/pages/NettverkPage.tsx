@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NettverkSpill } from '../games/nettverk/NettverkSpill';
 
 // Gråboksen til nettverksspillet: /test/nettverk. Ikke lenket fra Øving ennå.
-// ?kapittel=sild, ?kapittel=oster, ?kapittel=nord, ?kapittel=hansa eller ?kapittel=pest går rett inn i kapittelet, slik en artikkel skal gjøre.
+// ?kapittel=sild, ?kapittel=oster, ?kapittel=nord, ?kapittel=konge, ?kapittel=hansa eller ?kapittel=pest går rett inn i kapittelet, slik en artikkel skal gjøre.
 export function NettverkPage() {
     const navigate = useNavigate();
     const [params] = useSearchParams();
@@ -10,7 +10,12 @@ export function NettverkPage() {
     return (
         <NettverkSpill
             start={
-                k === 'sild' || k === 'oster' || k === 'nord' || k === 'hansa' || k === 'pest'
+                k === 'sild' ||
+                k === 'oster' ||
+                k === 'nord' ||
+                k === 'konge' ||
+                k === 'hansa' ||
+                k === 'pest'
                     ? k
                     : undefined
             }

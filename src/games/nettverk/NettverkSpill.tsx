@@ -54,6 +54,12 @@ const KAPITLER: { id: Kapittel; aar: string; tittel: string; tekst: string }[] =
         tekst: 'Handle rundt Nordsjøen. Fremmede byer tar toll, helt til du får ditt eget kontor der.',
     },
     {
+        id: 'konge',
+        aar: 'Del 4',
+        tittel: 'Byene mot kongen',
+        tekst: 'Kong Valdemar tar varer fra skipene i Øresund. Få byene til å stå sammen, og bygg en felles flåte.',
+    },
+    {
         id: 'hansa',
         aar: 'Rask utgave',
         tittel: 'Hansaen',
@@ -111,7 +117,7 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
-            {(kapittel === 'sild' || kapittel === 'oster' || kapittel === 'nord') && (
+            {kapittel && kapittel !== 'hansa' && kapittel !== 'pest' && (
                 <SildKapittel
                     key={`${kapittel}${runde}`}
                     del={kapittel}
@@ -132,12 +138,13 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Kapittel; onAvslut
     );
 }
 
-const NESTE: Partial<Record<Kapittel, DelId>> = { sild: 'oster', oster: 'nord' };
+const NESTE: Partial<Record<Kapittel, DelId>> = { sild: 'oster', oster: 'nord', nord: 'konge' };
 /** Byene som pryder kortene i menyen. */
 const BYER: Partial<Record<Kapittel, string[]>> = {
     sild: ['skanor', 'lubeck'],
     oster: ['danzig', 'stockholm'],
     nord: ['bergen', 'london'],
+    konge: ['stralsund', 'kampen'],
 };
 
 /** To byer ved vannet, tegnet med de samme strekene som på kartet. */
@@ -192,7 +199,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
         <div className="nv-hansa h-full overflow-y-auto bg-[#d9bd84] text-[#38220f]">
             <div className="flex min-h-full flex-col items-center justify-center gap-5 p-6">
                 <h1 className="nv-tittel text-center text-5xl">Nettverk</h1>
-                <div className="grid w-full max-w-6xl gap-5 md:grid-cols-3">
+                <div className="grid w-full max-w-[1320px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {KAPITLER.filter((k) => BYER[k.id]).map((k) => {
                         const id = k.id as DelId;
                         const st = lesStatus(id);
@@ -205,7 +212,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                                 className="nv-papir flex flex-col overflow-hidden rounded-2xl text-left transition-transform hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
                             >
                                 <Bybilde byer={BYER[k.id]!} />
-                                <span className="flex flex-1 flex-col px-5 pb-4 pt-3">
+                                <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
                                     <span className="flex justify-between text-base font-bold">
                                         {k.aar}
                                         <span
@@ -237,7 +244,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                 <button
                     type="button"
                     onClick={() => aapne('hansa')}
-                    className="nv-papir w-full max-w-6xl rounded-2xl px-5 py-3 text-left text-lg leading-snug hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
+                    className="nv-papir w-full max-w-[1320px] rounded-2xl px-5 py-3 text-left text-lg leading-snug hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]"
                 >
                     <span className="nv-tittel mr-3 text-2xl">Hansaen på tid</span>
                     {rask.tekst} <Rekord kapittel="hansa" />

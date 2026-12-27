@@ -7,6 +7,7 @@ import { Pest, PEST, stjerner } from '../src/games/nettverk/pest';
 import { Sild, TALL as SILD } from '../src/games/nettverk/sild';
 import { DELER } from '../src/games/nettverk/sildDeler';
 import {
+    KONGE_ROBOTER,
     NORD_ROBOTER,
     OSTER_ROBOTER,
     SILD_ROBOTER,
@@ -187,6 +188,8 @@ krev(
 
 const n = rolig('nord', 'Ull og tørrfisk', NORD_ROBOTER);
 krev(n.utenKontor > AAR, 'Ull og tørrfisk: kontorene skal trengs');
+const k = rolig('konge', 'Byene mot kongen', KONGE_ROBOTER);
+krev(k.utenMat > AAR, 'Byene mot kongen: flåten skal trenge korn');
 
 console.log(feil.length ? '\nRØDT\n- ' + feil.join('\n- ') : '\nGRØNT');
 process.exit(feil.length ? 1 : 0);

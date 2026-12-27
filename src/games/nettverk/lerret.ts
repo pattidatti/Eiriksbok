@@ -55,6 +55,9 @@ export abstract class Lerret {
     private zMaal = 1;
     /** Punktet på skjermen som står stille mens det zoomes. */
     private anker = { sx: 0, sy: 0, x: 0, y: 0 };
+    /** Kameraet er på vei til et bestemt sted. Farten måles i zoom, så den kan snu uten å rykke. */
+    private flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
+    private zFart = 0;
     /** Pekeren i lerretets piksler, og fingrene som er nede. */
     private pekerPx: Punkt = { x: 0, y: 0 };
     private fingre = new Map<number, Punkt>();
@@ -186,6 +189,8 @@ export abstract class Lerret {
             b.imageSmoothingQuality = 'high';
             b.drawImage(l, 0, 0, this.bunn.width, this.bunn.height);
             this.grunn = { s: this.skala, ox: this.ox, oy: this.oy };
+            this.flukt = null;
+            this.zFart = 0;
             this.z = this.zMaal = 1;
             this.nyttUtsnitt();
             return;
@@ -215,11 +220,65 @@ export abstract class Lerret {
     get zoom() {
         return this.zMaal;
     }
+    /** Zoomen akkurat nå, mens kameraet er i bevegelse. */
+    protected get zoomNaa() {
+        return this.z;
+    }
+    /** Piksler per kartenhet når hele kartet synes. */
+    protected get grunnskala() {
+        return this.grunn.s;
+    }
+
+    /** Lar kameraet gli til kartpunktet `p` ligger på `t` i lerretet. Uten `t`: der kartet selv har det. */
+    protected flyTil(z: number, p: Punkt, t?: Punkt) {
+        const g = this.grunn;
+        t ??= { x: p.x * g.s + g.ox, y: p.y * g.s + g.oy };
+        const f = { x: p.x * this.skala + this.ox, y: p.y * this.skala + this.oy };
+        this.holder = null;
+        this.zMaal = z;
+        this.flukt = { p, fra: Math.log(this.z), f, til: Math.log(z), t };
+        if (this.rolig) this.land();
+    }
+    protected land() {
+        const f = this.flukt;
+        if (!f) return;
+        this.flukt = null;
+        this.zFart = 0;
+        this.settUtsnitt(this.zMaal, f.t.x, f.t.y, f.p.x, f.p.y);
+    }
+    private fly(dt: number) {
+        const f = this.flukt!;
+        let x = Math.log(this.z);
+        for (let n = Math.ceil(dt / 0.012), i = 0; i < n; i++) {
+            this.zFart += ((f.til - x) * 58 - this.zFart * 15.2) * (dt / n);
+            x += this.zFart * (dt / n);
+        }
+        if (Math.abs(x - f.til) < 0.002 && Math.abs(this.zFart) < 0.03) return this.land();
+        const hele = f.til - f.fra;
+        const u = Math.abs(hele) < 0.01 ? 1 : (x - f.fra) / hele;
+        this.settUtsnitt(
+            Math.exp(x),
+            f.f.x + (f.t.x - f.f.x) * u,
+            f.f.y + (f.t.y - f.f.y) * u,
+            f.p.x,
+            f.p.y
+        );
+    }
+    /** To fingre endrer avstanden. Sant når noen andre tar seg av det. */
+    protected klypet(_faktor: number, _z: number, _midt: Punkt) {
+        return false;
+    }
+    /** Sant når noe annet dekker hele kartet, så det ikke trenger å tegnes. */
+    protected get dekket() {
+        return false;
+    }
 
     /** Zoomer rundt et punkt i lerretet. Uten punkt: midten av skjermen. */
     zoomMed(faktor: number, p?: Punkt) {
         if (!this.stor) return;
         const q = p ?? { x: this.lerret.width / 2, y: this.lerret.height / 2 };
+        this.flukt = null;
+        this.zFart = 0;
         this.zMaal = Math.max(1, Math.min(3, this.zMaal * faktor));
         if (this.zMaal < 1.04) this.zMaal = 1;
         this.anker = {
@@ -261,7 +320,8 @@ export abstract class Lerret {
     }
 
     private flyttKamera(dt: number) {
-        if (this.z !== this.zMaal) {
+        if (this.flukt) this.fly(dt);
+        else if (this.z !== this.zMaal) {
             const a = this.anker;
             const n = this.z + (this.zMaal - this.z) * (this.rolig ? 1 : Math.min(1, dt * 14));
             this.settUtsnitt(
@@ -324,7 +384,9 @@ export abstract class Lerret {
         const c = this.c;
         c.setTransform(1, 0, 0, 1, 0, 0);
         const st = this.stor;
-        if (st && this.z > 1) {
+        if (this.dekket) {
+            // Bykartet ligger over alt
+        } else if (st && this.z > 1) {
             const f = this.skala / st.s;
             if (this.oy > st.oy * f) {
                 c.fillStyle = '#2f1c0d';
@@ -384,7 +446,10 @@ export abstract class Lerret {
         if (this.klyp) {
             if (this.fingre.size < 2) return;
             const m = this.klypMidt();
-            const z = Math.max(1, Math.min(3, (this.klyp.z * m.avstand) / this.klyp.avstand));
+            const faktor = m.avstand / this.klyp.avstand;
+            const z = Math.max(1, Math.min(3, this.klyp.z * faktor));
+            if (this.klypet(faktor, z, m)) return;
+            this.flukt = null;
             this.zMaal = z;
             this.settUtsnitt(z, m.x, m.y, this.anker.x, this.anker.y);
             return;

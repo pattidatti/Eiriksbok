@@ -176,3 +176,17 @@ Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og s
 - **Musikk** (`musikk.ts`): korte vers med pauser, egen av-knapp som huskes.
 - **Oppstart:** kartet males én gang, etter at skrifta er lastet, og eleven ser en ventebeskjed.
   Med prosessoren bremset fire ganger tar det 5-7 sekunder. Vinterlaget males samtidig.
+
+## Runde 14: del 4 og én sammenhengende zoom
+
+- **Del 4 «Byene mot kongen»** (`konge` i `sildDeler.ts`). Skanør er stengt, og kongens skip tar halve
+  lasten fra skip som må gjennom Øresund. Eleven får byene med seg ved å handle med dem, bygger kogger på
+  skipsverftet (3 ved og 3 klede) og sender korn til Stralsund, der flåten ligger. Reglene er `krig` og
+  `stopp` i `sild.ts`, tallene står i `TALL.konge`. En flåte uten korn presser ikke kongen, og roboten
+  `utenMat` passer på at det forblir slik. Man kan ikke tape, bare bruke lengre tid.
+- **Zoomen** er ett kamera hele veien. Bykartet ligger inne i det store kartet (`lite` og `iByen` i
+  `sildScene.ts`), med myke kanter fra `malFlekk`. Byens kjennemerke tegnes alltid av `merke`, og
+  `bykrymp` gir det samme størrelse på kartet og i byen der de møtes. `flyTil` i `lerret.ts` styrer
+  farten som en fjær, så eleven kan snu midt i uten rykk. Bykart og bygg males på forhånd i `varmOpp`.
+- **Katedralen** kan bygges i alle delene når oppdragene er løst, i tre dyre trinn. Den er et ekstramål
+  og gir pengene en bruk til slutt.

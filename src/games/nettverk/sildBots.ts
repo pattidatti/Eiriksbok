@@ -95,6 +95,38 @@ const NORDPLAN: Grep[] = [
     ['farkost', 'bergen', 'brugge'],
 ];
 
+const KONGEPLAN: Grep[] = [
+    ['korngard', 'danzig'],
+    ['hogst', 'lubeck'],
+    ['bokker', 'lubeck'],
+    ['land', 'danzig', 'stralsund'],
+    ['land', 'lubeck', 'stralsund'],
+    ['bryggeri', 'lubeck'],
+    ['sjo', 'kampen', 'lubeck'],
+    ['farkost', 'kampen', 'lubeck'],
+    ['farkost', 'lubeck', 'stralsund'],
+    ['lager', 'danzig'],
+    ['sauegard', 'kampen'],
+    ['veveri', 'kampen'],
+    ['verft', 'lubeck'],
+    ['farkost', 'danzig', 'stralsund'],
+    ['farkost', 'lubeck', 'stralsund'],
+    ['farkost', 'kampen', 'lubeck'],
+    ['korngard', 'danzig'],
+    ['lager', 'stralsund'],
+    ['farkost', 'danzig', 'stralsund'],
+    ['utvid', 'lubeck', 'hogst'],
+    ['utvid', 'danzig', 'lager'],
+    ['sjo', 'danzig', 'stralsund'],
+    ['sjo', 'lubeck', 'skanor'],
+    ['sjo', 'danzig', 'skanor'],
+    ['utvid', 'lubeck', 'bryggeri'],
+    ['utvid', 'kampen', 'veveri'],
+    ['utvid', 'kampen', 'sauegard'],
+    ['farkost', 'lubeck', 'skanor'],
+    ['utvid', 'danzig', 'korngard'],
+];
+
 /** Gjør neste ting på lista når det er råd til den. */
 function folg(g: Sild, plan: Grep[]) {
     const brukt = new Map<string, number>();
@@ -210,6 +242,24 @@ export const NORD_ROBOTER: SildRobot[] = [
                 g,
                 NORDPLAN.filter((p) => p[0] !== 'kontor')
             ),
+    },
+    ...FELLES,
+];
+
+export const KONGE_ROBOTER: SildRobot[] = [
+    { navn: 'planlegger', takt: 2, gjor: (g) => folg(g, KONGEPLAN) },
+    { navn: 'treg', takt: 14, gjor: (g) => folg(g, KONGEPLAN) },
+    // Bygger flåten, men glemmer at den må ha mat
+    {
+        navn: 'utenMat',
+        takt: 4,
+        gjor: (g) => {
+            folg(g, KONGEPLAN);
+            if (g.s.oppdrag < 2) return;
+            for (const r of g.s.ruter)
+                if ((r.a === 'stralsund' || r.b === 'stralsund') && !r.stopp.includes('korn'))
+                    g.veksle(r.id, 'korn');
+        },
     },
     ...FELLES,
 ];

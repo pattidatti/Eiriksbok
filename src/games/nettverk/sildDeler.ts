@@ -1,5 +1,6 @@
 // Delene i den rolige utgaven av Hansaen. Hver del har sitt eget kart, sine byer og sin egen
 // vri på årstidene. Reglene som gjelder alle delene, står i sild.ts.
+import kongeJson from './kart/konge.json';
 import nordJson from './kart/nord.json';
 import osterJson from './kart/oster.json';
 import sildJson from './kart/sild.json';
@@ -20,7 +21,7 @@ export interface Bragd {
     tekst: string;
     naa: (g: Sild) => boolean;
 }
-export type DelId = 'sild' | 'oster' | 'nord';
+export type DelId = 'sild' | 'oster' | 'nord' | 'konge';
 export interface Del {
     id: DelId;
     nr: number;
@@ -48,12 +49,20 @@ export interface Del {
     storm: [number, number] | null;
     /** Fremmede byer, som tar toll av alt som selges til eleven har kontor der. */
     toll: string[];
+    /** Hvor mye fortere skipene går på et kart med lange avstander. */
+    skipfart?: number;
+    /** Kongens by, byen der flåten ligger, og byen vest for Øresund. */
+    kongen?: { by: string; havn: string; vest: string };
     /** Byene som har varehylla på venstre side, så den ikke dekker veiene. */
     venstre: string[];
     /** Hvor det dyrkes korn, til beskjeden om innhøstingen. */
     kornby: string;
     /** Varen som telles for hvert år, og maten som får byene til å vokse. */
     hovedvare: SildVare;
+    /** Er den satt, telles alt som selges i denne byen i stedet. */
+    hovedby?: string;
+    /** Der katedralen kan bygges når alle oppdragene er løst. */
+    hjemby: string;
     mat: SildVare;
     oppdrag: Oppdrag[];
     bragder: Bragd[];
@@ -76,6 +85,12 @@ const rik: Bragd = {
     tekst: 'Ha 1000 mark',
     naa: (g) => g.s.mark >= 1000,
 };
+const katedral = (navn: string): Bragd => ({
+    id: 'katedral',
+    tittel: 'Katedralen',
+    tekst: `Bygg den ferdig i ${navn}, når oppdragene er løst`,
+    naa: (g) => g.byer.some((b) => b.tomter.some((t) => t?.slag === 'katedral' && t.trinn > 2)),
+});
 const raadhus = (navn: string): Oppdrag => ({
     tittel: 'Byens stolthet',
     tekst: `Bygg et rådhus i ${navn}`,
@@ -94,7 +109,7 @@ const SILD: Del = {
     byer: {
         lubeck: {
             tomter: 4,
-            bygg: ['hogst', 'bokker', 'salteri', 'lager', 'raadhus'],
+            bygg: ['hogst', 'bokker', 'salteri', 'lager', 'raadhus', 'katedral'],
             marked: [
                 { vare: 'saltsild', pris: 12, tid: 7 },
                 { vare: 'salt', pris: 9, tid: 7 },
@@ -124,6 +139,7 @@ const SILD: Del = {
     venstre: ['hamburg'],
     kornby: '',
     hovedvare: 'saltsild',
+    hjemby: 'lubeck',
     mat: 'saltsild',
     oppdrag: [
         {
@@ -158,6 +174,7 @@ const SILD: Del = {
     ],
     bragder: [
         rik,
+        katedral('Lübeck'),
         {
             id: 'storby',
             tittel: 'To storbyer',
@@ -215,7 +232,7 @@ const OSTER: Del = {
     byer: {
         danzig: {
             tomter: 4,
-            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager', 'raadhus'],
+            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager', 'raadhus', 'katedral'],
             marked: [
                 { vare: 'ol', pris: 8, tid: 7 },
                 { vare: 'redskap', pris: 18, tid: 5 },
@@ -256,6 +273,7 @@ const OSTER: Del = {
     venstre: [],
     kornby: 'Danzig',
     hovedvare: 'redskap',
+    hjemby: 'danzig',
     mat: 'korn',
     oppdrag: [
         {
@@ -290,6 +308,7 @@ const OSTER: Del = {
     ],
     bragder: [
         rik,
+        katedral('Danzig'),
         {
             id: 'ol',
             tittel: 'Øl til alle',
@@ -347,7 +366,7 @@ const NORD: Del = {
     byer: {
         hamburg: {
             tomter: 4,
-            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager'],
+            bygg: ['korngard', 'hogst', 'bokker', 'bryggeri', 'lager', 'katedral'],
             marked: [
                 { vare: 'torrfisk', pris: 8, tid: 6 },
                 { vare: 'klede', pris: 16, tid: 7 },
@@ -388,6 +407,7 @@ const NORD: Del = {
     venstre: ['london'],
     kornby: 'Hamburg',
     hovedvare: 'klede',
+    hjemby: 'hamburg',
     mat: 'torrfisk',
     oppdrag: [
         {
@@ -428,6 +448,7 @@ const NORD: Del = {
     ],
     bragder: [
         rik,
+        katedral('Hamburg'),
         {
             id: 'ol',
             tittel: 'Hamburger øl',
@@ -477,4 +498,159 @@ const NORD: Del = {
     },
 };
 
-export const DELER: Record<DelId, Del> = { sild: SILD, oster: OSTER, nord: NORD };
+const FORBUND = ['stralsund', 'danzig', 'kampen'];
+const KONGE: Del = {
+    id: 'konge',
+    nr: 4,
+    kart: new Sjokart(kongeJson as unknown as Kart),
+    startaar: 1367,
+    startmark: 400,
+    startdag: 0.4,
+    byer: {
+        lubeck: {
+            tomter: 4,
+            bygg: ['hogst', 'bokker', 'bryggeri', 'verft', 'lager', 'katedral'],
+            marked: [
+                { vare: 'korn', pris: 5, tid: 7 },
+                { vare: 'klede', pris: 16, tid: 8 },
+            ],
+        },
+        stralsund: {
+            tomter: 3,
+            bygg: ['hogst', 'verft', 'lager'],
+            marked: [
+                { vare: 'ol', pris: 12, tid: 9 },
+                { vare: 'klede', pris: 18, tid: 9 },
+            ],
+        },
+        danzig: {
+            tomter: 4,
+            bygg: ['korngard', 'hogst', 'bokker', 'lager'],
+            marked: [
+                { vare: 'ol', pris: 14, tid: 4 },
+                { vare: 'klede', pris: 18, tid: 7 },
+            ],
+        },
+        kampen: {
+            tomter: 3,
+            bygg: ['sauegard', 'veveri', 'lager'],
+            marked: [
+                { vare: 'korn', pris: 8, tid: 4 },
+                { vare: 'ol', pris: 13, tid: 6 },
+                { vare: 'ved', pris: 4, tid: 4 },
+            ],
+        },
+        skanor: {
+            tomter: 3,
+            bygg: ['bryggeri', 'lager'],
+            marked: [
+                { vare: 'korn', pris: 7, tid: 4 },
+                { vare: 'ol', pris: 13, tid: 4 },
+                { vare: 'klede', pris: 22, tid: 5 },
+            ],
+        },
+    },
+    innland: [],
+    land: { 'lubeck|stralsund': 20, 'danzig|stralsund': 60 },
+    is: null,
+    storm: null,
+    toll: [],
+    skipfart: 1.6,
+    kongen: { by: 'skanor', havn: 'stralsund', vest: 'kampen' },
+    venstre: ['lubeck'],
+    kornby: 'Danzig',
+    hovedvare: 'klede',
+    hovedby: 'skanor',
+    hjemby: 'lubeck',
+    mat: 'korn',
+    oppdrag: [
+        {
+            tittel: 'Byene må stå sammen',
+            tekst: 'Selg 6 varer i Stralsund, i Danzig og i Kampen',
+            maal: 18,
+            lonn: 120,
+            naa: (g) => FORBUND.reduce((n, b) => n + Math.min(6, g.handel(b)), 0),
+        },
+        {
+            tittel: 'En felles flåte',
+            tekst: 'Bygg 3 kogger',
+            maal: 3,
+            lonn: 120,
+            naa: (g) => g.s.kongen.kogger,
+        },
+        {
+            tittel: 'Fri vei i Øresund',
+            tekst: 'Press kongens makt under 50',
+            maal: 50,
+            lonn: 100,
+            naa: (g) => (g.s.kongen.fred ? 50 : Math.ceil(100 - g.s.kongen.makt)),
+        },
+        {
+            tittel: 'Freden i Stralsund',
+            tekst: 'Press kongens makt ned til 0',
+            maal: 100,
+            lonn: 150,
+            naa: (g) => (g.s.kongen.fred ? 100 : Math.min(99, Math.floor(100 - g.s.kongen.makt))),
+        },
+        {
+            tittel: 'Handel i fred',
+            tekst: 'Selg 25 varer i Skanør på ett år',
+            maal: 25,
+            lonn: 0,
+            naa: (g) => Math.max(g.s.iAar, g.s.bestAar),
+        },
+    ],
+    bragder: [
+        rik,
+        katedral('Lübeck'),
+        {
+            id: 'flaate',
+            tittel: 'Hele flåten',
+            tekst: 'Ha 8 kogger før freden kommer',
+            naa: (g) => g.s.kongen.kogger >= 8,
+        },
+    ],
+    stjerner: [8, 11],
+    spaadom: 'Kongen har fått nye venner. I år vokser makta hans fortere!',
+    hint: (g) => {
+        const s = g.s;
+        const k = s.kongen;
+        if (s.oppdrag === 0) {
+            if (!har(g, 'korngard')) return 'Danzig har god jord. Bygg en korngård der.';
+            if (!har(g, 'bryggeri'))
+                return 'Alle byene vil ha øl. Bygg et bryggeri i Lübeck, med hogst og bøkker ved siden av.';
+            if (!har(g, 'bokker')) return 'Øl må ha tønner. Bygg en bøkker.';
+            if (!har(g, 'hogst')) return 'Bøkkeren trenger ved. Bygg skogshogst.';
+            const uten = ['danzig', 'stralsund', 'kampen'].find(
+                (b) => !s.ruter.some((r) => r.a === b || r.b === b)
+            );
+            if (uten) return `${g.kart.by(uten).navn} har ingen vei ennå. Koble den til de andre.`;
+            const igjen = FORBUND.find((b) => g.handel(b) < 6);
+            return igjen
+                ? `${g.kart.by(igjen).navn} blir med når du har solgt ${6 - g.handel(igjen)} varer til der.`
+                : '';
+        }
+        if (s.oppdrag === 1) {
+            if (!har(g, 'veveri') || !har(g, 'sauegard'))
+                return 'Seil lages av klede. Bygg sauegård og veveri i Kampen.';
+            if (!har(g, 'verft'))
+                return 'Nå er byene enige. Bygg et skipsverft i Lübeck eller Stralsund.';
+            return 'Verftet trenger 3 ved og 3 klede til hver kogge.';
+        }
+        if (s.oppdrag < 4) {
+            if (k.sulten) return 'Flåten har ikke mat! Send korn fra Danzig til Stralsund.';
+            if (k.kogger < 5)
+                return 'Flere kogger tar makta fra kongen fortere. Men alle må ha mat.';
+            return 'Flåten stenger kongen inne. Pass på at det er korn i Stralsund.';
+        }
+        if (s.oppdrag === 4 && !s.ruter.some((r) => r.a === 'skanor' || r.b === 'skanor'))
+            return 'Det er fred, og Skanør er åpen for handel. Dra en vei dit!';
+        return '';
+    },
+    slutt: {
+        tittel: 'Kongen måtte gi seg!',
+        fakta: 'Slik var det på ordentlig: Kong Valdemar av Danmark tok Visby i 1361 og ville ha høyere toll i Øresund. I 1367 ble mange byer enige om å stå sammen mot ham. De bygde en felles flåte, stengte handelen og angrep borgene hans. I freden i Stralsund i 1370 fikk hansaen styre fire borger i Skåne i 15 år. Byene hadde ingen konge selv, men sammen var de sterkere enn én.',
+    },
+};
+
+export const DELER: Record<DelId, Del> = { sild: SILD, oster: OSTER, nord: NORD, konge: KONGE };
