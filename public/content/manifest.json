@@ -12003,6 +12003,13 @@
           "icon": "drums"
         },
         {
+          "id": "latverksted-tool",
+          "title": "Låtverksted",
+          "description": "Lag din egen låt med akkorder, band, melodi og tekst.",
+          "link": "/musikk/latverksted",
+          "icon": "music-2"
+        },
+        {
           "id": "komposisjon-tool",
           "title": "Komposisjon",
           "description": "Detaljert notasjon og akkordprogresjon.",
