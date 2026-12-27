@@ -1,262 +1,269 @@
 {
- "lyd": "watergate-71cab561bff206f6.mp3",
- "slutt": 227.34,
+ "lyd": "watergate-b38d8bb2750184c9.mp3",
+ "slutt": 250.86,
  "replikker": [
   {
    "nr": 0,
    "si": "Alt begynner med en bit teip. Det ender med at en president går av. Hvordan er det mulig?",
    "start": 2.0,
-   "slutt": 8.049,
-   "fra": 0.008,
-   "til": 6.057
+   "slutt": 9.658,
+   "fra": 0.001,
+   "til": 7.659
   },
   {
    "nr": 1,
    "si": "Washington, natt til 17. juni 1972. Vekteren Frank Wills går runden sin. På en dør sitter det teip over låsen.",
-   "start": 9.674,
-   "slutt": 19.237,
-   "fra": 6.782,
-   "til": 16.345
+   "start": 11.283,
+   "slutt": 21.174,
+   "fra": 8.784,
+   "til": 18.675
   },
   {
    "nr": 2,
    "si": "Da går ikke døra i lås. Rart. Han river av teipen og går videre.",
-   "start": 19.933,
-   "slutt": 24.05,
-   "fra": 16.541,
-   "til": 20.658
+   "start": 22.06,
+   "slutt": 26.201,
+   "fra": 19.561,
+   "til": 23.702
   },
   {
    "nr": 3,
    "si": "En halv time senere kommer han tilbake. Og der sitter det en ny bit!",
-   "start": 24.606,
-   "slutt": 28.671,
-   "fra": 21.214,
-   "til": 25.279
+   "start": 27.067,
+   "slutt": 31.307,
+   "fra": 24.568,
+   "til": 28.808
   },
   {
    "nr": 4,
-   "si": "Han ringer politiet. De leter gjennom bygget. Og på et kontor finner de fem menn som gjemmer seg.",
-   "start": 30.127,
-   "slutt": 35.242,
-   "fra": 25.935,
-   "til": 31.05
+   "si": "Han ringer politiet. De leter gjennom bygget, som heter Watergate. Og på et kontor finner de fem menn som gjemmer seg.",
+   "start": 32.403,
+   "slutt": 39.737,
+   "fra": 29.104,
+   "til": 36.438
   },
   {
    "nr": 5,
-   "si": "Kontoret tilhører Demokratene, et av de to store partiene i USA. Så hva gjør de fem der?",
-   "start": 38.842,
-   "slutt": 45.421,
-   "fra": 32.05,
-   "til": 38.629
+   "si": "Kontoret tilhører Demokratene, et av de to store partiene i USA. Så hva gjør de fem der? De er der for å avlytte telefonene!",
+   "start": 43.037,
+   "slutt": 52.74,
+   "fra": 37.438,
+   "til": 47.141
   },
   {
    "nr": 6,
    "si": "Alle fem har bånd til folk som jobber for å få presidenten valgt på nytt. Han heter Richard Nixon, og er fra det andre partiet.",
-   "start": 46.703,
-   "slutt": 53.527,
-   "fra": 39.511,
-   "til": 46.335
+   "start": 53.662,
+   "slutt": 61.543,
+   "fra": 47.763,
+   "til": 55.644
   },
   {
    "nr": 7,
    "si": "Nixon sier at han ikke har noe med innbruddet å gjøre. Og samme høst vinner han valget stort.",
-   "start": 54.217,
-   "slutt": 58.521,
-   "fra": 47.025,
-   "til": 51.329
+   "start": 61.995,
+   "slutt": 68.163,
+   "fra": 56.096,
+   "til": 62.264
   },
   {
    "nr": 8,
    "si": "Saken kunne ha stoppet der. Men to unge journalister gir seg ikke.",
-   "start": 60.247,
-   "slutt": 64.544,
-   "fra": 52.255,
-   "til": 56.552
+   "start": 69.288,
+   "slutt": 74.198,
+   "fra": 62.789,
+   "til": 67.699
   },
   {
    "nr": 9,
    "si": "Bob Woodward og Carl Bernstein jobber i avisa The Washington Post. De følger sporene, og skriver sak etter sak.",
-   "start": 66.144,
-   "slutt": 72.773,
-   "fra": 57.552,
-   "til": 64.181
+   "start": 75.598,
+   "slutt": 83.561,
+   "fra": 68.699,
+   "til": 76.662
   },
   {
    "nr": 10,
    "si": "Og de får hjelp. Noen ganger går Woodward til et parkeringshus. Der venter en mann med svært høy stilling i politiet.",
-   "start": 73.843,
-   "slutt": 81.168,
-   "fra": 64.651,
-   "til": 71.976
+   "start": 84.492,
+   "slutt": 91.714,
+   "fra": 77.193,
+   "til": 84.415
   },
   {
    "nr": 11,
    "si": "En som gir opplysninger til en journalist, kaller vi en kilde. Men denne kilden vil ikke at noen skal vite hvem han er.",
-   "start": 82.009,
-   "slutt": 87.597,
-   "fra": 72.817,
-   "til": 78.405
+   "start": 92.361,
+   "slutt": 98.998,
+   "fra": 85.062,
+   "til": 91.699
   },
   {
    "nr": 12,
    "si": "Så journalistene holder navnet hemmelig. Hvor lenge? I over 30 år!",
-   "start": 88.647,
-   "slutt": 93.476,
-   "fra": 79.055,
-   "til": 83.884
+   "start": 99.809,
+   "slutt": 105.089,
+   "fra": 92.11,
+   "til": 97.39
   },
   {
    "nr": 13,
    "si": "Først i 2005 forteller han det selv. Han heter Mark Felt, og var nummer to i FBI.",
-   "start": 94.55,
-   "slutt": 100.348,
-   "fra": 84.558,
-   "til": 90.356
+   "start": 105.383,
+   "slutt": 112.012,
+   "fra": 97.684,
+   "til": 104.313
   },
   {
    "nr": 14,
    "si": "Men avisa feller ikke presidenten alene. Politiet og domstolene gjør sin del, og politikerne gransker ham.",
-   "start": 103.948,
-   "slutt": 110.265,
-   "fra": 91.356,
-   "til": 97.673
+   "start": 115.312,
+   "slutt": 122.65,
+   "fra": 105.313,
+   "til": 112.651
   },
   {
    "nr": 15,
    "si": "Så kommer det viktigste beviset: lydbånd. Og hvem har tatt dem opp i hemmelighet? Nixon selv!",
-   "start": 111.412,
-   "slutt": 117.324,
-   "fra": 98.42,
-   "til": 104.332
+   "start": 123.493,
+   "slutt": 131.919,
+   "fra": 113.194,
+   "til": 121.62
   },
   {
    "nr": 16,
-   "si": "I august 1974 går han av. Det har ingen president i USA gjort før.",
-   "start": 118.527,
-   "slutt": 124.163,
-   "fra": 104.935,
-   "til": 110.571
+   "si": "På et av dem planlegger han å få politiet til å slutte å undersøke innbruddet. Nixon har altså skjult sannheten, og løyet til folket.",
+   "start": 133.019,
+   "slutt": 141.774,
+   "fra": 122.12,
+   "til": 130.875
   },
   {
    "nr": 17,
-   "si": "I et demokrati er makten delt i tre. Stortinget lager lovene, regjeringen styrer landet, og domstolene dømmer. De tre skal passe på hverandre.",
-   "start": 127.963,
-   "slutt": 139.256,
-   "fra": 111.571,
-   "til": 122.864
+   "si": "Nå vil politikerne kaste ham ut. Men i august 1974 går han av selv. Det har ingen president i USA gjort før.",
+   "start": 143.631,
+   "slutt": 153.172,
+   "fra": 131.532,
+   "til": 141.073
   },
   {
    "nr": 18,
-   "si": "Men hvem forteller deg hva de driver med? Det gjør pressen, de som lager nyheter på nett, i aviser, på radio og på TV.",
-   "start": 139.91,
-   "slutt": 149.546,
-   "fra": 123.518,
-   "til": 133.154
+   "si": "I et demokrati er makten delt i tre. Stortinget lager lovene, regjeringen styrer landet, og domstolene dømmer. De tre skal passe på hverandre.",
+   "start": 156.672,
+   "slutt": 167.399,
+   "fra": 142.073,
+   "til": 152.8
   },
   {
    "nr": 19,
-   "si": "Derfor kalles pressen den fjerde statsmakt. Ingen lov har gitt den jobben. Den har tatt på seg jobben selv.",
-   "start": 150.585,
-   "slutt": 158.157,
-   "fra": 133.693,
-   "til": 141.265
+   "si": "Men hvem forteller deg hva de driver med? Det gjør pressen, de som lager nyheter på nett, i aviser, på radio og på TV.",
+   "start": 167.959,
+   "slutt": 176.226,
+   "fra": 153.36,
+   "til": 161.627
   },
   {
    "nr": 20,
-   "si": "Tenk på en vaktbikkje. Den bestemmer ikke i huset. Men den bjeffer når noe er galt.",
-   "start": 158.67,
-   "slutt": 164.029,
-   "fra": 141.778,
-   "til": 147.137
+   "si": "Derfor kalles pressen den fjerde statsmakt. Ingen lov har gitt den jobben. Den har tatt på seg jobben selv.",
+   "start": 176.704,
+   "slutt": 183.204,
+   "fra": 162.105,
+   "til": 168.605
   },
   {
    "nr": 21,
-   "si": "Men hva om den bjeffer på feil person? En avis kan også ta feil. Da kan den ødelegge mye for noen.",
-   "start": 167.229,
-   "slutt": 173.555,
-   "fra": 148.137,
-   "til": 154.463
+   "si": "Tenk på en vaktbikkje. Den bestemmer ikke i huset. Men den bjeffer når noe er galt.",
+   "start": 184.064,
+   "slutt": 189.367,
+   "fra": 169.165,
+   "til": 174.468
   },
   {
    "nr": 22,
-   "si": "Derfor har norske journalister regler. Sjekk at det stemmer. La den som får kritikk, svare. Og beskytt hemmelige kilder.",
-   "start": 174.404,
-   "slutt": 182.74,
-   "fra": 154.812,
-   "til": 163.148
+   "si": "Men hva om den bjeffer på feil person? En avis kan også ta feil. Da kan den ødelegge mye for noen.",
+   "start": 192.667,
+   "slutt": 200.067,
+   "fra": 175.468,
+   "til": 182.868
   },
   {
    "nr": 23,
-   "si": "Har en avis behandlet deg dårlig, kan du klage til noe som heter PFU. Får du rett, må avisa selv fortelle det til leserne.",
-   "start": 183.923,
-   "slutt": 192.289,
-   "fra": 163.831,
-   "til": 172.197
+   "si": "Derfor har norske journalister regler. Sjekk at det stemmer. La den som får kritikk, svare. Og beskytt hemmelige kilder.",
+   "start": 201.122,
+   "slutt": 208.796,
+   "fra": 183.523,
+   "til": 191.197
   },
   {
    "nr": 24,
-   "si": "På sosiale medier kan en konto spre et rykte uten å ringe noen først. Der må du oftere være journalisten selv.",
-   "start": 193.509,
-   "slutt": 200.169,
-   "fra": 173.017,
-   "til": 179.677
+   "si": "Har en avis behandlet deg dårlig, kan du klage til noe som heter PFU. Får du rett, må avisa selv fortelle det til leserne.",
+   "start": 209.962,
+   "slutt": 217.578,
+   "fra": 191.963,
+   "til": 199.579
   },
   {
    "nr": 25,
-   "si": "Hvem står bak dette? Og hvordan vet de det?",
-   "start": 200.578,
-   "slutt": 203.353,
-   "fra": 180.086,
-   "til": 182.861
+   "si": "På sosiale medier kan en konto spre et rykte uten å ringe noen først. Der må du oftere være journalisten selv.",
+   "start": 218.584,
+   "slutt": 225.557,
+   "fra": 200.285,
+   "til": 207.258
   },
   {
    "nr": 26,
-   "si": "Mange steder i verden kan en journalist havne i fengsel for å stille slike spørsmål.",
-   "start": 205.353,
-   "slutt": 209.351,
-   "fra": 183.861,
-   "til": 187.859
+   "si": "Hvem står bak dette? Og hvordan vet de det?",
+   "start": 226.13,
+   "slutt": 228.93,
+   "fra": 207.831,
+   "til": 210.631
   },
   {
    "nr": 27,
-   "si": "Men i Washington begynte det med en vekter, og en bit teip som ikke skulle være der.",
-   "start": 210.837,
-   "slutt": 215.754,
-   "fra": 188.545,
-   "til": 193.462
+   "si": "Mange steder i verden kan en journalist havne i fengsel for å stille slike spørsmål.",
+   "start": 230.73,
+   "slutt": 234.831,
+   "fra": 211.631,
+   "til": 215.732
   },
   {
    "nr": 28,
+   "si": "Men i Washington begynte det med en vekter, og en bit teip som ikke skulle være der.",
+   "start": 236.02,
+   "slutt": 240.579,
+   "fra": 216.121,
+   "til": 220.68
+  },
+  {
+   "nr": 29,
    "si": "Han så at noe var rart. Han sjekket det. Og så sa han fra. Det kan du også gjøre.",
-   "start": 216.58,
-   "slutt": 222.942,
-   "fra": 194.288,
-   "til": 200.65
+   "start": 241.098,
+   "slutt": 246.458,
+   "fra": 221.199,
+   "til": 226.559
   }
  ],
  "pust": {
-  "0": 0.9,
-  "1": 0.5,
+  "0": 0.5,
   "3": 0.8,
-  "4": 2.6,
-  "5": 0.4,
-  "7": 0.8,
-  "8": 0.6,
-  "9": 0.6,
+  "4": 2.3,
+  "5": 0.3,
+  "7": 0.6,
+  "8": 0.4,
+  "9": 0.4,
   "11": 0.4,
-  "12": 0.4,
-  "13": 2.6,
-  "14": 0.4,
+  "13": 2.3,
+  "14": 0.3,
   "15": 0.6,
-  "16": 2.8,
-  "18": 0.5,
-  "20": 2.2,
-  "21": 0.5,
-  "22": 0.5,
+  "16": 1.2,
+  "17": 2.5,
+  "20": 0.3,
+  "21": 2.3,
+  "22": 0.4,
   "23": 0.4,
-  "25": 1.0,
+  "24": 0.3,
   "26": 0.8,
-  "28": 0.9
+  "27": 0.8,
+  "29": 0.9
  }
 }
