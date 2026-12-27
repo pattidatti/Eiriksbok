@@ -1,0 +1,141 @@
+{
+ "tittel": "Den fjerde statsmakt: teipbiten og presidenten",
+ "kilde": "/samfunnskunnskap/styringsformer/den-fjerde-statsmakt",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "teip",
+   "kapittel": "Teip på døra",
+   "replikker": [
+    {
+     "si": "Alt begynner med en bit teip. Det ender med at en president går av. Hvordan er det mulig?"
+    },
+    {
+     "si": "Washington, natt til 17. juni 1972. Vekteren Frank Wills går runden sin. På en dør sitter det teip over låsen.",
+     "uttale": "Washington, natt til syttende juni nittensyttito. Vekteren Frank Wills går runden sin. På en dør sitter det teip over låsen."
+    },
+    {
+     "si": "Da går ikke døra i lås. Rart. Han river av teipen og går videre."
+    },
+    {
+     "si": "En halv time senere kommer han tilbake. Og der sitter det en ny bit!"
+    },
+    {
+     "si": "Han ringer politiet. De leter gjennom bygget. Og på et kontor finner de fem menn som gjemmer seg."
+    }
+   ]
+  },
+  {
+   "id": "president",
+   "kapittel": "Fem menn og en president",
+   "replikker": [
+    {
+     "si": "Kontoret tilhører Demokratene, et av de to store partiene i USA. Så hva gjør de fem der?"
+    },
+    {
+     "si": "Alle fem har bånd til folk som jobber for å få presidenten valgt på nytt. Han heter Richard Nixon, og er fra det andre partiet."
+    },
+    {
+     "si": "Nixon sier at han ikke har noe med innbruddet å gjøre. Og samme høst vinner han valget stort."
+    },
+    {
+     "si": "Saken kunne ha stoppet der. Men to unge journalister gir seg ikke."
+    }
+   ]
+  },
+  {
+   "id": "kilden",
+   "kapittel": "Mannen i parkeringshuset",
+   "replikker": [
+    {
+     "si": "Bob Woodward og Carl Bernstein jobber i avisa The Washington Post. De følger sporene, og skriver sak etter sak."
+    },
+    {
+     "si": "Og de får hjelp. Noen ganger går Woodward til et parkeringshus. Der venter en mann med svært høy stilling i politiet."
+    },
+    {
+     "si": "En som gir opplysninger til en journalist, kaller vi en kilde. Men denne kilden vil ikke at noen skal vite hvem han er."
+    },
+    {
+     "si": "Så journalistene holder navnet hemmelig. Hvor lenge? I over 30 år!",
+     "uttale": "Så journalistene holder navnet hemmelig. Hvor lenge? I over tretti år!"
+    },
+    {
+     "si": "Først i 2005 forteller han det selv. Han heter Mark Felt, og var nummer to i FBI.",
+     "uttale": "Først i totusenogfem forteller han det selv. Han heter Mark Felt, og var nummer to i FBI."
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "kapittel": "Det hemmelige opptaket",
+   "replikker": [
+    {
+     "si": "Men avisa feller ikke presidenten alene. Politiet og domstolene gjør sin del, og politikerne gransker ham."
+    },
+    {
+     "si": "Så kommer det viktigste beviset: lydbånd. Og hvem har tatt dem opp i hemmelighet? Nixon selv!"
+    },
+    {
+     "si": "I august 1974 går han av. Det har ingen president i USA gjort før.",
+     "uttale": "I august nittensyttifire går han av. Det har ingen president i USA gjort før."
+    }
+   ]
+  },
+  {
+   "id": "bikkja",
+   "kapittel": "Vaktbikkja",
+   "replikker": [
+    {
+     "si": "I et demokrati er makten delt i tre. Stortinget lager lovene, regjeringen styrer landet, og domstolene dømmer. De tre skal passe på hverandre."
+    },
+    {
+     "si": "Men hvem forteller deg hva de driver med? Det gjør pressen, de som lager nyheter på nett, i aviser, på radio og på TV."
+    },
+    {
+     "si": "Derfor kalles pressen den fjerde statsmakt. Ingen lov har gitt den jobben. Den har tatt på seg jobben selv."
+    },
+    {
+     "si": "Tenk på en vaktbikkje. Den bestemmer ikke i huset. Men den bjeffer når noe er galt."
+    }
+   ]
+  },
+  {
+   "id": "feil",
+   "kapittel": "Når bikkja tar feil",
+   "replikker": [
+    {
+     "si": "Men hva om den bjeffer på feil person? En avis kan også ta feil. Da kan den ødelegge mye for noen."
+    },
+    {
+     "si": "Derfor har norske journalister regler. Sjekk at det stemmer. La den som får kritikk, svare. Og beskytt hemmelige kilder."
+    },
+    {
+     "si": "Har en avis behandlet deg dårlig, kan du klage til noe som heter PFU. Får du rett, må avisa selv fortelle det til leserne.",
+     "uttale": "Har en avis behandlet deg dårlig, kan du klage til noe som heter Pe Eff U. Får du rett, må avisa selv fortelle det til leserne."
+    },
+    {
+     "si": "På sosiale medier kan en konto spre et rykte uten å ringe noen først. Der må du oftere være journalisten selv."
+    },
+    {
+     "si": "Hvem står bak dette? Og hvordan vet de det?"
+    }
+   ]
+  },
+  {
+   "id": "rart",
+   "kapittel": "Noe som ikke stemmer",
+   "replikker": [
+    {
+     "si": "Mange steder i verden kan en journalist havne i fengsel for å stille slike spørsmål."
+    },
+    {
+     "si": "Men i Washington begynte det med en vekter, og en bit teip som ikke skulle være der."
+    },
+    {
+     "si": "Han så at noe var rart. Han sjekket det. Og så sa han fra. Det kan du også gjøre."
+    }
+   ]
+  }
+ ]
+}
