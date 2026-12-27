@@ -487,6 +487,7 @@ const TimelineSlider = lazy(() => import('./viking/TimelineSlider').then(m => ({
 // Music Features
 const VirtualPiano = lazy(() => import('../features/music/components/VirtualPiano').then(m => ({ default: m.VirtualPiano })));
 const FretboardExplorer = lazy(() => import('../features/music/components/FretboardExplorer').then(m => ({ default: m.FretboardExplorer })));
+const RhythmBank = lazy(() => import('../features/music/rytmebank/RhythmBank').then(m => ({ default: m.RhythmBank })));
 const BeatBuilder = lazy(() => import('../features/music/components/BeatBuilder').then(m => ({ default: m.BeatBuilder })));
 const ChordLibrary = lazy(() => import('../features/music/components/ChordLibrary').then(m => ({ default: m.ChordLibrary })));
 const SongStructureBuilder = lazy(() => import('../features/music/components/SongStructureBuilder').then(m => ({ default: m.SongStructureBuilder })));
@@ -1010,6 +1011,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     CAGEDExplorer,
     VirtualPiano,
     FretboardExplorer,
+    RhythmBank,
     BeatBuilder,
     ChordLibrary,
     SongStructureBuilder,
