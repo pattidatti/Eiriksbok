@@ -5,7 +5,7 @@
   "year": "1972",
   "category": "Demokrati",
   "readTime": "9 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/styringsformer/den-fjerde-statsmakt-hero.webp",
   "details": [
     "Pressen følger med på Stortinget, regjeringen og domstolene",
     "Et tips er ikke en nyhet før noen har sjekket det",
@@ -26,7 +26,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/den-fjerde-statsmakt-01.webp",
       "alt": "Vekter lyser med lommelykt på teip over en dørlås",
       "caption": "Frank Wills fant teip på en dør natt til 17. juni 1972. Funnet ble starten på Watergate-saken."
     },
@@ -88,7 +88,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/den-fjerde-statsmakt-02.webp",
       "alt": "Journalist med notatblokk snakker med en mann ved kjøkkenbordet",
       "caption": "Mye av jobben til en journalist er å lytte til folk, og så sjekke om det de sier, stemmer."
     },
@@ -189,7 +189,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/styringsformer/den-fjerde-statsmakt-03.webp",
       "alt": "Journalister rekker mikrofoner mot en politiker på en trapp",
       "caption": "Journalister kan stille spørsmål som politikere helst vil slippe å svare på."
     },
