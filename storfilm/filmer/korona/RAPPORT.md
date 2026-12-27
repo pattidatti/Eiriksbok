@@ -34,7 +34,7 @@ Den sa ikke hva en vaksine gjør, og ikke hvorfor reglene ble fjernet. Begge del
 
 ## Porter og kontroll
 
-{PORTER}
+Alle porter er grønne på den ferdige videoen: 226 sekunder, 85 % tale, 3 pauser på minst tre sekunder, bevegelse 8,9 mens stemmen snakker (minst 4), noe tydelig skjer i alle replikkene, 0 harde klipp, ingen svarte eller hvite bilder, og 0,7 sekunder som lengste stille bilde. `sammenlign.py` på 113 bilder ga største avvik 7,2 (grensen er 18).
 
 Ett opptak av stemmen. Musikken ligger 20,1 dB og effektene 26,9 dB under den. `NIVÅ` er ikke endret. Talegjenkjenning på miksen fant alle replikkene. Kameraet verken nøler eller haster.
 
@@ -44,7 +44,7 @@ Jeg har sett den ferdige videoen med tre bilder per replikk, og tre bilder rundt
 
 | | |
 |---|---|
-| Fra start til ferdig film i R2 | 15.31 til {SLUTT} UTC |
+| Fra start til ferdig film i R2 | 15.31 til 16.34 UTC |
 | Et bilde i 1080p i skyøkta | 0,7 til 0,9 sekunder |
 | Et bilde i 1080p hos GitHub | 1,1 til 2,1 sekunder (stikkprøve på 6 av 48 biter) |
 | Kjøringene hos GitHub | Tre. Den første ble byttet ut fordi samme jente sto i tre vinduer i åpningen. Den andre tok 19 minutter. Den tredje rettet bare én bit, der «DESEMBER 2021» sto over høsttrær |
