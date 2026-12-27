@@ -178,6 +178,8 @@ export class SildScene extends Lerret {
     private byggTid = new Map<string, number>();
     private sistMynt = 0;
     private visFerdig = false;
+    private varFerdig = false;
+    private ferdigOm = 0;
     private rapport: string | null = null;
     private rapportTid = 0;
     private vinterlag: HTMLCanvasElement | null = null;
@@ -190,6 +192,8 @@ export class SildScene extends Lerret {
     /** Bykart som skal males i en ledig stund, så zoomen inn går uten hakk. */
     private maleKo: string[] = [];
     private utOm = 0;
+    /** Bykartet slik det var før byen vokste. */
+    private forrige: { l: HTMLCanvasElement; t: number; id: string } | null = null;
     /** Når byen dukket opp på kartet. */
     private nyBy = new Map<string, number>();
 
@@ -205,6 +209,7 @@ export class SildScene extends Lerret {
             malSlitasje(c, c.canvas.width, c.canvas.height, dpr);
         });
         this.spill = spill;
+        this.varFerdig = spill.ferdig;
         this.paaHud = paaHud;
         this.lagre = lagre;
         this.fx = new Effekter(this.rolig);
@@ -252,7 +257,8 @@ export class SildScene extends Lerret {
     }
 
     private varmOpp() {
-        this.maleKo = this.spill.byer.map((b) => b.id);
+        // Resten males når eleven peker på dem, så en liten maskin ikke må ha elleve store bilder i minnet
+        this.maleKo = ['lubeck'];
         this.malNeste();
     }
     /** Maler ett bykart på forhånd, med bildene av byen og byggene som hører til. */
@@ -662,7 +668,7 @@ export class SildScene extends Lerret {
                         this.flyt(b!.x + 50, b!.y + 20, `${h.tall} råtnet`, '#a01414');
                     break;
                 case 'ny-by':
-                    this.maleKo.push(h.by!);
+                    if (g.s.tid - g.s.kapTid > 1) this.maleKo.push(h.by!);
                     if (h.by === 'lubeck') break;
                     if (g.s.tid - g.s.kapTid < 1) {
                         // Nytt kapittel: byene spretter fram én og én mens kameraet glir ut
@@ -794,12 +800,6 @@ export class SildScene extends Lerret {
                         const [x, y] = BYPLAN[this.by].merke;
                         this.fxBy.festet({ x, y }, '#ffc928');
                     }
-                    if (g.ferdig) {
-                        this.visFerdig = true;
-                        this.tittelTil = 0;
-                        this.pause = true;
-                        this.gaaUt();
-                    }
                     this.lagre(g.s);
                     break;
             }
@@ -840,8 +840,23 @@ export class SildScene extends Lerret {
             this.utOm = 0;
             this.gaaUt();
         }
-        if (this.maleKo.length && this.zoomNaa === this.zoom) this.malNeste();
         const g = this.spill;
+        if (this.hoverBy && !this.bykart.has(this.hoverBy) && !this.maleKo.includes(this.hoverBy))
+            this.maleKo.push(this.hoverBy);
+        if (this.maleKo.length && this.zoomNaa === this.zoom && !this.drag) this.malNeste();
+        // Kapittelet er løst: først fyrverkeriet, så sluttkortet
+        if (g.ferdig !== this.varFerdig) {
+            this.varFerdig = g.ferdig;
+            if (g.ferdig) {
+                this.ferdigOm = this.ur + (this.rolig ? 0.3 : 1.9);
+                this.tittelTil = 0;
+                this.gaaUt();
+            }
+        }
+        if (this.ferdigOm && this.ur > this.ferdigOm) {
+            this.ferdigOm = 0;
+            this.visFerdig = this.pause = true;
+        }
         if (!this.pause) this.musikk.steg(this.ur, this.lyd, this.vinter > 0.5);
         if (!this.pause && this.ur > this.lagreTid) {
             this.lagreTid = this.ur + 5;
@@ -1545,7 +1560,10 @@ export class SildScene extends Lerret {
         const nokkel = `${n}|${nivaa}|${w}x${h}`;
         const har = this.bykart.get(id);
         if (har?.nokkel === nokkel) return har.l;
-        const l = har?.l ?? document.createElement('canvas');
+        // Når byen vokser, blir det gamle bildet liggende og blekner bort over de nye husene
+        const visne = har && this.dekket && this.by === id && !this.rolig;
+        if (visne && har.nokkel.endsWith(`${w}x${h}`)) this.forrige = { l: har.l, t: this.ur, id };
+        const l = (!visne && har?.l) || document.createElement('canvas');
         // På skjermer med mange punkter holder det med litt grovere bakke
         const fin = Math.min(1, Math.sqrt(1_600_000 / (w * h)));
         l.width = Math.round(w * RAND * fin);
@@ -1560,7 +1578,11 @@ export class SildScene extends Lerret {
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.globalCompositeOperation = 'destination-in';
         c.drawImage(malFlekk(), 0, 0, l.width, l.height);
+        this.bykart.delete(id);
         this.bykart.set(id, { l, nokkel });
+        // De eldste kastes
+        for (const k of this.bykart.keys())
+            if (this.bykart.size > 6 && k !== this.by) this.bykart.delete(k);
         return l;
     }
     /** Det bykartet dekker, i byens egne enheter. */
@@ -1594,9 +1616,19 @@ export class SildScene extends Lerret {
         const f = this.byflate();
         this.iByen();
         c.drawImage(kart, f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+        const v = this.forrige;
+        if (v) {
+            const a = 1 - (this.ur - v.t) / 1.4;
+            if (a <= 0 || v.id !== id) this.forrige = null;
+            else {
+                c.globalAlpha = this.flekk * a;
+                c.drawImage(v.l, f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+                c.globalAlpha = this.flekk;
+            }
+        }
         if (this.vinter > 0.02) {
             this.snoflekk ??= malFlekk('#f6fafd');
-            c.globalAlpha = this.flekk * 0.42 * this.vinter;
+            c.globalAlpha = this.flekk * 0.32 * this.vinter;
             c.drawImage(this.snoflekk, f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
             c.globalAlpha = this.flekk;
         }

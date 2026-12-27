@@ -7,7 +7,9 @@ eget kart og **én ny regel som er fagstoffet**. Status: gråboks.
 kunne få flere ruter og skip. Derfor penger og butikk i stedet for ett tilfeldig valg i året.
 Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kapittel=pest`.
 
-- Spill: `/test/nettverk`, eller rett inn med `?kapittel=hansa` / `?kapittel=pest`
+- Spill: `/test/nettverk`. Reisen gjennom Hansaen er hovedspillet (runde 15). `?kapittel=oster`, `nord` eller `konge`
+  åpner den på et senere kapittel, `hansa` er den raske utgaven, og `pest` er parkert
+- Startpunkter: `npx tsx scripts/nettverk-start.mts` (når regler eller oppdrag i reisen endres)
 - Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)
 - Kart: `npx tsx scripts/nettverk-kart.mts` (når et kapittel får nye byer)
 
@@ -190,3 +192,22 @@ Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og s
   farten som en fjær, så eleven kan snu midt i uten rykk. Bykart og bygg males på forhånd i `varmOpp`.
 - **Katedralen** kan bygges i alle delene når oppdragene er løst, i tre dyre trinn. Den er et ekstramål
   og gir pengene en bruk til slutt.
+
+## Runde 15: én reise, og elleve ulike byer
+
+Eieren sa: «Byene ser veldig like ut inni. Hele spillet må være sømløst koblet sammen. Vi kan ikke glemme byene når
+vi kommer videre til båtene.» De fire delene er derfor blitt fire kapitler i **én reise med én lagring**.
+
+- **Alt blir med videre.** Byer, bygg, veier, skip og penger følger med inn i neste kapittel. Kameraet flyr inn i Lübeck,
+  kartet byttes mens byen dekker skjermen, og så glir det ut over et større kart. Nye byer spretter fram.
+- **Byene er motoren.** En by vokser når folk har fått det de trenger *og* eleven betaler (`voks` i `sild.ts`). Den gir
+  nye tomter, flere hus og flere kunder. Hvert kapittel gir de gamle byene nye ønsker, og siste oppdrag
+  («Hansaens gullalder») handler om alle byene. Byer som trenger noe for å vokse, får det før mette byer.
+- **Hver by har sin plan** i `byPlan.ts`: vann, gater, tomter, kaier, husstil og omland. `byTegn.ts` maler dem.
+  Lübeck er en øy mellom elver, Skanør en strand med telt, Stockholm holmer med broer, London har broa med hus på.
+  Terningen kastes likt hver gang, så husene fra før blir stående når byen vokser.
+- **Vestkartet er tett**, så varehylla vises der bare når eleven peker på byen eller zoomer inn. Skip tegnes under navnene.
+- **Minne:** høyst seks bykart ligger klare. De males når eleven peker på byen.
+- `start/*.json` er ferdigspilte reiser for den som vil rett til et senere kapittel. Skriptet lager dem med planleggeren.
+- Tider for planleggeren: 4, 6, 4 og 7 år på kapitlene. Robotene som hopper over en hovedregel, blir hengende i
+  kapittelet der regelen læres (`fraktSild`, `utenLager`, `utenKontor`, `utenMat`).

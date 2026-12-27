@@ -78,7 +78,6 @@
 }
 @keyframes nv-puls {
     50% {
-        transform: scale(1.035);
         box-shadow: 0 0 0 6px rgb(29 122 69 / 0.22);
     }
 }

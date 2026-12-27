@@ -775,6 +775,7 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
         k.fill();
     }
     k.globalCompositeOperation = 'source-over';
+    const vannet = k.getImageData(0, 0, mask.width, mask.height).data;
     for (const g of [...(plan.elver ?? []), ...plan.gater]) {
         k.beginPath();
         if (plan.gater.includes(g)) vei(k, g.p);
@@ -833,12 +834,23 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
     for (const q of plan.kaier) planker(c, q);
     for (const q of plan.broer ?? []) bro(c, q, bilder, r);
 
+    const vaatt = (x: number, y: number) => {
+        const [i, j] = [Math.round((x - u.x0) * M), Math.round((y - u.y0) * M)];
+        const elv = (plan.elver ?? []).some((e) =>
+            langs(e.p, 20).some((p) => Math.hypot(p.x - x, p.y - y) < e.b / 2 + 24)
+        );
+        return elv || vannet[(j * mask.width + i) * 4 + 3] > 90;
+    };
+    /** Utenfor byen, eller ute i vannet. */
+    const utenfor = (x: number, y: number) =>
+        x < 370 || x > 1290 || y < 150 || y > 740 || vaatt(x, y);
+
     // Husene står langs gatene, tettere for hvert trinn byen har vokst. Alt sorteres nedover.
     const ting = saerpreg(c, id, r);
     const satt: P[] = [];
     const naer = (x: number, y: number, dx: number, dy: number) =>
         satt.some(([a, e]) => Math.abs(a - x) < dx && Math.abs(e - y) < dy);
-    const tett = [0.5, 0.72, 0.9, 1][nivaa] ?? 1;
+    const tett = [0.3, 0.55, 0.8, 1][nivaa] ?? 1;
     const sett = (x: number, y: number, l: HTMLCanvasElement) => {
         satt.push([x, y]);
         ting.push({ y, mal: () => hus(c, l, x, y) });
@@ -872,6 +884,21 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
         sett(x, y, bilder[(n * bilder.length) | 0]);
     }
     if (plan.mur) ting.push(...mur(c, plan.mur));
+    // En by som er blitt stor, pynter hovedgata med vimpler
+    if (nivaa > 1)
+        for (const g of plan.gater.slice(0, 1))
+            for (const q of langs(g.p, nivaa > 2 ? 62 : 124).slice(1))
+                for (const s of [-1, 1]) {
+                    const [x, y] = [
+                        q.x - Math.sin(q.v) * s * (g.b / 2 + 5),
+                        q.y + Math.cos(q.v) * s * (g.b / 2 + 5),
+                    ];
+                    if (utenfor(x, y)) continue;
+                    ting.push({
+                        y: y + 1,
+                        mal: () => vimpel(c, x, y, s > 0 ? '#c8371f' : '#ffc928'),
+                    });
+                }
 
     // Landet rundt
     const utkant = (x: number, y: number) => Math.hypot(x - 830, (y - 440) * 1.25);
@@ -937,4 +964,21 @@ function tust(c: C, x: number, y: number, sand: boolean, r: R) {
         c.quadraticCurveTo(a + 1, y - 7, a + (r() - 0.4) * 9, y - 9 - r() * 8);
     }
     strek(c, 1.7, sand ? 'rgba(130,120,50,.8)' : 'rgba(90,110,48,.75)');
+}
+
+function vimpel(c: C, x: number, y: number, f: string) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x, y - 40);
+    strek(c, 3.4, '#5a3516');
+    c.beginPath();
+    c.moveTo(x + 1, y - 40);
+    c.lineTo(x + 22, y - 34);
+    c.lineTo(x + 1, y - 25);
+    c.closePath();
+    fyll(c, f, 1.6);
+    c.beginPath();
+    c.moveTo(x + 1, y - 35.5);
+    c.lineTo(x + 13, y - 33.6);
+    strek(c, 2.6, '#fbf1d6');
 }
