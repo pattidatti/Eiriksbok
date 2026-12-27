@@ -11991,7 +11991,7 @@
         {
           "id": "akkordbank-tool",
           "title": "Akkordbank",
-          "description": "Slå opp i pianoakkorder",
+          "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",
           "link": "/musikk/oppslag/akkordbank",
           "icon": "music"
         },
@@ -12464,7 +12464,7 @@
               "id": "akkordbank",
               "layout": "tool",
               "title": "Akkordbank",
-              "description": "Oversikt over vanlige pianoakkorder.",
+              "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",
               "image": "/images/lessons/musikk/oppslag/akkordbank.webp",
               "tags": [
                 "musikk",

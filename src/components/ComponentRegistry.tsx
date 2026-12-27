@@ -489,7 +489,7 @@ const VirtualPiano = lazy(() => import('../features/music/components/VirtualPian
 const FretboardExplorer = lazy(() => import('../features/music/components/FretboardExplorer').then(m => ({ default: m.FretboardExplorer })));
 const RhythmBank = lazy(() => import('../features/music/rytmebank/RhythmBank').then(m => ({ default: m.RhythmBank })));
 const BeatBuilder = lazy(() => import('../features/music/components/BeatBuilder').then(m => ({ default: m.BeatBuilder })));
-const ChordLibrary = lazy(() => import('../features/music/components/ChordLibrary').then(m => ({ default: m.ChordLibrary })));
+const ChordBank = lazy(() => import('../features/music/akkordbank/ChordBank').then(m => ({ default: m.ChordBank })));
 const SongStructureBuilder = lazy(() => import('../features/music/components/SongStructureBuilder').then(m => ({ default: m.SongStructureBuilder })));
 const ArrangementPlanner = lazy(() => import('../features/music/components/ArrangementPlanner').then(m => ({ default: m.ArrangementPlanner })));
 const SongwriterStudio = lazy(() => import('../features/music/components/SongwriterStudio').then(m => ({ default: m.SongwriterStudio })));
@@ -1013,7 +1013,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     FretboardExplorer,
     RhythmBank,
     BeatBuilder,
-    ChordLibrary,
+    ChordBank,
     SongStructureBuilder,
     ArrangementPlanner,
     SongwriterStudio,
