@@ -1146,9 +1146,19 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt) {
     for (const t of ting) t.mal();
     // Et tynt slør over landskapet, så byer, ruter og skip alltid er det tydeligste på kartet
     c.save();
-    c.globalAlpha = 0.2;
-    c.fillStyle = '#efdfae';
+    c.globalAlpha = 0.4;
+    c.fillStyle = '#eddcae';
     c.fill(landSti);
+    // Enda blekere rett rundt byene
+    c.clip(landSti);
+    c.globalAlpha = 1;
+    for (const y of BYER) {
+        const g = c.createRadialGradient(y.x, y.y - 14, 24, y.x, y.y - 14, 104);
+        g.addColorStop(0, 'rgba(240,224,182,.8)');
+        g.addColorStop(1, 'rgba(240,224,182,0)');
+        c.fillStyle = g;
+        c.fillRect(y.x - 110, y.y - 124, 220, 220);
+    }
     c.restore();
 
     // Navn, skapninger og pynt

@@ -179,13 +179,13 @@ export class Effekter {
         if (v.synker) {
             // Alt under vannlinja klippes bort, så skipet går ned i sjøen
             c.beginPath();
-            c.rect(-80, -90, 160, 104);
+            c.rect(-60, -70, 120, 78);
             c.clip();
-            c.translate(0, t * t * 74);
+            c.translate(0, t * t * 54);
             c.rotate(v.snu * Math.min(1, t * 1.6) * 0.62);
         }
-        c.scale(1.45 * v.snu, 1.45);
-        tegnSkip(c, '#b41e1e', 'rover', px * 1.45);
+        c.scale(v.snu, 1);
+        tegnSkip(c, '#b41e1e', 'rover', px);
         c.restore();
         if (v.synker && Math.random() < dt * 16)
             this.spre('draape', { x: v.x + mellom(-22, 22), y: v.y + 8 }, 2, 16, 0.6);

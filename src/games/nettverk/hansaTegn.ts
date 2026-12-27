@@ -6,11 +6,13 @@ type C = CanvasRenderingContext2D;
 const bilder = new Map<string, HTMLCanvasElement>();
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve siden i kartenheter, `px` piksler per enhet. */
 function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void) {
+    // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
+    px = 1.25 ** Math.ceil(Math.log(px) / Math.log(1.25) - 0.01);
     const k = `${navn}|${px.toFixed(3)}`;
     let b = bilder.get(k);
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
-        if (bilder.size > 90) bilder.clear();
+        if (bilder.size > 260) bilder.clear();
         b = document.createElement('canvas');
         b.width = b.height = Math.ceil(s * 2 * px);
         const g = b.getContext('2d')!;
@@ -325,19 +327,45 @@ const BYER: Record<string, (c: C) => void> = {
 
 export function tegnBybilde(c: C, id: string, px: number) {
     bilde(c, `by-${id}`, 66, px, (g) => {
-        const sk = g.createRadialGradient(4, 0, 6, 4, 0, 46);
-        sk.addColorStop(0, 'rgba(46,24,6,.62)');
-        sk.addColorStop(1, 'rgba(46,24,6,0)');
-        g.save();
-        g.translate(3, 15);
-        g.scale(1, 0.38);
-        g.fillStyle = sk;
-        g.fillRect(-50, -46, 104, 92);
-        g.restore();
         g.translate(0, -4);
         g.scale(1.18, 1.18);
         BYER[id]?.(g);
+        medKant(g, px);
     });
+}
+
+/** Lys kant og en mørk strek rundt hele tegningen, så den løfter seg fra kartet. */
+function medKant(g: C, px: number) {
+    const { width: w, height: h } = g.canvas;
+    const kopi = document.createElement('canvas');
+    kopi.width = w;
+    kopi.height = h;
+    const k = kopi.getContext('2d')!;
+    k.drawImage(g.canvas, 0, 0);
+    const form = (farge: string) => {
+        const l = document.createElement('canvas');
+        l.width = w;
+        l.height = h;
+        const f = l.getContext('2d')!;
+        f.drawImage(kopi, 0, 0);
+        f.globalCompositeOperation = 'source-in';
+        f.fillStyle = farge;
+        f.fillRect(0, 0, w, h);
+        return l;
+    };
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, w, h);
+    for (const [farge, r] of [
+        ['#2a1606', 4.4],
+        ['#fffaf0', 3.2],
+    ] as const) {
+        const l = form(farge);
+        for (let i = 0; i < 20; i++) {
+            const a = (i * Math.PI) / 10;
+            g.drawImage(l, Math.cos(a) * r * px, Math.sin(a) * r * px);
+        }
+    }
+    g.drawImage(kopi, 0, 0);
 }
 
 /** Rundt skilt i voks og gull der varen ligger. Firkantet når byen har kontor. */
@@ -350,9 +378,9 @@ export function tegnSkilt(c: C, kontor: boolean, krise: boolean, px: number) {
         };
         g.save();
         g.shadowColor = 'rgba(30,14,2,.7)';
-        g.shadowBlur = 6 * px;
+        g.shadowBlur = 8 * px;
         g.shadowOffsetY = 3 * px;
-        form(20);
+        form(23.5);
         g.fillStyle = SEPIA;
         g.fill();
         g.restore();
@@ -365,40 +393,46 @@ export function tegnSkilt(c: C, kontor: boolean, krise: boolean, px: number) {
             kant.addColorStop(0.5, '#cf9a3a');
             kant.addColorStop(1, '#7d4f14');
         }
-        form(18.8);
+        form(21.5);
         g.fillStyle = kant;
         g.fill();
-        form(15.4);
+        form(17.6);
         const flate = g.createRadialGradient(-5, -7, 2, 0, 0, 20);
-        flate.addColorStop(0, '#fffaf0');
-        flate.addColorStop(1, '#f0dcae');
+        flate.addColorStop(0, '#ffffff');
+        flate.addColorStop(1, '#fff6df');
         g.fillStyle = flate;
         g.fill();
-        strek(g, 1, 'rgba(56,34,15,.75)');
+        strek(g, 1.8, '#2a1606');
     });
 }
 
-/** Liten pergamentlapp til varene byen mangler. */
-export function tegnLapp(c: C, bredde: number, ute: boolean, px: number) {
-    bilde(c, `lapp-${bredde}-${ute}`, 32, px, (g) => {
-        g.save();
-        g.shadowColor = 'rgba(30,14,2,.55)';
-        g.shadowBlur = 5 * px;
-        g.shadowOffsetY = 2.5 * px;
+/** Hvit snakkeboble til varene byen mangler. `hale` peker ned mot byen. */
+export function tegnLapp(c: C, bredde: number, ute: boolean, hale: boolean, px: number) {
+    bilde(c, `lapp-${bredde}-${ute}-${hale}`, 40, px, (g) => {
+        const b = bredde / 2;
         g.beginPath();
-        g.roundRect(-bredde / 2, -14, bredde, 28, 6);
-        g.fillStyle = ute ? '#ffdccf' : '#fdf3d6';
-        g.fill();
-        g.restore();
-        const f = g.createLinearGradient(0, -14, 0, 14);
-        f.addColorStop(0, ute ? '#fff0e8' : '#fffaea');
-        f.addColorStop(1, ute ? '#fbc9b8' : '#eedaa9');
-        g.fillStyle = f;
-        g.fill();
-        g.strokeStyle = ute ? '#c81e1e' : SEPIA;
-        g.lineWidth = ute ? 2.6 : 1.5;
-        if (ute) g.setLineDash([4, 3.4]);
+        g.roundRect(-b, -16.5, bredde, 33, 9);
+        if (hale) {
+            g.moveTo(-6, 15.5);
+            g.lineTo(0, 24);
+            g.lineTo(6, 15.5);
+        }
+        g.save();
+        g.shadowColor = 'rgba(20,8,0,.65)';
+        g.shadowBlur = 6 * px;
+        g.shadowOffsetY = 2.5 * px;
+        g.strokeStyle = ute ? '#c81e1e' : '#2a1606';
+        g.lineWidth = ute ? 7 : 5;
         g.stroke();
+        g.restore();
+        g.fillStyle = ute ? '#ffe1d8' : '#ffffff';
+        g.fill();
+        if (ute) {
+            g.beginPath();
+            g.roundRect(-b + 1.8, -14.7, bredde - 3.6, 29.4, 7);
+            g.setLineDash([4, 3.4]);
+            strek(g, 1.6, '#c81e1e');
+        }
     });
 }
 

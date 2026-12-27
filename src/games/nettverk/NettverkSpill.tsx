@@ -13,6 +13,9 @@ import {
     type LucideIcon,
     FastForward,
     Maximize,
+    Minus,
+    Plus,
+    Scan,
     Pause,
     Play,
     Volume2,
@@ -565,7 +568,14 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
     }, []);
 
     useEffect(() => {
-        const tast = (e: KeyboardEvent) => e.code === 'Escape' && scene.current?.avbryt();
+        const tast = (e: KeyboardEvent) => {
+            const s = scene.current;
+            if (!s || e.ctrlKey || e.metaKey) return;
+            if (e.code === 'Escape') s.avbryt();
+            else if (e.key === '+') s.zoomMed(1.4);
+            else if (e.key === '-') s.zoomMed(1 / 1.4);
+            else if (e.key === '0') s.visAlt();
+        };
         window.addEventListener('keydown', tast);
         return () => window.removeEventListener('keydown', tast);
     }, []);
@@ -616,6 +626,39 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     {hud.sund && !hud.rover && hud.fase === 'spiller' && (
                         <SundKort sund={hud.sund} scene={hent} />
                     )}
+                    <div className="absolute bottom-4 left-4 flex flex-col gap-1.5">
+                        <button
+                            type="button"
+                            className={`${RUND} disabled:opacity-55`}
+                            disabled={hud.zoom >= 3}
+                            onClick={() => scene.current?.zoomMed(1.4)}
+                            aria-label="Zoom inn"
+                            title="Zoom inn (+)"
+                        >
+                            <Plus size={22} />
+                        </button>
+                        <button
+                            type="button"
+                            className={`${RUND} disabled:opacity-55`}
+                            disabled={hud.zoom <= 1}
+                            onClick={() => scene.current?.zoomMed(1 / 1.4)}
+                            aria-label="Zoom ut"
+                            title="Zoom ut (-)"
+                        >
+                            <Minus size={22} />
+                        </button>
+                        {hud.zoom > 1 && (
+                            <button
+                                type="button"
+                                className={RUND}
+                                onClick={() => scene.current?.visAlt()}
+                                aria-label="Vis hele kartet"
+                                title="Vis hele kartet (0)"
+                            >
+                                <Scan size={20} />
+                            </button>
+                        )}
+                    </div>
                     <Butikk hud={hud} kjop={(k) => scene.current?.kjop(k)} />
                     <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 px-2">
                         {hud.fase === 'spiller' && hud.melding && (

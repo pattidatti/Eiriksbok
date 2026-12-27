@@ -110,3 +110,11 @@ Eleven valgte sjøkartet blant fire stilprøver, men ville ha mer dybde og flere
 kongens skip på tvers i Øresund, piler når sjørøverne raner, og jakta der røverskipet går ned.
 Effektene er bare pynt: de lytter på hendelsene fra `hansa.ts` og endrer aldri reglene. Høyst 220 småbiter
 om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informasjon er der fortsatt.
+
+## Kontrast, skala og zoom (runde 9)
+
+- Landskapet er blekt, og blekest rundt byene. Byene har lys kant og mørk strek, varen byen lager ligger i et
+  rundt gullskilt, og det byen mangler ligger i hvite snakkebobler. Skipene er mindre enn byene.
+- Zoom ligger i `lerret.ts`: musehjul, to fingre, knappene nede til venstre og tastene +, - og 0. Dra i tomt kart
+  for å flytte deg. Dras en rute mot kanten, følger kartet med. Byer i krise utenfor bildet får et rødt merke.
+- Kartet males i høy oppløsning én gang, så det er skarpt også når det er zoomet. Pestkapittelet har ikke zoom.
