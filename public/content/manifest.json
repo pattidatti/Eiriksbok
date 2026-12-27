@@ -11998,7 +11998,7 @@
         {
           "id": "rytmebank-tool",
           "title": "Rytmebank",
-          "description": "Trommebeats bibliotek",
+          "description": "Hør åtte trommerytmer, gjør dem om og bygg din egen.",
           "link": "/musikk/oppslag/rytmebank",
           "icon": "drums"
         },
@@ -12479,7 +12479,7 @@
               "id": "rytmebank",
               "layout": "tool",
               "title": "Rytmebank",
-              "description": "Bibliotek over vanlige trommerytmer.",
+              "description": "Hør åtte trommerytmer, gjør dem om og bygg din egen.",
               "image": "/images/lessons/musikk/oppslag/rytmebank.webp",
               "tags": [
                 "musikk",

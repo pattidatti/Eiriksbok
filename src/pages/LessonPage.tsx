@@ -21,6 +21,7 @@ import { useLayout } from '../context/LayoutContext';
 import { LearningPathErrorState } from '../components/content/LearningPathErrorState';
 import { LessonNotFoundError } from '../utils/contentLoader';
 import type { LessonNav } from '../components/LessonNavFooter';
+import { PageTitle } from '../components/ui/Headings';
 import { ArticleContent } from '../components/ArticleContent';
 import { ReligionCrossLinks } from '../components/religion/ReligionCrossLinks';
 
@@ -160,10 +161,7 @@ export const LessonPage: React.FC<{ lessonIdOverride?: string }> = ({ lessonIdOv
     }, [manifest, subjectId, topicId, subTopicId, lessonId]);
 
     // Handle Layout Context
-    const isSpecialLayout = !!lesson && (
-        lesson.layout === 'tool' ||
-        lesson.engine === 'historical-detective'
-    );
+    const isSpecialLayout = lesson?.engine === 'historical-detective';
 
     useEffect(() => {
         if (isSpecialLayout) {
@@ -295,14 +293,13 @@ export const LessonPage: React.FC<{ lessonIdOverride?: string }> = ({ lessonIdOv
     // Logic for specific layouts
     if (lesson.layout === 'tool') {
         return (
-            <div className="min-h-screen pt-20">
-                <div className="max-w-7xl mx-auto px-4 py-8">
-                    <ArticleContent
-                        content={lesson.content || []}
-                        concepts={lesson.concepts}
-                        isTool={true}
-                    />
-                </div>
+            <div className="mx-auto flex max-w-side flex-col gap-5 pb-10">
+                <PageTitle>{lesson.title}</PageTitle>
+                <ArticleContent
+                    content={lesson.content || []}
+                    concepts={lesson.concepts}
+                    isTool={true}
+                />
             </div>
         );
     }

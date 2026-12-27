@@ -1,4 +1,5 @@
 import * as Tone from 'tone';
+import { playHit } from '../audio/drumKit';
 import { audibleTime, ensureAudioReady, stopRun } from '../audio/rhythmTransport';
 import { preparePiano } from '../components/EarTrainer/logic/sounds';
 import { BAR_STEPS, PART_STEPS, type Song, type StyleId } from './song';
@@ -108,40 +109,16 @@ export const STYLES: Style[] = [
     },
 ];
 
-interface Band {
-    kick: Tone.MembraneSynth;
-    snare: Tone.NoiseSynth;
-    hat: Tone.NoiseSynth;
-    bass: Tone.Synth;
-}
+let bassSynth: Tone.Synth | null = null;
 
-let band: Band | null = null;
-
-function getBand(): Band {
-    if (band) return band;
-    const snareFilter = new Tone.Filter(1400, 'highpass').toDestination();
-    const hatFilter = new Tone.Filter(8000, 'highpass').toDestination();
-    const kick = new Tone.MembraneSynth({
-        pitchDecay: 0.03,
-        octaves: 5,
-        envelope: { attack: 0.001, decay: 0.28, sustain: 0, release: 0.1 },
-    }).toDestination();
-    const snare = new Tone.NoiseSynth({
-        envelope: { attack: 0.001, decay: 0.14, sustain: 0, release: 0.05 },
-    }).connect(snareFilter);
-    const hat = new Tone.NoiseSynth({
-        envelope: { attack: 0.001, decay: 0.035, sustain: 0, release: 0.02 },
-    }).connect(hatFilter);
-    const bass = new Tone.Synth({
+function getBass(): Tone.Synth {
+    if (bassSynth) return bassSynth;
+    bassSynth = new Tone.Synth({
         oscillator: { type: 'triangle' },
         envelope: { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.08 },
     }).toDestination();
-    kick.volume.value = -6;
-    snare.volume.value = -17;
-    hat.volume.value = -24;
-    bass.volume.value = -9;
-    band = { kick, snare, hat, bass };
-    return band;
+    bassSynth.volume.value = -9;
+    return bassSynth;
 }
 
 const name = (midi: number) => Tone.Frequency(midi, 'midi').toNote();
@@ -156,15 +133,15 @@ function playStep(
 ) {
     const part = song.parts.find(({ id }) => id === partId);
     if (!part) return;
-    const { kick, snare, hat, bass } = getBand();
+    const bass = getBass();
     const style = STYLES.find(({ id }) => id === song.style) ?? STYLES[0];
     const inBar = step % BAR_STEPS;
     const chord = part.chords[Math.floor(step / BAR_STEPS)];
 
     if (part.band.drums) {
-        if (style.kick.includes(inBar)) kick.triggerAttackRelease('C1', 0.1, time);
-        if (style.snare.includes(inBar)) snare.triggerAttackRelease(0.1, time);
-        if (style.hat.includes(inBar)) hat.triggerAttackRelease(0.03, time, inBar % 2 ? 0.5 : 1);
+        if (style.kick.includes(inBar)) playHit('kick', time);
+        if (style.snare.includes(inBar)) playHit('snare', time);
+        if (style.hat.includes(inBar)) playHit('hat', time, inBar % 2 ? 0.5 : 1);
     }
     if (chord !== null && part.band.bass) {
         style.bass
