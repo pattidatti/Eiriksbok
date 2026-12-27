@@ -22,6 +22,8 @@ for (const bot of HANSA_ROBOTER) {
     const kjop: number[] = [];
     const tjent: number[] = [];
     const toll: number[] = [];
+    const ranet: number[] = [];
+    const fanget: number[] = [];
     const torke: number[] = [];
     for (let n = 0; n < RUNDER; n++) {
         const g = new Hansa(1000 + n);
@@ -44,6 +46,8 @@ for (const bot of HANSA_ROBOTER) {
         kjop.push(g.kjopTotalt);
         tjent.push(g.tjent);
         toll.push(g.tollBetalt);
+        ranet.push(g.ranet);
+        fanget.push(g.fanget);
         torke.push(lengst);
         levert.push(g.levert);
         aar.push(g.aar);
@@ -56,13 +60,14 @@ for (const bot of HANSA_ROBOTER) {
     h[bot.navn] = { vinn: vinn / RUNDER, levert: median(levert) };
     console.log(
         `  ${bot.navn.padEnd(13)} vinner ${String(Math.round((vinn / RUNDER) * 100)).padStart(3)} %   ` +
-            `levert ${String(median(levert)).padStart(3)}   tjent ${String(median(tjent)).padStart(4)}   kjøp ${String(median(kjop)).padStart(2)}   lengst uten kjøp ${Math.round(median(torke))} s   toll ${median(toll)}   år ${median(aar)}   tapt i ${JSON.stringify(tapt)}`
+            `levert ${String(median(levert)).padStart(3)}   tjent ${String(median(tjent)).padStart(4)}   kjøp ${String(median(kjop)).padStart(2)}   lengst uten kjøp ${Math.round(median(torke))} s   toll ${median(toll)}   ranet ${median(ranet)}   fanget ${median(fanget)}   år ${median(aar)}   tapt i ${JSON.stringify(tapt)}`
     );
 }
 krev(h.seende.vinn >= 0.8, 'Hansaen: seende skal vinne minst 80 %');
 krev(h.middels.vinn >= 0.5, 'Hansaen: middels skal vinne som oftest');
 krev(h.sein.vinn >= 0.1 && h.sein.vinn <= 0.85, 'Hansaen: sein skal vinne av og til');
 krev(h.omvei.vinn >= 0.7, 'Hansaen: omveien over Hamburg skal holde');
+krev(h.ranet.vinn <= 0.6, 'Hansaen: å la sjørøverne være skal ofte gå galt');
 krev(h.ignorerer.vinn <= 0.4, 'Hansaen: å ignorere stengt Øresund skal som oftest gå galt');
 for (const n of ['passiv', 'gjerrig', 'tilfeldig', 'nabo'])
     krev(h[n].vinn <= 0.1, `Hansaen: ${n} skal vinne høyst 10 %`);

@@ -9,6 +9,7 @@ import {
     type Kart,
     type Rng,
     type Rute,
+    punktPaa,
     type Skip,
     type Vei,
 } from './felles';
@@ -49,7 +50,7 @@ export const BYDATA: Record<string, ByData> = {
 
 /**
  * Hendelsen «Stengt Øresund». Alle sjøveier mellom Østersjøen og Nordsjøen går gjennom sundet.
- * Tidene er i år fra start: 7,8 er høsten 1367, da Hansaen gikk til krig mot den danske kongen.
+ * Tidene er i år fra start: 8,1 er 1368, midt i krigen mellom Hansaen og den danske kongen.
  */
 export const SUND = {
     x: 715,
@@ -58,8 +59,27 @@ export const SUND = {
     toll: 20,
     ganger: [
         { varsel: 3.2, fra: 3.7, til: 4.6 },
-        { varsel: 7.3, fra: 7.8, til: 9.3 },
+        { varsel: 7.6, fra: 8.1, til: 9.3 },
     ],
+};
+
+/**
+ * Hendelsen «Sjørøvere». De legger seg der eleven har mest trafikk og tar lasten fra skip som
+ * seiler forbi. Et vaktskip jager dem, tar tilbake byttet og holder stedet trygt mens det ligger der.
+ */
+export const ROVERE = {
+    steder: ['havGotland', 'havBornholm', 'havNordsjoen', 'havSkagerrak'],
+    /** År: nye røvere fra, nye røvere til, og når de siste gir seg. Aldri samtidig med Øresund. */
+    perioder: [
+        [4.9, 6.5, 7.4],
+        [10.4, Infinity, Infinity],
+    ],
+    radius: 75,
+    bli: 60,
+    pause: 6,
+    ran: 0.3,
+    pris: 90,
+    premie: 30,
 };
 
 /** Veien over land mellom Lübeck og Hamburg. Kjerrene går av seg selv. */
@@ -180,6 +200,15 @@ export class Hansa {
     landvei: Rute | null = null;
     private landVeier = new Map<string, Vei>();
     private sundAvstand = new Map<string, number>();
+    /** Røverne på kartet: hvor de ligger, sekunder til de drar, og verdien av det de har tatt. */
+    rover: { sted: string; igjen: number; total: number; bytte: number; vent: number } | null =
+        null;
+    /** Vaktskipet ligger ved `sted`, eller er på vei fra `sted` til `maal`. */
+    vakt: { sted: string; maal: string | null; d: number } | null = null;
+    fanget = 0;
+    ranet = 0;
+    private roverPause = 0;
+    private avstander = new Map<string, number>();
     private nr = 1;
     private planTid = 0;
     /** Hvor lang veien er hjem til målet: om bord på en rute, og på kaia. */
@@ -535,6 +564,125 @@ export class Hansa {
         });
     }
 
+    // --- Sjørøvere -------------------------------------------------------------
+
+    /** Seiler skip mellom byene så nær stedet at røvere der kan nå dem? */
+    passerer(a: string, b: string, sted: string) {
+        const k = `${a}|${b}|${sted}`;
+        let best = this.avstander.get(k);
+        if (best === undefined) {
+            const v = this.kart.vei(a, b);
+            const s = this.kart.by(sted);
+            best = Infinity;
+            for (let d = 0; d <= v.lengde; d += 10) {
+                const p = punktPaa(v, d);
+                best = Math.min(best, Math.hypot(p.x - s.x, p.y - s.y));
+            }
+            this.avstander.set(k, best);
+        }
+        return best < ROVERE.radius;
+    }
+
+    /** Kjøper vaktskip om eleven ikke har et, og sender det mot røverne. */
+    jag(): boolean {
+        const r = this.rover;
+        if (!r || this.vakt?.maal || this.fase !== 'spiller') return false;
+        if (!this.vakt) {
+            if (this.mark < ROVERE.pris) return false;
+            this.mark -= ROVERE.pris;
+            const lengde = (id: string) => this.kart.vei(id, r.sted).lengde;
+            const fra = [...this.byer.keys()].reduce((a, b) => (lengde(b) < lengde(a) ? b : a));
+            this.vakt = { sted: fra, maal: null, d: 0 };
+        }
+        this.vakt.maal = r.sted;
+        this.vakt.d = 0;
+        this.si('jakt');
+        return true;
+    }
+
+    private oppdaterRovere(dt: number) {
+        const v = this.vakt;
+        if (v?.maal) {
+            v.d += this.fart * 2 * dt;
+            if (v.d >= this.kart.vei(v.sted, v.maal).lengde) {
+                v.sted = v.maal;
+                v.maal = null;
+                if (this.rover?.sted === v.sted) {
+                    const tall = this.rover.bytte + ROVERE.premie;
+                    this.mark += tall;
+                    this.tjent += tall;
+                    this.fanget++;
+                    this.si('fanget', { by: v.sted, tall });
+                    this.rover = null;
+                    this.roverPause = ROVERE.pause;
+                }
+            }
+        }
+        const r = this.rover;
+        if (!r) {
+            this.roverPause -= dt;
+            const t = this.aar + this.aarTid / TALL.aarLengde;
+            const periode = ROVERE.perioder.find(([a, b]) => t >= a && t < b);
+            if (this.roverPause <= 0 && periode)
+                this.nyeRovere(Math.min(ROVERE.bli, (periode[2] - t) * TALL.aarLengde));
+            return;
+        }
+        r.igjen -= dt;
+        r.vent -= dt;
+        // De rekker ikke å stikke av når vaktskipet alt er på vei
+        if (r.igjen <= 0 && v?.maal !== r.sted) {
+            this.rover = null;
+            this.roverPause = ROVERE.pause;
+            this.si('rover-borte', { by: r.sted, tall: r.bytte });
+            return;
+        }
+        if (r.vent > 0) return;
+        const her = this.kart.by(r.sted);
+        for (const s of this.skip) {
+            if (s.rute === LANDVEI || s.kai > 0 || !s.last.length) continue;
+            if (!this.passerer(s.fra, s.til, r.sted)) continue;
+            const q = punktPaa(this.kart.vei(s.fra, s.til), s.d);
+            if (Math.hypot(q.x - her.x, q.y - her.y) > ROVERE.radius) continue;
+            let tall = 0;
+            for (const p of s.last) {
+                const by = this.byer.get(p.maal);
+                if (by) tall += this.betaling(by, p);
+                this.slipp(p);
+            }
+            s.last = [];
+            r.bytte += tall;
+            r.vent = ROVERE.ran;
+            this.ranet += tall;
+            this.si('ranet', { by: r.sted, skip: s.id, tall });
+            return;
+        }
+    }
+
+    /** Røverne velger blant stedene der eleven har skip. Mest trafikk frister mest. */
+    private nyeRovere(bli: number) {
+        const vekt = ROVERE.steder.map((sted) =>
+            this.vakt?.sted === sted || this.vakt?.maal === sted
+                ? 0
+                : this.skip.filter((s) => {
+                      const r = this.ruter.find((x) => x.id === s.rute);
+                      return r?.stopp.some(
+                          (b, i) => i > 0 && this.passerer(r.stopp[i - 1], b, sted)
+                      );
+                  }).length ** 2
+        );
+        let x = this.rng() * vekt.reduce((a, b) => a + b, 0);
+        if (x === 0) return;
+        const i = vekt.findIndex((v) => (x -= v) < 0);
+        this.rover = {
+            sted: ROVERE.steder[Math.max(0, i)],
+            igjen: bli,
+            total: bli,
+            bytte: 0,
+            vent: 1.5,
+        };
+        this.si('rovere', { by: this.rover.sted });
+    }
+
     // --- Tiden går ------------------------------------------------------------
 
     steg(dt: number) {
@@ -548,6 +696,7 @@ export class Hansa {
         if (this.levert < 2 && this.aar === 0) return;
         this.aarTid += dt;
         this.oppdaterSund();
+        this.oppdaterRovere(dt);
         const p = (this.aar + this.aarTid / TALL.aarLengde) / TALL.maalAar;
         // Etter år ti fortsetter det å øke, så «hold ut lenger» alltid tar slutt en gang
         const takt = Math.max(

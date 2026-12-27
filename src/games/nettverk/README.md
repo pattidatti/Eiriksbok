@@ -51,7 +51,7 @@ panelet legger seg der det dekker færrest byer. Ti år «går fint nå», så m
 
 ## Hendelse 1: Stengt Øresund
 
-Kongen varsler, og så er sundet stengt en stund: først i 1363 (kort), så høsten 1367 (lang). Alle sjøveier mellom
+Kongen varsler, og så er sundet stengt en stund: først i 1363 (kort), så 1368 (lang). Alle sjøveier mellom
 Østersjøen og Nordsjøen går gjennom sundet, så nettet deles i to. Valget er toll (20 mark per skip, enkelt, men dyrt)
 eller omvei: Hamburg åpner med varselet, og kjerrer tar varene over land til Lübeck. Porten i simuleringen: både toll
 og omvei skal holde, å ignorere det skal som oftest gå galt.
@@ -59,3 +59,13 @@ og omvei skal holde, å ignorere det skal som oftest gå galt.
 **Fakta:** Valdemar Atterdag krevde avgift og plaget hansaskip i Øresund. Köln-forbundet kom i 1367, freden i Stralsund
 i 1370. Landveien Lübeck-Hamburg var i bruk. At sundet stenges helt på et bestemt klokkeslett, er en forenkling.
 Hamburg er tegnet litt for langt vest, ellers ligger byen oppå Lübeck.
+
+## Hendelse 2: Sjørøvere
+
+Mellom de to stengingene (1364-66), og igjen i «hold ut lenger». Røverne legger seg der eleven har mest trafikk og tar
+lasten fra skip som seiler forbi. Et vaktskip (90 mark, én gang) jager dem og tar tilbake byttet pluss 30. Etterpå er det
+gratis å sende det: trykk på røverne. De legger seg aldri der vaktskipet ligger. Aldri samtidig med stengt Øresund.
+Porten: å jage dem skal holde (`omvei`), å la dem være skal ofte gå galt (`ranet`).
+
+**Fakta:** Vitaliebrødrene er med vilje ikke nevnt. De herjet på 1390-tallet (Bergen 1393), lenge etter at spillet slutter,
+og passer bedre i et eget kapittel. At skip seilte i følge mot sjørøvere, er belagt. Vaktskipet er en forenkling.

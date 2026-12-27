@@ -48,6 +48,11 @@ const KAPITLER: Kapittel[] = [
             novgorod: { navn: 'Novgorod', pos: [30.6, 58.9] },
             // Litt vest for den ekte byen, ellers ligger den oppå Lübeck
             hamburg: { navn: 'Hamburg', pos: [8.7, 53.35] },
+            // Punkter til havs der sjørøverne kan ligge. Vises ikke som byer.
+            havGotland: { navn: 'Gotland', pos: [19.6, 56.9] },
+            havBornholm: { navn: 'Bornholm', pos: [16.2, 55.35] },
+            havNordsjoen: { navn: 'Nordsjøen', pos: [5.2, 55.4] },
+            havSkagerrak: { navn: 'Skagerrak', pos: [8.6, 57.9] },
         },
         sund: [
             ORESUND,

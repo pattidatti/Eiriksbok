@@ -111,6 +111,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         gjor: (g, rng) => {
             handle(g, rng);
             betal(g);
+            g.jag();
             seende(g);
         },
     },
@@ -120,6 +121,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         gjor: (g, rng) => {
             handle(g, rng, ['skip', 'rute', 'skip']);
             betal(g);
+            g.jag();
             seende(g);
         },
     },
@@ -129,6 +131,7 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         gjor: (g, rng) => {
             handle(g, rng, KJOPSPLAN);
             betal(g);
+            g.jag();
             planlagt(g);
         },
     },
@@ -138,11 +141,21 @@ export const HANSA_ROBOTER: Robot<Hansa>[] = [
         gjor: (g, rng) => {
             handle(g, rng, KJOPSPLAN);
             omvei(g);
+            g.jag();
             planlagt(g);
         },
     },
     {
-        navn: 'ignorerer', // som seende, men gjør ingenting med Øresund
+        navn: 'ranet', // som omvei, men lar sjørøverne holde på
+        takt: 1.5,
+        gjor: (g, rng) => {
+            handle(g, rng, KJOPSPLAN);
+            omvei(g);
+            planlagt(g);
+        },
+    },
+    {
+        navn: 'ignorerer', // som seende, men gjør ingenting med hendelsene
         takt: 1.5,
         gjor: (g, rng) => {
             handle(g, rng, KJOPSPLAN);

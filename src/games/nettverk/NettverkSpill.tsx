@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
 import { HansaScene, PANEL_B, type HansaHud, type RuteHud } from './hansaScene';
-import { SUND, TALL, type Kjop } from './hansa';
+import { ROVERE, SUND, TALL, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
 
@@ -394,53 +394,107 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
     );
 }
 
-/** Kongen truer med å stenge Øresund, eller har gjort det. Valget står her så lenge det varer. */
-function SundKort(p: { sund: NonNullable<HansaHud['sund']>; scene: () => HansaScene | null }) {
-    const { stengt, betaler, harRad, nr, igjen, del } = p.sund;
-    useEffect(() => {
-        const s = p.scene;
-        return () => s()?.fremhevSund(false);
-    }, [p.scene]);
+/** Kortet øverst mens en hendelse varer. Når musa står på det, vises rutene som er rammet. */
+function HendelseKort(p: {
+    farge: string;
+    tittel: string;
+    tekst: string;
+    del: number;
+    knapp: { tekst: string; av?: boolean; trykk: () => void } | null;
+    scene: () => HansaScene | null;
+}) {
+    const { scene, knapp } = p;
+    useEffect(() => () => scene()?.fremhevRammet(false), [scene]);
     return (
         <div
-            className={`absolute left-1/2 top-3 z-[5] w-[500px] max-w-[calc(100%-620px)] -translate-x-1/2 overflow-hidden rounded-2xl text-[#fffdf6] ${
-                stengt ? (betaler ? 'bg-[#1d6b3e]' : 'bg-[#8f1d1d]') : 'bg-[#2a2833]'
-            }`}
+            className={`absolute left-1/2 top-3 z-[5] w-[500px] max-w-[calc(100%-620px)] -translate-x-1/2 overflow-hidden rounded-2xl text-[#fffdf6] ${p.farge}`}
             role="status"
-            onPointerEnter={() => p.scene()?.fremhevSund(true)}
-            onPointerLeave={() => p.scene()?.fremhevSund(false)}
+            onPointerEnter={() => scene()?.fremhevRammet(true)}
+            onPointerLeave={() => scene()?.fremhevRammet(false)}
         >
             <div className="flex items-center gap-3 px-4 pb-2 pt-1.5">
                 <div className="min-w-0 flex-1 leading-tight">
-                    <p className="text-base font-extrabold">
-                        {!stengt
-                            ? `Kongen stenger Øresund${nr > 1 ? ' igjen' : ''} om ${igjen} s`
-                            : betaler
-                              ? `Du betaler toll i ${igjen} s til`
-                              : `Øresund er stengt i ${igjen} s til`}
-                    </p>
-                    <p className="text-[13px]">
-                        {!stengt
-                            ? 'Bygg en rute til Hamburg. Kjerrer tar varene til Lübeck.'
-                            : betaler
-                              ? harRad
-                                  ? `Kongen tar ${SUND.toll} mark for hvert skip.`
-                                  : 'Du mangler penger, så skipene må snu.'
-                              : `Seil til Hamburg, eller betal ${SUND.toll} mark per skip.`}
-                    </p>
+                    <p className="text-base font-extrabold">{p.tittel}</p>
+                    <p className="text-[13px]">{p.tekst}</p>
                 </div>
-                {stengt && (
+                {knapp && (
                     <button
                         type="button"
-                        onClick={() => p.scene()?.betalToll(!betaler)}
-                        className="h-10 shrink-0 rounded-full bg-[#fffdf6] px-4 text-base font-bold text-[#2a2833] active:scale-95"
+                        onClick={knapp.trykk}
+                        aria-disabled={knapp.av}
+                        className={`h-10 shrink-0 rounded-full bg-[#fffdf6] px-4 text-base font-bold text-[#2a2833] active:scale-95 ${knapp.av ? 'opacity-60' : ''}`}
                     >
-                        {betaler ? 'Ikke betal' : 'Betal toll'}
+                        {knapp.tekst}
                     </button>
                 )}
             </div>
-            <div className="h-1 bg-[#fffdf6]" style={{ width: `${del * 100}%` }} />
+            <div className="h-1 bg-[#fffdf6]" style={{ width: `${p.del * 100}%` }} />
         </div>
+    );
+}
+
+/** Kongen truer med å stenge Øresund, eller har gjort det. Valget står her så lenge det varer. */
+function SundKort(p: { sund: NonNullable<HansaHud['sund']>; scene: () => HansaScene | null }) {
+    const { stengt, betaler, harRad, nr, igjen, del } = p.sund;
+    if (!stengt)
+        return (
+            <HendelseKort
+                farge="bg-[#2a2833]"
+                tittel={`Kongen stenger Øresund${nr > 1 ? ' igjen' : ''} om ${igjen} s`}
+                tekst="Bygg en rute til Hamburg. Kjerrer tar varene til Lübeck."
+                del={del}
+                knapp={null}
+                scene={p.scene}
+            />
+        );
+    return (
+        <HendelseKort
+            farge={betaler ? 'bg-[#1d6b3e]' : 'bg-[#8f1d1d]'}
+            tittel={
+                betaler ? `Du betaler toll i ${igjen} s til` : `Øresund er stengt i ${igjen} s til`
+            }
+            tekst={
+                !betaler
+                    ? `Seil til Hamburg, eller betal ${SUND.toll} mark per skip.`
+                    : harRad
+                      ? `Kongen tar ${SUND.toll} mark for hvert skip.`
+                      : 'Du mangler penger, så skipene må snu.'
+            }
+            del={del}
+            knapp={{
+                tekst: betaler ? 'Ikke betal' : 'Betal toll',
+                trykk: () => p.scene()?.betalToll(!betaler),
+            }}
+            scene={p.scene}
+        />
+    );
+}
+
+function RoverKort(p: { rover: NonNullable<HansaHud['rover']>; scene: () => HansaScene | null }) {
+    const { sted, del, vakt, harRad } = p.rover;
+    return (
+        <HendelseKort
+            farge={vakt === 'underveis' ? 'bg-[#1d6b3e]' : 'bg-[#8f1d1d]'}
+            tittel={`Sjørøvere ${sted}!`}
+            tekst={
+                vakt === 'underveis'
+                    ? 'Vaktskipet er på vei. Du får tilbake det de har tatt.'
+                    : vakt === 'klar'
+                      ? 'De tar lasten fra skipene dine. Trykk på dem for å jage dem.'
+                      : 'De tar lasten din og blir til noen jager dem.'
+            }
+            del={del}
+            knapp={
+                vakt === 'underveis'
+                    ? null
+                    : {
+                          tekst: vakt === 'klar' ? 'Jag dem' : `Vaktskip: ${ROVERE.pris}`,
+                          av: vakt === 'ingen' && !harRad,
+                          trykk: () => p.scene()?.jag(),
+                      }
+            }
+            scene={p.scene}
+        />
     );
 }
 
@@ -505,7 +559,10 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                     {hud.fase === 'spiller' && (
                         <RutePanel hud={hud} skipPris={skipPris} scene={hent} />
                     )}
-                    {hud.sund && hud.fase === 'spiller' && (
+                    {hud.rover && hud.fase === 'spiller' && (
+                        <RoverKort rover={hud.rover} scene={hent} />
+                    )}
+                    {hud.sund && !hud.rover && hud.fase === 'spiller' && (
                         <SundKort sund={hud.sund} scene={hent} />
                     )}
                     <Butikk hud={hud} kjop={(k) => scene.current?.kjop(k)} />
@@ -584,6 +641,14 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                                         og i 1370 vant de.
                                         {hud.tollBetalt > 0 &&
                                             ` Du betalte ${hud.tollBetalt} mark i toll.`}
+                                    </span>
+                                )}
+                                {hud.aar >= 5 && (
+                                    <span className="mt-2 block">
+                                        Sjørøvere var en ekte fare. Handelsskipene seilte ofte flere
+                                        sammen for å være tryggere.
+                                        {hud.fanget > 0 &&
+                                            ` Du jaget dem ${hud.fanget} ${hud.fanget === 1 ? 'gang' : 'ganger'}.`}
                                     </span>
                                 )}
                             </p>

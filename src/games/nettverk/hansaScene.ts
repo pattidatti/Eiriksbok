@@ -5,6 +5,7 @@ import {
     BYDATA,
     Hansa,
     LANDVEI,
+    ROVERE,
     SUND,
     TALL,
     VARENAVN,
@@ -70,6 +71,15 @@ export interface HansaHud {
         betaler: boolean;
         harRad: boolean;
     } | null;
+    /** Kortet øverst når det ligger sjørøvere på kartet. */
+    rover: {
+        sted: string;
+        del: number;
+        bytte: number;
+        vakt: 'ingen' | 'klar' | 'underveis';
+        harRad: boolean;
+    } | null;
+    fanget: number;
     tollBetalt: number;
     fase: Hansa['fase'];
     melding: string;
@@ -124,9 +134,16 @@ export class HansaScene extends Lerret {
     private fremhevet: number | null = null;
     /** Ruta musa står over. */
     private hover: number | null = null;
-    /** Musa står på kortet om Øresund: vis rutene som går gjennom sundet. */
-    private visSund = false;
+    /** Musa står på kortet om en hendelse: vis rutene som er rammet. */
+    private visRammet = false;
     private saaSnu = false;
+    /** Hvor sjørøverskipet er på skjermen. Det jager skipene i ringen sin. */
+    private roverPos: Punkt & { vinkel: number; sted: string } = {
+        x: 0,
+        y: 0,
+        vinkel: 0,
+        sted: '',
+    };
     /** Byen musa står over, og når den kom dit. */
     private hoverBy: { by: string; fra: number } | null = null;
     /** Hvor tydelig hver rute tegnes nå. Glir mot målet, så ingenting blinker. */
@@ -223,6 +240,7 @@ export class HansaScene extends Lerret {
             return;
         }
         this.lukkPanel();
+        if (!this.valgt && this.traffRover(p)) return this.jag();
         this.trykkPunkt = p;
         this.harDratt = false;
         this.forValgt = this.valgt;
@@ -329,6 +347,11 @@ export class HansaScene extends Lerret {
         const t = this.trykkPunkt;
         if (this.ledPeker && Math.hypot(p.x - t.x, p.y - t.y) > 12 * this.perPiksel)
             this.harDratt = true;
+        if (!this.ledPeker && !this.valgt && this.traffRover(p)) {
+            this.hover = this.hoverBy = null;
+            this.lerret.style.cursor = 'pointer';
+            return;
+        }
         const over = this.valgt ?? this.grip(p);
         this.hover = !this.ledPeker && over?.type === 'midt' ? over.rute : null;
         const by = !this.ledPeker && over?.type === 'ny' ? over.fra : null;
@@ -469,6 +492,26 @@ export class HansaScene extends Lerret {
                         this.si('Skipene slipper ikke gjennom Øresund og må snu.', 5);
                     }
                     break;
+                case 'rovere':
+                    this.lyd.arp(220, [0, 1, 0, -4], 0.12, 0.08);
+                    break;
+                case 'ranet':
+                    this.flyt(this.roverPos.x + 24, this.roverPos.y - 26, `-${h.tall}`, '#b41e1e');
+                    this.lyd.tone(240, 90, 0.18, 'sawtooth', 0.06);
+                    this.lyd.noise(0.1, 0.12, 700);
+                    break;
+                case 'jakt':
+                    this.lyd.arp(294, [0, 7], 0.12, 0.08);
+                    break;
+                case 'fanget':
+                    this.flyt(b!.x + 20, b!.y - 40, `+${h.tall}`, '#1d7a45');
+                    this.si(`Sjørøverne er jaget bort! Du fikk ${h.tall} mark.`, 5);
+                    this.lyd.noise(0.2, 0.16, 400);
+                    this.lyd.arp(392, [0, 4, 7, 12], 0.08, 0.08);
+                    break;
+                case 'rover-borte':
+                    this.si('Sjørøverne dro av gårde med byttet.', 5);
+                    break;
                 case 'sund-varsel':
                     this.lyd.arp(294, [0, 3, 0], 0.14, 0.07);
                     break;
@@ -578,6 +621,7 @@ export class HansaScene extends Lerret {
             this.tilSkjerm(this.spill.kart.by(id))
         );
         if (this.spill.sund !== 'apent') byer.push(this.tilSkjerm(SUND));
+        if (this.spill.rover) byer.push(this.tilSkjerm(this.spill.kart.by(this.spill.rover.sted)));
         let best = { x: 12, y: 68, kost: Infinity };
         for (const x of [q.x + 60, q.x - b - 60, q.x - b / 2, 12, w - this.luftHoyre - b - 20])
             for (const y of [q.y + 50, q.y - l - 50, q.y - l / 2, 68, h - l - 72]) {
@@ -632,8 +676,8 @@ export class HansaScene extends Lerret {
         this.hudTid = 0;
     }
 
-    fremhevSund(ja: boolean) {
-        this.visSund = ja;
+    fremhevRammet(ja: boolean) {
+        this.visRammet = ja;
     }
 
     betalToll(ja: boolean) {
@@ -643,16 +687,48 @@ export class HansaScene extends Lerret {
         this.hudTid = 0;
     }
 
-    private gjennomSundet(r: Rute) {
-        return r.stopp.some((b, i) => i > 0 && this.spill.gjennomSundet(r.stopp[i - 1], b));
+    private stedsnavn(sted: string) {
+        const navn = this.spill.kart.by(sted).navn;
+        return `${sted === 'havNordsjoen' || sted === 'havSkagerrak' ? 'i' : 'ved'} ${navn}`;
+    }
+
+    /** Kjøper eller sender vaktskipet mot sjørøverne. */
+    jag() {
+        this.lyd.unlock();
+        const g = this.spill;
+        this.hudTid = 0;
+        if (g.jag() || !g.rover) return;
+        this.nei();
+        this.si(
+            g.vakt ? 'Vaktskipet er alt på vei.' : `Et vaktskip koster ${ROVERE.pris} mark.`,
+            4
+        );
+    }
+
+    private traffRover(p: Punkt) {
+        const r = this.spill.rover;
+        if (!r) return false;
+        const maks = Math.max(34, 26 * this.perPiksel);
+        const b = this.spill.kart.by(r.sted);
+        return [this.roverPos, b].some((q) => Math.hypot(q.x - p.x, q.y - p.y) < maks);
+    }
+
+    /** Går ruta gjennom sundet, eller forbi sjørøverne? */
+    private rammet(r: Rute) {
+        const g = this.spill;
+        return r.stopp.some((b, i) => {
+            const a = r.stopp[i - 1];
+            if (!a) return false;
+            return g.rover ? g.passerer(a, b, g.rover.sted) : g.gjennomSundet(a, b);
+        });
     }
 
     /** Rutene eleven ser på akkurat nå, og hvor svake de andre skal være. */
     private fokus(): { ruter: number[]; svak: number } | null {
         if (this.fremhevet !== null) return { ruter: [this.fremhevet], svak: 0.14 };
-        if (this.visSund)
+        if (this.visRammet)
             return {
-                ruter: this.spill.ruter.filter((r) => this.gjennomSundet(r)).map((r) => r.id),
+                ruter: this.spill.ruter.filter((r) => this.rammet(r)).map((r) => r.id),
                 svak: 0.14,
             };
         if (this.drag) {
@@ -718,6 +794,14 @@ export class HansaScene extends Lerret {
                           betaler: g.betalerToll,
                           harRad: g.mark >= SUND.toll,
                       },
+            rover: g.rover && {
+                sted: this.stedsnavn(g.rover.sted),
+                del: Math.max(0, g.rover.igjen / g.rover.total),
+                bytte: g.rover.bytte,
+                vakt: !g.vakt ? 'ingen' : g.vakt.maal ? 'underveis' : 'klar',
+                harRad: g.mark >= ROVERE.pris,
+            },
+            fanget: g.fanget,
             tollBetalt: g.tollBetalt,
             fase: g.fase,
             melding: this.melding(),
@@ -811,6 +895,8 @@ export class HansaScene extends Lerret {
             c.restore();
         }
         c.globalAlpha = 1;
+        this.tegnRovere();
+        this.tegnVakt();
         this.tegnSund();
         for (const id of g.kommer) this.tegnKommer(id);
         for (const b of g.byer.values()) this.tegnBy(b);
@@ -869,6 +955,101 @@ export class HansaScene extends Lerret {
             });
             c.restore();
         }
+    }
+
+    /** Svart skip med årer som jager skipene i ringen sin, og tar igjen det første det når. */
+    private tegnRovere() {
+        const g = this.spill;
+        const r = g.rover;
+        if (!r) return;
+        const c = this.c;
+        const b = g.kart.by(r.sted);
+        const pos = this.roverPos;
+        if (pos.sted !== r.sted) Object.assign(pos, { x: b.x, y: b.y, sted: r.sted });
+        let maal: Punkt = this.rolig
+            ? b
+            : { x: b.x + Math.cos(this.ur * 0.9) * 30, y: b.y + Math.sin(this.ur * 0.9) * 22 };
+        let naer = ROVERE.radius * 1.35;
+        for (const s of g.skip) {
+            if (s.rute === LANDVEI || s.kai > 0 || !s.last.length) continue;
+            const q = this.skipPunkt(g.kart.vei(s.fra, s.til), s.d, skyv(s.rute));
+            const d = Math.hypot(q.x - b.x, q.y - b.y);
+            if (d < naer) [naer, maal] = [d, q];
+        }
+        if (!this.pause) {
+            const dx = maal.x - pos.x;
+            const dy = maal.y - pos.y;
+            pos.x += dx * 0.09;
+            pos.y += dy * 0.09;
+            if (Math.hypot(dx, dy) > 3) {
+                const snu = Math.atan2(dy, dx) - pos.vinkel;
+                pos.vinkel += Math.atan2(Math.sin(snu), Math.cos(snu)) * 0.12;
+            }
+        }
+        const puls = this.rolig ? 0.5 : (Math.sin(this.ur * 5) + 1) / 2;
+        c.save();
+        c.beginPath();
+        c.arc(b.x, b.y, ROVERE.radius, 0, 7);
+        c.fillStyle = `rgba(180,30,30,${0.12 + puls * 0.08})`;
+        c.fill();
+        c.setLineDash([9, 9]);
+        c.lineDashOffset = this.rolig ? 0 : -this.ur * 14;
+        c.strokeStyle = '#b41e1e';
+        c.lineWidth = 3;
+        c.stroke();
+        c.setLineDash([]);
+        c.translate(pos.x, pos.y);
+        c.rotate(pos.vinkel);
+        c.scale(1.35, 1.35);
+        c.strokeStyle = BLEKK;
+        c.lineWidth = 3;
+        const tak = this.rolig ? 0 : Math.sin(this.ur * 7) * 4;
+        for (const x of [-9, 0, 9]) {
+            c.beginPath();
+            c.moveTo(x, 0);
+            c.lineTo(x + tak, 18);
+            c.moveTo(x, 0);
+            c.lineTo(x + tak, -18);
+            c.stroke();
+        }
+        this.skrog(50, 23, BLEKK, '#fffdf6');
+        // Mørkerødt seil på tvers
+        c.beginPath();
+        c.moveTo(-3, -16);
+        c.quadraticCurveTo(13, 0, -3, 16);
+        c.quadraticCurveTo(3, 0, -3, -16);
+        c.fillStyle = '#d2332f';
+        c.fill();
+        c.restore();
+        if (r.bytte)
+            this.tekst(`Bytte: ${r.bytte}`, b.x, b.y + ROVERE.radius + 16, 19, '#b41e1e', 800);
+    }
+
+    /** Vaktskipet: hvitt og rødt som hansaflaggene, og større enn handelsskipene. */
+    private tegnVakt() {
+        const g = this.spill;
+        const v = g.vakt;
+        if (!v) return;
+        const c = this.c;
+        const b = g.kart.by(v.sted);
+        const p = v.maal
+            ? this.skipPunkt(g.kart.vei(v.sted, v.maal), v.d, 0)
+            : { x: b.x, y: b.y + (this.rolig ? 0 : Math.sin(this.ur * 1.6) * 3), vinkel: 0 };
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(p.vinkel);
+        c.scale(1.2, 1.2);
+        this.skrog(56, 28, '#fffdf6', BLEKK);
+        c.beginPath();
+        c.moveTo(-4, -20);
+        c.quadraticCurveTo(18, 0, -4, 20);
+        c.quadraticCurveTo(4, 0, -4, -20);
+        c.fillStyle = '#d2332f';
+        c.fill();
+        c.strokeStyle = BLEKK;
+        c.lineWidth = 2;
+        c.stroke();
+        c.restore();
     }
 
     /** Bommen over Øresund: blinker som varsel, rød når den er nede, grønn når eleven betaler. */
