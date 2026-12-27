@@ -1,0 +1,29 @@
+{
+  "film": "klipp-tvbytte",
+  "tittel": "Ring nå! Øksa koster tre sekker salt",
+  "kilde": "/samfunnskunnskap/okonomi/pengesystem-vs-naturalhandel",
+  "varighet": 99.46,
+  "laget": "2026-12-27T10:52:06Z",
+  "utgave": "f2161dd07d73",
+  "kapitler": [
+    {
+      "navn": "Dagens tilbud",
+      "start": 0
+    },
+    {
+      "navn": "Hele runden",
+      "start": 21.1
+    },
+    {
+      "navn": "Skjellet",
+      "start": 43.8
+    },
+    {
+      "navn": "Har du veksel?",
+      "start": 80.6
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "En TV-shop på et oppdiktet sted uten penger. Frida vil kjøpe en øks og har bare fisk, men selgeren vil ha salt. Så blir han sulten, og da biter regelen hans tilbake.",
+  "avsender": "TV-Bytte"
+}
