@@ -1,0 +1,226 @@
+{
+ "lyd": "klipp-eventyrlinja-8a83f9b2e3104297.mp3",
+ "slutt": 94.69,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Eventyrlinja, hva vil du klage på?",
+   "start": 2.0,
+   "slutt": 4.163,
+   "fra": 0.004,
+   "til": 2.167
+  },
+  {
+   "nr": 1,
+   "si": "Askeladden! Han lurte meg igjen!",
+   "start": 5.144,
+   "slutt": 7.869,
+   "fra": 3.148,
+   "til": 5.873
+  },
+  {
+   "nr": 2,
+   "si": "Når skjedde det?",
+   "start": 8.4,
+   "slutt": 9.33,
+   "fra": 6.404,
+   "til": 7.334
+  },
+  {
+   "nr": 3,
+   "si": "I gamle dager.",
+   "start": 9.712,
+   "slutt": 11.283,
+   "fra": 7.716,
+   "til": 9.287
+  },
+  {
+   "nr": 4,
+   "si": "Og hvor?",
+   "start": 11.934,
+   "slutt": 12.582,
+   "fra": 9.938,
+   "til": 10.586
+  },
+  {
+   "nr": 5,
+   "si": "Langt, langt borte!",
+   "start": 13.199,
+   "slutt": 15.248,
+   "fra": 11.203,
+   "til": 13.252
+  },
+  {
+   "nr": 6,
+   "si": "Fint. Da er det et ekte eventyr. De har verken dato eller adresse.",
+   "start": 15.972,
+   "slutt": 21.781,
+   "fra": 13.976,
+   "til": 19.785
+  },
+  {
+   "nr": 7,
+   "si": "Men jeg er størst og sterkest! Hvorfor taper jeg?",
+   "start": 23.081,
+   "slutt": 26.622,
+   "fra": 20.785,
+   "til": 24.326
+  },
+  {
+   "nr": 8,
+   "si": "Du er et troll. Troll i eventyr er store, sterke og dumme.",
+   "start": 27.251,
+   "slutt": 31.736,
+   "fra": 24.955,
+   "til": 29.44
+  },
+  {
+   "nr": 9,
+   "si": "Kan jeg få bli litt smartere?",
+   "start": 32.279,
+   "slutt": 33.799,
+   "fra": 29.983,
+   "til": 31.503
+  },
+  {
+   "nr": 10,
+   "si": "Nei. Ingen forandrer seg i eventyr. Slem er slem, og snill er snill.",
+   "start": 34.358,
+   "slutt": 39.629,
+   "fra": 32.062,
+   "til": 37.333
+  },
+  {
+   "nr": 11,
+   "si": "Da vil jeg snakke med forfatteren!",
+   "start": 40.212,
+   "slutt": 42.232,
+   "fra": 37.916,
+   "til": 39.936
+  },
+  {
+   "nr": 12,
+   "si": "Folkeeventyr har ingen kjent forfatter. Folk har fortalt dem videre i generasjoner.",
+   "start": 42.738,
+   "slutt": 48.065,
+   "fra": 40.442,
+   "til": 45.769
+  },
+  {
+   "nr": 13,
+   "si": "Hvem bestemmer da?",
+   "start": 49.065,
+   "slutt": 50.323,
+   "fra": 46.769,
+   "til": 48.027
+  },
+  {
+   "nr": 14,
+   "si": "Tretallsloven! Tre brødre prøver, og den tredje vinner. Alltid den tredje.",
+   "start": 50.819,
+   "slutt": 56.919,
+   "fra": 48.523,
+   "til": 54.623
+  },
+  {
+   "nr": 15,
+   "si": "Hm. Hvor mange ganger har jeg ringt?",
+   "start": 57.611,
+   "slutt": 60.204,
+   "fra": 55.315,
+   "til": 57.908
+  },
+  {
+   "nr": 16,
+   "si": "La meg se. Én gang i går. Én gang i morges. Og nå ...",
+   "start": 61.071,
+   "slutt": 65.601,
+   "fra": 58.775,
+   "til": 63.305
+  },
+  {
+   "nr": 17,
+   "si": "Det er tredje gang!",
+   "start": 66.286,
+   "slutt": 67.29,
+   "fra": 63.99,
+   "til": 64.994
+  },
+  {
+   "nr": 18,
+   "si": "Å nei.",
+   "start": 67.751,
+   "slutt": 68.676,
+   "fra": 65.455,
+   "til": 66.38
+  },
+  {
+   "nr": 19,
+   "si": "Da vinner jeg! Loven er loven!",
+   "start": 69.019,
+   "slutt": 71.225,
+   "fra": 66.723,
+   "til": 68.929
+  },
+  {
+   "nr": 20,
+   "si": "Men du skal jo være dum!",
+   "start": 71.816,
+   "slutt": 73.897,
+   "fra": 69.52,
+   "til": 71.601
+  },
+  {
+   "nr": 21,
+   "si": "Jeg kan telle til tre. Lenger kommer jeg ikke.",
+   "start": 74.562,
+   "slutt": 77.186,
+   "fra": 72.266,
+   "til": 74.89
+  },
+  {
+   "nr": 22,
+   "si": "Greit. Du får halve kongeriket.",
+   "start": 78.586,
+   "slutt": 81.013,
+   "fra": 75.89,
+   "til": 78.317
+  },
+  {
+   "nr": 23,
+   "si": "Hvilken halvdel?",
+   "start": 81.61,
+   "slutt": 82.459,
+   "fra": 78.914,
+   "til": 79.763
+  },
+  {
+   "nr": 24,
+   "si": "Den Askeladden bor i.",
+   "start": 83.197,
+   "slutt": 84.547,
+   "fra": 80.501,
+   "til": 81.851
+  },
+  {
+   "nr": 25,
+   "si": "Hva? Nei! Jeg vil klage!",
+   "start": 85.261,
+   "slutt": 87.514,
+   "fra": 82.565,
+   "til": 84.818
+  },
+  {
+   "nr": 26,
+   "si": "Snipp, snapp, snute. Så er samtalen ute.",
+   "start": 88.138,
+   "slutt": 91.187,
+   "fra": 85.442,
+   "til": 88.491
+  }
+ ],
+ "pust": {
+  "6": 0.3,
+  "21": 0.4
+ }
+}

@@ -1,0 +1,156 @@
+{
+  "tittel": "Trollet ringte kundeservice",
+  "kilde": "/norsk/tekstsjangre/eventyr",
+  "kanal": "klipp",
+  "format": "klipp",
+  "avsender": "Eventyrlinja",
+  "beskrivelse": "Trollet er lei av å tape mot Askeladden, så det ringer Eventyrlinja for å klage. Men i eventyr er det reglene som bestemmer, og den viktigste handler om tallet tre.",
+  "stemmer": {
+    "troll": {
+      "stemme": "Fenrir",
+      "regi": "huge grumpy Norwegian troll calling customer service in a comedy sketch, deep rumbling gravelly voice, clear pronunciation, offended and a bit slow at first, then triumphant like a child who has won"
+    },
+    "dame": {
+      "stemme": "Kore",
+      "regi": "dry and unimpressed Norwegian customer service agent in a comedy sketch, very polite and firm office voice, clear pronunciation, loves her rules, then suddenly caught off guard"
+    }
+  },
+  "opptak": 1,
+  "sammen": [
+    "klipp-tvbytte"
+  ],
+  "scener": [
+    {
+      "id": "klagen",
+      "kapittel": "Klagen",
+      "replikker": [
+        {
+          "hvem": "dame",
+          "si": "Eventyrlinja, hva vil du klage på?"
+        },
+        {
+          "hvem": "troll",
+          "si": "Askeladden! Han lurte meg igjen!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Når skjedde det?"
+        },
+        {
+          "hvem": "troll",
+          "si": "I gamle dager."
+        },
+        {
+          "hvem": "dame",
+          "si": "Og hvor?"
+        },
+        {
+          "hvem": "troll",
+          "si": "Langt, langt borte!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Fint. Da er det et ekte eventyr. De har verken dato eller adresse."
+        }
+      ]
+    },
+    {
+      "id": "reglene",
+      "kapittel": "Reglene",
+      "replikker": [
+        {
+          "hvem": "troll",
+          "si": "Men jeg er størst og sterkest! Hvorfor taper jeg?"
+        },
+        {
+          "hvem": "dame",
+          "si": "Du er et troll. Troll i eventyr er store, sterke og dumme."
+        },
+        {
+          "hvem": "troll",
+          "si": "Kan jeg få bli litt smartere?"
+        },
+        {
+          "hvem": "dame",
+          "si": "Nei. Ingen forandrer seg i eventyr. Slem er slem, og snill er snill."
+        },
+        {
+          "hvem": "troll",
+          "si": "Da vil jeg snakke med forfatteren!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Folkeeventyr har ingen kjent forfatter. Folk har fortalt dem videre i generasjoner."
+        }
+      ]
+    },
+    {
+      "id": "tredje",
+      "kapittel": "Tredje gang",
+      "replikker": [
+        {
+          "hvem": "troll",
+          "si": "Hvem bestemmer da?"
+        },
+        {
+          "hvem": "dame",
+          "si": "Tretallsloven! Tre brødre prøver, og den tredje vinner. Alltid den tredje."
+        },
+        {
+          "hvem": "troll",
+          "si": "Hm. Hvor mange ganger har jeg ringt?"
+        },
+        {
+          "hvem": "dame",
+          "si": "La meg se. Én gang i går. Én gang i morges. Og nå ..."
+        },
+        {
+          "hvem": "troll",
+          "si": "Det er tredje gang!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Å nei."
+        },
+        {
+          "hvem": "troll",
+          "si": "Da vinner jeg! Loven er loven!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Men du skal jo være dum!"
+        },
+        {
+          "hvem": "troll",
+          "si": "Jeg kan telle til tre. Lenger kommer jeg ikke."
+        }
+      ]
+    },
+    {
+      "id": "riket",
+      "kapittel": "Halve kongeriket",
+      "replikker": [
+        {
+          "hvem": "dame",
+          "si": "Greit. Du får halve kongeriket."
+        },
+        {
+          "hvem": "troll",
+          "si": "Hvilken halvdel?"
+        },
+        {
+          "hvem": "dame",
+          "si": "Den Askeladden bor i."
+        },
+        {
+          "hvem": "troll",
+          "si": "Hva? Nei! Jeg vil klage!"
+        },
+        {
+          "hvem": "dame",
+          "si": "Snipp, snapp, snute. Så er samtalen ute."
+        }
+      ]
+    }
+  ]
+}
