@@ -12011,15 +12011,15 @@
         },
         {
           "id": "rytmeklikker-tool",
-          "title": "Rytme-klikker",
-          "description": "Tren rytmesansen - trykk i takt og se nøyaktigheten din.",
+          "title": "Rytmetrening",
+          "description": "Spill noter på mellomrom, herm rytmer og hold takten.",
           "link": "/musikk/oving/rytme",
           "icon": "music"
         },
         {
           "id": "gehortrening-tool",
           "title": "Gehørtrening",
-          "description": "Tren øret til å gjenkjenne intervaller, akkorder og taktarter.",
+          "description": "Lytt og gjett: avstander mellom toner, akkorder og takt.",
           "link": "/musikk/oving/gehortrening",
           "icon": "ear"
         },
