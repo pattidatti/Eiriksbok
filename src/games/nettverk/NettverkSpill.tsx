@@ -19,7 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import { byttFullskjerm, fullskjerm } from '../bryggen/ui/fullskjerm';
-import { HansaScene, type HansaHud, type RuteHud } from './hansaScene';
+import { HansaScene, PANEL_B, type HansaHud, type RuteHud } from './hansaScene';
 import { TALL, type Kjop } from './hansa';
 import { PestScene, type PestHud } from './pestScene';
 import { stjerner } from './pest';
@@ -304,23 +304,33 @@ function Butikk(p: { hud: HansaHud; kjop: (k: Kjop) => void }) {
 
 /** Rutene eleven trykket på i kartet: hvor de går, hva som venter, og pluss og minus. */
 function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene | null }) {
-    const panel = p.hud.panel;
+    const { panel, ledige } = p.hud;
     if (!panel) return null;
     const ruter = panel.ruter.flatMap((id) => p.hud.ruter.filter((r) => r.id === id));
-    const over = panel.y > 96 + ruter.length * 72;
+    const en = ruter.length === 1 ? ruter[0] : null;
+    const by = panel.by && ruter[0]?.stopp.find((s) => s.id === panel.by)?.navn;
     return (
         <div
-            className="absolute z-10 w-[310px] rounded-2xl bg-[#fffdf6] p-2 outline-2 outline-[#2a2833]"
-            style={{
-                left: `clamp(12px, ${panel.x - 155}px, calc(100% - 322px))`,
-                top: panel.y + (over ? -22 : 22),
-                transform: over ? 'translateY(-100%)' : undefined,
-            }}
+            className="absolute z-10 rounded-2xl bg-[#fffdf6] p-2 outline-2 outline-[#2a2833]"
+            style={{ left: panel.x, top: panel.y, width: PANEL_B }}
+            aria-label="Ruter"
         >
+            {by && (
+                <div className="flex h-8 items-center justify-between px-2">
+                    <span className="text-base font-extrabold">Ruter til {by}</span>
+                    <button
+                        type="button"
+                        onClick={() => p.scene()?.nyRuteFra(panel.by!)}
+                        className="h-7 rounded-full bg-[#2a2833] px-3 text-[13px] font-bold text-[#fffdf6]"
+                    >
+                        Ny rute
+                    </button>
+                </div>
+            )}
             {ruter.map((r) => (
                 <div
                     key={r.id}
-                    className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-[#e6dfcc]"
+                    className="flex h-[54px] items-center gap-2 rounded-xl px-1.5 hover:bg-[#e6dfcc]"
                     onPointerEnter={() => p.scene()?.fremhev(r.id)}
                     onPointerLeave={() => p.scene()?.fremhev(null)}
                 >
@@ -328,23 +338,22 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
                         className="h-10 w-2 shrink-0 rounded-full"
                         style={{ background: r.farge }}
                     />
-                    <span className="min-w-0 flex-1 leading-tight">
-                        <span className="block text-[15px] font-extrabold">
-                            {r.stopp.length > 3
-                                ? `${r.stopp[0]} - ${r.stopp[r.stopp.length - 1]}`
-                                : r.stopp.join(' - ')}
+                    <button
+                        type="button"
+                        disabled={!!en}
+                        title="Endre ruta"
+                        onClick={() => p.scene()?.visRute(r.id)}
+                        className="min-w-0 flex-1 text-left leading-tight"
+                    >
+                        <span className="block truncate text-[15px] font-extrabold">
+                            {r.stopp[0].navn} - {r.stopp[r.stopp.length - 1].navn}
                         </span>
                         <span
                             className={`block text-[13px] ${r.travel ? 'font-bold text-[#b41e1e]' : ''}`}
                         >
                             {r.venter === 1 ? '1 vare venter' : `${r.venter} varer venter`}
                         </span>
-                        {r.stopp.length > 3 && (
-                            <span className="block text-[13px]">
-                                via {r.stopp.slice(1, -1).join(', ')}
-                            </span>
-                        )}
-                    </span>
+                    </button>
                     <span
                         className="flex shrink-0 items-center rounded-full p-1 text-white"
                         style={{ background: r.farge }}
@@ -353,9 +362,32 @@ function RutePanel(p: { hud: HansaHud; skipPris: number; scene: () => HansaScene
                     </span>
                 </div>
             ))}
+            {en && (
+                <div className="flex flex-wrap gap-1.5 px-1.5 py-1.5">
+                    {en.stopp.length > 2 &&
+                        en.stopp.map((s) => (
+                            <button
+                                key={s.id}
+                                type="button"
+                                aria-label={`Ta ${s.navn} ut av ruta`}
+                                onClick={() => p.scene()?.fjernStopp(en.id, s.id)}
+                                className="flex h-8 items-center gap-1 rounded-full bg-[#e6dfcc] px-2.5 text-[13px] font-bold hover:bg-[#dccfae]"
+                            >
+                                {s.navn} <X size={13} aria-hidden />
+                            </button>
+                        ))}
+                    <button
+                        type="button"
+                        onClick={() => p.scene()?.spill.fjernRute(en.id)}
+                        className="h-8 rounded-full px-2.5 text-[13px] font-bold text-[#b41e1e] hover:bg-[#e6dfcc]"
+                    >
+                        Slett ruta
+                    </button>
+                </div>
+            )}
             <p className="px-2 pt-1 text-[13px] leading-tight">
-                {p.hud.ledige > 0
-                    ? `Du har ${p.hud.ledige} ledige skip.`
+                {ledige > 0
+                    ? `Du har ${ledige === 1 ? 'ett ledig skip' : `${ledige} ledige skip`}.`
                     : `Pluss kjøper et skip for ${p.skipPris} mark.`}
             </p>
         </div>
@@ -383,6 +415,12 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
         if (import.meta.env.DEV) (window as unknown as { __nettverk?: HansaScene }).__nettverk = s;
         s.start();
         return () => s.dispose();
+    }, []);
+
+    useEffect(() => {
+        const tast = (e: KeyboardEvent) => e.code === 'Escape' && scene.current?.avbryt();
+        window.addEventListener('keydown', tast);
+        return () => window.removeEventListener('keydown', tast);
     }, []);
 
     const g = () => scene.current?.spill;
@@ -418,7 +456,7 @@ function HansaKapittel({ onIgjen, onMeny }: { onIgjen: () => void; onMeny: () =>
                         <RutePanel hud={hud} skipPris={skipPris} scene={hent} />
                     )}
                     <Butikk hud={hud} kjop={(k) => scene.current?.kjop(k)} />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-2 px-3">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 px-2">
                         {hud.fase === 'spiller' && hud.melding && (
                             <div className="flex w-full justify-center" aria-live="polite">
                                 <p className="max-w-2xl rounded-2xl bg-[#2a2833] px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
@@ -536,7 +574,7 @@ function SkipKnapper(p: {
                 <button
                     type="button"
                     className={`${tall} ${r.skip ? '' : 'animate-pulse'}`}
-                    aria-label={`${r.skip} skip. Vis ruta ${r.stopp.join(' - ')}`}
+                    aria-label={`${r.skip} skip. Vis ruta ${r.stopp.map((s) => s.navn).join(' - ')}`}
                     onClick={() => scene()?.visRute(r.id)}
                 >
                     {r.skip}

@@ -1,6 +1,6 @@
 // Tegner Hansa-kapittelet og tar imot drag. Reglene ligger i hansa.ts.
 import { createArcadeSynth } from '../../components/microgames/arcade/synth';
-import { STEG, type Rute } from './felles';
+import { type Rute } from './felles';
 import { BYDATA, Hansa, TALL, VARENAVN, type Kjop, type BySt, type Vare } from './hansa';
 import { BLEKK, Lerret, type Punkt } from './lerret';
 import { tegnVare } from './varer';
@@ -27,7 +27,15 @@ export interface RuteHud {
     venter: number;
     /** Mange varer venter per skip på ruta. */
     travel: boolean;
-    stopp: string[];
+    stopp: { id: string; navn: string }[];
+}
+
+/** Rutene eleven trykket på, eller rutene til byen. x og y er hjørnet øverst til venstre. */
+export interface Panel {
+    x: number;
+    y: number;
+    by: string | null;
+    ruter: number[];
 }
 
 export interface HansaHud {
@@ -38,7 +46,7 @@ export interface HansaHud {
     maksRuter: number;
     ruter: RuteHud[];
     /** Rutene eleven trykket på i kartet, og hvor. */
-    panel: { x: number; y: number; ruter: number[] } | null;
+    panel: Panel | null;
     mark: number;
     tjent: number;
     butikk: { id: Kjop; pris: number | null; antall: number }[];
@@ -78,23 +86,28 @@ const TREFF_BY = 44;
 const TREFF_HAANDTAK = 22;
 const SLIPP_BY = 85;
 const INNOM = 26;
+export const PANEL_B = 300;
 
 export class HansaScene extends Lerret {
     readonly spill: Hansa;
     private readonly paaHud: (h: HansaHud) => void;
     readonly lyd = createArcadeSynth();
     private drag: Drag | null = null;
-    /** Et trykk uten drag velger byen eller håndtaket. Neste trykk på en by kobler. */
+    /** Byen neste trykk skal lage en rute fra. */
     private valgt: Drag | null = null;
     private forValgt: Drag | null = null;
     private trykkPunkt: Punkt = { x: 0, y: 0 };
     private harDratt = false;
     /** Har eleven funnet ut at skip kan settes inn fra kartet? Da slutter spillet å mase. */
     private brukteKart = false;
-    private panel: { p: Punkt; ruter: number[] } | null = null;
+    private panel: Panel | null = null;
     private fremhevet: number | null = null;
     /** Ruta musa står over. */
     private hover: number | null = null;
+    /** Byen musa står over, og når den kom dit. */
+    private hoverBy: { by: string; fra: number } | null = null;
+    /** Hvor tydelig hver rute tegnes nå. Glir mot målet, så ingenting blinker. */
+    private styrke = new Map<number, number>();
     private over: { by: string; t: number } | null = null;
     private stier = new Map<string, Path2D>();
     private hudTid = 0;
@@ -295,7 +308,14 @@ export class HansaScene extends Lerret {
             this.harDratt = true;
         const over = this.valgt ?? this.grip(p);
         this.hover = !this.ledPeker && over?.type === 'midt' ? over.rute : null;
+        const by = !this.ledPeker && over?.type === 'ny' ? over.fra : null;
+        if (by !== (this.hoverBy?.by ?? null)) this.hoverBy = by ? { by, fra: this.ur } : null;
         this.lerret.style.cursor = over ? 'pointer' : 'default';
+    }
+
+    protected override forlot() {
+        this.hover = null;
+        this.hoverBy = null;
     }
 
     protected override slipp(p: Punkt) {
@@ -310,29 +330,30 @@ export class HansaScene extends Lerret {
             return;
         }
         this.drag = null;
-        // Bare et trykk: andre trykk kobler, første trykk velger
-        if (for_) {
-            const by = this.maalFor(for_, p);
-            if (by) {
-                this.drag = for_;
-                this.kobleOver(by);
-                this.drag = null;
-            }
+        // Bare et trykk. Er en by valgt, kobler et trykk på en annen by.
+        if (for_?.type === 'ny' && d?.type === 'ny') {
+            if (d.fra === for_.fra) return;
+            this.drag = for_;
+            this.kobleOver(d.fra);
+            this.drag = null;
             return;
         }
         if (d?.type === 'midt') {
-            // Den som trenger skip mest, står øverst
-            const nod = (id: number) => {
-                const h = this.ruteHud(this.spill.ruter.find((r) => r.id === id)!);
-                return h.venter / (h.skip + 0.1);
-            };
-            const ruter = this.linjerVed(p).map((x) => x.rute);
-            this.panel = { p, ruter: ruter.sort((a, b) => nod(b) - nod(a)).slice(0, 6) };
+            this.aapnePanel(
+                p,
+                this.linjerVed(p).map((x) => x.rute)
+            );
             this.hudTid = 0;
             this.lyd.tone(440, 460, 0.06, 'triangle', 0.08);
             return;
         }
+        if (d?.type === 'ende') {
+            const ved = this.linjerVed(p).map((x) => x.rute);
+            return this.aapnePanel(p, [...new Set([d.rute, ...ved])]);
+        }
         if (d) {
+            // En by med ruter viser rutene sine. Ellers ville et trykk til på en annen by bygd en rute i vanvare.
+            if (d.type === 'ny' && this.ruterTil(d.fra).length) return this.visBy(d.fra);
             this.valgt = d;
             if (this.spill.aar < 3) this.si('Trykk på byen ruta skal gå til.', 4);
         }
@@ -346,14 +367,17 @@ export class HansaScene extends Lerret {
 
     protected steg(dt: number) {
         this.spill.steg(dt);
+    }
+
+    /** Stans over en by for å ta den med på veien. Å dra rett forbi kobler ikke. Virker også på pause. */
+    private innom() {
         if (!this.drag || !this.harDratt) return;
-        // Stans over en by for å ta den med på veien. Å dra rett forbi kobler ikke.
         const by = this.naermesteBy(this.peker, INNOM * this.perPiksel);
         if (!by) this.over = null;
-        else if (this.over?.by !== by) this.over = { by, t: 0 };
-        else {
-            this.over.t += STEG;
-            if (this.over.t > 0.22 && this.over.t - STEG <= 0.22) this.kobleOver(by);
+        else if (this.over?.by !== by) this.over = { by, t: this.ur };
+        else if (this.over.t >= 0 && this.ur - this.over.t > 0.22) {
+            this.over.t = -1;
+            this.kobleOver(by);
         }
     }
 
@@ -442,6 +466,7 @@ export class HansaScene extends Lerret {
     /** Det ene rådet eleven trenger akkurat nå. */
     private melding(): string {
         const g = this.spill;
+        if (this.pause) return 'Pause. Du kan fortsatt bygge og handle.';
         if (g.velgerKontor) return 'Klikk på en by med gul ring for å bygge kontoret der.';
         if (!g.ruter.length)
             return 'Bergen mangler korn. Danzig har korn. Dra en rute mellom byene.';
@@ -471,7 +496,7 @@ export class HansaScene extends Lerret {
             skip,
             venter,
             travel: skip ? venter >= skip * 4.5 : venter > 0,
-            stopp: r.stopp.map((id) => g.kart.by(id).navn),
+            stopp: r.stopp.map((id) => ({ id, navn: g.kart.by(id).navn })),
         };
     }
 
@@ -486,24 +511,101 @@ export class HansaScene extends Lerret {
         this.hudTid = 0;
     }
 
-    /** Åpner panelet for én rute midt på ruta. Trykk en gang til lukker. */
+    /** Panelet legger seg der det dekker færrest byer, nær stedet eleven trykket. */
+    private aapnePanel(p: Punkt, ruter: number[], by: string | null = null) {
+        if (!ruter.length) return this.lukkPanel();
+        // Den som trenger skip mest, står øverst
+        const nod = (id: number) => {
+            const h = this.ruteHud(this.spill.ruter.find((r) => r.id === id)!);
+            return h.venter / (h.skip + 0.1);
+        };
+        ruter = [...ruter].sort((a, b) => nod(b) - nod(a)).slice(0, 6);
+        const { clientWidth: w, clientHeight: h } = this.lerret;
+        const b = PANEL_B;
+        const l = ruter.length * 54 + (by ? 72 : 46) + (ruter.length === 1 ? 84 : 0);
+        const q = this.tilSkjerm(p);
+        const byer = [...this.spill.byer.keys()].map((id) =>
+            this.tilSkjerm(this.spill.kart.by(id))
+        );
+        let best = { x: 12, y: 68, kost: Infinity };
+        for (const x of [q.x + 60, q.x - b - 60, q.x - b / 2, 12, w - this.luftHoyre - b - 20])
+            for (const y of [q.y + 50, q.y - l - 50, q.y - l / 2, 68, h - l - 72]) {
+                const px = Math.max(12, Math.min(w - this.luftHoyre - b - 20, x));
+                const py = Math.max(68, Math.min(h - l - 68, y));
+                const dekket = byer.filter(
+                    (c) => c.x > px - 40 && c.x < px + b + 40 && c.y > py - 40 && c.y < py + l + 60
+                ).length;
+                const kost = dekket * 1000 + Math.hypot(px + b / 2 - q.x, py + l / 2 - q.y);
+                if (kost < best.kost) best = { x: px, y: py, kost };
+            }
+        this.panel = { x: best.x, y: best.y, by, ruter };
+        this.hudTid = 0;
+    }
+
+    /** Åpner panelet for én rute. Trykk en gang til lukker. */
     visRute(id: number) {
         const r = this.spill.ruter.find((x) => x.id === id);
         if (!r || (this.panel?.ruter.length === 1 && this.panel.ruter[0] === id))
             return this.lukkPanel();
         const i = Math.floor((r.stopp.length - 1) / 2);
         const v = this.spill.kart.vei(r.stopp[i], r.stopp[i + 1]);
-        this.panel = { p: this.skipPunkt(v, v.lengde / 2, skyv(id)), ruter: [id] };
+        this.aapnePanel(this.skipPunkt(v, v.lengde / 2, skyv(id)), [id]);
+        this.valgt = null;
+    }
+
+    /** Alle rutene som er innom byen. */
+    private visBy(id: string) {
+        this.aapnePanel(this.spill.kart.by(id), this.ruterTil(id), id);
+    }
+
+    /** Neste trykk på en by lager en rute herfra. */
+    nyRuteFra(by: string) {
+        this.lukkPanel();
+        this.valgt = { type: 'ny', fra: by };
+        this.si('Trykk på byen ruta skal gå til.', 4);
+    }
+
+    /** Escape: slipp alt eleven holder på med. */
+    avbryt() {
+        this.lukkPanel();
+        this.valgt = this.drag = null;
+        this.spill.velgerKontor = false;
+    }
+
+    private ruterTil(by: string) {
+        return this.spill.ruter.filter((r) => r.stopp.includes(by)).map((r) => r.id);
+    }
+
+    fjernStopp(rute: number, by: string) {
+        this.spill.fjernStopp(rute, by);
         this.hudTid = 0;
     }
 
-    private get demper() {
-        return this.panel !== null || this.fremhevet !== null;
+    /** Rutene eleven ser på akkurat nå, og hvor svake de andre skal være. */
+    private fokus(): { ruter: number[]; svak: number } | null {
+        if (this.fremhevet !== null) return { ruter: [this.fremhevet], svak: 0.14 };
+        if (this.drag) {
+            const d = this.drag;
+            return d.type === 'ny' || !this.harDratt ? null : { ruter: [d.rute], svak: 0.35 };
+        }
+        const hb = this.hoverBy;
+        if (hb && this.ur - hb.fra > 0.06) {
+            const ruter = this.ruterTil(hb.by);
+            if (ruter.length) return { ruter, svak: 0.14 };
+        }
+        if (this.panel) return { ruter: this.panel.ruter, svak: 0.14 };
+        if (this.hover !== null) return { ruter: [this.hover], svak: 0.45 };
+        return null;
     }
 
-    private lyser(id: number): boolean {
-        if (this.fremhevet !== null) return this.fremhevet === id;
-        return !this.panel || this.panel.ruter.includes(id);
+    private oppdaterStyrke() {
+        const f = this.fokus();
+        for (const r of this.spill.ruter) {
+            const maal = !f || f.ruter.includes(r.id) ? 1 : f.svak;
+            const naa = this.styrke.get(r.id) ?? 1;
+            this.styrke.set(r.id, this.rolig ? maal : naa + (maal - naa) * 0.22);
+        }
+        return f;
     }
 
     protected etterBilde() {
@@ -513,6 +615,7 @@ export class HansaScene extends Lerret {
             );
             if (!this.panel.ruter.length) this.lukkPanel();
         }
+        this.innom();
         this.hendelser();
         if (this.ur < this.hudTid) return;
         this.hudTid = this.ur + 0.12;
@@ -528,7 +631,7 @@ export class HansaScene extends Lerret {
             ledige: g.ledige,
             maksRuter: g.maksRuter,
             ruter: g.ruter.map((r) => this.ruteHud(r)),
-            panel: this.panel && { ...this.tilSkjerm(this.panel.p), ruter: this.panel.ruter },
+            panel: this.panel && { ...this.panel },
             mark: g.mark,
             tjent: g.tjent,
             butikk: KJOP.map((id) => ({ id, pris: g.pris(id), antall: g.kjopt[id] })),
@@ -555,11 +658,14 @@ export class HansaScene extends Lerret {
     protected tegn() {
         const c = this.c;
         const g = this.spill;
+        const fokus = this.oppdaterStyrke();
         // De dempede rutene først, så den eleven ser på, ligger øverst
-        const ruter = [...g.ruter].sort((x, y) => +this.lyser(x.id) - +this.lyser(y.id));
+        const ruter = [...g.ruter].sort(
+            (x, y) => +!!fokus?.ruter.includes(x.id) - +!!fokus?.ruter.includes(y.id)
+        );
         for (const r of ruter) {
-            const tykk = r.id === this.hover || (this.lyser(r.id) && this.demper) ? 3 : 0;
-            c.globalAlpha = this.lyser(r.id) ? 1 : 0.16;
+            const tykk = fokus?.ruter.includes(r.id) ? 3 : 0;
+            c.globalAlpha = this.styrke.get(r.id) ?? 1;
             for (let i = 0; i + 1 < r.stopp.length; i++) {
                 const p = this.sti(r.stopp[i], r.stopp[i + 1], r.id);
                 c.strokeStyle = '#fffdf6';
@@ -603,7 +709,7 @@ export class HansaScene extends Lerret {
                     : { x: b.x + 4, y: b.y + 4, vinkel: 0 };
             if (iKai) continue; // ved kai er skipet inne i byen
             c.save();
-            if (!this.lyser(s.rute)) c.globalAlpha = 0.2;
+            c.globalAlpha = this.styrke.get(s.rute) ?? 1;
             c.translate(p.x, p.y);
             c.rotate(p.vinkel);
             const l = 29 + g.last * 2.4;

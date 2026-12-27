@@ -256,6 +256,16 @@ export class Hansa {
         this.si('kuttet');
     }
 
+    /** Ta en by ut av ruta. Naboene kobles rett sammen. */
+    fjernStopp(ruteId: number, by: string) {
+        const r = this.ruter.find((x) => x.id === ruteId);
+        if (!r || !r.stopp.includes(by)) return;
+        if (r.stopp.length <= 2) return this.fjernRute(ruteId);
+        r.stopp = r.stopp.filter((x) => x !== by);
+        this.endret();
+        this.si('kuttet');
+    }
+
     fjernRute(id: number) {
         for (const s of this.skip.filter((x) => x.rute === id)) this.taUtSkip(s);
         this.ruter = this.ruter.filter((r) => r.id !== id);

@@ -65,6 +65,7 @@ export abstract class Lerret {
         lerret.addEventListener('pointermove', this.flytt);
         lerret.addEventListener('pointerup', this.opp);
         lerret.addEventListener('pointercancel', this.opp);
+        lerret.addEventListener('pointerleave', this.ut);
     }
 
     start() {
@@ -80,6 +81,7 @@ export abstract class Lerret {
         this.lerret.removeEventListener('pointermove', this.flytt);
         this.lerret.removeEventListener('pointerup', this.opp);
         this.lerret.removeEventListener('pointercancel', this.opp);
+        this.lerret.removeEventListener('pointerleave', this.ut);
     }
 
     protected abstract steg(dt: number): void;
@@ -88,6 +90,8 @@ export abstract class Lerret {
     protected trykk(_p: Punkt) {}
     protected dra(_p: Punkt) {}
     protected slipp(_p: Punkt) {}
+    /** Musa forlot kartet, for eksempel inn på en knapp. */
+    protected forlot() {}
 
     private tilpass() {
         const { clientWidth: w, clientHeight: h } = this.lerret;
@@ -176,6 +180,9 @@ export abstract class Lerret {
     private flytt = (e: PointerEvent) => {
         this.peker = this.tilKart(e);
         this.dra(this.peker);
+    };
+    private ut = () => {
+        if (!this.ledPeker) this.forlot();
     };
     private opp = (e: PointerEvent) => {
         if (!this.ledPeker) return;

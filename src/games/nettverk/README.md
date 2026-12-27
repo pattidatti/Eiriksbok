@@ -39,8 +39,12 @@ Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kap
 **Andre spilltest (Hansaen med butikk):** gøy, men ruter var flaskehalsen, Novgorod kom som et sjokk, og det var
 fysisk vanskelig å koble. Derfor: hver ny by gir en rute med skip, ny rute kjøpes rett i draget, neste by vises
 et år på forhånd, og naboene ber ikke om varen dens før noen seiler dit (eller etter 40 s). Koble ved å dra
-eller med to trykk. Byen vinner alltid over håndtakene, og treffområdene måles i piksler på skjermen.
+eller med knappen «Ny rute» i byens panel (to trykk holder når byen ikke har ruter). Byen vinner alltid over håndtakene, og treffområdene måles i piksler på skjermen.
 
 **Tredje spilltest:** «Veldig gøy, greide 10 år», men det var vanskelig å se hvilken rute som er hvilken når skipene
 skulle settes inn. Derfor: trykk på en rute i kartet, så kommer pluss og minus der. Ligger flere ruter oppå
 hverandre, vises alle. Resten av rutene dempes, og ruter med for få skip får et rødt tall.
+
+**Fjerde runde (gjøre det lett å legge om nettet før hendelsene kommer):** musa over en by løfter fram rutene dit,
+trykk på en by viser rutene med pluss og minus, ett stopp kan tas ut av en rute, alt kan bygges på pause, og
+panelet legger seg der det dekker færrest byer. Ti år «går fint nå», så motstanden skal komme fra hendelsene.
