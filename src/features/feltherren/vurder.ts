@@ -29,7 +29,8 @@ export const vurder = (slag: Slag, mine: Enhet[], t: Enhet, fra: Punkt): Vurderi
     if (type === 'rytter' && t.type === 'spyd') return ille('Farlig! Spyd!');
     const dh = hoydeI(kart, t.x, t.y) - hoydeI(kart, fra.x, fra.y);
     if (dh > 3) return ille('Tungt! Oppover');
-    if (type === 'rytter' && erMyr(kart, t.x, t.y)) return ille('Gjørme!');
+    if (type === 'rytter' && erMyr(kart, t.x, t.y))
+        return ille(kart.elv?.grunn ? 'Dypt vann!' : 'Gjørme!');
     if (erBru(kart, t.x, t.y)) return ille('Trangt på brua');
     if (type === 'spyd' && t.type === 'rytter') return bra('Spyd stopper hester');
     if (t.type === 'bue') return bra('Lett bytte!');

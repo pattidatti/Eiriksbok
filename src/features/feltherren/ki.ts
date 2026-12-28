@@ -1,6 +1,7 @@
 // Fiendens hode. Tre planer:
 //   angrip   går fram i rekke, ryttere leter etter en side eller en rygg å ta
 //   kolonne  som angrip, men venter ikke på hverandre (over ei bru)
+//   marsj    går videre til noen er tett på. Så tar det tid før alle bak skjønner det
 //   hold     står i stillingen, men lar seg lokke ut når noen løper fra dem
 
 import { giOrdre, kampklar, type Slag } from './sim';
@@ -147,20 +148,56 @@ const hold = (slag: Slag, egne: Enhet[], fiender: Enhet[], side: Side) => {
     }
 };
 
+/** Så nær må noen være før en hær på marsj reagerer. */
+const SER_FAREN = 130;
+
+/** Avdelingene som har skjønt at de er i et bakhold. De andre går eller står i kø. */
+const vaakne = (slag: Slag, egne: Enhet[], fiender: Enhet[], fram: number) => {
+    // Står hæren åpenlyst når de kommer, blir det et vanlig slag.
+    if (!slag.oppdaget && slag.tid < 1) {
+        const deres = slag.enheter.filter((e) => e.side !== egne[0].side).length;
+        if (fiender.length > deres / 3) {
+            slag.oppdaget = { x: 0, y: 0, tid: -99 };
+            slag.hendelser.push({ slag: 'sett', id: egne[0].id, tid: slag.tid });
+        }
+    }
+    if (!slag.oppdaget) {
+        const e = egne.find(
+            (a) => a.tilstand === 'kamp' || fiender.some((f) => avstand(a, f) < SER_FAREN)
+        );
+        if (e) slag.oppdaget = { x: e.x, y: e.y, tid: slag.tid };
+    }
+    const { oppdaget } = slag;
+    if (oppdaget)
+        return egne.filter((e) => {
+            const klar =
+                oppdaget.tid < 0 || slag.tid > oppdaget.tid + 6 + avstand(e, oppdaget) / 30;
+            e.overrumplet = !klar;
+            if (!klar && e.tilstand !== 'kamp') stopp(slag, e);
+            return klar;
+        });
+    for (const e of egne)
+        if (e.ordre.slag === 'staa' && (fram < 0 ? e.x > 90 : e.x < 1110))
+            giOrdre(slag, e, { slag: 'gaa', x: klem(e.x + fram * 1100, 60, 1140), y: e.y }, 22);
+    return [];
+};
+
 export const tenk = (slag: Slag, side: Side, plan: Plan) => {
     if (plan === 'ingen') return;
     const egne = slag.enheter.filter((e) => e.side === side && kampklar(e));
     const fiender = slag.enheter.filter((e) => e.side !== side && kampklar(e) && !e.skjult);
+    const fram = side === 0 ? 1 : -1;
+    const klare = plan === 'marsj' ? vaakne(slag, egne, fiender, fram) : egne;
     if (!fiender.length) {
         // Ingen å se: gå forsiktig fram mot der de må være.
         if (plan === 'hold') return;
-        for (const e of egne) {
+        for (const e of klare) {
             if (e.ordre.slag !== 'staa') continue;
-            const x = klem(e.x + (side === 0 ? 120 : -120), 60, 1140);
+            const x = klem(e.x + fram * 120, 60, 1140);
             giOrdre(slag, e, { slag: 'gaa', x, y: e.y });
         }
         return;
     }
     if (plan === 'hold') hold(slag, egne, fiender, side);
-    else angrip(slag, egne, fiender, side === 0 ? 1 : -1, plan === 'angrip');
+    else angrip(slag, klare, fiender, fram, plan === 'angrip');
 };

@@ -109,6 +109,74 @@ export const KART = {
         },
         broer: [],
     },
+    // De neste brukes bare i felttoget.
+    passet: {
+        id: 'passet',
+        aaser: [
+            { x: 780, y: 40, rx: 520, ry: 230, h: 34 },
+            { x: 620, y: 640, rx: 560, ry: 210, h: 30 },
+        ],
+        skog: [
+            { x: 330, y: 60, rx: 110, ry: 44 },
+            { x: 960, y: 600, rx: 130, ry: 42 },
+        ],
+        myr: [],
+        broer: [],
+    },
+    kysten: {
+        id: 'kysten',
+        aaser: [{ x: 640, y: 20, rx: 420, ry: 150, h: 14 }],
+        skog: [{ x: 230, y: 60, rx: 130, ry: 48 }],
+        myr: [],
+        elv: {
+            bredde: 190,
+            punkter: [
+                { x: -20, y: 640 },
+                { x: 340, y: 660 },
+                { x: 700, y: 640 },
+                { x: 1220, y: 664 },
+            ],
+        },
+        broer: [],
+    },
+    trebia: {
+        id: 'trebia',
+        aaser: [{ x: 160, y: 360, rx: 240, ry: 250, h: 10 }],
+        skog: [
+            { x: 400, y: 92, rx: 170, ry: 78 },
+            { x: 330, y: 588, rx: 170, ry: 54 },
+            { x: 1050, y: 90, rx: 110, ry: 56 },
+        ],
+        myr: [],
+        elv: { ...elvNord(690, 120), grunn: true },
+        broer: [],
+    },
+    sjoen: {
+        id: 'sjoen',
+        aaser: [{ x: 460, y: 30, rx: 560, ry: 240, h: 26 }],
+        skog: [
+            { x: 300, y: 130, rx: 210, ry: 92 },
+            { x: 620, y: 120, rx: 200, ry: 90 },
+        ],
+        myr: [],
+        elv: {
+            bredde: 230,
+            punkter: [
+                { x: -20, y: 610 },
+                { x: 380, y: 626 },
+                { x: 760, y: 610 },
+                { x: 1220, y: 636 },
+            ],
+        },
+        broer: [],
+    },
+    zama: {
+        id: 'zama',
+        aaser: [{ x: 240, y: 300, rx: 230, ry: 240, h: 8 }],
+        skog: [],
+        myr: [],
+        broer: [],
+    },
 } satisfies Record<string, Kart>;
 
 export type KartId = keyof typeof KART;
@@ -130,7 +198,6 @@ export const hoydeI = (kart: Kart, x: number, y: number) => {
 
 export const erSkog = (kart: Kart, x: number, y: number) =>
     kart.skog.some((e) => iEllipse(e, x, y));
-export const erMyr = (kart: Kart, x: number, y: number) => kart.myr.some((e) => iEllipse(e, x, y));
 export const erBru = (kart: Kart, x: number, y: number) =>
     kart.broer.some((b) => Math.abs(x - b.x) < b.lengde / 2 && Math.abs(y - b.y) < b.bredde / 2);
 
@@ -141,7 +208,7 @@ const tilLinje = (p: Punkt, a: Punkt, b: Punkt) => {
     return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
 };
 
-export const erVann = (kart: Kart, x: number, y: number) => {
+const iElva = (kart: Kart, x: number, y: number) => {
     if (!kart.elv || erBru(kart, x, y)) return false;
     const { punkter, bredde } = kart.elv;
     for (let i = 1; i < punkter.length; i++) {
@@ -149,6 +216,11 @@ export const erVann = (kart: Kart, x: number, y: number) => {
     }
     return false;
 };
+
+export const erVann = (kart: Kart, x: number, y: number) => !kart.elv?.grunn && iElva(kart, x, y);
+/** Gjørme, eller ei elv de må vade gjennom. Begge deler er tungt. */
+export const erMyr = (kart: Kart, x: number, y: number) =>
+    kart.myr.some((e) => iEllipse(e, x, y)) || (!!kart.elv?.grunn && iElva(kart, x, y));
 
 export const framkommelig = (kart: Kart, x: number, y: number) =>
     x >= KANT && y >= KANT && x <= BREDDE - KANT && y <= HOYDE - KANT && !erVann(kart, x, y);

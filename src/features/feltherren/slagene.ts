@@ -15,6 +15,8 @@ export interface Sted {
     fiendeX: number;
     /** Eleven kan stille opp fra venstre kant og hit. */
     soneX: number;
+    /** Fienden er på marsj, to og to i en lang rekke. */
+    kolonne?: boolean;
 }
 
 export interface Triks {
@@ -34,6 +36,8 @@ export interface SlagData {
     start: string;
     steder: Sted[];
     budsjett: number;
+    /** I felttoget: avdelingene eleven alt har. De kan ikke selges. */
+    haer?: Pick<Required<Oppstilt>, 'type' | 'styrke' | 'mot' | 'erfaring'>[];
     maks?: Partial<Record<EnhetType, number>>;
     forslag: EnhetType[];
     /** Eleven begynner uten soldater, og kjøper selv. */
@@ -93,6 +97,21 @@ export const stillOpp = (
     }
     return ut.map((o) => ({ type: o.type, ...naermesteFrie(KART[kart], o) }));
 };
+
+/** Fiendens oppstilling på dette stedet. */
+export const stillOppFiender = (typer: EnhetType[], sted: Sted): Oppstilt[] =>
+    sted.kolonne
+        ? // Rytterne først, og resten etter dem.
+          [...typer]
+              .sort((a, b) => Number(b === 'rytter') - Number(a === 'rytter'))
+              .map((type, i, alle) => ({
+                  type,
+                  ...naermesteFrie(KART[sted.kart], {
+                      x: sted.fiendeX - (Math.ceil(alle.length / 2) - 1 - Math.floor(i / 2)) * 56,
+                      y: 395 + (i % 2) * 52,
+                  }),
+              }))
+        : stillOpp(typer, 1, sted.fiendeX, sted.kart);
 
 export const SLAG: SlagData[] = [
     {

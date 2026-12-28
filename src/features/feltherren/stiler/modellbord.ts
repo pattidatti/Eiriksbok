@@ -218,7 +218,11 @@ const malKart = (kart: Kart, skala: number) => {
         strek('#a88f60', bredde + 11);
         strek('#6e5735', bredde + 4, -1, -1.4);
         const dyp = ['#5f8172', '#4a7674', '#39696f', '#2c5b66', '#234e5c', '#1e4654'];
-        dyp.forEach((farge, i) => strek(farge, bredde - i * 7.5, i * 0.5, i * 0.5));
+        // Er elva bred, fordeler dybden seg over hele. Der de kan vade, er bunnen synlig.
+        const grunn = kart.elv.grunn;
+        (grunn ? ['#6f8c78', '#5f8a82', '#548488', '#4a7b84'] : dyp).forEach((farge, i, alle) =>
+            strek(farge, bredde - i * Math.max(7.5, bredde / (alle.length * 2.2)), i * 0.5, i * 0.5)
+        );
         // Bredden på lampesiden skygger for vannet.
         c.save();
         c.globalAlpha = 0.5;

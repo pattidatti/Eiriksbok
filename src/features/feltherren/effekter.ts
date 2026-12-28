@@ -30,6 +30,8 @@ export const utrop = (slag: Slag, h: Hendelse): { tekst: string; bra: boolean } 
             return { tekst: min ? 'Au! Spyd!' : 'Stoppet!', bra: !min };
         case 'lokket':
             return min ? null : { tekst: 'De bet på!', bra: true };
+        case 'sett':
+            return { tekst: 'De så deg!', bra: false };
         case 'bakhold':
             return { tekst: 'Bakhold!', bra: min };
     }

@@ -89,8 +89,8 @@ SPOR=cannae npx vitest run src/features/feltherren        # stillingen hvert tie
 
 ## Militærskolen (`skolen.ts`)
 
-Ni korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
-«Nå du!» (ingen hånd), på rekke, øverst og falsk flukt. `Time` holder styr på hvilket steg eleven er på.
+Tolv korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
+«Nå du!» (ingen hånd), på rekke, øverst, Hold stand, falsk flukt, piler og bakhold. `Time` holder styr på hvilket steg eleven er på.
 Testene bruker den samme klassen, og viser at hvert brett kan klares ved å gjøre det hånda viser. I
 bakfra, spyd og hest, «Nå du!» og øverst viser de også at den som overser poenget, ikke klarer det.
 
@@ -108,3 +108,27 @@ I fritt slag får eleven mindre gull etter to og fire seire.
 - **Øvelsene Piler og Bakhold** gjør eleven klar for slagene. Et angrep ut av skogen tar 24 mot.
 - **Stemning:** skyskygger, kveld over Hastings, trommer, piler som blir stående i marka, og sakte
   film når et slag avgjøres.
+
+## Se slaget om igjen, og Hold stand
+
+- **Opptak (`opptak.ts`, `Reprise.tsx`):** hele slaget kan ses på nytt med spoling. Kurven viser hvem som
+  hadde overtaket, og spillet peker på øyeblikket det snudde.
+- **Hold stand:** avdelingen setter skjoldene sammen. Den tåler mer forfra, men slår svakere og går ikke.
+- **Strek over fienden er et angrep:** hver avdeling tar den fienden den ville stått oppå.
+
+## Felttoget (`felttog.ts`, `FelttogKart.tsx`)
+
+Hannibals krig mot Roma, 218-202 f.Kr.: fem etapper på et kart over Middelhavet. På hver etappe velger eleven
+mellom to veier, og valget bestemmer mat, helse og hvilket slag det blir.
+
+- **Samme hær hele veien.** Tapene følger med. Avdelinger som overlever, får erfaring (tre nivåer).
+- **Gull** etter hvert slag går til nye avdelinger. De gamle kan ikke selges.
+- **Mat** er det eleven betaler for hvile. Går den tom, mister hæren krefter og mot.
+- **Et tap** spilles om igjen med den samme hæren. Ingen må begynne på nytt.
+- **Bakholdet ved Trasimenersjøen** bruker planen `marsj` (`ki.ts`): romerne går i kø uten å se seg om, og de
+  bakerste skjønner det sist. Står eleven synlig når slaget begynner, blir det et vanlig slag.
+- **Slutten** sier hva som skjedde på ekte: Hannibal tapte ved Zama.
+
+`felttog.test.ts` spiller hele felttoget på begge veiene med hæren roboten faktisk har igjen. Klok spilling
+skal klare hvert slag, og rett fram skal tape. Kystlinja i `middelhavet.ts` er generert fra
+kartdataene i `public/data/world/`.

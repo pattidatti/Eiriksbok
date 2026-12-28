@@ -16,7 +16,7 @@ import {
     utropMedNavn,
 } from './effekter';
 import { ENHET_TYPER, ENHETER, prisPaa, tell } from './enheter';
-import { jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
+import { fiendeVed, jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
 import { EnhetIkon, Soldater } from './ikoner';
 import { useLerret } from './lerret';
 import { LYD } from './lyd';
@@ -36,7 +36,8 @@ import {
     type Slag,
 } from './sim';
 import { Time, type Leksjon } from './skolen';
-import { stillOpp, type SlagData, type Sted } from './slagene';
+import { medHaer } from './felttog';
+import { stillOpp, stillOppFiender, type SlagData, type Sted } from './slagene';
 import { lagModellbord } from './stiler/modellbord';
 import { skoletempo, tempo } from './tempo';
 import { vurder, type Vurdering } from './vurder';
@@ -110,7 +111,7 @@ const SKOLESTED: Sted = { kart: 'sletta', navn: '', plan: 'ingen', fiendeX: 0, s
 
 type Props = Oppdrag & {
     /** Svarer med den nye graden hvis eleven ble forfremmet. */
-    onVant: (dom?: Dom) => string | undefined;
+    onVant: (dom?: Dom, slag?: Slag) => string | undefined;
     onNeste: () => void;
     onMeny: () => void;
 };
@@ -122,18 +123,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         lagSlag({
             kart: leksjon?.kart ?? KART[paa.kart],
             egne,
-            fiender: leksjon?.fiender ?? stillOpp(data!.fiender, 1, paa.fiendeX, paa.kart),
+            fiender: leksjon?.fiender ?? stillOppFiender(data!.fiender, paa),
             plan: leksjon?.plan ?? paa.plan,
             hjelpNabo: true,
             tidsgrense: data?.tidsgrense ?? 300,
             vedTid: data?.vedTid ?? 1,
             froe: Math.floor(Math.random() * 1e9),
         });
+    const iRekke = (typer: EnhetType[], paa: Sted) =>
+        medHaer(stillOpp(typer, 0, Math.min(460, paa.soneX - 60), paa.kart), data?.haer);
     const [start] = useState(() => ({
-        slag: nyttSlag(
-            leksjon?.egne ??
-                stillOpp(data!.tomStart ? [] : data!.forslag, 0, sted.soneX - 60, sted.kart)
-        ),
+        slag: nyttSlag(leksjon?.egne ?? iRekke(data!.tomStart ? [] : data!.forslag, sted)),
         time: leksjon ? new Time(leksjon) : null,
         effekter: new Effekter(),
         // Ett sett som deles med tegneren. Det endres på stedet, aldri byttes ut.
@@ -209,7 +209,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             let grad: string | undefined;
             if (vant) {
                 effekterRef.current.konfetti();
-                grad = onVant(dom);
+                grad = onVant(dom, slag);
             }
             setTapt(!vant);
             // Eleven skal få se at de flykter, før plata kommer.
@@ -489,7 +489,15 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const egneNaa = (): Oppstilt[] =>
         slagRef.current.enheter
             .filter((e) => e.side === 0)
-            .map(({ type, x, y, retning }) => ({ type, x, y, retning }));
+            .map(({ type, x, y, retning, styrke, mot, erfaring }) => ({
+                type,
+                x,
+                y,
+                retning,
+                styrke,
+                mot,
+                erfaring,
+            }));
 
     /** Setter opp marka på nytt med disse avdelingene. */
     const settUt = (egne: Oppstilt[], paa = sted) => {
@@ -505,7 +513,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const egne = egneNaa();
         LYD.velg();
         if (!flyttetRef.current) {
-            settUt(stillOpp([...egne.map((e) => e.type), type], 0, sted.soneX - 60, sted.kart));
+            settUt(iRekke([...egne.map((e) => e.type), type], sted));
             return;
         }
         // Eleven har stilt opp selv. Den nye får den nærmeste ledige plassen.
@@ -531,11 +539,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         settUt(
             flyttetRef.current
                 ? egne
-                : stillOpp(
+                : iRekke(
                       egne.map((e) => e.type),
-                      0,
-                      sted.soneX - 60,
-                      sted.kart
+                      sted
                   )
         );
     };
@@ -544,11 +550,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         flyttetRef.current = false;
         setSted(ny);
         settUt(
-            stillOpp(
+            iRekke(
                 egneNaa().map((e) => e.type),
-                0,
-                ny.soneX - 60,
-                ny.kart
+                ny
             ),
             ny
         );
@@ -596,11 +600,11 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         return () => window.removeEventListener('keydown', lytt);
     }, []);
 
+    const synligeFiender = () =>
+        slagRef.current.enheter.filter((e) => e.side === 1 && kampklar(e) && !e.skjult);
     // Der fienden er, så rekka vender riktig vei.
     const fiendeMidt = (): Punkt => {
-        const synlige = slagRef.current.enheter.filter(
-            (e) => e.side === 1 && kampklar(e) && !e.skjult
-        );
+        const synlige = synligeFiender();
         if (!synlige.length) return { x: BREDDE, y: HOYDE / 2 };
         const snittAv = (k: 'x' | 'y') => synlige.reduce((s, e) => s + e[k], 0) / synlige.length;
         return { x: snittAv('x'), y: snittAv('y') };
@@ -617,11 +621,15 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const mine = valgte();
         const slag = slagRef.current;
         const fart = treigestFart(mine);
-        LYD.ordre();
+        const plasser = plasserLangs(punkter);
+        const fiender = fase === 'kamp' ? synligeFiender() : [];
+        LYD[plasser.some((q) => fiendeVed(q, fiender)) ? 'angrip' : 'ordre']();
         if (fase === 'oppstilling') flyttetRef.current = true;
-        for (const { id, x, y, retning } of plasserLangs(punkter)) {
+        for (const { id, x, y, retning } of plasser) {
             const e = slag.enheter[id];
+            const fiende = fiendeVed({ x, y }, fiender);
             if (fase === 'oppstilling') Object.assign(e, { x, y, retning, post: { x, y } });
+            else if (fiende) giOrdre(slag, e, { slag: 'angrip', id: fiende.id });
             else {
                 giOrdre(slag, e, { slag: 'gaa', x, y }, fart);
                 e.vend = retning;
@@ -727,9 +735,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 v: vurder(slagRef.current, valgte(), fiende, fra),
             };
         } else varselRef.current = null;
-        v.tegnet = enhet
-            ? { slag: 'sti', punkter, plasser: [], angrip: !!fiende }
-            : { slag: 'linje', punkter, plasser: plasserLangs(punkter), angrip: false };
+        if (enhet) v.tegnet = { slag: 'sti', punkter, plasser: [], angrip: !!fiende };
+        else {
+            const plasser = plasserLangs(punkter);
+            const fiender = fase === 'kamp' ? synligeFiender() : [];
+            const angrip = plasser.some((q) => fiendeVed(q, fiender));
+            v.tegnet = { slag: 'linje', punkter, plasser, angrip };
+        }
     };
     const opp = (e: React.PointerEvent) => {
         const d = drag.current;
@@ -778,6 +790,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             e.shiftKey
         );
     };
+    /** Avdelingene som følger med fra før i felttoget, kan ikke byttes bort. */
+    const fast = (t: EnhetType) => data?.haer?.filter((a) => a.type === t).length ?? 0;
     const avbrytDrag = () => {
         drag.current = null;
         const v = visningRef.current;
@@ -904,19 +918,19 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                         </span>
                                     </button>
                                     {hud.antall[t] > 0 && (
-                                        <>
-                                            <span className="fh-kort-antall" aria-hidden="true">
-                                                {hud.antall[t]}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
-                                                className="fh-rund absolute -top-3 -left-3 !h-9 !min-w-9 !p-0"
-                                                onClick={() => fjern(t)}
-                                            >
-                                                <Minus size={18} strokeWidth={4} />
-                                            </button>
-                                        </>
+                                        <span className="fh-kort-antall" aria-hidden="true">
+                                            {hud.antall[t]}
+                                        </span>
+                                    )}
+                                    {hud.antall[t] > fast(t) && (
+                                        <button
+                                            type="button"
+                                            aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
+                                            className="fh-rund absolute -top-3 -left-3 !h-9 !min-w-9 !p-0"
+                                            onClick={() => fjern(t)}
+                                        >
+                                            <Minus size={18} strokeWidth={4} />
+                                        </button>
                                     )}
                                 </div>
                             ))}

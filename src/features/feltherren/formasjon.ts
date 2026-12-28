@@ -81,5 +81,9 @@ export const langsStrek = (punkter: Punkt[], enheter: Enhet[], mot: Punkt): Plas
     return ut;
 };
 
+/** Går streken over noen av fiendens folk, angriper avdelingen dem den ellers ville stått oppå. */
+export const fiendeVed = (p: Punkt, fiender: Enhet[]): Enhet | undefined =>
+    fiender.filter((f) => avstand(p, f) < 48).sort((f, g) => avstand(p, f) - avstand(p, g))[0];
+
 export const treigestFart = (enheter: Enhet[]) =>
     Math.min(...enheter.map((e) => ENHETER[e.type].fart));

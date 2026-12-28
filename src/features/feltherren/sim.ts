@@ -76,6 +76,8 @@ export interface Slag {
     kontakter: Map<number, number>;
     vinner: Side | null;
     paaTid: boolean;
+    /** Da en hær på marsj så fienden, og hvor. */
+    oppdaget?: Punkt & { tid: number };
     tilfeldig: () => number;
 }
 
@@ -283,6 +285,7 @@ const slaa = (slag: Slag, a: Enhet, t: Enhet, dt: number) => {
     if (erMyr(kart, a.x, a.y)) kraft *= 0.7;
     // På brua er det bare plass til noen få i bredden.
     if (erBru(kart, a.x, a.y)) kraft *= 0.45;
+    if (a.overrumplet) kraft *= 0.6;
     const reell = skad(slag, t, (kraft / ENHETER[t.type].vern) * dt, vinkel);
     r[vinkel] += reell;
     if (dh > 2) r.ovenfra += reell;
@@ -302,7 +305,7 @@ const stot = (slag: Slag, a: Enhet, t: Enhet) => {
         slag.hendelser.push({ slag: vinkel, id: t.id, tid: slag.tid });
     }
     // Bakhold: de kom ut av skogen for et øyeblikk siden, og ingen var klare.
-    if (slag.tid - a.sistSkjult < 5) {
+    if (slag.tid - a.sistSkjult < 5 || t.overrumplet) {
         a.sistSkjult = -99;
         t.mot -= 24;
         slag.hendelser.push({ slag: 'bakhold', id: a.id, tid: slag.tid });
@@ -417,8 +420,10 @@ const hjelpNabo = (slag: Slag) => {
     for (const e of slag.enheter) {
         if (e.side !== 0 || e.tilstand !== 'klar' || e.type === 'bue') continue;
         if (e.ordre.slag !== 'staa' || e.holder) continue;
+        // Hester når lenger.
+        const nok = e.type === 'rytter' ? 170 : 100;
         const t = slag.enheter.find(
-            (f) => f.side === 1 && f.tilstand === 'kamp' && !f.skjult && avstand(e, f) < 100
+            (f) => f.side === 1 && f.tilstand === 'kamp' && !f.skjult && avstand(e, f) < nok
         );
         if (t) giOrdre(slag, e, { slag: 'angrip', id: t.id });
     }

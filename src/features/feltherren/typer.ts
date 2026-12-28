@@ -20,7 +20,12 @@ export interface Kart {
     aaser: (Ellipse & { h: number })[];
     skog: Ellipse[];
     myr: Ellipse[];
-    elv?: { punkter: Punkt[]; bredde: number };
+    elv?: {
+        punkter: Punkt[];
+        bredde: number;
+        /** Går an å vade over. Det er tungt og kaldt. */
+        grunn?: boolean;
+    };
     /** Broer går på tvers av elva, altså langs x-aksen. */
     broer: (Punkt & { lengde: number; bredde: number })[];
 }
@@ -77,6 +82,8 @@ export interface Enhet {
     /** Står i skog og er ikke oppdaget av motparten. */
     skjult: boolean;
     sistSkjult: number;
+    /** Tatt på marsj. Uten rekke slåss de dårlig til de får stilt seg opp. */
+    overrumplet?: boolean;
     /** Har fått ordre om å holde stand. Fotfolk lager da en vegg av skjold. */
     holder: boolean;
     /** Tida ordren om å holde stand kom. */
@@ -112,7 +119,8 @@ export type Hendelse =
     | { slag: 'flukt'; id: number; tid: number }
     | { slag: 'spydvegg'; id: number; tid: number }
     | { slag: 'lokket'; id: number; tid: number }
-    | { slag: 'bakhold'; id: number; tid: number };
+    | { slag: 'bakhold'; id: number; tid: number }
+    | { slag: 'sett'; id: number; tid: number };
 
 export interface Pil {
     fra: Punkt;
@@ -120,7 +128,7 @@ export interface Pil {
     tid: number;
 }
 
-export type Plan = 'angrip' | 'hold' | 'kolonne' | 'ingen';
+export type Plan = 'angrip' | 'hold' | 'kolonne' | 'marsj' | 'ingen';
 
 export interface Oppstilt extends Punkt {
     type: EnhetType;
