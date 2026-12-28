@@ -45,6 +45,10 @@ export interface Kartpynt {
     sor: number;
     /** Hvor mye plass som holdes fri rundt byene. */
     luft: number;
+    /** Fjellene nord for denne streken har snø på toppen. */
+    sno?: number;
+    /** Stedene kompasslinjene går ut fra, i tillegg til kompasset. */
+    linjer?: [number, number][];
 }
 
 // --- Støy og høyder -------------------------------------------------------------------
@@ -927,8 +931,10 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
     c.save();
     for (const [x, y] of [
         [KX, KY],
-        [985, 60],
-        [870, 480],
+        ...(K.linjer ?? [
+            [985, 60],
+            [870, 480],
+        ]),
     ])
         for (let i = 0; i < 32; i++) {
             const a = (i * Math.PI) / 16;
@@ -1097,9 +1103,18 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
 
     // Landskapet. Alt sorteres nedover, så det som står nærmest dekker det bak.
     const ting: Ting[] = [];
-    const tatt: [number, number, number][] = [];
-    const ledig = (x: number, y: number, l: number) =>
-        !tatt.some(([a, d, q]) => (a - x) ** 2 + ((d - y) * 1.35) ** 2 < Math.max(l, q) ** 2);
+    // Det som er satt, ligger i ruter, så bare de nærmeste må sjekkes. Ingenting trenger mer luft enn én rute
+    const RUTE = 46;
+    const tatt = new Map<number, [number, number, number][]>();
+    const rute = (x: number, y: number) => Math.floor(y / RUTE) * 4096 + Math.floor(x / RUTE);
+    const ledig = (x: number, y: number, l: number) => {
+        const k = rute(x, y);
+        for (const j of [-4096, 0, 4096])
+            for (let i = -1; i < 2; i++)
+                for (const [a, d, q] of tatt.get(k + j + i) ?? [])
+                    if ((a - x) ** 2 + ((d - y) * 1.35) ** 2 < Math.max(l, q) ** 2) return false;
+        return true;
+    };
     const proev = (
         n: number,
         l: number,
@@ -1113,7 +1128,10 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
             const y = u.y0 + r() * h;
             if (!ok(x, y) || opptatt(x, y) || !ledig(x, y, l) || !luftig(x, y, l * 0.55)) continue;
             if (vaatt(x, y)) continue;
-            tatt.push([x, y, l]);
+            const k = rute(x, y);
+            const her = tatt.get(k);
+            if (her) her.push([x, y, l]);
+            else tatt.set(k, [[x, y, l]]);
             ting.push({ x, y, mal: lag(x, y) });
         }
     };
@@ -1124,7 +1142,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
         (x, y) => {
             const k = fjellhoyde(x, y);
             const s = 0.4 + k * 0.62 + r() * 0.34;
-            return () => fjell(c, x, y, s, r, k > 0.62 || y < 150);
+            return () => fjell(c, x, y, s, r, k > 0.62 || y < (K.sno ?? 150));
         }
     );
     proev(

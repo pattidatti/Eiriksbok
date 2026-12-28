@@ -140,7 +140,7 @@ export abstract class Lerret {
     /** To fingre på skjermen: slipp det som var i gang. */
     protected avbrytTrykk() {}
     /** På en liten skjerm: hvor mye kartet skal forstørres, og hvor det skal begynne. Ellers null. */
-    protected naerbilde(): { s: number; ved: Punkt } | null {
+    protected naerbilde(): { s: number; ved: Punkt; felt?: number[] } | null {
         return null;
     }
     /** Utsnittet er zoomet eller flyttet. */
@@ -217,7 +217,18 @@ export abstract class Lerret {
         ];
         this.zMin = 1;
         const naer = malt ? this.naerbilde() : null;
-        if (naer && naer.s > s * 1.04) {
+        if (naer?.felt) {
+            // Et kart som er større enn skjermen. Lengst ute fyller det malte feltet akkurat skjermen
+            const [x0, y0, x1, y1] = (this.felt = this.malt = naer.felt);
+            const minst = Math.max(s, w / (x1 - x0), h / (y1 - y0));
+            const vanlig = Math.max(naer.s, minst * 1.05);
+            this.zMin = minst / vanlig;
+            this.skala = vanlig * dpr;
+            this.perPiksel = 1 / vanlig;
+            const ved = this.bliVed ?? naer.ved;
+            this.ox = this.lerret.width / 2 - ved.x * this.skala;
+            this.oy = this.lerret.height / 2 - ved.y * this.skala;
+        } else if (naer && naer.s > s * 1.04) {
             // Hele kartet ville blitt for lite, så eleven ser en del av det og kan flytte seg
             this.zMin = s / naer.s;
             this.skala = naer.s * dpr;

@@ -7,6 +7,8 @@ import vestNatur from './kart/vest-natur.json';
 import ostKart from './kart/ost.json';
 import ostNatur from './kart/ost-natur.json';
 import vestKart from './kart/vest.json';
+import verdenKart from './kart/verden.json';
+import verdenNatur from './kart/verden-natur.json';
 import { hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
 import { bilde, medKant } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
@@ -109,24 +111,60 @@ export const PYNT: Record<DelId, Kartpynt> = {
         sjoorm: { x: 400, y: 330 },
         hval: { x: 230, y: 560 },
     },
+    verden: {
+        natur: verdenNatur,
+        byer: verdenKart.byer,
+        navn: [
+            ['ENGLAND', 175, 1130, 34, -1.2, 9],
+            ['SKOTTLAND', 170, 700, 30, -1.0, 7],
+            ['NORGE', 1020, 300, 40, -0.5, 14],
+            ['SVERIGE', 1390, 560, 38, -1.1, 14],
+            ['DANMARK', 1060, 930, 24, -1.45, 6],
+            ['DET TYSK-ROMERSKE RIKET', 1180, 1400, 36, -0.03, 10],
+            ['FRANKRIKE', 400, 1470, 26, -0.05, 6],
+            ['POLEN', 1690, 1250, 38, 0.02, 14],
+            ['LITAUEN', 2060, 980, 38, -0.1, 14],
+            ['FINLAND', 2030, 260, 36, -0.12, 14],
+            ['RUSSLAND', 2500, 640, 38, 0.05, 14],
+            ['Nordsjøen', 610, 800, 58, -0.4, 6, true],
+            ['Østersjøen', 1790, 800, 34, -0.9, 4, true],
+            ['Norskehavet', 640, 200, 44, -0.3, 5, true],
+        ],
+        skilt: { x: 2420, y: 1330, tittel: 'DEN ÅPNE VERDENEN', under: 'Hansaens hav og land' },
+        kompass: { x: 520, y: 560 },
+        sjoorm: { x: 700, y: 330 },
+        hval: { x: 480, y: 1010 },
+        sor: -500,
+        luft: 1.45,
+        sno: 560,
+        linjer: [
+            [1900, 100],
+            [1620, 900],
+        ],
+    },
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
 export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
-export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement {
-    const k = 0.7;
+/** Feltet vinteren dekker på et kart av denne størrelsen. */
+export const vinterfelt = (bredde: number, hoyde: number) =>
+    bredde > 2000 ? { x: -450, y: -350, b: bredde + 900, h: hoyde + 700 } : VINTERFELT;
+export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): HTMLCanvasElement {
+    const k = Math.min(0.7, 1900 / F.b);
+    // Store kart har flere flak og fnugg
+    const mer = (F.b * F.h) / (VINTERFELT.b * VINTERFELT.h);
     const l = document.createElement('canvas');
-    l.width = VINTERFELT.b * k;
-    l.height = VINTERFELT.h * k;
+    l.width = F.b * k;
+    l.height = F.h * k;
     const c = l.getContext('2d')!;
-    c.setTransform(k, 0, 0, k, -VINTERFELT.x * k, -VINTERFELT.y * k);
+    c.setTransform(k, 0, 0, k, -F.x * k, -F.y * k);
     c.lineJoin = 'round';
     const r = tilfeldig(12);
     if (isFra !== null) {
         // Bare havet i øst fryser
         c.save();
         c.beginPath();
-        c.rect(isFra, -150, 2200, 1200);
+        c.rect(isFra, F.y, F.b, F.h);
         c.clip();
         for (const [b, a] of [
             [96, 0.16],
@@ -135,9 +173,10 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
         ])
             strek2(c, land, b, `rgba(238,247,250,${a})`);
         // Isflak
-        for (let i = 0; i < 900; i++) {
-            const [x, y] = [isFra + 14 + r() * (1800 - isFra), -100 + r() * 1100];
-            const [a, d] = [(x - VINTERFELT.x) * k, (y - VINTERFELT.y) * k];
+        for (let i = 0; i < 900 * mer; i++) {
+            const x = isFra + 14 + r() * (F.x + F.b - 100 - isFra);
+            const y = F.y + 50 + r() * (F.h - 100);
+            const [a, d] = [(x - F.x) * k, (y - F.y) * k];
             if (c.isPointInPath(land, a, d)) continue;
             const s = 7 + r() * 17;
             const n = 5 + ((r() * 3) | 0);
@@ -159,27 +198,29 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
         mykt.addColorStop(1, 'rgba(0,0,0,0)');
         c.globalCompositeOperation = 'destination-out';
         c.fillStyle = mykt;
-        c.fillRect(isFra - 2, -150, 92, 1200);
+        c.fillRect(isFra - 2, F.y, 92, F.h);
         c.globalCompositeOperation = 'source-over';
     }
     c.save();
     c.clip(land);
     c.fillStyle = 'rgba(250,252,253,.6)';
-    c.fillRect(-300, -150, 2200, 1200);
-    for (let i = 0; i < 1500; i++) {
+    c.fillRect(F.x, F.y, F.b, F.h);
+    for (let i = 0; i < 1500 * mer; i++) {
         c.beginPath();
-        c.ellipse(-250 + r() * 2100, -100 + r() * 1100, 12 + r() * 34, 5 + r() * 12, 0, 0, 7);
+        const x = F.x + 50 + r() * (F.b - 100);
+        c.ellipse(x, F.y + 50 + r() * (F.h - 100), 12 + r() * 34, 5 + r() * 12, 0, 0, 7);
         c.fillStyle = 'rgba(255,255,255,.13)';
         c.fill();
     }
     c.restore();
     // På en telefon synes landet lenger ned enn snøen rekker, så den tynnes ut mot kanten
-    const ned = c.createLinearGradient(0, 930, 0, 1050);
+    const slutt = F.y + F.h;
+    const ned = c.createLinearGradient(0, slutt - 120, 0, slutt);
     ned.addColorStop(0, 'rgba(0,0,0,0)');
     ned.addColorStop(1, '#000');
     c.globalCompositeOperation = 'destination-out';
     c.fillStyle = ned;
-    c.fillRect(-300, 930, 2200, 130);
+    c.fillRect(F.x, slutt - 120, F.b, 130);
     return l;
 }
 
@@ -355,6 +396,101 @@ function voks(c: C, r: number) {
     c.restore();
 }
 
+/** Planker i en stabel, et bunt blått lin og en drueklase. */
+function verdensvarer(c: C, v: 'tommer' | 'lin' | 'vin', r: number) {
+    const M = '#2a2833';
+    c.save();
+    c.scale(r / 10, r / 10);
+    if (v === 'tommer') {
+        for (const [y, x, f] of [
+            [5.5, 0, '#d9a766'],
+            [0, 1.2, '#e8c48c'],
+            [-5.5, -0.6, '#cf9a56'],
+        ] as const) {
+            c.beginPath();
+            c.moveTo(x - 10, y + 2.6);
+            c.lineTo(x - 6.5, y - 2.4);
+            c.lineTo(x + 10, y - 2.4);
+            c.lineTo(x + 6.5, y + 2.6);
+            c.closePath();
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 1.7, M);
+            c.beginPath();
+            c.moveTo(x - 5, y + 0.3);
+            c.lineTo(x + 4.5, y + 0.3);
+            strek(c, 0.9, '#8a5a2c');
+        }
+    } else if (v === 'lin') {
+        c.beginPath();
+        for (const x of [-5.6, -2, 2, 5.6]) {
+            c.moveTo(x * 0.35, 9.5);
+            c.quadraticCurveTo(x * 0.2, 2, x, -4);
+        }
+        strek(c, 3.6, M);
+        strek(c, 1.7, '#8fa34a');
+        for (const [x, y] of [
+            [-6.4, -4.6],
+            [-2, -7],
+            [2.8, -6.6],
+            [6.6, -3.6],
+        ]) {
+            c.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const a = (i * Math.PI * 2) / 5 - 1.5;
+                const [p, q] = [x + Math.cos(a) * 1.9, y + Math.sin(a) * 1.9];
+                c.moveTo(p + 1.9, q);
+                c.arc(p, q, 1.9, 0, 7);
+            }
+            strek(c, 2.2, M);
+            c.fillStyle = '#5b8fd6';
+            c.fill();
+            c.beginPath();
+            c.arc(x, y, 1.2, 0, 7);
+            c.fillStyle = '#ffe07a';
+            c.fill();
+        }
+        c.beginPath();
+        c.moveTo(-3.4, 4.6);
+        c.lineTo(3.4, 4.6);
+        strek(c, 3.2, '#a8412a');
+    } else {
+        c.beginPath();
+        c.moveTo(0, -5);
+        c.quadraticCurveTo(0.6, -9, 3.4, -10);
+        strek(c, 2.2, '#6b431c');
+        c.beginPath();
+        c.moveTo(0.5, -6);
+        c.quadraticCurveTo(5, -11.5, 9.6, -7);
+        c.quadraticCurveTo(7, -2.6, 0.5, -6);
+        c.fillStyle = '#7d9c4a';
+        c.fill();
+        strek(c, 1.4, M);
+        for (const lag of [M, '#8a3466'])
+            for (const [x, y] of [
+                [-6, -2.6],
+                [-1.4, -3.2],
+                [3.4, -2.6],
+                [-3.8, 1.6],
+                [1, 1.6],
+                [-1.6, 5.8],
+                [5.2, 1],
+                [-0.6, 9],
+            ]) {
+                c.beginPath();
+                c.arc(x, y, lag === M ? 3.9 : 2.7, 0, 7);
+                c.fillStyle = lag;
+                c.fill();
+                if (lag === M) continue;
+                c.beginPath();
+                c.arc(x - 0.9, y - 0.9, 0.8, 0, 7);
+                c.fillStyle = 'rgba(255,225,245,.8)';
+                c.fill();
+            }
+    }
+    c.restore();
+}
+
 /** Varen som et ferdig bilde, til kartet der den samme varen tegnes mange ganger. */
 export function tegnVaremerke(c: C, v: SildVare, r: number, px: number) {
     bilde(c, `vare-${v}-${r}`, r * 2, px, (g) => tegnSildvare(g, v, r));
@@ -369,6 +505,7 @@ export function tegnSildvare(c: C, v: SildVare, r: number) {
     if (v === 'voks') return voks(c, r);
     if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
+    if (v === 'tommer' || v === 'lin' || v === 'vin') return verdensvarer(c, v, r);
     if (v === 'saltsild') {
         // Silda stikker opp av tønna
         c.save();
@@ -402,6 +539,7 @@ export function tegnSildvare(c: C, v: SildVare, r: number) {
 
 const TEGL = '#a8412a';
 const TRE = '#8c6b35';
+const SKIFERTAK = '#4b6470';
 
 const stabel = (c: C, x: number, y: number, n: number) => {
     for (let rad = n; rad > 0; rad--)
@@ -1249,6 +1387,139 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         toenne(c, 24, 13, 4.6);
         toenne(c, -26, 13, 4.6);
     },
+    // Stokker inn på den ene siden, planker ut på den andre
+    sagbruk: (c) => {
+        const r = tilfeldig(6);
+        for (const [x, y, s] of [
+            [-31, -3, 1.1],
+            [-22, -8, 1.3],
+            [29, -7, 1.15],
+        ])
+            tre(c, x, y, s, true, r);
+        hus(c, -14, 2, 11, 9, TRE, 17);
+        c.fillStyle = '#3a2412';
+        c.fillRect(1, -4, 13, 6);
+        // Saga som står på høykant
+        c.beginPath();
+        c.moveTo(5, -9);
+        c.lineTo(9, -9);
+        c.lineTo(8.4, 10);
+        c.lineTo(5.6, 10);
+        c.closePath();
+        c.fillStyle = '#cbd4d8';
+        c.fill();
+        strek(c, 0.9);
+        c.beginPath();
+        for (let y = -7; y < 9; y += 2.4) {
+            c.moveTo(9, y);
+            c.lineTo(10.6, y + 1);
+        }
+        strek(c, 0.9);
+        c.beginPath();
+        c.ellipse(-4, 9, 13, 2.7, 0, 0, 7);
+        c.fillStyle = '#b98148';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.arc(-17, 9, 2.7, 0, 7);
+        c.fillStyle = '#e4bd82';
+        c.fill();
+        strek(c, 0.9);
+        for (let i = 0; i < 5; i++) {
+            c.beginPath();
+            c.rect(14 + (i % 2), 13 - i * 2.4, 20, 2.2);
+            c.fillStyle = i % 2 ? '#e8c48c' : '#d9a766';
+            c.fill();
+            strek(c, 0.7);
+        }
+        c.beginPath();
+        c.moveTo(-1, 14);
+        c.quadraticCurveTo(6, 7.5, 13, 14);
+        c.closePath();
+        c.fillStyle = '#f2dca4';
+        c.fill();
+        strek(c, 0.8);
+    },
+    // En åker med blå blomster, og bunter til tørk
+    linaker: (c) => {
+        const r = tilfeldig(11);
+        c.beginPath();
+        c.ellipse(2, 5, 34, 11.5, 0, 0, 7);
+        c.fillStyle = '#93ab5c';
+        c.fill();
+        strek(c, 0.9, 'rgba(56,80,30,.7)');
+        for (let i = 0; i < 80; i++) {
+            const a = r() * 6.3;
+            const l = Math.sqrt(r()) * 0.94;
+            const [x, y] = [2 + Math.cos(a) * 34 * l, 5 + Math.sin(a) * 11 * l];
+            c.beginPath();
+            c.moveTo(x, y + 2.6);
+            c.lineTo(x, y);
+            strek(c, 0.7, '#5f7a34');
+            c.beginPath();
+            c.arc(x, y - 0.6, 1.5, 0, 7);
+            c.fillStyle = ['#4f86d0', '#6fa0e0', '#3f6fb8'][(r() * 3) | 0];
+            c.fill();
+        }
+        hus(c, -30, -3, 12, 10, TRE, 16);
+        for (const x of [12, 21, 30]) {
+            c.beginPath();
+            c.moveTo(x - 4, 1);
+            c.quadraticCurveTo(x - 1, -6, x - 3.4, -14);
+            c.lineTo(x + 3.4, -14);
+            c.quadraticCurveTo(x + 1, -6, x + 4, 1);
+            c.closePath();
+            c.fillStyle = '#d8c27a';
+            c.fill();
+            strek(c, 1);
+            c.beginPath();
+            c.moveTo(x - 1.8, -6.5);
+            c.lineTo(x + 1.8, -6.5);
+            strek(c, 1.6, '#a8412a');
+        }
+    },
+    // Ranker på rad i bakken, ei presse og store tønner
+    vinhus: (c) => {
+        c.beginPath();
+        c.moveTo(-34, 12);
+        c.quadraticCurveTo(-14, -16, 34, -8);
+        c.lineTo(34, 12);
+        c.closePath();
+        c.fillStyle = '#b9b063';
+        c.fill();
+        strek(c, 0.9, 'rgba(70,64,20,.7)');
+        for (let j = 0; j < 3; j++)
+            for (let i = 0; i < 6 - j; i++) {
+                const [x, y] = [4 + i * 5.6 + j * 3, -4 + j * 5.6];
+                c.beginPath();
+                c.moveTo(x, y + 2.8);
+                c.lineTo(x, y - 4);
+                strek(c, 1, '#6b431c');
+                c.beginPath();
+                c.arc(x, y - 3, 2.6, 0, 7);
+                c.fillStyle = '#6f8f3e';
+                c.fill();
+                strek(c, 0.7);
+                c.beginPath();
+                c.arc(x + 0.8, y - 1.8, 1, 0, 7);
+                c.fillStyle = '#7a2a58';
+                c.fill();
+            }
+        hus(c, -31, 6, 14, 13, SKIFERTAK, 17);
+        c.beginPath();
+        c.moveTo(-28, 6);
+        c.lineTo(-28, 0);
+        c.arc(-24, 0, 4, Math.PI, 0);
+        c.lineTo(-20, 6);
+        c.fillStyle = '#4a2414';
+        c.fill();
+        for (const [x, y, s] of [
+            [-10, 12, 5.4],
+            [3, 13, 5],
+            [16, 13, 5],
+        ])
+            toenne(c, x, y, s);
+    },
 };
 
 /** Bygget med en mørk strek rundt. `px` er skjermpiksler per enhet i bykartet. */
@@ -1295,4 +1566,40 @@ function strek2(c: C, p: Path2D, b: number, f: string) {
     c.strokeStyle = f;
     c.lineWidth = b;
     c.stroke(p);
+}
+
+/** Hest og vogn sett fra siden. `g` er hvor langt beina er fra hverandre. */
+export function malVogn(c: CanvasRenderingContext2D, g: number) {
+    // Hesten
+    c.fillStyle = '#7a4c22';
+    c.strokeStyle = '#2a2833';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.ellipse(20, -4, 7, 4, 0, 0, 7);
+    c.moveTo(26, -5);
+    c.lineTo(31, -11);
+    c.lineTo(34, -8);
+    c.lineTo(28, -2);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(16, -1);
+    c.lineTo(15 + g, 6);
+    c.moveTo(24, -1);
+    c.lineTo(25 - g, 6);
+    c.moveTo(13, -3);
+    c.lineTo(8, -2);
+    c.stroke();
+    c.fillStyle = '#b9854a';
+    c.beginPath();
+    c.roundRect(-13, -8, 23, 9, 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fffdf6';
+    for (const x of [-7, 5]) {
+        c.beginPath();
+        c.arc(x, 3.5, 4.2, 0, 7);
+        c.fill();
+        c.stroke();
+    }
 }

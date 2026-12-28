@@ -26,7 +26,9 @@ export interface Bragd {
     /** Går det an å nå målet nå? Ellers vises det ikke. */
     kan?: (g: Sild) => boolean;
 }
-export type DelId = 'sild' | 'oster' | 'nord' | 'konge' | 'pels';
+export type KapittelId = 'sild' | 'oster' | 'nord' | 'konge' | 'pels';
+/** Kartene: ett for hvert kapittel i reisen, og ett for den åpne verdenen. */
+export type DelId = KapittelId | 'verden';
 /** Når noe dukker opp: kapittel og oppdrag, begge fra 0. */
 type Naar = [number, number];
 
@@ -288,7 +290,14 @@ export const VESTPAA = ['bergen', 'brugge', 'london', 'hamburg'];
 export const KONGEN = { by: 'skanor', havn: 'stralsund' };
 
 /** Havområdene der sjørøverne ligger i kapittel 5, på kartet ost.json. `r` er hvor langt unna de ser skip. */
-export const FARVANN = [
+export interface Farvann {
+    id: string;
+    navn: string;
+    x: number;
+    y: number;
+    r: number;
+}
+export const FARVANN: Farvann[] = [
     { id: 'bornholm', navn: 'Bornholm', x: 922, y: 498, r: 70 },
     { id: 'gotland', navn: 'Gotland', x: 1108, y: 446, r: 70 },
     { id: 'finskebukta', navn: 'Finskebukta', x: 1200, y: 262, r: 60 },
@@ -999,6 +1008,6 @@ const PELS: Del = {
 export const STARTAAR = 1343;
 export const DELER: Del[] = [SILD, OSTER, NORD, KONGE, PELS];
 export const DELNR = { sild: 0, oster: 1, nord: 2, konge: 3, pels: 4 } satisfies Record<
-    DelId,
+    KapittelId,
     number
 >;

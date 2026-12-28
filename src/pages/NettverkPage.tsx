@@ -4,8 +4,9 @@ import { NettverkSpill, type Start } from '../games/nettverk/NettverkSpill';
 
 // Kjøpmannen: /oving/hansaen
 // ?kapittel= sild, oster, nord eller konge åpner reisen der, slik en artikkel skal gjøre.
+// ?kapittel=verden viser de tre plassene for åpne verdener.
 // ?kapittel=hansa er den raske utgaven, og ?kapittel=pest er Svartedauden, som er parkert.
-const KAPITLER: Start[] = ['reisen', 'sild', 'oster', 'nord', 'konge', 'hansa', 'pest'];
+const KAPITLER: Start[] = ['reisen', 'verden', 'sild', 'oster', 'nord', 'konge', 'hansa', 'pest'];
 
 export function NettverkPage() {
     const navigate = useNavigate();

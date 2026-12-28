@@ -24,7 +24,9 @@ import { X } from 'lucide-react';
 import { SildKapittel, Stjerner } from './SildKapittel';
 import { DELER, type DelId, DELNR } from './sildDeler';
 import { lesReise, settReise, slettReise } from './sildLagring';
-import type { Tilstand } from './sild';
+import { TALL as SILDTALL, type Tilstand } from './sild';
+import { VERDENSAAR } from './verden/data';
+import { type Lagret, lesVerden, PLASSER, slettVerden } from './verden/lagring';
 import { tegnBybilde } from './hansaTegn';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
@@ -32,7 +34,11 @@ import { BI, HOVED, RUND } from './klasser';
 // Hele spillet fyller vinduet (og skjermen etter «Spill»). Reglene står i hansa.ts og pest.ts,
 // tegningen i *Scene.ts. Her er bare menyen, knappene og sluttkortene.
 
-type Kapittel = 'reisen' | 'hansa' | 'pest';
+type Kapittel = 'reisen' | 'verden' | 'hansa' | 'pest';
+interface Verdensvalg {
+    plass: number;
+    hopp: boolean;
+}
 export type Start = Kapittel | DelId;
 
 /** Kapitlene i reisen, slik de står i menyen. */
@@ -109,18 +115,26 @@ export function NettverkSpill({
     const [kapittel, setKapittel] = useState<Kapittel | null>(() =>
         start === 'hansa' || start === 'pest' || start === 'reisen' ? start : null
     );
+    const [verden, setVerden] = useState<Verdensvalg>();
+    const [side, setSide] = useState<'forside' | 'reisen' | 'verden'>(
+        start === 'verden' ? 'verden' : 'forside'
+    );
     const [runde, setRunde] = useState(0);
     // En artikkel kan åpne reisen i et bestemt kapittel, hvis eleven ikke er kommet så langt selv
     const [henter, setHenter] = useState(!!start && start in DELNR);
     useEffect(() => {
         if (!henter) return;
-        const kap = DELNR[start as DelId];
+        const kap = DELNR[start as keyof typeof DELNR];
         const klar = (lesReise()?.kap ?? -1) >= kap ? Promise.resolve() : hoppTil(kap);
         void klar.then(() => {
             setHenter(false);
             setKapittel('reisen');
         });
     }, [henter, start]);
+    const velg = (k: Kapittel, v?: Verdensvalg) => {
+        setVerden(v);
+        setKapittel(k);
+    };
     const igjen = () => setRunde((r) => r + 1);
     const avslutt = () => {
         void fullskjerm(false);
@@ -133,13 +147,28 @@ export function NettverkSpill({
             {kapittel === 'reisen' && (
                 <SildKapittel onFerdig={onKapittel} onMeny={() => setKapittel(null)} />
             )}
+            {kapittel === 'verden' && verden && (
+                <SildKapittel
+                    verden={verden}
+                    onFerdig={onKapittel}
+                    onMeny={() => setKapittel(null)}
+                />
+            )}
             {kapittel === 'hansa' && (
                 <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
             {kapittel === 'pest' && (
                 <PestKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
-            {!kapittel && !henter && <Meny velg={setKapittel} avslutt={avslutt} />}
+            {!kapittel && !henter && side === 'forside' && (
+                <Meny velg={velg} vis={setSide} avslutt={avslutt} />
+            )}
+            {!kapittel && !henter && side === 'reisen' && (
+                <Reisemeny velg={velg} tilbake={() => setSide('forside')} />
+            )}
+            {!kapittel && !henter && side === 'verden' && (
+                <Verdensmeny velg={velg} tilbake={() => setSide('forside')} />
+            )}
         </div>,
         document.body
     );
@@ -187,7 +216,253 @@ function Bybilde({ byer }: { byer: string[] }) {
     );
 }
 
-function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => void }) {
+const KNAPP_LENKE =
+    'rounded underline underline-offset-4 max-lg:py-1.5 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
+
+function Tilbake({ tilbake }: { tilbake: () => void }) {
+    return (
+        <button
+            type="button"
+            onClick={tilbake}
+            className={`nv-papir mx-auto rounded-full px-6 py-1.5 text-base font-bold underline underline-offset-4 max-lg:order-3 max-lg:py-2.5 focus-visible:outline-4 focus-visible:outline-[#2a2833]`}
+        >
+            Tilbake
+        </button>
+    );
+}
+
+/** Forsiden: den åpne verdenen og reisen ved siden av hverandre. */
+function Meny({
+    velg,
+    vis,
+    avslutt,
+}: {
+    velg: (k: Kapittel, verden?: Verdensvalg) => void;
+    vis: (side: 'reisen' | 'verden') => void;
+    avslutt: () => void;
+}) {
+    const reise = lesReise();
+    // Det eleven spilte sist, kommer først
+    const [siste] = useState(
+        () =>
+            PLASSER.map((plass) => ({ plass, l: lesVerden(plass) }))
+                .filter((x) => x.l)
+                .sort((a, b) => b.l!.sist - a.l!.sist)[0]
+    );
+    const aapne = (k: Kapittel, verden?: Verdensvalg) => {
+        void fullskjerm(true);
+        velg(k, verden);
+    };
+    const kort =
+        'nv-papir flex flex-col overflow-hidden rounded-3xl max-sm:flex-row max-sm:items-stretch';
+    const tekst = 'flex flex-1 flex-col px-6 pb-5 pt-3 max-lg:px-4 max-lg:pb-3 max-lg:pt-2';
+    const bilde =
+        'max-sm:w-20 max-sm:shrink-0 max-sm:[&>canvas]:h-full max-sm:[&>canvas]:border-b-0 max-sm:[&>canvas]:object-cover max-sm:[&>canvas]:object-[17%] sm:[@media(max-height:460px)]:[&>canvas]:h-20 sm:[@media(max-height:460px)]:[&>canvas]:object-cover';
+    return (
+        <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
+            <div className="mx-auto flex min-h-full max-w-[1000px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3 [@media(max-height:460px)]:gap-1.5 [@media(max-height:460px)]:py-1.5">
+                <div className="text-center">
+                    <h1 className="nv-tittel text-7xl max-lg:text-5xl [@media(max-height:460px)]:!text-3xl">
+                        Kjøpmannen
+                    </h1>
+                    <p className="nv-papir mx-auto w-fit rounded-full px-6 py-1 text-xl font-bold max-lg:rounded-2xl max-lg:px-4 max-lg:text-lg max-lg:leading-snug">
+                        Begynn med én skog i Lübeck, og bygg deg ut over hele havet.
+                    </p>
+                </div>
+                <div className="grid gap-5 max-lg:gap-3 sm:grid-cols-2">
+                    <div className={`${kort} outline-4 outline-[#1d7a45]`}>
+                        <div className={bilde}>
+                            <Bybilde byer={['kobenhavn', 'novgorod']} />
+                        </div>
+                        <div className={tekst}>
+                            <h2 className="nv-tittel text-4xl leading-tight max-lg:text-3xl">
+                                Åpen verden
+                            </h2>
+                            <p className="mt-1 text-lg font-bold leading-snug max-lg:text-base">
+                                Finn 19 byer, velg dine egne mål, og se hva årene bringer. Ingen
+                                verden er lik en annen.
+                            </p>
+                            <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
+                                <button
+                                    type="button"
+                                    autoFocus
+                                    onClick={() =>
+                                        siste
+                                            ? aapne('verden', { plass: siste.plass, hopp: false })
+                                            : vis('verden')
+                                    }
+                                    className={`${HOVED} max-lg:!px-5 max-lg:!py-2`}
+                                >
+                                    {siste ? `Fortsett i ${aaret(siste.l!)}` : 'Begynn'}
+                                </button>
+                                {siste && (
+                                    <button
+                                        type="button"
+                                        onClick={() => vis('verden')}
+                                        className={`${KNAPP_LENKE} text-base font-bold`}
+                                    >
+                                        Alle verdenene mine
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    <div className={kort}>
+                        <div className={bilde}>
+                            <Bybilde byer={['luneburg', 'lubeck']} />
+                        </div>
+                        <div className={tekst}>
+                            <h2 className="nv-tittel text-4xl leading-tight max-lg:text-3xl">
+                                Reisen
+                            </h2>
+                            <p className="mt-1 text-lg font-bold leading-snug max-lg:text-base">
+                                Fem kapitler om hansaen, med oppdrag på veien: silda, kongen og
+                                sjørøverne i øst.
+                            </p>
+                            <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
+                                <button
+                                    type="button"
+                                    onClick={() => (reise ? aapne('reisen') : vis('reisen'))}
+                                    className={`${BI} max-lg:!px-5 max-lg:!py-2`}
+                                >
+                                    {reise
+                                        ? `Fortsett på kapittel ${reise.kap + 1}`
+                                        : 'Se kapitlene'}
+                                </button>
+                                {reise && (
+                                    <button
+                                        type="button"
+                                        onClick={() => vis('reisen')}
+                                        className={`${KNAPP_LENKE} text-base font-bold`}
+                                    >
+                                        Alle kapitlene
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="nv-papir mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-full px-6 py-1.5 text-base font-bold max-lg:rounded-2xl">
+                    <button type="button" onClick={() => aapne('hansa')} className={KNAPP_LENKE}>
+                        Hansaen på tid (rask utgave)
+                    </button>
+                    <Rekord kapittel="hansa" />
+                    <button type="button" onClick={avslutt} className={KNAPP_LENKE}>
+                        Tilbake til Eiriksbok
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+const aaret = (l: Lagret) => VERDENSAAR + Math.floor(l.t.tid / SILDTALL.aar);
+
+/** De tre plassene for åpne verdener. */
+function Verdensmeny({
+    velg,
+    tilbake,
+}: {
+    velg: (k: Kapittel, verden: Verdensvalg) => void;
+    tilbake: () => void;
+}) {
+    const [plasser, setPlasser] = useState(() =>
+        PLASSER.map((plass) => ({ plass, l: lesVerden(plass) }))
+    );
+    const [sikker, setSikker] = useState<number | null>(null);
+    const kjent = plasser.some((x) => x.l);
+    const aapne = (plass: number, hopp: boolean) => {
+        void fullskjerm(true);
+        velg('verden', { plass, hopp });
+    };
+    const slett = (plass: number) => {
+        if (sikker !== plass) return setSikker(plass);
+        slettVerden(plass);
+        setSikker(null);
+        setPlasser(plasser.map((x) => (x.plass === plass ? { plass, l: undefined } : x)));
+    };
+    return (
+        <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
+            <div className="mx-auto flex min-h-full max-w-[1100px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3 [@media(max-height:460px)]:gap-1.5 [@media(max-height:460px)]:py-1.5">
+                <div className="text-center">
+                    <h1 className="nv-tittel text-6xl max-sm:text-5xl">Åpen verden</h1>
+                    <p className="nv-papir mx-auto w-fit rounded-full px-6 py-1 text-xl font-bold max-lg:rounded-2xl max-lg:px-4 max-lg:text-lg max-lg:leading-snug">
+                        Du kan ha tre verdener i gang samtidig. Alt lagres av seg selv.
+                    </p>
+                </div>
+                <ol className="grid gap-4 max-lg:gap-2.5 sm:grid-cols-3">
+                    {plasser.map(({ plass, l }) => {
+                        const byer = l ? Object.keys(l.t.byer) : [];
+                        return (
+                            <li
+                                key={plass}
+                                className="nv-papir flex flex-col overflow-hidden rounded-2xl"
+                            >
+                                <div
+                                    className={`max-sm:hidden [@media(max-height:460px)]:[&>canvas]:h-20 [@media(max-height:460px)]:[&>canvas]:object-cover ${l ? '' : 'opacity-60 sepia'}`}
+                                >
+                                    <Bybilde
+                                        byer={
+                                            l
+                                                ? ['lubeck', byer[byer.length - 1]]
+                                                : [
+                                                      ['riga', 'bergen'],
+                                                      ['oslo', 'london'],
+                                                      ['koln', 'visby'],
+                                                  ][plass - 1]
+                                        }
+                                    />
+                                </div>
+                                <div className="flex flex-1 flex-col px-5 pb-4 pt-2">
+                                    <div className="nv-tittel text-3xl leading-tight">
+                                        {l ? `Året ${aaret(l)}` : 'Ny verden'}
+                                    </div>
+                                    <p className="text-base font-bold leading-snug">
+                                        {l
+                                            ? `${byer.length} av 19 byer, ${l.t.mark} mark og ${l.t.folk.venner.length === 1 ? '1 venn' : `${l.t.folk.venner.length} venner`}`
+                                            : 'Alle begynner i Lübeck. Resten vet ingen ennå.'}
+                                    </p>
+                                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => aapne(plass, false)}
+                                            className={`${l ? HOVED : BI} !px-5 !py-2`}
+                                        >
+                                            {l ? 'Fortsett' : 'Begynn'}
+                                        </button>
+                                        {l ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => slett(plass)}
+                                                className={`${KNAPP_LENKE} text-base font-bold ${sikker === plass ? 'text-[#a01414]' : ''}`}
+                                            >
+                                                {sikker === plass ? 'Slett for godt?' : 'Slett'}
+                                            </button>
+                                        ) : (
+                                            (kjent || lesReise()) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => aapne(plass, true)}
+                                                    className={`${KNAPP_LENKE} text-base font-bold`}
+                                                >
+                                                    Hopp over starten
+                                                </button>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ol>
+                <Tilbake tilbake={tilbake} />
+            </div>
+        </div>
+    );
+}
+
+/** Kapitlene på reisen, og veien rett til et senere. */
+function Reisemeny({ velg, tilbake }: { velg: (k: Kapittel) => void; tilbake: () => void }) {
     const [reise, setReise] = useState(lesReise);
     /** Det eleven må bekrefte, fordi reisen som er lagret, blir borte. */
     const [sikker, setSikker] = useState<number | null>(null);
@@ -208,7 +483,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
         <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
             <div className="mx-auto flex min-h-full max-w-[1240px] flex-col gap-4 px-6 pb-4 pt-4 max-sm:px-3">
                 <div className="text-center">
-                    <h1 className="nv-tittel text-6xl max-sm:text-5xl">Kjøpmannen</h1>
+                    <h1 className="nv-tittel text-6xl max-sm:text-5xl">Reisen</h1>
                     <p className="text-xl font-bold max-lg:text-lg max-lg:leading-snug">
                         Bygg opp hansaen fra én skog i Lübeck. Byene dine blir med hele veien.
                     </p>
@@ -281,23 +556,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                         </button>
                     )}
                 </div>
-                <div className="nv-papir mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-full px-6 py-1.5 text-base font-bold max-lg:order-3 max-lg:rounded-2xl max-lg:[&>button]:py-1.5">
-                    <button
-                        type="button"
-                        onClick={() => aapne('hansa')}
-                        className="underline underline-offset-4"
-                    >
-                        Hansaen på tid (rask utgave)
-                    </button>
-                    <Rekord kapittel="hansa" />
-                    <button
-                        type="button"
-                        onClick={avslutt}
-                        className="underline underline-offset-4"
-                    >
-                        Tilbake til Eiriksbok
-                    </button>
-                </div>
+                <Tilbake tilbake={tilbake} />
             </div>
         </div>
     );

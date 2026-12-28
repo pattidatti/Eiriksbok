@@ -2,6 +2,8 @@
 // slik at Bergen ligger trangt mellom fjell og sjø, og Stockholm på holmer. Malingen står i byTegn.ts.
 // Punktene er i byens egne enheter. Synlig på en Chromebook er omtrent x 340-1240 og y 110-770.
 
+import { VERDENSPLANER } from './verden/byPlaner';
+
 export type P = [number, number];
 /** Hvordan husene i byen ser ut. */
 export type Husstil =
@@ -48,6 +50,7 @@ export interface Byplan {
 }
 
 export const BYPLAN: Record<string, Byplan> = {
+    ...VERDENSPLANER,
     // To halvdeler med elva Volkhov imellom: borgen i vest, torget og hansakontoret i øst
     novgorod: {
         merke: [530, 196],

@@ -6,7 +6,7 @@ import type { PracticeItem } from './practice';
 /** De to storspillene øverst på siden. Omslaget har navnet på spillet i bildet. */
 export const MERCHANT: PracticeItem = {
     title: 'Kjøpmannen',
-    text: 'Begynn med én skog i Lübeck. Bygg byer, veier og skip, og gjør hansaen mektig.',
+    text: 'Begynn med én skog i Lübeck. Finn byer i tåka, velg dine egne mål, og gjør hansaen mektig.',
     to: '/oving/hansaen',
     image: '/images/spill/kjopmannen.webp',
 };
