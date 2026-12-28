@@ -110,6 +110,66 @@ export const BYSNAKK: Record<string, Bysnakk> = {
     },
 };
 
+/** Byene som bare finnes i den åpne verdenen. */
+Object.assign(BYSNAKK, {
+    riga: {
+        merke: 'Petrikirken. Spiret er av tre og har brent ned og blitt bygd opp igjen flere ganger.',
+        folk: [
+            'Tømmeret kommer nedover elva på store flåter. Mannen på den bakerste sover nok.',
+            'Om sommeren er linåkrene blå som himmelen.',
+            'Byen ble bygd av en biskop og soldatene hans i 1201. Nå er det kjøpmennene som bestemmer.',
+        ],
+    },
+    reval: {
+        merke: 'I dag heter byen Tallinn. Muren har tårn på rekke og rad, og mange av dem står der ennå.',
+        folk: [
+            'Alle skip til Novgorod stopper her. Vi hører nytt fra hele verden.',
+            'Salt er dyrt her. Vi selger det videre til bøndene, med litt ekstra på.',
+            'Danskene bygde borgen på høyden. Nå er det mest tysk du hører i gatene.',
+        ],
+    },
+    oslo: {
+        merke: 'Akershus. Kong Håkon den femte fikk borgen bygd rundt år 1300, og ingen har klart å ta den med makt.',
+        folk: [
+            'Vi har skog så langt du ser. Alle vil ha tømmer nå.',
+            'Fjorden er lang. Du ser byen lenge før du er framme.',
+            'Kong Håkon er borte, men folk sier fortsatt at det var han som gjorde Oslo viktig.',
+        ],
+    },
+    trondheim: {
+        merke: 'Nidarosdomen. Hellige Olav ligger gravlagt her, og folk går i ukevis for å komme hit.',
+        folk: [
+            'Jeg har gått helt fra Uppsala for å se graven til Olav. Skoene mine er ødelagt.',
+            'Om sommeren er det lyst hele natta. Om vinteren er det motsatt.',
+            'Fisken fra nord kommer hit først. Så drar den videre til Bergen.',
+        ],
+    },
+    kobenhavn: {
+        merke: 'Borgen til biskop Absalon. Han bygde den i 1167 for å passe på havna mot sjørøvere.',
+        folk: [
+            'Navnet betyr havna til kjøpmennene. Så du er på rett sted!',
+            'Alle skip gjennom sundet må forbi oss. Det liker kongen godt.',
+            'Hansaen har brent ned borgen før. Vi snakker ikke så mye om det.',
+        ],
+    },
+    boston: {
+        merke: 'Kirken til den hellige Botolf. Folk begynte å bygge den i 1309, og den er en av de største i England.',
+        folk: [
+            'Halvparten av all ulla i England har gått ut herfra, sier folk.',
+            'Her er det så flatt at du ser kua di i to dager etter at den har stukket av.',
+            'Elva er full av gjørme. Skipene må vente på flo sjø for å komme opp hit.',
+        ],
+    },
+    koln: {
+        merke: 'Domkirken. De begynte i 1248 og ble ikke ferdige før i 1880. Krana sto på tårnet i over 400 år.',
+        folk: [
+            'Vinen kommer nedover Rhinen i store tønner. Vi smaker på alle, for sikkerhets skyld.',
+            'Folk kommer langveisfra for å se kisten med de hellige tre konger.',
+            'Dette er den største byen i det tyske riket. Muren er over sju kilometer lang.',
+        ],
+    },
+} satisfies Record<string, Bysnakk>);
+
 const velg = <T>(liste: T[], n: number) => liste[n % liste.length];
 
 /** Det personen sier. `n` teller trykkene, så det alltid kommer noe nytt. */
@@ -146,6 +206,9 @@ const LAST: Partial<Record<SildVare, string>> = {
     pels: 'Tusenvis av ekornskinn. Alle rike folk vil ha det i kåpa si.',
     voks: 'Voksen blir til lys i kirkene. Hele skipet lukter honning.',
     redskap: 'Økser og ploger. Bøndene står nok og venter på dem.',
+    tommer: 'Plankene ligger på dekk. De skal bli hus et sted der det ikke finnes skog.',
+    lin: 'Av lin blir det seil og skjorter. Kanskje blir det seilet til dette skipet.',
+    vin: 'Vin fra Rhinen. Den tåler ikke at det rister, så vi seiler pent.',
     tonner: 'Tomme tønner tar like stor plass som fulle. Tenk på det!',
 };
 const TIL_SJOS = [

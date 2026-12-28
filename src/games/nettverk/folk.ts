@@ -436,6 +436,8 @@ export const FOLK: Person[] = [
 export const person = (id: string) => FOLK.find((p) => p.id === id)!;
 /** Alle som kan bli venner. Kongens mann og sjørøveren er ingens venn. */
 export const VENNER = FOLK.filter((p) => p.best);
+/** De eleven kan bli venn med. Noen av dem bor i byer som bare finnes i den åpne verdenen. */
+export const vennerI = (verden: boolean) => VENNER.filter((p) => verden || !p.verden);
 
 /** En bestilling eleven har sagt ja til. */
 export interface Bestilling {

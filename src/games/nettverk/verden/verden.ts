@@ -390,14 +390,18 @@ export class Verden extends Sild {
             })
             .sort((a, b) => a.l - b.l)[0]?.id;
     }
+    /** Hvor lenge skipet er ute. */
+    speidtid(by: string, fra: string) {
+        const slag = this.innland(by) ? 'land' : 'sjo';
+        return Math.min(20, 3 + this.vei(slag, fra, by).lengde / 60);
+    }
     speid(by: string): boolean {
         const pris = this.speidpris();
         const fra = this.speidFra(by);
         if (!fra || !this.rykter.includes(by) || this.speider(by) || this.s.mark < pris)
             return false;
         this.s.mark -= pris;
-        const slag = this.innland(by) ? 'land' : 'sjo';
-        const tar = Math.min(20, 3 + this.vei(slag, fra, by).lengde / 60);
+        const tar = this.speidtid(by, fra);
         this.v.speidere.push({ by, fra, ferdig: this.s.tid + tar, tar });
         this.si('speider', { by: fra, tekst: by });
         return true;
@@ -473,6 +477,10 @@ export class Verden extends Sild {
         const naa = Math.max(0, Math.min(maal, Math.floor(a.naa(this) - n.fra)));
         return { a, trinn: n.trinn, maal, naa };
     }
+    /** Det eleven får for å nå et trinn. */
+    ambisjonslonn(trinn: number) {
+        return Math.round((this.dyrere * [120, 300, 700][trinn]) / 50) * 50;
+    }
     private ambisjonen() {
         const n = this.ambisjonNaa;
         if (!n) {
@@ -480,7 +488,7 @@ export class Verden extends Sild {
             return;
         }
         if (n.naa < n.maal) return;
-        const lonn = Math.round((this.dyrere * [120, 300, 700][n.trinn]) / 50) * 50;
+        const lonn = this.ambisjonslonn(n.trinn);
         this.v.evner[n.a.id] = n.trinn + 1;
         this.virkninger = null;
         this.v.ambisjon = null;
@@ -510,11 +518,14 @@ export class Verden extends Sild {
         const h = this.v.hendelse;
         return h && h.valg === undefined ? h : null;
     }
+    valgpris(koster?: number) {
+        return koster ? Math.round((koster * this.dyrere) / 10) * 10 : 0;
+    }
     svar(nr: number): string | null {
         const h = this.kort;
         const valg = h && hendelse(h.id).valg[nr];
         if (!h || !valg) return null;
-        const pris = valg.koster ? Math.round((valg.koster * this.dyrere) / 10) * 10 : 0;
+        const pris = this.valgpris(valg.koster);
         if (this.s.mark < pris || (valg.kan && !valg.kan(this, h))) return null;
         this.s.mark -= pris;
         h.valg = nr;

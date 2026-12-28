@@ -110,7 +110,14 @@ export function umulig(g: Verden): string[] {
     return ut;
 }
 
-export function spill(l: Lynne, fro: number, aar: number, dt = 0.2): Resultat {
+/** Lar roboten spille. `ferdig` får verdenen slik den ble, så den kan ses på i nettleseren. */
+export function spill(
+    l: Lynne,
+    fro: number,
+    aar: number,
+    dt = 0.2,
+    ferdig?: (g: Verden) => void
+): Resultat {
     let g = new Verden(undefined, fro);
     const feil = new Set<string>();
     const hendelser: Resultat['hendelser'] = [];
@@ -185,6 +192,7 @@ export function spill(l: Lynne, fro: number, aar: number, dt = 0.2): Resultat {
             hendelser.push({ id: '-', aar: g.aar });
         }
     }
+    ferdig?.(g);
     return {
         lynne: l.navn,
         fro,

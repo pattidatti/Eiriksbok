@@ -9,6 +9,10 @@ export interface Ambisjon {
     /** Tallet ved starten. Bare det som skjer etterpå, teller. */
     fra: number;
 }
+export interface Logg {
+    aar: number;
+    tekst: string;
+}
 /** En hendelse som er i gang. */
 export interface Paagaar {
     id: string;
@@ -48,7 +52,7 @@ export interface Verdensstat {
     /** Sjørøverskip som er jaget, i alle år. */
     jaget: number;
     /** Det viktigste som har skjedd. */
-    logg: { aar: number; tekst: string }[];
+    logg: Logg[];
     /** Hoppet eleven over starten? */
     hoppet?: true;
 }

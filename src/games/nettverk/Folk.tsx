@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Coins, Mail, X } from 'lucide-react';
-import { FOLK, person } from './folk';
+import { person, vennerI } from './folk';
 import { tegnAnsikt } from './folkTegn';
 import { VARENAVN } from './sild';
 import { BYER } from './sildDeler';
@@ -274,8 +274,16 @@ export function Vennerad({ venner }: { venner: string[] }) {
 }
 
 /** Alle eleven har møtt, og det de lærte bort. */
-export function Venneliste({ venner, navn }: { venner: string[]; navn: SildHud['bynavn'] }) {
-    const folk = FOLK.filter((p) => p.best);
+export function Venneliste({
+    venner,
+    navn,
+    verden,
+}: {
+    venner: string[];
+    navn: SildHud['bynavn'];
+    verden: boolean;
+}) {
+    const folk = vennerI(verden);
     return (
         <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {folk.map((p) => {

@@ -162,7 +162,10 @@ const KART: Record<DelId, keyof typeof steder> = {
     nord: 'vest',
     konge: 'vest',
     pels: 'ost',
+    verden: 'verden',
 };
+/** Steder som ikke har plass på kartet. */
+const SKJUL: Partial<Record<DelId, string[]>> = { verden: ['koln', 'rammelsberg'] };
 type Sted = [number, number];
 /** Steder som er flyttet litt, så de ikke ligger oppå en by, et navn eller en vei. */
 const FLYTT: Partial<Record<keyof typeof steder, Record<string, Sted>>> = {
@@ -191,6 +194,15 @@ const FLYTT: Partial<Record<keyof typeof steder, Record<string, Sted>>> = {
         malbork: [1388, 541],
         sherwood: [229, 598],
     },
+    verden: {
+        neuwerk: [935, 1050],
+        bremen: [905, 1200],
+        ales: [1475, 880],
+        uppsala: [1560, 395],
+        malbork: [1850, 1105],
+        stonehenge: [150, 1300],
+        sherwood: [225, 990],
+    },
     ost: {
         stonehenge: [10, 690],
         neuwerk: [463, 567],
@@ -216,6 +228,8 @@ export function funnPaa(del: DelId): { id: string; x: number; y: number }[] {
     return [
         { id: 'hval', x: hval.x, y: hval.y - 8 },
         { id: 'sjoorm', x: sjoorm.x, y: sjoorm.y - 10 },
-        ...Object.entries({ ...alle, ...FLYTT[k] }).map(([id, [x, y]]) => ({ id, x, y })),
+        ...Object.entries({ ...alle, ...FLYTT[k] })
+            .filter(([id]) => !SKJUL[del]?.includes(id))
+            .map(([id, [x, y]]) => ({ id, x, y })),
     ];
 }

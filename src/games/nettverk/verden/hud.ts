@@ -1,0 +1,58 @@
+import type { SildVare } from '../sild';
+import type { Logg } from './tilstand';
+
+/** Et kort for en ambisjon: hva den går ut på, og hva eleven får. */
+export interface Ambisjonskort {
+    id: string;
+    tittel: string;
+    bilde: string;
+    tekst: string;
+    evne: string;
+    /** Trinnet, fra 0 til 2. */
+    trinn: number;
+    lonn: number;
+}
+/** Det skjermen viser i den åpne verdenen, i tillegg til det som er felles med reisen. */
+export interface VerdenHud {
+    ambisjon: (Ambisjonskort & { naa: number; maal: number }) | null;
+    /** Ambisjonene eleven skal velge mellom nå, og den som nettopp er nådd. */
+    velg: { tilbud: Ambisjonskort[]; naadd: (Ambisjonskort & { evnenaa: string }) | null } | null;
+    /** En hendelse som venter på svar. */
+    kort: {
+        id: string;
+        tittel: string;
+        bilde: string;
+        slag: 'god' | 'ond' | 'valg';
+        tekst: string;
+        valg: { knapp: string; hjelp: string; pris: number; kan: boolean }[];
+    } | null;
+    /** Det som skjedde etter svaret. */
+    svar: { tittel: string; bilde: string; tekst: string; fakta?: string } | null;
+    /** Hendelsen som virker nå, og hvor mye av den som er igjen, fra 0 til 1. */
+    hendelse: { merke: string; slag: 'god' | 'ond' | 'valg'; igjen: number; sted: string } | null;
+    /** Et sted eleven har hørt om, der skjermen skal vise kortet. */
+    speid: {
+        by: string;
+        x: number;
+        y: number;
+        rykte: string;
+        fra: string;
+        land: boolean;
+        pris: number;
+        tar: number;
+        /** Sekunder til skipet er framme. Null når ingen er sendt. */
+        igjen: number | null;
+    } | null;
+    byer: [number, number];
+    omdomme: number;
+    grad: string;
+    /** Neste grad, og hvor mye omdømme den krever. */
+    neste: [string, number] | null;
+    evner: { tittel: string; bilde: string; trinn: number; tekst: string }[];
+    evnetall: [number, number];
+    logg: Logg[];
+    /** Er siden om handelshuset åpen? */
+    hus: boolean;
+    /** Prisene for varen eleven har trykket på, by for by. */
+    pris: { vare: SildVare; byer: { navn: string; pris: number; pil: number }[] } | null;
+}

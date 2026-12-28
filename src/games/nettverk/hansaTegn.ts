@@ -401,6 +401,143 @@ const BYER: Record<string, (c: C) => void> = {
         hus(c, -10, 10, 12, 18, TEGL, 12);
         taarn(c, -14, 11, 8, 30, 17, IRR);
     },
+    // Petrikirken med det høye spiret av tre
+    riga: (c) => {
+        for (const x of [-36, -25]) hus(c, x, 13, 10, 12, x < -30 ? '#8c6b35' : TEGL, 3);
+        hus(c, 24, 13, 9, 11, '#8c6b35', 5);
+        hus(c, 2, 10, 13, 17, TEGL, 12);
+        taarn(c, -9, 12, 12, 27, 30, IRR);
+        taarn(c, -6, -15, 6, 9, 16, IRR);
+    },
+    // Akershus på berget ved fjorden
+    oslo: (c) => {
+        c.beginPath();
+        c.moveTo(-38, 14);
+        c.lineTo(-33, 3);
+        c.lineTo(-20, -1);
+        c.lineTo(22, -2);
+        c.lineTo(33, 4);
+        c.lineTo(39, 14);
+        c.closePath();
+        c.fillStyle = '#8f887c';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(-30, 13);
+        c.lineTo(-24, 4);
+        c.moveTo(-8, 13);
+        c.lineTo(-4, 3);
+        c.moveTo(16, 13);
+        c.lineTo(20, 3);
+        strek(c, 0.8, 'rgba(56,34,15,.5)');
+        hus(c, -27, 2, 11, 11, STEIN, 13);
+        hus(c, 8, 2, 11, 10, STEIN, 8);
+        c.beginPath();
+        c.rect(-8, -28, 16, 31);
+        for (let i = 0; i < 3; i++) c.rect(-8 + i * 6, -31.5, 4, 4);
+        c.fillStyle = '#d9cba8';
+        c.fill();
+        strek(c, 1.1);
+        c.fillStyle = 'rgba(56,34,15,.22)';
+        c.fillRect(2, -27, 6, 29);
+        c.fillStyle = '#4a2414';
+        for (const y of [-21, -10]) c.fillRect(-2, y, 2.6, 5);
+    },
+    // Nidarosdomen: lang kirke av grå stein med tårn i midten
+    trondheim: (c) => {
+        hus(c, -39, 13, 9, 10, '#8c6b35', 3);
+        hus(c, 28, 13, 8, 10, TEGL, 3);
+        hus(c, -14, 11, 12, 18, IRR, 27);
+        taarn(c, -23, 12, 9, 28, 13, IRR);
+        taarn(c, -9, 12, 9, 28, 13, IRR);
+        taarn(c, 9, -9, 11, 12, 24, IRR);
+        c.beginPath();
+        c.arc(-9.5, 0, 3, 0, 7);
+        c.fillStyle = '#d8a531';
+        c.fill();
+        strek(c, 0.9);
+    },
+    // Borgen til biskop Absalon, med rund mur og vann rundt
+    kobenhavn: (c) => {
+        c.beginPath();
+        c.ellipse(0, 11, 39, 6, 0, 0, 7);
+        c.fillStyle = '#7fb0b4';
+        c.fill();
+        strek(c, 0.9);
+        hus(c, -20, 4, 10, 13, TEGL, 8);
+        hus(c, 7, 4, 9, 12, TEGL, 7);
+        taarn(c, -5, 5, 12, 33, 12, SKIFER);
+        c.beginPath();
+        c.rect(-29, -4, 58, 14);
+        for (let i = 0; i < 9; i++) c.rect(-29 + i * 6.8, -7.4, 3.6, 4);
+        c.fillStyle = '#d2937a';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(-4, 10);
+        c.lineTo(-4, 4);
+        c.arc(0, 4, 4, Math.PI, 0);
+        c.lineTo(4, 10);
+        c.fillStyle = '#3a1d0c';
+        c.fill();
+    },
+    // Botolfkirken og de lave husene med stråtak
+    boston: (c) => {
+        for (const x of [-37, 24]) hus(c, x, 13, 9, 9, '#b08a48', 6);
+        hus(c, -21, 13, 9, 9, '#b08a48', 4);
+        hus(c, 0, 10, 12, 16, SKIFER, 12);
+        taarn(c, -10, 12, 13, 39, 0.1, STEIN);
+        c.beginPath();
+        for (const x of [-10, -5, 0]) c.rect(x, -31, 3, 4);
+        c.rect(-11, -28, 15, 3);
+        c.fillStyle = '#e9d3a3';
+        c.fill();
+        strek(c, 0.9);
+    },
+    // Domkirken med koret ferdig, og krana som sto på tårnet i hundrevis av år
+    koln: (c) => {
+        for (const x of [-38, -28]) hus(c, x, 13, 9, 13, x < -30 ? TEGL : SKIFER, 2);
+        hus(c, 28, 13, 8, 12, TEGL, 3);
+        c.beginPath();
+        c.rect(3, -14, 24, 26);
+        c.fillStyle = '#d8c9a4';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(1, -14);
+        c.lineTo(7, -30);
+        c.lineTo(23, -30);
+        c.lineTo(29, -14);
+        c.closePath();
+        c.fillStyle = SKIFER;
+        c.fill();
+        strek(c, 1);
+        c.fillStyle = '#3e6f8c';
+        for (const x of [6, 13, 20]) {
+            c.beginPath();
+            c.moveTo(x, 8);
+            c.lineTo(x, -6);
+            c.lineTo(x + 2, -10);
+            c.lineTo(x + 4, -6);
+            c.lineTo(x + 4, 8);
+            c.closePath();
+            c.fill();
+            strek(c, 0.7);
+        }
+        taarn(c, 13, -29, 4, 3, 12, SKIFER);
+        taarn(c, -16, 12, 14, 30, 0.1, STEIN);
+        c.beginPath();
+        c.moveTo(-10, -18);
+        c.lineTo(-10, -33);
+        c.lineTo(-25, -38);
+        c.moveTo(-10, -26);
+        c.lineTo(-19, -36);
+        strek(c, 2.2, '#6b431c');
+        c.beginPath();
+        c.moveTo(-25, -38);
+        c.lineTo(-25, -26);
+        strek(c, 0.8);
+    },
 };
 
 export function tegnBybilde(c: C, id: string, px: number) {
