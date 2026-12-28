@@ -223,6 +223,8 @@ describe('å flytte hele hæren', () => {
         fiender: [],
         plan: 'ingen',
         tidsgrense: 60,
+        vedTid: 1,
+        froe: 1,
     });
     const minsteAvstand = (p: Punkt[]) =>
         Math.min(...p.flatMap((a, i) => p.slice(i + 1).map((b) => avstand(a, b))));
