@@ -131,7 +131,7 @@ export const FOLK: Person[] = [
             tekst: 'Folk vil ha noe på brødet. Kan du skaffe 8 tønner saltsild til bakeriet?',
         },
         takk: 'Brød med sild! Køen går rundt hele kvartalet.',
-        fakta: 'Når det var lite mat, steg prisene fort. Derfor bestemte mange byer selv hva brød fikk lov til å koste.',
+        fakta: 'Når kornet ble dyrt, ble brødene mindre. Mange steder var det strenge regler for hvor mye et brød skulle veie.',
     },
     {
         id: 'jost',
@@ -204,7 +204,7 @@ export const FOLK: Person[] = [
             tekst: 'Vi er så mange som vever her at maten ikke rekker. Kan du skaffe 8 bunter tørrfisk?',
         },
         takk: 'Hard som en planke, men god i gryta!',
-        fakta: 'Brugge var en av de rikeste byene i Europa. Kjøpmenn helt fra Italia kom hit for å handle.',
+        fakta: 'Brugge var en av de viktigste handelsbyene i Nord-Europa. Kjøpmenn helt fra Italia flyttet hit for å handle.',
     },
     {
         id: 'william',

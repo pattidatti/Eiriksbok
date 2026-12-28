@@ -18,7 +18,7 @@ import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
-import { Bestillinger, Post, Vennebok, Venneknapp } from './Folk';
+import { Bestillinger, Byvenn, Post, Vennebok, Venneknapp, Vennerad } from './Folk';
 import { Vareikon } from './Vareikon';
 
 // Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
@@ -299,6 +299,7 @@ function Lager(p: {
                             Byen tar {by.toll} % av salget i toll
                         </div>
                     )}
+                    {by.venn && <Byvenn id={by.venn} />}
                 </div>
                 {by.lager.length === 0 && (
                     <p className="text-base leading-snug">Tomt. Bygg noe på en ledig tomt.</p>
@@ -684,6 +685,7 @@ function Slutt({
                     ? `Fra én skog til en hel handelsverden på ${hud.aar} år. Du har solgt ${f.solgt} varer.`
                     : `Det tok ${f.aar} år.`}
             </p>
+            <Vennerad venner={hud.folk.venner} />
             <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
                 {d.slutt.fakta}
             </p>
@@ -813,21 +815,23 @@ export function SildKapittel({
                     </Knapper>
                     <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
                         {hud.oppdrag && <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />}
-                        {!hud.ferdig && !hud.vei && (
-                            <>
-                                <Bestillinger
-                                    hud={hud}
-                                    avbestill={(id) => scene.current?.avbestill(id)}
-                                />
-                                {(hud.folk.venner.length > 0 || hud.folk.brev) && (
-                                    <Venneknapp
-                                        antall={hud.folk.venner.length}
-                                        aapne={() => scene.current?.bok(true)}
+                        {!hud.ferdig &&
+                            !hud.vei &&
+                            !(hud.by && (hud.folk.brev || hud.folk.svar)) && (
+                                <>
+                                    <Bestillinger
+                                        hud={hud}
+                                        avbestill={(id) => scene.current?.avbestill(id)}
                                     />
-                                )}
-                                <Bragder hud={hud} neste={neste} />
-                            </>
-                        )}
+                                    {(hud.folk.venner.length > 0 || hud.folk.brev) && (
+                                        <Venneknapp
+                                            antall={hud.folk.venner.length}
+                                            aapne={() => scene.current?.bok(true)}
+                                        />
+                                    )}
+                                    <Bragder hud={hud} neste={neste} />
+                                </>
+                            )}
                     </div>
                     {hud.kongen && !hud.ferdig && !hud.by && (
                         <div className="absolute left-3 top-[104px]">
@@ -843,9 +847,17 @@ export function SildKapittel({
                             spar={() => scene.current?.spar()}
                         />
                     )}
-                    {hud.rapport && !hud.by && !hud.vei && !hud.ferdig && (
-                        <Rapport tekst={hud.rapport} lukk={() => scene.current?.lukkRapport()} />
-                    )}
+                    {hud.rapport &&
+                        !hud.by &&
+                        !hud.vei &&
+                        !hud.ferdig &&
+                        !hud.folk.svar &&
+                        !hud.folk.brev?.aapent && (
+                            <Rapport
+                                tekst={hud.rapport}
+                                lukk={() => scene.current?.lukkRapport()}
+                            />
+                        )}
                     {!hud.ferdig && !hud.vei && !hud.tomt && (
                         <Post
                             hud={hud}
@@ -872,7 +884,7 @@ export function SildKapittel({
                             className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
                             aria-live="polite"
                         >
-                            <p className="nv-beskjed max-w-2xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                            <p className="nv-beskjed max-w-xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
                                 {hud.melding}
                             </p>
                         </div>

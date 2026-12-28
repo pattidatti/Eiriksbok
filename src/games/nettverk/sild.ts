@@ -927,6 +927,7 @@ export class Sild {
             b.naa++;
             const pris = BYER[p.by].marked.find((m) => m.vare === b.vare)!.pris;
             this.salg(this.s.byer[p.by], b.vare, pris);
+            this.si('overlevert', { by: p.by, vare: b.vare, tall: b.naa / b.maal });
             if (b.naa < b.maal) continue;
             const ekstra = this.s.tid <= b.frist ? Math.round(b.lonn / 2) : 0;
             this.s.mark += b.lonn + ekstra;

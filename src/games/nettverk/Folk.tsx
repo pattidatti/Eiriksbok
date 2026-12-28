@@ -239,6 +239,37 @@ export function Bestillinger({
     ));
 }
 
+/** Vennen i byen eleven er inne i. */
+export function Byvenn({ id }: { id: string }) {
+    return (
+        <div className="mt-1 flex items-center gap-2 text-sm font-bold leading-tight text-[#17653a]">
+            <Ansikt id={id} str={34} />
+            {person(id).navn} er din venn og betaler deg 10{'\u00a0'}% mer
+        </div>
+    );
+}
+
+/** Alle vennene på rad når reisen er ferdig. */
+export function Vennerad({ venner }: { venner: string[] }) {
+    if (!venner.length) return null;
+    return (
+        <div className="mt-2">
+            <div className="flex flex-wrap justify-center gap-1">
+                {venner.map((id) => (
+                    <span key={id} title={person(id).navn}>
+                        <Ansikt id={id} str={44} />
+                    </span>
+                ))}
+            </div>
+            <p className="text-base font-bold">
+                {venner.length === 1
+                    ? `Du har fått en venn: ${person(venner[0]).navn}.`
+                    : `Du har fått ${venner.length} venner.`}
+            </p>
+        </div>
+    );
+}
+
 export function Venneknapp({ antall, aapne }: { antall: number; aapne: () => void }) {
     return (
         <button

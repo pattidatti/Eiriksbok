@@ -226,6 +226,7 @@ Eieren sa: «Bygg videre på Kjøpmannen, og mer polish.» Spillet hadde byer og
 - **Fem valg** der begge svar er mulige: penger nå, eller en venn. Et brev om isen eller krigen trekkes når det ikke
   passer lenger, men aldri mens eleven leser det.
 - **Venner** betaler 10 % mer (`TALL.venn`). Venneboka viser hvem eleven har møtt.
+- **På torget:** inne i byen står den som har skrevet, og vennen blir stående der. Varekortet viser at venner betaler bedre.
 - **Balanse:** roboten `planlegger` lar alle brev ligge og skal klare reisen like godt som før. `hjelpsom` svarer på
   alt og skal få minst ni venner uten å bruke lengre tid.
 - **Gamle lagringer** får et tomt `folk` når de åpnes.

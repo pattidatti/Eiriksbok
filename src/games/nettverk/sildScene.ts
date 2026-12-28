@@ -70,6 +70,8 @@ export interface SildHud {
         /** Hvor mange prosent byen tar i toll, og hvor mye som må selges før den gir kontor. */
         toll: number;
         tilKontor: number | null;
+        /** Den eleven kjenner i byen. */
+        venn: string | null;
     } | null;
     tomt: {
         nr: number;
@@ -790,6 +792,11 @@ export class SildScene extends Lerret {
                     if (!g.s.folk.venner.length && !g.s.folk.levert)
                         this.si('Du har fått brev! Trykk på ansiktet for å lese det.', 8);
                     break;
+                case 'overlevert':
+                    // Tonen stiger etter som bestillingen fylles
+                    this.sistGitt = this.ur;
+                    this.lyd.tone(440 + 440 * h.tall!, 460 + 440 * h.tall!, 0.09, 'triangle', 0.05);
+                    break;
                 case 'levert':
                     this.svar = {
                         hvem: h.tekst!,
@@ -996,6 +1003,7 @@ export class SildScene extends Lerret {
                 id: b.id,
                 navn: g.kart.by(b.id).navn,
                 plass: g.plass(b.id),
+                venn: g.s.folk.venner.find((v) => person(v).by === b.id) ?? null,
                 lager: SILDVARER.map((vare) => ({
                     vare,
                     antall: b.lager[vare],
@@ -1675,19 +1683,63 @@ export class SildScene extends Lerret {
 
     /** Ansiktet til den som har skrevet eller venter på varer, med en ring som fylles. */
     private besok(id: string, by: Punkt, k: number) {
-        const { c } = this;
+        const { best, hvem } = this.gjest(id);
+        if (!hvem) return;
+        // På det tette kartet ligger vekstmynten til Hamburg rett til venstre for Lübeck
+        const over = this.tett && id === 'lubeck';
+        const h = this.rolig || best ? 0 : Math.abs(Math.sin(this.ur * 2.4)) * 7;
+        this.portrett(
+            over ? by.x - 8 : by.x - 60,
+            by.y - (over ? 84 : 46) - h,
+            hvem,
+            best,
+            0.5,
+            k * this.skala
+        );
+    }
+    /** Den som har skrevet eller venter på varer i byen. */
+    private gjest(id: string) {
         const f = this.spill.s.folk;
         const best = f.best.find((x) => person(x.hvem).by === id);
-        const hvem = best?.hvem ?? (f.brev && person(f.brev.hvem).by === id ? f.brev.hvem : null);
-        if (!hvem) return;
-        const h = this.rolig || best ? 0 : Math.abs(Math.sin(this.ur * 2.4)) * 7;
-        const st = 0.5;
+        const brev = f.brev && person(f.brev.hvem).by === id ? f.brev.hvem : null;
+        return { best, hvem: best?.hvem ?? brev };
+    }
+    /** Inne i byen står personen på torget. En venn blir stående der. */
+    private paaTorget(id: string, px: number) {
+        const { best, hvem } = this.gjest(id);
+        const venn = this.spill.s.folk.venner.find((v) => person(v).by === id);
+        const den = hvem ?? venn;
+        if (!den) return;
+        const { torg, merke } = BYPLAN[id];
+        // Ligger torget ved kjennemerket, står personen ved siden av det
+        const ved = Math.hypot(torg[0] - merke[0], torg[1] - merke[1]) < 100;
+        const [x, y] = [torg[0] + (ved ? 105 : 0), torg[1] + (ved ? 22 : 0)];
+        const hopp = this.rolig || !hvem || best ? 0 : Math.abs(Math.sin(this.ur * 2.4)) * 8;
+        this.person(x, y + 34, '#8c2f39', 2);
+        this.portrett(x, y - 18 - hopp, den, best, 0.56, px, !hvem);
+    }
+    private portrett(
+        x: number,
+        y: number,
+        hvem: string,
+        best: { vare: SildVare; naa: number; maal: number } | undefined,
+        st: number,
+        px: number,
+        bareAnsikt = false
+    ) {
+        const { c } = this;
+        // Et lite rykk for hver vare som blir levert
+        const s =
+            st *
+            (1 +
+                (this.rolig ? 0 : Math.max(0, 0.3 - (this.ur - this.sistGitt)) * (best ? 0.6 : 0)));
         c.save();
-        c.translate(by.x - 60, by.y - 46 - h);
+        c.translate(x, y);
         c.save();
-        c.scale(st, st);
-        tegnAnsikt(c, hvem, this.skala * k * st);
+        c.scale(s, s);
+        tegnAnsikt(c, hvem, px * st);
         c.restore();
+        if (bareAnsikt) return c.restore();
         if (best) {
             c.beginPath();
             c.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * best.naa) / best.maal);
@@ -1718,6 +1770,8 @@ export class SildScene extends Lerret {
         }
         c.restore();
     }
+
+    private sistGitt = -9;
 
     // --- Bykartet ------------------------------------------------------------------------
 
@@ -1816,6 +1870,7 @@ export class SildScene extends Lerret {
             .map((t, i) => ({ t, i }))
             .sort((x, y) => plass[x.i][1] - plass[y.i][1]);
         for (const { t, i } of rekke) this.tegnTomt(b, t, i, this.bySkala().s);
+        this.paaTorget(b.id, this.bySkala().s);
         this.fxBy.tegnOver(c, dt);
         c.restore();
     }
