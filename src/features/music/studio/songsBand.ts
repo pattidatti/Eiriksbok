@@ -120,7 +120,7 @@ const POP: SongSpec = {
         {
             name: 'Bass',
             sound: 'bass',
-            volume: 0.49,
+            volume: 0.67,
             feel: 0.3,
             devices: [
                 ['vreng', { mengde: 0.16, klang: 0.5, miks: 0.45 }],
@@ -152,7 +152,7 @@ const POP: SongSpec = {
         {
             name: 'Piano',
             sound: 'piano',
-            volume: 0.62,
+            volume: 0.72,
             pan: -0.12,
             feel: 0.7,
             strum: 0.006,
@@ -193,10 +193,11 @@ const POP: SongSpec = {
         {
             name: 'Gitar',
             sound: 'palm',
-            volume: 0.51,
+            volume: 0.49,
             pan: 0.45,
             feel: 0.6,
             devices: [
+                ['forsterker', { type: 0, mengde: 0.35 }],
                 ['ekko', { miks: 0.22, tid: 2, igjen: 0.3 }],
                 ['rom', { miks: 0.18, rom: 0 }],
             ],
@@ -209,7 +210,7 @@ const POP: SongSpec = {
         {
             name: 'Teppe',
             sound: 'lyst',
-            volume: 0.79,
+            volume: 0.86,
             devices: [
                 ['eq', { bass: -8 }],
                 ['pump', { mengde: 0.35 }],
@@ -231,10 +232,11 @@ const POP: SongSpec = {
         {
             name: 'Versmelodi',
             sound: 'elpiano',
-            volume: 0.82,
+            volume: 0.89,
             pan: 0.08,
             feel: 0.5,
             devices: [
+                ['styrke', { volum: 1 }],
                 ['ekko', { miks: 0.2, tid: 3, igjen: 0.3 }],
                 ['rom', { miks: 0.25 }],
             ],
@@ -252,7 +254,7 @@ const POP: SongSpec = {
         {
             name: 'Krok',
             sound: 'lead',
-            volume: 0.79,
+            volume: 0.89,
             feel: 0.3,
             devices: [
                 ['bredde', { bredde: 1.3 }],
@@ -267,7 +269,7 @@ const POP: SongSpec = {
         {
             name: 'Pynt',
             sound: 'glass',
-            volume: 0.59,
+            volume: 0.69,
             pan: -0.4,
             feel: 0.3,
             devices: [
@@ -320,11 +322,10 @@ const rockChorus = comp(
 );
 const rockLead = line(`b4:6! a4:2 g4:4 e4 | g4:6! a4:2 c5:8 | d5:6! b4:2 a4:4 g4 | a4:12 -:4 |
     b4:6! a4:2 g4:4 e4 | g4:4! c5 e5:8 | e5:4! d5 c5 a4 | b4:8 d#5:8`);
-const cab: [string, Record<string, number>?][] = [
-    ['vreng', { mengde: 0.62, klang: 0.62, type: 0 }],
-    ['eq', { bass: -4, midt: 4, topp: 1 }],
+const amp = (values: Record<string, number>): [string, Record<string, number>?][] => [
+    ['forsterker', { type: 1, mengde: 0.5, ...values }],
     ['komp', { mengde: 0.3 }],
-    ['rom', { miks: 0.1, rom: 0 }],
+    ['rom', { miks: 0.12, rom: 0 }],
 ];
 const rockParts = {
     Riff: rockRiff,
@@ -440,7 +441,7 @@ const ROCK: SongSpec = {
         {
             name: 'Bass',
             sound: 'bass',
-            volume: 0.61,
+            volume: 0.66,
             feel: 0.4,
             devices: [
                 ['vreng', { mengde: 0.32, klang: 0.55, miks: 0.6 }],
@@ -458,33 +459,34 @@ const ROCK: SongSpec = {
         },
         {
             name: 'Gitar venstre',
-            sound: 'gitar',
-            volume: 0.53,
+            sound: 'elgitar',
+            volume: 0.58,
             pan: -0.8,
             feel: 0.6,
             strum: 0.004,
-            devices: cab,
+            devices: amp({ bass: 0.55 }),
             parts: rockParts,
         },
         {
             name: 'Gitar høyre',
-            sound: 'nylon',
-            volume: 0.53,
+            sound: 'elgitar',
+            volume: 0.57,
             pan: 0.8,
             feel: 0.8,
             late: 0.012,
             strum: 0.004,
-            devices: cab,
+            devices: amp({ mengde: 0.65, midt: 0.4, topp: 0.58 }),
             parts: { ...rockParts, Riff: { notes: [], len: 16 } },
         },
         {
             name: 'Sologitar',
-            sound: 'skarp',
-            volume: 0.65,
+            sound: 'elgitar',
+            volume: 0.48,
             pan: 0.12,
             feel: 0.4,
             devices: [
-                ['vreng', { mengde: 0.45, klang: 0.6 }],
+                ['forsterker', { type: 1, mengde: 0.85, midt: 0.7 }],
+                ['komp', { mengde: 0.45 }],
                 ['ekko', { miks: 0.25, tid: 3, igjen: 0.35 }],
                 ['rom', { miks: 0.25 }],
             ],
@@ -502,7 +504,7 @@ const ROCK: SongSpec = {
             sound: 'orgel',
             volume: 0.53,
             devices: [
-                ['styrke', { volum: -3 }],
+                ['styrke', { volum: -5 }],
                 ['vreng', { mengde: 0.2, miks: 0.4 }],
                 ['kor', { miks: 0.4 }],
                 ['rom', { miks: 0.2 }],
@@ -829,7 +831,7 @@ const SYNTHWAVE: SongSpec = {
             volume: 0.89,
             feel: 0.15,
             devices: [
-                ['styrke', { volum: 3 }],
+                ['styrke', { volum: 1 }],
                 ['filter', { type: 0, frekvens: 0.62, spiss: 0.2, sveip: 0 }],
                 ['pump', { mengde: 0.55 }],
             ],
@@ -856,7 +858,7 @@ const SYNTHWAVE: SongSpec = {
         {
             name: 'Teppe',
             sound: 'teppe',
-            volume: 0.78,
+            volume: 0.73,
             devices: [
                 ['pump', { mengde: 0.45 }],
                 ['kor', { miks: 0.5, dybde: 0.6 }],
@@ -876,7 +878,7 @@ const SYNTHWAVE: SongSpec = {
         {
             name: 'Arpeggio',
             sound: 'plukk',
-            volume: 0.82,
+            volume: 0.73,
             pan: 0.35,
             feel: 0.15,
             devices: [
@@ -1061,9 +1063,9 @@ const GAME: SongSpec = {
         },
         {
             name: 'Trekantbass',
-            sound: 'bass',
+            sound: 'trekant',
             volume: 0.89,
-            devices: [['styrke', { volum: 9 }]],
+            devices: [['styrke', { volum: 8 }]],
             parts: {
                 Start: bass('c2 c2 g1 g1', '1.8.1.8.1.8.1.8.', 0.8),
                 Bane: bass(
@@ -1083,7 +1085,7 @@ const GAME: SongSpec = {
         {
             name: 'Melodi',
             sound: 'spill',
-            volume: 0.82,
+            volume: 0.89,
             pan: -0.12,
             devices: [['styrke', { volum: 11 }]],
             parts: {
@@ -1126,10 +1128,10 @@ const GAME: SongSpec = {
         },
         {
             name: 'Andrestemme',
-            sound: 'klarinett',
+            sound: 'trekant',
             volume: 0.89,
             pan: -0.35,
-            devices: [['styrke', { volum: 7 }]],
+            devices: [['styrke', { volum: 3 }]],
             parts: {
                 'Bane 2': line(
                     `c5:8 g4 | d5 a4 | e5 c5 | b4:6 a4:2 g4:8 | c5:8 g4 | c5 f5 | g5 f5 | e5:6 -:2 e5:2 d5 e5:4`,

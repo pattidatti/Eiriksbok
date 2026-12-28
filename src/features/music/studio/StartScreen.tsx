@@ -145,6 +145,17 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
                 Prosjekter og opptak lagres bare på denne maskinen. Last ned prosjektfila for å ta
                 dem med til en annen.
             </p>
+            <p className="text-under text-dempet">
+                Instrumentene er spilt inn av ekte musikere og delt gratis.{' '}
+                <a
+                    href="/audio/instrumenter/kilder.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring font-bold text-blekk underline"
+                >
+                    Se hvem de er
+                </a>
+            </p>
         </div>
     );
 }

@@ -132,6 +132,7 @@ const DUBSTEP: SongSpec = {
                 ['styrke', { volum: 11 }],
                 ['ott', { mengde: 0.6, topp: 4 }],
                 ['bredde', { bredde: 1.4 }],
+                ['pump', { kilde: 3, mengde: 0.55, slipp: 0.2 }],
             ],
             parts: {
                 Slipp: line(`e2:6!~4 -:2 e2:2~6 e2~6 -:4 | -:16 | e2:4!~5 -:2 e2:2~6 g2:4~4 -:4 | -:16 |
@@ -150,6 +151,7 @@ const DUBSTEP: SongSpec = {
                 ['ott', { mengde: 0.55, topp: 3 }],
                 ['bredde', { bredde: 1.3 }],
                 ['rom', { miks: 0.1, rom: 0 }],
+                ['pump', { kilde: 3, mengde: 0.55, slipp: 0.2 }],
             ],
             parts: {
                 Slipp: line(`-:16 | e2:4!~3 -:2 e2:2~4 g2:4~3 e2:2~4 -:2 | -:16 | b1:4!~3 -:2 d2:2~4 e2:4~2 -:4 |
@@ -168,6 +170,7 @@ const DUBSTEP: SongSpec = {
                 ['ott', { mengde: 0.5, topp: 2 }],
                 ['bredde', { bredde: 1.4 }],
                 ['rom', { miks: 0.15, rom: 0 }],
+                ['pump', { kilde: 3, mengde: 0.5, slipp: 0.2 }],
             ],
             parts: {
                 Slipp: line(
@@ -372,6 +375,7 @@ const NEUROFUNK: SongSpec = {
                 ['hull', { frekvens: 0.4, bredde: 0.6, sveip: 0.35, fart: 0 }],
                 ['ott', { mengde: 0.6, topp: 4 }],
                 ['bredde', { bredde: 1.4 }],
+                ['pump', { kilde: 3, mengde: 0.55, slipp: 0.2 }],
             ],
             parts: {
                 Slipp: line(`g2:6!~4 -:2 g2:2~6 g2~6 -:4 | -:16 | g2:3!~4 g2~6 bb2:2~4 -:2 g2:4~3 -:2 | -:16 |
@@ -390,6 +394,7 @@ const NEUROFUNK: SongSpec = {
                 ['ott', { mengde: 0.55, topp: 3 }],
                 ['bredde', { bredde: 1.3 }],
                 ['rom', { miks: 0.08, rom: 0 }],
+                ['pump', { kilde: 3, mengde: 0.5, slipp: 0.2 }],
             ],
             parts: {
                 Slipp: line(`-:16 | -:2 g2:4!~4 -:2 g2:2~6 bb2~6 g2:4~4 | -:16 | -:2 f2:4!~4 -:2 ab2:2~6 g2~6 -:4 |
@@ -406,6 +411,7 @@ const NEUROFUNK: SongSpec = {
             devices: [
                 ['filter', { type: 0, frekvens: 0.7, spiss: 0.15, sveip: 0 }],
                 ['ott', { mengde: 0.35 }],
+                ['pump', { kilde: 3, mengde: 0.6, slipp: 0.2 }],
             ],
             parts: {
                 Intro: line('g2:16 | g2:12 bb2:4 | eb2:16 | f2:12 d2:4', 1),
@@ -581,6 +587,7 @@ const DNB: SongSpec = {
             devices: [
                 ['filter', { type: 0, frekvens: 0.6, spiss: 0.1, sveip: 0 }],
                 ['komp', { mengde: 0.3 }],
+                ['pump', { kilde: 3, mengde: 0.6, slipp: 0.2 }],
             ],
             parts: { Slipp: move(flow, 12), Pause: line('d3:16 | bb2 | g2 | a2', 1) },
             moves: {

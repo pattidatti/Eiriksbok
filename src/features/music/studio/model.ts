@@ -97,6 +97,21 @@ export interface Track {
     synth?: Patch;
     /** Egen lyd brukt som instrument. */
     sample?: { id: string; offset: number };
+    /** Trommer eleven har byttet ut. Resten kommer fra settet. */
+    pads?: Record<number, Pad>;
+}
+
+/** En tromme som er byttet ut på ett spor. */
+export interface Pad {
+    kit: string;
+    drum: number;
+    /** Halvtoner opp eller ned. */
+    tune: number;
+    volume: number;
+    /** 1 er hele lyden. Lavere tall kutter den. */
+    length: number;
+    /** Elevens egen lyd i stedet for en fra et sett. */
+    sample?: { id: string; offset: number; name: string };
 }
 
 export interface Project {
@@ -440,6 +455,37 @@ function readPatch(data: Record<string, unknown>): Patch {
     };
 }
 
+const DRUM_COUNT = 16;
+
+export function readPads(data: unknown): Record<number, Pad> | undefined {
+    if (!isRecord(data)) return undefined;
+    const pads = Object.entries(data).flatMap(([key, pad]): [number, Pad][] => {
+        const at = Number(key);
+        if (!Number.isInteger(at) || at < 0 || at >= DRUM_COUNT || !isRecord(pad)) return [];
+        const sample = isRecord(pad.sample) ? pad.sample : null;
+        return [
+            [
+                at,
+                {
+                    kit: text(pad.kit),
+                    drum: Math.round(num(pad.drum, 0, DRUM_COUNT - 1, at)),
+                    tune: num(pad.tune, -24, 24, 0),
+                    volume: num(pad.volume, 0, 1, 0.8),
+                    length: num(pad.length, 0, 1, 1),
+                    ...(sample && {
+                        sample: {
+                            id: text(sample.id, 120),
+                            offset: num(sample.offset, 0, 10_000, 0),
+                            name: text(sample.name) || 'Egen lyd',
+                        },
+                    }),
+                },
+            ],
+        ];
+    });
+    return pads.length > 0 ? Object.fromEntries(pads) : undefined;
+}
+
 const MAX_DEVICES = 12;
 
 function readDevices(track: Record<string, unknown>): Device[] {
@@ -510,6 +556,7 @@ export function readProject(data: unknown): Project | null {
                 const curves = isRecord(track.curves) ? track.curves : { volum: track.curve };
                 const kind: TrackKind =
                     track.kind === 'drums' || track.kind === 'audio' ? track.kind : 'synth';
+                const pads = kind === 'drums' ? readPads(track.pads) : undefined;
                 return {
                     id: text(track.id) || newId(),
                     name: text(track.name) || 'Spor',
@@ -549,6 +596,7 @@ export function readProject(data: unknown): Project | null {
                             offset: num(sample.offset, 0, 10_000, 0),
                         },
                     }),
+                    ...(pads && { pads }),
                 };
             }),
         changed: num(data.changed, 0, Number.MAX_SAFE_INTEGER, Date.now()),

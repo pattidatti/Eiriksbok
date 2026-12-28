@@ -16,7 +16,7 @@ import {
 import { inScale, pitchName, TRACK_COLORS, type Project, type Track } from './model';
 import { SmallButton } from './parts';
 import { toggleKeys } from './shortcuts';
-import { DRUMS } from './sounds';
+import { padName } from './kits';
 import { useLayoutKind } from './screen';
 import { set, useStudio } from './store';
 import { RecordHere, TouchKeys } from './TouchKeys';
@@ -143,7 +143,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                             }`}
                         >
                             <span className="block text-under leading-tight font-bold">
-                                {DRUMS[i]}
+                                {padName(track, i)}
                             </span>
                             <span className="text-[13px]">{letterOf(code)}</span>
                         </button>

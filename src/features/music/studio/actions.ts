@@ -890,6 +890,7 @@ export function loadSound(kind: 'synth' | 'drums', sound: string, target?: Targe
             ...t,
             sound,
             synth: undefined,
+            pads: undefined,
             // Et navn eleven har skrevet selv, blir stående.
             name: t.name === old ? name : t.name,
         }))
@@ -1002,6 +1003,10 @@ export async function freezeClip(track: Track, clip: Clip, scene: number | null)
                     clips: [{ ...clip, at, len, off: false }],
                     slots: [],
                 },
+                // Trommene er med uten lyd, for sidechain på sporet følger dem.
+                ...(scene === null ? project.tracks : [])
+                    .filter((t) => t.kind === 'drums' && t.id !== track.id && !t.mute)
+                    .map((t) => ({ ...t, volume: 0, solo: false, devices: [], curves: {} })),
             ],
         };
         const { buffer, delay, gain } = await renderAlone(alone);

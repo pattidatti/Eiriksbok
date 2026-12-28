@@ -279,6 +279,8 @@ const LEVELS = [
     1.1, 1.5, 0.5, 1.9, 1.4, 0.6, 0.62, 0.52, 0.68, 0.32, 0.54, 0.52, 0.9, 0.9, 1.2, 1.4,
 ];
 
+export const drumLevel = (drum: number) => LEVELS[drum] ?? 0.5;
+
 const ready = new Map<string, AudioBuffer>();
 /** Slag som gjentas mye, finnes i flere utgaver, så de ikke høres ut som en maskin. */
 const TURNS: Record<number, number> = { 1: 3, 2: 2, 4: 4, 5: 2, 10: 3, 11: 2 };

@@ -7,6 +7,8 @@ export interface Window {
     from: number;
     to: number;
     timeAt: (beat: number) => number;
+    /** Når basstromma (0) eller skarptromma (1) slår i vinduet, på lydklokka. */
+    hits?: () => { drum: number; vel: number; when: number }[];
 }
 
 export interface Unit {
@@ -148,6 +150,77 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                     }
                     glide(tone.frequency, 900 * 2 ** (klang * 4.3), t);
                     mix(miks, t);
+                },
+            };
+        }
+        case 'forsterker': {
+            // Som i en ekte forsterker: to rør etter hverandre, toneknapper og så høyttalerkassa.
+            const input = ctx.createGain();
+            const tight = filter('highpass', 90);
+            const first = ctx.createWaveShaper();
+            const between = filter('highpass', 160);
+            const second = ctx.createWaveShaper();
+            first.oversample = '2x';
+            second.oversample = '2x';
+            const push = ctx.createGain();
+            const drive = ctx.createGain();
+            const peak = (frequency: number, gain: number, q: number) => {
+                const node = filter('peaking', frequency);
+                node.gain.value = gain;
+                node.Q.value = q;
+                return node;
+            };
+            const low = filter('lowshelf', 160);
+            const middle = peak(700, 0, 0.7);
+            const high = filter('highshelf', 2200);
+            const box = [
+                filter('highpass', 75),
+                peak(115, 3, 1.1),
+                peak(380, -3.5, 0.9),
+                peak(2700, 5, 1),
+                peak(3900, -3, 3),
+                filter('lowpass', 5200),
+                filter('lowpass', 5600),
+            ];
+            box[5].Q.value = 1.5;
+            const out = ctx.createGain();
+            const chain = [
+                tight,
+                push,
+                first,
+                between,
+                drive,
+                second,
+                low,
+                middle,
+                high,
+                ...box,
+                out,
+            ];
+            chain.reduce<AudioNode>((node, next) => node.connect(next), input);
+            // Rørene klipper mykt, og litt mer på den ene siden. Det gir den varme klangen.
+            const tube = (lean: number) => {
+                const rest = Math.tanh(lean);
+                return curveOf((x) => (Math.tanh(x * 5 + lean) - rest) / (1 + Math.abs(rest)));
+            };
+            first.curve = tube(0.35);
+            second.curve = tube(-0.15);
+            return {
+                input,
+                output: out,
+                set: ({ type, mengde, bass, midt, topp }, _, t) => {
+                    const kind = Math.round(type);
+                    glide(tight.frequency, [60, 95, 130][kind], t);
+                    glide(push.gain, [0.12, 0.5, 1.1][kind] * 2 ** (mengde * 3.2), t);
+                    glide(drive.gain, [0.22, 0.45, 0.9][kind] * 2 ** (mengde * 1.6), t);
+                    glide(low.gain, (bass - 0.5) * 20, t);
+                    glide(middle.gain, (midt - 0.5) * 18 + [0, 1.5, -2][kind], t);
+                    glide(high.gain, (topp - 0.5) * 20, t);
+                    glide(
+                        out.gain,
+                        [0.95, 0.42, 0.34][kind] * 2 ** (-mengde * [1.8, 0.5, 0.15][kind]),
+                        t
+                    );
                 },
             };
         }
@@ -334,8 +407,23 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                 set: ({ mengde }, _, t) => {
                     if (mengde === 0) glide(node.gain, 1, t);
                 },
-                move: ({ mengde, fart }, window) => {
+                move: ({ mengde, fart, kilde = 0, slipp = 0.4 }, window) => {
                     if (mengde === 0) return;
+                    const from = Math.round(kilde);
+                    if (from > 0) {
+                        // 60 ms er kort og tett, 400 ms er lange, pustende drag.
+                        const back = 0.02 + slipp ** 1.5 * 0.13;
+                        window.hits?.().forEach(({ drum, vel, when }) => {
+                            if (from !== 3 && drum !== from - 1) return;
+                            node.gain.setTargetAtTime(
+                                1 - mengde * Math.min(1, vel * 1.2),
+                                when,
+                                0.003
+                            );
+                            node.gain.setTargetAtTime(1, when + 0.03 + back * 0.8, back);
+                        });
+                        return;
+                    }
                     const length = RATES[Math.round(fart)];
                     steps(window, length, (beat) => {
                         const at = window.timeAt(beat);

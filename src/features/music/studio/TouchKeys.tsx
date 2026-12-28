@@ -6,6 +6,7 @@ import { keyDown, keyUp, pitchFor, shiftOctave, useKeys } from './keyboard';
 import { inScale, pitchName, TRACK_COLORS, type Track } from './model';
 import { IconButton, SmallButton } from './parts';
 import type { Layout } from './screen';
+import { padName } from './kits';
 import { DRUMS } from './sounds';
 import { set, useStudio } from './store';
 
@@ -61,7 +62,7 @@ export function TouchKeys({ track, keyId, layout }: TouchKeysProps) {
                                 key={name}
                                 code={`pute${i}`}
                                 // Myk bindestrek, så lange navn deles pent på smale puter.
-                                name={name.replace('tromme', '\u00ADtromme')}
+                                name={padName(track, i).replace('tromme', '\u00ADtromme')}
                                 color={TRACK_COLORS[track.color]}
                             />
                         ))}

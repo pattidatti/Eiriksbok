@@ -1,7 +1,8 @@
 import { getSound } from './audioBank';
 import type { Track } from './model';
-import { drumSound } from './drumSounds';
-import { findInstrument } from './sounds';
+import { drumLevel, drumSound } from './drumSounds';
+import { drumTake, takeFor, type Take } from './samples';
+import { findInstrument, type Recorded } from './sounds';
 
 /** Stopper tonen på et tidspunkt på lydklokka. */
 export type Release = (time: number) => void;
@@ -118,6 +119,49 @@ export function loadPiano(): Promise<void> {
 
 /* --- Toner ------------------------------------------------------------------------- */
 
+/** Spiller et ekte opptak, stemt til tonen. */
+function playTake(
+    out: AudioNode,
+    { buffer, from, len, pitch: root, loop }: Take,
+    { gain, release, skip = 0 }: Recorded,
+    tone: Voice['tone'],
+    pitch: number,
+    vel: number,
+    when: number
+): Release {
+    const ctx = out.context;
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+    source.buffer = buffer;
+    // Ingen spiller helt likt to ganger. Noen hundredeler av en halvtone er nok til at det lever.
+    const drift = Math.sin(when * 91.7) * 0.03;
+    source.playbackRate.value = 2 ** ((pitch - root + drift) / 12);
+    filter.type = 'lowpass';
+    filter.Q.value = 0;
+    // Svake toner er mørkere, slik de er på et ekte instrument.
+    const bright = 2 ** ((tone.bright - 0.5) * 5);
+    filter.frequency.value = Math.min(20000, (2500 + 21000 * vel ** 1.5) * bright);
+    const attack = 0.002 + Math.max(0, tone.attack - 0.5) * 0.8;
+    amp.gain.setValueAtTime(0, when);
+    amp.gain.linearRampToValueAtTime(gain * (0.12 + 0.88 * vel ** 1.3), when + attack);
+    source.connect(filter).connect(amp).connect(out);
+    if (loop) {
+        source.loop = true;
+        [source.loopStart, source.loopEnd] = loop;
+        source.start(when, from + skip);
+    } else {
+        source.start(when, from + skip, len - skip);
+    }
+    source.onended = () => amp.disconnect();
+    const fade = release * 2 ** ((tone.release - 0.5) * 7);
+    return (time) => {
+        const at = Math.max(time, when + attack + 0.005);
+        amp.gain.setTargetAtTime(0, at, fade);
+        source.stop(at + fade * 7 + 0.02);
+    };
+}
+
 export function playTone(
     out: AudioNode,
     { sound, tone, sample }: Voice,
@@ -126,7 +170,11 @@ export function playTone(
     when: number
 ): Release {
     const ctx = out.context;
-    const { recipe, group } = findInstrument(sound);
+    const { recipe, group, recorded } = findInstrument(sound);
+    if (recorded) {
+        const take = takeFor(sound, pitch, Math.round(when * 997));
+        if (take) return playTake(out, take, recorded, tone, pitch, vel, when);
+    }
     // Bølgesynthen har sin egen stemme, se synthVoice.ts.
     if (recipe.kind === 'wt') return () => undefined;
     const bright = 2 ** ((tone.bright - 0.5) * 5);
@@ -263,13 +311,46 @@ export function playTone(
 /** Den siste åpne hi-haten på hvert spor. Den lukkede stopper den, som på et ekte trommesett. */
 const ringing = new WeakMap<AudioNode, { amp: GainNode; when: number }>();
 
-export function playDrum(out: AudioNode, kitId: string, drum: number, vel: number, when: number) {
+/** Sett spilt inn på ekte trommer, og hvor lyst de er stemt. */
+const REAL_KITS: Record<string, number> = { band: 1, rock: 0.94, jazz: 1.12 };
+/** Lydfila settet trenger. */
+export const kitFile = ({ sound, pads }: Pick<Track, 'sound' | 'pads'>) =>
+    [sound, ...Object.values(pads ?? {}).map(({ kit }) => kit)].some((id) => REAL_KITS[id])
+        ? 'trommer'
+        : null;
+
+/** Lengste lyd en egen tromme spiller, i sekunder. */
+const PAD_SECONDS = 6;
+
+/** Høyere eller lavere enn settet er laget. De skarpeste lydene i miksen må ned, de svake opp. */
+const REAL_LEVEL = [1.9, 0.55, 1, 0.65, 1.3, 1.7, 1.5, 2.6, 1.6, 3];
+
+export function playDrum(
+    out: AudioNode,
+    { sound, pads }: Pick<Track, 'sound' | 'pads'>,
+    slot: number,
+    vel: number,
+    when: number
+) {
     const ctx = out.context;
     const source = ctx.createBufferSource();
     const amp = ctx.createGain();
-    source.buffer = drumSound(kitId, drum, Math.round(when * 997));
-    amp.gain.setValueAtTime(vel, when);
-    if (vel < 0.7) {
+    const turn = Math.round(when * 997);
+    const pad = pads?.[slot];
+    const kitId = pad?.kit || sound;
+    const drum = pad?.drum ?? slot;
+    const own = pad?.sample && getSound(pad.sample.id);
+    const real = REAL_KITS[kitId];
+    const take = real && !own ? drumTake(drum, vel, turn) : null;
+    source.buffer = own?.buffer ?? take?.buffer ?? drumSound(kitId, drum, turn);
+    source.playbackRate.value = (take ? real : 1) * 2 ** ((pad?.tune ?? 0) / 12);
+    const level = pad ? (pad.volume / 0.8) ** 2 : 1;
+    const power = level * vel * (take ? drumLevel(drum) * (REAL_LEVEL[drum] ?? 1) : 1);
+    amp.gain.setValueAtTime(power, when);
+    if (pad && pad.length < 1) {
+        amp.gain.setTargetAtTime(0, when + 0.02 + pad.length * 0.1, 0.01 + pad.length ** 2 * 0.4);
+    }
+    if (vel < 0.7 && !take) {
         // Et forsiktig slag er mørkere, ikke bare svakere.
         const soft = ctx.createBiquadFilter();
         soft.type = 'lowpass';
@@ -279,11 +360,13 @@ export function playDrum(out: AudioNode, kitId: string, drum: number, vel: numbe
         source.connect(amp);
     }
     amp.connect(out);
-    source.start(when);
+    if (own) source.start(when, pad!.sample!.offset, PAD_SECONDS);
+    else if (take) source.start(when, take.from, take.len);
+    else source.start(when);
     source.onended = () => amp.disconnect();
-    if (drum !== 4 && drum !== 5) return;
+    if (slot !== 4 && slot !== 5) return;
     const last = ringing.get(out);
     if (last && last.when < when) last.amp.gain.setTargetAtTime(0, when, 0.008);
-    if (drum === 5) ringing.set(out, { amp, when });
+    if (slot === 5) ringing.set(out, { amp, when });
     else ringing.delete(out);
 }

@@ -3,11 +3,12 @@ import { ArrowLeft, ArrowRight, Plus, Power, X } from 'lucide-react';
 import { findDevice, type Device, type Param } from './devices';
 import { dropItem } from './dnd';
 import { patchOf } from './engine';
+import { KitView } from './KitView';
 import { paramMenu } from './menus';
 import { mapTrack, percent, TRACK_COLORS, type Project, type Track } from './model';
 import { Knob } from './parts';
 import { hotSwap } from './shortcuts';
-import { findInstrument, findKit } from './sounds';
+import { findInstrument } from './sounds';
 import { useLayoutKind } from './screen';
 import { edit, set, useStudio } from './store';
 import { SynthView } from './SynthView';
@@ -46,43 +47,38 @@ export function DeviceView({ project }: { project: Project }) {
             className={`flex min-h-0 flex-1 items-start gap-2 overflow-auto overscroll-contain ${wrap ? 'flex-wrap content-start p-2' : 'p-3'} ${over ? 'bg-valgt' : ''}`}
         >
             {patchOf(track) && <SynthView track={track} />}
-            {track.kind !== 'audio' && !patchOf(track) && (
+            {track.kind === 'drums' && <KitView project={project} track={track} box={box} />}
+            {track.kind === 'synth' && !patchOf(track) && (
                 <section aria-label="Lyd" className={box}>
                     <h3
                         className={`flex h-8 items-center px-3 text-under font-bold text-blekk ${TRACK_COLORS[track.color]}`}
                     >
-                        {track.kind === 'drums'
-                            ? findKit(track.sound).name
-                            : track.sample
-                              ? 'Egen lyd'
-                              : findInstrument(track.sound).name}
+                        {track.sample ? 'Egen lyd' : findInstrument(track.sound).name}
                     </h3>
                     <div className="flex flex-col items-center gap-2 p-2.5">
-                        {track.kind === 'synth' && (
-                            <div className="flex gap-1">
-                                {TONE.map(({ id, name }) => (
-                                    <Knob
-                                        key={id}
-                                        label={name}
-                                        value={track.tone[id]}
-                                        min={0}
-                                        max={1}
-                                        rest={0.5}
-                                        show={percent}
-                                        onChange={(v) =>
-                                            edit(
-                                                (p) =>
-                                                    mapTrack(p, track.id, (t) => ({
-                                                        ...t,
-                                                        tone: { ...t.tone, [id]: v },
-                                                    })),
-                                                `tone${id}${track.id}`
-                                            )
-                                        }
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        <div className="flex gap-1">
+                            {TONE.map(({ id, name }) => (
+                                <Knob
+                                    key={id}
+                                    label={name}
+                                    value={track.tone[id]}
+                                    min={0}
+                                    max={1}
+                                    rest={0.5}
+                                    show={percent}
+                                    onChange={(v) =>
+                                        edit(
+                                            (p) =>
+                                                mapTrack(p, track.id, (t) => ({
+                                                    ...t,
+                                                    tone: { ...t.tone, [id]: v },
+                                                })),
+                                            `tone${id}${track.id}`
+                                        )
+                                    }
+                                />
+                            ))}
+                        </div>
                         <button
                             type="button"
                             onClick={hotSwap}

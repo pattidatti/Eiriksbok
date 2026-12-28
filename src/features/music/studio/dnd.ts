@@ -10,6 +10,7 @@ import {
     trackOf,
     type Target,
 } from './actions';
+import { loadOwnKit, OWN } from './kits';
 import { findLoop } from './loops';
 import { findClip, newId } from './model';
 import { get, say, set } from './store';
@@ -33,6 +34,7 @@ export function loadItem({ kind, id }: Item, target?: Target): void {
     else if (kind === 'device') loadDevice(id, target);
     else if (kind === 'chain') loadChain(id, target);
     else if (kind === 'clip') placeCopy(id, target);
+    else if (kind === 'drums' && id.startsWith(OWN)) void loadOwnKit(id, target);
     else loadSound(kind, id, target);
 }
 

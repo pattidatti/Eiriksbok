@@ -1,0 +1,21 @@
+Instrumentene i Studio er laget av opptak som andre har delt gratis.
+Opptakene er klippet, stemt, gjort like sterke og pakket som MP3 for Eiriksbok.
+
+Må krediteres
+- El-piano (Wurlitzer EP200): Greg Sullivan, E-Pianos. Lisens: Creative Commons Attribution 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  https://github.com/sfzinstruments/GregSullivan.E-Pianos
+- Piano: Salamander Grand Piano av Alexander Holm. Lisens: Creative Commons Attribution 3.0
+
+Gitt bort uten vilkår (CC0)
+- Kassegitar (Emily), dempet elgitar, bassgitar, saksofon og trommesett: Karoryfer Samples
+  https://github.com/sfzinstruments
+- Kontrabass: D. Smolken
+  https://github.com/sfzinstruments/dsmolken.double-bass
+- Strykere, cello, fiolin, harpe, fløyte, klarinett, obo, trompet, messing, valthorn, tuba,
+  marimba, xylofon og kirkeorgel: Versilian Studios, VSCO 2 Community Edition
+  https://github.com/sgossner/VSCO-2-CE
+- Elgitar, nylongitar og ukulele: FreePats
+  https://github.com/freepats
+
+Filene lages av scripts/lyd-instrumenter/lag.py.
