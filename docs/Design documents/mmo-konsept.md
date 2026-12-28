@@ -1,184 +1,161 @@
-# Konsept: Døra midt i byen
+# Konsept: Verden som lever
 
-*Desember 2026, fjerde runde. Utkast som skal finpusses. Ingenting bygges før dette sitter.*
+*Desember 2026, femte runde. Utkast som skal finpusses. Ingenting bygges før dette sitter.*
 
-**Kartet du kan klikke i:** https://claude.ai/artifact/BC8mJWNSgPNnfvK6Rps1Us (privat lenke, kilden er `mmo-kart.html`)
+**Se verden gå i 90 dager:** https://claude.ai/artifact/BC8mJWNSgPNnfvK6Rps1Us (privat lenke, kilden er `mmo-verden.html`)
 
-Kongen, baronene og valgene fra tredje runde er ute. Tall om drift og kostnad står i `mmo-undersokelse.md`.
+Døra midt i byen og faklene fra fjerde runde er ute. Tall om drift og kostnad står i `mmo-undersokelse.md`.
 
 ## 1. Ideen
 
-**Midt i byen står en dør med fem tomme hull. Du ser den første minutt. Bitene ligger i fem grotter, i fem landsdeler du
-ikke kommer inn i ennå.**
+**En stor og farlig verden som endrer seg hver dag, enten du er der eller ikke. Vi lager reglene. Elevene lager historiene.**
 
-Døra gir alle et mål uten at noen forteller dem hva de skal gjøre. Alt annet i spillet henger på den:
+Forbildet er EVE Online, som kom i 2003 og fortsatt lever. Der er det trygt i midten og vilt ytterst, nesten alt er laget av
+spillere, og det spillerne gjør mot hverandre, *er* innholdet. Vi tar ikke med at du kan tape nesten alt, eller at det er så
+vanskelig å lære.
 
-1. Du vil ned i grotta, for der ligger biten.
-2. Grotta bruker opp fakler, mat, piler, motgift og utstyr.
-3. Noen må lage alt dette. Det kan være deg, eller en annen elev.
-4. Det du finner nede, trenger du for å komme inn i neste landsdel.
+## 2. Fire regler som lager historier
 
-| Spill | Det vi tar med |
+1. **Monstre vokser der ingen jakter.** Blir de mange nok, tar de stedet, og veien dit stenger.
+2. **Varer må fraktes.** Er Passet stengt, kommer det ikke jern til byen, og jern blir dyrt.
+3. **Folk går dit det lønner seg.** Dyrt jern gjør at noen tar sjansen og åpner Passet igjen.
+4. **Folk bygger der andre går forbi.** Slik oppstår landsbyene.
+
+Et eksempel på hva som kan skje, uten at vi skriver en linje: Alle er opptatt i Ildlandet. Trollene tar Passet. Jern blir
+dyrt. En handler tar omveien gjennom Tåkelandet. Der venter røvere. Neste dag betaler handleren tre elever for å gå foran.
+
+### Jeg prøvde reglene i en modell
+
+40 forskjellige verdener, 90 dager hver, med 40 elever som blir til 70:
+
+| Hva skjedde | Midterste verden |
 |---|---|
-| **RuneScape** | Ferdigheter fra 1 til 99. Et marked der varer blir kjøpt fordi de blir brukt opp. |
-| **Valheim** | Hver landsdel er farligere, og gir deg det du trenger til den neste. |
-| **Minecraft** | Tomme hender, mørke huler og ditt eget sted. |
+| Steder åpnet for første gang, medregnet Tåkelandet hver måned | 21 |
+| Steder monstrene tok tilbake | 11 |
+| Ganger en vare ble mye dyrere | 10, og halvparten fordi et sted var stengt |
+| Lengste tid uten at noe hendte | 5 dager |
+| Slutter alle å jakte i Passet, tar trollene det etter | 5 dager |
 
-## 2. Hulene lager etterspørselen
+**Tallene inn i modellen er mine forslag**, og jeg stilte dem inn til verden ble passe urolig. Modellen viser at reglene *kan*
+lage hendelser. Den viser ikke hva ekte elever gjør. Tre ting den lærte oss:
 
-Du bærer ti fakler. Hvert nivå ned bruker én, og hvert nivå opp bruker én. Alene kommer du altså til nivå 5 på én tur.
+- **Monstrene må følge antall elever.** Med bare 10 elever ble Ildlandet som regel ikke åpnet på 90 dager.
+- **Uten jegere stopper alt.** Da åpnes ingenting, og det går en måned mellom hver hendelse. Jakt må lønne seg.
+- **Uke 2-5 er den verste tida å begynne** (se punkt 4).
 
-| En tur til nivå 5 bruker | Laget av den som er god i |
-|---|---|
-| 10 fakler | Hogge |
-| 4 måltider | Koke og fiske |
-| 30 piler | Snekre |
-| 2 flasker motgift | Brygge |
-| 30 % av sverdet | Smi |
+Ultima Online prøvde et levende dyreliv på 1990-tallet og måtte ta det ut. En av skaperne mener grunnen var at alt i verden
+kom fra én felles pott som gikk tom. Hos oss har hvert sted derfor sitt eget reir som aldri blir helt borte.
 
-**Tar 100 elever én slik tur hver, er 1000 fakler, 400 måltider og 3000 piler borte.** De må lages på nytt til i morgen.
-Derfor blir ikke markedet fullt, og derfor har den som liker å lage ting, alltid kunder. Tallene er forslag og må prøves.
+## 3. Hulene: sekken er flaskehalsen
 
-Noe skal aldri kunne kjøpes: bitene til døra. Dem må du hente selv.
+Lyset er ikke lenger noe du går tom for. Det som stopper deg, er **sekken på tolv plasser**.
 
-## 3. Alene eller sammen
+- Tar du med mye å slåss med, kommer du dypt, men får lite med hjem.
+- Tar du med lite, har du plass til skatter, men må snu tidlig.
 
-Alt skal gå an å klare alene. Old School RuneScape har en egen måte å spille på der du ikke kan handle med noen, og må
-skaffe alt selv. Mange velger den med vilje. Vi trenger ingen egen innstilling for det. Vi trenger bare tre regler:
+Det er et valg du tar før hver tur, ikke en klokke som tikker. Det gir også en grunn til å være flere: En ny elev med tom sekk
+er verdt å ha med fra første dag.
 
-- **Ingen dør, vegg eller vokter krever flere enn én.** Vokteren tåler mindre når du er alene.
-- **Lykta.** Du kan henge igjen en lykt i hula. Neste gang starter du der. Slik kommer én elev til bunns: litt lenger for
-  hver tur.
-- **Alt kan lages av én elev.** Det tar bare lengre tid å bli god i alt.
+### Det du bruker opp, skal være gøy å bruke
 
-Sammen går det fortere, og det er morsommere:
+Ild, olje, is, åte, røyk og tau. Alle virker på hverandre, på monstrene og på deg. Seks ting gir femten kombinasjoner:
 
-- Tre elever deler lyset fra samme fakkel og når bunnen på én tur.
-- Hver kan være god i to-tre ting i stedet for elleve.
-- Alle får sin egen bit. Ingen må krangle om den.
+- **Olje og åte:** Trollet spiser og blir full av olje. Nå mangler du bare en gnist.
+- **Åte og tau:** Dra åta etter deg, så følger trollet med. For eksempel bort til røverne.
+- **Røyk og tau:** Senk røyken ned i hula først. Det som bor der, kommer opp til deg.
 
-## 4. Verden åpner seg
+Zelda-spillet Breath of the Wild er laget slik: få regler, men alt virker på alt. Brann sprer seg
+aldri til teigen til en annen.
 
-Du ser alltid det som er stengt, før du kan åpne det. Tårnet uten dør går du forbi den første uka. En måned senere kan du
-grave deg inn. Slik er Zelda bygd: låsen først, nøkkelen etterpå.
+**Alt som kastes, ligger i en krukke av leire.** Det høres lite ut, men det er dette som gir nye elever arbeid.
 
-| Landsdel | Det som stenger | Det du må ha | Det du finner |
-|---|---|---|---|
-| **Dalen** | Mørket i grotta | Fakler, kobbersverd | Kobber, jern, første bit |
-| **Storskogen** | Gifttåke | Motgift | Silke og hardtre |
-| **Kysten** | Dypt vann | Båt, *seil av silke*, dykkerhjelm | Olje til lys som ikke blåser ut |
-| **Fjellet** | Loddrett vegg, kulde | Klatrejern, *kappe av silke*, *lampe med olje* | Sølv og varmestein |
-| **Ildlandet** | Glohet luft | Ildsalve, *rustning av sølv*, *støvler med varmestein* | Den siste biten |
+## 4. Du begynner etter tre måneder
 
-Det som står i kursiv, kommer fra en annen landsdel. Alene må du derfor gå omtrent i denne rekkefølgen. **Handler du, kan
-du hoppe:** Kjøp silke av en som har vært i Storskogen, og ta Kysten først.
+Dette er prøven konseptet må bestå. Kvelden din på dag 90, med tall fra modellen:
 
-I tillegg ligger det hemmeligheter overalt, også i Dalen: et hult tre, en foss med noe bak, en øy i tåka. De åpnes av
-ferdigheter, ikke av historien. Den som finner et sted først, får navnet sitt på det i kartrommet i byen.
-
-**Målet er rundt 50 timer alene.** Det er et anslag. Bak døra ligger Dypet, en hule uten bunn for dem som er ferdige.
-
-## 5. Ferdighetene
-
-Elleve ferdigheter fra 1 til 99: hogge, grave, fiske, dyrke, smi, snekre, koke, brygge, sy, slåss og klatre. Du blir
-bedre i det du gjør, og du velger ingen klasse.
-
-Hver ferdighet skal gi to slags ting:
-
-- **Noe du kan lage eller hente.** Smi 65 gir sølvrustning.
-- **Et sted du kan komme inn.** Klatre 50 tar deg bak fossen.
-
-Det siste er viktigst. Da er et nytt nivå noe mer enn et høyere tall.
-
-## 6. Byen
-
-Byen er trygg, og alle begynner der. Den har seks steder, og alle har én jobb:
-
-| Sted | Jobb |
-|---|---|
-| **Døra** | Målet. Du ser hvor langt du har kommet. |
-| **Markedet** | Legg inn «kjøper 20 fakler, 2 kobber hver». Noen lager dem mens du sover. |
-| **Tomtekontoret** | Kjøp skjøte på en teig. |
-| **Kartrommet** | Et stort kart på gulvet med navnene til dem som fant stedene. |
-| **Banken** | Det du legger her, er trygt. |
-| **Vertshuset** | Finn noen å gå sammen med, og hør rykter om steder ingen har kommet inn i. |
-
-De første benkene i byen er gratis og enkle. **De gode benkene finnes bare hos elever.** Ellers ville ingen gått ut til dem.
-
-## 7. Teigen din
-
-Du kjøper skjøtet i byen. Så går du ut og setter det ned på et sted du har funnet.
-
-| Skjøte | Passer for | Hvor den er best |
+| Jobb på nivå 1 | Lønn | Hvorfor noen betaler deg |
 |---|---|---|
-| Hyttetomt | Én elev | Langs veien fra byen |
-| Verksted | Smie, kjøkken eller bryggeri | Rett utenfor en grotte |
-| Gård | Korn, urter og dyr | Ved elva i Dalen |
-| Landsby | En klan med port, torg og felles benker | Mellom to landsdeler |
-| Borg | Det dyreste i spillet, med materialer fra alle fem landsdeler | Der alle kan se den |
+| Grave leire ved Elva | 15 kobber | De beste bruker krukker hele tida og gidder ikke grave selv. På dag 1 ga samme jobb 5. |
+| Bære sekk for en sterk elev | 12 kobber | De mangler plass, ikke kraft. |
+| Lokke monstre på en jakt | 11 kobber | Kast åte og løp. Det krever mot, ikke nivå. |
 
-**Du bestemmer hvem som får bruke benkene dine:** bare du, klanen, alle, eller alle mot betaling. Fremmede kan aldri åpne
-kister eller rive noe.
+Et jernsverd koster 24 kobber, altså to kvelder. Elevene som begynte først, kunne nesten ikke få tak i et før etter en måned.
 
-Hulene gjør at det betyr noe *hvor* du bor. Smia rett utenfor Isgruva kan ta godt betalt, fordi alle som kommer opp derfra,
-har et sverd som er nesten ødelagt. Slik vokser landsbyene fram der folk trenger dem.
+EVE gjør det slik: nye spillere kan fly små skip som holder fienden fast mens de store skyter, uten å trene først.
 
-## 8. Faren
+**Fire regler gjør at det ikke er for sent**
 
-- Monstre finnes i hulene og ute i landsdelene. Kampen handler om å se slaget komme og flytte seg.
-- **Elever slåss ikke mot hverandre.**
-- Dør du, våkner du i byen med utstyret på. Sekken ligger igjen der nede, og bare du kan hente den.
+1. **De beste trenger det enkle.** Uten krukkene av leire falt lønna fra 15 til 10 i modellen.
+2. **Nivå gir flere valg, ikke bare mer kraft.** Den aller sterkeste slår tre ganger så hardt som deg, ikke hundre.
+3. **Kartet ditt er svart.** Du må selv ha vært et sted for å se det, og alle må slå kjempene selv.
+4. **Tåkelandet er nytt for alle.** Hver måned er landet bak tåka et annet.
 
-## 9. Pengene
+**Et hull som ikke er tettet:** Fra rundt dag 10 til litt over dag 30 tjener en ny elev bare 3 kobber, mindre enn de aller første. Da er alle
+nye samtidig, og alle graver leire selv. Forslag: byen kjøper leire til en fast bunnpris den første måneden.
 
-| Penger inn | Penger ut |
-|---|---|
-| Byen kjøper skatter fra hulene til fast pris | Skjøter på tomtekontoret |
-| Oppdrag fra figurene i byen | Vedlikehold, mest for store teiger |
-| | Litt av hver handel på markedet |
+## 5. Tre soner
 
-Handel mellom elever lager ingen nye penger. Skjøtene er det store sluket: de gir noe å spare til, og pengene forsvinner.
+| Sone | Hvor | Monstre | Andre elever | Taper du sekken? |
+|---|---|---|---|---|
+| **Trygt** | Byen, Dalen og alle teiger | Ulver | Kan ikke skade deg | Nei |
+| **Farlig** | Storskogen, Kysten, Fjellet, Ildlandet | Sterke, tar steder tilbake | Kan ikke skade deg | Den ligger der til du henter den |
+| **Lovløst** | Tåkelandet | Sterke | **Kan angripe deg** | Den som slår deg, kan ta den |
 
-## 10. Skolehverdagen
+Reglene i Tåkelandet må tåle et klasserom:
 
-- **10 minutter:** høst, tøm kassa i smia, legg inn en bestilling.
-- **45 minutter:** én tur ned i hula og opp igjen.
-- **Én uke:** åpne en ny landsdel.
-- **Den som begynner sent,** får det lettere. Varene er billigere, og landsbyene står der alt. Døra er like tom for alle.
-- Ingenting blir ødelagt mens du er borte. Ingen chat. Skilt og beskjeder velges fra en liste.
+- **Du går inn selv.** Grensen er en vegg av tåke. Ingen havner der ved et uhell.
+- **Du kan bare tape sekken.** Utstyr, bank og hjem er alltid ditt.
+- **Alle har maske.** Du ser våpen, men ikke navn. Da er det vanskeligere å gå etter én bestemt elev.
+- **Samme elev kan bare ranes én gang om dagen.** Etter det gir det ingenting.
+- **Ingen må dit.** Stjernemalmen der gjør ting finere og litt bedre, men alle fem kjempene kan slås uten.
 
-## 11. Går det gratis?
+## 6. Hva er målet?
 
-Landet regnes ut og koster ingenting å lagre, så verden kan fortsatt være like stor som i Valheim. Se `mmo-undersokelse.md`
-for tallene.
+Hver landsdel har en **kjempe** nederst i den største hula. Alle fem kan slås av én elev, og hodet henger du på veggen hjemme.
+Har du fem, har du fullført spillet. Det er Valheims løsning, og den er enklere enn døra.
 
-**Hulene er det nye spørsmålet.** Gratisnivået rekker til omtrent 29 timer tjenerdrift i døgnet, og én verden som alltid er
-på, bruker 24 av dem. Hver hule kan altså ikke få sin egen tjener. Forslaget er at maskinen til eleven styrer monstrene i
-hula, og at tjeneren bare sjekker det eleven bærer med seg ut. Dette er **ikke prøvd**, og det er det første vi må teste.
+De fleste vil nok lage sine egne mål: bli rikest, eie den beste smia, bygge en borg, være den første på et nytt sted, leve av å
+rane, eller leve av å stoppe dem som raner.
 
-## 12. Det som kan gå galt
+**Stengt betyr farlig, ikke låst.** Den som spiller alene, kan alltid prøve å snike seg forbi. Det er varene som ikke kommer
+fram.
 
-| Fare | Forslag |
-|---|---|
-| **Det er mye å lage.** Fem landsdeler, fem grotter og elleve ferdigheter. | Begynn med byen, Dalen og Dalgrotta. Åpne én landsdel om gangen. |
-| **Kjedelig gjentakelse.** I RuneScape kan du hogge det samme treet i timevis. | Raskere nivåer, og noe nytt minst hvert femte nivå. |
-| **Hemmeligheter blir spredt** i klasserommet på én dag. | Det er greit. Det gir noe å snakke om. Dypet kan få nye rom hver uke. |
-| **Stor og tom verden.** | Byen, grottene og veiene mellom dem samler folk. |
+## 7. Det som står fast fra før
 
-## 13. Valg som må tas
+- **Elleve ferdigheter** fra 1 til 99: hogge, grave, fiske, dyrke, smi, snekre, koke, brygge, sy, slåss og klatre. Noen nivåer
+  gir nye ting, andre åpner steder: Klatre 50 tar deg bak fossen.
+- **Byen** har marked, bank, vertshus, kartrom og tomtekontor.
+- **Teigen din** kjøper du i byen og setter ned et sted du har funnet. Den kan være hytte, verksted, gård, landsby eller borg.
+  Du bestemmer hvem som bruker benkene: bare du, klanen, alle, eller alle mot betaling.
+- **Teiger kan aldri tas eller ødelegges**, heller ikke når monstrene tar stedet rundt. Men da får ikke smia di kunder, og du
+  har en grunn til å samle folk.
+- **Ingen chat.** Skilt og beskjeder velges fra en liste.
+- **Ferier:** Verden står stille når skolen har fri. Ellers har trollene tatt alt i august.
+
+## 8. Går det gratis?
+
+- **Verden som lever, koster nesten ingenting.** Tjeneren husker noen få tall for hvert sted og regner dem ut hvert tiende
+  minutt. Det er 144 lagringer i døgnet av 100 000.
+- **Kamp mellom elever er dyrere,** for da må tjeneren se alt. Old School RuneScape kjører i steg på 0,6 sekunder, og det
+  passer oss. Da bruker en elev i kamp omtrent 300 forespørsler i timen, mot 128 ellers. Er hver tiende time i Tåkelandet,
+  rekker gratisnivået til rundt 690 spilletimer i døgnet i stedet for 780. Det er **regnet ut, ikke målt**.
+- **Monstrene i hulene** må styres av maskinen til eleven. Det er fortsatt ikke prøvd.
+
+## 9. Valg som må tas
 
 | | Spørsmål | Mitt forslag | Hvorfor |
 |---|---|---|---|
-| 1 | **Er døra din egen, eller åpner alle den sammen?** | Din egen. | Den som begynner i mars, skal få hele spillet. En felles dør kan bare åpnes én gang. |
-| 2 | **Er hulene like hver gang?** | De fem er faste. Dypet skifter. | Faste huler kan du bli kjent i og fortelle om. |
-| 3 | **Kan elever angripe hverandre?** | Nei. | Hulene er farlige nok. |
-| 4 | **Mister du noe når du dør?** | Bare sekken, og den kan du hente. | Det må være spennende, men ingen skal slutte av det. |
+| 1 | **Hvor mye kan du tape i Tåkelandet?** | Bare sekken. | Det gir hjertebank, men ingen slutter av det. |
+| 2 | **Skal navn være skjult der?** | Ja, bak maske. | Det skal handle om sekken, ikke om hvem du er. |
+| 3 | **Kan monstrene ødelegge det elevene bygger?** | Nei. De stenger bare veien. | Den som var syk en uke, skal ikke miste huset. |
 
 ## Kilder
 
 Hentet gjennom søk, ikke lest i sin helhet.
 
-- Old School RuneScape: [å spille helt alene uten handel](https://oldschool.runescape.wiki/w/Ironman_mode)
-- Låsen før nøkkelen: [om Zelda](https://howtomakeanrpg.com/r/a/zelda-lock-and-key.html) og [om låste dører i spill](https://gamedeveloper.com/design/breaking-down-the-idea-of-the-locked-door)
-- Valheim: [størrelsen på verden](https://gamerant.com/valheim-map-size/) og [rekkefølgen på landsdelene](https://www.pcgamer.com/games/survival-crafting/valheim-biome-order/)
-- Albion Online: [bygninger og avgift](https://wiki.albiononline.com/wiki/Building)
+- EVE Online: [små skip for nye spillere i flåten](https://wiki.eveuniversity.org/The_Rookie's_Guide_to_Fleet_Ops) og [kamp fra første dag](https://www.engadget.com/2010/09/26/eve-evolved-getting-into-pvp-from-day-one/)
+- Ultima Online: Raph Koster om [hvorfor dyrelivet forsvant](https://www.raphkoster.com/?p=46439)
+- Albion Online: [soner med ulike regler](https://albionfreemarket.com/articles/view/albion-online-guide-to-zones-and-flagging)
+- Old School RuneScape: [steg på 0,6 sekunder](https://oldschool.runescape.wiki/w/Game_tick) og [å spille alene uten handel](https://oldschool.runescape.wiki/w/Ironman_mode)
+- Zelda: [ting som virker på hverandre](https://gamesbeat.com/the-legend-of-zelda-breath-of-the-wild-makes-chemistry-just-as-important-as-physics/)
+- Valheim: [størrelsen på verden](https://gamerant.com/valheim-map-size/)
