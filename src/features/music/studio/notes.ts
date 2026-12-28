@@ -66,8 +66,8 @@ const cache = new WeakMap<Clip, { mark: string; notes: Note[] }>();
 export function readyNotes(clip: Clip, track: Track, keyId: string): Note[] {
     const inside = () => {
         const notes = clip.notes.filter((note) => note.at < clip.src - 1e-6);
-        // En lyd som glir fra tone til tone, må få dem i riktig rekkefølge.
-        return track.kind === 'synth' ? notes.sort((a, b) => a.at - b.at) : notes;
+        // En lyd som glir fra tone til tone, og en hi-hat som lukkes, trenger riktig rekkefølge.
+        return notes.sort((a, b) => a.at - b.at);
     };
     const chord = active(track, 'akkord');
     const arp = arpOf(track);

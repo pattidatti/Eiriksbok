@@ -22,6 +22,7 @@ export type Recipe = Envelope &
     (
         | { kind: 'piano' }
         | { kind: 'sample' }
+        | { kind: 'crackle' }
         | { kind: 'pluck'; soft: number }
         | { kind: 'wt'; patch: Patch }
         | { kind: 'fm'; ratio: number; depth: number; fade: number }
@@ -859,6 +860,23 @@ export const INSTRUMENTS: Instrument[] = [
         sweepTime: 0.7,
         bend: 14,
     }),
+    w('Rare lyder', 'sus', 'Sus opp', 5, 'no:.6', 9000, [2.2, 1, 1, 0.04, 0.5], {
+        sweep: -0.97,
+        sweepTime: 1.6,
+        q: 2,
+    }),
+    w('Rare lyder', 'smell', 'Smell', 2, 'si:.9 tr:.25 no:.16', 700, [0.002, 1.5, 0, 0.5, 0.9], {
+        sweep: 9,
+        sweepTime: 0.18,
+        bend: 9,
+    }),
+    {
+        id: 'knitring',
+        name: 'Gammel plate',
+        group: 'Rare lyder',
+        octave: 4,
+        recipe: { kind: 'crackle', ...shape([0.3, 9, 1, 0.3, 0.5]) },
+    },
     fm('Rare lyder', 'robot', 'Robot', 3, [1.5, 5, 0.6], [0.004, 0.6, 0.4, 0.08, 0.27]),
 ];
 

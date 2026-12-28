@@ -6,9 +6,9 @@ This file provides guidance for AI assistants working on this codebase.
 
 ## Project Overview
 
-**Gravity Eiriksbok** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
+**Gravity Eiriksbok** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers _Historie_ (History), _Norsk_ (Norwegian Language), _KRLE_ (Religion & Ethics), _Samfunnskunnskap_ (Social Studies), and _Musikk_ (Music) through immersive, interactive lessons.
 
-The core philosophy: content is *architected* before it is *built*. A Blueprint defines a topic's soul, narrative arc, and visual identity before any JSON or code is written.
+The core philosophy: content is _architected_ before it is _built_. A Blueprint defines a topic's soul, narrative arc, and visual identity before any JSON or code is written.
 
 ---
 
@@ -43,34 +43,34 @@ Fire feiltyper går igjen:
    → «selve seremonien er kort». «Riten ble regnet som nødvendig for de tre øverste
    varna-gruppene» → «bare gutter fra de tre øverste lagene i samfunnet fikk lov».
 
-Testen: les setningen høyt og spør *hva ser en 14-åring for seg her?* Får du ikke et bilde,
+Testen: les setningen høyt og spør _hva ser en 14-åring for seg her?_ Får du ikke et bilde,
 skriv om. En setning som er upresis men forstått, slår en setning som er elegant men ubrukelig.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | React 19 |
-| Build tool | Vite 5 |
-| Language | TypeScript 5.9 |
-| Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
-| Animations | Framer Motion 12 |
-| State | Zustand 5 |
-| Routing | React Router v6 (browser router, lazy-loaded pages) |
-| Data fetching | TanStack React Query 5 |
-| Backend/Realtime | Firebase 12 (Firestore, Realtime DB — for Quiz Battle & feedback) |
-| CMS | Ingen. Innhold redigeres direkte som JSON under `public/content/` og `public/data/` |
-| 3D (artikler) | React Three Fiber + Drei |
-| 3D (mini-spill) | Raw Three.js (imperativ, ingen R3F) |
-| Fysikk (mini-spill) | Rapier3D (`@dimforge/rapier3d-compat`, WASM, lazy-lastet) |
-| Charts | Chart.js + react-chartjs-2 |
-| Maps | d3-geo + topojson-client |
-| Drag-and-drop | @dnd-kit |
-| Audio | Tone.js |
-| Search | Fuse.js |
-| PWA | vite-plugin-pwa (autoUpdate, selfDestroying SW) |
+| Layer               | Technology                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| Framework           | React 19                                                                            |
+| Build tool          | Vite 5                                                                              |
+| Language            | TypeScript 5.9                                                                      |
+| Styling             | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css`   |
+| Animations          | Framer Motion 12                                                                    |
+| State               | Zustand 5                                                                           |
+| Routing             | React Router v6 (browser router, lazy-loaded pages)                                 |
+| Data fetching       | TanStack React Query 5                                                              |
+| Backend/Realtime    | Firebase 12 (Firestore, Realtime DB — for Quiz Battle & feedback)                   |
+| CMS                 | Ingen. Innhold redigeres direkte som JSON under `public/content/` og `public/data/` |
+| 3D (artikler)       | React Three Fiber + Drei                                                            |
+| 3D (mini-spill)     | Raw Three.js (imperativ, ingen R3F)                                                 |
+| Fysikk (mini-spill) | Rapier3D (`@dimforge/rapier3d-compat`, WASM, lazy-lastet)                           |
+| Charts              | Chart.js + react-chartjs-2                                                          |
+| Maps                | d3-geo + topojson-client                                                            |
+| Drag-and-drop       | @dnd-kit                                                                            |
+| Audio               | Tone.js                                                                             |
+| Search              | Fuse.js                                                                             |
+| PWA                 | vite-plugin-pwa (autoUpdate, selfDestroying SW)                                     |
 
 ---
 
@@ -203,7 +203,7 @@ The app uses a manifest-driven routing system:
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
 
 /musikk/komposisjon             Komposisjonsverktøy (notesett)
-/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, effekter i devices.ts + effects.ts. Bølgesynthen (dubstep/neuro): synth.ts, wavetables.ts, synthVoice.ts, SynthView.tsx. Mobil og Fold: screen.ts velger oppsett (bred, fold, mobil, liggende), touch.ts har fingerbevegelsene (hold inne = høyreklikk/løft), MobileBar/MobileNav/TouchKeys er egne flater
+/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, trommelydene i drumSounds.ts, effekter i devices.ts + effects.ts. Bølgesynthen (dubstep/neuro): synth.ts, wavetables.ts, synthVoice.ts, SynthView.tsx. Hintene for nye brukere: hints.ts og Tips.tsx. De ferdige låtene: songs*.ts, skrevet i notespråket i songKit.ts (én takt = 16 ruter). Mobil og Fold: screen.ts velger oppsett (bred, fold, mobil, liggende), touch.ts har fingerbevegelsene (hold inne = høyreklikk/løft), MobileBar/MobileNav/TouchKeys er egne flater
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio
@@ -272,37 +272,37 @@ The skeleton of the entire app. **Always update this when adding new content.**
 
 ```json
 {
-  "subjects": [
-    {
-      "id": "historie",
-      "title": "Historie",
-      "topics": [
+    "subjects": [
         {
-          "id": "vikingtiden",
-          "title": "Vikingtiden",
-          "tools": [
-            {
-              "id": "vikingtiden-sti",
-              "title": "Læringssti: Vikingtiden",
-              "description": "...",
-              "link": "/historie/vikingtiden/vikingtiden-sti",
-              "icon": "map"
-            }
-          ],
-          "lessons": [
-            {
-              "id": "rikssamlingen",
-              "title": "Rikssamlingen",
-              "description": "...",
-              "image": "/images/...",
-              "tags": ["norge", "kongemakt"],
-              "createdDate": "2024-01-01T00:00:00Z"
-            }
-          ]
+            "id": "historie",
+            "title": "Historie",
+            "topics": [
+                {
+                    "id": "vikingtiden",
+                    "title": "Vikingtiden",
+                    "tools": [
+                        {
+                            "id": "vikingtiden-sti",
+                            "title": "Læringssti: Vikingtiden",
+                            "description": "...",
+                            "link": "/historie/vikingtiden/vikingtiden-sti",
+                            "icon": "map"
+                        }
+                    ],
+                    "lessons": [
+                        {
+                            "id": "rikssamlingen",
+                            "title": "Rikssamlingen",
+                            "description": "...",
+                            "image": "/images/...",
+                            "tags": ["norge", "kongemakt"],
+                            "createdDate": "2024-01-01T00:00:00Z"
+                        }
+                    ]
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }
 ```
 
@@ -340,6 +340,7 @@ Location: `public/content/[subjectId]/[topicId]/[lessonId].json`
 ```
 
 **Critical rules for article content:**
+
 - `content` array must be **flat** — no nested `section` blocks. Use `header` blocks for sections.
 - **Never use bold text** (`**word**`) inside `text` blocks. The concepts system handles term highlighting.
 - **Never use markdown lists** (`- item`) inside `text` blocks. Use `{ "type": "list", "items": [...] }`.
@@ -354,13 +355,13 @@ Location: `public/content/[subjectId]/[topicId]/[lessonId].json`
 
 ### Article Layouts
 
-| Layout | Trigger | Sidebar |
-|---|---|---|
-| Standard | Default | `LessonSidebar` (concepts, quotes, links) |
-| Rich | `"layout": "rich"` | `RichSidebar`: innhold, kort fortalt, læringssti, les også, tidslinje, nøkkelord |
-| Norsk Rich | `"layout": "rich"` + `subject: "norsk"` | Genre info + related links |
-| Text Reader | Route `/norsk/bibliotek/:textId` | None (focus mode) |
-| Learning Path | `"layout": "learning-path"` | Path steps navigator |
+| Layout        | Trigger                                 | Sidebar                                                                          |
+| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
+| Standard      | Default                                 | `LessonSidebar` (concepts, quotes, links)                                        |
+| Rich          | `"layout": "rich"`                      | `RichSidebar`: innhold, kort fortalt, læringssti, les også, tidslinje, nøkkelord |
+| Norsk Rich    | `"layout": "rich"` + `subject: "norsk"` | Genre info + related links                                                       |
+| Text Reader   | Route `/norsk/bibliotek/:textId`        | None (focus mode)                                                                |
+| Learning Path | `"layout": "learning-path"`             | Path steps navigator                                                             |
 
 ### Global Timeline
 
@@ -368,17 +369,17 @@ File: `public/content/global-timeline.json`
 
 ```json
 {
-  "id": "event-id",
-  "title": "Tittel",
-  "description": "Beskrivelse",
-  "startDate": 872,
-  "endDate": 872,
-  "displayDate": "872",
-  "type": "event",
-  "subjectId": "historie",
-  "topicId": "vikingtiden",
-  "link": "/historie/vikingtiden/rikssamlingen",
-  "tags": ["norge", "kongemakt"]
+    "id": "event-id",
+    "title": "Tittel",
+    "description": "Beskrivelse",
+    "startDate": 872,
+    "endDate": 872,
+    "displayDate": "872",
+    "type": "event",
+    "subjectId": "historie",
+    "topicId": "vikingtiden",
+    "link": "/historie/vikingtiden/rikssamlingen",
+    "tags": ["norge", "kongemakt"]
 }
 ```
 
@@ -434,6 +435,7 @@ finpusses ved behov.
 Interactive components in articles are referenced by string name in JSON and resolved at runtime via `src/components/ComponentRegistry.tsx`.
 
 **To add a new interactive component:**
+
 1. Create the component in `src/components/content/interactive/`
 2. Add a lazy import and entry to `componentRegistry` in `ComponentRegistry.tsx`
 3. Bruk det felles skallet: `oppgave` ytterst, `oppgave-topp` med `oppgave-tittel` og `oppgave-under`
@@ -443,27 +445,27 @@ Interactive components in articles are referenced by string name in JSON and res
 
 ### Available Interactive Components (selection)
 
-| Name | Purpose |
-|---|---|
-| `ScenarioRoleplay` | Branching choice scenarios |
-| `PackTheBag` | Resource management puzzles |
-| `DebateSimulator` | Argumentation practice |
-| `DragDropTimeline` | Event ordering |
-| `BiasLens` | Perspective/source criticism |
-| `MapCarousel` | Historical map lightbox |
-| `Quiz` | Inline quizzes |
-| `Oppgaver` | Felles oppgavesett nederst i artikkelen (Bloom-trapp: Forstå/Reflekter/Gå videre) med "kopier oppgaver"-knapp — plasseres rett før Quiz |
-| `TimelineComponent` | Compact inline timeline |
-| `FactBox` | Info callout box |
-| `QuoteBlock` | Styled quote |
-| `Kildeliste` | Kollapsbar APA-kildeliste (`props.sources`: array av ferdigformaterte APA-strenger, støtter `*kursiv*` og `[tekst](url)`) - plasseres rett før Oppgaver; vises alltid før «Jobb med stoffet» (rendreren flytter den fram om den står sist) |
-| `Gallery` | Image gallery |
-| `GlossaryTooltip` | Concept tooltip |
-| `HanseaticTradeMap` | Hansa-handelsrutekart med byer/varer |
-| `CableBreakSim` | Simulering av kabelbrudd (infrastruktur-atlas) |
-| `PropagandaDecoder` | Avkode propagandaplakater (etterkrigstid) |
-| `NuclearSimulator` | Kjernevåpen-yield-simulator |
-| `MicroGame` | Embed et lett mikrospill inline (`props.gameId`, se `.agent/workflows/build_microgame.md`) |
+| Name                | Purpose                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ScenarioRoleplay`  | Branching choice scenarios                                                                                                                                                                                                                 |
+| `PackTheBag`        | Resource management puzzles                                                                                                                                                                                                                |
+| `DebateSimulator`   | Argumentation practice                                                                                                                                                                                                                     |
+| `DragDropTimeline`  | Event ordering                                                                                                                                                                                                                             |
+| `BiasLens`          | Perspective/source criticism                                                                                                                                                                                                               |
+| `MapCarousel`       | Historical map lightbox                                                                                                                                                                                                                    |
+| `Quiz`              | Inline quizzes                                                                                                                                                                                                                             |
+| `Oppgaver`          | Felles oppgavesett nederst i artikkelen (Bloom-trapp: Forstå/Reflekter/Gå videre) med "kopier oppgaver"-knapp — plasseres rett før Quiz                                                                                                    |
+| `TimelineComponent` | Compact inline timeline                                                                                                                                                                                                                    |
+| `FactBox`           | Info callout box                                                                                                                                                                                                                           |
+| `QuoteBlock`        | Styled quote                                                                                                                                                                                                                               |
+| `Kildeliste`        | Kollapsbar APA-kildeliste (`props.sources`: array av ferdigformaterte APA-strenger, støtter `*kursiv*` og `[tekst](url)`) - plasseres rett før Oppgaver; vises alltid før «Jobb med stoffet» (rendreren flytter den fram om den står sist) |
+| `Gallery`           | Image gallery                                                                                                                                                                                                                              |
+| `GlossaryTooltip`   | Concept tooltip                                                                                                                                                                                                                            |
+| `HanseaticTradeMap` | Hansa-handelsrutekart med byer/varer                                                                                                                                                                                                       |
+| `CableBreakSim`     | Simulering av kabelbrudd (infrastruktur-atlas)                                                                                                                                                                                             |
+| `PropagandaDecoder` | Avkode propagandaplakater (etterkrigstid)                                                                                                                                                                                                  |
+| `NuclearSimulator`  | Kjernevåpen-yield-simulator                                                                                                                                                                                                                |
+| `MicroGame`         | Embed et lett mikrospill inline (`props.gameId`, se `.agent/workflows/build_microgame.md`)                                                                                                                                                 |
 
 Full list in `src/components/ComponentRegistry.tsx`.
 
@@ -490,6 +492,7 @@ Romerriket-stien er referansen. Nye stier og migreringer skal bygges i v3 - se
 `docs/LEARNING_PATH_V3.md`. v2 er fjernet; resten under beskriver v1-stiene som ennå ikke er migrert.
 
 They use a **3-act narrative structure**:
+
 - **Akt 1: Opptakten** (Setup)
 - **Akt 2: Konfrontasjonen** (Conflict / deep content)
 - **Akt 3: Resolusjonen** (Resolution / reflection)
@@ -497,11 +500,13 @@ They use a **3-act narrative structure**:
 Every path must begin with **Steg 0 (Prolog)** — a zero-prerequisite introduction.
 
 Tasks within each step follow **Bloom's Taxonomy**:
+
 1. Recall (Fakta — find it in the text)
 2. Understanding (Forståelse — explain mechanisms)
 3. Analysis/Ethics (Refleksjon — evaluate dilemmas)
 
 If a step requires reading an article, the first task **must** be:
+
 ```
 "Les artikkelen [Tittel](/absolute/path/to/article)"
 ```
@@ -538,6 +543,7 @@ See `.agent/workflows/LEARNING_PATH_GUIDE.md` for the full JSON schema.
 Historiske 3D-mini-spill bor under `/oving/spill` og bruker et gjenbrukbart rammeverk i `src/games/engine/` (raw Three.js + Rapier3D, lazy-lastet). Hvert spill er et `GameConfig`-objekt med `setupScene`-callback. Motoren håndterer scene, input, fysikk, dialog, quester, inventar, monolog, vær, sky/time-of-day, kamera, audio, og save/load.
 
 **Legge til et nytt spill:**
+
 1. Opprett `src/games/[id]/[Id]Config.ts` + `[Id]Assets.ts`
 2. Registrer i `HISTORICAL_GAMES` (`src/pages/MiniGamesPage.tsx`) og `GAME_REGISTRY` (`src/pages/GamePage.tsx`)
 
@@ -557,11 +563,11 @@ Historiske 3D-mini-spill bor under `/oving/spill` og bruker et gjenbrukbart ramm
 
 ```json
 {
-  "semi": true,
-  "singleQuote": true,
-  "tabWidth": 4,
-  "trailingComma": "es5",
-  "printWidth": 100
+    "semi": true,
+    "singleQuote": true,
+    "tabWidth": 4,
+    "trailingComma": "es5",
+    "printWidth": 100
 }
 ```
 
@@ -615,6 +621,7 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
 - Store images under `public/images/[topic]/`
 
 **AI image generation prompt template:**
+
 ```
 A highly realistic 4K cinematic photograph of [scene], [time period].
 [Lighting description]. [Composition/camera angle]. 16:9 ratio.
@@ -622,7 +629,7 @@ A highly realistic 4K cinematic photograph of [scene], [time period].
 
 ### Bilder som ikke er generert ennå
 
-Artikkel-workflowene skriver `"/images/placeholder.webp"` inn i JSON-en som en *markør*:
+Artikkel-workflowene skriver `"/images/placeholder.webp"` inn i JSON-en som en _markør_:
 "her skal det et bilde, men det er ikke laget ennå". Fila finnes med vilje ikke på disk -
 det er slik `/bilde`-workflowen finner ut hva som skal genereres.
 
@@ -657,18 +664,18 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - Database rules live in `database.rules.json` — the one file `firebase.json` deploys.
   Deploy them with `firebase deploy --only database` after editing.
 - Feedback data is **not** publicly readable. To export:
-  ```bash
-  node scripts/fetch_feedback.cjs YOUR_DATABASE_SECRET
-  ```
+    ```bash
+    node scripts/fetch_feedback.cjs YOUR_DATABASE_SECRET
+    ```
 
 ---
 
 ## Build & Performance
 
 - Bundle splitting configured in `vite.config.ts`:
-  - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
-  - `ui` chunk: lucide-react, @heroicons/react
-  - `three` chunk: three.js + fiber/drei
+    - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
+    - `ui` chunk: lucide-react, @heroicons/react
+    - `three` chunk: three.js + fiber/drei
 - PWA: auto-update service worker, `selfDestroying: true` to prevent caching issues
 - Bundle analysis: `npm run build` generates `stats.html` (rollup-plugin-visualizer)
 - Content index regenerated automatically on `npm run dev` and `npm run build`
@@ -677,67 +684,67 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 
 ## Scripts Reference
 
-| Script | Purpose |
-|---|---|
-| `scripts/generateContentIndex.js` | Builds `content-index.json` for fast search |
-| `scripts/lib/manifest-io.cjs` | Eneste lovlige lese-/skrivevei til `manifest.json`. Eier formatet (innrykk 2 + avsluttende linjeskift) |
-| `scripts/sync-manifest-dates.js` | Syncs `createdDate` in manifest |
-| `scripts/generate-timeline.js` | Rebuilds `global-timeline.json` + geo-beriker events (lat/lng/placeCountryId) |
-| `scripts/generate-place-coordinates.js` | Genererer `scripts/data/place-coordinates.json` (tag → koordinat-ordbok for `/atlas`) |
-| `scripts/generate-quest-bank.mjs` | Bygger `public/data/rpg/quest-bank.json` fra Quiz-komponentene i artiklene (spørsmålsbanken til rollespillet) |
-| `scripts/validate-kjeder.mjs` | Validerer årsakskjedene i `public/content/kjeder/` og genererer `kjede-oversikt.json` (Kjedereaksjonen) |
-| `scripts/generate-glossary-articles.js` | Bygger `public/data/glossary-articles.json` (reversindeks begrep → artikler, brukt av Kryssord sin «det du har lest»-modus) |
-| `scripts/scan-image-queue.js` | Prioritert kø over manglende artikkelbilder (hero før inline). Inngangen til bildegenereringen i `.agent/workflows/generate_article_images.md` |
-| `scripts/scan-concepts.js` | Scans articles for potential new concept terms |
-| `scripts/sim-microgame.mts` | Simuleringsport for mikrospill (`npx tsx`): 200 seedede runder per robot mot `game.ts` uten nettleser - avgjør balansen (vinner/taper, ferdighetstrapp, spillfølelse) på sekunder. Kontrakten er `src/components/microgames/sim.ts` (+ `<mappe>/sim.ts` per spill) |
-| `scripts/playtest-microgame.mjs` | Selvspill-røyktest for mikrospill i nettleseren: liv, tekst over spillet, Chromebook, konsollfeil og én vinnerrunde som sammenlignes med simuleringen (`--full` for alle roboter). Kontrakten er `src/components/microgames/playtest.ts`. Kjøres i CI og av nattsporet `eiriksbok-daily-microgame` |
-| `scripts/microgame-api.mjs` | API-kort for mikrospill: signaturene til `kit/`, `arcade/` og sim-kontrakten, generert fra koden med TypeScript-API-et (også returtyper som bare er utledet). Erstatter å lese hele referansespill for å finne API-et |
-| `scripts/guide-microgame.mjs` | Skriver ut delene av `build_microgame.md` én rolle i nattrutinen trenger (`--rolle designer\|bygg\|forbedrer\|dirigent`), valgt på overskrift |
-| `scripts/kvittering-microgame.mjs` | Hva et mikrospill kostet å lage: tokens, steg, leseandel og rettelses-commits, fra de lokale Claude Code-loggene. `--alle --skriv` oppdaterer `docs/microgames/kvitteringer.md` (sammenligningsgrunnlaget) |
-| `scripts/kontaktark-microgame.mjs` | Setter skjermbildene fra selvspill og scene-audit sammen til ark på 6 ruter med filnavn (`.screenshots/kontaktark/`) - ett bilde å lese i stedet for seks |
-| `scripts/film-lyd/lag_lyd.py` | Fortellerstemmen (Gemini TTS, gratisnivå, 10 opptak i døgnet, tider med Whisper). Brukes av `storfilm/motor/stemme.py` for nye filmer. `.github/workflows/film-lyd.yml` lager stemme til de eldre filmene, bare for hånd |
-| `scripts/validate-film.mjs` | Validerer manus for artikkelfilmer: skjema, props per visual, beats, norsk, og at alle tall står i artikkelen |
-| `storfilm/motor/ko.mjs` | Køen til filmrutinen: dagens artikkel, halvferdige filmer, eierens kø, så resten. `--oversikt` viser hvor mye som gjenstår (`scripts/film-etterslep.mjs` er den gamle køen) |
-| `storfilm/motor/publiser.mjs` | Gjør en ferdigrendret film synlig: sjekker at videoen kan spilles av fra R2 og skriver `src/features/film/video/<sti>.json` |
-| `scripts/shots-film.mjs` | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server |
-| `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
-| `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
-| `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
-| `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |
-| `scripts/content-manager.cjs` | Content management utilities |
+| Script                                  | Purpose                                                                                                                                                                                                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/generateContentIndex.js`       | Builds `content-index.json` for fast search                                                                                                                                                                                                                                                        |
+| `scripts/lib/manifest-io.cjs`           | Eneste lovlige lese-/skrivevei til `manifest.json`. Eier formatet (innrykk 2 + avsluttende linjeskift)                                                                                                                                                                                             |
+| `scripts/sync-manifest-dates.js`        | Syncs `createdDate` in manifest                                                                                                                                                                                                                                                                    |
+| `scripts/generate-timeline.js`          | Rebuilds `global-timeline.json` + geo-beriker events (lat/lng/placeCountryId)                                                                                                                                                                                                                      |
+| `scripts/generate-place-coordinates.js` | Genererer `scripts/data/place-coordinates.json` (tag → koordinat-ordbok for `/atlas`)                                                                                                                                                                                                              |
+| `scripts/generate-quest-bank.mjs`       | Bygger `public/data/rpg/quest-bank.json` fra Quiz-komponentene i artiklene (spørsmålsbanken til rollespillet)                                                                                                                                                                                      |
+| `scripts/validate-kjeder.mjs`           | Validerer årsakskjedene i `public/content/kjeder/` og genererer `kjede-oversikt.json` (Kjedereaksjonen)                                                                                                                                                                                            |
+| `scripts/generate-glossary-articles.js` | Bygger `public/data/glossary-articles.json` (reversindeks begrep → artikler, brukt av Kryssord sin «det du har lest»-modus)                                                                                                                                                                        |
+| `scripts/scan-image-queue.js`           | Prioritert kø over manglende artikkelbilder (hero før inline). Inngangen til bildegenereringen i `.agent/workflows/generate_article_images.md`                                                                                                                                                     |
+| `scripts/scan-concepts.js`              | Scans articles for potential new concept terms                                                                                                                                                                                                                                                     |
+| `scripts/sim-microgame.mts`             | Simuleringsport for mikrospill (`npx tsx`): 200 seedede runder per robot mot `game.ts` uten nettleser - avgjør balansen (vinner/taper, ferdighetstrapp, spillfølelse) på sekunder. Kontrakten er `src/components/microgames/sim.ts` (+ `<mappe>/sim.ts` per spill)                                 |
+| `scripts/playtest-microgame.mjs`        | Selvspill-røyktest for mikrospill i nettleseren: liv, tekst over spillet, Chromebook, konsollfeil og én vinnerrunde som sammenlignes med simuleringen (`--full` for alle roboter). Kontrakten er `src/components/microgames/playtest.ts`. Kjøres i CI og av nattsporet `eiriksbok-daily-microgame` |
+| `scripts/microgame-api.mjs`             | API-kort for mikrospill: signaturene til `kit/`, `arcade/` og sim-kontrakten, generert fra koden med TypeScript-API-et (også returtyper som bare er utledet). Erstatter å lese hele referansespill for å finne API-et                                                                              |
+| `scripts/guide-microgame.mjs`           | Skriver ut delene av `build_microgame.md` én rolle i nattrutinen trenger (`--rolle designer\|bygg\|forbedrer\|dirigent`), valgt på overskrift                                                                                                                                                      |
+| `scripts/kvittering-microgame.mjs`      | Hva et mikrospill kostet å lage: tokens, steg, leseandel og rettelses-commits, fra de lokale Claude Code-loggene. `--alle --skriv` oppdaterer `docs/microgames/kvitteringer.md` (sammenligningsgrunnlaget)                                                                                         |
+| `scripts/kontaktark-microgame.mjs`      | Setter skjermbildene fra selvspill og scene-audit sammen til ark på 6 ruter med filnavn (`.screenshots/kontaktark/`) - ett bilde å lese i stedet for seks                                                                                                                                          |
+| `scripts/film-lyd/lag_lyd.py`           | Fortellerstemmen (Gemini TTS, gratisnivå, 10 opptak i døgnet, tider med Whisper). Brukes av `storfilm/motor/stemme.py` for nye filmer. `.github/workflows/film-lyd.yml` lager stemme til de eldre filmene, bare for hånd                                                                           |
+| `scripts/validate-film.mjs`             | Validerer manus for artikkelfilmer: skjema, props per visual, beats, norsk, og at alle tall står i artikkelen                                                                                                                                                                                      |
+| `storfilm/motor/ko.mjs`                 | Køen til filmrutinen: dagens artikkel, halvferdige filmer, eierens kø, så resten. `--oversikt` viser hvor mye som gjenstår (`scripts/film-etterslep.mjs` er den gamle køen)                                                                                                                        |
+| `storfilm/motor/publiser.mjs`           | Gjør en ferdigrendret film synlig: sjekker at videoen kan spilles av fra R2 og skriver `src/features/film/video/<sti>.json`                                                                                                                                                                        |
+| `scripts/shots-film.mjs`                | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server                                                                                                                                                                                           |
+| `scripts/optimize-images.js`            | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build                                                                                                                                          |
+| `scripts/copy-404.js`                   | Copies `index.html` to `404.html` for SPA routing on static hosts                                                                                                                                                                                                                                  |
+| `scripts/fetch_feedback.cjs`            | Exports Firebase feedback data                                                                                                                                                                                                                                                                     |
+| `scripts/update-learning-paths.cjs`     | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene                                                                                                                                               |
+| `scripts/content-manager.cjs`           | Content management utilities                                                                                                                                                                                                                                                                       |
 
 ---
 
 ## Key Files
 
-| File | Role |
-|---|---|
-| `public/content/manifest.json` | App skeleton — subjects, topics, lessons, tools |
-| `public/content/global-timeline.json` | All historical timeline events (geo-beriket for `/atlas`) |
-| `scripts/data/place-coordinates.json` | Tag → koordinat/land-ordbok for Verdensatlaset (bygge-input, sendes ikke til elevene) |
-| `src/pages/AtlasPage.tsx` | Verdensatlas — fullskjerms kart-tidslinje (`/atlas`) |
-| `public/data/concepts.json` | Auto-generated concept/flashcard database |
-| `src/components/ComponentRegistry.tsx` | Maps component names to React components |
-| `src/styles/tema.css` | Temaet: farger, fagfarger, skrift, hjørner og skygger for hele appen |
-| `src/components/ui/` | Byggeklossene alle nye sider bygges av. Vises på `/admin/design` |
-| `src/components/SiteHeader.tsx` | Toppmenyen |
-| `src/data/practice.ts` | Alt som vises på Øving-siden, i grupper. Nye øvingsverktøy legges til her |
-| `src/data/games.ts` | Alt som vises på Spill-siden (`/spill`). Et utvalg av de beste spillene, ikke en full oversikt |
-| `src/data/dailyQuestions.ts` | Bildespørsmålene øverst på Øving-siden, ett per dag |
-| `src/App.tsx` | Router setup, context providers |
-| `src/routes.ts` | Lazy-load route factories |
-| `src/lib/firebase.ts` | Firebase configuration |
-| `src/lib/analytics.ts` | Eneste lovlige skrivevei for bruksmåling (visninger, lesetid, søk, fullføringer). Nye stier må også åpnes i `database.rules.json`. Se `docs/STATISTIKK.md` |
-| `src/pages/admin/stats/` | Dashbordet på `/admin/stats`: ett abonnement (`useStatsData`), rene utregninger (`statsModel`), paneler som bare tegner |
-| `src/games/engine/` | Mini-spillmotor (typer, GameEngine, systems/, builders/). Se `BUILD_GAME_GUIDE.md` for API-er. |
-| `src/features/progress/` | Progresjonssystemet bak «Min læring» (`/min-laering`): `useProgressStore.recordActivity()` kalles fra alle fullføringspunkter og eier XP/nivå, streak, badges, dagens mål, fag-mestring og Firebase-synk via tre-ords-kode. Nye moduler som gir eleven fullføringer skal kalle `recordActivity()`. |
-| `src/pages/MiniGamesPage.tsx` | Galleriside — legg til nye spill i HISTORICAL_GAMES her |
-| `src/pages/GamePage.tsx` | Enkeltspill-side — legg til spill-ID i GAME_REGISTRY her |
-| `docs/THE_ARCHITECTS_HANDBOOK.md` | Workflow philosophy |
-| `docs/CONTENT_SYSTEM.md` | Comprehensive content system reference |
-| `.agent/workflows/LEARNING_PATH_GUIDE.md` | Learning path JSON schema and guide |
-| `.agent/workflows/BUILD_GAME_GUIDE.md` | Guide for å lage nye 3D-mini-spill |
-| `docs/image-style-guide.md` | Image generation and optimization standards |
+| File                                      | Role                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/content/manifest.json`            | App skeleton — subjects, topics, lessons, tools                                                                                                                                                                                                                                                    |
+| `public/content/global-timeline.json`     | All historical timeline events (geo-beriket for `/atlas`)                                                                                                                                                                                                                                          |
+| `scripts/data/place-coordinates.json`     | Tag → koordinat/land-ordbok for Verdensatlaset (bygge-input, sendes ikke til elevene)                                                                                                                                                                                                              |
+| `src/pages/AtlasPage.tsx`                 | Verdensatlas — fullskjerms kart-tidslinje (`/atlas`)                                                                                                                                                                                                                                               |
+| `public/data/concepts.json`               | Auto-generated concept/flashcard database                                                                                                                                                                                                                                                          |
+| `src/components/ComponentRegistry.tsx`    | Maps component names to React components                                                                                                                                                                                                                                                           |
+| `src/styles/tema.css`                     | Temaet: farger, fagfarger, skrift, hjørner og skygger for hele appen                                                                                                                                                                                                                               |
+| `src/components/ui/`                      | Byggeklossene alle nye sider bygges av. Vises på `/admin/design`                                                                                                                                                                                                                                   |
+| `src/components/SiteHeader.tsx`           | Toppmenyen                                                                                                                                                                                                                                                                                         |
+| `src/data/practice.ts`                    | Alt som vises på Øving-siden, i grupper. Nye øvingsverktøy legges til her                                                                                                                                                                                                                          |
+| `src/data/games.ts`                       | Alt som vises på Spill-siden (`/spill`). Et utvalg av de beste spillene, ikke en full oversikt                                                                                                                                                                                                     |
+| `src/data/dailyQuestions.ts`              | Bildespørsmålene øverst på Øving-siden, ett per dag                                                                                                                                                                                                                                                |
+| `src/App.tsx`                             | Router setup, context providers                                                                                                                                                                                                                                                                    |
+| `src/routes.ts`                           | Lazy-load route factories                                                                                                                                                                                                                                                                          |
+| `src/lib/firebase.ts`                     | Firebase configuration                                                                                                                                                                                                                                                                             |
+| `src/lib/analytics.ts`                    | Eneste lovlige skrivevei for bruksmåling (visninger, lesetid, søk, fullføringer). Nye stier må også åpnes i `database.rules.json`. Se `docs/STATISTIKK.md`                                                                                                                                         |
+| `src/pages/admin/stats/`                  | Dashbordet på `/admin/stats`: ett abonnement (`useStatsData`), rene utregninger (`statsModel`), paneler som bare tegner                                                                                                                                                                            |
+| `src/games/engine/`                       | Mini-spillmotor (typer, GameEngine, systems/, builders/). Se `BUILD_GAME_GUIDE.md` for API-er.                                                                                                                                                                                                     |
+| `src/features/progress/`                  | Progresjonssystemet bak «Min læring» (`/min-laering`): `useProgressStore.recordActivity()` kalles fra alle fullføringspunkter og eier XP/nivå, streak, badges, dagens mål, fag-mestring og Firebase-synk via tre-ords-kode. Nye moduler som gir eleven fullføringer skal kalle `recordActivity()`. |
+| `src/pages/MiniGamesPage.tsx`             | Galleriside — legg til nye spill i HISTORICAL_GAMES her                                                                                                                                                                                                                                            |
+| `src/pages/GamePage.tsx`                  | Enkeltspill-side — legg til spill-ID i GAME_REGISTRY her                                                                                                                                                                                                                                           |
+| `docs/THE_ARCHITECTS_HANDBOOK.md`         | Workflow philosophy                                                                                                                                                                                                                                                                                |
+| `docs/CONTENT_SYSTEM.md`                  | Comprehensive content system reference                                                                                                                                                                                                                                                             |
+| `.agent/workflows/LEARNING_PATH_GUIDE.md` | Learning path JSON schema and guide                                                                                                                                                                                                                                                                |
+| `.agent/workflows/BUILD_GAME_GUIDE.md`    | Guide for å lage nye 3D-mini-spill                                                                                                                                                                                                                                                                 |
+| `docs/image-style-guide.md`               | Image generation and optimization standards                                                                                                                                                                                                                                                        |
 
 ---
 

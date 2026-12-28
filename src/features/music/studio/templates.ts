@@ -12,17 +12,21 @@ import {
     PROGRESSIONS,
     type LoopGroup,
 } from './loops';
+import { buildSong, type SongSpec } from './songKit';
+import { BAND_SONGS } from './songsBand';
+import { BEAT_SONGS } from './songsBeat';
+import { CLUB_SONGS } from './songsClub';
+import { HEAVY_SONGS } from './songsHeavy';
 import { newClip, newId, newProject, newTrack, type Note, type Project, type Track } from './model';
 
-/* Ferdige startpunkter. Hver mal gir de samme klippene i rutenettet og som en hel låt på tidslinja. */
+/* Startpunktene i Studio: de ferdige låtene, en tilfeldig låt og låter fra Låtverksted.
+   Selve låtene er komponert i songs*.ts. */
 
 type Role = 'tr' | 'ba' | 'ak' | 'te' | 'me';
 
+/** Oppskriften på en tilfeldig låt. */
 interface Spec {
-    id: string;
     name: string;
-    text: string;
-    tile: string;
     key: string;
     bpm: number;
     swing?: number;
@@ -37,191 +41,9 @@ interface Spec {
     pump?: number;
 }
 
-export type Template = Pick<Spec, 'id' | 'name' | 'text' | 'tile'> & { make: () => Project };
+export type Template = Pick<SongSpec, 'id' | 'name' | 'text' | 'tile'> & { make: () => Project };
 
-const YELLOW = 'bg-gul text-blekk';
-const BLUE = 'bg-aksent text-white';
-const DARK = 'bg-blekk text-white';
-const SKY = 'bg-himmel text-blekk';
-const CORAL = 'bg-korall text-blekk';
-
-const SPECS: Spec[] = [
-    {
-        id: 'pop',
-        name: 'Pop',
-        text: 'Lyst band med vers og refreng',
-        tile: YELLOW,
-        key: 'C',
-        bpm: 106,
-        progression: 'pop',
-        beats: ['b-pop', 'b-rock', 'b-hat'],
-        bass: ['ba-lang', 'ba-pop'],
-        chords: ['ak-pop', 'piano'],
-        pad: ['ak-lang', 'varm'],
-        melody: ['me-krok', 'lead'],
-    },
-    {
-        id: 'house',
-        name: 'House',
-        text: 'Dansebeat som pumper',
-        tile: BLUE,
-        key: 'Am',
-        bpm: 124,
-        progression: 'pop',
-        beats: ['b-dyphouse', 'b-klubb', 'b-shaker'],
-        bass: ['ba-house', 'ba-klubb'],
-        chords: ['ak-house', 'piano'],
-        pad: ['ak-lang', 'lyst'],
-        melody: ['me-rask', 'plukk'],
-        pump: 0.75,
-    },
-    {
-        id: 'hiphop',
-        name: 'Hiphop',
-        text: 'Tung beat du kan rappe over',
-        tile: DARK,
-        key: 'Cm',
-        bpm: 88,
-        swing: 0.35,
-        progression: 'rolig',
-        beats: ['b-boombap', 'b-hiphop', 'b-hat'],
-        bass: ['ba-808', 'ba-808'],
-        chords: ['ak-jazz', 'elpiano'],
-        pad: ['ak-kor', 'ooh'],
-        melody: ['me-klokke', 'spilledase'],
-    },
-    {
-        id: 'film',
-        name: 'Filmmusikk',
-        text: 'Stort, mørkt og spennende',
-        tile: SKY,
-        key: 'Dm',
-        bpm: 76,
-        progression: 'drom',
-        beats: ['b-kick', 'b-rock2', 'b-kick'],
-        bass: ['ba-lang', 'ba-sub'],
-        chords: ['ak-stryk', 'strykere'],
-        pad: ['ak-kor', 'kor'],
-        melody: ['me-mork', 'cello'],
-    },
-    {
-        id: 'trap',
-        name: 'Trap',
-        text: 'Raske hi-hater og dyp 808',
-        tile: DARK,
-        key: 'Em',
-        bpm: 140,
-        progression: 'morke',
-        beats: ['b-trap', 'b-trap2', 'b-hat'],
-        bass: ['ba-trap', 'ba-trap'],
-        chords: ['ak-lang', 'mork'],
-        pad: ['ak-is', 'is'],
-        melody: ['me-klokke', 'kalimba'],
-    },
-    {
-        id: 'lofi',
-        name: 'Lofi',
-        text: 'Rolig og varmt til lekselesing',
-        tile: CORAL,
-        key: 'F',
-        bpm: 78,
-        swing: 0.45,
-        progression: 'jazz',
-        beats: ['b-lofi', 'b-triphop', 'b-shaker'],
-        bass: ['ba-halve', 'ba-pop'],
-        chords: ['ak-lofi', 'rhodes'],
-        pad: ['ak-lang', 'varm'],
-        melody: ['me-lang', 'vibrafon'],
-    },
-    {
-        id: 'edm',
-        name: 'EDM',
-        text: 'Festival med stort slipp',
-        tile: BLUE,
-        key: 'Gm',
-        bpm: 128,
-        progression: 'episk',
-        beats: ['b-klubb', 'b-edm', 'b-klapp'],
-        bass: ['ba-rull', 'ba-klubb'],
-        chords: ['ak-supersag', 'supersag'],
-        pad: ['ak-lang', 'sveip'],
-        melody: ['me-edm', 'hoover'],
-        pump: 0.85,
-    },
-    {
-        id: 'reggaeton',
-        name: 'Reggaeton',
-        text: 'Dansbart og varmt',
-        tile: CORAL,
-        key: 'Am',
-        bpm: 94,
-        progression: 'trapp',
-        beats: ['b-reggaeton', 'b-reggaeton', 'b-conga'],
-        bass: ['ba-ton', 'ba-ton'],
-        chords: ['ak-nylon', 'nylon'],
-        pad: ['ak-lang', 'teppe'],
-        melody: ['me-tropisk', 'tropisk'],
-    },
-    {
-        id: 'rock',
-        name: 'Rock',
-        text: 'Hardt driv og vrengt gitar',
-        tile: YELLOW,
-        key: 'Em',
-        bpm: 132,
-        progression: 'episk',
-        beats: ['b-indie', 'b-rock', 'b-klapp'],
-        bass: ['ba-rock', 'ba-rock'],
-        chords: ['ak-funk', 'palm'],
-        pad: ['ak-lang', 'orgel'],
-        melody: ['me-krok', 'skarp'],
-    },
-    {
-        id: 'dnb',
-        name: 'Drum and bass',
-        text: 'Raskt, dypt og svevende',
-        tile: DARK,
-        key: 'Dm',
-        bpm: 172,
-        progression: 'sving',
-        beats: ['b-dnb', 'b-jungle', 'b-shaker'],
-        bass: ['ba-reese', 'ba-reese'],
-        chords: ['ak-lang', 'is'],
-        pad: ['ak-kor', 'kor'],
-        melody: ['me-stemme', 'kutt'],
-    },
-    {
-        id: 'synthwave',
-        name: '80-tall',
-        text: 'Neon, bil og natt',
-        tile: CORAL,
-        key: 'Am',
-        bpm: 112,
-        progression: 'episk',
-        beats: ['b-synthpop', 'b-synthpop', 'b-kick'],
-        bass: ['ba-80', 'ba-80'],
-        chords: ['ak-lang', 'lyst'],
-        pad: ['ak-stryk', 'disco'],
-        melody: ['me-krok', 'firkant'],
-        pump: 0.4,
-    },
-    {
-        id: 'dataspill',
-        name: 'Dataspill',
-        text: 'Åtte bit og full fart',
-        tile: SKY,
-        key: 'C',
-        bpm: 150,
-        progression: 'hap',
-        beats: ['b-arkade', 'b-arkade', 'b-hat'],
-        bass: ['ba-80', 'ba-rock'],
-        chords: ['me-marimba', 'spill'],
-        pad: ['ak-ballade', 'firkant'],
-        melody: ['me-spill', 'spill'],
-    },
-];
-
-export const SCENES = ['Intro', 'Vers', 'Refreng', 'Pause', 'Slutt'];
+const SCENES = ['Intro', 'Vers', 'Refreng', 'Pause', 'Slutt'];
 const ROLES: { role: Role; name: string }[] = [
     { role: 'tr', name: 'Trommer' },
     { role: 'ba', name: 'Bass' },
@@ -318,207 +140,27 @@ function build(spec: Spec): Project {
     };
 }
 
-/* --- Tung bassmusikk ------------------------------------------------------------------ */
+/* --- De ferdige låtene --------------------------------------------------------------- */
 
-/** Ett spor: lyd, effekter og hvilken løkke det spiller i hver scene. */
-interface Lane {
-    name: string;
-    sound?: string;
-    volume: number;
-    pan?: number;
-    devices: () => Device[];
-    parts: (string | null)[];
-}
-interface HeavySpec extends Pick<Spec, 'id' | 'name' | 'text' | 'tile' | 'key' | 'bpm'> {
-    progression: string;
-    lanes: Lane[];
-}
-
-const HEAVY_SCENES = ['Intro', 'Oppbygging', 'Drop', 'Pause', 'Drop 2', 'Slutt'];
-const HEAVY_ORDER: [number, number][] = [
-    [0, 8],
-    [1, 4],
-    [2, 16],
-    [3, 8],
-    [1, 4],
-    [4, 16],
-    [5, 4],
+const ORDER_ON_SCREEN = [
+    'pop',
+    'house',
+    'hiphop',
+    'film',
+    'trap',
+    'dubstep',
+    'neurofunk',
+    'lofi',
+    'edm',
+    'reggaeton',
+    'rock',
+    'dnb',
+    'synthwave',
+    'dataspill',
 ];
-const drumBus = () => [
-    newDevice('ott', { mengde: 0.3, bass: 2, topp: 1 }),
-    newDevice('vreng', { mengde: 0.12, klang: 0.95, miks: 0.35 }),
-    newDevice('rom', { miks: 0.08, rom: 0 }),
-];
-const space = (miks: number) => () => [
-    newDevice('ekko', { miks: 0.2 }),
-    newDevice('rom', { miks }),
-];
-
-const HEAVY: HeavySpec[] = [
-    {
-        id: 'dubstep',
-        name: 'Dubstep',
-        text: 'Halvt tempo, wobbel og knurr',
-        tile: DARK,
-        key: 'Em',
-        bpm: 140,
-        progression: 'en',
-        lanes: [
-            {
-                name: 'Trommer',
-                sound: 'dubstep',
-                volume: 0.74,
-                devices: drumBus,
-                parts: ['b-hat', 'b-oppbygg', 'b-dubtung', 'b-shaker', 'b-riddim', 'b-hat'],
-            },
-            {
-                name: 'Knurr',
-                volume: 0.94,
-                devices: () => [
-                    newDevice('ott', { mengde: 0.6, topp: 4 }),
-                    newDevice('bredde', { bredde: 1.3 }),
-                ],
-                parts: [null, null, 'ba-knurr', null, 'ba-maskin', null],
-            },
-            {
-                name: 'Yoi',
-                volume: 0.9,
-                devices: () => [
-                    newDevice('ott', { mengde: 0.55, topp: 3 }),
-                    newDevice('rom', { miks: 0.1, rom: 0 }),
-                ],
-                parts: [null, null, 'ba-yoi', null, 'ba-skrik', null],
-            },
-            {
-                name: 'Wobbel',
-                volume: 0.82,
-                devices: () => [newDevice('ott', { mengde: 0.4 })],
-                parts: [null, null, null, 'ba-halvtakt', null, null],
-            },
-            {
-                name: 'Himmel',
-                volume: 0.68,
-                devices: space(0.5),
-                parts: ['ak-himmel', 'ak-himmel', null, 'ak-himmel', null, 'ak-himmel'],
-            },
-            {
-                name: 'Stigning',
-                volume: 0.6,
-                devices: space(0.3),
-                parts: [null, 'me-stig', null, null, null, null],
-            },
-            {
-                name: 'Melodi',
-                sound: 'is',
-                volume: 0.6,
-                pan: 0.15,
-                devices: space(0.45),
-                parts: ['me-klokke', 'me-klokke', null, 'me-klokke', null, 'me-klokke'],
-            },
-        ],
-    },
-    {
-        id: 'neurofunk',
-        name: 'Neurofunk',
-        text: 'Rask, mørk og full av bass som snakker',
-        tile: BLUE,
-        key: 'Fm',
-        bpm: 174,
-        progression: 'en',
-        lanes: [
-            {
-                name: 'Trommer',
-                sound: 'neuro',
-                volume: 0.74,
-                devices: drumBus,
-                parts: ['b-shaker', 'b-oppbygg', 'b-neuro', 'b-halvtid', 'b-neuro2', 'b-shaker'],
-            },
-            {
-                name: 'Neurobass',
-                volume: 0.94,
-                devices: () => [
-                    newDevice('hull', { frekvens: 0.4, bredde: 0.6, sveip: 0.35, fart: 0 }),
-                    newDevice('ott', { mengde: 0.6, topp: 4 }),
-                    newDevice('bredde', { bredde: 1.3 }),
-                ],
-                parts: [null, null, 'ba-neuro', null, 'ba-neuro', null],
-            },
-            {
-                name: 'Snakk',
-                volume: 0.88,
-                devices: () => [
-                    newDevice('ott', { mengde: 0.55, topp: 3 }),
-                    newDevice('rom', { miks: 0.08, rom: 0 }),
-                ],
-                parts: [null, null, null, null, 'ba-nsnakk', null],
-            },
-            {
-                name: 'Reese',
-                volume: 0.68,
-                devices: () => [newDevice('ott', { mengde: 0.35 })],
-                parts: ['ba-nreese', null, null, 'ba-nreese', null, 'ba-nreese'],
-            },
-            {
-                name: 'Himmel',
-                volume: 0.66,
-                devices: space(0.5),
-                parts: ['ak-himmel', 'ak-himmel', null, 'ak-himmel', null, 'ak-himmel'],
-            },
-            {
-                name: 'Stigning',
-                volume: 0.6,
-                devices: space(0.3),
-                parts: [null, 'me-stig', null, null, null, null],
-            },
-            {
-                name: 'Zap',
-                volume: 0.6,
-                pan: -0.25,
-                devices: space(0.35),
-                parts: ['me-zap', null, 'me-zap', null, 'me-zap', null],
-            },
-        ],
-    },
-];
-
-function buildHeavy(spec: HeavySpec): Project {
-    const tracks = spec.lanes.map((lane, i): Track => {
-        const clipFor = (scene: number) => {
-            const id = lane.parts[scene];
-            return id === null ? null : loopClip(findLoop(id), spec.key, spec.progression);
-        };
-        let bar = 0;
-        return {
-            ...loopTrack(findLoop(lane.parts.find((id) => id !== null)!), i, lane.name, lane.sound),
-            volume: lane.volume,
-            pan: lane.pan ?? 0,
-            devices: lane.devices(),
-            clips: HEAVY_ORDER.flatMap(([scene, bars]) => {
-                const clip = clipFor(scene);
-                const at = bar * BAR;
-                bar += bars;
-                return clip ? [{ ...clip, at, len: bars * BAR }] : [];
-            }),
-            slots: HEAVY_SCENES.map((_, scene) => {
-                const clip = clipFor(scene);
-                return clip && oneRound(clip);
-            }),
-        };
-    });
-    return {
-        ...newProject(spec.name),
-        bpm: spec.bpm,
-        key: spec.key,
-        scenes: [...HEAVY_SCENES, '', ''],
-        tracks,
-    };
-}
-
-const heavy = HEAVY.map((spec) => ({ ...spec, make: () => buildHeavy(spec) }));
-export const TEMPLATES: Template[] = SPECS.flatMap((spec) => {
-    const mine = { ...spec, make: () => build(spec) };
-    return spec.id === 'trap' ? [mine, ...heavy] : [mine];
-});
+export const TEMPLATES: Template[] = [...BAND_SONGS, ...CLUB_SONGS, ...BEAT_SONGS, ...HEAVY_SONGS]
+    .sort((a, b) => ORDER_ON_SCREEN.indexOf(a.id) - ORDER_ON_SCREEN.indexOf(b.id))
+    .map((song) => ({ ...song, make: () => buildSong(song) }));
 
 const any = <T>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)];
 
@@ -537,10 +179,7 @@ export function surprise(): Project {
     const melody = pick('Melodi');
     return {
         ...build({
-            id: 'tilfeldig',
             name: 'Overraskelse',
-            text: '',
-            tile: '',
             key: any(KEYS).id,
             bpm: verse.bpm,
             swing: any([0, 0, 0.3]),

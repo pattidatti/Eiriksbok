@@ -1,3 +1,4 @@
+import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
 import { findDevice, RATES, type Device } from './devices';
 import { buildUnit, glide, type RoomInput, type Unit } from './effects';
@@ -310,6 +311,9 @@ function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
         graph.strips.delete(id);
     });
     project.tracks.forEach((track) => {
+        if (track.kind === 'drums' && !(graph.ctx instanceof OfflineAudioContext)) {
+            warmDrums(track.sound);
+        }
         let strip = graph.strips.get(track.id);
         if (!strip) {
             strip = buildStrip(graph);
@@ -452,7 +456,10 @@ function schedule(
         const strip = graph.strips.get(track.id);
         if (!strip) return;
 
-        const volume = track.curves.volum ?? [];
+        const live = launches(track, from, to);
+        // Kurvene hører til tidslinja. Klipp fra rutenettet spilles med de faste verdiene.
+        const curves: Track['curves'] = live ? {} : track.curves;
+        const volume = curves.volum ?? [];
         if (volume.length > 0 || strip.curveUsed) {
             const { gain } = strip.curve;
             if (first || !strip.curveUsed) {
@@ -466,20 +473,20 @@ function schedule(
             strip.curveUsed = volume.length > 0;
         }
         const time = Math.max(0.0001, timeAt(from));
-        if (track.curves.side?.length) {
-            glide(strip.pan.pan, along(track.curves, 'side', from, 0, -1, 1), time);
+        if (curves.side?.length) {
+            glide(strip.pan.pan, along(curves, 'side', from, 0, -1, 1), time);
         }
         if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
-            setRack(strip, track, project.bpm, from, time);
+            setRack(strip, track, project.bpm, live ? null : from, time);
         }
         strip.units.forEach(({ device, unit }) => {
-            const curved = Object.keys(track.curves).some((id) => id.startsWith(device.id));
+            const curved = Object.keys(curves).some((id) => id.startsWith(device.id));
             const values = curved ? valuesAt(track, device, from) : device.values;
-            if (curved) unit.set(values, project.bpm, time);
+            if (curved || (live && Object.keys(track.curves).length > 0))
+                unit.set(values, project.bpm, time);
             unit.move?.(values, range);
         });
 
-        const live = launches(track, from, to);
         if (!live) {
             track.clips.forEach((clip) =>
                 scheduleClip(

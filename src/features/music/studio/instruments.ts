@@ -1,6 +1,7 @@
 import { getSound } from './audioBank';
 import type { Track } from './model';
-import { findInstrument, findKit } from './sounds';
+import { drumSound } from './drumSounds';
+import { findInstrument } from './sounds';
 
 /** Stopper tonen på et tidspunkt på lydklokka. */
 export type Release = (time: number) => void;
@@ -64,6 +65,28 @@ function getPluck(pitch: number, soft: number): AudioBuffer {
     return buffer;
 }
 
+let crackle: AudioBuffer | null = null;
+
+/** Knitring fra en gammel plate: svakt sus og små smell. */
+function getCrackle(): AudioBuffer {
+    if (crackle) return crackle;
+    const length = RATE * 5;
+    crackle = new AudioBuffer({ length, numberOfChannels: 2, sampleRate: RATE });
+    for (let side = 0; side < 2; side++) {
+        const data = crackle.getChannelData(side);
+        const random = seeded(23 + side);
+        let hiss = 0;
+        let pop = 0;
+        for (let i = 0; i < length; i++) {
+            hiss += 0.35 * (random() - hiss);
+            if (random() > 0.99955) pop = random() ** 3;
+            pop *= 0.86;
+            data[i] = hiss * 0.035 + pop * 0.9;
+        }
+    }
+    return crackle;
+}
+
 /** Pianolyd: Salamander Grand Piano av Alexander Holm (CC BY 3.0). */
 const PIANO_FILES: [number, string][] = [
     [45, 'A2'],
@@ -103,7 +126,7 @@ export function playTone(
     when: number
 ): Release {
     const ctx = out.context;
-    const { recipe } = findInstrument(sound);
+    const { recipe, group } = findInstrument(sound);
     // Bølgesynthen har sin egen stemme, se synthVoice.ts.
     if (recipe.kind === 'wt') return () => undefined;
     const bright = 2 ** ((tone.bright - 0.5) * 5);
@@ -128,7 +151,7 @@ export function playTone(
     filter.frequency.automationRate = 'k-rate';
     const sources: AudioScheduledSourceNode[] = [];
 
-    if (recipe.kind === 'piano' || recipe.kind === 'pluck' || recipe.kind === 'sample') {
+    if (recipe.kind !== 'fm' && recipe.kind !== 'waves') {
         const source = ctx.createBufferSource();
         const own = recipe.kind === 'sample' && sample ? getSound(sample.id) : undefined;
         filter.frequency.value = own
@@ -139,6 +162,9 @@ export function playTone(
             source.buffer = own.buffer;
             source.playbackRate.value = 2 ** ((pitch - 60) / 12);
             offset = sample!.offset;
+        } else if (recipe.kind === 'crackle') {
+            source.buffer = getCrackle();
+            source.loop = true;
         } else if (recipe.kind === 'piano' && pianoKeys.length > 0) {
             const near = pianoKeys.reduce((best, key) =>
                 Math.abs(key.pitch - pitch) < Math.abs(best.pitch - pitch) ? key : best
@@ -181,10 +207,22 @@ export function playTone(
             lfo.start(when);
             sources.push(lfo);
         }
+        // Bølger som er stemt litt ned, går til venstre, og de som er stemt opp, til høyre.
+        const wide =
+            group !== 'Bass' &&
+            pitch >= 48 &&
+            recipe.waves.some((wave) => wave.cents < 0) &&
+            recipe.waves.some((wave) => wave.cents > 0);
+        const sides = wide ? ctx.createChannelMerger(2) : null;
+        sides?.connect(filter);
         recipe.waves.forEach(({ type, semi, cents, gain }) => {
             const level = ctx.createGain();
-            level.gain.value = gain;
-            level.connect(filter);
+            level.gain.value = sides && cents !== 0 ? gain * 1.3 : gain;
+            if (!sides) level.connect(filter);
+            else {
+                if (cents <= 0) level.connect(sides, 0, 0);
+                if (cents >= 0) level.connect(sides, 0, 1);
+            }
             if (type === 'noise') {
                 const source = ctx.createBufferSource();
                 source.buffer = getNoise();
@@ -222,114 +260,30 @@ export function playTone(
 
 /* --- Trommer ------------------------------------------------------------------------- */
 
-const kickCurve = Float32Array.from({ length: 513 }, (_, i) => Math.tanh(4 * (i / 256 - 1)) * 0.95);
+/** Den siste åpne hi-haten på hvert spor. Den lukkede stopper den, som på et ekte trommesett. */
+const ringing = new WeakMap<AudioNode, { amp: GainNode; when: number }>();
 
 export function playDrum(out: AudioNode, kitId: string, drum: number, vel: number, when: number) {
     const ctx = out.context;
-    const { kick, snare, hat, tune, punch } = findKit(kitId);
-
-    const thump = (
-        from: number,
-        to: number,
-        drop: number,
-        decay: number,
-        gain: number,
-        { type = 'sine' as OscillatorType, drive = 0, late = 0 } = {}
-    ) => {
-        const osc = ctx.createOscillator();
-        const amp = ctx.createGain();
-        const start = when + late;
-        osc.type = type;
-        osc.frequency.setValueAtTime(from, start);
-        osc.frequency.setTargetAtTime(to, start, drop);
-        amp.gain.setValueAtTime(gain * vel, start);
-        amp.gain.setTargetAtTime(0, start + 0.02, decay);
-        osc.connect(amp).connect(out);
-        if (drive > 0) {
-            const push = ctx.createWaveShaper();
-            push.curve = kickCurve;
-            const level = ctx.createGain();
-            level.gain.value = drive * 0.5;
-            amp.connect(push).connect(level).connect(out);
-        }
-        osc.start(start);
-        osc.stop(start + 0.05 + decay * 7);
-        osc.onended = () => amp.disconnect();
-    };
-    const hiss = (type: BiquadFilterType, freq: number, decay: number, gain: number, late = 0) => {
-        const source = ctx.createBufferSource();
-        const filter = ctx.createBiquadFilter();
-        const amp = ctx.createGain();
-        source.buffer = getNoise();
-        filter.type = type;
-        filter.frequency.value = freq;
-        amp.gain.setValueAtTime(gain * vel, when + late);
-        amp.gain.setTargetAtTime(0, when + late + 0.004, decay);
-        source.connect(filter).connect(amp).connect(out);
-        // Starter på ulike steder i støyen, så to slag aldri er helt like.
-        source.start(when + late, (Math.round(when * 1000) % 700) / 1000, 0.05 + decay * 7);
-        source.onended = () => amp.disconnect();
-    };
-
-    switch (drum) {
-        case 0:
-            thump(kick.from, kick.to, kick.drop, kick.decay, 1, { drive: kick.drive });
-            if (kick.click) hiss('lowpass', 3500, 0.004, kick.click);
-            break;
-        case 1:
-            thump(snare.body * 1.6, snare.body, 0.012, 0.05 + punch * 0.05, snare.bodyGain, {
-                drive: punch * 1.5,
-            });
-            if (punch) hiss('bandpass', 1900, 0.035, punch * 1.6);
-            hiss('highpass', snare.wires, snare.decay, 0.5);
-            break;
-        case 2:
-            [0, 0.011, 0.023].forEach((late) => hiss('bandpass', 1500 * tune, 0.006, 0.9, late));
-            hiss('bandpass', 1500 * tune, 0.06, 0.8, 0.03);
-            break;
-        case 3:
-            thump(1750 * tune, 1650 * tune, 0.01, 0.012, 0.8);
-            hiss('bandpass', 2600, 0.008, 1.2);
-            break;
-        case 4:
-            hiss('highpass', hat.cutoff, hat.decay, hat.gain * 2.6);
-            break;
-        case 5:
-            hiss('highpass', hat.cutoff, hat.open, hat.gain * 1.1);
-            break;
-        case 6:
-            thump(240 * tune, 130 * tune, 0.05, 0.13, 0.7);
-            break;
-        case 7:
-            hiss('highpass', 5000, 0.45, 0.3);
-            hiss('bandpass', 3400, 0.2, 0.2);
-            break;
-        case 8:
-            thump(150 * tune, 78 * tune, 0.06, 0.18, 0.8);
-            break;
-        case 9:
-            hiss('highpass', 7000, 0.28, 0.16);
-            thump(5200, 5180, 0.1, 0.09, 0.07, { type: 'square' });
-            break;
-        case 10:
-            hiss('highpass', 6000, 0.02, 0.25);
-            hiss('highpass', 6500, 0.025, 0.45, 0.035);
-            break;
-        case 11:
-            [0, 0.018].forEach((late) => hiss('highpass', 8500, 0.05, 0.4, late));
-            break;
-        case 12:
-            thump(420 * tune, 340 * tune, 0.012, 0.075, 0.6);
-            break;
-        case 13:
-            thump(270 * tune, 210 * tune, 0.015, 0.12, 0.65);
-            break;
-        case 14:
-            thump(562, 560, 0.01, 0.07, 0.32, { type: 'square' });
-            thump(845, 843, 0.01, 0.06, 0.28, { type: 'square' });
-            break;
-        default:
-            hiss('bandpass', 2300, 0.014, 2.2);
-            hiss('bandpass', 2700, 0.02, 1, 0.008);
+    const source = ctx.createBufferSource();
+    const amp = ctx.createGain();
+    source.buffer = drumSound(kitId, drum, Math.round(when * 997));
+    amp.gain.setValueAtTime(vel, when);
+    if (vel < 0.7) {
+        // Et forsiktig slag er mørkere, ikke bare svakere.
+        const soft = ctx.createBiquadFilter();
+        soft.type = 'lowpass';
+        soft.frequency.value = 3500 + vel * 18000;
+        source.connect(soft).connect(amp);
+    } else {
+        source.connect(amp);
     }
+    amp.connect(out);
+    source.start(when);
+    source.onended = () => amp.disconnect();
+    if (drum !== 4 && drum !== 5) return;
+    const last = ringing.get(out);
+    if (last && last.when < when) last.amp.gain.setTargetAtTime(0, when, 0.008);
+    if (drum === 5) ringing.set(out, { amp, when });
+    else ringing.delete(out);
 }
