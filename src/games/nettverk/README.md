@@ -381,5 +381,5 @@ De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gj�
 - **Ny storby:** legg den i `STORBYER`, `STORPLAN` og `VERKSTED`. Gamle lagrede verdener flyttes over av `tilStorby`.
 - **Fart:** bakken er det dyre. `Bybilde` har byen ferdig om sommeren og om vinteren, `bredBakke` har den i skjermstørrelse
   med kant rundt, og `bakkeISkjermen` har den helt ferdig når kameraet står stille. Ett nytt hus maler bare sin egen bit.
-  Tegn aldri noe over hele skjermen i `tegnBykart` uten å måle. Målt med fire ganger tregere maskin: 52 bilder i
-  sekundet inne i byen, 28 mens den dras.
+  Tegn aldri noe over hele skjermen i `tegnBykart` uten å måle. Målt med fire ganger tregere maskin: rundt 50
+  bilder i sekundet inne i byen, 23 til 28 mens den dras, og rundt 23 mens kameraet flyr inn.
