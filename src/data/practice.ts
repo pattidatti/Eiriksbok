@@ -136,6 +136,12 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
                 image: '/images/oving/latverksted.webp',
             },
             {
+                title: 'Studio',
+                text: 'Ta opp, bygg og miks din egen musikk',
+                to: '/musikk/studio',
+                image: '/images/oving/studio.webp',
+            },
+            {
                 title: 'Gitarstudio',
                 text: 'Spill solo sammen med et band',
                 to: '/musikk/gitarstudio',

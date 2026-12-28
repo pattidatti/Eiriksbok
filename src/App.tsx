@@ -67,6 +67,7 @@ const LearningPathsHub = React.lazy(routeFactories.LearningPathsHub);
 const CompositionTool = React.lazy(routeFactories.CompositionTool);
 const RhythmTapperPage = React.lazy(routeFactories.RhythmTapperPage);
 const EarTrainerPage = React.lazy(routeFactories.EarTrainerPage);
+const StudioPage = React.lazy(routeFactories.StudioPage);
 const LatverkstedPage = React.lazy(routeFactories.LatverkstedPage);
 const GitarstudioPage = React.lazy(routeFactories.GitarstudioPage);
 const InfrastrukturAtlas = React.lazy(routeFactories.InfrastrukturAtlas);
@@ -142,6 +143,7 @@ const router = createBrowserRouter([
       { path: "laeringsstier", element: <LearningPathsHub /> },
       { path: "norsk/virkemidler/desk", element: <WorkstationLayout /> },
       { path: "musikk/komposisjon", element: <CompositionTool /> },
+      { path: "musikk/studio", element: <StudioPage /> },
       { path: "musikk/latverksted", element: <LatverkstedPage /> },
       { path: "musikk/oving/rytme", element: <RhythmTapperPage /> },
       { path: "musikk/oving/gehortrening", element: <EarTrainerPage /> },
