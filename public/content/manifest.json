@@ -12033,7 +12033,7 @@
         {
           "id": "gitarstudio-tool",
           "title": "Gitarstudio",
-          "description": "Fullskjerms øvingsverktøy for gitar-soloer: skalaer over hele halsen, backing-track og akkordprogresjoner.",
+          "description": "Spill solo med et band. Halsen viser hvilke toner som passer til akkorden akkurat nå.",
           "link": "/musikk/gitarstudio",
           "icon": "music"
         }

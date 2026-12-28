@@ -66,7 +66,7 @@ export const routeFactories: Record<string, PageFactory> = {
     RhythmTapperPage: () => import('./features/music/pages/RhythmTapperPage'),
     EarTrainerPage: () => import('./features/music/pages/EarTrainerPage'),
     LatverkstedPage: () => import('./features/music/latverksted/LatverkstedPage'),
-    GitarstudioPage: () => import('./features/music/pages/GitarstudioPage'),
+    GitarstudioPage: () => import('./features/music/gitarstudio/GitarstudioPage'),
     InfrastrukturAtlas: () => import('./features/infrastruktur/InfrastrukturAtlasPage').then(module => ({ default: module.InfrastrukturAtlasPage })),
     OkonomiVerden: () => import('./features/okonomi-verden/OkonomiVerdenPage').then(module => ({ default: module.OkonomiVerdenPage })),
     DemographyPage: () => import('./pages/DemographyPage').then(module => ({ default: module.DemographyPage })),

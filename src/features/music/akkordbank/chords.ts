@@ -70,18 +70,23 @@ export function rootName({ root, quality: id }: Chord): string {
 
 export const chordName = (chord: Chord) => rootName(chord) + qualityOf(chord).suffix;
 
+/** Navnet på tonen `step` halvtoner over en grunntone, når den ligger `letter` tonenavn opp. */
+export function spellTone(root: number, rootLabel: string, step: number, letter: number): string {
+    const at = (LETTERS.indexOf(rootLabel[0].replace('B', 'H')) + letter) % 7;
+    const change = ((root + step - NATURAL[at] + 18) % 12) - 6;
+    // Tonen under H heter Bb, ikke Hb.
+    const name = at === 6 && change < 0 ? 'B' : LETTERS[at];
+    return name + (change > 0 ? '#'.repeat(change) : 'b'.repeat(-change));
+}
+
 /** Navnet på hver tone, skrevet slik den heter i akkorden: Eb i Cm, ikke D#. */
 export function toneNames(chord: Chord): string[] {
     const { steps, letters } = qualityOf(chord);
-    const rootLetter = LETTERS.indexOf(rootName(chord)[0].replace('B', 'H'));
-    return steps.map((step, i) => {
-        const letter = (rootLetter + letters[i]) % 7;
-        const change = ((chord.root + step - NATURAL[letter] + 18) % 12) - 6;
-        // Tonen under H heter Bb, ikke Hb.
-        const name = letter === 6 && change < 0 ? 'B' : LETTERS[letter];
-        return name + (change > 0 ? '#'.repeat(change) : 'b'.repeat(-change));
-    });
+    return steps.map((step, i) => spellTone(chord.root, rootName(chord), step, letters[i]));
 }
+
+/** Det enkleste navnet på en tone, uten å vite hvilken akkord den hører til. */
+export const plainName = (pitch: number) => ROOTS[pitch % 12];
 
 const ROLES: Record<number, string> = {
     0: 'Grunntone',
