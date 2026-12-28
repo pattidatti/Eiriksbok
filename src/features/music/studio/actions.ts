@@ -11,6 +11,7 @@ import {
     nextStart,
     noteOn,
     outputDelay,
+    renderAlone,
     sound as playSound,
     startPlayback,
     startTime,
@@ -843,6 +844,7 @@ export function loadSound(kind: 'synth' | 'drums', sound: string, target?: Targe
         mapTrack(p, track.id, (t) => ({
             ...t,
             sound,
+            synth: undefined,
             // Et navn eleven har skrevet selv, blir stående.
             name: t.name === old ? name : t.name,
         }))
@@ -928,4 +930,73 @@ export function clipToInstrument(clip: Clip): void {
     });
     set({ keys: true, panel: 'tangenter', octave: 4 });
     say('Lyden er et instrument nå. Spill den på tastene.');
+}
+
+let freezing = false;
+/** Lager lyd av tonene, med synth og effekter. Da kan den snus, klippes og vrenges en gang til. */
+export async function freezeClip(track: Track, clip: Clip, scene: number | null): Promise<void> {
+    const { project } = get();
+    if (!project || clip.audio || clip.notes.length === 0 || freezing || full(project)) return;
+    freezing = true;
+    say('Fryser klippet ...');
+    try {
+        const len = scene === null ? Math.min(clip.len, 128) : clip.src;
+        // Kurvene følger tidslinja, så klippet spilles der det ligger.
+        const at = scene === null ? clip.at : 0;
+        const alone: Project = {
+            ...project,
+            loop: { on: true, from: at, to: at + len },
+            tracks: [
+                {
+                    ...track,
+                    volume: 0.8,
+                    pan: 0,
+                    mute: false,
+                    solo: false,
+                    curves: scene === null ? track.curves : {},
+                    clips: [{ ...clip, at, len, off: false }],
+                    slots: [],
+                },
+            ],
+        };
+        const { buffer, delay, gain } = await renderAlone(alone);
+        const { id, saved } = await addSound(project.id, buffer);
+        if (!saved) say('Lyden er her, men maskinen er full. Last ned prosjektfila.');
+        const name = `${clip.name || track.name} (lyd)`;
+        const sound = {
+            ...soundClip(at, len, name, id, delay, project.bpm),
+            gain,
+        };
+        const home: Track = {
+            ...newTrack('audio', `${track.name} lyd`, '', project.tracks.length),
+            volume: track.volume,
+            pan: track.pan,
+            devices: [],
+        };
+        const now = get().project;
+        if (now?.id !== project.id) return;
+        edit((p) => {
+            // Det gamle klippet blir liggende, men skrudd av, så ingenting er tapt.
+            const quiet = mapClip(p, clip.id, (c) => ({ ...c, off: true }));
+            const place = quiet.tracks.findIndex((t) => t.id === track.id) + 1;
+            const filled =
+                scene === null ? { ...home, clips: [sound] } : setSlot(home, scene, sound);
+            return {
+                ...quiet,
+                tracks: [...quiet.tracks.slice(0, place), filled, ...quiet.tracks.slice(place)],
+            };
+        });
+        set({ trackId: home.id, clipId: sound.id, range: null, panel: 'klipp' });
+        say('Klippet er lyd nå. Prøv baklengs, ny tonehøyde eller flere effekter.');
+    } finally {
+        freezing = false;
+    }
+}
+
+/** Fryser klippet som er valgt. */
+export function freezeSelected(): void {
+    const { project, clipId } = get();
+    const found = project && findClip(project, clipId);
+    if (found) void freezeClip(found.track, found.clip, found.scene);
+    else say('Velg et klipp først.');
 }

@@ -180,6 +180,39 @@ export const BEATS: Beat[] = [
         1: '........X.......',
         4: 'x..x..x..x..x.x.',
     }),
+    b(BREAK, 'dubtung', 'Tung dubstep', 'dubstep', 140, {
+        0: 'X.........x.....X..x........x.x.',
+        1: '........X...............X.......',
+        2: '........x...............x.......',
+        4: 'x.o.x.oox.o.x.o.x.oox.o.x.o.xooo',
+        5: '......................x.........',
+    }),
+    b(BREAK, 'riddim', 'Riddim', 'dubstep', 145, {
+        0: 'X.....x.......x.X.....x...x.....',
+        1: '........X...............X.......',
+        2: '........x...............x.......',
+        4: 'x..x..x.x..x..x.x..x..x.x..x..x.',
+        10: 'o.o.o.o.o.o.o.o.o.o.o.o.o.o.o.o.',
+    }),
+    b(BREAK, 'neuro', 'Neurofunk', 'neuro', 174, {
+        0: 'X.........x.....X..x......x.....',
+        1: '....X..o.o..X.......X..o.o..X..o',
+        4: 'x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.oo',
+        10: '..o...o...o...o...o...o...o...o.',
+    }),
+    b(BREAK, 'neuro2', 'Teknisk neuro', 'neuro', 174, {
+        0: 'X..x......X.....X.........X..x..',
+        1: '....X..o....X.o.....X..o.o..X.oo',
+        4: 'xooxxoox.ooxxooxxooxxoox.ooxxoxx',
+        5: '........x...............x.......',
+        9: 'x...x...x...x...x...x...x...x...',
+    }),
+    b(BREAK, 'halvtid', 'Halvtid', 'neuro', 172, {
+        0: 'X.....x.............x.x.........',
+        1: '........X...............X.....o.',
+        4: 'x.ooxoo.x.ooxoo.x.ooxoo.x.ooxoxx',
+        3: '...o......o........o......o.....',
+    }),
     b(BREAK, 'garage', 'UK garage', 'klubb', 132, {
         0: 'x.........x.....',
         1: '....x.......x...',
@@ -293,6 +326,10 @@ export const BEATS: Beat[] = [
     }),
     b(JAZZ, 'marsj', 'Marsj', 'band', 112, { 0: 'x.......x.......', 1: 'x..xx.x.x.xxx.x.' }),
 
+    b(PART, 'oppbygg', 'Oppbygging', 'dubstep', 140, {
+        0: 'x...x...x...x...x...x...x...x...x...x...x...x...................',
+        1: 'x.......x.......x...x...x...x...x.x.x.x.x.x.x.x.xxxxxxxxXXXX....',
+    }),
     b(PART, 'hat', 'Bare hi-hat', 'band', 100, { 4: EIGHT }),
     b(PART, 'kick', 'Bare basstromme', 'klubb', 124, { 0: 'x...x...x...x...' }),
     b(PART, 'shaker', 'Bare shaker', 'band', 100, { 10: FULL }),

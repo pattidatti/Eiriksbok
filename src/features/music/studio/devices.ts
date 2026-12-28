@@ -1,4 +1,5 @@
 import { newId } from './model';
+import { SYNTH } from './synth';
 
 /* Enhetene eleven kan sette på et spor. `Toner` endrer tonene før de spilles, `Lyd` endrer lyden etterpå. */
 
@@ -119,6 +120,7 @@ export const DEVICES: DeviceSpec[] = [
             part('mengde', 'Mengde', 0.4),
             part('klang', 'Klang', 0.7),
             part('miks', 'Miks', 1),
+            pick('type', 'Type', ['Varm', 'Hard', 'Brett']),
         ],
     },
     {
@@ -134,6 +136,62 @@ export const DEVICES: DeviceSpec[] = [
         text: 'Tettere og sterkere lyd',
         group: 'Lyd',
         params: [part('mengde', 'Mengde', 0.4), decibel('ut', 'Ut', 12)],
+    },
+    {
+        id: 'ott',
+        name: 'Trebånd',
+        text: 'Presser bass, midt og topp hver for seg. Gjør lyden stor og sint',
+        group: 'Lyd',
+        params: [
+            part('mengde', 'Mengde', 0.5),
+            decibel('bass', 'Bass', 12),
+            decibel('midt', 'Midt', 12),
+            decibel('topp', 'Topp', 12),
+        ],
+    },
+    {
+        id: 'snakk',
+        name: 'Snakkefilter',
+        text: 'Lyden sier vokaler, som en munn som åpner seg',
+        group: 'Lyd',
+        params: [
+            part('vokal', 'Vokal', 0.3),
+            part('spiss', 'Spiss', 0.5),
+            part('sveip', 'Sveip'),
+            pick('fart', 'Fart', RATE_NAMES, 3),
+            part('miks', 'Miks', 0.8),
+        ],
+        start: { sveip: 0.5 },
+    },
+    {
+        id: 'hull',
+        name: 'Hullfilter',
+        text: 'Hull i lyden som flytter seg. Kjent fra neurofunk',
+        group: 'Lyd',
+        params: [
+            { id: 'frekvens', name: 'Frekvens', min: 0, max: 1, rest: 0.35, show: hertz },
+            part('bredde', 'Bredde', 0.6),
+            part('sveip', 'Sveip'),
+            pick('fart', 'Fart', RATE_NAMES, 0),
+        ],
+        start: { sveip: 0.4 },
+    },
+    {
+        id: 'bredde',
+        name: 'Bredde',
+        text: 'Bredere eller smalere lyd. Bassen blir i midten',
+        group: 'Lyd',
+        params: [
+            {
+                id: 'bredde',
+                name: 'Bredde',
+                min: 0,
+                max: 2,
+                rest: 1,
+                show: (v) => `${Math.round(v * 100)} %`,
+            },
+        ],
+        start: { bredde: 1.5 },
     },
     {
         id: 'pump',
@@ -208,7 +266,8 @@ export const DEVICES: DeviceSpec[] = [
     },
 ];
 
-export const findDevice = (type: string) => DEVICES.find((d) => d.id === type);
+export const findDevice = (type: string) =>
+    type === SYNTH.id ? SYNTH : DEVICES.find((d) => d.id === type);
 
 export function newDevice(type: string, values: Record<string, number> = {}): Device {
     const spec = findDevice(type) ?? DEVICES[0];

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { findKey } from '../latverksted/theory';
 import { touch } from './actions';
+import { patchOf } from './engine';
 import { drag, placeIn, usePlayhead } from './hooks';
 import {
     clamp,
@@ -19,12 +20,17 @@ import {
 } from './model';
 import { Picker, SmallButton } from './parts';
 import { edit, get, set, useStudio } from './store';
+import { PULSE_NAMES, PULSE_RATES } from './synth';
 
 const ROW = 16;
 const KEYS_WIDTH = 64;
 const STRENGTH = 56;
 let copied: Note[] = [];
 const ROWS = HIGH_PITCH - LOW_PITCH + 1;
+const LANES = [
+    { id: 'styrke', name: 'Styrke', title: 'Hvor sterk hver tone er' },
+    { id: 'puls', name: 'Puls', title: 'Hvor fort lyden wobler på hver tone' },
+];
 const GRIDS = [
     { id: '1', label: '1/4' },
     { id: '0.5', label: '1/8' },
@@ -46,6 +52,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const [zoom, setZoom] = useState(44);
     const [chord, setChord] = useState(false);
     const [onlyKey, setOnlyKey] = useState(true);
+    const [lane, setLane] = useState('styrke');
+    const synth = patchOf(track);
+    const pulses = synth !== null && lane === 'puls';
     const draw = useStudio((s) => s.draw);
     const [picked, setPicked] = useState<string[]>([]);
     const [draft, setDraft] = useState<Note[] | null>(null);
@@ -353,7 +362,12 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         const box = event.currentTarget.getBoundingClientRect();
         const paint = (e: { clientX: number; clientY: number }) => {
             const at = (e.clientX - box.left) / zoom;
-            const vel = clamp(1 - (e.clientY - box.top) / STRENGTH, 0.05, 1);
+            const high = clamp(1 - (e.clientY - box.top) / STRENGTH, 0, 1);
+            // Nederst følger tonen farten på synthen. Høyere opp går pulsen fortere.
+            const step = Math.round(high * PULSE_RATES.length) - 1;
+            const change = pulses
+                ? { pulse: step < 0 ? undefined : step }
+                : { vel: Math.max(0.05, high) };
             const near = clip.notes
                 .map((n) => Math.abs(n.at - at))
                 .reduce((a, b) => Math.min(a, b), Infinity);
@@ -365,7 +379,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         notes: c.notes.map((n) =>
                             Math.abs(Math.abs(n.at - at) - near) < 1e-6 &&
                             (picked.length === 0 || picked.includes(n.id))
-                                ? { ...n, vel }
+                                ? { ...n, ...change }
                                 : n
                         ),
                     })),
@@ -549,25 +563,62 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     className="sticky bottom-0 z-30 flex border-t-2 border-linje bg-side"
                     style={{ width: KEYS_WIDTH + width + 40, height: STRENGTH }}
                 >
-                    <span
-                        className="sticky left-0 z-10 shrink-0 bg-side px-1.5 pt-1 text-[13px] font-bold text-dempet"
+                    <div
+                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[13px] font-bold text-dempet"
                         style={{ width: KEYS_WIDTH }}
                     >
-                        Styrke
-                    </span>
+                        {synth
+                            ? LANES.map(({ id, name, title }) => (
+                                  <button
+                                      key={id}
+                                      type="button"
+                                      title={title}
+                                      aria-pressed={lane === id}
+                                      onClick={() => setLane(id)}
+                                      className={`focus-ring rounded px-1 text-left leading-5 ${lane === id ? 'bg-blekk text-white' : ''}`}
+                                  >
+                                      {name}
+                                  </button>
+                              ))
+                            : 'Styrke'}
+                    </div>
                     <div
                         data-styrke
                         onPointerDown={setStrength}
                         className="relative shrink-0 cursor-ns-resize touch-none border-r-2 border-blekk bg-band"
                         style={{ width }}
                     >
-                        {notes.map((note) => (
-                            <span
-                                key={note.id}
-                                className={`pointer-events-none absolute bottom-0 w-1.5 rounded-t ${picked.includes(note.id) ? 'bg-aksent' : 'bg-blekk'}`}
-                                style={{ left: note.at * zoom, height: note.vel * (STRENGTH - 6) }}
-                            />
-                        ))}
+                        {pulses &&
+                            notes.map((note) => (
+                                <span
+                                    key={note.id}
+                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[13px] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
+                                    style={{
+                                        left: note.at * zoom,
+                                        width: Math.max(6, note.len * zoom - 2),
+                                        top:
+                                            (1 - ((note.pulse ?? -1) + 1) / PULSE_RATES.length) *
+                                            (STRENGTH - 22),
+                                    }}
+                                >
+                                    {note.pulse === undefined
+                                        ? ''
+                                        : PULSE_NAMES[note.pulse]
+                                              .replace('1/', '')
+                                              .replace(' triol', 't')}
+                                </span>
+                            ))}
+                        {!pulses &&
+                            notes.map((note) => (
+                                <span
+                                    key={note.id}
+                                    className={`pointer-events-none absolute bottom-0 w-1.5 rounded-t ${picked.includes(note.id) ? 'bg-aksent' : 'bg-blekk'}`}
+                                    style={{
+                                        left: note.at * zoom,
+                                        height: note.vel * (STRENGTH - 6),
+                                    }}
+                                />
+                            ))}
                     </div>
                 </div>
             </div>

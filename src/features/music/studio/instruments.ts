@@ -23,7 +23,7 @@ function seeded(seed: number) {
 const RATE = 44100;
 let noise: AudioBuffer | null = null;
 
-function getNoise(): AudioBuffer {
+export function getNoise(): AudioBuffer {
     if (noise) return noise;
     noise = new AudioBuffer({ length: RATE * 2, sampleRate: RATE });
     const data = noise.getChannelData(0);
@@ -104,6 +104,8 @@ export function playTone(
 ): Release {
     const ctx = out.context;
     const { recipe } = findInstrument(sound);
+    // Bølgesynthen har sin egen stemme, se synthVoice.ts.
+    if (recipe.kind === 'wt') return () => undefined;
     const bright = 2 ** ((tone.bright - 0.5) * 5);
     const attack =
         recipe.attack * 2 ** ((tone.attack - 0.5) * 8) + Math.max(0, tone.attack - 0.5) * 0.3;
@@ -224,7 +226,7 @@ const kickCurve = Float32Array.from({ length: 513 }, (_, i) => Math.tanh(4 * (i 
 
 export function playDrum(out: AudioNode, kitId: string, drum: number, vel: number, when: number) {
     const ctx = out.context;
-    const { kick, snare, hat, tune } = findKit(kitId);
+    const { kick, snare, hat, tune, punch } = findKit(kitId);
 
     const thump = (
         from: number,
@@ -275,7 +277,10 @@ export function playDrum(out: AudioNode, kitId: string, drum: number, vel: numbe
             if (kick.click) hiss('lowpass', 3500, 0.004, kick.click);
             break;
         case 1:
-            thump(snare.body * 1.6, snare.body, 0.012, 0.05, snare.bodyGain);
+            thump(snare.body * 1.6, snare.body, 0.012, 0.05 + punch * 0.05, snare.bodyGain, {
+                drive: punch * 1.5,
+            });
+            if (punch) hiss('bandpass', 1900, 0.035, punch * 1.6);
             hiss('highpass', snare.wires, snare.decay, 0.5);
             break;
         case 2:

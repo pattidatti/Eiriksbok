@@ -1,3 +1,5 @@
+import { patch, type Patch } from './synth';
+
 /* Alle instrumentene. En lyd er en oppskrift: hvilke bølger som blandes, hvordan filteret beveger
    seg, og hvor fort tonen kommer og går. */
 
@@ -21,6 +23,7 @@ export type Recipe = Envelope &
         | { kind: 'piano' }
         | { kind: 'sample' }
         | { kind: 'pluck'; soft: number }
+        | { kind: 'wt'; patch: Patch }
         | { kind: 'fm'; ratio: number; depth: number; fade: number }
         | {
               kind: 'waves';
@@ -49,6 +52,7 @@ export const SOUND_GROUPS = [
     'Klokker',
     'Gitar',
     'Bass',
+    'Dubstep og neuro',
     'Synth-solo',
     'Plukk',
     'Teppe',
@@ -147,6 +151,23 @@ const pluck = (id: string, name: string, octave: number, soft: number, env: Shap
     octave,
     recipe: { kind: 'pluck', soft, ...shape(env) },
 });
+
+/** Lyd på bølgesynthen. */
+const wt = (
+    id: string,
+    name: string,
+    octave: number,
+    env: Shape,
+    pulse: string,
+    values: Record<string, number>
+): Instrument => ({
+    id,
+    name,
+    group: 'Dubstep og neuro',
+    octave,
+    recipe: { kind: 'wt', patch: patch(values, pulse), ...shape(env) },
+});
+const HOLD: Shape = [0.004, 0.3, 1, 0.03, 0.5];
 
 export const INSTRUMENTS: Instrument[] = [
     {
@@ -309,6 +330,255 @@ export const INSTRUMENTS: Instrument[] = [
     ),
     fm('Bass', 'fmbass', '80-talls bass', 2, [1, 2.4, 0.12], [0.002, 0.5, 0.2, 0.04, 0.48]),
 
+    wt('b-start', 'Bølgesynth', 2, HOLD, 'Wob', { mono: 1 }),
+    wt('b-wobbel', 'Wobbel', 2, HOLD, 'Wob', {
+        bolge: 0,
+        form: 0.72,
+        stemmer: 2,
+        spredning: 0.25,
+        sub: 0.6,
+        filter: 1,
+        frekvens: 0.22,
+        spiss: 0.35,
+        vreng: 0.45,
+        p_filter: 0.42,
+        fart: 4,
+        mono: 1,
+    }),
+    wt('b-knurr', 'Knurr', 2, HOLD, 'Yoi', {
+        bolge: 4,
+        form: 0.1,
+        stemmer: 1,
+        spredning: 0.2,
+        fm: 0.3,
+        fmtone: 1,
+        sub: 0.55,
+        filter: 4,
+        frekvens: 0.15,
+        spiss: 0.45,
+        vreng: 0.6,
+        vrengtype: 1,
+        p_form: 0.75,
+        p_filter: 0.7,
+        p_fm: 0.25,
+        fart: 4,
+        mono: 1,
+    }),
+    wt('b-yoi', 'Yoi', 2, HOLD, 'Yoi', {
+        bolge: 3,
+        form: 0,
+        stemmer: 2,
+        spredning: 0.18,
+        fm: 0.12,
+        fmtone: 3,
+        sub: 0.55,
+        filter: 4,
+        frekvens: 0.05,
+        spiss: 0.7,
+        vreng: 0.5,
+        p_form: 0.9,
+        p_filter: 0.9,
+        fart: 2,
+        mono: 1,
+    }),
+    wt('b-skrik', 'Skrik', 3, HOLD, 'Hakkete', {
+        bolge: 2,
+        form: 0.35,
+        stemmer: 2,
+        spredning: 0.3,
+        fm: 0.35,
+        fmtone: 3,
+        sub: 0.35,
+        filter: 2,
+        frekvens: 0.62,
+        spiss: 0.35,
+        vreng: 0.75,
+        vrengtype: 2,
+        p_form: 0.6,
+        p_filter: 0.2,
+        s_fm: 0.4,
+        s_tid: 0.4,
+        fart: 5,
+        mono: 1,
+        glid: 0.3,
+    }),
+    wt('b-riddim', 'Riddim', 2, HOLD, 'Nedover', {
+        bolge: 1,
+        form: 0.3,
+        stemmer: 1,
+        spredning: 0.12,
+        fm: 0.2,
+        fmtone: 1,
+        sub: 0.65,
+        filter: 5,
+        frekvens: 0.2,
+        spiss: 0.5,
+        vreng: 0.65,
+        vrengtype: 1,
+        p_form: 0.5,
+        p_filter: 0.6,
+        p_volum: 0.7,
+        fart: 5,
+        mono: 1,
+    }),
+    wt('b-maskin', 'Maskin', 2, HOLD, 'Trapp', {
+        bolge: 7,
+        form: 0.25,
+        stemmer: 1,
+        spredning: 0.15,
+        fm: 0.15,
+        fmtone: 4,
+        sub: 0.55,
+        filter: 1,
+        frekvens: 0.45,
+        spiss: 0.55,
+        vreng: 0.6,
+        vrengtype: 2,
+        p_form: 0.65,
+        p_filter: 0.25,
+        fart: 5,
+        mono: 1,
+    }),
+    wt('n-reese', 'Neuro-reese', 2, [0.01, 0.3, 1, 0.05, 0.5], 'Wob', {
+        bolge: 0,
+        form: 0.66,
+        stemmer: 3,
+        spredning: 0.34,
+        sub: 0.55,
+        filter: 6,
+        frekvens: 0.35,
+        spiss: 0.6,
+        vreng: 0.5,
+        vrengtype: 0,
+        p_filter: 0.3,
+        fart: 0,
+        mono: 1,
+        glid: 0.35,
+    }),
+    wt('n-neuro', 'Neurobass', 2, HOLD, 'Yoi', {
+        bolge: 5,
+        form: 0.15,
+        stemmer: 2,
+        spredning: 0.26,
+        fm: 0.25,
+        fmtone: 1,
+        sub: 0.55,
+        filter: 6,
+        frekvens: 0.3,
+        spiss: 0.8,
+        vreng: 0.7,
+        vrengtype: 0,
+        p_form: 0.55,
+        p_filter: 0.45,
+        p_fm: 0.35,
+        fart: 3,
+        mono: 1,
+        glid: 0.25,
+    }),
+    wt('n-snakk', 'Neurosnakk', 2, HOLD, 'To hopp', {
+        bolge: 4,
+        form: 0.25,
+        stemmer: 2,
+        spredning: 0.22,
+        fm: 0.35,
+        fmtone: 0,
+        sub: 0.55,
+        filter: 4,
+        frekvens: 0.25,
+        spiss: 0.6,
+        vreng: 0.7,
+        vrengtype: 2,
+        p_form: 0.4,
+        p_filter: 0.6,
+        p_fm: 0.3,
+        fart: 4,
+        mono: 1,
+        glid: 0.2,
+    }),
+    wt('n-stikk', 'Neurostikk', 2, [0.002, 0.18, 0.25, 0.04, 0.6], 'Nedover', {
+        bolge: 6,
+        form: 0.1,
+        stemmer: 2,
+        spredning: 0.3,
+        fm: 0.2,
+        fmtone: 3,
+        sub: 0.6,
+        filter: 1,
+        frekvens: 0.35,
+        spiss: 0.4,
+        vreng: 0.65,
+        s_form: 0.8,
+        s_filter: 0.45,
+        s_fm: 0.5,
+        s_tid: 0.28,
+        fart: 4,
+        mono: 1,
+    }),
+    wt('n-vegg', 'Lydvegg', 2, [0.02, 0.4, 1, 0.1, 0.5], 'Wob', {
+        bolge: 6,
+        form: 0.3,
+        stemmer: 3,
+        spredning: 0.45,
+        fm: 0.1,
+        sub: 0.5,
+        filter: 5,
+        frekvens: 0.35,
+        spiss: 0.7,
+        vreng: 0.55,
+        p_form: 0.35,
+        p_filter: 0.35,
+        fart: 1,
+        mono: 1,
+    }),
+    wt('n-laser', 'Zap', 4, [0.001, 0.12, 0, 0.05, 1.7], 'Nedover', {
+        bolge: 2,
+        form: 0.2,
+        stemmer: 0,
+        fm: 0.1,
+        fmtone: 6,
+        sub: 0,
+        filter: 1,
+        frekvens: 0.6,
+        spiss: 0.4,
+        vreng: 0.35,
+        s_form: 0.8,
+        s_filter: 0.3,
+        s_fm: 0.9,
+        s_tid: 0.25,
+    }),
+    wt('n-atmos', 'Mørk himmel', 4, [0.6, 1, 0.9, 0.35, 0.6], 'Wob', {
+        bolge: 5,
+        form: 0.1,
+        stemmer: 1,
+        spredning: 0.4,
+        fm: 0.05,
+        fmtone: 3,
+        stoy: 0.12,
+        sub: 0.2,
+        filter: 1,
+        frekvens: 0.52,
+        spiss: 0.15,
+        vreng: 0.05,
+        p_form: 0.3,
+        p_filter: 0.12,
+        fart: 0,
+    }),
+
+    wt('n-stig', 'Lang stigning', 4, [7, 1, 1, 0.05, 0.9], 'Nedover', {
+        bolge: 2,
+        form: 0.2,
+        stemmer: 2,
+        spredning: 0.5,
+        stoy: 0.35,
+        sub: 0,
+        filter: 1,
+        frekvens: 0.72,
+        spiss: 0.2,
+        vreng: 0.3,
+        p_form: 0.5,
+        p_volum: 0.6,
+        fart: 6,
+    }),
     w(
         'Synth-solo',
         'lead',
@@ -633,6 +903,8 @@ export interface Kit {
     hat: { cutoff: number; decay: number; open: number; gain: number };
     /** Stemmer resten av settet lysere eller dypere. */
     tune: number;
+    /** Ekstra trøkk i skarptromma, 0-1. */
+    punch: number;
 }
 
 const kit = (
@@ -641,7 +913,8 @@ const kit = (
     [from, to, drop, decay, click, drive]: number[],
     [body, bodyGain, wires, snareDecay]: number[],
     [cutoff, hatDecay, open, gain]: number[],
-    tune = 1
+    tune = 1,
+    punch = 0
 ): Kit => ({
     id,
     name,
@@ -649,6 +922,7 @@ const kit = (
     snare: { body, bodyGain, wires, decay: snareDecay },
     hat: { cutoff, decay: hatDecay, open, gain },
     tune,
+    punch,
 });
 
 export const KITS: Kit[] = [
@@ -737,6 +1011,24 @@ export const KITS: Kit[] = [
         [420, 0.4, 3000, 0.05],
         [6000, 0.012, 0.07, 0.34],
         1.6
+    ),
+    kit(
+        'dubstep',
+        'Dubstep',
+        [320, 48, 0.02, 0.15, 0.7, 0.7],
+        [185, 0.8, 900, 0.13],
+        [8600, 0.018, 0.16, 0.3],
+        0.9,
+        0.9
+    ),
+    kit(
+        'neuro',
+        'Neurofunk',
+        [360, 55, 0.016, 0.085, 0.9, 0.8],
+        [215, 0.85, 1300, 0.075],
+        [9400, 0.016, 0.1, 0.34],
+        1.05,
+        1
     ),
 ];
 

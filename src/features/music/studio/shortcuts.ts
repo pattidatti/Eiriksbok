@@ -6,6 +6,7 @@ import {
     deactivate,
     duplicate,
     emptyClip,
+    freezeSelected,
     flipTrack,
     followTimeline,
     join,
@@ -69,6 +70,7 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Ctrl + A', 'Merk alt'],
             ['Ctrl + R', 'Gi navn'],
             ['Ctrl + Shift + M', 'Nytt tomt klipp'],
+            ['Ctrl + Shift + F', 'Frys klippet til lyd, så du kan snu og vrenge det'],
             ['0', 'Skru klippet av og på'],
             ['Piltaster', 'Flytt det du har merket, eller velg et annet spor'],
         ],
@@ -191,6 +193,7 @@ function withCtrl(e: KeyboardEvent): (() => void) | undefined {
                 if (trackId) emptyClip(trackId);
             },
             KeyI: () => addScene(true),
+            KeyF: freezeSelected,
             F9: () => {
                 set({ view: 'rute' });
                 void record();

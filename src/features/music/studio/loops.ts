@@ -124,6 +124,23 @@ const bassline = (text: string) =>
         )
     );
 
+/** Bass til bølgesynthen, én tekst per takt. Raden under velger farten på pulsen for hver tone:
+    0 er en hel takt, 2 er 1/4, 4 er 1/8, 5 er triol, 6 er 1/16 og 8 er 1/32. */
+const talk = (...bars: [string, string][]) =>
+    onChords((key, chord, i) => {
+        const [text, pulses] = bars[i % bars.length];
+        const root = bassTone(key, chord);
+        const near = (step: number) => stepToMidi(key, chord + step) - stepToMidi(key, chord);
+        const up: Record<string, number> = { ...UP, '3': near(2), '7': near(6) - 12 };
+        return rhythm(text).map(([at, len]) => {
+            const pulse = Number(pulses[at * 4]);
+            return {
+                ...note(at, len * 0.97, root + up[text[at * 4]], at % 1 === 0 ? 0.95 : 0.8),
+                ...(Number.isInteger(pulse) && { pulse }),
+            };
+        });
+    });
+
 const comp = (text: string, vel = 0.6, up = 0) =>
     onChords((key, chord) =>
         rhythm(text).flatMap(([at, len]) =>
@@ -150,6 +167,7 @@ const tune = (bars: [number, number, number][][]) =>
         })
     );
 
+const HEAVY = 'Dubstep og neuro';
 const loop =
     (group: LoopGroup) =>
     (id: string, name: string, style: string, sound: string, make: Loop['make']): Loop => ({
@@ -189,6 +207,121 @@ export const LOOPS: Loop[] = [
     bass('ba-reggae', 'Reggaebass', 'Karibisk', 'bass', bassline('1---..1.5---1---')),
     bass('ba-ton', 'Reggaetonbass', 'Karibisk', 'sub', bassline('1--1--1-1--1--5-')),
 
+    bass(
+        'ba-wobbel',
+        'Klassisk wobbel',
+        HEAVY,
+        'b-wobbel',
+        talk(
+            ['1---------------', '4...............'],
+            ['1-------1-------', '2.......5.......'],
+            ['1---------------', '6...............'],
+            ['1---1---7---3---', '4...5...6...6...']
+        )
+    ),
+    bass(
+        'ba-halvtakt',
+        'Halvtaktswobbel',
+        HEAVY,
+        'b-wobbel',
+        talk(['1-----------1-1-', '2...........4.4.'], ['1-------8---5---', '4.......6...6...'])
+    ),
+    bass(
+        'ba-knurr',
+        'Knurr',
+        HEAVY,
+        'b-knurr',
+        talk(
+            ['1-----1-........', '4.....6.........'],
+            ['1---1-1-....1-1-', '5...6.6.....4.4.'],
+            ['1-----1-........', '4.....6.........'],
+            ['1-1-1---........', '4.4.6...........']
+        )
+    ),
+    bass(
+        'ba-yoi',
+        'Yoi-svar',
+        HEAVY,
+        'b-yoi',
+        talk(
+            ['..........1---1-', '..........3...4.'],
+            ['........1---....', '........2.......'],
+            ['..........1---8-', '..........3...4.'],
+            ['........1---1-1-', '........4...5.5.']
+        )
+    ),
+    bass(
+        'ba-riddim',
+        'Riddim',
+        HEAVY,
+        'b-riddim',
+        talk(['1--1--1-1--1--1-', '5..5..5.5..5..5.'], ['1--1--1-1---7---', '5..5..5.6...6...'])
+    ),
+    bass(
+        'ba-skrik',
+        'Skrik',
+        HEAVY,
+        'b-skrik',
+        talk(
+            ['........1-----..', '........5.......'],
+            ['............8-5-', '............6.6.'],
+            ['........1-----..', '........6.......'],
+            ['........8-7-5-3-', '........6.6.6.6.']
+        )
+    ),
+    bass(
+        'ba-maskin',
+        'Maskin',
+        HEAVY,
+        'b-maskin',
+        talk(['1-..1-..1-1-..1-', '5...6...5.6...5.'], ['1-..1-..7---....', '5...6...7.......'])
+    ),
+    bass(
+        'ba-nreese',
+        'Rullende reese',
+        HEAVY,
+        'n-reese',
+        talk(
+            ['1-------------7-', '0...............'],
+            ['1---------3---7-', '0...............'],
+            ['1-------------5-', '0...............'],
+            ['1-----7---5---7-', '0...............']
+        )
+    ),
+    bass(
+        'ba-neuro',
+        'Neurofunk',
+        HEAVY,
+        'n-neuro',
+        talk(
+            ['1--1----..1-..1-', '4..2......4...4.'],
+            ['1-----1-..1---7-', '3.....6...4...4.'],
+            ['1--1----..1-..8-', '4..2......4...6.'],
+            ['1-1---7-3---7---', '6.4...4.5...6...']
+        )
+    ),
+    bass(
+        'ba-nsnakk',
+        'Neurosnakk',
+        HEAVY,
+        'n-snakk',
+        talk(
+            ['......1-1-......', '......4.6.......'],
+            ['....1-..1-....1-', '....4...4.....6.'],
+            ['......1-1---....', '......6.5.......'],
+            ['....1---..8-1-8-', '....3.....6.6.6.']
+        )
+    ),
+    bass('ba-nstikk', 'Neurostikk', HEAVY, 'n-stikk', bassline('1..1..1...1..1.8')),
+    bass(
+        'ba-vegg',
+        'Lydvegg',
+        HEAVY,
+        'n-vegg',
+        talk(['1---------------', '1...............'], ['1-----------7---', '2...........4...'])
+    ),
+
+    chords('ak-himmel', 'Mørk himmel', 'Teppe', 'n-atmos', comp('x---------------', 0.7)),
     chords('ak-lang', 'Lange akkorder', 'Teppe', 'teppe', comp('x---------------')),
     chords('ak-stryk', 'Strykere', 'Teppe', 'strykere', comp('x---------------', 0.7)),
     chords('ak-kor', 'Kor', 'Teppe', 'kor', comp('x---------------', 0.7)),
@@ -433,6 +566,26 @@ export const LOOPS: Loop[] = [
             ],
         ])
     ),
+    melody('me-stig', 'Lang stigning', 'Bølger og effekter', 'n-stig', (key) => ({
+        notes: [note(0, 15.9, stepToMidi(key, 0), 0.9)],
+        src: 16,
+    })),
+    melody(
+        'me-zap',
+        'Zap',
+        'Bølger og effekter',
+        'n-laser',
+        tune([
+            [
+                [1.5, 0, 0.25],
+                [3.5, 4, 0.25],
+            ],
+            [
+                [2.75, 7, 0.25],
+                [3, 0, 0.25],
+            ],
+        ])
+    ),
     melody('me-marimba', 'Marimba', 'Plukk', 'marimba', arpeggio([0, 2, 1, 2, 3, 2, 1, 2], 0.25)),
     melody('me-rask', 'Rask synth', 'Plukk', 'plukk', arpeggio([0, 1, 2, 3, 2, 1, 2, 3], 0.25, 12)),
     melody('me-trance', 'Trance', 'Plukk', 'trance', arpeggio([0, 3, 2, 3, 1, 3, 2, 4], 0.25, 12)),
@@ -442,9 +595,9 @@ export const LOOPS: Loop[] = [
 export const findLoop = (id: string) => LOOPS.find((l) => l.id === id) ?? LOOPS[0];
 export const LOOP_STYLES: Record<LoopGroup, readonly string[]> = {
     Trommer: BEAT_STYLES,
-    Bass: ['Pop og rock', 'Hiphop', 'Klubb', 'Funk', 'Karibisk', 'Rolig'],
+    Bass: [HEAVY, 'Pop og rock', 'Hiphop', 'Klubb', 'Funk', 'Karibisk', 'Rolig'],
     Akkorder: ['Piano', 'Gitar', 'Teppe', 'Rytmisk'],
-    Melodi: ['Solo', 'Plukk', 'Rolig'],
+    Melodi: ['Solo', 'Plukk', 'Rolig', 'Bølger og effekter'],
 };
 
 /** Løkka som et klipp. Trommer er ett mønster som gjentas, resten følger akkordrekka. */
@@ -472,6 +625,29 @@ export const CHAINS: { id: string; name: string; text: string; make: () => Devic
             newDevice('pump', { mengde: 0.85 }),
             newDevice('kor'),
             newDevice('rom', { miks: 0.4 }),
+        ],
+    },
+    {
+        id: 'k-monster',
+        name: 'Monsterbass',
+        text: 'Trebånd, brettet vreng og snakkefilter',
+        make: () => [
+            newDevice('ott', { mengde: 0.7 }),
+            newDevice('vreng', { mengde: 0.35, klang: 0.8, miks: 0.5, type: 2 }),
+            newDevice('snakk', { vokal: 0.2, sveip: 0.6, fart: 3, miks: 0.5 }),
+            newDevice('ott', { mengde: 0.4 }),
+        ],
+    },
+    {
+        id: 'k-neuro',
+        name: 'Neurokjede',
+        text: 'Hull som vandrer, vreng og bredde. Slik neurofunk ofte lages',
+        make: () => [
+            newDevice('hull', { frekvens: 0.35, bredde: 0.8, sveip: 0.5, fart: 1 }),
+            newDevice('vreng', { mengde: 0.4, klang: 0.85, miks: 0.6 }),
+            newDevice('hull', { frekvens: 0.55, bredde: 0.5, sveip: 0.35, fart: 0 }),
+            newDevice('ott', { mengde: 0.65, topp: 2 }),
+            newDevice('bredde', { bredde: 1.4 }),
         ],
     },
     {

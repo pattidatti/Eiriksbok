@@ -1,9 +1,11 @@
 import { Drum, Mic, Piano } from 'lucide-react';
 import { findDevice } from './devices';
+import { patchOf } from './engine';
 import { trackMenu } from './menus';
 import { Meter, MuteSolo } from './Mixer';
 import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
 import { edit, set, useStudio } from './store';
+import { fullName, SYNTH } from './synth';
 
 const ICONS = { drums: Drum, synth: Piano, audio: Mic };
 
@@ -11,6 +13,11 @@ const ICONS = { drums: Drum, synth: Piano, audio: Mic };
 const curveChoices = (track: Track) => [
     { id: 'volum', name: 'Volum' },
     { id: 'side', name: 'Side' },
+    ...(patchOf(track)
+        ? SYNTH.params
+              .filter((p) => !p.choices || p.id === 'fart')
+              .map((p) => ({ id: `synth.${p.id}`, name: `Synth: ${fullName(p)}` }))
+        : []),
     ...track.devices.flatMap((device) => {
         const spec = findDevice(device.type);
         return spec?.group === 'Lyd'

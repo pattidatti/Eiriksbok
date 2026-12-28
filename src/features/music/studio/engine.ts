@@ -9,16 +9,22 @@ import {
     curveAt,
     projectEnd,
     type Clip,
+    type Note,
     type Project,
     type Track,
 } from './model';
 import { arpOf, arpPitch, chordFor, readyNotes } from './notes';
+import { findInstrument } from './sounds';
 import { playable, stretchAll } from './stretch';
+import type { Patch } from './synth';
+import { buildRack, playWave, type Rack } from './synthVoice';
 
 /* Lydmotoren. Den samme koden spiller låta i nettleseren og lager lydfila, så de låter likt. */
 
 interface Strip {
     input: GainNode;
+    /** Bølgesynthen, når sporet bruker en slik lyd. */
+    rack?: Rack;
     units: { device: Device; unit: Unit }[];
     /** Hvilke enheter kjeden er bygget av. Endres den, bygges kjeden på nytt. */
     shape: string;
@@ -190,6 +196,7 @@ const dropStrip = (strip: Strip) => {
     strip.tail.disconnect();
     strip.wait.disconnect();
     strip.units.forEach(({ unit }) => unit.stop?.());
+    strip.rack?.stop();
 };
 
 const toGain = (volume: number) => (volume / 0.8) ** 2;
@@ -205,7 +212,39 @@ const along = (
 ) => (beat !== null && curves[id]?.length ? min + curveAt(curves[id], beat) * (max - min) : fixed);
 
 const compDelay = (devices: Device[]) =>
-    devices.filter((d) => isSound(d) && d.type === 'komp').length * LIMIT_DELAY;
+    devices.filter((d) => isSound(d) && (d.type === 'komp' || d.type === 'ott')).length *
+    LIMIT_DELAY;
+
+/** Lyden på et spor med bølgesynth: elevens egen, eller slik den er laget. */
+export function patchOf(track: Track): Patch | null {
+    if (track.kind !== 'synth') return null;
+    const { recipe } = findInstrument(track.sound);
+    return recipe.kind === 'wt' ? (track.synth ?? recipe.patch) : null;
+}
+
+const asDevice = ({ values }: Patch): Device => ({ id: 'synth', type: 'synth', on: true, values });
+
+function setRack(strip: Strip, track: Track, bpm: number, beat: number | null, time: number) {
+    const patch = patchOf(track);
+    if (!patch || !strip.rack) return;
+    const values = valuesAt(track, asDevice(patch), beat);
+    strip.rack.free = Boolean(track.curves['synth.form']);
+    strip.rack.set({ ...patch, values }, track.tone, bpm, time);
+}
+
+/** Starter en tone på riktig slags instrument. */
+function startNote(
+    strip: Strip,
+    track: Track,
+    note: Pick<Note, 'pitch' | 'vel' | 'pulse'>,
+    when: number
+): Release {
+    const { recipe } = findInstrument(track.sound);
+    if (recipe.kind === 'wt' && strip.rack) {
+        return playWave(strip.rack, recipe, { ...note, when });
+    }
+    return playTone(strip.input, track, note.pitch, note.vel, when);
+}
 
 interface ApplyOptions {
     audible: boolean;
@@ -224,6 +263,14 @@ function applyTrack(graph: Graph, strip: Strip, track: Track, options: ApplyOpti
     glide(strip.volume.gain, audible ? toGain(track.volume) : 0, time);
     glide(strip.pan.pan, along(track.curves, 'side', beat, track.pan, -1, 1), time);
     strip.wait.delayTime.value = slowest - compDelay(track.devices);
+    if (!patchOf(track)) {
+        strip.rack?.stop();
+        strip.rack = undefined;
+    } else {
+        const added = !strip.rack;
+        strip.rack ??= buildRack(graph.ctx, strip.input);
+        setRack(strip, track, bpm, beat, added ? 0 : time);
+    }
     strip.units.forEach((entry) => {
         const device = sounds.find(({ id }) => id === entry.device.id);
         if (!device) return;
@@ -384,13 +431,7 @@ function scheduleClip(graph: Graph, strip: Strip, project: Project, placed: Plac
                 return;
             }
             const len = Math.min(note.len, limit - beat, end - beat);
-            playTone(
-                strip.input,
-                track,
-                note.pitch,
-                note.vel,
-                when
-            )(when + Math.max(0.03, len * spb * 0.98));
+            startNote(strip, track, note, when)(when + Math.max(0.03, len * spb * 0.98));
         });
     }
 }
@@ -427,6 +468,9 @@ function schedule(
         const time = Math.max(0.0001, timeAt(from));
         if (track.curves.side?.length) {
             glide(strip.pan.pan, along(track.curves, 'side', from, 0, -1, 1), time);
+        }
+        if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
+            setRack(strip, track, project.bpm, from, time);
         }
         strip.units.forEach(({ device, unit }) => {
             const curved = Object.keys(track.curves).some((id) => id.startsWith(device.id));
@@ -717,7 +761,7 @@ export function sound(track: Track, pitch: number, vel: number, time = 0): () =>
         playDrum(strip.input, track.sound, pitch, vel, now);
         return () => undefined;
     }
-    const release: Release = playTone(strip.input, track, pitch, vel, now);
+    const release = startNote(strip, track, { pitch, vel }, now);
     return () => release(getContext().currentTime);
 }
 
@@ -748,11 +792,10 @@ function arpOn(getTrack: () => Track | undefined, id: string, pitches: number[],
         if (!track || !arp || !strip) return;
         const span = RATES[Math.round(arp.values.fart)] * spb;
         while (next < context.currentTime + 0.08) {
-            playTone(
-                strip.input,
+            startNote(
+                strip,
                 track,
-                arpPitch(arp, held, index),
-                0.8,
+                { pitch: arpPitch(arp, held, index), vel: 0.8 },
                 next
             )(next + span * Math.max(0.08, arp.values.lengde));
             index += 1;
@@ -819,13 +862,7 @@ export function audition(
             if (track.kind === 'drums') {
                 playDrum(strip.input, track.sound, note.pitch, note.vel, when);
             } else {
-                playTone(
-                    strip.input,
-                    track,
-                    note.pitch,
-                    note.vel,
-                    when
-                )(when + note.len * spb * 0.98);
+                startNote(strip, track, note, when)(when + note.len * spb * 0.98);
             }
         }
     });
@@ -898,4 +935,19 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
         });
     }
     return offline.startRendering();
+}
+
+/** Ett spor som lyd, uten forsinkelsen og dempingen fra resten av miksen. */
+export async function renderAlone(project: Project) {
+    // Stille gjennom begrenseren, så den ikke rører lyden. Styrken hentes inn igjen etterpå.
+    const volume = 0.25;
+    const buffer = await renderProject({ ...project, volume }, true);
+    const lost = 1 / (toGain(volume) * 0.62 * 0.92);
+    const sides = [0, 1].map((c) => buffer.getChannelData(c));
+    let top = 0;
+    sides.forEach((data) => data.forEach((v) => (top = Math.max(top, Math.abs(v)))));
+    const gain = Math.min(lost, 0.98 / (top || 1));
+    sides.forEach((data) => data.forEach((v, i) => (data[i] = v * gain)));
+    const delay = LIMIT_DELAY + compDelay(project.tracks[0].devices);
+    return { buffer, delay, gain: Math.min(3, lost / gain) };
 }

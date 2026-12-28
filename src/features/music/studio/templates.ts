@@ -318,7 +318,207 @@ function build(spec: Spec): Project {
     };
 }
 
-export const TEMPLATES: Template[] = SPECS.map((spec) => ({ ...spec, make: () => build(spec) }));
+/* --- Tung bassmusikk ------------------------------------------------------------------ */
+
+/** Ett spor: lyd, effekter og hvilken løkke det spiller i hver scene. */
+interface Lane {
+    name: string;
+    sound?: string;
+    volume: number;
+    pan?: number;
+    devices: () => Device[];
+    parts: (string | null)[];
+}
+interface HeavySpec extends Pick<Spec, 'id' | 'name' | 'text' | 'tile' | 'key' | 'bpm'> {
+    progression: string;
+    lanes: Lane[];
+}
+
+const HEAVY_SCENES = ['Intro', 'Oppbygging', 'Drop', 'Pause', 'Drop 2', 'Slutt'];
+const HEAVY_ORDER: [number, number][] = [
+    [0, 8],
+    [1, 4],
+    [2, 16],
+    [3, 8],
+    [1, 4],
+    [4, 16],
+    [5, 4],
+];
+const drumBus = () => [
+    newDevice('ott', { mengde: 0.3, bass: 2, topp: 1 }),
+    newDevice('vreng', { mengde: 0.12, klang: 0.95, miks: 0.35 }),
+    newDevice('rom', { miks: 0.08, rom: 0 }),
+];
+const space = (miks: number) => () => [
+    newDevice('ekko', { miks: 0.2 }),
+    newDevice('rom', { miks }),
+];
+
+const HEAVY: HeavySpec[] = [
+    {
+        id: 'dubstep',
+        name: 'Dubstep',
+        text: 'Halvt tempo, wobbel og knurr',
+        tile: DARK,
+        key: 'Em',
+        bpm: 140,
+        progression: 'en',
+        lanes: [
+            {
+                name: 'Trommer',
+                sound: 'dubstep',
+                volume: 0.74,
+                devices: drumBus,
+                parts: ['b-hat', 'b-oppbygg', 'b-dubtung', 'b-shaker', 'b-riddim', 'b-hat'],
+            },
+            {
+                name: 'Knurr',
+                volume: 0.94,
+                devices: () => [
+                    newDevice('ott', { mengde: 0.6, topp: 4 }),
+                    newDevice('bredde', { bredde: 1.3 }),
+                ],
+                parts: [null, null, 'ba-knurr', null, 'ba-maskin', null],
+            },
+            {
+                name: 'Yoi',
+                volume: 0.9,
+                devices: () => [
+                    newDevice('ott', { mengde: 0.55, topp: 3 }),
+                    newDevice('rom', { miks: 0.1, rom: 0 }),
+                ],
+                parts: [null, null, 'ba-yoi', null, 'ba-skrik', null],
+            },
+            {
+                name: 'Wobbel',
+                volume: 0.82,
+                devices: () => [newDevice('ott', { mengde: 0.4 })],
+                parts: [null, null, null, 'ba-halvtakt', null, null],
+            },
+            {
+                name: 'Himmel',
+                volume: 0.68,
+                devices: space(0.5),
+                parts: ['ak-himmel', 'ak-himmel', null, 'ak-himmel', null, 'ak-himmel'],
+            },
+            {
+                name: 'Stigning',
+                volume: 0.6,
+                devices: space(0.3),
+                parts: [null, 'me-stig', null, null, null, null],
+            },
+            {
+                name: 'Melodi',
+                sound: 'is',
+                volume: 0.6,
+                pan: 0.15,
+                devices: space(0.45),
+                parts: ['me-klokke', 'me-klokke', null, 'me-klokke', null, 'me-klokke'],
+            },
+        ],
+    },
+    {
+        id: 'neurofunk',
+        name: 'Neurofunk',
+        text: 'Rask, mørk og full av bass som snakker',
+        tile: BLUE,
+        key: 'Fm',
+        bpm: 174,
+        progression: 'en',
+        lanes: [
+            {
+                name: 'Trommer',
+                sound: 'neuro',
+                volume: 0.74,
+                devices: drumBus,
+                parts: ['b-shaker', 'b-oppbygg', 'b-neuro', 'b-halvtid', 'b-neuro2', 'b-shaker'],
+            },
+            {
+                name: 'Neurobass',
+                volume: 0.94,
+                devices: () => [
+                    newDevice('hull', { frekvens: 0.4, bredde: 0.6, sveip: 0.35, fart: 0 }),
+                    newDevice('ott', { mengde: 0.6, topp: 4 }),
+                    newDevice('bredde', { bredde: 1.3 }),
+                ],
+                parts: [null, null, 'ba-neuro', null, 'ba-neuro', null],
+            },
+            {
+                name: 'Snakk',
+                volume: 0.88,
+                devices: () => [
+                    newDevice('ott', { mengde: 0.55, topp: 3 }),
+                    newDevice('rom', { miks: 0.08, rom: 0 }),
+                ],
+                parts: [null, null, null, null, 'ba-nsnakk', null],
+            },
+            {
+                name: 'Reese',
+                volume: 0.68,
+                devices: () => [newDevice('ott', { mengde: 0.35 })],
+                parts: ['ba-nreese', null, null, 'ba-nreese', null, 'ba-nreese'],
+            },
+            {
+                name: 'Himmel',
+                volume: 0.66,
+                devices: space(0.5),
+                parts: ['ak-himmel', 'ak-himmel', null, 'ak-himmel', null, 'ak-himmel'],
+            },
+            {
+                name: 'Stigning',
+                volume: 0.6,
+                devices: space(0.3),
+                parts: [null, 'me-stig', null, null, null, null],
+            },
+            {
+                name: 'Zap',
+                volume: 0.6,
+                pan: -0.25,
+                devices: space(0.35),
+                parts: ['me-zap', null, 'me-zap', null, 'me-zap', null],
+            },
+        ],
+    },
+];
+
+function buildHeavy(spec: HeavySpec): Project {
+    const tracks = spec.lanes.map((lane, i): Track => {
+        const clipFor = (scene: number) => {
+            const id = lane.parts[scene];
+            return id === null ? null : loopClip(findLoop(id), spec.key, spec.progression);
+        };
+        let bar = 0;
+        return {
+            ...loopTrack(findLoop(lane.parts.find((id) => id !== null)!), i, lane.name, lane.sound),
+            volume: lane.volume,
+            pan: lane.pan ?? 0,
+            devices: lane.devices(),
+            clips: HEAVY_ORDER.flatMap(([scene, bars]) => {
+                const clip = clipFor(scene);
+                const at = bar * BAR;
+                bar += bars;
+                return clip ? [{ ...clip, at, len: bars * BAR }] : [];
+            }),
+            slots: HEAVY_SCENES.map((_, scene) => {
+                const clip = clipFor(scene);
+                return clip && oneRound(clip);
+            }),
+        };
+    });
+    return {
+        ...newProject(spec.name),
+        bpm: spec.bpm,
+        key: spec.key,
+        scenes: [...HEAVY_SCENES, '', ''],
+        tracks,
+    };
+}
+
+const heavy = HEAVY.map((spec) => ({ ...spec, make: () => buildHeavy(spec) }));
+export const TEMPLATES: Template[] = SPECS.flatMap((spec) => {
+    const mine = { ...spec, make: () => build(spec) };
+    return spec.id === 'trap' ? [mine, ...heavy] : [mine];
+});
 
 const any = <T>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)];
 

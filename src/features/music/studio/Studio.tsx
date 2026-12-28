@@ -5,7 +5,7 @@ import { Browser } from './Browser';
 import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
 import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
-import { stopPlayback } from './engine';
+import { stopPlayback, patchOf } from './engine';
 import { drag } from './hooks';
 import { allUp, disconnectMidi, keyUp } from './keyboard';
 import { KeysPanel } from './KeysPanel';
@@ -24,17 +24,20 @@ const PANELS: { id: PanelId; label: string }[] = [
 ];
 
 /** Enhetene og tangentene er lave. Klippene får den høyden eleven har dratt fram. */
-const heightOf = (panel: PanelId, chosen: number) => (panel === 'klipp' ? chosen : 206);
+const heightOf = (panel: PanelId, chosen: number, synth: boolean) =>
+    panel === 'klipp' ? chosen : panel === 'enheter' && synth ? 280 : 206;
 
 export function Studio({ project, onClose }: { project: Project; onClose: () => void }) {
     const panel = useStudio((s) => s.panel);
     const height = useStudio((s) => s.panelHeight);
+    const trackId = useStudio((s) => s.trackId);
+    const chosen = project.tracks.find(({ id }) => id === trackId);
+    const synth = chosen !== undefined && patchOf(chosen) !== null;
     const view = useStudio((s) => s.view);
     const browser = useStudio((s) => s.browser);
     const message = useStudio((s) => s.message);
     const menu = useStudio((s) => s.menu);
     const renaming = useStudio((s) => s.renaming);
-    const trackId = useStudio((s) => s.trackId);
     const clipId = useStudio((s) => s.clipId);
     const [dialog, setDialog] = useState<'ned' | 'hjelp' | null>(null);
 
@@ -118,7 +121,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                         aria-label="Verktøy"
                         onPointerDownCapture={() => set({ focus: 'panel' })}
                         className="relative flex shrink-0 flex-col border-t-2 border-blekk bg-side"
-                        style={{ height: panel ? heightOf(panel, height) + 36 : 36 }}
+                        style={{ height: panel ? heightOf(panel, height, synth) + 36 : 36 }}
                     >
                         {panel === 'klipp' && (
                             <span

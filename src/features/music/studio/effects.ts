@@ -1,3 +1,4 @@
+import { MOUTH } from './mouth';
 import { ECHO_TIMES, RATES, toHertz, type Device } from './devices';
 
 /* Lydeffektene, bygget av det nettleseren har. En enhet har en inngang og en utgang. */
@@ -28,6 +29,9 @@ export function glide(param: AudioParam, value: number, time: number): void {
 export type RoomInput = (size: number) => AudioNode;
 
 const COMP_DELAY = 0.006;
+
+/** Varm, hard og brettet vreng. */
+const BENDS = [Math.tanh, (x: number) => Math.max(-1, Math.min(1, x)), (x: number) => Math.sin(x)];
 
 function curveOf(shape: (x: number) => number): Float32Array<ArrayBuffer> {
     const curve = new Float32Array(2049);
@@ -129,15 +133,18 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
             const tone = filter('lowpass', 8000);
             input.connect(shaper).connect(tone).connect(wet);
             let now = -1;
+            let kind = -1;
             return {
                 input,
                 output,
-                set: ({ mengde, klang, miks }, _, t) => {
-                    if (Math.abs(mengde - now) > 0.004) {
+                set: ({ mengde, klang, miks, type = 0 }, _, t) => {
+                    if (Math.abs(mengde - now) > 0.004 || type !== kind) {
                         now = mengde;
+                        kind = type;
+                        const bend = BENDS[Math.round(type)];
                         const push = 1.5 + mengde ** 1.5 * 40;
                         const level = 0.9 - 0.55 * mengde;
-                        shaper.curve = curveOf((x) => Math.tanh(push * x) * level);
+                        shaper.curve = curveOf((x) => bend(push * x) * level);
                     }
                     glide(tone.frequency, 900 * 2 ** (klang * 4.3), t);
                     mix(miks, t);
@@ -177,6 +184,146 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                     glide(node.ratio, 1 + 7 * mengde, t);
                     glide(out.gain, 10 ** (ut / 20), t);
                 },
+            };
+        }
+        case 'ott': {
+            const input = ctx.createGain();
+            const output = ctx.createGain();
+            const split = [180, 2200];
+            // To like filtre etter hverandre, så båndene passer sammen igjen etterpå.
+            const twice = (type: BiquadFilterType, frequency: number, from: AudioNode) =>
+                [0, 1].reduce<AudioNode>((node) => {
+                    const next = filter(type, frequency);
+                    next.Q.value = -3;
+                    return node.connect(next);
+                }, from);
+            const above = twice('highpass', split[0], input);
+            const bands = [
+                twice('lowpass', split[0], input),
+                twice('lowpass', split[1], above),
+                twice('highpass', split[1], above),
+            ].map((from, i) => {
+                const squeeze = ctx.createDynamicsCompressor();
+                squeeze.knee.value = 6;
+                squeeze.attack.value = [0.02, 0.008, 0.003][i];
+                squeeze.release.value = [0.14, 0.09, 0.06][i];
+                const level = ctx.createGain();
+                from.connect(squeeze).connect(level).connect(output);
+                return { squeeze, level };
+            });
+            return {
+                input,
+                output,
+                delay: COMP_DELAY,
+                set: ({ mengde, bass, midt, topp }, _, t) => {
+                    bands.forEach(({ squeeze, level }, i) => {
+                        glide(squeeze.threshold, -42 * mengde, t);
+                        glide(squeeze.ratio, 1 + 9 * mengde, t);
+                        const more = [bass, midt, topp][i] - mengde * [7, 5, 3][i];
+                        glide(level.gain, 10 ** (more / 20), t);
+                    });
+                },
+            };
+        }
+        case 'snakk': {
+            const { input, output, wet, mix } = blend(ctx);
+            const mouth = ctx.createConstantSource();
+            mouth.offset.value = 0;
+            mouth.start();
+            const tops = MOUTH.map((shape, i) => {
+                const top = filter('bandpass', 200);
+                top.detune.automationRate = 'k-rate';
+                const where = ctx.createWaveShaper();
+                where.curve = shape;
+                const cents = ctx.createGain();
+                cents.gain.value = 6000;
+                mouth.connect(where).connect(cents).connect(top.detune);
+                const level = ctx.createGain();
+                level.gain.value = [2, 1.8, 1.4][i];
+                input.connect(top).connect(level).connect(wet);
+                return top;
+            });
+            return {
+                input,
+                output,
+                stop: () => mouth.stop(),
+                set: ({ vokal, spiss, sveip, miks }, _, t) => {
+                    if (sveip === 0) glide(mouth.offset, vokal, t);
+                    tops.forEach((top) => glide(top.Q, 2 + spiss * 10, t));
+                    mix(miks, t);
+                },
+                move: ({ vokal, sveip, fart }, window) => {
+                    if (sveip === 0) return;
+                    wave(mouth.offset, window, RATES[Math.round(fart)], (phase) =>
+                        Math.min(1, vokal + sveip * (0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)))
+                    );
+                },
+            };
+        }
+        case 'hull': {
+            const input = ctx.createGain();
+            const sweep = ctx.createConstantSource();
+            sweep.offset.value = 0;
+            sweep.start();
+            const holes = [1, 2.1, 4.3, 8.5].map((up) => {
+                const hole = filter('notch', 40 * up);
+                hole.detune.automationRate = 'k-rate';
+                sweep.connect(hole.detune);
+                return hole;
+            });
+            const output = holes.reduce<AudioNode>((node, hole) => node.connect(hole), input);
+            return {
+                input,
+                output,
+                stop: () => sweep.stop(),
+                set: ({ frekvens, bredde, sveip }, _, t) => {
+                    if (sveip === 0) glide(sweep.offset, frekvens * 10560, t);
+                    holes.forEach((hole) => glide(hole.Q, 3 - bredde * 2.6, t));
+                },
+                move: ({ frekvens, sveip, fart }, window) => {
+                    if (sveip === 0) return;
+                    wave(
+                        sweep.offset,
+                        window,
+                        RATES[Math.round(fart)] * 2,
+                        (phase) => frekvens * 10560 - Math.cos(phase * 2 * Math.PI) * sveip * 2800
+                    );
+                },
+            };
+        }
+        case 'bredde': {
+            const input = ctx.createGain();
+            // Et spor med bare én kanal skal telle likt på begge sider.
+            input.channelCount = 2;
+            input.channelCountMode = 'explicit';
+            const parts = ctx.createChannelSplitter(2);
+            const output = ctx.createChannelMerger(2);
+            const times = (gain: number) => {
+                const node = ctx.createGain();
+                node.gain.value = gain;
+                return node;
+            };
+            const middle = times(0.5);
+            const side = times(1);
+            const minus = times(-0.5);
+            const plus = times(0.5);
+            input.connect(parts);
+            parts.connect(middle, 0);
+            parts.connect(middle, 1);
+            parts.connect(plus, 0);
+            parts.connect(minus, 1);
+            const thin = filter('highpass', 140);
+            plus.connect(thin);
+            minus.connect(thin);
+            thin.connect(side);
+            const flip = times(-1);
+            side.connect(flip);
+            [middle, side].forEach((node) => node.connect(output, 0, 0));
+            [middle, flip].forEach((node) => node.connect(output, 0, 1));
+            return {
+                input,
+                output,
+                set: ({ bredde }, _, t) => glide(side.gain, bredde, t),
             };
         }
         case 'pump': {
