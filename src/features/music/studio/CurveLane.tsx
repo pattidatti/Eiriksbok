@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react';
 import { findDevice } from './devices';
+import { patchOf, prismeOf } from './engine';
 import { drag } from './hooks';
 import { clamp, mapTrack, snapTo, type CurvePoint, type Track } from './model';
 import { edit } from './store';
@@ -23,8 +24,10 @@ function still(track: Track, id: string): number {
     if (id === 'side') return (track.pan + 1) / 2;
     const [deviceId, name] = id.split('.');
     const device = track.devices.find((d) => d.id === deviceId);
-    const param = findDevice(device?.type ?? '')?.params.find((p) => p.id === name);
-    return device && param ? (device.values[name] - param.min) / (param.max - param.min) : 1;
+    const synth = deviceId === 'prisme' ? prismeOf(track) : patchOf(track);
+    const values = device?.values ?? synth?.values;
+    const param = findDevice(device?.type ?? deviceId)?.params.find((p) => p.id === name);
+    return values && param ? (values[name] - param.min) / (param.max - param.min) : 1;
 }
 
 /** En kurve over et spor. Trykk for et nytt punkt, dra for å flytte, dobbeltklikk for å slette. */

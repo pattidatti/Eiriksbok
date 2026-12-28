@@ -25,6 +25,7 @@ import {
     toggle,
     trackOf,
 } from './actions';
+import { rollBlock, rollScene, stepBlock } from './blocks/place';
 import { keyDown, shiftOctave, shiftVelocity } from './keyboard';
 import { renameClip, renameTrack } from './menus';
 import { clamp, findClip, projectEnd } from './model';
@@ -54,6 +55,10 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Ctrl + Alt + B', 'Biblioteket'],
             ['Ctrl + F', 'Søk i biblioteket'],
             ['Q', 'Finn en annen lyd til sporet'],
+            ['K', 'Bygg med klosser'],
+            ['Pil til siden', 'Bla i klossene når feltet er åpent'],
+            ['T', 'Prøv en tilfeldig kloss'],
+            ['Shift + K', 'Nye klosser i hele raden'],
             ['Ctrl + Alt + M', 'Mikseren'],
             ['Ctrl + Alt + + og -', 'Gjør alt i Studio større eller mindre'],
             ['Ctrl + Alt + 3 og 4', 'Klipp og enheter'],
@@ -240,6 +245,9 @@ function arrows(e: KeyboardEvent): (() => void) | undefined {
     const side = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     const down = { ArrowUp: -1, ArrowDown: 1 }[e.key];
     if (!project || (!side && !down)) return undefined;
+    // I feltet med klosser blar pilene til siden. Opp og ned bytter fortsatt rad.
+    const { panel, focus } = get();
+    if (side && panel === 'klosser' && focus === 'panel') return () => stepBlock(side);
     if (view === 'rute') {
         if (side) return () => selectTrack(side);
         const next = clamp(scene + down!, 0, project.scenes.length - 1);
@@ -275,6 +283,12 @@ function plain(e: KeyboardEvent): (() => void) | undefined {
         KeyA: () => set({ showCurves: !get().showCurves, view: 'tid' }),
         KeyB: () => set({ draw: !get().draw }),
         KeyQ: hotSwap,
+        KeyK: () => {
+            if (shiftKey) return get().view === 'rute' ? rollScene() : undefined;
+            const open = get().panel === 'klosser';
+            set({ panel: open ? null : 'klosser', focus: open ? 'hoved' : 'panel' });
+        },
+        KeyT: () => get().panel === 'klosser' && rollBlock(),
         KeyW: () => zoomTo(0, Math.max(16, projectEnd(project!))),
         KeyZ: () => range && range.to > range.from && zoomTo(range.from, range.to),
         KeyX: () => zoomBefore && set({ zoom: zoomBefore }),

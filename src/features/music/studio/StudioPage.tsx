@@ -13,9 +13,12 @@ import {
 } from './audioBank';
 import { loadPiano } from './instruments';
 import type { Project } from './model';
+import { layoutNow } from './screen';
 import { StartScreen } from './StartScreen';
 import { openProject, saveNow, set, useStudio } from './store';
 import { Studio } from './Studio';
+
+const roomy = () => ['bred', 'fold'].includes(layoutNow());
 
 export default function StudioPage() {
     const [params, setParams] = useSearchParams();
@@ -78,13 +81,15 @@ export default function StudioPage() {
         []
     );
 
-    const start = async (fresh: Project) => {
+    const start = async (fresh: Project, building = false) => {
         setProblem('');
         await saveProject(fresh).catch(() =>
             setProblem('Prosjektet kan ikke lagres på denne maskinen.')
         );
         await loadSounds(fresh).catch(() => undefined);
         openProject(fresh);
+        // På mobil skal eleven se låta først. Klossene åpnes fra rutene.
+        if (building) set({ scene: 3, browser: false, panel: roomy() ? 'klosser' : null });
         setParams({ prosjekt: fresh.id });
     };
 
@@ -105,7 +110,7 @@ export default function StudioPage() {
             )}
             <StartScreen
                 projects={projects}
-                onStart={(fresh) => void start(fresh)}
+                onStart={(fresh, building) => void start(fresh, building)}
                 onOpen={({ id }) => setParams({ prosjekt: id })}
                 onFile={(file) =>
                     void openProjectFile(file).then((found) =>

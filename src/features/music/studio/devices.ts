@@ -1,4 +1,5 @@
 import { newId } from './model';
+import { PRISME } from './prisme/spec';
 import { SYNTH } from './synth';
 
 /* Enhetene eleven kan sette på et spor. `Toner` endrer tonene før de spilles, `Lyd` endrer lyden etterpå. */
@@ -392,8 +393,7 @@ export const DEVICES: DeviceSpec[] = [
     },
 ];
 
-export const findDevice = (type: string) =>
-    type === SYNTH.id ? SYNTH : DEVICES.find((d) => d.id === type);
+export const findDevice = (type: string) => [SYNTH, PRISME, ...DEVICES].find((d) => d.id === type);
 
 export function newDevice(type: string, values: Record<string, number> = {}): Device {
     const spec = findDevice(type) ?? DEVICES[0];
