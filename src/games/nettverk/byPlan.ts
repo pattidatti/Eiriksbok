@@ -21,7 +21,7 @@ export interface Byplan {
     /** Der kirken eller borgen byen er kjent for, står. */
     merke: P;
     /** Midten av tomtene. De siste åpner når byen vokser. */
-    tomter: [P, P, P, P, P, P];
+    tomter: P[];
     /** Gatene med bredde. Den første går ned til havna, og der bærer folk varene. */
     gater: { p: P[]; b: number }[];
     /** Elver og kanaler er streker med bredde, sjø og innsjøer er flater. */

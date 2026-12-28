@@ -26,7 +26,7 @@ export interface Ambisjonsdef {
     varer?: SildVare[];
     /** Det som fører mot målet, så rådgiveren kan dra i den retningen. */
     liker?: Partial<
-        Record<'bygg' | 'utvid' | 'vei' | 'skip' | 'speid' | 'voks' | 'kontor', number>
+        Record<'bygg' | 'utvid' | 'vei' | 'skip' | 'speid' | 'voks' | 'kontor' | 'verk', number>
     >;
     /** Et første råd til den som ikke vet hvor det skal begynne. */
     raad: string;
@@ -293,11 +293,11 @@ export const AMBISJONER: Ambisjonsdef[] = [
         kan: (g, n) =>
             alle(g, 'katedral') < n &&
             g.eier > 14 * n &&
-            g.byer.filter((b) => b.nivaa > 0 && !g.innland(b.id)).length >= n,
+            g.byer.filter((b) => b.nivaa > (b.verk ? 1 : 0) && !g.innland(b.id)).length >= n,
         evne: (n) => ({ salg: pros(n, 0.08) }),
         evnetekst: 'Folk kjøper 8 % oftere',
-        liker: { kontor: 6 },
-        raad: 'En by må ha vokst minst én gang. Spar 2500 mark og hold av en tomt.',
+        liker: { kontor: 6, verk: 6 },
+        raad: 'Kirken i Lübeck kan bygges når byen har vokst to ganger. Andre byer må ha vokst én gang.',
     },
     {
         id: 'fredpahavet',

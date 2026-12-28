@@ -11,6 +11,7 @@ import {
 } from '../sild';
 import { DELER } from '../sildDeler';
 import { ambisjon } from './ambisjoner';
+import { stedfaktor, VERK, type Verkslag, VERKSLAG } from './storby';
 import type { Verden } from './verden';
 
 export type Tiltak = { verdi: number; pris: number } & (
@@ -21,6 +22,7 @@ export type Tiltak = { verdi: number; pris: number } & (
     | { slag: 'speid'; by: string }
     | { slag: 'voks'; by: string }
     | { slag: 'kontor'; by: string; plass: number; bygg: Byggslag }
+    | { slag: 'verk'; by: string; verk: Verkslag }
 );
 
 type Tall = Record<SildVare, number>;
@@ -86,20 +88,28 @@ export function tiltak(g: Verden): Tiltak[] {
 
     for (const by of med) {
         const b = g.s.byer[by];
-        const ledig = b.tomter.indexOf(null);
         if (g.klar(by)) ut.push({ slag: 'voks', by, pris: g.vokspris(by), verdi: 4 + b.nivaa });
-        const kan = ledig >= 0 ? g.kanBygge(by) : [];
+        for (const verk of b.verk ? VERKSLAG : []) {
+            if (!g.kanVerk(by, verk)) continue;
+            const pris = g.verkpris(by, verk)!;
+            // Et stort byggverk er for den som har råd uten at handelen stanser
+            const verdi = pris < g.s.mark * 0.35 ? 1.4 : 0.42;
+            ut.push({ slag: 'verk', by, verk, pris, verdi });
+        }
+        const kan = b.tomter.includes(null) ? g.kanBygge(by) : [];
         for (const slag of kan) {
             const d = BYGG[slag];
+            const ledig = g.besteTomt(by, slag);
+            if (ledig < 0) continue;
             const pris = g.byggpris(slag);
-            if (slag === 'kontor' || slag === 'katedral' || slag === 'raadhus') {
+            if (['kontor', 'katedral', 'raadhus', 'boder'].includes(slag)) {
                 ut.push({
                     slag: 'kontor',
                     by,
                     plass: ledig,
                     bygg: slag,
                     pris,
-                    verdi: slag === 'kontor' ? 3 : 0.4,
+                    verdi: slag === 'kontor' ? 3 : slag === 'boder' ? 0.9 : 0.4,
                 });
                 continue;
             }
@@ -114,7 +124,8 @@ export function tiltak(g: Verden): Tiltak[] {
             const tjener =
                 Math.min(rom, fart * d.antall * mat) *
                 verdi[d.ut] *
-                (g.gaver[by] === slag ? 1.4 : 1);
+                (g.gaver[by] === slag ? 1.4 : 1) *
+                (b.verk ? stedfaktor(b, ledig, slag) : 1);
             ut.push({
                 slag: 'bygg',
                 by,
@@ -210,6 +221,7 @@ export function utfor(g: Verden, t: Tiltak): boolean {
     if (t.slag === 'vei') return !!g.koble(t.vei, t.a, t.b);
     if (t.slag === 'skip') return g.kjopFarkost(t.rute);
     if (t.slag === 'speid') return g.speid(t.by);
+    if (t.slag === 'verk') return g.byggVerk(t.by, t.verk);
     return g.voks(t.by);
 }
 
@@ -253,7 +265,12 @@ export function raad(g: Verden): Raadet {
                 tekst:
                     beste.bygg === 'kontor'
                         ? `Nå kan du bygge kontor i ${navn(beste.by)} og slippe tollen.`
-                        : `Du har råd til ${beste.bygg === 'katedral' ? 'en katedral' : 'et rådhus'} i ${navn(beste.by)}.`,
+                        : `Du har råd til ${beste.bygg === 'katedral' ? 'en katedral' : beste.bygg === 'boder' ? 'boder' : 'et rådhus'} i ${navn(beste.by)}.`,
+                ved: [beste.by],
+            };
+        case 'verk':
+            return {
+                tekst: `${navn(beste.by)} er klar for noe stort: ${VERK[beste.verk].trinn[g.verktrinn(beste.by, beste.verk)].navn.toLowerCase()} til ${VERK[beste.verk].navn.toLowerCase()}. Se etter det på bykartet.`,
                 ved: [beste.by],
             };
         case 'utvid':

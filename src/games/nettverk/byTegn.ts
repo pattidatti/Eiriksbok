@@ -5,23 +5,23 @@ import { type Byplan, BYPLAN, type Husstil, type P } from './byPlan';
 
 type C = CanvasRenderingContext2D;
 type R = () => number;
-interface Flate {
+export interface Flate {
     x0: number;
     y0: number;
     x1: number;
     y1: number;
 }
-const strek = (c: C, b: number, f: string = SEPIA) => {
+export const strek = (c: C, b: number, f: string = SEPIA) => {
     c.strokeStyle = f;
     c.lineWidth = b;
     c.stroke();
 };
-const fyll = (c: C, f: string, b = 0.9) => {
+export const fyll = (c: C, f: string, b = 0.9) => {
     c.fillStyle = f;
     c.fill();
     if (b) strek(c, b);
 };
-const lerret = (b: number, h: number) => {
+export const lerret = (b: number, h: number) => {
     const l = document.createElement('canvas');
     l.width = Math.max(1, Math.round(b));
     l.height = Math.max(1, Math.round(h));
@@ -30,7 +30,7 @@ const lerret = (b: number, h: number) => {
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /** En myk strek gjennom punktene. */
-function kurve(c: C | Path2D, p: P[], lukk = false) {
+export function kurve(c: C | Path2D, p: P[], lukk = false) {
     if (p.length < 3) {
         c.moveTo(...p[0]);
         c.lineTo(...p[1]);
@@ -52,7 +52,7 @@ function kurve(c: C | Path2D, p: P[], lukk = false) {
     }
 }
 /** Gatene er rette, med runde hjørner. */
-function vei(c: C, p: P[]) {
+export function vei(c: C, p: P[]) {
     c.moveTo(...p[0]);
     for (let i = 1; i < p.length - 1; i++) {
         const [a, b, d] = [p[i - 1], p[i], p[i + 1]];
@@ -130,7 +130,7 @@ function telt(c: C, f: string) {
 }
 
 /** Et hus sett forfra, med taket bakover. Forma på gavlen og mønsteret på veggen gir byen særpreg. */
-function byhus(c: C, stil: Husstil, tak: string, r: R) {
+export function byhus(c: C, stil: Husstil, tak: string, r: R) {
     if (stil === 'telt') return telt(c, tak);
     const hoy = stil === 'korn' || stil === 'bryggen' || stil === 'trappegavl';
     const b = hoy ? 10 + r() * 2 : 11 + r() * 3;
@@ -267,7 +267,7 @@ function husbilder(stil: Husstil, tak: string[], px: number, r: R) {
 
 // --- Byen --------------------------------------------------------------------------------
 
-function bakke(c: C, plan: Byplan, u: Flate, fro: number) {
+export function bakke(c: C, plan: Byplan, u: Flate, fro: number) {
     const [b, h] = [u.x1 - u.x0, u.y1 - u.y0];
     const g = lerret(b / 8, h / 8);
     const gc = g.getContext('2d')!;
@@ -286,7 +286,7 @@ function bakke(c: C, plan: Byplan, u: Flate, fro: number) {
 }
 
 /** Vannet males på et eget lerret, så elver og sjø går i ett og får en lys kant mot land. */
-function vann(c: C, plan: Byplan, u: Flate, r: R) {
+export function vann(c: C, plan: Byplan, u: Flate, r: R) {
     if (!plan.elver && !plan.sjo) return;
     const { width: w, height: h } = c.canvas;
     const m = c.getTransform();
@@ -378,7 +378,7 @@ function vann(c: C, plan: Byplan, u: Flate, r: R) {
     }
 }
 
-function planker(c: C, k: Byplan['kaier'][number]) {
+export function planker(c: C, k: Byplan['kaier'][number]) {
     c.fillStyle = 'rgba(16,40,44,.35)';
     c.fillRect(k.x + 5, k.y + 6, k.b, k.h);
     c.beginPath();
@@ -407,7 +407,12 @@ function planker(c: C, k: Byplan['kaier'][number]) {
     else for (let y = k.y + 16; y <= k.y + k.h; y += 74) paal(k.x + k.b, y);
 }
 
-function bro(c: C, b: NonNullable<Byplan['broer']>[number], bilder: HTMLCanvasElement[], r: R) {
+export function bro(
+    c: C,
+    b: NonNullable<Byplan['broer']>[number],
+    bilder: HTMLCanvasElement[],
+    r: R
+) {
     const l = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]);
     const h = b.bred / 2;
     c.save();
@@ -1054,7 +1059,7 @@ function tust(c: C, x: number, y: number, sand: boolean, r: R) {
     strek(c, 1.7, sand ? 'rgba(130,120,50,.8)' : 'rgba(90,110,48,.75)');
 }
 
-function vimpel(c: C, x: number, y: number, f: string) {
+export function vimpel(c: C, x: number, y: number, f: string) {
     c.beginPath();
     c.moveTo(x, y);
     c.lineTo(x, y - 40);

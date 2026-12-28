@@ -7,6 +7,7 @@ import {
     Check,
     Coins,
     Crown,
+    Flame,
     House,
     Minus,
     Music,
@@ -33,9 +34,11 @@ import { Vareikon } from './Vareikon';
 import { Veiknapp, Veiliste } from './Veier';
 import { aapneVerden, lagreVerden } from './verden/lagring';
 import { STARTOPPDRAG } from './verden/verden';
+import type { Grunn } from './verden/storby';
 import { VerdenScene } from './verden/verdenScene';
 import {
     Ambisjon,
+    Byggverk,
     Handelshus,
     Hendelse,
     Husknapp,
@@ -620,6 +623,28 @@ function plasser(
     return steder.reduce((a, x) => (x.dekker < a.dekker ? x : a));
 }
 
+/** Det som er godt eller dårlig med å bygge akkurat her. */
+function Grunner({ g, kort }: { g?: Grunn[]; kort?: boolean }) {
+    if (!g?.length) return null;
+    return (
+        <span className={`flex flex-col ${kort ? '' : 'mt-1.5 gap-0.5'}`}>
+            {g.map((x) => (
+                <span
+                    key={x.id}
+                    className={`flex items-center gap-1 text-sm font-bold leading-tight ${x.god ? 'text-[#17653a]' : 'text-[#a01414]'}`}
+                >
+                    {x.god ? (
+                        <ArrowUp size={14} strokeWidth={3} aria-hidden />
+                    ) : (
+                        <Flame size={14} strokeWidth={2.6} aria-hidden />
+                    )}
+                    {x.tekst}
+                </span>
+            ))}
+        </span>
+    );
+}
+
 function Tomt(p: {
     tomt: NonNullable<SildHud['tomt']>;
     mark: number;
@@ -632,14 +657,31 @@ function Tomt(p: {
     const antall = valg.length + (p.tilKontor === null ? 0 : 1);
     const smal = erSmal();
     const rad = smal ? 52 : Math.max(44, Math.min(62, (window.innerHeight - 156) / antall - 6));
-    const hoyde = bygg ? 260 : 64 + antall * (rad + 6);
+    // Er det farlig å bygge her uansett hva, sies det én gang øverst
+    const fare = valg.filter((v) => v.grunner?.some((x) => x.id === 'fare')).length > 1;
+    const synes = (g?: Grunn[]) => g?.filter((x) => !fare || x.id !== 'fare');
+    const ekstra = valg.reduce((n, v) => n + (synes(v.grunner)?.length ?? 0) * 18, fare ? 40 : 0);
+    const hoyde = Math.min(
+        window.innerHeight - 92,
+        bygg ? 260 : 64 + antall * (rad + 6) + (rad < 56 ? ekstra : 0)
+    );
     const { left, top } = plasser({ x, y }, bredde, hoyde, 100, true);
     // Å rive kan ikke angres, så eleven må trykke to ganger
     const [river, setRiver] = useState(false);
     return (
         <div
             className={`nv-papir rounded-2xl p-3 ${smal ? ark(x) : 'absolute'}`}
-            style={smal ? undefined : { left, top, width: bredde }}
+            style={
+                smal
+                    ? undefined
+                    : {
+                          left,
+                          top,
+                          width: bredde,
+                          maxHeight: window.innerHeight - 88,
+                          overflowY: 'auto',
+                      }
+            }
             role="dialog"
             aria-label={bygg ? BYGG[bygg.slag].navn : 'Hva vil du bygge?'}
         >
@@ -648,6 +690,7 @@ function Tomt(p: {
                 <>
                     <div className="nv-tittel text-2xl">{BYGG[bygg.slag].navn}</div>
                     <Oppskrift slag={bygg.slag} />
+                    <Grunner g={p.tomt.grunner} />
                     <p className="mt-1 text-base leading-snug">{BYGG[bygg.slag].tekst}</p>
                     <p className="mt-1 text-base font-bold leading-snug">{bygg.status}</p>
                     {bygg.flid !== null && (
@@ -693,11 +736,19 @@ function Tomt(p: {
                 </>
             ) : (
                 <>
-                    <div className="nv-tittel mb-1 text-2xl">Hva vil du bygge?</div>
+                    <div className="nv-tittel mb-1 text-2xl">
+                        {p.tomt.bydel ? `Bygg ${p.tomt.bydel}` : 'Hva vil du bygge?'}
+                    </div>
+                    {fare && (
+                        <p className="-mt-1 mb-1.5 flex items-center gap-1 text-sm font-bold text-[#a01414]">
+                            <Flame size={15} strokeWidth={2.6} aria-hidden />
+                            Smia ved siden av kan sette fyr på det du bygger.
+                        </p>
+                    )}
                     <div
                         className={`clear-both ${smal && erStaaende() ? 'grid gap-1.5 sm:grid-cols-2' : 'flex flex-col gap-1.5'}`}
                     >
-                        {valg.map(({ slag, pris }) => {
+                        {valg.map(({ slag, pris, grunner }) => {
                             const b = BYGG[slag];
                             const raad = p.mark >= pris;
                             return (
@@ -708,7 +759,7 @@ function Tomt(p: {
                                     title={b.tekst}
                                     onClick={() => p.scene()?.bygg(slag)}
                                     className={`flex items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${raad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
-                                    style={{ height: rad }}
+                                    style={{ minHeight: rad }}
                                 >
                                     <Vareikon bygg={slag} str={Math.min(54, rad - 6)} />
                                     <span className="flex-1">
@@ -727,9 +778,12 @@ function Tomt(p: {
                                                         ? 'Av 3 ved og 3 klede'
                                                         : slag === 'katedral'
                                                           ? 'Bygges i tre trinn'
-                                                          : 'Folk betaler mer'}
+                                                          : slag === 'boder'
+                                                            ? 'Folk handler oftere'
+                                                            : 'Folk betaler mer'}
                                             </span>
                                         )}
+                                        <Grunner g={synes(grunner)} kort />
                                     </span>
                                     <span className="text-right text-lg font-extrabold leading-none tabular-nums">
                                         {pris}
@@ -1462,6 +1516,15 @@ export function SildKapittel({
                             scene={hentVerden}
                             klasse={funnklasse(ark(v.speid.x))}
                             stil={smal ? undefined : plasser(v.speid, 310, 230, 42, false)}
+                        />
+                    )}
+                    {v?.verk && !hud.tomt && (
+                        <Byggverk
+                            v={v.verk}
+                            mark={hud.mark}
+                            scene={hentVerden}
+                            klasse={funnklasse(ark(v.verk.x))}
+                            stil={smal ? undefined : plasser(v.verk, 310, 400, 100, true)}
                         />
                     )}
                     {v?.pris && hud.by && !hud.tomt && (
