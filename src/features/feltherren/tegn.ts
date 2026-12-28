@@ -2,7 +2,8 @@
 // gang, avdelingene for hvert bilde. Når en avdeling krymper, faller figurer fra.
 
 import { kampklar, type Slag } from './sim';
-import { stoy, UT } from './stiler/felles';
+import { elvLop, gaaLangs, stoy, UT } from './stiler/felles';
+import { VIFT } from './stiler/modellbord';
 import type { Figur, Stil, Tegnet, Tropp } from './stiler/typer';
 import { avstand, BREDDE, HOYDE, KANT, klem } from './terreng';
 import type { Enhet, Kart, Punkt, Side } from './typer';
@@ -63,6 +64,7 @@ export class Tegner {
         if (skala === this.skala || !this.skala) stil.stempler.settSkala(skala);
         this.skala = skala;
         ctx.clearRect(UT.x, UT.y, UT.b, UT.h);
+        this.glitre(ctx, slag.kart, klokke);
         if (v.oppstilling) stil.tegnSone(ctx, v.soneX);
 
         const synlige = slag.enheter.filter(
@@ -105,9 +107,10 @@ export class Tegner {
             if (!kampklar(e)) continue;
             // I nærkamp holdes fana litt bak, så den ikke dekker motstanderens.
             const x = e.tilstand === 'kamp' ? midt - fx * 11 : midt;
+            const vift = Math.floor(klokke * (e.tilstand === 'staa' ? 7 : 11) + e.id * 3) % VIFT;
             const blink = e.mot < 40 && Math.sin(klokke * 9) > 0;
             skalert(ctx, x, y, () =>
-                stil.tegnMerke(ctx, { e, valgt, x, y: Math.max(20, y - 31), blink })
+                stil.tegnMerke(ctx, { e, valgt, x, y: Math.max(20, y - 31), blink, vift })
             );
         }
 
@@ -132,6 +135,34 @@ export class Tegner {
         }
     }
 
+    private lop?: { kart: Kart; punkter: (Punkt & { v: number })[] };
+
+    /** Sola blinker i elva, og glimtene driver med strømmen. */
+    private glitre(ctx: CanvasRenderingContext2D, kart: Kart, klokke: number) {
+        if (!kart.elv) return;
+        if (this.lop?.kart !== kart) this.lop = { kart, punkter: gaaLangs(elvLop(kart), 6) };
+        const p = this.lop.punkter;
+        const { bredde } = kart.elv;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#eafaf4';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 70; i++) {
+            const fase = (klokke * 0.35 + stoy(i, 3)) % 1;
+            const q = p[Math.floor(stoy(i, 11) * (p.length - 12) + fase * 8)];
+            if (!q || kart.broer.some((b) => avstand(b, q) < b.lengde / 2)) continue;
+            const d = (stoy(5, i) - 0.5) * bredde * 0.7;
+            const l = 3 + stoy(i, 8) * 6;
+            const [x, y] = [q.x - Math.sin(q.v) * d, q.y + Math.cos(q.v) * d];
+            ctx.globalAlpha = Math.sin(fase * Math.PI) * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x - Math.cos(q.v) * l, y - Math.sin(q.v) * l);
+            ctx.lineTo(x + Math.cos(q.v) * l, y + Math.sin(q.v) * l);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     /** Fører figurene mykt mot plassen sin i rekka. */
     private flytt(e: Enhet, v: Visning, dt: number, klokke: number, tid: number): Tropp {
         const form = this.stil.form[e.type];
@@ -146,6 +177,7 @@ export class Tegner {
             const rad = Math.floor(i / form.bredde);
             const rader = Math.ceil(antall / form.bredde);
             const iRad = Math.min(form.bredde, antall - rad * form.bredde);
+            let hopp = 0;
             let langs = ((i % form.bredde) - (iRad - 1) / 2) * form.dx;
             let fram = ((rader - 1) / 2 - rad) * form.dy;
             if (e.type === 'bue' && rad % 2) langs += form.dx / 2;
@@ -160,9 +192,10 @@ export class Tegner {
                 if (e.tilstand === 'kamp') {
                     // De fremste hugger, resten presser på.
                     fram += rad === 0 ? 4 + Math.sin(klokke * 9 + n * 40) * 3 : 2 * n;
-                } else if (e.tilstand === 'marsj') fram += Math.sin(klokke * 10 + n * 6) * 0.8;
+                } else if (e.tilstand === 'marsj')
+                    hopp = Math.abs(Math.sin(klokke * 8 + n * 6)) * (e.type === 'rytter' ? 4 : 1.6);
             }
-            const hopp = jubel ? Math.abs(Math.sin(klokke * 6 + n * 7)) * 9 : 0;
+            if (jubel) hopp = Math.abs(Math.sin(klokke * 6 + n * 7)) * 9;
             return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs - hopp };
         };
         if (!s) {
@@ -184,7 +217,10 @@ export class Tegner {
             p.y += (m.y - p.y) * k;
         });
         this.traakk(s, e, tid);
-        return { e, form, valgt, jubel, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
+        const gaar = e.tilstand === 'marsj' || flykter;
+        const steg = gaar ? Math.floor(klokke * (flykter ? 11 : 7)) : 0;
+        const { x, y, figurer } = s;
+        return { e, form, valgt, jubel, flykter, fx, fy, x, y, figurer, steg };
     }
 
     /** Mange føtter sliter ned gresset, mest der det blir kamp. */

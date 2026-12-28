@@ -52,6 +52,7 @@ import {
     kampklar,
     kampkraft,
     lagSlag,
+    samleFlokk,
     STEG,
     stegEtterpaa,
     stegSlag,
@@ -149,14 +150,16 @@ const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
 
 /** Luft rundt soldatene: plass til flagget over dem og til plata og hånda under. */
 const LUFT = { x: 130, over: 130, under: 110 };
-const rundt = (punkter: Punkt[]): Ramme => {
+/** I slagene trenger eleven plass til å ri rundt. */
+const ROMSLIG = { x: 210, over: 170, under: 150 };
+const rundt = (punkter: Punkt[], luft = LUFT): Ramme => {
     const x = punkter.map((p) => p.x);
     const y = punkter.map((p) => p.y);
     return {
-        x1: Math.max(0, Math.min(...x) - LUFT.x),
-        y1: Math.max(0, Math.min(...y) - LUFT.over),
-        x2: Math.min(BREDDE, Math.max(...x) + LUFT.x),
-        y2: Math.min(HOYDE, Math.max(...y) + LUFT.under),
+        x1: Math.max(0, Math.min(...x) - luft.x),
+        y1: Math.max(0, Math.min(...y) - luft.over),
+        x2: Math.min(BREDDE, Math.max(...x) + luft.x),
+        y2: Math.min(HOYDE, Math.max(...y) + luft.under),
     };
 };
 const rammeFor = (l: Leksjon) =>
@@ -181,6 +184,23 @@ const utvid = (r: Ramme, slag: Slag): Ramme => {
     };
     const likt = (Object.keys(ut) as (keyof Ramme)[]).every((k) => Math.abs(ut[k] - r[k]) < 1);
     return likt ? r : ut;
+};
+
+const flate = (r: Ramme) => (r.x2 - r.x1) * (r.y2 - r.y1);
+/**
+ * I et slag følger kameraet hærene. Det går nærmere når de samler seg, men bare når det
+ * er mye å vinne på det, så bildet ligger i ro det meste av tida.
+ */
+const foelg = (r: Ramme | undefined, slag: Slag): Ramme | undefined => {
+    // Kameraet må ikke røpe noen som ligger skjult.
+    const synlige = slag.enheter.filter((e) => kampklar(e) && !(e.side === 1 && e.skjult));
+    if (!synlige.length) return r;
+    const ny = rundt(synlige, ROMSLIG);
+    if (!r) return ny;
+    const ute = synlige.some(
+        (e) => e.x < r.x1 + 40 || e.x > r.x2 - 40 || e.y < r.y1 + 60 || e.y > r.y2 - 40
+    );
+    return ute || flate(ny) < flate(r) * 0.72 ? ny : r;
 };
 
 const SKOLESTED: Sted = { kart: 'sletta', navn: '', plan: 'ingen', fiendeX: 0, soneX: 0 };
@@ -239,7 +259,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
     const kameraRef = useRef<Kamera>(null);
     const [naert, setNaert] = useState(1);
     /** På skolen er det få soldater på en stor mark. Da rammer kameraet inn der det skjer. */
-    const [ramme, setRamme] = useState(() => leksjon && rammeFor(leksjon));
+    const [ramme, setRamme] = useState<Ramme | undefined>(() => leksjon && rammeFor(leksjon));
     /** Eleven styrer fritt. På resten av skolen viser hånda hva som skal gjøres. */
     const fritt = !!data || !!leksjon.kamp;
 
@@ -594,7 +614,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
                 setVenter(stille > 7 && (stille - 7) % 20 < 5);
                 friskHud();
                 // Går noen ut av bildet, følger kameraet med. Ikke mens eleven tegner, da skal alt ligge i ro.
-                if (!drag.current) setRamme((r) => r && utvid(r, slag));
+                // I slagene venter det også til ingen er valgt, for da er eleven i gang med å sikte.
+                if (data) {
+                    if (s.fase === 'ferdig') setRamme(undefined);
+                    else if (s.fase === 'kamp' && !staar && !drag.current && !visning.valgte.size)
+                        setRamme((r) => foelg(r, slag));
+                } else if (!drag.current) setRamme((r) => r && utvid(r, slag));
             }
         };
         ramme = requestAnimationFrame(bilde);
@@ -654,6 +679,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
         if (iKamp) {
             for (const { id, x, y } of flokkTil(kart, mine, fra, til))
                 giOrdre(slag, slag.enheter[id], { slag: 'gaa', x, y }, treigest);
+            samleFlokk(mine);
         } else {
             for (const e of mine) {
                 const p = { x: e.x + til.x - fra.x, y: e.y + til.y - fra.y };
@@ -750,7 +776,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
         LYD.trykk();
         flyttetRef.current = false;
         setSted(ny);
-        kameraRef.current?.hele();
+        kameraRef.current?.hjem();
         settUt(
             iRekke(
                 egneNaa().map((e) => e.type),
@@ -763,7 +789,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
     const begynn = () => {
         LYD.start();
         setTriks(null);
-        kameraRef.current?.hele();
+        kameraRef.current?.hjem();
         oppstiltRef.current = egneNaa();
         settUt(oppstiltRef.current);
         setPause(false);
@@ -858,6 +884,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
                 e.vend = retning;
             }
         }
+        if (fase === 'kamp') samleFlokk(mine.filter((e) => e.ordre.slag === 'gaa'));
     };
 
     /** Eleven har tegnet en vei: alle valgte følger den, side om side. */
@@ -888,6 +915,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
             });
             giVei(slag, e, egen, fiende ? Infinity : treigestFart(mine), fiende?.id);
         }
+        if (!fiende) samleFlokk(mine);
         visningRef.current.merke = { ...slutt, alder: 0, angrip: !!fiende };
     };
 
@@ -1312,11 +1340,6 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
                                     {hud.tekst}
                                 </p>
                             )}
-                            {iKamp && data && venter && !pause && (
-                                <p className="fh-boble" aria-live="polite">
-                                    {data.start}
-                                </p>
-                            )}
                             {fase === 'oppstilling' && (
                                 <p key={triks} className="fh-boble" aria-live="polite">
                                     {triks === null ? data!.start : data!.triks![triks].tekst}
@@ -1326,6 +1349,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: 
                         </div>
                         {iKamp && (
                             <div className="fh-ordrer">
+                                {/* Nede, så skiltet ikke dekker avdelingene øverst. */}
+                                {data && venter && !pause && !hud.kanHolde && (
+                                    <p className="fh-boble" aria-live="polite">
+                                        {data.start}
+                                    </p>
+                                )}
                                 {((fritt && hud.kanHolde) || hud.lysHold) && (
                                     <button
                                         type="button"

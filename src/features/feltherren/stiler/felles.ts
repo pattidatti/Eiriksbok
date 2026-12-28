@@ -2,7 +2,7 @@
 
 import { IKON } from '../ikonstreker';
 import { avstand, BREDDE, erSkog, HOYDE, hoydeI, KANT } from '../terreng';
-import type { EnhetType, Kart, Punkt } from '../typer';
+import type { Ellipse, EnhetType, Kart, Punkt } from '../typer';
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -13,6 +13,10 @@ export const stoy = (x: number, y: number) => {
     return s - Math.floor(s);
 };
 
+/** Sinus er for treg for hver piksel, så tallene regnes ut én gang. */
+let tabell: Float32Array | undefined;
+const lagTabell = () => Float32Array.from({ length: 65536 }, (_, i) => stoy(i & 255, i >> 8));
+
 /** Myk støy, så flatene får flekker og ikke korn. */
 export const mykStoy = (x: number, y: number) => {
     const ix = Math.floor(x);
@@ -21,8 +25,13 @@ export const mykStoy = (x: number, y: number) => {
     const fy = y - iy;
     const u = fx * fx * (3 - 2 * fx);
     const v = fy * fy * (3 - 2 * fy);
-    const a = stoy(ix, iy) * (1 - u) + stoy(ix + 1, iy) * u;
-    const b = stoy(ix, iy + 1) * (1 - u) + stoy(ix + 1, iy + 1) * u;
+    const t = (tabell ??= lagTabell());
+    const her = (iy & 255) << 8;
+    const under = ((iy + 1) & 255) << 8;
+    const x0 = ix & 255;
+    const x1 = (ix + 1) & 255;
+    const a = t[her | x0] * (1 - u) + t[her | x1] * u;
+    const b = t[under | x0] * (1 - u) + t[under | x1] * u;
     return a * (1 - v) + b * v;
 };
 
@@ -213,10 +222,10 @@ export const plantTraer = (kart: Kart, mellom: number): Punkt[] => {
 };
 
 /** Tilfeldige, men faste, punkter i hver myr. */
-export const iMyr = (kart: Kart, antall: number, kant = 0.92): Punkt[] =>
+export const iMyr = (kart: Kart, antall: (m: Ellipse) => number, kant = 0.92): Punkt[] =>
     kart.myr
         .flatMap((m) =>
-            Array.from({ length: antall }, (_, i) => {
+            Array.from({ length: antall(m) }, (_, i) => {
                 const v = stoy(i, m.x) * TAU;
                 const r = Math.sqrt(stoy(m.y, i)) * kant;
                 return { x: m.x + Math.cos(v) * m.rx * r, y: m.y + Math.sin(v) * m.ry * r };

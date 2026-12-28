@@ -72,6 +72,7 @@ export function Soldater({
             flykter: false,
             valgt: false,
             jubel: false,
+            steg: 0,
             x: 0,
             y: 0,
         });
