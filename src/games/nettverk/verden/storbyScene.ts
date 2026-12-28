@@ -22,6 +22,7 @@ import {
     tegnDyr,
     tegnFolk,
     tegnHammer,
+    tegnRing,
     tegnStillas,
     tegnVerk,
     TOPP,
@@ -36,7 +37,12 @@ const UT = 0.72;
 const INN = 1.9;
 /** Så mange kartenheter fra byen skipene og vognene kommer til syne i den. */
 const INNSEILING = 170;
+/** Så langt byen kan dras før bakken må tegnes på nytt, i piksler på skjermen. */
+const KANT = 160;
 const KLAER = ['#a8412a', '#2f5a68', '#6f8a55', '#c98a2c', '#7a4c6a'];
+
+/** Rådene som handler om å bygge noe på en tomt. */
+const BYGGRAAD = /\bbygg\b|plass til/i;
 
 type Knute = { p: P; mot: number };
 
@@ -45,6 +51,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
     /** Et hus som nettopp er kommet, og når. */
     private nyeHus: { p: Hus; t: number }[] = [];
     private husTid = 0;
+    private bildeskala = 0;
     /** Plassen hvert skip og hver vogn har fått ved kaia og på torget. */
     private plasser = new Map<number, number>();
     private nett = new Map<string, Knute[]>();
@@ -105,14 +112,22 @@ export abstract class StorbyScene extends SildScene<Verden> {
         if (!plan || !this.innMaal || this.flukt) return null;
         const [x0, y0, x1, y1] = plan.felt;
         const [a, b] = [this.tilKartet(x0 + 70, y0 + 60), this.tilKartet(x1 - 70, y1 - 60)];
-        const hold = (o: number, fra: number, til: number, side: number, foer: number) =>
-            (til - fra) * skala < side
-                ? side / 2 - ((fra + til) / 2) * skala
-                : Math.max(side - til * skala, Math.min(foer - fra * skala, o));
-        const { width: w, height: h, clientWidth } = this.lerret;
-        // Lista over varene ligger til venstre, så dit kan kartet dras litt lenger
-        const liste = erSmal() ? 0 : (250 * w) / clientWidth;
-        return { x: hold(ox, a.x, b.x, w, liste), y: hold(oy, a.y, b.y, h, 0) };
+        // Kanten av byen kan dras inn til `foer` og `etter`, så ingenting blir liggende bak et kort
+        const hold = (o: number, fra: number, til: number, foer: number, etter: number) => {
+            const [min, max] = [etter - til * skala, foer - fra * skala];
+            return min > max ? (min + max) / 2 : Math.max(min, Math.min(max, o));
+        };
+        const { width: w, height: h, clientWidth, clientHeight } = this.lerret;
+        const k = w / clientWidth;
+        const smal = erSmal();
+        const [, topp, , bunn] = this.ledigFlate();
+        return {
+            // På en stor skjerm ligger lista over varene til venstre
+            x: hold(ox, a.x, b.x, smal ? 0 : 250 * k, w),
+            y: smal
+                ? hold(oy, a.y, b.y, (topp + 40) * k, Math.min(bunn + 60, clientHeight) * k)
+                : hold(oy, a.y, b.y, 0, h),
+        };
     }
     protected override tilByen() {
         const plan = this.storplan;
@@ -128,20 +143,25 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const yy = vis.map((p) => p[1]);
         const [x0, x1] = [Math.min(...xx) - 66, Math.max(...xx) + 66];
         const [y0, y1] = [Math.min(...yy) - 60, Math.max(...yy) + 60];
-        const { width, clientWidth: w, clientHeight: h } = this.lerret;
-        const k = width / w;
+        const [v, t, hoyre, b] = this.ledigFlate();
         const smal = erSmal();
-        const [v, t, b] = !smal
-            ? [262, 74, h - 84]
-            : erStaaende()
-              ? [0, w < 640 ? 132 : 78, h - 290]
-              : [236, 60, h - 50];
-        const s = this.bySkala().s / k;
-        // Kortene til høyre tar litt av plassen
-        const hoyre = smal ? w : w - 130;
+        const s = this.bySkala().s / (this.lerret.width / this.lerret.clientWidth);
         const passer = Math.min((hoyre - v) / ((x1 - x0) * s), (b - t) / ((y1 - y0) * s));
         const z = BYZOOM * Math.max(smal ? 0.86 : 0.78, Math.min(1, passer));
-        const p = this.tilKartet((x0 + x1) / 2, (y0 + y1) / 2);
+        this.sikt((x0 + x1) / 2, (y0 + y1) / 2, z);
+    }
+    /** Det kortene ikke dekker: venstre, topp, høyre, bunn i piksler på skjermen. */
+    private ledigFlate() {
+        const { clientWidth: w, clientHeight: h } = this.lerret;
+        // Kortene til høyre tar litt av plassen på en stor skjerm
+        if (!erSmal()) return [262, 74, w - 130, h - 84];
+        return erStaaende() ? [0, w < 640 ? 132 : 78, w, h - 290] : [236, 72, w, h - 50];
+    }
+    /** Lar kameraet gli til et sted i byen, midt i det ledige på skjermen. */
+    private sikt(x: number, y: number, z = this.zoom) {
+        const [v, t, hoyre, b] = this.ledigFlate();
+        const k = this.lerret.width / this.lerret.clientWidth;
+        const p = this.tilKartet(x, y);
         const sk = this.grunnskala * z;
         const o = { x: ((v + hoyre) / 2) * k - p.x * sk, y: ((t + b) / 2) * k - p.y * sk };
         // Målet må ligge innenfor kantene, ellers rykker kameraet når det er framme
@@ -151,6 +171,20 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.flukt = flukt;
         this.flyTil(z, p, { x: fast.x + p.x * sk, y: fast.y + p.y * sk });
     }
+    /** I starten glir kameraet én gang til tomta hånda peker på, hvis den ikke synes. */
+    private visTomta(b: BySt) {
+        if (this.spill.fri || this.flukt || this.ledPeker || !this.dekket) return;
+        const p = this.peketil();
+        if (!p || p.by !== b.id || p.til || this.vistTomt === p.tekst) return;
+        this.vistTomt = p.tekst;
+        if (!BYGGRAAD.test(p.tekst)) return;
+        const plass = this.storplan!.tomter[this.raadtomt(b, p.tekst)];
+        if (!plass) return;
+        const q = this.byTilSkjerm(...plass);
+        const [v, t, hoyre, u] = this.ledigFlate();
+        if (q.x < v + 30 || q.x > hoyre - 30 || q.y < t + 48 || q.y > u - 26) this.sikt(...plass);
+    }
+    private vistTomt = '';
     override gaaInn(id: string) {
         this.verkvalg = null;
         super.gaaInn(id);
@@ -247,6 +281,10 @@ export abstract class StorbyScene extends SildScene<Verden> {
         return {
             bydel: BYDELER[STORBYER[b.id].tomter[plass].del],
             grunner: t ? grunner(b, plass, t.slag) : [],
+            ingenting:
+                STORBYER[b.id].tomter[plass].del === 'markene'
+                    ? 'Her er det plass til skog og åker. Det kan du ikke bygge ennå.'
+                    : 'Skog og åker må ligge utenfor muren. Prøv tomta der øverst.',
         };
     }
     protected verkhud(): VerdenHud['verk'] {
@@ -295,9 +333,11 @@ export abstract class StorbyScene extends SildScene<Verden> {
     private bybildet(id: string) {
         const b = this.spill.s.byer[id];
         // På skjermer med mange punkter holder det med litt grovere bakke
-        const px = Math.min(this.bySkala(id).s * 1.3, this.lett ? 0.95 : 1.25);
+        const skala = this.bySkala(id).s;
         const har = this.bybilder.get(id);
-        if (har && Math.abs(har.px - px) < 0.01) return har;
+        if (har && this.bildeskala === skala) return har;
+        this.bildeskala = skala;
+        const px = Math.min(skala * 1.3, this.lett ? 0.95 : 1.25);
         const ny = new Bybilde(id, px, this.utseende(b), (this.kantflekk ??= malFlekk()));
         this.bybilder.set(id, ny);
         return ny;
@@ -336,23 +376,19 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const px = this.lite * this.skala;
         const bilde = this.bybildet(id).helt();
         this.byggUt(bilde, b);
-        const [x0, y0, x1, y1] = plan.felt;
+        this.visTomta(b);
+        // Trinnvis, så bildet kan gjenbrukes mens snøen legger seg
+        const vinter = Math.round(this.vinter * 20) / 20;
+        // Mens zoomen går, er hvert bilde i ny størrelse, og da er det ingenting å ta vare på
+        const zoomer = this.skala !== this.sistSkala;
+        this.sistSkala = this.skala;
+        this.kantIBakken = false;
+        if (this.dekket && !zoomer) this.bakkeISkjermen(bilde, vinter);
         this.iByen();
-        if (this.dekket) {
-            c.fillStyle = '#c9b680';
-            c.fillRect(x0 - 200, y0 - 200, x1 - x0 + 400, y1 - y0 + 400);
-        }
-        c.drawImage(bilde.l, x0, y0, x1 - x0, y1 - y0);
-        if (this.vinter > 0.02) {
-            this.snoflekk ??= malFlekk('#f6fafd');
-            c.globalAlpha = this.flekk * 0.34 * this.vinter;
-            c.drawImage(this.snoflekk, x0, y0, x1 - x0, y1 - y0);
-            // Dagene er korte, så det er halvmørkt i gatene
-            c.globalAlpha = this.flekk * this.vinter * 0.2;
-            c.fillStyle = '#1d2f5e';
-            c.fillRect(x0, y0, x1 - x0, y1 - y0);
-            c.globalAlpha = this.flekk;
-            this.lysene(bilde);
+        if (!this.dekket || zoomer) {
+            c.imageSmoothingEnabled = !(zoomer && this.lett);
+            this.bakken(bilde, vinter);
+            c.imageSmoothingEnabled = true;
         }
         this.fxBy.tegnUnder(c, dt, px);
         this.stoev();
@@ -364,19 +400,97 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.havn(id, px);
         c.restore();
     }
-    /** Lys i vinduene når det er mørkt om vinteren. */
-    private lysene(bilde: Bybilde) {
+    /** Byen i den årstida det er. Vinteren glir inn over sommeren. */
+    private bakken(bilde: Bybilde, vinter: number) {
         const c = this.c;
-        c.beginPath();
-        for (let i = 0; i < bilde.antall; i += 2) {
-            const { x, y, st, snu } = bilde.hus[i];
-            c.rect(x - 9.8 * st * snu - 1.8, y - 15 * st, 3.6, 5);
-            c.rect(x - 1.8 * st * snu - 1.8, y - 15 * st, 3.6, 5);
+        const { x0, y0, x1, y1 } = bilde.u;
+        if (this.dekket) {
+            c.fillStyle = '#c9b680';
+            c.save();
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+            c.restore();
         }
-        c.globalAlpha = this.flekk * Math.min(1, this.vinter * 1.2);
-        c.fillStyle = '#ffd35c';
-        c.fill();
-        c.globalAlpha = this.flekk;
+        const a = c.globalAlpha;
+        if (vinter < 1) c.drawImage(bilde.l, x0, y0, x1 - x0, y1 - y0);
+        if (!vinter) return;
+        c.globalAlpha = a * vinter;
+        c.drawImage(bilde.vinter, x0, y0, x1 - x0, y1 - y0);
+        c.globalAlpha = a;
+    }
+    /**
+     * Bakken fyller hele skjermen, og er det dyreste som tegnes. Sommeren og vinteren ligger derfor
+     * ferdig i riktig størrelse, med god kant rundt skjermen, så byen kan dras uten å males på nytt.
+     */
+    private bredBakke(bilde: Bybilde, vinter: 0 | 1) {
+        const { width: w, height: h } = this.lerret;
+        const kant = Math.round(KANT * this.dpr);
+        const f = (this.bred[vinter] ??= {
+            l: document.createElement('canvas'),
+            k: '',
+            ox: 0,
+            oy: 0,
+        });
+        const k = [bilde.id, bilde.utgave, this.skala, w, h].join();
+        if (f.k === k && Math.max(Math.abs(this.ox - f.ox), Math.abs(this.oy - f.oy)) <= kant)
+            return f;
+        [f.k, f.ox, f.oy] = [k, this.ox, this.oy];
+        if (f.l.width !== w + kant * 2) f.l.width = w + kant * 2;
+        if (f.l.height !== h + kant * 2) f.l.height = h + kant * 2;
+        const c = this.c;
+        this.c = f.l.getContext('2d', { alpha: false })!;
+        this.c.setTransform(this.skala, 0, 0, this.skala, this.ox + kant, this.oy + kant);
+        this.iByen();
+        this.bakken(bilde, vinter);
+        this.c.restore();
+        this.c = c;
+        return f;
+    }
+    private bakkeISkjermen(bilde: Bybilde, vinter: number) {
+        const { width: w, height: h } = this.lerret;
+        const kant = Math.round(KANT * this.dpr);
+        const legg = (c: CanvasRenderingContext2D) => {
+            c.save();
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            for (const v of [0, 1] as const) {
+                if (vinter === 1 - v) continue;
+                const f = this.bredBakke(bilde, v);
+                c.globalAlpha = v ? vinter : 1;
+                c.drawImage(
+                    f.l,
+                    Math.round(this.ox - f.ox - kant),
+                    Math.round(this.oy - f.oy - kant)
+                );
+            }
+            c.restore();
+        };
+        this.kantIBakken = this.iRo();
+        if (!this.kantIBakken) return legg(this.c);
+        // Helt i ro ligger de mørke kantene ferdig på også
+        const c = this.c;
+        const f = (this.fast ??= { l: document.createElement('canvas'), k: '' });
+        const k = [bilde.id, bilde.utgave, vinter, this.skala, this.ox, this.oy, w, h].join();
+        if (f.k !== k) {
+            f.k = k;
+            if (f.l.width !== w) f.l.width = w;
+            if (f.l.height !== h) f.l.height = h;
+            this.c = f.l.getContext('2d', { alpha: false })!;
+            legg(this.c);
+            super.kanter();
+            this.c = c;
+        }
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(f.l, 0, 0);
+        c.restore();
+    }
+    private bred: { l: HTMLCanvasElement; k: string; ox: number; oy: number }[] = [];
+    private fast: { l: HTMLCanvasElement; k: string } | null = null;
+    private sistSkala = 0;
+    /** Kantene ligger alt i bakken når den er tatt vare på. */
+    private kantIBakken = false;
+    protected override kanter() {
+        if (!this.kantIBakken || !this.dekket) super.kanter();
     }
     /** Støvet når et nytt hus blir satt opp. */
     private stoev() {
@@ -617,10 +731,18 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const b = this.spill.s.byer[id];
         const px = this.lite * this.skala;
         this.iByen();
-        const ting: { y: number; mal: () => void }[] = b.tomter.map((t, i) => ({
-            y: plan.tomter[i][1] + 24,
-            mal: () => this.tegnTomt(b, t, i, px),
-        }));
+        // Bare det som synes på skjermen blir tegnet
+        const { width: w, height: h } = this.lerret;
+        const m = c.getTransform();
+        const synes = ([x, y]: P) => {
+            const [sx, sy] = [x * m.a + m.e, y * m.d + m.f];
+            return sx > -90 * m.a && sx < w + 90 * m.a && sy > -90 * m.d && sy < h + 120 * m.d;
+        };
+        const ting: { y: number; mal: () => void }[] = [];
+        b.tomter.forEach((t, i) => {
+            const p = plan.tomter[i];
+            if (synes(p)) ting.push({ y: p[1] + 24, mal: () => this.tegnTomt(b, t, i, px) });
+        });
         for (const slag of VERKSLAG) {
             const p = STORBYER[id].verk[slag];
             if (p) ting.push({ y: p[1], mal: () => this.verket(b, slag, p, px) });
@@ -750,7 +872,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
             c.lineWidth = 4;
             c.stroke();
             const p = this.verkvalg ? null : this.peketil();
-            if (p?.by === b.id && !p.til && /\bbygg\b|plass til/i.test(p.tekst))
+            if (p?.by === b.id && !p.til && BYGGRAAD.test(p.tekst))
                 if (this.raadtomt(b, p.tekst) === i) this.haand(4, 8, 1.1);
             c.restore();
             return;
@@ -784,23 +906,14 @@ export abstract class StorbyScene extends SildScene<Verden> {
             c.save();
             c.translate(43, 27);
             c.scale(s, s);
-            c.beginPath();
-            c.arc(0, 0, 14, 0, 7);
-            c.fillStyle = '#fffdf6';
-            c.fill();
-            c.strokeStyle = '#2a1606';
-            c.lineWidth = 5;
-            c.stroke();
-            c.strokeStyle = '#e8d3a4';
-            c.lineWidth = 3;
-            c.stroke();
+            tegnRing(c, ut, px);
             if (t.del !== null) {
                 c.beginPath();
                 c.arc(0, 0, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t.del);
                 c.strokeStyle = '#e39a1c';
+                c.lineWidth = 3;
                 c.stroke();
             }
-            tegnSildvare(c, ut, 8.4);
             c.restore();
         }
         if (t.del === null && t.stille > 0.8)

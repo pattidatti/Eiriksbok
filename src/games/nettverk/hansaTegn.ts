@@ -4,23 +4,39 @@ import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
 type C = CanvasRenderingContext2D;
 
 const bilder = new Map<string, HTMLCanvasElement>();
+/** Det siste bildet av hver tegning, og størrelsen det har. */
+const nyligste = new Map<string, [HTMLCanvasElement, number]>();
+/** Så mange tegninger det er tid til å lage i ny størrelse i dette skjermbildet. */
+let nyeIgjen = Infinity;
+export const nyttSkjermbilde = (antall: number) => void (nyeIgjen = antall);
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve bredden i kartenheter (`hoy` halve høyden), `px` piksler per enhet. */
 export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void, hoy = s) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
     px = 1.25 ** Math.ceil(Math.log(px) / Math.log(1.25) - 0.01);
     const k = `${navn}|${px.toFixed(3)}`;
     let b = bilder.get(k);
+    // Er det mange nye på én gang, som midt i en zoom, brukes det nærmeste så lenge
+    const annet = b ? undefined : nyligste.get(navn);
+    if (annet && nyeIgjen <= 0) [b, px] = annet;
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
-        if (bilder.size > 420) bilder.clear();
+        if (bilder.size > 420) {
+            bilder.clear();
+            nyligste.clear();
+        }
         b = document.createElement('canvas');
         b.width = Math.ceil(s * 2 * px);
         b.height = Math.ceil(hoy * 2 * px);
         const g = b.getContext('2d')!;
         g.setTransform(px, 0, 0, px, b.width / 2, b.height / 2);
         g.lineJoin = g.lineCap = 'round';
+        // Det som tegnes inni et bilde som skal gjemmes, må være skarpt
+        const igjen = nyeIgjen;
+        nyeIgjen = Infinity;
         mal(g);
+        nyeIgjen = igjen - 1;
         bilder.set(k, b);
+        nyligste.set(navn, [b, px]);
     }
     c.drawImage(b, -b.width / 2 / px, -b.height / 2 / px, b.width / px, b.height / px);
 }

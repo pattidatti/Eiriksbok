@@ -116,6 +116,8 @@ export interface SildHud {
         valg: { slag: Byggslag; pris: number; grunner?: Grunn[] }[];
         /** Bydelen tomta ligger i, og det stedet gjør med bygget som står der. */
         bydel?: string;
+        /** Det som sies når ingenting kan bygges på tomta nå. */
+        ingenting?: string;
         grunner?: Grunn[];
     } | null;
     /** Byen eleven slapp på, og byen veien kommer fra, på skjermen. */
@@ -2082,10 +2084,13 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     protected kanter() {
         const a = glatt((this.zoomNaa - 5.5) / (BYZOOM - 5.5)) * this.flekk;
         if (!a) return;
-        if (!this.skygge) {
+        const { width: w, height: h } = this.lerret;
+        if (this.skygge?.width !== w || this.skygge.height !== h) {
+            // Like stor som skjermen, for da er den billig å legge over
             const l = (this.skygge = document.createElement('canvas'));
-            [l.width, l.height] = [128, 72];
+            [l.width, l.height] = [w, h];
             const k = l.getContext('2d')!;
+            k.scale(w / 128, h / 72);
             const g = k.createRadialGradient(64, 36, 34, 64, 36, 80);
             g.addColorStop(0, 'rgba(60,30,6,0)');
             g.addColorStop(1, 'rgba(50,24,4,.5)');
@@ -2096,7 +2101,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         c.save();
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.globalAlpha = a;
-        c.drawImage(this.skygge, 0, 0, this.lerret.width, this.lerret.height);
+        c.drawImage(this.skygge, 0, 0);
         c.restore();
     }
 

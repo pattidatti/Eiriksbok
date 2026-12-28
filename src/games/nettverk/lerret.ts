@@ -1,5 +1,6 @@
 // Felles scene for kapitlene: lerret i full størrelse, kamera, fast tidssteg og kartet i bunnen.
 // Kartet tegnes én gang til et eget lerret, så Chromebooken bare tegner ruter, skip og byer hvert bilde.
+import { nyttSkjermbilde } from './hansaTegn';
 import { punktPaa, STEG, type Sjokart, type Vei } from './felles';
 
 export const BLEKK = '#2a2833';
@@ -558,6 +559,8 @@ export abstract class Lerret {
             if (v <= dt * 3) this.sprett.delete(k);
             else this.sprett.set(k, v - dt * 3);
         }
+        // Står kameraet stille, skal alt bli skarpt med en gang
+        nyttSkjermbilde(this.iRo() ? 30 : 2);
         const nokkel = this.dekket || !this.iRo() ? null : this.lagNokkel();
         const c = this.c;
         if (nokkel !== null) {
@@ -583,11 +586,13 @@ export abstract class Lerret {
         c.lineCap = c.lineJoin = 'round';
         this.tegn();
         this.tegnFlytere(dt);
+        // Det som tegnes ellers, som ikonene på kortene, skal alltid være skarpt
+        nyttSkjermbilde(Infinity);
         this.etterBilde();
     };
 
     /** Står kameraet stille? */
-    private iRo() {
+    protected iRo() {
         return (
             !this.flukt &&
             !this.folger &&

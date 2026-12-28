@@ -359,7 +359,7 @@ export class Verden extends Sild {
             b.verk![slag] = { trinn: v.trinn + 1 };
             this.omdomme(4);
             this.skriv(`${d.navn} i ${this.kart.by(b.id).navn} sto ferdig (${VERK[slag].navn}).`);
-            this.si('verk-ferdig', { by: b.id, tekst: slag, tall: v.trinn });
+            this.si('verk-ferdig', { by: b.id, tekst: slag, tall: v.trinn + 1 });
         }
     }
     protected kjopelyst(b: BySt) {

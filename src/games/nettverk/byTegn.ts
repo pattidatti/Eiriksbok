@@ -334,17 +334,21 @@ export function vann(c: C, plan: Byplan, u: Flate, r: R) {
     o.fillRect(0, 0, w, h);
     o.globalCompositeOperation = 'destination-out';
     o.drawImage(flate, 0, 0);
-    f.globalCompositeOperation = 'source-atop';
+    // Skjæret er uklart uansett, så det males i en firedel av størrelsen. Det går ti ganger fortere
+    const [lw, lh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
+    const skjaer = lerret(lw, lh);
+    const s = skjaer.getContext('2d')!;
     for (const [blur, a] of [
         [46, 0.5],
         [16, 0.6],
     ]) {
-        f.shadowColor = `rgba(238,248,228,${a})`;
-        f.shadowBlur = blur * m.a;
-        f.shadowOffsetX = w * 2;
-        f.drawImage(motsatt, -w * 2, 0);
+        s.shadowColor = `rgba(238,248,228,${a})`;
+        s.shadowBlur = (blur * m.a) / 4;
+        s.shadowOffsetX = lw * 2;
+        s.drawImage(motsatt, -lw * 2, 0, lw, lh);
     }
-    f.shadowColor = 'transparent';
+    f.globalCompositeOperation = 'source-atop';
+    f.drawImage(skjaer, 0, 0, w, h);
     f.setTransform(m);
     for (let i = 0; i < 240; i++) {
         const x = u.x0 + r() * (u.x1 - u.x0);

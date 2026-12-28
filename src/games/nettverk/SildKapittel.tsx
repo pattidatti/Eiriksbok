@@ -739,6 +739,9 @@ function Tomt(p: {
                     <div className="nv-tittel mb-1 text-2xl">
                         {p.tomt.bydel ? `Bygg ${p.tomt.bydel}` : 'Hva vil du bygge?'}
                     </div>
+                    {!valg.length && p.tilKontor === null && (
+                        <p className="text-base font-bold leading-snug">{p.tomt.ingenting}</p>
+                    )}
                     {fare && (
                         <p className="-mt-1 mb-1.5 flex items-center gap-1 text-sm font-bold text-[#a01414]">
                             <Flame size={15} strokeWidth={2.6} aria-hidden />

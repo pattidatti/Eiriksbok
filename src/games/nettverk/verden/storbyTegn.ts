@@ -53,6 +53,10 @@ export interface Hus {
 
 export class Bybilde {
     readonly l: HTMLCanvasElement;
+    /** Den samme byen med snø, skumring og lys i vinduene. */
+    readonly vinter: HTMLCanvasElement;
+    /** Teller opp hver gang noe i byen er malt på nytt. */
+    utgave = 0;
     readonly id: string;
     /** Piksler for hver enhet i byen. */
     readonly px: number;
@@ -69,6 +73,7 @@ export class Bybilde {
     private readonly ting: Ting[] = [];
     private readonly jobber: (() => void)[] = [];
     private readonly c: C;
+    private readonly v: C;
 
     constructor(id: string, px: number, ut: Byutseende, flekk: HTMLCanvasElement) {
         [this.id, this.px] = [id, px];
@@ -78,8 +83,10 @@ export class Bybilde {
         this.l = lerret((x1 - x0) * px, (y1 - y0) * px);
         this.bunn = lerret(this.l.width, this.l.height);
         this.c = this.l.getContext('2d')!;
+        this.vinter = lerret(this.l.width, this.l.height);
+        this.v = this.vinter.getContext('2d')!;
         const b = this.bunn.getContext('2d')!;
-        for (const c of [this.c, b]) {
+        for (const c of [this.c, b, this.v]) {
             c.setTransform(px, 0, 0, px, -x0 * px, -y0 * px);
             c.lineCap = c.lineJoin = 'round';
         }
@@ -111,6 +118,15 @@ export class Bybilde {
             this.c.globalCompositeOperation = 'destination-in';
             this.c.drawImage(flekk, 0, 0, this.l.width, this.l.height);
             this.c.restore();
+        });
+        this.jobber.push(() => {
+            this.snoe([x0, y0, x1, y1]);
+            // Snøen skal ikke stikke utenfor kantene
+            this.v.save();
+            this.v.setTransform(1, 0, 0, 1, 0, 0);
+            this.v.globalCompositeOperation = 'destination-in';
+            this.v.drawImage(flekk, 0, 0, this.l.width, this.l.height);
+            this.v.restore();
         });
     }
     /** Maler neste bit. */
@@ -172,6 +188,42 @@ export class Bybilde {
         for (const t of this.ting)
             if (t.r[0] < x1 && t.r[2] > x0 && t.r[1] < y1 && t.r[3] > y0)
                 if (!t.vis || t.vis(this)) t.mal(c);
+        c.restore();
+        this.snoe(r);
+        this.utgave++;
+    }
+    /** Maler vinteren over en bit av byen. */
+    private snoe([x0, y0, x1, y1]: Ting['r']) {
+        const c = this.v;
+        const [u, b, h] = [this.u, x1 - x0, y1 - y0];
+        c.save();
+        c.beginPath();
+        c.rect(x0, y0, b, h);
+        c.clip();
+        c.clearRect(x0, y0, b, h);
+        c.drawImage(this.l, u.x0, u.y0, u.x1 - u.x0, u.y1 - u.y0);
+        const flate = (maate: GlobalCompositeOperation, a: number, farge: string) => {
+            c.globalCompositeOperation = maate;
+            c.globalAlpha = a;
+            c.fillStyle = farge;
+            c.fillRect(x0, y0, b, h);
+        };
+        flate('source-atop', 0.2, '#f6fafd');
+        // Snøen lyser opp alt som er lyst, men strekene og takene beholder fargen
+        flate('soft-light', 0.75, '#f6fafd');
+        // Dagene er korte, så det er halvmørkt i gatene og lys i vinduene
+        flate('source-atop', 0.13, '#2a4a8c');
+        c.globalCompositeOperation = 'source-over';
+        c.globalAlpha = 1;
+        c.fillStyle = '#ffd35c';
+        c.beginPath();
+        for (let i = 0; i < this.antall; i += 2) {
+            const { x, y, st, snu } = this.hus[i];
+            if (x < x0 - 30 || x > x1 + 30 || y < y0 - 10 || y > y1 + 60) continue;
+            c.rect(x - 9.8 * st * snu - 1.8, y - 15 * st, 3.6, 5);
+            c.rect(x - 1.8 * st * snu - 1.8, y - 15 * st, 3.6, 5);
+        }
+        c.fill();
         c.restore();
     }
 
@@ -966,6 +1018,18 @@ export function tegnDyr(c: C, slag: 'ku' | 'sau', px: number) {
         k.beginPath();
         k.ellipse(-8.4, -3, 2.8, 2.3, 0.5, 0, 7);
         fyll(k, ku ? '#8a5028' : '#4a3a2c', 1.1);
+    });
+}
+/** Merket som viser hva bygget lager. */
+export function tegnRing(c: C, vare: SildVare, px: number) {
+    bilde(c, `tomtring-${vare}`, 18, px, (k) => {
+        k.beginPath();
+        k.arc(0, 0, 14, 0, 7);
+        k.fillStyle = '#fffdf6';
+        k.fill();
+        strek(k, 5, '#2a1606');
+        strek(k, 3, '#e8d3a4');
+        tegnSildvare(k, vare, 8.4);
     });
 }
 /** Hammeren over et byggverk som kan settes i gang. */
