@@ -1,0 +1,144 @@
+{
+ "tittel": "Peter den store: tsaren som ble tømmermann",
+ "kilde": "/historie/russlands-historie/peter-den-store",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "verft",
+   "kapittel": "Kjempen på verftet",
+   "replikker": [
+    {
+     "si": "Nederland, sommeren 1697. På et skipsverft bærer en kjempe tømmer. Han er over to meter høy.",
+     "uttale": "Nederland, sommeren sekstenhundre og nittisju. På et skipsverft bærer en kjempe tømmer. Han er over to meter høy."
+    },
+    {
+     "si": "Han kaller seg sersjant Pjotr Mikhailovitsj. Men det er løgn. Han er tsar, den øverste herskeren i Russland, verdens største land."
+    },
+    {
+     "si": "Senere får han navnet Peter den store. Så hvorfor står en tsar her og svinger øks?"
+    }
+   ]
+  },
+  {
+   "id": "gutt",
+   "kapittel": "Gutten uten makt",
+   "replikker": [
+    {
+     "si": "Svaret begynner i Moskva. Peter er bare ti år når han blir tsar. Men halvsøsteren Sofia tar makten, og Peter og moren må flytte ut av byen."
+    },
+    {
+     "si": "Det viser seg å være flaks. Rett ved det nye huset bor det håndverkere fra Nederland og Tyskland. Peter får se verktøy og maskiner han aldri har sett før."
+    },
+    {
+     "si": "Da Sofia mister makten, er Peter 17. Han bryr seg ikke om gamle skikker. Han vil ha skip.",
+     "uttale": "Da Sofia mister makten, er Peter sytten. Han bryr seg ikke om gamle skikker. Han vil ha skip."
+    },
+    {
+     "si": "Men hvor skal de seile? Russland er enormt, men har nesten ingen vei ut til havet. Uten havner er det vanskelig å handle med resten av verden."
+    },
+    {
+     "si": "Og kysten ved Østersjøen er det Sverige som styrer."
+    }
+   ]
+  },
+  {
+   "id": "reise",
+   "kapittel": "Den hemmelige reisen",
+   "replikker": [
+    {
+     "si": "Vil han ha en havn, må Russland lære av Europa. Derfor reiser Peter vestover, i hemmelighet. Bare han, og rundt 250 andre.",
+     "uttale": "Vil han ha en havn, må Russland lære av Europa. Derfor reiser Peter vestover, i hemmelighet. Bare han, og rundt to hundre og femti andre."
+    },
+    {
+     "si": "Han bygger skip. Han studerer matematikk og stjerner. Han kjøper verktøy, og han får med seg håndverkere hjem."
+    },
+    {
+     "si": "Så kommer det dårlige nyheter. Soldatene som skal passe på tsaren, har gjort opprør."
+    },
+    {
+     "si": "Peter drar hjem, og straffen er grusom. Rundt 2000 av dem blir henrettet. Så begynner han på en ny hær, slik de har i Europa.",
+     "uttale": "Peter drar hjem, og straffen er grusom. Rundt to tusen av dem blir henrettet. Så begynner han på en ny hær, slik de har i Europa."
+    }
+   ]
+  },
+  {
+   "id": "krig",
+   "kapittel": "Krigen om kysten",
+   "replikker": [
+    {
+     "si": "I 1700 går Peter til krig mot Sverige, sammen med Polen og Danmark-Norge. Det begynner elendig.",
+     "uttale": "I sytten hundre går Peter til krig mot Sverige, sammen med Polen og Danmark-Norge. Det begynner elendig."
+    },
+    {
+     "si": "Ved Narva, som ligger i Estland i dag, møter han den svenske kongen, Karl den tolvte. Den russiske hæren er mye større. Likevel taper den."
+    },
+    {
+     "si": "Men så snur Karl seg mot Polen. Det skulle han kanskje ikke ha gjort. Nå får Peter tid til å bygge opp hæren og ta kysten, bit for bit."
+    }
+   ]
+  },
+  {
+   "id": "myr",
+   "kapittel": "Byen i myra",
+   "replikker": [
+    {
+     "si": "I 1703 gjør han noe som virker helt vilt. På en øy i elva Neva, der Sverige nettopp styrte, begynner han på en ny hovedstad.",
+     "uttale": "I sytten hundre og tre gjør han noe som virker helt vilt. På en øy i elva Neva, der Sverige nettopp styrte, begynner han på en ny hovedstad."
+    },
+    {
+     "si": "Men her er det bare myr. Ingenting kan stå av seg selv. Alt må hvile på stokker som blir banket ned til fast bunn."
+    },
+    {
+     "si": "Hvem skal gjøre det? Ikke tsaren. Rundt 40 000 bønder og soldater blir hentet med makt. Tusenvis av dem dør.",
+     "uttale": "Hvem skal gjøre det? Ikke tsaren. Rundt førti tusen bønder og soldater blir hentet med makt. Tusenvis av dem dør."
+    },
+    {
+     "si": "Mens de banker, marsjerer Karl østover. Men frost og sult dreper to av tre soldater. I 1709 vinner Peter ved Poltava, i Ukraina.",
+     "uttale": "Mens de banker, marsjerer Karl østover. Men frost og sult dreper to av tre soldater. I sytten hundre og ni vinner Peter ved Poltava, i Ukraina."
+    },
+    {
+     "si": "Tre år senere er byen ferdig. Den heter Sankt Petersburg, og den blir hovedstad i stedet for Moskva."
+    },
+    {
+     "si": "I 1721 blir det fred. Russland får kysten og er den nye stormakten i nord. Peter slutter å kalle seg tsar. Nå er han keiser.",
+     "uttale": "I sytten tjueén blir det fred. Russland får kysten og er den nye stormakten i nord. Peter slutter å kalle seg tsar. Nå er han keiser."
+    }
+   ]
+  },
+  {
+   "id": "regning",
+   "kapittel": "Hvem betalte?",
+   "replikker": [
+    {
+     "si": "Men hvem har betalt for alt dette? Mest av alt bøndene. Hver av dem må betale like mye skatt, uansett hvor lite de eier."
+    },
+    {
+     "si": "Peter lager også en stige for dem som jobber for staten. Den har fjorten trinn."
+    },
+    {
+     "si": "Klatrer du høyt nok, blir du en del av adelen, de fine familiene. Men bøndene får ikke klatre."
+    },
+    {
+     "si": "Regningen når helt til Norge. Rundt 50 000 nordmenn blir kalt inn til krigen. De fleste som dør, dør ikke i kamp. De dør av sykdom.",
+     "uttale": "Regningen når helt til Norge. Rundt femti tusen nordmenn blir kalt inn til krigen. De fleste som dør, dør ikke i kamp. De dør av sykdom."
+    }
+   ]
+  },
+  {
+   "id": "hender",
+   "kapittel": "Hendene",
+   "replikker": [
+    {
+     "si": "Peter dør i 1725, i byen han reiste i myra. Russland har fått havn, ny hovedstad og en plass blant de mektige.",
+     "uttale": "Peter dør i sytten tjuefem, i byen han reiste i myra. Russland har fått havn, ny hovedstad og en plass blant de mektige."
+    },
+    {
+     "si": "På verftet lærte han å bygge med sine egne hender. Men det nye Russland bygde han med hendene til andre."
+    },
+    {
+     "si": "Og ingen spurte dem om de ville."
+    }
+   ]
+  }
+ ]
+}
