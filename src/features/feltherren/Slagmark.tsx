@@ -19,6 +19,7 @@ import { ENHET_TYPER, ENHETER, prisPaa, tell } from './enheter';
 import { fiendeVed, jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
 import { EnhetIkon, Soldater } from './ikoner';
 import { useLerret } from './lerret';
+import { Vaer } from './Vaer';
 import { LYD } from './lyd';
 import { Opptak } from './opptak';
 import { Reprise } from './Reprise';
@@ -238,6 +239,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const tegner = new Tegner(grunn, stil);
         tegnerRef.current = tegner;
         const fx = effekterRef.current;
+        fx.stoevfarge = kart.vaer === 'snoe' ? '#ffffff' : '#dccb9a';
         const rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const ropt = new Map<string, number>();
         const iKamp = new Set<number>();
@@ -1052,6 +1054,14 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             onPointerMove={beveg}
                             onPointerUp={opp}
                             onPointerCancel={avbrytDrag}
+                        />
+                        <Vaer
+                            kart={kart}
+                            letter={
+                                data && fase !== 'oppstilling'
+                                    ? Math.min(1, (data.tidsgrense - hud.igjen) / 45)
+                                    : 0
+                            }
                         />
                         {data?.kveld && fase !== 'oppstilling' && (
                             <div

@@ -60,6 +60,73 @@
         transform: translateX(24%);
     }
 }
+/* Vær på marka */
+.fh-vaer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 1s linear;
+}
+.fh-vaer::before,
+.fh-vaer::after {
+    content: '';
+    position: absolute;
+    will-change: transform;
+}
+.fh-snoe::before,
+.fh-snoe::after {
+    inset: -260px 0 0 -130px;
+    background-image:
+        radial-gradient(circle at 22px 34px, #fff 1.7px, transparent 2.6px),
+        radial-gradient(circle at 104px 78px, #fff 1.2px, transparent 2px),
+        radial-gradient(circle at 178px 22px, #fff 2px, transparent 3px),
+        radial-gradient(circle at 226px 146px, #fff 1.4px, transparent 2.2px),
+        radial-gradient(circle at 66px 188px, #fff 2.1px, transparent 3.1px),
+        radial-gradient(circle at 150px 232px, #fff 1.3px, transparent 2.1px);
+    background-size: 260px 260px;
+    animation: fh-snoefall 7s linear infinite;
+    opacity: 0.85;
+}
+.fh-snoe::after {
+    background-size: 130px 130px;
+    animation: fh-snoefall-liten 5.5s linear infinite;
+    opacity: 0.45;
+}
+@keyframes fh-snoefall {
+    to {
+        transform: translate(130px, 260px);
+    }
+}
+@keyframes fh-snoefall-liten {
+    to {
+        transform: translate(130px, 130px);
+    }
+}
+.fh-taake::before,
+.fh-taake::after {
+    inset: -10% -60%;
+    background:
+        radial-gradient(ellipse 18% 26% at 20% 74%, rgb(226 234 232 / 0.62), transparent 72%),
+        radial-gradient(ellipse 15% 18% at 44% 86%, rgb(226 234 232 / 0.6), transparent 72%),
+        radial-gradient(ellipse 20% 20% at 66% 66%, rgb(226 234 232 / 0.5), transparent 72%),
+        radial-gradient(ellipse 16% 22% at 88% 84%, rgb(226 234 232 / 0.55), transparent 72%);
+    animation: fh-driv 60s ease-in-out infinite alternate;
+}
+.fh-taake::after {
+    animation-duration: 38s;
+    animation-direction: alternate-reverse;
+    opacity: 0.6;
+}
+.fh-enkel .fh-vaer {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .fh-vaer::before,
+    .fh-vaer::after {
+        animation: none;
+    }
+}
 /* Kvelden faller på */
 .fh-kveld {
     position: absolute;
@@ -401,8 +468,8 @@
 }
 .fh-kort-antall {
     position: absolute;
-    top: -0.8rem;
-    right: -0.6rem;
+    top: -1.15rem;
+    right: -0.75rem;
     min-width: 2.1rem;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
@@ -589,4 +656,24 @@
     paint-order: stroke;
     font-size: 19px;
     font-weight: 800;
+}
+.fh-fiende {
+    display: inline-flex;
+    padding: 0.12rem;
+    border-radius: 0.3rem;
+    background: #c23a2b;
+    color: #fff;
+}
+.fh-landnavn {
+    fill: #3a2a12;
+    fill-opacity: 0.6;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-anchor: middle;
+}
+.fh-landnavn.hav {
+    fill: #d6efec;
+    font-size: 25px;
+    font-style: italic;
 }

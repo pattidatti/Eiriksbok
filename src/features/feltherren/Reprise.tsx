@@ -5,6 +5,7 @@ import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { Bord, RundKnapp } from './bord';
 import { Effekter } from './effekter';
 import { useLerret } from './lerret';
+import { Vaer } from './Vaer';
 import { LYD } from './lyd';
 import type { Opptak } from './opptak';
 import type { Slag } from './sim';
@@ -154,12 +155,15 @@ export function Reprise({
             }
             kartRef={kartRef}
             foran={
-                <canvas
-                    ref={lerretRef}
-                    className="absolute inset-0 h-full w-full"
-                    role="img"
-                    aria-label="Opptak av slaget"
-                />
+                <>
+                    <canvas
+                        ref={lerretRef}
+                        className="absolute inset-0 h-full w-full"
+                        role="img"
+                        aria-label="Opptak av slaget"
+                    />
+                    <Vaer kart={kart} letter={1} />
+                </>
             }
             over={
                 <div className="pointer-events-none absolute inset-x-18 top-3 z-10 flex justify-center">

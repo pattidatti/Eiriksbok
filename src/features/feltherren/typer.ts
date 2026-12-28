@@ -16,6 +16,8 @@ export interface Ellipse extends Punkt {
 
 export interface Kart {
     id: string;
+    /** Bare for øyet: farger marka, og lar det snø eller ligge tåke. */
+    vaer?: 'snoe' | 'hete' | 'taake';
     /** Åser: høyden er i meter på toppen og faller mykt til null i kanten. */
     aaser: (Ellipse & { h: number })[];
     skog: Ellipse[];

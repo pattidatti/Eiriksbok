@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Drumstick, Heart, Home, RotateCcw, Swords } from 'lucide-react';
 import { Bord, RundKnapp, Stjerner } from './bord';
-import { ENHETER } from './enheter';
+import { ENHET_TYPER, ENHETER } from './enheter';
 import { myk } from './effekter';
 import { ETAPPER, kanVelge, MAKS_MAT, START, type Bytte, type Felttog } from './felttog';
 import { jevn } from './formasjon';
@@ -12,7 +12,7 @@ import { LYD } from './lyd';
 import { LAND, paaKartet } from './middelhavet';
 import { UT } from './stiler/felles';
 import { BREDDE, HOYDE } from './terreng';
-import type { Punkt } from './typer';
+import type { EnhetType, Punkt } from './typer';
 
 const vei = (steder: [number, number][]): Punkt[] =>
     jevn(myk(steder.map((s) => paaKartet(...s))), 7);
@@ -57,6 +57,36 @@ const PO: [number, number][] = [
 const BYER: [string, number, number, 'venstre' | 'hoyre'][] = [
     ['Roma', 12.5, 41.9, 'venstre'],
     ['Kartago', 10.3, 36.85, 'hoyre'],
+];
+
+/** Navn på kartet, som [navn, lengde, bredde, vinkel]. */
+const NAVN: [string, number, number, number][] = [
+    ['Middelhavet', 5.3, 38.3, -3],
+    ['Alpene', 10.7, 45.75, 0],
+    ['Gallia', 2.7, 44.6, 0],
+    ['Italia', 15.2, 43.15, 37],
+    ['Afrika', 5.2, 34.9, 0],
+];
+/** Krusninger på åpent hav. */
+const BOLGER: [number, number][] = [
+    [4.4, 41.6],
+    [6.8, 42.2],
+    [5.3, 38.2],
+    [7.4, 37.9],
+    [11, 39.9],
+    [12.4, 38.9],
+    [2.4, 37.6],
+    [17.6, 37.4],
+    [18.6, 39.1],
+    [16.1, 35.9],
+    [19.2, 35.4],
+    [10.6, 40.9],
+    [3.2, 36.4],
+];
+/** Handelsskip på faste ruter, som [startsted, rute, sekunder]. */
+const SKIP: [Punkt, string, number][] = [
+    [paaKartet(3.4, 40.6), 'M0 0 q 70 30 150 90 t 60 60 q -120 -10 -210 -150', 95],
+    [paaKartet(12, 39.6), 'M0 0 q -60 60 -110 90 q 90 -10 110 -90', 80],
 ];
 
 const GANGTID = 2200;
@@ -210,6 +240,7 @@ export function FelttogKart({
                                             <span className="block text-base leading-snug font-semibold">
                                                 {v.tekst}
                                             </span>
+                                            <Fienden typer={v.slag.fiender} />
                                             {f.mat + v.mat < 0 && (
                                                 <span className="block text-base font-extrabold text-[#b3261a]">
                                                     Dere går tom for mat!
@@ -237,18 +268,7 @@ export function FelttogKart({
                 </>
             }
         >
-            <svg
-                viewBox={`${UT.x} ${UT.y} ${UT.b} ${UT.h}`}
-                className="absolute"
-                style={{
-                    left: `${(UT.x / BREDDE) * 100}%`,
-                    top: `${(UT.y / HOYDE) * 100}%`,
-                    width: `${(UT.b / BREDDE) * 100}%`,
-                    height: `${(UT.h / HOYDE) * 100}%`,
-                }}
-                role="img"
-                aria-label="Kart over Italia og landene rundt"
-            >
+            <Kartlag navn="Kart over Italia og landene rundt">
                 <defs>
                     <linearGradient id="fh-hav" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stopColor="#4f8c94" />
@@ -346,6 +366,41 @@ export function FelttogKart({
                             </g>
                         ))}
                 </g>
+                <g
+                    fill="none"
+                    stroke="#bfe3e0"
+                    strokeOpacity="0.42"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                >
+                    {BOLGER.map(([l, b]) => {
+                        const { x, y } = paaKartet(l, b);
+                        return (
+                            <path
+                                key={`${l}${b}`}
+                                d={`M${x} ${y} q6 -7 12 0 t12 0 M${x + 9} ${y + 9} q6 -7 12 0`}
+                            />
+                        );
+                    })}
+                </g>
+                {NAVN.map(([navn, l, b, v]) => {
+                    const { x, y } = paaKartet(l, b);
+                    return (
+                        <text
+                            key={navn}
+                            x={x}
+                            y={y}
+                            transform={`rotate(${v} ${x} ${y})`}
+                            className={
+                                navn === 'Middelhavet' || navn === 'Italia'
+                                    ? 'fh-landnavn hav'
+                                    : 'fh-landnavn'
+                            }
+                        >
+                            {navn}
+                        </text>
+                    );
+                })}
                 {BYER.map(([navn, l, b, side]) => {
                     const { x, y } = paaKartet(l, b);
                     return (
@@ -386,6 +441,18 @@ export function FelttogKart({
                         </g>
                     )
                 )}
+                {!ferdig && !tatt && <Leir {...etappe.sted} />}
+            </Kartlag>
+            {/* Det som beveger seg, har sitt eget lag. Da slipper kartet under å males på nytt. */}
+            <Kartlag>
+                {SKIP.map(([p, rute, tid]) => (
+                    <g key={rute} transform={`translate(${p.x} ${p.y})`} className="fh-skip">
+                        <g>
+                            <Skip />
+                            <animateMotion path={rute} dur={`${tid}s`} repeatCount="indefinite" />
+                        </g>
+                    </g>
+                ))}
                 <g ref={haerRef}>
                     <ellipse cx="4" cy="3" rx="17" ry="6" fill="rgba(8,10,10,.45)" />
                     <path d="M0 2 V-46" stroke="#1c120a" strokeWidth="6" strokeLinecap="round" />
@@ -399,8 +466,55 @@ export function FelttogKart({
                     />
                     <circle cx="17" cy="-34.5" r="5" fill="#ffd25e" />
                 </g>
-            </svg>
+            </Kartlag>
         </Bord>
+    );
+}
+
+function Kartlag({ navn, children }: { navn?: string; children: React.ReactNode }) {
+    return (
+        <svg
+            viewBox={`${UT.x} ${UT.y} ${UT.b} ${UT.h}`}
+            className="absolute will-change-transform"
+            style={{
+                left: `${(UT.x / BREDDE) * 100}%`,
+                top: `${(UT.y / HOYDE) * 100}%`,
+                width: `${(UT.b / BREDDE) * 100}%`,
+                height: `${(UT.h / HOYDE) * 100}%`,
+            }}
+            role={navn ? 'img' : undefined}
+            aria-label={navn}
+            aria-hidden={!navn}
+        >
+            {children}
+        </svg>
+    );
+}
+
+function Skip() {
+    return (
+        <g stroke="#1c120a" strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M-12 0 H12 Q9 8 0 8 Q-9 8 -12 0 Z" fill="#7a4a24" />
+            <path d="M0 0 V-17" strokeWidth="2.4" />
+            <path d="M-8 -16 H8 Q11 -9 8 -3 H-8 Q-5 -9 -8 -16 Z" fill="#fff6d8" />
+        </g>
+    );
+}
+
+/** Romerne venter der det neste slaget står. */
+function Leir({ x, y }: Punkt) {
+    return (
+        <g transform={`translate(${x} ${y})`} strokeLinejoin="round" strokeLinecap="round">
+            <path d="M0 -10 V-44" stroke="#1c120a" strokeWidth="6" />
+            <path d="M0 -10 V-44" stroke="#d2a13a" strokeWidth="3" />
+            <path
+                d="M-1 -44 C-12 -49 -20 -39 -32 -44 V-23 C-20 -18 -12 -28 -1 -23 Z"
+                fill="#c23a2b"
+                stroke="#1c120a"
+                strokeWidth="2.6"
+            />
+            <path d="M-21 -39 L-11 -28 M-11 -39 L-21 -28" stroke="#fff6d8" strokeWidth="2.6" />
+        </g>
     );
 }
 
@@ -414,6 +528,32 @@ function Endring({ tall, navn, ikon }: { tall: number; navn: string; ikon: React
             {tall > 0 ? '+' : '−'}
             {Math.abs(tall)}
             {ikon}
+        </span>
+    );
+}
+
+/** Hvem som venter der, så eleven kan veie veiene mot hverandre. */
+function Fienden({ typer }: { typer: EnhetType[] }) {
+    return (
+        <span className="mt-1 flex gap-3 font-extrabold text-[#a3281b]">
+            {ENHET_TYPER.map((t) => {
+                const n = typer.filter((f) => f === t).length;
+                return (
+                    n > 0 && (
+                        <span
+                            key={t}
+                            className="flex items-center gap-1"
+                            role="img"
+                            aria-label={`${n} fiender: ${ENHETER[t].navn}`}
+                        >
+                            <span className="fh-fiende">
+                                <EnhetIkon type={t} className="h-4 w-4" />
+                            </span>
+                            {n}
+                        </span>
+                    )
+                );
+            })}
         </span>
     );
 }
@@ -441,7 +581,12 @@ function Haeren({ felttog: f }: { felttog: Felttog }) {
                     <span className="fh-mynt" /> {f.gull}
                 </span>
             </div>
-            <ul className="mt-2 grid grid-cols-7 gap-1.5">
+            <ul
+                className="mt-2 grid gap-1.5"
+                style={{
+                    gridTemplateColumns: `repeat(${f.haer.length === 8 ? 8 : 7}, minmax(0, 1fr))`,
+                }}
+            >
                 {f.haer.map((a, i) => (
                     <li
                         key={i}

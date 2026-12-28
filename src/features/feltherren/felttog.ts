@@ -137,9 +137,9 @@ const trebia = (valg: 'raskt' | 'hvil') =>
             valg === 'raskt'
                 ? [
                       sted('trebia', 'Elva', 'kolonne', 930, 500),
-                      sted('sletta', 'Sletta', 'angrip', 1000, 440),
+                      sted('vintersletta', 'Sletta', 'angrip', 1000, 440),
                   ]
-                : [sted('sletta', 'Sletta', 'angrip', 1000, 440)],
+                : [sted('vintersletta', 'Sletta', 'angrip', 1000, 440)],
         fiender: [...gjenta('sverd', 5), ...gjenta('spyd', 3), 'bue', 'bue', 'rytter', 'rytter'],
         tidsgrense: 420,
         vedTid: 0,

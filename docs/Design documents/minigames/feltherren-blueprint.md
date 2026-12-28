@@ -132,3 +132,8 @@ mellom to veier, og valget bestemmer mat, helse og hvilket slag det blir.
 `felttog.test.ts` spiller hele felttoget på begge veiene med hæren roboten faktisk har igjen. Klok spilling
 skal klare hvert slag, og rett fram skal tape. Kystlinja i `middelhavet.ts` er generert fra
 kartdataene i `public/data/world/`.
+
+## Vær og årstid
+
+`vaer` på kartet er bare til øyet: `snoe` (Alpene, Trebia), `taake` (Trasimenersjøen) og `hete` (Cannae, Zama).
+Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`. Trege maskiner slår av været selv.

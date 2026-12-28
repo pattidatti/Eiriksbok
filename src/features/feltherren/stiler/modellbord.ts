@@ -65,7 +65,7 @@ const gress = () =>
     });
 
 /** Et modelltre: en ball av små skumbiter, lys mot lampa og mørk på undersiden. */
-const lagTre = (n: number, px: number) => {
+const lagTre = (n: number, px: number, vaer: Kart['vaer']) => {
     const [lerret, c] = nyttLerret(36 * px, 44 * px);
     c.scale(px, px);
     c.translate(18, 38);
@@ -102,7 +102,11 @@ const lagTre = (n: number, px: number) => {
     biter.sort((a, b) => a.l - b.l);
     for (const b of biter) {
         const l = Math.max(0.16, Math.min(1.2, b.l + (stoy(b.x, b.y) - 0.5) * 0.24));
-        c.fillStyle = `rgb(${grunn[0] * (0.35 + l * 1.15)}, ${grunn[1] * (0.4 + l * 1.05)}, ${grunn[2] * (0.5 + l * 0.8)})`;
+        // Snøen legger seg på toppen, der lampa treffer.
+        c.fillStyle =
+            vaer === 'snoe' && l > 0.5
+                ? `rgb(${176 + l * 62}, ${188 + l * 54}, ${206 + l * 42})`
+                : `rgb(${grunn[0] * (0.35 + l * 1.15)}, ${grunn[1] * (0.4 + l * 1.05)}, ${grunn[2] * (0.5 + l * 0.8)})`;
         c.beginPath();
         c.arc(b.x, b.y, b.r, 0, TAU);
         c.fill();
@@ -127,6 +131,7 @@ const mykSkygge = (c: Ctx, x: number, y: number, rx: number, ry: number, v: numb
 const malKart = (kart: Kart, skala: number) => {
     const [lerret, c] = kartLerret(skala);
     const f = kartFroe(kart);
+    const snoe = kart.vaer === 'snoe';
     flate(c, Math.min(0.8, skala / 2), (x, y, ut) => {
         const z = plater(kart, x, y);
         const bak = plater(kart, x - 3, y - 3);
@@ -139,7 +144,7 @@ const malKart = (kart: Kart, skala: number) => {
         const lys =
             1 +
             pukkel * 1.5 +
-            liten * 0.2 +
+            liten * (snoe ? 0.05 : 0.2) +
             Math.max(-0.52, Math.min(0.24, helning * 0.8)) +
             Math.min(6, z) * 0.034;
         // Gress nederst, tørrere og lysere for hver plate, og bar jord i kantene.
@@ -147,15 +152,33 @@ const malKart = (kart: Kart, skala: number) => {
         const torr = Math.min(1, Math.max(0, stor * 1.5 - 0.55 + t * 0.55));
         // Kantene mot lampa får lyst gress. På skyggesiden synes jorda.
         const jord = Math.min(0.85, Math.max(0, helning * -2.4 - 0.2));
-        const r = 100 + torr * 56 + t * 34 + (mid - 0.5) * 22;
-        const g = 120 + torr * 26 + t * 18 + (mid - 0.5) * 20;
-        const b = 50 + torr * 24 + t * 26 + (mid - 0.5) * 8;
+        let r = 100 + torr * 56 + t * 34 + (mid - 0.5) * 22;
+        let g = 120 + torr * 26 + t * 18 + (mid - 0.5) * 20;
+        let b = 50 + torr * 24 + t * 26 + (mid - 0.5) * 8;
+        if (snoe) {
+            // Snøen ligger ujevnt, så gresset stikker fram her og der.
+            const d = Math.min(
+                0.94,
+                Math.max(0.12, 1.62 - stor * 0.35 - mid * 0.85 + liten * 0.12)
+            );
+            r += (190 - r) * d;
+            g += (200 - g) * d;
+            b += (214 - b) * d;
+        } else if (kart.vaer === 'hete') {
+            const d = 0.42 + stor * 0.4;
+            r += (178 - r) * d;
+            g += (146 - g) * d;
+            b += (88 - b) * d;
+        }
         const straa = Math.min(0.55, Math.max(0, helning * 1.6));
-        ut[0] = (r + (142 - r) * jord + (182 - r) * straa) * lys;
-        ut[1] = (g + (108 - g) * jord + (166 - g) * straa) * lys;
-        ut[2] = (b + (68 - b) * jord + (104 - b) * straa) * lys;
+        // På snø er lyssiden hvit og skyggesiden blå.
+        const [jr, jg, jb] = snoe ? [112, 122, 146] : [142, 108, 68];
+        const [sr, sg, sb] = snoe ? [232, 238, 246] : [182, 166, 104];
+        ut[0] = (r + (jr - r) * jord + (sr - r) * straa) * lys;
+        ut[1] = (g + (jg - g) * jord + (sg - g) * straa) * lys;
+        ut[2] = (b + (jb - b) * jord + (sb - b) * straa) * lys;
     });
-    fyllFlis(c, gress(), 0.55);
+    fyllFlis(c, gress(), kart.vaer === 'snoe' ? 0.16 : 0.55);
 
     for (const m of kart.myr) {
         for (const [vokst, farge] of [
@@ -214,9 +237,9 @@ const malKart = (kart: Kart, skala: number) => {
             );
             c.stroke();
         };
-        strek('rgba(150, 126, 82, 0.5)', bredde + 20);
-        strek('#a88f60', bredde + 11);
-        strek('#6e5735', bredde + 4, -1, -1.4);
+        strek(snoe ? 'rgba(236, 242, 248, 0.5)' : 'rgba(150, 126, 82, 0.5)', bredde + 20);
+        strek(snoe ? '#dfe7ee' : '#a88f60', bredde + 11);
+        strek(snoe ? '#7f8d9c' : '#6e5735', bredde + 4, -1, -1.4);
         const dyp = ['#5f8172', '#4a7674', '#39696f', '#2c5b66', '#234e5c', '#1e4654'];
         // Er elva bred, fordeler dybden seg over hele. Der de kan vade, er bunnen synlig.
         const grunn = kart.elv.grunn;
@@ -345,6 +368,7 @@ const malKart = (kart: Kart, skala: number) => {
             c.fill();
             continue;
         }
+        if (kart.vaer && i % 3) continue;
         const h = 3 + stoy(i, 6) * 3.4;
         mykSkygge(c, p.x + 2.4, p.y + 0.8, 4.4, 1.8, 0.3, 0.5);
         c.lineWidth = 0.8;
@@ -358,12 +382,12 @@ const malKart = (kart: Kart, skala: number) => {
     }
 
     for (const s of kart.skog) {
-        c.fillStyle = 'rgba(52, 46, 22, 0.55)';
+        c.fillStyle = kart.vaer === 'snoe' ? 'rgba(66, 72, 84, 0.42)' : 'rgba(52, 46, 22, 0.55)';
         c.beginPath();
         kurve(c, ujevnEllipse(s, 7, 1), true);
         c.fill();
     }
-    const bilder = Array.from({ length: 12 }, (_, i) => lagTre(i + 1, skala * 1.4));
+    const bilder = Array.from({ length: 12 }, (_, i) => lagTre(i + 1, skala * 1.4, kart.vaer));
     const traer = plantTraer(kart, 16);
     for (const t of traer) mykSkygge(c, t.x + 14, t.y + 9, 20, 9.5, 0.5, 0.66);
     for (const t of traer) {

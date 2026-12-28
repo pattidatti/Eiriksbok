@@ -119,12 +119,21 @@ export function Bord({
         });
         vakt.observe(rot.current!);
         vakt.observe(plass.current!);
-        const klar = setTimeout(() => setMyk(true), 300);
+        return () => vakt.disconnect();
+    }, []);
+    // Først når kartet er målt og vist, skal det gli. Ellers vokser det fram fra ingenting.
+    const maalt = utsnitt.skala > 0;
+    useEffect(() => {
+        if (!maalt) return;
+        let klar = 0;
+        const ramme = requestAnimationFrame(() => {
+            klar = window.setTimeout(() => setMyk(true), 300);
+        });
         return () => {
-            vakt.disconnect();
+            cancelAnimationFrame(ramme);
             clearTimeout(klar);
         };
-    }, []);
+    }, [maalt]);
     return (
         <div ref={rot} className="fh" data-testid="feltherren">
             <div

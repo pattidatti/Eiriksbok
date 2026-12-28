@@ -18,17 +18,20 @@ const elvNord = (x: number, bredde: number) => ({
     ],
 });
 
+const SLETTA = {
+    id: 'sletta',
+    aaser: [{ x: 900, y: 120, rx: 220, ry: 150, h: 9 }],
+    skog: [
+        { x: 240, y: 70, rx: 120, ry: 50 },
+        { x: 700, y: 590, rx: 150, ry: 56 },
+    ],
+    myr: [],
+    broer: [],
+};
+
 export const KART = {
-    sletta: {
-        id: 'sletta',
-        aaser: [{ x: 900, y: 120, rx: 220, ry: 150, h: 9 }],
-        skog: [
-            { x: 240, y: 70, rx: 120, ry: 50 },
-            { x: 700, y: 590, rx: 150, ry: 56 },
-        ],
-        myr: [],
-        broer: [],
-    },
+    sletta: SLETTA,
+    vintersletta: { ...SLETTA, id: 'vintersletta', vaer: 'snoe' },
     aasen: {
         id: 'aasen',
         aaser: [
@@ -94,6 +97,7 @@ export const KART = {
     },
     cannae: {
         id: 'cannae',
+        vaer: 'hete',
         aaser: [{ x: 160, y: 60, rx: 240, ry: 130, h: 12 }],
         skog: [],
         myr: [],
@@ -112,6 +116,7 @@ export const KART = {
     // De neste brukes bare i felttoget.
     passet: {
         id: 'passet',
+        vaer: 'snoe',
         aaser: [
             { x: 780, y: 40, rx: 520, ry: 230, h: 34 },
             { x: 620, y: 640, rx: 560, ry: 210, h: 30 },
@@ -141,6 +146,7 @@ export const KART = {
     },
     trebia: {
         id: 'trebia',
+        vaer: 'snoe',
         aaser: [{ x: 160, y: 360, rx: 240, ry: 250, h: 10 }],
         skog: [
             { x: 400, y: 92, rx: 170, ry: 78 },
@@ -153,6 +159,7 @@ export const KART = {
     },
     sjoen: {
         id: 'sjoen',
+        vaer: 'taake',
         aaser: [{ x: 460, y: 30, rx: 560, ry: 240, h: 26 }],
         skog: [
             { x: 300, y: 130, rx: 210, ry: 92 },
@@ -172,6 +179,7 @@ export const KART = {
     },
     zama: {
         id: 'zama',
+        vaer: 'hete',
         aaser: [{ x: 240, y: 300, rx: 230, ry: 240, h: 8 }],
         skog: [],
         myr: [],
