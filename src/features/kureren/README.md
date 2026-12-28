@@ -23,15 +23,10 @@ bare det eleven alt har gjort.
 I Tre netter får stedet du brukte sist, én vakt for hver gang det er brukt. Før natt tre blir noen tatt. Har
 personen sett deg, leter to vakter ved huset ditt.
 
-## Tegnestilene
+## Tegnestilen
 
-**Eierens ord 28.12.2026:** «Ikke velg for meg. Kom med flere forslag». Åtte stiler ligger derfor side om side i
-`stiler/`, i alfabetisk rekkefølge og uten noe forvalg. Første gang åpner spillet galleriet
-(`Stilgalleri.tsx`), og inne i spillet blar «Bytt stil» videre. En stil er bare farger og tegnefunksjoner, og rører
-aldri reglene. `piksler` tegner alt lite og blåser det opp (`src/utils/pikslet.ts`).
-
-Når eieren har valgt: behold den ene stilen, slett galleriet, «Bytt stil» og `lesStil`/`lagreStil`, og lag
-nytt bilde til Spill-siden (`public/images/spill/kureren.webp` viser nå alle åtte i strimler).
+Eieren valgte «Månenatt» blant åtte forslag 28.12.2026. Farger og tegnefunksjoner ligger i `stil.ts` og rører aldri
+reglene. De andre forslagene ligger i git-historien (commit ff01527).
 
 ## Reglene
 

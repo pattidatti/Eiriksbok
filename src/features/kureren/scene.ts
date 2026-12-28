@@ -1,10 +1,8 @@
 // Tegningen. Leser natta og endrer den aldri.
 
-import { faaFarger } from '../../utils/pikslet';
 import type { By, Punkt } from './by';
 import { steinMaal, TALL, type Hendelse, type Natt, type Sted, type Vakt } from './sim';
-import type { Stil } from './stiler';
-import type { Figur, Uro, Utsnitt } from './stiler/felles';
+import { STIL, type Figur, type Uro, type Utsnitt } from './stil';
 
 const UNDER: Partial<Record<Sted['slag'], string>> = {
     menneske: 'ser hvem du er',
@@ -36,18 +34,11 @@ const kjegle = (by: By, v: Vakt, lengde: number) => {
     return p;
 };
 
-const skilt = (
-    g: CanvasRenderingContext2D,
-    by: By,
-    stil: Stil,
-    m: Sted,
-    under: string | null,
-    tid: number
-) => {
-    const farge = stil.farge[m.slag];
+const skilt = (g: CanvasRenderingContext2D, by: By, m: Sted, under: string | null, tid: number) => {
+    const farge = STIL.farge[m.slag];
     // To ringer, så målet synes på både lys og mørk grunn.
     for (const [strek, bredde] of [
-        [stil.farge.kant, 0.22],
+        [STIL.farge.kant, 0.22],
         [farge, 0.11],
     ] as const) {
         g.strokeStyle = strek;
@@ -61,7 +52,7 @@ const skilt = (
     const hoyde = under ? 1.12 : 0.76;
     const x = Math.min(by.bredde - bredde - 0.1, Math.max(0.1, m.x - bredde / 2));
     const y = m.y < 3 ? m.y + 0.75 : m.y - 0.85 - hoyde;
-    g.fillStyle = stil.farge.skilt;
+    g.fillStyle = STIL.farge.skilt;
     g.beginPath();
     g.roundRect(x, y, bredde, hoyde, 0.16);
     g.fill();
@@ -71,7 +62,7 @@ const skilt = (
     g.fillText(m.navn, x + bredde / 2, y + 0.4);
     if (under) {
         g.font = '500 0.38px "Schibsted Grotesk Variable", sans-serif';
-        g.fillStyle = stil.farge.skiltTekst;
+        g.fillStyle = STIL.farge.skiltTekst;
         g.fillText(under, x + bredde / 2, y + 0.84);
     }
 };
@@ -124,23 +115,15 @@ export class Scene {
     private dx = 0;
     private dy = 0;
     private kamera: Punkt | null = null;
-    private stil: Stil;
     private utsnitt: Utsnitt = { x0: 0, y0: 0, x1: 0, y1: 0 };
     private noekkel = '';
-    private lite: HTMLCanvasElement | null = null;
     /** Forrige sted og hvor langt hver figur har gått. */
     private gange = new Map<string, Figur>();
 
-    constructor(by: By, stil: Stil, vis?: Punkt[]) {
-        this.stil = stil;
+    constructor(by: By, vis?: Punkt[]) {
         this.by = by;
         this.vis = vis;
         this.lys = lysflate(by);
-    }
-
-    settStil(stil: Stil) {
-        this.stil = stil;
-        this.noekkel = '';
     }
 
     private figur(navn: string, p: Punkt, vinkel?: number): Figur {
@@ -157,7 +140,7 @@ export class Scene {
         return ny;
     }
 
-    /** Kartet tegnes én gang, og på nytt når skjermen eller stilen skifter. */
+    /** Kartet tegnes én gang, og på nytt når skjermen skifter størrelse. */
     private lagBunn(b: number, h: number, px: number, tetthet: number) {
         const { by } = this;
         const ekstra = (plass: number) => Math.ceil(Math.max(0, plass) / px);
@@ -169,7 +152,7 @@ export class Scene {
         };
         // Mens kameraet flytter seg, vokser utsnittet, men det krymper aldri.
         const naa = this.utsnitt;
-        const fra = `${this.stil.id} ${px * tetthet} ${b} ${h}`;
+        const fra = `${px * tetthet} ${b} ${h}`;
         const nok = naa.x0 <= u.x0 && naa.y0 <= u.y0 && naa.x1 >= u.x1 && naa.y1 >= u.y1;
         if (this.bunn && fra === this.noekkel && nok) return this.bunn;
         this.utsnitt = {
@@ -180,12 +163,12 @@ export class Scene {
         };
         this.noekkel = fra;
         const c = document.createElement('canvas');
-        const s = this.stil.piksler ?? px * tetthet;
+        const s = px * tetthet;
         c.width = Math.ceil((this.utsnitt.x1 - this.utsnitt.x0) * s);
         c.height = Math.ceil((this.utsnitt.y1 - this.utsnitt.y0) * s);
         const g = c.getContext('2d')!;
         g.setTransform(s, 0, 0, s, -this.utsnitt.x0 * s, -this.utsnitt.y0 * s);
-        this.stil.bunn(g, by, this.utsnitt);
+        STIL.bunn(g, by, this.utsnitt);
         this.bunn = c;
         return c;
     }
@@ -238,43 +221,21 @@ export class Scene {
         const px = this.sikt(b, h, over, under, s);
         this.px = px;
         const bunn = this.lagBunn(b, h, px, tetthet);
-        const { stil } = this;
         const skala = px * tetthet;
         g.setTransform(1, 0, 0, 1, 0, 0);
-        g.fillStyle = stil.farge.ytre;
+        g.fillStyle = STIL.farge.ytre;
         g.fillRect(0, 0, c.width, c.height);
-        if (stil.piksler) {
-            // Hele rutenettet tegnes lite, og blåses opp uten å bli mykt.
-            const p = stil.piksler;
-            const lite = (this.lite ??= document.createElement('canvas'));
-            lite.width = Math.ceil((b / px) * p) + 1;
-            lite.height = Math.ceil((h / px) * p) + 1;
-            const l = lite.getContext('2d', { willReadFrequently: true })!;
-            const ox = Math.floor((-this.dx / px) * p) / p;
-            const oy = Math.floor((-this.dy / px) * p) / p;
-            l.setTransform(p, 0, 0, p, -ox * p, -oy * p);
-            this.tegnGate(l, bunn, n, effekter, jaktes);
-            this.tegnFigurer(l, n);
-            faaFarger(l);
-            g.setTransform(skala, 0, 0, skala, this.dx * tetthet, this.dy * tetthet);
-            g.imageSmoothingEnabled = false;
-            g.drawImage(lite, ox, oy, lite.width / p, lite.height / p);
-            g.imageSmoothingEnabled = true;
-        } else {
-            g.setTransform(skala, 0, 0, skala, this.dx * tetthet, this.dy * tetthet);
-            this.tegnGate(g, bunn, n, effekter, jaktes);
-        }
+        g.setTransform(skala, 0, 0, skala, this.dx * tetthet, this.dy * tetthet);
+        this.tegnGate(g, bunn, n, effekter, jaktes);
         const steder = n.brett.etapper[n.etappe]?.steder ?? [];
         for (const m of steder)
-            skilt(g, by, stil, m, steder.length > 1 ? (UNDER[m.slag] ?? null) : null, n.tid);
+            skilt(g, by, m, steder.length > 1 ? (UNDER[m.slag] ?? null) : null, n.tid);
 
-        if (!stil.piksler) this.tegnFigurer(g, n);
+        this.tegnFigurer(g, n);
         for (const v of n.vakter) tegnMistanke(g, v);
         this.tegnPakke(g, n);
-        if (stil.over) {
-            g.setTransform(tetthet, 0, 0, tetthet, 0, 0);
-            stil.over(g, b, h, performance.now() / 1000);
-        }
+        g.setTransform(tetthet, 0, 0, tetthet, 0, 0);
+        STIL.over(g, b, h);
         this.tegnPiler(g, n, b, h, over, under, tetthet);
         if (jaktes) {
             g.setTransform(1, 0, 0, 1, 0, 0);
@@ -291,12 +252,12 @@ export class Scene {
         effekter: Effekt[],
         jaktes: boolean
     ) {
-        const { by, stil, utsnitt: u } = this;
+        const { by, utsnitt: u } = this;
         g.drawImage(bunn, u.x0, u.y0, u.x1 - u.x0, u.y1 - u.y0);
 
         if (this.vis && n.etappe === 0) this.tegnVei(g, this.vis, n.tid);
         for (const v of n.vakter)
-            stil.kjegle(
+            STIL.kjegle(
                 g,
                 kjegle(by, v, TALL.synSkygge),
                 kjegle(by, v, TALL.synLys),
@@ -308,7 +269,7 @@ export class Scene {
         for (const { hendelse: e, alder } of effekter) {
             if (e.type !== 'lyd') continue;
             const del = Math.min(1, alder / 0.6);
-            g.strokeStyle = `rgba(${e.stein ? stil.farge.stein : stil.farge.loeping},${0.9 * (1 - del)})`;
+            g.strokeStyle = `rgba(${e.stein ? STIL.farge.stein : STIL.farge.loeping},${0.9 * (1 - del)})`;
             g.lineWidth = 0.11;
             g.beginPath();
             g.arc(e.x, e.y, e.radius * (0.15 + 0.85 * del), 0, 7);
@@ -317,7 +278,7 @@ export class Scene {
 
         if (n.steiner > 0 && !n.slutt && !jaktes) {
             const m = steinMaal(by, n.spiller);
-            g.strokeStyle = stil.farge.sikte;
+            g.strokeStyle = STIL.farge.sikte;
             g.lineWidth = 0.08;
             g.beginPath();
             g.arc(m.x, m.y, 0.18, 0, 7);
@@ -330,18 +291,17 @@ export class Scene {
     }
 
     private tegnFigurer(g: CanvasRenderingContext2D, n: Natt) {
-        const { stil } = this;
-        n.vakter.forEach((v, i) => stil.vakt(g, this.figur(`vakt${i}`, v, v.vinkel), uroen(v)));
-        if (n.folge) stil.folge(g, this.figur('folge', n.folge));
+        n.vakter.forEach((v, i) => STIL.vakt(g, this.figur(`vakt${i}`, v, v.vinkel), uroen(v)));
+        if (n.folge) STIL.folge(g, this.figur('folge', n.folge));
         const s = n.spiller;
         g.globalAlpha = this.by.erSkygge(s.x, s.y) ? 0.88 : 1;
-        stil.kurer(g, this.figur('kurer', s, s.vinkel));
+        STIL.kurer(g, this.figur('kurer', s, s.vinkel));
         g.globalAlpha = 1;
     }
 
     /** Hånda i de første brettene: en prikket vei og en prikk som går den. */
     private tegnVei(g: CanvasRenderingContext2D, vei: Punkt[], tid: number) {
-        g.strokeStyle = this.stil.farge.vei;
+        g.strokeStyle = STIL.farge.vei;
         g.lineWidth = 0.12;
         g.setLineDash([0.12, 0.28]);
         g.lineDashOffset = -tid * 1.2;
@@ -391,7 +351,7 @@ export class Scene {
             g.translate(kx, ky);
             g.rotate(a);
             g.fillStyle = farge;
-            g.strokeStyle = this.stil.farge.kant;
+            g.strokeStyle = STIL.farge.kant;
             g.lineWidth = 3;
             g.beginPath();
             g.moveTo(16, 0);
@@ -408,15 +368,14 @@ export class Scene {
             const tx = kx + (kx > b / 2 ? -16 : 16);
             const ty = ky + (Math.abs(Math.sin(a)) > 0.7 ? 0 : 26);
             const bredde = g.measureText(navn).width + 12;
-            g.fillStyle = this.stil.farge.skilt;
+            g.fillStyle = STIL.farge.skilt;
             g.beginPath();
             g.roundRect(kx > b / 2 ? tx - bredde + 6 : tx - 6, ty - 11, bredde, 22, 5);
             g.fill();
             g.fillStyle = farge;
             g.fillText(navn, tx, ty);
         };
-        for (const m of n.brett.etapper[n.etappe]?.steder ?? [])
-            pil(m, this.stil.farge[m.slag], m.navn);
+        for (const m of n.brett.etapper[n.etappe]?.steder ?? []) pil(m, STIL.farge[m.slag], m.navn);
         for (const v of n.vakter) if (v.tilstand === 'jakter') pil(v, '#ff483c', '');
     }
 }

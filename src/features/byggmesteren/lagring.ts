@@ -20,21 +20,3 @@ export const lagreKlart = (klart: Klart) => {
         // Stengt lagring, for eksempel i en sandkasse. Det huskes til siden lukkes.
     }
 };
-
-const STIL = 'byggmesteren-stil';
-
-export const lesStil = (): string => {
-    try {
-        return localStorage.getItem(STIL) ?? '';
-    } catch {
-        return '';
-    }
-};
-
-export const lagreStil = (id: string) => {
-    try {
-        localStorage.setItem(STIL, id);
-    } catch {
-        // Da huskes den bare til siden lukkes.
-    }
-};

@@ -38,15 +38,10 @@ er det første steget som ikke er gjort (`steg` i `skolen.ts`). Bommer eleven, k
 
 Skriv en setning i `funn` om det eleven fant ut, og en i `ekte` om et ekte byggverk. Beskjeder er høyst 34 tegn.
 
-## Tegnestilene
+## Tegnestilen
 
-**Eierens ord 28.12.2026:** «Ikke velg for meg. Kom med flere forslag». Åtte stiler ligger derfor side om side i
-`stiler.ts`, i alfabetisk rekkefølge og uten noe forvalg. Første gang åpner spillet galleriet
-(`Stilgalleri.tsx`), og inne i spillet blar «Bytt stil» videre. En stil er bare farger og tegnefunksjoner, og rører
-aldri reglene. `piksler` tegner alt lite og blåser det opp (`src/utils/pikslet.ts`).
-
-Når eieren har valgt: behold den ene stilen, slett galleriet, «Bytt stil» og `lesStil`/`lagreStil`, og lag
-nytt bilde til Spill-siden (`public/images/spill/byggmesteren.webp` viser nå alle åtte i strimler).
+Eieren valgte «Treklosser» blant åtte forslag 28.12.2026. Farger og tegnefunksjoner ligger i `stil.ts` og rører aldri
+reglene. De andre forslagene ligger i git-historien (commit ff01527).
 
 ## Mobil
 

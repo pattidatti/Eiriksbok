@@ -1,17 +1,14 @@
 // Tegningen. Stein er lys mens stillaset står, og mørkner når det er borte, så kreftene kan lyse.
 
-import { faaFarger } from '../../utils/pikslet';
 import type { Brett } from './brett';
 import { hull } from './dom';
 import { avstand, delOpp, loddrett, paaStreken, underlagPoly } from './geometri';
 import { skyv, TALL, type Sim } from './sim';
-import { blandet, STILER, type Flate, type Stil } from './stiler';
+import { blandet, STIL, type Flate } from './stil';
 import type { Del, Poly, Punkt } from './typer';
 
-/** Stilen det tegnes med akkurat nå. Settes først i tegnBygg og tegnKjor. */
-let S: Stil = STILER[0];
 let flate: Flate = { b: 0, h: 0, x: 0, y: 0, skala: 1, mork: 0 };
-const par = (navn: keyof Stil['par'], mork: number) => blandet(...S.par[navn], mork);
+const par = (navn: keyof typeof STIL.par, mork: number) => blandet(...STIL.par[navn], mork);
 
 export interface Kamera {
     skala: number;
@@ -89,7 +86,7 @@ const landskap = (
 ) => {
     flate = { b, h, x: k.x, y: k.y, skala: k.skala, mork };
     c.lineCap = 'butt';
-    S.himmel(c, flate);
+    STIL.himmel(c, flate);
     for (const z of brett.soner) {
         const p = tilSkjerm(k, { x: z.x0, y: z.y1 });
         const q = tilSkjerm(k, { x: z.x1, y: z.y0 });
@@ -103,7 +100,7 @@ const landskap = (
                 c.globalAlpha = folk;
                 [0.18, 0.3, 0.62, 0.8].forEach((f, i) => {
                     c.fillStyle = par('folk', mork);
-                    mann(c, k, { x: z.x0 + (z.x1 - z.x0) * f, y: z.y0 }, S.klaer?.[i]);
+                    mann(c, k, { x: z.x0 + (z.x1 - z.x0) * f, y: z.y0 }, STIL.klaer[i]);
                 });
                 c.globalAlpha = 1;
             }
@@ -113,17 +110,11 @@ const landskap = (
         c.fillStyle = par('bakke', mork);
         sti(c, k, p);
         c.fill();
-        if (!S.bakke) continue;
         c.save();
         c.clip();
-        S.bakke(
-            c,
-            flate,
-            p.map((q) => tilSkjerm(k, q))
-        );
+        STIL.bakke(c, flate);
         c.restore();
     }
-    S.foran?.(c, flate, brett);
 };
 
 /** Vannet ligger foran steinene, så de synker ned i det. */
@@ -138,34 +129,28 @@ const vann = (c: Lerret, k: Kamera, brett: Brett, h: number, mork: number) => {
     }
 };
 
-const mann = (c: Lerret, k: Kamera, p: Punkt, klaer?: string) => {
+const mann = (c: Lerret, k: Kamera, p: Punkt, klaer: string) => {
     const s = tilSkjerm(k, p);
     const m = k.skala;
     c.beginPath();
     c.arc(s.x, s.y - 1.55 * m, 0.17 * m, 0, 7);
     c.fill();
-    if (klaer) {
-        // Bein, kjortel med belte, og en lue.
-        c.fillRect(s.x - 0.14 * m, s.y - 0.5 * m, 0.11 * m, 0.5 * m);
-        c.fillRect(s.x + 0.03 * m, s.y - 0.5 * m, 0.11 * m, 0.5 * m);
-        c.fillStyle = klaer;
-        c.beginPath();
-        c.moveTo(s.x - 0.17 * m, s.y - 1.34 * m);
-        c.lineTo(s.x + 0.17 * m, s.y - 1.34 * m);
-        c.lineTo(s.x + 0.27 * m, s.y - 0.42 * m);
-        c.lineTo(s.x - 0.27 * m, s.y - 0.42 * m);
-        c.closePath();
-        c.fill();
-        c.beginPath();
-        c.arc(s.x, s.y - 1.6 * m, 0.19 * m, Math.PI, 0);
-        c.fill();
-        c.fillStyle = 'rgba(30,16,10,0.55)';
-        c.fillRect(s.x - 0.22 * m, s.y - 0.9 * m, 0.44 * m, 0.08 * m);
-        return;
-    }
+    // Bein, kjortel med belte, og en lue.
+    c.fillRect(s.x - 0.14 * m, s.y - 0.5 * m, 0.11 * m, 0.5 * m);
+    c.fillRect(s.x + 0.03 * m, s.y - 0.5 * m, 0.11 * m, 0.5 * m);
+    c.fillStyle = klaer;
     c.beginPath();
-    c.roundRect(s.x - 0.2 * m, s.y - 1.32 * m, 0.4 * m, 1.32 * m, 0.16 * m);
+    c.moveTo(s.x - 0.17 * m, s.y - 1.34 * m);
+    c.lineTo(s.x + 0.17 * m, s.y - 1.34 * m);
+    c.lineTo(s.x + 0.27 * m, s.y - 0.42 * m);
+    c.lineTo(s.x - 0.27 * m, s.y - 0.42 * m);
+    c.closePath();
     c.fill();
+    c.beginPath();
+    c.arc(s.x, s.y - 1.6 * m, 0.19 * m, Math.PI, 0);
+    c.fill();
+    c.fillStyle = 'rgba(30,16,10,0.55)';
+    c.fillRect(s.x - 0.22 * m, s.y - 0.9 * m, 0.44 * m, 0.08 * m);
 };
 
 const okse = (c: Lerret, k: Kamera, p: Punkt, helling: number) => {
@@ -186,7 +171,7 @@ const okse = (c: Lerret, k: Kamera, p: Punkt, helling: number) => {
     c.lineTo(1 * m, -1.9 * m);
     c.stroke();
     // Steinlasset på ryggen.
-    c.fillStyle = S.farge.blokk;
+    c.fillStyle = STIL.farge.blokk;
     for (const [x, y] of [
         [-0.85, -1.85],
         [-0.3, -1.85],
@@ -239,7 +224,7 @@ const blokk = (c: Lerret, k: Kamera, p: Punkt, tau: boolean, vekt: number) => {
     const b = 1.9 * m;
     const h = 1.15 * m;
     if (tau) {
-        c.strokeStyle = S.farge.tre;
+        c.strokeStyle = STIL.farge.tre;
         c.lineWidth = Math.max(2, 0.07 * m);
         c.beginPath();
         c.moveTo(s.x, -10);
@@ -249,18 +234,17 @@ const blokk = (c: Lerret, k: Kamera, p: Punkt, tau: boolean, vekt: number) => {
         c.lineTo(s.x + b * 0.35, s.y - h);
         c.stroke();
     }
-    c.fillStyle = S.farge.blokk;
-    c.strokeStyle = S.farge.strek;
+    c.fillStyle = STIL.farge.blokk;
+    c.strokeStyle = STIL.farge.strek;
     c.lineWidth = 2.5;
     c.beginPath();
     c.roundRect(s.x - b / 2, s.y - h, b, h, 0.08 * m);
     c.fill();
     c.stroke();
-    if (!S.piksler) vektTekst(c, k, p, vekt);
+    vektTekst(c, k, p, vekt);
 };
 
 export interface ByggBilde {
-    stil: Stil;
     brett: Brett;
     deler: Del[];
     valgt: number | null;
@@ -284,7 +268,7 @@ const stillas = (c: Lerret, k: Kamera, brett: Brett, deler: Del[], fall: number)
     c.save();
     c.globalAlpha *= 1 - fall;
     c.translate(0, fall * 60);
-    c.strokeStyle = S.farge.tre;
+    c.strokeStyle = STIL.farge.tre;
     c.lineWidth = Math.max(2, 0.09 * k.skala);
     for (const d of deler) {
         if (loddrett(d)) continue;
@@ -323,7 +307,7 @@ const stillas = (c: Lerret, k: Kamera, brett: Brett, deler: Del[], fall: number)
 const ring = (c: Lerret, k: Kamera, sted: Punkt, pil: Punkt | undefined, tid: number) => {
     const s = tilSkjerm(k, sted);
     const r = 24 + Math.sin(tid * 4) * 3;
-    c.strokeStyle = S.farge.strekk;
+    c.strokeStyle = STIL.farge.strekk;
     c.lineWidth = 3;
     c.beginPath();
     c.arc(s.x, s.y, r, 0, 7);
@@ -342,7 +326,7 @@ const ring = (c: Lerret, k: Kamera, sted: Punkt, pil: Punkt | undefined, tid: nu
 
 const haandtak = (c: Lerret, s: Punkt, r: number) => {
     c.fillStyle = '#fff';
-    c.strokeStyle = S.farge.valgt;
+    c.strokeStyle = STIL.farge.valgt;
     c.lineWidth = 3;
     c.beginPath();
     c.arc(s.x, s.y, r, 0, 7);
@@ -367,7 +351,7 @@ const haand = (c: Lerret, s: Punkt, trykk: number) => {
     // Pekefinger, knyttet hånd og tommel. Fingertuppen er i (0, 0).
     c.rotate(-0.3);
     c.fillStyle = '#fff';
-    c.strokeStyle = S.farge.strek;
+    c.strokeStyle = STIL.farge.strek;
     c.lineWidth = 2.5;
     c.lineJoin = 'round';
     c.beginPath();
@@ -389,7 +373,7 @@ const haand = (c: Lerret, s: Punkt, trykk: number) => {
     c.restore();
 };
 
-const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) => {
+export const tegnBygg = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) => {
     landskap(c, k, o.brett, b, h, 0, 1);
     stillas(c, k, o.brett, o.deler, 0);
     vann(c, k, o.brett, h, 0);
@@ -401,7 +385,7 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
             // Stiplet strek der taket mangler.
             const s = tilSkjerm(k, { x: x0, y: y + 0.3 });
             const e = tilSkjerm(k, { x: x1, y: y + 0.3 });
-            c.strokeStyle = S.farge.valgt;
+            c.strokeStyle = STIL.farge.valgt;
             c.globalAlpha = 0.55;
             c.lineWidth = 3;
             c.setLineDash([10, 8]);
@@ -421,14 +405,14 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
     for (const d of o.deler) {
         const gal = o.ulovlig.has(d.id);
         const valgt = o.valgt === d.id || o.utkast === d.id;
-        const kant = gal ? S.farge.strekk : valgt ? S.farge.valgt : null;
+        const kant = gal ? STIL.farge.strekk : valgt ? STIL.farge.valgt : null;
         delOpp(d).steiner.forEach((s, i) => {
-            S.stein(
+            STIL.stein(
                 c,
                 s.map((q) => tilSkjerm(k, q)),
                 {
                     nr: d.id * 17 + i,
-                    fyll: gal ? S.farge.gal : par(d.fast ? 'vegg' : 'stein', 0),
+                    fyll: gal ? STIL.farge.gal : par(d.fast ? 'vegg' : 'stein', 0),
                     kant,
                     vegg: !!d.fast,
                 },
@@ -436,7 +420,7 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
             );
         });
     }
-    c.fillStyle = S.farge.valgt;
+    c.fillStyle = STIL.farge.valgt;
     for (const f of o.brett.fester) {
         const s = tilSkjerm(k, f);
         c.beginPath();
@@ -445,7 +429,7 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
     }
     if (o.halv) {
         const x = tilSkjerm(k, { x: 0, y: 0 }).x;
-        c.strokeStyle = S.farge.valgt;
+        c.strokeStyle = STIL.farge.valgt;
         c.globalAlpha = 0.4;
         c.lineWidth = 2;
         c.setLineDash([3, 7]);
@@ -479,7 +463,7 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
     }
     if (o.feste) {
         const s = tilSkjerm(k, o.feste);
-        c.strokeStyle = S.farge.valgt;
+        c.strokeStyle = STIL.farge.valgt;
         c.lineWidth = 3;
         c.beginPath();
         c.arc(s.x, s.y, 13, 0, 7);
@@ -492,7 +476,7 @@ const tegnBygget = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) =>
         const fra = tilSkjerm(k, o.hint.fra);
         const til = tilSkjerm(k, o.hint.til);
         const naa = { x: fra.x + (til.x - fra.x) * e, y: fra.y + (til.y - fra.y) * e };
-        c.strokeStyle = S.farge.valgt;
+        c.strokeStyle = STIL.farge.valgt;
         c.globalAlpha = 0.5;
         c.lineWidth = 6;
         c.lineCap = 'round';
@@ -556,7 +540,6 @@ export interface Stov {
 }
 
 export interface KjorBilde {
-    stil: Stil;
     brett: Brett;
     sim: Sim;
     stov: Stov[];
@@ -566,7 +549,7 @@ export interface KjorBilde {
     tid: number;
 }
 
-const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde) => {
+export const tegnKjor = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde) => {
     const { sim: s, brett } = o;
     const mork = Math.min(1, s.tid / 0.8);
     landskap(c, k, brett, b, h, mork, o.klart ? 1 : 1 - mork);
@@ -596,12 +579,12 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
         const grunn = par(vegg ? 'vegg' : 'stein', mork);
         // Jo mer steinen klemmes, jo varmere blir den.
         const varm = mork < 1 ? 0 : Math.min(0.5, (last.get(i) ?? 0) / 1000);
-        S.stein(
+        STIL.stein(
             c,
             kloss.poly.map((q) => tilSkjerm(k, q)),
             {
                 nr: kloss.del * 17 + kloss.nr,
-                fyll: blandet(grunn, S.farge.varm, varm),
+                fyll: blandet(grunn, STIL.farge.varm, varm),
                 kant: null,
                 vegg,
             },
@@ -622,7 +605,7 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
                 x: a.x + a.cos * j.ax - a.sin * j.ay,
                 y: a.y + a.sin * j.ax + a.cos * j.ay,
             });
-            c.fillStyle = S.farge.strekk;
+            c.fillStyle = STIL.farge.strekk;
             c.globalAlpha = sprukket ? 1 : Math.min(1, drag) * 0.85;
             c.beginPath();
             c.arc(p.x, p.y, (sprukket ? 0.09 : 0.05 + 0.09 * drag) * k.skala, 0, 7);
@@ -632,8 +615,8 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
     c.globalAlpha = 1;
 
     const linjer = kraftlinjer(s);
-    c.strokeStyle = S.farge.trykk;
-    c.globalCompositeOperation = S.glod;
+    c.strokeStyle = STIL.farge.trykk;
+    c.globalCompositeOperation = STIL.glod;
     c.lineJoin = 'round';
     for (const r of linjer) {
         // Gløden er én sammenhengende strek, så den ikke klumper seg i hver fuge.
@@ -690,7 +673,7 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
             const plass = b / 2 - l - b0 * 3 - 4;
             const ut = q.x + vei * 0.55 * k.skala;
             const x = Math.max(b / 2 - plass, Math.min(b / 2 + plass, ut));
-            c.fillStyle = S.farge.skyv;
+            c.fillStyle = STIL.farge.skyv;
             c.beginPath();
             c.moveTo(x, q.y - b0);
             c.lineTo(x + vei * l, q.y - b0);
@@ -712,11 +695,11 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
         }
         if (l.tilstand === 'venter' && s.ras !== null) continue;
         c.fillStyle = par('folk', 1);
-        if (l.slag === 'mann') mann(c, k, l, S.klaer?.[0]);
+        if (l.slag === 'mann') mann(c, k, l, STIL.klaer[0]);
         else okse(c, k, l, l.tilstand === 'falt' ? -Math.min(1.2, l.vy * -0.12) : 0);
     }
 
-    c.fillStyle = S.farge.stov;
+    c.fillStyle = STIL.farge.stov;
     for (const p of o.stov) {
         const q = tilSkjerm(k, p);
         c.globalAlpha = Math.min(0.4, p.liv * 0.5);
@@ -739,36 +722,6 @@ const tegnKjoringen = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde)
         c.setLineDash([]);
     }
     if (o.merke) ring(c, k, o.merke.sted, o.merke.pil, o.tid);
-};
-
-/** Tegner lite og blåser det opp når stilen skal ha store piksler. */
-const medPiksler = (c: Lerret, b: number, h: number, tegn: (c: Lerret) => void) => {
-    if (!S.piksler) return tegn(c);
-    const lite = document.createElement('canvas');
-    lite.width = Math.ceil(b / S.piksler);
-    lite.height = Math.ceil(h / S.piksler);
-    const l = lite.getContext('2d', { willReadFrequently: true })!;
-    l.scale(1 / S.piksler, 1 / S.piksler);
-    tegn(l);
-    faaFarger(l);
-    c.imageSmoothingEnabled = false;
-    c.drawImage(lite, 0, 0, lite.width * S.piksler, lite.height * S.piksler);
-    c.imageSmoothingEnabled = true;
-};
-
-export const tegnBygg = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) => {
-    S = o.stil;
-    medPiksler(c, b, h, (l) => tegnBygget(l, k, b, h, o));
-    if (!S.piksler) return;
-    for (const l of o.brett.laster ?? [])
-        if (l.slag === 'blokk') vektTekst(c, k, { x: l.x!, y: l.y! }, l.vekt);
-};
-
-export const tegnKjor = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde) => {
-    S = o.stil;
-    medPiksler(c, b, h, (l) => tegnKjoringen(l, k, b, h, o));
-    if (!S.piksler) return;
-    for (const l of o.sim.laster) if (l.slag === 'blokk') vektTekst(c, k, l, l.vekt);
 };
 
 const tykk = (k: Kamera, n: number) => Math.max(2, Math.sqrt(n) * 0.014 * k.skala);
@@ -811,7 +764,7 @@ export const lupe = (c: Lerret, tetthet: number, b: number, finger: Punkt, punkt
         2 * r
     );
     c.restore();
-    c.strokeStyle = S.farge.strek;
+    c.strokeStyle = STIL.farge.strek;
     c.lineWidth = 3;
     c.beginPath();
     c.arc(x, y, r, 0, 7);

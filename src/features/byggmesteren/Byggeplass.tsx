@@ -34,7 +34,7 @@ import {
     type Stov,
 } from './tegn';
 import { lyder } from './lyd';
-import type { Stil } from './stiler';
+import { STIL } from './stil';
 import type { Del, Punkt } from './typer';
 
 /** Treffområdet for et håndtak, i piksler fra midten. Dobbelt så bredt på det hele. */
@@ -61,9 +61,6 @@ interface Props {
     onKlart: (stein: number) => void;
     onMeny: () => void;
     onNeste?: () => void;
-    stil: Stil;
-    /** Bare mens eieren velger stil. */
-    onStil?: () => void;
 }
 
 export function Byggeplass({
@@ -74,8 +71,6 @@ export function Byggeplass({
     onKlart,
     onMeny,
     onNeste,
-    stil,
-    onStil,
 }: Props) {
     const rot = useRef<HTMLDivElement>(null);
     const lerret = useRef<HTMLCanvasElement>(null);
@@ -192,7 +187,6 @@ export function Byggeplass({
         fase,
         form,
         halv,
-        stil,
     });
     useEffect(() => {
         bilde.current = {
@@ -207,7 +201,6 @@ export function Byggeplass({
             fase,
             form,
             halv,
-            stil,
         };
     });
 
@@ -329,7 +322,6 @@ export function Byggeplass({
                 // Merket kommer i sakte film, akkurat der det begynner å gi etter.
                 const straks = !merke && s.ras !== null ? dom(s, brett) : null;
                 tegnKjor(c, kamera.current, b, h, {
-                    stil: o.stil,
                     brett,
                     sim: s,
                     stov,
@@ -598,9 +590,9 @@ export function Byggeplass({
     const tegnforklaring = (
         <p className="m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
             {[
-                ['Klemt', 'h-3 w-7 rounded-full', stil.farge.trykk],
-                ['Strukket', 'h-4 w-4 rounded-full', stil.farge.strekk],
-                ['Skyv', 'h-3 w-7', stil.farge.skyv],
+                ['Klemt', 'h-3 w-7 rounded-full', STIL.farge.trykk],
+                ['Strukket', 'h-4 w-4 rounded-full', STIL.farge.strekk],
+                ['Skyv', 'h-3 w-7', STIL.farge.skyv],
             ].map(([ord, form, farge]) => (
                 <span key={ord} className="flex items-center gap-2">
                     <span className={form} style={{ backgroundColor: farge }} />
@@ -667,16 +659,6 @@ export function Byggeplass({
                         </div>
                     )}
                 </div>
-                {onStil && fase !== 'slutt' && (
-                    <button
-                        type="button"
-                        onClick={onStil}
-                        className="absolute bottom-2 left-2 min-h-11 rounded-full bg-blekk px-4 text-left leading-tight font-bold text-white"
-                    >
-                        <span className="block text-xs font-normal">Bytt stil</span>
-                        {stil.navn}
-                    </button>
-                )}
                 {fase === 'bygg' && (
                     <p
                         role="status"

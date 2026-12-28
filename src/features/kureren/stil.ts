@@ -1,6 +1,178 @@
-// Månenatt: blått månelys, takstein og varme lykter.
+// Månenatt, tegnestilen eieren valgte: blått månelys, takstein og varme lykter.
+// Alt er i ruter: én rute på kartet er 1.
 
-import { demp, husene, kanter, ovenfra, ruter, sirkel, tilf, type G, type Stil } from './felles';
+import type { By, Punkt } from './by';
+
+type G = CanvasRenderingContext2D;
+export type Uro = 'rolig' | 'urolig' | 'jakter';
+
+/** Delen av verden som tegnes. Den går utenfor kartet når skjermen er større. */
+export interface Utsnitt {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+}
+
+export interface Figur extends Punkt {
+    vinkel: number;
+    /** Hvor langt figuren har gått. Får beina til å bevege seg. */
+    skritt: number;
+}
+
+interface Stil {
+    /** Farger på det som ligger over kartet. */
+    farge: {
+        menneske: string;
+        gjemme: string;
+        ting: string;
+        maal: string;
+        skilt: string;
+        skiltTekst: string;
+        kant: string;
+        vei: string;
+        sikte: string;
+        stein: string;
+        loeping: string;
+        /** Der kartet slutter. */
+        ytre: string;
+    };
+    bunn: (g: G, by: By, u: Utsnitt) => void;
+    /** `naer` er det vakta ser overalt, `fjern` er det den bare ser i månelyset (`lys`). */
+    kjegle: (g: G, naer: Path2D, fjern: Path2D, lys: Path2D, v: Punkt, uro: Uro) => void;
+    vakt: (g: G, f: Figur, uro: Uro) => void;
+    kurer: (g: G, f: Figur) => void;
+    folge: (g: G, f: Figur) => void;
+    /** Mørke kanter over hele skjermen, i skjermpiksler. */
+    over: (g: G, b: number, h: number) => void;
+}
+
+/** Fast tilfeldig tall fra 0 til 1, så kartet ser likt ut hver gang. */
+const tilf = (x: number, y: number, n = 0) => {
+    const v = Math.sin(x * 127.1 + y * 311.7 + n * 74.7) * 43758.5453;
+    return v - Math.floor(v);
+};
+
+interface Hus {
+    x: number;
+    y: number;
+    b: number;
+    h: number;
+}
+
+/** Deler alt som er hus i firkanter, så hvert hus kan få sitt eget tak. */
+const husene = (by: By, u: Utsnitt, maksB = 5, maksH = 4): Hus[] => {
+    const tatt = new Set<string>();
+    const ledig = (x: number, y: number) =>
+        x < u.x1 && y < u.y1 && by.erHus(x, y) && !tatt.has(`${x},${y}`);
+    const ut: Hus[] = [];
+    for (let y = u.y0; y < u.y1; y++)
+        for (let x = u.x0; x < u.x1; x++) {
+            if (!ledig(x, y)) continue;
+            const maks = 2 + Math.floor(tilf(x, y) * (maksB - 1));
+            let b = 1;
+            while (b < maks && ledig(x + b, y)) b++;
+            let h = 1;
+            const rad = (r: number) =>
+                Array.from({ length: b }, (_, i) => ledig(x + i, r)).every(Boolean);
+            while (h < maksH && rad(y + h)) h++;
+            for (let i = 0; i < b; i++) for (let j = 0; j < h; j++) tatt.add(`${x + i},${y + j}`);
+            ut.push({ x, y, b, h });
+        }
+    return ut;
+};
+
+const ruter = (u: Utsnitt, gjor: (x: number, y: number) => void) => {
+    for (let y = u.y0; y < u.y1; y++) for (let x = u.x0; x < u.x1; x++) gjor(x, y);
+};
+
+/** Streken der hus møter gate. */
+const kanter = (by: By, u: Utsnitt) => {
+    const p = new Path2D();
+    const strek = (x1: number, y1: number, x2: number, y2: number) => {
+        p.moveTo(x1, y1);
+        p.lineTo(x2, y2);
+    };
+    ruter(u, (x, y) => {
+        if (!by.erHus(x, y)) return;
+        if (!by.erHus(x + 1, y)) strek(x + 1, y, x + 1, y + 1);
+        if (!by.erHus(x - 1, y)) strek(x, y, x, y + 1);
+        if (!by.erHus(x, y + 1)) strek(x, y + 1, x + 1, y + 1);
+        if (!by.erHus(x, y - 1)) strek(x, y, x + 1, y);
+    });
+    return p;
+};
+
+/** Gjør byen utenfor kartet mørkere, så eleven ser hvor spillet er. */
+const demp = (g: G, by: By, u: Utsnitt, farge: string) => {
+    const p = new Path2D();
+    p.rect(u.x0, u.y0, u.x1 - u.x0, u.y1 - u.y0);
+    p.rect(0, 0, by.bredde, by.hoyde);
+    g.fillStyle = farge;
+    g.fill(p, 'evenodd');
+};
+
+const sirkel = (g: G, x: number, y: number, r: number) => {
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+};
+
+interface Drakt {
+    kant: string;
+    frakk: string;
+    lue: string;
+    bein: string;
+    /** Farget skjerf eller belte, så figuren er lett å kjenne igjen. */
+    merke: string;
+    hjelm?: boolean;
+    storrelse?: number;
+}
+
+/** En figur sett rett ovenfra: støvler, skuldre og lue. */
+const ovenfra = (g: G, f: Figur, d: Drakt) => {
+    const s = d.storrelse ?? 1;
+    const gang = Math.sin(f.skritt * 5) * 0.16;
+    g.save();
+    g.translate(f.x, f.y);
+    g.rotate(f.vinkel);
+    g.scale(s, s);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.beginPath();
+    g.ellipse(0.06, 0.08, 0.32, 0.4, 0, 0, 7);
+    g.fill();
+    g.strokeStyle = d.kant;
+    g.lineWidth = 0.07;
+    g.fillStyle = d.bein;
+    for (const side of [-1, 1]) {
+        g.beginPath();
+        g.ellipse(gang * side + 0.04, side * 0.13, 0.15, 0.09, 0, 0, 7);
+        g.fill();
+        g.stroke();
+    }
+    g.fillStyle = d.frakk;
+    g.beginPath();
+    g.ellipse(0, 0, 0.21, 0.37, 0, 0, 7);
+    g.stroke();
+    g.fill();
+    g.strokeStyle = d.merke;
+    g.lineWidth = 0.08;
+    g.beginPath();
+    g.ellipse(0, 0, 0.18, 0.25, 0, 0, 7);
+    g.stroke();
+    g.strokeStyle = d.kant;
+    g.lineWidth = 0.06;
+    g.fillStyle = d.lue;
+    sirkel(g, 0, 0, d.hjelm ? 0.22 : 0.19);
+    g.fill();
+    g.stroke();
+    if (!d.hjelm) {
+        g.beginPath();
+        g.ellipse(0.17, 0, 0.09, 0.14, 0, 0, 7);
+        g.fill();
+        g.stroke();
+    }
+    g.restore();
+};
 
 const RGB = { rolig: '255,214,120', urolig: '255,150,50', jakter: '255,72,60' };
 
@@ -83,9 +255,7 @@ const gran = (g: G, x: number, y: number) => {
     });
 };
 
-export const MAANENATT: Stil = {
-    id: 'maanenatt',
-    navn: 'Månenatt',
+export const STIL: Stil = {
     farge: {
         menneske: '#ffb36b',
         gjemme: '#7fe3cf',
@@ -176,7 +346,6 @@ export const MAANENATT: Stil = {
             kant: '#0a0e1c',
             frakk: uro === 'jakter' ? '#b8433a' : '#77836f',
             lue: '#8d9a86',
-            hud: '#e8c3a0',
             bein: '#14161f',
             merke: `rgb(${RGB[uro]})`,
             hjelm: true,
@@ -200,7 +369,6 @@ export const MAANENATT: Stil = {
             kant: '#0a1233',
             frakk: '#2f6bff',
             lue: '#f1c94f',
-            hud: '#f0c8a4',
             bein: '#1b2440',
             merke: '#ffffff',
             storrelse: 1.3,
@@ -211,7 +379,6 @@ export const MAANENATT: Stil = {
             kant: '#241208',
             frakk: '#e08a4c',
             lue: '#ffcf9c',
-            hud: '#f0c8a4',
             bein: '#33231b',
             merke: '#ffe2bd',
             storrelse: 1.1,
