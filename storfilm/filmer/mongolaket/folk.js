@@ -1,0 +1,29 @@
+// Folkene i Mongolåket: mongoler, khaner, russiske fyrster, bønder og ryttere. Kropp og ansikt bygger på normandie-broderi, klær og luer er nye.
+import { G, flate, strek, satin, sirkel, ror, T, q, TAU, blunk, P12 } from './verktoy.js'; import { hode, overkropp as overkropp0, mann as mann0, konge as konge0, trone, hest, haand, sverd, spyd, krone, rundskjold, paa, ledd } from '../normandie-broderi/folk.js';
+export { hode, trone, hest, haand, sverd, spyd, krone, rundskjold, paa };
+/** Albuen skal ned og ut fra kroppen, aldri opp foran ansiktet. */
+const vei = (s, h, fram) => { const dx = h[0] - s[0], dy = h[1] - s[1]; return Math.abs(dx) < 45 && dy < -60 ? (fram ? 1 : -1) : dx >= 0 ? 1 : -1; }, albuer = (o) => { const B = o.bred ?? 1; return { ...o, vF: vei([38 * B, -166], o.hF ?? [70, 0], 1), vN: vei([-42 * B, -166], o.hN ?? [-20, 10], 0) }; };
+export const overkropp = (d, M, o = {}) => overkropp0(d, M, albuer(o)), mann = (d, M, o = {}) => mann0(d, M, albuer(o)), konge = (d, M, o = {}) => konge0(d, M, albuer({ bred: 1.08, ...o }));
+const f = flate, s = strek, sa = satin;
+export const PELS = '#5c4030', BLAA = '#3f6f96';
+/** Russisk fyrstelue: pelskant og myk topp. Står på hodematrisa. */
+export const fyrstelue = (d, M, c = G.rod) => d.ny(`flue|${c}`, () => [f('M-40,-84 C-46,-128 -16,-152 6,-154 C32,-152 52,-126 46,-84Z', c, { dir: 1.3, avst: 2.5 }), sa('M4,-152 V-98', G.gull, 9), f(sirkel(4, -156, 7), G.gull, { avst: 2, w: 2.2 }), f('M-48,-70 C-54,-88 -48,-102 -34,-102 C-10,-108 20,-108 44,-101 C56,-98 58,-84 52,-72 C22,-84 -18,-84 -48,-70Z', PELS, { dir: 1.45, avst: 2.3, w: 2.8 }), s('M-36,-96 l-3,16 M-22,-100 l-2,16 M-8,-102 l0,16 M8,-102 l1,16 M22,-101 l2,16 M36,-98 l3,16', '#8a6a4e', 2.2)], M);
+/** Mongolsk lue: spiss topp, brettet pelskant og rød dusk. gull = 1 for khanen. */
+export const mongollue = (d, M, c = BLAA, gull = 0) => d.ny(`mlue|${c}|${gull}`, () => [f('M-38,-86 C-34,-122 -12,-140 2,-172 C16,-142 42,-122 44,-86Z', c, { dir: 1.4, avst: 2.5 }), ...(gull ? [sa('M-28,-112 C-10,-120 16,-120 34,-112', G.gull, 9), f(sirkel(4, -130, 7), G.rod, { avst: 2, w: 2 })] : []), sa('M2,-172 C-6,-190 -26,-190 -34,-168', G.rod, 7, { spiss: 1 }), f(sirkel(2, -174, 7), G.gull, { avst: 2, w: 2.2 }), f('M-52,-66 C-60,-90 -52,-110 -36,-104 C-12,-112 20,-112 42,-104 C58,-110 64,-88 56,-68 C44,-82 24,-88 2,-88 C-18,-88 -38,-82 -52,-66Z', gull ? '#e9dcc0' : PELS, { dir: 1.45, avst: 2.3, w: 2.8 })], M);
+export const MH = { haar: '#2b2422', stil: 'flette', skjegg: 'bart' };
+export const FY = { moskva: [G.rod, '#6b4a30'], tver: [G.gronn, '#a8602a'], novgorod: [BLAA, '#d0a860'], rjazan: ['#c08a35', '#4b3a2c'] };
+/** Fyrste stående. hvem: moskva | tver | novgorod | rjazan. */
+export function fyrste(d, M, hvem, o = {}) { const [c, h] = FY[hvem] ?? [hvem, '#6b4a30'], r = mann(d, M, { kjortel: c, bord: G.gull, lang: 1, belte: '#7c5a1f', ...o, hode: { haar: h, skjegg: 'helt', ...o.hode } }); if (o.lue !== 0) fyrstelue(d, r.HM, c); return r; }
+/** Mongol stående, eller khan (khan = 1). */
+export function mongol(d, M, o = {}) { const k = o.khan, r = mann(d, M, { kjortel: k ? BLAA : '#8a5a34', bord: k ? G.gull : G.rod, lang: k, belte: G.rod, hose: '#3e4a5c', ...(k ? { kappe: G.gull, kappelengde: 170 } : {}), ...o, hode: { ...MH, ...(k ? { skjegg: 'helt' } : {}), ...o.hode } }); mongollue(d, r.HM, o.lue ?? (k ? BLAA : '#7a3a2c'), k); return r; }
+/** Khan som sitter. Hofta i (0,0), golvet på 175. */
+export function khanSitter(d, M, o = {}) { trone(d, M); const r = konge(d, M, { kjortel: BLAA, kappe: '#7a3550', ...o, hode: { ...MH, skjegg: 'helt', ...o.hode } }); mongollue(d, r.HM, BLAA, 1); return r; }
+/** Rytter i galopp. fase 0 til 1. slag: mongol eller en fyrste. o.rolig: hesten står. */
+export function rytter(d, M, o = {}) {
+    const { rolig = 0, c = '#8a5a34', slag = 'mongol' } = o, fase = Math.round((o.fase ?? 0) * 12) / 12, F = (f0, x, r) => { const a = (fase + f0) * TAU; return [q(x + Math.cos(a) * r), q(-Math.max(0, Math.sin(a)) * 74 - 4)]; }, hopp = rolig ? 0 : Math.sin(fase * TAU + 0.8) * 13, Hm = M.multiply(T(0, hopp - (rolig ? 0 : 14), 1, rolig ? 0 : Math.sin(fase * TAU) * 0.035)), mo = slag === 'mongol', kj = o.kjortel ?? (mo ? '#7a3a2c' : FY[slag][0]);
+    hest(d, Hm, { c, fjern: o.fjern ?? '#5c3c26', man: o.man, f: rolig ? undefined : [F(0, -128, 82), F(0.12, -96, 82), F(0.55, 104, 84), F(0.68, 132, 84)], nikk: rolig ? (o.nikk ?? 0.05) : 0.1 + 0.05 * Math.sin(fase * TAU + 1), hale: rolig ? 0 : 0.7 + 0.2 * Math.sin(fase * TAU), sal: 1, blikk: 0 });
+    const h = Hm.multiply(T(-6, -330, 0.86)), r = overkropp(d, h, { kjortel: kj, bord: G.gull, len: rolig ? 0 : 0.12, belte: G.brun, hN: [44, -50], hF: [92, -70], sN: 'grip', ...o.kropp, hode: { ...(mo ? MH : { haar: FY[slag]?.[1] ?? '#6b4a30', skjegg: 'helt' }), bryn: 'sint', ...o.hode }, midt: (e) => e.ny(`mbein|${kj}`, () => [f('M-46,-6 C-52,30 -30,60 -10,66 L44,74 C70,60 66,10 50,-8Z', kj, { dir: 1.4, avst: 2.8 }), f(ror([[16, 50], [40, 120], [30, 178]], 40, 26), '#4a5468', { dir: 1.4, avst: 2.7 }), f('M14,170 C26,164 40,168 46,176 C60,180 76,184 88,192 C88,200 78,202 68,202 L20,202 C10,196 10,180 14,170Z', '#3a2a20', { avst: 2.4, w: 2.8 })], h) });
+    if (mo) mongollue(d, r.HM, o.lue ?? '#7a3a2c', o.khan); else fyrstelue(d, r.HM, FY[slag][0]); if (o.bue) d.ny('bue', () => [sa('M0,-92 C34,-70 20,-24 4,0 C20,24 34,70 0,92', '#6b4a30', 9), s('M0,-92 L-6,0 L0,92', '#efe6cc', 2.4)], T(r.hF[0], r.hF[1], 0.8 * Math.hypot(M.a, M.b), 0, Math.sign(M.a))); return r;
+}
+/** Vanlige folk: grå og brune klær, enkel lue. */
+export const BONDE = [{ kjortel: '#b9a27a', bord: G.rod, hode: { haar: '#8a5a34', skjegg: 'helt' } }, { kjortel: G.salvie, bord: G.gull, hode: { haar: '#d0a860', skjegg: 'langt' } }, { kjortel: '#efe6cc', bord: G.rod, hode: { haar: '#6b4a30', lue: 'lin' }, lang: 1 }, { kjortel: G.blaa, bord: G.sand, hode: { haar: '#4b3a2c', skjegg: 'stubb' } }];
