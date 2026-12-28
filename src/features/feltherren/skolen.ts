@@ -42,13 +42,27 @@ export interface Leksjon {
     bestaatt: (slag: Slag, flaggTatt: number) => boolean;
 }
 
-const mark = (deler: Partial<Kart> = {}): Kart => ({
-    id: 'skole',
-    aaser: [],
-    skog: [
+/** Skogen ligger alltid i kanten, men ikke på samme sted, så brettene ikke ser like ut. */
+const KANTER: Kart['skog'][] = [
+    [
         { x: 180, y: 50, rx: 150, ry: 44 },
         { x: 980, y: 600, rx: 170, ry: 48 },
     ],
+    [
+        { x: 640, y: 38, rx: 190, ry: 40 },
+        { x: 1060, y: 580, rx: 130, ry: 56 },
+    ],
+    [
+        { x: 330, y: 44, rx: 200, ry: 42 },
+        { x: 700, y: 612, rx: 210, ry: 38 },
+    ],
+];
+let brett = 0;
+const mark = (deler: Partial<Kart> = {}): Kart => ({
+    id: `skole${brett}`,
+    leir: true,
+    aaser: [],
+    skog: KANTER[brett++ % KANTER.length],
     myr: [],
     broer: [],
     ...deler,

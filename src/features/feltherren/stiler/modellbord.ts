@@ -47,7 +47,12 @@ const FORM: Record<EnhetType, Form> = {
 
 /** Åsene er bygd av plater på fem meter, med en bratt og avrundet kant på hver. */
 const plater = (kart: Kart, x: number, y: number) => {
-    const z = hoydeI(kart, x, y);
+    // Vi leser høyden litt ved siden av, så åsen får neser og viker og ikke blir en sirkel.
+    const stor =
+        52 * (mykStoy(x / 120 + 3, y / 120) - 0.5) + 20 * (mykStoy(x / 46, y / 46 + 9) - 0.5);
+    const tverr =
+        52 * (mykStoy(x / 120, y / 120 + 17) - 0.5) + 20 * (mykStoy(x / 46 + 31, y / 46) - 0.5);
+    const z = hoydeI(kart, x + stor, y + tverr);
     if (z <= 0) return 0;
     const n = (z + 2.6 + (mykStoy(x / 24, y / 24) - 0.5) * 0.8) / 5;
     const hel = Math.floor(n);
@@ -126,6 +131,128 @@ const mykSkygge = (c: Ctx, x: number, y: number, rx: number, ry: number, v: numb
     c.fillStyle = g;
     c.fillRect(-1, -1, 2, 2);
     c.restore();
+};
+
+/** Leiren ved øvelsesmarka: telt, bål, halmdukker og et gjerde. Bare til pynt. */
+const malLeir = (c: Ctx) => {
+    // Nedtråkket jord mellom teltene.
+    for (const [x, y, rx, ry] of [
+        [92, 560, 120, 58],
+        [1085, 66, 110, 40],
+    ]) {
+        c.save();
+        c.translate(x, y);
+        c.scale(rx, ry);
+        const g = c.createRadialGradient(0, 0, 0.2, 0, 0, 1);
+        g.addColorStop(0, 'rgba(150, 118, 74, 0.7)');
+        g.addColorStop(1, 'rgba(150, 118, 74, 0)');
+        c.fillStyle = g;
+        c.fillRect(-1, -1, 2, 2);
+        c.restore();
+    }
+    const telt = (x: number, y: number, s: number, lys: string, mork: string) => {
+        mykSkygge(c, x + 16 * s, y + 3 * s, 40 * s, 13 * s, 0.12, 0.6);
+        const flate3 = (farge: string, ...p: number[]) => {
+            c.fillStyle = farge;
+            c.beginPath();
+            for (let i = 0; i < p.length; i += 2) c.lineTo(x + p[i] * s, y + p[i + 1] * s);
+            c.closePath();
+            c.fill();
+            c.stroke();
+        };
+        c.strokeStyle = 'rgba(44, 28, 14, 0.75)';
+        c.lineWidth = 1.2;
+        c.lineJoin = 'round';
+        flate3(lys, -28, 2, -14, -34, 18, -38, 6, 6);
+        flate3(mork, 6, 6, 18, -38, 32, 0);
+        flate3('#2c1c10', 13, 4.4, 18, -24, 23, 2.2);
+        // Striper i duken, og en vimpel på toppen.
+        c.strokeStyle = 'rgba(44, 98, 180, 0.75)';
+        c.lineWidth = 3 * s;
+        for (const t of [0.3, 0.7]) {
+            c.beginPath();
+            c.moveTo(x + (-28 + 34 * t) * s, y + (2 + 4 * t) * s);
+            c.lineTo(x + (-14 + 32 * t) * s, y + (-34 - 4 * t) * s);
+            c.stroke();
+        }
+        c.strokeStyle = '#4a2f18';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(x + 18 * s, y - 38 * s);
+        c.lineTo(x + 18 * s, y - 52 * s);
+        c.stroke();
+        c.fillStyle = FARGE[0].lys;
+        c.beginPath();
+        c.moveTo(x + 18 * s, y - 52 * s);
+        c.lineTo(x + 32 * s, y - 48 * s);
+        c.lineTo(x + 18 * s, y - 44 * s);
+        c.fill();
+    };
+    telt(52, 536, 1, '#efe2c0', '#bfa878');
+    telt(150, 578, 1.08, '#f3e8cb', '#c6af80');
+    telt(34, 612, 1.1, '#e9dab4', '#b89f6e');
+
+    // Bålet: en ring av stein, ved og glør.
+    mykSkygge(c, 98, 566, 17, 8, 0, 0.6);
+    for (let i = 0; i < 10; i++) {
+        const v = (i / 10) * TAU;
+        c.fillStyle = i % 2 ? '#8d8677' : '#a8a08e';
+        c.beginPath();
+        c.ellipse(96 + Math.cos(v) * 12, 564 + Math.sin(v) * 6.5, 3.4, 2.7, 0, 0, TAU);
+        c.fill();
+    }
+    for (const [h, b, farge] of [
+        [19, 6, '#e8742a'],
+        [12, 4, '#ffc14d'],
+        [7, 2.2, '#fff0b8'],
+    ] as const) {
+        c.fillStyle = farge;
+        c.beginPath();
+        c.moveTo(96 - b, 564);
+        c.quadraticCurveTo(96 - b, 564 - h * 0.5, 97, 564 - h);
+        c.quadraticCurveTo(96 + b, 564 - h * 0.5, 96 + b, 564);
+        c.fill();
+    }
+
+    // Halmdukkene de øver på.
+    for (const [x, y] of [
+        [1030, 62],
+        [1078, 50],
+        [1126, 66],
+    ]) {
+        mykSkygge(c, x + 8, y + 2, 17, 6, 0.2, 0.6);
+        c.strokeStyle = '#56381d';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(x, y + 2);
+        c.lineTo(x, y - 34);
+        c.moveTo(x - 13, y - 23);
+        c.lineTo(x + 13, y - 23);
+        c.stroke();
+        for (const [dy, rx, ry] of [
+            [-16, 7.5, 10.5],
+            [-33, 5, 5.4],
+        ]) {
+            c.fillStyle = '#6e5220';
+            c.beginPath();
+            c.ellipse(x + 0.8, y + dy + 0.8, rx + 1, ry + 1, 0, 0, TAU);
+            c.fill();
+            c.fillStyle = '#d9b45c';
+            c.beginPath();
+            c.ellipse(x, y + dy, rx, ry, 0, 0, TAU);
+            c.fill();
+            c.fillStyle = 'rgba(255, 240, 180, 0.6)';
+            c.beginPath();
+            c.ellipse(x - rx * 0.35, y + dy - ry * 0.3, rx * 0.4, ry * 0.45, 0, 0, TAU);
+            c.fill();
+        }
+        c.strokeStyle = '#a5281a';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(x - 7, y - 16);
+        c.lineTo(x + 7, y - 16);
+        c.stroke();
+    }
 };
 
 const malKart = (kart: Kart, skala: number) => {
@@ -395,6 +522,7 @@ const malKart = (kart: Kart, skala: number) => {
         const bilde = bilder[Math.floor(stoy(t.y, t.x) * bilder.length)];
         c.drawImage(bilde, t.x - 18 * s, t.y + 6 - 38 * s, 36 * s, 44 * s);
     }
+    if (kart.leir) malLeir(c);
 
     // Lampelyset er sterkest oppe til venstre for midten.
     const lampe = c.createRadialGradient(470, 220, 80, 580, 320, 1050);

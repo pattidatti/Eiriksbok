@@ -276,7 +276,7 @@
 
 /* Beskjeden: ett pergamentskilt, noen få ord */
 .fh-boble {
-    max-width: min(92vw, 46rem);
+    max-width: min(92vw, 56rem);
     padding: 0.65rem 1.6rem;
     border-radius: 1.1rem;
     border: 3px solid var(--fh-blekk);
@@ -287,6 +287,7 @@
     font-weight: 800;
     line-height: 1.2;
     text-align: center;
+    text-wrap: balance;
     animation: fh-inn 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
@@ -482,8 +483,8 @@
 }
 .fh-kort-antall {
     position: absolute;
-    top: -1.15rem;
-    right: -0.75rem;
+    top: -1.6rem;
+    right: 0.2rem;
     min-width: 2.1rem;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;

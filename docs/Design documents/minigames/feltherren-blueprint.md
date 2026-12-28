@@ -96,6 +96,10 @@ bakfra, spyd og hest, «Nå du!» og øverst viser de også at den som overser p
 
 I fritt slag får eleven mindre gull etter to og fire seire.
 
+Marka rundt øvelsene er en leir (`leir: true` på kartet) med telt, bål og halmdukker. Det er bare
+pynt og påvirker ikke slaget. Skogen i kanten bytter plass fra brett til brett (`KANTER`), så
+brettene ikke ser like ut. Åsene er ellipser i simuleringen, men tegnes med ujevn kant.
+
 ## Runden etter fullskjerm
 
 - **Tempo:** `tempo.ts` lar klokka gå opptil 2,6 ganger så fort når hærene marsjerer langt fra

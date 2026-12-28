@@ -1024,7 +1024,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                         <button
                                             type="button"
                                             aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
-                                            className="fh-rund absolute -top-3 -left-3 !h-9 !min-w-9 !p-0"
+                                            className="fh-rund absolute -top-8 left-0.5 !h-9 !min-w-9 !p-0"
                                             onClick={() => fjern(t)}
                                         >
                                             <Minus size={18} strokeWidth={4} />

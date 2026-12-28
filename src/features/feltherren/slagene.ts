@@ -276,7 +276,7 @@ export const SLAG: SlagData[] = [
     },
     {
         id: 'azincourt',
-        start: 'Frankrike, 1415. De må gå gjennom gjørma. Hva gjør du?',
+        start: 'Frankrike, 1415. De må gjennom gjørma. Hva gjør du?',
         navn: 'Azincourt',
         aar: '1415',
         steder: [
