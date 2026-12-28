@@ -12,12 +12,22 @@ export type Melodi = 'tema' | 'svar' | 'begge' | 'ingen';
 const TAKTER = 8;
 const PLASS: Record<Lag, number> = { bunn: 0, tema: -0.18, svar: 0.2, fyll: 0 };
 
-/** Neste bit. Et stykke begynner alltid med den første i planen, og aldri kommer den samme biten to ganger på rad. */
-export function velgBit(alle: string[], spilt: string[], tall: number): string {
+/**
+ * Neste bit. Et stykke begynner alltid med den første i planen, og aldri kommer den samme biten to ganger på rad.
+ * Tre biter har en fast plass: «bygg» vokser alltid opp til «topp», og etter toppen kommer gjerne «stille».
+ * Skjer det mye, kommer oppbyggingen oftere.
+ */
+export function velgBit(alle: string[], spilt: string[], tall: number, styrke = 0.5): string {
     if (!spilt.length) return alle[0];
+    const siste = spilt[spilt.length - 1];
+    if (siste === 'bygg' && alle.includes('topp')) return 'topp';
+    if (siste === 'topp' && alle.includes('stille') && tall > styrke - 0.3) return 'stille';
+    const kanBygge = alle.includes('bygg') && !spilt.slice(-4).includes('topp');
+    if (kanBygge && tall < styrke * 0.6) return 'bygg';
+    const vanlige = alle.filter((d) => d !== 'topp' && d !== 'bygg');
     // De to siste er brukt opp. Har stykket bare to biter, bytter de på
-    const brukt = spilt.slice(-Math.min(2, alle.length - 1));
-    const fri = alle.filter((d) => !brukt.includes(d));
+    const brukt = spilt.slice(-Math.min(2, vanlige.length - 1));
+    const fri = vanlige.filter((d) => !brukt.includes(d));
     return fri[Math.floor(tall * fri.length)];
 }
 
@@ -54,6 +64,8 @@ export interface Musikkvalg<S extends string> {
     utenHvile: S[];
     /** Så lenge må eleven være et nytt sted før musikken skifter. Ellers hakker den når eleven går inn og ut. */
     treg: number;
+    /** Trommene følger også med på hvor mye som skjer, ikke bare orkesteret. */
+    dynamisk?: boolean;
 }
 
 export class Dirigent<S extends string> {
@@ -155,7 +167,7 @@ export class Dirigent<S extends string> {
 
     private hent() {
         const stykke = this.stykke;
-        const del = velgBit(this.valg.plan[stykke].deler, this.spilt, Math.random());
+        const del = velgBit(this.valg.plan[stykke].deler, this.spilt, Math.random(), this.styrke);
         const n = { stykke, del, lyder: null as Lyder | null, feil: false };
         this.neste = n;
         void this.last(`${stykke}-${del}`).then((l) => {
@@ -200,7 +212,17 @@ export class Dirigent<S extends string> {
             del,
             start: naar,
             slutt: naar + this.valg.plan[stykke].takt * TAKTER,
-            melodi: velgMelodi(this.nr, this.bit?.melodi ?? 'ingen', this.styrke, Math.random()),
+            melodi:
+                del === 'topp'
+                    ? 'begge'
+                    : del === 'bygg' || del === 'stille'
+                      ? 'tema'
+                      : velgMelodi(
+                            this.nr,
+                            this.bit?.melodi ?? 'ingen',
+                            this.styrke,
+                            Math.random()
+                        ),
             g,
             lag,
             kilder: LAG.map((l) => {
@@ -237,11 +259,15 @@ export class Dirigent<S extends string> {
         const { styrke: s, dempet } = this;
         const mel = dempet ? 0.35 : 1;
         const er = (m: Melodi) => (b.melodi === m ? 1 : b.melodi === 'begge' ? 0.72 : 0);
+        // En oppbygging må få vokse helt ut, også når det er stille på marka
+        const stor = b.del === 'bygg' || b.del === 'topp';
+        const kraft = stor ? Math.max(0.8, s) : s;
+        const bunn = this.valg.dynamisk ? Math.min(1.05, 0.55 + kraft * 0.6) : 1;
         const maal: Record<Lag, number> = {
-            bunn: dempet ? 0.8 : 1,
+            bunn: dempet ? bunn * 0.8 : bunn,
             tema: er('tema') * mel,
             svar: er('svar') * mel,
-            fyll: dempet ? 0 : Math.min(1.1, 0.12 + s),
+            fyll: dempet ? 0 : Math.min(1.1, 0.12 + kraft),
         };
         for (const l of LAG) {
             const p = b.lag[l].gain;

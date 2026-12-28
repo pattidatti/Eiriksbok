@@ -162,6 +162,9 @@ Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`
   Tegner eleven mot kanten av skjermen, følger kartet med.
 - Musikken er et trommekorps: skarptrommer, tammer og stortromme bærer, og melodien ligger lavere
   (`korps` i `scripts/spill-lyd/musikk.py`). Bitene som heter `trommer-`, er nesten bare trommer.
+  Hver bit har sin egen trommerytme og en styrkekurve (`drakt` og `kurve`), så musikken svinger mellom
+  nesten stille og full kraft. `bygg` vokser alltid opp til `topp`, og etterpå kommer gjerne `stille`.
+  `velgBit` i `src/lib/spillyd/dirigent.ts` passer på rekkefølgen, og bygger oftere opp når det skjer mye.
 - Landskapet males i tre former (`skjerm.ts`): vanlig, høy (åpen fold og nettbrett, sideforhold
   under 3:2) og bred (telefon på siden, over 2:1). Slik vises hele kartet, og marka når ut til kantene.
 - På høye skjermer ligger knappene på rad over kartet, og valgene i felttoget under det.

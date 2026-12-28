@@ -58,21 +58,23 @@ SKINN, HARD = 41, 54
 class Suite:
     """takt: slag i takten. slag: lengden på ett slag. deler: (navn, melodi, akkorder)."""
 
-    def __init__(self, takt, slag, deler, bunn, fyll, tema, svar, klang=2.4, fyllstyrke=1.0, maal=None):
+    def __init__(self, takt, slag, deler, bunn, fyll, tema, svar, klang=2.4, fyllstyrke=1.0, maal=None, drakt=None):
         self.takt, self.slag, self.deler = takt, slag, deler
         self.bunn, self.fyll, self.tema, self.svar = bunn, fyll, tema, svar
         self.klang, self.fyllstyrke = klang, fyllstyrke
         self.maal = maal or {}  # egne forhold mellom lagene
+        self.drakt = drakt or {}  # del -> egne bunn, fyll, tema, svar og kurve
 
     def lag(self, nr, hva):
-        _, mel, ak = self.deler[nr]
+        navn, mel, ak = self.deler[nr]
+        egen = self.drakt.get(navn, {})
         s = Stykke(self.slag, 8 * self.takt * self.slag + HALE, 20 + nr)
         if hva == 'bunn':
-            self.bunn(s, ak, self.takt)
+            egen.get('bunn', self.bunn)(s, ak, self.takt)
         elif hva == 'fyll':
-            self.fyll(s, ak, self.takt)
+            egen.get('fyll', self.fyll)(s, ak, self.takt)
         else:
-            for ins, opp, v, bind in (self.tema if hva == 'tema' else self.svar):
+            for ins, opp, v, bind in egen.get(hva, self.tema if hva == 'tema' else self.svar):
                 s.mel(0, ins, mel, v, opp, bind)
         return s
 
@@ -194,18 +196,52 @@ def styrke(x):
     return np.sqrt((x[akt] ** 2).mean())
 
 
+def kurve(tekst, takt, n):
+    """Hvor sterkt det spilles i hver av de åtte taktene, fra 0 til 9. «2-6» vokser gjennom takten."""
+    t, v = [], []
+    for k, ledd in enumerate(tekst.split()):
+        a, b = (float(x) for x in (ledd.split('-') if '-' in ledd else (ledd, ledd)))
+        t += [k * takt + .02, (k + 1) * takt - .02]
+        v += [a, b]
+    assert len(t) == 16, tekst
+    return ((np.interp(np.arange(n) / SR, t, v) / 9) ** 1.5 * 1.25)[:, None]
+
+
+def demp_topper(b, g, tak=.92):
+    """Trommeslag er høye og korte. Her senkes hele biten et øyeblikk når de blir for høye, så resten kan låte fullt."""
+    x = np.abs(sum(b.values()) * g).max(1)
+    steg = SR // 200
+    n = len(x) // steg + 1
+    topp = np.pad(x, (0, n * steg - len(x))).reshape(n, steg).max(1)
+    topp = np.max([np.roll(topp, k) for k in (-2, -1, 0, 1)], axis=0)
+    ned = np.minimum(1, tak / np.maximum(topp, 1e-6))
+    for i in range(1, n):  # rett ned, og mykt opp igjen
+        ned[i] = min(ned[i], ned[i - 1] + (1 - ned[i - 1]) * .06)
+    k = g * np.interp(np.arange(len(x)), (np.arange(n) + .5) * steg, ned)[:, None]
+    return {h: y * k for h, y in b.items()}
+
+
 def lag_suite(navn, su, ut):
     runde = 8 * su.takt * su.slag
     biter = [{h: lyd(su.lag(i, h), su.klang) for h in LAG} for i in range(len(su.deler))]
     # Lagene skal være i samme forhold til hverandre i alle stykkene, uansett hvilke instrumenter som spiller
     maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.85 * su.fyllstyrke) | su.maal
-    for h in LAG:
-        g = maal[h] / np.mean([styrke(b[h]) for b in biter])
-        for b in biter:
-            b[h] = b[h] * g
+    if su.drakt:  # Alle bitene er like sterke først, så er det kurven som bestemmer
+        for (del_, *_), b in zip(su.deler, biter):
+            for h in LAG:
+                k = kurve(su.drakt[del_]['kurve'], su.takt * su.slag, len(b[h]))
+                b[h] = b[h] * (maal[h] / max(styrke(b[h]), .004)) * k ** (1 if h in ('bunn', 'fyll') else .6)
+    else:
+        for h in LAG:
+            g = maal[h] / np.mean([styrke(b[h]) for b in biter])
+            for b in biter:
+                b[h] = b[h] * g
     alt = np.mean([styrke(b['bunn'] + b['tema'] + b['fyll']) for b in biter])
     topp = max(np.abs(sum(b.values())).max() for b in biter)
     g = min(.115 / alt, .95 / topp)
+    if su.drakt:
+        biter = [demp_topper(b, .115 / alt) for b in biter]
+        g, topp = 1, max(np.abs(sum(b.values())).max() for b in biter)
     for (del_, *_), b in zip(su.deler, biter):
         for h, x in b.items():
             x = x * g

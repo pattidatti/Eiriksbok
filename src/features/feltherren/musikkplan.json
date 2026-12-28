@@ -4,7 +4,8 @@
         "deler": [
             "tema-a",
             "tema-b",
-            "trommer-a"
+            "trommer-a",
+            "stille"
         ]
     },
     "skole": {
@@ -13,7 +14,8 @@
             "tema-a",
             "tema-b",
             "side-a",
-            "trommer-a"
+            "trommer-a",
+            "stille"
         ]
     },
     "marsj": {
@@ -24,7 +26,9 @@
             "side-a",
             "trommer-a",
             "side-b",
-            "trommer-b"
+            "stille",
+            "bygg",
+            "topp"
         ]
     },
     "legion": {
@@ -33,7 +37,10 @@
             "tema-a",
             "tema-b",
             "trommer-a",
-            "side-a"
+            "side-a",
+            "stille",
+            "bygg",
+            "topp"
         ]
     },
     "frost": {
@@ -41,7 +48,10 @@
         "deler": [
             "tema-a",
             "tema-b",
-            "trommer-a"
+            "trommer-a",
+            "stille",
+            "bygg",
+            "topp"
         ]
     },
     "kamp": {
@@ -51,7 +61,10 @@
             "tema-a",
             "tema-b",
             "side-a",
-            "trommer-b"
+            "trommer-b",
+            "stille",
+            "bygg",
+            "topp"
         ]
     },
     "knipe": {
@@ -60,7 +73,9 @@
             "tema-a",
             "tema-b",
             "trommer-a",
-            "side-a"
+            "side-a",
+            "bygg",
+            "topp"
         ]
     },
     "kart": {
@@ -70,14 +85,18 @@
             "tema-b",
             "trommer-a",
             "side-b",
-            "side-a"
+            "side-a",
+            "stille",
+            "bygg",
+            "topp"
         ]
     },
     "seier": {
         "takt": 1.92,
         "deler": [
             "tema-a",
-            "tema-b"
+            "tema-b",
+            "trommer-a"
         ]
     },
     "tap": {
