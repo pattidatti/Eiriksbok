@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { ArrowDown, ArrowUp, Check, Copy, Trash2 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
-import { noteOn } from './engine';
-import { drag, usePlayhead } from './hooks';
+import { touch } from './actions';
+import { patchOf } from './engine';
+import { drag, placeIn, usePlayhead } from './hooks';
 import {
     clamp,
     HIGH_PITCH,
@@ -17,18 +20,27 @@ import {
     type Note,
     type Track,
 } from './model';
-import { Picker, SmallButton } from './parts';
-import { edit } from './store';
+import { IconButton, Picker, SmallButton } from './parts';
+import { edit, get, set, useStudio } from './store';
+import { useCompact } from './screen';
+import { grab as hold, isFinger, usePinch, wasFinger } from './touch';
+import { PULSE_NAMES, PULSE_RATES } from './synth';
 
-const ROW = 16;
-const KEYS_WIDTH = 64;
+const STRENGTH = 56;
+let copied: Note[] = [];
 const ROWS = HIGH_PITCH - LOW_PITCH + 1;
+const LANES = [
+    { id: 'styrke', name: 'Styrke', title: 'Hvor sterk hver tone er' },
+    { id: 'puls', name: 'Puls', title: 'Hvor fort lyden wobler på hver tone' },
+];
 const GRIDS = [
-    { id: '1', label: 'Fjerdedel' },
-    { id: '0.5', label: 'Åttedel' },
-    { id: '0.25', label: 'Sekstendedel' },
+    { id: '1', label: '1/4' },
+    { id: '0.5', label: '1/8' },
+    { id: '0.25', label: '1/16' },
+    { id: '0.125', label: '1/32' },
     { id: String(1 / 3), label: 'Triol' },
 ];
+const TRIPLET = String(1 / 3);
 
 interface PianoRollProps {
     clip: Clip;
@@ -38,10 +50,16 @@ interface PianoRollProps {
 
 export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const key = findKey(keyId);
+    const compact = useCompact();
+    const [ROW, KEYS_WIDTH] = compact ? [28, 56] : [16, 64];
     const [gridId, setGridId] = useState('0.5');
     const [zoom, setZoom] = useState(44);
     const [chord, setChord] = useState(false);
     const [onlyKey, setOnlyKey] = useState(true);
+    const [lane, setLane] = useState('styrke');
+    const synth = patchOf(track);
+    const pulses = synth !== null && lane === 'puls';
+    const draw = useStudio((s) => s.draw);
     const [picked, setPicked] = useState<string[]>([]);
     const [draft, setDraft] = useState<Note[] | null>(null);
     const [frame, setFrame] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -54,9 +72,24 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
 
     usePlayhead((beat) => {
         if (!line.current) return;
-        const inside = beat >= clip.at && beat < clip.at + clip.len;
-        line.current.style.opacity = inside ? '1' : '0';
-        line.current.style.transform = `translateX(${((beat - clip.at) % clip.src) * zoom}px)`;
+        const at = placeIn(track.id, clip, beat);
+        line.current.style.opacity = at === null ? '0' : '1';
+        line.current.style.transform = `translateX(${(at ?? 0) * zoom}px)`;
+    });
+
+    const zoomNow = useRef(zoom);
+    useEffect(() => {
+        zoomNow.current = zoom;
+    });
+    usePinch(scroller, (x) => {
+        const box = scroller.current!;
+        const from = zoomNow.current;
+        const beat = (box.scrollLeft + x - KEYS_WIDTH) / from;
+        return (ratio) => {
+            const next = clamp(from * ratio, 16, 140);
+            flushSync(() => setZoom(next));
+            box.scrollLeft = beat * next - x + KEYS_WIDTH;
+        };
     });
 
     // Vis tonene som finnes når klippet åpnes, ellers området rundt midten.
@@ -81,36 +114,125 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         setPicked([]);
     };
 
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (picked.length === 0 || e.target instanceof HTMLInputElement) return;
-            if (e.key === 'Delete' || e.key === 'Backspace') {
-                e.preventDefault();
-                e.stopPropagation();
-                remove(picked);
-            }
-            const up = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-            if (up) {
-                e.preventDefault();
-                const step = e.shiftKey ? 12 : 1;
-                save(
-                    clip.notes.map((n) =>
-                        picked.includes(n.id)
-                            ? { ...n, pitch: clamp(n.pitch + up * step, LOW_PITCH, HIGH_PITCH) }
-                            : n
-                    ),
+    const patch = (change: (n: Note) => Note, tag = '') =>
+        save(
+            clip.notes.map((n) => (picked.length === 0 || picked.includes(n.id) ? change(n) : n)),
+            tag
+        );
+    const straighten = () =>
+        patch((n) => ({ ...n, at: Math.min(snapTo(n.at, grid), clip.src - grid) }));
+    const louder = (by: number) =>
+        patch((n) => ({ ...n, vel: clamp(n.vel + by, 0.05, 1) }), 'styrke');
+    /** Legger tonene inn igjen et stykke senere i klippet. */
+    const insert = (all: Note[], shift: number) => {
+        const fresh = all
+            .map((n) => ({ ...n, id: newId(), at: n.at + shift }))
+            .filter((n) => n.at < clip.src - 0.01);
+        if (fresh.length === 0) return;
+        save([...clip.notes, ...fresh]);
+        setPicked(fresh.map((n) => n.id));
+    };
+    const double = () => {
+        const again = clip.notes.map((n) => ({ ...n, id: newId(), at: n.at + clip.src }));
+        edit((p) =>
+            mapClip(p, clip.id, (c) => ({
+                ...c,
+                src: c.src * 2,
+                len: Math.max(c.len, c.src * 2),
+                notes: [...c.notes, ...again],
+            }))
+        );
+    };
+    const stretch = (by: number) => {
+        patch((n) => ({ ...n, at: n.at * by, len: n.len * by }));
+        if (picked.length > 0) return;
+        edit((p) =>
+            mapClip(p, clip.id, (c) => ({
+                ...c,
+                src: Math.max(1, c.src * by),
+                len: c.len === c.src ? Math.max(1, c.src * by) : c.len,
+            }))
+        );
+    };
+    const backwards = () => {
+        const all = picked.length ? clip.notes.filter((n) => picked.includes(n.id)) : clip.notes;
+        const from = picked.length ? Math.min(...all.map((n) => n.at)) : 0;
+        const to = picked.length ? Math.max(...all.map((n) => n.at + n.len)) : clip.src;
+        patch((n) => ({ ...n, at: Math.max(0, from + to - n.at - n.len) }));
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+        if (get().focus !== 'panel' || get().menu || document.querySelector('dialog[open]')) return;
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+        const mine = clip.notes.filter((n) => picked.includes(n.id));
+        const some = mine.length > 0;
+        const up = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+        const side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        let run: (() => void) | undefined;
+        if (e.altKey) return;
+        if (e.ctrlKey || e.metaKey) {
+            if (e.shiftKey) return;
+            const first = Math.min(...mine.map((n) => n.at));
+            const last = Math.max(...mine.map((n) => n.at + n.len));
+            run = up
+                ? () => louder(up * 0.05)
+                : {
+                      KeyA: () => setPicked(clip.notes.map((n) => n.id)),
+                      KeyU: straighten,
+                      KeyC: some ? () => (copied = mine) : undefined,
+                      KeyX: some
+                          ? () => {
+                                copied = mine;
+                                remove(picked);
+                            }
+                          : undefined,
+                      KeyV: copied.length ? () => insert(copied, grid) : undefined,
+                      KeyD: some
+                          ? () => insert(mine, Math.max(grid, snapTo(last - first, grid)))
+                          : undefined,
+                      Digit1: () => setGridId(String(Math.max(0.125, grid / 2))),
+                      Digit2: () => setGridId(String(Math.min(1, grid * 2))),
+                      Digit3: () => setGridId(gridId === TRIPLET ? '0.5' : TRIPLET),
+                  }[e.code];
+        } else if (some && up) {
+            const step = e.shiftKey ? 12 : 1;
+            run = () =>
+                patch(
+                    (n) => ({ ...n, pitch: clamp(n.pitch + up * step, LOW_PITCH, HIGH_PITCH) }),
                     'piltast'
                 );
-            }
-        };
-        // Før snarveiene til hele Studio, så Delete tar tonene og ikke klippet.
-        window.addEventListener('keydown', onKey, true);
-        return () => window.removeEventListener('keydown', onKey, true);
+        } else if (some && side) {
+            const by = side * grid;
+            run = () =>
+                patch(
+                    (n) =>
+                        e.shiftKey
+                            ? { ...n, len: clamp(n.len + by, grid / 2, clip.src - n.at) }
+                            : { ...n, at: clamp(n.at + by, 0, clip.src - 0.05) },
+                    'pilside'
+                );
+        } else if (some && (e.key === 'Delete' || e.key === 'Backspace')) {
+            run = () => remove(picked);
+        } else if (some && e.key === 'Escape') run = () => setPicked([]);
+        else if (e.code === 'KeyK' && !get().keys) run = () => setOnlyKey(!onlyKey);
+        if (!run) return;
+        e.preventDefault();
+        e.stopPropagation();
+        run();
+    };
+    const latestKey = useRef(onKey);
+    useEffect(() => {
+        latestKey.current = onKey;
     });
+    useEffect(() => {
+        const listener = (e: KeyboardEvent) => latestKey.current(e);
+        // Før snarveiene til hele Studio, så Delete tar tonene og ikke klippet.
+        window.addEventListener('keydown', listener, true);
+        return () => window.removeEventListener('keydown', listener, true);
+    }, []);
 
     const listen = (pitch: number) => {
-        const off = noteOn(track, pitch);
-        window.setTimeout(off, 260);
+        touch(track, pitch);
     };
     const fit = (pitch: number) => {
         let p = clamp(pitch, LOW_PITCH, HIGH_PITCH);
@@ -132,11 +254,15 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const place = (event: PointerEvent<HTMLDivElement>) => {
         const box = event.currentTarget.getBoundingClientRect();
         const [x, y] = [event.clientX - box.left, event.clientY - box.top];
-        if (event.shiftKey) {
+        if (event.button !== 0) return;
+        const finger = isFinger(event);
+        if (finger || event.shiftKey || !draw) {
             let ids: string[] = [];
-            drag(
-                event,
-                (dx, dy) => {
+            hold(event, {
+                start: () => setPicked([]),
+                // Med finger: trykk gir en tone, sveip ruller, og hold inne og dra merker flere.
+                tap: () => draw && create(x, y),
+                move: (dx, dy) => {
                     const area = {
                         x: Math.min(x, x + dx),
                         y: Math.min(y, y + dy),
@@ -157,8 +283,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         .map((n) => n.id);
                     setPicked(ids);
                 },
-                () => setFrame(null)
-            );
+                end: () => setFrame(null),
+            });
             return;
         }
         const pitch = fit(HIGH_PITCH - Math.floor(y / ROW));
@@ -187,8 +313,38 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         );
     };
 
+    const addAt = (event: MouseEvent<HTMLDivElement>) => {
+        if (draw || wasFinger()) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        create(event.clientX - box.left, event.clientY - box.top);
+    };
+    const create = (x: number, y: number) => {
+        const pitch = fit(HIGH_PITCH - Math.floor(y / ROW));
+        const at = Math.floor(x / zoom / grid + 1e-6) * grid;
+        if (at >= clip.src - 1e-6) return;
+        const fresh = chordOn(pitch).map((p) => ({
+            id: newId(),
+            at,
+            len: Math.min(Math.max(grid, lastLength.current), clip.src - at),
+            pitch: p,
+            vel: 0.8,
+        }));
+        fresh.forEach((n) => listen(n.pitch));
+        save([...clip.notes, ...fresh]);
+        setPicked(fresh.map((n) => n.id));
+    };
+
     const grab = (event: PointerEvent, note: Note, stretch: boolean) => {
         event.stopPropagation();
+        if (event.button !== 0) return;
+        // Toner som ikke er valgt, skal ikke stå i veien når fingeren ruller.
+        if (isFinger(event) && !picked.includes(note.id)) {
+            const choose = () => {
+                setPicked([note.id]);
+                listen(note.pitch);
+            };
+            return hold(event, { tap: choose, move: () => undefined });
+        }
         const ids = picked.includes(note.id)
             ? picked
             : event.shiftKey
@@ -233,14 +389,37 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         );
     };
 
-    const chosen = clip.notes.filter((n) => picked.includes(n.id));
-    const targets = chosen.length ? chosen : clip.notes;
-    const change = (map: (n: Note) => Note, tag = '') => {
-        const ids = new Set(targets.map((n) => n.id));
-        save(
-            clip.notes.map((n) => (ids.has(n.id) ? map(n) : n)),
-            tag
-        );
+    /** Dra stolpene under tonene for å endre styrken. */
+    const setStrength = (event: PointerEvent<HTMLDivElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const paint = (e: { clientX: number; clientY: number }) => {
+            const at = (e.clientX - box.left) / zoom;
+            const high = clamp(1 - (e.clientY - box.top) / STRENGTH, 0, 1);
+            // Nederst følger tonen farten på synthen. Høyere opp går pulsen fortere.
+            const step = Math.round(high * PULSE_RATES.length) - 1;
+            const change = pulses
+                ? { pulse: step < 0 ? undefined : step }
+                : { vel: Math.max(0.05, high) };
+            const near = clip.notes
+                .map((n) => Math.abs(n.at - at))
+                .reduce((a, b) => Math.min(a, b), Infinity);
+            if (near > 0.3) return;
+            edit(
+                (p) =>
+                    mapClip(p, clip.id, (c) => ({
+                        ...c,
+                        notes: c.notes.map((n) =>
+                            Math.abs(Math.abs(n.at - at) - near) < 1e-6 &&
+                            (picked.length === 0 || picked.includes(n.id))
+                                ? { ...n, ...change }
+                                : n
+                        ),
+                    })),
+                'stolpe'
+            );
+        };
+        paint(event);
+        drag(event, (_, __, e) => paint(e));
     };
 
     const rows = useMemo(
@@ -253,78 +432,120 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         [key]
     );
 
+    /** Flytter de valgte tonene ett trinn, og hopper over toner utenfor tonearten. */
+    const shift = (by: number) => {
+        const [first] = clip.notes.filter((n) => picked.includes(n.id));
+        if (!first) return;
+        const move = (pitch: number) => {
+            let p = pitch + by;
+            while (onlyKey && Math.abs(by) === 1 && !inScale(key, p)) p += by;
+            return clamp(p, LOW_PITCH, HIGH_PITCH);
+        };
+        patch((n) => ({ ...n, pitch: move(n.pitch) }), 'trinn');
+        listen(move(first.pitch));
+    };
+    const again = () => {
+        const mine = clip.notes.filter((n) => picked.includes(n.id));
+        const first = Math.min(...mine.map((n) => n.at));
+        const last = Math.max(...mine.map((n) => n.at + n.len));
+        insert(mine, Math.max(grid, snapTo(last - first, grid)));
+    };
+    /** Det som ligger på piltaster og Delete på pc, for de valgte tonene. */
+    const picks = (
+        <>
+            <SmallButton onClick={() => remove(picked)}>
+                <Trash2 className="size-4" /> Slett
+            </SmallButton>
+            <IconButton label="Opp ett trinn" onClick={() => shift(1)}>
+                <ArrowUp className="size-5" />
+            </IconButton>
+            <IconButton label="Ned ett trinn" onClick={() => shift(-1)}>
+                <ArrowDown className="size-5" />
+            </IconButton>
+            <SmallButton onClick={again}>
+                <Copy className="size-4" /> Kopi
+            </SmallButton>
+            <SmallButton onClick={() => setPicked([])} on>
+                <Check className="size-4" /> Ferdig
+            </SmallButton>
+            <SmallButton onClick={() => shift(12)}>Oktav opp</SmallButton>
+            <SmallButton onClick={() => shift(-12)}>Oktav ned</SmallButton>
+            <SmallButton onClick={() => louder(0.1)}>Sterkere</SmallButton>
+            <SmallButton onClick={() => louder(-0.1)}>Svakere</SmallButton>
+        </>
+    );
+
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-1.5">
-                <SmallButton
-                    on={chord}
-                    onClick={() => setChord(!chord)}
-                    title="Sett inn hele akkorder"
-                >
-                    Akkord
-                </SmallButton>
-                <SmallButton
-                    on={onlyKey}
-                    onClick={() => setOnlyKey(!onlyKey)}
-                    title="Bare toner som passer i tonearten"
-                >
-                    Bare {key.name}
-                </SmallButton>
-                <Picker label="Rutenett" value={gridId} onChange={setGridId} options={GRIDS} />
-                <SmallButton
-                    disabled={targets.length === 0}
-                    onClick={() =>
-                        change((n) => ({ ...n, at: Math.min(snapTo(n.at, grid), clip.src - grid) }))
-                    }
-                    title="Flytt tonene til nærmeste rute"
-                >
-                    Rett opp rytmen
-                </SmallButton>
-                <SmallButton
-                    disabled={targets.length === 0}
-                    onClick={() =>
-                        change((n) => ({ ...n, pitch: Math.max(LOW_PITCH, n.pitch - 12) }))
-                    }
-                    title="Flytt tonene en oktav ned"
-                >
-                    Oktav ned
-                </SmallButton>
-                <SmallButton
-                    disabled={targets.length === 0}
-                    onClick={() =>
-                        change((n) => ({ ...n, pitch: Math.min(HIGH_PITCH, n.pitch + 12) }))
-                    }
-                    title="Flytt tonene en oktav opp"
-                >
-                    Oktav opp
-                </SmallButton>
-                <label className="flex items-center gap-2 text-under font-bold whitespace-nowrap text-blekk">
-                    Styrke
-                    <input
-                        type="range"
-                        min={0.1}
-                        max={1}
-                        step={0.05}
-                        disabled={targets.length === 0}
-                        value={targets[0]?.vel ?? 0.8}
-                        onChange={(e) => {
-                            const vel = Number(e.target.value);
-                            change((n) => ({ ...n, vel }), 'styrke');
-                        }}
-                        className="w-24 accent-aksent"
-                    />
-                </label>
-                <SmallButton
-                    onClick={() => setZoom(zoom >= 88 ? 22 : zoom * 2)}
-                    title="Bytt størrelse"
-                >
-                    Zoom
-                </SmallButton>
-                <span className="text-under whitespace-nowrap text-dempet">
-                    {picked.length > 0
-                        ? `${picked.length} valgt`
-                        : 'Trykk for en tone. Shift og dra for å velge flere.'}
-                </span>
+                {compact && picked.length > 0 && picks}
+                {!(compact && picked.length > 0) && (
+                    <>
+                        <SmallButton
+                            on={draw}
+                            onClick={() => set({ draw: !draw })}
+                            title="Trykk i rutene for å lage toner (B)"
+                        >
+                            Tegn
+                        </SmallButton>
+                        <SmallButton
+                            on={chord}
+                            onClick={() => setChord(!chord)}
+                            title="Sett inn hele akkorder"
+                        >
+                            Akkord
+                        </SmallButton>
+                        <SmallButton
+                            on={onlyKey}
+                            onClick={() => setOnlyKey(!onlyKey)}
+                            title="Bare toner som passer i tonearten"
+                        >
+                            Bare {key.name}
+                        </SmallButton>
+                        <Picker
+                            label="Rutenett"
+                            value={gridId}
+                            onChange={setGridId}
+                            options={GRIDS}
+                        />
+                        <SmallButton
+                            onClick={straighten}
+                            title="Flytt tonene til nærmeste rute (Ctrl + U)"
+                        >
+                            Rett opp
+                        </SmallButton>
+                        <SmallButton
+                            onClick={double}
+                            title="Dobbelt så langt mønster, med det samme en gang til"
+                        >
+                            Doble
+                        </SmallButton>
+                        <SmallButton onClick={() => stretch(0.5)} title="Dobbelt så fort">
+                            Raskere
+                        </SmallButton>
+                        <SmallButton onClick={() => stretch(2)} title="Halvt så fort">
+                            Saktere
+                        </SmallButton>
+                        <SmallButton onClick={backwards} title="Spill tonene baklengs">
+                            Baklengs
+                        </SmallButton>
+                        <SmallButton
+                            onClick={() => setZoom(zoom >= 88 ? 22 : zoom * 2)}
+                            title="Bytt størrelse"
+                        >
+                            Zoom
+                        </SmallButton>
+                        <span className="text-under whitespace-nowrap text-dempet">
+                            {picked.length > 0
+                                ? `${picked.length} valgt`
+                                : compact
+                                  ? 'Trykk for en tone. Hold inne og dra for å merke flere.'
+                                  : draw
+                                    ? 'Trykk for en tone. Shift og dra for å merke flere.'
+                                    : 'Dra for å merke toner. Dobbeltklikk for en ny.'}
+                        </span>
+                    </>
+                )}
             </div>
             <div
                 ref={scroller}
@@ -357,8 +578,10 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     </div>
                     <div
                         data-toner
+                        data-hold
                         onPointerDown={place}
-                        className="relative shrink-0 cursor-crosshair touch-none border-r-2 border-blekk"
+                        onDoubleClick={addAt}
+                        className="relative shrink-0 cursor-crosshair border-r-2 border-blekk"
                         style={{ width }}
                     >
                         {rows.map(({ pitch, inside, tonic }, i) => (
@@ -381,13 +604,19 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 key={note.id}
                                 data-tone={note.pitch}
                                 onPointerDown={(e) => grab(e, note, false)}
-                                onDoubleClick={() => remove([note.id])}
+                                onDoubleClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!wasFinger()) remove([note.id]);
+                                }}
                                 onContextMenu={(e) => {
                                     e.preventDefault();
-                                    remove([note.id]);
+                                    e.stopPropagation();
+                                    if (!wasFinger()) remove([note.id]);
                                 }}
-                                className={`absolute cursor-grab touch-none rounded border border-blekk ${TRACK_COLORS[track.color]} ${
-                                    picked.includes(note.id) ? 'outline-2 outline-aksent' : ''
+                                className={`absolute cursor-grab rounded border border-blekk ${TRACK_COLORS[track.color]} ${
+                                    picked.includes(note.id)
+                                        ? 'z-10 touch-none outline-2 outline-aksent'
+                                        : ''
                                 }`}
                                 style={{
                                     left: note.at * zoom,
@@ -402,7 +631,13 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 />
                                 <span
                                     onPointerDown={(e) => grab(e, note, true)}
-                                    className="absolute top-0 right-0 h-full w-2 cursor-ew-resize touch-none"
+                                    className={`absolute top-0 h-full cursor-ew-resize touch-none ${
+                                        !compact
+                                            ? 'right-0 w-2'
+                                            : picked.includes(note.id)
+                                              ? '-right-6 w-6 rounded-r-lg bg-aksent'
+                                              : 'hidden'
+                                    }`}
                                 />
                             </div>
                         ))}
@@ -421,6 +656,68 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             ref={line}
                             className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-korall"
                         />
+                    </div>
+                </div>
+                <div
+                    className="sticky bottom-0 z-30 flex border-t-2 border-linje bg-side"
+                    style={{ width: KEYS_WIDTH + width + 40, height: STRENGTH }}
+                >
+                    <div
+                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[13px] font-bold text-dempet"
+                        style={{ width: KEYS_WIDTH }}
+                    >
+                        {synth
+                            ? LANES.map(({ id, name, title }) => (
+                                  <button
+                                      key={id}
+                                      type="button"
+                                      title={title}
+                                      aria-pressed={lane === id}
+                                      onClick={() => setLane(id)}
+                                      className={`focus-ring rounded px-1 text-left leading-5 ${lane === id ? 'bg-blekk text-white' : ''}`}
+                                  >
+                                      {name}
+                                  </button>
+                              ))
+                            : 'Styrke'}
+                    </div>
+                    <div
+                        data-styrke
+                        onPointerDown={setStrength}
+                        className="relative shrink-0 cursor-ns-resize touch-none border-r-2 border-blekk bg-band"
+                        style={{ width }}
+                    >
+                        {pulses &&
+                            notes.map((note) => (
+                                <span
+                                    key={note.id}
+                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[13px] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
+                                    style={{
+                                        left: note.at * zoom,
+                                        width: Math.max(6, note.len * zoom - 2),
+                                        top:
+                                            (1 - ((note.pulse ?? -1) + 1) / PULSE_RATES.length) *
+                                            (STRENGTH - 22),
+                                    }}
+                                >
+                                    {note.pulse === undefined
+                                        ? ''
+                                        : PULSE_NAMES[note.pulse]
+                                              .replace('1/', '')
+                                              .replace(' triol', 't')}
+                                </span>
+                            ))}
+                        {!pulses &&
+                            notes.map((note) => (
+                                <span
+                                    key={note.id}
+                                    className={`pointer-events-none absolute bottom-0 w-1.5 rounded-t ${picked.includes(note.id) ? 'bg-aksent' : 'bg-blekk'}`}
+                                    style={{
+                                        left: note.at * zoom,
+                                        height: note.vel * (STRENGTH - 6),
+                                    }}
+                                />
+                            ))}
                     </div>
                 </div>
             </div>

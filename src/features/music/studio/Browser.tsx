@@ -1,0 +1,423 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+    AudioLines,
+    Drum,
+    Guitar,
+    Headphones,
+    ListMusic,
+    Mic,
+    Music,
+    Piano,
+    Plus,
+    Search,
+    SlidersHorizontal,
+    Volume2,
+} from 'lucide-react';
+import { findKey } from '../latverksted/theory';
+import { addAudioFile, emptyClip, trackOf } from './actions';
+import { newDevice, DEVICES, type Device } from './devices';
+import { dragItem, loadItem, type Item } from './dnd';
+import { audition, stopAudition } from './engine';
+import {
+    CHAINS,
+    chordNames,
+    findLoop,
+    LOOPS,
+    loopClip,
+    loopTrack,
+    LOOP_STYLES,
+    PROGRESSIONS,
+    type LoopGroup,
+} from './loops';
+import { newTrack, type Project, type Track } from './model';
+import { SmallButton } from './parts';
+import { useLayoutKind } from './screen';
+import { KITS, SOUND_GROUPS, INSTRUMENTS } from './sounds';
+import { get, set, useStudio, type ShelfId } from './store';
+import { RecordHere } from './TouchKeys';
+
+const SHELVES: { id: ShelfId; name: string; Icon: typeof Drum }[] = [
+    { id: 'beats', name: 'Beats', Icon: Drum },
+    { id: 'bass', name: 'Bass', Icon: Guitar },
+    { id: 'akkorder', name: 'Akkorder', Icon: ListMusic },
+    { id: 'melodi', name: 'Melodi', Icon: Music },
+    { id: 'lyder', name: 'Lyder', Icon: Piano },
+    { id: 'sett', name: 'Trommer', Icon: AudioLines },
+    { id: 'effekter', name: 'Effekter', Icon: SlidersHorizontal },
+    { id: 'mine', name: 'Opptak', Icon: Mic },
+];
+const LOOP_SHELF: Partial<Record<ShelfId, LoopGroup>> = {
+    beats: 'Trommer',
+    bass: 'Bass',
+    akkorder: 'Akkorder',
+    melodi: 'Melodi',
+};
+
+interface Row extends Item {
+    name: string;
+    hint?: string;
+    title?: string;
+}
+interface Group {
+    name: string;
+    rows: Row[];
+}
+
+const loopRows = (group: LoopGroup): Group[] =>
+    LOOP_STYLES[group].map((style) => ({
+        name: style,
+        rows: LOOPS.filter((l) => l.group === group && l.style === style).map((l) => ({
+            kind: 'loop',
+            id: l.id,
+            name: l.name,
+        })),
+    }));
+
+const FIXED: Partial<Record<ShelfId, Group[]>> = {
+    beats: loopRows('Trommer'),
+    bass: loopRows('Bass'),
+    akkorder: loopRows('Akkorder'),
+    melodi: loopRows('Melodi'),
+    lyder: SOUND_GROUPS.map((name) => ({
+        name,
+        rows: INSTRUMENTS.filter((i) => i.group === name).map((i) => ({
+            kind: 'synth',
+            id: i.id,
+            name: i.name,
+        })),
+    })),
+    sett: [{ name: 'Trommesett', rows: KITS.map(({ id, name }) => ({ kind: 'drums', id, name })) }],
+    effekter: [
+        {
+            name: 'Ferdige kjeder',
+            rows: CHAINS.map(({ id, name, text }) => ({ kind: 'chain', id, name, title: text })),
+        },
+        ...(['Lyd', 'Toner'] as const).map((group) => ({
+            name: group === 'Lyd' ? 'Effekter' : 'Endrer tonene',
+            rows: DEVICES.filter((d) => d.group === group).map(({ id, name, text }): Row => ({
+                kind: 'device',
+                id,
+                name,
+                title: text,
+            })),
+        })),
+    ],
+};
+
+/** Hvert opptak én gang, også når det ligger flere steder i låta. */
+function ownSounds(project: Project): Group[] {
+    const seen = new Set<string>();
+    const rows = project.tracks.flatMap((track) =>
+        [...track.clips, ...track.slots].flatMap((clip): Row[] => {
+            if (!clip?.audio || seen.has(clip.audio.id)) return [];
+            seen.add(clip.audio.id);
+            return [{ kind: 'clip', id: clip.id, name: clip.name || 'Opptak', hint: track.name }];
+        })
+    );
+    return [{ name: 'I dette prosjektet', rows }];
+}
+
+function search(project: Project, words: string): Group[] {
+    const parts = words.toLowerCase().split(/\s+/).filter(Boolean);
+    return SHELVES.map(({ id, name }) => ({
+        name,
+        rows: (FIXED[id] ?? ownSounds(project)).flatMap((group) =>
+            group.rows.filter((row) => {
+                const text = `${row.name} ${row.title ?? ''} ${group.name} ${name}`.toLowerCase();
+                return parts.every((part) => text.includes(part));
+            })
+        ),
+    })).filter((group) => group.rows.length > 0);
+}
+
+/** Effekter prøves på det valgte sporet når det har noe å spille, ellers på noen akkorder. */
+function sampleFor(row: Row, project: Project, progression: string) {
+    const clipOf = (id: string, bars = 2) =>
+        loopClip(findLoop(id), project.key, progression, 0, bars);
+    if (row.kind === 'loop') {
+        const loop = findLoop(row.id);
+        return { track: loopTrack(loop, 0), clip: clipOf(loop.id, loop.kind === 'drums' ? 2 : 4) };
+    }
+    if (row.kind === 'drums') {
+        return { track: newTrack('drums', '', row.id, 0), clip: clipOf('b-pop', 1) };
+    }
+    if (row.kind === 'synth') {
+        const sound = INSTRUMENTS.find((i) => i.id === row.id)!;
+        const long = ['Teppe', 'Strykere', 'Stemme', 'Rare lyder'].includes(sound.group);
+        const tune = sound.group === 'Bass' ? 'ba-pop' : long ? 'ak-lang' : 'me-krok';
+        return { track: newTrack('synth', '', row.id, 0), clip: clipOf(tune, long ? 1 : 2) };
+    }
+    const devices: Device[] =
+        row.kind === 'chain' ? CHAINS.find((c) => c.id === row.id)!.make() : [newDevice(row.id)];
+    const chosen = trackOf(get().trackId);
+    const own = chosen && [...chosen.clips, ...chosen.slots].find((c) => c && !c.audio);
+    const base: Track = own ? chosen : newTrack('synth', '', 'elpiano', 0);
+    const clip = own ? { ...own, at: 0, len: Math.min(own.src, 8) } : clipOf('ak-klubb');
+    return { track: { ...base, devices: [...(own ? base.devices : []), ...devices] }, clip };
+}
+
+const keyOf = (row: Row) => `${row.kind}:${row.id}`;
+
+export function Browser({ project }: { project: Project }) {
+    const shelf = useStudio((s) => s.shelf);
+    const progression = useStudio((s) => s.progression);
+    const listen = useStudio((s) => s.listen);
+    const aim = useStudio((s) => s.aim);
+    const layout = useLayoutKind();
+    const compact = layout !== 'bred';
+    const aimed = compact && aim ? project.tracks.find(({ id }) => id === aim.trackId) : undefined;
+    const [words, setWords] = useState('');
+    const [picked, setPicked] = useState<string | null>(null);
+    const [playing, setPlaying] = useState<string | null>(null);
+    const list = useRef<HTMLDivElement>(null);
+    const file = useRef<HTMLInputElement>(null);
+    const groups = words.trim() ? search(project, words) : (FIXED[shelf] ?? ownSounds(project));
+    const rows = groups.flatMap((group) => group.rows);
+    const key = findKey(project.key);
+
+    useEffect(() => () => stopAudition(), []);
+
+    const play = (row: Row) => {
+        stopAudition();
+        if (row.kind === 'clip') return;
+        const { track, clip } = sampleFor(row, project, get().progression);
+        const id = keyOf(row);
+        audition(track, clip, project, () => setPlaying((now) => (now === id ? null : now)));
+        setPlaying(id);
+    };
+    const pick = (row: Row, heard = listen) => {
+        setPicked(keyOf(row));
+        if (heard) play(row);
+    };
+    const load = (row: Row) => {
+        stopAudition();
+        const music = row.kind === 'loop' || row.kind === 'clip';
+        loadItem(row, aimed && music ? aim! : undefined);
+        // På mobil dekker biblioteket låta. Vis eleven hva som skjedde.
+        if (layout !== 'mobil' && layout !== 'liggende') return;
+        set({ browser: false, aim: null, ...(music && { panel: null }) });
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+        const at = rows.findIndex((row) => keyOf(row) === picked);
+        const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        const inSearch = e.target instanceof HTMLInputElement;
+        const run = (action: () => void) => {
+            e.preventDefault();
+            e.stopPropagation();
+            action();
+        };
+        if (by) {
+            const next = rows[Math.min(rows.length - 1, Math.max(0, at + by))];
+            if (!next) return;
+            run(() => {
+                pick(next);
+                list.current
+                    ?.querySelector(`[data-vare="${keyOf(next)}"]`)
+                    ?.scrollIntoView({ block: 'nearest' });
+            });
+        } else if (e.key === 'Enter' && rows[Math.max(0, at)]) {
+            const row = rows[Math.max(0, at)];
+            run(() => (e.shiftKey ? play(row) : load(row)));
+        } else if (e.key === 'ArrowRight' && !inSearch && rows[at]) run(() => play(rows[at]));
+        else if (e.key === 'Escape') {
+            run(() => {
+                stopAudition();
+                setWords('');
+                (e.target as HTMLElement).blur();
+            });
+        }
+    };
+
+    return (
+        <aside
+            aria-label="Bibliotek"
+            onKeyDown={onKey}
+            className={`flex bg-side ${compact ? 'min-h-0 flex-1' : 'w-68 shrink-0 border-r border-linje'} ${layout === 'mobil' ? 'flex-col' : ''}`}
+        >
+            <nav
+                aria-label="Hyller"
+                className={`shrink-0 overflow-y-auto bg-band ${layout === 'mobil' ? 'grid grid-cols-4' : compact ? 'grid w-40 grid-cols-2' : 'flex w-19 flex-col'}`}
+            >
+                {SHELVES.map(({ id, name, Icon }) => {
+                    const on = shelf === id && !words.trim();
+                    return (
+                        <button
+                            key={id}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => {
+                                setWords('');
+                                set({ shelf: id });
+                                list.current?.scrollTo(0, 0);
+                            }}
+                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-bold transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                        >
+                            <Icon className="size-5" aria-hidden />
+                            {name}
+                        </button>
+                    );
+                })}
+            </nav>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {aimed && aim && (
+                    <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-2 pt-2">
+                        <RecordHere trackId={aimed.id} />
+                        {aimed.kind !== 'audio' && (
+                            <SmallButton onClick={() => emptyClip(aimed.id)}>
+                                Lag klippet selv
+                            </SmallButton>
+                        )}
+                        <span className="text-under whitespace-nowrap text-dempet">
+                            {aimed.name}, rad {aim.scene + 1}
+                        </span>
+                    </div>
+                )}
+                <div className="flex items-center gap-1 p-2">
+                    <label className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full pointer-coarse:h-11 border-2 border-linje px-2.5 focus-within:border-aksent">
+                        <Search className="size-4 shrink-0 text-dempet" aria-hidden />
+                        <input
+                            data-sok
+                            type="search"
+                            aria-label="Søk i biblioteket"
+                            placeholder="Søk"
+                            value={words}
+                            onChange={(e) => setWords(e.target.value)}
+                            className="w-full min-w-0 bg-transparent text-under text-blekk outline-none"
+                        />
+                    </label>
+                    <button
+                        type="button"
+                        aria-pressed={listen}
+                        aria-label="Hør med en gang"
+                        title="Hør med en gang du velger noe"
+                        onClick={() => {
+                            stopAudition();
+                            set({ listen: !listen });
+                        }}
+                        className={`pressable focus-ring grid size-9 shrink-0 place-items-center rounded-full pointer-coarse:size-11 ${listen ? 'bg-aksent text-white' : 'bg-pille text-blekk'}`}
+                    >
+                        <Headphones className="size-4" />
+                    </button>
+                </div>
+                {LOOP_SHELF[shelf] && shelf !== 'beats' && !words.trim() && (
+                    <label className="block px-2 pb-2 text-[13px] font-bold text-blekk">
+                        Akkorder
+                        <select
+                            value={progression}
+                            onChange={(e) => set({ progression: e.target.value })}
+                            className="focus-ring mt-0.5 h-9 w-full pointer-coarse:h-11 rounded-lg border-2 border-linje bg-side px-1.5 text-under"
+                        >
+                            {PROGRESSIONS.map(({ id, name }) => (
+                                <option key={id} value={id}>
+                                    {name}: {chordNames(id, key).join(' ')}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                {shelf === 'mine' && (
+                    <div className="px-2 pb-2">
+                        <button
+                            type="button"
+                            onClick={() => file.current?.click()}
+                            className="pressable focus-ring h-9 w-full rounded-full bg-pille pointer-coarse:h-11 text-under font-bold text-blekk hover:bg-valgt"
+                        >
+                            Hent lydfil
+                        </button>
+                        <input
+                            ref={file}
+                            type="file"
+                            accept="audio/*"
+                            hidden
+                            onChange={(e) => {
+                                const chosen = e.target.files?.[0];
+                                e.target.value = '';
+                                if (chosen) void addAudioFile(chosen);
+                            }}
+                        />
+                    </div>
+                )}
+                <div
+                    ref={list}
+                    data-hylle
+                    tabIndex={0}
+                    role="listbox"
+                    aria-label="Innhold"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 outline-none"
+                >
+                    {rows.length === 0 && (
+                        <p className="px-3 py-4 text-under text-dempet">
+                            {words.trim()
+                                ? 'Fant ikke noe. Prøv et kortere ord.'
+                                : 'Her kommer det du spiller inn. Du kan også hente en lydfil.'}
+                        </p>
+                    )}
+                    {groups.map((group) => (
+                        <div key={group.name}>
+                            {group.rows.length > 0 && (
+                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[13px] font-extrabold text-dempet">
+                                    {group.name}
+                                </h3>
+                            )}
+                            <div
+                                className={compact && layout !== 'mobil' ? 'grid grid-cols-2' : ''}
+                            >
+                                {group.rows.map((row) => {
+                                    const id = keyOf(row);
+                                    const on = picked === id;
+                                    return (
+                                        <div
+                                            key={id}
+                                            data-vare={id}
+                                            role="option"
+                                            aria-selected={on}
+                                            draggable={!compact}
+                                            title={
+                                                row.title ?? 'Dobbeltklikk eller dra for å bruke'
+                                            }
+                                            onDragStart={(e) => {
+                                                stopAudition();
+                                                dragItem(e, row);
+                                            }}
+                                            onClick={(e) => e.detail < 2 && pick(row)}
+                                            onDoubleClick={() => load(row)}
+                                            className={`group flex items-center gap-1 pr-1 pl-3 text-blekk ${compact ? 'h-12 min-w-0 text-base' : 'h-8 cursor-grab text-under'} ${on ? 'bg-valgt font-bold' : 'hover:bg-band'}`}
+                                        >
+                                            <span className="min-w-0 flex-1 truncate">
+                                                {row.name}
+                                            </span>
+                                            {row.hint && (
+                                                <span className="truncate text-xs text-dempet">
+                                                    {row.hint}
+                                                </span>
+                                            )}
+                                            {playing === id && (
+                                                <Volume2 className="size-4 shrink-0 animate-pulse text-aksent" />
+                                            )}
+                                            <button
+                                                type="button"
+                                                tabIndex={-1}
+                                                aria-label={`Bruk ${row.name}`}
+                                                title="Bruk"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setPicked(id);
+                                                    load(row);
+                                                }}
+                                                onDoubleClick={(e) => e.stopPropagation()}
+                                                className={`pressable grid shrink-0 place-items-center rounded-full ${compact ? 'size-11' : 'size-7'} ${on || !compact ? 'bg-blekk text-white' : 'text-blekk'} ${on || compact ? '' : 'opacity-0 group-hover:opacity-100'}`}
+                                            >
+                                                <Plus className="size-4" />
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </aside>
+    );
+}

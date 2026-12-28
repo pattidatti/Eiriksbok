@@ -1,122 +1,104 @@
-import { ChevronDown, ChevronUp, Drum, Mic, Piano, Trash2 } from 'lucide-react';
-import { deleteTrack, moveTrack } from './actions';
-import { mapTrack, TRACK_COLORS, type Track } from './model';
-import { edit, set } from './store';
+import { Drum, Mic, Piano } from 'lucide-react';
+import { findDevice } from './devices';
+import { patchOf } from './engine';
+import { trackMenu } from './menus';
+import { Meter, MuteSolo } from './Mixer';
+import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
+import { useCompact } from './screen';
+import { edit, set, showPanel, useStudio } from './store';
+import { pressing, wasFinger } from './touch';
+import { fullName, SYNTH } from './synth';
 
 const ICONS = { drums: Drum, synth: Piano, audio: Mic };
 
-interface TrackHeaderProps {
-    track: Track;
-    selected: boolean;
-}
+/** Alt på et spor som kan styres med en kurve. */
+const curveChoices = (track: Track) => [
+    { id: 'volum', name: 'Volum' },
+    { id: 'side', name: 'Side' },
+    ...(patchOf(track)
+        ? SYNTH.params
+              .filter((p) => !p.choices || p.id === 'fart')
+              .map((p) => ({ id: `synth.${p.id}`, name: `Synth: ${fullName(p)}` }))
+        : []),
+    ...track.devices.flatMap((device) => {
+        const spec = findDevice(device.type);
+        return spec?.group === 'Lyd'
+            ? spec.params.map((p) => ({
+                  id: `${device.id}.${p.id}`,
+                  name: `${spec.name}: ${p.name}`,
+              }))
+            : [];
+    }),
+];
 
-export function MuteSolo({ track }: { track: Track }) {
-    const flip = (what: 'mute' | 'solo') =>
-        edit((p) => mapTrack(p, track.id, (t) => ({ ...t, [what]: !t[what] })));
-    const style = 'pressable focus-ring h-6 rounded-md px-2 text-xs font-bold';
-    return (
-        <>
-            <button
-                type="button"
-                aria-pressed={track.mute}
-                title="Skru av lyden på sporet"
-                onClick={() => flip('mute')}
-                className={`${style} ${track.mute ? 'bg-korall text-blekk' : 'bg-pille text-blekk hover:bg-valgt'}`}
-            >
-                Demp
-            </button>
-            <button
-                type="button"
-                aria-pressed={track.solo}
-                title="Hør bare dette sporet"
-                onClick={() => flip('solo')}
-                className={`${style} ${track.solo ? 'bg-gul text-blekk' : 'bg-pille text-blekk hover:bg-valgt'}`}
-            >
-                Solo
-            </button>
-        </>
-    );
-}
-
-export function TrackHeader({ track, selected }: TrackHeaderProps) {
+export function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
     const Icon = ICONS[track.kind];
-    const small = 'focus-ring grid size-6 place-items-center rounded-md text-dempet hover:bg-pille';
+    const compact = useCompact();
+    const showCurves = useStudio((s) => s.showCurves);
+    const curve = useStudio((s) => s.curveOf[track.id] ?? 'volum');
     return (
         <div
-            onPointerDown={() => set({ trackId: track.id })}
-            className={`flex h-full flex-col justify-center gap-0.5 border-b border-linje px-2 ${selected ? 'bg-valgt' : 'bg-side'}`}
+            {...pressing(() => set({ trackId: track.id, ...(compact && { clipId: null }) }))}
+            onContextMenu={(e) => trackMenu(e, track)}
+            className={`flex h-full flex-col justify-center gap-1 border-b border-linje ${compact ? 'pr-1' : 'pr-2'} ${selected ? 'bg-valgt' : 'bg-side'}`}
         >
-            <div className="flex items-center gap-2">
+            <button
+                type="button"
+                onClick={() => wasFinger() && selected && showPanel('enheter')}
+                onDoubleClick={() => showPanel('enheter')}
+                title="Dobbeltklikk for lyd og effekter. Høyreklikk for mer."
+                className={`flex min-w-0 items-center text-left ${compact ? 'gap-1' : 'gap-2'}`}
+            >
                 <span
-                    className={`grid size-6 shrink-0 place-items-center rounded-md text-blekk ${TRACK_COLORS[track.color]}`}
+                    className={`grid h-6 shrink-0 ${compact ? 'w-6' : 'w-7'} place-items-center rounded-r-md text-blekk ${TRACK_COLORS[track.color]}`}
                 >
                     <Icon className="size-4" />
                 </span>
-                <input
-                    aria-label="Navn på sporet"
-                    value={track.name}
-                    maxLength={40}
-                    onChange={(e) => {
-                        const name = e.target.value;
-                        edit(
-                            (p) => mapTrack(p, track.id, (t) => ({ ...t, name })),
-                            `navn${track.id}`
-                        );
-                    }}
-                    className="focus-ring min-w-0 flex-1 truncate rounded bg-transparent px-1 text-under font-bold text-blekk"
-                />
-                {selected && (
-                    <button
-                        type="button"
-                        aria-label={`Slett sporet ${track.name}`}
-                        title="Slett sporet"
-                        onClick={() => deleteTrack(track.id)}
-                        className={small}
-                    >
-                        <Trash2 className="size-4" />
-                    </button>
-                )}
-            </div>
-            <div className="flex items-center gap-1">
-                <MuteSolo track={track} />
-                <input
-                    type="range"
-                    aria-label={`Volum på ${track.name}`}
-                    title="Volum"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={track.volume}
-                    onChange={(e) => {
-                        const volume = Number(e.target.value);
-                        edit(
-                            (p) => mapTrack(p, track.id, (t) => ({ ...t, volume })),
-                            `vol${track.id}`
-                        );
-                    }}
-                    className="h-5 min-w-0 flex-1 cursor-pointer accent-aksent"
-                />
-                {selected && (
-                    <span className="flex">
-                        <button
-                            type="button"
-                            aria-label="Flytt sporet opp"
-                            title="Flytt sporet opp"
-                            onClick={() => moveTrack(track.id, -1)}
-                            className="focus-ring grid h-6 w-5 place-items-center rounded text-dempet hover:bg-pille"
-                        >
-                            <ChevronUp className="size-4" />
-                        </button>
-                        <button
-                            type="button"
-                            aria-label="Flytt sporet ned"
-                            title="Flytt sporet ned"
-                            onClick={() => moveTrack(track.id, 1)}
-                            className="focus-ring grid h-6 w-5 place-items-center rounded text-dempet hover:bg-pille"
-                        >
-                            <ChevronDown className="size-4" />
-                        </button>
+                <span className="min-w-0 flex-1 truncate text-under font-bold text-blekk">
+                    {track.name}
+                </span>
+                {!compact && (
+                    <span className="w-10 shrink-0">
+                        <Meter trackId={track.id} flat />
                     </span>
+                )}
+            </button>
+            <div className={`flex items-center gap-1 ${compact ? 'pl-1' : 'pl-2'}`}>
+                {!(compact && showCurves) && <MuteSolo track={track} />}
+                {showCurves ? (
+                    <select
+                        aria-label="Hva kurven styrer"
+                        value={curve}
+                        onChange={(e) =>
+                            set((s) => ({ curveOf: { ...s.curveOf, [track.id]: e.target.value } }))
+                        }
+                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[13px] font-bold text-blekk"
+                    >
+                        {curveChoices(track).map(({ id, name }) => (
+                            <option key={id} value={id}>
+                                {track.curves[id] ? '● ' : ''}
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                ) : compact ? null : (
+                    <input
+                        type="range"
+                        aria-label={`Volum på ${track.name}`}
+                        title={`Volum: ${percent(track.volume)}`}
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={track.volume}
+                        onChange={(e) => {
+                            const volume = Number(e.target.value);
+                            edit(
+                                (p) => mapTrack(p, track.id, (t) => ({ ...t, volume })),
+                                `vol${track.id}`
+                            );
+                        }}
+                        className="h-5 min-w-0 flex-1 cursor-pointer accent-blekk"
+                    />
                 )}
             </div>
         </div>

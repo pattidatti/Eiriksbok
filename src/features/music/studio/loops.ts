@@ -1,19 +1,18 @@
 import { chordMidi, chordName, findKey, stepToMidi, type Key } from '../latverksted/theory';
-import type { Song } from '../latverksted/song';
+import { BEATS, BEAT_STYLES, type Beat } from './beats';
+import { newDevice, type Device } from './devices';
 import {
     newClip,
     newId,
-    newProject,
     newTrack,
     type Clip,
-    type Effects,
     type Note,
-    type Project,
     type Track,
     type TrackKind,
 } from './model';
+import { findInstrument, findKit } from './sounds';
 
-const BAR = 4;
+export const BAR = 4;
 
 /* --- Akkordrekker ------------------------------------------------------------- */
 
@@ -30,6 +29,14 @@ export const PROGRESSIONS: Progression[] = [
     { id: 'rolig', name: 'Rolig', major: [0, 3, 0, 4], minor: [0, 3, 0, 4] },
     { id: 'klassisk', name: 'Femtitall', major: [0, 5, 3, 4], minor: [0, 3, 5, 6] },
     { id: 'drom', name: 'Drøm', major: [3, 0, 4, 5], minor: [5, 6, 0, 0] },
+    { id: 'episk', name: 'Episk', major: [5, 3, 0, 4], minor: [0, 5, 6, 6] },
+    { id: 'jazz', name: 'Jazz', major: [1, 4, 0, 5], minor: [3, 6, 2, 5] },
+    { id: 'blues', name: 'Blues', major: [0, 3, 4, 0], minor: [0, 3, 4, 0] },
+    { id: 'hap', name: 'Håp', major: [3, 4, 5, 0], minor: [5, 6, 0, 2] },
+    { id: 'morke', name: 'Mørk', major: [5, 5, 3, 4], minor: [0, 0, 5, 4] },
+    { id: 'trapp', name: 'Nedover', major: [0, 4, 3, 1], minor: [0, 6, 5, 4] },
+    { id: 'sving', name: 'To akkorder', major: [0, 0, 3, 3], minor: [0, 0, 5, 5] },
+    { id: 'en', name: 'Én akkord', major: [0, 0, 0, 0], minor: [0, 0, 0, 0] },
 ];
 
 export const chordsOf = (id: string, key: Key) => {
@@ -46,11 +53,11 @@ export type LoopGroup = 'Trommer' | 'Bass' | 'Akkorder' | 'Melodi';
 export interface Loop {
     id: string;
     name: string;
-    text: string;
+    /** Undergruppe i biblioteket. */
+    style: string;
     group: LoopGroup;
     kind: TrackKind;
     sound: string;
-    /** Tonene for én takt med trommer, eller for alle fire akkordene. */
     make: (key: Key, chords: number[]) => { notes: Note[]; src: number };
 }
 
@@ -62,17 +69,27 @@ const note = (at: number, len: number, pitch: number, vel = 0.8): Note => ({
     vel,
 });
 
-/** Trommer skrevet som tekst: x er et vanlig slag, o er et svakt, 16 tegn per takt. */
-function beat(rows: Record<number, string>): Loop['make'] {
-    return () => ({
-        notes: Object.entries(rows).flatMap(([drum, row]) =>
-            [...row.replace(/ /g, '')].flatMap((c, i) =>
-                c === '.' ? [] : [note(i / 4, 0.25, Number(drum), c === 'x' ? 0.9 : 0.45)]
-            )
-        ),
-        src: (Object.values(rows)[0].replace(/ /g, '').length / 16) * BAR,
-    });
-}
+const FORCE: Record<string, number> = { x: 0.85, o: 0.42, X: 1 };
+
+const fromBeat = (beat: Beat): Loop => ({
+    id: beat.id,
+    name: beat.name,
+    style: beat.style,
+    group: 'Trommer',
+    kind: 'drums',
+    sound: beat.kit,
+    make: () => {
+        const src = (Math.max(...Object.values(beat.rows).map((r) => r.length)) / 16) * BAR;
+        return {
+            src,
+            notes: Object.entries(beat.rows).flatMap(([drum, row]) =>
+                [...row].flatMap((c, i) =>
+                    FORCE[c] ? [note(i / 4, 0.25, Number(drum), FORCE[c])] : []
+                )
+            ),
+        };
+    },
+});
 
 /** Et mønster som gjentas på hver akkord. */
 const onChords =
@@ -90,21 +107,51 @@ function bassTone(key: Key, chord: number): number {
     return root + (root < 4 ? 36 : 24);
 }
 
-/** [slag, halvtoner over grunntonen, lengde] */
-const bassline = (pattern: [number, number, number][]) =>
-    onChords((key, chord) =>
-        pattern.map(([at, up, len]) => note(at, len, bassTone(key, chord) + up, 0.85))
+/** Slag i takten skrevet som 16 ruter. Tallet er lengden i ruter. */
+const rhythm = (text: string): [number, number][] =>
+    [...text].flatMap((c, i): [number, number][] =>
+        c === '.' || c === '-'
+            ? []
+            : [[i / 4, (1 + (/^-*/.exec(text.slice(i + 1))?.[0].length ?? 0)) / 4]]
     );
 
-const comp = (pattern: [number, number][], vel = 0.6) =>
+/** Bass som tekst: 1 er grunntonen, 8 oktaven over, 5 kvinten. Strek holder tonen. */
+const UP: Record<string, number> = { '1': 0, '5': 7, '8': 12, '0': -5 };
+const bassline = (text: string) =>
     onChords((key, chord) =>
-        pattern.flatMap(([at, len]) => chordMidi(key, chord).map((p) => note(at, len, p, vel)))
+        rhythm(text).map(([at, len]) =>
+            note(at, len * 0.95, bassTone(key, chord) + UP[text[at * 4]], at % 1 === 0 ? 0.9 : 0.75)
+        )
+    );
+
+/** Bass til bølgesynthen, én tekst per takt. Raden under velger farten på pulsen for hver tone:
+    0 er en hel takt, 2 er 1/4, 4 er 1/8, 5 er triol, 6 er 1/16 og 8 er 1/32. */
+const talk = (...bars: [string, string][]) =>
+    onChords((key, chord, i) => {
+        const [text, pulses] = bars[i % bars.length];
+        const root = bassTone(key, chord);
+        const near = (step: number) => stepToMidi(key, chord + step) - stepToMidi(key, chord);
+        const up: Record<string, number> = { ...UP, '3': near(2), '7': near(6) - 12 };
+        return rhythm(text).map(([at, len]) => {
+            const pulse = Number(pulses[at * 4]);
+            return {
+                ...note(at, len * 0.97, root + up[text[at * 4]], at % 1 === 0 ? 0.95 : 0.8),
+                ...(Number.isInteger(pulse) && { pulse }),
+            };
+        });
+    });
+
+const comp = (text: string, vel = 0.6, up = 0) =>
+    onChords((key, chord) =>
+        rhythm(text).flatMap(([at, len]) =>
+            chordMidi(key, chord).map((p) => note(at, len * 0.95, p + up, vel))
+        )
     );
 
 const arpeggio = (order: number[], len: number, up = 0) =>
     onChords((key, chord) => {
-        const [a, b, c] = chordMidi(key, chord);
-        const tones = [a, b, c, a + 12, b + 12];
+        const [a, c, e] = chordMidi(key, chord);
+        const tones = [a, c, e, a + 12, c + 12];
         return Array.from({ length: BAR / len }, (_, i) =>
             note(i * len, len, tones[order[i % order.length]] + up, i % 4 === 0 ? 0.75 : 0.55)
         );
@@ -120,256 +167,187 @@ const tune = (bars: [number, number, number][][]) =>
         })
     );
 
-const loop = (
-    group: LoopGroup,
-    kind: TrackKind,
-    id: string,
-    name: string,
-    text: string,
-    sound: string,
-    make: Loop['make']
-): Loop => ({ id, name, text, group, kind, sound, make });
+const HEAVY = 'Dubstep og neuro';
+const loop =
+    (group: LoopGroup) =>
+    (id: string, name: string, style: string, sound: string, make: Loop['make']): Loop => ({
+        id,
+        name,
+        style,
+        group,
+        kind: 'synth',
+        sound,
+        make,
+    });
+const bass = loop('Bass');
+const chords = loop('Akkorder');
+const melody = loop('Melodi');
 
 export const LOOPS: Loop[] = [
-    loop(
-        'Trommer',
-        'drums',
-        'tr-pop',
-        'Poptakt',
-        'Lett og fast',
-        'band',
-        beat({ 0: 'x.....x.x.......', 1: '....x.......x...', 4: 'x.o.x.o.x.o.x.o.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-rock',
-        'Rocketakt',
-        'Hardt driv',
-        'band',
-        beat({ 0: 'x.......x.x.....', 1: '....x.......x...', 4: 'x.x.x.x.x.x.x.x.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-klubb',
-        'Klubb',
-        'Bass på hvert slag',
-        'klubb',
-        beat({ 0: 'x...x...x...x...', 2: '....x.......x...', 5: '..x...x...x...x.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-hiphop',
-        'Hiphop',
-        'Tung og lat',
-        'hiphop',
-        beat({ 0: 'x..x......x.....', 1: '....x.......x...', 4: 'x.o.x.o.x.oox.o.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-trap',
-        'Trap',
-        'Rask hi-hat',
-        'hiphop',
-        beat({ 0: 'x.....x...x.....', 2: '........x.......', 4: 'xoxoxoxoxoxoxxxx' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-reggae',
-        'Reggae',
-        'Tungt på tredje slag',
-        'band',
-        beat({ 0: '........x.......', 3: '........x.......', 4: 'x.o.x.o.x.o.x.o.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-ballade',
-        'Ballade',
-        'Rolig, god plass',
-        'band',
-        beat({ 0: 'x...............', 3: '........x.......', 4: 'x...o...x...o...' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-hat',
-        'Bare hi-hat',
-        'Fin i en intro',
-        'band',
-        beat({ 4: 'x.o.x.o.x.o.x.o.' })
-    ),
-    loop(
-        'Trommer',
-        'drums',
-        'tr-fyll',
-        'Fyll',
-        'Rett før refrenget',
-        'band',
-        beat({ 0: 'x...x...x...x...', 1: 'x.x.xx..xxxx....', 6: '............xxxx' })
-    ),
+    ...BEATS.map(fromBeat),
 
-    loop(
-        'Bass',
-        'synth',
-        'ba-lang',
-        'Lange toner',
-        'Én tone per takt',
-        'bass',
-        bassline([[0, 0, 4]])
-    ),
-    loop(
-        'Bass',
-        'synth',
-        'ba-pop',
-        'Popbass',
-        'Følger basstromma',
-        'bass',
-        bassline([
-            [0, 0, 1.5],
-            [1.5, 0, 0.5],
-            [2, 0, 1],
-            [3, 7, 1],
-        ])
-    ),
-    loop(
-        'Bass',
-        'synth',
-        'ba-rock',
-        'Rockebass',
-        'Rett fram, åtte i takten',
-        'bass',
-        bassline([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((at) => [at, 0, 0.45]))
-    ),
-    loop(
-        'Bass',
-        'synth',
-        'ba-klubb',
-        'Klubbass',
-        'Mellom slagene',
-        'synthbass',
-        bassline([
-            [0.5, 0, 0.4],
-            [1.5, 0, 0.4],
-            [2.5, 0, 0.4],
-            [3.5, 12, 0.4],
-        ])
-    ),
-    loop(
-        'Bass',
-        'synth',
-        'ba-funk',
-        'Funkbass',
-        'Hopper i oktaver',
-        'synthbass',
-        bassline([
-            [0, 0, 0.4],
-            [0.75, 0, 0.25],
-            [1.5, 12, 0.25],
-            [2, 0, 0.4],
-            [2.75, 7, 0.25],
-            [3.5, 12, 0.25],
-        ])
-    ),
-    loop(
-        'Bass',
-        'synth',
-        'ba-808',
-        '808-bass',
-        'Dyp og lang',
-        'dypbass',
-        bassline([
-            [0, 0, 1.4],
-            [1.5, 0, 0.9],
-            [2.5, 0, 1.4],
-        ])
-    ),
+    bass('ba-lang', 'Lange toner', 'Rolig', 'bass', bassline('1---------------')),
+    bass('ba-halve', 'Halve toner', 'Rolig', 'kontrabass', bassline('1-------5-------')),
+    bass('ba-sub', 'Dypt teppe', 'Rolig', 'sub', bassline('1-------------5-')),
+    bass('ba-walking', 'Jazzgange', 'Rolig', 'kontrabass', bassline('1---5---8---5---')),
+    bass('ba-pop', 'Popbass', 'Pop og rock', 'bass', bassline('1-----1-1---5---')),
+    bass('ba-rock', 'Rockebass', 'Pop og rock', 'bass', bassline('1.1.1.1.1.1.1.1.')),
+    bass('ba-motown', 'Motownbass', 'Pop og rock', 'bass', bassline('1--1..5.8-.5..1.')),
+    bass('ba-80', '80-tallsbass', 'Pop og rock', 'fmbass', bassline('1.8.1.8.1.8.1.8.')),
+    bass('ba-klubb', 'Klubbass', 'Klubb', 'synthbass', bassline('..1...1...1...8.')),
+    bass('ba-house', 'Housebass', 'Klubb', 'housebass', bassline('1..1..1...1..5..')),
+    bass('ba-acid', 'Acid', 'Klubb', 'acid', bassline('1.181.1.8.1.1.58')),
+    bass('ba-rull', 'Rullende', 'Klubb', 'synthbass', bassline('.111.111.111.111')),
+    bass('ba-funk', 'Funkbass', 'Funk', 'slapp', bassline('1-.1..8.1-.5..8.')),
+    bass('ba-disco', 'Discobass', 'Funk', 'bass', bassline('1.8.1.8.1.8.1.85')),
+    bass('ba-808', '808-bass', 'Hiphop', 'dypbass', bassline('1-----1---1-----')),
+    bass('ba-trap', 'Trapbass', 'Hiphop', 'dypbass', bassline('1------1..1---8-')),
+    bass('ba-drill', 'Drillbass', 'Hiphop', 'dypbass', bassline('1--1------8--5--')),
+    bass('ba-reese', 'Reese', 'Hiphop', 'reese', bassline('1---------1-----')),
+    bass('ba-reggae', 'Reggaebass', 'Karibisk', 'bass', bassline('1---..1.5---1---')),
+    bass('ba-ton', 'Reggaetonbass', 'Karibisk', 'sub', bassline('1--1--1-1--1--5-')),
 
-    loop('Akkorder', 'synth', 'ak-lang', 'Lange akkorder', 'Rolig teppe', 'teppe', comp([[0, 4]])),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-pop',
-        'Popkomp',
-        'Tre støt i takten',
-        'piano',
-        comp([
-            [0, 1.5],
-            [1.5, 1.5],
-            [3, 1],
-        ])
-    ),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-klubb',
-        'Klubbstøt',
-        'Korte og tøffe',
-        'elpiano',
-        comp(
-            [
-                [0, 0.3],
-                [0.75, 0.3],
-                [1.5, 0.3],
-                [2.5, 0.3],
-                [3.25, 0.3],
-            ],
-            0.75
+    bass(
+        'ba-wobbel',
+        'Klassisk wobbel',
+        HEAVY,
+        'b-wobbel',
+        talk(
+            ['1---------------', '4...............'],
+            ['1-------1-------', '2.......5.......'],
+            ['1---------------', '6...............'],
+            ['1---1---7---3---', '4...5...6...6...']
         )
     ),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-reggae',
-        'Baktakt',
-        'På slag to og fire',
-        'orgel',
-        comp(
-            [
-                [1, 0.3],
-                [3, 0.3],
-            ],
-            0.75
+    bass(
+        'ba-halvtakt',
+        'Halvtaktswobbel',
+        HEAVY,
+        'b-wobbel',
+        talk(['1-----------1-1-', '2...........4.4.'], ['1-------8---5---', '4.......6...6...'])
+    ),
+    bass(
+        'ba-knurr',
+        'Knurr',
+        HEAVY,
+        'b-knurr',
+        talk(
+            ['1-----1-........', '4.....6.........'],
+            ['1---1-1-....1-1-', '5...6.6.....4.4.'],
+            ['1-----1-........', '4.....6.........'],
+            ['1-1-1---........', '4.4.6...........']
         )
     ),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-gitar',
-        'Gitarplukk',
-        'En tone om gangen',
-        'gitar',
-        arpeggio([0, 2, 3, 2, 4, 2, 3, 2], 0.5)
+    bass(
+        'ba-yoi',
+        'Yoi-svar',
+        HEAVY,
+        'b-yoi',
+        talk(
+            ['..........1---1-', '..........3...4.'],
+            ['........1---....', '........2.......'],
+            ['..........1---8-', '..........3...4.'],
+            ['........1---1-1-', '........4...5.5.']
+        )
     ),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-piano',
-        'Pianobølger',
-        'Myk og rolig',
-        'piano',
-        arpeggio([0, 1, 2, 3, 2, 1, 2, 1], 0.5)
+    bass(
+        'ba-riddim',
+        'Riddim',
+        HEAVY,
+        'b-riddim',
+        talk(['1--1--1-1--1--1-', '5..5..5.5..5..5.'], ['1--1--1-1---7---', '5..5..5.6...6...'])
     ),
-    loop(
-        'Akkorder',
-        'synth',
-        'ak-stryk',
-        'Strykere',
-        'Stort og høytidelig',
-        'strykere',
-        comp([[0, 4]], 0.7)
+    bass(
+        'ba-skrik',
+        'Skrik',
+        HEAVY,
+        'b-skrik',
+        talk(
+            ['........1-----..', '........5.......'],
+            ['............8-5-', '............6.6.'],
+            ['........1-----..', '........6.......'],
+            ['........8-7-5-3-', '........6.6.6.6.']
+        )
+    ),
+    bass(
+        'ba-maskin',
+        'Maskin',
+        HEAVY,
+        'b-maskin',
+        talk(['1-..1-..1-1-..1-', '5...6...5.6...5.'], ['1-..1-..7---....', '5...6...7.......'])
+    ),
+    bass(
+        'ba-nreese',
+        'Rullende reese',
+        HEAVY,
+        'n-reese',
+        talk(
+            ['1-------------7-', '0...............'],
+            ['1---------3---7-', '0...............'],
+            ['1-------------5-', '0...............'],
+            ['1-----7---5---7-', '0...............']
+        )
+    ),
+    bass(
+        'ba-neuro',
+        'Neurofunk',
+        HEAVY,
+        'n-neuro',
+        talk(
+            ['1--1----..1-..1-', '4..2......4...4.'],
+            ['1-----1-..1---7-', '3.....6...4...4.'],
+            ['1--1----..1-..8-', '4..2......4...6.'],
+            ['1-1---7-3---7---', '6.4...4.5...6...']
+        )
+    ),
+    bass(
+        'ba-nsnakk',
+        'Neurosnakk',
+        HEAVY,
+        'n-snakk',
+        talk(
+            ['......1-1-......', '......4.6.......'],
+            ['....1-..1-....1-', '....4...4.....6.'],
+            ['......1-1---....', '......6.5.......'],
+            ['....1---..8-1-8-', '....3.....6.6.6.']
+        )
+    ),
+    bass('ba-nstikk', 'Neurostikk', HEAVY, 'n-stikk', bassline('1..1..1...1..1.8')),
+    bass(
+        'ba-vegg',
+        'Lydvegg',
+        HEAVY,
+        'n-vegg',
+        talk(['1---------------', '1...............'], ['1-----------7---', '2...........4...'])
     ),
 
-    loop(
-        'Melodi',
-        'synth',
+    chords('ak-himmel', 'Mørk himmel', 'Teppe', 'n-atmos', comp('x---------------', 0.7)),
+    chords('ak-lang', 'Lange akkorder', 'Teppe', 'teppe', comp('x---------------')),
+    chords('ak-stryk', 'Strykere', 'Teppe', 'strykere', comp('x---------------', 0.7)),
+    chords('ak-kor', 'Kor', 'Teppe', 'kor', comp('x---------------', 0.7)),
+    chords('ak-is', 'Istoner', 'Teppe', 'is', comp('x---------------', 0.6, 12)),
+    chords('ak-pop', 'Popkomp', 'Piano', 'piano', comp('x-----x-----x---')),
+    chords('ak-ballade', 'Balladepiano', 'Piano', 'piano', comp('x---x---x---x---', 0.5)),
+    chords('ak-piano', 'Pianobølger', 'Piano', 'piano', arpeggio([0, 1, 2, 3, 2, 1, 2, 1], 0.5)),
+    chords('ak-lofi', 'Lofi-tangenter', 'Piano', 'rhodes', comp('x------x--x-----', 0.55)),
+    chords('ak-jazz', 'Jazzkomp', 'Piano', 'elpiano', comp('x-....x-......x-', 0.6)),
+    chords('ak-klubb', 'Klubbstøt', 'Rytmisk', 'elpiano', comp('x..x..x...x..x..', 0.75)),
+    chords('ak-house', 'Housepiano', 'Rytmisk', 'piano', comp('x..x..x..x..x.x.', 0.8)),
+    chords('ak-dyphouse', 'Dyp house', 'Rytmisk', 'dyp-house', comp('...x..x....x..x.', 0.75)),
+    chords('ak-trance', 'Trancestøt', 'Rytmisk', 'trance', comp('x.xx.xx.x.xx.xx.', 0.7)),
+    chords('ak-supersag', 'EDM-vegg', 'Rytmisk', 'supersag', comp('x--x--x--x--x-x-', 0.8)),
+    chords('ak-reggae', 'Baktakt', 'Rytmisk', 'orgel', comp('....x.......x...', 0.75)),
+    chords('ak-messing', 'Blåserstøt', 'Rytmisk', 'messing', comp('x.....x.x.......', 0.8)),
+    chords('ak-funk', 'Funkgitar', 'Gitar', 'palm', comp('x.xx.x.xx.xx.x.x', 0.7, 12)),
+    chords('ak-gitar', 'Gitarplukk', 'Gitar', 'gitar', arpeggio([0, 2, 3, 2, 4, 2, 3, 2], 0.5)),
+    chords('ak-nylon', 'Bossagitar', 'Gitar', 'nylon', comp('x--x--x---x--x--', 0.65)),
+    chords('ak-uke', 'Ukulele', 'Gitar', 'ukulele', comp('x---x-x-..x-x-x-', 0.7, 12)),
+    chords('ak-harpe', 'Harpe', 'Gitar', 'harpe', arpeggio([0, 1, 2, 3, 4, 3, 2, 1], 0.25)),
+
+    melody(
         'me-krok',
         'Popkrok',
-        'Setter seg på hjernen',
+        'Solo',
         'lead',
         tune([
             [
@@ -387,12 +365,94 @@ export const LOOPS: Loop[] = [
             ],
         ])
     ),
-    loop(
-        'Melodi',
-        'synth',
+    melody(
+        'me-edm',
+        'Festivalkrok',
+        'Solo',
+        'supersag',
+        tune([
+            [
+                [0, 4, 0.75],
+                [0.75, 4, 0.75],
+                [1.5, 2, 0.5],
+                [2, 4, 0.75],
+                [2.75, 5, 0.75],
+                [3.5, 4, 0.5],
+            ],
+            [
+                [0, 2, 0.75],
+                [0.75, 2, 0.75],
+                [1.5, 0, 0.5],
+                [2, 2, 2],
+            ],
+        ])
+    ),
+    melody(
+        'me-gfunk',
+        'G-funk',
+        'Solo',
+        'gfunk',
+        tune([
+            [
+                [0, 4, 1.5],
+                [1.5, 2, 0.5],
+                [2, 1, 1],
+                [3, 0, 1],
+            ],
+            [
+                [0, 2, 3],
+                [3, 1, 1],
+            ],
+        ])
+    ),
+    melody(
+        'me-sax',
+        'Saksofon',
+        'Solo',
+        'saksofon',
+        tune([
+            [
+                [0.5, 0, 0.5],
+                [1, 1, 0.5],
+                [1.5, 2, 1.5],
+                [3, 4, 1],
+            ],
+            [
+                [0, 2, 2],
+                [2.5, 1, 0.5],
+                [3, 0, 1],
+            ],
+        ])
+    ),
+    melody(
+        'me-spill',
+        'Dataspill',
+        'Solo',
+        'spill',
+        tune([
+            [
+                [0, 0, 0.25],
+                [0.25, 2, 0.25],
+                [0.5, 4, 0.25],
+                [0.75, 7, 0.5],
+                [1.5, 4, 0.5],
+                [2, 5, 0.5],
+                [2.5, 4, 0.5],
+                [3, 2, 1],
+            ],
+            [
+                [0, 0, 0.5],
+                [0.5, 1, 0.5],
+                [1, 2, 1],
+                [2.5, 4, 0.5],
+                [3, 2, 1],
+            ],
+        ])
+    ),
+    melody(
         'me-lang',
         'Sangbar',
-        'Lange, rolige toner',
+        'Rolig',
         'floyte',
         tune([
             [
@@ -411,12 +471,63 @@ export const LOOPS: Loop[] = [
             [[0, 2, 4]],
         ])
     ),
-    loop(
-        'Melodi',
-        'synth',
+    melody(
+        'me-mork',
+        'Mørk film',
+        'Rolig',
+        'strykere',
+        tune([
+            [
+                [0, 0, 3],
+                [3, 1, 1],
+            ],
+            [[0, 2, 4]],
+            [
+                [0, 1, 3],
+                [3, 0, 1],
+            ],
+            [[0, 0, 4]],
+        ])
+    ),
+    melody(
+        'me-cello',
+        'Cello',
+        'Rolig',
+        'cello',
+        tune([
+            [
+                [0, 0, 2],
+                [2, 1, 2],
+            ],
+            [
+                [0, 2, 3],
+                [3, 1, 1],
+            ],
+        ])
+    ),
+    melody(
+        'me-stemme',
+        'Stemmebiter',
+        'Rolig',
+        'kutt',
+        tune([
+            [
+                [0, 4, 0.5],
+                [0.75, 4, 0.25],
+                [1.5, 2, 1],
+                [3, 0, 0.5],
+            ],
+            [
+                [0.5, 2, 0.5],
+                [1.5, 4, 1],
+                [3, 2, 0.5],
+            ],
+        ])
+    ),
+    melody(
         'me-klokke',
         'Klokker',
-        'Lett og glitrende',
+        'Plukk',
         'klokkespill',
         tune([
             [
@@ -432,296 +543,188 @@ export const LOOPS: Loop[] = [
             ],
         ])
     ),
-    loop(
-        'Melodi',
-        'synth',
-        'me-rask',
-        'Rask synth',
-        'Seksten toner i takten',
-        'lead',
-        arpeggio([0, 1, 2, 3, 2, 1, 2, 3], 0.25, 12)
-    ),
-    loop(
-        'Melodi',
-        'synth',
-        'me-mork',
-        'Mørk film',
-        'Spent og langsom',
-        'strykere',
+    melody(
+        'me-tropisk',
+        'Tropisk',
+        'Plukk',
+        'tropisk',
         tune([
             [
-                [0, 0, 3],
-                [3, 1, 1],
+                [0, 0, 0.5],
+                [0.75, 4, 0.5],
+                [1.5, 2, 0.5],
+                [2, 4, 0.5],
+                [2.75, 5, 0.5],
+                [3.5, 4, 0.5],
             ],
-            [[0, 2, 4]],
             [
-                [0, 1, 3],
+                [0, 2, 0.5],
+                [0.75, 4, 0.5],
+                [1.5, 2, 0.5],
+                [2.25, 1, 0.75],
                 [3, 0, 1],
             ],
-            [[0, 0, 4]],
         ])
     ),
+    melody('me-stig', 'Lang stigning', 'Bølger og effekter', 'n-stig', (key) => ({
+        notes: [note(0, 15.9, stepToMidi(key, 0), 0.9)],
+        src: 16,
+    })),
+    melody(
+        'me-zap',
+        'Zap',
+        'Bølger og effekter',
+        'n-laser',
+        tune([
+            [
+                [1.5, 0, 0.25],
+                [3.5, 4, 0.25],
+            ],
+            [
+                [2.75, 7, 0.25],
+                [3, 0, 0.25],
+            ],
+        ])
+    ),
+    melody('me-marimba', 'Marimba', 'Plukk', 'marimba', arpeggio([0, 2, 1, 2, 3, 2, 1, 2], 0.25)),
+    melody('me-rask', 'Rask synth', 'Plukk', 'plukk', arpeggio([0, 1, 2, 3, 2, 1, 2, 3], 0.25, 12)),
+    melody('me-trance', 'Trance', 'Plukk', 'trance', arpeggio([0, 3, 2, 3, 1, 3, 2, 4], 0.25, 12)),
+    melody('me-pizz', 'Pizzicato', 'Plukk', 'pizzicato', arpeggio([0, 2, 1, 2], 0.5, 12)),
 ];
 
 export const findLoop = (id: string) => LOOPS.find((l) => l.id === id) ?? LOOPS[0];
+export const LOOP_STYLES: Record<LoopGroup, readonly string[]> = {
+    Trommer: BEAT_STYLES,
+    Bass: [HEAVY, 'Pop og rock', 'Hiphop', 'Klubb', 'Funk', 'Karibisk', 'Rolig'],
+    Akkorder: ['Piano', 'Gitar', 'Teppe', 'Rytmisk'],
+    Melodi: ['Solo', 'Plukk', 'Rolig', 'Bølger og effekter'],
+};
 
-/** Løkka som et klipp på fire takter. */
+/** Løkka som et klipp. Trommer er ett mønster som gjentas, resten følger akkordrekka. */
 export function loopClip(l: Loop, keyId: string, progression: string, at = 0, bars = 4): Clip {
     const key = findKey(keyId);
     const { notes, src } = l.make(key, chordsOf(progression, key));
     return { ...newClip(at, bars * BAR, notes, l.name), src };
 }
 
-export function loopTrack(l: Loop, color: number, name?: string): Track {
-    return newTrack(l.kind, name ?? (l.group === 'Trommer' ? 'Trommer' : l.name), l.sound, color);
+/** Lengden et klipp skal ha i rutenettet: én runde. */
+export const oneRound = (clip: Clip): Clip => ({ ...clip, at: 0, len: clip.src });
+
+export function loopTrack(l: Loop, color: number, name?: string, sound = l.sound): Track {
+    const found = l.kind === 'drums' ? findKit(sound).name : findInstrument(sound).name;
+    return newTrack(l.kind, name ?? found, sound, color);
 }
 
-/* --- Maler ------------------------------------------------------------------------ */
-
-interface TemplateTrack {
-    name: string;
-    volume?: number;
-    pan?: number;
-    fx?: Partial<Effects>;
-    /** [løkke, første takt, antall takter] */
-    clips: [string, number, number][];
-}
-
-export interface Template {
-    id: string;
-    name: string;
-    text: string;
-    tile: string;
-    key: string;
-    bpm: number;
-    swing?: number;
-    progression: string;
-    tracks: TemplateTrack[];
-}
-
-export const TEMPLATES: Template[] = [
+/** Ferdige effektkjeder: ett trykk gir en hel lyd. */
+export const CHAINS: { id: string; name: string; text: string; make: () => Device[] }[] = [
     {
-        id: 'pop',
-        name: 'Poplåt',
-        text: 'Band med vers og refreng',
-        tile: 'bg-gul text-blekk',
-        key: 'C',
-        bpm: 106,
-        progression: 'pop',
-        tracks: [
-            {
-                name: 'Trommer',
-                clips: [
-                    ['tr-hat', 0, 4],
-                    ['tr-pop', 4, 7],
-                    ['tr-fyll', 11, 1],
-                    ['tr-rock', 12, 8],
-                ],
-            },
-            {
-                name: 'Bass',
-                clips: [
-                    ['ba-lang', 4, 8],
-                    ['ba-pop', 12, 8],
-                ],
-            },
-            {
-                name: 'Piano',
-                volume: 0.7,
-                pan: -0.2,
-                fx: { room: 0.3 },
-                clips: [
-                    ['ak-piano', 0, 12],
-                    ['ak-pop', 12, 8],
-                ],
-            },
-            { name: 'Teppe', volume: 0.6, fx: { room: 0.4 }, clips: [['ak-lang', 12, 8]] },
-            {
-                name: 'Solo',
-                volume: 0.62,
-                pan: 0.2,
-                fx: { echo: 0.35, room: 0.3 },
-                clips: [['me-krok', 12, 8]],
-            },
+        id: 'k-pumpe',
+        name: 'Pumpende teppe',
+        text: 'Pumpe, kor og romklang',
+        make: () => [
+            newDevice('pump', { mengde: 0.85 }),
+            newDevice('kor'),
+            newDevice('rom', { miks: 0.4 }),
         ],
     },
     {
-        id: 'klubb',
-        name: 'Klubb',
-        text: 'Dansebeat som bygger seg opp',
-        tile: 'bg-aksent text-white',
-        key: 'Am',
-        bpm: 124,
-        progression: 'pop',
-        tracks: [
-            {
-                name: 'Trommer',
-                fx: { punch: 0.3 },
-                clips: [
-                    ['tr-klubb', 4, 12],
-                    ['tr-klubb', 20, 8],
-                ],
-            },
-            {
-                name: 'Bass',
-                clips: [
-                    ['ba-klubb', 8, 8],
-                    ['ba-klubb', 20, 8],
-                ],
-            },
-            {
-                name: 'Støt',
-                volume: 0.7,
-                fx: { echo: 0.25, room: 0.25 },
-                clips: [
-                    ['ak-klubb', 0, 16],
-                    ['ak-klubb', 20, 8],
-                ],
-            },
-            { name: 'Teppe', volume: 0.62, fx: { room: 0.6 }, clips: [['ak-lang', 16, 12]] },
-            {
-                name: 'Synth',
-                volume: 0.55,
-                pan: 0.25,
-                fx: { echo: 0.4 },
-                clips: [
-                    ['me-rask', 12, 4],
-                    ['me-rask', 20, 8],
-                ],
-            },
+        id: 'k-monster',
+        name: 'Monsterbass',
+        text: 'Trebånd, brettet vreng og snakkefilter',
+        make: () => [
+            newDevice('ott', { mengde: 0.7 }),
+            newDevice('vreng', { mengde: 0.35, klang: 0.8, miks: 0.5, type: 2 }),
+            newDevice('snakk', { vokal: 0.2, sveip: 0.6, fart: 3, miks: 0.5 }),
+            newDevice('ott', { mengde: 0.4 }),
         ],
     },
     {
-        id: 'hiphop',
-        name: 'Hiphop',
-        text: 'Tung beat du kan rappe over',
-        tile: 'bg-blekk text-white',
-        key: 'Cm',
-        bpm: 84,
-        swing: 0.35,
-        progression: 'rolig',
-        tracks: [
-            { name: 'Trommer', fx: { punch: 0.3 }, clips: [['tr-hiphop', 2, 16]] },
-            { name: '808', clips: [['ba-808', 2, 16]] },
-            {
-                name: 'El-piano',
-                volume: 0.7,
-                fx: { room: 0.3, high: -4 },
-                clips: [['ak-klubb', 0, 18]],
-            },
-            {
-                name: 'Klokker',
-                volume: 0.6,
-                pan: 0.3,
-                fx: { echo: 0.4, room: 0.4 },
-                clips: [['me-klokke', 10, 8]],
-            },
+        id: 'k-neuro',
+        name: 'Neurokjede',
+        text: 'Hull som vandrer, vreng og bredde. Slik neurofunk ofte lages',
+        make: () => [
+            newDevice('hull', { frekvens: 0.35, bredde: 0.8, sveip: 0.5, fart: 1 }),
+            newDevice('vreng', { mengde: 0.4, klang: 0.85, miks: 0.6 }),
+            newDevice('hull', { frekvens: 0.55, bredde: 0.5, sveip: 0.35, fart: 0 }),
+            newDevice('ott', { mengde: 0.65, topp: 2 }),
+            newDevice('bredde', { bredde: 1.4 }),
         ],
     },
     {
-        id: 'film',
-        name: 'Filmmusikk',
-        text: 'Stort, mørkt og spennende',
-        tile: 'bg-himmel text-blekk',
-        key: 'Dm',
-        bpm: 72,
-        progression: 'drom',
-        tracks: [
-            { name: 'Strykere', fx: { room: 0.6 }, clips: [['ak-stryk', 0, 16]] },
-            { name: 'Dyp bass', volume: 0.75, fx: { room: 0.3 }, clips: [['ba-lang', 4, 12]] },
-            {
-                name: 'Fiolin',
-                volume: 0.72,
-                pan: 0.2,
-                fx: { room: 0.6 },
-                clips: [['me-mork', 4, 12]],
-            },
-            {
-                name: 'Klokker',
-                volume: 0.55,
-                pan: -0.3,
-                fx: { echo: 0.4, room: 0.7 },
-                clips: [['me-klokke', 8, 8]],
-            },
-            { name: 'Trommer', volume: 0.75, fx: { room: 0.6 }, clips: [['tr-ballade', 8, 8]] },
+        id: 'k-radio',
+        name: 'Gammel radio',
+        text: 'Tynn og skrapete',
+        make: () => [
+            newDevice('filter', { type: 2, frekvens: 0.57, spiss: 0.2, sveip: 0 }),
+            newDevice('vreng', { mengde: 0.45, klang: 0.4 }),
+        ],
+    },
+    {
+        id: 'k-lofi',
+        name: 'Lofi-kassett',
+        text: 'Varm, dempet og litt sur',
+        make: () => [
+            newDevice('filter', { type: 0, frekvens: 0.66, spiss: 0.1, sveip: 0.04 }),
+            newDevice('knus', { mengde: 0.3, miks: 0.35 }),
+            newDevice('kor', { dybde: 0.35, fart: 0.15, miks: 0.35 }),
+        ],
+    },
+    {
+        id: 'k-vokal',
+        name: 'Klar vokal',
+        text: 'Gjør sang tydelig i miksen',
+        make: () => [
+            newDevice('eq', { bass: -6, midt: 2, topp: 4 }),
+            newDevice('komp', { mengde: 0.5, ut: 3 }),
+            newDevice('ekko', { miks: 0.15, igjen: 0.25 }),
+            newDevice('rom', { miks: 0.25 }),
+        ],
+    },
+    {
+        id: 'k-katedral',
+        name: 'Katedral',
+        text: 'Stort og fjernt',
+        make: () => [
+            newDevice('ekko', { miks: 0.3, tid: 3 }),
+            newDevice('rom', { miks: 0.75, rom: 2 }),
+        ],
+    },
+    {
+        id: 'k-trommer',
+        name: 'Feite trommer',
+        text: 'Tett og hardt trommesett',
+        make: () => [
+            newDevice('eq', { bass: 4, topp: 3 }),
+            newDevice('vreng', { mengde: 0.2, miks: 0.35 }),
+            newDevice('komp', { mengde: 0.55, ut: 2 }),
+        ],
+    },
+    {
+        id: 'k-romferd',
+        name: 'Romferd',
+        text: 'Svevende og bredt',
+        make: () => [
+            newDevice('faser', { dybde: 0.8 }),
+            newDevice('panner'),
+            newDevice('ekko', { miks: 0.45, igjen: 0.65 }),
+            newDevice('rom', { miks: 0.6, rom: 2 }),
+        ],
+    },
+    {
+        id: 'k-hakket',
+        name: 'Hakket trance',
+        text: 'Lange toner blir rytme',
+        make: () => [newDevice('hakk'), newDevice('filter', { sveip: 0.5 }), newDevice('ekko')],
+    },
+    {
+        id: 'k-fingre',
+        name: 'Magiske fingre',
+        text: 'Én tangent blir en hel arpeggio',
+        make: () => [
+            newDevice('akkord'),
+            newDevice('arp'),
+            newDevice('ekko', { miks: 0.3 }),
+            newDevice('rom', { miks: 0.35 }),
         ],
     },
 ];
-
-export function projectFromTemplate(template: Template): Project {
-    return {
-        ...newProject(template.name),
-        bpm: template.bpm,
-        key: template.key,
-        swing: template.swing ?? 0,
-        tracks: template.tracks.map(({ name, volume, pan, fx, clips }, i) => {
-            const track = loopTrack(findLoop(clips[0][0]), i, name);
-            return {
-                ...track,
-                volume: volume ?? track.volume,
-                pan: pan ?? 0,
-                fx: { ...track.fx, ...fx },
-                clips: clips.map(([id, bar, bars]) =>
-                    loopClip(findLoop(id), template.key, template.progression, bar * BAR, bars)
-                ),
-            };
-        }),
-    };
-}
-
-/* --- Fra Låtverksted ----------------------------------------------------------------- */
-
-/** Gjør en låt fra Låtverksted om til spor: trommer, bass, piano og melodi. */
-export async function projectFromSong(song: Song): Promise<Project> {
-    const { STYLES } = await import('../latverksted/player');
-    const { bassMidi } = await import('../latverksted/theory');
-    const style = STYLES.find(({ id }) => id === song.style) ?? STYLES[0];
-    const key = findKey(song.key);
-    const tracks = [
-        newTrack('drums', 'Trommer', song.style === 'dans' ? 'klubb' : 'band', 0),
-        newTrack('synth', 'Bass', 'bass', 1),
-        { ...newTrack('synth', 'Piano', 'piano', 2), volume: 0.7 },
-        newTrack('synth', 'Melodi', 'piano', 3),
-    ];
-    let start = 0;
-    song.parts.forEach((part) => {
-        const src = part.chords.length * BAR;
-        const [drums, bass, piano, melody]: Note[][] = [[], [], [], []];
-        part.chords.forEach((chord, bar) => {
-            const at = (step: number) => bar * BAR + step / 2;
-            if (part.band.drums) {
-                style.kick.forEach((s) => drums.push(note(at(s), 0.25, 0, 0.9)));
-                style.snare.forEach((s) => drums.push(note(at(s), 0.25, 1, 0.9)));
-                style.hat.forEach((s) => drums.push(note(at(s), 0.25, 4, s % 2 ? 0.45 : 0.9)));
-            }
-            if (chord === null) return;
-            if (part.band.bass) {
-                style.bass.forEach(([s, up, len]) =>
-                    bass.push(note(at(s), len / 2, bassMidi(key, chord) - 12 + up, 0.85))
-                );
-            }
-            if (part.band.piano) {
-                const tones = chordMidi(key, chord);
-                style.piano.forEach(([s, len]) =>
-                    (style.broken ? [tones[[0, 1, 2, 1][s % 4]]] : tones).forEach((p) =>
-                        piano.push(note(at(s), len / 2, p, 0.55))
-                    )
-                );
-            }
-        });
-        part.melody.forEach((n) =>
-            melody.push(note(n.at / 2, n.length / 2, stepToMidi(key, n.row), 0.95))
-        );
-        [drums, bass, piano, melody].forEach((notes, i) => {
-            if (notes.length === 0) return;
-            tracks[i].clips.push({ ...newClip(start, src * part.times, notes, part.name), src });
-        });
-        start += src * part.times;
-    });
-    return {
-        ...newProject(song.title || 'Fra Låtverksted'),
-        key: song.key,
-        bpm: song.bpm,
-        tracks: tracks.filter((track) => track.clips.length > 0),
-    };
-}

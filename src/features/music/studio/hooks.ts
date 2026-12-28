@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { heardBeat } from './engine';
+import { heardBeat, liveTracks } from './engine';
+import type { Clip } from './model';
 import { useStudio } from './store';
 
 /** Kaller `draw` med stedet i låta for hvert bilde, uten å tegne hele siden på nytt. */
@@ -50,4 +51,20 @@ export function drag(
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
+}
+
+/** Hvor i mønsteret et klipp er akkurat nå, i slag. null når klippet ikke spiller. */
+export function placeIn(trackId: string, clip: Clip, beat: number): number | null {
+    const live = liveTracks().get(trackId)?.now;
+    if (live) {
+        return live.clipId === clip.id && beat >= live.start
+            ? (beat - live.start) % clip.src
+            : null;
+    }
+    // Klippene i rutenettet spiller bare når de er startet der.
+    const { project } = useStudio.getState();
+    const placed = project?.tracks.some((t) => t.clips.some(({ id }) => id === clip.id));
+    return placed && beat >= clip.at && beat < clip.at + clip.len
+        ? (beat - clip.at) % clip.src
+        : null;
 }

@@ -1,14 +1,13 @@
-import { useRef, useState, type PointerEvent } from 'react';
-import { noteOn } from './engine';
-import { usePlayhead } from './hooks';
-import { DRUMS } from './instruments';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { touch } from './actions';
+import { placeIn, usePlayhead } from './hooks';
 import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
 import { SmallButton } from './parts';
+import { DRUMS } from './sounds';
+import { useCompact } from './screen';
 import { edit } from './store';
+import { grab } from './touch';
 
-const CELL = 30;
-const ROW = 25;
-const NAMES = 132;
 const STEP = 0.25;
 const WEAK = 0.45;
 const STRONG = 0.9;
@@ -22,15 +21,26 @@ const at = (note: Note, drum: number, step: number) =>
     note.pitch === drum && Math.round(note.at / STEP) === step;
 
 export function DrumEditor({ clip, track }: DrumEditorProps) {
+    const compact = useCompact();
+    const [CELL, ROW, NAMES] = compact ? [42, 42, 104] : [30, 24, 132];
     const [weak, setWeak] = useState(false);
     const line = useRef<HTMLDivElement>(null);
+    const scroller = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // Spiller klippet bare trommer langt nede på lista, viser vi dem.
+        const first = Math.min(...clip.notes.map((n) => n.pitch));
+        if (scroller.current && first > 5 && first < 99) {
+            scroller.current.scrollTop = (first - 1) * ROW;
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [clip.id]);
     const steps = Math.max(1, Math.round(clip.src / STEP));
 
     usePlayhead((beat) => {
         if (!line.current) return;
-        const inside = beat >= clip.at && beat < clip.at + clip.len;
-        line.current.style.opacity = inside ? '1' : '0';
-        const step = Math.floor(((beat - clip.at) % clip.src) / STEP);
+        const place = placeIn(track.id, clip, beat);
+        line.current.style.opacity = place === null ? '0' : '1';
+        const step = Math.floor((place ?? 0) / STEP);
         line.current.style.transform = `translateX(${step * CELL}px)`;
     });
 
@@ -45,20 +55,19 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                 }),
             stroke
         );
-        if (on) noteOn(track, drum, vel);
+        if (on) touch(track, drum, vel);
     };
 
     /** Ett trykk setter eller fjerner et slag. Dra for å fylle flere ruter. */
     const start = (event: PointerEvent, drum: number, step: number) => {
         if (event.button !== 0) return;
-        event.preventDefault();
+        if (event.pointerType === 'mouse') event.preventDefault();
         const old = clip.notes.find((n) => at(n, drum, step));
         const same = old && Math.abs(old.vel - (weak ? WEAK : STRONG)) < 0.2;
         const on = !same;
         const stroke = `slag${newId()}`;
-        paint(drum, step, on, stroke);
         const seen = new Set([`${drum}-${step}`]);
-        const move = (e: globalThis.PointerEvent) => {
+        const move = (_: number, __: number, e: globalThis.PointerEvent) => {
             const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-rute]');
             const id = cell?.getAttribute('data-rute');
             if (!id || seen.has(id)) return;
@@ -66,15 +75,34 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
             const [d, s] = id.split('-').map(Number);
             paint(d, s, on, stroke);
         };
-        const end = () => {
-            window.removeEventListener('pointermove', move);
-            window.removeEventListener('pointerup', end);
-            window.removeEventListener('pointercancel', end);
-        };
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', end);
-        window.addEventListener('pointercancel', end);
+        grab(event, { start: () => paint(drum, step, on, stroke), move });
     };
+
+    const double = () => {
+        const again = clip.notes.map((n) => ({ ...n, id: newId(), at: n.at + clip.src }));
+        edit((p) =>
+            mapClip(p, clip.id, (c) => ({
+                ...c,
+                src: c.src * 2,
+                len: Math.max(c.len, c.src * 2),
+                notes: [...c.notes, ...again],
+            }))
+        );
+    };
+    /** Litt nytt i rytmen: noen svake ekstraslag, og noen hi-hat-slag som blir borte. */
+    const vary = () =>
+        edit((p) =>
+            mapClip(p, clip.id, (c) => {
+                const notes = c.notes.filter((n) => n.pitch !== 4 || Math.random() > 0.12);
+                for (let i = 0; i < Math.max(2, steps / 8); i++) {
+                    const step = Math.floor(Math.random() * steps);
+                    const drum = [0, 1, 3, 4, 10][Math.floor(Math.random() * 5)];
+                    if (step % 4 === 0 || notes.some((n) => at(n, drum, step))) continue;
+                    notes.push({ id: newId(), at: step * STEP, len: STEP, pitch: drum, vel: WEAK });
+                }
+                return { ...c, notes };
+            })
+        );
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -91,27 +119,42 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                 >
                     Tøm
                 </SmallButton>
+                <SmallButton onClick={double} title="Dobbelt så langt mønster">
+                    Doble
+                </SmallButton>
+                <SmallButton
+                    disabled={clip.notes.length === 0}
+                    onClick={vary}
+                    title="Endrer rytmen litt. Trykk flere ganger, og angre hvis det ble feil."
+                >
+                    Varier
+                </SmallButton>
                 <span className="text-under whitespace-nowrap text-dempet">
-                    Trykk i rutene for å sette inn eller fjerne slag. Dra for å fylle flere.
+                    {compact
+                        ? 'Trykk i rutene. Hold inne og dra for å fylle flere.'
+                        : 'Trykk i rutene. Dra for å fylle flere.'}
                 </span>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-linje">
+            <div
+                ref={scroller}
+                className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-linje"
+            >
                 <div className="flex" style={{ width: NAMES + steps * CELL + 20 }}>
                     <div className="sticky left-0 z-10 shrink-0 bg-side" style={{ width: NAMES }}>
-                        {DRUMS.map(({ name }, drum) => (
+                        {DRUMS.map((name, drum) => (
                             <button
                                 key={name}
                                 type="button"
-                                onClick={() => noteOn(track, drum, STRONG)}
-                                className="focus-ring block w-full truncate px-3 text-left text-under font-bold text-blekk hover:bg-pille"
+                                onClick={() => touch(track, drum, STRONG)}
+                                className={`focus-ring block w-full truncate text-left ${compact ? 'px-2' : 'px-3'} text-under font-bold text-blekk hover:bg-pille`}
                                 style={{ height: ROW }}
                             >
                                 {name}
                             </button>
                         ))}
                     </div>
-                    <div className="relative touch-none select-none">
-                        {DRUMS.map(({ name }, drum) => (
+                    <div data-hold className="relative select-none">
+                        {DRUMS.map((name, drum) => (
                             <div key={name} className="flex" style={{ height: ROW }}>
                                 {Array.from({ length: steps }, (_, step) => {
                                     const hit = clip.notes.find((n) => at(n, drum, step));
