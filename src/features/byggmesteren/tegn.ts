@@ -3,7 +3,7 @@
 import type { Brett } from './brett';
 import { hull } from './dom';
 import { avstand, delOpp, loddrett, paaStreken, underlagPoly } from './geometri';
-import { TALL, type Sim } from './sim';
+import { skyv, TALL, type Sim } from './sim';
 import type { Del, Poly, Punkt } from './typer';
 
 export const FARGE = {
@@ -29,13 +29,31 @@ export interface Kamera {
     y: number;
 }
 
-/** Plass til knappene over og under. */
-export const KANT = { topp: 76, bunn: 84 };
+export type Form = 'staaende' | 'liggende' | 'vid';
 
-export const lagKamera = (brett: Brett, b: number, h: number): Kamera => {
-    const u = brett.utsnitt;
-    const skala = Math.min(b / (u.x1 - u.x0), (h - KANT.topp - KANT.bunn) / (u.y1 - u.y0));
-    return { skala, x: b / 2 - ((u.x0 + u.x1) / 2) * skala, y: h - KANT.bunn + u.y0 * skala };
+/** Plass til knapper og beskjed øverst. */
+const TOPP: Record<Form, number> = { staaende: 112, liggende: 60, vid: 70 };
+
+/**
+ * På en stående skjerm vises bare høyre halvdel når eleven bygger likt på begge sider.
+ * Da blir steinene nesten dobbelt så store.
+ */
+export const lagKamera = (
+    brett: Brett,
+    b: number,
+    h: number,
+    form: Form,
+    halv: boolean
+): Kamera => {
+    const u = halv ? { ...brett.utsnitt, x0: -1.4 } : brett.utsnitt;
+    const plass = h - TOPP[form] - 8;
+    const skala = Math.max(4, Math.min(b / (u.x1 - u.x0), plass / (u.y1 - u.y0)));
+    const luft = plass - skala * (u.y1 - u.y0);
+    return {
+        skala,
+        x: b / 2 - ((u.x0 + u.x1) / 2) * skala,
+        y: h - 8 - luft * 0.4 + u.y0 * skala,
+    };
 };
 
 export const tilSkjerm = (k: Kamera, p: Punkt): Punkt => ({
@@ -187,6 +205,37 @@ const kiler = (deler: Del[], steiner: (id: number) => Poly[]): Poly[] => {
     return ut;
 };
 
+/** Den tunge steinen i tauet sitt. */
+const blokk = (c: Lerret, k: Kamera, p: Punkt, tau: boolean, vekt: number) => {
+    const s = tilSkjerm(k, p);
+    const m = k.skala;
+    const b = 1.9 * m;
+    const h = 1.15 * m;
+    if (tau) {
+        c.strokeStyle = '#8d7f63';
+        c.lineWidth = Math.max(2, 0.07 * m);
+        c.beginPath();
+        c.moveTo(s.x, -10);
+        c.lineTo(s.x, s.y - h - 0.5 * m);
+        c.lineTo(s.x - b * 0.35, s.y - h);
+        c.moveTo(s.x, s.y - h - 0.5 * m);
+        c.lineTo(s.x + b * 0.35, s.y - h);
+        c.stroke();
+    }
+    c.fillStyle = '#7d8693';
+    c.strokeStyle = FARGE.strek;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.roundRect(s.x - b / 2, s.y - h, b, h, 0.08 * m);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fff';
+    c.font = `700 ${Math.max(12, 0.42 * m)}px system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(`${Math.round(vekt / 10)} tonn`, s.x, s.y - h / 2);
+};
+
 export interface ByggBilde {
     brett: Brett;
     deler: Del[];
@@ -199,8 +248,10 @@ export interface ByggBilde {
     ulovlig: Set<number>;
     /** Der det sviktet sist. */
     merke: { sted: Punkt; pil?: Punkt } | null;
-    /** Hånda som viser grepet: dra fra-til, eller dra midten opp. */
+    /** Hånda som viser grepet. */
     hint: { fra: Punkt; til: Punkt } | null;
+    /** Bare høyre side synes, og den andre blir lik. */
+    halv: boolean;
     tid: number;
 }
 
@@ -289,17 +340,25 @@ const haand = (c: Lerret, s: Punkt, trykk: number) => {
     c.beginPath();
     c.arc(0, 0, 12 + trykk * 10, 0, 7);
     c.fill();
+    // Pekefinger, knyttet hånd og tommel. Fingertuppen er i (0, 0).
+    c.rotate(-0.3);
     c.fillStyle = '#fff';
     c.strokeStyle = FARGE.strek;
-    c.lineWidth = 2;
+    c.lineWidth = 2.5;
+    c.lineJoin = 'round';
     c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(3, 24);
-    c.lineTo(9, 18);
-    c.lineTo(15, 29);
-    c.lineTo(20, 26);
-    c.lineTo(14, 16);
-    c.lineTo(22, 15);
+    c.moveTo(-6, 5);
+    c.arc(0, 4, 6, Math.PI, 0);
+    c.lineTo(6, 21);
+    c.arc(11, 22, 5, Math.PI, 0);
+    c.arc(21, 24, 5, Math.PI, 0);
+    c.arc(30, 27, 4.5, Math.PI, 0);
+    c.lineTo(34, 40);
+    c.quadraticCurveTo(33, 54, 20, 55);
+    c.lineTo(8, 55);
+    c.quadraticCurveTo(1, 54, -3, 47);
+    c.lineTo(-13, 34);
+    c.quadraticCurveTo(-15, 27, -6, 31);
     c.closePath();
     c.fill();
     c.stroke();
@@ -354,14 +413,30 @@ export const tegnBygg = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBild
         c.arc(s.x, s.y, 7, 0, 7);
         c.fill();
     }
+    if (o.halv) {
+        const x = tilSkjerm(k, { x: 0, y: 0 }).x;
+        c.strokeStyle = FARGE.valgt;
+        c.globalAlpha = 0.4;
+        c.lineWidth = 2;
+        c.setLineDash([3, 7]);
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x, h);
+        c.stroke();
+        c.setLineDash([]);
+        c.globalAlpha = 1;
+    }
+    for (const l of o.brett.laster ?? []) {
+        if (l.slag === 'blokk') blokk(c, k, { x: l.x!, y: l.y! }, true, l.vekt);
+    }
     if (o.merke) ring(c, k, o.merke.sted, o.merke.pil, o.tid);
     const v = o.deler.find((d) => d.id === o.valgt);
     if (v && o.utkast === null) {
         if (!v.fast) {
-            if (o.ender) for (const p of [v.a, v.b]) haandtak(c, tilSkjerm(k, p), 9);
+            if (o.ender) for (const p of [v.a, v.b]) haandtak(c, tilSkjerm(k, p), 11);
             if (!loddrett(v)) {
                 const s = tilSkjerm(k, midtpunkt(v));
-                haandtak(c, s, 15);
+                haandtak(c, s, 17);
                 c.beginPath();
                 for (const r of [-1, 1]) {
                     c.moveTo(s.x - 5, s.y + r * 3);
@@ -564,7 +639,46 @@ export const tegnKjor = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBild
         ]);
     }
 
+    // Pilene viser hvor hardt buen skyver til sidene.
+    if (s.ras === null) {
+        for (const v of skyv(s)) {
+            const kn = Math.abs(v.kraft);
+            const vei = Math.sign(v.kraft);
+            // Bare skyv utover fra midten av brettet. Støttene skyver innover.
+            if (kn < 4 || vei !== Math.sign(v.sted.x)) continue;
+            const q = tilSkjerm(k, v.sted);
+            if (q.x < 0 || q.x > b) continue;
+            const l = Math.min(1.5, 0.3 + kn / 60) * k.skala;
+            const b0 = Math.max(4, 0.13 * k.skala);
+            // Hele pila skal synes, også når foten står ytterst på skjermen.
+            const plass = b / 2 - l - b0 * 3 - 4;
+            const ut = q.x + vei * 0.55 * k.skala;
+            const x = Math.max(b / 2 - plass, Math.min(b / 2 + plass, ut));
+            c.fillStyle = '#7fd0ff';
+            c.beginPath();
+            c.moveTo(x, q.y - b0);
+            c.lineTo(x + vei * l, q.y - b0);
+            c.lineTo(x + vei * l, q.y - b0 * 2.4);
+            c.lineTo(x + vei * (l + b0 * 3), q.y);
+            c.lineTo(x + vei * l, q.y + b0 * 2.4);
+            c.lineTo(x + vei * l, q.y + b0);
+            c.lineTo(x, q.y + b0);
+            c.closePath();
+            c.fill();
+            if (!brett.visSkyv) continue;
+            c.font = `700 ${Math.max(13, Math.min(18, 0.42 * k.skala))}px system-ui, sans-serif`;
+            c.textAlign = vei > 0 ? 'left' : 'right';
+            c.textBaseline = 'alphabetic';
+            c.fillText(`${steinTekst(kn / 9.81)} tonn`, x, q.y + b0 * 2.4 + 16);
+        }
+    }
+
     for (const l of s.laster) {
+        if (l.slag === 'blokk') {
+            const tau = l.tilstand === 'venter' || l.tilstand === 'gaar';
+            blokk(c, k, l, tau, l.vekt);
+            continue;
+        }
         if (l.tilstand === 'venter' && s.ras !== null) continue;
         c.fillStyle = '#e9edf2';
         if (l.slag === 'mann') mann(c, k, l);
@@ -606,3 +720,39 @@ const stripe = (c: Lerret, k: Kamera, r: { p: Punkt; n: number }[]) => {
 };
 
 export const steinTekst = (n: number) => n.toFixed(1).replace('.', ',');
+
+/** Forstørret utsnitt over fingeren, så den ikke skjuler det eleven bygger. */
+export const lupe = (c: Lerret, tetthet: number, b: number, finger: Punkt, punkt: Punkt) => {
+    const r = 58;
+    const forst = 1.7;
+    const over = finger.y - 118;
+    // Under knappene og beskjeden øverst, ellers ved siden av fingeren.
+    const topp = r + 58;
+    const x =
+        over > topp
+            ? Math.min(b - r - 6, Math.max(r + 6, finger.x))
+            : finger.x + (finger.x > b / 2 ? -118 : 118);
+    const y = Math.max(over, topp);
+    const s = r / forst;
+    c.save();
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.clip();
+    c.drawImage(
+        c.canvas,
+        (punkt.x - s) * tetthet,
+        (punkt.y - s) * tetthet,
+        2 * s * tetthet,
+        2 * s * tetthet,
+        x - r,
+        y - r,
+        2 * r,
+        2 * r
+    );
+    c.restore();
+    c.strokeStyle = FARGE.strek;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.stroke();
+};

@@ -1,14 +1,14 @@
 // Selve brettet: lerretet, grepene og knappene. Fysikken ligger i sim.ts, byggereglene i bygg.ts.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { FlipHorizontal2, Minus, Plus, Trash2, Undo2 } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
-import type { Brett } from './brett';
+import { ChevronLeft, FlipHorizontal2, Minus, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react';
+import type { Brett, Steg } from './brett';
 import {
     brukt,
     endre,
     fest,
     fjern,
+    heltOver,
     KORTEST,
     nesteId,
     paaForbudt,
@@ -17,20 +17,32 @@ import {
     TYKKELSER,
 } from './bygg';
 import { dom, type Dom } from './dom';
-import { avstand, delOpp, innenfor, loddrett, paaStreken } from './geometri';
-import { lagSim, STEG, steg, type Sim } from './sim';
+import { avstand, delOpp, loddrett, naermestPaa, paaStreken } from './geometri';
+import { Knapp } from './Knapp';
+import { lagSim, skyv, STEG, steg, type Sim } from './sim';
 import {
     lagKamera,
+    lupe,
     midtpunkt,
     steinTekst,
     tegnBygg,
     tegnKjor,
     tilSkjerm,
     tilVerden,
+    type Form,
     type Kamera,
     type Stov,
 } from './tegn';
 import type { Del, Punkt } from './typer';
+
+/** Treffområdet for et håndtak, i piksler fra midten. Dobbelt så bredt på det hele. */
+const TREFF = { mus: 24, finger: 34 };
+/** Så langt en finger kan bomme på et feste, i piksler. */
+const REKKE = 24;
+
+/** Buen som er lagt ut på brettet, er klar til å bøyes med en gang. */
+const klarDel = (deler: Del[]) =>
+    deler.find((d) => d.t0 && !d.laast && !d.fast && !loddrett(d))?.id ?? null;
 
 type Grep =
     | { slag: 'trykk'; start: Punkt; skjerm: Punkt }
@@ -40,27 +52,40 @@ type Grep =
 
 interface Props {
     brett: Brett;
-    nr: number;
     deler: Del[];
     onDeler: (deler: Del[]) => void;
     /** Minste steinmengde det har stått med, eller null. */
     rekord: number | null;
     onKlart: (stein: number) => void;
+    onMeny: () => void;
     onNeste?: () => void;
 }
 
-export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart, onNeste }: Props) {
+export function Byggeplass({
+    brett,
+    deler: lagret,
+    onDeler,
+    rekord,
+    onKlart,
+    onMeny,
+    onNeste,
+}: Props) {
+    const rot = useRef<HTMLDivElement>(null);
     const lerret = useRef<HTMLCanvasElement>(null);
     const [deler, setDeler] = useState(lagret);
-    const [valgt, setValgt] = useState<number | null>(null);
+    const [valgt, setValgt] = useState<number | null>(() => klarDel(lagret));
     /** Endene kan bare flyttes når eleven har trykket på delen. Ellers starter et drag en ny del. */
     const [ender, setEnder] = useState(false);
     const [speil, setSpeil] = useState(brett.speil);
     const [fase, setFase] = useState<'bygg' | 'kjor' | 'slutt'>('bygg');
     const [svar, setSvar] = useState<Dom | null>(null);
-    const [tykkelse, setTykkelse] = useState(0.6);
+    const [tykkelse, setTykkelse] = useState(brett.t ?? 0.6);
     const [utkast, setUtkast] = useState<number | null>(null);
     const [feste, setFeste] = useState<Punkt | null>(null);
+    const [form, setForm] = useState<Form>('vid');
+    const [forsok, setForsok] = useState(0);
+    /** Største skyv i dette og forrige forsøk, i kN. */
+    const [skyvet, setSkyvet] = useState<number[]>([]);
     const [kanAngre, setKanAngre] = useState(false);
     const angreliste = useRef<Del[][]>([]);
     const grep = useRef<Grep | null>(null);
@@ -68,13 +93,17 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
     const foer = useRef<Del[]>(lagret);
     const sim = useRef<Sim | null>(null);
     const kamera = useRef<Kamera>({ skala: 40, x: 0, y: 0 });
+    /** Fingeren på skjermen, når det er en finger og ikke en mus. */
+    const finger = useRef<Punkt | null>(null);
+    const halv = form === 'staaende' && speil;
 
     const stein = brukt(deler);
     const ulovlig = useMemo(
         () => new Set(deler.filter((d) => paaForbudt(d, brett)).map((d) => d.id)),
         [deler, brett]
     );
-    const egne = deler.some((d) => !d.fast || d.t !== 0.8);
+    const endret = deler !== brett.start;
+    const harSten = deler.some((d) => !d.fast);
     const forMye = stein > brett.stein + 0.005;
     const valgtDel = deler.find((d) => d.id === valgt);
 
@@ -100,6 +129,12 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         setSvar(null);
     }, [onDeler]);
 
+    const paaNytt = useCallback(() => {
+        if (deler === brett.start) return;
+        lagre(brett.start, deler);
+        setValgt(klarDel(brett.start));
+    }, [deler, brett, lagre]);
+
     const slett = useCallback(() => {
         if (valgt === null) return;
         lagre(fjern(deler, valgt, speil), deler);
@@ -109,6 +144,7 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
     const start = useCallback(() => {
         sim.current = lagSim({ ...brett, deler });
         setSvar(null);
+        setForsok((n) => n + 1);
         setFase('kjor');
     }, [brett, deler]);
 
@@ -117,11 +153,14 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         setFase('bygg');
     }, []);
 
-    /** Hånda vises bare til eleven har gjort grepet. */
+    /** Det første steget som ikke er gjort. */
+    const naa: Steg | undefined = brett.steg.find((g) => !g.gjort(deler, forsok));
     const hint = useMemo(() => {
         if (utkast !== null || fase !== 'bygg') return null;
-        if (!egne && brett.fester.length) return { fra: brett.fester[0], til: brett.fester[1] };
-        if (!egne && nr === 1) return { fra: deler[0].b, til: deler[1].b };
+        if (naa?.vis && naa.vis !== 'knapp') return naa.vis;
+        if (brett.steg.length) return null;
+        if (!endret && brett.fester.length) return { fra: brett.fester[0], til: brett.fester[1] };
+        // En rett bjelke som nettopp sprakk: vis at midten kan dras opp.
         const rett = deler.find(
             (d) => d.id === valgt && !loddrett(d) && !d.fast && Math.abs(d.bue) < 0.2
         );
@@ -130,12 +169,36 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         const { normal } = paaStreken(rett, 0.5);
         const l = avstand(rett.a, rett.b) * 0.2;
         return { fra: m, til: { x: m.x + normal.x * l, y: m.y + normal.y * l } };
-    }, [utkast, fase, egne, brett, nr, deler, valgt, svar]);
+    }, [utkast, fase, naa, brett, endret, deler, valgt, svar]);
 
     // Tegneløkka. Leser siste tilstand fra en ref, så den ikke starter på nytt for hvert drag.
-    const bilde = useRef({ deler, valgt, ender, utkast, feste, ulovlig, svar, hint, fase });
+    const bilde = useRef({
+        deler,
+        valgt,
+        ender,
+        utkast,
+        feste,
+        ulovlig,
+        svar,
+        hint,
+        fase,
+        form,
+        halv,
+    });
     useEffect(() => {
-        bilde.current = { deler, valgt, ender, utkast, feste, ulovlig, svar, hint, fase };
+        bilde.current = {
+            deler,
+            valgt,
+            ender,
+            utkast,
+            feste,
+            ulovlig,
+            svar,
+            hint,
+            fase,
+            form,
+            halv,
+        };
     });
 
     useEffect(() => {
@@ -144,16 +207,18 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         const rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let b = 0;
         let h = 0;
+        let tetthet = 1;
         const tilpass = () => {
             b = el.clientWidth;
             h = el.clientHeight;
-            const tetthet = Math.min(1.5, window.devicePixelRatio || 1);
+            tetthet = Math.min(2, window.devicePixelRatio || 1);
             el.width = Math.round(b * tetthet);
             el.height = Math.round(h * tetthet);
             c.setTransform(tetthet, 0, 0, tetthet, 0, 0);
-            kamera.current = lagKamera(brett, b, h);
         };
         tilpass();
+        let ny = true;
+        let mestSkyv = 0;
         const vakt = new ResizeObserver(tilpass);
         vakt.observe(el);
 
@@ -170,6 +235,7 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
                 rest = 0;
                 stov = [];
                 fart = [];
+                mestSkyv = 0;
             }
             // Sakte film fra den første fugen svikter, og til raset er i gang.
             const svikt = s.svikt.length ? s.svikt[s.svikt.length - 1].tid : -9;
@@ -181,15 +247,21 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
                     rest -= STEG;
                     steg(s);
                 }
+                if (s.ras === null && s.tid > 0.9) {
+                    for (const v of skyv(s)) mestSkyv = Math.max(mestSkyv, Math.abs(v.kraft));
+                }
                 if (s.ferdig) {
                     const d = dom(s, brett);
                     setSvar(d);
                     setFase('slutt');
+                    setSkyvet((f) => [...f.slice(-1), mestSkyv]);
                     if (d.klart) onKlart(brukt(s.deler));
                     else {
                         // Gjør delen som sviktet klar til å bli endret.
                         const del = s.deler.find((k) => k.id === s.svikt[0]?.fuge.del);
-                        setValgt(del && !del.fast ? del.id : null);
+                        setValgt(
+                            klarDel(s.deler) ?? (del && !del.fast && !del.laast ? del.id : null)
+                        );
                         setEnder(false);
                     }
                 }
@@ -227,6 +299,14 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
             forrige = naa;
             const o = bilde.current;
             const s = sim.current;
+            // Kameraet glir på plass når skjermen snus eller panelet nede endrer høyde.
+            const til = lagKamera(brett, b, h, o.form, o.halv);
+            const k = kamera.current;
+            const fart0 = ny || rolig ? 1 : grep.current ? 0 : 0.18;
+            ny = false;
+            k.skala += (til.skala - k.skala) * fart0;
+            k.x += (til.x - k.x) * fart0;
+            k.y += (til.y - k.y) * fart0;
             const merke =
                 o.svar && !o.svar.klart && o.svar.sted
                     ? { sted: o.svar.sted, pil: o.svar.pil }
@@ -244,7 +324,15 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
                     merke: merke ?? (straks?.sted ? { sted: straks.sted, pil: straks.pil } : null),
                     tid,
                 });
-            } else tegnBygg(c, kamera.current, b, h, { ...o, brett, merke, tid });
+            } else {
+                tegnBygg(c, k, b, h, { ...o, brett, merke, tid });
+                const g = grep.current;
+                if (finger.current && g && g.slag !== 'trykk') {
+                    const del = o.deler.find((d) => d.id === g.id);
+                    const punkt = g.slag === 'midt' && del ? midtpunkt(del) : o.feste;
+                    if (punkt) lupe(c, tetthet, b, finger.current, tilSkjerm(k, punkt));
+                }
+            }
         };
         id = requestAnimationFrame(ramme);
         return () => {
@@ -252,6 +340,19 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
             vakt.disconnect();
         };
     }, [brett, onKlart]);
+
+    // Lav skjerm får knappene på siden, smal skjerm får dem under.
+    useEffect(() => {
+        const el = rot.current!;
+        const maal = () => {
+            const [b, h] = [el.clientWidth, el.clientHeight];
+            setForm(h > b ? 'staaende' : h < 500 ? 'liggende' : 'vid');
+        };
+        maal();
+        const vakt = new ResizeObserver(maal);
+        vakt.observe(el);
+        return () => vakt.disconnect();
+    }, []);
 
     useEffect(() => {
         const tast = (e: KeyboardEvent) => {
@@ -275,9 +376,10 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         e.currentTarget.setPointerCapture(e.pointerId);
         const s = peker(e);
         const p = tilVerden(kamera.current, s);
+        finger.current = e.pointerType === 'mouse' ? null : s;
         foer.current = deler;
         if (valgtDel && !valgtDel.fast) {
-            const radius = e.pointerType === 'mouse' ? 26 : 36;
+            const radius = e.pointerType === 'mouse' ? TREFF.mus : TREFF.finger;
             const naer = (q: Punkt) => avstand(tilSkjerm(kamera.current, q), s) < radius;
             const m = midtpunkt(valgtDel);
             if (!loddrett(valgtDel) && naer(m)) {
@@ -300,34 +402,39 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
         const g = grep.current;
         const s = peker(e);
         const p = tilVerden(kamera.current, s);
+        const rekke = Math.max(0.6, REKKE / kamera.current.skala);
+        if (finger.current) finger.current = s;
         if (!g) {
             // Musa viser hvor en ny stein ville festet seg.
-            if (fase === 'bygg' && e.pointerType === 'mouse') setFeste(fest(p, brett, deler));
+            if (fase === 'bygg' && e.pointerType === 'mouse') {
+                setFeste(fest(p, brett, deler, [], rekke));
+            }
             return;
         }
         if (g.slag === 'trykk') {
             if (avstand(g.skjerm, s) < 10) return;
-            const fra = fest(g.start, brett, deler);
+            const fra = fest(g.start, brett, deler, [], rekke);
             grep.current = { slag: 'ny', id: nesteId(deler), fra };
             setValgt(null);
             return;
         }
         if (g.slag === 'ny') {
-            const til = fest(p, brett, foer.current);
+            const til = fest(p, brett, foer.current, [], rekke);
             setFeste(til);
             setUtkast(g.id);
             if (avstand(g.fra, til) < KORTEST) {
                 setDeler(foer.current);
                 return;
             }
-            const ny = rettOpp({ id: g.id, a: g.fra, b: til, bue: 0, t: tykkelse });
+            const rett = rettOpp({ id: g.id, a: g.fra, b: til, bue: 0, t: tykkelse });
+            const ny = speil ? heltOver(rett) : rett;
             setDeler(endre(foer.current, ny, speil));
             return;
         }
         const d = foer.current.find((k) => k.id === g.id)!;
         setUtkast(g.id);
         if (g.slag === 'ende') {
-            const til = fest(p, brett, foer.current, [d.id, d.tvilling ?? -1]);
+            const til = fest(p, brett, foer.current, [d.id, d.tvilling ?? -1], rekke);
             const annen = g.ende === 'a' ? d.b : d.a;
             if (avstand(til, annen) < KORTEST) return;
             setFeste(til);
@@ -352,21 +459,27 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
     const opp = (e: PointerEvent) => {
         const g = grep.current;
         grep.current = null;
+        const medFinger = finger.current !== null;
+        finger.current = null;
         setUtkast(null);
         setFeste(null);
         if (!g) return;
         if (g.slag === 'trykk') {
             const p = tilVerden(kamera.current, peker(e));
-            // Den øverste først. Litt slingringsmonn, for tynne steiner er små på skjermen.
-            const treff = [...deler]
-                .reverse()
-                .find((d) =>
-                    delOpp(d).steiner.some((s) =>
-                        [0, 0.2, -0.2].some((k) =>
-                            [0, 0.2, -0.2].some((m) => innenfor(s, { x: p.x + k, y: p.y + m }))
-                        )
-                    )
-                );
+            // Den nærmeste, med slingringsmonn i piksler: tynne steiner er små på skjermen.
+            const monn = (medFinger ? 22 : 10) / kamera.current.skala;
+            let treff: Del | undefined;
+            let best = monn;
+            for (const d of deler) {
+                if (d.laast) continue;
+                for (const stein of delOpp(d).steiner) {
+                    const naer = naermestPaa(stein, p).d;
+                    if (naer < best) {
+                        best = naer;
+                        treff = d;
+                    }
+                }
+            }
             setValgt(treff?.id ?? null);
             setEnder(true);
             if (treff && !treff.fast) setTykkelse(treff.t);
@@ -381,141 +494,202 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
     const avbryt = () => {
         if (!grep.current) return;
         grep.current = null;
+        finger.current = null;
         setDeler(foer.current);
         setUtkast(null);
         setFeste(null);
     };
 
+    const naaT = valgtDel?.t ?? tykkelse;
+
     const nesteTykkelse = (retning: 1 | -1) => {
-        const naa = valgtDel?.t ?? tykkelse;
-        const minst = valgtDel?.fast ? 0.8 : TYKKELSER[0];
-        const t = TYKKELSER[TYKKELSER.indexOf(naa) + retning];
+        const minst = valgtDel?.t0 ?? TYKKELSER[0];
+        const t = TYKKELSER[TYKKELSER.indexOf(naaT) + retning];
         if (t === undefined || t < minst) return;
         if (valgtDel) lagre(endre(deler, { ...valgtDel, t }, speil), deler);
         if (!valgtDel?.fast) setTykkelse(t);
     };
 
-    const naaT = valgtDel?.t ?? tykkelse;
     const hinder = ulovlig.size
         ? brett.soner[0].slag === 'vann'
-            ? 'Det røde står i elva. Der er det for dypt.'
-            : 'Det røde står i veien for folk.'
+            ? 'Elva er for dyp til å bygge i'
+            : 'Det røde står i veien for folk'
         : forMye
-          ? 'Du har brukt for mye stein.'
+          ? 'Du har brukt for mye stein'
           : null;
+    // Etter et ras er rådet viktigere enn «Ta bort stillaset».
+    // På skolen er det neste steget rådet, så hånda og teksten sier det samme.
+    const steget = naa && naa.vis !== 'knapp' ? naa.tekst : undefined;
+    const raad = svar && !svar.klart ? (steget ?? svar.raad) : undefined;
+    const beskjed = hinder ?? raad ?? naa?.tekst ?? brett.maal;
+    const pekPaaKnapp = !hinder && naa?.vis === 'knapp';
+    const smal = form !== 'vid';
+    const [siste, forrige] = [skyvet[skyvet.length - 1], skyvet[skyvet.length - 2]];
+
+    const verktoy = (
+        <>
+            <Knapp rund={smal} aria-label="Angre" onClick={angre} disabled={!kanAngre}>
+                <Undo2 size={22} aria-hidden />
+                {!smal && 'Angre'}
+            </Knapp>
+            {!brett.enkel && (
+                <div className="flex items-center rounded-full bg-pille">
+                    <Knapp
+                        rund
+                        aria-label="Tynnere"
+                        onClick={() => nesteTykkelse(-1)}
+                        disabled={naaT <= (valgtDel?.t0 ?? TYKKELSER[0])}
+                    >
+                        <Minus size={22} aria-hidden />
+                    </Knapp>
+                    <span className="w-12 text-center text-sm leading-tight font-bold">
+                        {valgtDel?.fast ? 'Vegg' : 'Tykk'}
+                        <br />
+                        {steinTekst(naaT)} m
+                    </span>
+                    <Knapp
+                        rund
+                        aria-label="Tykkere"
+                        onClick={() => nesteTykkelse(1)}
+                        disabled={naaT >= TYKKELSER[TYKKELSER.length - 1]}
+                    >
+                        <Plus size={22} aria-hidden />
+                    </Knapp>
+                </div>
+            )}
+            <Knapp
+                rund={smal}
+                aria-label="Fjern"
+                onClick={slett}
+                disabled={!valgtDel || !!valgtDel.t0}
+            >
+                <Trash2 size={22} aria-hidden />
+                {!smal && 'Fjern'}
+            </Knapp>
+            {brett.speil && !brett.enkel && (
+                <Knapp
+                    rund={smal}
+                    slag={speil ? 'aksent' : 'rolig'}
+                    aria-label="Likt på begge sider"
+                    aria-pressed={speil}
+                    onClick={() => setSpeil(!speil)}
+                >
+                    <FlipHorizontal2 size={22} aria-hidden />
+                    {!smal && 'Likt på begge sider'}
+                </Knapp>
+            )}
+        </>
+    );
+
+    const tegnforklaring = (
+        <p className="m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
+            {[
+                ['Klemt', 'h-3 w-7 rounded-full bg-[#ffc24d]'],
+                ['Strukket', 'h-4 w-4 rounded-full bg-[#ff4d3d]'],
+                ['Skyv', 'h-3 w-7 bg-[#7fd0ff]'],
+            ].map(([ord, farge]) => (
+                <span key={ord} className="flex items-center gap-2">
+                    <span className={farge} />
+                    {ord}
+                </span>
+            ))}
+        </p>
+    );
+
+    const paaSiden = form === 'liggende' && fase !== 'slutt';
+    const stable = form === 'staaende';
 
     return (
-        <div className="absolute inset-0 select-none">
-            <canvas
-                ref={lerret}
-                className="absolute inset-0 h-full w-full touch-none"
-                onPointerDown={ned}
-                onPointerMove={flytt}
-                onPointerUp={opp}
-                onPointerCancel={avbryt}
-                onPointerLeave={() => !grep.current && setFeste(null)}
-            />
-
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex h-[68px] items-center justify-end px-4">
-                <p
-                    className={`absolute left-1/2 m-0 max-w-[36%] -translate-x-1/2 text-center text-lg leading-snug font-bold ${fase === 'bygg' ? 'text-blekk' : 'text-white'}`}
-                >
-                    {brett.maal}
-                </p>
-                <div className="w-52 rounded-flate bg-side px-4 py-2 text-blekk">
-                    <div className="flex justify-between text-sm font-bold">
-                        <span>Stein</span>
-                        <span className={forMye ? 'text-red-700' : ''}>
-                            {steinTekst(stein)} av {steinTekst(brett.stein)}
-                        </span>
-                    </div>
-                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-pille">
-                        <div
-                            className={`h-full rounded-full ${forMye ? 'bg-red-600' : 'bg-blekk'}`}
-                            style={{ width: `${Math.min(100, (stein / brett.stein) * 100)}%` }}
-                        />
-                    </div>
+        <div
+            ref={rot}
+            className={`flex h-full w-full touch-manipulation select-none ${paaSiden ? 'flex-row' : 'flex-col'}`}
+        >
+            <div className="relative min-h-0 min-w-0 flex-1">
+                <canvas
+                    ref={lerret}
+                    className="absolute inset-0 h-full w-full touch-none"
+                    onPointerDown={ned}
+                    onPointerMove={flytt}
+                    onPointerUp={opp}
+                    onPointerCancel={avbryt}
+                    onPointerLeave={() => !grep.current && setFeste(null)}
+                />
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2 p-2">
+                    <Knapp
+                        className="pointer-events-auto bg-side! pr-4! pl-2!"
+                        onClick={onMeny}
+                        aria-label="Til menyen"
+                    >
+                        <ChevronLeft size={22} aria-hidden />
+                        {brett.navn}
+                    </Knapp>
+                    {fase === 'bygg' && endret && (
+                        <Knapp
+                            rund
+                            className="pointer-events-auto bg-side!"
+                            onClick={paaNytt}
+                            aria-label="Start på nytt"
+                        >
+                            <RotateCcw size={20} aria-hidden />
+                        </Knapp>
+                    )}
+                    <span className="flex-1" />
+                    {!brett.enkel && (
+                        <div className="w-32 rounded-flate bg-side px-3 py-1.5 text-blekk">
+                            <div className="flex justify-between text-sm font-bold">
+                                <span>Stein</span>
+                                <span className={forMye ? 'text-red-700' : ''}>
+                                    {steinTekst(stein)}/{steinTekst(brett.stein)}
+                                </span>
+                            </div>
+                            <div className="mt-1 h-2 overflow-hidden rounded-full bg-pille">
+                                <div
+                                    className={`h-full rounded-full ${forMye ? 'bg-red-600' : 'bg-blekk'}`}
+                                    style={{
+                                        width: `${Math.min(100, (stein / brett.stein) * 100)}%`,
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    )}
                 </div>
+                {fase === 'bygg' && (
+                    <p
+                        role="status"
+                        className={`pointer-events-none absolute left-1/2 m-0 -translate-x-1/2 rounded-full bg-side px-4 py-2 text-center text-base leading-snug font-bold ${stable ? 'top-[62px] w-max max-w-[94%]' : 'top-2 max-w-[48%]'} ${hinder ? 'text-red-700' : 'text-blekk'}`}
+                    >
+                        {beskjed}
+                    </p>
+                )}
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 flex min-h-[76px] items-center gap-2 bg-side px-4 py-2 text-blekk">
+            <div
+                className={`bg-side text-blekk ${paaSiden ? 'flex w-44 shrink-0 flex-col justify-end gap-2 overflow-y-auto p-2' : `flex shrink-0 gap-2 px-3 py-2 ${stable ? 'flex-col' : 'min-h-[68px] items-center'}`}`}
+            >
                 {fase === 'bygg' && (
                     <>
-                        <Button
-                            variant="rolig"
-                            size="liten"
-                            icon={<Undo2 size={20} />}
-                            onClick={angre}
-                            disabled={!kanAngre}
+                        <div
+                            className={`flex gap-2 ${paaSiden ? 'flex-1 flex-wrap content-start justify-center' : stable ? 'justify-between' : ''}`}
                         >
-                            Angre
-                        </Button>
-                        <div className="flex items-center gap-1 rounded-full bg-pille">
-                            <Button
-                                variant="rolig"
-                                size="liten"
-                                aria-label="Tynnere"
-                                onClick={() => nesteTykkelse(-1)}
-                                disabled={naaT <= (valgtDel?.fast ? 0.8 : TYKKELSER[0])}
-                            >
-                                <Minus size={20} />
-                            </Button>
-                            <span className="w-24 text-center text-sm leading-tight font-bold">
-                                {valgtDel?.fast ? 'Veggen' : 'Tykkelse'}
-                                <br />
-                                {steinTekst(naaT)} m
-                            </span>
-                            <Button
-                                variant="rolig"
-                                size="liten"
-                                aria-label="Tykkere"
-                                onClick={() => nesteTykkelse(1)}
-                                disabled={naaT >= TYKKELSER[TYKKELSER.length - 1]}
-                            >
-                                <Plus size={20} />
-                            </Button>
+                            {verktoy}
                         </div>
-                        <Button
-                            variant="rolig"
-                            size="liten"
-                            icon={<Trash2 size={20} />}
-                            onClick={slett}
-                            disabled={!valgtDel || !!valgtDel.fast}
+                        {!paaSiden && !stable && <span className="flex-1" />}
+                        <Knapp
+                            slag="mork"
+                            className={
+                                pekPaaKnapp ? 'animate-pulse ring-4 ring-aksent ring-offset-2' : ''
+                            }
+                            onClick={start}
+                            disabled={!!hinder || !harSten}
                         >
-                            Fjern
-                        </Button>
-                        {brett.speil && (
-                            <Button
-                                variant={speil ? 'aksent' : 'rolig'}
-                                size="liten"
-                                icon={<FlipHorizontal2 size={20} />}
-                                aria-pressed={speil}
-                                onClick={() => setSpeil(!speil)}
-                            >
-                                Likt på begge sider
-                            </Button>
-                        )}
-                        <p
-                            className={`m-0 flex-1 px-2 text-right text-sm font-bold ${hinder ? 'text-red-700' : 'text-dempet'}`}
-                        >
-                            {hinder ?? svar?.raad}
-                        </p>
-                        <Button onClick={start} disabled={!!hinder || !egne}>
                             Ta bort stillaset
-                        </Button>
+                        </Knapp>
                     </>
                 )}
                 {fase === 'kjor' && (
                     <>
-                        <p className="m-0 flex flex-1 items-center gap-2 text-base">
-                            <span className="h-3 w-8 rounded-full bg-[#ffc24d]" />
-                            Steinen blir klemt
-                            <span className="ml-5 h-4 w-4 rounded-full bg-[#ff4d3d]" />
-                            Steinen blir strukket
-                        </p>
-                        <Button variant="rolig" onClick={tilbake}>
-                            Stopp
-                        </Button>
+                        <div className="flex flex-1 items-center">{tegnforklaring}</div>
+                        <Knapp onClick={tilbake}>Stopp</Knapp>
                     </>
                 )}
                 {fase === 'slutt' && svar && (
@@ -525,26 +699,32 @@ export function Byggeplass({ brett, nr, deler: lagret, onDeler, rekord, onKlart,
                                 {svar.klart && 'Det står! '}
                                 {svar.tekst}
                             </p>
-                            <p className="m-0 text-base leading-snug text-dempet">
-                                {svar.klart
-                                    ? `${brett.historie} ${
-                                          rekord !== null && rekord < stein - 0.05
-                                              ? `Ditt beste er ${steinTekst(rekord)} stein.`
-                                              : `Du brukte ${steinTekst(stein)} stein. Klarer du det med mindre?`
-                                      }`
-                                    : svar.raad}
+                            {brett.visSkyv && siste > 0 && forrige > 0 && (
+                                <p className="m-0 text-base font-bold text-aksent">
+                                    Skyvet: {steinTekst(forrige / 9.81)} tonn før,{' '}
+                                    {steinTekst(siste / 9.81)} tonn nå.
+                                </p>
+                            )}
+                            <p className="m-0 mt-0.5 text-base leading-snug text-dempet">
+                                {svar.klart ? brett.ekte : raad && raad.replace(/([^.!?])$/, '$1.')}
+                                {svar.klart &&
+                                    !brett.enkel &&
+                                    (rekord !== null && rekord < stein - 0.05
+                                        ? ` Ditt beste er ${steinTekst(rekord)} stein.`
+                                        : ` Du brukte ${steinTekst(stein)} stein. Klarer du mindre?`)}
                             </p>
                         </div>
-                        <Button variant="rolig" onClick={start}>
-                            Se igjen
-                        </Button>
-                        <Button
-                            variant={svar.klart && onNeste ? 'rolig' : 'mork'}
-                            onClick={tilbake}
-                        >
-                            Bygg videre
-                        </Button>
-                        {svar.klart && onNeste && <Button onClick={onNeste}>Neste brett</Button>}
+                        <div className={`flex gap-2 ${stable ? '[&>*]:flex-1 [&>*]:px-2' : ''}`}>
+                            <Knapp onClick={start}>Se igjen</Knapp>
+                            <Knapp slag={svar.klart ? 'rolig' : 'mork'} onClick={tilbake}>
+                                Bygg videre
+                            </Knapp>
+                            {svar.klart && (
+                                <Knapp slag="mork" onClick={onNeste ?? onMeny}>
+                                    {onNeste ? 'Neste' : 'Ferdig'}
+                                </Knapp>
+                            )}
+                        </div>
                     </>
                 )}
             </div>

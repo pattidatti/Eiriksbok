@@ -76,6 +76,8 @@ interface Fjaer {
     glidd: number;
     /** Trykk i kN, negativt når fugen strekkes. */
     kraft: number;
+    /** Kraften sidelengs i fugen. */
+    tverr: number;
     apen: number;
     /** 0 er undersiden, 1 er oversiden. */
     u: number;
@@ -121,7 +123,9 @@ export interface Vandrer extends Last {
     x: number;
     y: number;
     vy: number;
-    tilstand: 'venter' | 'gaar' | 'falt' | 'framme';
+    tilstand: 'venter' | 'gaar' | 'ligger' | 'falt' | 'framme';
+    /** Når blokka landet. */
+    landet: number;
 }
 
 export interface Oppsett {
@@ -252,6 +256,7 @@ export const lagSim = (o: Oppsett): Sim => {
                 hel,
                 glidd: 0,
                 kraft: 0,
+                tverr: 0,
                 apen: 0,
                 u,
             });
@@ -398,7 +403,14 @@ export const lagSim = (o: Oppsett): Sim => {
         fuger,
         deler: o.deler,
         svikt: [],
-        laster: (o.laster ?? []).map((l) => ({ ...l, x: vei[0], y: 0, vy: 0, tilstand: 'venter' })),
+        laster: (o.laster ?? []).map((l) => ({
+            ...l,
+            x: l.x ?? vei[0],
+            y: l.y ?? 0,
+            vy: 0,
+            tilstand: 'venter',
+            landet: 0,
+        })),
         vei,
         ras: null,
         ferdig: false,
@@ -409,7 +421,9 @@ export const lagSim = (o: Oppsett): Sim => {
     };
 };
 
-const FART = 2.6;
+const FART = 3.4;
+/** Så lang tid bruker tauet på å gi slipp på blokka, i sekunder. */
+const SLIPP = 0.9;
 
 /** Finner den øverste steinen under et punkt. */
 export const underlag = (s: Sim, x: number, tak: number) => {
@@ -434,7 +448,20 @@ const underFot = (s: Sim, x: number, tak: number) => {
 const flyttLaster = (s: Sim) => {
     for (const l of s.laster) {
         if (l.tilstand === 'venter' && s.tid >= l.start && s.ras === null) l.tilstand = 'gaar';
-        if (l.tilstand === 'gaar') {
+        if (l.slag === 'blokk' && l.tilstand === 'gaar') {
+            // Blokka senkes til den ligger på stein. På bakken gjør den ingen nytte.
+            const under = underFot(s, l.x, l.y + 0.3);
+            l.y -= 1.4 * STEG;
+            if (under && l.y <= under.y) {
+                l.y = under.y;
+                l.landet = s.tid;
+                l.tilstand = s.klosser[under.i].im ? 'ligger' : 'falt';
+            }
+        } else if (l.tilstand === 'ligger') {
+            const under = underFot(s, l.x, l.y + 0.3);
+            if (!under || !s.klosser[under.i].im || under.y < l.y - 0.8) l.tilstand = 'falt';
+            else l.y = under.y;
+        } else if (l.tilstand === 'gaar') {
             const under = underFot(s, l.x, l.y + 1.6);
             if (!under || under.y < l.y - 1.2) {
                 l.tilstand = 'falt';
@@ -482,6 +509,7 @@ const fugekraft = (s: Sim, f: Fuge) => {
         if (j.hel && apen * TALL.stivhet > TALL.strekk) j.hel = false;
         if (!j.hel && apen > 0) {
             j.kraft = 0;
+            j.tverr = 0;
             j.glidd = dx * -ny + dy * nx;
             continue;
         }
@@ -498,6 +526,7 @@ const fugekraft = (s: Sim, f: Fuge) => {
             ft = Math.sign(ft) * tak;
             j.glidd = sidelengs + ft / kt;
         } else ft -= kt * DEMPING * (vx * -ny + vy * nx);
+        j.tverr = ft;
         const fx = fn * nx - ft * ny;
         const fy = fn * ny + ft * nx;
         b.fx += fx;
@@ -634,7 +663,7 @@ export const steg = (s: Sim) => {
     for (const k of s.klosser) if (k.im) oppdater(k);
     finnKontakter(s);
     const last = s.laster
-        .filter((l) => l.tilstand === 'gaar')
+        .filter((l) => l.tilstand === 'ligger' || (l.tilstand === 'gaar' && l.slag !== 'blokk'))
         .map((l) => ({ l, u: underFot(s, l.x, l.y + 0.2) }));
     for (let n = 0; n < DELSTEG; n++) {
         const tid = s.tid + n * DT;
@@ -649,8 +678,9 @@ export const steg = (s: Sim) => {
         for (const { l, u } of last) {
             if (!u) continue;
             const k = s.klosser[u.i];
-            k.fy -= l.vekt;
-            k.m -= (l.x - k.x) * l.vekt;
+            const vekt = l.slag === 'blokk' ? l.vekt * glatt((tid - l.landet) / SLIPP) : l.vekt;
+            k.fy -= vekt;
+            k.m -= (l.x - k.x) * vekt;
         }
         for (const f of s.fuger) if (!f.slutt) fugekraft(s, f);
         for (const c of s.kontakter) kontaktkraft(s, c);
@@ -675,9 +705,44 @@ export const steg = (s: Sim) => {
         s.uroe = Math.max(s.uroe, Math.hypot(k.vx, k.vy));
         if (s.ras === null && Math.hypot(k.x - k.x0, k.y - k.y0) > TALL.ras) s.ras = s.tid;
     }
-    const paaVei = s.laster.some((l) => l.tilstand === 'venter' || l.tilstand === 'gaar');
+    const venter = s.laster.some(
+        (l) =>
+            l.tilstand === 'venter' ||
+            l.tilstand === 'gaar' ||
+            (l.tilstand === 'ligger' && s.tid < l.landet + SLIPP + 0.8)
+    );
     s.ferdig =
         s.ras !== null
-            ? s.tid > s.ras + 2.6
-            : !paaVei && s.tid > 5 && (s.uroe < 0.01 || s.tid > 15);
+            ? s.tid > s.ras + 2.4
+            : !venter && s.tid > 2.8 && (s.uroe < 0.01 || s.tid > 15);
+};
+
+/** Hvor hardt hver bue skyver til sidene der den hviler, i kN. Positiv er mot høyre. */
+export const skyv = (s: Sim) => {
+    const ut: { sted: Punkt; kraft: number }[] = [];
+    for (const d of s.deler) {
+        if (loddrett(d)) continue;
+        for (const ytre of [0, 1]) {
+            const p = { x: 0, y: 0 };
+            let trykk = 0;
+            let kraft = 0;
+            for (const f of s.fuger) {
+                if (f.del !== d.id || f.slag !== 'ende' || f.slutt || (f.nr > 0 ? 1 : 0) !== ytre) {
+                    continue;
+                }
+                const a = s.klosser[f.a];
+                const nx = a.cos * f.nx - a.sin * f.ny;
+                const ny = a.sin * f.nx + a.cos * f.ny;
+                for (const j of f.fjaerer) {
+                    const n = Math.max(0, j.kraft);
+                    p.x += n * (a.x + a.cos * j.ax - a.sin * j.ay);
+                    p.y += n * (a.y + a.sin * j.ax + a.cos * j.ay);
+                    trykk += n;
+                    kraft += j.kraft * nx - j.tverr * ny;
+                }
+            }
+            if (trykk > 1) ut.push({ sted: { x: p.x / trykk, y: p.y / trykk }, kraft });
+        }
+    }
+    return ut;
 };

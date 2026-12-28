@@ -2,81 +2,15 @@
 // fester. Dumt skal rase, klokt skal stå, også når eleven bommer litt.
 
 import { describe, expect, it, vi } from 'vitest';
-import { BRETT, type Brett } from './brett';
-import { brukt, endre, fest, nesteId, paaForbudt, rettOpp, rundBue, TYKKELSER } from './bygg';
-import { dom } from './dom';
-import { lagSim, steg, type Sim } from './sim';
+import { PROVEN, type Brett } from './brett';
+import { endre, paaForbudt, TYKKELSER } from './bygg';
+import { bygg, prov, spill, type Plan } from './robot';
+import { lagSim, steg } from './sim';
 import type { Del, Punkt } from './typer';
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const [ELVA, HALLEN, KIRKA] = BRETT;
-
-interface Grep {
-    fra: [number, number];
-    til: [number, number];
-    bue?: number;
-    t: number;
-}
-interface Plan {
-    grep: Grep[];
-    vegg?: number;
-}
-
-/** Fast «tilfeldighet», så bommen er lik hver gang. */
-const slump = (froe: number) => () => {
-    froe = (froe * 1103515245 + 12345) % 2147483648;
-    return froe / 1073741824 - 1;
-};
-
-/** Bygger med de samme funksjonene som skjermen bruker. `bom` er hvor mange meter hånda bommer. */
-const bygg = (brett: Brett, plan: Plan, bom = 0, froe = 1): Del[] => {
-    const r = slump(froe);
-    const pek = ([x, y]: [number, number]): Punkt => ({ x: x + bom * r(), y: y + bom * r() });
-    let deler = brett.vegger;
-    if (plan.vegg) deler = endre(deler, { ...deler[0], t: plan.vegg }, true);
-    for (const g of plan.grep) {
-        const a = fest(pek(g.fra), brett, deler);
-        const b = fest(pek(g.til), brett, deler);
-        const ny = rettOpp({ id: nesteId(deler), a, b, bue: 0, t: g.t });
-        deler = endre(deler, { ...ny, bue: rundBue(ny, (g.bue ?? 0) + bom * r()) }, brett.speil);
-    }
-    return deler;
-};
-
-const prov = (brett: Brett, deler: Del[]): Sim => {
-    const s = lagSim({ ...brett, deler });
-    while (!s.ferdig) steg(s);
-    return s;
-};
-
-/** Skyver endene litt etter at de har festet seg, så flatene ikke lenger passer helt. */
-const ristet = (deler: Del[], m: number, froe: number) => {
-    const r = slump(froe);
-    return deler.map((d) =>
-        d.fast
-            ? d
-            : {
-                  ...d,
-                  a: { x: d.a.x + m * r(), y: d.a.y + (d.a.y > 0 ? m * r() : 0) },
-                  b: { x: d.b.x + m * r(), y: d.b.y + (d.b.y > 0 ? m * r() : 0) },
-              }
-    );
-};
-
-const spill = (brett: Brett, plan: Plan, bom = 0, froe = 1, rist = 0) => {
-    const deler = ristet(bygg(brett, plan, bom, froe), rist, froe);
-    const s = prov(brett, deler);
-    const d = dom(s, brett);
-    const stein = brukt(deler);
-    if (process.env.VIS) {
-        process.stderr.write(
-            `${brett.navn} ${JSON.stringify(plan)} bom ${bom}/${froe}: ${d.klart ? 'STÅR' : 'raser'} ` +
-                `stein ${stein.toFixed(1)}/${brett.stein} t ${s.tid.toFixed(1)} «${d.tekst}»\n`
-        );
-    }
-    return { ...d, stein, deler, s };
-};
+const [ELVA, HALLEN, KIRKA] = PROVEN;
 
 const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Plan][] }[] = [
     {
@@ -87,7 +21,7 @@ const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Pl
             [
                 'høy og tynn bue',
                 { grep: [{ fra: [-4.5, 0], til: [4.5, 0], bue: 4, t: 0.4 }] },
-                /Oksen/,
+                /Lasten/,
             ],
             ['halv bru', { grep: [{ fra: [-4.5, 0], til: [0, 1.5], t: 0.6 }] }, /løst/],
         ],
@@ -119,7 +53,7 @@ const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Pl
                         { fra: [4.3, 0], til: [4.3, 2], t: 0.8 },
                     ],
                 },
-                /utover/,
+                /for lavt/,
             ],
         ],
         klokt: [
@@ -150,22 +84,22 @@ const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Pl
     {
         brett: KIRKA,
         dumt: [
-            ['rett bjelke', { grep: [{ fra: [-4.9, 10], til: [4.9, 10], t: 0.6 }] }, /strekk/],
-            ['bare bue', { grep: [{ fra: [-4.9, 10], til: [4.9, 10], bue: 4, t: 0.4 }] }, /utover/],
+            ['rett bjelke', { grep: [{ fra: [-4.9, 12], til: [4.9, 12], t: 0.6 }] }, /strekk/],
+            ['bare bue', { grep: [{ fra: [-4.9, 12], til: [4.9, 12], bue: 4, t: 0.4 }] }, /utover/],
             [
                 'litt tykkere vegger',
-                { vegg: 1.2, grep: [{ fra: [-4.9, 10], til: [4.9, 10], bue: 4, t: 0.4 }] },
-                /utover/,
+                { vegg: 1.2, grep: [{ fra: [-4.9, 12], til: [4.9, 12], bue: 4, t: 0.4 }] },
+                /for tynn/,
             ],
             [
                 'pilarer som er for lave',
                 {
                     grep: [
-                        { fra: [-4.9, 10], til: [4.9, 10], bue: 4, t: 0.4 },
-                        { fra: [5.9, 0], til: [5.9, 6], t: 1.2 },
+                        { fra: [-4.9, 12], til: [4.9, 12], bue: 4, t: 0.4 },
+                        { fra: [5.9, 0], til: [5.9, 7], t: 1.2 },
                     ],
                 },
-                /utover/,
+                /for lavt/,
             ],
         ],
         klokt: [
@@ -173,9 +107,9 @@ const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Pl
                 'pilar og strebebue',
                 {
                     grep: [
-                        { fra: [-4.9, 10], til: [4.9, 10], bue: 5, t: 0.4 },
+                        { fra: [-4.9, 12], til: [4.9, 12], bue: 5, t: 0.4 },
                         { fra: [8.5, 0], til: [8.5, 3], t: 1.2 },
-                        { fra: [8.5, 3], til: [5.3, 9.5], bue: 0.4, t: 0.6 },
+                        { fra: [8.5, 3], til: [5.3, 11], bue: 0.4, t: 0.6 },
                     ],
                 },
             ],
@@ -183,8 +117,8 @@ const PLANER: { brett: Brett; dumt: [string, Plan, RegExp][]; klokt: [string, Pl
                 'strebebue rett i bakken',
                 {
                     grep: [
-                        { fra: [-4.9, 10], til: [4.9, 10], bue: 4, t: 0.4 },
-                        { fra: [9, 0], til: [5.3, 9], bue: 0.7, t: 0.6 },
+                        { fra: [-4.9, 12], til: [4.9, 12], bue: 4, t: 0.4 },
+                        { fra: [8.5, 0], til: [5.3, 11.2], bue: 0.5, t: 0.8 },
                     ],
                 },
             ],
@@ -208,7 +142,7 @@ for (const { brett, dumt, klokt } of PLANER) {
         for (const [navn, plan] of klokt) {
             it(`klokt står: ${navn}`, () => {
                 const r = spill(brett, plan);
-                expect(r.tekst).toBe(brett.klart);
+                expect(r.tekst).toBe(brett.funn);
                 expect(r.stein).toBeLessThanOrEqual(brett.stein);
                 expect(r.deler.some((d) => paaForbudt(d, brett))).toBe(false);
             });
@@ -240,7 +174,7 @@ describe('regelen bak brettene', () => {
             for (const bue of [2, 3, 4, 5, 6, 7, 8]) {
                 const r = spill(KIRKA, {
                     vegg,
-                    grep: [{ fra: [-4.9, 10], til: [4.9, 10], bue, t: 0.4 }],
+                    grep: [{ fra: [-4.9, 12], til: [4.9, 12], bue, t: 0.4 }],
                 });
                 expect(r.klart && r.stein <= KIRKA.stein, `${vegg}/${bue}`).toBe(false);
             }

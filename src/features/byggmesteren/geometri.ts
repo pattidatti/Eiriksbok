@@ -18,7 +18,7 @@ const ordnet = (d: Del): [Punkt, Punkt] => {
     return dx > 1e-6 || (Math.abs(dx) <= 1e-6 && d.b.y >= d.a.y) ? [d.a, d.b] : [d.b, d.a];
 };
 
-export const loddrett = (d: Del) => Math.abs(d.b.x - d.a.x) < 0.35 * Math.abs(d.b.y - d.a.y);
+export const loddrett = (d: Del) => Math.abs(d.b.x - d.a.x) < 0.15 * Math.abs(d.b.y - d.a.y);
 
 /** Punktet s (0-1) på streken eleven drog, og retningen der. */
 export const paaStreken = (d: Del, s: number): { p: Punkt; tangent: Punkt; normal: Punkt } => {
@@ -47,7 +47,7 @@ const snitt = (d: Del, s: number): Snitt => {
     // Streken er undersiden av en liggende stein, men midten av en vegg.
     const loft = (d.t / 2) * Math.abs(enhet({ x: b.x - a.x, y: b.y - a.y }).x);
     const midt = pluss(p, normal, loft);
-    midt.x += (d.fast ?? 0) * ((d.t - VEGG) / 2);
+    midt.x += (d.fast ?? 0) * ((d.t - (d.t0 ?? VEGG)) / 2);
     return {
         under: pluss(midt, normal, -d.t / 2),
         over: pluss(midt, normal, d.t / 2),
@@ -110,11 +110,11 @@ export const tyngdepunkt = (p: Poly): Punkt => {
     return { x: x / (3 * sum), y: y / (3 * sum) };
 };
 
-/** Hvor mye stein en del bruker. For veggene på brettet telles bare det eleven legger til. */
-export const steinbruk = (d: Del) => {
-    const alt = delOpp(d).steiner.reduce((s, p) => s + Math.abs(areal(p)), 0);
-    return d.fast ? alt - VEGG * avstand(d.a, d.b) : alt;
-};
+const steinI = (d: Del) => delOpp(d).steiner.reduce((s, p) => s + Math.abs(areal(p)), 0);
+
+/** Hvor mye stein en del bruker. Det som sto der fra før, er gratis. */
+export const steinbruk = (d: Del) =>
+    d.laast ? 0 : d.t0 ? Math.max(0, steinI(d) - steinI({ ...d, t: d.t0 })) : steinI(d);
 
 export const innenfor = (poly: Poly, p: Punkt) => {
     for (let i = 0; i < poly.length; i++) {

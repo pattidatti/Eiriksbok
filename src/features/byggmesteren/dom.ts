@@ -4,7 +4,7 @@
 import type { Brett } from './brett';
 import { loddrett, toppVed } from './geometri';
 import type { Sim, Svikt } from './sim';
-import type { Punkt } from './typer';
+import type { Del, Punkt } from './typer';
 
 export interface Dom {
     klart: boolean;
@@ -43,6 +43,92 @@ const utenFeste = (s: Sim, v: Svikt | undefined) => {
     return null;
 };
 
+/** Veggen ga seg utover. Var det fordi ingen støttet den, eller fordi støtten ga etter? */
+const omStotten = (s: Sim, vegg: Del): Pick<Dom, 'tekst' | 'raad'> => {
+    const side = Math.sign(vegg.a.x);
+    const ytterst = Math.abs(vegg.a.x) + 0.2;
+    const utenfor = s.deler.filter(
+        (d) => [d.a, d.b].every((p) => p.x * side > ytterst - (d === vegg ? 9 : 0)) && d !== vegg
+    );
+    const hoyde = Math.max(vegg.a.y, vegg.b.y);
+    let treff = -1;
+    let holder: Del | undefined;
+    for (const f of s.fuger) {
+        const [a, b] = [s.klosser[f.a], s.klosser[f.b]];
+        const annen = a.del === vegg.id ? b : b.del === vegg.id ? a : null;
+        const d = annen && utenfor.find((k) => k.id === annen.del);
+        if (d && annen.y0 > treff) {
+            treff = annen.y0;
+            holder = d;
+        }
+    }
+    if (!holder) {
+        if (utenfor.some((d) => !d.laast)) {
+            return {
+                tekst: 'Støtten rørte ikke veggen, så den holdt ikke imot.',
+                raad: 'Bygg støtten helt inntil veggen.',
+            };
+        }
+        // Stein oppå veggen. Den kan være det som veltet først, og er da selv `vegg` her.
+        const oppaa = s.deler.some(
+            (d) =>
+                !d.t0 &&
+                loddrett(d) &&
+                Math.abs(d.a.x - vegg.a.x) < 0.3 &&
+                Math.min(d.a.y, d.b.y) > 0.5
+        );
+        if (oppaa) {
+            return {
+                tekst: 'Det var ikke tungt nok oppå, så veggen ble skjøvet utover.',
+                raad: 'Bygg høyere, så blir det tyngre.',
+            };
+        }
+        if (vegg.t > (vegg.t0 ?? vegg.t)) {
+            return {
+                tekst: 'Veggen var fortsatt for tynn til å stå imot skyvet fra buen.',
+                raad: 'Prøv en støtte på utsiden i stedet.',
+            };
+        }
+        return {
+            tekst: 'Buen skjøv veggen utover, og ingenting holdt imot.',
+            raad: 'Bygg noe på utsiden som skyver tilbake.',
+        };
+    }
+    if (treff < hoyde * 0.7) {
+        return {
+            tekst: 'Støtten traff for lavt. Veggen ga seg over den.',
+            raad: 'La støtten treffe nær toppen av veggen.',
+        };
+    }
+    const knekk = s.svikt.find(
+        (k) => k.tid <= s.ras! && utenfor.some((d) => d.id === k.fuge.del) && k.fuge.slag !== 'side'
+    );
+    const del = utenfor.find((d) => d.id === knekk?.fuge.del);
+    if (del && loddrett(del)) {
+        return {
+            tekst: 'Pilaren ga etter for skyvet.',
+            raad: 'Gjør den bredere, eller sett den lenger ut.',
+        };
+    }
+    if (del && knekk && knekk.fuge.slag === 'indre') {
+        return knekk.art === 'under'
+            ? {
+                  tekst: 'Støtten ble for svak og sprakk på undersiden.',
+                  raad: 'Bøy støtten litt mer oppover.',
+              }
+            : {
+                  tekst: 'Støtten bulte oppover og ga etter.',
+                  raad: 'Bøy støtten litt mindre, eller gjør den tykkere.',
+              };
+    }
+    return {
+        tekst: 'Støtten holdt imot, men den var for svak.',
+        raad: loddrett(holder)
+            ? 'Gjør pilaren bredere.'
+            : 'Gjør støtten tykkere, eller buen høyere.',
+    };
+};
+
 const hvorfor = (s: Sim): Omit<Dom, 'klart'> => {
     const v = s.svikt.find((k) => k.tid <= (s.ras ?? 0)) ?? s.svikt[0];
     const loest = utenFeste(s, v);
@@ -51,18 +137,28 @@ const hvorfor = (s: Sim): Omit<Dom, 'klart'> => {
     if (!v) return { tekst: 'Steinene hadde ikke noe å hvile på.' };
 
     // Har en vegg eller pilar flyttet seg til siden før noe annet røk?
-    let verst: { sted: Punkt; dx: number } | null = null;
+    let verst: { sted: Punkt; dx: number; vegg: Del } | null = null;
     for (const d of s.deler) {
         const f = v.flytt.get(d.id)!;
         if (!loddrett(d)) continue;
         const nede = d.a.y < d.b.y;
         const topp = nede ? f.b : f.a;
         if (Math.abs(topp.x) > 0.02 && Math.abs(topp.x) > Math.abs(verst?.dx ?? 0)) {
-            verst = { sted: nede ? d.b : d.a, dx: topp.x };
+            verst = { sted: nede ? d.b : d.a, dx: topp.x, vegg: d };
         }
     }
     const del = s.deler.find((d) => d.id === v.fuge.del)!;
-    const okse = s.laster.some((l) => l.slag === 'okse' && l.start < v.tid);
+    const last = s.laster.some(
+        (l) => (l.slag === 'okse' && l.start < v.tid) || (l.landet > 0 && l.landet < v.tid)
+    );
+    const buer = s.deler.some((d) => !loddrett(d));
+    if (last && !buer) {
+        return {
+            tekst: 'Søyla sto skjevt, så lasten veltet den.',
+            raad: 'Bygg den rett opp under steinen.',
+            sted: v.sted,
+        };
+    }
     const lengde = Math.hypot(del.b.x - del.a.x, del.b.y - del.a.y);
     const rett = !loddrett(del) && Math.abs(del.bue) < 0.04 * lengde;
 
@@ -78,8 +174,7 @@ const hvorfor = (s: Sim): Omit<Dom, 'klart'> => {
         const utover = pil.x === Math.sign(verst.sted.x);
         return utover
             ? {
-                  tekst: 'Buen skjøv veggene utover, og ingenting holdt godt nok imot.',
-                  raad: 'Sett noe på utsiden som skyver tilbake.',
+                  ...omStotten(s, verst.vegg),
                   sted: verst.sted,
                   pil,
               }
@@ -100,9 +195,9 @@ const hvorfor = (s: Sim): Omit<Dom, 'klart'> => {
     if (v.art === 'gli') {
         return { tekst: 'Steinen skled fordi den ikke hadde godt feste.', sted: v.sted };
     }
-    if (okse) {
+    if (last) {
         return {
-            tekst: 'Oksen trykket buen ut av form, og den åpnet seg.',
+            tekst: 'Lasten trykket buen ut av form, og den åpnet seg.',
             raad: 'Prøv en tykkere eller lavere bue.',
             sted: v.sted,
         };
@@ -117,7 +212,12 @@ const hvorfor = (s: Sim): Omit<Dom, 'klart'> => {
 export const dom = (s: Sim, brett: Brett): Dom => {
     if (s.ras !== null) return { klart: false, ...hvorfor(s) };
     if (s.laster.some((l) => l.tilstand === 'falt')) {
-        return { klart: false, tekst: 'Steinen står, men det er ingen vei over elva.' };
+        return {
+            klart: false,
+            tekst: brett.vei
+                ? 'Steinen står, men det er ingen vei over elva.'
+                : 'Den tunge steinen falt. Ingenting holdt den oppe.',
+        };
     }
     const apne = hull(
         s.klosser.filter((k) => k.del >= 0).map((k) => k.poly),
@@ -130,5 +230,5 @@ export const dom = (s: Sim, brett: Brett): Dom => {
             sted: { x: apne[Math.floor(apne.length / 2)], y: brett.dekk!.y + 0.5 },
         };
     }
-    return { klart: true, tekst: brett.klart };
+    return { klart: true, tekst: brett.funn };
 };

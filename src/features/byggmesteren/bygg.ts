@@ -22,9 +22,16 @@ const rund = (v: number, til: number) => Math.round(v / til) * til;
 const likt = (p: Punkt, q: Punkt) => avstand(p, q) < 0.03;
 
 /** Trekker et punkt til nærmeste gode feste: en ende, bakken, siden av en stein, eller rutenettet. */
-export const fest = (p: Punkt, brett: Brett, deler: Del[], unntatt: number[] = []): Punkt => {
+export const fest = (
+    p: Punkt,
+    brett: Brett,
+    deler: Del[],
+    unntatt: number[] = [],
+    /** Rekkevidden i meter. Skjermen gjør den større når brettet tegnes smått. */
+    rekke = 0.6
+): Punkt => {
     const andre = deler.filter((d) => !unntatt.includes(d.id));
-    let best = 0.6;
+    let best = rekke;
     let funn: Punkt | null = null;
     for (const q of [...brett.fester, ...andre.flatMap((d) => [d.a, d.b])]) {
         // Foten av en vegg er ikke et feste. Der skal pilaren stå ved siden av.
@@ -37,8 +44,9 @@ export const fest = (p: Punkt, brett: Brett, deler: Del[], unntatt: number[] = [
     }
     if (funn) return { ...funn };
     const bunn = underlagPoly(brett.bakke, p.x);
-    if (bunn !== null && Math.abs(p.y - bunn) < 0.5) return { x: rund(p.x, 0.25), y: bunn };
-    best = 0.45;
+    if (bunn !== null && Math.abs(p.y - bunn) < Math.max(0.5, rekke * 0.8))
+        return { x: rund(p.x, 0.25), y: bunn };
+    best = rekke * 0.75;
     for (const d of andre) {
         for (const stein of delOpp(d).steiner) {
             // Bare langsidene, ikke fugene mellom steinene.
@@ -65,6 +73,15 @@ export const rettOpp = (d: Del): Del => {
     return Math.abs(d.b.y - d.a.y) < 0.6 ? d : { ...d, b: { x: d.a.x, y: d.b.y } };
 };
 
+/**
+ * Med speil holder det å dra til midten i samme høyde: da går delen helt over til den andre siden.
+ * To halve som møtes høyere oppe, blir en spissbue som før.
+ */
+export const heltOver = (d: Del): Del =>
+    Math.abs(d.b.x) < 0.8 && Math.abs(d.a.x) > 1.5 && Math.abs(d.b.y - d.a.y) < 1
+        ? { ...d, b: { x: -d.a.x, y: d.a.y } }
+        : d;
+
 const speilvendt = (d: Del): Pick<Del, 'a' | 'b' | 'bue' | 't'> => ({
     a: { x: -d.a.x, y: d.a.y },
     b: { x: -d.b.x, y: d.b.y },
@@ -73,7 +90,7 @@ const speilvendt = (d: Del): Pick<Del, 'a' | 'b' | 'bue' | 't'> => ({
 });
 
 /** Midten av en stående del, også når en vegg har vokst utover. */
-const senter = (d: Del) => d.a.x + (d.fast ?? 0) * ((d.t - VEGG) / 2);
+const senter = (d: Del) => d.a.x + (d.fast ?? 0) * ((d.t - (d.t0 ?? VEGG)) / 2);
 
 /** En pilar som nesten står inntil en vegg, settes helt inntil. */
 const leggInntil = (d: Del, deler: Del[]): Del => {
@@ -109,7 +126,9 @@ const taMed = (deler: Del[], fra: Del, til: Del): Del[] => {
         return { x: senter(til) + (Math.sign(foer) * til.t) / 2, y: p.y };
     };
     return deler.map((d) =>
-        d.id === til.id || d.fast ? d : { ...d, a: side(flytt(d.a)), b: side(flytt(d.b)) }
+        d.id === til.id || d.fast || d.laast
+            ? d
+            : { ...d, a: side(flytt(d.a)), b: side(flytt(d.b)) }
     );
 };
 
@@ -149,7 +168,7 @@ export const endre = (deler: Del[], ny: Del, speil: boolean): Del[] => {
 
 export const fjern = (deler: Del[], id: number, speil: boolean): Del[] => {
     const d = deler.find((k) => k.id === id);
-    if (!d || d.fast) return deler;
+    if (!d || d.t0) return deler;
     return deler.filter((k) => k.id !== id && !(speil && k.id === d.tvilling));
 };
 
@@ -166,7 +185,7 @@ export const rundBue = (d: Del, bue: number) => {
 
 /** Står delen der det ikke er lov å bygge? */
 export const paaForbudt = (d: Del, brett: Brett) =>
-    !d.fast &&
+    !d.t0 &&
     delOpp(d).steiner.some((s) => {
         const c = tyngdepunkt(s);
         return (

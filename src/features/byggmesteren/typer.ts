@@ -15,6 +15,10 @@ export interface Del {
     t: number;
     /** Vegg som står der fra før. Fortegnet sier hvilken vei den vokser når den gjøres tykkere. */
     fast?: -1 | 1;
+    /** Tykkelsen den hadde da brettet begynte. Bare det eleven legger til, koster stein. */
+    t0?: number;
+    /** Hører til brettet og kan ikke endres. */
+    laast?: true;
     /** Samme del på den andre siden, når eleven bygger speilvendt. */
     tvilling?: number;
 }
@@ -29,10 +33,14 @@ export interface Sone {
 }
 
 export interface Last {
-    slag: 'mann' | 'okse';
+    /** «blokk» er en tung stein som senkes ned ovenfra ved x. De andre går langs veien. */
+    slag: 'mann' | 'okse' | 'blokk';
     /** Kilonewton. */
     vekt: number;
     start: number;
+    x?: number;
+    /** Høyden blokka henger i før den senkes. */
+    y?: number;
 }
 
 export type Poly = Punkt[];
