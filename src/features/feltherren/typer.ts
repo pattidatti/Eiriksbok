@@ -92,6 +92,10 @@ export interface Enhet {
     holder: boolean;
     /** Tida ordren om å holde stand kom. */
     holdtFra: number;
+    /** Alle som fikk den samme ordren om å gå sammen. */
+    flokk: number | null;
+    /** Marsjen de tok pause fra for å hjelpe en i flokken. */
+    videre: { sti: Punkt[]; maksFart: number; vend: number | null } | null;
     /** 0-3. Slag de har vunnet før. Veteraner slår hardere og holder motet bedre. */
     erfaring: number;
 }
@@ -124,7 +128,8 @@ export type Hendelse =
     | { slag: 'spydvegg'; id: number; tid: number }
     | { slag: 'lokket'; id: number; tid: number }
     | { slag: 'bakhold'; id: number; tid: number }
-    | { slag: 'sett'; id: number; tid: number };
+    | { slag: 'sett'; id: number; tid: number }
+    | { slag: 'hjelp'; id: number; tid: number };
 
 export interface Pil {
     fra: Punkt;
