@@ -4,6 +4,7 @@
 // selges, må salt og tønner ligge klare i Skanør FØR silda kommer. Da kan folk spise fisk hele året.
 // Ingenting kan tapes. Eleven løser oppdrag i sitt eget tempo.
 import { type Hendelse, type Vei } from './felles';
+import { type Folket, kanLeveres, MAKS_BEST, nesteBrev, nyttFolk, person, VENNER } from './folk';
 import {
     BYER,
     type Del,
@@ -268,6 +269,8 @@ export const TALL = {
     /** Så mye fortere et bygg arbeider for hvert trinn, og så mye mer folk betaler i en by med rådhus. */
     trinn: 0.8,
     raadhus: 1.25,
+    /** Så mye mer folk betaler i en by der eleven har en venn. */
+    venn: 1.1,
     /** Så stor del av salget fremmede byer tar i toll, vanligvis og i dyre år. */
     toll: [0.5, 0.75],
     /** Så mye må være solgt i en by før hansaen får ha kontor der. */
@@ -390,6 +393,7 @@ export interface Tilstand {
     laan: number;
     /** Handelen i hver by da kapittelet begynte. */
     handelFor: Record<string, number>;
+    folk: Folket;
 }
 
 const landveier = new Map<string, Vei>();
@@ -477,7 +481,10 @@ export class Sild {
             tomt: 0,
             laan: 0,
             handelFor: {},
+            folk: nyttFolk(),
         };
+        // Reiser som ble lagret før folkene kom med
+        this.s.folk ??= nyttFolk();
         this.nyeByer();
         this.hendelser = [];
     }
@@ -531,6 +538,9 @@ export class Sild {
             for (const f of r.farkoster) f.d *= k;
         });
         this.nyeByer();
+        // Tar kongen byen, faller bestillingen derfra bort
+        s.folk.best = s.folk.best.filter((b) => kanLeveres(this, b));
+        if (s.folk.brev && this.lukket(person(s.folk.brev.hvem).by)) s.folk.brev = null;
         if (this.del.id === 'konge') this.si('kongen');
         return true;
     }
@@ -835,10 +845,113 @@ export class Sild {
         this.si('vokst', { by, tall: b.nivaa });
         return true;
     }
-    /** Mangler byen denne varen før den kan vokse? */
+    /** Mangler byen denne varen før den kan vokse, eller til en bestilling? */
     private savner(by: string, v: SildVare) {
         const b = this.s.byer[by];
-        return Math.max(0, (BYER[by].vokser[b.nivaa]?.[v] ?? 0) - (b.spist[v] ?? 0));
+        const best = this.s.folk.best.find((x) => x.vare === v && person(x.hvem).by === by);
+        return Math.max(
+            best ? best.maal - best.naa : 0,
+            (BYER[by].vokser[b.nivaa]?.[v] ?? 0) - (b.spist[v] ?? 0)
+        );
+    }
+
+    // --- Folk som skriver ---------------------------------------------------------
+
+    /** Er personen i byen blitt en venn? Da betaler folk der litt mer. */
+    venn(by: string) {
+        return this.s.folk.venner.some((id) => person(id).by === by);
+    }
+    get venner() {
+        return VENNER.filter((p) => this.s.folk.venner.includes(p.id)).length;
+    }
+    private blirVenn(id: string) {
+        if (this.s.folk.venner.includes(id)) return;
+        this.s.folk.venner.push(id);
+        this.si('venn', { by: person(id).by, tekst: id });
+    }
+    /** Ja til en bestilling. */
+    lov(): boolean {
+        const f = this.s.folk;
+        const b = f.brev;
+        if (!b || b.valg || f.best.length >= MAKS_BEST) return false;
+        f.best.push({
+            hvem: b.hvem,
+            vare: b.vare!,
+            maal: b.antall!,
+            naa: 0,
+            lonn: b.lonn!,
+            frist: this.s.tid + TALL.aar,
+            vent: 1,
+        });
+        this.besvart(20);
+        this.finnGjerne();
+        return true;
+    }
+    /** Nei til en bestilling. Personen spør igjen senere. */
+    avslaa() {
+        if (this.s.folk.brev && !this.s.folk.brev.valg) this.besvart(45);
+    }
+    /** Eleven klarer ikke bestillingen likevel. Det er greit. */
+    avbestill(hvem: string) {
+        const f = this.s.folk;
+        f.best = f.best.filter((b) => b.hvem !== hvem);
+        f.spurt[hvem] = this.s.tid;
+    }
+    /** Svaret på et vanskelig valg. */
+    velg(nr: 0 | 1): boolean {
+        const f = this.s.folk;
+        if (!f.brev?.valg) return false;
+        const p = person(f.brev.hvem);
+        const svar = p.valg!.svar[nr];
+        if (this.s.mark < (svar.koster ?? 0)) return false;
+        this.s.mark -= svar.koster ?? 0;
+        svar.gjor?.(this);
+        f.svart.push(p.id);
+        this.besvart(50);
+        if (svar.venn) this.blirVenn(p.id);
+        return true;
+    }
+    private besvart(ro: number) {
+        const f = this.s.folk;
+        f.spurt[f.brev!.hvem] = this.s.tid;
+        f.brev = null;
+        f.neste = this.s.tid + ro;
+    }
+    private folkene(dt: number) {
+        const f = this.s.folk;
+        for (const b of [...f.best]) {
+            const p = person(b.hvem);
+            b.vent -= dt;
+            if (b.vent > 0 || this.s.byer[p.by].lager[b.vare] < 1) continue;
+            b.vent = 0.5;
+            b.naa++;
+            const pris = BYER[p.by].marked.find((m) => m.vare === b.vare)!.pris;
+            this.salg(this.s.byer[p.by], b.vare, pris);
+            if (b.naa < b.maal) continue;
+            const ekstra = this.s.tid <= b.frist ? Math.round(b.lonn / 2) : 0;
+            this.s.mark += b.lonn + ekstra;
+            f.best = f.best.filter((x) => x !== b);
+            f.levert++;
+            f.spurt[p.id] = this.s.tid;
+            f.neste = Math.max(f.neste, this.s.tid + 20);
+            this.si('levert', { by: p.by, tekst: p.id, tall: b.lonn + ekstra });
+            this.blirVenn(p.id);
+        }
+    }
+    /** Eleven sitter med brevet oppe. Da skal det ikke forsvinne. */
+    leser = false;
+    /** Kommer det et nytt brev? Spørres en gang i sekundet. */
+    private posten() {
+        const f = this.s.folk;
+        // Isen er borte, eller krigen er over: da er spørsmålet ikke noe å svare på
+        if (f.brev?.valg && !this.leser && person(f.brev.hvem).valg!.naar?.(this) === false)
+            f.brev = null;
+        if (!this.naadd(0, 3) || f.brev || f.best.length >= MAKS_BEST || this.s.tid < f.neste)
+            return;
+        if (!f.neste) return void (f.neste = this.s.tid + 6);
+        f.brev = nesteBrev(this);
+        if (f.brev) this.si('brev', { by: person(f.brev.hvem).by, tekst: f.brev.hvem });
+        else f.neste = this.s.tid + 5;
     }
 
     // --- Tiden går ------------------------------------------------------------
@@ -867,7 +980,10 @@ export class Sild {
             else this.tollrapport();
             this.s.toll = {};
         }
-        if (Math.floor(this.s.tid) !== Math.floor(this.s.tid - dt)) this.finnGjerne();
+        if (Math.floor(this.s.tid) !== Math.floor(this.s.tid - dt)) {
+            this.finnGjerne();
+            this.posten();
+        }
         for (const b of this.byer) {
             // I en by kongen har tatt, står alt stille
             if (this.lukket(b.id)) continue;
@@ -875,6 +991,7 @@ export class Sild {
             this.selg(b, dt);
             this.raatne(b, dt);
         }
+        this.folkene(dt);
         for (const r of this.s.ruter) for (const f of r.farkoster) this.kjor(r, f, dt);
         if (this.krigen) this.krig(dt);
         // Ingen skal sitte fast uten penger: går alt i stå, låner byrådet ut litt
@@ -1082,9 +1199,10 @@ export class Sild {
         return slag === 'fiske' && this.uvanlig(this.aar) ? 1.6 : 1;
     }
 
-    /** Det du sitter igjen med: mer når byen har rådhus, mindre når den tar toll. */
+    /** Det du sitter igjen med: mer når byen har rådhus eller en venn, mindre når den tar toll. */
     pris(by: string, pris: number) {
-        const full = Math.round(pris * (this.antall(by, 'raadhus') ? TALL.raadhus : 1));
+        const venn = this.venn(by) ? TALL.venn : 1;
+        const full = Math.round(pris * venn * (this.antall(by, 'raadhus') ? TALL.raadhus : 1));
         return full - Math.round(full * this.toll(by));
     }
 
@@ -1105,23 +1223,26 @@ export class Sild {
             if (b.lager[m.vare] < (spares ? 5 : m.vare === 'salt' ? 3 : 1))
                 return void (b.marked[i] = 0);
             b.marked[i] = m.tid;
-            b.lager[m.vare]--;
-            const pris = this.pris(b.id, m.pris);
-            this.s.mark += pris;
-            const toll = Math.round(m.pris * this.toll(b.id));
-            if (toll) this.s.toll[b.id] = (this.s.toll[b.id] ?? 0) + toll;
-            this.s.tomt = 0;
-            this.s.solgt[m.vare]++;
-            this.si('solgt', { by: b.id, vare: m.vare, tall: pris });
-            b.solgt[m.vare] = (b.solgt[m.vare] ?? 0) + 1;
-            if (m.vare === 'korn' && b.id === 'stockholm' && this.stengt) this.s.vinter++;
-            this.s.iAar[m.vare] = (this.s.iAar[m.vare] ?? 0) + 1;
-            const behov = BYER[b.id].vokser[b.nivaa];
-            if (!behov?.[m.vare] || this.klar(b.id)) return;
-            b.spist[m.vare] = Math.min(behov[m.vare]!, (b.spist[m.vare] ?? 0) + 1);
-            if (!this.klar(b.id)) return;
-            this.si('klar', { by: b.id });
+            this.salg(b, m.vare, m.pris);
         });
+    }
+    /** Én vare går fra lageret til folk, og eleven får betalt. */
+    private salg(b: BySt, vare: SildVare, grunnpris: number) {
+        b.lager[vare]--;
+        const pris = this.pris(b.id, grunnpris);
+        this.s.mark += pris;
+        const toll = Math.round(grunnpris * this.toll(b.id));
+        if (toll) this.s.toll[b.id] = (this.s.toll[b.id] ?? 0) + toll;
+        this.s.tomt = 0;
+        this.s.solgt[vare]++;
+        this.si('solgt', { by: b.id, vare: vare, tall: pris });
+        b.solgt[vare] = (b.solgt[vare] ?? 0) + 1;
+        if (vare === 'korn' && b.id === 'stockholm' && this.stengt) this.s.vinter++;
+        this.s.iAar[vare] = (this.s.iAar[vare] ?? 0) + 1;
+        const behov = BYER[b.id].vokser[b.nivaa];
+        if (!behov?.[vare] || this.klar(b.id)) return;
+        b.spist[vare] = Math.min(behov[vare]!, (b.spist[vare] ?? 0) + 1);
+        if (this.klar(b.id)) this.si('klar', { by: b.id });
     }
 
     private raatne(b: BySt, dt: number) {

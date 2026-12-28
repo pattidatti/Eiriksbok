@@ -1,0 +1,388 @@
+// Folkene eleven møter i byene: én i hver by, og kongens mann. De sender brev med en bestilling eller
+// et vanskelig valg. Den som får hjelp, blir en venn, og folk i byen betaler litt mer etterpå.
+// Ingenting haster og ingenting kan tapes: et nei betyr bare at de spør igjen senere.
+// Personene er diktet. Det som står i `fakta`, er sant.
+import { type Sild, type SildVare, TALL, VARENAVN } from './sild';
+import { BYER, KONGEN } from './sildDeler';
+
+export interface Valgsvar {
+    knapp: string;
+    /** Det eleven må betale for å velge dette. */
+    koster?: number;
+    /** Det personen svarer. */
+    svar: string;
+    /** Blir personen en venn med en gang? */
+    venn?: true;
+    gjor?: (g: Sild) => void;
+}
+export interface Person {
+    id: string;
+    navn: string;
+    yrke: string;
+    by: string;
+    /** Kapittelet og oppdraget personen dukker opp i, fra 0. */
+    fra: [number, number];
+    valg?: { tekst: string; naar?: (g: Sild) => boolean; svar: [Valgsvar, Valgsvar] };
+    /** Det personen ber om første gang. Kongens mann bestiller ingenting. */
+    best?: { vare: SildVare; antall: number; tekst: string };
+    takk: string;
+    fakta: string;
+}
+
+export const FOLK: Person[] = [
+    {
+        id: 'geseke',
+        navn: 'Geseke',
+        yrke: 'enke og kjøpmann',
+        by: 'hamburg',
+        fra: [0, 3],
+        best: {
+            vare: 'saltsild',
+            antall: 8,
+            tekst: 'Datteren min skal gifte seg! Kan du skaffe 8 tønner saltsild til bryllupet?',
+        },
+        takk: 'For en fest! Alle gjestene spurte hvor silda kom fra.',
+        fakta: 'Noen kvinner drev handelen videre når mannen døde. Ofte fikk de hjelp av familien.',
+    },
+    {
+        id: 'klaus',
+        navn: 'Broder Klaus',
+        yrke: 'munk',
+        by: 'lubeck',
+        fra: [0, 3],
+        valg: {
+            tekst: 'Det står sultne folk ved porten vår hver morgen. Vil du gi 40 mark, så de får mat?',
+            svar: [
+                {
+                    knapp: 'Gi 40 mark',
+                    koster: 40,
+                    venn: true,
+                    svar: 'Takk! I kveld går ingen sultne herfra. Det skal folk i byen få høre.',
+                },
+                {
+                    knapp: 'Jeg har ikke råd',
+                    svar: 'Jeg forstår. Du har nettopp begynt. Kanskje en annen gang.',
+                },
+            ],
+        },
+        best: {
+            vare: 'saltsild',
+            antall: 8,
+            tekst: 'Snart er det faste, og da spiser vi ikke kjøtt. Kan klosteret få 8 tønner saltsild?',
+        },
+        takk: 'Nå har vi mat i hele fasten. Takk skal du ha!',
+        fakta: 'Lübeck hadde et stort hus for syke og gamle. Det sto ferdig i 1286, og det står der ennå.',
+    },
+    {
+        id: 'hinrich',
+        navn: 'Hinrich',
+        yrke: 'saltmester',
+        by: 'luneburg',
+        fra: [0, 4],
+        best: {
+            vare: 'saltsild',
+            antall: 6,
+            tekst: 'Vi sender deg salt, men får aldri smake silda! Mannskapet mitt vil ha 6 tønner.',
+        },
+        takk: 'Så det er dette saltet vårt blir til. Det smaker godt!',
+        fakta: 'I Lüneburg kokte de saltvann i store panner av bly. Det gikk med så mye ved at mange skoger ble hogd ned.',
+    },
+    {
+        id: 'karin',
+        navn: 'Karin',
+        yrke: 'fiskekone',
+        by: 'skanor',
+        fra: [1, 1],
+        best: {
+            vare: 'ol',
+            antall: 6,
+            tekst: 'Vi renser sild fra morgen til kveld, og blir så tørste! Kan du skaffe 6 tønner øl?',
+        },
+        takk: 'Skål! Nå går arbeidet mye lettere.',
+        fakta: 'Det var ofte kvinner som renset og saltet silda i Skanør, mens mennene var ute og fisket.',
+    },
+    {
+        id: 'ingrid',
+        navn: 'Ingrid',
+        yrke: 'baker',
+        by: 'stockholm',
+        fra: [1, 2],
+        valg: {
+            tekst: 'Havet er stengt, og folk er redde for å sulte. De betaler det du ber om. Hva skal kornet koste?',
+            naar: (g) => g.stengt && g.solgtI('stockholm', 'korn') > 5,
+            svar: [
+                {
+                    knapp: 'Det samme som før',
+                    venn: true,
+                    svar: 'Gud velsigne deg! Dette glemmer vi aldri.',
+                },
+                {
+                    knapp: 'Ta mer. Få 200 mark',
+                    svar: 'Da får vi betale. Men folk her husker hvem som ble rik på at vi sultet.',
+                    gjor: (g) => {
+                        g.s.mark += 200;
+                    },
+                },
+            ],
+        },
+        best: {
+            vare: 'saltsild',
+            antall: 8,
+            tekst: 'Folk vil ha noe på brødet. Kan du skaffe 8 tønner saltsild til bakeriet?',
+        },
+        takk: 'Brød med sild! Køen går rundt hele kvartalet.',
+        fakta: 'Når det var lite mat, steg prisene fort. Derfor bestemte mange byer selv hva brød fikk lov til å koste.',
+    },
+    {
+        id: 'jost',
+        navn: 'Jost',
+        yrke: 'bonde',
+        by: 'danzig',
+        fra: [1, 3],
+        best: {
+            vare: 'redskap',
+            antall: 6,
+            tekst: 'Treplogen min knakk i den tunge jorda. Kan du skaffe 6 redskaper av jern?',
+        },
+        takk: 'Den skjærer gjennom jorda som smør! Nå kan vi så mye mer korn.',
+        fakta: 'Med jern på plogen kunne bøndene pløye tung jord. Da ble det mer korn, både til dem selv og til å selge.',
+    },
+    {
+        id: 'olof',
+        navn: 'Olof',
+        yrke: 'steinhogger',
+        by: 'visby',
+        fra: [1, 3],
+        best: {
+            vare: 'saltsild',
+            antall: 6,
+            tekst: 'Vi bygger muren høyere, og det er tungt arbeid. Kan mennene mine få 6 tønner saltsild?',
+        },
+        takk: 'Med mat i magen løfter vi stein som aldri før.',
+        fakta: 'Muren rundt Visby er over tre kilometer lang. Du kan gå langs den i dag.',
+    },
+    {
+        id: 'tore',
+        navn: 'Tore',
+        yrke: 'fisker fra Lofoten',
+        by: 'bergen',
+        fra: [2, 1],
+        valg: {
+            tekst: 'Jeg fikk korn av deg i fjor og skulle betale med fisk. Men fisket slo feil. Kan du vente?',
+            svar: [
+                {
+                    knapp: 'Du kan vente',
+                    venn: true,
+                    svar: 'Deg er det godt å handle med. Alle nordpå skal få vite det!',
+                },
+                {
+                    knapp: 'Betal nå. Få 400 mark',
+                    svar: 'Da må jeg selge båten. Det blir en lang vei hjem.',
+                    gjor: (g) => {
+                        g.s.mark += 400;
+                    },
+                },
+            ],
+        },
+        best: {
+            vare: 'klede',
+            antall: 5,
+            tekst: 'Det er kaldt på havet i januar. Kan du skaffe 5 ruller klede til klær?',
+        },
+        takk: 'Nå fryser vi ikke mer. Takk!',
+        fakta: 'Kjøpmennene ga fiskerne korn og varer på forskudd. Mange fiskere kom i gjeld, og da måtte de fortsette å handle med den samme kjøpmannen.',
+    },
+    {
+        id: 'lysbet',
+        navn: 'Lysbet',
+        yrke: 'vever',
+        by: 'brugge',
+        fra: [2, 1],
+        best: {
+            vare: 'torrfisk',
+            antall: 8,
+            tekst: 'Vi er så mange som vever her at maten ikke rekker. Kan du skaffe 8 bunter tørrfisk?',
+        },
+        takk: 'Hard som en planke, men god i gryta!',
+        fakta: 'Brugge var en av de rikeste byene i Europa. Kjøpmenn helt fra Italia kom hit for å handle.',
+    },
+    {
+        id: 'william',
+        navn: 'William',
+        yrke: 'portvakt',
+        by: 'london',
+        fra: [2, 2],
+        valg: {
+            tekst: 'Byporten er i ferd med å rase sammen. Betaler dere 250 mark for å reparere den, får dere godt rykte her.',
+            svar: [
+                {
+                    knapp: 'Betal 250 mark',
+                    koster: 250,
+                    venn: true,
+                    svar: 'En avtale er en avtale. Porten er deres ansvar nå, og byen er glad i dere!',
+                },
+                {
+                    knapp: 'Det er ikke vår port',
+                    svar: 'Som du vil. Vi får støtte den opp så lenge.',
+                },
+            ],
+        },
+        best: {
+            vare: 'torrfisk',
+            antall: 8,
+            tekst: 'Vi vakter porten hele natta og blir sultne. Kan du skaffe 8 bunter tørrfisk?',
+        },
+        takk: 'Nå holder vi oss våkne til morgenen!',
+        fakta: 'Dette er sant: I 1282 lovet kjøpmennene fra hansaen å holde en av portene i London i orden. Til gjengjeld fikk de egne rettigheter.',
+    },
+    {
+        id: 'henning',
+        navn: 'Henning',
+        yrke: 'båtbygger',
+        by: 'stralsund',
+        fra: [3, 1],
+        best: {
+            vare: 'torrfisk',
+            antall: 8,
+            tekst: 'Koggene er klare, men mannskapet trenger mat som ikke råtner. Kan du skaffe 8 bunter tørrfisk?',
+        },
+        takk: 'Nå kan de være ute lenge. Neste kogge får navnet ditt på siden!',
+        fakta: 'En kogge hadde høye sider og ett stort seil. Den gikk ikke fort, men den hadde plass til mye.',
+    },
+    {
+        id: 'mogens',
+        navn: 'Herr Mogens',
+        yrke: 'kongens mann',
+        by: 'lubeck',
+        fra: [3, 1],
+        valg: {
+            tekst: 'Kongen gir deg 1000 mark hvis du slutter å hjelpe de andre byene. Ingen trenger å få vite det.',
+            naar: (g) => g.krigen && g.s.kongen.makt > 30,
+            svar: [
+                {
+                    knapp: 'Nei. Vi står sammen',
+                    svar: 'Det kommer du til å angre på! (Byene hører om svaret ditt, og kongen mister makt.)',
+                    gjor: (g) => {
+                        g.s.kongen.makt = Math.max(20, g.s.kongen.makt - 12);
+                    },
+                },
+                {
+                    knapp: 'Ta 1000 mark',
+                    svar: 'Klokt valg. (Byene mister motet, og kongen får mer makt.)',
+                    gjor: (g) => {
+                        g.s.mark += 1000;
+                        g.s.kongen.makt = Math.min(100, g.s.kongen.makt + 20);
+                    },
+                },
+            ],
+        },
+        takk: '',
+        fakta: 'Ikke alle byene ble med mot kongen. Krig var dyrt, og byer langt fra havet syntes ikke at striden angikk dem.',
+    },
+];
+export const person = (id: string) => FOLK.find((p) => p.id === id)!;
+/** Alle som kan bli venner. Kongens mann er ingens venn. */
+export const VENNER = FOLK.filter((p) => p.best);
+
+/** En bestilling eleven har sagt ja til. */
+export interface Bestilling {
+    hvem: string;
+    vare: SildVare;
+    maal: number;
+    naa: number;
+    lonn: number;
+    /** Tida da det er for sent å få ekstra betalt. */
+    frist: number;
+    /** Sekunder til neste vare hentes fra lageret. */
+    vent: number;
+}
+/** Alt om folkene som må lagres. */
+export interface Folket {
+    venner: string[];
+    /** De som har fått svar på valget sitt. */
+    svart: string[];
+    /** Når hver av dem spurte sist. */
+    spurt: Record<string, number>;
+    /** Brevet som ligger uåpnet. */
+    brev: { hvem: string; valg: boolean; vare?: SildVare; antall?: number; lonn?: number } | null;
+    best: Bestilling[];
+    /** Neste brev kommer tidligst da. */
+    neste: number;
+    levert: number;
+}
+export const nyttFolk = (): Folket => ({
+    venner: [],
+    svart: [],
+    spurt: {},
+    brev: null,
+    best: [],
+    neste: 0,
+    levert: 0,
+});
+
+/** Høyst så mange bestillinger om gangen. */
+export const MAKS_BEST = 2;
+const LONN = [1.2, 1.6, 2.2, 3];
+
+/** Betalingen når bestillingen er levert. Den kommer i tillegg til det varene koster. */
+function lonn(g: Sild, by: string, vare: SildVare, antall: number) {
+    const pris = BYER[by].marked.find((m) => m.vare === vare)!.pris;
+    return Math.round((pris * antall * LONN[g.s.kap]) / 10) * 10;
+}
+const koblet = (g: Sild, by: string) => g.s.ruter.some((r) => r.a === by || r.b === by);
+
+/** Finner den neste som skriver. De eleven ikke kjenner, kommer først. */
+export function nesteBrev(g: Sild): Folket['brev'] {
+    const f = g.s.folk;
+    const klare = FOLK.filter((p) => {
+        const [kap, oppdrag] = p.fra;
+        const her = g.s.kap > kap || (g.s.kap === kap && g.s.oppdrag >= oppdrag);
+        const nylig = g.s.tid - (f.spurt[p.id] ?? -1e9) < TALL.aar * 1.3;
+        const opptatt = f.best.some((b) => person(b.hvem).by === p.by);
+        return her && !nylig && !opptatt && p.by in g.s.byer && !g.lukket(p.by);
+    }).sort(
+        (a, b) =>
+            +f.venner.includes(a.id) - +f.venner.includes(b.id) ||
+            +koblet(g, b.by) - +koblet(g, a.by) ||
+            (f.spurt[a.id] ?? 0) - (f.spurt[b.id] ?? 0)
+    );
+    for (const p of klare) {
+        if (p.valg && !f.svart.includes(p.id)) {
+            if (!p.valg.naar || p.valg.naar(g)) return { hvem: p.id, valg: true };
+            continue;
+        }
+        if (!p.best) continue;
+        if (!f.venner.includes(p.id)) {
+            const { vare, antall } = p.best;
+            if (!g.s.laget[vare]) continue;
+            return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
+        }
+        // En venn skriver igjen, og vil ha noe annet enn sist
+        // Én om gangen, så det alltid er plass til nye bekjentskaper
+        if (!koblet(g, p.by) || f.best.length) continue;
+        const varer = BYER[p.by].marked.filter(
+            (m) => m.kap <= g.s.kap && m.pris > 5 && m.vare !== 'salt' && g.solgtI(p.by, m.vare) > 2
+        );
+        if (!varer.length) continue;
+        const { vare } = varer[(f.levert + g.aar) % varer.length];
+        const antall = 6 + (f.levert % 3) * 2 + g.s.kap;
+        return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
+    }
+    return null;
+}
+
+const IGJEN = [
+    (v: string) => `Hei igjen! Folk her snakker fortsatt om deg. Kan du skaffe ${v}?`,
+    (v: string) => `Vi har et stort marked snart. Jeg trenger ${v}. Klarer du det?`,
+    (v: string) => `Du er den første jeg spør. Kan du sende ${v} hit?`,
+];
+/** Teksten i brevet. */
+export function brevtekst(g: Sild, b: NonNullable<Folket['brev']>) {
+    const p = person(b.hvem);
+    if (b.valg) return p.valg!.tekst;
+    if (!g.s.folk.venner.includes(p.id)) return p.best!.tekst;
+    return IGJEN[g.s.folk.levert % IGJEN.length](`${b.antall} ${VARENAVN[b.vare!]}`);
+}
+/** Når kongen tar byen, kan ingen levere der. */
+export const kanLeveres = (g: Sild, b: Bestilling) =>
+    !(g.krigen && person(b.hvem).by === KONGEN.by);

@@ -30,6 +30,8 @@ import {
     tegnSildvare,
     VINTERFELT,
 } from './sildTegn';
+import { brevtekst, person } from './folk';
+import { tegnAnsikt } from './folkTegn';
 import { BYPLAN, type P } from './byPlan';
 import { langs, malBykart } from './byTegn';
 
@@ -110,6 +112,24 @@ export interface SildHud {
         fred: boolean;
     } | null;
     bragder: { tittel: string; tekst: string; klar: boolean }[];
+    folk: {
+        brev: {
+            hvem: string;
+            valg: boolean;
+            vare?: SildVare;
+            antall?: number;
+            lonn?: number;
+            aapent: boolean;
+            tekst: string;
+        } | null;
+        /** Det personen sier etterpå, med det eleven fikk. */
+        svar: { hvem: string; tekst: string; lonn: number; venn: boolean } | null;
+        best: { hvem: string; vare: SildVare; maal: number; naa: number; sek: number }[];
+        venner: string[];
+        bok: boolean;
+    };
+    /** Navnene på byene som er på kartet. */
+    bynavn: Record<string, string>;
     rapport: string | null;
     melding: string;
     ferdig: { aar: number; stjerner: number; solgt: number; siste: boolean } | null;
@@ -180,6 +200,9 @@ export class SildScene extends Lerret {
     private visFerdig = false;
     private varFerdig = false;
     private ferdigOm = 0;
+    private brevAapent = false;
+    private svar: SildHud['folk']['svar'] = null;
+    private visBok = false;
     private rapport: string | null = null;
     private rapportTid = 0;
     private vinterlag: HTMLCanvasElement | null = null;
@@ -515,6 +538,11 @@ export class SildScene extends Lerret {
     }
 
     avbryt() {
+        if (this.visBok) return this.bok(false);
+        if (this.brevAapent) {
+            // Brevet blir liggende til eleven svarer
+            return this.aapneBrev(false);
+        }
         if (this.tomt !== null || this.vei || this.ruteId !== null) {
             this.vei = null;
             this.tomt = this.ruteId = null;
@@ -565,6 +593,57 @@ export class SildScene extends Lerret {
         this.rapport = null;
         this.hudTid = 0;
     }
+    // --- Folk som skriver ---------------------------------------------------------------
+
+    aapneBrev(aapent = true) {
+        this.brevAapent = aapent;
+        this.spill.leser = aapent;
+        this.lyd.noise(0.08, 0.06, 2400);
+        this.lyd.tone(523, 587, 0.08, 'triangle', 0.06);
+        this.hudTid = 0;
+    }
+    lukkSvar() {
+        this.svar = null;
+        this.hudTid = 0;
+    }
+    lov() {
+        if (!this.spill.lov()) return this.nei();
+        this.brevAapent = this.spill.leser = false;
+        this.lyd.arp(392, [0, 4, 7], 0.07, 0.07);
+        this.lagre(this.spill.s);
+        this.hudTid = 0;
+    }
+    avslaa() {
+        this.spill.avslaa();
+        this.brevAapent = this.spill.leser = false;
+        this.lyd.tone(392, 330, 0.1, 'triangle', 0.05);
+        this.hudTid = 0;
+    }
+    velg(nr: 0 | 1) {
+        const hvem = this.spill.s.folk.brev?.hvem;
+        if (!hvem || !this.spill.velg(nr)) return this.nei();
+        const s = person(hvem).valg!.svar[nr];
+        this.brevAapent = this.spill.leser = false;
+        this.svar = { hvem, tekst: s.svar, lonn: 0, venn: !!s.venn };
+        this.lyd.arp(s.venn ? 392 : 330, s.venn ? [0, 4, 7, 12] : [0, 3], 0.09, 0.07);
+        this.lagre(this.spill.s);
+        this.hudTid = 0;
+    }
+    avbestill(hvem: string) {
+        this.spill.avbestill(hvem);
+        this.lyd.tone(392, 330, 0.1, 'triangle', 0.05);
+        this.hudTid = 0;
+    }
+    /** Spillet står stille mens eleven blar i venneboka. */
+    bok(vis: boolean) {
+        if (vis) this.stoFor = this.pause;
+        this.visBok = vis;
+        this.pause = vis || this.stoFor;
+        this.lyd.noise(0.1, 0.06, 1800);
+        this.hudTid = 0;
+    }
+    private stoFor = false;
+
     riv() {
         if (!this.by || this.tomt === null) return;
         this.spill.riv(this.by, this.tomt);
@@ -705,6 +784,30 @@ export class SildScene extends Lerret {
                     this.lagre(g.s);
                     break;
                 }
+                case 'brev':
+                    this.sprett.set(h.by!, 1);
+                    this.lyd.arp(659, [0, 5], 0.1, 0.05);
+                    if (!g.s.folk.venner.length && !g.s.folk.levert)
+                        this.si('Du har fått brev! Trykk på ansiktet for å lese det.', 8);
+                    break;
+                case 'levert':
+                    this.svar = {
+                        hvem: h.tekst!,
+                        tekst: person(h.tekst!).takk,
+                        lonn: h.tall!,
+                        venn: false,
+                    };
+                    if (!this.innMaal) {
+                        this.fx.festet(b!, '#ffc928');
+                        this.fx.mynter({ x: b!.x, y: b!.y }, 14);
+                    }
+                    this.lyd.arp(392, [0, 4, 7, 12, 16], 0.09, 0.08);
+                    this.lagre(g.s);
+                    break;
+                case 'venn':
+                    // Kommer rett etter leveringen, så det står på det samme kortet
+                    if (this.svar?.hvem === h.tekst) this.svar = { ...this.svar!, venn: true };
+                    break;
                 case 'kongen':
                     this.lyd.arp(330, [0, -3, -7, -12], 0.2, 0.07);
                     break;
@@ -945,6 +1048,24 @@ export class SildScene extends Lerret {
                 tekst: x.tekst,
                 klar: g.s.bragder.includes(x.id),
             })),
+            folk: {
+                brev: g.s.folk.brev && {
+                    ...g.s.folk.brev,
+                    aapent: this.brevAapent,
+                    tekst: brevtekst(g, g.s.folk.brev),
+                },
+                svar: this.svar,
+                best: g.s.folk.best.map((x) => ({
+                    hvem: x.hvem,
+                    vare: x.vare,
+                    maal: x.maal,
+                    naa: x.naa,
+                    sek: Math.max(0, Math.ceil(x.frist - g.s.tid)),
+                })),
+                venner: g.s.folk.venner,
+                bok: this.visBok,
+            },
+            bynavn: Object.fromEntries(g.byer.map((x) => [x.id, g.kart.by(x.id).navn])),
             rapport: this.rapport,
             melding: this.pause
                 ? 'Pause. Du kan fortsatt bygge og handle.'
@@ -1507,6 +1628,7 @@ export class SildScene extends Lerret {
             c.lineWidth = 4.5;
             c.stroke();
         }
+        this.besok(b.id, by, k);
         // Hylla med det byen har på lager, ved siden av byen så veiene får gå fritt
         // Er det mange byer på kartet, vises hylla når eleven peker på byen eller zoomer inn
         const hylle = !this.tett || this.hoverBy === b.id || !!this.drag || this.zoomNaa > 1.35;
@@ -1549,6 +1671,52 @@ export class SildScene extends Lerret {
             tegnSildvare(c, 'sild', 14);
             c.restore();
         }
+    }
+
+    /** Ansiktet til den som har skrevet eller venter på varer, med en ring som fylles. */
+    private besok(id: string, by: Punkt, k: number) {
+        const { c } = this;
+        const f = this.spill.s.folk;
+        const best = f.best.find((x) => person(x.hvem).by === id);
+        const hvem = best?.hvem ?? (f.brev && person(f.brev.hvem).by === id ? f.brev.hvem : null);
+        if (!hvem) return;
+        const h = this.rolig || best ? 0 : Math.abs(Math.sin(this.ur * 2.4)) * 7;
+        const st = 0.5;
+        c.save();
+        c.translate(by.x - 60, by.y - 46 - h);
+        c.save();
+        c.scale(st, st);
+        tegnAnsikt(c, hvem, this.skala * k * st);
+        c.restore();
+        if (best) {
+            c.beginPath();
+            c.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * best.naa) / best.maal);
+            c.strokeStyle = '#1d8a4e';
+            c.lineWidth = 5;
+            c.stroke();
+        }
+        c.beginPath();
+        c.arc(20, 17, 12, 0, 7);
+        c.fillStyle = best ? '#fffdf6' : '#ffc928';
+        c.fill();
+        c.strokeStyle = '#2a1606';
+        c.lineWidth = 2;
+        c.stroke();
+        c.translate(20, 17);
+        if (best) tegnSildvare(c, best.vare, 7.5);
+        else {
+            // En konvolutt
+            c.beginPath();
+            c.rect(-6.5, -4.5, 13, 9);
+            c.moveTo(-6.5, -4.5);
+            c.lineTo(0, 1);
+            c.lineTo(6.5, -4.5);
+            c.fillStyle = '#fffdf6';
+            c.fill();
+            c.lineWidth = 1.8;
+            c.stroke();
+        }
+        c.restore();
     }
 
     // --- Bykartet ------------------------------------------------------------------------
