@@ -112,6 +112,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 │   ├── features/
 │   │   ├── music/             # Music subject feature module
 │   │   ├── infrastruktur/     # Infrastruktur-Atlas (samfunnskunnskap)
+│   │   ├── feltherren/        # Feltherren - strategispill på 2D-kart, i fullskjerm. Ren simulering (sim.ts, ki.ts) med balansetester
 │   │   └── rpg/               # Minnevokteren - 2D-rollespill (Phaser, prosedyral grafikk). Se features/rpg/README.md
 │   ├── games/
 │   │   ├── engine/            # Mini-spillmotor (Three.js + Rapier3D). Underkataloger: systems/, builders/, declarative/, dsl/, prefabs/, shaders/, settings/, utils/. API + fallgruver: BUILD_GAME_GUIDE.md
@@ -225,6 +226,7 @@ The app uses a manifest-driven routing system:
 /oving/spill                    Mini-spill galleri (historiske 3D-spill)
 /oving/spill/:gameId            Enkelt mini-spill (f.eks. /oving/spill/watt-lab)
 /oving/rpg                      Minnevokteren — 2D-rollespill i sanntid (Phaser)
+/oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby

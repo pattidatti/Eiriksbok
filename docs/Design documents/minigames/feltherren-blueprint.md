@@ -1,0 +1,110 @@
+# Feltherren - blueprint
+
+Rute: `/oving/feltherren`. Kode: `src/features/feltherren/`.
+
+Et strategispill der eleven lærer ekte militær taktikk ved å bruke den. Forbilder: *War of Dots*
+(enkelt kart, dra for å gi ordre) og *Total War* (hærsammensetning, moral, flanker).
+
+## Kjernen
+
+**Det eleven skal kunne etter 15 minutter:** forklare hvorfor en mindre hær kan slå en større, med
+minst to ekte grunner (sted, sammensetning, flanke, falsk flukt, reserve).
+
+**Løkka:** se hva fienden har → velg sted, kjøp hær og still opp på selve kartet → led slaget → få
+vite i én setning hvorfor det gikk som det gikk → prøv igjen med samme oppstilling.
+
+**Eleven skal spille seg god, ikke lese seg god.** Derfor:
+
+- Landskapet fyller hele skjermen, uten ramme. Det males et stykke forbi kartet (`UT` i
+  `stiler/felles.ts`), så det rekker til alle skjermformer. Knappene ligger oppå, langs kantene.
+- En hånd viser grepet. Én beskjed om gangen, på noen få ord, og neste kommer når den er gjort.
+  Testen stopper beskjeder på mer enn 34 tegn.
+- Tida står stille til eleven har prøvd det nye. Bommer eleven, kommer hånda tilbake av seg selv.
+- Marka svarer: ord som spretter opp («Bakfra!», «De flykter!»), støv og lyd (`effekter.ts`,
+  `lyd.ts`). Lyden lages i nettleseren og kan skrus av.
+- Historien bak slaget ligger bak én knapp etter slaget, for den som vil vite mer.
+
+**Utseendet** er et modellandskap med tinnsoldater (`stiler/modellbord.ts`, `feltherren.css`). Fire
+andre stiler ble prøvd. De ligger i git-historikken (commit 56970ad).
+
+**Regelen alt annet følger:** dum taktikk skal tape, og riktig taktikk skal vinne. Det er en test,
+ikke et håp. `feltherren.test.ts` lar roboter spille hvert slag begge veier. `triks.test.ts`
+gjør planen bare én gang, slik en elev gjør, og også det skal holde i Hastings og Cannae.
+
+## Slagene
+
+| Slag | Lærer bort | Dumt: taper | Klokt: vinner |
+| --- | --- | --- | --- |
+| Rytterne kommer (oppdiktet) | Velg hær etter fienden | Sverd og bue | Spyd |
+| Stirling bru 1297 | Velg stedet | Åpen slette, eller stå på åsen | Halvsirkel ved brua |
+| Hastings 1066 | Lokk fienden ut | Rett opp bakken, eller vente | Piler, falsk flukt, ryttere |
+| Azincourt 1415 | La terrenget jobbe | Ut i gjørma | Bueskyttere og spyd bak gjørma |
+| Cannae 216 f.Kr. | Omringing | Rett fram | Midten holder, rytterne bakfra |
+| Fritt slag | Alt sammen, uten råd | | |
+
+Tre stjerner: vinn, ha halve hæren igjen, og **bruk det slaget lærer bort** (måles i simuleringen).
+
+## Reglene i simuleringen
+
+- **Mot** avgjør, ikke antall døde. En avdeling flykter når motet svikter, og frykten smitter.
+- **Vinkel:** slag i siden tar 1,8 ganger så mye mot per tapte mann, i ryggen 2,6 ganger. Den som er
+  opptatt framme, snur seg ikke mot en ny fiende.
+- **Støt:** ryttere som har løpt seg opp i fart, knuser det de treffer, men ikke spyd forfra.
+- **Terreng:** høyde (slår hardere, skyter lenger), skog (skjul, vern mot piler), myr (sakte), bru
+  (bare noen få kan slåss).
+- **Krefter:** slitne folk slår svakere. Derfor lønner en reserve seg.
+
+Tallene bor i `enheter.ts`, reglene i `sim.ts`, fiendens hode i `ki.ts`, slagene i `slagene.ts`.
+
+```bash
+VIS=1 npx vitest run src/features/feltherren              # seire per robot
+SPOR=cannae npx vitest run src/features/feltherren        # stillingen hvert tiende sekund
+```
+
+## Legge til et slag
+
+1. Kart i `terreng.ts` og slag i `slagene.ts` (budsjett, fiender, plan, mål, historie).
+2. To roboter i testen: én dum som skal tape, én klok som skal vinne og nå målet.
+3. Juster budsjettet til begge stemmer. Usikre historiske tall skal stå som usikre.
+
+## Forenklinger vi vet om
+
+- Hærene er små og bygd av de samme fire avdelingene i alle tidsaldre.
+- Forsyninger, vær, ordrer som kommer for sent fram, og forhandlinger er ikke med.
+- Krig er ikke bare taktikk. Historien etter slaget forteller hva det kostet.
+
+## Mulige neste steg
+
+- **Felttog:** flere slag på et kart, der tapene følger med videre og hæren må ha mat.
+- **Norske slag:** Stiklestad 1030 og Fimreite 1184.
+- **To mot hverandre:** to elever på samme skjerm eller via PIN, som Quiz Battle.
+- **Oppgaver i artikler:** lenke fra Normandie-, Roma- og korstogsartiklene.
+
+## Styring
+
+- Dra fra en avdeling: tegn veien den skal gå. Slutt på en fiende for å angripe.
+- Dra på marka med noen valgt: de stiller seg langs streken eller buen (`formasjon.ts`).
+- Dra på marka uten noen valgt: velg flere. To raske trykk velger alle av samme slag.
+- Tida står nesten stille mens eleven tegner. Ledige avdelinger hjelper naboen av seg selv.
+
+## Militærskolen (`skolen.ts`)
+
+Ni korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
+«Nå du!» (ingen hånd), på rekke, øverst og falsk flukt. `Time` holder styr på hvilket steg eleven er på.
+Testene bruker den samme klassen, og viser at hvert brett kan klares ved å gjøre det hånda viser. I
+bakfra, spyd og hest, «Nå du!» og øverst viser de også at den som overser poenget, ikke klarer det.
+
+I fritt slag får eleven mindre gull etter to og fire seire.
+
+## Runden etter fullskjerm
+
+- **Tempo:** `tempo.ts` lar klokka gå opptil 2,6 ganger så fort når hærene marsjerer langt fra
+  hverandre og eleven ikke holder på med en ordre. Straks noen nærmer seg, er farten vanlig igjen.
+- **Varsel:** `vurder.ts` sier hvordan et angrep vil gå mens eleven drar streken over fienden.
+- **Triks:** hvert slag har `triks`, en plan på to-tre korte råd med piler på kartet. Eleven får den
+  tilbudt etter et tap, og kan åpne den med lyspæra.
+- **Grader:** `grader.ts` gjør stjernene om til grader, fra rekrutt til feltherre.
+- **Azincourt:** gjørma gjør folk slitne og tette mål for piler. Den som går ut i den, taper.
+- **Øvelsene Piler og Bakhold** gjør eleven klar for slagene. Et angrep ut av skogen tar 24 mot.
+- **Stemning:** skyskygger, kveld over Hastings, trommer, piler som blir stående i marka, og sakte
+  film når et slag avgjøres.

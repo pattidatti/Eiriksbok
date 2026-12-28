@@ -91,6 +91,12 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
                 image: '/images/detective/lindisfarne_hero.webp',
             },
             {
+                title: 'Feltherren',
+                text: 'Lær å lede en hær, og vinn slaget',
+                to: '/oving/feltherren',
+                image: '/images/oving/feltherren.webp',
+            },
+            {
                 title: 'Bryggen 1429',
                 text: 'Jobb på brygga i gamle Bergen',
                 to: '/test/bryggen-gard',

@@ -34,6 +34,7 @@ export const FULL_WIDTH_PATHS = [
     '/oving/hunden-spiste-leksa',
     '/oving/kryssord',
     '/oving/pengeliv',
+    '/oving/feltherren',
     '/oving/auditoriet',
 ];
 
