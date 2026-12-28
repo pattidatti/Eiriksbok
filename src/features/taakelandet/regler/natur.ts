@@ -11,6 +11,7 @@ import {
     landIPunkt,
     veiVed,
 } from './kart';
+import type { Ferdighet, Tingen } from './ting';
 import { jevn, lagTilfeldig, rutetall, stoy } from './tall';
 
 export const RUTE = 64;
@@ -123,4 +124,68 @@ export const lagRute = (i: number, j: number): Ting[] => {
             legg('leire', x, z, 0.8 + r() * 0.4);
     }
     return ut;
+};
+
+/** Hva du får av tingene, og hva som skal til. */
+export type Henting = {
+    navn: string;
+    redskap: 'oks' | 'hakke' | 'hand';
+    ferdighet: Ferdighet;
+    liv: number;
+    xp: number;
+    ut: [Tingen, number][];
+    /** Sekunder til den er tilbake. */
+    tilbake: number;
+};
+const tre = (navn: string, liv: number, n: number, xp: number): Henting => ({
+    navn,
+    redskap: 'oks',
+    ferdighet: 'hogge',
+    liv,
+    xp,
+    ut: [['tre', n]],
+    tilbake: 240,
+});
+export const HENT: Partial<Record<Vekst, Henting>> = {
+    lauv: tre('Eik', 4, 3, 14),
+    bjork: tre('Bjørk', 3, 2, 10),
+    gran: tre('Gran', 5, 4, 18),
+    dod: tre('Dødt tre', 3, 2, 12),
+    taake: tre('Tåketre', 7, 4, 30),
+    stein: {
+        navn: 'Stein',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 4,
+        xp: 12,
+        ut: [['stein', 3]],
+        tilbake: 240,
+    },
+    kobber: {
+        navn: 'Kobberstein',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 6,
+        xp: 24,
+        ut: [['kobbermalm', 2]],
+        tilbake: 420,
+    },
+    leire: {
+        navn: 'Leire',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 3,
+        xp: 10,
+        ut: [['leire', 2]],
+        tilbake: 150,
+    },
+    urt: {
+        navn: 'Urter',
+        redskap: 'hand',
+        ferdighet: 'dyrke',
+        liv: 1,
+        xp: 8,
+        ut: [['urt', 1]],
+        tilbake: 200,
+    },
 };

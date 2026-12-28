@@ -133,6 +133,8 @@ export const GLO = '#ffd777';
 export const felles = {
     tid: { value: 0 },
     natt: { value: 0 },
+    /** Fra kameraet til eleven. Det som står imellom, løses opp. */
+    jegSyn: { value: new T.Vector3(0, -1, 0) },
     /** Retningen mot sola, og fargen på disen rundt den. */
     solRetning: { value: new T.Vector3(0, 1, 0) },
     disSol: { value: new T.Vector3(1, 0.9, 0.7) },
@@ -159,7 +161,7 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.disSol = felles.disSol;
 };
 
-type Slag = 'fast' | 'plante' | 'gress';
+type Slag = 'fast' | 'plante' | 'gress' | 'vegg';
 /** Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge. */
 export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast') {
     const m = new T.MeshLambertMaterial({ vertexColors: true, ...o });
@@ -173,7 +175,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             s.vertexShader.replace(
                 '#include <color_vertex>',
                 `vColor = vec3(1.0); vColor *= color;
- if (tint < .5 && color.r > .85 && color.g > .6 && color.g < .75 && color.b > .1 && color.b < .25) vColor *= 1. + nattU * 5.;
+ if (tint < .5 && color.r > .85 && color.g > .6 && color.g < .75 && color.b > .1 && color.b < .25) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
  #ifdef USE_INSTANCING_COLOR
  vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, tint);
  #endif
@@ -184,7 +186,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
          : ''
  }`
             );
-        if (slag !== 'fast')
+        if (slag === 'plante' || slag === 'gress')
             s.vertexShader = s.vertexShader.replace(
                 '#include <begin_vertex>',
                 `#include <begin_vertex>
@@ -198,6 +200,25 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             s.fragmentShader = s.fragmentShader.replace(
                 '#include <normal_fragment_begin>',
                 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'
+            );
+        if (slag === 'vegg') {
+            s.uniforms.jegSyn = felles.jegSyn;
+            s.fragmentShader =
+                'uniform vec3 jegSyn;\n' +
+                s.fragmentShader.replace(
+                    '#include <clipping_planes_fragment>',
+                    `#include <clipping_planes_fragment>
+ float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
+ float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
+ if (ved < 4.2 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(2.2, 4.2, ved) * .9 + .02) discard;`
+                );
+        }
+        if (slag === 'fast')
+            s.fragmentShader = s.fragmentShader.replace(
+                '#include <clipping_planes_fragment>',
+                `#include <clipping_planes_fragment>
+ float naert = length(vSyn);
+ if (naert < 2.6 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(1.1, 2.6, naert)) discard;`
             );
         if (slag === 'plante')
             s.fragmentShader = s.fragmentShader.replace(

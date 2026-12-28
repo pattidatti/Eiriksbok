@@ -150,6 +150,7 @@ export class Himmel {
         farge(a.dis, b.dis, t, this.horisont);
         farge(a.varm, b.varm, t, this.varm);
         if (u > 0) {
+            felles.natt.value = 1;
             this.fyll.color.lerp(A.set('#8f7fe0'), u);
             this.fyll.groundColor.lerp(A.set('#4a2f5e'), u);
             this.fyll.intensity = bland(this.fyll.intensity, 1.15, u);

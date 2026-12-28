@@ -1,0 +1,404 @@
+// Hulene: tolv rom på rekke, trangere og farligere jo dypere du går. Bygges likt av samme frø.
+
+import { nyttKryp, type Dyr, type Kryp } from './kryp';
+import { bland, jevn, klem, lagTilfeldig, stoy } from './tall';
+import type { Tingen } from './ting';
+
+export type Rom = {
+    i: number;
+    x: number;
+    z: number;
+    y: number;
+    r: number;
+    slag: 'rom' | 'hvile' | 'sjef' | 'skatt';
+};
+export type Gang = { a: number; b: number; bred: number };
+export type Skatt = {
+    id: string;
+    slag: 'kiste' | 'krystall' | 'malm';
+    x: number;
+    z: number;
+    r: number;
+    innhold: [Tingen, number][];
+    kobber: number;
+    rom: number;
+};
+export type Pynt = {
+    slag: 'fakkel' | 'sopp' | 'stein' | 'bein' | 'baal' | 'stige' | 'soyle' | 'krystall';
+    x: number;
+    z: number;
+    r: number;
+    s: number;
+    rom: number;
+};
+export type Hule = {
+    fro: number;
+    rom: Rom[];
+    ganger: Gang[];
+    skatter: Skatt[];
+    pynt: Pynt[];
+    olje: [number, number, number][];
+    vann: [number, number, number][];
+    x0: number;
+    z0: number;
+    x1: number;
+    z1: number;
+    /** Avstanden til veggen, regnet ut på forhånd i et rutenett. */
+    felt: Float32Array | null;
+    nx: number;
+};
+export const ANTALLROM = 12;
+// prettier-ignore
+const HVEM: [Dyr, number][][] = [
+    [], [['tusse', 1]], [['tusse', 3]], [['edderkopp', 1], ['tusse', 2]], [['edderkopp', 3]], [['troll', 1], ['tusse', 2]], [],
+    [['tusse', 6]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [['troll', 2], ['edderkopp', 2]], [['kjempe', 1]],
+];
+
+export const lagHule = (fro: number): Hule => {
+    const r = lagTilfeldig(fro * 97 + 5),
+        rom: Rom[] = [],
+        ganger: Gang[] = [];
+    const ledig = (x: number, z: number, rad: number, fra: number) =>
+        rom.every((q) => q.i === fra || Math.hypot(q.x - x, q.z - z) > q.r + rad + 5);
+    let vei = -Math.PI / 2;
+    for (let i = 1; i <= ANTALLROM; i++) {
+        const sjef = i === ANTALLROM,
+            rad = sjef ? 17 : i === 1 ? 8 : i === 6 ? 7.5 : 8.2 + r() * 3;
+        if (i === 1) {
+            rom.push({ i: 1, x: 0, z: 0, y: 0, r: rad, slag: 'rom' });
+            continue;
+        }
+        const f = rom[i - 2];
+        let x = 0,
+            z = 0;
+        for (let k = 0; k < 80; k++) {
+            const v = vei + (r() - 0.5) * (1.7 + k * 0.05),
+                d = f.r + rad + 7 + r() * 5 + k * 0.15;
+            x = f.x + Math.cos(v) * d;
+            z = f.z + Math.sin(v) * d;
+            if (ledig(x, z, rad, f.i)) {
+                vei = v * 0.7 + vei * 0.3;
+                break;
+            }
+        }
+        rom.push({
+            i,
+            x,
+            z,
+            y: f.y - 1.3,
+            r: rad,
+            slag: sjef ? 'sjef' : i === 6 ? 'hvile' : 'rom',
+        });
+        ganger.push({ a: i - 2, b: i - 1, bred: 2.3 + r() * 0.5 });
+    }
+    // Tre skattkammer på siden, som du må lete etter.
+    for (const fra of [3, 7, 10]) {
+        const f = rom[fra - 1];
+        for (let k = 0; k < 90; k++) {
+            const v = r() * 6.283,
+                d = f.r + 9 + r() * 5,
+                x = f.x + Math.cos(v) * d,
+                z = f.z + Math.sin(v) * d;
+            if (!ledig(x, z, 4.6, fra)) continue;
+            rom.push({ i: 100 + fra, x, z, y: f.y, r: 4.6, slag: 'skatt' });
+            ganger.push({ a: fra - 1, b: rom.length - 1, bred: 1.5 });
+            break;
+        }
+    }
+    const h: Hule = {
+        fro,
+        rom,
+        ganger,
+        skatter: [],
+        pynt: [],
+        olje: [],
+        vann: [],
+        x0: 0,
+        z0: 0,
+        x1: 0,
+        z1: 0,
+        felt: null,
+        nx: 0,
+    };
+    h.x0 = Math.min(...rom.map((q) => q.x - q.r)) - 8;
+    h.x1 = Math.max(...rom.map((q) => q.x + q.r)) + 8;
+    h.z0 = Math.min(...rom.map((q) => q.z - q.r)) - 8;
+    h.z1 = Math.max(...rom.map((q) => q.z + q.r)) + 8;
+    lagFelt(h);
+    /* innholdet */
+    const opptatt: [number, number, number][] = [];
+    const plass = (q: Rom, inn: number, ut: number, bred: number): [number, number] | null => {
+        for (let k = 0; k < 40; k++) {
+            const v = r() * 6.283,
+                d = q.r * (inn + r() * (ut - inn)),
+                x = q.x + Math.cos(v) * d,
+                z = q.z + Math.sin(v) * d;
+            if (inne(h, x, z) > -bred - 0.2) continue;
+            // Ikke midt i en gang.
+            if (ganger.some((g) => tilLinje(rom[g.a], rom[g.b], x, z).d < g.bred + bred)) continue;
+            if (opptatt.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + bred)) continue;
+            opptatt.push([x, z, bred]);
+            return [x, z];
+        }
+        return null;
+    };
+    const pynt = (slag: Pynt['slag'], q: Rom, p: [number, number] | null, s = 1) =>
+        p && h.pynt.push({ slag, x: p[0], z: p[1], r: r() * 6.283, s, rom: q.i });
+    for (const q of rom) {
+        const n = q.i % 100,
+            dypt = n / ANTALLROM;
+        if (q.slag === 'skatt') {
+            opptatt.push([q.x, q.z, 1]);
+            h.skatter.push({
+                id: `k${q.i}`,
+                slag: 'kiste',
+                x: q.x,
+                z: q.z,
+                r: 0,
+                rom: q.i,
+                kobber: Math.round(8 + n * 3 + r() * 6),
+                innhold: [
+                    ['gullskaal', 1],
+                    [n > 6 ? 'iskrystall' : 'kobbermalm', 3],
+                ],
+            });
+            pynt('fakkel', q, plass(q, 0.6, 0.85, 0.3));
+            continue;
+        }
+        if (q.i === 1)
+            (opptatt.push([q.x, q.z + q.r * 0.55, 2]),
+                h.pynt.push({ slag: 'stige', x: q.x, z: q.z + q.r * 0.62, r: 0, s: 1, rom: 1 }));
+        if (q.slag === 'hvile') {
+            opptatt.push([q.x, q.z, 2]);
+            h.pynt.push({ slag: 'baal', x: q.x, z: q.z, r: 0, s: 1, rom: 6 });
+            const p = plass(q, 0.55, 0.75, 1);
+            if (p) h.pynt.push({ slag: 'stige', x: p[0], z: p[1], r: 0, s: 1, rom: 6 });
+        }
+        for (let k = 0; k < (q.slag === 'sjef' ? 6 : 3); k++)
+            pynt('fakkel', q, plass(q, 0.78, 0.92, 0.35));
+        for (let k = 0; k < 4 + r() * 3; k++)
+            pynt(
+                n < 5 ? 'sopp' : r() < 0.5 ? 'stein' : 'bein',
+                q,
+                plass(q, 0.55, 0.92, 0.5),
+                0.7 + r() * 0.7
+            );
+        if (q.slag !== 'sjef' && q.r > 9)
+            pynt('soyle', q, plass(q, 0.25, 0.5, 1.1), 0.9 + r() * 0.4);
+        for (
+            let k = 0;
+            k < (q.slag === 'sjef' ? 8 : n >= 3 && n !== 6 ? 1 + Math.floor(r() * 2) : 0);
+            k++
+        ) {
+            const p = plass(q, q.slag === 'sjef' ? 0.55 : 0.6, 0.88, 0.8);
+            if (p)
+                h.skatter.push({
+                    id: `i${q.i}.${k}`,
+                    slag: 'krystall',
+                    x: p[0],
+                    z: p[1],
+                    r: r() * 6,
+                    rom: q.i,
+                    kobber: 0,
+                    innhold: [['iskrystall', 1]],
+                });
+        }
+        if (n > 1 && n < 12 && n !== 6 && r() < 0.65) {
+            const p = plass(q, 0.6, 0.85, 1);
+            if (p)
+                h.skatter.push({
+                    id: `m${q.i}`,
+                    slag: 'malm',
+                    x: p[0],
+                    z: p[1],
+                    r: r() * 6,
+                    rom: q.i,
+                    kobber: 0,
+                    innhold: [['kobbermalm', 2]],
+                });
+        }
+        if (q.slag === 'rom' && n > 2 && r() < 0.35 + dypt * 0.3) {
+            const p = plass(q, 0.5, 0.8, 0.9);
+            if (p)
+                h.skatter.push({
+                    id: `k${q.i}`,
+                    slag: 'kiste',
+                    x: p[0],
+                    z: p[1],
+                    r: Math.atan2(q.x - p[0], q.z - p[1]),
+                    rom: q.i,
+                    kobber: Math.round(3 + n * 2 + r() * 4),
+                    innhold:
+                        r() < 0.5
+                            ? [['fett', 1 + Math.floor(dypt * 2)]]
+                            : [
+                                  ['stek', 1],
+                                  ['krukke', 2],
+                              ],
+                });
+        }
+        if (n === 4 || n === 8 || n === 9)
+            h.olje.push([q.x + (r() - 0.5) * 4, q.z + (r() - 0.5) * 4, 2.6 + r()]);
+        if (n === 5 || n === 10)
+            h.vann.push([q.x + (r() - 0.5) * 4, q.z + (r() - 0.5) * 4, 2.4 + r()]);
+    }
+    return h;
+};
+const L = { d: 0, t: 0 };
+const tilLinje = (
+    a: { x: number; z: number },
+    b: { x: number; z: number },
+    x: number,
+    z: number
+) => {
+    const dx = b.x - a.x,
+        dz = b.z - a.z;
+    L.t = klem(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
+    L.d = Math.hypot(a.x + dx * L.t - x, a.z + dz * L.t - z);
+    return L;
+};
+const G = 0.75;
+/** Hvor langt det er til nærmeste vegg. Minus betyr at du er inne i hula. */
+export const inne = (h: Hule, x: number, z: number) => {
+    const f = h.felt;
+    if (!f) return raaInne(h, x, z);
+    const fx = (x - h.x0) / G,
+        fz = (z - h.z0) / G,
+        i = Math.floor(fx),
+        j = Math.floor(fz);
+    if (i < 0 || j < 0 || i >= h.nx - 1 || (j + 2) * h.nx > f.length) return 9;
+    const u = fx - i,
+        v = fz - j,
+        k = j * h.nx + i;
+    return (
+        (f[k] * (1 - u) + f[k + 1] * u) * (1 - v) +
+        (f[k + h.nx] * (1 - u) + f[k + h.nx + 1] * u) * v
+    );
+};
+const lagFelt = (h: Hule) => {
+    h.nx = Math.ceil((h.x1 - h.x0) / G) + 1;
+    const nz = Math.ceil((h.z1 - h.z0) / G) + 1,
+        f = new Float32Array(h.nx * nz);
+    for (let j = 0; j < nz; j++)
+        for (let i = 0; i < h.nx; i++) f[j * h.nx + i] = raaInne(h, h.x0 + i * G, h.z0 + j * G);
+    h.felt = f;
+};
+const raaInne = (h: Hule, x: number, z: number) => {
+    let d = 1e9;
+    const u = stoy(x * 0.32 + h.fro, z * 0.32) * 0.75;
+    for (const q of h.rom) {
+        const a = Math.hypot(x - q.x, z - q.z) - q.r;
+        if (a < d) d = a;
+    }
+    for (const g of h.ganger) {
+        const a = tilLinje(h.rom[g.a], h.rom[g.b], x, z).d - g.bred;
+        if (a < d) d = a;
+    }
+    return d + u;
+};
+export const gulvI = (h: Hule, x: number, z: number) => {
+    let best = 1e9,
+        y = 0;
+    for (const q of h.rom) {
+        const a = Math.hypot(x - q.x, z - q.z) - q.r - 0.8;
+        if (a < best) {
+            best = a;
+            y = q.y;
+        }
+        if (a < 0) return q.y;
+    }
+    for (const g of h.ganger) {
+        const a = h.rom[g.a],
+            b = h.rom[g.b],
+            l = tilLinje(a, b, x, z),
+            e = l.d - g.bred;
+        if (e >= best) continue;
+        best = e;
+        const lengde = Math.hypot(b.x - a.x, b.z - a.z);
+        y = bland(a.y, b.y, jevn(l.t, (a.r + 0.8) / lengde, 1 - (b.r + 0.8) / lengde));
+    }
+    return y;
+};
+export const romVed = (h: Hule, x: number, z: number) => {
+    let b = h.rom[0],
+        d = 1e9;
+    for (const q of h.rom) {
+        const a = Math.hypot(q.x - x, q.z - z) - q.r;
+        if (a < d) {
+            d = a;
+            b = q;
+        }
+    }
+    return b;
+};
+export const kolliderI = (h: Hule, p: { x: number; z: number }, r: number) => {
+    for (let k = 0; k < 3; k++) {
+        const d = inne(h, p.x, p.z) + r;
+        if (d <= 0) return;
+        const e = 0.25,
+            gx = inne(h, p.x + e, p.z) - inne(h, p.x - e, p.z),
+            gz = inne(h, p.x, p.z + e) - inne(h, p.x, p.z - e),
+            g = Math.hypot(gx, gz) || 1;
+        p.x -= (gx / g) * d;
+        p.z -= (gz / g) * d;
+    }
+};
+export const seerI = (h: Hule, ax: number, az: number, bx: number, bz: number) => {
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.9);
+    for (let i = 1; i < n; i++)
+        if (inne(h, ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n) > -0.25) return false;
+    return true;
+};
+/** Neste punkt på veien. Gangene går fra midten av ett rom til midten av neste. */
+export const veienI = (
+    h: Hule,
+    ax: number,
+    az: number,
+    bx: number,
+    bz: number
+): { x: number; z: number } => {
+    if (seerI(h, ax, az, bx, bz)) return { x: bx, z: bz };
+    const fra = h.rom.indexOf(romVed(h, ax, az)),
+        til = h.rom.indexOf(romVed(h, bx, bz)),
+        f = h.rom[fra];
+    if (fra === til) return f;
+    const forrige = new Map([[fra, -1]]),
+        ko = [fra];
+    while (ko.length) {
+        const n = ko.shift()!;
+        if (n === til) break;
+        for (const g of h.ganger) {
+            const m = g.a === n ? g.b : g.b === n ? g.a : -1;
+            if (m >= 0 && !forrige.has(m)) {
+                forrige.set(m, n);
+                ko.push(m);
+            }
+        }
+    }
+    let n = til;
+    while ((forrige.get(n) ?? -1) !== fra && (forrige.get(n) ?? -1) >= 0) n = forrige.get(n)!;
+    const m = h.rom[n];
+    return seerI(h, ax, az, m.x, m.z) ? m : f;
+};
+/** Monstrene i hula. Hvert rom er litt verre enn det forrige. */
+export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kryp[] => {
+    const ut: Kryp[] = [],
+        r = lagTilfeldig(h.fro + 3);
+    for (const q of h.rom) {
+        if (q.i > ANTALLROM || tommeRom.has(q.i)) continue;
+        for (const [dyr, n] of HVEM[q.i])
+            for (let k = 0; k < n; k++) {
+                const v = r() * 6.283,
+                    d = dyr === 'kjempe' ? 0 : q.r * (0.15 + r() * 0.35);
+                ut.push(
+                    nyttKryp(
+                        dyr,
+                        q.x + Math.cos(v) * d,
+                        q.z + Math.sin(v) * d,
+                        dyr === 'kjempe' ? 1 : 1 + (q.i - 1) * 0.21
+                    )
+                );
+            }
+    }
+    return ut;
+};

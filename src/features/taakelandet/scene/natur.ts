@@ -17,6 +17,7 @@ type Rute = {
 };
 const NAER = 2,
     M = new T.Matrix4(),
+    Q2 = new T.Quaternion(),
     Q = new T.Quaternion(),
     P = new T.Vector3(),
     S = new T.Vector3(),
@@ -51,6 +52,12 @@ export class Natur {
     private mangler = true;
     /** Det eleven har hogd eller plukket, og når det er tilbake. */
     readonly borte = new Map<string, number>();
+    /** Det som ristes i eller faller akkurat nå, tegnet for seg. */
+    private levende = new Map<
+        string,
+        { t: Ting; ryst: number; fall: number; vei: number; ro: number }
+    >();
+    private los: Record<Vekst, Mange>;
     readonly fjernt: number;
     private gressRadius: number;
 
@@ -70,6 +77,12 @@ export class Natur {
             leire: new Mange(til, mod.leire(), 120, stoff()),
             urt: new Mange(til, mod.urt(), 300, p),
         };
+        this.los = Object.fromEntries(
+            Object.entries(this.lag).map(([k, m]) => [
+                k,
+                new Mange(til, m.m.geometry, 10, m.m.material as T.Material),
+            ])
+        ) as Record<Vekst, Mange>;
         this.fjern = [
             new Mange(til, mod.fjernGran(), 9000, stoff({ side: T.DoubleSide }, 'plante'), false),
             new Mange(til, mod.fjernLauv(), 6000, stoff({}, 'plante'), false),
@@ -97,7 +110,7 @@ export class Natur {
         return r;
     }
     private fyll(r: Rute) {
-        const igjen = r.ting.filter((t) => !this.borte.has(t.id));
+        const igjen = r.ting.filter((t) => !this.borte.has(t.id) && !this.levende.has(t.id));
         r.naer = {};
         for (const slag of Object.keys(this.lag) as Vekst[]) {
             const l = igjen.filter((t) => t.slag === slag);
@@ -136,6 +149,81 @@ export class Natur {
     ta(t: Ting, tilbake: number) {
         this.borte.set(t.id, tilbake);
         this.nyRute(t.id);
+    }
+    /** Tingen rister når du treffer den. */
+    ryst(t: Ting) {
+        const l = this.levende.get(t.id);
+        if (l) {
+            l.ryst = 1;
+            l.ro = 4;
+        } else {
+            this.levende.set(t.id, { t, ryst: 1, fall: -1, vei: 0, ro: 4 });
+            this.nyRute(t.id);
+        }
+    }
+    /** Treet faller bort fra deg. Stein og leire synker sammen. */
+    fell(t: Ting, vei: number, tilbake: number) {
+        this.borte.set(t.id, tilbake);
+        const l = this.levende.get(t.id);
+        if (l) {
+            l.fall = 0;
+            l.vei = vei;
+        }
+    }
+    tegnLevende(dt: number, falt: (t: Ting, vei: number) => void) {
+        for (const k in this.los) this.los[k as Vekst].tom();
+        for (const [id, l] of this.levende) {
+            const m = this.los[l.t.slag],
+                tre = erTre(l.t.slag);
+            if (l.fall >= 0) {
+                const f0 = l.fall;
+                l.fall += dt * (tre ? 1.15 : 3);
+                if (tre && f0 < 0.8 && l.fall >= 0.8) falt(l.t, l.vei);
+                if (l.fall > (tre ? 1.35 : 1)) {
+                    this.levende.delete(id);
+                    continue;
+                }
+                if (tre) {
+                    // Sakte først, så fort, og et lite hopp når det lander.
+                    const v =
+                            l.fall < 0.8
+                                ? (l.fall / 0.8) ** 2.6 * 1.5
+                                : 1.5 -
+                                  Math.abs(Math.sin((l.fall - 0.8) * 9)) * 0.08 * (1.35 - l.fall),
+                        s = l.t.s * (1 - Math.max(0, (l.fall - 1.1) / 0.25));
+                    Q.setFromAxisAngle(new T.Vector3(Math.cos(l.vei), 0, -Math.sin(l.vei)), v);
+                    Q2.setFromAxisAngle(OPP, l.t.r);
+                    m.m.setMatrixAt(
+                        m.m.count++,
+                        M.compose(
+                            P.set(l.t.x, l.t.y, l.t.z),
+                            Q.multiply(Q2),
+                            S.setScalar(Math.max(0.01, s))
+                        )
+                    );
+                } else
+                    m.legg(l.t.x, l.t.y - l.fall * 0.8, l.t.z, l.t.r, l.t.s * (1 - l.fall * 0.7));
+                continue;
+            }
+            l.ryst = Math.max(0, l.ryst - dt * 3.2);
+            l.ro -= dt;
+            if (l.ro <= 0) {
+                this.levende.delete(id);
+                this.nyRute(id);
+                continue;
+            }
+            const v = Math.sin(l.ryst * 22) * l.ryst * (tre ? 0.07 : 0.05);
+            m.legg(
+                l.t.x,
+                l.t.y - 0.05,
+                l.t.z,
+                l.t.r,
+                l.t.s * (1 + l.ryst * (tre ? 0.015 : 0.06)),
+                v,
+                v * 0.7
+            );
+        }
+        for (const k in this.los) this.los[k as Vekst].ferdig();
     }
     private nyRute(id: string) {
         const k = id.slice(0, id.lastIndexOf(',')),
@@ -292,7 +380,13 @@ export class Natur {
             for (const [n, r] of this.ruter) if (this.nr - r.brukt > 60) this.ruter.delete(n);
     }
     synlig(v: boolean) {
-        for (const m of [...Object.values(this.lag), ...this.fjern, this.gress, this.blomst])
+        for (const m of [
+            ...Object.values(this.lag),
+            ...Object.values(this.los),
+            ...this.fjern,
+            this.gress,
+            this.blomst,
+        ])
             m.m.visible = v;
         if (v) {
             this.her = this.gressHer = '';
@@ -300,7 +394,13 @@ export class Natur {
         }
     }
     dispose() {
-        for (const m of [...Object.values(this.lag), ...this.fjern, this.gress, this.blomst]) {
+        for (const m of [
+            ...Object.values(this.lag),
+            ...Object.values(this.los),
+            ...this.fjern,
+            this.gress,
+            this.blomst,
+        ]) {
             m.m.geometry.dispose();
             (m.m.material as T.Material).dispose();
             m.m.dispose();

@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { fro, GLO, ny, tilf, type Bygg } from './bygg';
+import type { Tingen } from '../regler/ting';
 
 const TRE = '#a87443',
     TRE2 = '#74492c',
@@ -1019,3 +1020,211 @@ export function figurdeler() {
     return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));
 }
 export type Figurdel = keyof ReturnType<typeof figurdeler>;
+
+/* ---------- ting du kan bære ---------- */
+const TINGMODELL: Record<Tingen, () => Bygg> = {
+    tre: () =>
+        ny()
+            .ror(0.17, 0.18, 0.8, 7, '#8a5d38', 0, 0.2, 0, 0, 0.4, 1.5708)
+            .ror(0.15, 0.15, 0.82, 7, '#f0d2a0', 0, 0.2, 0, 0, 0.4, 1.5708)
+            .boks(0.3, 0.05, 0.07, '#7fae48', 0.05, 0.38, 0.05, 0, 0.4),
+    stein: () =>
+        ny()
+            .stein(0.28, '#a9a4ba', 0, 0.24, 0, 0.4, 0.3)
+            .stein(0.16, '#8a849c', 0.26, 0.13, 0.14, 1, 1),
+    leire: () =>
+        ny()
+            .kule(0.3, '#cf7a55', 0, 0.2, 0, 0, 0, 0, [1.1, 0.7, 1], 1)
+            .kule(0.18, '#e0906a', 0.12, 0.38, 0.05, 0, 0, 0, [1, 0.8, 1], 1),
+    kobbermalm: () =>
+        ny()
+            .stein(0.28, '#8d879f', 0, 0.24, 0, 0.3)
+            .stein(0.12, '#f09550', 0.16, 0.36, 0.14, 1)
+            .stein(0.1, '#ffb070', -0.14, 0.32, 0.2, 2)
+            .stein(0.1, '#f09550', 0.02, 0.14, 0.28, 1, 2),
+    urt: () => {
+        const b = ny();
+        for (let i = 0; i < 5; i++)
+            b.legg(
+                new T.ConeGeometry(0.1, 0.6, 4),
+                i % 2 ? '#6fb35a' : '#8fce6a',
+                (i - 2) * 0.09,
+                0.36,
+                0,
+                0,
+                0,
+                (2 - i) * 0.28,
+                [1, 1, 0.4]
+            ).kule(
+                0.06,
+                '#c9a6ff',
+                (i - 2) * 0.17,
+                0.66 - Math.abs(i - 2) * 0.05,
+                0.03,
+                0,
+                0,
+                0,
+                1,
+                0
+            );
+        return b.ror(0.12, 0.12, 0.08, 6, '#e8c98a', 0, 0.16, 0);
+    },
+    kjott: () =>
+        ny()
+            .kule(
+                0.3,
+                (_, y) => (y > 0.36 ? '#f08a86' : '#d8525c'),
+                0,
+                0.26,
+                0,
+                0,
+                0,
+                0.2,
+                [1.15, 0.8, 0.8],
+                1
+            )
+            .ror(0.06, 0.06, 0.4, 5, '#fff2dc', 0.42, 0.32, 0, 0, 0, 1.4)
+            .kule(0.09, '#fff2dc', 0.62, 0.36, 0, 0, 0, 0, 1, 0),
+    skinn: () =>
+        ny()
+            .boks(0.7, 0.07, 0.5, '#9a8f9f', 0, 0.1, 0, 0, 0.2)
+            .boks(0.62, 0.07, 0.46, '#c4bac6', 0.02, 0.17, 0, 0, 0.1)
+            .ror(0.13, 0.13, 0.62, 7, '#8a7f90', 0, 0.3, 0, 0, 0.1, 1.57),
+    iskrystall: () =>
+        ny()
+            .legg(
+                new T.OctahedronGeometry(0.2, 0),
+                '#a9ecff',
+                0,
+                0.4,
+                0,
+                0,
+                0.4,
+                0.1,
+                [0.9, 2, 0.9]
+            )
+            .legg(
+                new T.OctahedronGeometry(0.13, 0),
+                '#d8f8ff',
+                0.2,
+                0.26,
+                0.06,
+                0,
+                0,
+                -0.5,
+                [0.9, 2, 0.9]
+            )
+            .legg(
+                new T.OctahedronGeometry(0.12, 0),
+                '#7fd0f0',
+                -0.2,
+                0.22,
+                0,
+                0,
+                0,
+                0.5,
+                [0.9, 1.9, 0.9]
+            ),
+    silke: () =>
+        ny()
+            .ror(0.2, 0.2, 0.36, 9, '#f3ecff', 0, 0.3, 0, 0, 0, 1.57)
+            .ror(0.26, 0.26, 0.06, 9, '#b98a5a', 0.2, 0.3, 0, 0, 0, 1.57)
+            .ror(0.26, 0.26, 0.06, 9, '#b98a5a', -0.2, 0.3, 0, 0, 0, 1.57),
+    fett: () =>
+        ny()
+            .kule(0.3, '#fff0c2', 0, 0.22, 0, 0, 0, 0, [1.15, 0.72, 1], 1)
+            .kule(0.16, '#ffe19a', 0.14, 0.38, 0.05, 0, 0, 0, [1, 0.8, 1], 1),
+    jern: () =>
+        ny()
+            .stein(0.29, '#6f6b80', 0, 0.24, 0, 0.3)
+            .stein(0.13, '#d9e2ee', 0.15, 0.36, 0.14, 1)
+            .stein(0.1, '#b9c6d8', -0.14, 0.32, 0.18, 2),
+    varmestein: () =>
+        ny()
+            .stein(0.29, '#5a3034', 0, 0.24, 0, 0.3)
+            .stein(0.17, '#ff8a3c', 0.08, 0.34, 0.14, 1)
+            .stein(0.12, '#ffd23f', -0.1, 0.28, 0.2, 2),
+    stjernemalm: () =>
+        ny()
+            .legg(new T.OctahedronGeometry(0.28, 0), '#b8a4ff', 0, 0.34, 0, 0, 0.5, 0.2)
+            .legg(new T.OctahedronGeometry(0.14, 0), '#9ffff0', 0.24, 0.2, 0.12, 0.4),
+    krukke: () => krukkeB('#e3b48f'),
+    barre: () => barreB('#f09550', '#ffb880'),
+    jernbarre: () => barreB('#aab4c6', '#dfe7f2'),
+    ild: () => krukkeB('#ff8a3c').kjegle(0.1, 0.26, 5, '#ffd23f', 0, 0.68, 0),
+    olje: () => krukkeB('#4a3a5e').kule(0.08, '#2b2036', 0.12, 0.55, 0.06, 0, 0, 0, 1, 0),
+    is: () => krukkeB('#8fe0ff').legg(new T.OctahedronGeometry(0.1, 0), '#eafcff', 0, 0.66, 0),
+    aate: () => krukkeB('#e8576b').ror(0.035, 0.035, 0.3, 5, '#fff2dc', 0, 0.66, 0, 0, 0, 0.3),
+    royk: () => krukkeB('#cfc6e6').kule(0.12, '#f2ecff', 0.02, 0.68, 0, 0, 0, 0, 1, 1),
+    tau: () => {
+        const b = ny();
+        for (let i = 0; i < 3; i++)
+            b.legg(
+                new T.TorusGeometry(0.26 - i * 0.02, 0.07, 5, 12),
+                i % 2 ? '#d4b06f' : '#e8c98a',
+                0,
+                0.1 + i * 0.12,
+                0,
+                1.5708
+            );
+        return b;
+    },
+    stek: () =>
+        ny()
+            .kule(
+                0.3,
+                (_, y) => (y > 0.36 ? '#c98247' : '#9a5a30'),
+                0,
+                0.26,
+                0,
+                0,
+                0,
+                0.2,
+                [1.15, 0.8, 0.8],
+                1
+            )
+            .ror(0.06, 0.06, 0.4, 5, '#fff2dc', 0.42, 0.32, 0, 0, 0, 1.4)
+            .kule(0.09, '#fff2dc', 0.62, 0.36, 0, 0, 0, 0, 1, 0),
+    suppe: () =>
+        ny()
+            .ror(0.36, 0.22, 0.26, 9, '#b9794c', 0, 0.2, 0)
+            .ror(0.32, 0.32, 0.03, 9, '#f0b04a', 0, 0.33, 0)
+            .kule(0.07, '#7fae48', 0.1, 0.35, 0.08, 0, 0, 0, 1, 0)
+            .kule(0.07, '#e0523f', -0.1, 0.35, -0.03, 0, 0, 0, 1, 0),
+    gullskaal: () =>
+        ny()
+            .ror(0.32, 0.14, 0.24, 9, '#ffcf4a', 0, 0.36, 0)
+            .ror(0.27, 0.27, 0.03, 9, '#b9862a', 0, 0.48, 0)
+            .ror(0.06, 0.18, 0.2, 8, '#e8b03a', 0, 0.12, 0)
+            .legg(new T.OctahedronGeometry(0.07, 0), '#e0523f', 0, 0.36, 0.28),
+};
+const krukkeB = (f: string) =>
+    ny()
+        .ror(0.13, 0.2, 0.12, 8, '#c96f4b', 0, 0.42, 0)
+        .kule(0.25, '#c96f4b', 0, 0.22, 0, 0, 0, 0, [1, 0.92, 1], 1)
+        .ror(0.258, 0.258, 0.1, 9, f, 0, 0.22, 0)
+        .ror(0.1, 0.13, 0.1, 7, f, 0, 0.5, 0);
+const barreB = (a: string, b: string) => {
+    const r = ny();
+    for (const [x, y] of [
+        [-0.17, 0.1],
+        [0.17, 0.1],
+        [0, 0.28],
+    ])
+        r.legg(
+            new T.CylinderGeometry(0.13, 0.19, 0.6, 4, 1),
+            (_, h) => (h > y + 0.05 ? b : a),
+            x,
+            y,
+            0,
+            1.5708,
+            0,
+            0.785,
+            [1, 1, 0.75]
+        );
+    return r;
+};
+export const tingmodell = (t: Tingen) => {
+    fro(12);
+    return TINGMODELL[t]().geo();
+};

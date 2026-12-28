@@ -11,6 +11,9 @@ export class Kamera {
     vend = Math.PI;
     vipp = 0.3;
     avstand = 7.4;
+    /** Litt lenger unna når noe stort er i nærheten. */
+    ekstra = 0;
+    private lagt = 0;
     private naa = 7.4;
     private mal = new T.Vector3();
     private rist = 0;
@@ -32,7 +35,7 @@ export class Kamera {
         s: Styring,
         p: { x: number; y: number; z: number; r: number; fart: number },
         vegger: Vegg[],
-        hule: boolean
+        hule: ((x: number, z: number) => number) | null
     ) {
         const na = performance.now() / 1000;
         this.vend -= s.blikk.x * 0.0052;
@@ -55,10 +58,12 @@ export class Kamera {
             uy = Math.sin(this.vipp),
             uz = -Math.cos(this.vend) * cv;
         // Kom nærmere hvis et hus eller en bakke står i veien.
-        let fri = this.avstand;
+        this.lagt = bland(this.lagt, this.ekstra, Math.min(1, dt * 2));
+        const vil = this.avstand + this.lagt;
+        let fri = vil;
         if (!hule)
             for (let k = 1; k <= 9; k++) {
-                const d = (this.avstand * k) / 9,
+                const d = (vil * k) / 9,
                     x = this.mal.x + ux * d,
                     y = this.mal.y + uy * d,
                     z = this.mal.z + uz * d;
@@ -66,7 +71,7 @@ export class Kamera {
                     y < bakke(x, z) + 0.35 ||
                     vegger.some((v) => iVegg(v, x, z) && y < bakke(v.x, v.z) + 6.5)
                 ) {
-                    fri = Math.max(1.7, d - this.avstand / 9);
+                    fri = Math.max(1.7, d - vil / 9);
                     break;
                 }
             }

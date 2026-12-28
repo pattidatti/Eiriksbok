@@ -1,11 +1,13 @@
 // Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
 
-export type Trykk = 'slag' | 'rull' | 'bruk' | 'sekk' | 'kart' | 'lag' | 'lukk' | `kast${number}`;
+export type Trykk =
+    'slag' | 'rull' | 'bruk' | 'spis' | 'sekk' | 'kart' | 'lag' | 'lukk' | `kast${number}`;
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
     Space: 'rull',
     KeyE: 'bruk',
     KeyF: 'bruk',
+    KeyQ: 'spis',
     KeyI: 'sekk',
     KeyB: 'sekk',
     KeyM: 'kart',
@@ -21,6 +23,10 @@ export class Styring {
     sistDratt = -9;
     /** Tallet som holdes inne for å sikte med en krukke. */
     sikter = 0;
+    /** Slagknappen holdes inne, så slagene kommer etter hverandre. */
+    holdSlag = false;
+    /** Der musa peker, fra -1 til 1, og når den sist ble rørt. */
+    peker: { x: number; y: number; tid: number } | null = null;
     private nede = new Set<string>();
     private spak = { x: 0, y: 0 };
     private drag: {
@@ -67,12 +73,16 @@ export class Styring {
             }
             this.nede.add(e.code);
             if (tall) this.sikter = +tall[2];
-            else if (t) trykk(t);
+            else if (t) {
+                if (t === 'slag') this.holdSlag = true;
+                trykk(t);
+            }
             if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')
                 e.preventDefault();
         });
         paa(window, 'keyup', (e) => {
             this.nede.delete(e.code);
+            if (TAST[e.code] === 'slag') this.holdSlag = false;
             const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
             if (tall && this.sikter === +tall[2]) {
                 this.sikter = 0;
@@ -92,8 +102,21 @@ export class Styring {
                 knapp: e.button,
             };
             el.setPointerCapture(e.pointerId);
+            // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
+            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret) {
+                this.holdSlag = true;
+                trykk('slag');
+            }
         });
         paa(el, 'pointermove', (e) => {
+            if (e.pointerType === 'mouse') {
+                const r = el.getBoundingClientRect();
+                this.peker = {
+                    x: ((e.clientX - r.left) / r.width) * 2 - 1,
+                    y: 1 - ((e.clientY - r.top) / r.height) * 2,
+                    tid: performance.now() / 1000,
+                };
+            }
             const d = this.drag;
             if (!d || d.id !== e.pointerId) return;
             const dx = e.clientX - d.x,
@@ -102,6 +125,7 @@ export class Styring {
             d.y = e.clientY;
             d.langt += Math.abs(dx) + Math.abs(dy);
             if (d.langt < 6) return;
+            this.holdSlag = false;
             const k = e.pointerType === 'touch' ? 1.5 : 1;
             this.blikk.x += dx * k;
             this.blikk.y += dy * k;
@@ -111,15 +135,7 @@ export class Styring {
             const d = this.drag;
             if (!d || d.id !== e.pointerId) return;
             this.drag = null;
-            // Et kort trykk uten å dra er et slag. På mobil har slaget sin egen knapp.
-            if (
-                d.langt < 8 &&
-                d.knapp === 0 &&
-                e.pointerType !== 'touch' &&
-                !this.sperret &&
-                e.type === 'pointerup'
-            )
-                trykk('slag');
+            this.holdSlag = false;
         };
         paa(el, 'pointerup', slutt);
         paa(el, 'pointercancel', slutt);
@@ -143,6 +159,7 @@ export class Styring {
     slipp() {
         this.nede.clear();
         this.sikter = 0;
+        this.holdSlag = false;
         this.spak = { x: 0, y: 0 };
     }
     les(dt: number) {
