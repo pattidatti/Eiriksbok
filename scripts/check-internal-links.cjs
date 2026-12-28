@@ -45,6 +45,7 @@ const STATIC_ROUTES = new Set([
     '/musikk/oving/gehortrening',
     '/musikk/gitarstudio',
     '/musikk/latverksted',
+    '/musikk/studio',
     '/oving',
     '/spill',
     '/oving/hansaen',
