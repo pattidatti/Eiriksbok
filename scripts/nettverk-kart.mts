@@ -20,10 +20,10 @@ interface Kapittel {
     hav: P;
     /** Skip som ikke skal til denne byen, holder seg unna den, så veiene ikke ser koblet ut. */
     unna?: string;
+    /** Størrelsen på kartet, når det skal være større enn skjermen. */
+    maal?: [number, number];
 }
 
-const W = 1600;
-const H = 900;
 const KANT = 500; // kartet går utenfor spillflata, så brede og høye skjermer også fylles
 const C = 4;
 
@@ -182,6 +182,59 @@ const KAPITLER: Kapittel[] = [
             [
                 [1.6, 51.5],
                 [0.6, 51.5],
+            ],
+        ],
+    },
+    {
+        // Den åpne verdenen: 19 byer på et kart som er større enn skjermen, så hver region får god plass
+        id: 'verden',
+        maal: [2700, 1500],
+        unna: 'visby',
+        topp: 250,
+        press: { y: 560, k: 0.66, bredere: 1.13 },
+        hav: [3, 56],
+        ramme: [
+            [-1.2, 50.9],
+            [28.0, 60.6],
+        ],
+        byer: {
+            lubeck: { navn: 'Lübeck', pos: [10.9, 53.7] },
+            hamburg: { navn: 'Hamburg', pos: [8.5, 53.2] },
+            luneburg: { navn: 'Lüneburg', pos: [11.1, 52.2], innland: true },
+            stralsund: { navn: 'Stralsund', pos: [13.9, 53.85] },
+            skanor: { navn: 'Skanør', pos: [14.2, 56.05] },
+            kobenhavn: { navn: 'København', pos: [11.5, 55.55] },
+            danzig: { navn: 'Danzig', pos: [18.8, 54.1] },
+            visby: { navn: 'Visby', pos: [18.7, 57.3] },
+            stockholm: { navn: 'Stockholm', pos: [17.5, 59.6] },
+            riga: { navn: 'Riga', pos: [24.3, 56.7] },
+            reval: { navn: 'Reval', pos: [24.8, 59.2] },
+            novgorod: { navn: 'Novgorod', pos: [29.4, 59.45] },
+            bergen: { navn: 'Bergen', pos: [5.7, 60.4] },
+            oslo: { navn: 'Oslo', pos: [10.7, 60.0] },
+            trondheim: { navn: 'Trondheim', pos: [10.6, 63.3] },
+            brugge: { navn: 'Brugge', pos: [3.5, 51.1] },
+            london: { navn: 'London', pos: [-0.5, 51.65] },
+            boston: { navn: 'Boston', pos: [-0.1, 53.1] },
+            koln: { navn: 'Köln', pos: [7.0, 50.95], innland: true },
+        },
+        sund: [
+            ORESUND,
+            [
+                [8.0, 54.0],
+                [8.8, 53.9],
+            ],
+            [
+                [1.6, 51.5],
+                [0.6, 51.5],
+            ],
+            [
+                [28.5, 59.9],
+                [30.1, 59.9],
+            ],
+            [
+                [10.6, 59.0],
+                [10.65, 59.8],
             ],
         ],
     },
@@ -707,11 +760,15 @@ NATUR.ost = {
     fjell: NATUR.vest.fjell,
 };
 
+// Den åpne verdenen har naturen fra hansakartet, som dekker det samme området
+NATUR.verden = NATUR.hansa;
+
 const verden = JSON.parse(readFileSync('public/data/world/countries-50m.json', 'utf8'));
 // Slått sammen til bare land: dagens grenser hører ikke hjemme i middelalderen
 const land = topojson.merge(verden, verden.objects.countries.geometries) as never;
 
 for (const k of KAPITLER) {
+    const [W, H] = k.maal ?? [1600, 900];
     const [[x0, y0], [x1, y1]] = k.ramme;
     const punkter: P[] = [];
     for (let i = 0; i <= 10; i++) {

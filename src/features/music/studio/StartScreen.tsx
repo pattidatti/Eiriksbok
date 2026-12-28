@@ -4,11 +4,14 @@ import { Button } from '../../../components/ui/Button';
 import { Section } from '../../../components/ui/Headings';
 import { loadSongs, type Song } from '../latverksted/song';
 import { newProject, newTrack, projectEnd, type Project } from './model';
+import { STYLES } from './blocks/blocks';
+import { songOfBlocks } from './blocks/song';
 import { projectFromSong, surprise, TEMPLATES } from './templates';
 
 interface StartScreenProps {
     projects: Project[];
-    onStart: (project: Project) => void;
+    /** `building`: åpne feltet med klosser med en gang. */
+    onStart: (project: Project, building?: boolean) => void;
     onOpen: (project: Project) => void;
     onFile: (file: File) => void;
     onDelete: (project: Project) => void;
@@ -71,6 +74,26 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
                     </ul>
                 </Section>
             )}
+
+            <Section title="Bygg en låt av klosser">
+                <p className="max-w-2xl text-lg text-dempet">
+                    Velg en stil. Du får en ferdig låt og bytter ut trommer, bass, akkorder og
+                    melodi til den blir din.
+                </p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                    {STYLES.map(({ id, name, text, tile }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            title={text}
+                            onClick={() => onStart(songOfBlocks(id), true)}
+                            className={`pressable focus-ring flex min-h-14 items-center rounded-rad px-4 py-2 text-left text-kort ${tile}`}
+                        >
+                            {name}
+                        </button>
+                    ))}
+                </div>
+            </Section>
 
             <Section title="Start en ny låt">
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

@@ -22,7 +22,7 @@ import {
 } from './actions';
 import type { Param } from './devices';
 import { mapClip, mapTrack, newId, type Clip, type Track } from './model';
-import { edit, get, set, type MenuItem } from './store';
+import { showPanel, edit, get, set, type MenuItem } from './store';
 
 /* Høyreklikk-menyene. Hver linje viser snarveien, så eleven lærer den underveis. */
 
@@ -74,7 +74,7 @@ export function paramMenu(
     deviceId: string,
     param: Param,
     reset: () => void,
-    canCurve = true
+    { canCurve = true, extra = [] }: { canCurve?: boolean; extra?: MenuItem[] } = {}
 ): void {
     const id = `${deviceId}.${param.id}`;
     show(event, [
@@ -101,6 +101,7 @@ export function paramMenu(
                 ),
         },
         { label: 'Nullstill', keys: 'dobbeltklikk', run: reset },
+        ...(extra.length > 0 ? [null, ...extra] : []),
     ]);
 }
 
@@ -112,6 +113,9 @@ export function clipMenu(event: MouseEvent, track: Track, clip: Clip, scene: num
     const onTime = scene === null;
     show(event, [
         { label: 'Åpne', keys: 'dobbeltklikk', run: () => set({ panel: 'klipp' }) },
+        ...(clip.audio
+            ? []
+            : [{ label: 'Bytt kloss', keys: 'K', run: () => showPanel('klosser') }]),
         { label: 'Gi navn', keys: 'Ctrl R', run: () => renameClip(clip) },
         null,
         { label: 'Klipp ut', keys: 'Ctrl X', run: cut },

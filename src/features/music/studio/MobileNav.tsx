@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import {
+    Blocks,
     ChartNoAxesGantt,
     Copy,
     Ellipsis,
@@ -31,6 +32,7 @@ import { set, showPanel, useStudio, type PanelId } from './store';
 export type Pane = PanelId | 'bibliotek' | null;
 
 const PANES: { id: Exclude<Pane, null>; name: string; Icon: typeof Piano }[] = [
+    { id: 'klosser', name: 'Klosser', Icon: Blocks },
     { id: 'bibliotek', name: 'Bibliotek', Icon: Library },
     { id: 'klipp', name: 'Klipp', Icon: SquarePen },
     { id: 'enheter', name: 'Lyd', Icon: SlidersHorizontal },
@@ -73,7 +75,8 @@ export function MobileNav({ layout, pane }: { layout: Layout; pane: Pane }) {
                     })
                 )
             )}
-            {PANES.map(({ id, name, Icon }) =>
+            {/* På mobil er det plass til seks. Klossene åpnes fra rutene der. */}
+            {PANES.filter(({ id }) => both || id !== 'klosser').map(({ id, name, Icon }) =>
                 item(name, Icon, pane === id, () => {
                     const open = both && pane === id ? null : id;
                     set({
@@ -119,6 +122,9 @@ export function SelectionBar({ project, layout }: { project: Project; layout: La
             className={`flex shrink-0 border-t border-linje bg-side px-1 ${low ? 'h-11' : 'h-13'}`}
         >
             {(found || marked) && [
+                found &&
+                    !found.clip.audio &&
+                    button('Bytt', <Blocks className={size} />, () => showPanel('klosser')),
                 found && button('Endre', <SquarePen className={size} />, () => showPanel('klipp')),
                 button('Kopi', <Copy className={size} />, duplicate),
                 time && button('Del', <Scissors className={size} />, split),
@@ -131,6 +137,8 @@ export function SelectionBar({ project, layout }: { project: Project; layout: La
             ]}
             {!found &&
                 !marked && [
+                    track.kind !== 'audio' &&
+                        button('Klosser', <Blocks className={size} />, () => showPanel('klosser')),
                     track.kind !== 'audio' &&
                         button('Nytt klipp', <Plus className={size} />, () => emptyClip(track.id)),
                     button('Gi navn', <Pencil className={size} />, () => renameTrack(track)),

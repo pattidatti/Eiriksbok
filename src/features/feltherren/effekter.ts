@@ -34,6 +34,8 @@ export const utrop = (slag: Slag, h: Hendelse): { tekst: string; bra: boolean } 
             return { tekst: 'De så deg!', bra: false };
         case 'bakhold':
             return { tekst: 'Bakhold!', bra: min };
+        case 'hjelp':
+            return { tekst: 'Vi hjelper!', bra: true };
     }
 };
 
@@ -62,6 +64,7 @@ interface Korn extends Punkt {
 export class Effekter {
     private ord: Ord[] = [];
     private korn: Korn[] = [];
+    private gnister: (Punkt & { alder: number; v: number })[] = [];
     private rest = 0;
     /** Hvit på snø, gul på tørr jord. */
     stoevfarge = '#dccb9a';
@@ -114,6 +117,17 @@ export class Effekter {
         while (this.rest > 0.05) {
             this.rest -= 0.05;
             for (const e of slag.enheter) {
+                // Stål mot stål, der de fremste står.
+                if (e.tilstand === 'kamp' && !e.skjult && Math.random() < 0.16) {
+                    const langs = (Math.random() - 0.5) * 50;
+                    const [c, s] = [Math.cos(e.retning), Math.sin(e.retning)];
+                    this.gnister.push({
+                        x: e.x + c * 22 - s * langs,
+                        y: e.y + s * 22 + c * langs - 6,
+                        alder: 0,
+                        v: Math.random() * 3,
+                    });
+                }
                 const mye =
                     e.tilstand === 'kamp'
                         ? 0.3
@@ -154,6 +168,19 @@ export class Effekter {
                 ctx.arc(k.x, k.y, k.r * (0.7 + t), 0, Math.PI * 2);
                 ctx.fill();
             }
+        }
+        this.gnister = this.gnister.filter((g) => (g.alder += dt) < 0.2);
+        ctx.fillStyle = '#fff6cf';
+        for (const g of this.gnister) {
+            const r = Math.sin((g.alder / 0.2) * Math.PI) * 7;
+            ctx.globalAlpha = 0.95;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const l = i % 2 ? r * 0.24 : r;
+                const v = g.v + (i * Math.PI) / 4;
+                ctx.lineTo(g.x + Math.cos(v) * l, g.y + Math.sin(v) * l);
+            }
+            ctx.fill();
         }
         ctx.globalAlpha = 1;
         this.ord = this.ord.filter((o) => (o.alder += dt) < 1.7);

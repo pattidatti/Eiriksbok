@@ -1,0 +1,81 @@
+// Det den åpne verdenen må huske i tillegg til byene, skipene og pengene (sild.ts). Ren JSON.
+import type { Byggslag, SildVare } from '../sild';
+
+/** Ambisjonen eleven holder på med. */
+export interface Ambisjon {
+    id: string;
+    /** Trinnet, fra 0. */
+    trinn: number;
+    /** Tallet ved starten. Bare det som skjer etterpå, teller. */
+    fra: number;
+}
+export interface Logg {
+    aar: number;
+    tekst: string;
+}
+/** En hendelse som er i gang. */
+export interface Paagaar {
+    id: string;
+    by?: string;
+    vare?: SildVare;
+    farvann?: string;
+    /** Tida hendelsen begynte og slutter. */
+    fra: number;
+    til: number;
+    /** Svaret til eleven. Mangler til kortet er besvart. */
+    valg?: number;
+}
+export interface Verdensstat {
+    v: 1;
+    /** Tallet alt det tilfeldige regnes ut fra. */
+    fro: number;
+    /** Hvor langt ut i de tilfeldige tallene vi er kommet. */
+    kast: number;
+    /** Hvor godt betalt hver vare er i hver by nå, i forhold til vanlig pris. Rekkefølgen er den samme som i `marked`. */
+    priser: Record<string, number[]>;
+    /** «by|vare» som eleven ikke vil selge. */
+    sperret: string[];
+    /** Skip som er ute og ser etter nye byer. */
+    speidere: { by: string; fra: string; ferdig: number; tar: number }[];
+    ambisjon: Ambisjon | null;
+    /** Ambisjonene eleven kan velge mellom nå. */
+    tilbud: string[];
+    /** Hvor mange trinn av hver ambisjon som er nådd. */
+    evner: Record<string, number>;
+    /** Hvor godt folk tror på eleven, fra 0 til 100. */
+    omdomme: number;
+    hendelse: Paagaar | null;
+    /** Tidligste tid for neste hendelse. */
+    neste: number;
+    /** Hendelsene som har vært, den siste sist. */
+    vaert: string[];
+    /** Sjørøverskip som er jaget, i alle år. */
+    jaget: number;
+    /** Det viktigste som har skjedd. */
+    logg: Logg[];
+    /** Hoppet eleven over starten? */
+    hoppet?: true;
+}
+
+/** Det en ambisjon eller en hendelse gjør med reglene. Tallene ganges sammen. */
+export interface Virkning {
+    /** Farten til byggene, for ett slag eller for alle. */
+    arbeid?: Partial<Record<Byggslag | 'alt', number>>;
+    /** Det folk betaler. */
+    pris?: Partial<Record<SildVare | 'alt', number>>;
+    /** Gjelder prisen og arbeidet bare i denne byen? */
+    by?: string;
+    skipfart?: number;
+    vognfart?: number;
+    last?: number;
+    /** Det det koster å bygge, å kjøpe farkoster og å åpne veier. */
+    bygg?: number;
+    farkost?: number;
+    vei?: number;
+    /** Betalingen for bestillinger. */
+    bestilling?: number;
+    /** Tollen i de fremmede byene. */
+    toll?: number;
+    /** Hvor fort folk kjøper. */
+    salg?: number;
+}

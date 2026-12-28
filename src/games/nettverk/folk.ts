@@ -3,7 +3,7 @@
 // Ingenting haster og ingenting kan tapes: et nei betyr bare at de spør igjen senere.
 // Personene er diktet. Det som står i `fakta`, er sant.
 import { type Sild, type SildVare, TALL, VARENAVN } from './sild';
-import { BYER, KONGEN } from './sildDeler';
+import { KONGEN } from './sildDeler';
 
 export interface Valgsvar {
     knapp: string;
@@ -27,6 +27,8 @@ export interface Person {
     best?: { vare: SildVare; antall: number; tekst: string };
     takk: string;
     fakta: string;
+    /** Finnes bare i den åpne verdenen. */
+    verden?: true;
 }
 
 export const FOLK: Person[] = [
@@ -325,10 +327,117 @@ export const FOLK: Person[] = [
         takk: '',
         fakta: 'Noen av sjørøverne hadde først fått lov til å ta skip, fordi de hjalp Sverige i en krig. Da krigen var over, fortsatte de på egen hånd.',
     },
+    {
+        id: 'dorothea',
+        navn: 'Dorothea',
+        yrke: 'linhandler',
+        by: 'riga',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'saltsild',
+            antall: 8,
+            tekst: 'Folkene mine høster lin fra morgen til kveld. Kan du skaffe 8 tønner saltsild til dem?',
+        },
+        takk: 'Nå blir det fart i åkeren! Takk skal du ha.',
+        fakta: 'Av lin laget folk tråd til skjorter, laken og seil. Stilkene måtte ligge i vann i flere dager før tråden løsnet.',
+    },
+    {
+        id: 'mats',
+        navn: 'Mats',
+        yrke: 'havnevakt',
+        by: 'reval',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'salt',
+            antall: 10,
+            tekst: 'Uten salt råtner maten vår før våren. Kan du skaffe 10 sekker salt?',
+        },
+        takk: 'Nå tør vi å slakte til vinteren. Du reddet oss!',
+        fakta: 'Reval er byen som i dag heter Tallinn. Salt var en av de viktigste varene som kom dit med skip.',
+    },
+    {
+        id: 'gudrun',
+        navn: 'Gudrun',
+        yrke: 'vertshuskone',
+        by: 'oslo',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'ol',
+            antall: 8,
+            tekst: 'Tømmerhoggerne har drukket opp alt jeg har! Kan du skaffe 8 tønner øl?',
+        },
+        takk: 'Hør på dem! Sånn synger bare folk som har fått øl.',
+        fakta: 'Håkon 5. gjorde Oslo til sin viktigste by rundt år 1300. Han fikk bygd festningen Akershus.',
+    },
+    {
+        id: 'sigrid',
+        navn: 'Sigrid',
+        yrke: 'lysstøper',
+        by: 'trondheim',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'voks',
+            antall: 6,
+            tekst: 'Pilegrimene vil tenne lys i Nidarosdomen, og jeg er tom for voks! Kan du skaffe 6 klumper?',
+        },
+        takk: 'Se på alle lysene! Kirken har aldri vært så vakker.',
+        fakta: 'Pilegrimer gikk langt for å besøke graven til Olav den hellige i Nidarosdomen. Trondheim het Nidaros den gangen.',
+    },
+    {
+        id: 'esben',
+        navn: 'Esben',
+        yrke: 'kjøpmann',
+        by: 'kobenhavn',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'ol',
+            antall: 8,
+            tekst: 'Jeg åpner et vertshus ved havnen. Alle sier at ølet ditt er best. Kan jeg få 8 tønner?',
+        },
+        takk: 'Huset er fullt hver kveld. Kom innom, så spanderer jeg!',
+        fakta: 'Navnet København betyr kjøpmennenes havn.',
+    },
+    {
+        id: 'margery',
+        navn: 'Margery',
+        yrke: 'ullhandler',
+        by: 'boston',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'torrfisk',
+            antall: 8,
+            tekst: 'Klipperne mine spiser som hester. Kan du skaffe 8 bunter tørrfisk før neste klipping?',
+        },
+        takk: 'Nå klipper de fortere enn sauene klarer å løpe!',
+        fakta: 'Dette er ikke Boston i Amerika. Den amerikanske byen fikk navnet sitt etter denne.',
+    },
+    {
+        id: 'elsbeth',
+        navn: 'Elsbeth',
+        yrke: 'silkevever',
+        by: 'koln',
+        verden: true,
+        fra: [0, 5],
+        best: {
+            vare: 'saltsild',
+            antall: 10,
+            tekst: 'I fasten får vi ikke spise kjøtt. Kan du skaffe 10 tønner saltsild til jentene i verkstedet?',
+        },
+        takk: 'Alle ble mette, og silken ble ferdig i tide.',
+        fakta: 'I Köln var det kvinner som laget silke. De hadde sin egen forening, med egne regler og ledere.',
+    },
 ];
 export const person = (id: string) => FOLK.find((p) => p.id === id)!;
 /** Alle som kan bli venner. Kongens mann og sjørøveren er ingens venn. */
 export const VENNER = FOLK.filter((p) => p.best);
+/** De eleven kan bli venn med. Noen av dem bor i byer som bare finnes i den åpne verdenen. */
+export const vennerI = (verden: boolean) => VENNER.filter((p) => verden || !p.verden);
 
 /** En bestilling eleven har sagt ja til. */
 export interface Bestilling {
@@ -368,12 +477,11 @@ export const nyttFolk = (): Folket => ({
 
 /** Høyst så mange bestillinger om gangen. */
 export const MAKS_BEST = 2;
-const LONN = [1.2, 1.6, 2.2, 3, 3.6];
 
 /** Betalingen når bestillingen er levert. Den kommer i tillegg til det varene koster. */
 function lonn(g: Sild, by: string, vare: SildVare, antall: number) {
-    const pris = BYER[by].marked.find((m) => m.vare === vare)!.pris;
-    return Math.round((pris * antall * LONN[g.s.kap]) / 10) * 10;
+    const pris = g.bydata(by).marked.find((m) => m.vare === vare)!.pris;
+    return Math.round((pris * antall * g.bestilling.lonn) / 10) * 10;
 }
 const koblet = (g: Sild, by: string) => g.s.ruter.some((r) => r.a === by || r.b === by);
 
@@ -381,11 +489,9 @@ const koblet = (g: Sild, by: string) => g.s.ruter.some((r) => r.a === by || r.b 
 export function nesteBrev(g: Sild): Folket['brev'] {
     const f = g.s.folk;
     const klare = FOLK.filter((p) => {
-        const [kap, oppdrag] = p.fra;
-        const her = g.s.kap > kap || (g.s.kap === kap && g.s.oppdrag >= oppdrag);
         const nylig = g.s.tid - (f.spurt[p.id] ?? -1e9) < TALL.aar * 1.3;
         const opptatt = f.best.some((b) => person(b.hvem).by === p.by);
-        return her && !nylig && !opptatt && p.by in g.s.byer && !g.lukket(p.by);
+        return g.kjenner(p) && !nylig && !opptatt && p.by in g.s.byer && !g.lukket(p.by);
     }).sort(
         (a, b) =>
             +f.venner.includes(a.id) - +f.venner.includes(b.id) ||
@@ -401,22 +507,26 @@ export function nesteBrev(g: Sild): Folket['brev'] {
         if (!f.venner.includes(p.id)) {
             const { vare, antall } = p.best;
             if (!g.s.laget[vare] || !g.kanLages(vare)) continue;
+            // I den åpne verdenen er det ikke sikkert at byen kjøper varen denne gangen
+            if (!g.bydata(p.by).marked.some((m) => m.vare === vare)) continue;
             return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
         }
         // En venn skriver igjen, og vil ha noe annet enn sist
         // Én om gangen, så det alltid er plass til nye bekjentskaper
         if (!koblet(g, p.by) || f.best.length) continue;
-        const varer = BYER[p.by].marked.filter(
-            (m) =>
-                m.kap <= g.s.kap &&
-                m.pris > 5 &&
-                m.vare !== 'salt' &&
-                g.kanLages(m.vare) &&
-                g.solgtI(p.by, m.vare) > 2
-        );
+        const varer = g
+            .bydata(p.by)
+            .marked.filter(
+                (m) =>
+                    m.kap <= g.s.kap &&
+                    m.pris > 5 &&
+                    m.vare !== 'salt' &&
+                    g.kanLages(m.vare) &&
+                    g.solgtI(p.by, m.vare) > 2
+            );
         if (!varer.length) continue;
         const { vare } = varer[(f.levert + g.aar) % varer.length];
-        const antall = 6 + (f.levert % 3) * 2 + g.s.kap;
+        const antall = 6 + (f.levert % 3) * 2 + g.bestilling.mer;
         return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
     }
     return null;

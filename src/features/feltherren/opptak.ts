@@ -42,6 +42,7 @@ const BRA: Record<Hendelse['slag'], string> = {
     spydvegg: 'Spydene stoppet hestene',
     flukt: 'De begynte å flykte',
     sett: 'Du så dem komme',
+    hjelp: 'Dere hjalp hverandre',
 };
 const ILLE: Record<Hendelse['slag'], string> = {
     bak: 'De tok deg bakfra',
@@ -51,6 +52,7 @@ const ILLE: Record<Hendelse['slag'], string> = {
     spydvegg: 'Hestene dine red inn i spyd',
     flukt: 'Dine begynte å flykte',
     sett: 'De så deg før du slo til',
+    hjelp: 'De hjalp hverandre',
 };
 /** Det første vi finner av disse, er grunnen. */
 const VIKTIGST: Hendelse['slag'][] = ['bakhold', 'bak', 'lokket', 'flanke', 'spydvegg', 'flukt'];

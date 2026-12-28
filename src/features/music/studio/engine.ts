@@ -17,10 +17,19 @@ import {
     type Track,
 } from './model';
 import { arpOf, arpPitch, chordFor, readyNotes } from './notes';
+import {
+    buildPrisme,
+    canPrisme,
+    isPrismeReady,
+    loadPrisme,
+    type Look,
+    type PrismeNode,
+} from './prisme/prisme';
+import type { PrismePatch } from './prisme/spec';
 import { isReady, isRecorded, loadRecording } from './samples';
 import { findInstrument } from './sounds';
 import { playable, stretchAll } from './stretch';
-import type { Patch } from './synth';
+import { PULSE_RATES, type Patch } from './synth';
 import { buildRack, playWave, type Rack } from './synthVoice';
 
 /* Lydmotoren. Den samme koden spiller låta i nettleseren og lager lydfila, så de låter likt. */
@@ -29,6 +38,7 @@ interface Strip {
     input: GainNode;
     /** Bølgesynthen, når sporet bruker en slik lyd. */
     rack?: Rack;
+    prisme?: PrismeNode;
     units: { device: Device; unit: Unit }[];
     /** Hvilke enheter kjeden er bygget av. Endres den, bygges kjeden på nytt. */
     shape: string;
@@ -272,6 +282,7 @@ const dropStrip = (strip: Strip) => {
             unit.stop?.();
         });
         strip.rack?.stop();
+        strip.prisme?.stop();
     }, 60);
 };
 
@@ -301,6 +312,35 @@ export function patchOf(track: Track): Patch | null {
     return recipe.kind === 'wt' ? (track.synth ?? recipe.patch) : null;
 }
 
+/** Det samme for Prisme. */
+export function prismeOf(track: Track): PrismePatch | null {
+    if (track.kind !== 'synth') return null;
+    const { recipe } = findInstrument(track.sound);
+    return recipe.kind === 'prisme' ? (track.prisme ?? recipe.patch) : null;
+}
+
+/** Sporet synthen er åpen på, og det som tegner bevegelsene. */
+let watched: { trackId: string; look: (look: Look) => void } | null = null;
+export function watchPrisme(trackId: string, look: (look: Look) => void): () => void {
+    const mine = { trackId, look };
+    watched = mine;
+    const show = (on: boolean) => graph?.strips.get(trackId)?.prisme?.watch(on ? look : null);
+    show(true);
+    return () => {
+        if (watched === mine) watched = null;
+        show(false);
+    };
+}
+
+function setPrisme(strip: Strip, track: Track, bpm: number, beat: number | null, time: number) {
+    const patch = prismeOf(track);
+    if (!patch || !strip.prisme) return;
+    const curved = Object.keys(track.curves).some((id) => id.startsWith('prisme.'));
+    const device: Device = { id: 'prisme', type: 'prisme', on: true, values: patch.values };
+    const values = curved ? valuesAt(track, device, beat) : patch.values;
+    strip.prisme.set(curved ? { ...patch, values } : patch, bpm, time);
+}
+
 const asDevice = ({ values }: Patch): Device => ({ id: 'synth', type: 'synth', on: true, values });
 
 function setRack(strip: Strip, track: Track, bpm: number, beat: number | null, time: number) {
@@ -321,6 +361,10 @@ function startNote(
     const { recipe } = findInstrument(track.sound);
     if (recipe.kind === 'wt' && strip.rack) {
         return playWave(strip.rack, recipe, { ...note, when });
+    }
+    if (strip.prisme) {
+        const pulse = note.pulse === undefined ? undefined : PULSE_RATES[note.pulse];
+        return strip.prisme.play({ pitch: note.pitch, vel: note.vel, when, pulse });
     }
     return playTone(strip.input, track, note.pitch, note.vel, when);
 }
@@ -349,6 +393,15 @@ function applyTrack(graph: Graph, strip: Strip, track: Track, options: ApplyOpti
         const added = !strip.rack;
         strip.rack ??= buildRack(graph.ctx, strip.input);
         setRack(strip, track, bpm, beat, added ? 0 : time);
+    }
+    if (!prismeOf(track)) {
+        strip.prisme?.stop();
+        strip.prisme = undefined;
+    } else if (isPrismeReady(graph.ctx)) {
+        const added = !strip.prisme;
+        strip.prisme ??= buildPrisme(graph.ctx, strip.input);
+        setPrisme(strip, track, bpm, beat, added ? 0 : time);
+        if (watched?.trackId === track.id) strip.prisme.watch(watched.look);
     }
     strip.units.forEach((entry) => {
         const device = sounds.find(({ id }) => id === entry.device.id);
@@ -615,6 +668,9 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
         if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
             setRack(strip, track, project.bpm, live ? null : from, time);
         }
+        if (Object.keys(track.curves).some((id) => id.startsWith('prisme.'))) {
+            setPrisme(strip, track, project.bpm, live ? null : from, time);
+        }
         strip.units.forEach(({ device, unit }) => {
             const curved = Object.keys(curves).some((id) => id.startsWith(device.id));
             const values = curved ? valuesAt(track, device, from) : device.values;
@@ -673,12 +729,19 @@ let segments: Segment[] = [];
 let timer = 0;
 
 export function getContext(): AudioContext {
-    ctx ??= new AudioContext({ latencyHint: 'interactive' });
+    // Små maskiner får litt lengre buffer. Det merkes ikke på tangentene, men lyden hakker mindre.
+    const slow = (navigator.hardwareConcurrency || 4) <= 4;
+    ctx ??= new AudioContext({ latencyHint: slow ? 0.025 : 'interactive' });
     return ctx;
 }
 
 function getGraph(): Graph {
-    graph ??= buildGraph(getContext());
+    if (graph) return graph;
+    graph = buildGraph(getContext());
+    // Hent Prisme med en gang, så den er klar når eleven velger en slik lyd.
+    void loadPrisme(getContext()).then((ok) => {
+        if (ok && latest) sync(latest);
+    });
     return graph;
 }
 
@@ -923,7 +986,10 @@ export function stopPlayback(project: Project | null, ring = false): void {
     const now = getContext().currentTime;
     old.out.gain.setTargetAtTime(0, now, 0.008);
     old.playing.forEach(({ source }) => source.stop(now + 0.05));
-    window.setTimeout(() => old.out.disconnect(), 60);
+    window.setTimeout(() => {
+        old.out.disconnect();
+        old.strips.forEach(({ prisme }) => prisme?.stop());
+    }, 60);
     // Ny miksepult, så ingenting som alt er bestilt kan høres etterpå.
     graph = buildGraph(getContext());
     if (project) sync(project);
@@ -1036,7 +1102,8 @@ export function audition(
     stopAudition();
     void wake();
     const file = fileFor(track);
-    if (file && !isReady(file)) {
+    const late = Boolean(prismeOf(track)) && canPrisme() && !isPrismeReady(getContext());
+    if (late || (file && !isReady(file))) {
         // Vent på opptaket, så eleven hører den ekte lyden første gang også.
         const cancel = () => {
             if (stopSample !== cancel) return;
@@ -1044,7 +1111,7 @@ export function audition(
             onEnd();
         };
         stopSample = cancel;
-        void loadRecording(file).then(() => {
+        void Promise.all([late && loadPrisme(getContext()), loadFor([track])]).then(() => {
             if (stopSample !== cancel) return;
             stopSample = null;
             playSample(track, clip, project, onEnd);
@@ -1149,7 +1216,10 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
     const to = onlyLoop ? project.loop.to : barCeil(projectEnd(project));
     const seconds = (to - from) * spb + TAIL;
     const offline = new OfflineAudioContext(2, Math.ceil(seconds * FILE_RATE), FILE_RATE);
+    if (project.tracks.some(prismeOf)) await loadPrisme(offline);
     const g = buildGraph(offline);
+    // Prisme bor på en egen tråd. Den må ha fått tonene før lydfila går videre.
+    const ready = () => Promise.all([...g.strips.values()].map((s) => s.prisme?.settled()));
     g.fader.gain.value = toGain(project.volume);
     syncGraph(g, project, from);
     // Kurver på effektene følges i små steg. Uten kurver holder det med større biter.
@@ -1165,16 +1235,19 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
         );
     if (!('suspend' in offline)) {
         part(from, to);
+        await ready();
         return (offline as OfflineAudioContext).startRendering();
     }
     // Bestiller noen slag om gangen. Alt på én gang gjør det mange ganger tregere.
     part(from, Math.min(to, from + size));
     for (let start = from + size; start < to - 1e-6; start += size) {
-        void offline.suspend(Math.max(0.001, timeAt(start) - 0.03)).then(() => {
+        void offline.suspend(Math.max(0.001, timeAt(start) - 0.03)).then(async () => {
             part(start, Math.min(to, start + size));
+            await ready();
             void offline.resume();
         });
     }
+    await ready();
     return offline.startRendering();
 }
 

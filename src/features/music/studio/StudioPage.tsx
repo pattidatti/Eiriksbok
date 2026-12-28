@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ToolPage } from '../../../components/ui/ToolPage';
 import { useLayout } from '../../../context/LayoutContext';
@@ -13,9 +13,17 @@ import {
 } from './audioBank';
 import { loadPiano } from './instruments';
 import type { Project } from './model';
+import { layoutNow } from './screen';
 import { StartScreen } from './StartScreen';
 import { openProject, saveNow, set, useStudio } from './store';
-import { Studio } from './Studio';
+
+/* Startsiden vises først. Resten hentes med en gang, så det er klart når eleven velger. */
+const coming = import('./Studio');
+const Studio = lazy(() => coming.then(({ Studio }) => ({ default: Studio })));
+
+const OPENING = <p className="py-20 text-center text-lg text-dempet">Åpner prosjektet ...</p>;
+
+const roomy = () => ['bred', 'fold'].includes(layoutNow());
 
 export default function StudioPage() {
     const [params, setParams] = useSearchParams();
@@ -78,20 +86,25 @@ export default function StudioPage() {
         []
     );
 
-    const start = async (fresh: Project) => {
+    const start = async (fresh: Project, building = false) => {
         setProblem('');
         await saveProject(fresh).catch(() =>
             setProblem('Prosjektet kan ikke lagres på denne maskinen.')
         );
         await loadSounds(fresh).catch(() => undefined);
         openProject(fresh);
+        // På mobil skal eleven se låta først. Klossene åpnes fra rutene.
+        if (building) set({ scene: 3, browser: false, panel: roomy() ? 'klosser' : null });
         setParams({ prosjekt: fresh.id });
     };
 
     if (open && project)
-        return <Studio key={project.id} project={project} onClose={() => setParams({})} />;
-    if (wanted)
-        return <p className="py-20 text-center text-lg text-dempet">Åpner prosjektet ...</p>;
+        return (
+            <Suspense fallback={OPENING}>
+                <Studio key={project.id} project={project} onClose={() => setParams({})} />
+            </Suspense>
+        );
+    if (wanted) return OPENING;
 
     return (
         <ToolPage
@@ -105,7 +118,7 @@ export default function StudioPage() {
             )}
             <StartScreen
                 projects={projects}
-                onStart={(fresh) => void start(fresh)}
+                onStart={(fresh, building) => void start(fresh, building)}
                 onOpen={({ id }) => setParams({ prosjekt: id })}
                 onFile={(file) =>
                     void openProjectFile(file).then((found) =>

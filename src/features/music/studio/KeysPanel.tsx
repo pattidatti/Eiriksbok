@@ -15,6 +15,7 @@ import {
 } from './keyboard';
 import { inScale, pitchName, TRACK_COLORS, type Project, type Track } from './model';
 import { SmallButton } from './parts';
+import { onPulse } from './pulse';
 import { toggleKeys } from './shortcuts';
 import { padName } from './kits';
 import { useLayoutKind } from './screen';
@@ -42,10 +43,10 @@ function Microphone({ trackId }: { trackId?: string }) {
     const bar = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (mode === 'stopp') return;
-        const timer = window.setInterval(() => {
-            if (bar.current) bar.current.style.width = `${Math.min(100, micLevel() * 130)}%`;
-        }, 60);
-        return () => window.clearInterval(timer);
+        return onPulse(() => {
+            const size = Math.min(1, micLevel() * 1.3).toFixed(2);
+            if (bar.current) bar.current.style.transform = `scaleX(${size})`;
+        });
     }, [mode]);
     return (
         <div className="m-auto flex w-full max-w-xl flex-col gap-3 px-4 text-center">
@@ -58,7 +59,7 @@ function Microphone({ trackId }: { trackId?: string }) {
                 </div>
             )}
             <div className="h-4 overflow-hidden rounded-full bg-pille">
-                <div ref={bar} className="h-full w-0 bg-aksent" />
+                <div ref={bar} className="h-full origin-left scale-x-0 bg-aksent" />
             </div>
             <p className="text-dempet">
                 Bruk hodetelefoner, så blir ikke resten av låta med i opptaket. Lyden lagres bare på

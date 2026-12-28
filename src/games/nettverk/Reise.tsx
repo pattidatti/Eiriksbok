@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Anchor, BookOpen, Coins, MapPin, Route, X } from 'lucide-react';
 import { Venneliste } from './Folk';
-import { VENNER } from './folk';
+import { vennerI } from './folk';
 import { FUNN, funnet } from './funn';
 import { tegnFunn } from './funnTegn';
 import { HOVED } from './klasser';
@@ -163,7 +163,8 @@ export function Bokknapp({ hud, aapne }: { hud: SildHud; aapne: () => void }) {
             className={`nv-papir flex items-center gap-1.5 rounded-full px-3 py-1.5 text-base font-bold hover:brightness-105 ${FOKUS}`}
         >
             <BookOpen size={18} className="text-[#b9770a]" aria-hidden />
-            Reiseboka {hud.folk.venner.length + hud.funnet.length}/{VENNER.length + FUNN.length}
+            Reiseboka {hud.folk.venner.length + hud.funnet.length}/
+            {vennerI(!!hud.verden).length + FUNN.length}
         </button>
     );
 }
@@ -179,7 +180,7 @@ export function Reisebok({ hud, scene }: { hud: SildHud; scene: () => SildScene 
     const liste = [...FUNN].sort((a, b) => +hud.funnet.includes(b.id) - +hud.funnet.includes(a.id));
     const faner = [
         ['funn', `Funn ${hud.funnet.length}/${FUNN.length}`],
-        ['venner', `Venner ${venner.length}/${VENNER.length}`],
+        ['venner', `Venner ${venner.length}/${vennerI(!!hud.verden).length}`],
     ] as const;
     return (
         <div className="absolute inset-0 z-10 flex overflow-y-auto bg-[#2a2833]/45 p-4 max-sm:p-2">
@@ -214,7 +215,7 @@ export function Reisebok({ hud, scene }: { hud: SildHud; scene: () => SildScene 
                     </button>
                 </div>
                 {side === 'venner' ? (
-                    <Venneliste venner={venner} navn={hud.bynavn} />
+                    <Venneliste venner={venner} navn={hud.bynavn} verden={!!hud.verden} />
                 ) : (
                     <>
                         <p className="mt-3 text-base font-bold leading-snug">

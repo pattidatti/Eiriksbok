@@ -66,8 +66,18 @@ export function tuneEq(
     });
 }
 
+/** Det siste hver knott fikk beskjed om. En låt har flere hundre, og de fleste står stille. */
+const sent = new WeakMap<AudioParam, { value: number; time: number }>();
+/** Når noe annet enn `glide` flytter knotten. */
+const forget = (param: AudioParam) => void sent.delete(param);
+
 /** Myk overgang når noe spiller, med en gang når det bygges. */
 export function glide(param: AudioParam, value: number, time: number): void {
+    const last = sent.get(param);
+    if (last?.value === value && time >= last.time) return;
+    // Er noe alt bestilt lenger fram, vet vi ikke hvor verdien ender. Da sendes den neste uansett.
+    const early = last !== undefined && time > 0 && time < last.time;
+    sent.set(param, early ? { value: NaN, time: last.time } : { value, time });
     if (time > 0) param.setTargetAtTime(value, time, 0.012);
     else param.value = value;
 }
@@ -93,6 +103,7 @@ function steps({ from, to }: Window, size: number, each: (beat: number, index: n
 
 /** En jevn bølge i takt, som mange små rette linjer. */
 function wave(param: AudioParam, window: Window, length: number, value: (phase: number) => number) {
+    forget(param);
     steps(window, length / 16, (beat) => {
         const next = beat + length / 16;
         param.setTargetAtTime(value((next / length) % 1), window.timeAt(beat), 0.02);
@@ -533,6 +544,7 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                 },
                 move: ({ mengde, fart, kilde = 0, slipp = 0.4 }, window) => {
                     if (mengde === 0) return;
+                    forget(node.gain);
                     const from = Math.round(kilde);
                     if (from > 0) {
                         // 60 ms er kort og tett, 400 ms er lange, pustende drag.
@@ -568,6 +580,7 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                 },
                 move: ({ mengde, fart, lengde }, window) => {
                     if (mengde === 0) return;
+                    forget(node.gain);
                     const length = RATES[Math.round(fart)];
                     steps(window, length, (beat) => {
                         const at = window.timeAt(beat);

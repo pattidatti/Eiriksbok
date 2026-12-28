@@ -14,20 +14,19 @@ import {
     Trash2,
     Volume2,
 } from 'lucide-react';
-import { findKey } from '../latverksted/theory';
 import { addAudioFile, emptyClip, trackOf } from './actions';
+import { allBlocks, blockTrack, findAny, findBlock, STYLES } from './blocks/blocks';
+import { progressionNames, setProgression } from './blocks/place';
 import { newDevice, DEVICES, type Device } from './devices';
 import { dragItem, loadItem, type Item } from './dnd';
 import { audition, stopAudition, tryOn } from './engine';
 import {
     CHAINS,
-    chordNames,
-    findLoop,
     LOOPS,
     loopClip,
     loopTrack,
     LOOP_STYLES,
-    PROGRESSIONS,
+    type Loop,
     type LoopGroup,
 } from './loops';
 import { newTrack, type Clip, type Project, type Track } from './model';
@@ -67,15 +66,22 @@ interface Group {
     rows: Row[];
 }
 
-const loopRows = (group: LoopGroup): Group[] =>
-    LOOP_STYLES[group].map((style) => ({
-        name: style,
-        rows: LOOPS.filter((l) => l.group === group && l.style === style).map((l) => ({
-            kind: 'loop',
-            id: l.id,
-            name: l.name,
+const loopRows = (group: LoopGroup): Group[] => {
+    const rows = (loops: readonly Loop[]) =>
+        loops.map(({ id, name }): Row => ({ kind: 'loop', id, name }));
+    const blocks = allBlocks().filter((b) => b.group === group);
+    return [
+        ...LOOP_STYLES[group].map((style) => ({
+            name: style,
+            rows: rows(LOOPS.filter((l) => l.group === group && l.style === style)),
         })),
-    }));
+        // Byggeklossene ligger etter de vanlige løkkene, stil for stil.
+        ...[...STYLES.map(({ name }) => name), 'Overganger og pynt'].map((style) => ({
+            name: `Klosser: ${style}`,
+            rows: rows(blocks.filter((b) => b.style === style)),
+        })),
+    ].filter((entry) => entry.rows.length > 0);
+};
 
 const FIXED: Partial<Record<ShelfId, Group[]>> = {
     beats: loopRows('Trommer'),
@@ -144,7 +150,10 @@ function trialFor(row: Row): { track: Track; part: Partial<Track> } | null {
     const track = trackOf(trackId);
     if (mode !== 'spiller' || track?.kind !== row.kind) return null;
     if (row.kind === 'synth') {
-        return { track, part: { sound: row.id, synth: undefined, sample: undefined } };
+        return {
+            track,
+            part: { sound: row.id, synth: undefined, prisme: undefined, sample: undefined },
+        };
     }
     const own = findOwnKit(row.id);
     return { track, part: { sound: own?.sound ?? row.id, pads: own?.pads } };
@@ -153,10 +162,14 @@ function trialFor(row: Row): { track: Track; part: Partial<Track> } | null {
 /** Effekter prøves på det valgte sporet når det har noe å spille, ellers på noen akkorder. */
 function sampleFor(row: Row, project: Project, progression: string) {
     const clipOf = (id: string, bars = 2) =>
-        loopClip(findLoop(id), project.key, progression, 0, bars);
+        loopClip(findAny(id), project.key, progression, 0, bars);
     if (row.kind === 'loop') {
-        const loop = findLoop(row.id);
-        return { track: loopTrack(loop, 0), clip: clipOf(loop.id, loop.kind === 'drums' ? 2 : 4) };
+        const loop = findAny(row.id);
+        const block = findBlock(row.id);
+        return {
+            track: block ? blockTrack(block) : loopTrack(loop, 0),
+            clip: clipOf(loop.id, loop.kind === 'drums' ? 2 : 4),
+        };
     }
     if (row.kind === 'drums') {
         const own = findOwnKit(row.id);
@@ -170,8 +183,18 @@ function sampleFor(row: Row, project: Project, progression: string) {
     }
     if (row.kind === 'synth') {
         const sound = INSTRUMENTS.find((i) => i.id === row.id)!;
-        const long = ['Teppe', 'Strykere', 'Stemme', 'Rare lyder'].includes(sound.group);
-        const tune = sound.group === 'Bass' ? 'ba-pop' : long ? 'ak-lang' : 'me-krok';
+        const { group } = sound;
+        const long = /Strykere|Stemme|Rare lyder|teppe/i.test(group);
+        const low = group === 'Prisme: knurr' || group === 'Dubstep og neuro';
+        const tune = /bass/i.test(group)
+            ? 'ba-pop'
+            : low
+              ? 'dubstep.bass.5'
+              : long
+                ? 'ak-lang'
+                : group === 'Prisme: akkorder'
+                  ? 'pop.akkorder.0'
+                  : 'me-krok';
         return { track: newTrack('synth', '', row.id, 0), clip: clipOf(tune, long ? 1 : 2) };
     }
     const devices: Device[] =
@@ -222,7 +245,6 @@ export function Browser({ project }: { project: Project }) {
           ? kitGroups(kits)
           : (FIXED[shelf] ?? ownSounds(project));
     const rows = groups.flatMap((group) => group.rows);
-    const key = findKey(project.key);
 
     // Et annet spor eller en annen hylle avslutter prøvingen.
     useEffect(() => () => stopAudition(), [trackId, shelf]);
@@ -379,12 +401,12 @@ export function Browser({ project }: { project: Project }) {
                         Akkorder
                         <select
                             value={progression}
-                            onChange={(e) => set({ progression: e.target.value })}
+                            onChange={(e) => setProgression(e.target.value)}
                             className="focus-ring mt-0.5 h-9 w-full pointer-coarse:h-11 rounded-lg border-2 border-linje bg-side px-1.5 text-under"
                         >
-                            {PROGRESSIONS.map(({ id, name }) => (
+                            {progressionNames(project.key).map(({ id, name }) => (
                                 <option key={id} value={id}>
-                                    {name}: {chordNames(id, key).join(' ')}
+                                    {name}
                                 </option>
                             ))}
                         </select>

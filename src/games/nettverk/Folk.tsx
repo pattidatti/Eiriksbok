@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Coins, Mail, X } from 'lucide-react';
-import { FOLK, person } from './folk';
+import { person, vennerI } from './folk';
 import { tegnAnsikt } from './folkTegn';
 import { VARENAVN } from './sild';
 import { BYER } from './sildDeler';
@@ -180,7 +180,9 @@ export function Post({
                         <span className="text-[#17653a]">{brev.lonn} mark</span>
                     </div>
                     <p className="mt-1 text-sm font-bold">
-                        Halvparten ekstra hvis du klarer det på ett år.
+                        {hud.verden
+                            ? 'Halvparten ekstra. Du har ett år på deg, og folk husker om du holder ord.'
+                            : 'Halvparten ekstra hvis du klarer det på ett år.'}
                     </p>
                     <div className="mt-3 flex gap-2">
                         <button type="button" onClick={lov} className={MORK}>
@@ -226,7 +228,11 @@ export function Bestillinger({
                     />
                 </div>
                 <div className="text-sm font-bold tabular-nums">
-                    {b.sek > 0 ? `Ekstra betalt i ${b.sek} s` : 'Tar den tida det tar'}
+                    {hud.verden
+                        ? `Frist om ${b.sek} s`
+                        : b.sek > 0
+                          ? `Ekstra betalt i ${b.sek} s`
+                          : 'Tar den tida det tar'}
                 </div>
             </div>
             <button
@@ -274,8 +280,16 @@ export function Vennerad({ venner }: { venner: string[] }) {
 }
 
 /** Alle eleven har møtt, og det de lærte bort. */
-export function Venneliste({ venner, navn }: { venner: string[]; navn: SildHud['bynavn'] }) {
-    const folk = FOLK.filter((p) => p.best);
+export function Venneliste({
+    venner,
+    navn,
+    verden,
+}: {
+    venner: string[];
+    navn: SildHud['bynavn'];
+    verden: boolean;
+}) {
+    const folk = vennerI(verden);
     return (
         <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {folk.map((p) => {
