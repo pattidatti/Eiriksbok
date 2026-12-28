@@ -730,6 +730,10 @@
     display: none;
 }
 @media (max-height: 480px) {
+    /* På mobil er det knapper der klokka står. */
+    .taake-kompass .klokke {
+        display: none;
+    }
     .taake-sted {
         top: 22%;
     }

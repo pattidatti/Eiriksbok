@@ -1,6 +1,6 @@
 # Konsept: Verden som lever
 
-*Desember 2026, femte runde. Utkast som skal finpusses. Ingenting bygges før dette sitter.*
+*Desember 2026, femte runde. Godkjent 28. desember 2026, og under bygging på `/oving/taakelandet`. Punkt 10 viser hva som er laget.*
 
 **Se verden gå i 90 dager:** https://claude.ai/artifact/BC8mJWNSgPNnfvK6Rps1Us (privat lenke, kilden er `mmo-verden.html`)
 
@@ -136,18 +136,35 @@ fram.
 
 - **Verden som lever, koster nesten ingenting.** Tjeneren husker noen få tall for hvert sted og regner dem ut hvert tiende
   minutt. Det er 144 lagringer i døgnet av 100 000.
+- **Målt etter at det ble bygd:** 41 forespørsler i timen for en elev alene og rundt 240 når elever er sammen. Det rekker til
+  rundt 400 spilletimer i døgnet hvis alle er sammen hele tida, og rundt 800 når halvparten av tida er alene. Tallene under er
+  de gamle anslagene.
 - **Kamp mellom elever er dyrere,** for da må tjeneren se alt. Old School RuneScape kjører i steg på 0,6 sekunder, og det
   passer oss. Da bruker en elev i kamp omtrent 300 forespørsler i timen, mot 128 ellers. Er hver tiende time i Tåkelandet,
   rekker gratisnivået til rundt 690 spilletimer i døgnet i stedet for 780. Det er **regnet ut, ikke målt**.
-- **Monstrene i hulene** må styres av maskinen til eleven. Det er fortsatt ikke prøvd.
+- **Monstrene** styres av maskinen til eleven når eleven er alene, og av tjeneren når flere er i nærheten.
 
 ## 9. Valg som må tas
 
 | | Spørsmål | Mitt forslag | Hvorfor |
 |---|---|---|---|
-| 1 | **Hvor mye kan du tape i Tåkelandet?** | Bare sekken. | Det gir hjertebank, men ingen slutter av det. |
+| 1 | **Hvor mye kan du tape i Tåkelandet?** | **Bestemt: bare sekken.** | Det gir hjertebank, men ingen slutter av det. |
 | 2 | **Skal navn være skjult der?** | Ja, bak maske. | Det skal handle om sekken, ikke om hvem du er. |
 | 3 | **Kan monstrene ødelegge det elevene bygger?** | Nei. De stenger bare veien. | Den som var syk en uke, skal ikke miste huset. |
+
+## 10. Hva som er laget
+
+| Laget | Ikke laget ennå |
+|---|---|
+| Landet med seks landsdeler, byen og svart kart | De fire andre kjempene og hulene deres |
+| Hente, lage, slåss, og krukkene som virker på hverandre | Båt og fiske |
+| Dalgrotta med tolv rom og den første kjempen | Klaner. «Vennene mine» er de du har fulgt |
+| Steder som tas og åpnes, priser, oppdrag, marked | Nytt Tåkeland hver måned |
+| Teig med benker andre kan bruke, gratis eller mot betaling | Skilt med ferdige beskjeder |
+| Flere elever i samme verden, prøvd med to nettlesere | Flytte figuren til en annen maskin |
+| Maske og kamp mellom elever i Tåkelandet | Prøve med ekte elever og ekte Chromebook |
+
+Tjeneren er ikke lagt ut. Se `cloudflare/taakelandet/LESMEG.md`.
 
 ## Kilder
 

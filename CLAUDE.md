@@ -233,6 +233,7 @@ The app uses a manifest-driven routing system:
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
 /oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
+/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv (under bygging, ikke lenket opp). Koden: `src/features/taakelandet/`. Tjeneren for flere elever er ikke lagt ut: `cloudflare/taakelandet/LESMEG.md`
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
