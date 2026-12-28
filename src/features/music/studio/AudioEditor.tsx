@@ -98,7 +98,10 @@ export function AudioEditor({ clip, track, bpm }: AudioEditorProps) {
                         vectorEffect="non-scaling-stroke"
                     />
                 </svg>
-                <div ref={line} className="absolute inset-y-0 left-0 w-0.5 bg-korall" />
+                <div
+                    ref={line}
+                    className="absolute inset-y-0 left-0 w-0.5 bg-korall will-change-transform"
+                />
                 {!sound && (
                     <p className="absolute inset-0 grid place-items-center text-blekk">
                         Lyden finnes ikke på denne maskinen.

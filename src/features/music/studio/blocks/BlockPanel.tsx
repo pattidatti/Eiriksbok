@@ -4,6 +4,7 @@ import { launchScene, stop, trackOf } from '../actions';
 import { isRunning, liveTracks } from '../engine';
 import { TRACK_COLORS, type Project } from '../model';
 import { SmallButton } from '../parts';
+import { onPulse } from '../pulse';
 import { useLayoutKind } from '../screen';
 import { set, useStudio, type ShelfId } from '../store';
 import { findInstrument } from '../sounds';
@@ -60,8 +61,7 @@ function useHeard(trackId: string | undefined, clipId: string | undefined): bool
                     liveTracks().get(trackId!)?.now?.clipId === clipId
             );
         look();
-        const timer = window.setInterval(look, 120);
-        return () => window.clearInterval(timer);
+        return onPulse(look);
     }, [trackId, clipId]);
     return heard;
 }
