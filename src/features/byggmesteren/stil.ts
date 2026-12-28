@@ -49,6 +49,12 @@ export interface Stil {
     stein: (c: C, p: Punkt[], v: SteinValg, f: Flate) => void;
 }
 
+/** Fast tilfeldig tall fra 0 til 1. */
+export const tilf = (a: number, b = 0) => {
+    const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+};
+
 export const blandet = (a: string, b: string, k: number) => {
     const t = (s: string, i: number) => parseInt(s.slice(i, i + 2), 16);
     const v = [1, 3, 5].map((i) =>
@@ -133,13 +139,13 @@ export const STIL: Stil = {
         const inni = krympet(p, 0.94);
         c.lineJoin = 'round';
         mangekant(c, inni);
-        // Når kreftene skal synes, blir klossene mørke. Et hint av fargen er igjen.
+        // Når kreftene skal synes, blir klossene litt mørkere, men de beholder fargen.
         const gal = v.kant === '#ff4040';
-        c.fillStyle = gal ? v.fyll : blandet(leke, v.fyll, f.mork * 0.78);
+        c.fillStyle = gal ? v.fyll : blandet(leke, v.fyll, f.mork * 0.42);
         c.fill();
         c.save();
         c.clip();
-        c.strokeStyle = `rgba(255,255,255,${0.55 - f.mork * 0.4})`;
+        c.strokeStyle = `rgba(255,255,255,${0.55 - f.mork * 0.25})`;
         c.lineWidth = 5;
         c.beginPath();
         c.moveTo(inni[0].x, inni[0].y);
