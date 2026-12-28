@@ -283,12 +283,15 @@ Den vanlige Chromebook-skjermen er ikke endret.
 
 Test alltid 390x844, 844x390, 344x882, 673x841 og 841x673 med ekte trykk.
 
-## Runde 20: ordentlig musikk og lyd
+## Runde 20 og 21: musikk og lyd
 
-- `lydbok.ts` eier all lyd i reisen: sju innspilte musikkstykker, fire lyder av stedet (hav, by, vind, storm) og korte effekter. Den gamle `musikk.ts` med pipetoner er borte.
-- Lydene lages av `scripts/nettverk-lyd/lag.py`, med samme orkester (MuseScore General, MIT) og lydmotor som filmene. Skriptet skriver filene i `public/audio/kjopmannen/` og `lydplan.json`, som sier hvor hver effekt ligger i `effekter.mp3`. Ikke rediger `lydplan.json` for hånd.
-- Alle melodiene er nyskrevet og går i d. Da passer fanfarene oppå musikken uansett hvilket stykke som går.
-- `SildScene.lytt()` velger musikk etter sted, årstid og kapittel. Musikken bytter først når eleven har vært et nytt sted i 2,5 sekunder, og husker hvor den var i hvert stykke. Mellom to stykker er det 9-18 sekunder stille.
-- Musikken strømmes, for sju utpakkede stykker ville fylt minnet på en Chromebook.
+- `lydbok.ts` eier all lyd i reisen: lyden av stedet (hav, by, vind, storm), korte effekter, fanfarer og av/på.
+- `dirigent.ts` setter sammen musikken. Alle de elleve stykkene er bygd rundt **ett hovedtema** (spranget d-a, så c-b-a ned igjen), i ny takt, toneart og nye instrumenter.
+- Hvert stykke er delt i biter på åtte takter, og hver bit i fire lag: `bunn` (akkompagnement), `tema`, `svar` (samme melodi, annet instrument) og `fyll` (orkester og trommer). Lagene skrus opp og ned mens biten spiller.
+- `SildScene.stemning()` velger stykke og styrke (0 til 1): størrelsen på byen, antall veier, zoom, kongens makt, hvor mange sjørøvere som er igjen, årstid og storm. Pause og brev demper musikken.
+- Skifter eleven sted, venter musikken i 2 sekunder og bytter så på neste taktstrek. Etter 5-7 biter er det litt stille, og så kommer et annet stykke.
 - Skjer to store ting samtidig, spilles bare den største fanfaren, og musikken dempes imens.
+- Lydene lages av `scripts/nettverk-lyd/musikk.py` og `lag.py`, med samme orkester (MuseScore General, MIT) og lydmotor som filmene. De skriver filene i `public/audio/kjopmannen/`, `musikkplan.json` og `lydplan.json`. Ikke rediger planene for hånd.
+- Et nytt stykke legges inn i `SUITER` i `musikk.py`, og i `stemning()`. Bruk `tema_deler()`, så temaet er med.
+- Bare de siste tre bitene ligger utpakket i minnet, i 32 kHz, så det går fint på en Chromebook.
 - Den raske utgaven (`hansaScene.ts`) bruker fortsatt de enkle tonene fra `arcade/synth.ts`.

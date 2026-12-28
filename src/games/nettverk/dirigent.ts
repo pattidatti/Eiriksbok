@@ -1,0 +1,247 @@
+// Dirigenten setter sammen musikken mens eleven spiller. Alle stykkene er bygd rundt samme tema.
+// Hvert stykke er delt i biter på åtte takter, og hver bit i fire lag som kan skrus opp og ned hver for seg.
+// Bitene lages av scripts/nettverk-lyd/musikk.py.
+import PLAN from './musikkplan.json';
+
+export type Stykke = keyof typeof PLAN;
+export type Lag = 'bunn' | 'tema' | 'svar' | 'fyll';
+export const LAG: Lag[] = ['bunn', 'tema', 'svar', 'fyll'];
+/** Hvem som har melodien i en bit. */
+export type Melodi = 'tema' | 'svar' | 'begge' | 'ingen';
+
+const MAPPE = '/audio/kjopmannen/musikk/';
+const TAKTER = 8;
+/** Så lenge må eleven være et nytt sted før musikken skifter. Ellers hakker den når eleven går inn og ut. */
+const TREG = 2;
+/** Disse går uten pause så lenge det er alvor, eller fest. */
+const UTEN_HVILE: Stykke[] = ['kongen', 'rovere', 'storm', 'fest'];
+const PLASS: Record<Lag, number> = { bunn: 0, tema: -0.18, svar: 0.2, fyll: 0 };
+
+/** Neste bit. Et stykke begynner alltid med hovedtemaet, og aldri kommer den samme biten to ganger på rad. */
+export function velgBit(stykke: Stykke, spilt: string[], tall: number): string {
+    const alle = PLAN[stykke].deler;
+    if (!spilt.length) return alle[0];
+    // De to siste er brukt opp. Har stykket bare to biter, bytter de på
+    const brukt = spilt.slice(-Math.min(2, alle.length - 1));
+    const fri = alle.filter((d) => !brukt.includes(d));
+    return fri[Math.floor(tall * fri.length)];
+}
+
+/** Rolig spill gir én stemme og litt tomrom. Når det koker, spiller flere sammen. */
+export function velgMelodi(nr: number, forrige: Melodi, styrke: number, tall: number): Melodi {
+    if (nr === 0) return 'tema';
+    if (nr > 1 && forrige !== 'ingen' && styrke < 0.45 && tall < 0.25) return 'ingen';
+    if (styrke > 0.6 && forrige !== 'begge' && tall > 0.6) return 'begge';
+    return forrige === 'tema' ? 'svar' : 'tema';
+}
+
+/** Starten på neste takt, minst litt fram i tid. */
+export function nesteTakt(start: number, takt: number, naa: number): number {
+    return start + Math.ceil((naa + 0.12 - start) / takt) * takt;
+}
+
+interface Bit {
+    stykke: Stykke;
+    del: string;
+    start: number;
+    slutt: number;
+    melodi: Melodi;
+    g: GainNode;
+    lag: Record<Lag, GainNode>;
+    kilder: AudioBufferSourceNode[];
+}
+type Lyder = Record<Lag, AudioBuffer>;
+
+export class Dirigent {
+    private readonly ac: AudioContext;
+    private readonly ut: AudioNode;
+    private bit: Bit | null = null;
+    private neste: { stykke: Stykke; del: string; lyder: Lyder | null; feil: boolean } | null =
+        null;
+    private spilt: string[] = [];
+    private nr = 0;
+    private lengde = 6;
+    private liste: Stykke[] = [];
+    private listeNr = 0;
+    private onsket = '';
+    private byttTid = 0;
+    private stilleTil = 0;
+    private styrke = 0.3;
+    private dempet = false;
+    private laster = new Map<string, Promise<Lyder | null>>();
+
+    constructor(ac: AudioContext, ut: AudioNode) {
+        this.ac = ac;
+        this.ut = ut;
+    }
+
+    get spiller(): { stykke: Stykke; del: string; melodi: Melodi } | null {
+        return this.bit;
+    }
+
+    /** `styrke` er hvor mye som skjer, fra 0 til 1. `dempet` er når eleven leser eller har satt på pause. */
+    onske(liste: Stykke[], styrke: number, dempet: boolean) {
+        const n = liste.join();
+        const t = this.ac.currentTime;
+        if (n !== this.onsket) {
+            this.onsket = n;
+            this.byttTid = t + (this.liste.length ? TREG : 0);
+        }
+        if (this.byttTid && t >= this.byttTid) {
+            this.byttTid = 0;
+            this.liste = liste;
+            // Passer det som spilles også her, går det videre
+            const i = this.bit ? liste.indexOf(this.bit.stykke) : -1;
+            this.listeNr = Math.max(0, i);
+            if (i < 0) {
+                this.nyttStykke();
+                this.stilleTil = 0;
+            }
+        }
+        if (Math.abs(styrke - this.styrke) < 0.03 && dempet === this.dempet) return;
+        this.styrke = styrke;
+        this.dempet = dempet;
+        if (this.bit) this.bland(this.bit, 0.8);
+    }
+
+    private get stykke(): Stykke {
+        return this.liste[this.listeNr % this.liste.length];
+    }
+    private nyttStykke() {
+        this.neste = null;
+        this.spilt = [];
+        this.nr = 0;
+        this.lengde = 5 + Math.floor(Math.random() * 3);
+    }
+
+    steg() {
+        if (!this.liste.length) return;
+        const t = this.ac.currentTime;
+        const b = this.bit;
+        if (b && t > b.slutt) this.bit = null;
+        if (t < this.stilleTil) return;
+        if (!this.neste) this.hent();
+        const n = this.neste;
+        if (!n?.lyder) {
+            // Kom ikke fila fram, prøver vi igjen om litt. Spillet går uansett
+            if (n?.feil) {
+                this.neste = null;
+                this.stilleTil = t + 15;
+            }
+            return;
+        }
+        if (!b) return this.start(n.stykke, n.del, n.lyder, t + 0.1);
+        if (b.stykke !== n.stykke) {
+            // Nytt sted: det nye stykket kommer inn på neste taktslag, og det gamle toner ut
+            const naar = Math.min(b.slutt, nesteTakt(b.start, PLAN[b.stykke].takt, t));
+            this.slipp(b, naar);
+            return this.start(n.stykke, n.del, n.lyder, naar);
+        }
+        if (t > b.slutt - 0.5) this.start(n.stykke, n.del, n.lyder, b.slutt);
+    }
+
+    /** Toner ut og begynner på nytt neste gang. */
+    stopp() {
+        if (this.bit) this.slipp(this.bit, this.ac.currentTime);
+        this.bit = null;
+        this.stilleTil = 0;
+        if (this.nr) this.nyttStykke();
+    }
+
+    private hent() {
+        const stykke = this.stykke;
+        const del = velgBit(stykke, this.spilt, Math.random());
+        const n = { stykke, del, lyder: null as Lyder | null, feil: false };
+        this.neste = n;
+        void this.last(`${stykke}-${del}`).then((l) => {
+            n.lyder = l;
+            n.feil = !l;
+        });
+    }
+    private last(navn: string) {
+        const har = this.laster.get(navn);
+        if (har) return har;
+        const p = this.lastNed(navn);
+        this.laster.set(navn, p);
+        void p.then((l) => l || this.laster.delete(navn));
+        // Bare de siste bitene ligger utpakket, ellers fylles minnet på en Chromebook
+        for (const k of this.laster.keys()) if (this.laster.size > 3) this.laster.delete(k);
+        return p;
+    }
+    private async lastNed(navn: string): Promise<Lyder | null> {
+        try {
+            const b = await Promise.all(
+                LAG.map(async (l) => {
+                    const r = await fetch(`${MAPPE}${navn}-${l}.mp3`);
+                    if (!r.ok) throw new Error(navn);
+                    // Pakkes ut i 32 kHz, som i fila. Det sparer en tredel av minnet
+                    const c = new OfflineAudioContext(1, 1, 32000);
+                    return c.decodeAudioData(await r.arrayBuffer());
+                })
+            );
+            return { bunn: b[0], tema: b[1], svar: b[2], fyll: b[3] };
+        } catch {
+            return null;
+        }
+    }
+
+    private start(stykke: Stykke, del: string, lyder: Lyder, naar: number) {
+        const { ac } = this;
+        const g = ac.createGain();
+        g.connect(this.ut);
+        const lag = {} as Record<Lag, GainNode>;
+        const bit: Bit = {
+            stykke,
+            del,
+            start: naar,
+            slutt: naar + PLAN[stykke].takt * TAKTER,
+            melodi: velgMelodi(this.nr, this.bit?.melodi ?? 'ingen', this.styrke, Math.random()),
+            g,
+            lag,
+            kilder: LAG.map((l) => {
+                const k = ac.createBufferSource();
+                k.buffer = lyder[l];
+                const p = ac.createStereoPanner();
+                p.pan.value = PLASS[l];
+                lag[l] = ac.createGain();
+                k.connect(lag[l]).connect(p).connect(g);
+                k.start(naar);
+                return k;
+            }),
+        };
+        bit.kilder[0].onended = () => g.disconnect();
+        this.nr++;
+        this.bland(bit, 0);
+        this.bit = bit;
+        this.neste = null;
+        this.spilt.push(del);
+        // Etter noen biter får øret hvile, og så kommer et annet stykke
+        if (this.nr >= this.lengde && !UTEN_HVILE.includes(stykke)) {
+            this.listeNr++;
+            this.nyttStykke();
+            this.stilleTil = bit.slutt + 6 + Math.random() * 6;
+        }
+    }
+    private slipp(b: Bit, naar: number) {
+        b.g.gain.setTargetAtTime(0, naar, 0.45);
+        for (const k of b.kilder) k.stop(naar + 3);
+    }
+
+    /** Skrur lagene opp og ned etter hvor mye som skjer. */
+    private bland(b: Bit, tid: number) {
+        const { styrke: s, dempet } = this;
+        const mel = dempet ? 0.35 : 1;
+        const er = (m: Melodi) => (b.melodi === m ? 1 : b.melodi === 'begge' ? 0.72 : 0);
+        const maal: Record<Lag, number> = {
+            bunn: dempet ? 0.8 : 1,
+            tema: er('tema') * mel,
+            svar: er('svar') * mel,
+            fyll: dempet ? 0 : Math.min(1.1, 0.12 + s),
+        };
+        for (const l of LAG) {
+            const p = b.lag[l].gain;
+            if (tid) p.setTargetAtTime(maal[l], this.ac.currentTime, tid);
+            else p.value = maal[l];
+        }
+    }
+}
