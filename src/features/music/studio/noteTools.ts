@@ -369,10 +369,11 @@ export const NOTE_TOOLS: NoteTool[] = [
             const motif = (which: number) => {
                 const slots = Array.from({ length: 8 }, (_, i) => i / 2);
                 const need = [0, 0.5, 0.2, 0.6, 0.15, 0.55, 0.3, 0.7];
-                const kept = slots.filter(
-                    (at, i) =>
-                        i === 0 || dice(at, which, seed) * (1.1 - need[i]) > 0.78 - values.tett
-                );
+                const score = slots.map((at, i) => dice(at, which, seed) * (1.1 - need[i]));
+                // Minst tre toner, ellers blir det ingen melodi.
+                const third = [...score.slice(1)].sort((x, y) => y - x)[1];
+                const enough = Math.min(third, 0.78 - values.tett);
+                const kept = slots.filter((_, i) => i === 0 || score[i] >= enough);
                 let step = 0;
                 return kept.map((at, i) => {
                     if (i > 0) {

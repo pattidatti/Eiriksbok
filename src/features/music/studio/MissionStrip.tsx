@@ -73,7 +73,7 @@ export function MissionStrip({ project }: { project: Project }) {
             className={`flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-blekk ${ready ? 'bg-emerald-200' : 'bg-gul'}`}
         >
             <Target className="size-5 shrink-0" aria-hidden />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-64 flex-1">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
                     <strong className="text-under">
                         {ready ? `Klart! ${mission.name}` : mission.name}

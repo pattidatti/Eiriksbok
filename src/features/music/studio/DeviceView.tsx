@@ -11,6 +11,7 @@ import { paramMenu } from './menus';
 import { PrismeBox } from './prisme/PrismeBox';
 import { MASTERS } from './loops';
 import {
+    allClips,
     mapDevices,
     mapTrack,
     MASTER,
@@ -355,7 +356,12 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                                 show={param.show}
                                 onChange={put}
                                 onContextMenu={(e) => curveMenu(e, param)}
-                                curved={Boolean(track?.curves[`${device.id}.${param.id}`])}
+                                curved={Boolean(
+                                    track &&
+                                    [track, ...allClips(track)].some(
+                                        (c) => c.curves?.[`${device.id}.${param.id}`]
+                                    )
+                                )}
                             />
                         );
                     })}

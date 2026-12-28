@@ -217,6 +217,8 @@ export function roleOf(track: Track | undefined): Role | null {
     const block = findBlock(allClips(track).find((c) => c.kloss)?.kloss);
     if (block) return block.role;
     if (track.kind === 'drums') return /perk|shaker|conga/i.test(track.name) ? 'perk' : 'trommer';
+    // Et piano kan spille både akkorder og melodi. Navnet på sporet sier hva det er til.
+    if (/melodi|krok/i.test(track.name)) return 'melodi';
     const { group, id } = findInstrument(track.sound);
     if (/bass/i.test(group) || /bass/i.test(track.name) || group === 'Prisme: knurr') return 'bass';
     if (/akkord|teppe|gitar|orgel|strykere/i.test(`${group} ${track.name}`)) return 'akkorder';
