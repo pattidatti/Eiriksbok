@@ -1,0 +1,38 @@
+{
+  "film": "peter",
+  "tittel": "Peter den store: tsaren som ble tømmermann",
+  "kilde": "/historie/russlands-historie/peter-den-store",
+  "varighet": 236.93,
+  "laget": "2026-12-28T19:50:25Z",
+  "utgave": "1ebc360e8136",
+  "kapitler": [
+    {
+      "navn": "Kjempen på verftet",
+      "start": 0
+    },
+    {
+      "navn": "Gutten uten makt",
+      "start": 29
+    },
+    {
+      "navn": "Den hemmelige reisen",
+      "start": 66.2
+    },
+    {
+      "navn": "Krigen om kysten",
+      "start": 97.5
+    },
+    {
+      "navn": "Byen i myra",
+      "start": 122.9
+    },
+    {
+      "navn": "Hvem betalte?",
+      "start": 182.8
+    },
+    {
+      "navn": "Hendene",
+      "start": 216.3
+    }
+  ]
+}
