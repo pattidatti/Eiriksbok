@@ -1,80 +1,87 @@
 {
     "leir": {
-        "takt": 2.48,
+        "takt": 2.4,
         "deler": [
             "tema-a",
             "tema-b",
-            "side-a"
+            "trommer-a"
         ]
     },
     "skole": {
-        "takt": 1.6,
-        "deler": [
-            "tema-a",
-            "tema-b",
-            "side-a"
-        ]
-    },
-    "marsj": {
         "takt": 2.0,
         "deler": [
             "tema-a",
             "tema-b",
             "side-a",
-            "side-b"
+            "trommer-a"
         ]
     },
-    "legion": {
-        "takt": 2.16,
+    "marsj": {
+        "takt": 2.08,
         "deler": [
             "tema-a",
             "tema-b",
             "side-a",
-            "side-b"
+            "trommer-a",
+            "side-b",
+            "trommer-b"
+        ]
+    },
+    "legion": {
+        "takt": 2.24,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "trommer-a",
+            "side-a"
         ]
     },
     "frost": {
         "takt": 2.4,
         "deler": [
             "tema-a",
-            "tema-b"
+            "tema-b",
+            "trommer-a"
         ]
     },
     "kamp": {
-        "takt": 1.6,
+        "takt": 1.64,
         "deler": [
+            "trommer-a",
             "tema-a",
             "tema-b",
             "side-a",
-            "side-b"
+            "trommer-b"
         ]
     },
     "knipe": {
-        "takt": 1.84,
+        "takt": 1.88,
         "deler": [
             "tema-a",
             "tema-b",
+            "trommer-a",
             "side-a"
         ]
     },
     "kart": {
-        "takt": 1.5,
+        "takt": 2.24,
         "deler": [
             "tema-a",
             "tema-b",
-            "side-a",
-            "side-b"
+            "trommer-a",
+            "side-b",
+            "side-a"
         ]
     },
     "seier": {
-        "takt": 1.2,
+        "takt": 1.92,
         "deler": [
             "tema-a",
             "tema-b"
         ]
     },
     "tap": {
-        "takt": 3.12,
+        "takt": 2.96,
         "deler": [
             "tema-a",
             "tema-b"

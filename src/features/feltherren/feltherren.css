@@ -418,6 +418,45 @@
     white-space: nowrap;
 }
 
+/* Så mange av øvelsene i leiren er klare */
+.fh-prikker {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+.fh-prikker i {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 999px;
+    border: 2px solid var(--fh-blekk);
+    background: rgb(28 18 10 / 0.45);
+}
+.fh-prikker i.klar {
+    background: #ffcf4d;
+}
+.fh-ovelse {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 4rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.9rem;
+    border: 3px solid rgb(28 18 10 / 0.3);
+    background: rgb(255 255 255 / 0.45);
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: left;
+    cursor: pointer;
+}
+.fh-ovelse:hover {
+    background: rgb(255 255 255 / 0.85);
+}
+.fh-ovelse .fh-merke {
+    flex: none;
+}
+
 .fh-lys {
     animation: fh-puls 1.1s ease-in-out infinite;
 }
@@ -761,6 +800,7 @@
     }
     .fh-marg {
         zoom: 0.76;
+        gap: 0.5rem;
     }
     .fh-plass {
         padding: 1.6rem 2.9rem 0.3rem;

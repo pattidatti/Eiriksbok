@@ -58,10 +58,11 @@ SKINN, HARD = 41, 54
 class Suite:
     """takt: slag i takten. slag: lengden på ett slag. deler: (navn, melodi, akkorder)."""
 
-    def __init__(self, takt, slag, deler, bunn, fyll, tema, svar, klang=2.4, fyllstyrke=1.0):
+    def __init__(self, takt, slag, deler, bunn, fyll, tema, svar, klang=2.4, fyllstyrke=1.0, maal=None):
         self.takt, self.slag, self.deler = takt, slag, deler
         self.bunn, self.fyll, self.tema, self.svar = bunn, fyll, tema, svar
         self.klang, self.fyllstyrke = klang, fyllstyrke
+        self.maal = maal or {}  # egne forhold mellom lagene
 
     def lag(self, nr, hva):
         _, mel, ak = self.deler[nr]
@@ -120,6 +121,47 @@ def begge(*f):
     return g
 
 
+TAMMER = {'1': ('D2', 41), '2': ('A2', 45), '3': ('D3', 48), '4': ('F3', 50)}
+
+
+def korps(skarp='', tam='', bass='', bekken='', felt='', v=1.0):
+    """Trommekorpset. Hver stemme er takter skilt med |, og hvert tegn er like langt. Rekka går om igjen til åtte takter.
+
+    skarp: X hardt, x lett, o så vidt, r virvel. tam: 1 til 4 fra dyp til lys, og med strek under (a b c d) spilles de svakt.
+    bass, felt og bekken: X hardt, x lett.
+    """
+    def f(s, ak, takt):
+        def gaa(linje):
+            takter = [t.strip() for t in linje.split('|')]
+            for k in range(8):
+                m = takter[k % len(takter)]
+                for i, c in enumerate(m):
+                    if c != '.':
+                        yield k * takt + i * takt / len(m), takt / len(m), c
+        sterk = {'X': 112, 'x': 70, 'o': 42}
+        if skarp:
+            for t, d, c in gaa(skarp):
+                if c == 'r':
+                    for j in range(3):
+                        for ins in ('skarp', 'skarp2'):
+                            s.n(t + j * d / 3, .2, ins, [60], int(v * (52 + 7 * j)))
+                else:
+                    for ins, g in (('skarp', 1), ('skarp2', .86)):
+                        s.n(t, .3, ins, [55 if c == 'X' and ins == 'skarp' else 60], int(v * sterk[c] * g))
+        if tam:
+            for t, d, c in gaa(tam):
+                svak = c in 'abcd'
+                tone, nr = TAMMER[str('abcd'.index(c) + 1) if svak else c]
+                g = v * (.62 if svak else 1)
+                s.n(t, 1, 'tam', tone, int(108 * g))
+                s.n(t, 1, 'tam2', [nr], int(104 * g))
+        for ins, linje, note in (('storbass', bass, 49), ('felt', felt, 36), ('bekken', bekken, 70)):
+            if linje:
+                for t, d, c in gaa(linje):
+                    s.n(t, 2, ins, [note], int(v * sterk[c]))
+    return f
+
+
 def klokker(tider, tone='D4', v=36, ins='klokke'):
     return lambda s, ak, takt: [s.n(t * takt, 6, ins, tone, v) for t in tider]
 
@@ -130,12 +172,20 @@ LAG = ('bunn', 'tema', 'svar', 'fyll')
 def lyd(s, klang):
     """Som i lag.py, men uten nedtoning: bitene går over i hverandre."""
     n = int(s.slutt * SR)
-    torr, vaat = np.zeros((n, 2)), np.zeros((n, 2))
+    torr, vaat, korps = np.zeros((n, 2)), np.zeros((n, 2)), np.zeros((n, 2))
     for ins, no in s.noter.items():
         x = lag.SY.spill(no, ins, n, s.r)
+        if ins in lag.KORPS:
+            korps += x
+            continue
         torr += x
         vaat += x * (.35 if ins in lag.TORR else 1)
     x = lysere(lag.filt(torr, 32, 9500, 1) * .8 + lag.romklang(vaat, klang, 5200) * .5)
+    if korps.any():
+        # Trommene beholder kroppen sin. Litt metning gjør at de høres også i små høyttalere
+        k = lag.filt(korps, 45, 11000, 1)
+        k = np.tanh(k * 2.2) / 2.2 + lag.filt(k, 160, 900, 1) * .35
+        x = x + k * .8 + lag.romklang(k, 1.1, 4200) * .22
     return x * np.minimum(1, (s.slutt - np.arange(n) / SR) / .8)[:, None]
 
 
@@ -148,7 +198,7 @@ def lag_suite(navn, su, ut):
     runde = 8 * su.takt * su.slag
     biter = [{h: lyd(su.lag(i, h), su.klang) for h in LAG} for i in range(len(su.deler))]
     # Lagene skal være i samme forhold til hverandre i alle stykkene, uansett hvilke instrumenter som spiller
-    maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.85 * su.fyllstyrke)
+    maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.85 * su.fyllstyrke) | su.maal
     for h in LAG:
         g = maal[h] / np.mean([styrke(b[h]) for b in biter])
         for b in biter:

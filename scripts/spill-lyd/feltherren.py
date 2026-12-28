@@ -2,14 +2,15 @@
 
     python scripts/spill-lyd/feltherren.py mg.sf2 [stykke, miljo eller effekter ...]
 
-Temaet er en marsj: tre trinn opp (d-e-f) med en punktert rytme, og så spranget til a.
+Et trommekorps bærer musikken: skarptrommer, tammer og stortromme. Over dem ligger temaet, en marsj med
+tre trinn opp (d-e-f) i punktert rytme, og så spranget til a. Bitene som heter trommer-, er nesten bare trommer.
 Alt går i d, så fanfarene passer oppå musikken uansett hvilket stykke som går.
 """
 import numpy as np
 
 import lag as V
 from lag import KANT, ROT, RUNDE, SR, bolge, fan, font, hover, klang, lag, miljo, skriv, skriv_effekter, stoy, stoyslag, sus, tid, tre
-from musikk import HARD, SKINN, Suite, begge, driv, klokker, lag_alt, orkester, plukk, tema_deler
+from musikk import HARD, SKINN, Suite, begge, driv, korps, lag_alt, orkester, plukk, tema_deler
 
 UT = ROT / 'public/audio/feltherren'
 SPILL = ROT / 'src/features/feltherren'
@@ -26,74 +27,79 @@ def dur(x):
 LYS = (dur(TEMA_A), 'D D Em D D Am C D', dur(TEMA_B), 'D Am G D D Em C D')
 
 
-def trommer(monster, v, ins='slag'):
-    return lambda s, ak, takt: s.tromme(0, 8, takt, monster, ins, v)
+# Trommene bærer musikken. Melodien ligger lavere, og i noen biter kommer det bare et og annet hornsignal.
+KORPS = dict(bunn=1.0, tema=.72, svar=.7, fyll=.8)
+ROP = ('A3:.5 A3:.5 D4:3 | -:4 | -:4 | -:4 | A3:.5 A3:.5 D4:1 F4:2 | -:4 | -:4 | -:2 A3:1 A3:1', 'Dm Dm Dm Dm Dm Dm Am Am')
+ROP2 = ('D4:2 A4:2 | -:4 | -:4 | -:4 | D4:1 F4:1 A4:2 | -:4 | -:4 | -:4', 'Dm Dm C C Dm Dm C Dm')
+GAA = [
+    ('side-a', 'D4:1 D4:1 A4:2 | G4:1 F4:1 G4:2 | F4:1 F4:1 C5:2 | A4:4 | Bb4:1 A4:1 G4:1 F4:1 | G4:1 A4:1 F4:2 | E4:1 F4:1 E4:1 C4:1 | D4:4', 'Dm C F F Gm Dm C Dm'),
+    ('side-b', 'A4:1.5 G4:.5 F4:2 | G4:1.5 F4:.5 E4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:4 | D5:1.5 C5:.5 A4:2 | Bb4:1 A4:1 G4:2 | A4:1 G4:1 E4:1 C4:1 | D4:4', 'Dm C Dm A Dm Gm Am Dm')]
 
 
-MARSJ = [(0, SKINN, 1), (1, HARD, .4), (1.5, HARD, .3), (2, SKINN, .75), (3, HARD, .45), (3.5, HARD, .35)]
+def drone(ins, v, m='0 - 1 -'):
+    return plukk((ins, m, v, 1, 0))
+
 
 SUITER = {
-    # Leiren før slaget, og menyen
-    'leir': Suite(4, .62, [*tema_deler(MOLL, 4),
-        ('side-a', 'F4:2 E4:1 D4:1 | E4:2 C4:2 | D4:1 E4:1 F4:1 G4:1 | A4:4 | Bb4:2 A4:1 G4:1 | A4:2 F4:2 | G4:1 F4:1 E4:2 | D4:4', 'Dm C Dm F Gm F C Dm')],
-        plukk(('harpe', '0 1 2 3 2 1 2 1', 40, .5, 0)),
-        orkester([('stryk', 32, 0)], [('cello', 50, 46), ('horn', 57, 28)], ([(0, SKINN, 1), (3, SKINN, .5)], 34)),
-        [('obo', 0, 54, 1.03)], [('blokk', 12, 52, 1.03)], 3.2),
-    # Øvelsene: lett og vennlig
-    'skole': Suite(4, .4, [*tema_deler(LYS, 4),
-        ('side-a', 'A4:1 F#4:1 D4:1 F#4:1 | G4:1 A4:1 B4:2 | A4:1 G4:1 F#4:1 E4:1 | F#4:2 D4:2 | A4:1 F#4:1 D4:1 F#4:1 | G4:1 B4:1 D5:2 | C5:1 B4:1 G4:1 E4:1 | D4:4', 'D G D D D G C D')],
-        plukk(('lutt', '0 2 1 2', 46, 1, 0)),
-        orkester([('stryk', 24, 0)], [('cello', 50, 40)], ([(0, SKINN, .9), (2, HARD, .4), (3, HARD, .3)], 44), plukk(('bass', '0 - 1 -', 42, 1, 0))),
-        [('blokk', 12, 58, .95)], [('fele', 0, 54, .98)], 2.2),
-    # Hærene går mot hverandre: middelalderen
-    'marsj': Suite(4, .5, [*tema_deler(MOLL, 4),
-        ('side-a', 'D4:1 D4:1 A4:2 | G4:1 F4:1 G4:2 | F4:1 F4:1 C5:2 | A4:4 | Bb4:1 A4:1 G4:1 F4:1 | G4:1 A4:1 F4:2 | E4:1 F4:1 E4:1 C4:1 | D4:4', 'Dm C F F Gm Dm C Dm'),
-        ('side-b', 'A4:1.5 G4:.5 F4:2 | G4:1.5 F4:.5 E4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:4 | D5:1.5 C5:.5 A4:2 | Bb4:1 A4:1 G4:2 | A4:1 G4:1 E4:1 C4:1 | D4:4', 'Dm C Dm A Dm Gm Am Dm')],
-        begge(trommer(MARSJ, 46), plukk(('lutt', '0 1 2 1', 42, 1, 0))),
-        orkester([('stryk', 34, 0)], [('horn', 57, 42), ('cello', 50, 46)], ([(0, SKINN, 1), (2, SKINN, .7), (3, SKINN, .5), (3.5, SKINN, .5)], 54), plukk(('bass', '0 - 1 -', 48, 1, 0))),
-        [('blokk', 12, 58, .98), ('fele', 0, 50, .98)], [('horn', 0, 62, 1.0)], 2.4),
-    # Det samme i oldtiden: horn, harpe og pauker
-    'legion': Suite(4, .54, [*tema_deler(MOLL, 4),
-        ('side-a', 'D4:2 A4:2 | Bb4:1 A4:1 G4:2 | F4:1.5 G4:.5 A4:2 | E4:4 | F4:2 C5:2 | Bb4:1 A4:1 G4:1 F4:1 | E4:1.5 F4:.5 E4:1 C4:1 | D4:4', 'Dm Gm F A F Gm C Dm'),
-        ('side-b', 'A4:1 Bb4:1 A4:2 | G4:1 A4:1 G4:2 | F4:1 E4:1 F4:1 G4:1 | A4:4 | A4:1 Bb4:1 A4:2 | C5:1 Bb4:1 A4:1 G4:1 | F4:1 E4:1 C4:1 E4:1 | D4:4', 'Dm C Dm A Dm F C Dm')],
-        begge(trommer([(0, SKINN, 1), (2, SKINN, .6), (2.5, SKINN, .4), (3, SKINN, .6)], 46), plukk(('harpe', '0 1 2 1', 44, 1, 0))),
-        orkester([('stryk', 32, 0), ('kor', 24, 0)], [('horn', 50, 48), ('trompet', 62, 28)], ([(0, SKINN, 1), (1.5, SKINN, .5), (3, SKINN, .6)], 54)),
-        [('obo', 0, 58, 1.0), ('hakkebrett', 0, 40, 1.0)], [('trompet', 0, 56, 1.0)], 2.8),
-    # Snø og tåke
-    'frost': Suite(4, .6, tema_deler(MOLL, 4),
-        begge(plukk(('harpe', '0 1 2 3', 40, 1, 0)), trommer([(0, SKINN, 1), (2, SKINN, .5)], 36)),
-        orkester([('kor', 32, 0), ('stryk', 24, 0)], [('cello', 50, 44)], ([(0, SKINN, 1), (3, SKINN, .6)], 44)),
-        [('klokkespill', 12, 54, 1.1)], [('blokk', 0, 54, 1.03)], 3.8),
-    # Hærene slåss
-    'kamp': Suite(4, .4, [*tema_deler(MOLL, 4),
-        ('side-a', 'D4:3 F4:1 | E4:2 C4:2 | D4:3 A4:1 | G4:4 | Bb4:3 A4:1 | G4:2 F4:2 | E4:1 F4:1 G4:1 E4:1 | D4:4', 'Dm C Dm Gm Bb Gm C Dm'),
-        ('side-b', 'D5:2 A4:2 | Bb4:1 A4:1 G4:2 | A4:2 F4:2 | E4:4 | F4:1.5 G4:.5 A4:2 | Bb4:1.5 A4:.5 G4:2 | F4:1 E4:1 C4:1 E4:1 | D4:4', 'Dm Gm F A Dm Gm C Dm')],
-        begge(driv('cello', 48), trommer([(0, SKINN, 1), (1, SKINN, .5), (2, SKINN, .8), (2.5, SKINN, .5), (3, SKINN, .6)], 50)),
-        orkester([('stryk', 38, 0), ('kor', 28, 0)], [('trompet', 62, 38), ('bass', 38, 50)], ([(0, SKINN, 1), (.5, SKINN, .5), (1.5, SKINN, .7), (2, SKINN, .9), (3, SKINN, .7), (3.5, SKINN, .7)], 62)),
-        [('horn', 0, 66, 1.0)], [('trompet', 0, 56, .98), ('fele', 0, 56, 1.0)], 2.2),
-    # Det går dårlig: samme puls, men tyngre og mørkere
-    'knipe': Suite(4, .46, [*tema_deler(MOLL, 4),
+    # Leiren før slaget, og menyen: en tromme et sted mellom teltene
+    'leir': Suite(4, .6, [*tema_deler(MOLL, 4), ('trommer-a', *ROP2)],
+        begge(korps(skarp='o...o.o.o...o...|o...o.o.o.ooo...', tam='1.......b.a.....|1.......b.c.b...', v=.72), drone('bass', 34, '0 - - -')),
+        begge(korps(tam='........1.....2.|....3...2...1...', felt='x...............', v=.7), orkester([('stryk', 26, 0)], [('cello', 46, 46)])),
+        [('horn', 0, 48, 1.03)], [('obo', 0, 46, 1.03)], 3.0, maal=dict(bunn=.8, tema=.5, svar=.45, fyll=.6)),
+    # Øvelsene: lett trommemarsj og en pipe
+    'skole': Suite(4, .5, [*tema_deler(LYS, 4),
+        ('side-a', 'A4:1 F#4:1 D4:1 F#4:1 | G4:1 A4:1 B4:2 | A4:1 G4:1 F#4:1 E4:1 | F#4:2 D4:2 | A4:1 F#4:1 D4:1 F#4:1 | G4:1 B4:1 D5:2 | C5:1 B4:1 G4:1 E4:1 | D4:4', 'D G D D D G C D'),
+        ('trommer-a', 'D4:.5 D4:.5 A4:3 | -:4 | -:4 | -:4 | D4:.5 F#4:.5 A4:3 | -:4 | -:4 | -:4', 'D D D D D D C D')],
+        korps(skarp='X.ooX.o.X.ooX.o.|X.ooX.o.XoooX...|X.ooX.o.X.ooX.o.|X.X.X.ooXrr.X...', bass='X.......x.......', tam='................|............b.a.', v=.8),
+        begge(korps(tam='1.....b.1...2...|1.....b.1.2.3...', v=.9), drone('bass', 46), orkester([('stryk', 22, 0)])),
+        [('pipe', 0, 58, .92)], [('fele', 0, 50, .96)], 1.8, maal=dict(bunn=.85, tema=.55, svar=.5, fyll=.75)),
+    # Hærene går mot hverandre: skarptrommer foran, tammer bak
+    'marsj': Suite(4, .52, [*tema_deler(MOLL, 4), GAA[0], ('trommer-a', *ROP), GAA[1], ('trommer-b', *ROP2)],
+        begge(korps(
+            skarp='X..oX.ooX..oX.o.|X..oX.ooXoooX.X.|X..oX.ooX..oX.o.|X.X.X.ooXrrrX...',
+            tam='1.....b.1...2...|1.....b.1.2.3.2.|1.....b.1...2...|1...2...3.3.2.1.', bass='X.......X.......|X.......X...x...'), drone('bass', 40)),
+        begge(korps(tam='1..a1..a2..b1.ab|1..a1..a3.3.2.2.|1..a1..a2..b1.ab|4.4.3.3.2.2.1111', felt='X...............|X.......x.......', bekken='X...............|................|................|................'),
+            orkester([('horn', 40, 0)], [('cello', 50, 46)])),
+        [('pipe', 0, 60, .95)], [('horn', 0, 60, .98)], 1.8, maal=KORPS),
+    # Det samme i oldtiden: store trommer og horn, ingen skarptromme
+    'legion': Suite(4, .56, [*tema_deler(MOLL, 4), ('trommer-a', *ROP2),
+        ('side-a', 'D4:2 A4:2 | Bb4:1 A4:1 G4:2 | F4:1.5 G4:.5 A4:2 | E4:4 | F4:2 C5:2 | Bb4:1 A4:1 G4:1 F4:1 | E4:1.5 F4:.5 E4:1 C4:1 | D4:4', 'Dm Gm F A F Gm C Dm')],
+        begge(korps(tam='1.....a.1...2...|1.....a.1.a.2.b.|1.....a.1...2...|1...1...2.2.3.3.', bass='X.......X.......', felt='X...............'), drone('cello', 40, '0 - 0 -')),
+        begge(korps(tam='1..a..1.a.2...b.|1..a..1.3.3.2.2.', felt='X.......X...x...'), orkester([('horn', 42, 0)], [('trompet', 57, 30)])),
+        [('trompet', 0, 52, 1.0)], [('horn', 0, 62, 1.0)], 2.4, maal=KORPS),
+    # Snø og tåke: få slag, langt mellom dem
+    'frost': Suite(4, .6, [*tema_deler(MOLL, 4), ('trommer-a', *ROP2)],
+        begge(korps(skarp='o.......o...oooo|o.......orr.....', tam='1.......1.......|1.......1...b.a.', felt='x...............', v=.85), drone('bass', 36, '0 - - -')),
+        begge(korps(tam='....a...2...b...|....a...3...2...', bass='X.......x.......', v=.85), orkester([('kor', 26, 0)], [('cello', 50, 44)])),
+        [('pipe', 0, 46, 1.02)], [('horn', 0, 50, 1.03)], 3.2, maal=KORPS),
+    # Hærene slåss: tammene jager framover. Først bare trommer
+    'kamp': Suite(4, .41, [('trommer-a', *ROP), *tema_deler(MOLL, 4),
+        ('side-a', 'D4:3 F4:1 | E4:2 C4:2 | D4:3 A4:1 | G4:4 | Bb4:3 A4:1 | G4:2 F4:2 | E4:1 F4:1 G4:1 E4:1 | D4:4', 'Dm C Dm Gm Bb Gm C Dm'), ('trommer-b', *ROP2)],
+        begge(korps(tam='1.a11.a12.b11.a1|1.a11.a12.2.3.2.|1.a11.a12.b11.a1|4.43.33.2.2.1111', bass='X.....X.X...X...|X.....X.X.x.X...'), driv('cello', 32)),
+        begge(korps(skarp='X.o.X.ooXo.oX.oo|X.o.X.ooX.X.Xrrr|X.o.X.ooXo.oX.oo|XoXoX.X.rrrrX.X.', felt='X.......X.......', bekken='X...............|................|........X.......|................'),
+            orkester([('horn', 44, 0)], [('bass', 38, 52)])),
+        [('horn', 0, 64, 1.0)], [('trompet', 0, 54, .98)], 1.8, maal=dict(bunn=1.0, tema=.66, svar=.64, fyll=.9)),
+    # Det går dårlig: de samme trommene, men tunge og med lange virvler
+    'knipe': Suite(4, .47, [*tema_deler(MOLL, 4), ('trommer-a', *ROP2),
         ('side-a', 'D4:4 | Bb3:2 D4:2 | C4:3 E4:1 | D4:4 | F4:4 | G4:2 Bb4:2 | A4:2 G4:1 E4:1 | D4:4', 'Dm Bb C Dm F Gm A Dm')],
-        begge(driv('bass', 50, 1), driv('cello', 40), trommer([(0, SKINN, 1), (.5, SKINN, .5), (2, SKINN, .7)], 46)),
-        orkester([('stryk', 34, 0), ('kor', 34, 0)], [('fagott', 50, 46)], ([(0, SKINN, 1), (1.5, SKINN, .6), (3, SKINN, .8)], 58), klokker((0, 16), 'D3', 34)),
-        [('cello', 0, 66, 1.05)], [('horn', 0, 62, 1.03)], 3.0),
-    # Felttoget over kartet: Middelhavet
-    'kart': Suite(3, .5, [*tema_deler(MOLL, 3),
-        ('side-a', 'A4:2 G4:1 | F4:1 G4:1 A4:1 | Bb4:2 A4:1 | G4:3 | A4:1 G4:1 F4:1 | E4:1 F4:1 G4:1 | F4:1 E4:1 C4:1 | D4:3', 'Dm F Gm C F C Am Dm'),
-        ('side-b', 'D4:1 F4:1 A4:1 | D5:2 C5:1 | Bb4:1 A4:1 G4:1 | A4:3 | F4:1 A4:1 C5:1 | Bb4:2 A4:1 | G4:1 E4:1 C4:1 | D4:3', 'Dm Dm Gm A F Gm C Dm')],
-        plukk(('harpe', '0 1 2 3 2 1', 44, .5, 0)),
-        orkester([('stryk', 32, 0)], [('cello', 50, 50), ('horn', 57, 32)], ([(0, SKINN, 1), (2, HARD, .4)], 42), plukk(('hakkebrett', '0 - 2', 40, 1, 0))),
-        [('obo', 0, 58, 1.02)], [('fele', 0, 56, 1.02)], 3.0),
+        begge(korps(tam='1..1....1..1....|1..1....1.1.2...', bass='X.......X.......', felt='X...............', skarp='................|................|................|........rrrrrrrr'), driv('bass', 38, 1)),
+        begge(korps(tam='....2...a.a.2...|....2...3...2.1.', skarp='....X.......X...|....X.......X.oo'), orkester([('stryk', 28, 0)], [('fagott', 50, 46)])),
+        [('cello', 0, 64, 1.05)], [('horn', 0, 60, 1.03)], 2.4, maal=KORPS),
+    # Felttoget over kartet: hæren er på vei, dag etter dag
+    'kart': Suite(4, .56, [*tema_deler(MOLL, 4), ('trommer-a', *ROP2), GAA[1], GAA[0]],
+        begge(korps(tam='1..a2...1..a2.b.|1..a2...1.1.3.2.', skarp='o...o...o...o.oo', bass='X.......x.......', v=.85), drone('bass', 40)),
+        begge(korps(skarp='X..oX.ooX..oX.o.|X..oX.ooXrr.X...', tam='........4...3...|....3...2.2.1.1.', felt='X...............'), orkester([('horn', 38, 0)], [('cello', 50, 46)])),
+        [('pipe', 0, 54, .97)], [('horn', 0, 56, 1.0)], 2.2, maal=KORPS),
     # Slaget er vunnet
-    'seier': Suite(6, .2, tema_deler(LYS, 6),
-        begge(plukk(('lutt', '0 2 1 3 2 1', 52, 1, 0)), trommer([(0, SKINN, 1), (3, HARD, .6), (5, HARD, .4)], 50)),
-        orkester([('stryk', 40, 0)], [('horn', 57, 50), ('trompet', 69, 40)], ([(0, SKINN, 1), (2, SKINN, .4), (3, SKINN, .7)], 58), begge(plukk(('bass', '0 - - 1 - -', 52, 1, 0)), klokker((0, 24), v=40))),
-        [('blokk', 12, 60, .96), ('fele', 0, 58, .96)], [('trompet', 0, 60, .96)], 2.4),
-    # Slaget er tapt
-    'tap': Suite(4, .78, tema_deler(MOLL, 4),
-        plukk(('harpe', '0 1 2 1', 40, 1, 0)),
-        orkester([('stryk', 32, 0)], [('horn', 50, 34)]),
-        [('cello', 0, 60, 1.06)], [('obo', 0, 52, 1.04)], 3.8),
+    'seier': Suite(4, .48, [*tema_deler(LYS, 4)],
+        begge(korps(skarp='X.ooX.ooX.X.X.oo|X.ooX.ooXrrrX...', tam='1...2...1...2.3.|1...2...4.3.2.1.', bass='X.......X...X...'), drone('bass', 50)),
+        begge(korps(felt='X.......X.......', bekken='X...............|........X.......', tam='........3.3.2...'), orkester([('stryk', 34, 0), ('horn', 46, 0)])),
+        [('trompet', 0, 60, .96)], [('pipe', 0, 58, .95), ('horn', 0, 54, .96)], 2.0, maal=dict(bunn=.9, tema=.65, svar=.6, fyll=.85)),
+    # Slaget er tapt: en dempet sørgemarsj
+    'tap': Suite(4, .74, tema_deler(MOLL, 4),
+        begge(korps(tam='1.....a.1.......|1.....a.1...a.a.', felt='x...............', v=.75), drone('bass', 34, '0 - - -')),
+        begge(korps(skarp='....o.......o...|....o.......oooo', v=.7), orkester([('stryk', 26, 0)], [('horn', 50, 34)])),
+        [('cello', 0, 58, 1.06)], [('horn', 0, 50, 1.04)], 3.2, maal=dict(bunn=.8, tema=.6, svar=.55, fyll=.6)),
 }
 
 # ------------------------------------------------------------------ marka

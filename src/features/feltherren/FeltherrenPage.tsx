@@ -13,7 +13,7 @@ import { FelttogKart } from './FelttogKart';
 import { lagreFelttog, lagreFriSeier, lagreStjerner, lesFelttog, lesStjerner } from './lagring';
 import { aapneLyd } from './lyd';
 import { ANTALL, Meny } from './Meny';
-import { SKOLEN } from './skolen';
+import { SKOLEN } from './ovelser';
 import { lagFrittSlag, SLAG, type SlagData } from './slagene';
 import { Slagmark, type Oppdrag } from './Slagmark';
 
@@ -25,12 +25,9 @@ const nyttFrittSlag = (seire: number): SlagData =>
         seire + 1
     );
 
-const forsteUklare = (stjerner: Record<string, number>) => {
-    const i = [...SKOLEN.map((l) => `skole-${l.id}`), ...SLAG.map((s) => s.id)].findIndex(
-        (id) => !stjerner[id]
-    );
-    return i < 0 ? ANTALL - 1 : i;
-};
+/** Det første etter det siste eleven har klart. Nye brett på skolen sender ingen tilbake. */
+const neste = (stjerner: Record<string, number>) =>
+    [...SKOLEN, ...SLAG].map(({ id }) => !!stjerner[id]).lastIndexOf(true) + 1;
 
 export function FeltherrenPage() {
     const { setHideHeader } = useLayout();
@@ -62,12 +59,13 @@ export function FeltherrenPage() {
 
     const aapne = (nr: number) => {
         const n = Math.min(nr, ANTALL - 1);
-        const leksjon = SKOLEN[n];
-        const data = SLAG[n - SKOLEN.length] ?? nyttFrittSlag(lesStjerner()['fri-seire'] ?? 0);
+        const { leksjon, data } = SKOLEN[n] ?? {
+            data: SLAG[n - SKOLEN.length] ?? nyttFrittSlag(lesStjerner()['fri-seire'] ?? 0),
+        };
         setSpill((s) => ({
             nr: n,
             runde: (s?.runde ?? 0) + 1,
-            oppdrag: leksjon ? { leksjon } : { data },
+            oppdrag: leksjon ? { leksjon } : { data: data! },
         }));
     };
 
@@ -122,7 +120,7 @@ export function FeltherrenPage() {
         return (
             <Meny
                 stjerner={stjerner}
-                neste={forsteUklare(stjerner)}
+                neste={neste(stjerner)}
                 onSpill={aapne}
                 onFelttog={() => {
                     setBytte(null);
@@ -132,15 +130,15 @@ export function FeltherrenPage() {
                 onUt={() => navigate('/spill')}
             />
         );
-    const { leksjon, data } = spill.oppdrag;
+    const brett = SKOLEN[spill.nr];
     return (
         <Slagmark
             key={spill.runde}
             {...spill.oppdrag}
             onVant={(dom) =>
-                leksjon
-                    ? lagre(`skole-${leksjon.id}`, leksjon.navn)
-                    : lagre(data!.id, data!.navn, dom)
+                brett
+                    ? lagre(brett.id, brett.navn)
+                    : lagre(spill.oppdrag.data!.id, spill.oppdrag.data!.navn, dom)
             }
             onNeste={() => aapne(spill.nr + 1)}
             onMeny={() => setSpill(null)}

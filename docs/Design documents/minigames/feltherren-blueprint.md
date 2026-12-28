@@ -87,10 +87,23 @@ SPOR=cannae npx vitest run src/features/feltherren        # stillingen hvert tie
 - Dra på marka uten noen valgt: velg flere. To raske trykk velger alle av samme slag.
 - Tida står nesten stille mens eleven tegner. Ledige avdelinger hjelper naboen av seg selv.
 
-## Militærskolen (`skolen.ts`)
+## Militærskolen (`skolen.ts` og `ovelser.ts`)
 
-Tolv korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
-«Nå du!» (ingen hånd), på rekke, øverst, Hold stand, falsk flukt, piler og bakhold. `Time` holder styr på hvilket steg eleven er på.
+Tretti korte brett før de store slagene, i fem kapitler på seks (`KAPITLER`). Reglene for et brett
+står i `skolen.ts`, selve brettene i `ovelser.ts`.
+
+1. **Rekrutt**: gå, sving, styre to grupper, angrip, to mot én, bakfra.
+2. **Soldatene**: hvem slår hvem, ri rundt spyd, piler, livvakt, og det første lille slaget.
+3. **Hæren**: på rekke, velge ett slag soldater, hold stand, reserve, vokte siden, fire mot fire.
+4. **Marka**: bakke, gjørme, bru, skog, lokke, og et slag der marka avgjør.
+5. **Feltherre**: her er det ingen hånd. Først stille opp en ferdig hær, så kjøpe med lite gull, velge
+   sted, og til slutt alt på én gang mot ti avdelinger. Dette er vanlige `SlagData` med feltet
+   `skole`, så eleven møter de samme knappene som i de store slagene.
+
+Hvert kapittel slutter med et lite slag eleven styrer fritt (`kamp: true`). Roboter i `skolen.test.ts`
+viser at den som bruker det kapittelet lærte bort, vinner, og at den som sender alle rett fram, taper.
+Hvert kapittel gir en ny grad. På menykartet er kapitlene leire, med én prikk for hver øvelse.
+
 Testene bruker den samme klassen, og viser at hvert brett kan klares ved å gjøre det hånda viser. I
 bakfra, spyd og hest, «Nå du!» og øverst viser de også at den som overser poenget, ikke klarer det.
 
@@ -144,6 +157,11 @@ Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`
 
 ## Mobil og fold
 
+- Eleven kan gå nærmere, opptil 2,6 ganger (`Kamera` i `bord.tsx`): musehjul, knip med to fingre,
+  forstørrelsesglasset eller `+`, `-` og `0`. To fingre, høyre museknapp og piltastene flytter kartet.
+  Tegner eleven mot kanten av skjermen, følger kartet med.
+- Musikken er et trommekorps: skarptrommer, tammer og stortromme bærer, og melodien ligger lavere
+  (`korps` i `scripts/spill-lyd/musikk.py`). Bitene som heter `trommer-`, er nesten bare trommer.
 - Landskapet males i tre former (`skjerm.ts`): vanlig, høy (åpen fold og nettbrett, sideforhold
   under 3:2) og bred (telefon på siden, over 2:1). Slik vises hele kartet, og marka når ut til kantene.
 - På høye skjermer ligger knappene på rad over kartet, og valgene i felttoget under det.

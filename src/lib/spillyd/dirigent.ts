@@ -12,7 +12,7 @@ export type Melodi = 'tema' | 'svar' | 'begge' | 'ingen';
 const TAKTER = 8;
 const PLASS: Record<Lag, number> = { bunn: 0, tema: -0.18, svar: 0.2, fyll: 0 };
 
-/** Neste bit. Et stykke begynner alltid med hovedtemaet, og aldri kommer den samme biten to ganger på rad. */
+/** Neste bit. Et stykke begynner alltid med den første i planen, og aldri kommer den samme biten to ganger på rad. */
 export function velgBit(alle: string[], spilt: string[], tall: number): string {
     if (!spilt.length) return alle[0];
     // De to siste er brukt opp. Har stykket bare to biter, bytter de på

@@ -22,11 +22,11 @@ describe('dirigenten', () => {
                     expect(existsSync(fil), fil).toBe(true);
                 }
     });
-    it('begynner med hovedtemaet, spiller alle bitene og gjentar aldri den forrige', () => {
+    it('begynner med den første biten, spiller alle bitene og gjentar aldri den forrige', () => {
         for (const { deler } of STYKKER) {
             const spilt: string[] = [];
             for (let i = 0; i < 60; i++) spilt.push(velgBit(deler, spilt, ((i * 37) % 100) / 100));
-            expect(spilt[0]).toBe('tema-a');
+            expect(spilt[0]).toBe(deler[0]);
             expect(new Set(spilt).size).toBe(deler.length);
             spilt.forEach((d, i) => expect(d).not.toBe(spilt[i - 1]));
         }
