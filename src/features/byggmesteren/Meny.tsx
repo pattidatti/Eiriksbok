@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Play, X } from 'lucide-react';
 import type { Brett } from './brett';
 import { ALLE } from './alle';
+import { Forside } from './Forside';
 import { Knapp } from './Knapp';
 import { PROVEN } from './brett';
 import { erLydPaa, settLyd } from './lyd';
@@ -80,6 +81,9 @@ export function Meny({ klart, onSpill, onUt }: Props) {
                             </Knapp>
                         )}
                     </div>
+                </div>
+                <div className="mt-4">
+                    <Forside />
                 </div>
                 <h2 className="mt-6 mb-2 text-xl font-bold">Byggeskolen</h2>
                 {rad(SKOLEN, 0)}

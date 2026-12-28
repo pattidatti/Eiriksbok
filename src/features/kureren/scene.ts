@@ -2,7 +2,7 @@
 
 import type { By, Punkt } from './by';
 import { steinMaal, TALL, type Hendelse, type Natt, type Sted, type Vakt } from './sim';
-import { STIL, type Figur, type Uro, type Utsnitt } from './stil';
+import { piper, STIL, tilf, type Figur, type Uro, type Utsnitt } from './stil';
 
 const UNDER: Partial<Record<Sted['slag'], string>> = {
     menneske: 'ser hvem du er',
@@ -25,9 +25,13 @@ const lysflate = (by: By) => {
 const kjegle = (by: By, v: Vakt, lengde: number) => {
     const p = new Path2D();
     p.moveTo(v.x, v.y);
-    for (let i = 0; i <= 40; i++) {
-        const a = v.vinkel + ((i / 40) * 2 - 1) * TALL.synVinkel;
-        const d = by.straale(v, a, lengde);
+    for (let i = 0; i <= 110; i++) {
+        const a = v.vinkel + ((i / 110) * 2 - 1) * TALL.synVinkel;
+        let d = by.straale(v, a, lengde);
+        // Finner veggen nøyaktig, så kanten på lyset blir rett.
+        if (d < lengde)
+            for (let del = 0.04, n = 0; n < 5; n++, del /= 2)
+                d += by.erHus(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d) ? -del : del;
         p.lineTo(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d);
     }
     p.closePath();
@@ -106,6 +110,20 @@ const tegnMistanke = (g: CanvasRenderingContext2D, v: Vakt) => {
 /** Kartet er minst så stort på skjermen, i piksler per rute. Er det ikke plass, følger kameraet eleven. */
 const RUTE = { staaende: 38, liggende: 30 };
 
+/** En myk røyksky, tegnet én gang og brukt om igjen. */
+const royksky = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    const f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    f.addColorStop(0, 'rgba(205,218,246,1)');
+    f.addColorStop(0.5, 'rgba(205,218,246,0.45)');
+    f.addColorStop(1, 'rgba(205,218,246,0)');
+    g.fillStyle = f;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+};
+
 export class Scene {
     private bunn: HTMLCanvasElement | null = null;
     private lys: Path2D;
@@ -117,6 +135,12 @@ export class Scene {
     private kamera: Punkt | null = null;
     private utsnitt: Utsnitt = { x0: 0, y0: 0, x1: 0, y1: 0 };
     private noekkel = '';
+    private piper: Punkt[] = [];
+    private royk = royksky();
+    /** Når avisene sist flagret, og når kureren ble tatt. I sekunder. */
+    private aviser: { x: number; y: number; tid: number } | null = null;
+    private tatt: number | null = null;
+    private rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     /** Forrige sted og hvor langt hver figur har gått. */
     private gange = new Map<string, Figur>();
 
@@ -162,6 +186,7 @@ export class Scene {
             y1: Math.max(u.y1, by.hoyde + 4),
         };
         this.noekkel = fra;
+        this.piper = by.tema === 'skog' ? [] : piper(by, this.utsnitt);
         const c = document.createElement('canvas');
         const s = px * tetthet;
         c.width = Math.ceil((this.utsnitt.x1 - this.utsnitt.x0) * s);
@@ -234,15 +259,87 @@ export class Scene {
         this.tegnFigurer(g, n);
         for (const v of n.vakter) tegnMistanke(g, v);
         this.tegnPakke(g, n);
+        this.tegnAviser(g);
+        if (!this.rolig) this.tegnRoyk(g, b, h);
         g.setTransform(tetthet, 0, 0, tetthet, 0, 0);
         STIL.over(g, b, h);
         this.tegnPiler(g, n, b, h, over, under, tetthet);
+        if (n.slutt === 'fanget') this.tegnTatt(g, s, b, h);
         if (jaktes) {
             g.setTransform(1, 0, 0, 1, 0, 0);
             g.strokeStyle = 'rgba(255,60,50,0.55)';
             g.lineWidth = 12 * tetthet;
             g.strokeRect(0, 0, c.width, c.height);
         }
+    }
+
+    /** Avisene flagrer der noe blir hentet eller levert. */
+    flagr(p: Punkt) {
+        this.aviser = { x: p.x, y: p.y, tid: performance.now() / 1000 };
+    }
+
+    private tegnAviser(g: CanvasRenderingContext2D) {
+        const a = this.aviser;
+        if (!a || this.rolig) return;
+        const t = (performance.now() / 1000 - a.tid) / 1.1;
+        if (t >= 1) return;
+        for (let i = 0; i < 12; i++) {
+            const vei = (i / 12) * Math.PI * 2 + tilf(i, 1);
+            const l = (0.6 + tilf(i, 2) * 1.5) * (1 - (1 - t) ** 3);
+            g.save();
+            g.globalAlpha = Math.min(1, (1 - t) * 2);
+            g.translate(
+                a.x + Math.cos(vei) * l,
+                a.y + Math.sin(vei) * l - Math.sin(t * Math.PI) * 0.5
+            );
+            g.rotate(vei + t * (tilf(i, 3) - 0.5) * 9);
+            g.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(t * 9 + i)));
+            g.fillStyle = '#f6f1e2';
+            g.fillRect(-0.17, -0.22, 0.34, 0.44);
+            g.fillStyle = '#3a3f52';
+            g.fillRect(-0.12, -0.17, 0.24, 0.07);
+            for (const y of [-0.04, 0.04, 0.12]) g.fillRect(-0.12, y, 0.24, 0.025);
+            g.restore();
+        }
+        g.globalAlpha = 1;
+    }
+
+    /** Røyk fra pipene driver sakte bort i månelyset. */
+    private tegnRoyk(g: CanvasRenderingContext2D, b: number, h: number) {
+        const tid = performance.now() / 1000;
+        for (const p of this.piper) {
+            const x = p.x * this.px + this.dx;
+            const y = p.y * this.px + this.dy;
+            if (x < -120 || x > b + 20 || y < -20 || y > h + 120) continue;
+            for (let i = 0; i < 9; i++) {
+                const t = (tid * 0.1 + i / 9 + tilf(p.x, p.y)) % 1;
+                const r = 0.22 + t * 0.75;
+                g.globalAlpha = Math.min(1, t * 6) * (1 - t) * 0.2;
+                g.drawImage(
+                    this.royk,
+                    p.x + t * 1.5 + Math.sin(t * 5 + p.y) * 0.14 - r,
+                    p.y - t * 1.8 - r,
+                    r * 2,
+                    r * 2
+                );
+            }
+        }
+        g.globalAlpha = 1;
+    }
+
+    /** Mørket lukker seg rundt kureren som ble tatt. */
+    private tegnTatt(g: CanvasRenderingContext2D, s: Punkt, b: number, h: number) {
+        const naa = performance.now() / 1000;
+        this.tatt ??= naa;
+        const t = this.rolig ? 1 : Math.min(1, (naa - this.tatt) / 0.7);
+        const r = 78 + (1 - t) ** 2 * Math.hypot(b, h);
+        g.fillStyle = 'rgba(4,6,14,0.86)';
+        g.beginPath();
+        g.rect(0, 0, b, h);
+        const [x, y] = [s.x * this.px + this.dx, s.y * this.px + this.dy];
+        g.moveTo(x + r, y);
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill('evenodd');
     }
 
     private tegnGate(
@@ -273,6 +370,16 @@ export class Scene {
             g.lineWidth = 0.11;
             g.beginPath();
             g.arc(e.x, e.y, e.radius * (0.15 + 0.85 * del), 0, 7);
+            g.stroke();
+            if (!e.stein) continue;
+            // Steinen spretter bortover brosteinen.
+            const sprett = Math.abs(Math.sin(del * Math.PI * 2.5)) * (1 - del) * 0.5;
+            g.fillStyle = '#e6ecfb';
+            g.strokeStyle = STIL.farge.kant;
+            g.lineWidth = 0.05;
+            g.beginPath();
+            g.arc(e.x + del * 0.3, e.y - sprett, 0.13, 0, 7);
+            g.fill();
             g.stroke();
         }
 

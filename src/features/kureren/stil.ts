@@ -48,7 +48,7 @@ interface Stil {
 }
 
 /** Fast tilfeldig tall fra 0 til 1, så kartet ser likt ut hver gang. */
-const tilf = (x: number, y: number, n = 0) => {
+export const tilf = (x: number, y: number, n = 0) => {
     const v = Math.sin(x * 127.1 + y * 311.7 + n * 74.7) * 43758.5453;
     return v - Math.floor(v);
 };
@@ -176,6 +176,18 @@ const ovenfra = (g: G, f: Figur, d: Drakt) => {
 
 const RGB = { rolig: '255,214,120', urolig: '255,150,50', jakter: '255,72,60' };
 
+const pipe = ({ x, y, b, h }: Hus): Punkt => ({
+    x: x + b * (0.25 + tilf(x, y, 5) * 0.5),
+    y: y + h * (0.2 + tilf(x, y, 6) * 0.4),
+});
+
+/** Pipene det ryker av: omtrent hver tredje. Midt i åpningen. */
+export const piper = (by: By, u: Utsnitt): Punkt[] =>
+    husene(by, u)
+        .filter((h) => h.b * h.h >= 3 && tilf(h.x, h.y, 11) < 0.35)
+        .map(pipe)
+        .map((p) => ({ x: p.x + 0.17, y: p.y + 0.15 }));
+
 const tak = (g: G, x: number, y: number, b: number, h: number) => {
     const langs = b >= h;
     const tone = tilf(x, y, 3) * 10;
@@ -230,8 +242,7 @@ const tak = (g: G, x: number, y: number, b: number, h: number) => {
     g.lineWidth = 0.06;
     g.strokeRect(x, y, b, h);
     if (b * h < 3) return;
-    const px = x + b * (0.25 + tilf(x, y, 5) * 0.5);
-    const py = y + h * (0.2 + tilf(x, y, 6) * 0.4);
+    const { x: px, y: py } = pipe({ x, y, b, h });
     g.fillStyle = 'rgba(0,0,0,0.4)';
     g.fillRect(px + 0.1, py + 0.1, 0.4, 0.36);
     g.fillStyle = '#5a4550';

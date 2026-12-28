@@ -26,7 +26,8 @@ personen sett deg, leter to vakter ved huset ditt.
 ## Tegnestilen
 
 Eieren valgte «Månenatt» blant åtte forslag 28.12.2026. Farger og tegnefunksjoner ligger i `stil.ts` og rører aldri
-reglene. De andre forslagene ligger i git-historien (commit ff01527).
+reglene. `Bakteppe.tsx` er byen bak menyen. Røyk, aviser som flagrer og mørket når du blir tatt ligger i `scene.ts`,
+og er slått av for den som vil ha lite bevegelse. De andre forslagene ligger i git-historien (commit ff01527).
 
 ## Reglene
 
