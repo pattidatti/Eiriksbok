@@ -50,6 +50,8 @@ interface StudioState {
     range: Range | null;
     /** Bokstavtastene er tangenter. */
     keys: boolean;
+    /** Båndet som er valgt i EQ-en. */
+    eqBand: number;
     /** Trommen som er valgt i trommesettet. */
     pad: number;
     octave: number;
@@ -63,6 +65,8 @@ interface StudioState {
     launches: number;
     /** Punkter per slag på tidslinja. */
     zoom: number;
+    /** Tidslinja blar med når låta spiller. Skrus av når eleven blar selv. */
+    follow: boolean;
     /** Der avspillingen starter, i slag. */
     cursor: number;
     mode: Mode;
@@ -100,6 +104,7 @@ export const useStudio = create<StudioState>(() => ({
     aim: null,
     range: null,
     keys: false,
+    eqBand: 1,
     pad: 0,
     octave: 4,
     velocity: 0.8,
@@ -108,6 +113,7 @@ export const useStudio = create<StudioState>(() => ({
     curveOf: {},
     launches: 0,
     zoom: 20,
+    follow: true,
     cursor: 0,
     mode: 'stopp',
     metronome: false,

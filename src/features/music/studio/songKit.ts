@@ -1,4 +1,5 @@
-import { newDevice, findDevice, type Device } from './devices';
+import { eqPlace, newDevice, findDevice, type Device } from './devices';
+import { MIXES, type EqPlan } from './songsMix';
 import {
     BEATS_PER_BAR,
     newClip,
@@ -239,8 +240,6 @@ export interface SongTrack {
     name: string;
     kind?: 'drums';
     sound: string;
-    volume: number;
-    pan?: number;
     devices?: [string, Record<string, number>?][];
     /** Hvor løst det spilles: 0 er helt på slaget, 1 er et menneske. */
     feel?: number;
@@ -261,7 +260,6 @@ export interface SongSpec {
     key: string;
     bpm: number;
     swing?: number;
-    volume?: number;
     /** Delene i rekkefølge, med antall takter. «Vers 2» låner det den mangler, fra «Vers». */
     form: [string, number][];
     tracks: SongTrack[];
@@ -317,10 +315,34 @@ function curvesFor(track: SongTrack, devices: Device[], form: SongSpec['form']):
     );
 }
 
+/** EQ-en slik miksen beskriver den: [hertz, desibel, hvor smalt]. */
+export function eqFrom(plan: EqPlan, out = plan.ut ?? 0): Device {
+    const values: Record<string, number> = { ut: out };
+    if (plan.kutt) values['kutt.f'] = eqPlace(plan.kutt);
+    if (plan.tak) values['tak.f'] = eqPlace(plan.tak);
+    (['bunn', 'a', 'b', 'c', 'luft'] as const).forEach((id) => {
+        const [hertz, gain, wide] = plan[id] ?? [];
+        if (hertz === undefined || gain === undefined) return;
+        values[`${id}.f`] = eqPlace(hertz);
+        values[`${id}.g`] = gain;
+        if (wide !== undefined) values[`${id}.q`] = wide;
+    });
+    return newDevice('eq8', values);
+}
+
+/** Enhetene som lager selve klangen. EQ-en kommer etter dem, og før alt som gir rom og bevegelse. */
+const SHAPERS = ['filter', 'hull', 'vreng', 'knus', 'forsterker', 'ott', 'snakk'];
+
 export function buildSong(spec: SongSpec): Project {
+    const mix = MIXES[spec.id];
     const sections = [...new Set(spec.form.map(([name]) => name))];
     const tracks = spec.tracks.map((track, i): Track => {
+        const { volume, pan = 0, ut = 0, eq } = mix.tracks[track.name];
         const devices = (track.devices ?? []).map(([type, values]) => newDevice(type, values));
+        const last = Math.max(
+            ...SHAPERS.map((type) => devices.map((d) => d.type).lastIndexOf(type))
+        );
+        devices.splice(last + 1, 0, eqFrom(eq, ut));
         const clipFor = (section: string, at: number, bars: number): Clip | null => {
             const phrase = pick(track.parts, section);
             if (!phrase || phrase.notes.length === 0) return null;
@@ -335,8 +357,8 @@ export function buildSong(spec: SongSpec): Project {
         });
         return {
             ...newTrack(track.kind ?? 'synth', track.name, track.sound, i),
-            volume: track.volume,
-            pan: track.pan ?? 0,
+            volume,
+            pan,
             devices,
             curves: curvesFor(track, devices, spec.form),
             clips,
@@ -351,7 +373,12 @@ export function buildSong(spec: SongSpec): Project {
         bpm: spec.bpm,
         key: spec.key,
         swing: spec.swing ?? 0,
-        volume: spec.volume ?? 0.8,
+        master: [
+            eqFrom(mix.master.eq),
+            newDevice('lim', { mengde: mix.master.lim }),
+            newDevice('bredde', { bredde: mix.master.bredde }),
+            newDevice('maks', { loft: mix.master.loft }),
+        ],
         scenes: [...sections, ...Array<string>(Math.max(0, 8 - sections.length)).fill('')],
         tracks,
     };

@@ -17,7 +17,9 @@ import { heardBeat, isRunning, liveTracks } from './engine';
 import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
 import { Channel, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
+import { Resizer } from './Resizer';
 import { useLayoutKind } from './screen';
+import { resetPart, resizePart, useSizes } from './size';
 import { edit, set, showPanel, useStudio } from './store';
 import { grab, isFinger, pressing, wasFinger } from './touch';
 
@@ -60,18 +62,21 @@ export function SessionView({ project }: { project: Project }) {
     const [moving, setMoving] = useState<{ key: string; x: number; y: number } | null>(null);
     const layout = useLayoutKind();
     const compact = layout !== 'bred';
+    const { column: wide, scale } = useSizes();
     const small = compact || panel !== null;
     // Med et felt åpent på Fold trenger klippene plassen selv.
     const covered = layout === 'fold' && (panel !== null || browser);
     const mixerOn = mixer && layout !== 'liggende' && !covered;
     // Fingre trenger høyere rader enn en mus.
-    const [column, scenes, line] = !compact
-        ? [126, 132, 34]
-        : [
-              layout === 'mobil' ? 118 : 126,
-              layout === 'mobil' ? 98 : 126,
-              layout === 'mobil' ? 46 : 48,
-          ];
+    const [column, scenes, line] = (
+        !compact
+            ? [wide, 132, 34]
+            : [
+                  layout === 'mobil' ? 118 : 126,
+                  layout === 'mobil' ? 98 : 126,
+                  layout === 'mobil' ? 46 : 48,
+              ]
+    ).map((size) => size * scale);
     // Knappene for nytt spor blir til ett pluss når de ellers ville havnet under scenene.
     const tight = compact ? project.tracks.length > 0 : project.tracks.length > 6;
     const top = compact ? 'h-11' : 'h-8';
@@ -256,9 +261,19 @@ export function SessionView({ project }: { project: Project }) {
                         <div
                             key={track.id}
                             data-spor={track.name}
-                            className={`flex shrink-0 flex-col border-r border-linje ${on ? 'bg-band' : ''} ${track.mute ? 'opacity-60' : ''}`}
+                            className={`relative flex shrink-0 flex-col border-r border-linje ${on ? 'bg-band' : ''} ${track.mute ? 'opacity-60' : ''}`}
                             style={{ width: column }}
                         >
+                            {!compact && (
+                                <Resizer
+                                    upright
+                                    title="Dra for å gjøre sporene bredere"
+                                    size={() => column}
+                                    onResize={(size) => resizePart('column', size)}
+                                    onReset={() => resetPart('column')}
+                                    className="-right-0.75"
+                                />
+                            )}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -369,7 +384,7 @@ export function SessionView({ project }: { project: Project }) {
                     <button
                         type="button"
                         onClick={() => project.tracks.forEach((t) => stopTrack(t.id))}
-                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[13px] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[max(13px,0.8125rem)] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <Square className="size-3.5 shrink-0 fill-current" />{' '}
                         {layout === 'mobil' ? 'Stopp' : 'Stopp alle'}
@@ -378,7 +393,7 @@ export function SessionView({ project }: { project: Project }) {
                         type="button"
                         onClick={scenesToTimeline}
                         title="Legg scenene etter hverandre på tidslinja"
-                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[max(13px,0.8125rem)] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <ArrowRightToLine className="size-4 shrink-0" /> Lag låt
                     </button>

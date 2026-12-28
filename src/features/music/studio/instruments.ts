@@ -325,6 +325,11 @@ const PAD_SECONDS = 6;
 /** Høyere eller lavere enn settet er laget. De skarpeste lydene i miksen må ned, de svake opp. */
 const REAL_LEVEL = [1.9, 0.55, 1, 0.65, 1.3, 1.7, 1.5, 2.6, 1.6, 3];
 
+/** Hvor hver tromme står, sett fra salen. Basstromme, skarptromme og klapp er i midten. */
+export const DRUM_PLACE = [
+    0, 0, 0, 0.12, 0.24, 0.24, 0.3, 0.34, -0.3, -0.36, -0.3, 0.36, -0.28, -0.16, 0.3, 0.08,
+];
+
 export function playDrum(
     out: AudioNode,
     { sound, pads }: Pick<Track, 'sound' | 'pads'>,
@@ -359,7 +364,13 @@ export function playDrum(
     } else {
         source.connect(amp);
     }
-    amp.connect(out);
+    const place = pad?.pan ?? DRUM_PLACE[drum] ?? 0;
+    if (place === 0) amp.connect(out);
+    else {
+        const side = ctx.createStereoPanner();
+        side.pan.value = place;
+        amp.connect(side).connect(out);
+    }
     if (own) source.start(when, pad!.sample!.offset, PAD_SECONDS);
     else if (take) source.start(when, take.from, take.len);
     else source.start(when);

@@ -145,7 +145,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                             <span className="block text-under leading-tight font-bold">
                                 {padName(track, i)}
                             </span>
-                            <span className="text-[13px]">{letterOf(code)}</span>
+                            <span className="text-[max(13px,0.8125rem)]">{letterOf(code)}</span>
                         </button>
                     ))}
                 </div>
@@ -203,7 +203,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                                         <span className="text-under leading-5 font-bold">
                                             {pitchName(key, pitch + 1)}
                                         </span>
-                                        <span className="text-[13px] leading-4 text-himmel">
+                                        <span className="text-[max(13px,0.8125rem)] leading-4 text-himmel">
                                             {black[1]}
                                         </span>
                                     </button>

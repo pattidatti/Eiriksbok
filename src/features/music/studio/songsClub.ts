@@ -49,7 +49,6 @@ const HOUSE: SongSpec = {
     key: 'Am',
     bpm: 123,
     swing: 0.18,
-    volume: 0.62,
     form: [
         ['Intro', 8],
         ['Groove', 8],
@@ -66,9 +65,7 @@ const HOUSE: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'klubb',
-            volume: 0.8,
             devices: [
-                ['eq', { bass: -2, topp: 4 }],
                 ['komp', { mengde: 0.3 }],
                 ['rom', { miks: 0.08, rom: 0 }],
             ],
@@ -144,9 +141,7 @@ const HOUSE: SongSpec = {
         {
             name: 'Bass',
             sound: 'housebass',
-            volume: 0.89,
             devices: [
-                ['styrke', { volum: 2 }],
                 ['vreng', { mengde: 0.15, klang: 0.5, miks: 0.5 }],
                 ['pump', { mengde: 0.5 }],
             ],
@@ -155,11 +150,8 @@ const HOUSE: SongSpec = {
         {
             name: 'Piano',
             sound: 'piano',
-            volume: 0.89,
             feel: 0.4,
             devices: [
-                ['styrke', { volum: 4 }],
-                ['eq', { bass: -8, midt: 1, topp: 5 }],
                 ['komp', { mengde: 0.35 }],
                 ['pump', { mengde: 0.35 }],
                 ['rom', { miks: 0.18 }],
@@ -189,8 +181,6 @@ const HOUSE: SongSpec = {
         {
             name: 'Orgelstøt',
             sound: 'dyp-house',
-            volume: 0.87,
-            pan: 0.3,
             devices: [
                 ['filter', { type: 0, frekvens: 0.75, spiss: 0.25, sveip: 0 }],
                 ['pump', { mengde: 0.6 }],
@@ -207,7 +197,6 @@ const HOUSE: SongSpec = {
         {
             name: 'Strykere',
             sound: 'disco',
-            volume: 0.75,
             devices: [
                 ['pump', { mengde: 0.6 }],
                 ['kor', { miks: 0.4 }],
@@ -226,10 +215,7 @@ const HOUSE: SongSpec = {
         {
             name: 'Stemmebiter',
             sound: 'kutt',
-            volume: 0.89,
-            pan: -0.2,
             devices: [
-                ['styrke', { volum: 3 }],
                 ['ekko', { miks: 0.35, tid: 2, igjen: 0.45 }],
                 ['rom', { miks: 0.3 }],
             ],
@@ -238,11 +224,7 @@ const HOUSE: SongSpec = {
         {
             name: 'Sus',
             sound: 'sus',
-            volume: 0.78,
-            devices: [
-                ['styrke', { volum: 3 }],
-                ['rom', { miks: 0.3 }],
-            ],
+            devices: [['rom', { miks: 0.3 }]],
             parts: { Oppbygging: hits(8, [16, 15, 'c5']), Groove: hits(8, [28, 3.8, 'c5']) },
         },
     ],
@@ -267,7 +249,6 @@ const EDM: SongSpec = {
     tile: BLUE,
     key: 'Gm',
     bpm: 128,
-    volume: 0.56,
     form: [
         ['Intro', 8],
         ['Vers', 8],
@@ -283,9 +264,7 @@ const EDM: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'klubb',
-            volume: 0.8,
             devices: [
-                ['eq', { bass: -2, topp: 4 }],
                 ['komp', { mengde: 0.35 }],
                 ['rom', { miks: 0.1, rom: 0 }],
             ],
@@ -351,7 +330,6 @@ const EDM: SongSpec = {
         {
             name: 'Bass',
             sound: 'synthbass',
-            volume: 0.85,
             devices: [
                 ['vreng', { mengde: 0.3, klang: 0.6, miks: 0.5 }],
                 ['pump', { mengde: 0.9 }],
@@ -365,9 +343,7 @@ const EDM: SongSpec = {
         {
             name: 'Supersag',
             sound: 'supersag',
-            volume: 0.89,
             devices: [
-                ['styrke', { volum: 2 }],
                 ['filter', { type: 0, frekvens: 0.95, spiss: 0.12, sveip: 0 }],
                 ['ott', { mengde: 0.35, topp: 2 }],
                 ['pump', { mengde: 0.75 }],
@@ -392,9 +368,7 @@ const EDM: SongSpec = {
         {
             name: 'Kjennemelodi',
             sound: 'hoover',
-            volume: 0.89,
             devices: [
-                ['styrke', { volum: 2 }],
                 ['pump', { mengde: 0.35 }],
                 ['ekko', { miks: 0.25, tid: 2, igjen: 0.35 }],
                 ['rom', { miks: 0.3 }],
@@ -404,8 +378,6 @@ const EDM: SongSpec = {
         {
             name: 'Plukk',
             sound: 'trance',
-            volume: 0.59,
-            pan: 0.25,
             devices: [
                 ['filter', { type: 0, frekvens: 0.7, spiss: 0.2, sveip: 0 }],
                 ['ekko', { miks: 0.38, tid: 2, igjen: 0.5 }],
@@ -422,13 +394,8 @@ const EDM: SongSpec = {
         {
             name: 'Piano',
             sound: 'piano',
-            volume: 0.77,
             feel: 0.6,
-            devices: [
-                ['styrke', { volum: 6 }],
-                ['eq', { topp: 3 }],
-                ['rom', { miks: 0.35 }],
-            ],
+            devices: [['rom', { miks: 0.35 }]],
             parts: {
                 Vers: stack(
                     comp(`${wall} | ${wall2}`, ['x---------------']),
@@ -443,9 +410,7 @@ const EDM: SongSpec = {
         {
             name: 'Sang',
             sound: 'ooh',
-            volume: 0.82,
             devices: [
-                ['styrke', { volum: 7 }],
                 ['ekko', { miks: 0.25, tid: 3, igjen: 0.4 }],
                 ['rom', { miks: 0.4 }],
             ],
@@ -454,18 +419,13 @@ const EDM: SongSpec = {
         {
             name: 'Stigning',
             sound: 'n-stig',
-            volume: 0.82,
             devices: [['rom', { miks: 0.3 }]],
             parts: { Oppbygging: hits(8, [0, 30, 'g4']) },
         },
         {
             name: 'Smell',
             sound: 'smell',
-            volume: 0.89,
-            devices: [
-                ['styrke', { volum: 2 }],
-                ['rom', { miks: 0.5, rom: 2 }],
-            ],
+            devices: [['rom', { miks: 0.5, rom: 2 }]],
             parts: {
                 Slipp: hits(16, [0, 5, 'g1']),
                 Pause: hits(8, [0, 6, 'g1', 0.7]),
@@ -491,7 +451,6 @@ const REGGAETON: SongSpec = {
     tile: CORAL,
     key: 'Am',
     bpm: 93,
-    volume: 0.66,
     form: [
         ['Intro', 4],
         ['Refreng', 8],
@@ -508,9 +467,7 @@ const REGGAETON: SongSpec = {
             name: 'Dembow',
             kind: 'drums',
             sound: 'hiphop',
-            volume: 0.8,
             devices: [
-                ['eq', { bass: -2, topp: 4 }],
                 ['komp', { mengde: 0.35 }],
                 ['rom', { miks: 0.08, rom: 0 }],
             ],
@@ -555,7 +512,6 @@ const REGGAETON: SongSpec = {
         {
             name: 'Bass',
             sound: 'dypbass',
-            volume: 0.6,
             devices: [['vreng', { mengde: 0.2, klang: 0.45, miks: 0.5 }]],
             parts: {
                 Refreng: bass('a1 f1 c2 g1', ['1--1--1-1--1--1-', '1--1--1-1--1--5-']),
@@ -566,15 +522,9 @@ const REGGAETON: SongSpec = {
         {
             name: 'Nylongitar',
             sound: 'nylon',
-            volume: 0.89,
-            pan: -0.2,
             feel: 0.8,
             strum: 0.01,
-            devices: [
-                ['styrke', { volum: 2 }],
-                ['eq', { bass: -4, topp: 3 }],
-                ['rom', { miks: 0.22 }],
-            ],
+            devices: [['rom', { miks: 0.22 }]],
             parts: {
                 Intro: stack(nylonPick, line('a2:16 | f2 | c3 | g2')),
                 Refreng: nylonPick,
@@ -587,11 +537,8 @@ const REGGAETON: SongSpec = {
         {
             name: 'Tropisk plukk',
             sound: 'tropisk',
-            volume: 0.89,
-            pan: 0.15,
             feel: 0.2,
             devices: [
-                ['styrke', { volum: 4 }],
                 ['ekko', { miks: 0.28, tid: 2, igjen: 0.35 }],
                 ['rom', { miks: 0.25 }],
             ],
@@ -606,10 +553,7 @@ const REGGAETON: SongSpec = {
         {
             name: 'Svar',
             sound: 'kutt',
-            volume: 0.89,
-            pan: 0.35,
             devices: [
-                ['styrke', { volum: 3 }],
                 ['ekko', { miks: 0.35, tid: 2, igjen: 0.4 }],
                 ['rom', { miks: 0.3 }],
             ],
@@ -622,7 +566,6 @@ const REGGAETON: SongSpec = {
         {
             name: 'Teppe',
             sound: 'teppe',
-            volume: 0.64,
             devices: [
                 ['pump', { mengde: 0.35 }],
                 ['kor', { miks: 0.4 }],
@@ -638,11 +581,7 @@ const REGGAETON: SongSpec = {
         {
             name: 'Sus',
             sound: 'sus',
-            volume: 0.78,
-            devices: [
-                ['styrke', { volum: 3 }],
-                ['rom', { miks: 0.3 }],
-            ],
+            devices: [['rom', { miks: 0.3 }]],
             parts: { Bro: hits(4, [4, 11, 'c5']), Intro: hits(4, [12, 3.8, 'c5']) },
         },
     ],

@@ -8,6 +8,8 @@ import {
     barCeil,
     clipEnd,
     curveAt,
+    mapTrack,
+    MASTER,
     projectEnd,
     type Clip,
     type Note,
@@ -59,6 +61,10 @@ interface Graph {
     out: GainNode;
     meter: AnalyserNode;
     rooms: Map<number, ConvolverNode>;
+    /** Effektene på hele låta, og volumet etter dem. */
+    master: { units: Strip['units']; shape: string };
+    fader: GainNode;
+    limiter: DynamicsCompressorNode;
     strips: Map<string, Strip>;
     /** Opptak som spiller nå. */
     playing: Map<string, Playing>;
@@ -69,11 +75,16 @@ const LIMIT_DELAY = 0.006;
 let mixDelay = LIMIT_DELAY;
 
 const roomSounds = new Map<string, AudioBuffer>();
-/** Lengde, hvor fort klangen dør ut, og hvor lys den er. */
+/** Lengde, hvor fort klangen dør ut, hvor lys den er, og hvor lenge den venter. */
 const ROOMS = [
-    [0.7, 9, 0.75],
-    [2.2, 3, 0.6],
-    [4.5, 1.4, 0.42],
+    [0.7, 9, 0.75, 0.006],
+    [2.2, 3, 0.6, 0.02],
+    [4.5, 1.4, 0.42, 0.035],
+];
+/** De første ekkoene fra veggene, i sekunder. Ulike på hver side, så rommet blir bredt. */
+const WALLS = [
+    [0.004, 0.011, 0.019, 0.029],
+    [0.007, 0.014, 0.023, 0.034],
 ];
 
 /** Etterklangen i et rom: støy som dør ut. */
@@ -81,27 +92,46 @@ function roomSound(rate: number, size: number): AudioBuffer {
     const key = `${rate}/${size}`;
     const ready = roomSounds.get(key);
     if (ready) return ready;
-    const [seconds, fall, light] = ROOMS[size];
+    const [seconds, fall, light, early] = ROOMS[size];
+    const start = Math.floor(early * rate);
+    // Alt under 250 Hz kuttes. Bass i klangen gjør hele miksen grøtete.
+    const thin = 1 - Math.exp((-2 * Math.PI * 250) / rate);
     const length = Math.floor(rate * seconds);
     const buffer = new AudioBuffer({ length, numberOfChannels: 2, sampleRate: rate });
     let state = 11;
     for (let c = 0; c < 2; c++) {
         const data = buffer.getChannelData(c);
         let soft = 0;
-        for (let i = 0; i < length; i++) {
+        let deep = 0;
+        let deeper = 0;
+        for (let i = 0; i < length - start; i++) {
             state = (state * 1664525 + 1013904223) >>> 0;
             const t = i / rate;
             // Rommet blir mørkere jo lenger klangen varer.
             soft += light * (1 - (0.4 * t) / seconds) * (state / 2147483648 - 1 - soft);
-            data[i] = soft * Math.exp(-t * fall) * Math.min(1, t / 0.008) * (1 - i / length);
+            deep += thin * (soft - deep);
+            deeper += thin * (soft - deep - deeper);
+            const clean = soft - deep - deeper;
+            data[start + i] =
+                clean * Math.exp(-t * fall) * Math.min(1, t / 0.008) * (1 - i / length);
         }
+        WALLS[c].forEach((wall, i) => {
+            const at = start + Math.floor(wall * (1 + size * 0.6) * rate);
+            data[at] += [0.9, -0.7, 0.55, -0.4][i] * light;
+            data[at + 1] -= [0.9, -0.7, 0.55, -0.4][i] * light * 0.7;
+        });
     }
     roomSounds.set(key, buffer);
     return buffer;
 }
 
+/** Rom igjen til toppene når mange spor blandes. */
+const HEADROOM = 0.62;
+
 function buildGraph(ctx: BaseAudioContext): Graph {
     const bus = ctx.createGain();
+    bus.gain.value = HEADROOM;
+    const fader = ctx.createGain();
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 0;
@@ -113,9 +143,11 @@ function buildGraph(ctx: BaseAudioContext): Graph {
     out.gain.value = 0.92;
     const meter = ctx.createAnalyser();
     meter.fftSize = 1024;
-    bus.connect(limiter).connect(out).connect(ctx.destination);
+    bus.connect(fader).connect(limiter).connect(out).connect(ctx.destination);
     out.connect(meter);
-    return { ctx, bus, out, meter, rooms: new Map(), strips: new Map(), playing: new Map() };
+    const master = { units: [], shape: '' };
+    const [rooms, strips, playing] = [new Map(), new Map(), new Map()];
+    return { ctx, bus, master, fader, limiter, out, meter, rooms, strips, playing };
 }
 
 /** Rommene deles av alle sporene, for de krever mye av maskinen. */
@@ -127,7 +159,7 @@ const roomInput =
         const node = graph.ctx.createConvolver();
         node.buffer = roomSound(graph.ctx.sampleRate, size);
         const level = graph.ctx.createGain();
-        level.gain.value = 1.3;
+        level.gain.value = 1.5;
         node.connect(level).connect(graph.bus);
         graph.rooms.set(size, node);
         return node;
@@ -167,6 +199,47 @@ const isSound = ({ type, on }: Device) => on && type !== 'arp' && type !== 'akko
 /** Disse virker etter volumet, så klangen følger med når sporet skrus ned. */
 const LAST = ['ekko', 'rom'];
 
+const buildUnits = (graph: Graph, devices: Device[]): Strip['units'] =>
+    devices.flatMap((device) => {
+        const unit = buildUnit(graph.ctx, device, roomInput(graph));
+        return unit ? [{ device, unit }] : [];
+    });
+
+function link(start: AudioNode, units: Strip['units'], end: AudioNode) {
+    let node = start;
+    units.forEach(({ unit }) => {
+        node.connect(unit.input);
+        node = unit.output;
+    });
+    node.connect(end);
+}
+
+/** Effektene på hele låta. Rommene ligger i samme bane, så klang på masteren hører ikke til her. */
+const onMaster = (d: Device) => isSound(d) && d.type !== 'rom';
+
+function applyMaster(graph: Graph, project: Project, time: number) {
+    const devices = project.master.filter(onMaster);
+    // Har låta sin egen limiter, er den siste bare et sikkerhetsnett.
+    graph.limiter.threshold.value = devices.some(({ type }) => type === 'maks') ? -0.5 : -6;
+    const shape = devices.map(({ id }) => id).join() || '-';
+    const { master, bus, fader } = graph;
+    const fresh = shape !== master.shape;
+    if (fresh) {
+        bus.disconnect();
+        master.units.forEach(({ unit }) => {
+            unit.output.disconnect();
+            unit.stop?.();
+        });
+        master.units = buildUnits(graph, devices);
+        master.shape = shape;
+        link(bus, master.units, fader);
+    }
+    master.units.forEach((entry) => {
+        entry.device = devices.find(({ id }) => id === entry.device.id) ?? entry.device;
+        entry.unit.set(entry.device.values, project.bpm, fresh ? 0 : time);
+    });
+}
+
 function buildChain(graph: Graph, strip: Strip, devices: Device[], shape: string) {
     strip.input.disconnect();
     strip.pan.disconnect();
@@ -174,31 +247,32 @@ function buildChain(graph: Graph, strip: Strip, devices: Device[], shape: string
         unit.output.disconnect();
         unit.stop?.();
     });
-    const build = (device: Device) => {
-        const unit = buildUnit(graph.ctx, device, roomInput(graph));
-        return unit ? [{ device, unit }] : [];
-    };
-    const before = devices.filter((d) => !LAST.includes(d.type)).flatMap(build);
-    const after = devices.filter((d) => LAST.includes(d.type)).flatMap(build);
-    const link = (start: AudioNode, units: typeof before, end: AudioNode) => {
-        let node = start;
-        units.forEach(({ unit }) => {
-            node.connect(unit.input);
-            node = unit.output;
-        });
-        node.connect(end);
-    };
+    const before = buildUnits(
+        graph,
+        devices.filter((d) => !LAST.includes(d.type))
+    );
+    const after = buildUnits(
+        graph,
+        devices.filter((d) => LAST.includes(d.type))
+    );
     link(strip.input, before, strip.curve);
     link(strip.pan, after, strip.tail);
     strip.units = [...before, ...after];
     strip.shape = shape;
 }
 
+/** Toner ned på et øyeblikk, så det ikke smeller når et spor blir borte midt i en tone. */
 const dropStrip = (strip: Strip) => {
-    strip.tail.disconnect();
-    strip.wait.disconnect();
-    strip.units.forEach(({ unit }) => unit.stop?.());
-    strip.rack?.stop();
+    strip.tail.gain.setTargetAtTime(0, strip.tail.context.currentTime, 0.008);
+    window.setTimeout(() => {
+        strip.tail.disconnect();
+        strip.wait.disconnect();
+        strip.units.forEach(({ unit }) => {
+            unit.output.disconnect();
+            unit.stop?.();
+        });
+        strip.rack?.stop();
+    }, 60);
 };
 
 const toGain = (volume: number) => (volume / 0.8) ** 2;
@@ -213,9 +287,12 @@ const along = (
     max = 1
 ) => (beat !== null && curves[id]?.length ? min + curveAt(curves[id], beat) * (max - min) : fixed);
 
+const LATE = ['komp', 'ott', 'lim', 'maks'];
 const compDelay = (devices: Device[]) =>
-    devices.filter((d) => isSound(d) && (d.type === 'komp' || d.type === 'ott')).length *
-    LIMIT_DELAY;
+    devices.filter((d) => isSound(d) && LATE.includes(d.type)).length * LIMIT_DELAY;
+/** Alle sporene venter på det seneste, så de treffer likt. */
+const slowestOf = (project: Project) =>
+    Math.max(0, ...project.tracks.map((t) => compDelay(t.devices)));
 
 /** Lyden på et spor med bølgesynth: elevens egen, eller slik den er laget. */
 export function patchOf(track: Track): Patch | null {
@@ -313,9 +390,12 @@ const loadFor = (tracks: Track[]) =>
 function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
     const solo = project.tracks.some((track) => track.solo);
     const time = graph.ctx.currentTime;
-    graph.bus.gain.setTargetAtTime(toGain(project.volume) * 0.62, time, 0.015);
-    const slowest = Math.max(0, ...project.tracks.map((t) => compDelay(t.devices)));
-    if (!(graph.ctx instanceof OfflineAudioContext)) mixDelay = LIMIT_DELAY + slowest;
+    graph.fader.gain.setTargetAtTime(toGain(project.volume), time, 0.015);
+    applyMaster(graph, project, time);
+    const slowest = slowestOf(project);
+    if (!(graph.ctx instanceof OfflineAudioContext)) {
+        mixDelay = LIMIT_DELAY + slowest + compDelay(project.master);
+    }
     const ids = new Set(project.tracks.map(({ id }) => id));
     graph.strips.forEach((strip, id) => {
         if (ids.has(id)) return;
@@ -507,6 +587,7 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
     const parts = new Map(project.tracks.map((t) => [t.id, launches(t, from, to)]));
     let hits: ReturnType<typeof drumHits> | null = null;
     const window = { ...range, hits: () => (hits ??= drumHits(project, range, parts)) };
+    graph.master.units.forEach(({ device, unit }) => unit.move?.(device.values, window));
     project.tracks.forEach((track) => {
         const strip = graph.strips.get(track.id);
         if (!strip) return;
@@ -606,8 +687,44 @@ export async function wake(): Promise<void> {
     if (context.state !== 'running') await context.resume();
 }
 
+/** Det eleven prøver akkurat nå: en annen lyd på et spor, eller spor som er stille imens. */
+let trial: { trackId: string; part: Partial<Track>; onEnd: () => void } | null = null;
+let hushed: string[] = [];
+let latest: Project | null = null;
+
+function withTrial(project: Project): Project {
+    if (!trial && hushed.length === 0) return project;
+    const quiet = {
+        ...project,
+        tracks: project.tracks.map((t) => (hushed.includes(t.id) ? { ...t, mute: true } : t)),
+    };
+    const { trackId = '', part = {} } = trial ?? {};
+    return mapTrack(quiet, trackId, (t) => ({ ...t, ...part }));
+}
+
 export function sync(project: Project): void {
-    syncGraph(getGraph(), project, timer ? heardBeat() : null);
+    latest = project;
+    syncGraph(getGraph(), withTrial(project), timer ? heardBeat() : null);
+}
+
+function hush(ids: string[]) {
+    if (ids.join() === hushed.join()) return;
+    hushed = ids;
+    if (latest) sync(latest);
+}
+
+/** Bytter lyden på et spor mens låta går, uten å endre prosjektet. Kall `stopAudition` for å angre. */
+export async function tryOn(
+    trackId: string,
+    part: Partial<Track>,
+    onEnd: () => void
+): Promise<void> {
+    stopAudition();
+    const mine = { trackId, part, onEnd };
+    trial = mine;
+    const track = latest?.tracks.find(({ id }) => id === trackId);
+    if (track) await loadFor([{ ...track, ...part }]);
+    if (trial === mine && latest) sync(latest);
 }
 
 const segmentAt = (time: number) => {
@@ -710,7 +827,8 @@ function click(beatTime: number, strong: boolean) {
 export function startPlayback(options: PlayOptions): void {
     const context = getContext();
     const g = getGraph();
-    const { getProject, from, countIn, metronome, endless, onEnd } = options;
+    const { from, countIn, metronome, endless, onEnd } = options;
+    const getProject = () => withTrial(options.getProject());
     let spb = 60 / getProject().bpm;
     let next = from;
     let first = true;
@@ -808,7 +926,7 @@ export function stopPlayback(project: Project | null, ring = false): void {
     window.setTimeout(() => old.out.disconnect(), 60);
     // Ny miksepult, så ingenting som alt er bestilt kan høres etterpå.
     graph = buildGraph(getContext());
-    if (project) syncGraph(graph, project);
+    if (project) sync(project);
 }
 
 /* --- Spille selv og smakebiter ------------------------------------------------------ */
@@ -899,7 +1017,14 @@ export function noteOn(
 }
 
 let stopSample: (() => void) | null = null;
-export const stopAudition = () => stopSample?.();
+export function stopAudition(): void {
+    stopSample?.();
+    if (!trial) return;
+    const { onEnd } = trial;
+    trial = null;
+    if (latest) sync(latest);
+    onEnd();
+}
 
 /** Spiller et klipp alene. Går låta, venter smakebiten på neste slag, så den kommer i takt. */
 export function audition(
@@ -908,7 +1033,7 @@ export function audition(
     project: Project,
     onEnd: () => void
 ): () => void {
-    stopSample?.();
+    stopAudition();
     void wake();
     const file = fileFor(track);
     if (file && !isReady(file)) {
@@ -933,7 +1058,9 @@ function playSample(track: Track, clip: Clip, project: Project, onEnd: () => voi
     const g = getGraph();
     const strip = buildStrip(g);
     const { bpm } = project;
-    const options = { audible: true, bpm, time: 0, beat: null, slowest: 0 };
+    // Like sent som resten av låta. Ellers høres de samme slagene to ganger, noen millisekunder fra
+    // hverandre, og lyden blir hul.
+    const options = { audible: true, bpm, time: 0, beat: null, slowest: slowestOf(project) };
     applyTrack(g, strip, { ...track, volume: 0.75 }, options);
     const spb = 60 / bpm;
     let begin = getContext().currentTime + 0.06;
@@ -948,9 +1075,17 @@ function playSample(track: Track, clip: Clip, project: Project, onEnd: () => voi
             }
         }
     });
+    // To trommesett på en gang blir bare rot. Låtas egne trommer hviler mens eleven lytter.
+    const drums = track.kind === 'drums' ? project.tracks.filter((t) => t.kind === 'drums') : [];
+    const quiet = window.setTimeout(
+        () => hush(drums.map(({ id }) => id)),
+        timer ? Math.max(0, (begin + mixDelay - getContext().currentTime) * 1000 - 30) : 0
+    );
     const stop = () => {
         if (stopSample !== stop) return;
         stopSample = null;
+        window.clearTimeout(quiet);
+        hush([]);
         window.clearTimeout(wait);
         dropStrip(strip);
         onEnd();
@@ -964,6 +1099,30 @@ function playSample(track: Track, clip: Clip, project: Project, onEnd: () => voi
 /* --- Målere ------------------------------------------------------------------------- */
 
 const samples = new Float32Array(1024);
+
+const taps = new WeakMap<Unit, AnalyserNode>();
+const unitOf = (trackId: string, deviceId: string) =>
+    (trackId === MASTER ? graph?.master : graph?.strips.get(trackId))?.units.find(
+        ({ device }) => device.id === deviceId
+    )?.unit;
+
+/** Hvor mye en kompressor demper nå, i desibel. */
+export const reductionOf = (trackId: string, deviceId: string) =>
+    -(unitOf(trackId, deviceId)?.reduction?.() ?? 0);
+
+/** Lyden ut av en enhet, delt opp fra mørkt til lyst. Leses for hvert bilde mens EQ-en vises. */
+export function spectrumOf(trackId: string, deviceId: string): AnalyserNode | null {
+    const unit = unitOf(trackId, deviceId);
+    if (!unit) return null;
+    const ready = taps.get(unit);
+    if (ready) return ready;
+    const tap = getContext().createAnalyser();
+    tap.fftSize = 4096;
+    tap.smoothingTimeConstant = 0.82;
+    unit.output.connect(tap);
+    taps.set(unit, tap);
+    return tap;
+}
 
 /** Hvor sterk lyden er nå, 0-1. Uten spor gjelder det hele miksen. */
 export function level(trackId?: string): number {
@@ -991,7 +1150,7 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
     const seconds = (to - from) * spb + TAIL;
     const offline = new OfflineAudioContext(2, Math.ceil(seconds * FILE_RATE), FILE_RATE);
     const g = buildGraph(offline);
-    g.bus.gain.value = toGain(project.volume) * 0.62;
+    g.fader.gain.value = toGain(project.volume);
     syncGraph(g, project, from);
     // Kurver på effektene følges i små steg. Uten kurver holder det med større biter.
     const moving = project.tracks.some((t) => Object.keys(t.curves).some((id) => id !== 'volum'));
@@ -1023,8 +1182,8 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
 export async function renderAlone(project: Project) {
     // Stille gjennom begrenseren, så den ikke rører lyden. Styrken hentes inn igjen etterpå.
     const volume = 0.25;
-    const buffer = await renderProject({ ...project, volume }, true);
-    const lost = 1 / (toGain(volume) * 0.62 * 0.92);
+    const buffer = await renderProject({ ...project, volume, master: [] }, true);
+    const lost = 1 / (toGain(volume) * HEADROOM * 0.92);
     const sides = [0, 1].map((c) => buffer.getChannelData(c));
     let top = 0;
     sides.forEach((data) => data.forEach((v) => (top = Math.max(top, Math.abs(v)))));

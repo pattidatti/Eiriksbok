@@ -29,7 +29,6 @@ const HIPHOP: SongSpec = {
     key: 'Cm',
     bpm: 88,
     swing: 0.42,
-    volume: 0.64,
     form: [
         ['Intro', 4],
         ['Vers', 8],
@@ -45,10 +44,8 @@ const HIPHOP: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'boombap',
-            volume: 0.8,
             feel: 0.8,
             devices: [
-                ['eq', { bass: 2, topp: 1 }],
                 ['komp', { mengde: 0.45, ut: 1 }],
                 ['rom', { miks: 0.07, rom: 0 }],
             ],
@@ -80,11 +77,9 @@ const HIPHOP: SongSpec = {
         {
             name: 'Bass',
             sound: 'bass',
-            volume: 0.89,
             feel: 0.6,
             late: 0.012,
             devices: [
-                ['styrke', { volum: 3 }],
                 ['filter', { type: 0, frekvens: 0.55, spiss: 0.05, sveip: 0 }],
                 ['komp', { mengde: 0.4 }],
             ],
@@ -101,8 +96,6 @@ const HIPHOP: SongSpec = {
         {
             name: 'El-piano',
             sound: 'rhodes',
-            volume: 0.83,
-            pan: -0.15,
             feel: 1,
             late: 0.015,
             strum: 0.012,
@@ -125,11 +118,8 @@ const HIPHOP: SongSpec = {
         {
             name: 'Strykere',
             sound: 'strykere',
-            volume: 0.89,
-            pan: 0.25,
             feel: 0.4,
             devices: [
-                ['styrke', { volum: 1 }],
                 ['filter', { type: 0, frekvens: 0.72, spiss: 0.05, sveip: 0 }],
                 ['rom', { miks: 0.35 }],
             ],
@@ -144,12 +134,9 @@ const HIPHOP: SongSpec = {
         {
             name: 'Trompet',
             sound: 'trompet',
-            volume: 0.89,
-            pan: 0.1,
             feel: 0.8,
             late: 0.02,
             devices: [
-                ['styrke', { volum: 6 }],
                 ['ekko', { miks: 0.2, tid: 3, igjen: 0.3 }],
                 ['rom', { miks: 0.3 }],
             ],
@@ -158,11 +145,8 @@ const HIPHOP: SongSpec = {
         {
             name: 'Vibrafon',
             sound: 'vibrafon',
-            volume: 0.89,
-            pan: 0.35,
             feel: 0.8,
             devices: [
-                ['styrke', { volum: 7 }],
                 ['ekko', { miks: 0.3, tid: 2, igjen: 0.4 }],
                 ['rom', { miks: 0.3 }],
             ],
@@ -178,8 +162,7 @@ const HIPHOP: SongSpec = {
         {
             name: 'Gammel plate',
             sound: 'knitring',
-            volume: 0.89,
-            devices: [['styrke', { volum: 18 }]],
+            devices: [],
             parts: {
                 Intro: hits(4, [0, 15.9, 'c4']),
                 Pause: hits(4, [0, 15.9, 'c4']),
@@ -209,7 +192,6 @@ const TRAP: SongSpec = {
     tile: DARK,
     key: 'Em',
     bpm: 142,
-    volume: 0.58,
     form: [
         ['Intro', 8],
         ['Refreng', 16],
@@ -223,9 +205,7 @@ const TRAP: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'trap',
-            volume: 0.8,
             devices: [
-                ['eq', { bass: -2, topp: 8 }],
                 ['vreng', { mengde: 0.12, klang: 0.95, miks: 0.3 }],
                 ['komp', { mengde: 0.25 }],
             ],
@@ -275,7 +255,6 @@ const TRAP: SongSpec = {
         {
             name: '808',
             sound: 'dypbass',
-            volume: 0.74,
             devices: [
                 ['vreng', { mengde: 0.38, klang: 0.5, miks: 0.6 }],
                 ['komp', { mengde: 0.3 }],
@@ -285,11 +264,8 @@ const TRAP: SongSpec = {
         {
             name: 'Kalde klokker',
             sound: 'klokkespill',
-            volume: 0.73,
-            pan: -0.1,
             feel: 0.3,
             devices: [
-                ['styrke', { volum: 8 }],
                 ['ekko', { miks: 0.28, tid: 2, igjen: 0.4 }],
                 ['rom', { miks: 0.35, rom: 2 }],
             ],
@@ -306,11 +282,8 @@ const TRAP: SongSpec = {
         {
             name: 'Fløyte',
             sound: 'panfloyte',
-            volume: 0.79,
-            pan: 0.25,
             feel: 0.5,
             devices: [
-                ['styrke', { volum: 7 }],
                 ['ekko', { miks: 0.3, tid: 4, igjen: 0.4 }],
                 ['rom', { miks: 0.4 }],
             ],
@@ -324,9 +297,7 @@ const TRAP: SongSpec = {
         {
             name: 'Mørkt teppe',
             sound: 'mork',
-            volume: 0.71,
             devices: [
-                ['styrke', { volum: 4 }],
                 ['bredde', { bredde: 1.4 }],
                 ['rom', { miks: 0.35 }],
             ],
@@ -341,11 +312,7 @@ const TRAP: SongSpec = {
         {
             name: 'Kor',
             sound: 'kor',
-            volume: 0.79,
-            devices: [
-                ['styrke', { volum: 1 }],
-                ['rom', { miks: 0.5, rom: 2 }],
-            ],
+            devices: [['rom', { miks: 0.5, rom: 2 }]],
             parts: {
                 'Refreng 2': move(comp(coldPad, 'x---------------', 1), 12),
                 Bro: move(comp(coldPad, 'x---------------', 1), 12),
@@ -355,11 +322,7 @@ const TRAP: SongSpec = {
         {
             name: 'Overganger',
             sound: 'sus',
-            volume: 0.74,
-            devices: [
-                ['styrke', { volum: 3 }],
-                ['rom', { miks: 0.3 }],
-            ],
+            devices: [['rom', { miks: 0.3 }]],
             parts: { Intro: hits(8, [24, 7.8, 'c5']), Bro: hits(4, [4, 11.8, 'c5']) },
         },
     ],
@@ -394,7 +357,6 @@ const LOFI: SongSpec = {
     key: 'F',
     bpm: 76,
     swing: 0.5,
-    volume: 0.66,
     form: [
         ['Regn', 4],
         ['Te', 8],
@@ -409,11 +371,9 @@ const LOFI: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'lofi',
-            volume: 0.8,
             feel: 1,
             late: 0.02,
             devices: [
-                ['eq', { bass: -2, topp: 4 }],
                 ['komp', { mengde: 0.35 }],
                 ['rom', { miks: 0.1, rom: 0 }],
             ],
@@ -429,7 +389,6 @@ const LOFI: SongSpec = {
         {
             name: 'Kontrabass',
             sound: 'kontrabass',
-            volume: 0.87,
             feel: 0.8,
             late: 0.015,
             devices: [['komp', { mengde: 0.35 }]],
@@ -438,8 +397,6 @@ const LOFI: SongSpec = {
         {
             name: 'Mykt el-piano',
             sound: 'rhodes',
-            volume: 0.71,
-            pan: -0.12,
             feel: 1,
             late: 0.03,
             strum: 0.018,
@@ -471,12 +428,9 @@ const LOFI: SongSpec = {
         {
             name: 'Dempet piano',
             sound: 'flygel-myk',
-            volume: 0.89,
-            pan: 0.2,
             feel: 1,
             late: 0.02,
             devices: [
-                ['styrke', { volum: 6 }],
                 ['filter', { type: 0, frekvens: 0.76, spiss: 0.05, sveip: 0 }],
                 ['ekko', { miks: 0.2, tid: 3, igjen: 0.3 }],
                 ['rom', { miks: 0.3 }],
@@ -490,11 +444,8 @@ const LOFI: SongSpec = {
         {
             name: 'Vibrafon',
             sound: 'vibrafon',
-            volume: 0.89,
-            pan: 0.4,
             feel: 1,
             devices: [
-                ['styrke', { volum: 3 }],
                 ['ekko', { miks: 0.35, tid: 4, igjen: 0.4 }],
                 ['rom', { miks: 0.35 }],
             ],
@@ -507,7 +458,6 @@ const LOFI: SongSpec = {
         {
             name: 'Varmt teppe',
             sound: 'varm',
-            volume: 0.62,
             devices: [
                 ['pump', { mengde: 0.3 }],
                 ['rom', { miks: 0.35 }],
@@ -520,8 +470,7 @@ const LOFI: SongSpec = {
         {
             name: 'Gammel plate',
             sound: 'knitring',
-            volume: 0.89,
-            devices: [['styrke', { volum: 13 }]],
+            devices: [],
             parts: Object.fromEntries(
                 Object.entries({ Regn: 4, Te: 8, Kveld: 8, Stille: 4, Slutt: 4 }).map(
                     ([part, bars]) => [part, hits(bars, [0, bars * 4 - 0.05, 'c4'])]

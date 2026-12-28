@@ -14,12 +14,14 @@ import {
     padFromFile,
     padName,
     padOf,
+    padPlace,
     resetPad,
     saveKit,
     setPad,
     shufflePads,
 } from './kits';
-import { percent, TRACK_COLORS, type Project, type Track } from './model';
+import { DRUM_PLACE } from './instruments';
+import { percent, sideText, TRACK_COLORS, type Project, type Track } from './model';
 import { Knob, SmallButton } from './parts';
 import { useLayoutKind } from './screen';
 import { hotSwap } from './shortcuts';
@@ -85,7 +87,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                         type="button"
                         onClick={run}
                         title={title}
-                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[13px] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
+                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
                     >
                         <Icon className="size-3.5" />
                         {name}
@@ -109,7 +111,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                                 set({ pad: i });
                                 touch(track, i, 0.9);
                             }}
-                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[13px] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
+                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[max(13px,0.8125rem)] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
                                 i === drum
                                     ? 'bg-blekk text-white'
                                     : track.pads?.[i]
@@ -211,6 +213,15 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                             rest={1}
                             show={percent}
                             onChange={(length) => setPad(track, drum, { length }, 'lengde')}
+                        />
+                        <Knob
+                            label="Side"
+                            value={padPlace(pad)}
+                            min={-1}
+                            max={1}
+                            rest={DRUM_PLACE[pad.drum]}
+                            show={sideText}
+                            onChange={(pan) => setPad(track, drum, { pan }, 'side')}
                         />
                         <div className="flex flex-1 flex-col items-end gap-1">
                             <SmallButton
