@@ -1,0 +1,34 @@
+{
+  "film": "borgerkrigstiden",
+  "tittel": "Borgerkrigstiden: krigen om hvem som var konge",
+  "kilde": "/historie/norsk-middelalder/borgerkrigstiden",
+  "varighet": 262.57,
+  "laget": "2026-12-28T22:51:33Z",
+  "utgave": "e5116791e748",
+  "kapitler": [
+    {
+      "navn": "Ni glødende jern",
+      "start": 0
+    },
+    {
+      "navn": "Regelen som mangler",
+      "start": 38.4
+    },
+    {
+      "navn": "Konge mot konge",
+      "start": 81.2
+    },
+    {
+      "navn": "Barnet med kronen",
+      "start": 122.5
+    },
+    {
+      "navn": "Bark mot bispestav",
+      "start": 169.6
+    },
+    {
+      "navn": "Én setning",
+      "start": 210.6
+    }
+  ]
+}

@@ -66,3 +66,46 @@ Nyskrevet musikk, 112 slag i minuttet: en dans i dorisk d på fele, plukkede str
 
 Tidslinja hadde lagt slutten av to replikker (1136 og 1184) til den neste. Jeg målte opptaket og rettet `tidslinje.json` og `ord.json` for hånd. Det samme skjedde i `katarina`.
 
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 558 ord, 263 sekunder, 85 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 5,4 mens stemmen snakker (minst 4), noe tydelig skjer i 93 % av replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 131 bilder ga største avvik 7,5 (grensen er 18).
+
+Jeg har sett hele den første ferdige videoen med to bilder i sekundet. Fire småfeil ble rettet: Sverre blinket bort et øyeblikk, kong Magnus landet oppå en birkebeiner, den døende baglerkongen var gjemt, og to skilt overlappet. Fem av 48 biter ble rendret på nytt og sett på med to bilder i sekundet.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 21.31 til 21.57 UTC |
+| Første kjøring hos GitHub | rundt 25 minutter |
+| Andre kjøring | rundt 25 minutter |
+| Et bilde i 1080p i skyøkta | 0,2 til 0,9 sekunder |
+| Et bilde i 1080p hos GitHub | 1,0 til 1,6 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Fornøyd med
+
+- At brikkene ser skåret ut, og at stilen er en del av fortellingen.
+- Harald som går over jernene, med bare føttene og stemmen.
+- To konger som dytter hverandre på den samme tronen.
+- Dominokongene, og spydene som stiger opp bak åkeren.
+- Punktumet som slås inn med klubbe.
+
+## Ikke bra nok
+
+- Mange står med armene i samme stilling når de ikke gjør noe, og albuene stikker ut.
+- Ansiktene har samme form, så det er mest hår, skjegg og farge som skiller dem.
+- Det er lite bevegelse når den første loven leses opp (2:33 til 2:43), og når Skule kommer inn (3:42).
+- «Bark mot bispestav» (3:26): den store staven er tynn og drukner blant de andre stavene.
+- Birkebeinerne dekker litt av lovtavla når spydene treffer.
+- Hånden og krona den holder, møtes ikke alltid helt.
+- Våpnene som baglerne legger ned, ligger helt nederst i bildet.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Harald Gille», «Slembe» og «Jorsalfare».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), den nye stilen `stiler/brikker.js`, bildet `stiler/referanser/borgerkrigstiden.jpg` og én linje i `stiler/STILER.md`.
