@@ -1,0 +1,50 @@
+{
+  "tittel": "Folkemordet på armenerne: bildene fra Musch",
+  "kilde": "/historie/osmanske-riket/folkemordet-pa-armenerne",
+  "tone": "rolig",
+  "scener": [
+    { "id": "esken", "kapittel": "Bildene ingen fant", "replikker": [
+      { "si": "I Riksarkivet i Norge lå det i mange tiår noen bilder som nesten ingen fant." },
+      { "si": "På baksiden av noen av dem sto det at flere av barna var drept. Hva hadde skjedd?" },
+      { "si": "Hun som tok bildene, het Bodil Biørn. Men i katalogen sto det bare at de handlet om misjonsarbeid." }
+    ] },
+    { "id": "musch", "kapittel": "Byen Musch", "replikker": [
+      { "si": "Bodil var sykepleier og kom fra Kragerø. Hun reiste til byen Musch, langt øst i Det osmanske riket. I dag ligger byen i Tyrkia.", "uttale": "Bodil var sykepleier og kom fra Kragerø. Hun reiste til byen Musj, langt øst i Det osmanske riket. I dag ligger byen i Tyrkia." },
+      { "si": "Her drev hun et lite sykehus og et barnehjem. Hun levde blant armenerne, et folk som hadde bodd i dette området i tusenvis av år." },
+      { "si": "Armenerne var kristne, i et rike der de fleste var muslimer. De hadde egne kirker og skoler, men ikke de samme rettighetene." },
+      { "si": "De hadde også grunn til å være redde. På 1890-tallet ble rundt 200 000 armenere drept.", "uttale": "De hadde også grunn til å være redde. På attennittitallet ble rundt to hundre tusen armenere drept." }
+    ] },
+    { "id": "skylden", "kapittel": "Hvem fikk skylden?", "replikker": [
+      { "si": "I 1908 tok en gruppe som kalte seg ungtyrkerne, makten. Mange håpet at riket skulle bli mer rettferdig.", "uttale": "I nitten null åtte tok en gruppe som kalte seg ungtyrkerne, makten. Mange håpet at riket skulle bli mer rettferdig." },
+      { "si": "Men de nye lederne ville ha et land bare for muslimer som snakket tyrkisk. I et slikt land var det ikke plass til armenerne." },
+      { "si": "Riket var i ferd med å falle fra hverandre. Lederne ga de kristne skylden, og armenerne fikk mest." },
+      { "si": "Så kom første verdenskrig. Nå påsto myndighetene at armenerne holdt med fienden, Russland." }
+    ] },
+    { "id": "1915", "kapittel": "Våren og sommeren 1915", "replikker": [
+      { "si": "Den 24. april 1915 ble mellom 200 og 300 armenere arrestert i hovedstaden, som i dag heter Istanbul.", "uttale": "Den tjuefjerde april nitten femten ble mellom to hundre og tre hundre armenere arrestert i hovedstaden, som i dag heter Istanbul." },
+      { "si": "De var forfattere, lærere, prester og politikere. De aller fleste ble drept." },
+      { "si": "En måned senere kom ordren. Armenerne skulle sendes bort fra hjemmene sine." },
+      { "si": "I by etter by skjedde det samme. Mennene ble skilt fra familiene sine og drept." },
+      { "si": "Kvinner, barn og gamle måtte gå sørover, mot leirer i ørkenen i Syria." },
+      { "si": "Det var midt på sommeren, og de fikk ikke nok mat og vann. Hundretusener døde." }
+    ] },
+    { "id": "juli", "kapittel": "Dagen i Musch", "replikker": [
+      { "si": "I Musch ble folk drept der de bodde. Den 10. juli 1915 mistet rundt 60 000 mennesker livet i og rundt byen.", "uttale": "I Musj ble folk drept der de bodde. Den tiende juli nitten femten mistet rundt seksti tusen mennesker livet i og rundt byen." },
+      { "si": "Pasientene til Bodil, barna på barnehjemmet og de hun jobbet sammen med, ble drept eller drevet bort." },
+      { "si": "Bodil ble værende i to år til. Så reiste hun hjem med bildene og notatene sine." },
+      { "si": "Forskere regner med at mellom 600 000 og 1,2 millioner armenere døde. Det kan ha vært halvparten av alle armenerne i riket.", "uttale": "Forskere regner med at mellom seks hundre tusen og én komma to millioner armenere døde. Det kan ha vært halvparten av alle armenerne i riket." }
+    ] },
+    { "id": "kildene", "kapittel": "Hvordan vet vi det?", "replikker": [
+      { "si": "Den tyrkiske staten sier i dag at mange døde av sult og sykdom, men at det ikke var planlagt." },
+      { "si": "De fleste historikere er uenige i det. De har lagt mange kilder ved siden av hverandre." },
+      { "si": "Bildene til Bodil. Ordren som staten selv skrev ned. Dommene fra rettssakene etter krigen. Og fortellingene fra dem som overlevde." },
+      { "si": "Kildene kommer fra helt ulike mennesker. Likevel peker de samme vei." }
+    ] },
+    { "id": "ordet", "kapittel": "Et ord på lappen", "replikker": [
+      { "si": "I 1915 fantes det ikke noe ord for dette. Senere laget juristen Raphael Lemkin ordet folkemord. Det betyr å prøve å ødelegge et helt folk, eller en del av det.", "uttale": "I nitten femten fantes det ikke noe ord for dette. Senere laget juristen Rafael Lemkin ordet folkemord. Det betyr å prøve å ødelegge et helt folk, eller en del av det." },
+      { "si": "I dag har 34 land kalt det som skjedde med armenerne, et folkemord. Norge er ikke blant dem.", "uttale": "I dag har trettifire land kalt det som skjedde med armenerne, et folkemord. Norge er ikke blant dem." },
+      { "si": "Og bildene i arkivet? Tidlig på 2000-tallet skrev en arkivar ned hva de egentlig handlet om. Da ble de mulige å finne.", "uttale": "Og bildene i arkivet? Tidlig på totusentallet skrev en arkivar ned hva de egentlig handlet om. Da ble de mulige å finne." },
+      { "si": "Bildene hadde ligget der hele tiden. Det som manglet, var de riktige ordene." }
+    ] }
+  ]
+}

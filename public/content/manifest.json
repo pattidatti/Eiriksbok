@@ -11991,16 +11991,23 @@
         {
           "id": "akkordbank-tool",
           "title": "Akkordbank",
-          "description": "Slå opp i pianoakkorder",
+          "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",
           "link": "/musikk/oppslag/akkordbank",
           "icon": "music"
         },
         {
           "id": "rytmebank-tool",
           "title": "Rytmebank",
-          "description": "Trommebeats bibliotek",
+          "description": "Hør åtte trommerytmer, gjør dem om og bygg din egen.",
           "link": "/musikk/oppslag/rytmebank",
           "icon": "drums"
+        },
+        {
+          "id": "latverksted-tool",
+          "title": "Låtverksted",
+          "description": "Lag din egen låt med akkorder, band, melodi og tekst.",
+          "link": "/musikk/latverksted",
+          "icon": "music-2"
         },
         {
           "id": "komposisjon-tool",
@@ -12011,15 +12018,15 @@
         },
         {
           "id": "rytmeklikker-tool",
-          "title": "Rytme-klikker",
-          "description": "Tren rytmesansen - trykk i takt og se nøyaktigheten din.",
+          "title": "Rytmetrening",
+          "description": "Spill noter på mellomrom, herm rytmer og hold takten.",
           "link": "/musikk/oving/rytme",
           "icon": "music"
         },
         {
           "id": "gehortrening-tool",
           "title": "Gehørtrening",
-          "description": "Tren øret til å gjenkjenne intervaller, akkorder og taktarter.",
+          "description": "Lytt og gjett: avstander mellom toner, akkorder og takt.",
           "link": "/musikk/oving/gehortrening",
           "icon": "ear"
         },
@@ -12457,7 +12464,7 @@
               "id": "akkordbank",
               "layout": "tool",
               "title": "Akkordbank",
-              "description": "Oversikt over vanlige pianoakkorder.",
+              "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",
               "image": "/images/lessons/musikk/oppslag/akkordbank.webp",
               "tags": [
                 "musikk",
@@ -12472,7 +12479,7 @@
               "id": "rytmebank",
               "layout": "tool",
               "title": "Rytmebank",
-              "description": "Bibliotek over vanlige trommerytmer.",
+              "description": "Hør åtte trommerytmer, gjør dem om og bygg din egen.",
               "image": "/images/lessons/musikk/oppslag/rytmebank.webp",
               "tags": [
                 "musikk",

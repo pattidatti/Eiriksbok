@@ -1,0 +1,20 @@
+// Tider, små bevegelser og ting som går igjen: prislappen på kronen, arkene, snøen. Alt er rene funksjoner av tida.
+import { klem, bland, tilf, TAU, W, H as HH } from '/stiler/kunst.js'; import { B, GULL, ORANSJE, ell, boks, kurve } from '/stiler/delft.js';
+export { klem, bland, tilf, TAU, W, HH, B, GULL, ORANSJE, ell, boks, kurve }; export const { sin, cos, abs, max, min, floor, PI } = Math, BRUN = '#5c2408';
+const hent = async (f) => (await fetch(new URL('data/' + f, import.meta.url))).json(), TL = await hent('tidslinje.json'), ORD = await hent('ord.json'); export const KART = await hent('kart.json');
+export const A = TL.replikker.map((r) => r.start), E = TL.replikker.map((r) => r.slutt), SL = TL.slutt;
+/** Når ordet blir sagt: replikk, begynnelsen på ordet, hvilken forekomst */
+export const O = (nr, w, k = 0) => { const x = ORD[nr].filter((q) => q[0].startsWith(w))[k]; if (!x) throw Error(`fant ikke «${w}» i replikk ${nr}`); return A[nr] + x[1]; };
+export const p = (t, a, d = 0.6) => { const u = klem((t - a) / d); return u * u * (3 - 2 * u); }, hopp = (t, a, d = 0.55) => { const u = klem((t - a) / d); return u <= 0 ? 0 : 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2; }, mel = (t, a, b, d = 0.4) => p(t, a, d) * (1 - p(t, b - d, d));
+export const h = (x, y, t, ha) => ({ h: [x, y], ...(t ? { t } : {}), ...(ha != null ? { ha } : {}) }), prat = (t, f = 0) => klem(sin(t * 11 + f) * 0.7 + 0.2);
+export const bak = (D, f) => D.v(boks(0, 0, 1980, 1080), f);
+export const sti = (q) => { let s = lin.get(q); if (!s) { s = new Path2D('M' + q.map((a) => a.join(',')).join('L') + 'Z'); lin.set(q, s); } return s; }; const lin = new Map();
+/** Prislappen som henger i kronen. (0,0) er der snora er festet */
+export const lapp = (D, x, y, s, r, l1 = 'IKKE', l2 = 'ALENE', f = '#fffdf2') => D.i(x, y, s, () => { D.s('M0,0 C10,26 -8,40 0,62', 4); D.f('M0,52 L46,86 L46,190 L-46,190 L-46,86Z', f, { w: 5, sk: [-8, -4, 0.15] }); D.f(ell(0, 80, 9), B[2], { w: 3 }); D.tekst(l1, 0, l2 ? 122 : 142, 34, { font: 'Anton', f: B[6] }); if (l2) D.tekst(l2, 0, 162, 34, { font: 'Anton', f: B[6] }); }, { r });
+/** Et trykt ark. (0,0) er midten */
+export const ark = (D, x, y, s, r = 0, { f = '#fffdf2', tekst, vri = 1, px = 40 } = {}) => D.i(x, y, s, () => { D.f('M-60,-82 L58,-78 L62,80 L-58,84Z', f, { w: 5, ...(f === '#fffdf2' ? {} : { kant: BRUN }) }); const k = f === '#fffdf2' ? B[4] : BRUN; if (tekst) tekst.forEach((q, i) => D.tekst(q, 0, -44 + i * px * 1.12, px, { font: 'Anton', f: k })); else { D.s('M-40,-56 L38,-54', 8, k); for (let i = 0; i < 5; i++) D.s(`M-42,${-28 + i * 20} L${i === 4 ? 6 : 42},${-26 + i * 20}`, 3.4, k); } }, { r, sx: vri });
+export const snoe = (D, t, n, x0, x1, y1, f = '#fff', frø = 3) => { const r = tilf(frø); for (let i = 0; i < n; i++) { const v = 60 + r() * 90, a = r() * 1000, x = x0 + r() * (x1 - x0), q = 3 + r() * 6; const y = (a + t * v) % (y1 + 40) - 20; D.v(ell(x + sin(t * 0.8 + i) * 26, y, q), f); } };
+export const boble = (D, x, y, b, hh, s, fn, spiss = [-0.3, 1]) => { if (s < 0.02) return; D.i(x, y, s, () => { const k = spiss[0] * b; D.f(boks(-b / 2, -hh / 2, b, hh, 40), '#fffdf8', { w: 5 }); D.v(`M${k - 26},${hh / 2 - 6} L${k + spiss[1] * 30},${hh / 2 + 54} L${k + 30},${hh / 2 - 6}Z`, '#fffdf8'); D.s(`M${k - 26},${hh / 2} L${k + spiss[1] * 30},${hh / 2 + 54} L${k + 30},${hh / 2}`, 5); fn(); }); };
+export const krusedull = (D, x, y, b, w = 6, f = B[4]) => { const n = floor(b / 26), q = new Path2D(); q.moveTo(x, y); for (let i = 0; i < n; i++) q.quadraticCurveTo(x + i * 26 + 6, y - 16, x + i * 26 + 13, y), q.quadraticCurveTo(x + i * 26 + 19, y + 12, x + i * 26 + 26, y); D.s(q, w, f); };
+/** Smell: tagger ut fra et punkt */
+export const smell = (D, x, y, u, s = 1) => { if (u <= 0 || u >= 1) return; const q = []; for (let i = 0; i < 28; i++) { const r = (i % 2 ? 90 : 210 + (i * 37) % 60) * s * (0.4 + 0.8 * u ** 0.4), a = (i / 28) * TAU; q.push(`${x + cos(a) * r},${y + sin(a) * r}`); } D.al(1 - u ** 3, () => { D.f('M' + q.join('L') + 'Z', ORANSJE, { w: 6, kant: BRUN }); D.i(x, y, 0.56, () => D.i(-x, -y, 1, () => D.v('M' + q.join('L') + 'Z', '#fff3c4'))); }); };

@@ -1,90 +1,30 @@
-import type { ModeId } from './levels';
+import type { ModeId } from './exercises';
 
-const STORAGE_KEY = 'eartrainer_v1';
+const KEY = 'gehortrening.v2';
 
-export interface StatEntry {
-    correct: number;
-    total: number;
+export interface Saved {
+    /** Flest riktige i en runde, per øvelse og nivå: «interval/1». */
+    best: Record<string, number>;
+    /** Riktige og forsøk per svar: «interval/7». */
+    answers: Record<string, { correct: number; total: number }>;
 }
 
-export interface EarTrainerState {
-    bestStreaks: Record<ModeId, Record<number, number>>;
-    stats: Record<string, StatEntry>;
-    lastSession: { mode: ModeId; level: number };
-}
+export const levelKey = (mode: ModeId, level: number) => `${mode}/${level}`;
+export const answerKey = (mode: ModeId, option: string) => `${mode}/${option}`;
 
-const DEFAULT_STATE: EarTrainerState = {
-    bestStreaks: { interval: {}, chord: {}, rhythm: {} },
-    stats: {},
-    lastSession: { mode: 'interval', level: 1 },
-};
-
-export function loadState(): EarTrainerState {
+export function loadSaved(): Saved {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_STATE, bestStreaks: { interval: {}, chord: {}, rhythm: {} }, stats: {} };
-        const parsed = JSON.parse(raw) as Partial<EarTrainerState>;
-        return {
-            bestStreaks: {
-                interval: parsed.bestStreaks?.interval ?? {},
-                chord: parsed.bestStreaks?.chord ?? {},
-                rhythm: parsed.bestStreaks?.rhythm ?? {},
-            },
-            stats: parsed.stats ?? {},
-            lastSession: parsed.lastSession ?? { mode: 'interval', level: 1 },
-        };
+        const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Saved>;
+        return { best: saved.best ?? {}, answers: saved.answers ?? {} };
     } catch {
-        return { ...DEFAULT_STATE, bestStreaks: { interval: {}, chord: {}, rhythm: {} }, stats: {} };
+        return { best: {}, answers: {} };
     }
 }
 
-function save(state: EarTrainerState): void {
+export function store(saved: Saved): void {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(KEY, JSON.stringify(saved));
     } catch {
-        // ignore quota
-    }
-}
-
-export function getBestStreak(state: EarTrainerState, mode: ModeId, level: number): number {
-    return state.bestStreaks[mode][level] ?? 0;
-}
-
-export function saveBestStreak(mode: ModeId, level: number, streak: number): EarTrainerState {
-    const state = loadState();
-    const current = state.bestStreaks[mode][level] ?? 0;
-    if (streak > current) {
-        state.bestStreaks[mode][level] = streak;
-        save(state);
-    }
-    return state;
-}
-
-export function statKey(mode: ModeId, label: string): string {
-    return `${mode}:${label}`;
-}
-
-export function incrementStat(mode: ModeId, label: string, correct: boolean): EarTrainerState {
-    const state = loadState();
-    const key = statKey(mode, label);
-    const entry = state.stats[key] ?? { correct: 0, total: 0 };
-    entry.total += 1;
-    if (correct) entry.correct += 1;
-    state.stats[key] = entry;
-    save(state);
-    return state;
-}
-
-export function saveLastSession(mode: ModeId, level: number): void {
-    const state = loadState();
-    state.lastSession = { mode, level };
-    save(state);
-}
-
-export function resetState(): void {
-    try {
-        localStorage.removeItem(STORAGE_KEY);
-    } catch {
-        // ignore
+        // Uten lagring huskes stjernene bare til siden lukkes.
     }
 }

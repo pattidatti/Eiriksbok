@@ -1,0 +1,254 @@
+{
+ "lyd": "datamaskinen-eeed11ec39034948.mp3",
+ "slutt": 241.05,
+ "replikker": [
+  {
+   "nr": 0,
+   "si": "Året er 1946. Dette er ikke et rom med en maskin i. Rommet er maskinen.",
+   "start": 2.0,
+   "slutt": 8.646,
+   "fra": 0.004,
+   "til": 6.65
+  },
+  {
+   "nr": 1,
+   "si": "I dag har du en datamaskin i lomma. Den viser film og sender bilder til andre siden av jorda. Hvordan gikk det til?",
+   "start": 9.172,
+   "slutt": 16.334,
+   "fra": 7.176,
+   "til": 14.338
+  },
+  {
+   "nr": 2,
+   "si": "Kjempen heter ENIAC, og er den første store elektroniske regnemaskinen. Den dekker 167 kvadratmeter gulv, og klarer 357 regnestykker i sekundet.",
+   "start": 16.841,
+   "slutt": 29.006,
+   "fra": 14.845,
+   "til": 27.01
+  },
+  {
+   "nr": 3,
+   "si": "Men den har nesten ingen lagringsplass. Setningen du hører akkurat nå, er faktisk altfor lang til at maskinen får plass til den.",
+   "start": 29.52,
+   "slutt": 36.828,
+   "fra": 27.524,
+   "til": 34.832
+  },
+  {
+   "nr": 4,
+   "si": "Så hvordan kan en maskin lære å vise film? Hemmeligheten er at den bare gjør én ting. Den er full av brytere, som er av eller på.",
+   "start": 40.228,
+   "slutt": 49.383,
+   "fra": 35.832,
+   "til": 44.987
+  },
+  {
+   "nr": 5,
+   "si": "Av er null. På er én. En slik bryter kalles en bit. Med åtte av dem kan du lage 256 forskjellige mønstre.",
+   "start": 49.868,
+   "slutt": 59.023,
+   "fra": 45.472,
+   "til": 54.627
+  },
+  {
+   "nr": 6,
+   "si": "Hvert mønster er et tall. Og nå kommer trikset: Vi mennesker avtaler hva tallene skal bety.",
+   "start": 59.468,
+   "slutt": 66.14,
+   "fra": 55.072,
+   "til": 61.744
+  },
+  {
+   "nr": 7,
+   "si": "Sier vi at 65 betyr bokstaven A, kan maskinen skrive.",
+   "start": 66.54,
+   "slutt": 70.86,
+   "fra": 62.144,
+   "til": 66.464
+  },
+  {
+   "nr": 8,
+   "si": "Sier vi at tallet er hvor lyst et punkt skal være, kan den vise en katt.",
+   "start": 71.388,
+   "slutt": 75.96,
+   "fra": 66.992,
+   "til": 71.564
+  },
+  {
+   "nr": 9,
+   "si": "Og sier vi at tallet er hvor hardt en høyttaler skal dytte på lufta, kan den spille musikk.",
+   "start": 76.432,
+   "slutt": 81.029,
+   "fra": 72.036,
+   "til": 76.633
+  },
+  {
+   "nr": 10,
+   "si": "Maskinen merker ikke forskjell på en katt og en sang. Den bare teller.",
+   "start": 81.707,
+   "slutt": 85.662,
+   "fra": 77.311,
+   "til": 81.266
+  },
+  {
+   "nr": 11,
+   "si": "Den kan også ta vare på selve oppskriften på jobben. Bytt oppskrift, og maskinen som regnet skatt om morgenen, kan styre en rakett om kvelden.",
+   "start": 88.962,
+   "slutt": 97.028,
+   "fra": 82.266,
+   "til": 90.332
+  },
+  {
+   "nr": 12,
+   "si": "Og maskinene krymper. I 1968 får en av dem plass på et skrivebord. I 1977 kommer Apple II, og datamaskinen flytter hjem til folk.",
+   "start": 97.34,
+   "slutt": 107.979,
+   "fra": 90.644,
+   "til": 101.283
+  },
+  {
+   "nr": 13,
+   "si": "Men en maskin som står alene, har ingen å snakke med. Så vi må en tur tilbake.",
+   "start": 108.715,
+   "slutt": 112.56,
+   "fra": 102.019,
+   "til": 105.864
+  },
+  {
+   "nr": 14,
+   "si": "Høsten 1969 blir fire maskiner på vestkysten av USA koblet sammen. Nettet heter ARPANET. Fire maskiner. Det er alt.",
+   "start": 113.56,
+   "slutt": 122.116,
+   "fra": 106.864,
+   "til": 115.42
+  },
+  {
+   "nr": 15,
+   "si": "Og linja er treg. Et vanlig mobilbilde ville brukt nesten ti minutter på å komme fram.",
+   "start": 122.441,
+   "slutt": 127.311,
+   "fra": 115.745,
+   "til": 120.615
+  },
+  {
+   "nr": 16,
+   "si": "I 1973 skal nettet ut av USA for aller første gang. Til London? Til Paris? Nei. Til Kjeller, rett utenfor Oslo.",
+   "start": 128.015,
+   "slutt": 136.611,
+   "fra": 121.319,
+   "til": 129.915
+  },
+  {
+   "nr": 17,
+   "si": "Norge blir det første landet utenfor USA på nettet som senere blir til internett.",
+   "start": 137.089,
+   "slutt": 142.166,
+   "fra": 130.393,
+   "til": 135.47
+  },
+  {
+   "nr": 18,
+   "si": "Men hvordan finner et bilde veien gjennom et slikt nett? Det reiser ikke i ett stykke. Det blir delt opp i mange små pakker.",
+   "start": 145.766,
+   "slutt": 152.933,
+   "fra": 136.47,
+   "til": 143.637
+  },
+  {
+   "nr": 19,
+   "si": "Hver pakke får med seg en liten del av bildet, en adresse og et nummer.",
+   "start": 153.248,
+   "slutt": 157.415,
+   "fra": 143.952,
+   "til": 148.119
+  },
+  {
+   "nr": 20,
+   "si": "Så drar de av gårde, gjerne hver sin vei. Ingen sjef i midten bestemmer ruta. Hver maskin vet bare hvor den skal sende pakken videre.",
+   "start": 157.789,
+   "slutt": 166.556,
+   "fra": 148.493,
+   "til": 157.26
+  },
+  {
+   "nr": 21,
+   "si": "Så ryker en kabel! Men pakkene tar bare en annen vei.",
+   "start": 167.057,
+   "slutt": 170.884,
+   "fra": 157.761,
+   "til": 161.588
+  },
+  {
+   "nr": 22,
+   "si": "Nummer sju kommer fram før nummer to. Det gjør ingenting. Numrene viser hvor hver del hører hjemme.",
+   "start": 171.457,
+   "slutt": 177.181,
+   "fra": 162.161,
+   "til": 167.885
+  },
+  {
+   "nr": 23,
+   "si": "Er en pakke ødelagt, ber mottakeren om å få den på nytt. Og der er katten.",
+   "start": 177.647,
+   "slutt": 182.117,
+   "fra": 168.351,
+   "til": 172.821
+  },
+  {
+   "nr": 24,
+   "si": "I mange år er nettet mest for forskere. På forskningssenteret CERN vil Tim Berners-Lee gjøre det lett for fysikere å dele dokumenter.",
+   "start": 185.917,
+   "slutt": 194.135,
+   "fra": 173.821,
+   "til": 182.039
+  },
+  {
+   "nr": 25,
+   "si": "Derfor lager han World Wide Web. Internett er veiene. World Wide Web er nettsidene som kjører på dem.",
+   "start": 194.59,
+   "slutt": 201.642,
+   "fra": 182.494,
+   "til": 189.546
+  },
+  {
+   "nr": 26,
+   "si": "I 1993 kan alle bruke det fritt. Samme år kommer en nettleser som viser bilder, ikke bare tekst. Nå åpner nettet seg for folk flest.",
+   "start": 202.161,
+   "slutt": 211.911,
+   "fra": 190.065,
+   "til": 199.815
+  },
+  {
+   "nr": 27,
+   "si": "Fra fire maskiner i 1969 til dette: I 2025 er 96 av 100 i Norge på nett en helt vanlig dag.",
+   "start": 214.111,
+   "slutt": 222.489,
+   "fra": 200.815,
+   "til": 209.193
+  },
+  {
+   "nr": 28,
+   "si": "Men innerst inne er det fortsatt bare brytere. Av og på. Også nå, mens du ser denne filmen.",
+   "start": 223.222,
+   "slutt": 229.197,
+   "fra": 209.926,
+   "til": 215.901
+  },
+  {
+   "nr": 29,
+   "si": "Og neste gang du sender et bilde, hvem bestemmer veien det tar? Ingen. Det er nettopp derfor det kommer fram.",
+   "start": 229.749,
+   "slutt": 236.346,
+   "fra": 216.453,
+   "til": 223.05
+  }
+ ],
+ "pust": {
+  "3": 2.4,
+  "10": 2.3,
+  "17": 2.6,
+  "23": 2.8,
+  "26": 1.2,
+  "29": 1.2
+ }
+}

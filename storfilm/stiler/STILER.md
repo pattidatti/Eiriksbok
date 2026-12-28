@@ -16,12 +16,13 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |
 | Leire | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `doggerland-leire` | eieren likte den svært godt, men den tar over 45 s per bilde uten skjermkort |
 | Miniatyrby | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `silkeveien-miniatyr` | samme motor som leire, med dobbelt så mange bilder |
-| Pikselkunst | godkjent, men svakest | `piksel.js` | `legionen-piksel` | hærer, systemer, teknologi |
+| Pikselkunst | godkjent. Eieren om `datamaskinen`: «Super denne» | `piksel.js`, `filmer/datamaskinen/verktoy.js` (folk, katt, skrift, kamera og overganger) | `datamaskinen` (hel film), `legionen-piksel` | teknologi, systemer, hærer. Rask: under 1 s per bilde i skyøkta |
 | Perlemor i tre | godkjent («skamnice»), men **ikke i bruk** før den er tre ganger så rask | `perlemor.js`, `perlemor-folk.js` | `stillehavet` | Stillehavet, sjøfart, himmel og hav, natt. Ekte 3D. **For treg:** rundt 19 s per bilde hos GitHub |
 | Vlogg | prøve, bare til youtuber-kanaler (`docs/filmer/kanaler.md`) | `vlogg.js`, `tuva.js` | `kanalforslag`, `tuva-prove` | bare Tuva. Andre kanaler får sin egen teknikk. Rask: under 1 s per bilde |
 | Utklippet papir | godkjent, «amazing» | `Papir` i `filmer/klipp-tvbytte/figurer.js` | `klipp-tvbytte` | humor, studio, økonomi, hverdag. Flate ark med skygge under, sterke farger. Svært rask: rundt 0,2 s per bilde i skyøkta |
 | Jukset dybde | prøve | `dybde.js` | `kanal-kraaka`, `kanal-kaare` | 3D-følelse uten 3D. Under 1 s per bilde i skyøkta |
 | Delfter fliser | godkjent | `delft.js` | `bill-of-rights` | 1600- og 1700-tallet, Nederland, England, handel, lov og makt. Blått på hvit glasur, og gull bare på det viktigste. Hele filmen er én vegg, så kameraet glir fra felt til felt. **Uten fuger:** eieren likte stilen, men ikke strekene mellom flisene (2026-12-26). Rask: under 1 s per bilde |
+| Lakkskrin | prøve | `lakk.js`, `filmer/livegne/folk.js` (folk med to ledd i armer og bein, eldes med `eldre()`) og `ting.js` (landskap, hus, kirke, sol, mynter) | `livegne` | Russland, Øst-Europa, eventyr, 1700- og 1800-tallet. Lysende farger og gullstreker på svart lakk. Alt som ikke er malt, er svart. Rask: rundt 1 s per bilde i skyøkta |
 | Tresnitt | **aldri** | | | |
 
 **Ikke lag filmer i Blender.** Eieren vurderte det 2026-12-24 som bortkastet når ett bilde tar nesten et minutt. En ny stil skal tegnes i nettleseren og ta under 6 sekunder per bilde i 1080p uten skjermkort.

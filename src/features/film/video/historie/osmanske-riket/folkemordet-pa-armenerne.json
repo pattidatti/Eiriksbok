@@ -1,0 +1,38 @@
+{
+  "film": "armenerne",
+  "tittel": "Folkemordet på armenerne: bildene fra Musch",
+  "kilde": "/historie/osmanske-riket/folkemordet-pa-armenerne",
+  "varighet": 247.71,
+  "laget": "2026-12-27T22:44:13Z",
+  "utgave": "968797e38b50",
+  "kapitler": [
+    {
+      "navn": "Bildene ingen fant",
+      "start": 0
+    },
+    {
+      "navn": "Byen Musch",
+      "start": 22.4
+    },
+    {
+      "navn": "Hvem fikk skylden?",
+      "start": 59.8
+    },
+    {
+      "navn": "Våren og sommeren 1915",
+      "start": 90.4
+    },
+    {
+      "navn": "Dagen i Musch",
+      "start": 135.5
+    },
+    {
+      "navn": "Hvordan vet vi det?",
+      "start": 176.8
+    },
+    {
+      "navn": "Et ord på lappen",
+      "start": 206.3
+    }
+  ]
+}

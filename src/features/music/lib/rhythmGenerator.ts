@@ -1,84 +1,91 @@
 import type { NoteValue, RestValue, RhythmEvent, RhythmPattern } from './rhythmTypes';
-import { QUARTER_NOTE_BEATS } from './rhythmTypes';
+import { BEATS_PER_BAR, NOTE_BEATS, PATTERN_BEATS } from './rhythmTypes';
 
-interface LevelRule {
-    notes: NoteValue[];
-    rests: RestValue[];
+type Cell = (NoteValue | RestValue)[];
+
+const FJERDEDEL: Cell = ['4n'];
+const HALVNOTE: Cell = ['2n'];
+const PAUSE: Cell = ['4r'];
+const TO_ATTEDELER: Cell = ['8n', '8n'];
+const PAUSE_OG_ATTEDEL: Cell = ['8r', '8n'];
+const PUNKTERT: Cell = ['4n.', '8n'];
+const SYNKOPE: Cell = ['8n', '4n', '8n'];
+
+interface Level {
+    id: number;
+    name: string;
+    cells: Cell[];
+    /** Det nye på nivået. Hver rytme har minst én av disse. */
+    news: Cell[];
 }
 
-const LEVEL_RULES: Record<number, LevelRule> = {
-    1: { notes: ['2n'], rests: [] },
-    2: { notes: ['4n'], rests: [] },
-    3: { notes: ['2n', '4n'], rests: ['4r'] },
-    4: { notes: ['4n', '8n'], rests: ['4r'] },
-    5: { notes: ['4n', '8n', '4n.'], rests: ['8r', '4r'] },
-};
+export const LEVELS: Level[] = [
+    { id: 1, name: 'Lange og korte', cells: [FJERDEDEL, FJERDEDEL, HALVNOTE], news: [HALVNOTE] },
+    { id: 2, name: 'Pauser', cells: [FJERDEDEL, FJERDEDEL, HALVNOTE, PAUSE], news: [PAUSE] },
+    { id: 3, name: 'Åttedeler', cells: [FJERDEDEL, TO_ATTEDELER, HALVNOTE], news: [TO_ATTEDELER] },
+    {
+        id: 4,
+        name: 'Mellom slagene',
+        cells: [FJERDEDEL, TO_ATTEDELER, PAUSE, PAUSE_OG_ATTEDEL],
+        news: [PAUSE_OG_ATTEDEL],
+    },
+    {
+        id: 5,
+        name: 'Synkoper',
+        cells: [FJERDEDEL, TO_ATTEDELER, PAUSE_OG_ATTEDEL, PUNKTERT, SYNKOPE],
+        news: [PUNKTERT, SYNKOPE],
+    },
+];
 
-const TOTAL_BEATS = 8;
+const length = (cell: Cell) => cell.reduce((sum, value) => sum + NOTE_BEATS[value], 0);
+const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+const isRest = (value: NoteValue | RestValue): value is RestValue => value.endsWith('r');
 
-function pickRandom<T>(arr: T[]): T {
-    return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function generateEvents(level: number): RhythmEvent[] {
-    const rule = LEVEL_RULES[level] ?? LEVEL_RULES[2];
-    const events: RhythmEvent[] = [];
-    let currentBeat = 0;
-    let safetyCounter = 0;
-
-    while (currentBeat < TOTAL_BEATS && safetyCounter < 200) {
-        safetyCounter++;
-        const remaining = TOTAL_BEATS - currentBeat;
-
-        const useRest = rule.rests.length > 0 && Math.random() < 0.2;
-        const pool: (NoteValue | RestValue)[] = useRest ? rule.rests : rule.notes;
-        const candidate = pickRandom(pool.filter((v) => QUARTER_NOTE_BEATS[v] <= remaining));
-
-        if (!candidate) {
-            const fallback = rule.notes.find((n) => QUARTER_NOTE_BEATS[n] <= remaining);
-            if (!fallback) break;
-            events.push({ kind: 'note', value: fallback, beat: currentBeat });
-            currentBeat += QUARTER_NOTE_BEATS[fallback];
-            continue;
-        }
-
-        const isRest = rule.rests.includes(candidate as RestValue);
-        if (isRest) {
-            events.push({ kind: 'rest', value: candidate as RestValue, beat: currentBeat });
-        } else {
-            events.push({ kind: 'note', value: candidate as NoteValue, beat: currentBeat });
-        }
-        currentBeat += QUARTER_NOTE_BEATS[candidate];
+/** Fyller én takt med hele byggeklosser, så ingen note henger over taktstreken. */
+function makeBar(cells: Cell[]): Cell[] {
+    const bar: Cell[] = [];
+    let used = 0;
+    while (used < BEATS_PER_BAR) {
+        const cell = pick(cells.filter((c) => length(c) <= BEATS_PER_BAR - used));
+        bar.push(cell);
+        used += length(cell);
     }
-
-    return events;
+    return bar;
 }
 
-function ensureHasNote(events: RhythmEvent[], level: number): RhythmEvent[] {
-    if (events.some((e) => e.kind === 'note')) return events;
-    const rule = LEVEL_RULES[level] ?? LEVEL_RULES[2];
-    return events.map((e, i) =>
-        i === 0 ? { kind: 'note', value: rule.notes[0], beat: 0 } : e
+function isGood(cells: Cell[], level: Level): boolean {
+    const notes = cells.flat().filter((value) => !isRest(value)).length;
+    return (
+        // Første slag er alltid en tone, så eleven har noe å starte på.
+        !isRest(cells[0][0]) &&
+        notes >= 4 &&
+        new Set(cells).size > 1 &&
+        cells.some((cell) => level.news.includes(cell))
     );
 }
 
-export function generatePattern(level: number, bpm: number): RhythmPattern {
-    let events = generateEvents(level);
-    events = ensureHasNote(events, level);
+const key = (events: RhythmEvent[]) => events.map((e) => e.value).join(' ');
 
-    return {
-        id: `gen-${level}-${Date.now()}`,
-        level,
-        timeSignature: [4, 4],
-        bars: 2,
-        bpm,
-        events,
-    };
+export function generatePattern(levelId: number, previous?: RhythmPattern): RhythmPattern {
+    const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0];
+    let events: RhythmEvent[] = [];
+    for (let attempt = 0; attempt < 100; attempt++) {
+        const cells = [...makeBar(level.cells), ...makeBar(level.cells)];
+        let beat = 0;
+        events = cells.flat().map((value): RhythmEvent => {
+            const at = beat;
+            beat += NOTE_BEATS[value];
+            return isRest(value)
+                ? { kind: 'rest', value, beat: at }
+                : { kind: 'note', value, beat: at };
+        });
+        if (beat !== PATTERN_BEATS || !isGood(cells, level)) continue;
+        if (!previous || key(events) !== key(previous.events)) break;
+    }
+    return { id: `${levelId}:${key(events)}`, level: levelId, events };
 }
 
-export function eventsToTapTimes(pattern: RhythmPattern): number[] {
-    const secondsPerBeat = 60 / pattern.bpm;
-    return pattern.events
-        .filter((e) => e.kind === 'note')
-        .map((e) => e.beat * secondsPerBeat);
+/** Slagene der eleven skal trykke. */
+export function noteBeats(pattern: RhythmPattern): number[] {
+    return pattern.events.filter((e) => e.kind === 'note').map((e) => e.beat);
 }

@@ -49,11 +49,11 @@
         { "type": "header", "text": "Nederlaget som tvang fram en reform" },
         {
             "type": "text",
-            "content": "Krimkrigen varte fra oktober 1853 til februar 1856. Russland kjempet mot Osmanriket, Frankrike, Storbritannia og til slutt Sardinia, og tapte (Tøllefsen, 2026). Det var Russlands første alvorlige militære nederlag på over 150 år (Moe & Nielsen, 2026). Beleiringen av Sevastopol varte nesten et år, og både kamper og sykdom tømte de russiske styrkene."
+            "content": "Krimkrigen varte fra oktober 1853 til februar 1856. Russland kjempet mot Osmanriket, Frankrike, Storbritannia og til slutt Sardinia, og tapte (Tøllefsen, 2026). Det var Russlands første alvorlige militære nederlag på over 150 år (Moe & Nielsen, 2026). Mye av krigen foregikk på Krim, en halvøy i Svartehavet. I dag er Krim en del av Ukraina, men Russland har okkupert halvøya siden 2014 (Holm-Hansen et al., u.å.). Fiendene la seg rundt byen Sevastopol der i nesten et år, og både kamper og sykdom tømte de russiske styrkene."
         },
         {
             "type": "text",
-            "content": "Aleksander 2 ble tsar midt i denne krigen og sluttet freden i Paris i 1856. Nederlaget gjorde inntrykk. Sammen med en sterk liberal bevegelse hjemme fikk krigserfaringene tsaren til å sette i gang en reformperiode (Store norske leksikon, 2024). Det største grepet var å gjøre slutt på livegenskapet."
+            "content": "Aleksander 2 ble tsar midt i denne krigen og sluttet freden i Paris i 1856. Nederlaget gjorde inntrykk. Det viste at Russland måtte fornyes, og krigen satte fart på store endringer i landet (Tøllefsen, 2026). Sammen med en sterk liberal bevegelse hjemme fikk krigserfaringene tsaren til å sette i gang en reformperiode (Store norske leksikon, 2024). Det største grepet var å gjøre slutt på livegenskapet."
         },
         {
             "type": "image",
@@ -220,6 +220,7 @@
             "props": {
                 "sources": [
                     "Encyclopaedia Britannica. (u.å.). *Emancipation Manifesto*. Hentet 28.08.2026 fra [britannica.com](https://www.britannica.com/event/Emancipation-Manifesto)",
+                    "Holm-Hansen, J., Bukkvoll, T. & Paulsen, M. (u.å.). *Krim*. Store norske leksikon. Hentet 28.12.2026 fra [snl.no/Krim](https://snl.no/Krim)",
                     "Holmboe, H. & Thorsnæs, J. (2024). *Livegenskap*. Store norske leksikon. Hentet 28.08.2026 fra [snl.no/livegenskap](https://snl.no/livegenskap)",
                     "Moe, A. & Nielsen, J. P. (2026). *Det russiske keiserdømmet fra 1721 til 1917*. Store norske leksikon. Hentet 28.08.2026 fra [snl.no](https://snl.no/Det_russiske_keiserd%C3%B8mmet_fra_1721_til_1917)",
                     "Store norske leksikon. (2024). *Aleksander 2. Nikolajevitsj*. Hentet 28.08.2026 fra [snl.no/Aleksander_2._Nikolajevitsj](https://snl.no/Aleksander_2._Nikolajevitsj)",

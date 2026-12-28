@@ -1,21 +1,75 @@
 {
     "id": "akkordbank",
     "title": "Akkordbank",
-    "description": "Din ultimate guide til akkorder på piano og gitar. Slå opp hvilken som helst akkord og se hvordan den spilles.",
+    "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",
     "heroImage": "/images/lessons/musikk/oppslag/akkordbank.webp",
     "layout": "tool",
     "content": [
         {
+            "type": "component",
+            "name": "ChordBank"
+        },
+        {
+            "type": "header",
+            "text": "Hva er en akkord?"
+        },
+        {
             "type": "text",
-            "content": "Velg instrument, grunntone og akkordtype for å se hvordan akkorden spilles. Du kan nå lagre dine favoritt-akkorder i din egen samling."
+            "content": "En akkord er tre eller flere toner som klinger sammen (Store norske leksikon, 2025). Den vanligste typen heter treklang. Den har en grunntone, en ters og en kvint (Bjerkestrand, 2024). Grunntonen gir akkorden navn. Tersen er den midterste tonen, og kvinten er den øverste."
+        },
+        {
+            "type": "header",
+            "text": "Forskjellen på dur og moll"
+        },
+        {
+            "type": "text",
+            "content": "Bare tersen skiller dur fra moll. I dur er det fire tangenter opp fra grunntonen til tersen, når du teller med de svarte. Det kalles en stor ters (Ruud, 2024). I moll er det bare tre, og da heter det en liten ters (Ruud, 2025). Velg C og bytt mellom dur og moll i Akkordbank, så ser du at bare én tangent flytter seg."
+        },
+        {
+            "type": "header",
+            "text": "Tallet 7"
+        },
+        {
+            "type": "text",
+            "content": "Står det et 7-tall i navnet, har akkorden fått en fjerde tone. Den heter septim (Store norske leksikon, 2023). Akkorden høres litt urolig ut, som om den venter på den neste. Hør G7 og så C, så merker du det."
+        },
+        {
+            "type": "header",
+            "text": "Slik leser du et grep"
+        },
+        {
+            "type": "text",
+            "content": "Loddrette streker er strenger, og vannrette streker er bånd. Den tykkeste strengen på gitaren står til venstre. Prikkene viser hvor du skal trykke. Står det et tall til venstre for grepet, begynner tegningen lenger nede på halsen."
+        },
+        {
+            "type": "header",
+            "text": "Hvorfor heter det H og Bb?"
+        },
+        {
+            "type": "text",
+            "content": "I Norge heter den hvite tangenten til venstre for C vanligvis H. På engelsk heter den B, og det står det ofte i sangbøker og på nettet. Skriver du B i søket her, får du derfor H. Tonen rett under heter Bb."
         },
         {
             "type": "component",
-            "component": "ChordLibrary"
-        },
-        {
-            "type": "text",
-            "content": "### Om Akkorder\n\nEn akkord er en samklang av tre eller flere toner, som oftest bygd opp av terser (Store norske leksikon, 2025). De vanligste akkordene er treklanger - grunntone, ters og kvint, i dur eller moll (Bjerkestrand, 2024) - og firklanger som septimakkorden, der en septim legges på toppen av treklangen (Store norske leksikon, 2023)."
+            "name": "Oppgaver",
+            "props": {
+                "forstaa": [
+                    "Hvilke tre toner består en treklang av?",
+                    "Hvilken av tonene skiller dur fra moll?",
+                    "Hva betyr det når det står et 7-tall i navnet på akkorden?",
+                    "Hvilke tre toner er det i F-dur? Bruk Akkordbank."
+                ],
+                "reflekter": [
+                    "Hør på Am og A etter hverandre. Hvordan vil du beskrive forskjellen med egne ord?",
+                    "Hvorfor tror du G7 høres uferdig ut når du ikke spiller C etterpå?",
+                    "Se på C-dur på piano, gitar og ukulele. Hva er likt, og hva er ulikt?"
+                ],
+                "gaaVidere": [
+                    "Legg fire akkorder i Mine akkorder og spill dem på rad. Bytt rekkefølge til du liker det du hører.",
+                    "Finn akkordene til en sang du liker på nettet. Hvilke av dem er moll?",
+                    "Lær deg to grep på gitar eller ukulele, og øv på å bytte mellom dem uten pause."
+                ]
+            }
         },
         {
             "type": "component",
@@ -23,11 +77,13 @@
             "props": {
                 "sources": [
                     "Bjerkestrand, N. E. (2024). *Treklang*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/treklang](https://snl.no/treklang)",
+                    "Ruud, E. (2024). *Dur*. Store norske leksikon. Hentet 03.08.2026 fra [snl.no/dur](https://snl.no/dur)",
+                    "Ruud, E. (2025). *Moll*. Store norske leksikon. Hentet 03.08.2026 fra [snl.no/moll](https://snl.no/moll)",
                     "Store norske leksikon. (2023). *Septimakkord*. Hentet 06.08.2026 fra [snl.no/septimakkord](https://snl.no/septimakkord)",
                     "Store norske leksikon. (2025). *Akkord - musikk*. Hentet 06.08.2026 fra [snl.no/akkord_-_musikk](https://snl.no/akkord_-_musikk)"
                 ]
             }
         }
     ],
-    "lastUpdated": "2026-08-06"
+    "lastUpdated": "2026-12-28"
 }
