@@ -19,7 +19,6 @@ const DARK = 'bg-blekk text-white';
 const BLUE = 'bg-aksent text-white';
 const dots = (n: number) => '.'.repeat(n);
 const drumBus: [string, Record<string, number>?][] = [
-    ['eq', { bass: -2, topp: 3 }],
     ['ott', { mengde: 0.3, bass: 2, topp: 1 }],
     ['vreng', { mengde: 0.12, klang: 0.95, miks: 0.35 }],
     ['rom', { miks: 0.08, rom: 0 }],
@@ -40,7 +39,6 @@ const DUBSTEP: SongSpec = {
     tile: DARK,
     key: 'Em',
     bpm: 140,
-    volume: 0.58,
     form: [
         ['Intro', 8],
         ['Oppbygging', 8],
@@ -55,7 +53,6 @@ const DUBSTEP: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'dubstep',
-            volume: 0.8,
             devices: drumBus,
             moves: { volum: { Oppbygging: [0.55, 0.85] } },
             parts: {
@@ -116,8 +113,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Dyp bunn',
             sound: 'dypbass',
-            volume: 0.79,
-            devices: [['styrke', { volum: 5 }]],
+            devices: [],
             parts: {
                 Intro: skyRoots,
                 Pause: skyRoots,
@@ -127,9 +123,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Knurr',
             sound: 'b-knurr',
-            volume: 0.97,
             devices: [
-                ['styrke', { volum: 11 }],
                 ['ott', { mengde: 0.6, topp: 4 }],
                 ['bredde', { bredde: 1.4 }],
                 ['pump', { kilde: 3, mengde: 0.55, slipp: 0.2 }],
@@ -145,9 +139,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Yoi',
             sound: 'b-yoi',
-            volume: 0.97,
             devices: [
-                ['styrke', { volum: 10 }],
                 ['ott', { mengde: 0.55, topp: 3 }],
                 ['bredde', { bredde: 1.3 }],
                 ['rom', { miks: 0.1, rom: 0 }],
@@ -164,9 +156,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Skrik',
             sound: 'b-skrik',
-            volume: 0.89,
             devices: [
-                ['styrke', { volum: 6 }],
                 ['ott', { mengde: 0.5, topp: 2 }],
                 ['bredde', { bredde: 1.4 }],
                 ['rom', { miks: 0.15, rom: 0 }],
@@ -184,9 +174,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Himmel',
             sound: 'n-himmel',
-            volume: 0.67,
             devices: [
-                ['styrke', { volum: 10 }],
                 ['ekko', { miks: 0.2 }],
                 ['rom', { miks: 0.45 }],
             ],
@@ -200,10 +188,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Melodi',
             sound: 'is',
-            volume: 0.71,
-            pan: 0.12,
             devices: [
-                ['styrke', { volum: 9 }],
                 ['ekko', { miks: 0.28, tid: 3, igjen: 0.4 }],
                 ['rom', { miks: 0.4 }],
             ],
@@ -216,9 +201,7 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Akkordstøt',
             sound: 'supersag',
-            volume: 0.43,
             devices: [
-                ['styrke', { volum: 12 }],
                 ['filter', { type: 0, frekvens: 0.92, spiss: 0.15, sveip: 0 }],
                 ['bredde', { bredde: 1.3 }],
                 ['rom', { miks: 0.3 }],
@@ -241,21 +224,13 @@ const DUBSTEP: SongSpec = {
         {
             name: 'Stigning',
             sound: 'n-stig',
-            volume: 0.75,
-            devices: [
-                ['styrke', { volum: 4 }],
-                ['rom', { miks: 0.3 }],
-            ],
+            devices: [['rom', { miks: 0.3 }]],
             parts: { Oppbygging: hits(8, [0, 28, 'e4']) },
         },
         {
             name: 'Smell',
             sound: 'smell',
-            volume: 0.89,
-            devices: [
-                ['styrke', { volum: 8 }],
-                ['rom', { miks: 0.5, rom: 2 }],
-            ],
+            devices: [['rom', { miks: 0.5, rom: 2 }]],
             parts: {
                 Slipp: hits(16, [0, 5, 'e1']),
                 Pause: hits(8, [0, 6, 'e1', 0.7]),
@@ -283,7 +258,6 @@ const NEUROFUNK: SongSpec = {
     tile: BLUE,
     key: 'Gm',
     bpm: 174,
-    volume: 0.6,
     form: [
         ['Intro', 16],
         ['Oppbygging', 8],
@@ -299,7 +273,6 @@ const NEUROFUNK: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'neuro',
-            volume: 0.8,
             devices: drumBus,
             moves: { volum: { Oppbygging: [0.55, 0.85] } },
             parts: {
@@ -369,9 +342,7 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Neurobass',
             sound: 'n-neuro',
-            volume: 0.94,
             devices: [
-                ['styrke', { volum: 8 }],
                 ['hull', { frekvens: 0.4, bredde: 0.6, sveip: 0.35, fart: 0 }],
                 ['ott', { mengde: 0.6, topp: 4 }],
                 ['bredde', { bredde: 1.4 }],
@@ -388,9 +359,7 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Snakk',
             sound: 'n-snakk',
-            volume: 0.94,
             devices: [
-                ['styrke', { volum: 5 }],
                 ['ott', { mengde: 0.55, topp: 3 }],
                 ['bredde', { bredde: 1.3 }],
                 ['rom', { miks: 0.08, rom: 0 }],
@@ -407,7 +376,6 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Reese',
             sound: 'n-reese',
-            volume: 0.69,
             devices: [
                 ['filter', { type: 0, frekvens: 0.7, spiss: 0.15, sveip: 0 }],
                 ['ott', { mengde: 0.35 }],
@@ -423,9 +391,7 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Himmel',
             sound: 'n-himmel',
-            volume: 0.71,
             devices: [
-                ['styrke', { volum: 7 }],
                 ['ekko', { miks: 0.2 }],
                 ['rom', { miks: 0.45 }],
             ],
@@ -439,10 +405,7 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Alarm',
             sound: 'mork',
-            volume: 0.75,
-            pan: 0.1,
             devices: [
-                ['styrke', { volum: 6 }],
                 ['ekko', { miks: 0.35, tid: 3, igjen: 0.45 }],
                 ['rom', { miks: 0.45 }],
             ],
@@ -456,10 +419,7 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Zap',
             sound: 'n-laser',
-            volume: 0.89,
-            pan: -0.3,
             devices: [
-                ['styrke', { volum: 6 }],
                 ['ekko', { miks: 0.3, tid: 2, igjen: 0.4 }],
                 ['rom', { miks: 0.3 }],
             ],
@@ -468,21 +428,13 @@ const NEUROFUNK: SongSpec = {
         {
             name: 'Stigning',
             sound: 'n-stig',
-            volume: 0.75,
-            devices: [
-                ['styrke', { volum: 1 }],
-                ['rom', { miks: 0.3 }],
-            ],
+            devices: [['rom', { miks: 0.3 }]],
             parts: { Oppbygging: hits(8, [0, 30, 'g4']) },
         },
         {
             name: 'Smell',
             sound: 'smell',
-            volume: 0.89,
-            devices: [
-                ['styrke', { volum: 3 }],
-                ['rom', { miks: 0.5, rom: 2 }],
-            ],
+            devices: [['rom', { miks: 0.5, rom: 2 }]],
             parts: {
                 Slipp: hits(16, [0, 5, 'g1']),
                 Pause: hits(8, [0, 6, 'g1', 0.7]),
@@ -515,7 +467,6 @@ const DNB: SongSpec = {
     tile: DARK,
     key: 'Dm',
     bpm: 174,
-    volume: 0.7,
     form: [
         ['Intro', 16],
         ['Oppbygging', 8],
@@ -531,10 +482,8 @@ const DNB: SongSpec = {
             name: 'Trommer',
             kind: 'drums',
             sound: 'dnb',
-            volume: 0.8,
             feel: 0.4,
             devices: [
-                ['eq', { bass: -2, topp: 4 }],
                 ['komp', { mengde: 0.35 }],
                 ['rom', { miks: 0.1, rom: 0 }],
             ],
@@ -583,7 +532,6 @@ const DNB: SongSpec = {
         {
             name: 'Reese-bass',
             sound: 'reese',
-            volume: 0.73,
             devices: [
                 ['filter', { type: 0, frekvens: 0.6, spiss: 0.1, sveip: 0 }],
                 ['komp', { mengde: 0.3 }],
@@ -601,8 +549,6 @@ const DNB: SongSpec = {
         {
             name: 'El-piano',
             sound: 'rhodes',
-            volume: 0.55,
-            pan: -0.15,
             feel: 0.8,
             strum: 0.015,
             devices: [
@@ -621,7 +567,6 @@ const DNB: SongSpec = {
         {
             name: 'Luftig teppe',
             sound: 'is',
-            volume: 0.6,
             devices: [
                 ['pump', { mengde: 0.35 }],
                 ['rom', { miks: 0.45, rom: 2 }],
@@ -638,11 +583,8 @@ const DNB: SongSpec = {
         {
             name: 'Stemme',
             sound: 'ooh',
-            volume: 0.89,
-            pan: 0.05,
             feel: 0.4,
             devices: [
-                ['styrke', { volum: 3 }],
                 ['ekko', { miks: 0.3, tid: 3, igjen: 0.4 }],
                 ['rom', { miks: 0.4, rom: 2 }],
             ],
@@ -651,11 +593,8 @@ const DNB: SongSpec = {
         {
             name: 'Piano-pynt',
             sound: 'piano',
-            volume: 0.71,
-            pan: 0.35,
             feel: 0.6,
             devices: [
-                ['eq', { bass: -8, topp: 3 }],
                 ['ekko', { miks: 0.4, tid: 3, igjen: 0.45 }],
                 ['rom', { miks: 0.35 }],
             ],
@@ -668,23 +607,17 @@ const DNB: SongSpec = {
         {
             name: 'Sub',
             sound: 'dypbass',
-            volume: 0.64,
             parts: { Slipp: move(flow, 0), Slutt: bass('d2 bb1 g1 a1', '1---------------') },
         },
         {
             name: 'Sus',
             sound: 'sus',
-            volume: 0.78,
-            devices: [
-                ['styrke', { volum: 3 }],
-                ['rom', { miks: 0.35 }],
-            ],
+            devices: [['rom', { miks: 0.35 }]],
             parts: { Oppbygging: hits(8, [16, 14.5, 'c5']), Intro: hits(16, [56, 7.8, 'c5', 0.6]) },
         },
         {
             name: 'Smell',
             sound: 'smell',
-            volume: 0.8,
             devices: [['rom', { miks: 0.5, rom: 2 }]],
             parts: { Slipp: hits(16, [0, 5, 'd2']), Pause: hits(8, [0, 6, 'd2', 0.7]) },
         },

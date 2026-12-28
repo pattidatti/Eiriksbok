@@ -188,7 +188,7 @@ export function Knob(props: KnobProps) {
             onContextMenu={onContextMenu}
         >
             {!hideText && (
-                <span className="max-w-full truncate text-[13px] leading-4 font-bold text-blekk">
+                <span className="max-w-full truncate text-[max(13px,0.8125rem)] leading-4 font-bold text-blekk">
                     {label}
                 </span>
             )}
@@ -213,7 +213,12 @@ export function Knob(props: KnobProps) {
                         {show(value)}
                     </span>
                 )}
-                <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden>
+                <svg
+                    style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    aria-hidden
+                >
                     <circle cx={20} cy={20} r={11.5} className="fill-side stroke-linje" />
                     <path
                         d={arc(START, START + SWEEP)}
@@ -238,7 +243,7 @@ export function Knob(props: KnobProps) {
                 </svg>
             </div>
             {!hideText && (
-                <span className="-mt-1 text-xs whitespace-nowrap text-dempet tabular-nums">
+                <span className="-mt-1 text-[max(13px,0.8125rem)] whitespace-nowrap text-dempet tabular-nums">
                     {show(value)}
                 </span>
             )}

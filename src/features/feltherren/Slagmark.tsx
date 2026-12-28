@@ -2,13 +2,25 @@
 // bord. Simuleringen lever i en ref. React får bare vite om den noen ganger i sekundet.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FastForward, Home, Lightbulb, Minus, Pause, Play, Shield, Undo2 } from 'lucide-react';
-import { Bord, RundKnapp } from './bord';
+import {
+    FastForward,
+    Home,
+    Lightbulb,
+    Minus,
+    Pause,
+    Play,
+    Shield,
+    Undo2,
+    ZoomIn,
+    ZoomOut,
+} from 'lucide-react';
+import { Bord, NAERMEST, RundKnapp, type Kamera, type Ramme } from './bord';
 import { lagDom, type Dom } from './dom';
 import {
     Effekter,
     myk,
     tegnFlagg,
+    tegnUtenfor,
     tegnHaand,
     tegnHensikt,
     tegnVarsel,
@@ -32,7 +44,7 @@ import { Vaer } from './Vaer';
 import { LYD, settStemning } from './lyd';
 import { Opptak } from './opptak';
 import { Reprise } from './Reprise';
-import { Resultat } from './Resultat';
+import { Resultat, type Framdrift } from './Resultat';
 import {
     giHold,
     giOrdre,
@@ -65,6 +77,8 @@ const FARTER = [1, 2, 4];
 let sisteFart = 1;
 /** På skolen er det få å styre, så der kan tida gå fortere. */
 const ROLIG_TIME = 0.9;
+/** I de små slagene er det noen få å passe på. */
+const ROLIG_LITE = 0.7;
 /** Mens eleven tegner, står tida nesten stille. */
 const TEGNER = 0.08;
 /** En strek som er kortere enn dette, er bare en skjelving i hånda. */
@@ -72,8 +86,20 @@ const MIN_STREK = 36;
 /** Så langt fra en valgt avdeling kan en strek mot en fiende begynne og likevel være veien dens. */
 const NESTEN = 110;
 const MAKS_AVDELINGER = 14;
+/** Ett trykk på forstørrelsesglasset. */
+const ZOOM = 1.6;
+/** Så nær kanten av skjermen skyver en strek kartet videre, og så fort (piksler i sekundet). */
+const KANTSONE = 46;
+const SKYV = 520;
 /** Så lenge vises hvert råd i planen, i sekunder. */
 const TRIKS_TID = 3.6;
+
+const PILTASTER: Record<string, [number, number]> = {
+    ArrowLeft: [90, 0],
+    ArrowRight: [-90, 0],
+    ArrowUp: [0, 90],
+    ArrowDown: [0, -90],
+};
 
 type Fase = 'oppstilling' | 'kamp' | 'ferdig';
 
@@ -92,6 +118,7 @@ interface Hud {
     tekst: string;
     lysAlle: boolean;
     lysHold: boolean;
+    lysType?: EnhetType;
 }
 
 const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
@@ -116,7 +143,44 @@ const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
         tekst: time?.tekst ?? '',
         lysAlle: !!time?.steg.alle,
         lysHold: !!time?.steg.hold,
+        lysType: time?.steg.type,
     };
+};
+
+/** Luft rundt soldatene: plass til flagget over dem og til plata og hånda under. */
+const LUFT = { x: 130, over: 130, under: 110 };
+const rundt = (punkter: Punkt[]): Ramme => {
+    const x = punkter.map((p) => p.x);
+    const y = punkter.map((p) => p.y);
+    return {
+        x1: Math.max(0, Math.min(...x) - LUFT.x),
+        y1: Math.max(0, Math.min(...y) - LUFT.over),
+        x2: Math.min(BREDDE, Math.max(...x) + LUFT.x),
+        y2: Math.min(HOYDE, Math.max(...y) + LUFT.under),
+    };
+};
+const rammeFor = (l: Leksjon) =>
+    rundt([
+        ...l.egne,
+        ...l.fiender,
+        ...(l.flagg ?? []),
+        ...l.steg.flatMap((s) => s.vis?.via ?? []),
+    ]);
+/** Rammen vokser med dem som går ut av den, men den krymper aldri. */
+const utvid = (r: Ramme, slag: Slag): Ramme => {
+    const inne = slag.enheter.filter(
+        (e) => kampklar(e) && (e.x < r.x1 || e.x > r.x2 || e.y < r.y1 + 60 || e.y > r.y2 - 30)
+    );
+    if (!inne.length) return r;
+    const ny = rundt(inne);
+    const ut = {
+        x1: Math.min(r.x1, ny.x1),
+        y1: Math.min(r.y1, ny.y1),
+        x2: Math.max(r.x2, ny.x2),
+        y2: Math.max(r.y2, ny.y2),
+    };
+    const likt = (Object.keys(ut) as (keyof Ramme)[]).every((k) => Math.abs(ut[k] - r[k]) < 1);
+    return likt ? r : ut;
 };
 
 const SKOLESTED: Sted = { kart: 'sletta', navn: '', plan: 'ingen', fiendeX: 0, soneX: 0 };
@@ -126,9 +190,11 @@ type Props = Oppdrag & {
     onVant: (dom?: Dom, slag?: Slag) => string | undefined;
     onNeste: () => void;
     onMeny: () => void;
+    /** Hvor eleven er på skolen: øvelsene i denne leiren, og om de er klart. */
+    framdrift?: Framdrift;
 };
 
-export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
+export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: Props) {
     const [sted, setSted] = useState<Sted>(data?.steder[0] ?? SKOLESTED);
     const kart = leksjon?.kart ?? (KART[sted.kart] as Kart);
     const nyttSlag = (egne: Oppstilt[], paa = sted) =>
@@ -151,6 +217,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         // Ett sett som deles med tegneren. Det endres på stedet, aldri byttes ut.
         valgte: new Set<number>(),
     }));
+    /** På skolen er det få soldater. Da kan de tegnes litt større. */
+    const storrelse = leksjon?.storrelse ?? (data?.skole ? 1.15 : 1);
     const slagRef = useRef<Slag>(start.slag);
     const timeRef = useRef<Time | null>(start.time);
     const effekterRef = useRef(start.effekter);
@@ -163,11 +231,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         valgte: start.valgte,
         oppstilling: !leksjon,
         soneX: sted.soneX,
-        storrelse: leksjon?.storrelse ?? 1,
+        storrelse,
     });
     const lerretRef = useRef<HTMLCanvasElement>(null);
     const kartRef = useRef<HTMLDivElement>(null);
     const opplestRef = useRef<HTMLParagraphElement>(null);
+    const kameraRef = useRef<Kamera>(null);
+    const [naert, setNaert] = useState(1);
+    /** På skolen er det få soldater på en stor mark. Da rammer kameraet inn der det skjer. */
+    const [ramme, setRamme] = useState(() => leksjon && rammeFor(leksjon));
+    /** Eleven styrer fritt. På resten av skolen viser hånda hva som skal gjøres. */
+    const fritt = !!data || !!leksjon.kamp;
 
     const [fase, setFase] = useState<Fase>(leksjon ? 'kamp' : 'oppstilling');
     const [pause, setPause] = useState(false);
@@ -189,6 +263,18 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const [tapt, setTapt] = useState(false);
     /** Ingen har gjort noe på en stund. */
     const [venter, setVenter] = useState(false);
+    const drag = useRef<{
+        fra: Punkt;
+        enhet?: Enhet;
+        flyttet: boolean;
+        nyValgt: boolean;
+        boks: boolean;
+        punkter: Punkt[];
+    } | null>(null);
+    /** Der pekeren er på skjermen. */
+    const pekerRef = useRef<Punkt>({ x: 0, y: 0 });
+    /** Pekere som flytter på kartet i stedet for soldatene: to fingre, eller høyre museknapp. */
+    const grepRef = useRef({ fingre: new Map<number, Punkt>(), paa: false });
     const triksRef = useRef({ nr: null as number | null, tid: 0 });
     useEffect(() => {
         triksRef.current = { nr: triks, tid: 0 };
@@ -217,7 +303,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const time = timeRef.current;
             const dom = data && lagDom(slag, data);
             const vant = dom ? dom.vant : !!time?.klart;
+            const laerdom = leksjon ?? data?.skole;
             setFase('ferdig');
+            kameraRef.current?.hjem();
             valgteRef.current.clear();
             LYD[!vant ? 'tap' : data ? 'seier' : 'klar']();
             let grad: string | undefined;
@@ -231,9 +319,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 () =>
                     setResultat({
                         vant,
-                        dom,
+                        // Øvelsene gir bare én stjerne, og får den lille plata.
+                        dom: laerdom ? undefined : dom,
                         grad,
-                        tekst: dom?.grunn ?? (vant ? leksjon!.laert : leksjon!.hint),
+                        tekst: laerdom ? laerdom[vant ? 'laert' : 'hint'] : dom!.grunn,
                     }),
                 !vant ? 1500 : data ? 2600 : 900
             );
@@ -304,7 +393,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 }
             }
             // Trommene går mens hærene marsjerer, og raskere når de slåss.
-            if (data && naa > nesteTromme && styring.current.fase === 'kamp') {
+            if (fritt && naa > nesteTromme && styring.current.fase === 'kamp') {
                 const andel = slaass.length / Math.max(1, slag.enheter.filter(kampklar).length);
                 const gaar = slag.enheter.some((e) => e.tilstand === 'marsj');
                 nesteTromme = naa + (slaass.length ? 430 - andel * 130 : 620);
@@ -326,6 +415,16 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             }
         };
 
+        /** Er eleven nært på og tegner mot kanten, følger kartet med. */
+        const skyvIKanten = (dt: number) => {
+            const r = lerret.getBoundingClientRect();
+            const { x, y } = pekerRef.current;
+            const mot = (p: number, lengde: number) =>
+                (p < KANTSONE ? 1 : p > lengde - KANTSONE ? -1 : 0) * SKYV * dt;
+            const [dx, dy] = [mot(x - r.left, r.width), mot(y - r.top, r.height)];
+            if (dx || dy) kameraRef.current?.flytt(dx, dy);
+        };
+
         const bilde = (naa: number) => {
             ramme = requestAnimationFrame(bilde);
             // Klokka kan ligge litt foran bildet når terrenget nettopp er malt.
@@ -335,6 +434,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             // Klarer ikke maskinen 25 bilder i sekundet over tid, ryker pynten.
             treg = Math.max(0, treg + (dt > 0.04 ? dt : -dt * 2));
             if (treg > 3) lerret.closest('.fh')?.classList.add('fh-enkel');
+            if (drag.current?.flyttet) skyvIKanten(dt);
             const slag = slagRef.current;
             const time = timeRef.current;
             const s = styring.current;
@@ -342,16 +442,18 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const visning = visningRef.current;
             let gikk = 0;
             if (s.fase !== 'oppstilling' && !staar) {
-                const fart = (leksjon ? ROLIG_TIME : ROLIG) * (s.fase === 'kamp' ? s.fart : 1);
+                const fart =
+                    (data ? ROLIG : fritt ? ROLIG_LITE : ROLIG_TIME) *
+                    (s.fase === 'kamp' ? s.fart : 1);
                 const fryst = s.fase === 'kamp' && time?.steg.frys;
                 // Er det langt til fienden og ingen ordre på vei, går tida fortere.
                 const planlegger = visning.tegnet || visning.valgte.size > 0 || time?.steg.vis;
                 const mot =
                     s.fase !== 'kamp' || planlegger
                         ? 1
-                        : leksjon
-                          ? skoletempo(slag, leksjon.spolKamp)
-                          : tempo(slag);
+                        : fritt
+                          ? tempo(slag)
+                          : skoletempo(slag, leksjon!.spolKamp);
                 spoling +=
                     (mot - spoling) *
                     (mot < spoling ? 1 - Math.exp(-dt * 9) : 1 - Math.exp(-dt * 2));
@@ -398,7 +500,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             vant: slag.vinner === 0,
                             pause: staar && fase === 'kamp',
                             tegner: !!visning.tegnet && fase === 'kamp',
-                            skole: !!leksjon,
+                            skole: !fritt,
                             oldtid: !!data && /^(ft-|cannae)/.test(data.id),
                             vaer: kart.vaer,
                         },
@@ -442,6 +544,23 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             }
             if (!rolig) fx.stoev(slag, gikk);
             fx.tegn(ctx, staar ? 0 : dt);
+            // Er eleven nært på, viser en pil ved kanten hvor det slåss utenfor bildet.
+            if (s.fase === 'kamp') {
+                ctx.setTransform(px, 0, 0, px, 0, 0);
+                const flate = { b: lerret.clientWidth, h: lerret.clientHeight };
+                for (const e of slag.enheter)
+                    if (e.side === 0 && e.tilstand === 'kamp')
+                        tegnUtenfor(
+                            ctx,
+                            {
+                                x: r.left + (e.x * r.width) / BREDDE,
+                                y: r.top + (e.y * r.height) / HOYDE,
+                            },
+                            flate,
+                            rolig ? 0 : naa / 1000
+                        );
+                ctx.setTransform(skala, 0, 0, skala, r.left * px, r.top * px);
+            }
             const varsel = varselRef.current;
             if (varsel && visning.tegnet)
                 tegnVarsel(ctx, slag.enheter[varsel.id], varsel.v, visning.storrelse);
@@ -457,12 +576,25 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                         [...enhet(vis.fra), ...(vis.via ?? []), ...enhet(vis.til)],
                         haandTid
                     );
+            } else if (
+                data?.skole &&
+                data.ferdigHaer &&
+                data.steder.length === 1 &&
+                s.fase === 'oppstilling' &&
+                !flyttetRef.current
+            ) {
+                haandTid += dt;
+                const [e] = slag.enheter;
+                if (haandTid > 0 && !drag.current)
+                    tegnHaand(ctx, [e, { x: e.x - 60, y: e.y - 100 }], haandTid);
             } else haandTid = Math.min(haandTid, -0.3);
             if (naa > nesteHud) {
                 nesteHud = naa + 200;
                 // Fem sekunder om gangen, så skiltet ikke ligger over soldatene.
                 setVenter(stille > 7 && (stille - 7) % 20 < 5);
                 friskHud();
+                // Går noen ut av bildet, følger kameraet med. Ikke mens eleven tegner, da skal alt ligge i ro.
+                if (!drag.current) setRamme((r) => r && utvid(r, slag));
             }
         };
         ramme = requestAnimationFrame(bilde);
@@ -470,7 +602,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             cancelAnimationFrame(ramme);
             grunn.remove();
         };
-    }, [kart, friskHud, leksjon, data, runde, form]);
+    }, [kart, friskHud, leksjon, data, fritt, runde, form]);
 
     const velg = useCallback(
         (ider: number[], leggTil = false) => {
@@ -618,6 +750,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         LYD.trykk();
         flyttetRef.current = false;
         setSted(ny);
+        kameraRef.current?.hele();
         settUt(
             iRekke(
                 egneNaa().map((e) => e.type),
@@ -630,6 +763,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const begynn = () => {
         LYD.start();
         setTriks(null);
+        kameraRef.current?.hele();
         oppstiltRef.current = egneNaa();
         settUt(oppstiltRef.current);
         setPause(false);
@@ -640,9 +774,22 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         timeRef.current = leksjon ? new Time(leksjon) : null;
         settUt(leksjon?.egne ?? oppstiltRef.current);
         setResultat(null);
+        setRamme(leksjon && rammeFor(leksjon));
+        kameraRef.current?.hjem();
         setPause(false);
         setFase(leksjon ? 'kamp' : 'oppstilling');
         setRunde((r) => r + 1);
+    };
+    /** Nærmere dem eleven har valgt. Er ingen valgt, går vi mot hæren første gang. */
+    const naermere = () => {
+        const hvem = valgte();
+        const om = hvem.length
+            ? hvem
+            : naert > 1
+              ? []
+              : slagRef.current.enheter.filter((e) => e.side === 0 && kampklar(e));
+        const snitt = (k: 'x' | 'y') => om.reduce((sum, e) => sum + e[k], 0) / om.length;
+        kameraRef.current?.zoomTil(ZOOM, om.length ? { x: snitt('x'), y: snitt('y') } : undefined);
     };
 
     // Tastaturet: snarveier for dem som vil gå fort fram.
@@ -656,6 +803,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             if (type) velgType(type);
             else if (e.key === 'a' || e.key === 'A') velgType();
             else if (e.key === 'Escape') velg([]);
+            else if (e.key === '+') naermere();
+            else if (e.key === '-') kameraRef.current?.zoomTil(1 / ZOOM);
+            else if (e.key === '0') kameraRef.current?.hele();
+            else if (PILTASTER[e.key]) kameraRef.current?.flytt(...PILTASTER[e.key]);
             else if (fase === 'kamp' && e.key === ' ' && !knapp) setPause((p) => !p);
             else if (fase === 'kamp' && (e.key === 'f' || e.key === 'F')) fallTilbake();
             else if (fase === 'kamp' && (e.key === 'h' || e.key === 'H')) holdStand();
@@ -742,14 +893,6 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
 
     // Pekeren: trykk velger. Dra fra en avdeling tegner veien dens. Dra på marka
     // tegner en rekke når noen er valgt, og velger flere når ingen er det.
-    const drag = useRef<{
-        fra: Punkt;
-        enhet?: Enhet;
-        flyttet: boolean;
-        nyValgt: boolean;
-        boks: boolean;
-        punkter: Punkt[];
-    } | null>(null);
     const sisteTrykk = useRef<{ id: number; tid: number }>({ id: -1, tid: 0 });
     const punkt = (e: React.PointerEvent): Punkt => {
         const r = kartRef.current!.getBoundingClientRect();
@@ -759,8 +902,22 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         };
     };
     const ned = (e: React.PointerEvent) => {
-        if (e.button !== 0 || fase === 'ferdig') return;
+        if (fase === 'ferdig') return;
+        const her = { x: e.clientX, y: e.clientY };
+        pekerRef.current = her;
+        const grep = grepRef.current;
+        if (e.isPrimary) grep.fingre.clear();
         finger.current = e.pointerType === 'touch';
+        if (e.button !== 0 || (finger.current && grep.fingre.size)) {
+            // Nå gjelder det kartet. Streken eleven var i gang med, var ikke ment.
+            avbrytDrag();
+            grep.paa = true;
+            grep.fingre.set(e.pointerId, her);
+            e.currentTarget.setPointerCapture(e.pointerId);
+            return;
+        }
+        grep.paa = false;
+        grep.fingre.set(e.pointerId, her);
         // Uten fokus her ville mellomrom trykket på knappen eleven brukte sist.
         (document.activeElement as HTMLElement | null)?.blur();
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -796,7 +953,43 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const rekke = data && !finn(slagRef.current, til, 1) && langsHaeren(punkter, valgte());
         return rekke ? undefined : d.enhet;
     };
+    /** To fingre: avstanden mellom dem zoomer, og midten av dem drar kartet. */
+    const flyttKart = (e: React.PointerEvent) => {
+        const { fingre } = grepRef.current;
+        if (!fingre.has(e.pointerId)) return;
+        const les = () => {
+            const alle = [...fingre.values()].slice(0, 2);
+            const n = alle.length;
+            return {
+                x: alle.reduce((s, q) => s + q.x, 0) / n,
+                y: alle.reduce((s, q) => s + q.y, 0) / n,
+                spenn: n > 1 ? Math.max(20, avstand(alle[0], alle[1])) : 1,
+            };
+        };
+        const foer = les();
+        fingre.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const naa = les();
+        kameraRef.current?.flytt(naa.x - foer.x, naa.y - foer.y);
+        const r = e.currentTarget.getBoundingClientRect();
+        if (naa.spenn !== foer.spenn)
+            kameraRef.current?.zoom(naa.spenn / foer.spenn, {
+                x: naa.x - r.left,
+                y: naa.y - r.top,
+            });
+    };
+    const slipp = (e: React.PointerEvent) => {
+        const grep = grepRef.current;
+        grep.fingre.delete(e.pointerId);
+        if (!grep.paa) return false;
+        // Fingeren som er igjen, skal ikke plutselig tegne en strek.
+        if (!grep.fingre.size) grep.paa = false;
+        return true;
+    };
     const beveg = (e: React.PointerEvent) => {
+        pekerRef.current = { x: e.clientX, y: e.clientY };
+        if (grepRef.current.paa) return flyttKart(e);
+        if (grepRef.current.fingre.has(e.pointerId))
+            grepRef.current.fingre.set(e.pointerId, pekerRef.current);
         const p = punkt(e);
         const d = drag.current;
         if (!d) return;
@@ -842,6 +1035,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         }
     };
     const opp = (e: React.PointerEvent) => {
+        if (slipp(e)) return;
         const d = drag.current;
         avbrytDrag();
         if (!d) return;
@@ -903,6 +1097,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const minutter = `${Math.floor(hud.igjen / 60)}:${String(Math.floor(hud.igjen % 60)).padStart(2, '0')}`;
     const kjopt = ENHET_TYPER.flatMap((t) => Array<EnhetType>(hud.antall[t]).fill(t));
     const gull = data ? data.budsjett - prisPaa(kjopt) : 0;
+    /** Det som er til salgs. */
+    const kort = data?.ferdigHaer ? [] : ENHET_TYPER.filter((t) => data?.maks?.[t] !== 0);
     const kanKjope = (t: EnhetType) =>
         ENHETER[t].kost <= gull &&
         kjopt.length < MAKS_AVDELINGER &&
@@ -935,6 +1131,11 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                             key={t}
                                             navn={`Velg ${ENHETER[t].navn.toLowerCase()}`}
                                             trykket={hud.valgtType === t}
+                                            className={
+                                                hud.lysType === t && hud.valgtType !== t
+                                                    ? 'fh-lys'
+                                                    : ''
+                                            }
                                             onClick={() => {
                                                 LYD.velg();
                                                 velgType(t);
@@ -948,56 +1149,81 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     </>
                 }
                 hoyre={
-                    fase === 'oppstilling' && data?.triks ? (
-                        <RundKnapp
-                            navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
-                            trykket={triks !== null}
-                            className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
-                            onClick={() => {
-                                LYD.trykk();
-                                setTriks(triks === null ? 0 : null);
-                            }}
-                        >
-                            <Lightbulb size={23} />
-                        </RundKnapp>
-                    ) : (
-                        iKamp && (
+                    <>
+                        {fase !== 'ferdig' && (
                             <>
                                 <RundKnapp
-                                    navn={pause ? 'Fortsett' : 'Pause'}
-                                    trykket={pause}
+                                    navn="Nærmere"
                                     className="mt-3"
-                                    onClick={() => setPause(!pause)}
+                                    onClick={naermere}
+                                    av={naert >= NAERMEST}
                                 >
-                                    {pause ? <Play size={22} /> : <Pause size={22} />}
+                                    <ZoomIn size={22} />
                                 </RundKnapp>
-                                <RundKnapp
-                                    navn={`Fart: ${fart} ganger`}
-                                    trykket={fart > 1}
-                                    onClick={() => {
-                                        LYD.trykk();
-                                        sisteFart =
-                                            FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
-                                        setFart(sisteFart);
-                                    }}
-                                >
-                                    <span className="flex flex-col items-center text-sm leading-none">
-                                        <FastForward size={19} />
-                                        {fart}×
-                                    </span>
-                                </RundKnapp>
+                                {naert > 1 && (
+                                    <RundKnapp
+                                        navn="Hele marka"
+                                        onClick={() => kameraRef.current?.hele()}
+                                    >
+                                        <ZoomOut size={22} />
+                                    </RundKnapp>
+                                )}
                             </>
-                        )
-                    )
+                        )}
+                        {fase === 'oppstilling' && data?.triks ? (
+                            <RundKnapp
+                                navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
+                                trykket={triks !== null}
+                                className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
+                                onClick={() => {
+                                    LYD.trykk();
+                                    setTriks(triks === null ? 0 : null);
+                                }}
+                            >
+                                <Lightbulb size={23} />
+                            </RundKnapp>
+                        ) : (
+                            iKamp && (
+                                <>
+                                    {/* I øvelsene står tida stille til eleven er klar */}
+                                    {fritt && (
+                                        <RundKnapp
+                                            navn={pause ? 'Fortsett' : 'Pause'}
+                                            trykket={pause}
+                                            className="mt-3"
+                                            onClick={() => setPause(!pause)}
+                                        >
+                                            {pause ? <Play size={22} /> : <Pause size={22} />}
+                                        </RundKnapp>
+                                    )}
+                                    <RundKnapp
+                                        navn={`Fart: ${fart} ganger`}
+                                        trykket={fart > 1}
+                                        onClick={() => {
+                                            LYD.trykk();
+                                            sisteFart =
+                                                FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
+                                            setFart(sisteFart);
+                                        }}
+                                    >
+                                        <span className="flex flex-col items-center text-sm leading-none">
+                                            <FastForward size={19} />
+                                            {fart}×
+                                        </span>
+                                    </RundKnapp>
+                                </>
+                            )
+                        )}
+                    </>
                 }
                 bunn={
                     fase === 'oppstilling' && (
                         <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
-                            {ENHET_TYPER.map((t) => (
+                            {kort.map((t) => (
                                 <div key={t} className="fh-kortplass">
                                     <button
                                         type="button"
-                                        className="fh-kort"
+                                        className={`fh-kort ${data?.skole && !kjopt.length ? 'fh-lys' : ''}`}
                                         disabled={!kanKjope(t)}
                                         onClick={() => kjop(t)}
                                         aria-label={`Kjøp ${ENHETER[t].navn.toLowerCase()} for ${ENHETER[t].kost} gull. ${ENHETER[t].kort}. Du har ${hud.antall[t]}.`}
@@ -1033,15 +1259,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                 </div>
                             ))}
                             <div className="flex flex-col items-center gap-1 pl-3">
-                                <span
-                                    className="fh-gull text-2xl font-extrabold"
-                                    aria-label={`${gull} gull igjen`}
-                                >
-                                    <span className="fh-mynt" /> {gull}
-                                </span>
+                                {kort.length > 0 && (
+                                    <span
+                                        className="fh-gull text-2xl font-extrabold"
+                                        aria-label={`${gull} gull igjen`}
+                                    >
+                                        <span className="fh-mynt" /> {gull}
+                                    </span>
+                                )}
                                 <button
                                     type="button"
-                                    className={`fh-knapp ${kjopt.length && !ENHET_TYPER.some(kanKjope) ? 'fh-lys' : ''}`}
+                                    className={`fh-knapp ${kjopt.length && !kort.some(kanKjope) ? 'fh-lys' : ''}`}
                                     disabled={!kjopt.length}
                                     onClick={begynn}
                                 >
@@ -1098,7 +1326,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                         </div>
                         {iKamp && (
                             <div className="fh-ordrer">
-                                {((data && hud.kanHolde) || hud.lysHold) && (
+                                {((fritt && hud.kanHolde) || hud.lysHold) && (
                                     <button
                                         type="button"
                                         className={`fh-knapp fh-tre ${hud.lysHold ? 'fh-lys' : ''}`}
@@ -1107,7 +1335,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                         <Shield size={22} /> Hold stand
                                     </button>
                                 )}
-                                {data && hud.iKamp && (
+                                {fritt && hud.iKamp && (
                                     <button
                                         type="button"
                                         className="fh-knapp fh-tre"
@@ -1125,6 +1353,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                 tekst={resultat.tekst}
                                 slag={data && resultat.dom && { data, dom: resultat.dom }}
                                 grad={resultat.grad}
+                                framdrift={framdrift}
                                 onSe={() => {
                                     LYD.trykk();
                                     setSer(true);
@@ -1144,6 +1373,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     </>
                 }
                 kartRef={kartRef}
+                kameraRef={kameraRef}
+                ramme={ramme}
+                samlet
+                onZoom={setNaert}
                 foran={
                     <>
                         <canvas
@@ -1154,7 +1387,11 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             onPointerDown={ned}
                             onPointerMove={beveg}
                             onPointerUp={opp}
-                            onPointerCancel={avbrytDrag}
+                            onPointerCancel={(e) => {
+                                slipp(e);
+                                avbrytDrag();
+                            }}
+                            onContextMenu={(e) => e.preventDefault()}
                         />
                         <Vaer
                             kart={kart}
@@ -1178,7 +1415,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     opptak={opptakRef.current}
                     slag={slagRef.current}
                     kart={kart}
-                    storrelse={leksjon?.storrelse ?? 1}
+                    storrelse={storrelse}
                     onLukk={() => setSer(false)}
                 />
             )}

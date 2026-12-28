@@ -22,16 +22,17 @@ import {
     VARENAVN,
     type Veislag,
 } from './sild';
-import { BYER, type DelId, FARVANN, KONGEN } from './sildDeler';
+import { type DelId, KONGEN, STARTAAR } from './sildDeler';
 import {
     malFlekk,
     malVinter,
+    malVogn,
     MERKE_ST,
     PYNT,
     tegnBygg,
     tegnSildvare,
     tegnVaremerke,
-    VINTERFELT,
+    vinterfelt,
 } from './sildTegn';
 import { brevtekst, person } from './folk';
 import { tegnAnsikt } from './folkTegn';
@@ -40,24 +41,29 @@ import { langs, malBykart } from './byTegn';
 import { lesetid, tegnBoble } from './boble';
 import { funnPaa } from './funn';
 import { MALT, tegnFunn } from './funnTegn';
+import type { VerdenHud } from './verden/hud';
 import { BYSNAKK, farkostnavn, gatesnakk, mannskap } from './snakk';
 
 export interface Veivalg {
     a: string;
     b: string;
     navn: [string, string];
-    valg: { slag: Veislag; pris: number; lengde: number }[];
+    valg: { slag: Veislag; pris: number; lengde: number; tid?: number; last?: number }[];
 }
 export interface SildHud {
     zoom: number;
     /** Hele kartet vises på en liten skjerm. */
     oversikt: boolean;
+    /** Det som bare finnes i den åpne verdenen. */
+    verden?: VerdenHud;
     kapittel: number;
     /** Kameraet er på vei til et nytt kapittel, og alt annet skjules. */
     bytter: boolean;
     /** Navnet på kapittelet, like etter at det har begynt. */
     tittel: string | null;
     aar: number;
+    /** Året som står på skjermen. */
+    aarstall: number;
     dag: number;
     neste: { tekst: string; sek: number };
     /** Fargede felter på årslinja, fra 0 til 1. */
@@ -68,7 +74,16 @@ export interface SildHud {
         id: string;
         navn: string;
         plass: number;
-        lager: { vare: SildVare; antall: number; kjoper: number | null; brukes: boolean }[];
+        lager: {
+            vare: SildVare;
+            antall: number;
+            kjoper: number | null;
+            brukes: boolean;
+            /** Er prisen høyere (1) eller lavere (-1) enn vanlig? */
+            pil?: number;
+            /** Eleven vil ikke selge varen i denne byen. */
+            sperret?: boolean;
+        }[];
         /** Legger folk korn på lager til vinteren akkurat nå? */
         sparer: boolean;
         /** Det folk trenger før byen kan vokse. Tom når den er ferdig utvokst. */
@@ -238,6 +253,11 @@ const FLOKKER: Record<DelId, number[][]> = {
         [300, 480, 54, 0.22],
         [1010, 330, 50, -0.18],
     ],
+    verden: [
+        [800, 900, 70, 0.21],
+        [1560, 960, 56, -0.2],
+        [700, 520, 64, 0.17],
+    ],
 };
 /** Havet øst for denne streken fryser om vinteren. */
 const IS_FRA: Record<DelId, number | null> = {
@@ -246,78 +266,79 @@ const IS_FRA: Record<DelId, number | null> = {
     nord: 1045,
     konge: 1045,
     pels: 860,
+    verden: 1650,
 };
 const SKUDD = ['#b3301e', '#1f5fa8', '#1d8a4e', '#d18a0e', '#7b3fa0', '#0f8b8d'];
 
-export class SildScene extends Lerret {
-    readonly spill: Sild;
+export class SildScene<G extends Sild = Sild> extends Lerret {
+    readonly spill: G;
     readonly lyd = new Lydbok();
-    private readonly paaHud: (h: SildHud) => void;
-    private readonly lagre: (t: Tilstand) => void;
-    private hudTid = 0;
-    private lagreTid = 5;
-    private drag: { fra: string; start: Punkt; dratt: boolean } | null = null;
-    private klyptUt = false;
-    private hoverBy: string | null = null;
-    private vei: Veivalg | null = null;
-    private ruteId: number | null = null;
-    private ruteP: Punkt = { x: 0, y: 0 };
+    protected readonly paaHud: (h: SildHud) => void;
+    protected readonly lagre: (t: Tilstand) => void;
+    protected hudTid = 0;
+    protected lagreTid = 5;
+    protected drag: { fra: string; start: Punkt; dratt: boolean } | null = null;
+    protected klyptUt = false;
+    protected hoverBy: string | null = null;
+    protected vei: Veivalg | null = null;
+    protected ruteId: number | null = null;
+    protected ruteP: Punkt = { x: 0, y: 0 };
     /** Byen eleven er inne i, eller er på vei ut av. */
-    private by: string | null = null;
-    private innMaal = 0;
+    protected by: string | null = null;
+    protected innMaal = 0;
     /** Hvor tydelig bykartet er: 0 på det store kartet, 1 inne i byen. */
-    private flekk = 0;
-    private tomt: number | null = null;
-    private hoverTomt: number | null = null;
+    protected flekk = 0;
+    protected tomt: number | null = null;
+    protected hoverTomt: number | null = null;
     /** Når hånda får vise seg, og rådet den hører til. */
-    private pekTid = PEK_VENT;
-    private pekRaad = '';
+    protected pekTid = PEK_VENT;
+    protected pekRaad = '';
     /** Rådet kameraet sist flyttet seg for, på en liten skjerm. */
-    private vistRaad = '';
-    private sistSett: Punkt | null = null;
-    private bykart = new Map<string, { l: HTMLCanvasElement; nokkel: string }>();
-    private skygge: HTMLCanvasElement | null = null;
-    private snoflekk: HTMLCanvasElement | null = null;
-    private readonly fx: Effekter;
-    private readonly fxBy: Effekter;
-    private banner: { tekst: string; til: number } | null = null;
-    private stier = new Map<string, Path2D>();
-    private byggTid = new Map<string, number>();
-    private sistMynt = 0;
-    private visFerdig = false;
-    private varFerdig = false;
-    private ferdigOm = 0;
-    private brevAapent = false;
-    private svar: SildHud['folk']['svar'] = null;
-    private visBok = false;
-    private rapport: string | null = null;
-    private rapportTid = 0;
-    private vinterlag: HTMLCanvasElement | null = null;
-    private vinter = 0;
+    protected vistRaad = '';
+    protected sistSett: Punkt | null = null;
+    protected bykart = new Map<string, { l: HTMLCanvasElement; nokkel: string }>();
+    protected skygge: HTMLCanvasElement | null = null;
+    protected snoflekk: HTMLCanvasElement | null = null;
+    protected readonly fx: Effekter;
+    protected readonly fxBy: Effekter;
+    protected banner: { tekst: string; til: number } | null = null;
+    protected stier = new Map<string, Path2D>();
+    protected byggTid = new Map<string, number>();
+    protected sistMynt = 0;
+    protected visFerdig = false;
+    protected varFerdig = false;
+    protected ferdigOm = 0;
+    protected brevAapent = false;
+    protected svar: SildHud['folk']['svar'] = null;
+    protected visBok = false;
+    protected rapport: string | null = null;
+    protected rapportTid = 0;
+    protected vinterlag: HTMLCanvasElement | null = null;
+    protected vinter = 0;
     /** Folk som bærer varer fra byggene og ned til kaia. */
-    private baerere: { vare: SildVare; sti: P[]; d: number }[] = [];
+    protected baerere: { vare: SildVare; sti: P[]; d: number }[] = [];
     /** Neste kapittel begynner når kameraet er framme i Lübeck. */
-    private bytter = false;
-    private tittelTil = 0;
+    protected bytter = false;
+    protected tittelTil = 0;
     /** Bykart som skal males i en ledig stund, så zoomen inn går uten hakk. */
-    private maleKo: string[] = [];
-    private maleSmaa: (() => void)[] = [];
+    protected maleKo: string[] = [];
+    protected maleSmaa: (() => void)[] = [];
     /** Byen eleven har pekt på, og siden når. */
-    private pektPaa: { by: string | null; fra: number } = { by: null, fra: 0 };
-    private utOm = 0;
+    protected pektPaa: { by: string | null; fra: number } = { by: null, fra: 0 };
+    protected utOm = 0;
     /** Bykartet slik det var før byen vokste. */
-    private forrige: { l: HTMLCanvasElement; t: number; id: string } | null = null;
+    protected forrige: { l: HTMLCanvasElement; t: number; id: string } | null = null;
     /** Det som er å finne på dette kartet, kortet som er åpent, og når det sist ble funnet noe. */
-    private steder: ReturnType<typeof funnPaa>;
-    private funn: { id: string; ny: boolean } | null = null;
-    private funnTid = new Map<string, number>();
-    private hoverFunn: string | null = null;
+    protected steder: ReturnType<typeof funnPaa>;
+    protected funn: { id: string; ny: boolean } | null = null;
+    protected funnTid = new Map<string, number>();
+    protected hoverFunn: string | null = null;
     /** Et trykk som ikke tar tak i noe, så eleven også kan flytte kartet derfra. */
-    private trykket: { x: number; y: number; gjor: () => void } | null = null;
+    protected trykket: { x: number; y: number; gjor: () => void } | null = null;
     /** Skipet eller vogna eleven er med på. */
-    private tur: { id: number; iLand: boolean; prat: number; neste: number } | null = null;
-    private hoverFarkost: number | null = null;
-    private boble: {
+    protected tur: { id: number; iLand: boolean; prat: number; neste: number } | null = null;
+    protected hoverFarkost: number | null = null;
+    protected boble: {
         tekst: string;
         fra: number;
         til: number;
@@ -325,23 +346,24 @@ export class SildScene extends Lerret {
         ved: () => Punkt;
     } | null = null;
     /** Folk, skip og vogner i byen slik de ble tegnet sist, så de kan trykkes på. */
-    private gatefolk: Punkt[] = [];
-    private paaKai: { x: number; y: number; id: number }[] = [];
+    protected gatefolk: Punkt[] = [];
+    protected paaKai: { x: number; y: number; id: number }[] = [];
     /** Hvor mye tid folk har brukt på å stå og prate, så de går videre fra samme sted. */
-    private stoppet = new Map<number, number>();
-    private brevSted: (Punkt & { r: number }) | null = null;
-    private prat = 0;
-    private tipset = false;
+    protected stoppet = new Map<number, number>();
+    protected brevSted: (Punkt & { r: number }) | null = null;
+    protected prat = 0;
+    protected tipset = false;
     /** Når byen dukket opp på kartet. */
-    private nyBy = new Map<string, number>();
+    protected nyBy = new Map<string, number>();
 
     constructor(
         lerret: HTMLCanvasElement,
         lagret: Tilstand | undefined,
         paaHud: (h: SildHud) => void,
-        lagre: (t: Tilstand) => void
+        lagre: (t: Tilstand) => void,
+        nytt: (lagret?: Tilstand) => G = (t) => new Sild(t) as G
     ) {
-        const spill = new Sild(lagret);
+        const spill = nytt(lagret);
         super(lerret, spill.kart, (c, land, u, dpr) => {
             malHansakart(c, land, u, PYNT[spill.del.id]);
             malSlitasje(c, c.canvas.width, c.canvas.height, dpr);
@@ -361,7 +383,7 @@ export class SildScene extends Lerret {
     override start() {
         super.start();
         // Males med en gang, så spillet ikke hakker når den første vinteren kommer
-        this.vinterlag = malVinter(this.landSti, IS_FRA[this.spill.del.id]);
+        this.vinterlag = this.nyVinter();
         this.varmOpp();
         if (this.spill.s.startet) return;
         // En ny reise begynner inne i Lübeck
@@ -378,7 +400,7 @@ export class SildScene extends Lerret {
         this.bytter = true;
         this.gaaInn('lubeck');
     }
-    private nyttKapittel() {
+    protected nyttKapittel() {
         this.bytter = false;
         const g = this.spill;
         g.nesteKapittel();
@@ -386,7 +408,7 @@ export class SildScene extends Lerret {
         this.salg.clear();
         this.steder = funnPaa(g.del.id);
         this.byttKart(g.kart);
-        this.vinterlag = malVinter(this.landSti, IS_FRA[g.del.id]);
+        this.vinterlag = this.nyVinter();
         this.varmOpp();
         this.tilByen();
         this.land();
@@ -398,13 +420,20 @@ export class SildScene extends Lerret {
         this.lagre(g.s);
     }
 
-    private varmOpp() {
+    protected get vinterflate() {
+        const { bredde, hoyde } = this.spill.kart.kart;
+        return vinterfelt(bredde, hoyde);
+    }
+    protected nyVinter() {
+        return malVinter(this.landSti, IS_FRA[this.spill.del.id], this.vinterflate);
+    }
+    protected varmOpp() {
         // Resten males når eleven peker på dem, så en liten maskin ikke må ha elleve store bilder i minnet
         this.maleKo = ['lubeck'];
         this.malNeste();
     }
     /** Maler ett bykart på forhånd, med bildene av byen og byggene som hører til. */
-    private malNeste() {
+    protected malNeste() {
         // Litt i hvert bilde, så ingenting stopper opp mens det males
         const smaa = this.maleSmaa.shift();
         if (smaa) return smaa();
@@ -414,7 +443,7 @@ export class SildScene extends Lerret {
         const px = this.bySkala(id).s;
         this.hentBykart(id);
         this.maleSmaa.push(() => tegnBybilde(c, id, px * MERKE_ST));
-        for (const [x] of BYER[id].bygg)
+        for (const [x] of this.spill.bydata(id).bygg)
             if (x !== 'katedral') this.maleSmaa.push(() => tegnBygg(c, x, px));
     }
 
@@ -428,7 +457,7 @@ export class SildScene extends Lerret {
     // Bykartet ligger inne i det store kartet, bare mye mindre. Kameraet zoomer helt inn til det.
 
     /** Der bykartet ligger på skjermen når kameraet er framme. */
-    private bySkala(id = this.by ?? 'lubeck') {
+    protected bySkala(id = this.by ?? 'lubeck') {
         if (erSmal()) {
             // Alle seks tomtene får plass i det som er igjen av skjermen når kortene har fått sitt
             const k = this.lerret.width / this.lerret.clientWidth;
@@ -452,17 +481,17 @@ export class SildScene extends Lerret {
         return { s, x: w / 2 + 40 * s - 830 * s, y: h * 0.497 - 450 * s };
     }
     /** Hvor mange kartenheter én enhet i bykartet er. */
-    private get lite() {
+    protected get lite() {
         return this.bySkala().s / (BYZOOM * this.grunnskala);
     }
     /** Fra kartpunkt til bykartet. */
-    private tilBy(p: Punkt): Punkt {
+    protected tilBy(p: Punkt): Punkt {
         const b = this.spill.kart.by(this.by!);
         const q = this.lite;
         const [mx, my] = BYPLAN[this.by!].merke;
         return { x: mx + (p.x - b.x) / q, y: my + (p.y - b.y) / q };
     }
-    private byTilSkjerm(x: number, y: number): Punkt {
+    protected byTilSkjerm(x: number, y: number): Punkt {
         const m = this.bySkala();
         const k = this.lerret.clientWidth / this.lerret.width;
         return { x: (x * m.s + m.x) * k, y: (y * m.s + m.y) * k };
@@ -471,7 +500,7 @@ export class SildScene extends Lerret {
      * Byene vokser saktere enn kartet når det zoomes, og treffer akkurat størrelsen de har i bykartet.
      * Gir faktoren alt som hører til en by, skal ganges med.
      */
-    private bykrymp(st: number) {
+    protected bykrymp(st: number) {
         // Når hele kartet vises på en liten skjerm, må byene bli mindre også
         if (this.zoomNaa < 1) return this.luft * this.zoomNaa ** -0.4;
         const u = Math.log(this.zoomNaa) / Math.log(BYZOOM);
@@ -479,15 +508,15 @@ export class SildScene extends Lerret {
         return (slutt ** u * this.luft ** (1 - u)) / this.zoomNaa;
     }
     /** Byene med navn og merker er små når hele kartet vises, så det blir luft rundt dem. */
-    private get luft() {
+    protected get luft() {
         return this.tett ? 0.78 : 0.88;
     }
     /** Skip og vogner følger byene, ellers ser de store ut ved siden av dem. */
-    private get farkostst() {
+    protected get farkostst() {
         return this.krymp * (this.tett ? 0.54 : 0.66);
     }
     /** Veier, skip og vogner blir også litt mindre på kartet når det zoomes. */
-    private get krymp() {
+    protected get krymp() {
         return this.zoomNaa ** -0.55;
     }
 
@@ -512,7 +541,7 @@ export class SildScene extends Lerret {
         this.lyd.spill('inn', 0.6);
         this.hudTid = 0;
     }
-    private tilByen() {
+    protected tilByen() {
         const m = this.bySkala();
         const [x, y] = BYPLAN[this.by!].merke;
         this.flyTil(BYZOOM, this.spill.kart.by(this.by!), {
@@ -562,7 +591,7 @@ export class SildScene extends Lerret {
         }
         super.zoomMed(faktor, p);
     }
-    private byUnder(p?: Punkt) {
+    protected byUnder(p?: Punkt) {
         const q = p ?? { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         return this.naermest(
             { x: (q.x - this.ox) / this.skala, y: (q.y - this.oy) / this.skala },
@@ -604,7 +633,7 @@ export class SildScene extends Lerret {
 
     // --- Trykk ------------------------------------------------------------------------
 
-    private naermest(p: Punkt, maks: number): string | null {
+    protected naermest(p: Punkt, maks: number): string | null {
         let best: string | null = null;
         for (const { id } of this.spill.byer) {
             const b = this.spill.kart.by(id);
@@ -616,8 +645,8 @@ export class SildScene extends Lerret {
     }
 
     /** Punkter langs veiene, til å se om eleven peker på en av dem. */
-    private langs = new WeakMap<Vei, Punkt[]>();
-    private langsVei(v: Vei) {
+    protected langs = new WeakMap<Vei, Punkt[]>();
+    protected langsVei(v: Vei) {
         let langs = this.langs.get(v);
         if (!langs) {
             langs = [];
@@ -626,8 +655,8 @@ export class SildScene extends Lerret {
         }
         return langs;
     }
-    private hoverRute: number | null = null;
-    private ruteVed(p: Punkt): Rute | null {
+    protected hoverRute: number | null = null;
+    protected ruteVed(p: Punkt): Rute | null {
         let maks = 22 * this.perPiksel;
         let best: Rute | null = null;
         for (const r of this.spill.s.ruter) {
@@ -644,14 +673,14 @@ export class SildScene extends Lerret {
      * Det eleven peker på: en by eller en vei. Ligger to byer tett, er veien mellom dem bare til å treffe
      * om den vinner over byen når den er nærmest.
      */
-    private treff(p: Punkt): { by: string | null; rute: Rute | null } {
+    protected treff(p: Punkt): { by: string | null; rute: Rute | null } {
         const by = this.naermest(p, Math.max(TREFF, 30 * this.perPiksel));
         const rute = this.ruteVed(p);
         if (by && rute && this.naermest(p, 38)) return { by, rute: null };
         return rute ? { by: null, rute } : { by, rute: null };
     }
 
-    private tomtVed(p: Punkt): number | null {
+    protected tomtVed(p: Punkt): number | null {
         const q = this.tilBy(p);
         const n = this.spill.s.byer[this.by!].tomter.length;
         const i = BYPLAN[this.by!].tomter
@@ -770,7 +799,11 @@ export class SildScene extends Lerret {
         } else if (!g.byer.some((b) => b.id === til)) return;
         else if (g.lukket(d.fra) || g.lukket(til))
             this.si('Kongen har stengt Skanør. Byen åpner når det blir fred.', 5);
-        else this.si('Lüneburg ligger inne i landet. Kjør varene til Lübeck, og seil derfra.', 5);
+        else this.ingenVei(d.fra, til);
+    }
+
+    protected ingenVei(_a: string, _b: string) {
+        this.si('Lüneburg ligger inne i landet. Kjør varene til Lübeck, og seil derfra.', 5);
     }
 
     /** Hele kartet på en liten skjerm, og tilbake til der eleven var. */
@@ -783,7 +816,7 @@ export class SildScene extends Lerret {
     }
 
     /** Kortene ligger nederst på en telefon. Ligger det de gjelder der også, glir kartet opp. */
-    private loft(p: Punkt) {
+    protected loft(p: Punkt) {
         if (!erSmal() || !erStaaende()) return;
         const [w, h] = [this.lerret.width, this.lerret.height];
         const q = { x: p.x * this.skala + this.ox, y: p.y * this.skala + this.oy };
@@ -815,7 +848,7 @@ export class SildScene extends Lerret {
     // Alt som ikke må til for å vinne: steder å finne, folk å snakke med, og skip å bli med.
 
     /** Et brev, et skip eller et sted på kartet der eleven peker. */
-    private kartVed(p: Punkt, peker = false): (() => void) | null {
+    protected kartVed(p: Punkt, peker = false): (() => void) | null {
         if (this.flekk > 0.3) return null;
         const px = this.perPiksel;
         const b = this.brevSted;
@@ -826,7 +859,7 @@ export class SildScene extends Lerret {
         let naer = Math.max(12 * px, 22 * this.farkostst);
         let skip: number | null = null;
         for (const r of this.spill.s.ruter)
-            for (const f of r.farkoster) {
+            for (const f of this.synlige(r)) {
                 if (f.kai > 0) continue;
                 const q = this.skipPunkt(this.spill.vei(r.slag, f.fra, f.til), f.d, 0);
                 const l = Math.hypot(q.x - p.x, q.y - 6 - p.y);
@@ -843,7 +876,7 @@ export class SildScene extends Lerret {
         return () => this.finn(s.id);
     }
     /** Folk, skip ved kaia eller kjennemerket i byen der eleven peker. */
-    private gateVed(p: Punkt): (() => void) | null {
+    protected gateVed(p: Punkt): (() => void) | null {
         if (this.flekk < 0.9) return null;
         const id = this.by!;
         const q = this.tilBy(p);
@@ -872,7 +905,7 @@ export class SildScene extends Lerret {
             return () => this.siNoe(BYSNAKK[id].merke, () => ({ x: mx, y: my - 74 }));
         return null;
     }
-    private siBy(hvem: number | string, ved: Punkt | (() => Punkt)) {
+    protected siBy(hvem: number | string, ved: Punkt | (() => Punkt)) {
         const tekst = gatesnakk(this.spill, this.by!, this.prat++);
         this.siNoe(
             tekst,
@@ -880,15 +913,15 @@ export class SildScene extends Lerret {
             typeof hvem === 'number' ? hvem : undefined
         );
     }
-    private siNoe(tekst: string, ved: () => Punkt, i?: number) {
+    protected siNoe(tekst: string, ved: () => Punkt, i?: number) {
         this.boble = { tekst, fra: this.ur, til: this.ur + lesetid(tekst), ved, i };
         this.lyd.spill('velg', 0.7);
     }
-    private get funnst() {
+    protected get funnst() {
         return this.krymp * (this.tett ? 0.68 : 0.82);
     }
 
-    private finn(id: string) {
+    protected finn(id: string) {
         const ny = this.spill.finn(id);
         this.gaaAv();
         this.funn = { id, ny };
@@ -922,12 +955,12 @@ export class SildScene extends Lerret {
         return this.steder.some((x) => x.id === id);
     }
 
-    private finnFarkost(id: number): { r: Rute; f: Farkost } | null {
+    protected finnFarkost(id: number): { r: Rute; f: Farkost } | null {
         for (const r of this.spill.s.ruter)
             for (const f of r.farkoster) if (f.id === id) return { r, f };
         return null;
     }
-    private farkoststed(id: number): Punkt | null {
+    protected farkoststed(id: number): Punkt | null {
         const v = this.finnFarkost(id);
         if (!v) return null;
         const { r, f } = v;
@@ -973,7 +1006,7 @@ export class SildScene extends Lerret {
         this.hudTid = 0;
     }
     /** Mannskapet prater, og eleven går i land når de er framme. */
-    private underveis() {
+    protected underveis() {
         const t = this.tur;
         if (!t) return;
         const v = this.finnFarkost(t.id);
@@ -996,7 +1029,7 @@ export class SildScene extends Lerret {
             },
         };
     }
-    private turHud(): SildHud['tur'] {
+    protected turHud(): SildHud['tur'] {
         const v = this.tur && this.finnFarkost(this.tur.id);
         if (!v) return null;
         const { r, f } = v;
@@ -1017,7 +1050,7 @@ export class SildScene extends Lerret {
     }
 
     /** Stedene på kartet. De som ikke er funnet, er tegnet i blyant, og glimter en gang iblant. */
-    private tegnSteder() {
+    protected tegnSteder() {
         const { c } = this;
         const kjente = this.spill.s.funn;
         const st = this.funnst;
@@ -1040,7 +1073,7 @@ export class SildScene extends Lerret {
         }
     }
     /** Et lite glimt ved det som ikke er funnet, ett sted om gangen. */
-    private glimt() {
+    protected glimt() {
         if (this.rolig) return;
         const { c } = this;
         const st = this.funnst;
@@ -1070,7 +1103,7 @@ export class SildScene extends Lerret {
         }
     }
     /** Boblen med det noen sier. */
-    private tegnBoblen() {
+    protected tegnBoblen() {
         const b = this.boble;
         if (!b) return;
         if (this.ur > b.til) {
@@ -1089,7 +1122,7 @@ export class SildScene extends Lerret {
         tegnBoble(this.c, b.tekst, q.x, q.y, 0.7 + 0.3 * u, [venstre, topp, w - 8], this.dpr);
     }
 
-    private nei() {
+    protected nei() {
         this.lyd.spill('nei', 0.9);
     }
 
@@ -1173,7 +1206,7 @@ export class SildScene extends Lerret {
         this.lyd.spill('papir');
         this.hudTid = 0;
     }
-    private stoFor = false;
+    protected stoFor = false;
     /** Tabellen over alle veiene. Spillet står stille mens den er åpen. */
     veiliste(vis: boolean) {
         if (vis === this.visVeier) return;
@@ -1186,7 +1219,7 @@ export class SildScene extends Lerret {
         this.lyd.spill('papir');
         this.hudTid = 0;
     }
-    private visVeier = false;
+    protected visVeier = false;
     /** Fra tabellen og til veien på kartet, med kortet oppe. */
     visVei(id: number) {
         const r = this.spill.s.ruter.find((x) => x.id === id);
@@ -1200,7 +1233,7 @@ export class SildScene extends Lerret {
         // Kortet kommer når kameraet er framme
         this.visVeiId = id;
     }
-    private visVeiId: number | null = null;
+    protected visVeiId: number | null = null;
 
     riv() {
         if (!this.by || this.tomt === null) return;
@@ -1247,7 +1280,7 @@ export class SildScene extends Lerret {
 
     // --- Tiden og det som skjer ----------------------------------------------------------
 
-    private si(tekst: string, sek: number) {
+    protected si(tekst: string, sek: number) {
         this.banner = { tekst, til: this.ur + sek };
     }
 
@@ -1255,9 +1288,13 @@ export class SildScene extends Lerret {
         this.spill.steg(dt);
     }
 
+    protected nyByTekst(by: string) {
+        return NYBY[by] ?? `${this.spill.kart.by(by).navn} er kommet på kartet!`;
+    }
+
     /** Det hver by har solgt for siden sist det ble vist på kartet. */
-    private salg = new Map<string, { sum: number; fra: number }>();
-    private visSalg() {
+    protected salg = new Map<string, { sum: number; fra: number }>();
+    protected visSalg() {
         const vent = this.tett ? 3.2 : 0;
         for (const [id, s] of this.salg) {
             if (this.innMaal) this.salg.delete(id);
@@ -1271,7 +1308,7 @@ export class SildScene extends Lerret {
         }
     }
 
-    private hendelser() {
+    protected hendelser() {
         const g = this.spill;
         for (const h of g.hendelser) {
             const b = h.by ? g.kart.by(h.by) : null;
@@ -1354,7 +1391,7 @@ export class SildScene extends Lerret {
                         break;
                     }
                     this.nyBy.set(h.by!, this.ur + (this.innMaal ? 1.6 : 0));
-                    this.si(NYBY[h.by!] ?? `${b!.navn} er kommet på kartet!`, 9);
+                    this.si(this.nyByTekst(h.by!), 9);
                     // Inne i en by får eleven se festen først, så glir kameraet ut til den nye byen
                     if (this.innMaal) this.utOm = this.ur + 1.5;
                     else {
@@ -1521,7 +1558,7 @@ export class SildScene extends Lerret {
                     break;
                 }
                 case 'fritt': {
-                    const w = FARVANN.find((x) => x.id === h.tekst)!;
+                    const w = this.spill.farvannene.find((x) => x.id === h.tekst)!;
                     if (g.roverne)
                         this.si(
                             `Havet ved ${w.navn} er fritt! Sjørøverne tør ikke komme dit mer.`,
@@ -1573,7 +1610,7 @@ export class SildScene extends Lerret {
         g.hendelser.length = 0;
     }
 
-    private status(b: BySt, t: ByggSt): string {
+    protected status(b: BySt, t: ByggSt): string {
         const v = BYGG[t.slag];
         if (t.slag === 'kontor') return 'Byen tar ikke toll av deg lenger.';
         if (t.slag === 'raadhus') return 'Folk i byen betaler en fjerdedel mer.';
@@ -1601,7 +1638,7 @@ export class SildScene extends Lerret {
     }
 
     /** Én gang: eleven får vite at det er mer å finne på kartet. */
-    private tips() {
+    protected tips() {
         const g = this.spill;
         if (this.tipset || g.s.funn.length) return;
         if (g.s.kap === 0 && g.s.oppdrag < 3) return;
@@ -1611,15 +1648,15 @@ export class SildScene extends Lerret {
         this.si('Så du det glimtet på kartet? Trykk på tegningen, og se hva det er.', 9);
     }
 
-    private side(p: Punkt) {
+    protected side(p: Punkt) {
         return ((p.x * this.skala + this.ox) / this.lerret.width) * 1.4 - 0.7;
     }
-    private farkostlyd(n: number, id: number) {
+    protected farkostlyd(n: number, id: number) {
         const land = this.spill.s.ruter.find((r) => r.id === id)?.slag === 'land';
         this.lyd.spill(n < 0 ? 'pung' : land ? 'vogn' : 'skip', 0.8);
     }
     /** Musikken og lydene rundt eleven følger stedet, årstida og det som skjer i kapittelet. */
-    private lytt() {
+    protected lytt() {
         const g = this.spill;
         const by = this.flekk;
         const naer = Math.min(1, Math.max(0, (this.zoom - 1) / 2));
@@ -1635,7 +1672,7 @@ export class SildScene extends Lerret {
         this.lyd.musikk(stykker, styrke, !fest && (this.pause || this.brevAapent));
     }
     /** Hvilke stykker som passer nå, og hvor mye orkester de skal ha. */
-    private stemning(): [Stykke[], number] {
+    protected stemning(): [Stykke[], number] {
         const g = this.spill;
         const { ruter, kongen, byer } = g.s;
         if (this.visFerdig || this.ferdigOm) return [['fest'], 1];
@@ -1729,6 +1766,7 @@ export class SildScene extends Lerret {
             tittel: this.ur < this.tittelTil ? g.del.tittel : null,
             stjerner: g.s.stjerner,
             aar: g.aar,
+            aarstall: this.startaar + g.aar,
             dag: g.dag,
             neste: { tekst: g.neste.tekst, sek: Math.ceil(g.neste.sek / g.del.tempo) },
             soner: this.soner(),
@@ -1752,6 +1790,7 @@ export class SildScene extends Lerret {
                     antall: b.lager[vare],
                     kjoper: this.kjopspris(b.id, vare),
                     brukes: g.bruker(b.id, vare),
+                    ...this.handel(b.id, vare),
                 })).filter((x) => x.antall > 0 || (x.brukes && g.kanLages(x.vare))),
                 sparer: g.sparer(b.id),
                 behov: g.behovNaa(b.id),
@@ -1780,6 +1819,11 @@ export class SildScene extends Lerret {
                     : null,
             vei: this.vei && {
                 ...this.vei,
+                valg: this.vei.valg.map((x) => ({
+                    ...x,
+                    tid: Math.round(g.turtid(x.slag, x.lengde)),
+                    last: g.lasterom(x.slag),
+                })),
                 ...this.tilSkjerm(g.kart.by(this.vei.b)),
                 fra: this.tilSkjerm(g.kart.by(this.vei.a)),
             },
@@ -1795,7 +1839,9 @@ export class SildScene extends Lerret {
                       fylt: r.fylt === undefined ? null : Math.round(r.fylt * 100),
                       vakt: !!r.vakt && g.roverne,
                       vaktpris: g.vaktpris(),
-                      farlig: g.farlig(r).map((id) => FARVANN.find((x) => x.id === id)!.navn),
+                      farlig: g
+                          .farlig(r)
+                          .map((id) => this.spill.farvannene.find((x) => x.id === id)!.navn),
                   }
                 : null,
             kongen: this.kongeHud(),
@@ -1834,6 +1880,7 @@ export class SildScene extends Lerret {
                 this.steder.length,
             ],
             tur: this.turHud(),
+            verden: this.verdenHud(),
             sagt: this.boble?.tekst ?? '',
             bynavn: Object.fromEntries(g.byer.map((x) => [x.id, g.kart.by(x.id).navn])),
             rapport: this.rapport,
@@ -1855,7 +1902,19 @@ export class SildScene extends Lerret {
         });
     }
 
-    private kongeHud(): SildHud['kongen'] {
+    /** Året spillet begynner. */
+    protected get startaar() {
+        return STARTAAR;
+    }
+    protected verdenHud(): VerdenHud | undefined {
+        return undefined;
+    }
+    /** Mer om salget av en vare i en by. */
+    protected handel(_by: string, _v: SildVare): { pil?: number; sperret?: boolean } {
+        return {};
+    }
+
+    protected kongeHud(): SildHud['kongen'] {
         const g = this.spill;
         if (g.del.id !== 'konge') return null;
         const k = g.s.kongen;
@@ -1873,12 +1932,12 @@ export class SildScene extends Lerret {
         };
     }
 
-    private roverHud(): SildHud['rovere'] {
+    protected roverHud(): SildHud['rovere'] {
         const g = this.spill;
         if (!g.roverne) return null;
         const v = g.s.rovere;
         return {
-            farvann: FARVANN.map((w) => {
+            farvann: g.farvannene.map((w) => {
                 const r = g.vaktvei(w.id);
                 return {
                     id: w.id,
@@ -1894,13 +1953,13 @@ export class SildScene extends Lerret {
         };
     }
 
-    private varer(r: Rute) {
+    protected varer(r: Rute) {
         // Bare varene som finnes i spillet nå, ellers blir raden lang
         return SILDVARER.filter(
             (v) => this.spill.s.laget[v] > 0 && (v !== 'sild' || r.stopp.includes(v))
         ).map((vare) => ({ vare, av: r.stopp.includes(vare) }));
     }
-    private veirader(): Veirad[] {
+    protected veirader(): Veirad[] {
         const g = this.spill;
         return g.s.ruter.map((r) => ({
             id: r.id,
@@ -1916,17 +1975,18 @@ export class SildScene extends Lerret {
             varer: this.varer(r),
             tid: g.turtid(r.slag, g.vei(r.slag, r.a, r.b).lengde),
             vakt: !!r.vakt && g.roverne,
-            farlig: g.farlig(r).map((id) => FARVANN.find((x) => x.id === id)!.navn),
+            farlig: g.farlig(r).map((id) => this.spill.farvannene.find((x) => x.id === id)!.navn),
             frosset: g.frosset(r),
         }));
     }
 
-    private kjopspris(by: string, v: SildVare) {
-        const m = BYER[by].marked.find((x) => x.vare === v && x.kap <= this.spill.s.kap);
-        return m ? this.spill.pris(by, m.pris) : null;
+    protected kjopspris(by: string, v: SildVare) {
+        const g = this.spill;
+        const m = g.bydata(by).marked.find((x) => x.vare === v && x.kap <= g.s.kap);
+        return m ? g.pris(by, g.markedspris(by, m)) : null;
     }
 
-    private soner(): SildHud['soner'] {
+    protected soner(): SildHud['soner'] {
         const v = this.spill.vinteren;
         const storm = this.spill.del.storm;
         if (storm) {
@@ -1976,7 +2036,7 @@ export class SildScene extends Lerret {
     }
 
     /** Kantene av skjermen blir litt mørkere inne i byen. */
-    private kanter() {
+    protected kanter() {
         const a = glatt((this.zoomNaa - 5.5) / (BYZOOM - 5.5)) * this.flekk;
         if (!a) return;
         if (!this.skygge) {
@@ -1998,7 +2058,7 @@ export class SildScene extends Lerret {
     }
 
     /** Snø om vinteren og løv om høsten, helt foran. */
-    private vaer() {
+    protected vaer() {
         const g = this.spill;
         const loev = !g.s.startet ? 0 : Math.max(0, 1 - Math.abs(g.dag - 0.75) / 0.12);
         const snoe = this.vinter;
@@ -2046,11 +2106,11 @@ export class SildScene extends Lerret {
     }
 
     /** Skrått regn over hele skjermen når det stormer. */
-    private regn() {
+    protected regn() {
         const c = this.c;
         const d = this.dpr;
         const { width: w, height: h } = this.lerret;
-        const [a, b] = this.spill.del.storm!;
+        const [a, b] = this.spill.del.storm ?? [0.55, 0.95];
         const midt = 1 - Math.abs((this.spill.dag - (a + b) / 2) / ((b - a) / 2));
         const styrke = Math.min(1, midt * 4);
         c.save();
@@ -2071,7 +2131,7 @@ export class SildScene extends Lerret {
     }
 
     /** Farkosten med dette nummeret, der den er nå. */
-    private skipSted(id: number): Punkt | null {
+    protected skipSted(id: number): Punkt | null {
         for (const r of this.spill.s.ruter)
             for (const f of r.farkoster)
                 if (f.id === id)
@@ -2079,13 +2139,13 @@ export class SildScene extends Lerret {
         return null;
     }
     /** Kongens skip går fram og tilbake i Øresund, utenfor borgen i Skanør. */
-    private kongeskip(i: number): Punkt {
+    protected kongeskip(i: number): Punkt {
         const s = this.spill.kart.by('skanor');
         const v = (this.rolig ? 1 : this.ur * 0.22) + i * 2.1;
         return { x: s.x - 80 + Math.cos(v) * 17 - i * 6, y: s.y - 6 + Math.sin(v) * 52 };
     }
     /** Kongens skip i sundet og flåten til byene. Begge syns så lenge striden varer. */
-    private strid(krymp: number) {
+    protected strid(krymp: number) {
         const { c, spill: g } = this;
         const k = g.s.kongen;
         if (!g.krigen) return;
@@ -2123,21 +2183,21 @@ export class SildScene extends Lerret {
     }
 
     /** Sjørøverne kretser sakte rundt i farvannet sitt. */
-    private roverskip(id: string, i: number): Punkt {
-        const w = FARVANN.find((x) => x.id === id)!;
+    protected roverskip(id: string, i: number): Punkt {
+        const w = this.spill.farvannene.find((x) => x.id === id)!;
         const v = (this.rolig ? 1 : this.ur * 0.16) + i * 2.2 + w.x;
         return { x: w.x + Math.cos(v) * 34, y: w.y + Math.sin(v) * 15 };
     }
     /** Vaktskipet på veien, eller null når det ligger i havn til isen går. */
-    private vaktsted(r: Rute): (Punkt & { vinkel: number }) | null {
+    protected vaktsted(r: Rute): (Punkt & { vinkel: number }) | null {
         const w = r.vakt;
         if (!w || (this.spill.frosset(r) && !w.d)) return null;
         return this.skipPunkt(this.spill.vei('sjo', w.fra, w.fra === r.a ? r.b : r.a), w.d, 0);
     }
     /** Sjørøverne og vaktskipene. Bare noen av skipene syns, så havet ikke blir fullt. */
-    private jakten(krymp: number) {
+    protected jakten(krymp: number) {
         const { c, spill: g } = this;
-        if (g.del.id !== 'pels') return;
+        if (!Object.keys(g.s.rovere.skip).length) return;
         const ett = (p: Punkt, slag: 'rover' | 'vakt', snu: number, st: number, i: number) => {
             c.save();
             c.translate(p.x, p.y);
@@ -2146,7 +2206,7 @@ export class SildScene extends Lerret {
             tegnSkip(c, slag === 'rover' ? '#3a3f45' : '#b3301e', slag, this.skala * st);
             c.restore();
         };
-        for (const w of FARVANN) {
+        for (const w of g.farvannene) {
             const n = Math.ceil((g.s.rovere.skip[w.id] ?? 0) / 2);
             for (let i = 0; i < n; i++) {
                 const p = this.roverskip(w.id, i);
@@ -2164,7 +2224,7 @@ export class SildScene extends Lerret {
     }
 
     /** Tre stimer med sild som svømmer inn mot Skanør. */
-    private stimer() {
+    protected stimer() {
         const { c, spill: g } = this;
         if (g.del.id !== 'sild' || !g.host) return;
         const s = g.kart.by('skanor');
@@ -2193,14 +2253,14 @@ export class SildScene extends Lerret {
     }
 
     /** Når eleven peker på en by, trer veiene som ikke går dit, tilbake. */
-    private demp(r: Rute) {
+    protected demp(r: Rute) {
         const by = this.drag?.dratt || this.vei ? null : this.hoverBy;
         return by && r.a !== by && r.b !== by && this.ruteId !== r.id ? 0.28 : 1;
     }
 
     // Kartet, snøen, stedene og veiene ligger stille. De tegnes bare på nytt når noe av det endrer seg.
     /** Snøen legger seg i trinn, så laget ikke må tegnes på nytt hvert bilde. */
-    private get snoetrinn() {
+    protected get snoetrinn() {
         return Math.round(this.vinter * 12) / 12;
     }
     protected override lagNokkel() {
@@ -2223,13 +2283,14 @@ export class SildScene extends Lerret {
     protected override tegnLag() {
         const { c, krymp, spill: g } = this;
         if (this.snoetrinn) {
-            this.vinterlag ??= malVinter(this.landSti, IS_FRA[g.del.id]);
-            const f = VINTERFELT;
+            this.vinterlag ??= this.nyVinter();
+            const f = this.vinterflate;
             c.globalAlpha = this.snoetrinn;
             c.drawImage(this.vinterlag, f.x, f.y, f.b, f.h);
             c.globalAlpha = 1;
         }
         if (this.flekk < 1) this.tegnSteder();
+        this.tegnTaake();
         for (const r of g.s.ruter) {
             c.globalAlpha = this.demp(r);
             const k = `${r.id}`;
@@ -2263,8 +2324,17 @@ export class SildScene extends Lerret {
         c.globalAlpha = 1;
     }
 
+    /** Dekker det eleven ikke har funnet, over kartet, men under veiene. */
+    protected tegnTaake() {}
+    /** Skipene og vognene som vises på veien. */
+    protected synlige(r: Rute): Farkost[] {
+        return r.farkoster;
+    }
+    /** Mer på kartet, over byene, men under navnene. */
+    protected tegnMer() {}
+
     /** Er det hav på punktet, med litt klaring til land og til byene? */
-    private paaSjoen(p: Punkt, luft: number) {
+    protected paaSjoen(p: Punkt, luft: number) {
         this.maaler ??= document.createElement('canvas').getContext('2d')!;
         for (let i = 0; i < 9; i++) {
             const v = (i * Math.PI) / 4;
@@ -2280,10 +2350,16 @@ export class SildScene extends Lerret {
         }
         return true;
     }
-    private maaler: CanvasRenderingContext2D | null = null;
-    private sjoplass = new Map<string, Punkt[]>();
+    protected maaler: CanvasRenderingContext2D | null = null;
+    protected sjoplass = new Map<string, Punkt[]>();
     /** Ledige plasser på havet nærmest `midt`, med `luft` mellom skipene og minst `fri` til byene. */
-    private plasserPaaSjoen(navn: string, midt: Punkt, antall: number, luft: number, fri: number) {
+    protected plasserPaaSjoen(
+        navn: string,
+        midt: Punkt,
+        antall: number,
+        luft: number,
+        fri: number
+    ) {
         const { kart, del } = this.spill;
         const k = `${del.id}|${navn}`;
         let ut = this.sjoplass.get(k);
@@ -2316,7 +2392,7 @@ export class SildScene extends Lerret {
     }
 
     /** Skip som ligger i isen utenfor byen til våren. */
-    private innefrosne() {
+    protected innefrosne() {
         const { c, spill: g } = this;
         if (!g.stengt) return;
         const antall = new Map<string, number>();
@@ -2337,8 +2413,16 @@ export class SildScene extends Lerret {
                 });
     }
 
+    /** Synes punktet på skjermen, med litt slakk? */
+    protected paaSkjermen(p: Punkt, slakk = 60) {
+        const x = p.x * this.skala + this.ox;
+        const y = p.y * this.skala + this.oy;
+        const s = slakk * this.dpr;
+        return x > -s && y > -s && x < this.lerret.width + s && y < this.lerret.height + s;
+    }
+
     /** Skipene og vognene. De er små og går inn bak byene, så byene og navnene alltid er lette å se. */
-    private farkostene(alfa: number) {
+    protected farkostene(alfa: number) {
         const { c, farkostst, spill: g } = this;
         const naerme = !this.tett || this.zoomNaa > 1.35;
         for (const r of g.s.ruter) {
@@ -2350,10 +2434,11 @@ export class SildScene extends Lerret {
                 this.hoverRute === r.id ||
                 r.a === this.hoverBy ||
                 r.b === this.hoverBy;
-            for (const [i, f] of r.farkoster.entries()) {
+            for (const [i, f] of this.synlige(r).entries()) {
                 if (f.kai > 0) continue;
                 const v = g.vei(r.slag, f.fra, f.til);
                 const p = this.skipPunkt(v, f.d, 0);
+                if (!this.paaSkjermen(p)) continue;
                 const snu = g.kart.by(f.til).x < g.kart.by(f.fra).x ? -1 : 1;
                 const med = f.id === this.tur?.id;
                 c.save();
@@ -2395,7 +2480,7 @@ export class SildScene extends Lerret {
         }
     }
 
-    private tegnKart(dt: number) {
+    protected tegnKart(dt: number) {
         const { c, spill: g } = this;
         this.stimer();
         if (this.flekk < 1) this.glimt();
@@ -2425,6 +2510,7 @@ export class SildScene extends Lerret {
         c.save();
         c.globalAlpha = paaKartet;
         this.brevSted = null;
+        this.tegnMer();
         // Navnene ligger øverst, så skipene aldri dekker dem. Byen eleven peker på, kommer helt fremst.
         if (skilt)
             for (const b of [...byer].sort(
@@ -2444,17 +2530,17 @@ export class SildScene extends Lerret {
     }
 
     /** Rådet nå, med stedene det gjelder. */
-    private get raad(): { tekst: string; by?: string; til?: string } {
+    protected get raad(): { tekst: string; by?: string; til?: string } {
         if (this.ur < this.raadTid && this.hudTid) return this.raadNaa;
         this.raadTid = this.ur + 0.25;
         const r = this.spill.del.hint(this.spill);
         return (this.raadNaa =
             typeof r === 'string' ? { tekst: r } : { tekst: r[0], by: r[1], til: r[2] });
     }
-    private raadNaa: { tekst: string; by?: string; til?: string } = { tekst: '' };
-    private raadTid = 0;
+    protected raadNaa: { tekst: string; by?: string; til?: string } = { tekst: '' };
+    protected raadTid = 0;
     /** Hvor hånda skal peke. Null når eleven er i gang med noe, eller nettopp har gjort noe. */
-    private peketil() {
+    protected peketil() {
         const r = this.raad;
         if (r.tekst !== this.pekRaad) {
             this.pekRaad = r.tekst;
@@ -2472,7 +2558,7 @@ export class SildScene extends Lerret {
         return { ...r, by: r.by };
     }
     /** Hånda på kartet: den peker på en by eller en vei, eller drar en ny vei. */
-    private pekPaaKart() {
+    protected pekPaaKart() {
         const p = this.peketil();
         if (!p || this.innMaal || this.flukt) return;
         const g = this.spill;
@@ -2538,7 +2624,7 @@ export class SildScene extends Lerret {
         c.restore();
     }
     /** En hånd med pekefingeren på (x, y). Ved en by kommer den fra siden, så navnet synes. */
-    private haand(x: number, y: number, st: number, dytt = true, vri = -0.35) {
+    protected haand(x: number, y: number, st: number, dytt = true, vri = -0.35) {
         const c = this.c;
         const h = this.rolig || !dytt ? 0 : (Math.sin(this.ur * 5) + 1) * 4;
         c.save();
@@ -2581,51 +2667,16 @@ export class SildScene extends Lerret {
         c.restore();
     }
 
-    private vogn(snu: number, d: number, px: number) {
+    protected vogn(snu: number, d: number, px: number) {
         const c = this.c;
         c.save();
         c.scale(snu * 1.15, 1.15);
         // Fire stillinger er nok til at hesten trasker
         const trinn = this.rolig ? 0 : Math.floor(d / 5) % 4;
-        bilde(c, `vogn-${trinn}`, 38, px * 1.15, (k) => this.malVogn(k, [0, 2, 0, -2][trinn]), 16);
+        bilde(c, `vogn-${trinn}`, 38, px * 1.15, (k) => malVogn(k, [0, 2, 0, -2][trinn]), 16);
         c.restore();
     }
-    private malVogn(c: CanvasRenderingContext2D, g: number) {
-        // Hesten
-        c.fillStyle = '#7a4c22';
-        c.strokeStyle = BLEKK;
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.ellipse(20, -4, 7, 4, 0, 0, 7);
-        c.moveTo(26, -5);
-        c.lineTo(31, -11);
-        c.lineTo(34, -8);
-        c.lineTo(28, -2);
-        c.fill();
-        c.stroke();
-        c.beginPath();
-        c.moveTo(16, -1);
-        c.lineTo(15 + g, 6);
-        c.moveTo(24, -1);
-        c.lineTo(25 - g, 6);
-        c.moveTo(13, -3);
-        c.lineTo(8, -2);
-        c.stroke();
-        c.fillStyle = '#b9854a';
-        c.beginPath();
-        c.roundRect(-13, -8, 23, 9, 2);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#fffdf6';
-        for (const x of [-7, 5]) {
-            c.beginPath();
-            c.arc(x, 3.5, 4.2, 0, 7);
-            c.fill();
-            c.stroke();
-        }
-    }
-
-    private tegnDrag() {
+    protected tegnDrag() {
         const d = this.drag;
         const v = this.vei;
         const c = this.c;
@@ -2664,14 +2715,18 @@ export class SildScene extends Lerret {
     }
 
     /** På det store kartet i vest ligger byene tettere, så der er de mindre. */
-    private get tett() {
+    protected get tett() {
         return this.spill.s.kap > 1;
     }
-    private bystr(b: BySt) {
+    /** Vises det byene mangler bare når eleven peker på dem? */
+    protected get faaMerker() {
+        return false;
+    }
+    protected bystr(b: BySt) {
         return (this.tett ? 0.94 : 1.18) + b.nivaa * 0.06;
     }
     /** Alt som hører til en by, tegnes rundt den i samme størrelse på skjermen uansett zoom. */
-    private vedBy(b: BySt) {
+    protected vedBy(b: BySt) {
         const by = this.spill.kart.by(b.id);
         const k = this.bykrymp(this.bystr(b));
         this.c.translate(by.x * (1 - k), by.y * (1 - k));
@@ -2680,7 +2735,7 @@ export class SildScene extends Lerret {
     }
 
     /** Selve byen: kirken eller borgen den er kjent for. Den samme på kartet og inne i byen. */
-    private merke(b: BySt) {
+    protected merke(b: BySt) {
         const { c, spill: g } = this;
         c.save();
         const { by, k } = this.vedBy(b);
@@ -2714,9 +2769,9 @@ export class SildScene extends Lerret {
         c.restore();
     }
 
-    private skriftKlar = false;
+    protected skriftKlar = false;
     /** Navnet på byen, som et ferdig bilde. Kanten rundt bokstavene er dyr å tegne hvert bilde. */
-    private bynavn(navn: string, x: number, y: number, px: number) {
+    protected bynavn(navn: string, x: number, y: number, px: number) {
         const { c } = this;
         this.skriftKlar ||= document.fonts?.check(`31px ${KARTSKRIFT}`) ?? true;
         if (!this.skriftKlar)
@@ -2732,9 +2787,12 @@ export class SildScene extends Lerret {
         c.restore();
     }
     /** Navnet, hylla og boblene ved byen. */
-    private byskilt(b: BySt) {
+    protected byskilt(b: BySt) {
         const { c, spill: g } = this;
+        // Skiltene og hylla går høyst 190 kartenheter ut fra byen
+        if (!this.paaSkjermen(g.kart.by(b.id), (190 * this.skala) / this.dpr)) return;
         const { by, k } = this.vedBy(b);
+        const px = this.skala * k;
         this.bynavn(by.navn, by.x, by.y + 42, this.skala * k);
         if (g.lukket(b.id)) {
             c.beginPath();
@@ -2788,16 +2846,22 @@ export class SildScene extends Lerret {
         varer.forEach((v, i) => {
             const x = by.x + side * (106 + (i % 2) * 52);
             const y = by.y + 4 + (i >> 1) * 30;
-            c.beginPath();
-            c.roundRect(x - 24, y - 13, 48, 26, 5);
-            c.fillStyle = b.lager[v] >= g.plass(b.id) ? '#f2b84a' : '#efd19a';
-            c.fill();
-            c.strokeStyle = '#2a1606';
-            c.lineWidth = 2;
-            c.stroke();
+            const full = b.lager[v] >= g.plass(b.id);
             c.save();
-            c.translate(x - 11, y);
-            tegnSildvare(c, v, 8.5);
+            c.translate(x, y);
+            // Brettet med varen er et ferdig bilde. Bare tallet skrives hver gang
+            const brett = (l: CanvasRenderingContext2D) => {
+                l.beginPath();
+                l.roundRect(-24, -13, 48, 26, 5);
+                l.fillStyle = full ? '#f2b84a' : '#efd19a';
+                l.fill();
+                l.strokeStyle = '#2a1606';
+                l.lineWidth = 2;
+                l.stroke();
+                l.translate(-11, 0);
+                tegnSildvare(l, v, 8.5);
+            };
+            bilde(c, `brett-${v}-${full}`, 27, px, brett, 16);
             c.restore();
             this.tekst(`${b.lager[v]}`, x + 11, y + 1, 18, BLEKK, 800, '#fff3d6');
         });
@@ -2806,12 +2870,12 @@ export class SildScene extends Lerret {
         for (const t of b.tomter)
             if (t && t.del === null && t.stille > 1.5 && (t.slag !== 'salteri' || g.host))
                 for (const v of t.mangler) if (g.kanLages(v)) mangler.add(v);
-        const liste = [...mangler];
+        const liste = hylle || !this.faaMerker ? [...mangler] : [];
         liste.forEach((v, i) => {
             c.save();
             c.translate(by.x + side * (100 + i * 38), by.y - 32);
-            tegnLapp(c, 34, false, false, this.skala * k);
-            tegnSildvare(c, v, 11);
+            tegnLapp(c, 34, false, false, px);
+            tegnVaremerke(c, v, 11, px);
             c.restore();
         });
         if (b.id === 'skanor' && g.host && !liste.length) {
@@ -2825,7 +2889,7 @@ export class SildScene extends Lerret {
     }
 
     /** Ansiktet til den som har skrevet eller venter på varer, med en ring som fylles. */
-    private besok(id: string, by: Punkt, k: number) {
+    protected besok(id: string, by: Punkt, k: number) {
         const { best, hvem } = this.gjest(id);
         if (!hvem) return;
         // På det tette kartet ligger vekstmynten til Hamburg rett til venstre for Lübeck
@@ -2836,14 +2900,14 @@ export class SildScene extends Lerret {
         this.portrett(by.x + dx, by.y + dy - h, hvem, best, 0.5, k * this.skala);
     }
     /** Den som har skrevet eller venter på varer i byen. */
-    private gjest(id: string) {
+    protected gjest(id: string) {
         const f = this.spill.s.folk;
         const best = f.best.find((x) => person(x.hvem).by === id);
         const brev = f.brev && person(f.brev.hvem).by === id ? f.brev.hvem : null;
         return { best, hvem: best?.hvem ?? brev };
     }
     /** Inne i byen står personen på torget. En venn blir stående der. */
-    private torgsted(id: string) {
+    protected torgsted(id: string) {
         const venn = this.spill.s.folk.venner.find((v) => person(v).by === id);
         const hvem = this.gjest(id).hvem ?? venn;
         if (!hvem) return null;
@@ -2853,7 +2917,7 @@ export class SildScene extends Lerret {
         const [x, y] = [torg[0] + (ved ? 105 : 0), torg[1] + (ved ? 22 : 0)];
         return { x, y, hvem };
     }
-    private paaTorget(id: string, px: number) {
+    protected paaTorget(id: string, px: number) {
         const { best, hvem } = this.gjest(id);
         const sted = this.torgsted(id);
         if (!sted) return;
@@ -2862,7 +2926,7 @@ export class SildScene extends Lerret {
         this.person(x, y + 34, '#8c2f39', 2);
         this.portrett(x, y - 18 - hopp, den, best, 0.56, px, !hvem);
     }
-    private portrett(
+    protected portrett(
         x: number,
         y: number,
         hvem: string,
@@ -2915,11 +2979,11 @@ export class SildScene extends Lerret {
         c.restore();
     }
 
-    private sistGitt = -9;
+    protected sistGitt = -9;
 
     // --- Bykartet ------------------------------------------------------------------------
 
-    private hentBykart(id: string) {
+    protected hentBykart(id: string) {
         const { width: w, height: h } = this.lerret;
         const n = this.spill.s.byer[id].tomter.length;
         const { nivaa } = this.spill.s.byer[id];
@@ -2952,7 +3016,7 @@ export class SildScene extends Lerret {
         return l;
     }
     /** Det bykartet dekker, i byens egne enheter. */
-    private byflate(id = this.by!) {
+    protected byflate(id = this.by!) {
         const { width: w, height: h } = this.lerret;
         const m = this.bySkala(id);
         const [a, b] = [(w * (RAND - 1)) / 2, (h * (RAND - 1)) / 2];
@@ -2964,7 +3028,7 @@ export class SildScene extends Lerret {
         };
     }
     /** Alt etter dette tegnes i byens egne enheter. */
-    private iByen() {
+    protected iByen() {
         const c = this.c;
         const b = this.spill.kart.by(this.by!);
         const q = this.lite;
@@ -2975,7 +3039,7 @@ export class SildScene extends Lerret {
     }
 
     /** Bakken, gatene og det som rører seg i dem. */
-    private tegnBykart(dt: number) {
+    protected tegnBykart(dt: number) {
         const c = this.c;
         const id = this.by!;
         const kart = this.hentBykart(id);
@@ -3005,7 +3069,7 @@ export class SildScene extends Lerret {
         c.restore();
     }
 
-    private tegnTomter(dt: number) {
+    protected tegnTomter(dt: number) {
         const c = this.c;
         const b = this.spill.s.byer[this.by!];
         this.iByen();
@@ -3023,7 +3087,7 @@ export class SildScene extends Lerret {
         c.restore();
     }
 
-    private tegnTomt(b: BySt, t: ByggSt | null, i: number, px: number) {
+    protected tegnTomt(b: BySt, t: ByggSt | null, i: number, px: number) {
         const c = this.c;
         const [x, y] = BYPLAN[b.id].tomter[i];
         const valgt = this.tomt === i;
@@ -3137,7 +3201,7 @@ export class SildScene extends Lerret {
     }
 
     /** Skip og vogner som ligger i byen nå. */
-    private havn(id: string, px: number) {
+    protected havn(id: string, px: number) {
         const c = this.c;
         const plan = BYPLAN[id];
         let n = 0;
@@ -3173,7 +3237,7 @@ export class SildScene extends Lerret {
     }
 
     /** Folk som går i gatene. Flere når byen har vokst. */
-    private folk(id: string, dt: number) {
+    protected folk(id: string, dt: number) {
         const b = this.spill.s.byer[id];
         const antall = 5 + b.nivaa * 5 + b.tomter.filter(Boolean).length;
         const veier = this.gangveier(id);
@@ -3197,9 +3261,9 @@ export class SildScene extends Lerret {
             this.person(x, y, ['#a8412a', '#2f5a68', '#6f8a55', '#c98a2c', '#7a4c6a'][i % 5], i);
         }
     }
-    private gang = new Map<string, ReturnType<typeof langs>[]>();
+    protected gang = new Map<string, ReturnType<typeof langs>[]>();
     /** Punktene folk går mellom i gatene, innenfor det som synes. */
-    private gangveier(id: string) {
+    protected gangveier(id: string) {
         let v = this.gang.get(id);
         if (!v) {
             v = BYPLAN[id].gater
@@ -3212,7 +3276,7 @@ export class SildScene extends Lerret {
         return v;
     }
     /** Fra tomta, bort til nærmeste gate og ned til havna. */
-    private baeresti(id: string, plass: number): P[] {
+    protected baeresti(id: string, plass: number): P[] {
         const plan = BYPLAN[id];
         const [x, y] = plan.tomter[plass];
         const hoved = langs(plan.gater[0].p, 14);
@@ -3225,7 +3289,7 @@ export class SildScene extends Lerret {
         return [fra, ...hoved.slice(naer).map((p): P => [p.x, p.y])];
     }
 
-    private person(x: number, y: number, farge: string, i: number) {
+    protected person(x: number, y: number, farge: string, i: number) {
         const c = this.c;
         const hopp = this.rolig ? 0 : Math.abs(Math.sin(this.ur * 6 + i)) * 2;
         c.beginPath();
@@ -3250,7 +3314,7 @@ export class SildScene extends Lerret {
     }
 
     /** Varene bæres fra byggene og ned til havna. */
-    private tegnBaerere(dt: number) {
+    protected tegnBaerere(dt: number) {
         const c = this.c;
         this.baerere = this.baerere.filter((b, i) => {
             if (!this.pause) b.d += dt * 150 * this.fart;
@@ -3275,7 +3339,7 @@ export class SildScene extends Lerret {
         });
     }
 
-    private flagg(x: number, y: number, s: number) {
+    protected flagg(x: number, y: number, s: number) {
         const c = this.c;
         const v = this.rolig ? 0 : Math.sin(this.ur * 4 + x) * 2;
         c.save();

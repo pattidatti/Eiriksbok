@@ -17,6 +17,7 @@ const lagBok = () =>
             mappe: '/audio/feltherren/musikk/',
             utenHvile: ['marsj', 'legion', 'frost', 'kamp', 'knipe', 'seier'],
             treg: 0.6,
+            dynamisk: true,
         },
         musikkstyrke: 0.38,
         luft: {

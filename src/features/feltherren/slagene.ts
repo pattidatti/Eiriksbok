@@ -42,6 +42,10 @@ export interface SlagData {
     forslag: EnhetType[];
     /** Eleven begynner uten soldater, og kjøper selv. */
     tomStart?: boolean;
+    /** Hæren er gitt, og ingenting kan kjøpes. */
+    ferdigHaer?: boolean;
+    /** Et brett på skolen: én stjerne, og én setning om hva eleven lærte. */
+    skole?: { laert: string; hint: string };
     fiender: EnhetType[];
     tidsgrense: number;
     vedTid: Side;

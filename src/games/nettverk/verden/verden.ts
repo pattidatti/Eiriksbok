@@ -1,0 +1,689 @@
+// Den åpne verdenen. Handelen følger de samme reglene som reisen (sild.ts), men her er det ingen kapitler:
+// eleven finner byene selv, velger sin egen ambisjon, og regissøren (regi.ts) sørger for at to spill ikke blir like.
+// Ingen ting kan tapes for godt. Et uhell koster penger, tid eller omdømme.
+import { type Person, person } from '../folk';
+import {
+    BYGG,
+    type BySt,
+    type Byggslag,
+    type Farkost,
+    nyBy,
+    nySesong,
+    nyTilstand,
+    type Rute,
+    Sild,
+    type SildVare,
+    SILDVARER,
+    TALL,
+    type Tilstand,
+    type Veislag,
+} from '../sild';
+import { type Bydata, type Del, DELER, type Farvann } from '../sildDeler';
+import type { Bestilling } from '../folk';
+import { AMBISJONER, ambisjon, nyeTilbud } from './ambisjoner';
+import {
+    ISVINTER,
+    VEST_FOR_SUNDET,
+    VERDENSBYER,
+    VERDENSFARVANN,
+    VERDENSKART,
+    VERDENSVEIER,
+} from './data';
+import { hendelse, nesteHendelse } from './regi';
+import type { Verdensstat, Virkning } from './tilstand';
+import { kast, merke, stokk } from './tilfeldig';
+
+/** Så mange oppdrag er det i starten, før eleven velger selv. */
+export const STARTOPPDRAG = 5;
+
+export const VTALL = {
+    /** Prisen når byen aldri får varen, og så mye den faller når folk får alt de vil ha. */
+    topp: 1.6,
+    fall: 0.88,
+    /** Sekunder det tar før prisen har stilt seg inn. */
+    treg: 60,
+    /** Minst så lenge er det mellom to hendelser, i år, og så mye mer kan det bli. */
+    ro: [1.05, 0.9],
+    /** Omdømmet eleven begynner med, og det som skal til for hver grad. */
+    omdomme: 10,
+    grader: [
+        [0, 'Ukjent kjøpmann'],
+        [20, 'Kjent kjøpmann'],
+        [40, 'Storkjøpmann'],
+        [60, 'Rådmann'],
+        [85, 'Hansaens fremste'],
+    ] as [number, string][],
+};
+
+/** Innholdet i en verden: hva byene kan lage, hva de vil ha, og hvor jorda er ekstra god. */
+export interface Innhold {
+    byer: Record<string, Bydata>;
+    /** Bygget som går ekstra godt i en by. */
+    gaver: Record<string, Byggslag>;
+}
+const verdener = new Map<number, Innhold>();
+/** Byene slik de er i denne verdenen. Det samme frøet gir alltid det samme. */
+export function innhold(fro: number): Innhold {
+    const kjent = verdener.get(fro);
+    if (kjent) return kjent;
+    const byer: Record<string, Bydata> = {};
+    for (const [id, d] of Object.entries(VERDENSBYER)) {
+        let n = merke(id) % 9973;
+        const tall = () => kast(fro, n++);
+        const start = d.start ?? STARTOPPDRAG;
+        const slag = [...d.bygg, ...stokk(d.kanskje, tall).slice(0, tall() < 0.4 ? 2 : 1)];
+        slag.push(d.fremmed ? 'kontor' : 'raadhus');
+        if (!d.innland) slag.push('katedral');
+        // I starten åpner byggene ett for ett, i takt med oppdragene
+        const naar = (b: Byggslag) =>
+            b === 'hogst' && id === 'lubeck'
+                ? 0
+                : b === 'saltverk'
+                  ? 1
+                  : (id === 'lubeck' && ['bokker', 'salteri', 'lager'].includes(b)) ||
+                      (id === 'skanor' && b !== 'sauegard' && d.bygg.includes(b)) ||
+                      (id === 'luneburg' && b === 'lager')
+                    ? 2
+                    : b === 'raadhus' && id === 'lubeck'
+                      ? 4
+                      : STARTOPPDRAG;
+        byer[id] = {
+            fra: d.start === undefined ? [99, 0] : [0, start],
+            tomter: d.tomter,
+            bygg: slag.map((b) => [b, 0, naar(b)]),
+            marked: [...d.marked, ...stokk(d.ekstra, tall).slice(0, 2)].map(
+                ([vare, pris, tid]) => ({
+                    vare,
+                    // Saltet og silda har faste priser i starten, så alle får den samme begynnelsen
+                    pris:
+                        pris < 4
+                            ? pris
+                            : Math.max(3, Math.round(pris * (0.85 + tall() * 0.3) * 0.9)),
+                    tid,
+                    kap: 0,
+                })
+            ),
+            vokser: d.vokser,
+        };
+    }
+    const gaver: Record<string, Byggslag> = {};
+    let n = 40000;
+    const steder = stokk(Object.keys(VERDENSBYER), () => kast(fro, n++));
+    for (const id of steder) {
+        if (Object.keys(gaver).length >= 5) break;
+        const slag = byer[id].bygg
+            .map(([b]) => b)
+            .filter((b) => BYGG[b].ut && !['bokker', 'hogst', 'saltverk'].includes(b));
+        const valgt = slag[Math.floor(kast(fro, n++) * slag.length)];
+        if (valgt && !Object.values(gaver).includes(valgt)) gaver[id] = valgt;
+    }
+    const ny = { byer, gaver };
+    verdener.set(fro, ny);
+    return ny;
+}
+
+const nyStat = (fro: number): Verdensstat => ({
+    v: 1,
+    fro,
+    kast: 0,
+    priser: {},
+    sperret: [],
+    speidere: [],
+    ambisjon: null,
+    tilbud: [],
+    evner: {},
+    omdomme: VTALL.omdomme,
+    hendelse: null,
+    neste: 0,
+    vaert: [],
+    jaget: 0,
+    logg: [],
+});
+
+const vestfor = (by: string) => VEST_FOR_SUNDET.includes(by);
+
+export class Verden extends Sild {
+    constructor(lagret?: Tilstand, fro = 1) {
+        super(lagret ?? { ...nyTilstand(), verden: nyStat(fro) });
+    }
+    get v(): Verdensstat {
+        return this.s.verden!;
+    }
+    /** Et nytt tilfeldig tall fra 0 til 1. */
+    tall() {
+        return kast(this.v.fro, 90000 + this.v.kast++);
+    }
+
+    // --- Det som skiller verdenen fra reisen ---------------------------------------
+
+    get alleByer() {
+        return innhold(this.v.fro).byer;
+    }
+    get gaver() {
+        return innhold(this.v.fro).gaver;
+    }
+    /** Er starten over, så eleven styrer selv? */
+    get fri() {
+        return this.s.oppdrag >= STARTOPPDRAG;
+    }
+    private delen?: Del;
+    get del(): Del {
+        this.delen ??= {
+            ...DELER[0],
+            id: 'verden',
+            nr: 0,
+            tittel: 'Åpen verden',
+            kart: VERDENSKART,
+            is: [0.92, 0.1],
+            storm: null,
+            skipfart: 1.2,
+            vognfart: 1,
+            last: 1.5,
+            tempo: 0.7,
+            venstre: ['riga', 'novgorod', 'reval'],
+            kornby: '',
+            oppdrag: DELER[0].oppdrag.slice(0, STARTOPPDRAG),
+            bragder: [],
+            stjerner: [99, 99],
+        };
+        this.delen.dyrere = this.dyrere;
+        // Det første året er det ingen is, så eleven rekker å komme i gang
+        this.delen.is = this.fri
+            ? [0.92, this.hendelsen?.id === 'hard-vinter' ? 0.24 : 0.08]
+            : null;
+        return this.delen;
+    }
+    private storrelse = { k: '', n: 0 };
+    /** Hvor mye eleven eier. Jo større handelshus, jo dyrere er det å bygge mer. */
+    get eier() {
+        const k = `${this.s.nr}|${this.s.ruter.length}|${Math.floor(this.s.tid)}`;
+        if (this.storrelse.k !== k) {
+            let n = 0;
+            for (const b of Object.values(this.s.byer))
+                for (const t of b.tomter) if (t) n += t.trinn;
+            for (const r of this.s.ruter) n += r.farkoster.length * 0.6;
+            this.storrelse = { k, n };
+        }
+        return this.storrelse.n;
+    }
+    get dyrere() {
+        return Math.round((1 + Math.max(0, this.eier - 8) * 0.09) * 20) / 20;
+    }
+    protected landevei(a: string, b: string): [number, number] | undefined {
+        const bue = VERDENSVEIER[a < b ? `${a}|${b}` : `${b}|${a}`];
+        return bue === undefined ? undefined : [bue, 0];
+    }
+    innland(by: string) {
+        return !!VERDENSBYER[by].innland;
+    }
+    protected isby(by: string) {
+        return (
+            !!VERDENSBYER[by].is || (this.hendelsen?.id === 'hard-vinter' && ISVINTER.includes(by))
+        );
+    }
+    get farvannene(): Farvann[] {
+        return VERDENSFARVANN;
+    }
+    protected get harRovere() {
+        return Object.keys(this.s.rovere.skip).length > 0;
+    }
+    /** Alt uvanlig er hendelser her. */
+    uvanlig() {
+        return false;
+    }
+    get storm() {
+        return this.hendelsen?.id === 'stormhost' && this.dag > 0.55 && this.dag < 0.95;
+    }
+    get ferdig() {
+        return false;
+    }
+    get bragder() {
+        return [];
+    }
+    sparer() {
+        return false;
+    }
+    kjenner(p: Person) {
+        return this.fri ? p.id !== 'mogens' : !p.verden && super.kjenner(p);
+    }
+    get bestilling() {
+        const lonn = 1.1 + this.grad * 0.25;
+        return { lonn: lonn * this.virker('bestilling'), mer: Math.min(16, this.aar * 2) };
+    }
+    /** Koster det mindre med et verft? Verft kommer sammen med kampskipene. */
+    kanBygge(by: string) {
+        return super.kanBygge(by).filter((b) => b !== 'katedral' || this.s.byer[by].nivaa > 0);
+    }
+
+    // --- Priser og virkninger -------------------------------------------------------
+
+    /** Regnes ut på nytt når en ambisjon er nådd, eller en hendelse kommer eller går. */
+    private virkninger: Virkning[] | null = null;
+    /** Alt som virker på reglene nå: ambisjonene eleven har nådd, og hendelsen som er i gang. */
+    get virkning(): Virkning[] {
+        if (!this.virkninger) {
+            const h = this.v.hendelse;
+            const alle = Object.entries(this.v.evner).map(([id, n]) => ambisjon(id).evne(n));
+            const x = h && hendelse(h.id).virkning?.(h);
+            if (x) alle.push(x);
+            this.virkninger = alle;
+        }
+        return this.virkninger;
+    }
+    virker(
+        hva:
+            | 'skipfart'
+            | 'vognfart'
+            | 'last'
+            | 'bygg'
+            | 'farkost'
+            | 'vei'
+            | 'bestilling'
+            | 'toll'
+            | 'salg'
+    ) {
+        let n = 1;
+        for (const x of this.virkning) n *= x[hva] ?? 1;
+        return n;
+    }
+    /** Prisen på en vare i en by i forhold til vanlig: over 1 når folk mangler den. */
+    prisnivaa(by: string, vare: SildVare) {
+        const i = this.bydata(by).marked.findIndex((m) => m.vare === vare);
+        let n = this.v.priser[by]?.[i] ?? 1.25;
+        for (const x of this.virkning)
+            if (!x.by || x.by === by) n *= (x.pris?.[vare] ?? 1) * (x.pris?.alt ?? 1);
+        return n;
+    }
+    markedspris(by: string, m: { vare: SildVare; pris: number }) {
+        return Math.max(1, m.pris * this.prisnivaa(by, m.vare));
+    }
+    protected fangst(slag: Byggslag, by: string) {
+        let n = this.gaver[by] === slag ? 1.5 : 1;
+        for (const x of this.virkning)
+            if (!x.by || x.by === by) n *= (x.arbeid?.[slag] ?? 1) * (x.arbeid?.alt ?? 1);
+        return n;
+    }
+    protected fart(slag: Veislag) {
+        return super.fart(slag) * this.virker(slag === 'land' ? 'vognfart' : 'skipfart');
+    }
+    lasterom(slag: Veislag) {
+        return Math.round(super.lasterom(slag) * this.virker('last'));
+    }
+    toll(by: string) {
+        const h = this.hendelsen;
+        if (h?.id === 'ny-toll' && h.by === by && h.valg !== 0) return 0.35;
+        if (!VERDENSBYER[by].fremmed || this.antall(by, 'kontor')) return 0;
+        return 0.35 * this.virker('toll');
+    }
+    byggpris(slag: Byggslag) {
+        const k = BYGG[slag].fast || slag === 'katedral' ? 1 : this.dyrere;
+        return Math.round((BYGG[slag].pris * k * this.virker('bygg')) / 5) * 5;
+    }
+    farkostpris(r: Rute) {
+        return Math.round((super.farkostpris(r) * this.virker('farkost')) / 5) * 5;
+    }
+    veivalg(a: string, b: string) {
+        const k = this.virker('vei');
+        return super
+            .veivalg(a, b)
+            .map((v) => ({ ...v, pris: Math.round((v.pris * k * (1 + v.lengde / 1500)) / 5) * 5 }));
+    }
+
+    protected selges(by: string, v: SildVare) {
+        return !this.v.sperret.includes(`${by}|${v}`);
+    }
+    /** Slår salget av en vare av eller på i en by. */
+    sperr(by: string, vare: SildVare) {
+        const k = `${by}|${vare}`;
+        const l = this.v.sperret;
+        this.v.sperret = l.includes(k) ? l.filter((x) => x !== k) : [...l, k];
+    }
+    erSperret(by: string, vare: SildVare) {
+        return this.v.sperret.includes(`${by}|${vare}`);
+    }
+
+    /** Prisene stiger sakte mot toppen der folk venter på en vare. */
+    private prisene(dt: number) {
+        const k = 1 - Math.exp(-dt / VTALL.treg);
+        for (const b of this.byer) {
+            const m = this.bydata(b.id).marked;
+            const p = (this.v.priser[b.id] ??= m.map(() => 1.25));
+            for (let i = 0; i < m.length; i++) p[i] += (VTALL.topp - p[i]) * k;
+        }
+    }
+    protected salg(b: BySt, vare: SildVare, grunnpris: number) {
+        super.salg(b, vare, grunnpris);
+        const m = this.bydata(b.id).marked;
+        const i = m.findIndex((x) => x.vare === vare);
+        const p = this.v.priser[b.id];
+        // En større by svelger mer før prisen faller
+        const tid = m[i].tid / (1 + b.nivaa * 0.35);
+        if (p) p[i] = Math.max(0.55, p[i] - (VTALL.fall * tid) / VTALL.treg);
+    }
+
+    // --- Tåka -----------------------------------------------------------------------
+
+    /** Byer eleven har hørt om, men ikke funnet. */
+    get rykter(): string[] {
+        if (!this.fri) return [];
+        return Object.keys(VERDENSBYER).filter(
+            (id) => !this.s.byer[id] && VERDENSBYER[id].nabo.some((x) => x in this.s.byer)
+        );
+    }
+    speider(by: string) {
+        return this.v.speidere.find((x) => x.by === by);
+    }
+    speidpris() {
+        const n = this.byer.length - 4;
+        return Math.round((60 + n * 45) / 10) * 10;
+    }
+    /** Byen skipet drar ut fra: den nærmeste eleven kjenner. */
+    speidFra(by: string) {
+        const til = this.kart.by(by);
+        const land = this.innland(by);
+        return this.byer
+            .map((b) => b.id)
+            .filter((id) => (land ? !!this.landevei(id, by) : !this.innland(id)))
+            .map((id) => {
+                const p = this.kart.by(id);
+                return { id, l: Math.hypot(p.x - til.x, p.y - til.y) };
+            })
+            .sort((a, b) => a.l - b.l)[0]?.id;
+    }
+    /** Hvor lenge skipet er ute. */
+    speidtid(by: string, fra: string) {
+        const slag = this.innland(by) ? 'land' : 'sjo';
+        return Math.min(20, 3 + this.vei(slag, fra, by).lengde / 60);
+    }
+    speid(by: string): boolean {
+        const pris = this.speidpris();
+        const fra = this.speidFra(by);
+        if (!fra || !this.rykter.includes(by) || this.speider(by) || this.s.mark < pris)
+            return false;
+        this.s.mark -= pris;
+        const tar = this.speidtid(by, fra);
+        this.v.speidere.push({ by, fra, ferdig: this.s.tid + tar, tar });
+        this.si('speider', { by: fra, tekst: by });
+        return true;
+    }
+    /** Byen kommer på kartet. */
+    finnBy(id: string) {
+        if (this.s.byer[id]) return;
+        this.s.byer[id] = nyBy(id, this.bydata(id));
+        this.v.speidere = this.v.speidere.filter((x) => x.by !== id);
+        this.si('ny-by', { by: id });
+        this.skriv(`Du fant veien til ${this.kart.by(id).navn}.`);
+    }
+
+    // --- Omdømmet --------------------------------------------------------------------
+
+    /** Graden eleven har, fra 0. */
+    get grad() {
+        const n = VTALL.grader.findIndex(([x]) => x > this.v.omdomme);
+        return (n < 0 ? VTALL.grader.length : n) - 1;
+    }
+    omdomme(n: number) {
+        const for_ = this.grad;
+        // En grad eleven har fått, er fast. Et uhell skal svi, ikke ta fra noen det de har bygd opp
+        const gulv = VTALL.grader[for_][0];
+        this.v.omdomme = Math.max(gulv, Math.min(100, this.v.omdomme + n));
+        if (this.grad > for_) {
+            this.si('grad', { tekst: VTALL.grader[this.grad][1], tall: this.grad });
+            this.skriv(`Folk kalte deg ${VTALL.grader[this.grad][1].toLowerCase()}.`);
+        }
+    }
+    skriv(tekst: string) {
+        this.v.logg.push({ aar: this.aar, tekst });
+        if (this.v.logg.length > 80) this.v.logg.shift();
+    }
+    protected blirVenn(id: string) {
+        const ny = !this.s.folk.venner.includes(id);
+        super.blirVenn(id);
+        if (!ny) return;
+        this.omdomme(4);
+        this.skriv(`${person(id).navn} i ${this.kart.by(person(id).by).navn} ble din venn.`);
+    }
+    protected holdtLofte() {
+        this.omdomme(3);
+    }
+    /** Kommer varene for sent, faller avtalen bort, og folk husker det. */
+    protected forSent(b: Bestilling) {
+        this.avbestill(b.hvem);
+        this.omdomme(-3);
+        this.si('forsent', { by: person(b.hvem).by, tekst: b.hvem });
+        return true;
+    }
+
+    // --- Ambisjonene -------------------------------------------------------------------
+
+    /** Skal eleven velge en ny ambisjon nå? */
+    get velger() {
+        return this.fri && !this.v.ambisjon && this.v.tilbud.length > 0;
+    }
+    velgAmbisjon(id: string): boolean {
+        if (!this.v.tilbud.includes(id)) return false;
+        const a = ambisjon(id);
+        this.v.ambisjon = { id, trinn: this.v.evner[id] ?? 0, fra: a.start?.(this) ?? 0 };
+        this.v.tilbud = [];
+        this.si('ambisjon', { tekst: a.tittel });
+        return true;
+    }
+    /** Eleven vil heller gjøre noe annet. */
+    byttAmbisjon() {
+        const id = this.v.ambisjon?.id;
+        this.v.ambisjon = null;
+        this.v.tilbud = nyeTilbud(this, id);
+    }
+    get ambisjonNaa() {
+        const n = this.v.ambisjon;
+        if (!n) return null;
+        const a = ambisjon(n.id);
+        const maal = a.maal[n.trinn];
+        const naa = Math.max(0, Math.min(maal, Math.floor(a.naa(this) - n.fra)));
+        return { a, trinn: n.trinn, maal, naa };
+    }
+    /** Det eleven får for å nå et trinn. */
+    ambisjonslonn(trinn: number) {
+        return Math.round((this.dyrere * [120, 300, 700][trinn]) / 50) * 50;
+    }
+    private ambisjonen() {
+        const n = this.ambisjonNaa;
+        if (!n) {
+            if (!this.v.tilbud.length) this.v.tilbud = nyeTilbud(this);
+            return;
+        }
+        if (n.naa < n.maal) return;
+        const lonn = this.ambisjonslonn(n.trinn);
+        this.v.evner[n.a.id] = n.trinn + 1;
+        this.virkninger = null;
+        this.v.ambisjon = null;
+        this.s.mark += lonn;
+        this.v.tilbud = nyeTilbud(this);
+        this.omdomme(6 + n.trinn * 3);
+        this.skriv(`${n.a.tittel}: ${n.a.tekst(n.maal)}.`);
+        this.si('naadd', { tekst: n.a.id, tall: lonn });
+    }
+    /** Hvor mange ambisjonstrinn eleven har nådd, og hvor mange som finnes. */
+    get evnetall() {
+        return Object.values(this.v.evner).reduce((n, x) => n + x, 0);
+    }
+    get evnetallMaks() {
+        return AMBISJONER.length * 3;
+    }
+
+    // --- Hendelsene --------------------------------------------------------------------
+
+    /** Hendelsen som virker nå. Det gjør den fra eleven har svart. */
+    get hendelsen() {
+        const h = this.v.hendelse;
+        return h?.valg === undefined ? null : h;
+    }
+    /** Kortet eleven må svare på. Tida står stille så lenge. */
+    get kort() {
+        const h = this.v.hendelse;
+        return h && h.valg === undefined ? h : null;
+    }
+    valgpris(koster?: number) {
+        return koster ? Math.round((koster * this.dyrere) / 10) * 10 : 0;
+    }
+    svar(nr: number): string | null {
+        const h = this.kort;
+        const valg = h && hendelse(h.id).valg[nr];
+        if (!h || !valg) return null;
+        const pris = this.valgpris(valg.koster);
+        if (this.s.mark < pris || (valg.kan && !valg.kan(this, h))) return null;
+        this.s.mark -= pris;
+        h.valg = nr;
+        this.virkninger = null;
+        valg.gjor?.(this, h);
+        this.skriv(hendelse(h.id).logg(this, h));
+        this.si('svart', { tekst: h.id, by: h.by });
+        return valg.svar;
+    }
+    /** Regissøren: én hendelse om gangen, og minst et år mellom dem. */
+    private regi() {
+        const { v, s } = this;
+        const h = v.hendelse;
+        if (h) {
+            if (h.valg === undefined) return;
+            const slutt = hendelse(h.id).slutt?.(this, h);
+            if (s.tid < h.til && !slutt) return;
+            hendelse(h.id).etter?.(this, h);
+            v.vaert.push(h.id);
+            v.hendelse = null;
+            this.virkninger = null;
+            this.si('over', { tekst: h.id, by: h.by });
+            return;
+        }
+        if (!v.neste) v.neste = s.tid + TALL.aar * (0.7 + this.tall() * 0.6);
+        // Ingen store nyheter mens eleven er i ferd med å velge eller holder på med et brev
+        if (s.tid < v.neste || this.velger || this.leser) return;
+        const ny = nesteHendelse(this);
+        if (!ny) return;
+        v.hendelse = ny;
+        v.neste = s.tid + TALL.aar * (VTALL.ro[0] + this.tall() * VTALL.ro[1]);
+        this.si('hendelse', { tekst: ny.id, by: ny.by });
+    }
+    /** Går denne sjøveien gjennom farvannet? */
+    krysser(r: Rute, w: Farvann) {
+        return r.slag === 'sjo' && this.naermest(r.a, r.b, w).naer < w.r;
+    }
+    /** Sjørøverne kommer til ett farvann. */
+    slippRovere(farvann: string, antall: number) {
+        this.roverneKommer((id) => (id === farvann ? antall : 0));
+    }
+    /** Sjørøverne er borte, og vaktskipene selges. */
+    ingenRovere() {
+        for (const r of this.s.ruter)
+            if (r.vakt) {
+                delete r.vakt;
+                this.s.mark += Math.round(this.vaktpris() / 2);
+            }
+        Object.assign(this.s.rovere, { skip: {}, ny: {}, ro: {}, gjem: {}, fredTil: 0, gratis: 0 });
+    }
+    /** Kongen tar penger av skipene som går gjennom Øresund. */
+    protected stopp(r: Rute, f: Farkost) {
+        const h = this.hendelsen;
+        if (h?.id !== 'sundtoll' || h.valg !== 1 || f.tatt || r.slag !== 'sjo') return;
+        if (vestfor(f.fra) === vestfor(f.til)) return;
+        const { d, naer } = this.naermest(f.fra, f.til, { id: 'sundet', x: 1300, y: 880 });
+        if (naer > 90 || f.d < d) return;
+        f.tatt = true;
+        const n = Object.values(f.last).reduce((a, b) => a + b, 0);
+        if (!n) return;
+        const tar = Math.min(this.s.mark, n * 3);
+        this.s.mark -= tar;
+        this.si('sundtoll', { tall: tar, skip: f.id });
+    }
+
+    // --- Tida ----------------------------------------------------------------------------
+
+    steg(dt: number) {
+        // Kortene stanser tida, så ingen mister noe mens de leser
+        if (this.kort || this.velger) return;
+        const jaget = this.s.rovere.jaget;
+        super.steg(dt);
+        if (!this.s.startet) return;
+        this.v.jaget += this.s.rovere.jaget - jaget;
+        this.prisene(dt);
+        for (const x of this.v.speidere.filter((x) => this.s.tid >= x.ferdig)) this.finnBy(x.by);
+        if (Math.floor(this.s.tid * 2) === Math.floor((this.s.tid - dt) * 2) || !this.fri) return;
+        this.ambisjonen();
+        if (!this.velger) this.regi();
+    }
+    protected nyttAar() {
+        const renter = this.v.evner.bankhuset;
+        if (renter) {
+            const n = Math.round(Math.min(2000, this.s.mark * 0.02 * renter));
+            this.s.mark += n;
+        }
+    }
+    protected tollrapport() {
+        if (this.fri) super.tollrapport();
+    }
+    /** Selger en farkost gir ikke penger tilbake to ganger, og beskjedene i året er få. */
+    protected sesongen(_dag: number, host: boolean, stengt: boolean) {
+        const s = this.s;
+        if (this.host !== host && 'skanor' in s.byer && this.antall('skanor', 'fiske')) {
+            if (this.host) {
+                s.sesong = nySesong();
+                this.si('silda-kommer');
+            } else this.si('silda-drar');
+        }
+        if (this.stengt === stengt || !this.s.ruter.some((r) => this.isby(r.a) || this.isby(r.b)))
+            return;
+        this.si(this.stengt ? 'stenger' : 'aapner');
+    }
+    get neste(): { tekst: string; sek: number } {
+        const til = (d: number) => ((d - this.dag + 1) % 1) * TALL.aar;
+        const steg: [number, string][] = [];
+        if (this.byer.some((b) => this.antall(b.id, 'fiske')))
+            steg.push(
+                [BYGG.fiske.sesong![0], 'Silda kommer om'],
+                [BYGG.fiske.sesong![1], 'Silda drar om']
+            );
+        if (this.byer.some((b) => this.antall(b.id, 'korngard')))
+            steg.push([BYGG.korngard.sesong![0], 'Kornet er modent om']);
+        const is = this.del.is;
+        if (is && this.s.ruter.some((r) => r.slag === 'sjo' && (this.isby(r.a) || this.isby(r.b))))
+            steg.push([is[0], 'Havet fryser om'], [is[1], 'Isen går om']);
+        steg.push([0, 'Nytt år om']);
+        const [d, tekst] = steg.sort((a, b) => til(a[0]) - til(b[0]))[0];
+        return { tekst, sek: til(d) };
+    }
+
+    /** Hopper over starten: byene og byggene fra de fem første oppdragene er på plass. */
+    hopp() {
+        const s = this.s;
+        if (s.startet || s.oppdrag) return;
+        s.oppdrag = STARTOPPDRAG;
+        this.v.hoppet = true;
+        this.nyeByer();
+        const sett = (by: string, slag: Byggslag[]) =>
+            slag.forEach((x, i) => {
+                s.byer[by].tomter[i] = { slag: x, trinn: 1, del: null, mangler: [], stille: 0 };
+            });
+        sett('lubeck', ['hogst', 'bokker', 'lager']);
+        sett('luneburg', ['saltverk']);
+        sett('skanor', ['fiske', 'salteri']);
+        s.mark = 1e6;
+        this.koble('land', 'lubeck', 'luneburg');
+        this.koble('sjo', 'lubeck', 'skanor');
+        this.koble('land', 'lubeck', 'hamburg');
+        s.mark = 500;
+        s.startet = true;
+        s.tid = TALL.aar;
+        s.byer.lubeck.nivaa = 1;
+        s.byer.lubeck.tomter.push(null);
+        this.hendelser = [];
+    }
+
+    /** Varene eleven har solgt i alt, til ambisjonene. */
+    solgtAlt(...v: SildVare[]) {
+        return v.reduce((n, x) => n + this.s.solgt[x], 0);
+    }
+    /** Hvor mange ulike varer som er solgt i år. */
+    get slagIAar() {
+        return SILDVARER.filter((v) => (this.s.iAar[v] ?? 0) > 0).length;
+    }
+}

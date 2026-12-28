@@ -26,11 +26,15 @@ INS = dict(
     lutt=(0, 24, .85, .2), harpe=(0, 46, .7, -.3), hakkebrett=(0, 15, .42, .3), blokk=(0, 74, .42, -.2),
     fele=(0, 110, .36, -.25), cello=(0, 42, .6, .25), stryk=(0, 49, .5, 0), bass=(0, 43, .55, .1),
     fagott=(0, 70, .4, .25), obo=(0, 68, .34, -.1), horn=(0, 60, .4, .15), trompet=(0, 56, .3, .1),
-    kor=(0, 52, .42, 0), sang=(0, 53, .36, .1), klokkespill=(0, 8, .4, .3), klokke=(8, 14, .5, 0),
+    trombone=(0, 57, .36, .2), kor=(0, 52, .42, 0), sang=(0, 53, .36, .1), klokkespill=(0, 8, .4, .3), klokke=(8, 14, .5, 0),
     pauke=(0, 47, .5, 0), taiko=(0, 116, .5, 0), slag=(128, 48, .5, 0), slag2=(128, 0, .5, .15),
     tre=(0, 115, .8, 0), kast=(8, 115, .5, 0), skrap=(0, 120, .5, 0), sjo=(0, 122, 1, 0), fugl=(0, 123, 1, 0),
     folk=(0, 126, 1, 0),
+    # Trommekorpset i Feltherren
+    pipe=(0, 72, .3, -.25), skarp=(128, 56, .5, -.3), skarp2=(128, 56, .42, .35), tam=(0, 117, .6, .1),
+    tam2=(128, 0, .5, -.15), felt=(128, 48, .42, .2), storbass=(128, 59, .8, 0), bekken=(128, 58, .4, 0),
 )
+KORPS = {'skarp', 'skarp2', 'tam', 'tam2', 'felt', 'storbass', 'bekken'}
 TORR = {'slag', 'slag2', 'tre', 'kast', 'taiko'}
 
 
@@ -49,7 +53,7 @@ class Synth:
         s.program_select(kanal, self.f, bank, prog)
         ev = []
         for t, d, x, v in noter:
-            h = r.uniform(-.012, .012)
+            h = r.uniform(-.012, .012) * (.45 if ins in KORPS else 1)  # et korps slår sammen
             ev += [(max(0, t + h), 1, x, int(np.clip(v + r.uniform(-4, 4), 1, 127))), (t + d, 0, x, 0)]
         ut = np.zeros((n, 2))
         p = 0

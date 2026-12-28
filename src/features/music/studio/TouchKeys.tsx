@@ -171,7 +171,7 @@ function Pad({ code, name, color }: { code: string; name: string; color: string 
         <button
             type="button"
             data-tast={code}
-            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[13px] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
+            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[max(13px,0.8125rem)] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
         >
             {name}
         </button>

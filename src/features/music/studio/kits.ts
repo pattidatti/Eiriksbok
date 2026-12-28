@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { addSound, copySound, dropSounds, loadIds } from './audioBank';
 import { addTrack, touch, trackOf, type Target } from './actions';
 import { getContext } from './engine';
+import { DRUM_PLACE } from './instruments';
 import { mapTrack, newId, readPads, type Pad, type Track } from './model';
 import { DRUMS, findKit, KITS } from './sounds';
 import { edit, get, say, set } from './store';
@@ -54,6 +55,9 @@ export const findOwnKit = (id: string) =>
 export const padOf = (track: Pick<Track, 'sound' | 'pads'>, drum: number): Pad =>
     track.pads?.[drum] ?? { kit: findKit(track.sound).id, drum, tune: 0, volume: 0.8, length: 1 };
 
+/** Hvor trommen står, fra venstre til høyre. */
+export const padPlace = (pad: Pad) => pad.pan ?? DRUM_PLACE[pad.drum] ?? 0;
+
 /** Det trommen heter nå. En byttet tromme får navnet på lyden den fikk. */
 export function padName(track: Track, drum: number): string {
     const pad = track.pads?.[drum];
@@ -76,6 +80,8 @@ export function setPad(track: Track, drum: number, part: Partial<Pad>, key = '')
 function hear(trackId: string, drum: number) {
     window.setTimeout(() => {
         const track = trackOf(trackId);
+        // Går låta, høres endringen der. Et ekstra slag oppå ville bare gjort lyden hul.
+        if (get().mode !== 'stopp') return;
         if (track && !document.querySelector('input:active')) touch(track, drum, 0.9);
     });
 }

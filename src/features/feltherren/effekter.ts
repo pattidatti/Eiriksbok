@@ -5,7 +5,7 @@ import { ENHETER } from './enheter';
 import { jevn } from './formasjon';
 import { kampklar } from './sim';
 import type { Slag } from './sim';
-import { avstand, BREDDE, HOYDE } from './terreng';
+import { avstand, BREDDE, HOYDE, klem } from './terreng';
 import type { Hendelse, Punkt } from './typer';
 import type { Vurdering } from './vurder';
 
@@ -229,6 +229,36 @@ export const tegnHensikt = (ctx: Ctx, slag: Slag, klokke: number, storrelse = 1)
         }
         ctx.restore();
     }
+    ctx.restore();
+};
+
+/** En rød pil ved kanten av skjermen, mot en kamp eleven ikke ser. Alt er i piksler på skjermen. */
+export const tegnUtenfor = (
+    ctx: Ctx,
+    p: Punkt,
+    flate: { b: number; h: number },
+    klokke: number
+) => {
+    if (p.x > 0 && p.y > 0 && p.x < flate.b && p.y < flate.h) return;
+    // Innenfor knappene langs sidene
+    const x = klem(p.x, 84, flate.b - 84);
+    const y = klem(p.y, 70, flate.h - 34);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(p.y - y, p.x - x));
+    ctx.translate(Math.sin(klokke * 6) * 4, 0);
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(-10, -15);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-10, 15);
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = BLEKK;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.fillStyle = '#ff7b63';
+    ctx.fill();
     ctx.restore();
 };
 

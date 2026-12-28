@@ -6,7 +6,7 @@ import type { Project } from './model';
 import type { Range } from './range';
 import { layoutNow } from './screen';
 
-export type PanelId = 'klipp' | 'enheter' | 'tangenter';
+export type PanelId = 'klosser' | 'klipp' | 'enheter' | 'tangenter';
 export type Mode = 'stopp' | 'spiller' | 'teller' | 'opptak';
 
 export type ShelfId =
@@ -50,6 +50,8 @@ interface StudioState {
     range: Range | null;
     /** Bokstavtastene er tangenter. */
     keys: boolean;
+    /** Båndet som er valgt i EQ-en. */
+    eqBand: number;
     /** Trommen som er valgt i trommesettet. */
     pad: number;
     octave: number;
@@ -63,6 +65,8 @@ interface StudioState {
     launches: number;
     /** Punkter per slag på tidslinja. */
     zoom: number;
+    /** Tidslinja blar med når låta spiller. Skrus av når eleven blar selv. */
+    follow: boolean;
     /** Der avspillingen starter, i slag. */
     cursor: number;
     mode: Mode;
@@ -100,6 +104,7 @@ export const useStudio = create<StudioState>(() => ({
     aim: null,
     range: null,
     keys: false,
+    eqBand: 1,
     pad: 0,
     octave: 4,
     velocity: 0.8,
@@ -108,6 +113,7 @@ export const useStudio = create<StudioState>(() => ({
     curveOf: {},
     launches: 0,
     zoom: 20,
+    follow: true,
     cursor: 0,
     mode: 'stopp',
     metronome: false,
@@ -173,7 +179,13 @@ export function undo(): void {
     const last = past[past.length - 1];
     if (!project || !last) return;
     lastKey = '';
-    set({ project: last, past: past.slice(0, -1), future: [project, ...future], range: null });
+    set({
+        project: last,
+        past: past.slice(0, -1),
+        future: [project, ...future],
+        range: null,
+        progression: last.progression ?? get().progression,
+    });
 }
 
 export function redo(): void {
@@ -182,6 +194,7 @@ export function redo(): void {
     lastKey = '';
     set({
         project: future[0],
+        progression: future[0].progression ?? get().progression,
         past: [...past, project],
         future: future.slice(1),
         range: null,
@@ -248,6 +261,7 @@ export function openProject(project: Project): void {
         panel: null,
         browser: layoutNow() === 'bred' && get().browser,
         aim: null,
+        progression: project.progression ?? 'pop',
         scene: 0,
         range: null,
         keys: false,

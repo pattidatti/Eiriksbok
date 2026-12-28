@@ -8,10 +8,12 @@ siden 28.12.2026, og lenket fra artikkelen om hanseatene.
 kunne få flere ruter og skip. Derfor penger og butikk i stedet for ett tilfeldig valg i året.
 Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kapittel=pest`.
 
-- Spill: `/oving/hansaen`. Reisen er hovedspillet (runde 15). `?kapittel=oster`, `nord` eller `konge`
+- Spill: `/oving/hansaen`. Forsiden har to spill: **Åpen verden** (`?kapittel=verden`, se «Den åpne verdenen» nederst) og
+  **Reisen** med fem kapitler (runde 15). `?kapittel=oster`, `nord` eller `konge`
   åpner den på et senere kapittel, `hansa` er den raske utgaven, og `pest` er parkert
 - Startpunkter: `npx tsx scripts/nettverk-start.mts` (når regler eller oppdrag i reisen endres)
 - Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)
+- Roboter i den åpne verdenen: `npx tsx scripts/nettverk-verden-sim.mts` (`--lang --del=1/3` for 160 år, delt i tre)
 - Kart: `npx tsx scripts/nettverk-kart.mts` (når et kapittel får nye byer)
 
 | Fil | Hva |
@@ -334,3 +336,29 @@ Tilbakemelding fra eieren: spillet ba om ting som ikke gikk an å lage ennå, de
 - **Fart:** kart, snø, steder og veier tegnes til ett lag som gjenbrukes (`lagNokkel` og `tegnLag`). Endrer du noe som ligger
   stille på kartet, må det med i nøkkelen. Varer, vogner, kjølvann og bynavn er ferdige bilder. Går det tregt likevel,
   slår `lett` seg på: annethvert bilde, lavere oppløsning og mindre pynt.
+
+## Den åpne verdenen (etappe 1 i `docs/kjopmannen/PLAN.md`)
+
+Ingen kapitler. Eleven begynner i Lübeck, får fem oppdrag som viser hvordan alt henger sammen, og velger så sine egne mål.
+19 byer ligger i tåka. Frøet bestemmer hva byene kan lage, hvilke ambisjoner som tilbys, og hva som hender, så to verdener blir ulike.
+
+**Reglene er bygd oppå `sild.ts`, ikke skrevet på nytt.** `Verden` arver `Sild`, og `VerdenScene` arver `SildScene`. Det sparte
+mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger `eier` på veier og skip, og da må kjernen deles opp.
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `verden.ts` | Reglene: priser, speidere, omdømme, ambisjoner og hendelser. `VTALL` har tallene |
+| `tilstand.ts` | Det som lagres i tillegg til tilstanden i `sild.ts` |
+| `data.ts`, `byPlaner.ts` | Byene, hva de kan lage, og hvordan de ser ut inni |
+| `ambisjoner.ts`, `regi.ts` | Innholdet: 22 ambisjoner med tre trinn, og hendelsene. Nytt innhold trenger bare en ny post her |
+| `raad.ts` | Regner ut hva som lønner seg mest nå. Brukes av teksten nederst, hånda og robotene |
+| `robot.ts` | Fem lynner som spiller i testen. `umulig()` sjekker at spillet aldri ber om noe som ikke går |
+| `verdenScene.ts` | Tåka, ryktene, speiderne, handelsårene og alt som sendes til skjermen (`hud.ts`) |
+| `VerdenUi.tsx` | Kortene: ambisjoner, hendelser, rykter, priser og handelshuset |
+| `lagring.ts` | Tre plasser i nettleseren (`nettverk-verden-1` til `3`). Gamle reiser flyttes ikke over |
+
+- **Tida står stille** mens et kort er oppe. Kortene dekker hele kartet, så ingenting kan bygges bak dem.
+- **Omdømme:** et holdt løfte gir alltid litt, et brutt løfte tar litt. En grad eleven har fått, kan ikke mistes.
+- **Pris:** får folk mye av en vare, synker prisen. Trykk på en vare i lista for å se hvem som kjøper, og for å si «ikke selg her».
+- **Kameraet er elevens** etter starten. Rådene peker, men flytter aldri kartet. Bare en ny by henter kameraet.
+- **Langt ute** blir veiene til handelsårer, tykkere jo mer som går der, og farkostene skjules.

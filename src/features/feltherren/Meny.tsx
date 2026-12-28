@@ -1,13 +1,14 @@
-// Menyen er også et kart på bordet: en vei fra den første øvelsen til de store slagene.
+// Menyen er også et kart på bordet: en vei gjennom de fem leirene på Militærskolen, og videre
+// til de store slagene.
 
-import { useEffect, useRef } from 'react';
-import { Check, DoorOpen, Map as Kartikon, Medal, Shuffle, Swords } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, DoorOpen, Map as Kartikon, Medal, Shuffle, Swords, Tent, X } from 'lucide-react';
 import { Bord, RundKnapp, Stjerner } from './bord';
 import { fullskjerm } from './fullskjerm';
 import { gradFor } from './grader';
 import { LYD, settStemning } from './lyd';
 import { MENYEN } from './stemning';
-import { SKOLEN } from './skolen';
+import { KAPITLER, SKOLEN } from './ovelser';
 import { SLAG } from './slagene';
 import { useSkjermform } from './skjerm';
 import { lagModellbord } from './stiler/modellbord';
@@ -41,21 +42,13 @@ const MENYKART: Kart = {
         ],
     },
 };
-/** Tre rader: hver er en bit av veien. Stedene ligger på den. */
+/** Leirene på skolen, så slagene, og til slutt fritt slag. Alle ligger på veien. */
 const STEDER: Punkt[] = [
-    { x: 110, y: 225 },
-    { x: 205, y: 190 },
-    { x: 300, y: 205 },
-    { x: 395, y: 220 },
-    { x: 490, y: 240 },
-    { x: 545, y: 310 },
-    { x: 450, y: 340 },
-    { x: 350, y: 335 },
-    { x: 250, y: 345 },
-    { x: 170, y: 405 },
-    { x: 255, y: 460 },
-    { x: 340, y: 475 },
-    { x: 440, y: 460 },
+    { x: 130, y: 215 },
+    { x: 330, y: 205 },
+    { x: 500, y: 285 },
+    { x: 290, y: 350 },
+    { x: 440, y: 455 },
     { x: 745, y: 450 },
     { x: 890, y: 405 },
     { x: 1050, y: 360 },
@@ -67,13 +60,17 @@ const STEDER: Punkt[] = [
 const FELTTOG: Punkt = { x: 1110, y: 175 };
 const FELTTOGVEI = 'M 1050 360 Q 1130 290 1110 175';
 
+/** En myk linje som går gjennom hvert eneste sted. */
 const vei = STEDER.slice(1).reduce((d, p, i) => {
-    const forrige = STEDER[i];
-    const midt = { x: (forrige.x + p.x) / 2, y: (forrige.y + p.y) / 2 };
-    return `${d} Q ${forrige.x} ${forrige.y} ${midt.x} ${midt.y}`;
+    const a = STEDER[i];
+    const foer = STEDER[i - 1] ?? a;
+    const etter = STEDER[i + 2] ?? p;
+    return (
+        `${d} C ${a.x + (p.x - foer.x) / 6} ${a.y + (p.y - foer.y) / 6}` +
+        ` ${p.x - (etter.x - a.x) / 6} ${p.y - (etter.y - a.y) / 6} ${p.x} ${p.y}`
+    );
 }, `M ${STEDER[0].x} ${STEDER[0].y}`);
-const siste = STEDER[STEDER.length - 1];
-const ALLE_VEIER = `${vei} L ${siste.x} ${siste.y} ${FELTTOGVEI}`;
+const ALLE_VEIER = `${vei} ${FELTTOGVEI}`;
 
 /** Alt som kan spilles, i rekkefølge: øvelsene, slagene og til slutt fritt slag. */
 export const ANTALL = SKOLEN.length + SLAG.length + 1;
@@ -98,12 +95,26 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
     }, [form]);
     useEffect(() => settStemning(MENYEN), []);
     const grad = gradFor(stjerner);
+    /** Leiren eleven ser inn i. */
+    const [leir, setLeir] = useState<number | null>(null);
+    const nesteLeir = KAPITLER.findIndex((k) => k.brett.includes(SKOLEN[neste]));
     const spill = (nr: number) => {
         LYD.trykk();
         onSpill(nr);
     };
     return (
         <Bord
+            over={
+                leir !== null && (
+                    <Leir
+                        nr={leir}
+                        stjerner={stjerner}
+                        neste={neste}
+                        onSpill={spill}
+                        onLukk={() => setLeir(null)}
+                    />
+                )
+            }
             venstre={
                 <RundKnapp navn="Avslutt spillet" onClick={onUt}>
                     <DoorOpen size={22} />
@@ -160,10 +171,15 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
             </button>
             <ol>
                 {STEDER.map((p, i) => {
-                    const l = SKOLEN[i];
-                    const s = SLAG[i - SKOLEN.length];
-                    const navn = l?.navn ?? s?.navn ?? 'Fritt slag';
-                    const antall = stjerner[l ? `skole-${l.id}` : (s?.id ?? 'fritt')] ?? 0;
+                    const kapittel = KAPITLER[i];
+                    const nr = SKOLEN.length + i - KAPITLER.length;
+                    const s = SLAG[i - KAPITLER.length];
+                    const navn = kapittel?.navn ?? s?.navn ?? 'Fritt slag';
+                    const klart = kapittel?.brett.filter((b) => stjerner[b.id]).length ?? 0;
+                    const antall = kapittel
+                        ? Number(klart === kapittel.brett.length)
+                        : (stjerner[s?.id ?? 'fritt'] ?? 0);
+                    const erNeste = kapittel ? i === nesteLeir : nr === neste;
                     return (
                         <li key={navn}>
                             <button
@@ -173,26 +189,40 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
                                     left: `${(p.x / BREDDE) * 100}%`,
                                     top: `${(p.y / HOYDE) * 100}%`,
                                 }}
-                                aria-label={`${navn}${antall ? ', klart' : ''}`}
-                                onClick={() => spill(i)}
+                                aria-label={
+                                    kapittel
+                                        ? `${navn}: ${klart} av ${kapittel.brett.length} øvelser klart`
+                                        : `${navn}${antall ? ', klart' : ''}`
+                                }
+                                onClick={() => {
+                                    if (!kapittel) return spill(nr);
+                                    LYD.trykk();
+                                    setLeir(i);
+                                }}
                             >
                                 <span
-                                    className={`fh-merke ${l ? '' : 'stor'} ${i === neste ? 'neste' : antall ? 'klar' : ''}`}
+                                    className={`fh-merke stor ${erNeste ? 'neste' : antall ? 'klar' : ''}`}
                                 >
-                                    {l ? (
-                                        antall ? (
-                                            <Check size={21} strokeWidth={4} />
-                                        ) : (
-                                            i + 1
-                                        )
+                                    {kapittel ? (
+                                        <Tent size={27} />
                                     ) : s ? (
                                         <Swords size={26} />
                                     ) : (
                                         <Shuffle size={25} />
                                     )}
                                 </span>
-                                {(!l || i === neste) && <span className="fh-navn">{navn}</span>}
-                                {!l && antall > 0 && (
+                                <span className="fh-navn">{navn}</span>
+                                {kapittel && (
+                                    <span className="fh-prikker">
+                                        {kapittel.brett.map((b) => (
+                                            <i
+                                                key={b.id}
+                                                className={stjerner[b.id] ? 'klar' : ''}
+                                            />
+                                        ))}
+                                    </span>
+                                )}
+                                {!kapittel && antall > 0 && (
                                     <span className="mt-0.5 rounded-full bg-[#fdf3d7] px-1.5 py-0.5">
                                         <Stjerner antall={antall} />
                                     </span>
@@ -215,5 +245,74 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
                 </button>
             </div>
         </Bord>
+    );
+}
+
+/** De seks øvelsene i en leir. */
+function Leir({
+    nr,
+    stjerner,
+    neste,
+    onSpill,
+    onLukk,
+}: Pick<Props, 'stjerner' | 'neste' | 'onSpill'> & { nr: number; onLukk: () => void }) {
+    const { navn, brett } = KAPITLER[nr];
+    const forste = SKOLEN.indexOf(brett[0]);
+    useEffect(() => {
+        const lytt = (e: KeyboardEvent) => e.key === 'Escape' && onLukk();
+        window.addEventListener('keydown', lytt);
+        return () => window.removeEventListener('keydown', lytt);
+    }, [onLukk]);
+    return (
+        <div
+            className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 p-3"
+            onClick={(e) => e.target === e.currentTarget && onLukk()}
+        >
+            <div
+                role="dialog"
+                aria-label={navn}
+                className="fh-plate fh-lite relative max-h-full w-full max-w-2xl overflow-y-auto px-7 py-5"
+            >
+                <h2 className="text-center text-3xl font-extrabold">{navn}</h2>
+                <button
+                    type="button"
+                    aria-label="Lukk"
+                    className="fh-rund absolute top-3 right-3"
+                    onClick={onLukk}
+                >
+                    <X size={22} />
+                </button>
+                <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {brett.map((b, i) => {
+                        const klar = !!stjerner[b.id];
+                        const erNeste = forste + i === neste;
+                        return (
+                            <li key={b.id}>
+                                <button
+                                    type="button"
+                                    autoFocus={
+                                        erNeste || (i === 0 && !brett.includes(SKOLEN[neste]))
+                                    }
+                                    className="fh-ovelse"
+                                    aria-label={`${b.navn}${klar ? ', klart' : ''}`}
+                                    onClick={() => onSpill(forste + i)}
+                                >
+                                    <span
+                                        className={`fh-merke ${erNeste ? 'neste' : klar ? 'klar' : ''}`}
+                                    >
+                                        {klar ? (
+                                            <Check size={21} strokeWidth={4} />
+                                        ) : (
+                                            forste + i + 1
+                                        )}
+                                    </span>
+                                    {b.navn}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
+        </div>
     );
 }
