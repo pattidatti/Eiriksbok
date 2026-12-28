@@ -137,3 +137,13 @@ kartdataene i `public/data/world/`.
 
 `vaer` på kartet er bare til øyet: `snoe` (Alpene, Trebia), `taake` (Trasimenersjøen) og `hete` (Cannae, Zama).
 Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`. Trege maskiner slår av været selv.
+
+## Mobil og fold
+
+- Landskapet males i tre former (`skjerm.ts`): vanlig, høy (åpen fold og nettbrett, sideforhold
+  under 3:2) og bred (telefon på siden, over 2:1). Slik vises hele kartet, og marka når ut til kantene.
+- På høye skjermer ligger knappene på rad over kartet, og valgene i felttoget under det.
+- Smal telefon på høykant får skiltet «Snu telefonen». Slaget står stille så lenge.
+- Eleven kan åpne eller lukke folden midt i et slag. Marka males på nytt, og slaget går videre.
+- En finger treffer en avdeling innenfor 24 piksler, uansett hvor lite kartet er.
+- Sjekk disse målene når noe endres: 667×331, 844×390, 882×344, 829×690, 690×829 og 1366×650.

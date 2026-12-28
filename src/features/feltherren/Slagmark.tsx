@@ -39,6 +39,7 @@ import {
 import { Time, type Leksjon } from './skolen';
 import { medHaer } from './felttog';
 import { stillOpp, stillOppFiender, type SlagData, type Sted } from './slagene';
+import { maaSnus, useSkjermform } from './skjerm';
 import { lagModellbord } from './stiler/modellbord';
 import { skoletempo, tempo } from './tempo';
 import { vurder, type Vurdering } from './vurder';
@@ -228,6 +229,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     });
 
     useLerret(lerretRef);
+    const form = useSkjermform();
 
     // Spilløkka.
     useEffect(() => {
@@ -303,7 +305,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
 
         const bilde = (naa: number) => {
             ramme = requestAnimationFrame(bilde);
-            const dt = Math.min(0.1, (naa - forrigeTid) / 1000);
+            // Klokka kan ligge litt foran bildet når terrenget nettopp er malt.
+            const dt = Math.max(0, Math.min(0.1, (naa - forrigeTid) / 1000));
             forrigeTid = naa;
             if (styring.current.ser) return;
             // Klarer ikke maskinen 25 bilder i sekundet over tid, ryker pynten.
@@ -312,9 +315,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const slag = slagRef.current;
             const time = timeRef.current;
             const s = styring.current;
+            const staar = s.pause || maaSnus();
             const visning = visningRef.current;
             let gikk = 0;
-            if (s.fase !== 'oppstilling' && !s.pause) {
+            if (s.fase !== 'oppstilling' && !staar) {
                 const fart = (leksjon ? ROLIG_TIME : ROLIG) * (s.fase === 'kamp' ? s.fart : 1);
                 const fryst = s.fase === 'kamp' && time?.steg.frys;
                 // Er det langt til fienden og ingen ordre på vei, går tida fortere.
@@ -383,14 +387,14 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 }
             }
             if (!rolig) fx.stoev(slag, gikk);
-            fx.tegn(ctx, s.pause ? 0 : dt);
+            fx.tegn(ctx, staar ? 0 : dt);
             const varsel = varselRef.current;
             if (varsel && visning.tegnet)
                 tegnVarsel(ctx, slag.enheter[varsel.id], varsel.v, visning.storrelse);
             const { trykk } = time?.steg ?? {};
             const vis =
                 trykk === undefined ? time?.steg.vis : { fra: trykk, via: [slag.enheter[trykk]] };
-            if (vis && s.fase === 'kamp' && !visning.tegnet && !s.pause) {
+            if (vis && s.fase === 'kamp' && !visning.tegnet && !staar) {
                 haandTid += dt;
                 const enhet = (id?: number) => (id === undefined ? [] : [slag.enheter[id]]);
                 if (haandTid > 0)
@@ -410,7 +414,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             cancelAnimationFrame(ramme);
             grunn.remove();
         };
-    }, [kart, friskHud, leksjon, data, runde]);
+    }, [kart, friskHud, leksjon, data, runde, form]);
 
     const velg = useCallback(
         (ider: number[], leggTil = false) => {
@@ -429,8 +433,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             ),
         [velg]
     );
-    const finn = (slag: Slag, p: Punkt, side: 0 | 1) =>
-        treffer(slag, p, side, visningRef.current.storrelse);
+    const finger = useRef(false);
+    const finn = (slag: Slag, p: Punkt, side: 0 | 1) => {
+        // En finger trenger 24 piksler, også når kartet er lite.
+        const bredde = kartRef.current?.clientWidth || BREDDE;
+        const minst = finger.current ? (24 * BREDDE) / bredde : 0;
+        return treffer(slag, p, side, visningRef.current.storrelse, minst);
+    };
     const valgte = () =>
         slagRef.current.enheter.filter((e) => valgteRef.current.has(e.id) && kampklar(e));
 
@@ -681,6 +690,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
     const ned = (e: React.PointerEvent) => {
         if (e.button !== 0 || fase === 'ferdig') return;
+        finger.current = e.pointerType === 'touch';
         // Uten fokus her ville mellomrom trykket på knappen eleven brukte sist.
         (document.activeElement as HTMLElement | null)?.blur();
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -898,7 +908,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     fase === 'oppstilling' && (
                         <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
                             {ENHET_TYPER.map((t) => (
-                                <div key={t} className="relative">
+                                <div key={t} className="fh-kortplass">
                                     <button
                                         type="button"
                                         className="fh-kort"
@@ -979,7 +989,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                     ))}
                             </div>
                         )}
-                        <div className="fh-lite pointer-events-none absolute inset-x-18 top-3 z-10 flex flex-col items-center gap-2">
+                        <div className="fh-lite fh-topp">
                             {iKamp && data && (
                                 <Styrke egen={hud.egen} fiende={hud.fiende} tid={minutter} />
                             )}
@@ -996,7 +1006,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             {iKamp && pause && <p className="fh-boble">Pause</p>}
                         </div>
                         {iKamp && (
-                            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center gap-3 *:pointer-events-auto">
+                            <div className="fh-ordrer">
                                 {((data && hud.kanHolde) || hud.lysHold) && (
                                     <button
                                         type="button"

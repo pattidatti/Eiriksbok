@@ -251,13 +251,20 @@ export class Tegner {
     }
 }
 
-export const treffer = (slag: Slag, p: Punkt, side: Side, storrelse = 1): Enhet | undefined => {
+/** `minst` er den minste avstanden en finger trenger, i kartenheter. */
+export const treffer = (
+    slag: Slag,
+    p: Punkt,
+    side: Side,
+    storrelse = 1,
+    minst = 0
+): Enhet | undefined => {
     let best: Enhet | undefined;
     for (const e of slag.enheter) {
         if (e.side !== side || !kampklar(e) || (side === 1 && e.skjult)) continue;
         // Flagget ligger litt over avdelingen og skal også kunne trykkes på.
         const d = Math.min(avstand(e, p), avstand({ x: e.x, y: e.y - 33 * storrelse }, p) + 8);
-        if (d < 32 * storrelse && (!best || d < avstand(best, p))) best = e;
+        if (d < Math.max(32 * storrelse, minst) && (!best || d < avstand(best, p))) best = e;
     }
     return best;
 };
@@ -268,9 +275,14 @@ export const rensTerreng = (grunn: HTMLCanvasElement, kart: Kart) =>
 
 /** Terrenget tar en halv sekund å male. De siste få spares, så et nytt forsøk starter straks. */
 const malte = new Map<Kart, HTMLCanvasElement>();
+let malteForm = UT.b / UT.h;
 export const hentTerreng = (stil: Stil, kart: Kart): HTMLCanvasElement => {
+    // Folden er åpnet eller lukket siden sist, så alt må males i ny form.
+    if (malteForm !== UT.b / UT.h) malte.clear();
+    malteForm = UT.b / UT.h;
     // Tette skjermer viser fine streker. Der males terrenget i høyere oppløsning.
-    const mal = malte.get(kart) ?? stil.malKart(kart, window.devicePixelRatio > 1.5 ? 1.8 : 1.25);
+    const tett = window.devicePixelRatio > 1.5 && UT.h < 1000;
+    const mal = malte.get(kart) ?? stil.malKart(kart, tett ? 1.8 : 1.25);
     malte.delete(kart);
     malte.set(kart, mal);
     if (malte.size > 3) malte.delete(malte.keys().next().value!);

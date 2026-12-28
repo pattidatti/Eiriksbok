@@ -8,6 +8,7 @@ import { gradFor } from './grader';
 import { LYD } from './lyd';
 import { SKOLEN } from './skolen';
 import { SLAG } from './slagene';
+import { useSkjermform } from './skjerm';
 import { lagModellbord } from './stiler/modellbord';
 import { hentTerreng } from './tegn';
 import { BREDDE, HOYDE } from './terreng';
@@ -88,11 +89,12 @@ interface Props {
 
 export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: Props) {
     const plass = useRef<HTMLDivElement>(null);
+    const form = useSkjermform();
     useEffect(() => {
         const grunn = hentTerreng(lagModellbord(), MENYKART);
         plass.current!.append(grunn);
         return () => grunn.remove();
-    }, []);
+    }, [form]);
     const grad = gradFor(stjerner);
     const spill = (nr: number) => {
         LYD.trykk();
@@ -118,10 +120,10 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
                 <path d={ALLE_VEIER} stroke="#c9a567" strokeWidth="13" />
                 <path d={ALLE_VEIER} stroke="#fff3cf" strokeWidth="3" strokeDasharray="1 13" />
             </svg>
-            <div className="absolute inset-x-0 top-[6%] flex justify-center">
+            <div className="fh-skilt absolute inset-x-0 top-[6%] flex justify-center">
                 <h1 className="fh-tittel fh-lite">Feltherren</h1>
             </div>
-            <div className="fh-lite absolute top-[2%] left-[7%] flex items-center gap-2 rounded-full bg-[#1c120a]/75 px-4 py-1.5 text-lg font-extrabold">
+            <div className="fh-grad fh-lite absolute top-[2%] left-[7%] flex items-center gap-2 rounded-full bg-[#1c120a]/75 px-4 py-1.5 text-lg font-extrabold">
                 <Medal size={24} color="#ffd25e" />
                 <span>{grad.navn}</span>
                 {grad.neste !== undefined && (
@@ -152,7 +154,7 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
                 <span className={`fh-merke stor ${paaFelttog ? 'klar' : ''}`}>
                     <Kartikon size={27} />
                 </span>
-                <span className="fh-navn">Felttoget: Hannibal</span>
+                <span className="fh-navn">Felttoget</span>
             </button>
             <ol>
                 {STEDER.map((p, i) => {
@@ -198,7 +200,7 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
                     );
                 })}
             </ol>
-            <div className="absolute inset-x-0 bottom-[6%] flex justify-center">
+            <div className="fh-start absolute inset-x-0 bottom-[6%] flex justify-center">
                 <button
                     type="button"
                     className="fh-knapp fh-lite fh-lys !min-h-16 !px-14 !text-3xl"

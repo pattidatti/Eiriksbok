@@ -5,6 +5,7 @@ import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { Bord, RundKnapp } from './bord';
 import { Effekter } from './effekter';
 import { useLerret } from './lerret';
+import { useSkjermform } from './skjerm';
 import { Vaer } from './Vaer';
 import { LYD } from './lyd';
 import type { Opptak } from './opptak';
@@ -47,6 +48,7 @@ export function Reprise({
         setGaar(paa);
     };
     useLerret(lerretRef);
+    const form = useSkjermform();
 
     useEffect(() => {
         const lerret = lerretRef.current!;
@@ -64,7 +66,8 @@ export function Reprise({
         let ramme = 0;
         const bilde = (naa: number) => {
             ramme = requestAnimationFrame(bilde);
-            const dt = Math.min(0.1, (naa - forrige) / 1000);
+            // Klokka kan ligge litt foran bildet når terrenget nettopp er malt.
+            const dt = Math.max(0, Math.min(0.1, (naa - forrige) / 1000));
             forrige = naa;
             const ved = vending && Math.abs(tidRef.current - vending.tid) < NAER_VENDING;
             if (gaarRef.current) {
@@ -138,7 +141,7 @@ export function Reprise({
             cancelAnimationFrame(ramme);
             grunn.remove();
         };
-    }, [kart, lengde, opptak, slag, storrelse, vending]);
+    }, [kart, lengde, opptak, slag, storrelse, vending, form]);
 
     const x = (s: number) => (s / Math.max(1, lengde)) * 100;
     /** Blått er andelen eleven har av det som er igjen. Rødt er resten. */
@@ -166,7 +169,7 @@ export function Reprise({
                 </>
             }
             over={
-                <div className="pointer-events-none absolute inset-x-18 top-3 z-10 flex justify-center">
+                <div className="fh-topp">
                     <p key={String(vises)} className="fh-boble fh-lite" aria-live="polite">
                         {vises
                             ? vending.id === undefined

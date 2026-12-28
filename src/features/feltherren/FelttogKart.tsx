@@ -10,6 +10,7 @@ import { jevn } from './formasjon';
 import { EnhetIkon } from './ikoner';
 import { LYD } from './lyd';
 import { LAND, paaKartet } from './middelhavet';
+import { useSkjermform } from './skjerm';
 import { UT } from './stiler/felles';
 import { BREDDE, HOYDE } from './terreng';
 import type { EnhetType, Punkt } from './typer';
@@ -107,6 +108,7 @@ export function FelttogKart({
     onNytt: () => void;
     onMeny: () => void;
 }) {
+    useSkjermform();
     const etappe = ETAPPER[f.etappe];
     const ferdig = !etappe;
     const tatt = f.valgt === undefined ? null : etappe.valg[f.valgt];
@@ -169,7 +171,7 @@ export function FelttogKart({
             }
             over={
                 <>
-                    <div className="pointer-events-none absolute inset-x-18 top-3 z-10 flex flex-col items-center gap-2">
+                    <div className="fh-topp fh-togtopp">
                         <p key={beskjed} className="fh-boble fh-lite" aria-live="polite">
                             {!ferdig && (
                                 <span className="block text-base font-bold opacity-70">
@@ -200,54 +202,57 @@ export function FelttogKart({
                                         </span>
                                     </p>
                                 )}
-                                {!tatt &&
-                                    etappe.valg.map((v, i) => (
-                                        <button
-                                            key={v.navn}
-                                            type="button"
-                                            className="fh-valg"
-                                            disabled={!kanVelge(f, i)}
-                                            onPointerEnter={() => setPeker(i)}
-                                            onPointerLeave={() => setPeker(null)}
-                                            onFocus={() => setPeker(i)}
-                                            onBlur={() => setPeker(null)}
-                                            onClick={() => {
-                                                LYD.angrip();
-                                                setPeker(null);
-                                                setFramme(false);
-                                                onVelg(i);
-                                            }}
-                                        >
-                                            <span className="flex items-center justify-between gap-3">
-                                                <span className="text-xl font-extrabold">
-                                                    {v.navn}
-                                                </span>
-                                                <span className="flex items-center gap-3 font-extrabold">
-                                                    <Endring
-                                                        tall={v.mat}
-                                                        navn="mat"
-                                                        ikon={<Drumstick size={19} />}
-                                                    />
-                                                    {v.styrke !== 0 && (
+                                {!tatt && (
+                                    <div className="fh-valgene">
+                                        {etappe.valg.map((v, i) => (
+                                            <button
+                                                key={v.navn}
+                                                type="button"
+                                                className="fh-valg"
+                                                disabled={!kanVelge(f, i)}
+                                                onPointerEnter={() => setPeker(i)}
+                                                onPointerLeave={() => setPeker(null)}
+                                                onFocus={() => setPeker(i)}
+                                                onBlur={() => setPeker(null)}
+                                                onClick={() => {
+                                                    LYD.angrip();
+                                                    setPeker(null);
+                                                    setFramme(false);
+                                                    onVelg(i);
+                                                }}
+                                            >
+                                                <span className="flex items-center justify-between gap-3">
+                                                    <span className="text-xl font-extrabold">
+                                                        {v.navn}
+                                                    </span>
+                                                    <span className="flex items-center gap-3 font-extrabold">
                                                         <Endring
-                                                            tall={v.styrke}
-                                                            navn="styrke"
-                                                            ikon={<Heart size={18} />}
+                                                            tall={v.mat}
+                                                            navn="mat"
+                                                            ikon={<Drumstick size={19} />}
                                                         />
-                                                    )}
+                                                        {v.styrke !== 0 && (
+                                                            <Endring
+                                                                tall={v.styrke}
+                                                                navn="styrke"
+                                                                ikon={<Heart size={18} />}
+                                                            />
+                                                        )}
+                                                    </span>
                                                 </span>
-                                            </span>
-                                            <span className="block text-base leading-snug font-semibold">
-                                                {v.tekst}
-                                            </span>
-                                            <Fienden typer={v.slag.fiender} />
-                                            {f.mat + v.mat < 0 && (
-                                                <span className="block text-base font-extrabold text-[#b3261a]">
-                                                    Dere går tom for mat!
+                                                <span className="block text-base leading-snug font-semibold">
+                                                    {v.tekst}
                                                 </span>
-                                            )}
-                                        </button>
-                                    ))}
+                                                <Fienden typer={v.slag.fiender} />
+                                                {f.mat + v.mat < 0 && (
+                                                    <span className="block text-base font-extrabold text-[#b3261a]">
+                                                        Dere går tom for mat!
+                                                    </span>
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
                                 {tatt && framme && (
                                     <button
                                         type="button"
