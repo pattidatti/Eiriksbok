@@ -70,7 +70,9 @@ Nyskrevet musikk i d-moll: hakkebrett for Ivan, dypt kor og klokker for tronen, 
 
 ## Porter og kontroll
 
-Kontrollen av den ferdige videoen er ikke skrevet inn ennå.
+Alle er grønne på den ferdige videoen: 561 ord, 251 sekunder, 78 % tale, 6 pauser på minst tre sekunder, 0 harde klipp, bevegelse 8,2 mens stemmen snakker (minst 1,5), noe tydelig skjer i alle replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. `sammenlign.py` på 125 bilder ga største avvik 10,0 (grensen er 18). Stemmen bytter ikke klang (0,59, grensen er 1,2).
+
+Jeg har sett hele den første ferdige videoen med to bilder i sekundet. Skriften på kartet var for liten og lå for tett, så kartet ble rettet. Fire av 48 biter ble rendret på nytt og sett på med to bilder i sekundet.
 
 ## Tid
 
@@ -78,6 +80,7 @@ Kontrollen av den ferdige videoen er ikke skrevet inn ennå.
 |---|---|
 | Fra start til første rendring | 12.31 til 12.59 UTC |
 | Første kjøring hos GitHub | 34 minutter |
+| Andre kjøring | rundt 15 minutter |
 | Et bilde i 1080p i skyøkta | 1,3 sekunder |
 | Et bilde i 1080p hos GitHub | 1,4 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
 
