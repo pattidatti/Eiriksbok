@@ -68,6 +68,12 @@ export const fjernGran = () =>
         .geo();
 export const fjernLauv = () =>
     ny().legg(new T.OctahedronGeometry(1.9, 0), '#8db648', 0, 3.4, 0, 0, 0.5).geo();
+export const fjernTaake = () => {
+    const b = ny();
+    b.legg(new T.ConeGeometry(1.7, 1.5, 6, 1, true), '#9d86d8', 0, 3, 0);
+    b.legg(new T.ConeGeometry(1.1, 1.3, 6, 1, true), '#b79fe6', 0, 4.3, 0);
+    return b.geo();
+};
 export const dodtre = () => {
     fro(8);
     const b = ny().ror(0.1, 0.28, 3.4, 5, '#3f2b36', 0, 1.6, 0, 0.06);

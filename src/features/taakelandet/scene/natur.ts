@@ -13,7 +13,7 @@ import * as mod2 from './modeller2';
 type Rute = {
     ting: Ting[];
     naer: Partial<Record<Vekst, Float32Array>>;
-    fjern: [Float32Array, Float32Array];
+    fjern: Float32Array[];
     brukt: number;
 };
 const NAER = 2,
@@ -43,7 +43,7 @@ type Gressrute = { m: Float32Array; c: Float32Array; b: Float32Array; bc: Float3
 export class Natur {
     private ruter = new Map<string, Rute>();
     private lag: Record<Vekst, Mange>;
-    private fjern: [Mange, Mange];
+    private fjern: Mange[];
     private gress: Mange;
     private blomst: Mange;
     private gressruter = new Map<string, Gressrute>();
@@ -93,6 +93,7 @@ export class Natur {
         this.fjern = [
             new Mange(til, mod.fjernGran(), 9000, stoff({ side: T.DoubleSide }, 'plante'), false),
             new Mange(til, mod.fjernLauv(), 6000, stoff({}, 'plante'), false),
+            new Mange(til, mod.fjernTaake(), 5000, stoff({ side: T.DoubleSide }, 'plante'), false),
         ];
         this.gress = new Mange(
             til,
@@ -109,7 +110,7 @@ export class Natur {
         let r = this.ruter.get(k);
         if (!r) {
             const ting = lagRute(i, j);
-            r = { ting, naer: {}, fjern: [new Float32Array(0), new Float32Array(0)], brukt: 0 };
+            r = { ting, naer: {}, fjern: [], brukt: 0 };
             this.ruter.set(k, r);
             this.fyll(r);
         }
@@ -131,7 +132,11 @@ export class Natur {
                 1.28
             ),
             matriser(
-                halv.filter((t) => t.slag !== 'gran'),
+                halv.filter((t) => t.slag !== 'gran' && t.slag !== 'taake'),
+                1.25
+            ),
+            matriser(
+                halv.filter((t) => t.slag === 'taake'),
                 1.25
             ),
         ];

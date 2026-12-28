@@ -1078,6 +1078,7 @@ export class Spill {
             if (!op.inn.every(([t, n]) => antall(s.sekk, t) >= n)) return false;
             for (const [t, n] of op.inn) ta(s.sekk, t, n);
             (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
+            this.nett?.lagre();
             this.tavle.nyttSted(UTSTYRNAVN(op.ut.utstyr, op.ut.trinn), 'Du har laget nytt utstyr');
             lyd('niva');
         } else if (!lag(s.sekk, op)) {
@@ -1577,6 +1578,7 @@ export class Spill {
         if ((this.stedsjekk -= dt) > 0) return;
         this.stedsjekk = 0.4;
         const j = this.jeg;
+        j.maske = !!this.nett?.iTaaka();
         if (this.hule) {
             const q = romVed(this.hule.h, j.x, j.z),
                 n = q.i > ANTALLROM ? q.i - 100 : q.i;

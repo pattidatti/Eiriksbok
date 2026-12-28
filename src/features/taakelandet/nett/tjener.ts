@@ -503,6 +503,9 @@ export class Tjener {
         ny.navn = for_.navn;
         ny.utseende = for_.utseende;
         ny.teig = null;
+        // Nytt sverd? Da skal de som ser deg, få se det.
+        if (JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr))
+            for (const o of this.inne.values()) o.ser.delete(j.id);
         j.l.s = ny;
         j.l.sist = naa;
         this.skitten('spiller', j.id, j.l);

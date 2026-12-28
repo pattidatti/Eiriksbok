@@ -42,7 +42,14 @@ export class Andre {
         return d;
     }
     hvem(id: number, navn: string, utseende: number, utstyr: Utstyr) {
-        this.borte(id);
+        const g = this.liste.get(id);
+        if (g) {
+            // Samme elev, men med nytt utstyr, eller med masken av eller på.
+            Object.assign(g, { navn, utstyr });
+            g.f.maske = !navn;
+            g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
+            return;
+        }
         const f = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(utseende)), sekk: '#c79a63' });
         f.maske = !navn;
         f.x = 1e6;
