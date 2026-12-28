@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import { emptyClip, moveSelection, putClip, seek, selectClip } from './actions';
 import { ClipView } from './ClipView';
 import { CurveLane } from './CurveLane';
@@ -18,13 +20,11 @@ import {
     type Project,
     type Track,
 } from './model';
-import { edit, get, set, useStudio } from './store';
+import { useLayoutKind } from './screen';
+import { edit, get, set, showPanel, useStudio } from './store';
 import { NewTrack } from './SessionView';
+import { grab, usePinch } from './touch';
 import { TrackHeader } from './TrackHeader';
-
-const HEAD = 224;
-const LANE = 56;
-const RULER = 40;
 
 interface Moving {
     clip: Clip;
@@ -42,6 +42,12 @@ export function Timeline({ project }: { project: Project }) {
     const showCurves = useStudio((s) => s.showCurves);
     const curveOf = useStudio((s) => s.curveOf);
     const range = useStudio((s) => s.range);
+    const layout = useLayoutKind();
+    const compact = layout !== 'bred';
+    const HEAD = compact ? 112 : 224;
+    const LANE = compact ? 68 : 56;
+    const RULER = compact ? 52 : 40;
+    const LOOP = compact ? 24 : 16;
     const scroller = useRef<HTMLDivElement>(null);
     const line = useRef<HTMLDivElement>(null);
     const [moving, setMoving] = useState<Moving | null>(null);
@@ -76,7 +82,20 @@ export function Timeline({ project }: { project: Project }) {
         if (end > box.scrollLeft + room || x + 20 < box.scrollLeft) {
             box.scrollTo({ left: Math.max(0, x - room / 3), behavior: 'smooth' });
         }
-    }, [clipId]);
+    }, [clipId, HEAD]);
+
+    /** Zoom som holder stedet `x` punkter fra venstre kant i ro. */
+    const zoomAround = (x: number) => {
+        const box = scroller.current!;
+        const from = get().zoom;
+        const beat = (box.scrollLeft + x - HEAD) / from;
+        return (ratio: number) => {
+            const next = Math.min(120, Math.max(4, from * ratio));
+            flushSync(() => set({ zoom: next }));
+            box.scrollLeft = beat * next - x + HEAD;
+        };
+    };
+    usePinch(scroller, zoomAround);
 
     const beatAt = (event: { clientX: number }) => {
         const box = scroller.current!;
@@ -95,27 +114,27 @@ export function Timeline({ project }: { project: Project }) {
             (marked.tracks.length > 1 || marked.to - marked.from > clip.len + 1e-6);
         if (many) {
             let by = 0;
-            drag(
-                event,
-                (dx, _, e) => {
+            grab(event, {
+                move: (dx, _, e) => {
                     by = Math.max(-marked!.from, snapTo(dx / zoom, e.altKey ? 0.01 : grid));
                     setSlide(by);
                 },
-                (moved) => {
+                end: (moved) => {
                     setSlide(0);
                     if (moved) moveSelection(by);
                     else selectClip(track, clip, null);
-                }
-            );
+                },
+            });
             return;
         }
-        selectClip(track, clip, null);
+        const chosen = clip.id === clipId;
         const from = project.tracks.indexOf(track);
         let latest: Moving | null = null;
         let copy = false;
-        drag(
-            event,
-            (dx, dy, e) => {
+        grab(event, {
+            start: () => selectClip(track, clip, null),
+            tap: () => chosen && showPanel('klipp'),
+            move: (dx, dy, e) => {
                 const target = project.tracks[from + Math.round(dy / LANE)];
                 const to = target?.kind === track.kind ? target : track;
                 const at = Math.max(0, snapTo(clip.at + dx / zoom, e.altKey ? 0.01 : grid));
@@ -123,12 +142,12 @@ export function Timeline({ project }: { project: Project }) {
                 latest = { clip: { ...clip, at }, trackId: to.id, copy };
                 setMoving(latest);
             },
-            () => {
+            end: () => {
                 setMoving(null);
                 if (!latest) return;
                 putClip(latest.trackId, copy ? { ...latest.clip, id: newId() } : latest.clip);
-            }
-        );
+            },
+        });
     };
 
     /** Shift og klikk: området vokser hit, over alle sporene imellom. */
@@ -154,8 +173,8 @@ export function Timeline({ project }: { project: Project }) {
         const start = snapTo(Math.max(0, beatAt(event)), grid);
         if (event.shiftKey) return extend(track, start);
         const row = project.tracks.indexOf(track);
-        set({ trackId: track.id, clipId: null, range: null, cursor: start });
-        drag(event, (dx, dy, e) => {
+        const stand = () => set({ trackId: track.id, clipId: null, range: null, cursor: start });
+        const mark = (dx: number, dy: number, e: globalThis.PointerEvent) => {
             const end = Math.max(0, snapTo(start + dx / zoom, e.altKey ? 0.01 : grid));
             const goal = Math.min(
                 project.tracks.length - 1,
@@ -166,7 +185,8 @@ export function Timeline({ project }: { project: Project }) {
                 .map(({ id }) => id);
             const [from, to] = [Math.min(start, end), Math.max(start, end)];
             set({ range: to > from ? { from, to, tracks } : null, cursor: from });
-        });
+        };
+        grab(event, { start: stand, move: mark });
     };
 
     /** Høyre kant gjør klippet lengre eller kortere. Venstre kant tar bort starten. */
@@ -253,22 +273,33 @@ export function Timeline({ project }: { project: Project }) {
             onWheel={(e) => {
                 if (!e.ctrlKey) return;
                 // Zoom rundt pekeren, så det eleven ser på, blir stående.
-                const box = e.currentTarget;
-                const x = e.clientX - box.getBoundingClientRect().left - HEAD;
-                const beat = (box.scrollLeft + x) / zoom;
-                const next = Math.min(120, Math.max(4, zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
-                set({ zoom: next });
-                window.setTimeout(() => (box.scrollLeft = beat * next - x));
+                const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+                zoomAround(x)(e.deltaY < 0 ? 1.2 : 1 / 1.2);
             }}
             className="relative min-h-0 flex-1 overflow-auto overscroll-contain bg-side"
         >
             <div className="relative" style={{ width: HEAD + width, minHeight: '100%' }}>
                 <div className="sticky top-0 z-30 flex" style={{ height: RULER }}>
                     <div
-                        className="sticky left-0 z-10 flex items-center border-r border-b border-linje bg-side px-3 text-under font-bold text-dempet"
+                        className={`sticky left-0 z-10 flex shrink-0 items-center border-r border-b border-linje bg-side text-under font-bold text-dempet ${compact ? 'justify-around' : 'px-3'}`}
                         style={{ width: HEAD }}
                     >
-                        Spor
+                        {compact
+                            ? [
+                                  { name: 'Mindre', by: 1 / 1.5, Icon: ZoomOut },
+                                  { name: 'Større', by: 1.5, Icon: ZoomIn },
+                              ].map(({ name, by, Icon }) => (
+                                  <button
+                                      key={name}
+                                      type="button"
+                                      aria-label={name}
+                                      onClick={() => zoomAround(HEAD)(by)}
+                                      className="pressable focus-ring grid size-11 place-items-center rounded-full text-blekk"
+                                  >
+                                      <Icon className="size-5" />
+                                  </button>
+                              ))
+                            : 'Spor'}
                     </div>
                     <div
                         className="relative border-b border-linje bg-band select-none"
@@ -277,10 +308,11 @@ export function Timeline({ project }: { project: Project }) {
                         <div
                             title="Dra for å velge hva som skal gå i ring. Trykk for å skru av og på."
                             onPointerDown={paintLoop}
-                            className="absolute inset-x-0 top-0 h-4 cursor-ew-resize touch-none"
+                            className="absolute inset-x-0 top-0 cursor-ew-resize touch-none"
+                            style={{ height: LOOP }}
                         >
                             <div
-                                className={`absolute top-0.5 h-3 rounded-full ${loop.on ? 'bg-aksent' : 'bg-linje'}`}
+                                className={`absolute top-0.5 bottom-0.5 rounded-full ${loop.on ? 'bg-aksent' : 'bg-linje'}`}
                                 style={{
                                     left: loop.from * zoom,
                                     width: (loop.to - loop.from) * zoom,
@@ -290,7 +322,8 @@ export function Timeline({ project }: { project: Project }) {
                         <div
                             data-linjal
                             onPointerDown={pickPlace}
-                            className="absolute inset-x-0 top-4 bottom-0 cursor-pointer touch-none"
+                            className="absolute inset-x-0 bottom-0 cursor-pointer touch-none"
+                            style={{ top: LOOP }}
                         >
                             {Array.from({ length: Math.ceil(bars / everyBar) }, (_, i) => (
                                 <span
@@ -315,6 +348,7 @@ export function Timeline({ project }: { project: Project }) {
                         </div>
                         <div
                             data-spor={track.name}
+                            data-hold
                             onPointerDown={(e) => {
                                 markRange(e, track);
                             }}
@@ -339,13 +373,14 @@ export function Timeline({ project }: { project: Project }) {
                                             clip === moving?.clip && moving.copy ? 'kopi' : clip.id
                                         }
                                         data-klipp={clip.name}
+                                        data-hold
                                         onPointerDown={(e) => moveClip(e, track, clip)}
                                         onDoubleClick={(e) => {
                                             e.stopPropagation();
-                                            set({ panel: 'klipp' });
+                                            showPanel('klipp');
                                         }}
                                         onContextMenu={(e) => clipMenu(e, track, clip, null)}
-                                        className={`absolute top-1 bottom-1 cursor-grab touch-none rounded-lg ${
+                                        className={`absolute top-1 bottom-1 cursor-grab rounded-lg ${
                                             clip.id === clipId
                                                 ? 'z-10 outline-3 outline-aksent'
                                                 : ''
@@ -362,13 +397,13 @@ export function Timeline({ project }: { project: Project }) {
                                         <span
                                             title="Dra for å ta bort starten"
                                             onPointerDown={(e) => trimClip(e, track, clip)}
-                                            className="absolute top-0 left-0 h-full w-1.5 cursor-ew-resize touch-none rounded-l-lg hover:bg-blekk/50"
+                                            className={`absolute top-0 h-full cursor-ew-resize touch-none rounded-l-lg ${compact ? `-left-5 w-6 bg-aksent ${clip.id === clipId ? '' : 'hidden'}` : 'left-0 w-1.5 hover:bg-blekk/50'}`}
                                         />
                                         <span
                                             data-hale
                                             title="Dra for å gjøre klippet kortere eller lengre"
                                             onPointerDown={(e) => stretchClip(e, track, clip)}
-                                            className="absolute top-0 right-0 h-full w-2.5 cursor-ew-resize touch-none rounded-r-lg bg-blekk/20 hover:bg-blekk/50"
+                                            className={`absolute top-0 h-full cursor-ew-resize touch-none rounded-r-lg ${compact ? `-right-5 w-6 bg-aksent ${clip.id === clipId ? '' : 'hidden'}` : 'right-0 w-2.5 bg-blekk/20 hover:bg-blekk/50'}`}
                                         />
                                     </div>
                                 ))}
@@ -399,22 +434,25 @@ export function Timeline({ project }: { project: Project }) {
                     {...dropZone('nytt')}
                     className={`flex min-h-24 items-start ${over === 'nytt' ? 'bg-valgt' : ''}`}
                 >
-                    <div className="sticky left-0 flex items-center gap-2 px-3 py-3">
+                    <div className="sticky left-0 flex max-w-[100vw] flex-wrap items-center gap-2 px-3 py-3">
                         <NewTrack />
                         {project.tracks.length === 0 && (
                             <span className="ml-3 text-under text-dempet">
-                                Eller dra noe fra biblioteket hit.
+                                {compact
+                                    ? 'Eller hent noe fra biblioteket.'
+                                    : 'Eller dra noe fra biblioteket hit.'}
                             </span>
                         )}
                     </div>
                 </div>
 
                 <div
-                    className="pointer-events-none absolute top-4 z-10 overflow-hidden"
+                    className="pointer-events-none absolute z-10 overflow-hidden"
                     style={{
+                        top: LOOP,
                         left: HEAD,
                         width,
-                        height: RULER - 16 + project.tracks.length * LANE,
+                        height: RULER - LOOP + project.tracks.length * LANE,
                     }}
                 >
                     <div ref={line} className="h-full w-0.5 bg-korall" />

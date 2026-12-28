@@ -15,6 +15,7 @@ import {
 } from './model';
 import { Picker, SmallButton } from './parts';
 import { PianoRoll } from './PianoRoll';
+import { useCompact } from './screen';
 import { edit, useStudio } from './store';
 
 const LENGTHS = [1, 2, 4, 8, 16];
@@ -22,6 +23,7 @@ const LENGTHS = [1, 2, 4, 8, 16];
 export function ClipPanel({ project }: { project: Project }) {
     const clipId = useStudio((s) => s.clipId);
     const trackId = useStudio((s) => s.trackId);
+    const compact = useCompact();
     const found = findClip(project, clipId);
 
     if (!found) {
@@ -67,8 +69,10 @@ export function ClipPanel({ project }: { project: Project }) {
     const lengths = LENGTHS.includes(bars) ? LENGTHS : [...LENGTHS, bars].sort((a, b) => a - b);
 
     return (
-        <div className="flex min-h-0 flex-1">
-            <div className="flex w-40 shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-linje p-3">
+        <div className={`flex min-h-0 flex-1 ${compact ? 'flex-col' : ''}`}>
+            <div
+                className={`flex shrink-0 ${compact ? 'items-center gap-2 overflow-x-auto border-b border-linje px-2 py-1' : 'w-40 flex-col gap-1.5 overflow-y-auto border-r border-linje p-3'}`}
+            >
                 <input
                     aria-label="Navn på klippet"
                     value={clip.name}
@@ -78,7 +82,7 @@ export function ClipPanel({ project }: { project: Project }) {
                         const name = e.target.value;
                         edit((p) => mapClip(p, clip.id, (c) => ({ ...c, name })), `navn${clip.id}`);
                     }}
-                    className="focus-ring h-9 w-full shrink-0 rounded-lg border-2 border-linje px-2 text-under font-bold text-blekk"
+                    className={`focus-ring h-9 shrink-0 rounded-lg border-2 border-linje px-2 text-under font-bold text-blekk pointer-coarse:h-11 ${compact ? 'w-32' : 'w-full'}`}
                 />
                 {!clip.audio && (
                     <Picker
@@ -109,7 +113,7 @@ export function ClipPanel({ project }: { project: Project }) {
                     <Power className="size-4" /> {clip.off ? 'Skru på' : 'Skru av'}
                 </SmallButton>
                 <SmallButton onClick={remove} title="Delete">
-                    <Trash2 className="size-4" /> Slett
+                    <Trash2 className="size-4" /> {compact ? 'Slett klippet' : 'Slett'}
                 </SmallButton>
             </div>
             {clip.audio ? (

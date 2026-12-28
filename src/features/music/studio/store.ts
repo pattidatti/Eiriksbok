@@ -4,6 +4,7 @@ import { backToArrangement, sync } from './engine';
 import { whenStretched } from './stretch';
 import type { Project } from './model';
 import type { Range } from './range';
+import { layoutNow } from './screen';
 
 export type PanelId = 'klipp' | 'enheter' | 'tangenter';
 export type Mode = 'stopp' | 'spiller' | 'teller' | 'opptak';
@@ -43,6 +44,8 @@ interface StudioState {
     browser: boolean;
     /** Ruta eleven står på i rutenettet. */
     scene: number;
+    /** Ruta eleven vil fylle fra biblioteket på mobil. */
+    aim: { trackId: string; scene: number } | null;
     /** Området eleven har merket på tidslinja. */
     range: Range | null;
     /** Bokstavtastene er tangenter. */
@@ -92,6 +95,7 @@ export const useStudio = create<StudioState>(() => ({
     panelHeight: 300,
     browser: true,
     scene: 0,
+    aim: null,
     range: null,
     keys: false,
     octave: 4,
@@ -119,6 +123,22 @@ export const useStudio = create<StudioState>(() => ({
 
 export const set = useStudio.setState;
 export const get = useStudio.getState;
+
+// På en liten skjerm er det plass til ett felt om gangen. Åpnes et panel, viker biblioteket.
+// Byttes visningen, kommer låta fram igjen på mobil.
+useStudio.subscribe((now, before) => {
+    const layout = layoutNow();
+    if (layout === 'bred') return;
+    if (now.panel && now.panel !== before.panel && now.browser) return set({ browser: false });
+    const song = now.view !== before.view || (now.showCurves && !before.showCurves);
+    if (song && layout !== 'fold' && (now.panel || now.browser)) {
+        set({ panel: null, browser: false, aim: null });
+    }
+});
+
+/** Viser et av feltene nederst. På en liten skjerm viker biblioteket for det. */
+export const showPanel = (panel: PanelId) =>
+    set({ panel, ...(layoutNow() !== 'bred' && { browser: false }) });
 
 const HISTORY = 80;
 const SAME_MOVE_MS = 900;
@@ -215,6 +235,8 @@ export function openProject(project: Project): void {
         clipId: null,
         view: 'rute',
         panel: null,
+        browser: layoutNow() === 'bred' && get().browser,
+        aim: null,
         scene: 0,
         range: null,
         keys: false,

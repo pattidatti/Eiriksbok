@@ -71,16 +71,18 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
             )}
 
             <Section title="Start en ny låt">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     {TEMPLATES.map((template) => (
                         <button
                             key={template.id}
                             type="button"
                             onClick={() => onStart(template.make())}
-                            className={`pressable focus-ring flex min-h-32 flex-col justify-end rounded-flate p-5 text-left ${template.tile}`}
+                            className={`pressable focus-ring flex min-h-28 flex-col justify-end rounded-flate p-4 sm:min-h-32 sm:p-5 text-left ${template.tile}`}
                         >
                             <span className="text-dor">{template.name}</span>
-                            <span className="mt-1 text-base leading-snug">{template.text}</span>
+                            <span className="mt-1 text-under leading-snug sm:text-base">
+                                {template.text}
+                            </span>
                         </button>
                     ))}
                 </div>
@@ -139,7 +141,7 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
             )}
             <p className="text-under text-dempet">
                 Prosjekter og opptak lagres bare på denne maskinen. Last ned prosjektfila for å ta
-                dem med til en annen. Studio passer best på en pc med tastatur.
+                dem med til en annen.
             </p>
         </div>
     );

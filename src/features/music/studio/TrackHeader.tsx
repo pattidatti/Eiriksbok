@@ -4,7 +4,9 @@ import { patchOf } from './engine';
 import { trackMenu } from './menus';
 import { Meter, MuteSolo } from './Mixer';
 import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
-import { edit, set, useStudio } from './store';
+import { useCompact } from './screen';
+import { edit, set, showPanel, useStudio } from './store';
+import { pressing, wasFinger } from './touch';
 import { fullName, SYNTH } from './synth';
 
 const ICONS = { drums: Drum, synth: Piano, audio: Mic };
@@ -31,34 +33,38 @@ const curveChoices = (track: Track) => [
 
 export function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
     const Icon = ICONS[track.kind];
+    const compact = useCompact();
     const showCurves = useStudio((s) => s.showCurves);
     const curve = useStudio((s) => s.curveOf[track.id] ?? 'volum');
     return (
         <div
-            onPointerDown={() => set({ trackId: track.id })}
+            {...pressing(() => set({ trackId: track.id, ...(compact && { clipId: null }) }))}
             onContextMenu={(e) => trackMenu(e, track)}
-            className={`flex h-full flex-col justify-center gap-1 border-b border-linje pr-2 ${selected ? 'bg-valgt' : 'bg-side'}`}
+            className={`flex h-full flex-col justify-center gap-1 border-b border-linje ${compact ? 'pr-1' : 'pr-2'} ${selected ? 'bg-valgt' : 'bg-side'}`}
         >
             <button
                 type="button"
-                onDoubleClick={() => set({ panel: 'enheter' })}
+                onClick={() => wasFinger() && selected && showPanel('enheter')}
+                onDoubleClick={() => showPanel('enheter')}
                 title="Dobbeltklikk for lyd og effekter. Høyreklikk for mer."
-                className="flex min-w-0 items-center gap-2 text-left"
+                className={`flex min-w-0 items-center text-left ${compact ? 'gap-1' : 'gap-2'}`}
             >
                 <span
-                    className={`grid h-6 w-7 shrink-0 place-items-center rounded-r-md text-blekk ${TRACK_COLORS[track.color]}`}
+                    className={`grid h-6 shrink-0 ${compact ? 'w-6' : 'w-7'} place-items-center rounded-r-md text-blekk ${TRACK_COLORS[track.color]}`}
                 >
                     <Icon className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-under font-bold text-blekk">
                     {track.name}
                 </span>
-                <span className="w-10 shrink-0">
-                    <Meter trackId={track.id} flat />
-                </span>
+                {!compact && (
+                    <span className="w-10 shrink-0">
+                        <Meter trackId={track.id} flat />
+                    </span>
+                )}
             </button>
-            <div className="flex items-center gap-1 pl-2">
-                <MuteSolo track={track} />
+            <div className={`flex items-center gap-1 ${compact ? 'pl-1' : 'pl-2'}`}>
+                {!(compact && showCurves) && <MuteSolo track={track} />}
                 {showCurves ? (
                     <select
                         aria-label="Hva kurven styrer"
@@ -66,7 +72,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                         onChange={(e) =>
                             set((s) => ({ curveOf: { ...s.curveOf, [track.id]: e.target.value } }))
                         }
-                        className="focus-ring h-6 min-w-0 flex-1 rounded-md border border-linje bg-side text-[13px] font-bold text-blekk"
+                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[13px] font-bold text-blekk"
                     >
                         {curveChoices(track).map(({ id, name }) => (
                             <option key={id} value={id}>
@@ -75,7 +81,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                             </option>
                         ))}
                     </select>
-                ) : (
+                ) : compact ? null : (
                     <input
                         type="range"
                         aria-label={`Volum på ${track.name}`}

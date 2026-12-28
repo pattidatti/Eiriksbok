@@ -14,15 +14,12 @@ import {
 } from './actions';
 import { dropItem } from './dnd';
 import { heardBeat, isRunning, liveTracks } from './engine';
-import { drag } from './hooks';
 import { clipMenu, emptyMenu, renameScene, sceneMenu, trackMenu } from './menus';
 import { Channel, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
-import { edit, set, useStudio } from './store';
-
-const COLUMN = 126;
-const SCENES = 132;
-const ROW = 34;
+import { useLayoutKind } from './screen';
+import { edit, set, showPanel, useStudio } from './store';
+import { grab, isFinger, pressing, wasFinger } from './touch';
 
 /** Hvilke klipp som går og hvilke som venter. Ser etter noen ganger i sekundet. */
 function useLive() {
@@ -56,11 +53,22 @@ export function SessionView({ project }: { project: Project }) {
     const clipId = useStudio((s) => s.clipId);
     const panel = useStudio((s) => s.panel);
     const mixer = useStudio((s) => s.mixer);
+    const browser = useStudio((s) => s.browser);
     const recording = useStudio((s) => s.slotRecording);
     const live = useLive();
     const [over, setOver] = useState<string | null>(null);
     const [moving, setMoving] = useState<{ key: string; x: number; y: number } | null>(null);
-    const small = panel !== null;
+    const layout = useLayoutKind();
+    const compact = layout !== 'bred';
+    const small = compact || panel !== null;
+    // Med et felt åpent på Fold trenger klippene plassen selv.
+    const covered = layout === 'fold' && (panel !== null || browser);
+    const mixerOn = mixer && layout !== 'liggende' && !covered;
+    // Fingre trenger høyere rader enn en mus.
+    const [column, scenes, line] = !compact
+        ? [126, 132, 34]
+        : [layout === 'mobil' ? 118 : 126, layout === 'mobil' ? 98 : 126, 48];
+    const top = compact ? 'h-11' : 'h-8';
 
     const dropZone = (key: string, target: { trackId?: string; scene?: number }) => ({
         onDragOver: (e: DragEvent) => {
@@ -76,12 +84,14 @@ export function SessionView({ project }: { project: Project }) {
 
     /** Dra et klipp til en annen rute. Med Ctrl blir det en kopi. */
     const moveSlot = (event: PointerEvent, track: Track, clip: Clip, from: number) => {
-        selectClip(track, clip, from);
+        // Avspillingsknappen i klippet skal ikke åpne det.
+        const chosen = clip.id === clipId && !(event.target as Element).closest('button');
         const start = `${track.id}/${from}`;
         let goal: { id: string; scene: number } | null = null;
-        drag(
-            event,
-            (x, y, e) => {
+        grab(event, {
+            start: () => selectClip(track, clip, from),
+            tap: () => chosen && showPanel('klipp'),
+            move: (x, y, e) => {
                 setMoving({ key: start, x, y });
                 const cell = document
                     .elementsFromPoint(e.clientX, e.clientY)
@@ -92,7 +102,7 @@ export function SessionView({ project }: { project: Project }) {
                 goal = target?.kind === track.kind ? { id, scene: Number(row) } : null;
                 setOver(goal ? `${id}/${row}` : null);
             },
-            () => {
+            end: () => {
                 setMoving(null);
                 setOver(null);
                 if (!goal) return;
@@ -106,9 +116,17 @@ export function SessionView({ project }: { project: Project }) {
                         .map((t) => (t.id === id ? setSlot(t, row, clip) : t)),
                 }));
                 set({ trackId: id, scene: row, clipId: clip.id });
-            }
-        );
+            },
+        });
     };
+
+    /** Åpner biblioteket med ting som passer i denne ruta. */
+    const fill = (track: Track, row: number) =>
+        set({
+            aim: { trackId: track.id, scene: row },
+            browser: true,
+            shelf: track.kind === 'drums' ? 'beats' : track.kind === 'audio' ? 'mine' : 'melodi',
+        });
 
     const cell = (track: Track, row: number) => {
         const key = `${track.id}/${row}`;
@@ -118,6 +136,8 @@ export function SessionView({ project }: { project: Project }) {
         const waits = clip ? live.next[track.id] === clip.id : false;
         const plays = clip ? live.now[track.id] === clip.id && live.running : false;
         const lifted = moving?.key === key;
+        const start = pressing(() => launchClip(track.id, row));
+        const stand = () => set({ trackId: track.id, scene: row, clipId: null });
         return (
             <div
                 key={key}
@@ -127,14 +147,15 @@ export function SessionView({ project }: { project: Project }) {
                     clip ? clipMenu(e, track, clip, row) : emptyMenu(e, track, undefined, row)
                 }
                 className={`group relative border-b border-linje p-0.5 ${over === key ? 'bg-himmel' : ''}`}
-                style={{ height: ROW }}
+                style={{ height: line }}
             >
                 {clip ? (
                     <div
                         data-klipp={clip.name}
+                        data-hold
                         onPointerDown={(e) => moveSlot(e, track, clip, row)}
-                        onDoubleClick={() => set({ panel: 'klipp' })}
-                        className={`relative flex h-full cursor-grab touch-none items-center overflow-hidden rounded-md ${TRACK_COLORS[track.color]} ${
+                        onDoubleClick={() => showPanel('klipp')}
+                        className={`relative flex h-full cursor-grab items-center overflow-hidden rounded-md ${TRACK_COLORS[track.color]} ${
                             clipId === clip.id ? 'outline-3 outline-aksent' : ''
                         } ${clip.off ? 'opacity-40' : ''} ${lifted ? 'pointer-events-none z-40 opacity-80 shadow-lg' : ''}`}
                         style={
@@ -147,14 +168,16 @@ export function SessionView({ project }: { project: Project }) {
                             type="button"
                             aria-label={`Start ${clip.name || 'klippet'}`}
                             title="Start på neste takt (Enter)"
+                            {...start}
                             onPointerDown={(e) => {
-                                e.stopPropagation();
-                                if (e.button === 0) launchClip(track.id, row);
+                                // Et langt trykk her skal fortsatt kunne løfte klippet.
+                                if (!isFinger(e)) e.stopPropagation();
+                                start.onPointerDown(e);
                             }}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') launchClip(track.id, row);
                             }}
-                            className={`focus-ring grid h-full w-7 shrink-0 place-items-center text-blekk hover:bg-blekk/15 ${waits ? 'animate-pulse' : ''}`}
+                            className={`focus-ring grid h-full shrink-0 place-items-center text-blekk ${compact ? 'w-10' : 'w-7'} hover:bg-blekk/15 ${waits ? 'animate-pulse' : ''}`}
                         >
                             {taping ? (
                                 <span className="size-3 animate-pulse rounded-full bg-rose-600" />
@@ -171,9 +194,9 @@ export function SessionView({ project }: { project: Project }) {
                     </div>
                 ) : (
                     <div
-                        onPointerDown={() => set({ trackId: track.id, scene: row, clipId: null })}
+                        {...pressing(stand)}
                         onDoubleClick={() => emptyClip(track.id)}
-                        className={`flex h-full items-center rounded-md px-1.5 ${here ? 'outline-2 outline-aksent' : ''}`}
+                        className={`flex h-full items-center rounded-md ${compact ? '' : 'px-1.5'} ${here ? 'outline-2 outline-aksent' : ''}`}
                     >
                         {taping ? (
                             <button
@@ -191,9 +214,23 @@ export function SessionView({ project }: { project: Project }) {
                                 title="Spill inn her. Trykk en gang til når du er ferdig."
                                 onPointerDown={(e) => e.stopPropagation()}
                                 onClick={() => void recordSlot(track.id, row)}
-                                className={`pressable grid size-6 place-items-center rounded-full hover:bg-rose-100 ${here ? '' : 'opacity-0 group-hover:opacity-100'}`}
+                                className={`pressable grid place-items-center rounded-full hover:bg-rose-100 ${compact ? 'size-11' : 'size-6'} ${here ? '' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}
                             >
-                                <span className="size-3 rounded-full bg-rose-600" />
+                                <span
+                                    className={`rounded-full bg-rose-600 ${compact ? 'size-4' : 'size-3'}`}
+                                />
+                            </button>
+                        )}
+                        {compact && here && !taping && (
+                            <button
+                                type="button"
+                                aria-label={`Finn noe til ${track.name} her`}
+                                onClick={() => fill(track, row)}
+                                className="pressable ml-auto grid size-11 place-items-center rounded-full text-blekk"
+                            >
+                                <span className="grid size-8 place-items-center rounded-full bg-pille">
+                                    <Plus className="size-5" />
+                                </span>
                             </button>
                         )}
                     </div>
@@ -214,21 +251,24 @@ export function SessionView({ project }: { project: Project }) {
                             key={track.id}
                             data-spor={track.name}
                             className={`flex shrink-0 flex-col border-r border-linje ${on ? 'bg-band' : ''} ${track.mute ? 'opacity-60' : ''}`}
-                            style={{ width: COLUMN }}
+                            style={{ width: column }}
                         >
                             <button
                                 type="button"
-                                onClick={() =>
-                                    set({
-                                        trackId: track.id,
-                                        clipId: track.slots[scene]?.id ?? null,
-                                    })
-                                }
-                                onDoubleClick={() => set({ panel: 'enheter' })}
+                                onClick={() => {
+                                    if (wasFinger() && on && !clipId) showPanel('enheter');
+                                    else if (compact) set({ trackId: track.id, clipId: null });
+                                    else
+                                        set({
+                                            trackId: track.id,
+                                            clipId: track.slots[scene]?.id ?? null,
+                                        });
+                                }}
+                                onDoubleClick={() => showPanel('enheter')}
                                 onContextMenu={(e) => trackMenu(e, track)}
                                 {...dropZone(track.id, { trackId: track.id })}
                                 title="Dobbeltklikk for lyd og effekter"
-                                className={`focus-ring sticky top-0 z-20 h-8 shrink-0 truncate px-2 text-left text-under font-bold text-blekk ${TRACK_COLORS[track.color]} ${on ? 'shadow-[inset_0_-4px_0_var(--color-blekk)]' : ''} ${over === track.id ? 'brightness-90' : ''}`}
+                                className={`focus-ring sticky top-0 z-20 ${top} shrink-0 truncate px-2 text-left text-under font-bold text-blekk ${TRACK_COLORS[track.color]} ${on ? 'shadow-[inset_0_-4px_0_var(--color-blekk)]' : ''} ${over === track.id ? 'brightness-90' : ''}`}
                             >
                                 {track.name}
                             </button>
@@ -238,12 +278,12 @@ export function SessionView({ project }: { project: Project }) {
                                 onClick={() => stopTrack(track.id)}
                                 aria-label={`Stopp ${track.name}`}
                                 title="Stopp klippet på dette sporet"
-                                className={`focus-ring grid h-7 shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
+                                className={`focus-ring grid ${compact ? 'h-11' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
                             >
                                 <Square className="size-3.5 fill-current" />
                             </button>
                             <span className="flex-1" />
-                            {mixer && (
+                            {mixerOn && (
                                 <div
                                     className={`sticky bottom-0 z-20 border-t-2 border-linje ${on ? 'bg-valgt' : 'bg-band'}`}
                                 >
@@ -261,23 +301,27 @@ export function SessionView({ project }: { project: Project }) {
                     <NewTrack />
                     {project.tracks.length < 3 && (
                         <p className="max-w-64 text-under text-dempet">
-                            Dra en beat eller en lyd hit fra biblioteket, så får du et nytt spor.
+                            {compact
+                                ? 'Åpne biblioteket og velg en beat, så får du et nytt spor.'
+                                : 'Dra en beat eller en lyd hit fra biblioteket, så får du et nytt spor.'}
                         </p>
                     )}
                 </div>
 
                 <div
                     className="sticky right-0 z-30 flex shrink-0 flex-col border-l-2 border-linje bg-side"
-                    style={{ width: SCENES }}
+                    style={{ width: scenes }}
                 >
-                    <div className="sticky top-0 z-20 flex h-8 shrink-0 items-center justify-between bg-blekk pr-1 pl-3 text-under font-bold text-white">
+                    <div
+                        className={`sticky top-0 z-20 flex ${top} shrink-0 items-center justify-between bg-blekk pr-1 pl-3 text-under font-bold text-white`}
+                    >
                         Scener
                         <button
                             type="button"
                             onClick={() => addScene()}
                             aria-label="Ny scene"
                             title="Ny scene (Ctrl + I)"
-                            className="focus-ring grid size-7 place-items-center rounded-full hover:bg-white/20"
+                            className={`focus-ring grid place-items-center rounded-full hover:bg-white/20 ${compact ? 'size-10' : 'size-7'}`}
                         >
                             <Plus className="size-4" />
                         </button>
@@ -288,15 +332,18 @@ export function SessionView({ project }: { project: Project }) {
                             onContextMenu={(e) => sceneMenu(e, row)}
                             onDoubleClick={() => renameScene(row)}
                             className={`flex shrink-0 items-center border-b border-linje ${row === scene ? 'bg-valgt' : ''}`}
-                            style={{ height: ROW }}
+                            style={{ height: line }}
                         >
                             <button
                                 type="button"
                                 aria-label={`Start scenen ${name || row + 1}`}
                                 title="Start alle klippene i scenen (Shift + Enter)"
-                                onPointerDown={(e) => e.button === 0 && launchScene(row)}
+                                {...pressing(() => {
+                                    launchScene(row);
+                                    if (compact) set({ scene: row });
+                                })}
                                 onKeyDown={(e) => e.key === 'Enter' && launchScene(row)}
-                                className="focus-ring flex h-full min-w-0 flex-1 items-center gap-2 px-2.5 text-left text-under font-bold text-blekk hover:bg-pille"
+                                className="focus-ring flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
                             >
                                 <Play className="size-4 shrink-0 fill-current" />
                                 <span className="truncate">{name || row + 1}</span>
@@ -306,20 +353,22 @@ export function SessionView({ project }: { project: Project }) {
                     <button
                         type="button"
                         onClick={() => project.tracks.forEach((t) => stopTrack(t.id))}
-                        className="focus-ring flex h-7 shrink-0 items-center gap-2 px-2.5 text-[13px] font-bold text-blekk hover:bg-pille"
+                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[13px] font-bold text-blekk hover:bg-pille ${compact ? 'h-11' : 'h-7'}`}
                     >
-                        <Square className="size-3.5 fill-current" /> Stopp alle
+                        <Square className="size-3.5 shrink-0 fill-current" />{' '}
+                        {layout === 'mobil' ? 'Stopp' : 'Stopp alle'}
                     </button>
                     <button
                         type="button"
                         onClick={scenesToTimeline}
                         title="Legg scenene etter hverandre på tidslinja"
-                        className="focus-ring flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-aksent hover:bg-pille"
+                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-aksent hover:bg-pille ${compact ? 'h-11' : 'h-7'}`}
                     >
-                        <ArrowRightToLine className="size-4" /> Til tidslinja
+                        <ArrowRightToLine className="size-4 shrink-0" />{' '}
+                        {layout === 'mobil' ? 'Lag låt' : 'Til tidslinja'}
                     </button>
                     <span className="flex-1" />
-                    {mixer && (
+                    {mixerOn && (
                         <div className="sticky bottom-0 z-20 border-t-2 border-linje bg-pille">
                             <MainChannel project={project} small={small} />
                         </div>
@@ -354,7 +403,7 @@ function Progress({ trackId, length }: { trackId: string; length: number }) {
 
 export function NewTrack() {
     const style =
-        'pressable focus-ring inline-flex h-9 items-center gap-1.5 rounded-full bg-pille px-3.5 text-under font-bold text-blekk hover:bg-valgt';
+        'pressable focus-ring inline-flex h-9 items-center gap-1.5 pointer-coarse:h-11 rounded-full bg-pille px-3.5 text-under font-bold text-blekk hover:bg-valgt';
     return (
         <>
             <button type="button" className={style} onClick={() => addTrack('drums', 'band')}>
