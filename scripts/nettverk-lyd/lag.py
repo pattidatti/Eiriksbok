@@ -1,11 +1,11 @@
-"""Musikken og lydeffektene i Kjøpmannen (src/games/nettverk). Samme lydmotor og lydfont som filmene (storfilm/motor/lyd.py).
+"""Lydeffektene, fanfarene og lyden av stedet i Kjøpmannen (src/games/nettverk). Samme lydmotor og lydfont som filmene (storfilm/motor/lyd.py).
 
     pip install -r storfilm/motor/krav.txt && pip install --no-deps tinysoundfont==0.3.7
     python scripts/nettverk-lyd/lag.py mg.sf2 [navn ...]
 
-Uten navn lages alt: musikken (ett stykke per fil), miljølydene og effektene (én fil med alle etter hverandre).
-Lydfonten er MuseScore General (MIT), se .github/workflows/storfilm.yml. Alle melodiene er nyskrevet, i d, så de
-små fanfarene passer oppå musikken uansett hvilket stykke som går.
+Uten navn lages alt: miljølydene og effektene (én fil med alle etter hverandre). Musikken ligger i musikk.py.
+Lydfonten er MuseScore General (MIT), se .github/workflows/storfilm.yml. Fanfarene er bygd av hovedtemaet
+(d-a, c-b-a) og går i d, så de passer oppå musikken uansett hvilket stykke som går.
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -150,145 +150,6 @@ class Stykke:
         g = np.minimum(1, (self.slutt - np.arange(n) / SR) / 2.5)[:, None]
         return x * np.maximum(0, g)
 
-
-# ------------------------------------------------------------------ musikken
-
-def reisen():
-    """Hovedmelodien: lutt og blokkfløyte, så feler og cello. Seksdelt og rolig."""
-    A = 'D4:2 E4:1 F4:2 G4:1 | A4:3 A4:2 G4:1 | F4:2 G4:1 E4:2 C4:1 | D4:6 | D4:2 E4:1 F4:2 G4:1 | A4:2 C5:1 B4:2 A4:1 | G4:2 F4:1 E4:2 C4:1 | D4:6'
-    B = 'A4:2 A4:1 D5:3 | C5:2 B4:1 A4:3 | G4:2 A4:1 B4:2 G4:1 | A4:6 | F4:2 G4:1 A4:2 C5:1 | B4:2 A4:1 G4:3 | F4:2 E4:1 F4:2 G4:1 | E4:6'
-    MOT = 'D3:6 | E3:6 | D3:3 C3:3 | D3:3 A2:3 | D3:6 | E3:6 | C3:3 G2:3 | D3:6'
-    ka, kb = 'Dm Am C Dm Dm Am C Dm', 'Dm Am G Am F G Dm Am'
-    s = Stykke(.29, 78)
-    t = s.plukk(0, 'Dm Dm', '0 1 2 3 2 1', 'lutt', 50)
-    s.mel(t, 'blokk', A, 58, 12)
-    t = s.plukk(t, ka, '0 1 2 3 2 1', 'lutt', 50)
-    s.mel(t, 'blokk', A, 60, 12); s.mel(t, 'cello', MOT, 56, bind=1.1); s.teppe(t, 6, ka, 'stryk', 28)
-    t = s.plukk(t, ka, '0 1 2 3 4 2', 'lutt', 50)
-    s.mel(t, 'fele', B, 62, 0); s.teppe(t, 6, kb, 'stryk', 34); s.mel(t, 'harpe', 'D5:6 | E5:6 | B4:6 | A4:6 | C5:6 | D5:6 | F5:6 | E5:6', 46)
-    t = s.plukk(t, kb, '0 1 2 3 2 1', 'lutt', 52)
-    s.mel(t, 'fele', A, 60, 0); s.mel(t, 'blokk', A, 56, 12); s.mel(t, 'cello', MOT, 60, bind=1.1); s.teppe(t, 6, ka, 'stryk', 36)
-    s.tromme(t, 8, 6, [(0, 41, 1), (3, 41, .6)], v=40)
-    t = s.plukk(t, ka, '0 1 2 3 4 2', 'harpe', 50)
-    s.mel(t, 'lutt', 'A4:2 G4:1 F4:2 E4:1 | D4:12', 52); s.n(t, 16, 'stryk', 'D3 A3 D4', 28); s.n(t + 6, 10, 'harpe', 'D3 A3 D4 F4 A4', 40)
-    return s.lyd()
-
-
-def byen():
-    """Torget: en liten dans på lutt, fløyte, fele og hakkebrett, med tamburin."""
-    A = 'A4:1 A4:1 B4:1 A4:1 | F#4:1 G4:1 A4:2 | D5:1 C5:1 B4:1 A4:1 | G4:1 A4:1 F#4:2 | A4:1 A4:1 B4:1 A4:1 | F#4:1 G4:1 A4:2 | G4:1 F#4:1 E4:1 C4:1 | D4:3 -:1'
-    B = 'D4:1 F#4:1 A4:1 D5:1 | C5:2 B4:1 A4:1 | B4:1 G4:1 B4:1 D5:1 | A4:3 -:1 | D5:1 C5:1 B4:1 C5:1 | A4:1 B4:1 G4:2 | F#4:1 G4:1 E4:1 C4:1 | D4:3 -:1'
-    ka, kb = 'D D G D D D C D', 'D Am G D D G C D'
-    s = Stykke(.285, 80, 5)
-    TAM = [(0, 41, .9), (2, 54, .5), (3, 54, .3)]
-    t = s.plukk(0, 'D D', '0 2 1 2', 'lutt', 50)
-    for i, (m, k, hvem, tr) in enumerate([(A, ka, ('lutt',), 0), (A, ka, ('blokk',), 1), (B, kb, ('blokk',), 1), (B, kb, ('fele',), 1),
-                                          (A, ka, ('fele', 'blokk'), 1), (A, ka, ('hakkebrett',), 0), (B, kb, ('hakkebrett', 'blokk'), 1), (A, ka, ('fele', 'blokk', 'hakkebrett'), 1)]):
-        for h in hvem:
-            s.mel(t, h, m, 60 if h != 'lutt' else 66, 12 if h == 'blokk' else 0, bind=.92)
-        if tr:
-            s.tromme(t, 8, 4, TAM, v=52)
-        if i > 1:
-            s.teppe(t, 4, k, 'stryk', 22); s.plukk(t, k, '0 - 1 -', 'bass', 44, opp=-12)
-        t = s.plukk(t, k, '0 2 1 2', 'lutt', 46 if i else 38)
-    s.n(t, 9, 'lutt', 'D3 A3 D4 F#4 A4', 58); s.n(t, 9, 'stryk', 'D3 A3 F#4', 26); s.n(t, 1, 'slag', [41], 50)
-    return s.lyd(1.9)
-
-
-def havet():
-    """Åpent hav: harpe som bølger, cello først, så feler og horn."""
-    M = 'A3:3 | D4:2 E4:1 | F#4:3 | E4:2 D4:1 | B3:3 | D4:1 E4:1 D4:1 | A3:6 | B3:3 | E4:2 D4:1 | F#4:2 A4:1 | G4:3 | F#4:1 E4:1 D4:1 | E4:3 | D4:6'
-    H = 'F#3:3 | A3:3 | D4:3 | B3:3 | G3:3 | G3:3 | F#3:6 | G3:3 | G3:3 | A3:3 | B3:3 | A3:3 | A3:3 | F#3:6'
-    k = 'D D Bm G G Em D D G Em D G D A D D'
-    s = Stykke(.76, 84, 6)
-    s.n(0, 6.4, 'stryk', 'D3 A3', 24)
-    t = s.plukk(0, 'D D', '0 1 2 3 4 2', 'harpe', 42, .5)
-    s.mel(t, 'cello', M, 66, bind=1.08); s.teppe(t, 3, k, 'stryk', 27)
-    t = s.plukk(t, k, '0 1 2 3 4 2', 'harpe', 44, .5)
-    s.mel(t, 'fele', M, 54, 12, 1.08); s.mel(t, 'horn', H, 50, bind=1.08); s.teppe(t, 3, k, 'stryk', 37); s.plukk(t, k, '0 - -', 'bass', 50, opp=0)
-    t = s.plukk(t, k, '0 1 2 3 4 5', 'harpe', 48, .5)
-    s.n(t, 7, 'stryk', 'D3 A3 F#4', 26); s.n(t, 7, 'harpe', 'D3 A3 D4 F#4 A4 D5', 42)
-    return s.lyd(3.6)
-
-
-def vinter():
-    """Stille og kaldt: klokkespill, harpe og et kor langt borte."""
-    M = 'D5:2 A4:2 | F5:1 E5:1 D5:2 | C5:2 A4:2 | G4:3 -:1 | A4:1 D5:1 F5:2 | E5:1 D5:1 Bb4:2 | D5:2 C5:1 Bb4:1 | A4:4'
-    N = 'D4:4 | F4:2 D4:2 | A4:3 G4:1 | E4:4 | F4:2 E4:1 D4:1 | G4:2 Bb4:2 | F4:2 G4:2 | A4:4'
-    k = 'Dm Bb F C Dm Gm Bb A'
-    s = Stykke(.8, 76, 7)
-    t = s.plukk(0, 'Dm Dm', '0 1 2 3', 'harpe', 38)
-    s.mel(t, 'klokkespill', M, 62); s.teppe(t, 4, k, 'kor', 34); s.teppe(t, 4, k, 'stryk', 20)
-    t = s.plukk(t, k, '0 1 2 1', 'harpe', 38)
-    s.mel(t, 'blokk', N, 50, 0, 1.05); s.teppe(t, 4, k, 'stryk', 22); s.mel(t, 'cello', 'D3:4 | Bb2:4 | F3:4 | C3:4 | D3:4 | G2:4 | Bb2:4 | A2:4', 42, bind=1.05)
-    s.teppe(t, 4, k, 'kor', 24); s.mel(t, 'klokkespill', '-:2 A5:2 | -:2 F5:2 | -:2 C5:2 | -:2 G5:2 | -:2 A5:2 | -:2 D5:2 | -:2 F5:2 | -:2 E5:2', 34)
-    t = s.plukk(t, k, '0 1 2 3', 'harpe', 40)
-    s.n(t, 9, 'kor', 'D3 A3 D4', 24); s.n(t, 9, 'harpe', 'D3 A3 D4 F4', 38); s.n(t + 2, 6, 'klokkespill', 'D5 A5', 34)
-    return s.lyd(4.2)
-
-
-def kongen():
-    """Kampen mot kongen: dype strykere, horn og trommer som går i takt."""
-    M = 'D4:3 C4:1 | D4:2 F4:2 | E4:1 D4:1 C4:2 | D4:4 | F4:3 G4:1 | A4:2 G4:1 F4:1 | G4:1 E4:1 C4:2 | D4:4'
-    B = 'A4:2 C5:2 | A4:1 G4:1 F4:2 | G4:2 A4:1 G4:1 | F4:3 E4:1 | F4:2 A4:2 | D5:2 C5:1 Bb4:1 | A4:1 G4:1 F4:1 E4:1 | D4:4'
-    ka, kb = 'Dm Bb C Dm F Dm C Dm', 'F Dm C Dm Dm Bb Gm Dm'
-    s = Stykke(.66, 84, 8)
-    TR = [(0, 41, 1), (1.5, 41, .45), (2, 41, .75), (3, 41, .5), (3.5, 41, .4)]
-    s.tromme(0, 2, 4, TR, v=46); s.n(0, 8, 'cello', 'D2 A2', 48)
-    t = 8
-    def gang(t, k, v):
-        for a in k.split():
-            for i in range(8):
-                s.n(t + i * .5, .42, 'cello', [T(AK[a])[0], T(AK[a])[1]], v + (8 if i % 4 == 0 else 0))
-            t += 4
-    gang(t, ka, 44); s.tromme(t, 8, 4, TR, v=48); s.mel(t, 'horn', M, 62)
-    t += 32; gang(t, kb, 48); s.tromme(t, 8, 4, TR, v=54); s.mel(t, 'stryk', B, 56, bind=1.08); s.mel(t, 'fagott', B, 50, -12); s.teppe(t, 4, kb, 'horn', 34)
-    t += 32; gang(t, ka, 50); s.tromme(t, 8, 4, TR, v=58); s.mel(t, 'horn', M, 66); s.mel(t, 'stryk', M, 54, 12); s.mel(t, 'trompet', M, 46)
-    s.teppe(t, 4, ka, 'kor', 26)
-    t += 32; s.n(t, 7, 'stryk', 'D3 A3 D4 F4', 40); s.n(t, 7, 'cello', 'D2 A2', 50); s.n(t, 2, 'pauke', 'D2', 62)
-    return s.lyd(2.8)
-
-
-def rovere():
-    """Sjørøverne: en felelåt i seksdelt takt over rammetromme og lutt. Frekk, ikke skummel."""
-    A = 'D4:1 E4:1 F4:1 G4:1 F4:1 E4:1 | F4:2 D4:1 A3:3 | D4:1 E4:1 F4:1 A4:2 G4:1 | E4:3 C4:3 | D4:1 E4:1 F4:1 G4:1 F4:1 E4:1 | F4:2 G4:1 A4:3 | G4:1 A4:1 G4:1 F4:1 E4:1 C4:1 | D4:3 D4:3'
-    B = 'A4:2 B4:1 C5:2 B4:1 | A4:1 G4:1 F4:1 G4:3 | F4:1 G4:1 A4:1 B4:1 A4:1 G4:1 | A4:6 | C5:2 A4:1 C5:2 A4:1 | A4:2 F4:1 G4:2 E4:1 | F4:1 E4:1 D4:1 E4:1 D4:1 C4:1 | D4:6'
-    ka, kb = 'Dm Dm Dm C Dm F C Dm', 'Am G Dm Am F Dm C Dm'
-    s = Stykke(.205, 82, 9)
-    TR = [(0, 41, 1), (2, 41, .4), (3, 41, .7), (5, 54, .4)]
-    s.tromme(0, 4, 6, TR, v=54); t = s.plukk(0, 'Dm Dm Dm Dm', '0 2 1 3 2 1', 'lutt', 48)
-    for i, (m, k, hvem) in enumerate([(A, ka, ('fele',)), (A, ka, ('fele', 'fagott')), (B, kb, ('fele',)), (B, kb, ('fele', 'obo')),
-                                      (A, ka, ('blokk',)), (B, kb, ('fele', 'blokk')), (A, ka, ('fele', 'fagott', 'obo'))]):
-        for h in hvem:
-            s.mel(t, h, m, 60, {'fagott': -12, 'blokk': 12}.get(h, 0), .94)
-        if i != 4:
-            s.tromme(t, 8, 6, TR, v=60)
-        if i > 1:
-            s.teppe(t, 6, k, 'stryk', 24); s.plukk(t, k, '0 - - 1 - -', 'bass', 50, opp=-12)
-        t = s.plukk(t, k, '0 2 1 3 2 1', 'lutt', 46)
-    s.n(t, 12, 'fele', 'D4 A4', 50); s.n(t, 12, 'lutt', 'D3 A3 D4 F4', 58); s.n(t, 1, 'slag', [41], 66)
-    return s.lyd(2.2)
-
-
-def ost():
-    """Novgorod: dype stemmer, hakkebrett som en gusli, og klokker."""
-    M = 'D4:2 E4:1 F4:1 | G4:2 F4:1 E4:1 | F4:1 E4:1 D4:2 | C4:1 D4:3 | F4:2 G4:1 A4:1 | Bb4:1 A4:1 G4:2 | F4:1 E4:1 C4:1 E4:1 | D4:4'
-    k = 'Dm C Dm Dm F Gm C Dm'
-    s = Stykke(.72, 82, 10)
-    s.n(0, 7, 'klokke', 'D4', 40); s.n(2, 6, 'klokke', 'A3', 34)
-    t = s.plukk(0, 'D5 D5', '0 1 2 3 2 1 2 1', 'hakkebrett', 44, .5)
-    s.mel(t, 'kor', M, 50, -12, 1.06); s.mel(t, 'cello', M, 46, -12, 1.06)
-    t = s.plukk(t, k, '0 1 2 3 2 1 2 1', 'hakkebrett', 40, .5)
-    s.mel(t, 'obo', M, 52, 0); s.teppe(t, 4, k, 'stryk', 28); s.n(t, 7, 'klokke', 'D4', 34)
-    t = s.plukk(t, k, '0 1 2 3 4 3 2 1', 'hakkebrett', 44, .5)
-    s.mel(t, 'kor', M, 56, -12, 1.06); s.mel(t, 'sang', M, 46, 0, 1.06); s.mel(t, 'cello', M, 56, -12, 1.06); s.teppe(t, 4, k, 'stryk', 34)
-    s.n(t, 7, 'klokke', 'D4', 40); s.n(t + 16, 7, 'klokke', 'D4', 34)
-    t = s.plukk(t, k, '0 1 2 3 4 3 2 1', 'hakkebrett', 46, .5)
-    s.n(t, 7, 'kor', 'D3 A3', 44); s.n(t, 6, 'klokke', 'D4', 36); s.n(t, 7, 'hakkebrett', 'D3 A3 D4 A4', 44)
-    return s.lyd(4.0)
-
-
-MUSIKK = dict(reisen=reisen, byen=byen, havet=havet, vinter=vinter, kongen=kongen, rovere=rovere, ost=ost)
 
 # ------------------------------------------------------------------ miljølyder: går i ring uten skjøt
 
@@ -492,17 +353,17 @@ def effekter():
         'fan_brev': fan(.16, 1.9, lambda s: (s.n(0, 3, 'klokkespill', 'A5', 66), s.n(1, 5, 'klokkespill', 'D6', 70), s.n(0, 4, 'harpe', 'D5', 50))),
         'fan_klar': fan(.15, 2.2, lambda s: [s.n(i, 4, 'harpe', x, 66) for i, x in enumerate('D4 F#4 A4 D5'.split())]),
         'fan_koblet': fan(.15, 1.8, lambda s: [s.n(i, 3, 'lutt', x, 78) for i, x in enumerate(('D4', 'G4', 'A4 D5'))]),
-        'fan_vekst': fan(.17, 4.2, lambda s: ([s.n(i, 1.2, 'blokk', x, 70) for i, x in enumerate('D5 E5 F#5 A5'.split())], s.n(4, 7, 'blokk', 'D6', 74), s.n(4, 8, 'stryk', 'D3 A3 D4 F#4', 58), s.n(4, 8, 'harpe', 'D4 F#4 A4 D5', 66), s.n(4, 8, 'klokke', 'D5', 50), s.n(4, 1, 'slag', [41], 70), s.n(0, 4, 'stryk', 'A2 E3 C#4', 44))),
-        'fan_oppdrag': fan(.16, 3.6, lambda s: (s.n(0, 1, 'trompet', 'A4', 74), s.n(1, 1, 'trompet', 'A4', 70), s.n(2, 2, 'trompet', 'D5', 78), s.n(4, 1.4, 'trompet', 'E5', 76), s.n(5.4, 6, 'trompet', 'F#5', 80), s.n(5.4, 6.5, 'horn', 'D4 A4', 66), s.n(0, 5, 'horn', 'D4', 56), s.n(5.4, 7, 'stryk', 'D3 A3 F#4', 56), s.n(5.4, 1, 'pauke', 'D2', 80), s.n(0, 1, 'slag', [41], 60))),
+        'fan_vekst': fan(.17, 4.2, lambda s: ([s.n(i, 1.2, 'blokk', x, 70) for i, x in enumerate('D5 A5 C6 B5'.split())], s.n(4, 7, 'blokk', 'A5', 74), s.n(4, 8, 'stryk', 'D3 A3 D4 F#4', 58), s.n(4, 8, 'harpe', 'D4 F#4 A4 D5', 66), s.n(4, 8, 'klokke', 'D5', 50), s.n(4, 1, 'slag', [41], 70), s.n(0, 4, 'stryk', 'A2 E3 C#4', 44))),
+        'fan_oppdrag': fan(.16, 3.6, lambda s: (s.n(0, 1.4, 'trompet', 'D4', 74), s.n(1.4, 1.4, 'trompet', 'A4', 78), s.n(2.8, .9, 'trompet', 'C5', 78), s.n(3.7, .9, 'trompet', 'B4', 76), s.n(4.6, .8, 'trompet', 'C5', 76), s.n(5.4, 6, 'trompet', 'D5', 80), s.n(5.4, 6.5, 'horn', 'D4 A4', 66), s.n(0, 5, 'horn', 'D4', 56), s.n(5.4, 7, 'stryk', 'D3 A3 F#4', 56), s.n(5.4, 1, 'pauke', 'D2', 80), s.n(0, 1, 'slag', [41], 60))),
         'fan_bragd': fan(.14, 2.8, lambda s: ([s.n(i, 5, 'klokkespill', x, 70) for i, x in enumerate('D5 F#5 A5 D6 F#6'.split())], [s.n(i, 6, 'harpe', x, 62) for i, x in enumerate('D4 F#4 A4 D5 F#5'.split())])),
         'fan_venn': fan(.24, 4.2, lambda s: (s.mel(0, 'fele', 'A4:1 B4:.5 A4:.5 F#4:1 A4:1 D5:5', 68), s.teppe(0, 4, 'G D', 'stryk', 44), s.plukk(0, 'G D D', '0 1 2 3', 'lutt', 64))),
-        'fan_levert': fan(.17, 2.8, lambda s: (s.mel(0, 'blokk', 'F#5:1 G5:1 A5:1 F#5:1 D5:5', 72), s.n(0, 4, 'lutt', 'G3 D4 B4', 66), s.n(4, 7, 'lutt', 'D3 A3 D4 F#4', 70))),
-        'fan_trist': fan(.3, 3.2, lambda s: (s.mel(0, 'cello', 'A3:1 G3:1 F3:1 D3:4', 74, bind=1.1), s.n(3, 4, 'stryk', 'D3 F3 A3', 36))),
+        'fan_levert': fan(.17, 2.8, lambda s: (s.mel(0, 'blokk', 'D5:1 A5:1 C6:.5 B5:.5 A5:1 D5:5', 72), s.n(0, 4, 'lutt', 'G3 D4 B4', 66), s.n(4, 7, 'lutt', 'D3 A3 D4 F#4', 70))),
+        'fan_trist': fan(.3, 3.2, lambda s: (s.mel(0, 'cello', 'D3:1 A3:1 G3:.5 F3:.5 D3:4', 74, bind=1.1), s.n(3, 4, 'stryk', 'D3 F3 A3', 36))),
         'fan_fare': fan(.28, 3.8, lambda s: (s.n(0, 2, 'horn', 'D3 A3', 80), s.n(2, 6, 'horn', 'D3 Bb3', 82), s.n(0, 8, 'cello', 'D2', 74), [s.n(x, 1, 'pauke', 'D2', v) for x, v in ((0, 84), (.5, 54), (1, 60), (2, 88))], s.n(2, 6, 'stryk', 'Bb3 D4 F4', 48))),
-        'fan_vaar': fan(.17, 3.4, lambda s: (s.mel(0, 'blokk', 'A4:1 D5:1 E5:1 F#5:2 E5:1 D5:4', 70, 0), s.plukk(0, 'D G D', '0 1 2 3', 'harpe', 62), s.n(8, 6, 'stryk', 'D3 A3 F#4', 40))),
-        'fan_host': fan(.2, 3.2, lambda s: (s.mel(0, 'horn', 'D4:1 A4:2 G4:1 A4:4', 70), s.n(0, 8, 'stryk', 'D3 A3', 42), s.plukk(0, 'D5 D5', '0 1 2 3', 'lutt', 62))),
-        'fan_frost': fan(.22, 3.8, lambda s: (s.mel(0, 'klokkespill', 'A5:1 F5:1 E5:1 D5:4', 62), s.n(0, 9, 'kor', 'D3 A3 D4', 40), s.n(3, 6, 'harpe', 'D3 A3', 46))),
-        'fan_kapittel': fan(.2, 8.0, lambda s: (s.mel(0, 'trompet', 'A4:1 A4:1 D5:2 E5:1 F#5:1 G5:2 F#5:1 E5:1 F#5:2 E5:1 C5:1 D5:9', 78), s.mel(0, 'fele', 'A4:1 A4:1 D5:2 E5:1 F#5:1 G5:2 F#5:1 E5:1 F#5:2 E5:1 C5:1 D5:9', 62), s.teppe(0, 4, 'D C G', 'stryk', 56), s.teppe(0, 4, 'D C G', 'horn', 50), s.teppe(12, 2, 'C', 'stryk', 58), s.n(14, 12, 'stryk', 'D3 A3 D4 F#4', 62), s.n(14, 12, 'horn', 'D3 A3 F#4', 60), s.n(14, 12, 'harpe', 'D3 A3 D4 F#4 A4 D5', 72), s.n(14, 14, 'klokke', 'D4', 62), [s.n(x, 1, 'pauke', 'D2', 80) for x in (0, 4, 8, 14)], [s.n(12 + i * .5, .6, 'pauke', 'A2', 56 + 6 * i) for i in range(4)])),
+        'fan_vaar': fan(.17, 3.4, lambda s: (s.mel(0, 'blokk', 'D4:1 A4:2 C5:1 B4:1 A4:5', 70, 0), s.plukk(0, 'D G D', '0 1 2 3', 'harpe', 62), s.n(8, 6, 'stryk', 'D3 A3 F#4', 40))),
+        'fan_host': fan(.2, 3.2, lambda s: (s.mel(0, 'horn', 'D4:1 A4:2 C5:.5 B4:.5 A4:4', 70), s.n(0, 8, 'stryk', 'D3 A3', 42), s.plukk(0, 'D5 D5', '0 1 2 3', 'lutt', 62))),
+        'fan_frost': fan(.22, 3.8, lambda s: (s.mel(0, 'klokkespill', 'D5:1 A5:1 C6:.5 Bb5:.5 A5:4', 62), s.n(0, 9, 'kor', 'D3 A3 D4', 40), s.n(3, 6, 'harpe', 'D3 A3', 46))),
+        'fan_kapittel': fan(.2, 8.0, lambda s: (s.mel(0, 'trompet', 'D4:2 A4:2 C5:1 B4:1 A4:2 G4:1 A4:1 B4:1 G4:1 E5:1 C5:1 D5:9', 78), s.mel(0, 'fele', 'D4:2 A4:2 C5:1 B4:1 A4:2 G4:1 A4:1 B4:1 G4:1 E5:1 C5:1 D5:9', 62), s.teppe(0, 4, 'D Am G', 'stryk', 56), s.teppe(0, 4, 'D Am G', 'horn', 50), s.teppe(12, 2, 'C', 'stryk', 58), s.n(14, 12, 'stryk', 'D3 A3 D4 F#4', 62), s.n(14, 12, 'horn', 'D3 A3 F#4', 60), s.n(14, 12, 'harpe', 'D3 A3 D4 F#4 A4 D5', 72), s.n(14, 14, 'klokke', 'D4', 62), [s.n(x, 1, 'pauke', 'D2', 80) for x in (0, 4, 8, 14)], [s.n(12 + i * .5, .6, 'pauke', 'A2', 56 + 6 * i) for i in range(4)])),
     }
     return e, f
 
@@ -526,11 +387,6 @@ def skriv(navn, x, kbit, rms=None, topp=.89):
 
 
 if __name__ == '__main__':
-    for navn, f in MUSIKK.items():
-        if not BARE or navn in BARE:
-            x = f()
-            siste = np.flatnonzero(np.abs(x).max(1) > .001 * np.abs(x).max())[-1]
-            skriv(navn, x[:siste + SR // 4], 96, .11)
     for navn in ('hav', 'by', 'vind', 'storm'):
         if not BARE or 'miljo' in BARE or navn in BARE:
             skriv(f'miljo-{navn}', miljo(navn), 56, .1)

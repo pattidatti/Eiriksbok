@@ -1,10 +1,10 @@
 // All lyd i Kjøpmannen: innspilt musikk, lyden av stedet og korte effekter.
 // Filene lages av scripts/nettverk-lyd/lag.py med det samme orkesteret som filmene bruker.
-// Musikken strømmes (den er for stor til å ligge pakket ut i minnet), resten pakkes ut én gang.
+// Musikken settes sammen av dirigenten. Resten pakkes ut én gang.
+import { Dirigent, type Stykke } from './dirigent';
 import PLAN from './lydplan.json';
 
 export type Lydnavn = keyof typeof PLAN;
-export type Stykke = 'reisen' | 'byen' | 'havet' | 'vinter' | 'kongen' | 'rovere' | 'ost';
 export type Sted = 'hav' | 'by' | 'vind' | 'storm';
 
 /** Samme nøkkel som mikrospillene (arcade/synth.ts), så lydvalget følger eleven mellom spill. */
@@ -14,10 +14,6 @@ const MUSIKKNOKKEL = 'nettverk-musikk';
 const STEDER: Sted[] = ['hav', 'by', 'vind', 'storm'];
 /** Styrken på musikken. Den skal ligge bak spillet, ikke foran. */
 const MUSIKK = 0.4;
-/** Hvor lenge det er stille mellom to stykker. */
-const HVILE: [number, number] = [9, 18];
-/** Så lenge må eleven være et nytt sted før musikken skifter. Ellers hakker den når eleven går inn og ut. */
-const TREG = 2.5;
 /** Lyder som kommer ofte, får ikke starte oftere enn dette (sekunder). */
 const LUFT: Partial<Record<Lydnavn, number>> = { laget: 0.35, last: 1.2, pil: 0.5, plask: 0.5 };
 
@@ -36,22 +32,13 @@ const skriv = (n: string, v: string) => {
     }
 };
 
-interface Spiller {
-    el: HTMLAudioElement;
-    g: GainNode;
-    stykke: Stykke | null;
-    /** Når lyden er tonet helt ned og spilleren kan stoppe. */
-    stopp: number;
-}
-
 export class Lydbok {
     musikkPaa = les(MUSIKKNOKKEL) !== 'av';
     private stum = les(MUTE_KEY) === 'true';
     private ac: AudioContext | null = null;
     private ut!: GainNode;
     private musikkUt!: GainNode;
-    private spillere: Spiller[] = [];
-    private naa = 0;
+    private dirigent: Dirigent | null = null;
     private effekter: AudioBuffer | null = null;
     private steder = new Map<Sted, GainNode>();
     private sist = new Map<string, number>();
@@ -59,13 +46,6 @@ export class Lydbok {
     private aktive = 0;
     /** Fanfaren som spilles nå. To på en gang blir bare bråk. */
     private fanfare: { g: GainNode; lengde: number; t: number } | null = null;
-    /** Hvor langt eleven har hørt i hvert stykke, så det fortsetter der det slapp. */
-    private hvor = new Map<Stykke, number>();
-    private liste: Stykke[] = ['byen'];
-    private nr = 0;
-    private onsket = '';
-    private byttTid = 0;
-    private stilleTil = 0;
     private borte = false;
 
     constructor() {
@@ -86,25 +66,17 @@ export class Lydbok {
         this.stum = m;
         skriv(MUTE_KEY, String(m));
         this.ut?.gain.setTargetAtTime(m ? 0 : 1, this.ac!.currentTime, 0.05);
-        this.styr();
     }
     byttMusikk() {
         this.musikkPaa = !this.musikkPaa;
         skriv(MUSIKKNOKKEL, this.musikkPaa ? 'paa' : 'av');
-        this.stilleTil = 0;
-        this.styr();
+        if (!this.musikkPaa) this.dirigent?.stopp();
     }
     dispose() {
         for (const n of ['pointerup', 'keydown', 'click'] as const)
             window.removeEventListener(n, this.vekk, true);
         window.removeEventListener('click', this.klikk);
         document.removeEventListener('visibilitychange', this.synlig);
-        for (const s of this.spillere) {
-            s.el.pause();
-            s.el.removeAttribute('src');
-            s.el.load();
-        }
-        this.spillere = [];
         void this.ac?.close().catch(() => {});
         this.ac = null;
     }
@@ -113,7 +85,6 @@ export class Lydbok {
         if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         if (!this.ac) this.lag();
         if (this.ac?.state === 'suspended' && !this.borte) void this.ac.resume().catch(() => {});
-        this.styr();
     };
     /** Knappene ligger utenfor lerretet. De som ikke har en egen lyd, får et lite trykk. */
     private klikk = (e: MouseEvent) => {
@@ -122,10 +93,8 @@ export class Lydbok {
     };
     private synlig = () => {
         this.borte = document.hidden;
-        if (this.borte) {
-            for (const s of this.spillere) s.el.pause();
-            void this.ac?.suspend().catch(() => {});
-        } else this.vekk();
+        if (this.borte) void this.ac?.suspend().catch(() => {});
+        else this.vekk();
     };
 
     private lag() {
@@ -145,14 +114,7 @@ export class Lydbok {
         this.musikkUt = ac.createGain();
         this.musikkUt.gain.value = MUSIKK;
         this.musikkUt.connect(this.ut);
-        this.spillere = [0, 1].map(() => {
-            const el = new Audio();
-            el.preload = 'auto';
-            const g = ac.createGain();
-            g.gain.value = 0;
-            ac.createMediaElementSource(el).connect(g).connect(this.musikkUt);
-            return { el, g, stykke: null, stopp: 0 };
-        });
+        this.dirigent = new Dirigent(ac, this.musikkUt);
         void this.hent('effekter').then((b) => (this.effekter = b));
         for (const s of STEDER)
             void this.hent(`miljo-${s}`).then((b) => {
@@ -235,77 +197,11 @@ export class Lydbok {
             g.gain.setTargetAtTime(styrker[s], this.ac.currentTime, 0.5);
     }
 
-    /** Stykkene som passer der eleven er. De går på rundgang med en liten hvile imellom. */
-    musikk(liste: Stykke[]) {
-        const ac = this.ac;
-        if (!ac) return;
-        const t = ac.currentTime;
-        const n = liste.join();
-        if (n !== this.onsket) {
-            this.onsket = n;
-            this.byttTid = t + TREG;
-        }
-        if (this.byttTid && t > this.byttTid) {
-            this.byttTid = 0;
-            const spiller = this.spillere[this.naa]?.stykke;
-            this.liste = liste;
-            // Passer det som spilles også her, får det spille ferdig
-            const i = spiller ? liste.indexOf(spiller) : -1;
-            this.nr = Math.max(0, i);
-            if (i < 0) this.stilleTil = 0;
-        }
-        this.styr();
-    }
-
-    private styr() {
-        const ac = this.ac;
-        if (!ac || this.borte) return;
-        const t = ac.currentTime;
-        const vil =
-            this.musikkPaa && !this.stum && ac.state === 'running' && t >= this.stilleTil
-                ? this.liste[this.nr % this.liste.length]
-                : null;
-        for (const s of this.spillere)
-            if (s.stopp && t > s.stopp) {
-                s.stopp = 0;
-                this.slutt(s);
-            }
-        const her = this.spillere[this.naa];
-        if (her.stykke && her.el.ended) {
-            this.hvor.delete(her.stykke);
-            her.stykke = null;
-            this.nr++;
-            this.stilleTil = t + HVILE[0] + Math.random() * (HVILE[1] - HVILE[0]);
-            return;
-        }
-        if (her.stykke === vil) {
-            if (vil && her.el.paused && !her.el.ended) void her.el.play().catch(() => {});
-            return;
-        }
-        if (her.stykke && !her.stopp) {
-            her.g.gain.cancelScheduledValues(t);
-            her.g.gain.setTargetAtTime(0, t, 0.5);
-            her.stopp = t + 2.4;
-        }
-        if (!vil) return;
-        const neste = this.spillere[1 - this.naa];
-        if (neste.stykke) {
-            // Den andre spilleren toner fortsatt ut. Var det dette stykket, snur vi bare
-            if (neste.stykke !== vil) return;
-            neste.stopp = 0;
-        } else {
-            neste.stykke = vil;
-            neste.el.src = `${MAPPE}${vil}.mp3`;
-            neste.el.currentTime = this.hvor.get(vil) ?? 0;
-        }
-        this.naa = 1 - this.naa;
-        neste.g.gain.cancelScheduledValues(t);
-        neste.g.gain.setTargetAtTime(1, t, 0.8);
-        void neste.el.play().catch(() => {});
-    }
-    private slutt(s: Spiller) {
-        if (s.stykke && !s.el.ended) this.hvor.set(s.stykke, s.el.currentTime);
-        s.el.pause();
-        s.stykke = null;
+    /** Stykkene som passer der eleven er, og hvor mye som skjer (0 til 1). */
+    musikk(liste: Stykke[], styrke: number, dempet: boolean) {
+        const d = this.dirigent;
+        if (!d || !this.musikkPaa || this.stum || this.ac?.state !== 'running') return;
+        d.onske(liste, styrke, dempet);
+        d.steg();
     }
 }

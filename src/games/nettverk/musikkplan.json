@@ -1,0 +1,95 @@
+{
+    "reisen": {
+        "takt": 1.74,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "hverdag": {
+        "takt": 1.5,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "byen": {
+        "takt": 1.14,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "storby": {
+        "takt": 2.0,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "havet": {
+        "takt": 2.22,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "vinter": {
+        "takt": 2.96,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a"
+        ]
+    },
+    "kongen": {
+        "takt": 2.48,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "rovere": {
+        "takt": 1.23,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "ost": {
+        "takt": 2.8,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a"
+        ]
+    },
+    "storm": {
+        "takt": 1.5,
+        "deler": [
+            "tema-a",
+            "tema-b"
+        ]
+    },
+    "fest": {
+        "takt": 1.2,
+        "deler": [
+            "tema-a",
+            "tema-b"
+        ]
+    }
+}
