@@ -1,0 +1,138 @@
+{
+ "tittel": "Frihetstiden: da Sverige tok makten fra kongen",
+ "kilde": "/historie/sveriges-historie/frihetstiden",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "skudd",
+   "kapittel": "Skuddet i mørket",
+   "replikker": [
+    {
+     "si": "Det er natt utenfor en festning i Halden, i Norge. Året er 1718. Kongen av Sverige går fram i en skyttergrav. Så smeller det.",
+     "uttale": "Det er natt utenfor en festning i Halden, i Norge. Året er sytten atten. Kongen av Sverige går fram i en skyttergrav. Så smeller det."
+    },
+    {
+     "si": "Karl 12 er død. Kom kula fra festningen, eller fra hans egne soldater? Det vet ingen sikkert.",
+     "uttale": "Karl den tolvte er død. Kom kula fra festningen, eller fra hans egne soldater? Det vet ingen sikkert."
+    },
+    {
+     "si": "Men hjemme i Sverige haster et annet spørsmål. Karl har styrt i 21 år, og nesten hele tida har han vært i krig. Han har ingen barn.",
+     "uttale": "Men hjemme i Sverige haster et annet spørsmål. Karl har styrt i tjueen år, og nesten hele tida har han vært i krig. Han har ingen barn."
+    },
+    {
+     "si": "Så hvem skal bestemme nå?"
+    }
+   ]
+  },
+  {
+   "id": "pris",
+   "kapittel": "Kronen får en prislapp",
+   "replikker": [
+    {
+     "si": "Søsteren hans, Ulrika Eleonora, vil ha kronen. Riksdagen sier ja, men det henger en prislapp på den: Kongen skal ikke lenger styre alene."
+    },
+    {
+     "si": "Hun går med på det. Snart gir hun kronen videre til mannen sin, Fredrik. Og prislappen følger med."
+    },
+    {
+     "si": "Nå er det riksdagen som styrer. Den er en stor forsamling med fire grupper: adelen, prestene, folk fra byene og bønder."
+    },
+    {
+     "si": "De fleste avgjørelsene tar et råd på seksten menn. Der får kongen to stemmer. Tenk deg en lærer som må rekke opp hånda i klasserådet."
+    },
+    {
+     "si": "Derfor kalles denne tida frihetstiden. Men friheten er ikke for alle. Kvinner, husmenn og fattige har ingen som snakker for dem."
+    }
+   ]
+  },
+  {
+   "id": "partier",
+   "kapittel": "Hatter og nattluer",
+   "replikker": [
+    {
+     "si": "Når mange skal bestemme, blir det krangel. Arvid Horn leder regjeringen, og han vil helst ha fred."
+    },
+    {
+     "si": "Motstanderne vil ha krig. De vil ta tilbake land som Sverige har mistet til Russland. Horn er feig, mener de. Han sitter jo der med nattlue!"
+    },
+    {
+     "si": "Selv kaller de seg hattene. Og fornærmelsen blir sittende. Horns folk blir hetende luene. Dermed har Sverige sine to første partier."
+    },
+    {
+     "si": "I 1741 får hattene krigen sin. Det går helt galt. Sverige mister enda mer land.",
+     "uttale": "I sytten førtien får hattene krigen sin. Det går helt galt. Sverige mister enda mer land."
+    }
+   ]
+  },
+  {
+   "id": "trykk",
+   "kapittel": "Ordet slipper fri",
+   "replikker": [
+    {
+     "si": "Så er det luenes tur til å styre. Og de gjør noe ingen andre land har gjort."
+    },
+    {
+     "si": "Til nå har en sensor lest tekster før de ble trykt. Likte han ikke det som sto der, kunne han si nei."
+    },
+    {
+     "si": "Men i 1766 får sensoren ikke lenger bestemme. Sverige får verdens første lov om trykkefrihet.",
+     "uttale": "Men i sytten sekstiseks får sensoren ikke lenger bestemme. Sverige får verdens første lov om trykkefrihet."
+    },
+    {
+     "si": "Nå kan folk skrive det de mener, og trykke det. Til og med at de som styrer, tar helt feil."
+    }
+   ]
+  },
+  {
+   "id": "salg",
+   "kapittel": "Stemmer til salgs",
+   "replikker": [
+    {
+     "si": "Men friheten har et hull. Når én konge bestemmer alt, må du overtale én mann. Når en hel sal bestemmer, er hver stemme verdt noe."
+    },
+    {
+     "si": "Og det som er verdt noe, kan kjøpes."
+    },
+    {
+     "si": "Frankrike holder med hattene. Russland holder med luene. Snart er det penger fra andre land som drar i trådene i Stockholm."
+    }
+   ]
+  },
+  {
+   "id": "kupp",
+   "kapittel": "Kongen slår til",
+   "replikker": [
+    {
+     "si": "I 1771 får Sverige en ny konge. Gustav 3 er 25 år, og han har ingen planer om å være pynt.",
+     "uttale": "I sytten syttien får Sverige en ny konge. Gustav den tredje er tjuefem år, og han har ingen planer om å være pynt."
+    },
+    {
+     "si": "Den 19. august 1772 går han til soldatene som vokter slottet. Andre land skal ikke få styre Sverige lenger, mener han. Er de med ham?",
+     "uttale": "Den nittende august sytten syttito går han til soldatene som vokter slottet. Andre land skal ikke få styre Sverige lenger, mener han. Er de med ham?"
+    },
+    {
+     "si": "De er med. Regjeringen blir arrestert, og ingen løsner et skudd. To dager senere sier riksdagen ja til nye regler. Frihetstiden er over."
+    },
+    {
+     "si": "Gustav forbyr tortur og lar folk velge sin egen tro. Men han tåler ikke motstand. Når adelen protesterer, setter han lederne i fengsel."
+    },
+    {
+     "si": "I 1792 går han på maskeball. Og så smeller det igjen. Også denne kongen blir skutt, og han dør.",
+     "uttale": "I sytten nittito går han på maskeball. Og så smeller det igjen. Også denne kongen blir skutt, og han dør."
+    }
+   ]
+  },
+  {
+   "id": "igjen",
+   "kapittel": "Det som ble igjen",
+   "replikker": [
+    {
+     "si": "Makten gikk fra én mann til en hel sal, og tilbake til én mann. Den står aldri helt stille."
+    },
+    {
+     "si": "Men én tanke var sluppet løs. At du har lov til å si hva du mener, også om dem som bestemmer."
+    }
+   ]
+  }
+ ]
+}

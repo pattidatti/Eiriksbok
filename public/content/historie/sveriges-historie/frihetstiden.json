@@ -49,7 +49,7 @@
     },
     {
       "type": "text",
-      "content": "Karl 12 hadde verken kone eller barn. Søsteren Ulrika Eleonora overtok tronen, men ga den fra seg til mannen sin, Fredrik av Hessen, som ble kong Fredrik 1 (Salvesen mfl., 2025). De to fikk kronen, men de fikk den ikke gratis. Prisen var at de måtte godta helt nye regler for hvem som skulle styre landet."
+      "content": "Karl 12 hadde verken kone eller barn. Søsteren Ulrika Eleonora overtok tronen, men ga den fra seg til mannen sin, Fredrik av Hessen, som ble kong Fredrik 1 (Salvesen mfl., 2025). De to fikk kronen, men de fikk den ikke gratis. Riksdagen måtte velge Ulrika Eleonora til dronning, og prisen var at de to måtte godta helt nye regler for hvem som skulle styre landet."
     },
     {
       "type": "header",
@@ -177,7 +177,7 @@
     },
     {
       "type": "text",
-      "content": "Gustav 3 ble konge i 1771, 25 år gammel. Han hadde vokst opp i et Sverige der kongen var pynt, og han hadde ingen planer om å fortsette slik. Den 19. august 1772 gjennomførte han et statskupp i Stockholm (Mardal, 2026a). Regjeringen ble arrestert, og to dager etter vedtok stendene en ny regjeringsform som ga kongen stor personlig makt (Salvesen mfl., 2025). Det falt ikke et skudd."
+      "content": "Gustav 3 ble konge i 1771, 25 år gammel. Han hadde vokst opp i et Sverige der kongen var pynt, og han hadde ingen planer om å fortsette slik. Den 19. august 1772 gjennomførte han et statskupp i Stockholm (Mardal, 2026a). Først gikk han til Livgardet, soldatene som voktet slottet. Han ba dem om å sverge troskap til ham, og det gjorde de («Gustav III:s statskupp», 2026). Regjeringen ble arrestert, og to dager etter vedtok stendene en ny regjeringsform som ga kongen stor personlig makt (Salvesen mfl., 2025). Det falt ikke et skudd."
     },
     {
       "type": "text",
@@ -203,7 +203,7 @@
     },
     {
       "type": "text",
-      "content": "Frihetstiden ga også noe som ble stående lenge etter at Gustav 3 var borte: tanken om at folk har rett til å skrive og si det de mener, også om dem som styrer. Den svenske loven fra 1766 kom nesten førti år før Norge fikk sin grunnlov i 1814, og den er fortsatt en av grunnpilarene i det svenske samfunnet. Frihetstiden endte i et kupp. Men ideene den slapp løs, gjorde ikke det."
+      "content": "Frihetstiden ga også noe som ble stående lenge etter at Gustav 3 var borte: tanken om at folk har rett til å skrive og si det de mener, også om dem som styrer. Den svenske loven fra 1766 kom nesten femti år før Norge fikk sin grunnlov i 1814, og den er fortsatt en av grunnpilarene i det svenske samfunnet. Frihetstiden endte i et kupp. Men ideene den slapp løs, gjorde ikke det."
     },
     {
       "type": "component",
@@ -293,6 +293,7 @@
       "props": {
         "sources": [
           "Arntzen, J. G. (2024). *Luer*. Store norske leksikon. Hentet 27.08.2026 fra [snl.no/luer](https://snl.no/luer)",
+          "*Gustav III:s statskupp*. (2026). Wikipedia. Hentet 28.12.2026 fra [sv.wikipedia.org](https://sv.wikipedia.org/wiki/Gustav_III:s_statskupp)",
           "Lindqvist, H. (2019). *De fyra stånden och riksdagen under frihetstiden*. SO-rummet. Hentet 27.08.2026 fra [so-rummet.se](https://www.so-rummet.se/fakta-artiklar/de-fyra-standen-och-riksdagen-under-frihetstiden)",
           "Mardal, M. A. (2025). *Hatter*. Store norske leksikon. Hentet 27.08.2026 fra [snl.no/hatter](https://snl.no/hatter)",
           "Mardal, M. A. (2026a). *Gustav 3*. Store norske leksikon. Hentet 27.08.2026 fra [snl.no/Gustav_3](https://snl.no/Gustav_3)",
