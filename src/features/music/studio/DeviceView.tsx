@@ -8,6 +8,7 @@ import { mapTrack, percent, TRACK_COLORS, type Project, type Track } from './mod
 import { Knob } from './parts';
 import { hotSwap } from './shortcuts';
 import { findInstrument, findKit } from './sounds';
+import { useLayoutKind } from './screen';
 import { edit, set, useStudio } from './store';
 import { SynthView } from './SynthView';
 
@@ -23,12 +24,14 @@ const TONE = [
 /** Lyden og effektene på sporet, fra venstre mot høyre slik lyden går. */
 export function DeviceView({ project }: { project: Project }) {
     const trackId = useStudio((s) => s.trackId);
+    const layout = useLayoutKind();
+    const wrap = layout === 'mobil' || layout === 'fold';
     const [over, setOver] = useState(false);
     const track = project.tracks.find(({ id }) => id === trackId);
     if (!track) {
         return <p className="m-auto px-4 text-lg text-dempet">Velg et spor først.</p>;
     }
-    const box = 'flex shrink-0 flex-col overflow-hidden rounded-rad border-2 border-linje bg-band';
+    const box = `flex shrink-0 flex-col overflow-hidden rounded-rad border-2 border-linje bg-band ${wrap ? 'max-w-full' : ''} ${layout === 'mobil' ? 'w-full' : ''}`;
     return (
         <div
             onDragOver={(e: DragEvent) => {
@@ -40,7 +43,7 @@ export function DeviceView({ project }: { project: Project }) {
                 setOver(false);
                 dropItem(e, { trackId: track.id });
             }}
-            className={`flex min-h-0 flex-1 items-start gap-2 overflow-auto p-3 ${over ? 'bg-valgt' : ''}`}
+            className={`flex min-h-0 flex-1 items-start gap-2 overflow-auto overscroll-contain ${wrap ? 'flex-wrap content-start p-2' : 'p-3'} ${over ? 'bg-valgt' : ''}`}
         >
             {patchOf(track) && <SynthView track={track} />}
             {track.kind !== 'audio' && !patchOf(track) && (
@@ -84,7 +87,7 @@ export function DeviceView({ project }: { project: Project }) {
                             type="button"
                             onClick={hotSwap}
                             title="Q"
-                            className="pressable focus-ring h-8 rounded-full bg-blekk px-4 text-under font-bold whitespace-nowrap text-white"
+                            className="pressable focus-ring h-8 rounded-full bg-blekk px-4 pointer-coarse:h-11 pointer-coarse:px-6 text-under font-bold whitespace-nowrap text-white"
                         >
                             Bytt lyd
                         </button>
@@ -103,7 +106,7 @@ export function DeviceView({ project }: { project: Project }) {
             <button
                 type="button"
                 onClick={() => set({ browser: true, shelf: 'effekter' })}
-                className="pressable focus-ring flex h-32 w-36 shrink-0 flex-col items-center justify-center gap-1 rounded-rad border-2 border-dashed border-linje px-2 text-under font-bold text-dempet hover:bg-band"
+                className={`pressable focus-ring flex shrink-0 flex-col items-center justify-center gap-1 rounded-rad border-2 border-dashed border-linje px-2 text-under font-bold text-dempet hover:bg-band ${layout === 'mobil' ? 'h-16 w-full' : 'h-32 w-36'}`}
             >
                 <Plus className="size-6" />
                 Finn en effekt
@@ -135,7 +138,7 @@ function DeviceBox({ track, device, index, className }: DeviceBoxProps) {
             return next;
         });
     const small =
-        'focus-ring grid size-6 place-items-center rounded text-dempet hover:bg-pille disabled:opacity-30';
+        'focus-ring grid size-6 place-items-center rounded text-dempet hover:bg-pille disabled:opacity-30 pointer-coarse:size-10';
 
     const curveMenu = (event: MouseEvent, param: Param) =>
         paramMenu(
@@ -149,14 +152,14 @@ function DeviceBox({ track, device, index, className }: DeviceBoxProps) {
 
     return (
         <section aria-label={spec.name} title={spec.text} className={className}>
-            <h3 className="flex h-8 items-center gap-1 bg-pille pr-1 pl-1.5">
+            <h3 className="flex h-8 items-center gap-1 bg-pille pointer-coarse:h-11 pr-1 pl-1.5">
                 <button
                     type="button"
                     aria-pressed={device.on}
                     aria-label={`${spec.name} på eller av`}
                     title="På eller av"
                     onClick={() => change({ on: !device.on })}
-                    className={`focus-ring grid size-6 place-items-center rounded-full ${device.on ? 'bg-gul text-blekk' : 'bg-side text-dempet'}`}
+                    className={`focus-ring grid size-6 place-items-center rounded-full pointer-coarse:size-9 ${device.on ? 'bg-gul text-blekk' : 'bg-side text-dempet'}`}
                 >
                     <Power className="size-3.5" />
                 </button>
@@ -195,7 +198,9 @@ function DeviceBox({ track, device, index, className }: DeviceBoxProps) {
                     <X className="size-4" />
                 </button>
             </h3>
-            <div className={`flex items-start gap-1 p-2.5 ${device.on ? '' : 'opacity-45'}`}>
+            <div
+                className={`flex flex-wrap items-start gap-1 p-2.5 ${device.on ? '' : 'opacity-45'}`}
+            >
                 {spec.params.map((param) => {
                     const put = (v: number) =>
                         change({ values: { ...device.values, [param.id]: v } }, param.id);
@@ -211,7 +216,7 @@ function DeviceBox({ track, device, index, className }: DeviceBoxProps) {
                                 <select
                                     value={Math.round(value)}
                                     onChange={(e) => put(Number(e.target.value))}
-                                    className="focus-ring h-8 rounded-lg border-2 border-linje bg-side px-1 text-under"
+                                    className="focus-ring h-8 rounded-lg border-2 pointer-coarse:h-10 border-linje bg-side px-1 text-under"
                                 >
                                     {param.choices.map((name, i) => (
                                         <option key={name} value={i}>

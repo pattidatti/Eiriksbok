@@ -38,7 +38,8 @@ export function Meter({ trackId, flat }: { trackId?: string; flat?: boolean }) {
 }
 
 export function MuteSolo({ track }: { track: Track }) {
-    const style = 'pressable focus-ring h-6 rounded-md px-1.5 text-[13px] font-bold';
+    const style =
+        'pressable focus-ring h-6 rounded-md px-1.5 pointer-coarse:h-9 text-[13px] font-bold';
     return (
         <>
             <button
@@ -110,7 +111,7 @@ export function Channel({ track, small }: { track: Track; small: boolean }) {
                     value={track.volume}
                     onChange={(e) => volume(Number(e.target.value))}
                     onDoubleClick={() => volume(0.8)}
-                    className="h-4 w-full cursor-pointer accent-blekk"
+                    className="h-4 w-full cursor-pointer accent-blekk pointer-coarse:h-9"
                 />
                 <Meter trackId={track.id} flat />
             </div>
@@ -156,7 +157,7 @@ export function MainChannel({ project, small }: { project: Project; small: boole
     if (small) {
         return (
             <div className="flex flex-col gap-1 px-1.5 py-1.5">
-                <span className="flex h-6 items-center justify-center text-[13px] font-bold">
+                <span className="flex h-6 items-center justify-center text-[13px] font-bold pointer-coarse:h-9">
                     Hele låta
                 </span>
                 <input
@@ -167,7 +168,7 @@ export function MainChannel({ project, small }: { project: Project; small: boole
                     step={0.01}
                     value={project.volume}
                     onChange={(e) => volume(Number(e.target.value))}
-                    className="h-4 w-full cursor-pointer accent-blekk"
+                    className="h-4 w-full cursor-pointer accent-blekk pointer-coarse:h-9"
                 />
                 <Meter flat />
             </div>

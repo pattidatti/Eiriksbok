@@ -1,5 +1,12 @@
-import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
+import {
+    useState,
+    type KeyboardEvent,
+    type MouseEvent,
+    type PointerEvent,
+    type ReactNode,
+} from 'react';
 import { drag } from './hooks';
+import { isFinger } from './touch';
 
 interface IconButtonProps {
     label: string;
@@ -20,7 +27,7 @@ export function IconButton({ label, onClick, children, on, disabled, className }
             aria-pressed={on}
             disabled={disabled}
             onClick={onClick}
-            className={`pressable focus-ring grid size-9 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-35 ${
+            className={`pressable focus-ring grid size-9 shrink-0 pointer-coarse:size-11 place-items-center rounded-full transition-colors disabled:opacity-35 ${
                 className ?? (on ? 'bg-aksent text-white' : 'bg-pille text-blekk hover:bg-valgt')
             }`}
         >
@@ -45,7 +52,7 @@ export function SmallButton({ onClick, children, on, disabled, title }: SmallBut
             aria-pressed={on}
             disabled={disabled}
             onClick={onClick}
-            className={`pressable focus-ring inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold whitespace-nowrap transition-colors disabled:opacity-40 ${
+            className={`pressable focus-ring inline-flex h-9 shrink-0 items-center gap-1.5 pointer-coarse:h-11 rounded-full px-3.5 text-under font-bold whitespace-nowrap transition-colors disabled:opacity-40 ${
                 on ? 'bg-blekk text-white' : 'bg-pille text-blekk hover:bg-valgt'
             }`}
         >
@@ -82,7 +89,7 @@ export function Dial({ label, value, min, max, step = 0.01, rest, show, onChange
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
                 onDoubleClick={() => onChange(rest)}
-                className="mt-1 h-5 w-full cursor-pointer accent-aksent"
+                className="mt-1 h-5 w-full pointer-coarse:h-9 cursor-pointer accent-aksent"
             />
         </label>
     );
@@ -103,7 +110,7 @@ export function Picker({ label, value, onChange, options, className = '' }: Pick
             title={label}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className={`focus-ring h-9 shrink-0 rounded-full border-2 border-linje bg-side px-3 text-under font-bold text-blekk ${className}`}
+            className={`focus-ring h-9 shrink-0 rounded-full border-2 pointer-coarse:h-11 border-linje bg-side px-3 text-under font-bold text-blekk ${className}`}
         >
             {options.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -146,17 +153,26 @@ export function Knob(props: KnobProps) {
     const angle = START + part * SWEEP;
     // Knotter med minus og pluss fylles fra midten.
     const middle = min < 0 ? START + (-min / (max - min)) * SWEEP : START;
+    const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
     const put = (v: number) => onChange(Math.min(max, Math.max(min, v)));
 
     const turn = (event: PointerEvent) => {
         event.stopPropagation();
         let at = part;
         let last = 0;
-        drag(event, (_, dy, e) => {
-            at = Math.min(1, Math.max(0, at - (dy - last) / (e.shiftKey ? 900 : 150)));
-            last = dy;
-            put(min + at * (max - min));
-        });
+        // Fingeren dekker tallet, så det vises over den mens eleven skrur.
+        const box = event.currentTarget.getBoundingClientRect();
+        const finger = isFinger(event);
+        drag(
+            event,
+            (_, dy, e) => {
+                at = Math.min(1, Math.max(0, at - (dy - last) / (e.shiftKey ? 900 : 150)));
+                last = dy;
+                put(min + at * (max - min));
+                if (finger) setBubble({ x: box.left + box.width / 2, y: box.top - 28 });
+            },
+            () => setBubble(null)
+        );
     };
     const onKey = (e: KeyboardEvent) => {
         const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
@@ -189,6 +205,14 @@ export function Knob(props: KnobProps) {
                 onKeyDown={onKey}
                 className="focus-ring relative cursor-ns-resize touch-none rounded-full"
             >
+                {bubble && (
+                    <span
+                        style={{ left: bubble.x, top: Math.max(24, bubble.y) }}
+                        className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blekk px-4 py-1.5 text-lg font-bold whitespace-nowrap text-white tabular-nums"
+                    >
+                        {show(value)}
+                    </span>
+                )}
                 <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden>
                     <circle cx={20} cy={20} r={11.5} className="fill-side stroke-linje" />
                     <path

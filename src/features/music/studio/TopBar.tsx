@@ -1,28 +1,23 @@
-import { useRef, useState } from 'react';
 import {
     ArrowLeft,
     CircleHelp,
-    CornerUpLeft,
     Download,
     Library,
     Piano,
-    Play,
     Redo2,
     Repeat,
     SkipBack,
     Spline,
-    Square,
     Timer,
     Undo2,
 } from 'lucide-react';
 import { KEYS } from '../latverksted/theory';
-import { followTimeline, record, seek, toggle } from './actions';
-import { liveTracks } from './engine';
-import { usePlayhead } from './hooks';
-import { changeKey, clamp, MAX_BPM, MIN_BPM, setTempo, type Project } from './model';
+import { seek } from './actions';
+import { changeKey, QUANTUMS, type Project } from './model';
 import { IconButton, Picker } from './parts';
 import { switchView, toggleKeys } from './shortcuts';
 import { edit, redo, set, undo, useStudio } from './store';
+import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
 interface TopBarProps {
     project: Project;
@@ -31,17 +26,7 @@ interface TopBarProps {
     onHelp: () => void;
 }
 
-const QUANTUMS = [
-    { id: '4', label: 'Hel takt' },
-    { id: '8', label: '2 takter' },
-    { id: '1', label: '1 slag' },
-    { id: '0.5', label: '1/8' },
-    { id: '0.25', label: '1/16' },
-    { id: '0', label: 'Med en gang' },
-];
-
 export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
-    const mode = useStudio((s) => s.mode);
     const view = useStudio((s) => s.view);
     const metronome = useStudio((s) => s.metronome);
     const showCurves = useStudio((s) => s.showCurves);
@@ -50,20 +35,7 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
     const saved = useStudio((s) => s.saved);
     const canUndo = useStudio((s) => s.past.length > 0);
     const canRedo = useStudio((s) => s.future.length > 0);
-    // Tegnes på nytt når noe startes i rutenettet.
-    useStudio((s) => s.launches);
-    const live = liveTracks().size > 0;
-    const place = useRef<HTMLSpanElement>(null);
     const icon = 'size-5';
-
-    usePlayhead((beat) => {
-        if (!place.current) return;
-        const counting = beat < useStudio.getState().cursor && mode === 'teller';
-        const at = Math.floor(beat + 1e-6);
-        place.current.textContent = counting
-            ? String(clamp(5 - Math.ceil(useStudio.getState().cursor - beat), 1, 4))
-            : `${Math.floor(at / 4) + 1}.${(at % 4) + 1}`;
-    });
 
     return (
         <div className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b border-linje px-2">
@@ -120,50 +92,10 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             <IconButton label="Til starten (Home)" onClick={() => seek(0)}>
                 <SkipBack className="size-4 fill-current" />
             </IconButton>
-            <IconButton
-                label={mode === 'stopp' ? 'Spill (mellomrom)' : 'Stopp (mellomrom)'}
-                onClick={() => toggle()}
-                className="size-10! bg-blekk text-white"
-            >
-                {mode === 'stopp' ? (
-                    <Play className="size-5 fill-current" />
-                ) : (
-                    <Square className="size-4 fill-current" />
-                )}
-            </IconButton>
-            <IconButton
-                label={
-                    mode === 'opptak'
-                        ? 'Stopp opptaket (R)'
-                        : view === 'rute'
-                          ? 'Ta opp det du starter i rutenettet, til tidslinja (R)'
-                          : 'Ta opp på sporet du har valgt (R)'
-                }
-                onClick={() => void record()}
-                className={
-                    mode === 'opptak' || mode === 'teller'
-                        ? 'animate-pulse bg-rose-600 text-white'
-                        : 'bg-rose-100 text-rose-600 hover:bg-rose-200'
-                }
-            >
-                <span className="size-4 rounded-full bg-current" />
-            </IconButton>
-            {live && (
-                <button
-                    type="button"
-                    onClick={followTimeline}
-                    title="Rutenettet styrer noen spor nå. Trykk for å høre tidslinja igjen (F10)."
-                    className="pressable focus-ring flex h-9 shrink-0 items-center gap-1 rounded-full bg-korall px-3 text-under font-bold whitespace-nowrap text-blekk"
-                >
-                    <CornerUpLeft className="size-4" /> Tilbake
-                </button>
-            )}
-            <span
-                ref={place}
-                role="status"
-                aria-label="Takt og slag"
-                className={`w-14 shrink-0 text-center text-xl font-extrabold tabular-nums ${mode === 'teller' ? 'text-rose-600' : 'text-blekk'}`}
-            />
+            <PlayButton />
+            <RecordButton />
+            <LiveButton />
+            <Place className="w-14" />
             {view === 'tid' ? (
                 <IconButton
                     label="Gå i ring (Ctrl + L)"
@@ -220,56 +152,6 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
                 <Download className="size-4" /> Last ned
             </button>
             {!saved && <span className="text-under font-bold text-rose-700">Ikke lagret</span>}
-        </div>
-    );
-}
-
-/** Snitt av de siste trykkene. En pause på to sekunder starter forfra. */
-let taps: number[] = [];
-function tapTempo(): number | null {
-    const now = performance.now();
-    if (now - (taps[taps.length - 1] ?? 0) > 2000) taps = [];
-    taps = [...taps.slice(-7), now];
-    return taps.length < 3 ? null : (60_000 * (taps.length - 1)) / (now - taps[0]);
-}
-
-function Tempo({ project }: { project: Project }) {
-    const [text, setText] = useState(String(Math.round(project.bpm)));
-    const save = () => {
-        const bpm = clamp(Math.round(Number(text)) || project.bpm, MIN_BPM, MAX_BPM);
-        setText(String(bpm));
-        if (bpm !== project.bpm) edit((p) => setTempo(p, bpm));
-    };
-    return (
-        <div
-            title={`Tempo, slag i minuttet (${MIN_BPM}-${MAX_BPM})`}
-            className="flex h-9 shrink-0 items-center gap-1 rounded-full border-2 border-linje pl-1 text-under font-bold text-blekk"
-        >
-            <input
-                type="number"
-                aria-label="Tempo"
-                min={MIN_BPM}
-                max={MAX_BPM}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onBlur={save}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur();
-                }}
-                className="w-12 rounded-full bg-transparent text-center outline-none focus:bg-band"
-            />
-            <button
-                type="button"
-                title="Trykk i takt flere ganger for å sette tempoet"
-                onClick={() => {
-                    const bpm = tapTempo();
-                    if (bpm === null) return;
-                    edit((p) => setTempo(p, clamp(Math.round(bpm), MIN_BPM, MAX_BPM)), 'tapp');
-                }}
-                className="focus-ring h-full rounded-r-full bg-pille px-2.5 hover:bg-valgt"
-            >
-                Tapp
-            </button>
         </div>
     );
 }

@@ -8,6 +8,7 @@ import { renderProject } from './engine';
 import { projectEnd, type Project } from './model';
 import { IconButton } from './parts';
 import { SHORTCUTS } from './shortcuts';
+import { useCompact } from './screen';
 import { say, set, type Renaming } from './store';
 import { download, fileName, toWav } from './wav';
 
@@ -18,7 +19,7 @@ interface DialogProps {
     wide?: boolean;
 }
 
-function Dialog({ title, onClose, children, wide }: DialogProps) {
+export function Dialog({ title, onClose, children, wide }: DialogProps) {
     const box = useRef<HTMLDialogElement>(null);
     useEffect(() => box.current?.showModal(), []);
     return (
@@ -29,7 +30,7 @@ function Dialog({ title, onClose, children, wide }: DialogProps) {
             onClick={(e) => e.target === box.current && onClose()}
             className={`m-auto rounded-flate bg-side p-0 text-blekk backdrop:bg-blekk/50 ${wide ? 'w-[min(66rem,94vw)]' : 'w-[min(44rem,94vw)]'}`}
         >
-            <div className="flex flex-col gap-4 p-6">
+            <div className="flex flex-col gap-4 p-4 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                     <h2 className="text-seksjon">{title}</h2>
                     <IconButton label="Lukk" onClick={onClose}>
@@ -120,7 +121,28 @@ const STEPS = [
     'Høyreklikk nesten hvor som helst for å se hva du kan gjøre.',
 ];
 
+const TOUCH_STEPS = [
+    'Åpne biblioteket. Trykk på en lyd for å høre den, og på pluss for å bruke den.',
+    'I rutenettet starter du klipp med avspillingsknappen. De venter på neste takt, så alt går sammen.',
+    'Trykk på en tom rute for å fylle den. Pluss åpner biblioteket, og den røde knappen lar deg spille inn selv.',
+    'Trykk på et klipp for å velge det, og en gang til for å endre tonene. Knappene under låta gjelder det du har valgt.',
+    'Hold inne på et klipp for å løfte det. Flytt fingeren for å flytte klippet, eller slipp for å se flere valg.',
+    'Knip med to fingre for å zoome i tidslinja og i tonene.',
+    'Start scenene etter hverandre, og ta opp med den røde knappen øverst. Da får du en hel låt på tidslinja.',
+];
+
 export function HelpDialog({ onClose }: { onClose: () => void }) {
+    const compact = useCompact();
+    if (compact)
+        return (
+            <Dialog title="Slik bruker du Studio" onClose={onClose}>
+                <ol className="flex list-decimal flex-col gap-2.5 pl-5">
+                    {TOUCH_STEPS.map((step) => (
+                        <li key={step}>{step}</li>
+                    ))}
+                </ol>
+            </Dialog>
+        );
     return (
         <Dialog title="Slik bruker du Studio" onClose={onClose} wide>
             <ol className="flex list-decimal flex-col gap-1.5 pl-5">

@@ -3,6 +3,8 @@ import { findDevice } from './devices';
 import { drag } from './hooks';
 import { clamp, mapTrack, snapTo, type CurvePoint, type Track } from './model';
 import { edit } from './store';
+import { useCompact } from './screen';
+import { grab as hold, isFinger } from './touch';
 
 interface CurveLaneProps {
     track: Track;
@@ -27,6 +29,7 @@ function still(track: Track, id: string): number {
 
 /** En kurve over et spor. Trykk for et nytt punkt, dra for å flytte, dobbeltklikk for å slette. */
 export function CurveLane({ track, id, zoom, width, height }: CurveLaneProps) {
+    const compact = useCompact();
     const [moving, setMoving] = useState<CurvePoint[] | null>(null);
     const saved = track.curves[id] ?? [];
     const points = moving ?? saved;
@@ -49,6 +52,7 @@ export function CurveLane({ track, id, zoom, width, height }: CurveLaneProps) {
     const grab = (event: PointerEvent, all: CurvePoint[], index: number, isNew: boolean) => {
         event.stopPropagation();
         if (event.button !== 0) return;
+        const finger = isFinger(event);
         const start = all[index];
         let latest = all;
         if (isNew) setMoving(all);
@@ -65,16 +69,24 @@ export function CurveLane({ track, id, zoom, width, height }: CurveLaneProps) {
             (moved) => {
                 setMoving(null);
                 if (moved || isNew) save(latest);
+                // Med finger er et trykk på et punkt det samme som å ta det bort.
+                else if (finger) save(all.filter((_, k) => k !== index));
             }
         );
     };
 
     const add = (event: PointerEvent<SVGSVGElement>) => {
+        // Med finger: et trykk gir et punkt, et sveip ruller tidslinja.
+        const finger = isFinger(event);
         const box = event.currentTarget.getBoundingClientRect();
         const at = Math.max(0, snapTo((event.clientX - box.left) / zoom, 0.25));
         const v = clamp(1 - (event.clientY - box.top - EDGE) / (height - 2 * EDGE), 0, 1);
         const rest = saved.filter((p) => p.at !== at);
         const all = [...rest, { at, v }].sort((a, b) => a.at - b.at);
+        if (finger) {
+            event.stopPropagation();
+            return hold(event, { move: () => undefined, tap: () => save(all) });
+        }
         grab(
             event,
             all,
@@ -88,7 +100,7 @@ export function CurveLane({ track, id, zoom, width, height }: CurveLaneProps) {
             width={width}
             height={height}
             onPointerDown={add}
-            className="absolute inset-0 z-10 cursor-crosshair touch-none bg-side/55 text-aksent"
+            className="absolute inset-0 z-10 cursor-crosshair bg-side/55 text-aksent"
         >
             <polyline points={line} fill="none" stroke="currentColor" strokeWidth={2.5} />
             {points.map((point, i) => (
@@ -96,8 +108,8 @@ export function CurveLane({ track, id, zoom, width, height }: CurveLaneProps) {
                     key={i}
                     cx={point.at * zoom}
                     cy={toY(point.v)}
-                    r={7}
-                    className="cursor-grab fill-side stroke-aksent"
+                    r={compact ? 11 : 7}
+                    className="cursor-grab touch-none fill-side stroke-aksent"
                     strokeWidth={3}
                     onPointerDown={(e) => grab(e, saved, i, false)}
                     onDoubleClick={() => save(saved.filter((_, k) => k !== i))}

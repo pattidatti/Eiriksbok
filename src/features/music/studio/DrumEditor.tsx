@@ -4,11 +4,10 @@ import { placeIn, usePlayhead } from './hooks';
 import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
 import { SmallButton } from './parts';
 import { DRUMS } from './sounds';
+import { useCompact } from './screen';
 import { edit } from './store';
+import { grab } from './touch';
 
-const CELL = 30;
-const ROW = 24;
-const NAMES = 132;
 const STEP = 0.25;
 const WEAK = 0.45;
 const STRONG = 0.9;
@@ -22,6 +21,8 @@ const at = (note: Note, drum: number, step: number) =>
     note.pitch === drum && Math.round(note.at / STEP) === step;
 
 export function DrumEditor({ clip, track }: DrumEditorProps) {
+    const compact = useCompact();
+    const [CELL, ROW, NAMES] = compact ? [42, 42, 104] : [30, 24, 132];
     const [weak, setWeak] = useState(false);
     const line = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);
@@ -60,14 +61,13 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
     /** Ett trykk setter eller fjerner et slag. Dra for å fylle flere ruter. */
     const start = (event: PointerEvent, drum: number, step: number) => {
         if (event.button !== 0) return;
-        event.preventDefault();
+        if (event.pointerType === 'mouse') event.preventDefault();
         const old = clip.notes.find((n) => at(n, drum, step));
         const same = old && Math.abs(old.vel - (weak ? WEAK : STRONG)) < 0.2;
         const on = !same;
         const stroke = `slag${newId()}`;
-        paint(drum, step, on, stroke);
         const seen = new Set([`${drum}-${step}`]);
-        const move = (e: globalThis.PointerEvent) => {
+        const move = (_: number, __: number, e: globalThis.PointerEvent) => {
             const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-rute]');
             const id = cell?.getAttribute('data-rute');
             if (!id || seen.has(id)) return;
@@ -75,14 +75,7 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
             const [d, s] = id.split('-').map(Number);
             paint(d, s, on, stroke);
         };
-        const end = () => {
-            window.removeEventListener('pointermove', move);
-            window.removeEventListener('pointerup', end);
-            window.removeEventListener('pointercancel', end);
-        };
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', end);
-        window.addEventListener('pointercancel', end);
+        grab(event, { start: () => paint(drum, step, on, stroke), move });
     };
 
     const double = () => {
@@ -137,7 +130,9 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                     Varier
                 </SmallButton>
                 <span className="text-under whitespace-nowrap text-dempet">
-                    Trykk i rutene. Dra for å fylle flere.
+                    {compact
+                        ? 'Trykk i rutene. Hold inne og dra for å fylle flere.'
+                        : 'Trykk i rutene. Dra for å fylle flere.'}
                 </span>
             </div>
             <div
@@ -151,14 +146,14 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                                 key={name}
                                 type="button"
                                 onClick={() => touch(track, drum, STRONG)}
-                                className="focus-ring block w-full truncate px-3 text-left text-under font-bold text-blekk hover:bg-pille"
+                                className={`focus-ring block w-full truncate text-left ${compact ? 'px-2' : 'px-3'} text-under font-bold text-blekk hover:bg-pille`}
                                 style={{ height: ROW }}
                             >
                                 {name}
                             </button>
                         ))}
                     </div>
-                    <div className="relative touch-none select-none">
+                    <div data-hold className="relative select-none">
                         {DRUMS.map((name, drum) => (
                             <div key={name} className="flex" style={{ height: ROW }}>
                                 {Array.from({ length: steps }, (_, step) => {

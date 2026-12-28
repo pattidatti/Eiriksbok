@@ -5,6 +5,15 @@ import { PULSE_RATES, SHAPE_POINTS, SYNTH, type Patch } from './synth';
 
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 50;
+/** Hvor lenge et klipp i rutenettet venter før det starter, i slag. */
+export const QUANTUMS = [
+    { id: '4', label: 'Hel takt' },
+    { id: '8', label: '2 takter' },
+    { id: '1', label: '1 slag' },
+    { id: '0.5', label: '1/8' },
+    { id: '0.25', label: '1/16' },
+    { id: '0', label: 'Med en gang' },
+];
 export const MAX_BPM = 200;
 export const MAX_TRACKS = 16;
 export const LOW_PITCH = 24;
