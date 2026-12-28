@@ -5,6 +5,7 @@ import { findDevice } from './devices';
 import { level } from './engine';
 import { mapTrack, MASTER, percent, sideText, type Project, type Track } from './model';
 import { Knob } from './parts';
+import { onPulse } from './pulse';
 import { edit, set, showPanel } from './store';
 
 type Effects = Pick<Track, 'id' | 'name' | 'devices'>;
@@ -31,7 +32,7 @@ export function EffectButton({ track, icon }: { track: Effects; icon?: boolean }
     );
 }
 
-const FALL = 0.86;
+const FALL = 0.886;
 /** Rødt når lyden er på vei til å sprekke. */
 const TOO_LOUD = 0.93;
 
@@ -40,15 +41,15 @@ export function Meter({ trackId, flat }: { trackId?: string; flat?: boolean }) {
     const bar = useRef<HTMLDivElement>(null);
     useEffect(() => {
         let shown = 0;
-        const timer = window.setInterval(() => {
-            shown = Math.max(level(trackId), shown * FALL);
+        return onPulse(() => {
+            const loud = Math.max(level(trackId), shown * FALL);
+            shown = loud < 0.0004 ? 0 : loud;
             if (!bar.current) return;
-            const size = Math.min(1, Math.sqrt(shown));
+            const size = Math.min(1, Math.sqrt(shown)).toFixed(2);
             bar.current.style.transform = flat ? `scaleX(${size})` : `scaleY(${size})`;
             bar.current.style.backgroundColor =
                 shown > TOO_LOUD ? 'var(--color-korall)' : 'var(--color-aksent)';
-        }, 50);
-        return () => window.clearInterval(timer);
+        });
     }, [trackId, flat]);
     return (
         <div

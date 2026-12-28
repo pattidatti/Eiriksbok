@@ -44,6 +44,25 @@ type Event_ =
 
 const envTime = (v: number) => 0.001 + v * v * v * 9;
 
+/** Hvor langt de tre kurvene går i ett steg: anslag, fall og slipp. Likt for alle stemmene. */
+const ENV = new Float64Array(9);
+const HOLD_AT = [I.e1_s, I.e2_s, I.e3_s];
+const ENV_SEEN = new Float32Array(9).fill(-1);
+const ENV_KNOBS = [
+    [I.e1_a, I.e1_d, I.e1_r],
+    [I.e2_a, I.e2_d, I.e2_r],
+    [I.e3_a, I.e3_d, I.e3_r],
+].flat();
+function readEnvelopes(base: Float32Array) {
+    for (let i = 0; i < 9; i++) {
+        const v = base[ENV_KNOBS[i]];
+        if (v === ENV_SEEN[i]) continue;
+        ENV_SEEN[i] = v;
+        const part = CHUNK / (envTime(v) * sampleRate);
+        ENV[i] = i % 3 === 0 ? part : i % 3 === 1 ? 1 - Math.exp(-4 * part) : Math.exp(-5 * part);
+    }
+}
+
 /** En kurve med anslag, fall, hold og slipp. */
 class Envelope {
     level = 0;
@@ -54,24 +73,101 @@ class Envelope {
     stop() {
         this.stage = 3;
     }
-    step(a: number, d: number, s: number, r: number): number {
+    step(n: number, hold: number): number {
         if (this.stage === 1) {
-            this.level += CHUNK / (envTime(a) * sampleRate);
+            this.level += ENV[n];
             if (this.level >= 1) {
                 this.level = 1;
                 this.stage = 2;
             }
         } else if (this.stage === 2) {
-            this.level +=
-                (s - this.level) * (1 - Math.exp((-4 * CHUNK) / (envTime(d) * sampleRate)));
+            this.level += (hold - this.level) * ENV[n + 1];
         } else if (this.stage === 3) {
-            this.level *= Math.exp((-5 * CHUNK) / (envTime(r) * sampleRate));
+            this.level *= ENV[n + 2];
         }
         return this.level;
     }
 }
 
+interface Osc {
+    on: boolean;
+    table: Float32Array | undefined;
+    form: number;
+    voices: number;
+    spread: number;
+    width: number;
+    warp: number;
+    amount: number;
+    pitch: number;
+}
+const newOsc = (): Osc => ({
+    on: false,
+    table: undefined,
+    form: 0,
+    voices: 1,
+    spread: 0,
+    width: 0,
+    warp: 0,
+    amount: 0,
+    pitch: 60,
+});
+
+/** Tonehøyden og plassen til hver av de unisone stemmene. Regnes ut når knottene endres. */
+interface Spread {
+    voices: number;
+    spread: number;
+    width: number;
+    ratio: Float64Array;
+    left: Float64Array;
+    right: Float64Array;
+    /** Når formen står stille, ligger bølgen ferdig blandet her. */
+    pitch: number;
+    hertz: number;
+    flat: Float32Array | null;
+    table: Float32Array | undefined;
+    place: number;
+    mip: number;
+    mixed: boolean;
+}
+const newSpread = (): Spread => ({
+    voices: 0,
+    spread: 0,
+    width: 0,
+    ratio: new Float64Array(MAX_UNISON),
+    left: new Float64Array(MAX_UNISON),
+    right: new Float64Array(MAX_UNISON),
+    pitch: NaN,
+    hertz: 0,
+    flat: null,
+    table: undefined,
+    place: -1,
+    mip: -1,
+    mixed: false,
+});
+
+/** Potenser er dyre, og knottene står som regel stille. Her huskes det siste svaret på hver plass. */
+class Powers {
+    seen = new Float64Array(8).fill(NaN);
+    kept = new Float64Array(8);
+    of(slot: number, x: number, power: number): number {
+        if (this.seen[slot] !== x) {
+            this.seen[slot] = x;
+            this.kept[slot] = x ** power;
+        }
+        return this.kept[slot];
+    }
+    /** Vinkelen filteret trenger for å stå på en åpning. */
+    angle(cut: number): number {
+        if (this.seen[7] !== cut) {
+            this.seen[7] = cut;
+            this.kept[7] = Math.tan(Math.PI * Math.min(0.46, filterHertz(cut) / sampleRate));
+        }
+        return this.kept[7];
+    }
+}
+
 class Voice {
+    powers = new Powers();
     id = -1;
     active = false;
     held = false;
@@ -87,6 +183,8 @@ class Voice {
     lfo = [0, 0, 0];
     smooth = [0, 0, 0];
     phase = new Float64Array(MAX_UNISON * 2);
+    spread = [newSpread(), newSpread()];
+    oscs = [newOsc(), newOsc()];
     sub = 0;
     amp = 0;
     gains = new Float32Array(8);
@@ -99,6 +197,17 @@ class Voice {
     fresh = true;
 }
 
+/** Inn, midt og bunn for hver filtertype. Midten 1 betyr et bånd, og ganges med spissen ellers. */
+const MIXES = [
+    [0, 0, 1],
+    [0, 0, 1],
+    [0, 0, 1],
+    [1, -1, -1],
+    [1, -1, -1],
+    [0, 1, 0],
+    [1, -1, 0],
+];
+
 /** Formantene i vokalfilteret: A, E, I, O, U. */
 const MOUTH = [
     [350, 700, 2300],
@@ -107,6 +216,8 @@ const MOUTH = [
     [540, 1850, 2600],
     [300, 2300, 3100],
 ];
+
+const LOUD_MOUTH = [2.6, 2.3, 1.7];
 
 const buffers = () => new Float32Array(CHUNK);
 const aL = buffers();
@@ -120,8 +231,11 @@ const dR = buffers();
 
 let seed = 22222;
 const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
+    // Bare bitregning. Å dele med rest er mange ganger tregere.
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967296;
 };
 const noise = () => random() * 2 - 1;
 
@@ -135,16 +249,81 @@ const reach = (type: number, w: number) => {
     return 1;
 };
 
-interface Osc {
-    on: boolean;
-    table: Float32Array | undefined;
-    form: number;
-    voices: number;
-    spread: number;
-    width: number;
-    warp: number;
-    amount: number;
-    pitch: number;
+function spreadOut({ voices, spread, width }: Osc, now: Spread) {
+    if (now.voices === voices && now.spread === spread && now.width === width) return;
+    Object.assign(now, { voices, spread, width });
+    const loud = 1 / Math.sqrt(voices);
+    const wide = spread ** 1.7 * 75;
+    for (let u = 0; u < voices; u++) {
+        const spot = voices === 1 ? 0 : (2 * u) / (voices - 1) - 1;
+        // De ytterste stemmene går ut til sidene, og de innerste bytter plass.
+        const side = (Math.abs(spot) > 0.55 ? spot : -spot) * width;
+        now.ratio[u] = 2 ** ((spot * wide) / 1200);
+        now.left[u] = Math.cos((side + 1) * 0.25 * Math.PI) * 1.414 * loud;
+        now.right[u] = Math.sin((side + 1) * 0.25 * Math.PI) * 1.414 * loud;
+    }
+}
+
+/** Hvor i bølgen hver prøve skal leses, og hvor sterk den er, når bølgen bøyes. */
+const places = new Float64Array(CHUNK);
+const sizes = new Float64Array(CHUNK);
+function bend(warp: number, w: number, from: number, step: number, mod: Float32Array) {
+    const knee = 0.5 - 0.47 * w;
+    const under = 0.5 / knee;
+    const above = 0.5 / (1 - knee);
+    const squeeze = 1 / (1 - w * 0.94);
+    const stairs = warp === 5 ? 2 ** (6.5 - w * 5.5) : 1;
+    const push = w * w * 1.6;
+    let p = from;
+    for (let i = 0; i < CHUNK; i++) {
+        let q = p;
+        let gain = 1;
+        if (warp === 1) {
+            q = p * (1 + w * 7);
+            q -= Math.floor(q);
+            // En myk kant der bølgen starter på nytt.
+            if (p > 0.96) gain = (1 - p) * 25;
+        } else if (warp === 2) q = p < knee ? p * under : 0.5 + (p - knee) * above;
+        else if (warp === 3) q = Math.min(0.99999, p * squeeze);
+        else if (warp === 4) {
+            const fold = p < 0.5 ? p * 2 : 2 - p * 2;
+            q = Math.min(0.99999, p + (fold - p) * w);
+        } else if (warp === 5) q = Math.floor(p * stairs) / stairs;
+        else if (warp === 6) {
+            q = p + mod[i] * push;
+            q -= Math.floor(q);
+        } else gain = 1 - w + w * mod[i] * 2.6;
+        places[i] = q;
+        sizes[i] = gain;
+        p += step;
+        if (p >= 1) p -= 1;
+    }
+}
+
+/** Blander de to nærmeste bølgene én gang, når formen er den samme som sist. */
+function settle(
+    now: Spread,
+    table: Float32Array,
+    place: number,
+    mip: number,
+    low: number,
+    blend: number,
+    size: number
+) {
+    if (now.table !== table || now.place !== place || now.mip !== mip) {
+        now.table = table;
+        now.place = place;
+        now.mip = mip;
+        now.mixed = false;
+        return;
+    }
+    if (now.mixed) return;
+    now.flat ??= new Float32Array(MIP_SIZES[0] + 1);
+    for (let n = 0; n <= size; n++) {
+        const one = table[low + n];
+        now.flat[n] = one + (table[low + FRAME_LENGTH + n] - one) * blend;
+    }
+    now.mixed = true;
 }
 
 /** Fyller L og R med bølgen, så mange stemmer som er valgt. `mod` er den andre bølgekilden. */
@@ -154,71 +333,82 @@ function renderOsc(
     at: number,
     outL: Float32Array,
     outR: Float32Array,
-    mod: Float32Array
+    mod: Float32Array,
+    spread: Spread
 ) {
     outL.fill(0);
     outR.fill(0);
     const { table, voices, warp, amount: w } = osc;
     if (!osc.on || !table) return;
-    const hertz = 440 * 2 ** ((osc.pitch - 69) / 12);
+    if (spread.pitch !== osc.pitch) {
+        spread.pitch = osc.pitch;
+        spread.hertz = 440 * 2 ** ((osc.pitch - 69) / 12);
+    }
+    const { hertz } = spread;
     const place = osc.form * (FRAMES - 1);
     const frame = Math.min(FRAMES - 2, Math.floor(place));
     const blend = place - frame;
-    const loud = 1 / Math.sqrt(voices);
-    const wide = osc.spread ** 1.7 * 75;
     const bent = warp !== 0 && (w > 0.0005 || warp === 7);
-    const knee = 0.5 - 0.47 * w;
-    const under = 0.5 / knee;
-    const above = 0.5 / (1 - knee);
-    const squeeze = 1 / (1 - w * 0.94);
-    const stairs = 2 ** (6.5 - w * 5.5);
-    const push = w * w * 1.6;
+    spreadOut(osc, spread);
+    const { ratio, left, right } = spread;
+    const lift = TOP_HARMONIC * 2.1 * (bent ? reach(warp, w) : 1);
     for (let u = 0; u < voices; u++) {
-        const spot = voices === 1 ? 0 : (2 * u) / (voices - 1) - 1;
-        const step = (hertz * 2 ** ((spot * wide) / 1200)) / sampleRate;
+        const step = (hertz * ratio[u]) / sampleRate;
         if (step >= 0.5) continue;
-        // De ytterste stemmene går ut til sidene, og de innerste bytter plass.
-        const side = (Math.abs(spot) > 0.55 ? spot : -spot) * osc.width;
-        const gl = Math.cos((side + 1) * 0.25 * Math.PI) * 1.414 * loud;
-        const gr = Math.sin((side + 1) * 0.25 * Math.PI) * 1.414 * loud;
-        const need = Math.log2(TOP_HARMONIC * 2.1 * step * (bent ? reach(warp, w) : 1));
-        const mip = Math.min(MIP_SIZES.length - 1, Math.max(0, Math.ceil(need)));
+        const gl = left[u];
+        const gr = right[u];
+        // En utgave med færre overtoner for hver oktav oppover, så ingenting folder seg.
+        const need = lift * step;
+        let mip = 0;
+        for (let most = 1; need > most && mip < MIP_SIZES.length - 1; most *= 2) mip++;
         const size = MIP_SIZES[mip];
         const low = frame * FRAME_LENGTH + MIP_AT[mip];
         const high = low + FRAME_LENGTH;
         let p = phase[at + u];
-        for (let i = 0; i < CHUNK; i++) {
-            let q = p;
-            let gain = 1;
-            if (bent) {
-                if (warp === 1) {
-                    q = p * (1 + w * 7);
-                    q -= Math.floor(q);
-                    // En myk kant der bølgen starter på nytt.
-                    if (p > 0.96) gain = (1 - p) * 25;
-                } else if (warp === 2) q = p < knee ? p * under : 0.5 + (p - knee) * above;
-                else if (warp === 3) q = Math.min(0.99999, p * squeeze);
-                else if (warp === 4) {
-                    const fold = p < 0.5 ? p * 2 : 2 - p * 2;
-                    q = Math.min(0.99999, p + (fold - p) * w);
-                } else if (warp === 5) q = Math.floor(p * stairs) / stairs;
-                else if (warp === 6) {
-                    q = p + mod[i] * push;
-                    q -= Math.floor(q);
-                } else gain = 1 - w + w * mod[i] * 2.6;
+        if (u === 0) settle(spread, table, place, mip, low, blend, size);
+        const flat = spread.mixed && spread.mip === mip ? spread.flat : null;
+        if (flat && !bent) {
+            for (let i = 0; i < CHUNK; i++) {
+                const x = p * size;
+                const n = x | 0;
+                const one = flat[n];
+                const y = one + (flat[n + 1] - one) * (x - n);
+                outL[i] += y * gl;
+                outR[i] += y * gr;
+                p += step;
+                if (p >= 1) p -= 1;
             }
-            const x = q * size;
-            const n = x | 0;
-            const f = x - n;
-            const one = table[low + n];
-            const two = table[high + n];
-            const s1 = one + (table[low + n + 1] - one) * f;
-            const s2 = two + (table[high + n + 1] - two) * f;
-            const y = (s1 + (s2 - s1) * blend) * gain;
-            outL[i] += y * gl;
-            outR[i] += y * gr;
-            p += step;
-            if (p >= 1) p -= 1;
+        } else if (bent) {
+            bend(warp, w, p, step, mod);
+            for (let i = 0; i < CHUNK; i++) {
+                const x = places[i] * size;
+                const n = x | 0;
+                const f = x - n;
+                const one = table[low + n];
+                const two = table[high + n];
+                const s1 = one + (table[low + n + 1] - one) * f;
+                const s2 = two + (table[high + n + 1] - two) * f;
+                const y = (s1 + (s2 - s1) * blend) * sizes[i];
+                outL[i] += y * gl;
+                outR[i] += y * gr;
+                p += step;
+                if (p >= 1) p -= 1;
+            }
+        } else {
+            for (let i = 0; i < CHUNK; i++) {
+                const x = p * size;
+                const n = x | 0;
+                const f = x - n;
+                const one = table[low + n];
+                const two = table[high + n];
+                const s1 = one + (table[low + n + 1] - one) * f;
+                const s2 = two + (table[high + n + 1] - two) * f;
+                const y = s1 + (s2 - s1) * blend;
+                outL[i] += y * gl;
+                outR[i] += y * gr;
+                p += step;
+                if (p >= 1) p -= 1;
+            }
         }
         phase[at + u] = p;
     }
@@ -241,6 +431,7 @@ class Prisme extends AudioWorkletProcessor {
     fx = new Effects(sampleRate);
     global = new Float32Array(COUNT);
     ready = false;
+    settled = false;
     born = 0;
     quiet = 0;
     dead = false;
@@ -269,6 +460,7 @@ class Prisme extends AudioWorkletProcessor {
     handle(event: Event_) {
         if (event.kind === 'set') {
             this.goal = event.values;
+            this.settled = false;
             this.links = event.links;
             this.shapes = event.shapes;
             this.bpm = event.bpm;
@@ -370,16 +562,10 @@ class Prisme extends AudioWorkletProcessor {
     step(voice: Voice) {
         const { base } = this;
         const s = voice.sources;
-        const env = (n: number) =>
-            voice.env[n - 1].step(
-                base[I[`e${n}_a`]],
-                base[I[`e${n}_d`]],
-                base[I[`e${n}_s`]],
-                base[I[`e${n}_r`]]
-            );
-        const level = env(1);
-        s[0] = env(2);
-        s[1] = env(3);
+        const { env } = voice;
+        const level = env[0].step(0, base[HOLD_AT[0]]);
+        s[0] = env[1].step(3, base[HOLD_AT[1]]);
+        s[1] = env[2].step(6, base[HOLD_AT[2]]);
         for (let n = 0; n < 3; n++) {
             const mode = Math.round(base[I.l1_modus + n * 2]);
             const fixed = n === 0 && voice.pulse >= 0;
@@ -400,25 +586,25 @@ class Prisme extends AudioWorkletProcessor {
         return level;
     }
 
-    osc(voice: Voice, x: 'a' | 'b'): Osc {
+    osc(voice: Voice, n: 0 | 1): Osc {
         const v = voice.values;
-        const o = I[`${x}_pa`];
-        return {
-            on: v[o] > 0.5,
-            table: tables.get(Math.round(v[o + 1])),
-            form: v[o + 2],
-            pitch:
-                voice.now +
-                v[I.tone] * 24 +
-                Math.round(v[o + 3]) * 12 +
-                Math.round(v[o + 4]) +
-                v[o + 5],
-            voices: Math.min(MAX_UNISON, Math.max(1, Math.round(v[o + 6]))),
-            spread: v[o + 7],
-            width: v[o + 8],
-            warp: Math.round(v[o + 9]),
-            amount: v[o + 10],
-        };
+        const o = n === 0 ? I.a_pa : I.b_pa;
+        const osc = voice.oscs[n];
+        osc.on = v[o] > 0.5;
+        osc.table = tables.get(Math.round(v[o + 1]));
+        osc.form = v[o + 2];
+        osc.pitch =
+            voice.now +
+            v[I.tone] * 24 +
+            Math.round(v[o + 3]) * 12 +
+            Math.round(v[o + 4]) +
+            v[o + 5];
+        osc.voices = Math.min(MAX_UNISON, Math.max(1, Math.round(v[o + 6])));
+        osc.spread = v[o + 7];
+        osc.width = v[o + 8];
+        osc.warp = Math.round(v[o + 9]);
+        osc.amount = v[o + 10];
+        return osc;
     }
 
     /** Legger en lyd til filteret eller rett ut, med myk overgang når styrken endres. */
@@ -445,29 +631,44 @@ class Prisme extends AudioWorkletProcessor {
         const { pink, wind } = this;
         for (let c = 0; c < 2; c++) {
             const out = c === 0 ? l : r;
+            if (type === 0) {
+                for (let i = 0; i < CHUNK; i++) out[i] = random() - 0.5;
+                continue;
+            }
+            if (type === 3) {
+                for (let i = 0; i < CHUNK; i++) {
+                    out[i] = noise() * (random() > 0.9985 ? 2.4 : 0.01);
+                }
+                continue;
+            }
             const o = c * 4;
+            const k = c * 3;
+            let p0 = pink[o];
+            let p1 = pink[o + 1];
+            let p2 = pink[o + 2];
+            let w0 = wind[k];
+            let w1 = wind[k + 1];
+            // Vind: en smal topp som vandrer langsomt.
+            if (type === 2) wind[k + 2] += noise() * 0.06 - wind[k + 2] * 0.004;
+            const g = type === 2 ? 0.05 * 2 ** (wind[k + 2] * 1.6) : 0;
             for (let i = 0; i < CHUNK; i++) {
                 const white = noise();
-                if (type === 0) out[i] = white * 0.5;
-                else if (type === 3) out[i] = random() > 0.9985 ? white * 2.4 : white * 0.01;
+                p0 = 0.997 * p0 + white * 0.03;
+                p1 = 0.96 * p1 + white * 0.075;
+                p2 = 0.6 * p2 + white * 0.2;
+                const p = p0 * 2 + p1 * 1.4 + p2 * 0.7 + white * 0.06;
+                if (type === 1) out[i] = p * 0.6;
                 else {
-                    pink[o] = 0.997 * pink[o] + white * 0.03;
-                    pink[o + 1] = 0.96 * pink[o + 1] + white * 0.075;
-                    pink[o + 2] = 0.6 * pink[o + 2] + white * 0.2;
-                    const p = pink[o] * 2 + pink[o + 1] * 1.4 + pink[o + 2] * 0.7 + white * 0.06;
-                    if (type === 1) out[i] = p * 0.6;
-                    else {
-                        // Vind: en smal topp som vandrer langsomt.
-                        const k = c * 3;
-                        if (i === 0) wind[k + 2] += noise() * 0.06 - wind[k + 2] * 0.004;
-                        const g = 0.05 * 2 ** (wind[k + 2] * 1.6);
-                        const high = p - wind[k + 1] - 0.12 * wind[k];
-                        wind[k] += g * high;
-                        wind[k + 1] += g * wind[k];
-                        out[i] = soft(wind[k] * 1.1);
-                    }
+                    w0 += g * (p - w1 - 0.12 * w0);
+                    w1 += g * w0;
+                    out[i] = soft(w0 * 1.1);
                 }
             }
+            pink[o] = p0;
+            pink[o + 1] = p1;
+            pink[o + 2] = p2;
+            wind[k] = w0;
+            wind[k + 1] = w1;
         }
     }
 
@@ -477,14 +678,13 @@ class Prisme extends AudioWorkletProcessor {
         const type = Math.round(v[I.f_type]);
         const res = v[I.f_spiss];
         const wet = v[I.f_miks];
-        const push = 1 + v[I.f_driv] ** 1.5 * 14;
-        const trim = push ** -0.62;
+        const { powers } = voice;
+        const push = 1 + powers.of(5, v[I.f_driv], 1.5) * 14;
+        const trim = powers.of(6, push, -0.62);
         const follow = (this.base[I.f_folg] * (voice.now - 60)) / 120;
         const cut = Math.min(1, Math.max(0, v[I.f_apning] + follow));
         const from = voice.fresh ? cut : voice.cut;
         voice.cut = cut;
-        const angle = (x: number) =>
-            Math.tan(Math.PI * Math.min(0.46, filterHertz(x) / sampleRate));
 
         if (type === 7) return this.combed(voice, cut, res, push, trim, wet);
         if (type === 8) {
@@ -495,6 +695,7 @@ class Prisme extends AudioWorkletProcessor {
                 const f = MOUTH[low][n] + (MOUTH[low + 1][n] - MOUTH[low][n]) * (at - low);
                 return Math.tan((Math.PI * f) / sampleRate);
             });
+            const open = g.map((x) => 1 / (1 + x * (x + k)));
             for (let c = 0; c < 2; c++) {
                 const data = c === 0 ? fL : fR;
                 for (let i = 0; i < CHUNK; i++) {
@@ -502,13 +703,13 @@ class Prisme extends AudioWorkletProcessor {
                     let y = x * 0.1;
                     for (let n = 0; n < 3; n++) {
                         const o = c * 6 + n * 2;
-                        const a1 = 1 / (1 + g[n] * (g[n] + k));
+                        const a1 = open[n];
                         const v3 = x - z[o + 1];
                         const v1 = a1 * z[o] + g[n] * a1 * v3;
                         const v2 = z[o + 1] + g[n] * v1;
                         z[o] = 2 * v1 - z[o];
                         z[o + 1] = 2 * v2 - z[o + 1];
-                        y += v1 * k * [2.6, 2.3, 1.7][n];
+                        y += v1 * k * LOUD_MOUTH[n];
                     }
                     data[i] += (y - data[i]) * wet;
                 }
@@ -518,39 +719,53 @@ class Prisme extends AudioWorkletProcessor {
 
         const steep = type === 1 || type === 2 || type === 4;
         const fat = type === 2;
+        const driven = push > 1.001 || fat;
+        const drive = push * (fat ? 1.5 : 1);
         const k = 2 - res * 1.94;
         const k2 = 1.55 - res * 0.5;
-        let g = angle(from);
-        const step = (angle(cut) - g) / CHUNK;
-        for (let i = 0; i < CHUNK; i++) {
-            g += step;
-            const a1 = 1 / (1 + g * (g + k));
-            const b1 = 1 / (1 + g * (g + k2));
-            for (let c = 0; c < 2; c++) {
-                const data = c === 0 ? fL : fR;
-                const o = c * 4;
+        const begin = powers.angle(from);
+        const move = cut === from ? 0 : (powers.angle(cut) - begin) / CHUNK;
+        // Alle typene er en blanding av det som går inn, midten og bunnen.
+        const [m0, m1, m2] = MIXES[type] ?? MIXES[0];
+        const mid = m1 === 1 ? 0.6 + k * 0.4 : m1 * k;
+        const topOnly = type === 4;
+        for (let c = 0; c < 2; c++) {
+            const data = c === 0 ? fL : fR;
+            const o = c * 4;
+            let z0 = z[o];
+            let z1 = z[o + 1];
+            let z2 = z[o + 2];
+            let z3 = z[o + 3];
+            let g = begin + move;
+            let a1 = 1 / (1 + g * (g + k));
+            let b1 = 1 / (1 + g * (g + k2));
+            for (let i = 0; i < CHUNK; i++) {
+                if (move !== 0 && i > 0) {
+                    g += move;
+                    a1 = 1 / (1 + g * (g + k));
+                    if (steep) b1 = 1 / (1 + g * (g + k2));
+                }
                 const dry = data[i];
-                const x = push > 1.001 || fat ? soft(dry * push * (fat ? 1.5 : 1)) * trim : dry;
-                const v3 = x - z[o + 1];
-                const v1 = a1 * z[o] + g * a1 * v3;
-                const v2 = z[o + 1] + g * v1;
-                z[o] = 2 * v1 - z[o];
-                z[o + 1] = 2 * v2 - z[o + 1];
-                if (fat) z[o] = soft(z[o] * 0.8) * 1.25;
-                let y = v2;
-                if (type === 3 || type === 4) y = x - k * v1 - v2;
-                else if (type === 5) y = v1 * (0.6 + k * 0.4);
-                else if (type === 6) y = x - k * v1;
+                const x = driven ? soft(dry * drive) * trim : dry;
+                const v1 = a1 * (z0 + g * (x - z1));
+                const v2 = z1 + g * v1;
+                z0 = 2 * v1 - z0;
+                z1 = 2 * v2 - z1;
+                if (fat) z0 = soft(z0 * 0.8) * 1.25;
+                let y = m0 * x + mid * v1 + m2 * v2;
                 if (steep) {
-                    const w3 = y - z[o + 3];
-                    const w1 = b1 * z[o + 2] + g * b1 * w3;
-                    const w2 = z[o + 3] + g * w1;
-                    z[o + 2] = 2 * w1 - z[o + 2];
-                    z[o + 3] = 2 * w2 - z[o + 3];
-                    y = type === 4 ? y - k2 * w1 - w2 : w2;
+                    const w1 = b1 * (z2 + g * (y - z3));
+                    const w2 = z3 + g * w1;
+                    z2 = 2 * w1 - z2;
+                    z3 = 2 * w2 - z3;
+                    y = topOnly ? y - k2 * w1 - w2 : w2;
                 }
                 data[i] = dry + (y - dry) * wet;
             }
+            z[o] = z0;
+            z[o + 1] = z1;
+            z[o + 2] = z2;
+            z[o + 3] = z3;
         }
     }
 
@@ -580,54 +795,91 @@ class Prisme extends AudioWorkletProcessor {
     play(voice: Voice, left: Float32Array, right: Float32Array, at: number) {
         const level = this.step(voice);
         const v = voice.values;
+        const { powers } = voice;
         const glid = v[I.glid];
         voice.now +=
             (voice.pitch - voice.now) *
             (glid > 0.01 ? 1 - Math.exp(-CHUNK / (sampleRate * (0.002 + glid ** 2 * 0.3))) : 1);
-        [fL, fR, dL, dR].forEach((data) => data.fill(0));
+        fL.fill(0);
+        fR.fill(0);
+        dL.fill(0);
+        dR.fill(0);
 
-        const a = this.osc(voice, 'a');
-        const b = this.osc(voice, 'b');
+        const a = this.osc(voice, 0);
+        const b = this.osc(voice, 1);
         // Den som bøyes av den andre, må regnes ut sist.
         if (a.warp >= 6) {
-            renderOsc(b, voice.phase, MAX_UNISON, bL, bR, aL);
-            renderOsc(a, voice.phase, 0, aL, aR, bL);
+            renderOsc(b, voice.phase, MAX_UNISON, bL, bR, aL, voice.spread[1]);
+            renderOsc(a, voice.phase, 0, aL, aR, bL, voice.spread[0]);
         } else {
-            renderOsc(a, voice.phase, 0, aL, aR, bL);
-            renderOsc(b, voice.phase, MAX_UNISON, bL, bR, aL);
+            renderOsc(a, voice.phase, 0, aL, aR, bL, voice.spread[0]);
+            renderOsc(b, voice.phase, MAX_UNISON, bL, bR, aL, voice.spread[1]);
         }
-        if (a.on) this.send(voice, 0, aL, aR, v[I.a_niva] ** 1.6, v[I.a_side]);
-        if (b.on) this.send(voice, 2, bL, bR, v[I.b_niva] ** 1.6, v[I.b_side]);
+        if (a.on) this.send(voice, 0, aL, aR, powers.of(0, v[I.a_niva], 1.6), v[I.a_side]);
+        if (b.on) this.send(voice, 2, bL, bR, powers.of(1, v[I.b_niva], 1.6), v[I.b_side]);
         if (v[I.sub_niva] > 0.001 || voice.gains[4] > 0.001) {
             const form = Math.round(v[I.sub_form]);
             const pitch = voice.now + v[I.tone] * 24 + Math.round(v[I.sub_okt]) * 12;
             const step = (440 * 2 ** ((pitch - 69) / 12)) / sampleRate;
+            let p = voice.sub;
             for (let i = 0; i < CHUNK; i++) {
-                const s = Math.sin(TAU * voice.sub);
-                aL[i] = aR[i] =
-                    form === 0 ? s * 0.5 : form === 1 ? Math.asin(s) * 0.36 : soft(s * 5) * 0.34;
-                voice.sub += step;
-                if (voice.sub >= 1) voice.sub -= 1;
+                if (form === 1) aL[i] = (0.25 - Math.abs(((p + 0.75) % 1) - 0.5)) * -TAU * 0.36;
+                else {
+                    const s = Math.sin(TAU * p);
+                    aL[i] = form === 0 ? s * 0.5 : soft(s * 5) * 0.34;
+                }
+                aR[i] = aL[i];
+                p += step;
+                if (p >= 1) p -= 1;
             }
-            this.send(voice, 4, aL, aR, v[I.sub_niva] ** 1.6, 0);
+            voice.sub = p;
+            this.send(voice, 4, aL, aR, powers.of(2, v[I.sub_niva], 1.6), 0);
         }
         if (v[I.stoy_niva] > 0.001 || voice.gains[6] > 0.001) {
             this.fillNoise(Math.round(v[I.stoy_type]), aL, aR);
-            this.send(voice, 6, aL, aR, v[I.stoy_niva] ** 1.8, 0);
+            this.send(voice, 6, aL, aR, powers.of(3, v[I.stoy_niva], 1.8), 0);
         }
         if (this.base[I.f_pa] > 0.5) this.filter(voice);
 
         if (voice.stolen) voice.fading *= 0.6;
-        const top = level * (0.35 + 0.65 * voice.vel) * v[I.volum] ** 1.6 * voice.fading;
-        const step = (top - voice.amp) / CHUNK;
+        // En tone ingen kan høre lenger, toner helt ut og slipper plassen.
+        const { stage } = voice.env[0];
+        const over = stage === 3 || (stage > 1 && this.base[I.e1_s] < 0.001);
+        const gone = over && level * voice.fading < 0.001;
+        const top = gone
+            ? 0
+            : level * (0.35 + 0.65 * voice.vel) * powers.of(4, v[I.volum], 1.6) * voice.fading;
+        let { amp } = voice;
+        const step = (top - amp) / CHUNK;
         for (let i = 0; i < CHUNK; i++) {
-            voice.amp += step;
-            left[at + i] += (fL[i] + dL[i]) * voice.amp;
-            right[at + i] += (fR[i] + dR[i]) * voice.amp;
+            amp += step;
+            left[at + i] += (fL[i] + dL[i]) * amp;
+            right[at + i] += (fR[i] + dR[i]) * amp;
         }
+        voice.amp = top;
         voice.fresh = false;
-        const over = voice.env[0].stage === 3 || this.base[I.e1_s] < 0.001;
-        if (voice.env[0].stage > 1 && over && level < 0.0002) voice.active = false;
+        if (gone) voice.active = false;
+    }
+
+    /** Knottene glir dit eleven setter dem. Når alle er framme, er det ikke mer å gjøre. */
+    slide(base: Float32Array, goal: Float32Array) {
+        let far = 0;
+        for (let i = 0; i < COUNT; i++) {
+            const left = goal[i] - base[i];
+            if (MOVES[i] && Math.abs(left) > 1e-5) {
+                base[i] += left * 0.12;
+                far++;
+            } else base[i] = goal[i];
+        }
+        this.settled = far === 0;
+    }
+
+    /** Pulsene som går uavhengig av tonene. */
+    rest(count: number) {
+        for (let k = 0; k < 3; k++) {
+            const beats = LFO_RATES[Math.round(this.base[I.l1_fart + k * 2])];
+            this.free[k] = (this.free[k] + (count / sampleRate) * (this.bpm / 60 / beats)) % 1;
+        }
     }
 
     process(_: Float32Array[][], [output]: Float32Array[][]): boolean {
@@ -643,13 +895,15 @@ class Prisme extends AudioWorkletProcessor {
             }
             if (!this.ready) continue;
             const { base, goal } = this;
-            for (let i = 0; i < COUNT; i++) {
-                base[i] = MOVES[i] ? base[i] + (goal[i] - base[i]) * 0.12 : goal[i];
+            // En synth som er stille, skal ikke koste noe.
+            if (this.quiet > sampleRate * 0.4 && !this.voices.some((v) => v.active)) {
+                base.set(goal);
+                this.rest(CHUNK);
+                continue;
             }
-            for (let k = 0; k < 3; k++) {
-                const beats = LFO_RATES[Math.round(base[I.l1_fart + k * 2])];
-                this.free[k] = (this.free[k] + (CHUNK / sampleRate) * (this.bpm / 60 / beats)) % 1;
-            }
+            readEnvelopes(base);
+            if (!this.settled) this.slide(base, goal);
+            this.rest(CHUNK);
             let any = false;
             for (const voice of this.voices) {
                 if (!voice.active) continue;
@@ -657,7 +911,6 @@ class Prisme extends AudioWorkletProcessor {
                 this.play(voice, left, right, at);
             }
             if (any) this.quiet = 0;
-            else if (this.quiet > sampleRate * 0.4) continue;
             // Effektene følger den siste tonen, eller bare makroene når det er stille.
             if (this.lead) {
                 for (let k = 0; k < 4; k++) this.lead.sources[8 + k] = base[I.m1 + k];
@@ -681,17 +934,28 @@ class Prisme extends AudioWorkletProcessor {
             if (this.out < 0) this.out = loud;
             const grow = (loud - this.out) / CHUNK;
             let top = 0;
+            let gain = this.out;
+            let [d0, d1, d2, d3] = dc;
             for (let i = at; i < at + CHUNK; i++) {
-                const [x, y] = [left[i], right[i]];
-                dc[1] = x - dc[0] + 0.9993 * dc[1];
-                dc[3] = y - dc[2] + 0.9993 * dc[3];
-                dc[0] = x;
-                dc[2] = y;
-                this.out += grow;
-                left[i] = dc[1] * this.out;
-                right[i] = dc[3] * this.out;
-                top = Math.max(top, Math.abs(left[i]), Math.abs(right[i]));
+                const x = left[i];
+                const y = right[i];
+                d1 = x - d0 + 0.9993 * d1;
+                d3 = y - d2 + 0.9993 * d3;
+                d0 = x;
+                d2 = y;
+                gain += grow;
+                const l = d1 * gain;
+                const r = d3 * gain;
+                left[i] = l;
+                right[i] = r;
+                // Kvadratene legges sammen. Da merkes også tall som har løpt løpsk.
+                top += l * l + r * r;
             }
+            dc[0] = d0;
+            dc[1] = d1;
+            dc[2] = d2;
+            dc[3] = d3;
+            this.out = loud;
             if (!Number.isFinite(top)) {
                 // Noe har løpt løpsk. Start effektene på nytt i stedet for å sende støy ut.
                 this.fx = new Effects(sampleRate);
@@ -700,7 +964,7 @@ class Prisme extends AudioWorkletProcessor {
                 right.fill(0);
                 this.voices.forEach((voice) => (voice.active = false));
             }
-            this.quiet = any || top > 0.00003 ? 0 : this.quiet + CHUNK;
+            this.quiet = any || top > 1e-9 ? 0 : this.quiet + CHUNK;
         }
         this.since += n;
         if (this.watched && this.since > sampleRate / 30) {

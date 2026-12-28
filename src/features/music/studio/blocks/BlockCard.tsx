@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { Volume2 } from 'lucide-react';
 import { findKey } from '../../latverksted/theory';
 import { dragItem } from '../dnd';
@@ -21,7 +21,15 @@ interface BlockCardProps {
 }
 
 /** En byggekloss med en liten tegning av tonene, så eleven ser forskjellen før det høres. */
-export function BlockCard({ block, keyId, progression, color, on, live, onPick }: BlockCardProps) {
+export const BlockCard = memo(function BlockCard({
+    block,
+    keyId,
+    progression,
+    color,
+    on,
+    live,
+    onPick,
+}: BlockCardProps) {
     const path = useMemo(() => {
         const key = findKey(keyId);
         const { notes, src } = block.make(key, chordsOf(progression, key));
@@ -83,4 +91,4 @@ export function BlockCard({ block, keyId, progression, color, on, live, onPick }
             </svg>
         </button>
     );
-}
+});

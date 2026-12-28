@@ -709,7 +709,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         )}
                         <div
                             ref={line}
-                            className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-korall"
+                            className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-korall will-change-transform"
                         />
                     </div>
                 </div>
