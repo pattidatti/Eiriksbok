@@ -29,7 +29,7 @@ import {
 import { EnhetIkon, Soldater } from './ikoner';
 import { useLerret } from './lerret';
 import { Vaer } from './Vaer';
-import { LYD } from './lyd';
+import { LYD, settStemning } from './lyd';
 import { Opptak } from './opptak';
 import { Reprise } from './Reprise';
 import { Resultat } from './Resultat';
@@ -49,6 +49,7 @@ import { Time, type Leksjon } from './skolen';
 import { medHaer } from './felttog';
 import { stillOpp, stillOppFiender, type SlagData, type Sted } from './slagene';
 import { maaSnus, useSkjermform } from './skjerm';
+import { Stemningsmaaler } from './stemning';
 import { lagModellbord } from './stiler/modellbord';
 import { skoletempo, tempo } from './tempo';
 import { vurder, type Vurdering } from './vurder';
@@ -218,7 +219,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const vant = dom ? dom.vant : !!time?.klart;
             setFase('ferdig');
             valgteRef.current.clear();
-            LYD[vant ? 'seier' : 'tap']();
+            LYD[!vant ? 'tap' : data ? 'seier' : 'klar']();
             let grad: string | undefined;
             if (vant) {
                 effekterRef.current.konfetti();
@@ -255,7 +256,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         fx.stoevfarge = kart.vaer === 'snoe' ? '#ffffff' : '#dccb9a';
         const rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const ropt = new Map<string, number>();
-        const iKamp = new Set<number>();
+        /** Når hver avdeling sist slåss. De slipper og tar tak igjen hele tiden, men braker sammen bare én gang. */
+        const sistKamp = new Map<number, number>();
         let lestHendelser = slagRef.current.hendelser.length;
         let forrigeTid = performance.now();
         let rest = 0;
@@ -270,6 +272,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         let slagNr = 0;
         let treg = 0;
         let ramme = 0;
+        const stemning = new Stemningsmaaler();
+        let nesteStemning = 0;
+        let piletreff = 0;
+        const side = (x: number) => (x / BREDDE) * 2 - 1;
 
         /** Lyd og ord for det som nettopp skjedde. */
         const svar = (slag: Slag, naa: number) => {
@@ -285,33 +291,38 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 if (opplestRef.current)
                     opplestRef.current.textContent = utropMedNavn(slag, h) ?? '';
             }
-            let slaass = false;
+            const slaass: Enhet[] = [];
             for (const e of slag.enheter) {
                 if (e.tilstand === 'kamp') {
-                    slaass = true;
-                    if (!iKamp.has(e.id)) {
-                        iKamp.add(e.id);
-                        LYD.stot();
+                    slaass.push(e);
+                    const ny = naa - (sistKamp.get(e.id) ?? -Infinity) > 4000;
+                    sistKamp.set(e.id, naa);
+                    if (ny) {
+                        LYD.stot(side(e.x));
+                        if (e.type === 'rytter') LYD.hester(side(e.x));
                     }
-                } else iKamp.delete(e.id);
+                }
             }
             // Trommene går mens hærene marsjerer, og raskere når de slåss.
             if (data && naa > nesteTromme && styring.current.fase === 'kamp') {
-                const andel =
-                    slag.enheter.filter((e) => e.tilstand === 'kamp').length /
-                    Math.max(1, slag.enheter.filter(kampklar).length);
+                const andel = slaass.length / Math.max(1, slag.enheter.filter(kampklar).length);
                 const gaar = slag.enheter.some((e) => e.tilstand === 'marsj');
-                nesteTromme = naa + (slaass ? 430 - andel * 130 : 620);
-                if (slaass || gaar) LYD.tromme(andel, slagNr++ % 4 !== 0);
+                nesteTromme = naa + (slaass.length ? 430 - andel * 130 : 620);
+                if (slaass.length || gaar) LYD.tromme(andel, slagNr++ % 4 !== 0);
             }
-            if (slaass && naa > nesteKlirr) {
-                nesteKlirr = naa + 90 + Math.random() * 260;
-                LYD.klirr();
+            if (slaass.length && naa > nesteKlirr) {
+                nesteKlirr = naa + 90 + (Math.random() * 520) / Math.min(4, slaass.length);
+                LYD.klirr(side(slaass[Math.floor(Math.random() * slaass.length)].x));
             }
             const pil = slag.pilskurer[slag.pilskurer.length - 1];
             if (pil && pil.tid > sistePil + 0.25) {
                 sistePil = pil.tid;
-                LYD.piler();
+                LYD.piler(side(pil.fra.x));
+                piletreff = naa + 650;
+            }
+            if (piletreff && naa > piletreff) {
+                piletreff = 0;
+                if (pil) LYD.nedslag(side(pil.til.x));
             }
         };
 
@@ -375,6 +386,25 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     }
                     svar(slag, naa);
                 }
+            }
+            if (naa > nesteStemning) {
+                nesteStemning = naa + 150;
+                const { fase } = styring.current;
+                settStemning(
+                    stemning.les(
+                        slag,
+                        {
+                            fase,
+                            vant: slag.vinner === 0,
+                            pause: staar && fase === 'kamp',
+                            tegner: !!visning.tegnet && fase === 'kamp',
+                            skole: !!leksjon,
+                            oldtid: !!data && /^(ft-|cannae)/.test(data.id),
+                            vaer: kart.vaer,
+                        },
+                        naa / 1000
+                    )
+                );
             }
             // Står begge hærene og venter, trenger eleven en påminnelse om oppdraget.
             const sistePil = slag.pilskurer[slag.pilskurer.length - 1]?.tid ?? -9;
@@ -506,7 +536,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
 
     const fallTilbake = () => {
-        LYD.ordre();
+        LYD.tilbake();
         for (const e of valgte()) {
             giOrdre(slagRef.current, e, {
                 slag: 'gaa',
@@ -517,7 +547,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
 
     const holdStand = () => {
-        LYD.stot();
+        LYD.hold();
         const steg = timeRef.current?.steg;
         const hvem = steg?.hold ? slagRef.current.enheter.filter((e) => e.side === 0) : valgte();
         // På skolen er det bare fotfolket som skal stå.
@@ -598,7 +628,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
 
     const begynn = () => {
-        LYD.seier();
+        LYD.start();
         setTriks(null);
         oppstiltRef.current = egneNaa();
         settUt(oppstiltRef.current);

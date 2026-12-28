@@ -1127,7 +1127,6 @@ export class SildScene extends Lerret {
     /** Musikken og lydene rundt eleven følger stedet, årstida og det som skjer i kapittelet. */
     private lytt() {
         const g = this.spill;
-        const id = g.del.id;
         const by = this.flekk;
         const naer = Math.min(1, Math.max(0, (this.zoom - 1) / 2));
         const uro = this.pause ? 0.5 : 1;
@@ -1137,17 +1136,38 @@ export class SildScene extends Lerret {
             vind: this.vinter * 0.17 * uro,
             storm: g.storm ? (1 - by * 0.7) * 0.26 * uro : 0,
         });
-        const kart: Stykke[] =
-            id === 'konge' && !g.s.kongen.fred
-                ? ['kongen', 'havet']
-                : id === 'pels'
-                  ? g.roverne
-                      ? ['rovere', 'ost']
-                      : ['ost', 'havet']
-                  : id === 'nord' || id === 'konge'
-                    ? ['havet', 'reisen']
-                    : ['reisen', 'havet'];
-        this.lyd.musikk(this.vinter > 0.5 ? ['vinter'] : this.innMaal ? ['byen'] : kart);
+        const [stykker, styrke] = this.stemning();
+        const fest = stykker[0] === 'fest';
+        this.lyd.musikk(stykker, styrke, !fest && (this.pause || this.brevAapent));
+    }
+    /** Hvilke stykker som passer nå, og hvor mye orkester de skal ha. */
+    private stemning(): [Stykke[], number] {
+        const g = this.spill;
+        const { ruter, kongen, byer } = g.s;
+        if (this.visFerdig || this.ferdigOm) return [['fest'], 1];
+        const by = this.innMaal && this.by ? byer[this.by] : null;
+        if (by) {
+            // En liten by har en lutt på torget. Orkesteret vokser med byen
+            const bygd = by.tomter.filter(Boolean).length / by.tomter.length;
+            const styrke = Math.min(1, by.nivaa * 0.22 + bygd * 0.35) * (1 - this.vinter * 0.4);
+            return [this.vinter > 0.5 ? ['vinter'] : [by.nivaa > 2 ? 'storby' : 'byen'], styrke];
+        }
+        // Jo større handelen er, og jo mer av kartet eleven ser, jo flere spiller med
+        const naer = Math.min(1, Math.max(0, this.zoom - 1));
+        const rike = Math.min(1, ruter.length / 12);
+        const styrke = Math.min(1, 0.1 + rike * 0.55 + (1 - naer) * 0.3);
+        const id = g.del.id;
+        if (id === 'konge' && !kongen.fred)
+            return [['kongen'], Math.min(1, 0.35 + (kongen.makt / 100) * 0.65)];
+        if (id === 'pels' && g.roverne) {
+            const skip = Object.values(g.s.rovere.skip).reduce((a, n) => a + n, 0);
+            return [['rovere'], Math.min(1, 0.3 + skip * 0.12)];
+        }
+        if (g.storm) return [['storm'], 0.35 + styrke * 0.5];
+        if (this.vinter > 0.5) return [['vinter'], styrke * 0.8];
+        if (id === 'pels') return [['ost', 'havet', 'reisen'], styrke];
+        if (id === 'nord' || id === 'konge') return [['havet', 'reisen', 'hverdag'], styrke];
+        return [['reisen', 'hverdag', 'havet'], styrke];
     }
 
     protected etterBilde() {

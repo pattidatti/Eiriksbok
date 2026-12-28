@@ -1,0 +1,83 @@
+{
+    "leir": {
+        "takt": 2.48,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a"
+        ]
+    },
+    "skole": {
+        "takt": 1.6,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a"
+        ]
+    },
+    "marsj": {
+        "takt": 2.0,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "legion": {
+        "takt": 2.16,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "frost": {
+        "takt": 2.4,
+        "deler": [
+            "tema-a",
+            "tema-b"
+        ]
+    },
+    "kamp": {
+        "takt": 1.6,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "knipe": {
+        "takt": 1.84,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a"
+        ]
+    },
+    "kart": {
+        "takt": 1.5,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "side-b"
+        ]
+    },
+    "seier": {
+        "takt": 1.2,
+        "deler": [
+            "tema-a",
+            "tema-b"
+        ]
+    },
+    "tap": {
+        "takt": 3.12,
+        "deler": [
+            "tema-a",
+            "tema-b"
+        ]
+    }
+}
