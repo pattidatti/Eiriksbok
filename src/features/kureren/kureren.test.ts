@@ -24,6 +24,22 @@ describe('Kurerskolen', () => {
         for (const l of ute) expect(rettFram(l.brett!, true).slutt, l.id).not.toBe('klart');
     });
 
+    it('vaktene går aldri gjennom hus eller trær', () => {
+        const alle = [
+            ...ute.map((l) => l.brett!),
+            nattbrett(nett()),
+            nattbrett(nett('kari')),
+            nattbrett(nett('kari', 'trapp')),
+            nattbrett(nett('olav', 'baat')),
+        ];
+        for (const { by, vakter } of alle)
+            for (const { runde } of vakter)
+                runde.forEach((p, i) => {
+                    expect(by.erHus(p.x, p.y)).toBe(false);
+                    expect(by.friSikt(p, runde[(i + 1) % runde.length])).toBe(true);
+                });
+    });
+
     it('den som gjør det brettet handler om, klarer det', () => {
         const feil: string[] = [];
         for (const l of ute.filter((l) => l.id !== 'stein')) {

@@ -77,6 +77,6 @@ export const FASTE_RUNDER: Punkt[][] = [
 
 /** Vaktene som leter ved huset ditt når noen har røpet deg. */
 export const HJEMMEVAKTER: Punkt[][] = [
-    [midt(8, 15), midt(2, 15), midt(2, 9), midt(8, 9)],
+    [midt(8, 15), midt(2, 15), midt(2, 9), midt(2, 15)],
     [midt(9, 2), midt(9, 9), midt(2, 9), midt(2, 2)],
 ];

@@ -746,3 +746,13 @@ export const skyv = (s: Sim) => {
     }
     return ut;
 };
+
+/**
+ * Hvor hardt byggverket skyver til sidene når hele tyngden er på, i kilonewton. Måles mot vegger som ikke
+ * gir etter. Ellers raser den flate buen før tallet er ferdig.
+ */
+export const fulltSkyv = (o: Oppsett): number => {
+    const s = lagSim({ ...o, deler: o.deler.map((d) => (d.fast ? { ...d, t: 4 } : d)) });
+    while (!s.ferdig) steg(s);
+    return Math.max(0, ...skyv(s).map((v) => Math.abs(v.kraft)));
+};

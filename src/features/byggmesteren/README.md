@@ -1,7 +1,7 @@
 # Byggmesteren (gråboks)
 
 Rute: `/oving/byggmesteren`. Et fysikkspill der eleven lærer hvorfor steinbygg står eller raser, ved å bygge
-dem. Åtte korte brett i byggeskolen og tre store bygg. Grå flater, ingen lyd.
+dem. Åtte korte brett i byggeskolen og tre store bygg.
 
 `Byggmester({ onUt })` i `Byggmester.tsx` er hele spillet. Det bruker ikke ruter, layout, lager eller filer i
 `public/`, så det kan pakkes som egen side. Det fyller høyden til forelderen, høyst `100dvh`. Uten `onUt`
@@ -38,6 +38,16 @@ er det første steget som ikke er gjort (`steg` i `skolen.ts`). Bommer eleven, k
 
 Skriv en setning i `funn` om det eleven fant ut, og en i `ekte` om et ekte byggverk. Beskjeder er høyst 34 tegn.
 
+## Tegnestilene
+
+**Eierens ord 28.12.2026:** «Ikke velg for meg. Kom med flere forslag». Åtte stiler ligger derfor side om side i
+`stiler.ts`, i alfabetisk rekkefølge og uten noe forvalg. Første gang åpner spillet galleriet
+(`Stilgalleri.tsx`), og inne i spillet blar «Bytt stil» videre. En stil er bare farger og tegnefunksjoner, og rører
+aldri reglene. `piksler` tegner alt lite og blåser det opp (`src/utils/pikslet.ts`).
+
+Når eieren har valgt: behold den ene stilen, slett galleriet, «Bytt stil» og `lesStil`/`lagreStil`, og lag
+nytt bilde til Spill-siden (`public/images/spill/byggmesteren.webp` viser nå alle åtte i strimler).
+
 ## Mobil
 
 Knappene ligger under byggeplassen på stående skjerm og ved siden av på lav, liggende skjerm. På stående skjerm vises
@@ -69,6 +79,7 @@ det. Når den når kanten, åpner fugen seg. Rødt er strekk og sprekker.
 | `bygg.ts`                   | Feste, bøye, tykkelse og lik bygging på begge sider |
 | `dom.ts`                    | Hvor det sviktet først, og setningen om hvorfor     |
 | `tegn.ts`, `Byggeplass.tsx` | Tegning, grep og knapper                            |
+| `lyd.ts`                    | Lydene, laget med Web Audio                         |
 
 ## Tallene som styrer balansen
 
@@ -93,8 +104,8 @@ npx vitest run src/features/byggmesteren   # robotene
 - En pilar inntil veggen er murt sammen med den.
 - Bakken er helt stiv, og det blåser ikke.
 
-- «Skyvet før og nå» er det største skyvet i hvert forsøk. Den flate buen raser før hele vekten er på, så det ekte
-  tallet for den er høyere.
+- «Skyvet før og nå» regnes med vegger som ikke gir seg (`fulltSkyv` i `sim.ts`). Ellers ville den flate buen rase før
+  hele vekten var på, og tallet bli for lavt.
 
 ## Kilder til setningene om ekte byggverk
 

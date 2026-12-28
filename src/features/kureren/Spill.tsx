@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Punkt } from './by';
 import { lyder } from './lyd';
 import { Scene, type Effekt } from './scene';
+import type { Stil } from './stiler';
 import { lagNatt, STEG, steg, vedMaal, type Brett, type Natt } from './sim';
 import { trykk } from './trykk';
 
@@ -27,6 +28,9 @@ interface Props {
     /** Aller første gang står tida stille til eleven tar et steg. */
     vent?: boolean;
     navn: string;
+    stil: Stil;
+    /** Bare mens eieren velger stil. */
+    onStil?: () => void;
     onMeny: () => void;
     onSlutt: (n: Natt, grunn: string) => void;
 }
@@ -55,12 +59,14 @@ const rett = (dx: number, dy: number): [number, number] =>
           ? [0, dy]
           : [dx, dy];
 
-export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
+export function Spill({ brett, vis, vent, navn, stil, onStil, onMeny, onSlutt }: Props) {
     const lerret = useRef<HTMLCanvasElement>(null);
     const taster = useRef(new Set<string>());
     const peker = useRef<Peker | null>(null);
     const kast = useRef(false);
     const ferdig = useRef(onSlutt);
+    const valgtStil = useRef(stil);
+    const scenen = useRef<Scene | null>(null);
     const [stikke, setStikke] = useState<Peker | null>(null);
     const [tekst, setTekst] = useState('');
     const [steiner, setSteiner] = useState(brett.steiner);
@@ -69,6 +75,11 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
     useEffect(() => {
         ferdig.current = onSlutt;
     }, [onSlutt]);
+
+    useEffect(() => {
+        valgtStil.current = stil;
+        scenen.current?.settStil(stil);
+    }, [stil]);
 
     useEffect(() => {
         const ned = (e: KeyboardEvent) => {
@@ -102,7 +113,8 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
 
     useEffect(() => {
         const n = lagNatt(brett);
-        const scene = new Scene(brett.by, vis);
+        const scene = new Scene(brett.by, valgtStil.current, vis);
+        scenen.current = scene;
         const c = lerret.current!;
         const startet = performance.now();
         let effekter: Effekt[] = [];
@@ -282,6 +294,16 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
                     {tekst}
                 </p>
             </div>
+            {onStil && (
+                <button
+                    type="button"
+                    {...trykk(onStil)}
+                    className="absolute bottom-3 left-3 landscape:top-3 landscape:right-3 landscape:bottom-auto landscape:left-auto min-h-12 rounded-full bg-black/80 px-4 text-left leading-tight font-bold ring-2 ring-white/50"
+                >
+                    <span className="block text-xs font-normal">Bytt stil</span>
+                    {stil.navn}
+                </button>
+            )}
             {brett.steiner > 0 && (
                 <button
                     type="button"
@@ -296,7 +318,7 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
                     <span className="block text-sm font-normal">{steiner} igjen</span>
                 </button>
             )}
-            {!beroring && (
+            {!beroring && !onStil && (
                 <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/80 px-4 py-1 text-sm">
                     Shift: løp{brett.steiner > 0 && '. Mellomrom: kast stein'}
                 </p>

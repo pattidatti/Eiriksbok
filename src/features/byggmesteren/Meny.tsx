@@ -1,18 +1,25 @@
+import { useState } from 'react';
 import { Check, Play, X } from 'lucide-react';
 import type { Brett } from './brett';
 import { ALLE } from './alle';
 import { Knapp } from './Knapp';
 import { PROVEN } from './brett';
+import { erLydPaa, settLyd } from './lyd';
 import { SKOLEN } from './skolen';
+import { STILER, type Stil } from './stiler';
 import type { Klart } from './lagring';
 
 interface Props {
     klart: Klart;
     onSpill: (nr: number) => void;
     onUt?: () => void;
+    stil: Stil;
+    /** Åpner galleriet. Bare til eieren har valgt stil. */
+    onStil: () => void;
 }
 
-export function Meny({ klart, onSpill, onUt }: Props) {
+export function Meny({ klart, onSpill, onUt, stil, onStil }: Props) {
+    const [lyd, setLyd] = useState(erLydPaa);
     const uklart = ALLE.findIndex((b) => klart[b.id] === undefined);
     const neste = uklart < 0 ? ALLE.length - 1 : uklart;
 
@@ -61,12 +68,26 @@ export function Meny({ klart, onSpill, onUt }: Props) {
                             Bygg i stein. Ta bort stillaset. Står det?
                         </p>
                     </div>
-                    {onUt && (
-                        <Knapp className="bg-side" onClick={onUt}>
-                            <X size={20} aria-hidden /> Ut
+                    <div className="flex shrink-0 gap-2">
+                        <Knapp
+                            className="bg-side"
+                            onClick={() => {
+                                settLyd(!lyd);
+                                setLyd(!lyd);
+                            }}
+                        >
+                            Lyd {lyd ? 'på' : 'av'}
                         </Knapp>
-                    )}
+                        {onUt && (
+                            <Knapp className="bg-side" onClick={onUt}>
+                                <X size={20} aria-hidden /> Ut
+                            </Knapp>
+                        )}
+                    </div>
                 </div>
+                <Knapp className="mt-4 bg-side" onClick={onStil}>
+                    Stil: {stil.navn}. Se alle {STILER.length}
+                </Knapp>
                 <h2 className="mt-6 mb-2 text-xl font-bold">Byggeskolen</h2>
                 {rad(SKOLEN, 0)}
                 <h2 className="mt-6 mb-2 text-xl font-bold">De store byggene</h2>

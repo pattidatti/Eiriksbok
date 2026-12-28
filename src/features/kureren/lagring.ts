@@ -18,3 +18,21 @@ export const lagreKlart = (liste: string[]) => {
         // Da huskes det bare til siden lukkes.
     }
 };
+
+const STIL = 'kureren-stil';
+
+export const lesStil = (): string => {
+    try {
+        return localStorage.getItem(STIL) ?? '';
+    } catch {
+        return '';
+    }
+};
+
+export const lagreStil = (id: string) => {
+    try {
+        localStorage.setItem(STIL, id);
+    } catch {
+        // Da huskes den bare til siden lukkes.
+    }
+};

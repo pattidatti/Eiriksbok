@@ -43,11 +43,16 @@ export const rettFram = (brett: Brett, lop: boolean, valg?: string): Natt => {
     return n;
 };
 
-const TAKT = 1 / TALL.gaa + 0.03;
+export const TAKT = 1 / TALL.gaa + 0.03;
 const ruteAv = (by: By, p: Punkt) => Math.floor(p.y) * by.bredde + Math.floor(p.x);
 
 /** Finner en vei i tid og rom der ingen ser deg, også om vaktene hadde sett litt lenger. */
-const planlegg = (n: Natt, maal: Punkt, margin: number, staa: number): (Punkt | null)[] | null => {
+export const planlegg = (
+    n: Natt,
+    maal: Punkt,
+    margin: number,
+    staa: number
+): (Punkt | null)[] | null => {
     const { by } = n.brett;
     const b = by.bredde;
     const spok: Natt = {

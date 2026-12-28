@@ -6,12 +6,15 @@ import { Gruppetavle } from './Gruppetavle';
 import type { Strek } from './gruppa';
 import { finnSted, STEDER, type StedId } from './kart';
 import { Kort } from './Kort';
-import { lagreKlart, lesKlart } from './lagring';
+import { lagreKlart, lagreStil, lesKlart, lesStil } from './lagring';
 import { settLyd } from './lyd';
 import { ANTALL_NETTER, kjennerDeg, nattbrett, roptAv, type Nett } from './netter';
 import type { Brett, Natt } from './sim';
 import { SKOLEN } from './skolen';
 import { Spill } from './Spill';
+import { klikk } from './trykk';
+import { STILER, type Stil } from './stiler';
+import { Stilgalleri } from './Stilgalleri';
 
 interface Props {
     onUt?: () => void;
@@ -52,6 +55,13 @@ function Nettet({ nett }: { nett: Nett }) {
 }
 
 export function Kureren({ onUt }: Props) {
+    const [stil, setStil] = useState(() => STILER.find((s) => s.id === lesStil()) ?? null);
+    const [galleri, setGalleri] = useState(!stil);
+    const byttStil = (ny: Stil) => {
+        setStil(ny);
+        lagreStil(ny.id);
+        setGalleri(false);
+    };
     const [klart, setKlart] = useState(lesKlart);
     const [okt, setOkt] = useState<Okt | null>(null);
     const [resultat, setResultat] = useState<Resultat | null>(null);
@@ -91,6 +101,13 @@ export function Kureren({ onUt }: Props) {
 
     const ramme =
         'absolute inset-0 touch-manipulation select-none overflow-hidden bg-[#1d2433] text-white';
+
+    if (!stil || galleri)
+        return (
+            <div className={`${ramme} overflow-y-auto`}>
+                <Stilgalleri naa={stil} onVelg={byttStil} />
+            </div>
+        );
 
     if (!okt) {
         const brikker = [
@@ -135,7 +152,14 @@ export function Kureren({ onUt }: Props) {
                     </div>
                     <button
                         type="button"
-                        onClick={() => aapne(neste)}
+                        onClick={klikk(() => setGalleri(true))}
+                        className="min-h-12 rounded-full bg-white/10 px-6 font-bold"
+                    >
+                        Stil: {stil.navn}. Se alle {STILER.length}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={klikk(() => aapne(neste))}
                         className="min-h-14 rounded-full bg-aksent px-8 text-xl font-bold"
                     >
                         Spill: {brikker[neste].navn}
@@ -145,7 +169,7 @@ export function Kureren({ onUt }: Props) {
                             <li key={b.id}>
                                 <button
                                     type="button"
-                                    onClick={() => aapne(i)}
+                                    onClick={klikk(() => aapne(i))}
                                     className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold ${
                                         i === neste
                                             ? 'bg-white/20 ring-2 ring-white'
@@ -200,6 +224,8 @@ export function Kureren({ onUt }: Props) {
                     brett={okt.brett!}
                     vis={leksjon?.vis}
                     vent={okt.nr === 0 && okt.tatt === 0}
+                    stil={stil}
+                    onStil={() => byttStil(STILER[(STILER.indexOf(stil) + 1) % STILER.length])}
                     navn={leksjon?.navn ?? `Natt ${okt.nett.levert.length + 1}`}
                     onMeny={meny}
                     onSlutt={slutt}

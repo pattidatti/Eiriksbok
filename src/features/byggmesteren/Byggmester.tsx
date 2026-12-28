@@ -3,11 +3,20 @@
 import { useCallback, useState } from 'react';
 import { ALLE } from './alle';
 import { Byggeplass } from './Byggeplass';
-import { lagreKlart, lesKlart } from './lagring';
+import { STILER, type Stil } from './stiler';
+import { Stilgalleri } from './Stilgalleri';
+import { lagreKlart, lagreStil, lesKlart, lesStil } from './lagring';
 import { Meny } from './Meny';
 import type { Del } from './typer';
 
 export function Byggmester({ onUt }: { onUt?: () => void }) {
+    const [stil, setStil] = useState(() => STILER.find((s) => s.id === lesStil()) ?? null);
+    const [galleri, setGalleri] = useState(!stil);
+    const byttStil = (ny: Stil) => {
+        setStil(ny);
+        lagreStil(ny.id);
+        setGalleri(false);
+    };
     const [nr, setNr] = useState<number | null>(null);
     const [klart, setKlart] = useState(lesKlart);
     // Det eleven har bygd på hvert brett blir liggende når eleven bytter.
@@ -30,8 +39,16 @@ export function Byggmester({ onUt }: { onUt?: () => void }) {
 
     return (
         <div className="relative h-dvh max-h-full w-full overflow-hidden bg-side">
-            {nr === null ? (
-                <Meny klart={klart} onSpill={setNr} onUt={onUt} />
+            {!stil || galleri ? (
+                <Stilgalleri naa={stil} onVelg={byttStil} />
+            ) : nr === null ? (
+                <Meny
+                    klart={klart}
+                    onSpill={setNr}
+                    onUt={onUt}
+                    stil={stil}
+                    onStil={() => setGalleri(true)}
+                />
             ) : (
                 <Byggeplass
                     key={id}
@@ -40,6 +57,8 @@ export function Byggmester({ onUt }: { onUt?: () => void }) {
                     onDeler={onDeler}
                     rekord={klart[id] ?? null}
                     onKlart={onKlart}
+                    stil={stil}
+                    onStil={() => byttStil(STILER[(STILER.indexOf(stil) + 1) % STILER.length])}
                     onMeny={() => setNr(null)}
                     onNeste={nr < ALLE.length - 1 ? () => setNr(nr + 1) : undefined}
                 />

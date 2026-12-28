@@ -19,7 +19,7 @@ import {
 import { dom, type Dom } from './dom';
 import { avstand, delOpp, loddrett, naermestPaa, paaStreken } from './geometri';
 import { Knapp } from './Knapp';
-import { lagSim, skyv, STEG, steg, type Sim } from './sim';
+import { fulltSkyv, lagSim, STEG, steg, type Sim } from './sim';
 import {
     lagKamera,
     lupe,
@@ -33,6 +33,8 @@ import {
     type Kamera,
     type Stov,
 } from './tegn';
+import { lyder } from './lyd';
+import type { Stil } from './stiler';
 import type { Del, Punkt } from './typer';
 
 /** Treffområdet for et håndtak, i piksler fra midten. Dobbelt så bredt på det hele. */
@@ -59,6 +61,9 @@ interface Props {
     onKlart: (stein: number) => void;
     onMeny: () => void;
     onNeste?: () => void;
+    stil: Stil;
+    /** Bare mens eieren velger stil. */
+    onStil?: () => void;
 }
 
 export function Byggeplass({
@@ -69,6 +74,8 @@ export function Byggeplass({
     onKlart,
     onMeny,
     onNeste,
+    stil,
+    onStil,
 }: Props) {
     const rot = useRef<HTMLDivElement>(null);
     const lerret = useRef<HTMLCanvasElement>(null);
@@ -143,6 +150,7 @@ export function Byggeplass({
 
     const start = useCallback(() => {
         sim.current = lagSim({ ...brett, deler });
+        lyder.stillas();
         setSvar(null);
         setForsok((n) => n + 1);
         setFase('kjor');
@@ -184,6 +192,7 @@ export function Byggeplass({
         fase,
         form,
         halv,
+        stil,
     });
     useEffect(() => {
         bilde.current = {
@@ -198,6 +207,7 @@ export function Byggeplass({
             fase,
             form,
             halv,
+            stil,
         };
     });
 
@@ -218,7 +228,6 @@ export function Byggeplass({
         };
         tilpass();
         let ny = true;
-        let mestSkyv = 0;
         const vakt = new ResizeObserver(tilpass);
         vakt.observe(el);
 
@@ -235,7 +244,6 @@ export function Byggeplass({
                 rest = 0;
                 stov = [];
                 fart = [];
-                mestSkyv = 0;
             }
             // Sakte film fra den første fugen svikter, og til raset er i gang.
             const svikt = s.svikt.length ? s.svikt[s.svikt.length - 1].tid : -9;
@@ -243,18 +251,22 @@ export function Byggeplass({
                 s.ras !== null ? (s.tid - s.ras < 0.7 ? 0.3 : 0.75) : s.tid - svikt < 0.3 ? 0.2 : 1;
             if (!s.ferdig) {
                 rest += dt * tempo;
+                const [sviktet, raste] = [s.svikt.length, s.ras !== null];
                 while (rest >= STEG && !s.ferdig) {
                     rest -= STEG;
                     steg(s);
                 }
-                if (s.ras === null && s.tid > 0.9) {
-                    for (const v of skyv(s)) mestSkyv = Math.max(mestSkyv, Math.abs(v.kraft));
-                }
+                if (s.svikt.length > sviktet) lyder.knekk();
+                if (s.ras !== null && !raste) lyder.ras();
                 if (s.ferdig) {
                     const d = dom(s, brett);
                     setSvar(d);
                     setFase('slutt');
-                    setSkyvet((f) => [...f.slice(-1), mestSkyv]);
+                    if (d.klart) lyder.staar();
+                    if (brett.visSkyv) {
+                        const maalt = fulltSkyv({ ...brett, deler: s.deler });
+                        setSkyvet((f) => [...f.slice(-1), maalt]);
+                    }
                     if (d.klart) onKlart(brukt(s.deler));
                     else {
                         // Gjør delen som sviktet klar til å bli endret.
@@ -317,6 +329,7 @@ export function Byggeplass({
                 // Merket kommer i sakte film, akkurat der det begynner å gi etter.
                 const straks = !merke && s.ras !== null ? dom(s, brett) : null;
                 tegnKjor(c, kamera.current, b, h, {
+                    stil: o.stil,
                     brett,
                     sim: s,
                     stov,
@@ -464,6 +477,7 @@ export function Byggeplass({
         setUtkast(null);
         setFeste(null);
         if (!g) return;
+        if (g.slag !== 'trykk' && foer.current !== deler) lyder.legg();
         if (g.slag === 'trykk') {
             const p = tilVerden(kamera.current, peker(e));
             // Den nærmeste, med slingringsmonn i piksler: tynne steiner er små på skjermen.
@@ -584,12 +598,12 @@ export function Byggeplass({
     const tegnforklaring = (
         <p className="m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
             {[
-                ['Klemt', 'h-3 w-7 rounded-full bg-[#ffc24d]'],
-                ['Strukket', 'h-4 w-4 rounded-full bg-[#ff4d3d]'],
-                ['Skyv', 'h-3 w-7 bg-[#7fd0ff]'],
-            ].map(([ord, farge]) => (
+                ['Klemt', 'h-3 w-7 rounded-full', stil.farge.trykk],
+                ['Strukket', 'h-4 w-4 rounded-full', stil.farge.strekk],
+                ['Skyv', 'h-3 w-7', stil.farge.skyv],
+            ].map(([ord, form, farge]) => (
                 <span key={ord} className="flex items-center gap-2">
-                    <span className={farge} />
+                    <span className={form} style={{ backgroundColor: farge }} />
                     {ord}
                 </span>
             ))}
@@ -653,6 +667,16 @@ export function Byggeplass({
                         </div>
                     )}
                 </div>
+                {onStil && fase !== 'slutt' && (
+                    <button
+                        type="button"
+                        onClick={onStil}
+                        className="absolute bottom-2 left-2 min-h-11 rounded-full bg-blekk px-4 text-left leading-tight font-bold text-white"
+                    >
+                        <span className="block text-xs font-normal">Bytt stil</span>
+                        {stil.navn}
+                    </button>
+                )}
                 {fase === 'bygg' && (
                     <p
                         role="status"
@@ -701,8 +725,8 @@ export function Byggeplass({
                             </p>
                             {brett.visSkyv && siste > 0 && forrige > 0 && (
                                 <p className="m-0 text-base font-bold text-aksent">
-                                    Skyvet: {steinTekst(forrige / 9.81)} tonn før,{' '}
-                                    {steinTekst(siste / 9.81)} tonn nå.
+                                    Skyvet er {steinTekst(siste / 9.81)} tonn. Før var det{' '}
+                                    {steinTekst(forrige / 9.81)} tonn.
                                 </p>
                             )}
                             <p className="m-0 mt-0.5 text-base leading-snug text-dempet">
@@ -714,7 +738,9 @@ export function Byggeplass({
                                         : ` Du brukte ${steinTekst(stein)} stein. Klarer du mindre?`)}
                             </p>
                         </div>
-                        <div className={`flex gap-2 ${stable ? '[&>*]:flex-1 [&>*]:px-2' : ''}`}>
+                        <div
+                            className={`flex gap-2 ${stable ? '[&>*]:flex-1 [&>*]:px-1 [&>*]:whitespace-nowrap' : ''}`}
+                        >
                             <Knapp onClick={start}>Se igjen</Knapp>
                             <Knapp slag={svar.klart ? 'rolig' : 'mork'} onClick={tilbake}>
                                 Bygg videre

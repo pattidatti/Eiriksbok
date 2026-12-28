@@ -239,9 +239,9 @@ export const SKOLEN: Leksjon[] = [
             ),
             start: midt(0, 4),
             vakter: [
-                { runde: [midt(7, 1), midt(7, 8)] },
-                { runde: [midt(14, 8), midt(14, 1)] },
-                { runde: [midt(18, 8), midt(18, 1)] },
+                { runde: [midt(7, 2), midt(7, 7)] },
+                { runde: [midt(14, 8), midt(14, 2)] },
+                { runde: [midt(19, 2), midt(19, 7)] },
             ],
             etapper: [
                 {
