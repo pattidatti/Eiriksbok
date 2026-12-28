@@ -51,13 +51,13 @@ Videoen er sett i bilder med rundt 0,65 sekunders mellomrom. Etter første rendr
 
 ## Tidsbruk
 
-Rundt 1,3 sekunder per bilde i skyøkta og 2,1 hos GitHub. Første rendring tok 37 minutter. Hele jobben tok rundt halvannen time.
+Rundt 1,3 sekunder per bilde i skyøkta og 2,1 hos GitHub. Første rendring tok 37 minutter. Hele jobben tok rundt en time og tre kvarter.
 
 ## Svakheter fra de siste filmene som jeg prøvde å unngå
 
 - **Mørk film** (`livegne`, `armenerne`): lyse flater nesten hele veien. Natt bare i Rjukan og på slutten.
 - **Lang åpning uten at noe skjer** (`livegne`): åpningen glir fra vinduet til laboratoriet, og smellet kommer etter ni sekunder.
-- **Mange kameraflyttinger** (`frihetstiden`): seks kamerabevegelser i hele filmen. Ellers glir scenene over i hverandre.
+- **Mange kameraflyttinger** (`frihetstiden`): åtte kamerabevegelser i hele filmen. Ellers glir scenene over i hverandre.
 - **Like navn på kurver** (`armenerne`): alt er rene funksjoner av tida.
 
 ## Ikke bra nok
