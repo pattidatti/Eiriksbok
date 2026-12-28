@@ -104,6 +104,9 @@ const angrip = (slag: Slag, egne: Enhet[], fiender: Enhet[], fram: number, iRekk
     }
 };
 
+/** Så langt går de som holder stillingen, for å hjelpe en av sine. */
+const NABO = 90;
+
 const hold = (slag: Slag, egne: Enhet[], fiender: Enhet[], side: Side) => {
     for (const e of egne) {
         if (e.tilstand === 'kamp') continue;
@@ -119,6 +122,18 @@ const hold = (slag: Slag, egne: Enhet[], fiender: Enhet[], side: Side) => {
             const t = naermest(e, fiender);
             if (t && avstand(e, t) < 190) angripMaal(slag, e, t);
             else if (avstand(e, e.post) > 20) giOrdre(slag, e, { slag: 'gaa', ...e.post });
+            continue;
+        }
+        // Slåss naboen, hjelper de til uten å gå langt fra plassen sin.
+        const nabo =
+            e.type !== 'bue' &&
+            avstand(e, e.post) < NABO &&
+            naermest(
+                e,
+                fiender.filter((f) => f.tilstand === 'kamp' && avstand(e, f) < NABO)
+            );
+        if (nabo) {
+            angripMaal(slag, e, nabo);
             continue;
         }
         // Noen som nettopp sloss mot dem, løper. Fristelsen blir for stor.

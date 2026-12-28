@@ -185,3 +185,19 @@ Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`
   (`langsHaeren`). Dette gjelder bare i slagene. På skolen er øvelsene bygd rundt de enkle reglene.
 - Står begge hærene stille i sju sekunder, vises oppdraget igjen i fem sekunder.
 - Vinnerne jubler et par sekunder før resultatet kommer.
+
+## Å hjelpe hverandre
+
+- Avdelinger som får ordre sammen, er en flokk (`samleFlokk`). Blir én av dem angrepet, stopper resten av
+  fotfolket innenfor 95 enheter og hjelper (`hjelpFlokken`). Bueskytterne stanser, rytterne rir videre, og de
+  som er på vei bort, snur ikke. Etterpå går alle videre dit de skulle.
+- Fiender med planen `hold` hjelper naboen sin også (`ki.ts`). Ellers kunne én strek vinne Hastings.
+- `flokk.test.ts` og roboten `enStrek` i `felttog.test.ts` passer på at én strek med hele hæren ikke holder.
+
+## Utseendet på marka
+
+- `sol` i `modellbord.ts` lyssetter åsene fra oppe til venstre. Høydekurvene ligger svakt oppå.
+- `malEng` maler strå og blomster. Trekronene er satt sammen av dusker med lys og skygge.
+- Fanene vaier i åtte ferdigtegnede bilder (`VIFT`), soldatene bytter bein når de går, det slår gnister der
+  det kjempes, og sola blinker i elva (`glitre`).
+- I slagene følger kameraet hærene når ingen er valgt (`foelg`). Det venter mens eleven sikter.

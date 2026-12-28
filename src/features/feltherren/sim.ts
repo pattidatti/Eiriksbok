@@ -137,6 +137,8 @@ export const lagSlag = (oppsett: SlagOppsett): Slag => {
         sistSkjult: -99,
         holder: false,
         holdtFra: 0,
+        flokk: null,
+        videre: null,
         erfaring: o.erfaring ?? 0,
     });
     const enheter = [
@@ -181,7 +183,14 @@ export const giOrdre = (slag: Slag, e: Enhet, ordre: Ordre, maksFart = Infinity)
     e.stiAlder = 0;
     e.vend = null;
     e.holder = false;
+    e.flokk = null;
+    e.videre = null;
     e.sti = ordre.slag === 'gaa' ? finnSti(slag.kart, e.type, e, ordre) : [];
+};
+
+/** Disse går sammen. Blir en av dem angrepet underveis, hjelper de nærmeste til. */
+export const samleFlokk = (hvem: Enhet[]) => {
+    if (hvem.length > 1) for (const e of hvem) e.flokk = hvem[0].id;
 };
 
 /** Bli stående her, samme hva som skjer. */
@@ -419,13 +428,69 @@ const KANT_UT = 26;
 const hjelpNabo = (slag: Slag) => {
     for (const e of slag.enheter) {
         if (e.side !== 0 || e.tilstand !== 'klar' || e.type === 'bue') continue;
-        if (e.ordre.slag !== 'staa' || e.holder) continue;
+        if (e.ordre.slag !== 'staa' || e.holder || e.videre) continue;
         // Hester når lenger.
         const nok = e.type === 'rytter' ? 170 : 100;
         const t = slag.enheter.find(
             (f) => f.side === 1 && f.tilstand === 'kamp' && !f.skjult && avstand(e, f) < nok
         );
         if (t) giOrdre(slag, e, { slag: 'angrip', id: t.id });
+    }
+};
+
+/** Så nær må fienden være før de som går forbi, snur seg mot ham. */
+const HJELP_FLOKK = 95;
+
+/**
+ * Går hæren sammen og en av dem blir stoppet, går ikke de andre bare forbi. Hver tar fienden
+ * som er nærmest, bueskytterne venter, og etterpå går alle dit eleven sendte dem.
+ */
+const hjelpFlokken = (slag: Slag) => {
+    const iKnipe = new Set<number>();
+    /** Hvor mange som alt har tatt på seg hver fiende. */
+    const mot = new Map<number, number>();
+    for (const e of slag.enheter) {
+        if (e.side !== 0 || !kampklar(e)) continue;
+        if (e.flokk !== null && e.tilstand === 'kamp') iKnipe.add(e.flokk);
+        const t = e.tilstand === 'kamp' ? e.motstander : e.ordre.slag === 'angrip' && e.ordre.id;
+        if (typeof t === 'number') mot.set(t, (mot.get(t) ?? 0) + 1);
+    }
+    for (const e of slag.enheter) {
+        if (e.side !== 0 || e.flokk === null || !kampklar(e) || e.tilstand === 'kamp') continue;
+        const { flokk, videre } = e;
+        if (videre) {
+            // Faren er over: videre dit de var på vei.
+            if (e.ordre.slag !== 'staa' || iKnipe.has(flokk)) continue;
+            giVei(slag, e, videre.sti, videre.maksFart);
+            e.vend = videre.vend;
+            e.flokk = flokk;
+            continue;
+        }
+        if (!iKnipe.has(flokk)) continue;
+        // Rytterne rir dit de er sendt. Når og hvor de slår til, er det eleven som må velge.
+        if (e.type === 'rytter') continue;
+        if (e.ordre.slag !== 'gaa' || e.ordre.saa !== undefined || !e.sti.length) continue;
+        const v = vinkelTil(e, e.sti[0]);
+        // Hver tar helst sin egen. Er det bare én fiende der, går flere på ham.
+        const pris = (f: Enhet) => avstand(e, f) + 60 * (mot.get(f.id) ?? 0);
+        const [t] = slag.enheter
+            .filter(
+                (f) =>
+                    f.side === 1 &&
+                    kampklar(f) &&
+                    !f.skjult &&
+                    avstand(e, f) < HJELP_FLOKK &&
+                    // De som er på vei bort, skal få komme seg unna.
+                    vinkelAvvik(v, vinkelTil(e, f)) < 1.9
+            )
+            .sort((a, b) => pris(a) - pris(b));
+        if (!t) continue;
+        mot.set(t.id, (mot.get(t.id) ?? 0) + 1);
+        const pause = { sti: e.sti, maksFart: e.maksFart, vend: e.vend };
+        giOrdre(slag, e, e.type === 'bue' ? { slag: 'staa' } : { slag: 'angrip', id: t.id });
+        e.flokk = flokk;
+        e.videre = pause;
+        if (e.type !== 'bue') slag.hendelser.push({ slag: 'hjelp', id: e.id, tid: slag.tid });
     }
 };
 
@@ -443,7 +508,10 @@ export const stegSlag = (slag: Slag) => {
         oppdaterSkjul(slag);
         tenk(slag, 1, slag.oppsett.plan);
         if (slag.oppsett.egenPlan) tenk(slag, 0, slag.oppsett.egenPlan);
-        if (slag.oppsett.hjelpNabo) hjelpNabo(slag);
+        if (slag.oppsett.hjelpNabo) {
+            hjelpFlokken(slag);
+            hjelpNabo(slag);
+        }
     }
 
     // Hvem står inntil hvem?
@@ -489,7 +557,9 @@ export const stegSlag = (slag: Slag) => {
                         continue;
                     if (!ny || avstand(e, t) < avstand(e, ny)) ny = t;
                 }
+                const { flokk, videre } = e;
                 giOrdre(slag, e, ny ? { slag: 'angrip', id: ny.id } : { slag: 'staa' });
+                Object.assign(e, { flokk, videre });
             }
         }
         let bort = false;

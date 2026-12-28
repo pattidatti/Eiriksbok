@@ -13,8 +13,8 @@ import {
     velgVei,
     type Felttog,
 } from './felttog';
-import { fiendeVed, langsStrek } from './formasjon';
-import { giHold, giOrdre, kampklar, lagSlag, stegSlag, type Slag } from './sim';
+import { fiendeVed, flokkTil, langsStrek, treigestFart } from './formasjon';
+import { giHold, giOrdre, kampklar, lagSlag, samleFlokk, stegSlag, type Slag } from './sim';
 import { stillOpp, stillOppFiender, type Sted } from './slagene';
 import { avstand, framkommelig, KART } from './terreng';
 import type { Enhet, EnhetType, Kart, Oppstilt } from './typer';
@@ -38,6 +38,18 @@ type Styr = (s: Slag, mine: Enhet[], deres: Enhet[]) => void;
 
 const rettFram: Styr = (s, mine, deres) => {
     for (const e of mine) if (e.tilstand !== 'kamp') angrip(s, e, nest(e, deres));
+};
+
+/** Én strek mot fienden med hele hæren, og en ny når alle står stille. */
+const enStrek: Styr = (s, mine, deres) => {
+    if (!deres.length || !mine.every((e) => e.tilstand === 'klar')) return;
+    const midt = (hvem: Enhet[]) => ({
+        x: hvem.reduce((a, e) => a + e.x, 0) / hvem.length,
+        y: hvem.reduce((a, e) => a + e.y, 0) / hvem.length,
+    });
+    for (const { id, x, y } of flokkTil(s.kart, mine, midt(mine), midt(deres)))
+        giOrdre(s, s.enheter[id], { slag: 'gaa', x, y }, treigestFart(mine));
+    samleFlokk(mine);
 };
 
 /** Fotfolket holder stand. Rytterne tar andre ryttere, og så dem som er opptatt framme. */
@@ -218,7 +230,17 @@ describe('felttoget', () => {
                 const vunnet = FROE.filter(
                     (froe) => spill(f, stedNr, rettFram, liste, froe).s.vinner === 0
                 ).length;
-                rapport('dumt', trekk === MODIG ? 'modig' : 'trygg', i + 1, `${vunnet}/6`);
+                const strek = FROE.filter(
+                    (froe) => spill(f, stedNr, enStrek, liste, froe).s.vinner === 0
+                ).length;
+                rapport(
+                    'dumt',
+                    trekk === MODIG ? 'modig' : 'trygg',
+                    i + 1,
+                    `${vunnet}/6`,
+                    `strek ${strek}/6`
+                );
+                expect(strek, `én strek, etappe ${i + 1}`).toBeLessThanOrEqual(2);
                 expect(vunnet, `etappe ${i + 1}`).toBeLessThanOrEqual(2);
                 // Videre med hæren til den som gjorde det riktig.
                 for (let n = 1; n < 9; n++) {

@@ -259,7 +259,7 @@ const CANNAE = slag({
     aar: '2. august 216 f.Kr.',
     start: 'Roma sender alt de har. Omring dem!',
     steder: [sted('cannae', 'Sletta ved elva', 'angrip', 960, 440)],
-    fiender: [...gjenta('sverd', 6), ...gjenta('spyd', 4), 'bue', 'rytter', 'rytter'],
+    fiender: [...gjenta('sverd', 7), ...gjenta('spyd', 4), 'bue', 'rytter', 'rytter'],
     tidsgrense: 420,
     vedTid: 1,
     tidTekst: 'Romerne fikk hentet flere folk, og du måtte trekke deg unna.',

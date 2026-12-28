@@ -33,6 +33,8 @@ export interface Tropp extends Punkt {
     valgt: boolean;
     /** Har vunnet, og hopper og løfter våpnene. */
     jubel: boolean;
+    /** Teller skrittene mens de går. Står stille når de gjør det. */
+    steg: number;
 }
 
 export interface Merke extends Punkt {
@@ -40,6 +42,8 @@ export interface Merke extends Punkt {
     valgt: boolean;
     /** Sant i de blinkene der en vaklende avdeling skal lyse. */
     blink: boolean;
+    /** Hvor i bølgen fana er. */
+    vift: number;
 }
 
 /** Det eleven tegner akkurat nå: en vei å gå, eller en linje å stille seg opp langs. */
