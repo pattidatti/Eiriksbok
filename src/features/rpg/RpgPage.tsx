@@ -462,10 +462,10 @@ export default function RpgPage() {
                     <p className="mt-2 text-slate-600">{feil}</p>
                     <button
                         type="button"
-                        onClick={() => navigate('/oving')}
+                        onClick={() => navigate('/spill')}
                         className="mt-4 rounded-lg bg-slate-800 px-5 py-2.5 font-semibold text-white"
                     >
-                        Tilbake til øving
+                        Tilbake til Spill
                     </button>
                 </div>
             </div>
@@ -778,7 +778,7 @@ export default function RpgPage() {
                     // Bytter overlegg uten å gå via `apnePanel`: pausen står
                     // alt, og et `pause: true` til ville tatt låsen to ganger.
                     onApneMinnetre={() => setOverlegg({ type: 'minnetre' })}
-                    onAvslutt={() => navigate('/oving')}
+                    onAvslutt={() => navigate('/spill')}
                     onNyKarakter={() => {
                         slettAlt();
                         spillRef.current?.destroy();

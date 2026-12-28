@@ -1,14 +1,14 @@
-# Reisen gjennom Hansaen (mappa heter nettverk)
+# Kjøpmannen (mappa heter nettverk)
 
 Et kjernespill som vokser med kapitler. Hvert kapittel har samme kart-, rute- og skipssystem, men
-eget kart og **én ny regel som er fagstoffet**. Status: ute på Øving
+eget kart og **én ny regel som er fagstoffet**. Status: ute
 siden 28.12.2026, og lenket fra artikkelen om hanseatene.
 
 **Eierens spilltest 27.12.2026:** Hansaen «har virkelig nok for seg», men det var frustrerende å ikke
 kunne få flere ruter og skip. Derfor penger og butikk i stedet for ett tilfeldig valg i året.
 Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kapittel=pest`.
 
-- Spill: `/oving/hansaen`. Reisen gjennom Hansaen er hovedspillet (runde 15). `?kapittel=oster`, `nord` eller `konge`
+- Spill: `/oving/hansaen`. Reisen er hovedspillet (runde 15). `?kapittel=oster`, `nord` eller `konge`
   åpner den på et senere kapittel, `hansa` er den raske utgaven, og `pest` er parkert
 - Startpunkter: `npx tsx scripts/nettverk-start.mts` (når regler eller oppdrag i reisen endres)
 - Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)

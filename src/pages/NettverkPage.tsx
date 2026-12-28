@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useProgressStore } from '../features/progress/useProgressStore';
 import { NettverkSpill, type Start } from '../games/nettverk/NettverkSpill';
 
-// Reisen gjennom Hansaen: /oving/hansaen
+// Kjøpmannen: /oving/hansaen
 // ?kapittel= sild, oster, nord eller konge åpner reisen der, slik en artikkel skal gjøre.
 // ?kapittel=hansa er den raske utgaven, og ?kapittel=pest er Svartedauden, som er parkert.
 const KAPITLER: Start[] = ['reisen', 'sild', 'oster', 'nord', 'konge', 'hansa', 'pest'];
@@ -19,11 +19,11 @@ export function NettverkPage() {
                     activityId: `hansaen/${id}`,
                     subjectId: 'historie',
                     topicId: 'middelalderen',
-                    title: `Reisen gjennom Hansaen: ${tittel}`,
+                    title: `Kjøpmannen: ${tittel}`,
                     score: stjerner / 3,
                 })
             }
-            onAvslutt={() => navigate('/oving')}
+            onAvslutt={() => navigate('/spill')}
         />
     );
 }

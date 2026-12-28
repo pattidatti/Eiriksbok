@@ -1,4 +1,7 @@
+import { ALL_GAMES } from './games';
+
 // Alt som ligger på Øving-siden (/oving). Nytt verktøy: legg det i riktig gruppe her.
+// Spill ligger på Spill-siden (/spill) og står i games.ts.
 // De fire første i hver gruppe vises med en gang, resten under «Vis alle».
 // Bildet er 16:9. Tegnede kort ligger i /images/oving/.
 
@@ -35,6 +38,12 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
                 text: 'Test deg selv i alle fag',
                 to: '/oving/quiz',
                 image: '/images/oving/quiz.webp',
+            },
+            {
+                title: 'Quiz Battle',
+                text: 'Hele klassen svarer samtidig',
+                to: '/quiz-battle',
+                image: '/images/oving/quiz-battle.webp',
             },
             {
                 title: 'Kryssord',
@@ -75,85 +84,6 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         ],
     },
     {
-        id: 'spill',
-        title: 'Spill',
-        items: [
-            {
-                title: 'Reisen gjennom Hansaen',
-                text: 'Bygg byer, veier og skip, og styr handelen',
-                to: '/oving/hansaen',
-                image: '/images/oving/hansaen.webp',
-            },
-            {
-                title: 'Arkaden',
-                text: 'Små spill om det du leser',
-                to: '/oving/arkade',
-                image: '/images/microgames/stavkirken-3d.webp',
-            },
-            {
-                title: 'Historiske spill',
-                text: 'Gå rundt i fortida i 3D',
-                to: '/oving/spill',
-                image: '/images/detective/lindisfarne_hero.webp',
-            },
-            {
-                title: 'Feltherren',
-                text: 'Lær å lede en hær, og vinn slaget',
-                to: '/oving/feltherren',
-                image: '/images/oving/feltherren.webp',
-            },
-            {
-                title: 'Bryggen 1429',
-                text: 'Jobb på brygga i gamle Bergen',
-                to: '/test/bryggen-gard',
-                image: '/images/historie/middelalderen/bryggen-liv.webp',
-                badge: UNFINISHED,
-            },
-            {
-                title: 'Minnevokteren',
-                text: 'Rollespill mot tåka som spiser minner',
-                to: '/oving/rpg',
-                image: '/images/oving/minnevokteren.webp',
-            },
-            {
-                title: 'Kjedereaksjonen',
-                text: 'Løp, og velg hva som skjer videre',
-                to: '/oving/kjedereaksjonen',
-                image: '/images/oving/kjedereaksjonen.webp',
-            },
-            {
-                title: 'Hunden spiste leksa',
-                text: 'Finn på en god unnskyldning',
-                to: '/oving/hunden-spiste-leksa',
-                image: '/images/oving/hunden-spiste-leksa.webp',
-            },
-            {
-                title: 'Chrono Glider',
-                text: 'Fly gjennom riktig årstall',
-                to: '/oving/chrono-glider',
-                image: '/images/oving/chrono-glider.webp',
-            },
-            {
-                title: 'Chrono Cards',
-                text: 'Legg hendelsene i rekkefølge',
-                to: '/oving/chrono',
-                image: '/images/oving/chrono-cards.webp',
-            },
-            {
-                title: 'Konsept Slange',
-                text: 'Spis bare det som passer',
-                to: '/oving/konsept-snake',
-                image: '/images/oving/konsept-slange.webp',
-            },
-            {
-                title: 'Astro Harvest',
-                text: 'Bygg en base i verdensrommet',
-                to: 'https://astro.haaland.de',
-                image: '/images/oving/astro-harvest.webp',
-            },
-        ],
-    },
-    {
         id: 'valg',
         title: 'Ta valgene selv',
         items: [
@@ -176,16 +106,58 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
                 image: '/images/etikk/intro_hero.webp',
             },
             {
-                title: 'Pengeliv',
-                text: 'Styr pengene dine gjennom et helt liv',
-                to: '/oving/pengeliv',
-                image: '/images/personlig-okonomi/lonnsslippen-hero.webp',
-            },
-            {
                 title: 'Økonomi-verden',
                 text: 'Skru på renta og se hva som skjer',
                 to: '/samfunnskunnskap/okonomi/verden',
                 image: '/images/topics/okonomi_hero.webp',
+            },
+        ],
+    },
+    {
+        id: 'musikk',
+        title: 'Spill og lag musikk',
+        items: [
+            {
+                title: 'Rytmetrening',
+                text: 'Trykk i takt og les rytmer',
+                to: '/musikk/oving/rytme',
+                image: '/images/oving/rytmetrening.webp',
+            },
+            {
+                title: 'Gehørtrening',
+                text: 'Hør forskjell på toner og akkorder',
+                to: '/musikk/oving/gehortrening',
+                image: '/images/oving/gehortrening.webp',
+            },
+            {
+                title: 'Låtverksted',
+                text: 'Lag din egen låt med band og melodi',
+                to: '/musikk/latverksted',
+                image: '/images/oving/latverksted.webp',
+            },
+            {
+                title: 'Studio',
+                text: 'Ta opp, bygg og miks din egen musikk',
+                to: '/musikk/studio',
+                image: '/images/oving/studio.webp',
+            },
+            {
+                title: 'Gitarstudio',
+                text: 'Spill solo sammen med et band',
+                to: '/musikk/gitarstudio',
+                image: '/images/oving/gitarstudio.webp',
+            },
+            {
+                title: 'Rytmebank',
+                text: 'Hør kjente rytmer og bygg dine egne',
+                to: '/musikk/oppslag/rytmebank',
+                image: '/images/oving/rytmebank.webp',
+            },
+            {
+                title: 'Akkordbank',
+                text: 'Finn grep på piano, gitar og ukulele',
+                to: '/musikk/oppslag/akkordbank',
+                image: '/images/oving/akkordbank.webp',
             },
         ],
     },
@@ -226,32 +198,10 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
             },
         ],
     },
-    {
-        id: 'klassen',
-        title: 'Sammen med klassen',
-        items: [
-            {
-                title: 'Quiz Battle',
-                text: 'Alle svarer samtidig',
-                to: '/quiz-battle',
-                image: '/images/oving/quiz-battle.webp',
-            },
-            {
-                title: 'Krigsringen',
-                text: 'Kjemp mot andre på en arena',
-                to: 'https://krigsringen.haaland.de',
-                image: '/images/norsk-middelalder/borgerkrigstiden-hero.webp',
-            },
-            {
-                title: 'Makthjulet',
-                text: 'Styr et rike i middelalderen',
-                to: 'https://pattidatti.github.io/Simulation_StandAlone_Pro/',
-                image: '/images/chronos/medieval_castle_view.webp',
-            },
-        ],
-    },
 ];
 
-/** Finn et verktøy på adressen. Brukes av toppen på verktøysidene og brødsmulene. */
+/** Finn et verktøy eller et spill på adressen. Brukes av toppen på verktøysidene og brødsmulene. */
 export const findPractice = (to: string): PracticeItem | undefined =>
-    PRACTICE_GROUPS.flatMap((group) => group.items).find((item) => item.to === to);
+    [...PRACTICE_GROUPS.flatMap((group) => group.items), ...ALL_GAMES].find(
+        (item) => item.to === to
+    );

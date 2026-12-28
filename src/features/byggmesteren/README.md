@@ -1,6 +1,6 @@
 # Byggmesteren (gråboks)
 
-Rute: `/test/byggmesteren`. Et fysikkspill der eleven lærer hvorfor steinbygg står eller raser, ved å bygge
+Rute: `/oving/byggmesteren`. Et fysikkspill der eleven lærer hvorfor steinbygg står eller raser, ved å bygge
 dem. Åtte korte brett i byggeskolen og tre store bygg. Grå flater, ingen lyd.
 
 `Byggmester({ onUt })` i `Byggmester.tsx` er hele spillet. Det bruker ikke ruter, layout, lager eller filer i

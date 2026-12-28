@@ -1,6 +1,6 @@
 # Kureren (gråboks)
 
-Snikespill fra okkupasjonstida. Rute: `/test/kureren`. Ikke lenket fra Øving før eieren har spilt det.
+Snikespill fra okkupasjonstida. Rute: `/oving/kureren`.
 
 **Eierens krav 28.12.2026:** «Spillene må ha gameplay som lærer elevene spillets innhold. Slik som
 Feltherren.» Derfor kurerskolen: motstandsarbeidet er selve spillmekanikken, og kortet etter brettet sier

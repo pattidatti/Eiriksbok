@@ -6,7 +6,7 @@ const SECONDS = 2.6;
 const buffers = new Map<number, AudioBuffer>();
 
 /** En strengelyd laget med Karplus-Strong: litt støy som går i ring og blir mykere for hver runde. */
-function pluckBuffer(midi: number): AudioBuffer {
+export function pluckBuffer(midi: number): AudioBuffer {
     const ready = buffers.get(midi);
     if (ready) return ready;
     const context = Tone.getContext();

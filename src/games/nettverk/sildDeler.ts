@@ -1,4 +1,4 @@
-// Reisen gjennom Hansaen: ett spill i fire kapitler. Byene, pengene, veiene og skipene følger med
+// Kjøpmannen: ett spill i fire kapitler. Byene, pengene, veiene og skipene følger med
 // hele veien. Hvert kapittel gjør kartet større og gir de gamle byene noe nytt å ønske seg.
 // Reglene som alltid gjelder, står i sild.ts.
 import osterJson from './kart/oster.json';

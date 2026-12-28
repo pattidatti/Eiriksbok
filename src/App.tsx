@@ -67,6 +67,7 @@ const LearningPathsHub = React.lazy(routeFactories.LearningPathsHub);
 const CompositionTool = React.lazy(routeFactories.CompositionTool);
 const RhythmTapperPage = React.lazy(routeFactories.RhythmTapperPage);
 const EarTrainerPage = React.lazy(routeFactories.EarTrainerPage);
+const StudioPage = React.lazy(routeFactories.StudioPage);
 const LatverkstedPage = React.lazy(routeFactories.LatverkstedPage);
 const GitarstudioPage = React.lazy(routeFactories.GitarstudioPage);
 const InfrastrukturAtlas = React.lazy(routeFactories.InfrastrukturAtlas);
@@ -77,6 +78,7 @@ const MiniGamesPage = React.lazy(routeFactories.MiniGamesPage);
 const GamePage = React.lazy(routeFactories.GamePage);
 const BryggenGraboksPage = React.lazy(routeFactories.BryggenGraboksPage);
 const BryggenGardPage = React.lazy(routeFactories.BryggenGardPage);
+const GamesPage = React.lazy(routeFactories.GamesPage);
 const NettverkPage = React.lazy(routeFactories.NettverkPage);
 const KurerenPage = React.lazy(routeFactories.KurerenPage);
 const ByggmesterenPage = React.lazy(routeFactories.ByggmesterenPage);
@@ -143,6 +145,7 @@ const router = createBrowserRouter([
       { path: "laeringsstier", element: <LearningPathsHub /> },
       { path: "norsk/virkemidler/desk", element: <WorkstationLayout /> },
       { path: "musikk/komposisjon", element: <CompositionTool /> },
+      { path: "musikk/studio", element: <StudioPage /> },
       { path: "musikk/latverksted", element: <LatverkstedPage /> },
       { path: "musikk/oving/rytme", element: <RhythmTapperPage /> },
       { path: "musikk/oving/gehortrening", element: <EarTrainerPage /> },
@@ -174,12 +177,13 @@ const router = createBrowserRouter([
       // Motorprøve for Bryggen-spillet. Bevisst ikke lenket fra galleriet.
       { path: "test/bryggen-graboks", element: <BryggenGraboksPage /> },
       { path: "test/bryggen-gard", element: <BryggenGardPage /> },
-      // Reisen gjennom Hansaen (src/games/nettverk). Den gamle adressen virker fortsatt.
+      { path: "spill", element: <GamesPage /> },
+      // Kjøpmannen (src/games/nettverk). Den gamle adressen virker fortsatt.
       { path: "oving/hansaen", element: <NettverkPage /> },
       { path: "test/nettverk", element: <NettverkPage /> },
       // Gråbokser. Bevisst ikke lenket fra Øving før eieren har spilt dem.
-      { path: "test/kureren", element: <KurerenPage /> },
-      { path: "test/byggmesteren", element: <ByggmesterenPage /> },
+      { path: "oving/kureren", element: <KurerenPage /> },
+      { path: "oving/byggmesteren", element: <ByggmesterenPage /> },
       { path: "oving/rpg", element: <RpgPage /> },
       { path: "oving/pengeliv", element: <Pengeliv /> },
       { path: "oving/feltherren", element: <FeltherrenPage /> },

@@ -27,7 +27,7 @@ const HundenSpisteLeksaPage = () => {
                     title: `Hunden spiste leksa: ${name}`,
                 });
             },
-            onExit: () => navigate('/oving'),
+            onExit: () => navigate('/spill'),
             // Lynprøven spør om det eleven har lest, nyeste først. Samme kilde
             // som Kryssordets «det du har lest»: article-read:<fag>/<emne>/<leksjon>.
             getReadArticles: () =>

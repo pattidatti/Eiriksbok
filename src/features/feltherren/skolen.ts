@@ -87,6 +87,11 @@ export class Time {
     get steg() {
         return this.leksjon.steg[this.nr];
     }
+    /** Nå skal eleven tegne en rekke på gresset. Da gjelder streken alltid hele hæren. */
+    get tegnerRekke() {
+        const { vis } = this.steg;
+        return !!vis?.via && vis.fra === undefined;
+    }
     get tekst() {
         return this.purr ? 'Ta dem som er igjen!' : this.steg.tekst;
     }
@@ -317,7 +322,7 @@ export const SKOLEN: Leksjon[] = [
             SE,
         ],
         laert: 'Én strek flytter hele hæren.',
-        hint: 'Trykk Alle. Tegn så over den prikkede buen.',
+        hint: 'Trykk Alle. Dra så en strek på gresset.',
         kart: mark(),
         egne: [0, 1, 2, 3, 4].map((i) => ({
             type: 'spyd',
@@ -326,8 +331,8 @@ export const SKOLEN: Leksjon[] = [
         })),
         fiender: [],
         plan: 'ingen',
-        bestaatt: (s) =>
-            mine(s).every((e) => e.tilstand === 'klar' && buen.some((p) => avstand(p, e) < 52)),
+        // Buen kan ligge hvor som helst. `vend` settes bare når de er stilt opp langs en strek.
+        bestaatt: (s) => mine(s).every((e) => e.ordre.slag === 'staa' && e.vend !== null),
     },
     {
         id: 'bakken',

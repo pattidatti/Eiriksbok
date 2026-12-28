@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, Search } from 'lucide-react';
+import { isGamePath } from '../data/games';
 import { PrefetchLink } from './PrefetchLink';
 import { FeedbackWidget } from './FeedbackWidget';
 import { ProgressChip } from '../features/progress/components/ProgressChip';
@@ -15,16 +16,12 @@ const FAG = [
 ];
 
 /* `match` avgjør hvilken lenke som er markert. Spill og filmer ligger under /oving
-   i adressen, så «Øving» må komme sist: den tar det de andre ikke har tatt. */
+   i adressen, så «Øving» tar bare det de andre ikke har tatt. Hva som er spill, vet games.ts. */
 const HUBER = [
     { to: '/laeringsstier', label: 'Læringsstier', match: ['/laeringsstier'] },
     { to: '/oving', label: 'Øving', match: ['/oving', '/quiz', '/flashcards'] },
     { to: '/oving/filmer', label: 'Filmer', match: ['/oving/filmer', '/film/'] },
-    {
-        to: '/oving/arkade',
-        label: 'Spill',
-        match: ['/oving/arkade', '/oving/spill', '/oving/rpg', '/mikrospill'],
-    },
+    { to: '/spill', label: 'Spill', match: [] },
 ];
 
 const ICON_BUTTON =
@@ -36,8 +33,9 @@ const under = (path: string, prefix: string) =>
     path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`);
 
 function aktivHub(path: string): string | undefined {
+    if (isGamePath(path)) return '/spill';
     const treff = HUBER.filter((h) => h.match.some((m) => under(path, m)));
-    // «Øving» treffer også filmer og spill. Da vinner den mest presise.
+    // «Øving» treffer også filmer. Da vinner den mest presise.
     return (treff.find((h) => h.to !== '/oving') ?? treff[0])?.to;
 }
 

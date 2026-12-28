@@ -208,7 +208,7 @@ export function DesignPage() {
                             image={BILDE}
                         />
                         <Door
-                            to="/oving/arkade"
+                            to="/spill"
                             title="Gul"
                             text="Undertekst"
                             tone="gul"

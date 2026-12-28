@@ -1,4 +1,4 @@
-// Byggmesteren (`/test/byggmesteren`): gråboks av fysikkspillet. Se README.md i mappa.
+// Byggmesteren (`/oving/byggmesteren`): gråboks av fysikkspillet. Se README.md i mappa.
 
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

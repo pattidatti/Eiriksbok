@@ -1,4 +1,4 @@
-// Kureren (`/test/kureren`). Ikke lenket fra Øving før eieren har spilt det.
+// Kureren (`/oving/kureren`).
 
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
