@@ -5,6 +5,7 @@ import {
     Ellipsis,
     Grid3x3,
     Library,
+    Pencil,
     Piano,
     Plus,
     Repeat,
@@ -13,8 +14,16 @@ import {
     SquarePen,
     Trash2,
 } from 'lucide-react';
-import { duplicate, emptyClip, loopSelection, remove, split, trackOf } from './actions';
-import { clipMenu, trackMenu } from './menus';
+import {
+    duplicate,
+    duplicateTrack,
+    emptyClip,
+    loopSelection,
+    remove,
+    split,
+    trackOf,
+} from './actions';
+import { clipMenu, renameTrack, trackMenu } from './menus';
 import { findClip, type Project } from './model';
 import type { Layout } from './screen';
 import { set, showPanel, useStudio, type PanelId } from './store';
@@ -25,7 +34,7 @@ const PANES: { id: Exclude<Pane, null>; name: string; Icon: typeof Piano }[] = [
     { id: 'bibliotek', name: 'Bibliotek', Icon: Library },
     { id: 'klipp', name: 'Klipp', Icon: SquarePen },
     { id: 'enheter', name: 'Lyd', Icon: SlidersHorizontal },
-    { id: 'tangenter', name: 'Spill', Icon: Piano },
+    { id: 'tangenter', name: 'Tangenter', Icon: Piano },
 ];
 const VIEWS = [
     { id: 'rute', name: 'Rutenett', Icon: Grid3x3 },
@@ -124,10 +133,8 @@ export function SelectionBar({ project, layout }: { project: Project; layout: La
                 !marked && [
                     track.kind !== 'audio' &&
                         button('Nytt klipp', <Plus className={size} />, () => emptyClip(track.id)),
-                    button('Lyd', <SlidersHorizontal className={size} />, () =>
-                        showPanel('enheter')
-                    ),
-                    button('Spill', <Piano className={size} />, () => showPanel('tangenter')),
+                    button('Gi navn', <Pencil className={size} />, () => renameTrack(track)),
+                    button('Kopi', <Copy className={size} />, () => duplicateTrack(track.id)),
                     button('Mer', <Ellipsis className={size} />, (e) =>
                         trackMenu(e, trackOf(track.id)!)
                     ),

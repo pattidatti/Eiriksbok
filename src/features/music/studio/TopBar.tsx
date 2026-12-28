@@ -39,7 +39,7 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
 
     return (
         <div className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b border-linje px-2">
-            <IconButton label="Tilbake til prosjektene" onClick={onClose}>
+            <IconButton label="Tilbake til prosjektene. Låta lagres av seg selv." onClick={onClose}>
                 <ArrowLeft className={icon} />
             </IconButton>
             <IconButton

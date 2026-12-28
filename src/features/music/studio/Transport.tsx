@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { CornerUpLeft, Play, Square } from 'lucide-react';
-import { followTimeline, record, toggle } from './actions';
-import { liveTracks } from './engine';
+import { followTimeline, gridPlays, record, toggle } from './actions';
 import { usePlayhead } from './hooks';
 import { clamp, MAX_BPM, MIN_BPM, setTempo, type Project } from './model';
 import { IconButton } from './parts';
@@ -50,20 +49,21 @@ export function RecordButton() {
     );
 }
 
-/** Vises når rutenettet har tatt over for tidslinja på noen spor. */
+/** Vises på tidslinja når det er klipp fra rutenettet som høres. */
 export function LiveButton({ small }: { small?: boolean }) {
     // Tegnes på nytt når noe startes i rutenettet.
     useStudio((s) => s.launches);
-    if (liveTracks().size === 0) return null;
+    const here = useStudio((s) => s.view === 'tid' && s.mode === 'spiller');
+    if (!here || !gridPlays()) return null;
     return (
         <button
             type="button"
             onClick={followTimeline}
-            aria-label="Tilbake til tidslinja"
-            title="Rutenettet styrer noen spor nå. Trykk for å høre tidslinja igjen (F10)."
-            className={`pressable focus-ring flex h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-korall text-under font-bold whitespace-nowrap text-blekk pointer-coarse:h-11 ${small ? 'w-11' : 'px-3'}`}
+            aria-label="Hør tidslinja"
+            title="Du hører klipp fra rutenettet nå. Trykk for å høre tidslinja (F10)."
+            className={`pressable focus-ring flex h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-korall text-under font-bold whitespace-nowrap text-blekk pointer-coarse:h-11 ${small ? 'px-2.5' : 'px-3'}`}
         >
-            <CornerUpLeft className="size-4" /> {!small && 'Tilbake'}
+            <CornerUpLeft className="size-4" /> {small ? 'Hør låta' : 'Hør tidslinja'}
         </button>
     );
 }

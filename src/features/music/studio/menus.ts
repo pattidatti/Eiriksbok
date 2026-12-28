@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import {
+    addTrack,
     clipToInstrument,
     copy,
     cut,
@@ -156,6 +157,14 @@ export function trackMenu(event: MouseEvent, track: Track): void {
         ],
         (color) => edit((p) => mapTrack(p, track.id, (t) => ({ ...t, color })))
     );
+}
+
+export function newTrackMenu(event: MouseEvent): void {
+    show(event, [
+        { label: 'Trommer', run: () => addTrack('drums', 'band') },
+        { label: 'Instrument', run: () => addTrack('synth', 'piano') },
+        { label: 'Mikrofon', run: () => addTrack('audio', '') },
+    ]);
 }
 
 export function emptyMenu(event: MouseEvent, track: Track, at?: number, scene?: number): void {

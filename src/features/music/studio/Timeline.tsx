@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ZoomIn, ZoomOut } from 'lucide-react';
-import { emptyClip, moveSelection, putClip, seek, selectClip } from './actions';
+import { emptyClip, moveSelection, putClip, scenesToTimeline, seek, selectClip } from './actions';
 import { ClipView } from './ClipView';
 import { CurveLane } from './CurveLane';
 import { dropItem } from './dnd';
@@ -436,6 +436,16 @@ export function Timeline({ project }: { project: Project }) {
                 >
                     <div className="sticky left-0 flex max-w-[100vw] flex-wrap items-center gap-2 px-3 py-3">
                         <NewTrack />
+                        {projectEnd(project) === 0 &&
+                            project.tracks.some((t) => t.slots.some(Boolean)) && (
+                                <button
+                                    type="button"
+                                    onClick={scenesToTimeline}
+                                    className="pressable focus-ring inline-flex h-11 items-center rounded-full bg-blekk px-5 text-under font-bold text-white"
+                                >
+                                    Lag låt av scenene
+                                </button>
+                            )}
                         {project.tracks.length === 0 && (
                             <span className="ml-3 text-under text-dempet">
                                 {compact
