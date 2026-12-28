@@ -23,6 +23,8 @@ import {
 import { IconButton, Picker, SmallButton } from './parts';
 import { edit, get, set, useStudio } from './store';
 import { useCompact } from './screen';
+import { useScale } from './size';
+import { dragRuler, dragSurface, useWheel } from './view';
 import { grab as hold, isFinger, usePinch, wasFinger } from './touch';
 import { PULSE_NAMES, PULSE_RATES } from './synth';
 
@@ -51,7 +53,9 @@ interface PianoRollProps {
 export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const key = findKey(keyId);
     const compact = useCompact();
-    const [ROW, KEYS_WIDTH] = compact ? [28, 56] : [16, 64];
+    const scale = useScale();
+    const [ROW, KEYS_WIDTH] = (compact ? [28, 56] : [16, 64]).map((v) => Math.round(v * scale));
+    const RULER = Math.round((compact ? 30 : 22) * scale);
     const [gridId, setGridId] = useState('0.5');
     const [zoom, setZoom] = useState(44);
     const [chord, setChord] = useState(false);
@@ -81,16 +85,28 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     useEffect(() => {
         zoomNow.current = zoom;
     });
-    usePinch(scroller, (x) => {
+    const zoomAround = (x: number) => {
         const box = scroller.current!;
         const from = zoomNow.current;
         const beat = (box.scrollLeft + x - KEYS_WIDTH) / from;
-        return (ratio) => {
-            const next = clamp(from * ratio, 16, 140);
+        return (ratio: number) => {
+            const now = zoomNow.current;
+            const next = clamp(from * ratio, 8, 240);
+            if (next === now) return;
             flushSync(() => setZoom(next));
             box.scrollLeft = beat * next - x + KEYS_WIDTH;
         };
+    };
+    usePinch(scroller, zoomAround);
+    useWheel(scroller, {
+        zoomAround,
+        sideways: (target) => target.closest('[data-linjal]') !== null,
     });
+    const showAll = () => {
+        const room = scroller.current!.clientWidth - KEYS_WIDTH - 24;
+        setZoom(clamp(room / clip.src, 8, 240));
+        scroller.current!.scrollLeft = 0;
+    };
 
     // Vis tonene som finnes når klippet åpnes, ellers området rundt midten.
     useEffect(() => {
@@ -476,7 +492,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     );
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-1.5">
                 {compact && picked.length > 0 && picks}
                 {!(compact && picked.length > 0) && (
@@ -530,10 +546,10 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             Baklengs
                         </SmallButton>
                         <SmallButton
-                            onClick={() => setZoom(zoom >= 88 ? 22 : zoom * 2)}
-                            title="Bytt størrelse"
+                            onClick={showAll}
+                            title="Se hele klippet. Dra i taktlinja for å zoome."
                         >
-                            Zoom
+                            Se alt
                         </SmallButton>
                         <span className="text-under whitespace-nowrap text-dempet">
                             {picked.length > 0
@@ -549,8 +565,47 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
             </div>
             <div
                 ref={scroller}
+                onPointerDownCapture={(e) => dragSurface(e, scroller.current!)}
                 className="relative min-h-0 flex-1 overflow-auto overscroll-contain border-t border-linje"
             >
+                <div
+                    className="sticky top-0 z-30 flex border-b border-linje bg-band"
+                    style={{ width: KEYS_WIDTH + width + 40, height: RULER }}
+                >
+                    <span
+                        className="sticky left-0 z-10 shrink-0 border-r border-linje bg-band"
+                        style={{ width: KEYS_WIDTH }}
+                    />
+                    <div
+                        data-linjal
+                        title="Dra ned for å zoome inn, opp for å zoome ut, og til siden for å bla. Dobbeltklikk viser alt."
+                        onPointerDown={(e) =>
+                            dragRuler(e, {
+                                box: scroller.current!,
+                                zoomAround,
+                                onClick: () => undefined,
+                            })
+                        }
+                        onDoubleClick={showAll}
+                        className="relative shrink-0 cursor-zoom-in touch-none overflow-hidden select-none"
+                        style={{ width }}
+                    >
+                        {Array.from(
+                            { length: Math.ceil(clip.src / (zoom >= 40 * scale ? 1 : 4)) },
+                            (_, i) => i * (zoom >= 40 * scale ? 1 : 4)
+                        ).map((beat) => (
+                            <span
+                                key={beat}
+                                className={`absolute inset-y-0 border-l pl-1 text-[max(13px,0.8125rem)] leading-snug tabular-nums ${beat % 4 === 0 ? 'border-slate-400 font-bold text-blekk' : 'border-linje text-dempet'}`}
+                                style={{ left: beat * zoom }}
+                            >
+                                {beat % 4 === 0
+                                    ? beat / 4 + 1
+                                    : `${Math.floor(beat / 4) + 1}.${(beat % 4) + 1}`}
+                            </span>
+                        ))}
+                    </div>
+                </div>
                 <div
                     className="flex"
                     style={{ width: KEYS_WIDTH + width + 40, height: ROWS * ROW }}
@@ -565,7 +620,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 type="button"
                                 tabIndex={-1}
                                 onPointerDown={() => listen(pitch)}
-                                className={`block w-full border-r border-b border-linje pr-2 text-right text-[13px] leading-none ${
+                                className={`block w-full border-r border-b border-linje pr-2 text-right text-[max(13px,0.8125rem)] leading-none ${
                                     name.length > 1
                                         ? 'bg-slate-700 text-white'
                                         : 'bg-side text-blekk'
@@ -663,7 +718,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     style={{ width: KEYS_WIDTH + width + 40, height: STRENGTH }}
                 >
                     <div
-                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[13px] font-bold text-dempet"
+                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[max(13px,0.8125rem)] font-bold text-dempet"
                         style={{ width: KEYS_WIDTH }}
                     >
                         {synth
@@ -691,7 +746,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             notes.map((note) => (
                                 <span
                                     key={note.id}
-                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[13px] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
+                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[max(13px,0.8125rem)] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
                                     style={{
                                         left: note.at * zoom,
                                         width: Math.max(6, note.len * zoom - 2),

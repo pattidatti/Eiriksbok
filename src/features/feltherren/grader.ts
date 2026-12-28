@@ -1,27 +1,27 @@
 // Eleven stiger i gradene. Hver øvelse gir én stjerne, hvert slag opptil tre.
 
-import { SKOLEN } from './skolen';
+import { SKOLEN } from './ovelser';
 import { SLAG } from './slagene';
 import type { Stjerner } from './lagring';
 
 const MEST = SKOLEN.length + SLAG.length * 3;
 
-/** [stjerner som trengs, graden] */
+/** [stjerner som trengs, graden]. Hvert kapittel på skolen gir en ny grad. */
 export const GRADER: [number, string][] = [
     [0, 'Rekrutt'],
-    [3, 'Visekorporal'],
-    [6, 'Korporal'],
-    [9, 'Sersjant'],
-    [SKOLEN.length, 'Løytnant'],
-    [15, 'Kaptein'],
-    [18, 'Major'],
-    [21, 'Oberst'],
-    [24, 'General'],
+    [6, 'Visekorporal'],
+    [12, 'Korporal'],
+    [18, 'Sersjant'],
+    [24, 'Løytnant'],
+    [SKOLEN.length, 'Kaptein'],
+    [34, 'Major'],
+    [38, 'Oberst'],
+    [42, 'General'],
     [MEST, 'Feltherre'],
 ];
 
 export const antallStjerner = (s: Stjerner) =>
-    SKOLEN.reduce((sum, l) => sum + (s[`skole-${l.id}`] ? 1 : 0), 0) +
+    SKOLEN.reduce((sum, l) => sum + (s[l.id] ? 1 : 0), 0) +
     SLAG.reduce((sum, d) => sum + (s[d.id] ?? 0), 0);
 
 export const gradFor = (s: Stjerner) => {

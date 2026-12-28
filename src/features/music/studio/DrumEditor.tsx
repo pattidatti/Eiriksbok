@@ -7,6 +7,7 @@ import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from '
 import { SmallButton } from './parts';
 import { DRUMS } from './sounds';
 import { useCompact } from './screen';
+import { useScale } from './size';
 import { edit, set, showPanel } from './store';
 import { grab } from './touch';
 
@@ -24,7 +25,8 @@ const at = (note: Note, drum: number, step: number) =>
 
 export function DrumEditor({ clip, track }: DrumEditorProps) {
     const compact = useCompact();
-    const [CELL, ROW, NAMES] = compact ? [42, 42, 128] : [30, 24, 148];
+    const scale = useScale();
+    const [CELL, ROW, NAMES] = (compact ? [42, 42, 128] : [30, 24, 148]).map((v) => v * scale);
     const [weak, setWeak] = useState(false);
     const line = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);

@@ -1,3 +1,5 @@
+import type { PrismePatch } from './prisme/spec';
+import { PRISME_GROUPS, PRISME_SOUNDS } from './prisme/presets';
 import { patch, type Patch } from './synth';
 
 /* Alle instrumentene. En lyd er en oppskrift: hvilke bølger som blandes, hvordan filteret beveger
@@ -25,6 +27,7 @@ export type Recipe = Envelope &
         | { kind: 'crackle' }
         | { kind: 'pluck'; soft: number }
         | { kind: 'wt'; patch: Patch }
+        | { kind: 'prisme'; patch: PrismePatch }
         | { kind: 'fm'; ratio: number; depth: number; fade: number }
         | {
               kind: 'waves';
@@ -57,6 +60,7 @@ export interface Instrument {
 }
 
 export const SOUND_GROUPS = [
+    ...PRISME_GROUPS,
     'Tangenter',
     'Orgel',
     'Klokker',
@@ -926,7 +930,13 @@ const MIXED: Instrument[] = [
     fm('Rare lyder', 'robot', 'Robot', 3, [1.5, 5, 0.6], [0.004, 0.6, 0.4, 0.08, 0.27]),
 ];
 
-export const INSTRUMENTS = MIXED.map((i) => ({ ...i, recorded: RECORDED[i.id] }));
+export const INSTRUMENTS: Instrument[] = [
+    ...PRISME_SOUNDS.map(({ patch: made, ...sound }): Instrument => ({
+        ...sound,
+        recipe: { kind: 'prisme', patch: made, ...shape([0.01, 0.3, 1, 0.1, 0.5]) },
+    })),
+    ...MIXED.map((i) => ({ ...i, recorded: RECORDED[i.id] })),
+];
 
 /** Elevens egen lyd, spilt lysere og mørkere på tangentene. */
 const SAMPLE: Instrument = {
@@ -938,7 +948,7 @@ const SAMPLE: Instrument = {
 };
 
 export const findInstrument = (id: string) =>
-    id === 'sample' ? SAMPLE : (INSTRUMENTS.find((i) => i.id === id) ?? INSTRUMENTS[0]);
+    id === 'sample' ? SAMPLE : (INSTRUMENTS.find((i) => i.id === id) ?? MIXED[0]);
 
 /* --- Trommesett ---------------------------------------------------------------- */
 

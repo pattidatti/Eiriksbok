@@ -1,8 +1,9 @@
 import { chordMidi, chordName, findKey, stepToMidi, type Key } from '../latverksted/theory';
 import { BEATS, BEAT_STYLES, type Beat } from './beats';
-import { newDevice, type Device } from './devices';
+import { eqPlace, newDevice, type Device } from './devices';
 import {
     newClip,
+    newMaster,
     newId,
     newTrack,
     type Clip,
@@ -611,10 +612,82 @@ export function loopClip(l: Loop, keyId: string, progression: string, at = 0, ba
 /** Lengden et klipp skal ha i rutenettet: én runde. */
 export const oneRound = (clip: Clip): Clip => ({ ...clip, at: 0, len: clip.src });
 
+/** Hver rolle får sin plass: bassen eier bunnen, og resten går av veien for den og sangen. */
+const PLACES = {
+    beats: { kutt: 30, 'a.f': 380, 'a.g': -2.5, 'c.f': 3600, 'c.g': 2.5 },
+    bass: { kutt: 34, 'a.f': 260, 'a.g': -2.5, 'b.f': 850, 'b.g': 2 },
+    akkorder: { kutt: 140, 'a.f': 340, 'a.g': -3, 'c.f': 3200, 'c.g': 2, 'luft.g': 1.5 },
+    teppe: { kutt: 220, 'a.f': 420, 'a.g': -3, 'c.f': 2600, 'c.g': -1.5, 'luft.g': 2 },
+    melodi: { kutt: 180, 'a.f': 350, 'a.g': -2, 'c.f': 3000, 'c.g': 2.5, 'luft.g': 1.5 },
+};
+type Part = keyof typeof PLACES;
+const PART_OF: Record<LoopGroup, Part> = {
+    Trommer: 'beats',
+    Bass: 'bass',
+    Akkorder: 'akkorder',
+    Melodi: 'melodi',
+};
+export function partEq(part: Part): Device {
+    const { kutt, ...rest } = PLACES[part];
+    const values = Object.entries(rest).map(([id, v]) => [id, id.endsWith('.f') ? eqPlace(v) : v]);
+    return newDevice('eq8', { 'kutt.f': eqPlace(kutt), ...Object.fromEntries(values) });
+}
+
 export function loopTrack(l: Loop, color: number, name?: string, sound = l.sound): Track {
     const found = l.kind === 'drums' ? findKit(sound).name : findInstrument(sound).name;
-    return newTrack(l.kind, name ?? found, sound, color);
+    return {
+        ...newTrack(l.kind, name ?? found, sound, color),
+        devices: [partEq(PART_OF[l.group])],
+    };
 }
+
+/** Ferdige mastere. Eleven velger en, og kan skru videre på hver del. */
+export const MASTERS: { id: string; name: string; text: string; make: () => Device[] }[] = [
+    { id: 'ren', name: 'Ren', text: 'Litt lim og litt løft', make: newMaster },
+    {
+        id: 'varm',
+        name: 'Varm',
+        text: 'Rundere bunn, mykere topp og litt varm vreng',
+        make: () => [
+            newDevice('eq8', {
+                'kutt.f': eqPlace(28),
+                'bunn.g': 1.5,
+                'c.g': -1,
+                'luft.g': -1.5,
+            }),
+            newDevice('vreng', { mengde: 0.05, klang: 0.95, miks: 0.25 }),
+            newDevice('lim', { mengde: 0.45 }),
+            newDevice('maks', { loft: 3 }),
+        ],
+    },
+    {
+        id: 'klar',
+        name: 'Klar og bred',
+        text: 'Mindre grøt, mer luft og bredere lyd',
+        make: () => [
+            newDevice('eq8', {
+                'kutt.f': eqPlace(30),
+                'a.g': -2,
+                'c.g': 1.5,
+                'luft.g': 2.5,
+            }),
+            newDevice('lim', { mengde: 0.3 }),
+            newDevice('bredde', { bredde: 1.25 }),
+            newDevice('maks', { loft: 3 }),
+        ],
+    },
+    {
+        id: 'klubb',
+        name: 'Klubb',
+        text: 'Høyt og tett, laget for dans',
+        make: () => [
+            newDevice('eq8', { 'kutt.f': eqPlace(30), 'bunn.g': 1.5, 'a.g': -1.5, 'luft.g': 1.5 }),
+            newDevice('ott', { mengde: 0.12 }),
+            newDevice('lim', { mengde: 0.5 }),
+            newDevice('maks', { loft: 6 }),
+        ],
+    },
+];
 
 /** Ferdige effektkjeder: ett trykk gir en hel lyd. */
 export const CHAINS: { id: string; name: string; text: string; make: () => Device[] }[] = [

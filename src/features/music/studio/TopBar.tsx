@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import {
     ArrowLeft,
     CircleHelp,
@@ -17,7 +18,14 @@ import { changeKey, QUANTUMS, type Project } from './model';
 import { IconButton, Picker } from './parts';
 import { switchView, toggleKeys } from './shortcuts';
 import { edit, redo, set, undo, useStudio } from './store';
+import { useScale } from './size';
+import { SizeButton } from './SizeButton';
 import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
+
+function onResize(changed: () => void) {
+    window.addEventListener('resize', changed);
+    return () => window.removeEventListener('resize', changed);
+}
 
 interface TopBarProps {
     project: Project;
@@ -36,6 +44,9 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
     const canUndo = useStudio((s) => s.past.length > 0);
     const canRedo = useStudio((s) => s.future.length > 0);
     const icon = 'size-5';
+    // Blir det trangt, forsvinner det som også har en hurtigtast eller står et annet sted.
+    const width = useSyncExternalStore(onResize, () => window.innerWidth) / useScale();
+    const [roomy, tight] = [width >= 1330, width < 1190];
 
     return (
         <div className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b border-linje px-2">
@@ -63,9 +74,11 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             <IconButton label="Angre (Ctrl + Z)" disabled={!canUndo} onClick={undo}>
                 <Undo2 className={icon} />
             </IconButton>
-            <IconButton label="Gjør om igjen (Ctrl + Y)" disabled={!canRedo} onClick={redo}>
-                <Redo2 className={icon} />
-            </IconButton>
+            {!tight && (
+                <IconButton label="Gjør om igjen (Ctrl + Y)" disabled={!canRedo} onClick={redo}>
+                    <Redo2 className={icon} />
+                </IconButton>
+            )}
             <div
                 title="Bytt visning (Tab)"
                 className="ml-1 flex shrink-0 rounded-full bg-pille p-0.5"
@@ -89,9 +102,11 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             </div>
 
             <span className="mx-auto" />
-            <IconButton label="Til starten (Home)" onClick={() => seek(0)}>
-                <SkipBack className="size-4 fill-current" />
-            </IconButton>
+            {roomy && (
+                <IconButton label="Til starten (Home)" onClick={() => seek(0)}>
+                    <SkipBack className="size-4 fill-current" />
+                </IconButton>
+            )}
             <PlayButton />
             <RecordButton />
             <LiveButton />
@@ -120,7 +135,7 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             >
                 <Timer className={icon} />
             </IconButton>
-            <Tempo key={project.bpm} project={project} />
+            <Tempo key={project.bpm} project={project} tap={roomy} />
             <Picker
                 label="Toneart. Alle toner flyttes med."
                 value={project.key}
@@ -129,9 +144,11 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             />
             <span className="mx-auto" />
 
-            <IconButton label="Spill med tastaturet (M)" on={keys} onClick={toggleKeys}>
-                <Piano className={icon} />
-            </IconButton>
+            {!tight && (
+                <IconButton label="Spill med tastaturet (M)" on={keys} onClick={toggleKeys}>
+                    <Piano className={icon} />
+                </IconButton>
+            )}
             {view === 'tid' && (
                 <IconButton
                     label="Kurver: tegn hvordan lyden endrer seg (A)"
@@ -141,15 +158,17 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
                     <Spline className={icon} />
                 </IconButton>
             )}
+            <SizeButton />
             <IconButton label="Hjelp og snarveier (?)" onClick={onHelp}>
                 <CircleHelp className={icon} />
             </IconButton>
             <button
                 type="button"
+                aria-label="Last ned"
                 onClick={onExport}
                 className="pressable focus-ring flex h-9 shrink-0 items-center gap-2 rounded-full bg-blekk px-4 text-under font-bold text-white"
             >
-                <Download className="size-4" /> Last ned
+                <Download className="size-4" /> {roomy && 'Last ned'}
             </button>
             {!saved && <span className="text-under font-bold text-rose-700">Ikke lagret</span>}
         </div>

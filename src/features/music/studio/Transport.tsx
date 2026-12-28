@@ -100,7 +100,7 @@ function tapTempo(): number | null {
     return taps.length < 3 ? null : (60_000 * (taps.length - 1)) / (now - taps[0]);
 }
 
-export function Tempo({ project }: { project: Project }) {
+export function Tempo({ project, tap = true }: { project: Project; tap?: boolean }) {
     const [text, setText] = useState(String(Math.round(project.bpm)));
     const save = () => {
         const bpm = clamp(Math.round(Number(text)) || project.bpm, MIN_BPM, MAX_BPM);
@@ -125,18 +125,20 @@ export function Tempo({ project }: { project: Project }) {
                 }}
                 className="w-12 rounded-full bg-transparent text-center outline-none focus:bg-band"
             />
-            <button
-                type="button"
-                title="Trykk i takt flere ganger for å sette tempoet"
-                onClick={() => {
-                    const bpm = tapTempo();
-                    if (bpm === null) return;
-                    edit((p) => setTempo(p, clamp(Math.round(bpm), MIN_BPM, MAX_BPM)), 'tapp');
-                }}
-                className="focus-ring h-full rounded-r-full bg-pille px-2.5 hover:bg-valgt"
-            >
-                Tapp
-            </button>
+            {tap && (
+                <button
+                    type="button"
+                    title="Trykk i takt flere ganger for å sette tempoet"
+                    onClick={() => {
+                        const bpm = tapTempo();
+                        if (bpm === null) return;
+                        edit((p) => setTempo(p, clamp(Math.round(bpm), MIN_BPM, MAX_BPM)), 'tapp');
+                    }}
+                    className="focus-ring h-full rounded-r-full bg-pille px-2.5 hover:bg-valgt"
+                >
+                    Tapp
+                </button>
+            )}
         </div>
     );
 }

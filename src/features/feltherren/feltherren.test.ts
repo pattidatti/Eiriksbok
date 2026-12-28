@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { flokkTil, jevn, langsHaeren, langsStrek } from './formasjon';
 import { giHold, giOrdre, giVei, kampklar, lagSlag, STEG, stegSlag, type Slag } from './sim';
 import { FRITT_STEDER, SLAG, stillOpp, type SlagData } from './slagene';
-import { SKOLEN, Time } from './skolen';
+import { LEKSJONER, SKOLEN } from './ovelser';
+import { Time } from './skolen';
 import { avstand, finnSti, framkommelig, KART, type KartId } from './terreng';
 import { ENHETER, prisPaa } from './enheter';
 import { gradFor } from './grader';
@@ -368,7 +369,7 @@ describe('Militærskolen', () => {
 
     /** Gjør det hånda viser, steg for steg. `iStedet` bytter ut trekk, slik en elev kan bomme. */
     const ta = (id: string, froe: number, iStedet: Record<number, Trekk> = {}) => {
-        const l = SKOLEN.find((s) => s.id === id)!;
+        const l = LEKSJONER.find((s) => s.id === id)!;
         const slag = lagSlag({
             kart: l.kart,
             egne: l.egne,
@@ -390,7 +391,10 @@ describe('Militærskolen', () => {
                 if (iStedet[nr]) iStedet[nr](slag);
                 else if (steg.trykk !== undefined) valgte.add(steg.trykk);
                 else if (steg.hold) giHold(slag, slag.enheter[0]);
-                else if (steg.alle) l.egne.forEach((_, i) => valgte.add(i));
+                else if (steg.type) {
+                    valgte.clear();
+                    l.egne.forEach((e, i) => e.type === steg.type && valgte.add(i));
+                } else if (steg.alle) l.egne.forEach((_, i) => valgte.add(i));
                 else if (vis?.fra === undefined) {
                     if (vis?.via) alleLangs(vis.via)(slag);
                 } else {
@@ -398,6 +402,15 @@ describe('Militærskolen', () => {
                     const maal = vis.til === undefined ? [] : [slag.enheter[vis.til]];
                     const vei = [e, ...(vis.via ?? []), ...maal].map(({ x, y }) => ({ x, y }));
                     giVei(slag, e, jevn(vei, 34).slice(1), Infinity, vis.til);
+                    // De andre som er valgt, går ved siden av.
+                    const til = vei[vei.length - 1];
+                    for (const i of valgte)
+                        if (i !== vis.fra && l.steg.some((q) => q.type))
+                            giOrdre(slag, slag.enheter[i], {
+                                slag: 'gaa',
+                                x: til.x + slag.enheter[i].x - e.x,
+                                y: til.y + slag.enheter[i].y - e.y,
+                            });
                 }
             }
             // Den som overser poenget, står ikke og venter på at steget blir gjort.
@@ -415,7 +428,7 @@ describe('Militærskolen', () => {
             0: (s) => [send(0, 4), send(1, 5), send(2, 3)].forEach((t) => t(s)),
         };
         for (const froe of FEM)
-            for (const l of SKOLEN)
+            for (const l of LEKSJONER.filter((q) => !q.kamp))
                 expect(ta(l.id, froe, l.id === 'alene' ? parene : {}), l.id).toBe(true);
     });
 
@@ -441,13 +454,18 @@ describe('Militærskolen', () => {
             expect(ta('bakken', froe, { 1: ingenting }), 'bakken').toBe(false);
             expect(ta('skjold', froe, { 1: ingenting }), 'skjold').toBe(false);
             expect(ta('hvem', froe, { 0: send(0, 3), 1: send(1, 2) }), 'hvem').toBe(false);
+            for (const id of ['vakt', 'siden', 'gjorma', 'bru'])
+                expect(ta(id, froe, { 0: ingenting }), id).toBe(false);
+            for (const id of ['sammen', 'reserve'])
+                expect(ta(id, froe, { 1: ingenting }), id).toBe(false);
+            expect(ta('utenom', froe, { 0: send(0, 1) }), 'utenom').toBe(false);
             const rettFram: Trekk = (s) => [0, 1, 2].forEach((i) => send(i, i + 3)(s));
             expect(ta('alene', froe, { 0: rettFram }), 'alene').toBe(false);
         }
     });
 
     it('beskjedene er korte nok til å leses i farta', () => {
-        for (const l of SKOLEN) {
+        for (const l of LEKSJONER) {
             for (const s of l.steg) expect(s.tekst.length, s.tekst).toBeLessThanOrEqual(34);
             expect(l.laert.length, l.laert).toBeLessThanOrEqual(50);
             expect(l.hint.length, l.hint).toBeLessThanOrEqual(50);
@@ -678,7 +696,7 @@ describe('hjelpen eleven får', () => {
         expect(gradFor({}).navn).toBe('Rekrutt');
         const alt: Record<string, number> = {};
         let sist = 0;
-        for (const id of [...SKOLEN.map((l) => `skole-${l.id}`), ...SLAG.map((s) => s.id)]) {
+        for (const id of [...SKOLEN.map((b) => b.id), ...SLAG.map((s) => s.id)]) {
             alt[id] = id.startsWith('skole') ? 1 : 3;
             expect(gradFor(alt).nr).toBeGreaterThanOrEqual(sist);
             sist = gradFor(alt).nr;

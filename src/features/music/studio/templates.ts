@@ -9,6 +9,7 @@ import {
     LOOPS,
     loopTrack,
     oneRound,
+    partEq,
     PROGRESSIONS,
     type LoopGroup,
 } from './loops';
@@ -76,15 +77,28 @@ function devicesFor(role: Role, spec: Spec): Device[] {
     const pump = spec.pump ? [newDevice('pump', { mengde: spec.pump })] : [];
     switch (role) {
         case 'tr':
-            return [newDevice('komp', { mengde: 0.25 }), newDevice('rom', { miks: 0.1, rom: 0 })];
+            return [
+                newDevice('komp', { mengde: 0.25 }),
+                partEq('beats'),
+                newDevice('rom', { miks: 0.1, rom: 0 }),
+            ];
         case 'ba':
-            return pump;
+            return [partEq('bass'), ...pump];
         case 'ak':
-            return [...pump, newDevice('rom', { miks: 0.25 })];
+            return [partEq('akkorder'), ...pump, newDevice('rom', { miks: 0.25 })];
         case 'te':
-            return [...pump, newDevice('kor', { miks: 0.35 }), newDevice('rom', { miks: 0.45 })];
+            return [
+                partEq('teppe'),
+                ...pump,
+                newDevice('kor', { miks: 0.35 }),
+                newDevice('rom', { miks: 0.45 }),
+            ];
         case 'me':
-            return [newDevice('ekko', { miks: 0.25 }), newDevice('rom', { miks: 0.3 })];
+            return [
+                partEq('melodi'),
+                newDevice('ekko', { miks: 0.25 }),
+                newDevice('rom', { miks: 0.3 }),
+            ];
     }
 }
 

@@ -1,4 +1,5 @@
 import { newId } from './model';
+import { PRISME } from './prisme/spec';
 import { SYNTH } from './synth';
 
 /* Enhetene eleven kan sette på et spor. `Toner` endrer tonene før de spilles, `Lyd` endrer lyden etterpå. */
@@ -58,12 +59,82 @@ const decibel = (id: string, name: string, size = 15): Param => ({
     show: (v) => `${v > 0 ? '+' : ''}${Math.round(v)} dB`,
 });
 
+/** Hvor fort kompressoren tar tak og slipper, i sekunder. Midten er slik den alltid har vært. */
+export const compAttack = (v: number) => 0.008 * 16 ** (2 * v - 1);
+export const compRelease = (v: number) => 0.12 * 5 ** (2 * v - 1);
+const milli = (id: string, name: string, time: (v: number) => number, rest: number): Param => ({
+    id,
+    name,
+    min: 0,
+    max: 1,
+    rest,
+    show: (v) => {
+        const ms = time(v) * 1000;
+        return `${ms < 10 ? ms.toFixed(1).replace('.', ',') : Math.round(ms)} ms`;
+    },
+});
+
 /** Frekvens på en skala øret opplever som jevn. */
 export const toHertz = (v: number) => 40 * 2 ** (v * 8.8);
-const hertz = (v: number) => {
-    const f = toHertz(v);
-    return f >= 1000 ? `${(f / 1000).toFixed(1).replace('.', ',')} kHz` : `${Math.round(f)} Hz`;
-};
+const hertz = (v: number) => hertzText(toHertz(v));
+
+/* EQ-en har faste bånd, i rekkefølgen man hører dem. Ytterst ligger to kutt. */
+
+export interface EqBand {
+    id: string;
+    name: string;
+    type: BiquadFilterType;
+    /** Der båndet starter, i hertz. */
+    hertz: number;
+    gain: boolean;
+    wide: boolean;
+}
+const band = (id: string, name: string, type: BiquadFilterType, hertz: number): EqBand => ({
+    id,
+    name,
+    type,
+    hertz,
+    gain: type !== 'highpass' && type !== 'lowpass',
+    wide: type === 'peaking',
+});
+export const EQ_BANDS: EqBand[] = [
+    band('kutt', 'Kutt bunn', 'highpass', 20),
+    band('bunn', 'Bass', 'lowshelf', 100),
+    band('a', 'Nedre midt', 'peaking', 300),
+    band('b', 'Midt', 'peaking', 1200),
+    band('c', 'Øvre midt', 'peaking', 4000),
+    band('luft', 'Diskant', 'highshelf', 9000),
+    band('tak', 'Kutt topp', 'lowpass', 20000),
+];
+export const EQ_SIZE = 18;
+export const eqHertz = (v: number) => 20 * 1000 ** v;
+export const eqPlace = (hertz: number) => Math.log10(hertz / 20) / 3;
+/** Smalt eller bredt bånd. */
+export const eqWidth = (v: number) => 0.4 * 25 ** v;
+/** Et bånd som ikke gjør noe, trenger ikke koste noe heller. */
+export const eqActive = ({ id, type }: EqBand, values: Record<string, number>) =>
+    type === 'highpass'
+        ? values[`${id}.f`] > 0.004
+        : type === 'lowpass'
+          ? values[`${id}.f`] < 0.996
+          : Math.abs(values[`${id}.g`]) > 0.05;
+
+export const hertzText = (f: number) =>
+    f >= 1000 ? `${(f / 1000).toFixed(1).replace('.', ',')} kHz` : `${Math.round(f)} Hz`;
+
+const eqParams = (): Param[] =>
+    EQ_BANDS.flatMap(({ id, name, hertz: f, gain, wide }) => [
+        {
+            id: `${id}.f`,
+            name: `${name}, plass`,
+            min: 0,
+            max: 1,
+            rest: eqPlace(f),
+            show: (v: number) => hertzText(eqHertz(v)),
+        },
+        ...(gain ? [decibel(`${id}.g`, name, EQ_SIZE)] : []),
+        ...(wide ? [part(`${id}.q`, `${name}, smal`, 0.3)] : []),
+    ]);
 
 /** Lengde i slag for hvert valg av tempo. */
 export const RATES = [4, 2, 1, 0.5, 1 / 3, 0.25, 0.125];
@@ -91,9 +162,16 @@ export const DEVICES: DeviceSpec[] = [
         ],
     },
     {
+        id: 'eq8',
+        name: 'EQ',
+        text: 'Se lyden og form den. Dra i punktene for å løfte eller kutte',
+        group: 'Lyd',
+        params: [...eqParams(), decibel('ut', 'Ut', 24)],
+    },
+    {
         id: 'eq',
         name: 'Tonekontroll',
-        text: 'Mer eller mindre bass og diskant',
+        text: 'Tre knotter: bass, midt og topp',
         group: 'Lyd',
         params: [decibel('bass', 'Bass'), decibel('midt', 'Midt'), decibel('topp', 'Topp')],
     },
@@ -148,7 +226,35 @@ export const DEVICES: DeviceSpec[] = [
         name: 'Kompressor',
         text: 'Tettere og sterkere lyd',
         group: 'Lyd',
+        params: [
+            part('mengde', 'Mengde', 0.4),
+            milli('anslag', 'Anslag', compAttack, 0.5),
+            milli('slipp', 'Slipp', compRelease, 0.5),
+            decibel('ut', 'Ut', 12),
+        ],
+    },
+    {
+        id: 'lim',
+        name: 'Lim',
+        text: 'Presser sporene forsiktig sammen, så låta henger i hop. Laget for masteren',
+        group: 'Lyd',
         params: [part('mengde', 'Mengde', 0.4), decibel('ut', 'Ut', 12)],
+    },
+    {
+        id: 'maks',
+        name: 'Limiter',
+        text: 'Gjør låta høyere uten at den sprekker. Skal ligge sist på masteren',
+        group: 'Lyd',
+        params: [
+            {
+                id: 'loft',
+                name: 'Løft',
+                min: 0,
+                max: 12,
+                rest: 3,
+                show: (v) => `+${v.toFixed(1).replace('.', ',')} dB`,
+            },
+        ],
     },
     {
         id: 'ott',
@@ -265,6 +371,7 @@ export const DEVICES: DeviceSpec[] = [
             part('miks', 'Miks', 0.35),
             pick('tid', 'Tid', ['1/16', '1/8', '1/8 punktert', '1/4', '1/4 punktert'], 2),
             part('igjen', 'Gjentak', 0.45),
+            pick('vei', 'Vei', ['Rett fram', 'Side til side']),
         ],
     },
     {
@@ -286,8 +393,7 @@ export const DEVICES: DeviceSpec[] = [
     },
 ];
 
-export const findDevice = (type: string) =>
-    type === SYNTH.id ? SYNTH : DEVICES.find((d) => d.id === type);
+export const findDevice = (type: string) => [SYNTH, PRISME, ...DEVICES].find((d) => d.id === type);
 
 export function newDevice(type: string, values: Record<string, number> = {}): Device {
     const spec = findDevice(type) ?? DEVICES[0];
