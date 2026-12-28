@@ -1,0 +1,140 @@
+{
+ "tittel": "Fossekraften: da Norge fikk strøm og fabrikker",
+ "kilde": "/historie/industriell-revolusjon/fossekraften",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "uhell",
+   "kapittel": "Uhellet i laboratoriet",
+   "replikker": [
+    {
+     "si": "Oslo, vinteren 1903. Kristian Birkeland prøver ut en kanon som går på strøm. Det går helt galt.",
+     "uttale": "Oslo, vinteren nitten null tre. Kristian Birkeland prøver ut en kanon som går på strøm. Det går helt galt."
+    },
+    {
+     "si": "En gnist slår over, og plutselig henger det en glødende skive av ild foran ham."
+    },
+    {
+     "si": "Hvordan kan det uhellet gi fattige Norge store fabrikker?"
+    }
+   ]
+  },
+  {
+   "id": "kull",
+   "kapittel": "Et land uten kull",
+   "replikker": [
+    {
+     "si": "Storbritannia var blitt rikt på kull. Kullet drev maskinene, og maskinene drev fabrikkene."
+    },
+    {
+     "si": "Norge hadde nesten ikke kull. Vi solgte fisk og tømmer, og så var det andre land som tjente mest på det."
+    },
+    {
+     "si": "Derfor var mange fattige. På femti år pakket hundretusener av nordmenn kofferten og dro over havet til Amerika."
+    },
+    {
+     "si": "Men Norge hadde noe annet: bratte fjell, og elver som kastet seg rett utfor."
+    },
+    {
+     "si": "I hundrevis av år var fossen mest bråk og fare. Den kunne drive ei sag, men bare hvis saga sto helt inntil."
+    }
+   ]
+  },
+  {
+   "id": "kraft",
+   "kapittel": "Fossen blir til strøm",
+   "replikker": [
+    {
+     "si": "Så kom elektrisiteten. Nå kunne vannet snurre en maskin som lager strøm, og strømmen kunne sendes langt av gårde i en ledning."
+    },
+    {
+     "si": "Og hemmeligheten er høyden. Jo lenger vannet faller, jo hardere treffer det."
+    },
+    {
+     "si": "Et lite vann høyt oppe på fjellet er nesten som et batteri. Om våren lades det med smeltet snø."
+    },
+    {
+     "si": "Plutselig var ville fosser verdt penger. Men hva skulle man bruke all den strømmen til?"
+    }
+   ]
+  },
+  {
+   "id": "luft",
+   "kapittel": "Gjødsel av luft",
+   "replikker": [
+    {
+     "si": "Det lurte ingeniøren Sam Eyde på. Han hadde skaffet seg retten til flere store fosser. I 1903 møtte han Birkeland.",
+     "uttale": "Det lurte ingeniøren Sam Eyde på. Han hadde skaffet seg retten til flere store fosser. I nitten null tre møtte han Birkeland."
+    },
+    {
+     "si": "Eyde hadde strøm. Birkeland hadde ildskiva si, og den var så varm at den kunne rive lufta i stykker."
+    },
+    {
+     "si": "Hvorfor vil noen det? Fordi lufta er full av nitrogen. Planter trenger det for å vokse, men de klarer ikke å ta det rett fra lufta."
+    },
+    {
+     "si": "Flammen river nitrogenet løs. Så blir det til kunstgjødsel, mat for planter. Laget av luft og fossekraft!"
+    },
+    {
+     "si": "I 1905 startet fabrikken på Notodden i Telemark, og Eyde stiftet selskapet Norsk Hydro. Snart kjøpte bønder over hele verden gjødsel fra Norge.",
+     "uttale": "I nitten null fem startet fabrikken på Notodden i Telemark, og Eyde stiftet selskapet Norsk Hydro. Snart kjøpte bønder over hele verden gjødsel fra Norge."
+    },
+    {
+     "si": "Så bygde de enda større på Rjukan. I en stille fjelldal vokste det fram en hel by, med fabrikk, skole og butikker."
+    }
+   ]
+  },
+  {
+   "id": "eie",
+   "kapittel": "Hvem skal eie fossen?",
+   "replikker": [
+    {
+     "si": "Men å bygge kraftverk koster enormt mye, og Norge hadde ikke råd. Pengene kom fra Sverige, Frankrike og Tyskland."
+    },
+    {
+     "si": "Og den som betaler, vil bestemme. I 1909 styrte utlendinger 85 prosent av industrien som brukte mest strøm.",
+     "uttale": "Og den som betaler, vil bestemme. I nitten null ni styrte utlendinger åttifem prosent av industrien som brukte mest strøm."
+    },
+    {
+     "si": "Norge var nettopp blitt fritt fra Sverige. Skulle landet nå bli kjøpt opp, foss for foss?"
+    },
+    {
+     "si": "Stortinget satt i klemma. Sa de nei, ble fossene liggende ubrukt, og folk fortsatte å reise. Sa de ja, kunne utlendinger eie fossene for alltid."
+    },
+    {
+     "si": "Allerede i 1906 hastet de gjennom en lov som stoppet salget. Den ble kalt panikkloven.",
+     "uttale": "Allerede i nitten null seks hastet de gjennom en lov som stoppet salget. Den ble kalt panikkloven."
+    },
+    {
+     "si": "Så, i 1909, kom den smarte løsningen: Dere får bygge. Men dere får ikke beholde.",
+     "uttale": "Så, i nitten null ni, kom den smarte løsningen: Dere får bygge. Men dere får ikke beholde."
+    },
+    {
+     "si": "Selskapene kunne drive kraftverket og tjene penger i 60 år. Så skulle staten få både fossen og kraftverket, helt gratis. Det kalles hjemfall.",
+     "uttale": "Selskapene kunne drive kraftverket og tjene penger i seksti år. Så skulle staten få både fossen og kraftverket, helt gratis. Det kalles hjemfall."
+    },
+    {
+     "si": "Tenk deg at du leier bort et jorde. Når tida er ute, får du jordet tilbake, og låven de bygde på det."
+    }
+   ]
+  },
+  {
+   "id": "hjem",
+   "kapittel": "Fossen kommer hjem",
+   "replikker": [
+    {
+     "si": "Slik ble Norge et industriland med andres penger, uten å gi bort fossene."
+    },
+    {
+     "si": "Reglene er endret siden, men tanken lever. Loven sier at fellesskapet skal eie det meste av vannkraften."
+    },
+    {
+     "si": "Og da vi fant olje i Nordsjøen, brukte vi det samme trikset: Slipp andre til, men behold skatten selv."
+    },
+    {
+     "si": "Så neste gang du tenner lyset, kan du tenke på en kanon som ikke virket, og på fosser som skulle hjem igjen."
+    }
+   ]
+  }
+ ]
+}
