@@ -315,3 +315,22 @@ trengs ikke for å løse oppdragene.
 - **Brevet** åpnes rett fra ansiktet på kartet eller torget.
 - Trykk går i denne rekkefølgen: brev, by, skip, funn, vei. Veikortet nås også fra skipet («Veien»).
 - Høsten har et varmt lys, og det er måker over havna.
+
+## Runde 23: roligere, ryddigere og raskere
+
+Tilbakemelding fra eieren: spillet ba om ting som ikke gikk an å lage ennå, de siste kapitlene var kaotiske, og det gikk tregt.
+
+- **Ingen ber om det umulige.** `kanLages(vare)` i `sild.ts` sier om en vare går an å lage nå. Brev, bestillinger, folk i
+  gata, varelista og behovene til byen spør den. Trenger byen noe som kommer senere, står det i panelet. Ekstramål kan ha
+  `kan`, og vises først når de går an å nå. Simuleringen stopper et brev som ber om noe umulig.
+- **Roligere tempo** (`tempo`, `skipfart`, `vognfart` og `last` på hver `Del`): fra kapittel 2 går farkostene saktere, men tar mer. Tid
+  som vises for eleven, må gjennom `sek()`.
+- **Transporten går inn bak byene**, er mindre, og viser bare den største varen til eleven peker eller zoomer. Salget
+  samles til ett tall per by noen sekunder om gangen på de store kartene.
+- **Skip bare på havet:** flåten og skip som ligger i isen, får plass med `plasserPaaSjoen`, som sjekker mot kysten.
+- **Alle veier** (`Veier.tsx`): tabell der eleven kjøper og selger, stopper varer og sender vakt. Spillet står stille imens.
+- **Vaktskip** sendes fra lista over sjørøvere. `vaktvei` velger veien med flest skip.
+- **Kornet til vinteren** spares av seg selv i Stockholm fra høsten til havet stenger (`sparer`). Knappen er borte.
+- **Fart:** kart, snø, steder og veier tegnes til ett lag som gjenbrukes (`lagNokkel` og `tegnLag`). Endrer du noe som ligger
+  stille på kartet, må det med i nøkkelen. Varer, vogner, kjølvann og bynavn er ferdige bilder. Går det tregt likevel,
+  slår `lett` seg på: annethvert bilde, lavere oppløsning og mindre pynt.

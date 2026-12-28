@@ -116,11 +116,13 @@ const velg = <T>(liste: T[], n: number) => liste[n % liste.length];
 export function gatesnakk(g: Sild, by: string, n: number): string {
     const b = g.s.byer[by];
     const naa: string[] = [];
-    const trenger = g.behov(by).find((x) => x.antall < x.maal);
+    const trenger = g.behovNaa(by).find((x) => x.antall < x.maal);
     if (trenger)
         naa.push(`Vi trenger ${VARENAVN[trenger.vare]}. Da kan det komme flere folk til byen.`);
     else if (g.klar(by)) naa.push('Nå har vi det vi trenger. La byen vokse!');
-    const mangler = b.tomter.find((t) => t && t.del === null && t.mangler.length)?.mangler[0];
+    const mangler = b.tomter
+        .find((t) => t && t.del === null && t.mangler.some((v) => g.kanLages(v)))
+        ?.mangler.find((v) => g.kanLages(v));
     if (mangler) naa.push(`Vi har ikke mer ${VARENAVN[mangler]}, så arbeidet står stille.`);
     if (g.stengt) naa.push('Brr! Fryser havet til, kommer det ingen skip før våren.');
     else if (g.storm) naa.push('For et vær! Jeg er glad jeg ikke er på sjøen i dag.');

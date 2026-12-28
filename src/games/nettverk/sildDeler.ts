@@ -23,6 +23,8 @@ export interface Bragd {
     tittel: string;
     tekst: string;
     naa: (g: Sild) => boolean;
+    /** Går det an å nå målet nå? Ellers vises det ikke. */
+    kan?: (g: Sild) => boolean;
 }
 export type DelId = 'sild' | 'oster' | 'nord' | 'konge' | 'pels';
 /** Når noe dukker opp: kapittel og oppdrag, begge fra 0. */
@@ -309,8 +311,13 @@ export interface Del {
     storm: [number, number] | null;
     /** Alt nytt koster mer etter hvert som byene blir rike. */
     dyrere: number;
-    /** Hvor mye fortere skipene går på et kart med lange avstander. */
+    /** Farten til skipene og vognene på dette kartet. */
     skipfart: number;
+    vognfart: number;
+    /** Hvor mye mer hver farkost tar. Sene farkoster med stor last gir et roligere kart. */
+    last: number;
+    /** Hvor fort tida går. Under 1 når det er mange byer å holde styr på. */
+    tempo: number;
     /** Byene som har varehylla på venstre side, så den ikke dekker veiene. */
     venstre: string[];
     /** Hvor det dyrkes korn, til beskjeden om innhøstingen. */
@@ -337,6 +344,8 @@ const koblet = (g: Sild, by: string) => g.s.ruter.some((r) => r.a === by || r.b 
 const nivaa = (g: Sild, by: string) => g.s.byer[by]?.nivaa ?? 0;
 const beste = (g: Sild, v: SildVare) => Math.max(g.s.iAar[v] ?? 0, g.s.bestAar[v] ?? 0);
 
+export const varer = (n: number) => `${n} ${n === 1 ? 'vare' : 'varer'}`;
+
 const SILD: Del = {
     id: 'sild',
     nr: 1,
@@ -346,6 +355,9 @@ const SILD: Del = {
     storm: null,
     dyrere: 1,
     skipfart: 1,
+    vognfart: 1,
+    last: 1,
+    tempo: 1,
     venstre: ['hamburg'],
     kornby: '',
     oppdrag: [
@@ -398,18 +410,21 @@ const SILD: Del = {
             tittel: 'Byens stolthet',
             tekst: 'Bygg et rådhus i Lübeck',
             naa: (g) => har(g, 'raadhus'),
+            kan: (g) => g.s.kap > 0 || g.s.oppdrag > 3,
         },
         {
             id: 'host',
             tittel: 'Mesterhøsten',
             tekst: 'Lag 40 tønner saltsild på én høst',
             naa: (g) => g.s.sesong.laget >= 40,
+            kan: (g) => g.kanLages('saltsild'),
         },
         {
             id: 'venner',
             tittel: 'Godt likt',
             tekst: 'Få en venn i to byer. Svar når folk skriver',
             naa: (g) => g.venner >= 2,
+            kan: (g) => g.s.kap > 0 || g.s.oppdrag > 2,
         },
     ],
     stjerner: [6, 9],
@@ -482,6 +497,9 @@ const OSTER: Del = {
     storm: null,
     dyrere: 2.5,
     skipfart: 1,
+    vognfart: 0.85,
+    last: 1.3,
+    tempo: 0.9,
     venstre: ['hamburg'],
     kornby: 'Danzig',
     oppdrag: [
@@ -530,12 +548,14 @@ const OSTER: Del = {
                 ['danzig', 'stockholm', 'visby'].every(
                     (b) => finnes(g, b) && g.solgtI(b, 'saltsild') >= 10
                 ),
+            kan: (g) => finnes(g, 'visby') && g.kanLages('saltsild'),
         },
         {
             id: 'mett',
             tittel: 'Mett hele vinteren',
             tekst: 'Selg 24 korn i Stockholm på én vinter',
             naa: (g) => Math.max(g.s.vinter, g.s.bestVinter) >= 24,
+            kan: (g) => g.s.kap > 1 || g.s.oppdrag > 1,
         },
     ],
     stjerner: [6, 9],
@@ -569,12 +589,7 @@ const OSTER: Del = {
                     'Om vinteren fryser havet i øst. Bygg et lagerhus i Stockholm.',
                     'stockholm',
                 ];
-            if (!s.byer.stockholm.spar)
-                return [
-                    'Gå inn i Stockholm og trykk «Spar til vinteren», så lageret fylles opp.',
-                    'stockholm',
-                ];
-            return 'Fyll Stockholm med korn før havet stenger. Flere skip fra Danzig går fortere.';
+            return 'Om høsten sparer folk i Stockholm korn til vinteren. Send nok fra Danzig før havet stenger.';
         }
         if (s.oppdrag === 3) {
             if (!har(g, 'bryggeri'))
@@ -605,7 +620,10 @@ const NORD: Del = {
     is: [0.9, 0.18],
     storm: [0.8, 0.9],
     dyrere: 5,
-    skipfart: 1.5,
+    skipfart: 1.1,
+    vognfart: 0.65,
+    last: 1.6,
+    tempo: 0.7,
     venstre: ['london', 'hamburg'],
     kornby: 'Danzig',
     oppdrag: [
@@ -656,6 +674,7 @@ const NORD: Del = {
             tittel: 'Øl til vest',
             tekst: 'Selg 10 øl i Bergen og 10 i Brugge',
             naa: (g) => ['bergen', 'brugge'].every((b) => finnes(g, b) && g.solgtI(b, 'ol') >= 10),
+            kan: (g) => finnes(g, 'brugge'),
         },
         {
             id: 'storbyer',
@@ -701,7 +720,7 @@ const NORD: Del = {
                 (x, y) => (g.tilKontor(x) ?? 0) - (g.tilKontor(y) ?? 0)
             )[0];
             return b
-                ? `Byen må trenge deg først. Selg ${g.tilKontor(b)} varer til i ${g.kart.by(b).navn}.`
+                ? `Byen må trenge deg først. Selg ${varer(g.tilKontor(b)!)} til i ${g.kart.by(b).navn}.`
                 : '';
         }
         if (s.oppdrag === 4 && !vei(g, 'brugge', 'hamburg'))
@@ -771,12 +790,14 @@ const KONGE: Del = {
             tittel: 'Hele flåten',
             tekst: 'Ha 8 kogger før freden kommer',
             naa: (g) => g.s.kongen.kogger >= 8,
+            kan: (g) => g.krigen && g.s.oppdrag > 0,
         },
         {
             id: 'allevenner',
             tittel: 'Venner overalt',
             tekst: 'Få en venn i 11 byer',
             naa: (g) => g.venner >= 11,
+            kan: (g) => g.s.kap > 3 || g.s.oppdrag > 0,
         },
         {
             id: 'katedral',
@@ -806,7 +827,7 @@ const KONGE: Del = {
                 ];
             const igjen = FORBUND.find((b) => g.nyHandel(b) < 8);
             return igjen
-                ? `${g.kart.by(igjen).navn} blir med når du har solgt ${8 - g.nyHandel(igjen)} varer til der.`
+                ? `${g.kart.by(igjen).navn} blir med når du har solgt ${varer(8 - g.nyHandel(igjen))} til der.`
                 : '';
         }
         if (s.oppdrag === 1) {
@@ -841,7 +862,7 @@ const PELS: Del = {
     tittel: 'Pels og sjørøvere',
     kart: new Sjokart(ostJson as unknown as Kart),
     dyrere: 13,
-    skipfart: 1.8,
+    skipfart: 1.3,
     oppdrag: [
         {
             tittel: 'Skinn fra skogen',
@@ -904,23 +925,20 @@ const PELS: Del = {
             tittel: 'De fire kontorene',
             tekst: 'Ha kontor i Bergen, Brugge, London og Novgorod',
             naa: (g) => FREMMEDE.every((b) => har(g, 'kontor', b)),
+            kan: (g) => g.s.oppdrag > 0,
         },
         {
             id: 'novgorod',
             tittel: 'Venner i øst',
             tekst: 'La Novgorod vokse til trinn 2',
             naa: (g) => nivaa(g, 'novgorod') > 1,
+            kan: (g) => har(g, 'pelshandel'),
         },
     ],
     stjerner: [6, 9],
     spaadom: 'Sjørøverne har fått nye skip. I år kommer de fortere tilbake!',
     hint: (g) => {
         const s = g.s;
-        // Veien til Novgorod først, for det er den oppdragene handler om
-        const uten = s.ruter
-            .filter((r) => !r.vakt && g.farlig(r).length)
-            .sort((x, y) => +[y.a, y.b].includes('novgorod') - +[x.a, x.b].includes('novgorod'))[0];
-        const navn = (b: string) => g.kart.by(b).navn;
         if (s.oppdrag === 0) {
             if (!har(g, 'pelshandel'))
                 return [
@@ -938,13 +956,7 @@ const PELS: Del = {
         if (s.oppdrag === 1)
             return s.ruter.some((r) => r.vakt)
                 ? 'Vaktskipet seiler fram og tilbake og jager ett skip hver gang det møter dem.'
-                : uten
-                  ? [
-                        `Trykk på veien ${navn(uten.a)} - ${navn(uten.b)} og kjøp et vaktskip.`,
-                        uten.a,
-                        uten.b,
-                    ]
-                  : 'Trykk på veien til Novgorod og kjøp et vaktskip.';
+                : 'Skipene dine trenger hjelp. Trykk «Send vakt» på lista over sjørøvere.';
         if (s.oppdrag === 2)
             return har(g, 'voksbod')
                 ? 'Bøndene vil ha salt for voksen. Når det fram fra Lüneburg?'
@@ -952,7 +964,7 @@ const PELS: Del = {
         if (s.oppdrag === 3) {
             const n = g.tilKontor('novgorod');
             return n
-                ? `Selg ${n} varer til i Novgorod, så får du bygge kontor der. Folk liker saltsild.`
+                ? `Selg ${varer(n)} til i Novgorod, så får du bygge kontor der. Folk liker saltsild.`
                 : [
                       'Nå er du velkommen. Bygg et kontor i Novgorod, så slipper du tollen.',
                       'novgorod',
@@ -965,13 +977,8 @@ const PELS: Del = {
                     !s.ruter.some((r) => r.vakt && g.farlig(r).includes(x.id))
             );
             if (!w) return 'Vaktskipene er i gang. Jo flere det er, jo fortere går det.';
-            const vei = s.ruter.find((r) => g.farlig(r).includes(w.id));
-            return vei
-                ? [
-                      `Ingen passer på ved ${w.navn}. Kjøp et vaktskip til veien ${navn(vei.a)} - ${navn(vei.b)}.`,
-                      vei.a,
-                      vei.b,
-                  ]
+            return g.vaktvei(w.id)
+                ? `Ingen passer på ved ${w.navn}. Trykk «Send vakt» på lista over sjørøvere.`
                 : [
                       `Ingen av veiene dine går forbi ${w.navn}. Dra en vei fra Danzig til Visby.`,
                       'danzig',

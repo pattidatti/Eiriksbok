@@ -1199,7 +1199,7 @@ export class HansaScene extends Lerret {
         c.save();
         c.rotate(p.vinkel);
         c.scale(st, st);
-        tegnKjolvann(c, this.rolig ? 0 : this.ur + fase);
+        tegnKjolvann(c, this.rolig ? 0 : this.ur + fase, this.skala);
         c.restore();
         const vugg = this.rolig ? 0 : Math.sin(this.ur * 2.1 + fase);
         c.translate(0, -2 + vugg * 0.7);
