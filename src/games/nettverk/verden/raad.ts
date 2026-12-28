@@ -1,0 +1,285 @@
+// Rådgiveren: regner ut hva som lønner seg å gjøre nå. Eleven får det som et råd nederst på skjermen når det er
+// stille, og testrobotene (robot.ts) bruker det samme til å velge. Rivalene i neste etappe skal også bygge på dette.
+import {
+    BYGG,
+    type Byggslag,
+    type SildVare,
+    SILDVARER,
+    TALL,
+    VARENAVN,
+    type Veislag,
+} from '../sild';
+import { DELER } from '../sildDeler';
+import { ambisjon } from './ambisjoner';
+import type { Verden } from './verden';
+
+export type Tiltak = { verdi: number; pris: number } & (
+    | { slag: 'bygg'; by: string; plass: number; bygg: Byggslag; vare: SildVare }
+    | { slag: 'utvid'; by: string; plass: number; bygg: Byggslag }
+    | { slag: 'vei'; a: string; b: string; vei: Veislag; ny: string }
+    | { slag: 'skip'; rute: number; a: string; b: string }
+    | { slag: 'speid'; by: string }
+    | { slag: 'voks'; by: string }
+    | { slag: 'kontor'; by: string; plass: number; bygg: Byggslag }
+);
+
+type Tall = Record<SildVare, number>;
+const null_ = () => Object.fromEntries(SILDVARER.map((v) => [v, 0])) as Tall;
+
+/** Byene som henger sammen med Lübeck, og hvor mye som lages, brukes og ønskes der i sekundet. */
+function nettet(g: Verden) {
+    const med = new Set(['lubeck']);
+    for (let n = 0; n < med.size;) {
+        n = med.size;
+        for (const r of g.s.ruter)
+            if (med.has(r.a) !== med.has(r.b)) {
+                med.add(r.a);
+                med.add(r.b);
+            }
+    }
+    const [lages, brukes, onskes, verd] = [null_(), null_(), null_(), null_()];
+    for (const by of med) {
+        const b = g.s.byer[by];
+        for (const m of g.bydata(by).marked) {
+            const mye = (1 + b.nivaa * 0.35) / m.tid;
+            onskes[m.vare] += mye;
+            verd[m.vare] += mye * g.pris(by, g.markedspris(by, m));
+        }
+        for (const t of b.tomter) {
+            const d = t && BYGG[t.slag];
+            if (!t || !d?.ut) continue;
+            const fart = arbeidsfart(t.slag, t.trinn);
+            lages[d.ut] += fart * d.antall;
+            for (const v of d.inn) brukes[v] += fart;
+        }
+    }
+    for (const v of SILDVARER) if (onskes[v]) verd[v] /= onskes[v];
+    return { med, lages, brukes, onskes, verd };
+}
+/** Hvor mange ganger i sekundet et bygg blir ferdig, i snitt over året. */
+function arbeidsfart(slag: Byggslag, trinn: number) {
+    const d = BYGG[slag];
+    const s = d.sesong;
+    return ((1 + (trinn - 1) * TALL.trinn) / d.tid) * (s ? s[1] - s[0] : 1);
+}
+
+/** Alt som lønner seg nå, det beste først. */
+export function tiltak(g: Verden): Tiltak[] {
+    const ut: Tiltak[] = [];
+    const { med, lages, brukes, onskes, verd } = nettet(g);
+    const vil = new Set(g.v.ambisjon ? ambisjon(g.v.ambisjon.id).varer : []);
+    // Verdien av en vare: det folk betaler, eller det den er verdt for byggene som mangler den
+    const verdi = null_();
+    for (const v of SILDVARER) {
+        const rom = onskes[v] + brukes[v] - lages[v];
+        if (rom <= 0.01) continue;
+        verdi[v] = onskes[v] ? verd[v] : 0;
+        if (brukes[v] > lages[v]) verdi[v] = Math.max(verdi[v], 9);
+        if (vil.has(v)) verdi[v] *= 1.6;
+    }
+    // En ambisjon om en vare som ikke lages ennå, trekker også det den trenger
+    for (const v of vil)
+        for (const d of Object.values(BYGG))
+            if (d.ut === v)
+                for (const x of d.inn)
+                    if (lages[x] - brukes[x] < 0.1) verdi[x] = Math.max(verdi[x], 12);
+
+    for (const by of med) {
+        const b = g.s.byer[by];
+        const ledig = b.tomter.indexOf(null);
+        if (g.klar(by)) ut.push({ slag: 'voks', by, pris: g.vokspris(by), verdi: 4 + b.nivaa });
+        const kan = ledig >= 0 ? g.kanBygge(by) : [];
+        for (const slag of kan) {
+            const d = BYGG[slag];
+            const pris = g.byggpris(slag);
+            if (slag === 'kontor' || slag === 'katedral' || slag === 'raadhus') {
+                ut.push({
+                    slag: 'kontor',
+                    by,
+                    plass: ledig,
+                    bygg: slag,
+                    pris,
+                    verdi: slag === 'kontor' ? 3 : 0.4,
+                });
+                continue;
+            }
+            if (!d.ut || !verdi[d.ut]) continue;
+            const fart = arbeidsfart(slag, 1);
+            const rom = onskes[d.ut] + brukes[d.ut] - lages[d.ut];
+            // Får bygget det det trenger?
+            const mat = d.inn.reduce(
+                (n, v) => Math.min(n, Math.max(0.12, Math.min(1, (lages[v] - brukes[v]) / fart))),
+                1
+            );
+            const tjener =
+                Math.min(rom, fart * d.antall * mat) *
+                verdi[d.ut] *
+                (g.gaver[by] === slag ? 1.4 : 1);
+            ut.push({
+                slag: 'bygg',
+                by,
+                plass: ledig,
+                bygg: slag,
+                vare: d.ut,
+                pris,
+                verdi: (tjener * 90) / pris,
+            });
+        }
+        b.tomter.forEach((t, plass) => {
+            const pris = t && g.utvidpris(t);
+            if (!t || !pris || !BYGG[t.slag].ut || (t.flid ?? 0) < 0.75) return;
+            const d = BYGG[t.slag];
+            const rom = onskes[d.ut!] + brukes[d.ut!] - lages[d.ut!];
+            if (rom < 0.03) return;
+            const mer = Math.min(rom, arbeidsfart(t.slag, t.trinn) * 0.5);
+            ut.push({
+                slag: 'utvid',
+                by,
+                plass,
+                bygg: t.slag,
+                pris,
+                verdi: (mer * Math.max(5, verdi[d.ut!]) * 90) / pris,
+            });
+        });
+    }
+    // En ny by ut av nettet: den billigste veien inn
+    for (const b of g.byer) {
+        if (med.has(b.id)) continue;
+        const veier = [...med]
+            .flatMap((a) => g.veivalg(a, b.id).map((v) => ({ a, ...v })))
+            .sort((x, y) => x.pris - y.pris);
+        const [v] = veier;
+        if (!v) continue;
+        const salg = g
+            .bydata(b.id)
+            .marked.reduce((n, m) => n + (lages[m.vare] > 0.02 ? m.pris / m.tid : 0), 0);
+        ut.push({
+            slag: 'vei',
+            a: v.a,
+            b: b.id,
+            vei: v.slag,
+            ny: b.id,
+            pris: v.pris,
+            verdi: ((2.5 + salg) * 60) / v.pris,
+        });
+    }
+    // Snarveier mellom byer som alt er med, for den som vil bygge veier
+    if (g.v.ambisjon?.id === 'veibyggeren')
+        for (const a of med)
+            for (const b of med) {
+                const [v] = a < b ? g.veivalg(a, b) : [];
+                if (v && v.lengde < 700)
+                    ut.push({
+                        slag: 'vei',
+                        a,
+                        b,
+                        vei: v.slag,
+                        ny: b,
+                        pris: v.pris,
+                        verdi: 60 / v.pris,
+                    });
+            }
+    for (const r of g.s.ruter)
+        if ((r.fylt ?? 0) > 0.72 && r.farkoster.length < 6) {
+            const pris = g.farkostpris(r);
+            ut.push({
+                slag: 'skip',
+                rute: r.id,
+                a: r.a,
+                b: r.b,
+                pris,
+                verdi: (((r.fylt ?? 0) - 0.5) * 260) / pris / r.farkoster.length,
+            });
+        }
+    if (!g.v.speidere.length)
+        for (const by of g.rykter) {
+            const pris = g.speidpris();
+            // Først når de byene han kjenner, er i gang
+            const klar = g.byer.every((b) => med.has(b.id)) ? 1 : 0.2;
+            ut.push({ slag: 'speid', by, pris, verdi: (170 * klar) / pris });
+        }
+    const liker = g.v.ambisjon && ambisjon(g.v.ambisjon.id).liker;
+    if (liker) for (const t of ut) t.verdi *= liker[t.slag] ?? 1;
+    return ut.sort((a, b) => b.verdi - a.verdi);
+}
+
+/** Gjør det rådgiveren foreslår. */
+export function utfor(g: Verden, t: Tiltak): boolean {
+    if (t.slag === 'bygg' || t.slag === 'kontor') return g.bygg(t.by, t.plass, t.bygg);
+    if (t.slag === 'utvid') return g.utvid(t.by, t.plass);
+    if (t.slag === 'vei') return !!g.koble(t.vei, t.a, t.b);
+    if (t.slag === 'skip') return g.kjopFarkost(t.rute);
+    if (t.slag === 'speid') return g.speid(t.by);
+    return g.voks(t.by);
+}
+
+export type Raadet = { tekst: string; ved?: string[] };
+/** Et råd i klartekst. Det beste eleven har råd til nå, eller det som er verdt å spare til. */
+export function raad(g: Verden): Raadet {
+    if (!g.fri) {
+        const r = DELER[0].hint(g);
+        return typeof r === 'string' ? { tekst: r } : { tekst: r[0], ved: r.slice(1) as string[] };
+    }
+    const navn = (by: string) => g.kart.by(by).navn;
+    const alle = tiltak(g);
+    const n = g.ambisjonNaa;
+    const beste = alle.find((t) => t.pris <= g.s.mark && t.verdi > 0.35) ?? alle[0];
+    if (!beste) return { tekst: n ? n.a.raad : 'Se deg om i byene. Kanskje noen trenger noe?' };
+    if (beste.pris > g.s.mark) {
+        const hva =
+            beste.slag === 'bygg'
+                ? `${BYGG[beste.bygg].navn.toLowerCase()} i ${navn(beste.by)}`
+                : beste.slag === 'vei'
+                  ? `en vei til ${navn(beste.ny)}`
+                  : beste.slag === 'speid'
+                    ? `et skip til ${navn(beste.by)}`
+                    : null;
+        return {
+            tekst: hva
+                ? `Spar til ${beste.pris} mark, så kan du ta ${hva}.`
+                : (n?.a.raad ?? 'Spar litt til.'),
+        };
+    }
+    switch (beste.slag) {
+        case 'bygg': {
+            const v = VARENAVN[beste.vare];
+            return {
+                tekst: `Det er bruk for mer ${v}. ${navn(beste.by)} har plass til ${BYGG[beste.bygg].navn.toLowerCase()}.`,
+                ved: [beste.by],
+            };
+        }
+        case 'kontor':
+            return {
+                tekst:
+                    beste.bygg === 'kontor'
+                        ? `Nå kan du bygge kontor i ${navn(beste.by)} og slippe tollen.`
+                        : `Du har råd til ${beste.bygg === 'katedral' ? 'en katedral' : 'et rådhus'} i ${navn(beste.by)}.`,
+                ved: [beste.by],
+            };
+        case 'utvid':
+            return {
+                tekst: `${BYGG[beste.bygg].navn} i ${navn(beste.by)} arbeider hele tida. Bygg det ut!`,
+                ved: [beste.by],
+            };
+        case 'vei':
+            return {
+                tekst: `Dra en vei fra ${navn(beste.a)} til ${navn(beste.ny)}, så får dere handle med hverandre.`,
+                ved: [beste.a, beste.ny],
+            };
+        case 'skip':
+            return {
+                tekst: `Det er fullt mellom ${navn(beste.a)} og ${navn(beste.b)}. Kjøp en farkost til.`,
+                ved: [beste.a, beste.b],
+            };
+        case 'speid':
+            return {
+                tekst: 'Folk snakker om en by lenger ute. Trykk på et spørsmålstegn.',
+                ved: [beste.by],
+            };
+        case 'voks':
+            return {
+                tekst: `Folk i ${navn(beste.by)} har det godt. Gå inn og la byen vokse.`,
+                ved: [beste.by],
+            };
+    }
+}
