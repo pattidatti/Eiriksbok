@@ -62,7 +62,7 @@ Nyskrevet musikk, 118 slag i minuttet. Mongolene har galopp i moll, og Moskva ha
 
 ## Porter og kontroll
 
-PORTER
+Alle er grønne på den ferdige videoen: 570 ord, 245 sekunder, 84 % tale, 3 pauser på minst tre sekunder, bevegelse 4,6 mens stemmen snakker (minst 4), noe tydelig skjer i 94 % av replikkene, ingen svarte eller hvite bilder, og 0,5 sekunder som lengste stille bilde. Porten teller to harde klipp, ved 0:53 og 3:07. Det er riket som rives i biter, og saksa og bitene som skifter, ikke klipp. Kameraet verken nøler eller haster. `sammenlign.py` på 123 bilder ga største avvik 8,1 (grensen er 18).
 
 Jeg har sett hele den ferdige videoen med to bilder i sekundet. Etter første rendring ble tre ting rettet: pungen fløy foran ansiktet til fyrsten, mongolene rakk ikke å flykte etter «han vinner», og arket med den nye regelen var borte før noen rakk å lese det. Bare fire av 48 biter ble rendret på nytt.
 
