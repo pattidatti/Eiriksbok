@@ -29,7 +29,7 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
         <div className="flex h-13 shrink-0 items-center justify-between gap-1 border-b border-linje px-1.5">
             <div className="flex min-w-0 items-center gap-1">
                 <IconButton
-                    label="Tilbake til prosjektene"
+                    label="Tilbake til prosjektene. Låta lagres av seg selv."
                     onClick={onClose}
                     className="text-blekk"
                 >
@@ -63,11 +63,16 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
                 <PlayButton />
                 <RecordButton />
                 <Place className="w-12" />
-                <LiveButton small />
+                {wide && <LiveButton small />}
                 <IconButton label="Tempo, toneart og mer" onClick={() => setOpen(true)}>
                     <Menu className="size-5" />
                 </IconButton>
             </div>
+            {!wide && (
+                <span className="fixed top-28 right-3 z-40 shadow-lg empty:hidden">
+                    <LiveButton />
+                </span>
+            )}
             {!saved && (
                 <span className="fixed top-14 right-2 z-50 rounded-full bg-rose-100 px-3 py-1 text-under font-bold text-rose-700">
                     Ikke lagret

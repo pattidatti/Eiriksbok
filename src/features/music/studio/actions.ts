@@ -101,8 +101,45 @@ function begin(countIn: boolean) {
     });
 }
 
+/** Om rutenettet har noe som høres. Spor som bare er stoppet, teller ikke. */
+export const gridPlays = () =>
+    [...liveTracks().values()].some(({ now, next }) => (next ? next.clipId : now?.clipId));
+
+let told = '';
+/** Avspillingsknappen skal alltid gi lyd. Sier fra i stedet for å spille stillhet. */
+function readyToPlay(project: Project): boolean {
+    const { view, scene, metronome } = get();
+    const filled = (row: number) => project.tracks.some((t) => t.slots[row]);
+    const row = filled(scene) ? scene : project.scenes.findIndex((_, i) => filled(i));
+    // Det eleven ser på, er det som spilles.
+    if (liveTracks().size > 0 && (view === 'tid' || !gridPlays())) {
+        backToArrangement();
+        redraw();
+    }
+    if (gridPlays()) return true;
+    if (projectEnd(project) > 0) {
+        if (view === 'rute' && told !== project.id) {
+            told = project.id;
+            say('Du hører låta på tidslinja. Start en rad til høyre for å styre selv.');
+        }
+        return true;
+    }
+    if (metronome) return true;
+    if (view === 'rute' && row !== -1) {
+        launchScene(row);
+        return false;
+    }
+    say(
+        row === -1
+            ? 'Låta er tom ennå. Hent en beat i biblioteket.'
+            : 'Tidslinja er tom ennå. Trykk på «Lag låt av scenene».'
+    );
+    return false;
+}
+
 export async function play(): Promise<void> {
-    if (get().mode !== 'stopp' || !get().project) return;
+    const { mode: before, project: song } = get();
+    if (before !== 'stopp' || !song || !readyToPlay(song)) return;
     set({ mode: 'spiller' });
     await wake();
     if (get().mode !== 'spiller') return;
@@ -146,6 +183,7 @@ export async function record(): Promise<void> {
     recorded = [];
     set({ cursor: recordFrom, ...(!needsMic && !performing && { keys: true }) });
     begin(!performing);
+    if (performing) say('Opptaket går. Alt du starter nå, havner på tidslinja.');
     const wait = (startTime() - getContext().currentTime + outputDelay()) * 1000;
     countTimer = window.setTimeout(() => {
         if (get().mode === 'teller') set({ mode: 'opptak' });
@@ -170,6 +208,8 @@ export function stop(ring = false): void {
     if (mode !== 'opptak') return;
     if (mic) return void keepSound(mic, began, stopped);
     if (view === 'rute' && log.length > 0) keepPerformance(log, barCeil(end));
+    else if (view === 'rute' && recorded.length === 0)
+        say('Du startet ingen klipp, så det ble ikke noe opptak.');
     keepNotes(end);
 }
 
@@ -434,6 +474,7 @@ export function addScene(copy = false): void {
 
 /** Legger scenene etter hverandre på tidslinja, fire eller åtte takter hver. */
 export function scenesToTimeline(): void {
+    const had = projectEnd(get().project!) > 0;
     edit((p) => {
         const used = p.scenes.map((_, i) => i).filter((i) => p.tracks.some((t) => t.slots[i]));
         const lens = used.map((i) =>
@@ -455,7 +496,11 @@ export function scenesToTimeline(): void {
     });
     backToArrangement();
     set({ view: 'tid', cursor: 0, range: null, clipId: null });
-    say('Scenene ligger etter hverandre på tidslinja. Angre med Ctrl + Z.');
+    say(
+        had
+            ? 'Radene er lagt på tidslinja i stedet for det som lå der. Angre om du vil ha det tilbake.'
+            : 'Radene ligger etter hverandre på tidslinja. Trykk på spill for å høre hele låta.'
+    );
 }
 
 /* --- Spille selv --------------------------------------------------------------------- */

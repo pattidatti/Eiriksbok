@@ -18,6 +18,8 @@ import { SessionView } from './SessionView';
 import { onShortcut } from './shortcuts';
 import { get, saveNow, set, useStudio, type PanelId } from './store';
 import { Timeline } from './Timeline';
+import { useTip } from './hints';
+import { Tips } from './Tips';
 import { TopBar } from './TopBar';
 import { useFingers } from './touch';
 
@@ -40,6 +42,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const view = useStudio((s) => s.view);
     const browser = useStudio((s) => s.browser);
     const message = useStudio((s) => s.message);
+    const tip = useTip(project);
     const menu = useStudio((s) => s.menu);
     const renaming = useStudio((s) => s.renaming);
     const clipId = useStudio((s) => s.clipId);
@@ -93,7 +96,14 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
         else onClose();
     };
     const song =
-        view === 'rute' ? <SessionView project={project} /> : <Timeline project={project} />;
+        view === 'rute' ? (
+            <>
+                <SessionView project={project} />
+                <Tips project={project} />
+            </>
+        ) : (
+            <Timeline project={project} />
+        );
     const bar = {
         project,
         onClose: leave,
@@ -189,7 +199,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     </div>
                 </>
             )}
-            {message && (
+            {message && !tip && (
                 <p
                     role="alert"
                     className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 bg-blekk px-6 py-3 text-center text-white shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : 'bottom-12 rounded-full'}`}

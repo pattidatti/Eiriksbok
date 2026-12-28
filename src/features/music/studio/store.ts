@@ -186,11 +186,19 @@ export function redo(): void {
 }
 
 let messageTimer = 0;
+let saidAt = 0;
 export function say(message: string): void {
+    saidAt = Date.now();
     window.clearTimeout(messageTimer);
     set({ message });
     messageTimer = window.setTimeout(() => set({ message: null }), 6000);
 }
+
+// Gjør eleven noe nytt, er beskjeden gammel. Et lite øyeblikk får den stå uansett.
+useStudio.subscribe((now, before) => {
+    if (!now.message || now.message !== before.message || Date.now() - saidAt < 800) return;
+    if (now.project !== before.project || now.launches !== before.launches) set({ message: null });
+});
 
 /* --- Lagring og lyd følger prosjektet ------------------------------------------- */
 

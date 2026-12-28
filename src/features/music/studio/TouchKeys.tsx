@@ -124,8 +124,7 @@ export function RecordHere({ trackId }: { trackId: string }) {
                 'Ferdig'
             ) : (
                 <span>
-                    <span className="hidden min-[400px]:inline">Ta opp i rad</span>
-                    <span className="min-[400px]:hidden">Rad</span> {scene + 1}
+                    Ta opp<span className="hidden min-[380px]:inline"> i rad {scene + 1}</span>
                 </span>
             )}
         </button>

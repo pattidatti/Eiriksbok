@@ -14,7 +14,7 @@ import {
 } from './actions';
 import { dropItem } from './dnd';
 import { heardBeat, isRunning, liveTracks } from './engine';
-import { clipMenu, emptyMenu, renameScene, sceneMenu, trackMenu } from './menus';
+import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
 import { Channel, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
 import { useLayoutKind } from './screen';
@@ -67,7 +67,13 @@ export function SessionView({ project }: { project: Project }) {
     // Fingre trenger høyere rader enn en mus.
     const [column, scenes, line] = !compact
         ? [126, 132, 34]
-        : [layout === 'mobil' ? 118 : 126, layout === 'mobil' ? 98 : 126, 48];
+        : [
+              layout === 'mobil' ? 118 : 126,
+              layout === 'mobil' ? 98 : 126,
+              layout === 'mobil' ? 46 : 48,
+          ];
+    // Knappene for nytt spor blir til ett pluss når de ellers ville havnet under scenene.
+    const tight = compact ? project.tracks.length > 0 : project.tracks.length > 6;
     const top = compact ? 'h-11' : 'h-8';
 
     const dropZone = (key: string, target: { trackId?: string; scene?: number }) => ({
@@ -278,7 +284,7 @@ export function SessionView({ project }: { project: Project }) {
                                 onClick={() => stopTrack(track.id)}
                                 aria-label={`Stopp ${track.name}`}
                                 title="Stopp klippet på dette sporet"
-                                className={`focus-ring grid ${compact ? 'h-11' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
+                                className={`focus-ring grid ${compact ? 'h-10' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
                             >
                                 <Square className="size-3.5 fill-current" />
                             </button>
@@ -296,14 +302,24 @@ export function SessionView({ project }: { project: Project }) {
 
                 <div
                     {...dropZone('nytt', {})}
-                    className={`flex min-w-44 flex-1 flex-col items-start gap-2 px-3 pt-10 ${over === 'nytt' ? 'bg-valgt' : ''}`}
+                    className={`flex flex-1 flex-col items-start gap-2 pt-10 ${tight ? 'min-w-14 px-1.5' : 'min-w-44 px-3'} ${over === 'nytt' ? 'bg-valgt' : ''}`}
                 >
-                    <NewTrack />
-                    {project.tracks.length < 3 && (
+                    {tight ? (
+                        <button
+                            type="button"
+                            aria-label="Nytt spor"
+                            title="Nytt spor"
+                            onClick={newTrackMenu}
+                            className="pressable focus-ring grid size-11 place-items-center rounded-full bg-pille text-blekk hover:bg-valgt"
+                        >
+                            <Plus className="size-5" />
+                        </button>
+                    ) : (
+                        <NewTrack />
+                    )}
+                    {!tight && project.tracks.length < 3 && (
                         <p className="max-w-64 text-under text-dempet">
-                            {compact
-                                ? 'Åpne biblioteket og velg en beat, så får du et nytt spor.'
-                                : 'Dra en beat eller en lyd hit fra biblioteket, så får du et nytt spor.'}
+                            Dra en beat eller en lyd hit fra biblioteket, så får du et nytt spor.
                         </p>
                     )}
                 </div>
@@ -353,7 +369,7 @@ export function SessionView({ project }: { project: Project }) {
                     <button
                         type="button"
                         onClick={() => project.tracks.forEach((t) => stopTrack(t.id))}
-                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[13px] font-bold text-blekk hover:bg-pille ${compact ? 'h-11' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[13px] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <Square className="size-3.5 shrink-0 fill-current" />{' '}
                         {layout === 'mobil' ? 'Stopp' : 'Stopp alle'}
@@ -362,10 +378,9 @@ export function SessionView({ project }: { project: Project }) {
                         type="button"
                         onClick={scenesToTimeline}
                         title="Legg scenene etter hverandre på tidslinja"
-                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-aksent hover:bg-pille ${compact ? 'h-11' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[13px] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
-                        <ArrowRightToLine className="size-4 shrink-0" />{' '}
-                        {layout === 'mobil' ? 'Lag låt' : 'Til tidslinja'}
+                        <ArrowRightToLine className="size-4 shrink-0" /> Lag låt
                     </button>
                     <span className="flex-1" />
                     {mixerOn && (
