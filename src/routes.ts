@@ -75,6 +75,8 @@ export const routeFactories: Record<string, PageFactory> = {
     GamePage: () => import('./pages/GamePage').then(module => ({ default: module.GamePage })),
     BryggenGraboksPage: () => import('./pages/BryggenGraboksPage').then(module => ({ default: module.BryggenGraboksPage })),
     BryggenGardPage: () => import('./pages/BryggenGraboksPage').then(module => ({ default: module.BryggenGardPage })),
+    KurerenPage: () => import('./features/kureren/KurerenPage').then(module => ({ default: module.KurerenPage })),
+    ByggmesterenPage: () => import('./features/byggmesteren/ByggmesterenPage').then(module => ({ default: module.ByggmesterenPage })),
     NettverkPage: () => import('./pages/NettverkPage').then(module => ({ default: module.NettverkPage })),
     RpgPage: () => import('./features/rpg/RpgPage'),
     CompetencyGoalsPage: () => import('./pages/CompetencyGoalsPage').then(module => ({ default: module.CompetencyGoalsPage })),

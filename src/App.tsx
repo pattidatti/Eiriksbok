@@ -78,6 +78,8 @@ const GamePage = React.lazy(routeFactories.GamePage);
 const BryggenGraboksPage = React.lazy(routeFactories.BryggenGraboksPage);
 const BryggenGardPage = React.lazy(routeFactories.BryggenGardPage);
 const NettverkPage = React.lazy(routeFactories.NettverkPage);
+const KurerenPage = React.lazy(routeFactories.KurerenPage);
+const ByggmesterenPage = React.lazy(routeFactories.ByggmesterenPage);
 const RpgPage = React.lazy(routeFactories.RpgPage);
 const CompetencyGoalsPage = React.lazy(routeFactories.CompetencyGoalsPage);
 const MicroGamePreviewPage = React.lazy(routeFactories.MicroGamePreviewPage);
@@ -175,6 +177,9 @@ const router = createBrowserRouter([
       // Reisen gjennom Hansaen (src/games/nettverk). Den gamle adressen virker fortsatt.
       { path: "oving/hansaen", element: <NettverkPage /> },
       { path: "test/nettverk", element: <NettverkPage /> },
+      // Gråbokser. Bevisst ikke lenket fra Øving før eieren har spilt dem.
+      { path: "test/kureren", element: <KurerenPage /> },
+      { path: "test/byggmesteren", element: <ByggmesterenPage /> },
       { path: "oving/rpg", element: <RpgPage /> },
       { path: "oving/pengeliv", element: <Pengeliv /> },
       { path: "oving/feltherren", element: <FeltherrenPage /> },

@@ -1,0 +1,608 @@
+// Tegningen. Stein er lys mens stillaset står, og mørkner når det er borte, så kreftene kan lyse.
+
+import type { Brett } from './brett';
+import { hull } from './dom';
+import { avstand, delOpp, loddrett, paaStreken, underlagPoly } from './geometri';
+import { TALL, type Sim } from './sim';
+import type { Del, Poly, Punkt } from './typer';
+
+export const FARGE = {
+    himmel: '#e4e7eb',
+    himmelMork: '#23272e',
+    bakke: '#8d949e',
+    bakkeMork: '#3a404a',
+    stein: '#f8f9fa',
+    steinMork: '#59616d',
+    vegg: '#c3c9d1',
+    veggMork: '#4b525d',
+    fuge: '#6b7480',
+    strek: '#2f3640',
+    trykk: '#ffc24d',
+    strekk: '#ff4d3d',
+    valgt: '#2f6fed',
+    tre: '#b3a487',
+};
+
+export interface Kamera {
+    skala: number;
+    x: number;
+    y: number;
+}
+
+/** Plass til knappene over og under. */
+export const KANT = { topp: 76, bunn: 84 };
+
+export const lagKamera = (brett: Brett, b: number, h: number): Kamera => {
+    const u = brett.utsnitt;
+    const skala = Math.min(b / (u.x1 - u.x0), (h - KANT.topp - KANT.bunn) / (u.y1 - u.y0));
+    return { skala, x: b / 2 - ((u.x0 + u.x1) / 2) * skala, y: h - KANT.bunn + u.y0 * skala };
+};
+
+export const tilSkjerm = (k: Kamera, p: Punkt): Punkt => ({
+    x: k.x + p.x * k.skala,
+    y: k.y - p.y * k.skala,
+});
+export const tilVerden = (k: Kamera, p: Punkt): Punkt => ({
+    x: (p.x - k.x) / k.skala,
+    y: (k.y - p.y) / k.skala,
+});
+
+type Lerret = CanvasRenderingContext2D;
+
+const blandet = (a: string, b: string, k: number) => {
+    const t = (s: string, i: number) => parseInt(s.slice(i, i + 2), 16);
+    const v = [1, 3, 5].map((i) => Math.round(t(a, i) + (t(b, i) - t(a, i)) * k));
+    return `rgb(${v[0]},${v[1]},${v[2]})`;
+};
+
+const sti = (c: Lerret, k: Kamera, poly: Poly) => {
+    c.beginPath();
+    poly.forEach((p, i) => {
+        const x = k.x + p.x * k.skala;
+        const y = k.y - p.y * k.skala;
+        if (i) c.lineTo(x, y);
+        else c.moveTo(x, y);
+    });
+    c.closePath();
+};
+
+const linje = (c: Lerret, k: Kamera, p: Punkt[]) => {
+    c.beginPath();
+    p.forEach((q, i) => {
+        const s = tilSkjerm(k, q);
+        if (i) c.lineTo(s.x, s.y);
+        else c.moveTo(s.x, s.y);
+    });
+    c.stroke();
+};
+
+const landskap = (
+    c: Lerret,
+    k: Kamera,
+    brett: Brett,
+    b: number,
+    h: number,
+    mork: number,
+    folk: number
+) => {
+    c.fillStyle = blandet(FARGE.himmel, FARGE.himmelMork, mork);
+    c.fillRect(0, 0, b, h);
+    for (const z of brett.soner) {
+        const p = tilSkjerm(k, { x: z.x0, y: z.y1 });
+        const q = tilSkjerm(k, { x: z.x1, y: z.y0 });
+        if (z.slag === 'rom') {
+            c.fillStyle = blandet('#d3d9e1', '#2a2f37', mork);
+            c.fillRect(p.x, p.y, q.x - p.x, q.y - p.y);
+            // Folk på gulvet viser at rommet skal være fritt. De er ute mens stillaset tas ned.
+            if (folk > 0) {
+                c.fillStyle = blandet('#9aa3af', '#e9edf2', mork);
+                c.globalAlpha = folk;
+                for (const f of [0.18, 0.3, 0.62, 0.8]) {
+                    mann(c, k, { x: z.x0 + (z.x1 - z.x0) * f, y: z.y0 });
+                }
+                c.globalAlpha = 1;
+            }
+        }
+    }
+    c.fillStyle = blandet(FARGE.bakke, FARGE.bakkeMork, mork);
+    for (const p of brett.bakke) {
+        sti(c, k, p);
+        c.fill();
+    }
+};
+
+/** Vannet ligger foran steinene, så de synker ned i det. */
+const vann = (c: Lerret, k: Kamera, brett: Brett, h: number, mork: number) => {
+    for (const z of brett.soner) {
+        if (z.slag !== 'vann') continue;
+        const p = tilSkjerm(k, { x: z.x0, y: z.y1 - 1.1 });
+        c.fillStyle = blandet('#8aa9c4', '#3c6384', mork);
+        c.globalAlpha = 0.55;
+        c.fillRect(p.x, p.y, (z.x1 - z.x0) * k.skala, h - p.y);
+        c.globalAlpha = 1;
+    }
+};
+
+const mann = (c: Lerret, k: Kamera, p: Punkt) => {
+    const s = tilSkjerm(k, p);
+    const m = k.skala;
+    c.beginPath();
+    c.arc(s.x, s.y - 1.55 * m, 0.17 * m, 0, 7);
+    c.fill();
+    c.beginPath();
+    c.roundRect(s.x - 0.2 * m, s.y - 1.32 * m, 0.4 * m, 1.32 * m, 0.16 * m);
+    c.fill();
+};
+
+const okse = (c: Lerret, k: Kamera, p: Punkt, helling: number) => {
+    const s = tilSkjerm(k, p);
+    const m = k.skala;
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(-helling);
+    c.beginPath();
+    c.roundRect(-1.15 * m, -1.35 * m, 1.9 * m, 0.8 * m, 0.25 * m);
+    c.roundRect(0.55 * m, -1.6 * m, 0.62 * m, 0.55 * m, 0.16 * m);
+    for (const x of [-1, -0.65, 0.2, 0.52]) c.rect(x * m, -0.7 * m, 0.17 * m, 0.7 * m);
+    c.fill();
+    c.strokeStyle = c.fillStyle;
+    c.lineWidth = 0.09 * m;
+    c.beginPath();
+    c.moveTo(0.8 * m, -1.58 * m);
+    c.lineTo(1 * m, -1.9 * m);
+    c.stroke();
+    // Steinlasset på ryggen.
+    c.fillStyle = '#aab2bd';
+    for (const [x, y] of [
+        [-0.85, -1.85],
+        [-0.3, -1.85],
+        [-0.58, -2.32],
+    ]) {
+        c.fillRect(x * m, y * m, 0.5 * m, 0.43 * m);
+    }
+    c.restore();
+};
+
+/** Kilen mellom to buer som møtes på toppen. Bare til pynt: fugen i sim.ts bærer kraften. */
+const kiler = (deler: Del[], steiner: (id: number) => Poly[]): Poly[] => {
+    const ut: Poly[] = [];
+    const ender = deler
+        .filter((d) => !loddrett(d))
+        .flatMap((d) => {
+            const s = steiner(d.id);
+            const forst = s[0];
+            const sist = s[s.length - 1];
+            return [
+                { id: d.id, under: forst[0], over: forst[3] },
+                { id: d.id, under: sist[1], over: sist[2] },
+            ];
+        });
+    ender.forEach((e, i) => {
+        for (const f of ender.slice(i + 1)) {
+            if (e.id === f.id || avstand(e.under, f.under) > 0.2) continue;
+            const l = avstand(e.over, f.over);
+            if (l > 0.03 && l < 1.2) ut.push([e.under, e.over, f.over, f.under]);
+        }
+    });
+    return ut;
+};
+
+export interface ByggBilde {
+    brett: Brett;
+    deler: Del[];
+    valgt: number | null;
+    /** Vis håndtak på endene av den valgte delen. */
+    ender: boolean;
+    /** Delen som blir dratt akkurat nå, og punktet hånda har festet i. */
+    utkast: number | null;
+    feste: Punkt | null;
+    ulovlig: Set<number>;
+    /** Der det sviktet sist. */
+    merke: { sted: Punkt; pil?: Punkt } | null;
+    /** Hånda som viser grepet: dra fra-til, eller dra midten opp. */
+    hint: { fra: Punkt; til: Punkt } | null;
+    tid: number;
+}
+
+const stillas = (c: Lerret, k: Kamera, brett: Brett, deler: Del[], fall: number) => {
+    // Stolper fra undersiden av hver liggende del og ned til bakken.
+    c.save();
+    c.globalAlpha *= 1 - fall;
+    c.translate(0, fall * 60);
+    c.strokeStyle = FARGE.tre;
+    c.lineWidth = Math.max(2, 0.09 * k.skala);
+    for (const d of deler) {
+        if (loddrett(d)) continue;
+        const bredde = Math.abs(d.b.x - d.a.x);
+        const antall = Math.max(1, Math.round(bredde / 1.6));
+        const punkter = Array.from(
+            { length: antall },
+            (_, i) => paaStreken(d, (i + 0.5) / antall).p
+        );
+        for (const p of punkter) {
+            const bunn = underlagPoly(brett.bakke, p.x) ?? 0;
+            linje(c, k, [p, { x: p.x, y: Math.min(p.y, bunn) }]);
+        }
+        c.lineWidth *= 0.7;
+        for (let i = 1; i < punkter.length; i++) {
+            const p = punkter[i - 1];
+            const q = punkter[i];
+            const y = Math.min(p.y, q.y) - 0.5;
+            if (y > 0.4)
+                linje(c, k, [
+                    { x: p.x, y },
+                    { x: q.x, y },
+                ]);
+        }
+        c.lineWidth /= 0.7;
+        // Bordet steinene ligger på.
+        linje(
+            c,
+            k,
+            Array.from({ length: 21 }, (_, i) => paaStreken(d, i / 20).p)
+        );
+    }
+    c.restore();
+};
+
+const ring = (c: Lerret, k: Kamera, sted: Punkt, pil: Punkt | undefined, tid: number) => {
+    const s = tilSkjerm(k, sted);
+    const r = 24 + Math.sin(tid * 4) * 3;
+    c.strokeStyle = FARGE.strekk;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(s.x, s.y, r, 0, 7);
+    c.stroke();
+    if (!pil) return;
+    const x = s.x + pil.x * (r + 8);
+    const l = pil.x * 46;
+    c.beginPath();
+    c.moveTo(x, s.y);
+    c.lineTo(x + l, s.y);
+    c.moveTo(x + l - pil.x * 13, s.y - 11);
+    c.lineTo(x + l, s.y);
+    c.lineTo(x + l - pil.x * 13, s.y + 11);
+    c.stroke();
+};
+
+const haandtak = (c: Lerret, s: Punkt, r: number) => {
+    c.fillStyle = '#fff';
+    c.strokeStyle = FARGE.valgt;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(s.x, s.y, r, 0, 7);
+    c.fill();
+    c.stroke();
+};
+
+/** Midten av den valgte delen, der eleven drar for å bøye den. */
+export const midtpunkt = (d: Del): Punkt => {
+    const { p, normal } = paaStreken(d, 0.5);
+    const loft = loddrett(d) ? 0 : d.t / 2;
+    return { x: p.x + normal.x * loft, y: p.y + normal.y * loft };
+};
+
+const haand = (c: Lerret, s: Punkt, trykk: number) => {
+    c.save();
+    c.translate(s.x, s.y);
+    c.fillStyle = 'rgba(47,111,237,0.25)';
+    c.beginPath();
+    c.arc(0, 0, 12 + trykk * 10, 0, 7);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.strokeStyle = FARGE.strek;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(3, 24);
+    c.lineTo(9, 18);
+    c.lineTo(15, 29);
+    c.lineTo(20, 26);
+    c.lineTo(14, 16);
+    c.lineTo(22, 15);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+};
+
+export const tegnBygg = (c: Lerret, k: Kamera, b: number, h: number, o: ByggBilde) => {
+    landskap(c, k, o.brett, b, h, 0, 1);
+    stillas(c, k, o.brett, o.deler, 0);
+    vann(c, k, o.brett, h, 0);
+    if (o.brett.dekk) {
+        const { x0, x1, y } = o.brett.dekk;
+        const steiner = o.deler.flatMap((d) => delOpp(d).steiner);
+        const apne = hull(steiner, o.brett);
+        if (apne.length) {
+            // Stiplet strek der taket mangler.
+            const s = tilSkjerm(k, { x: x0, y: y + 0.3 });
+            const e = tilSkjerm(k, { x: x1, y: y + 0.3 });
+            c.strokeStyle = FARGE.valgt;
+            c.globalAlpha = 0.55;
+            c.lineWidth = 3;
+            c.setLineDash([10, 8]);
+            c.beginPath();
+            c.moveTo(s.x, s.y);
+            c.lineTo(e.x, e.y);
+            c.stroke();
+            c.setLineDash([]);
+            c.globalAlpha = 1;
+        }
+    }
+    for (const p of kiler(o.deler, (id) => delOpp(o.deler.find((d) => d.id === id)!).steiner)) {
+        sti(c, k, p);
+        c.fillStyle = FARGE.vegg;
+        c.fill();
+    }
+    for (const d of o.deler) {
+        const gal = o.ulovlig.has(d.id);
+        const valgt = o.valgt === d.id || o.utkast === d.id;
+        for (const s of delOpp(d).steiner) {
+            sti(c, k, s);
+            c.fillStyle = gal ? '#f3b7b0' : d.fast ? FARGE.vegg : FARGE.stein;
+            c.fill();
+            c.strokeStyle = gal ? FARGE.strekk : valgt ? FARGE.valgt : FARGE.fuge;
+            c.lineWidth = valgt ? 2.5 : 1.5;
+            c.stroke();
+        }
+    }
+    c.fillStyle = FARGE.valgt;
+    for (const f of o.brett.fester) {
+        const s = tilSkjerm(k, f);
+        c.beginPath();
+        c.arc(s.x, s.y, 7, 0, 7);
+        c.fill();
+    }
+    if (o.merke) ring(c, k, o.merke.sted, o.merke.pil, o.tid);
+    const v = o.deler.find((d) => d.id === o.valgt);
+    if (v && o.utkast === null) {
+        if (!v.fast) {
+            if (o.ender) for (const p of [v.a, v.b]) haandtak(c, tilSkjerm(k, p), 9);
+            if (!loddrett(v)) {
+                const s = tilSkjerm(k, midtpunkt(v));
+                haandtak(c, s, 15);
+                c.beginPath();
+                for (const r of [-1, 1]) {
+                    c.moveTo(s.x - 5, s.y + r * 3);
+                    c.lineTo(s.x, s.y + r * 9);
+                    c.lineTo(s.x + 5, s.y + r * 3);
+                }
+                c.stroke();
+            }
+        }
+    }
+    if (o.feste) {
+        const s = tilSkjerm(k, o.feste);
+        c.strokeStyle = FARGE.valgt;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(s.x, s.y, 13, 0, 7);
+        c.stroke();
+    }
+    if (o.hint) {
+        const f = (o.tid % 2.4) / 2.4;
+        const g = Math.min(1, Math.max(0, (f - 0.15) / 0.6));
+        const e = g * g * (3 - 2 * g);
+        const fra = tilSkjerm(k, o.hint.fra);
+        const til = tilSkjerm(k, o.hint.til);
+        const naa = { x: fra.x + (til.x - fra.x) * e, y: fra.y + (til.y - fra.y) * e };
+        c.strokeStyle = FARGE.valgt;
+        c.globalAlpha = 0.5;
+        c.lineWidth = 6;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(fra.x, fra.y);
+        c.lineTo(naa.x, naa.y);
+        c.stroke();
+        c.globalAlpha = f > 0.88 ? (1 - f) / 0.12 : 1;
+        haand(c, naa, f > 0.1 && f < 0.8 ? 0 : 1);
+        c.globalAlpha = 1;
+    }
+};
+
+/** Kraftlinja: der trykket går gjennom hver fuge. Holder den seg inne i steinen, står det. */
+const kraftlinjer = (s: Sim) => {
+    const ut: { p: Punkt; n: number }[][] = [];
+    for (const d of s.deler) {
+        const snitt = new Map<number, { x: number; y: number; n: number }>();
+        const siste = s.klosser.reduce((m, k) => (k.del === d.id ? Math.max(m, k.nr) : m), 0);
+        for (const f of s.fuger) {
+            if (f.slag === 'side' || f.slutt) continue;
+            // Det som hviler på toppen av en vegg, hører med i linja til veggen også.
+            const b = s.klosser[f.b];
+            const oppaa =
+                f.slag === 'ende' &&
+                loddrett(d) &&
+                b.del === d.id &&
+                (b.nr === 0 || b.nr === siste);
+            if (f.del !== d.id && !oppaa) continue;
+            const nr = f.del === d.id ? f.nr : b.nr === 0 ? 0 : siste + 1;
+            const k = s.klosser[f.a];
+            const naa = snitt.get(nr) ?? { x: 0, y: 0, n: 0 };
+            for (const j of f.fjaerer) {
+                const n = Math.max(0, j.kraft);
+                naa.x += n * (k.x + k.cos * j.ax - k.sin * j.ay);
+                naa.y += n * (k.y + k.sin * j.ax + k.cos * j.ay);
+                naa.n += n;
+            }
+            snitt.set(nr, naa);
+        }
+        let rekke: { p: Punkt; n: number }[] = [];
+        for (const nr of [...snitt.keys()].sort((a, b) => a - b)) {
+            const v = snitt.get(nr)!;
+            if (v.n < 1) {
+                ut.push(rekke);
+                rekke = [];
+            } else rekke.push({ p: { x: v.x / v.n, y: v.y / v.n }, n: v.n });
+        }
+        ut.push(rekke);
+    }
+    return ut.filter((r) => r.length > 1);
+};
+
+export interface Stov {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    liv: number;
+    r: number;
+}
+
+export interface KjorBilde {
+    brett: Brett;
+    sim: Sim;
+    stov: Stov[];
+    /** Det står, og folk kan gå inn igjen. */
+    klart: boolean;
+    merke: { sted: Punkt; pil?: Punkt } | null;
+    tid: number;
+}
+
+export const tegnKjor = (c: Lerret, k: Kamera, b: number, h: number, o: KjorBilde) => {
+    const { sim: s, brett } = o;
+    const mork = Math.min(1, s.tid / 0.8);
+    landskap(c, k, brett, b, h, mork, o.klart ? 1 : 1 - mork);
+    if (s.tid < 1) stillas(c, k, brett, s.deler, s.tid);
+
+    const last = new Map<number, number>();
+    for (const f of s.fuger) {
+        if (f.slutt) continue;
+        let n = 0;
+        let flate = 0;
+        for (const j of f.fjaerer) {
+            n += Math.max(0, j.kraft);
+            flate += j.flate;
+        }
+        for (const i of [f.a, f.b]) last.set(i, Math.max(last.get(i) ?? 0, n / flate));
+    }
+    const fast = new Set(s.deler.filter((d) => d.fast).map((d) => d.id));
+    const polyer = (id: number) => s.klosser.filter((q) => q.del === id).map((q) => q.poly);
+    for (const p of kiler(s.deler, polyer)) {
+        sti(c, k, p);
+        c.fillStyle = blandet(FARGE.vegg, FARGE.veggMork, mork);
+        c.fill();
+    }
+    s.klosser.forEach((kloss, i) => {
+        if (kloss.del < 0) return;
+        sti(c, k, kloss.poly);
+        const mork0 = fast.has(kloss.del) ? FARGE.veggMork : FARGE.steinMork;
+        const lys0 = fast.has(kloss.del) ? FARGE.vegg : FARGE.stein;
+        // Jo mer steinen klemmes, jo varmere blir den.
+        const varm = Math.min(0.45, (last.get(i) ?? 0) / 1100);
+        c.fillStyle = mork < 1 ? blandet(lys0, mork0, mork) : blandet(mork0, '#d98a2b', varm);
+        c.fill();
+        c.strokeStyle = blandet(FARGE.fuge, '#2b3038', mork);
+        c.lineWidth = 1.5;
+        c.stroke();
+    });
+
+    // Strekk: røde streker i fugene som blir dratt fra hverandre, og sprekker der de har røket.
+    c.lineCap = 'round';
+    for (const f of s.fuger) {
+        if (f.slutt || f.slag === 'side') continue;
+        const a = s.klosser[f.a];
+        for (const j of f.fjaerer) {
+            const drag = j.hel ? (j.apen * TALL.stivhet) / TALL.strekk : 0;
+            const sprukket = !j.hel && j.apen > 0.004;
+            if (drag < 0.12 && !sprukket) continue;
+            const p = tilSkjerm(k, {
+                x: a.x + a.cos * j.ax - a.sin * j.ay,
+                y: a.y + a.sin * j.ax + a.cos * j.ay,
+            });
+            c.fillStyle = FARGE.strekk;
+            c.globalAlpha = sprukket ? 1 : Math.min(1, drag) * 0.85;
+            c.beginPath();
+            c.arc(p.x, p.y, (sprukket ? 0.09 : 0.05 + 0.09 * drag) * k.skala, 0, 7);
+            c.fill();
+        }
+    }
+    c.globalAlpha = 1;
+
+    const linjer = kraftlinjer(s);
+    c.strokeStyle = FARGE.trykk;
+    c.globalCompositeOperation = 'lighter';
+    c.lineJoin = 'round';
+    for (const r of linjer) {
+        // Gløden er én sammenhengende strek, så den ikke klumper seg i hver fuge.
+        const snitt = r.reduce((sum, v) => sum + tykk(k, v.n), 0) / r.length;
+        for (const [bredde, styrke] of [
+            [4, 0.12],
+            [2.2, 0.2],
+        ]) {
+            c.globalAlpha = styrke;
+            c.lineWidth = bredde * snitt;
+            linje(
+                c,
+                k,
+                r.map((v) => v.p)
+            );
+        }
+    }
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    for (const r of linjer) stripe(c, k, r);
+    // Skyvet som går over fra en vegg til en pilar ved siden av.
+    for (const f of s.fuger) {
+        if (f.slag !== 'side' || f.slutt) continue;
+        const a = s.klosser[f.a];
+        const p = { x: 0, y: 0 };
+        let n = 0;
+        for (const j of f.fjaerer) {
+            const kraft = Math.max(0, j.kraft);
+            p.x += kraft * (a.x + a.cos * j.ax - a.sin * j.ay);
+            p.y += kraft * (a.y + a.sin * j.ax + a.cos * j.ay);
+            n += kraft;
+        }
+        if (n < 2 || a.del < 0) continue;
+        const nx = (a.cos * f.nx - a.sin * f.ny) * 0.35;
+        const ny = (a.sin * f.nx + a.cos * f.ny) * 0.35;
+        stripe(c, k, [
+            { p: { x: p.x / n - nx, y: p.y / n - ny }, n },
+            { p: { x: p.x / n + nx, y: p.y / n + ny }, n },
+        ]);
+    }
+
+    for (const l of s.laster) {
+        if (l.tilstand === 'venter' && s.ras !== null) continue;
+        c.fillStyle = '#e9edf2';
+        if (l.slag === 'mann') mann(c, k, l);
+        else okse(c, k, l, l.tilstand === 'falt' ? -Math.min(1.2, l.vy * -0.12) : 0);
+    }
+
+    c.fillStyle = '#aeb5bf';
+    for (const p of o.stov) {
+        const q = tilSkjerm(k, p);
+        c.globalAlpha = Math.min(0.4, p.liv * 0.5);
+        c.beginPath();
+        c.arc(q.x, q.y, p.r * k.skala, 0, 7);
+        c.fill();
+    }
+    c.globalAlpha = 1;
+    vann(c, k, brett, h, mork);
+    if (s.ferdig && s.ras !== null) {
+        // Omrisset av det som sto der, så merket ikke henger i løse lufta.
+        c.strokeStyle = '#9aa3af';
+        c.lineWidth = 1.5;
+        c.setLineDash([4, 5]);
+        for (const d of s.deler) {
+            const { snitt } = delOpp(d);
+            sti(c, k, [...snitt.map((v) => v.under), ...snitt.map((v) => v.over).reverse()]);
+            c.stroke();
+        }
+        c.setLineDash([]);
+    }
+    if (o.merke) ring(c, k, o.merke.sted, o.merke.pil, o.tid);
+};
+
+const tykk = (k: Kamera, n: number) => Math.max(2, Math.sqrt(n) * 0.014 * k.skala);
+
+const stripe = (c: Lerret, k: Kamera, r: { p: Punkt; n: number }[]) => {
+    for (let i = 1; i < r.length; i++) {
+        c.lineWidth = tykk(k, (r[i].n + r[i - 1].n) / 2);
+        linje(c, k, [r[i - 1].p, r[i].p]);
+    }
+};
+
+export const steinTekst = (n: number) => n.toFixed(1).replace('.', ',');
