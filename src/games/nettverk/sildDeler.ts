@@ -357,6 +357,12 @@ const SILD: Del = {
             tekst: 'Lag 40 tønner saltsild på én høst',
             naa: (g) => g.s.sesong.laget >= 40,
         },
+        {
+            id: 'venner',
+            tittel: 'Godt likt',
+            tekst: 'Få en venn i to byer. Svar når folk skriver',
+            naa: (g) => g.venner >= 2,
+        },
     ],
     stjerner: [6, 9],
     spaadom: 'Fiskerne spår mye sild til høsten. Legg ekstra salt og tønner på lager!',
@@ -659,6 +665,12 @@ const KONGE: Del = {
             tittel: 'Hele flåten',
             tekst: 'Ha 8 kogger før freden kommer',
             naa: (g) => g.s.kongen.kogger >= 8,
+        },
+        {
+            id: 'allevenner',
+            tittel: 'Venner overalt',
+            tekst: 'Få en venn i hver av de 11 byene',
+            naa: (g) => g.venner >= 11,
         },
         {
             id: 'katedral',

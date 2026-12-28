@@ -203,15 +203,15 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
     const antall = DELER[her].oppdrag.length;
     const nr = reise ? Math.min(antall, reise.oppdrag) : 0;
     return (
-        <div className="nv-hansa h-full overflow-y-auto bg-[#d9bd84] text-[#38220f]">
-            <div className="mx-auto flex min-h-full max-w-[1240px] flex-col justify-center gap-5 p-6">
+        <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
+            <div className="mx-auto flex min-h-full max-w-[1240px] flex-col gap-4 px-6 pb-4 pt-4">
                 <div className="text-center">
                     <h1 className="nv-tittel text-6xl">Kjøpmannen</h1>
-                    <p className="mt-1 text-xl">
+                    <p className="text-xl font-bold">
                         Bygg opp hansaen fra én skog i Lübeck. Byene dine blir med hele veien.
                     </p>
                 </div>
-                <ol className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="mt-auto grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {DELER.map((d, i) => {
                         const naa = i === her;
                         return (
@@ -277,7 +277,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                         </button>
                     )}
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-lg font-bold">
+                <div className="nv-papir mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-full px-6 py-1.5 text-base font-bold">
                     <button
                         type="button"
                         onClick={() => aapne('hansa')}

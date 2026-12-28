@@ -55,6 +55,9 @@
 .nv-hansa .nv-kapittel {
     animation: nv-kapittel 5s ease-in-out both;
 }
+.nv-hansa .nv-brev {
+    animation: nv-brev 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
 .nv-hansa .nv-puls {
     animation: nv-puls 1.3s ease-in-out infinite;
 }
@@ -74,6 +77,12 @@
     100% {
         opacity: 0;
         transform: translateY(-12px);
+    }
+}
+@keyframes nv-brev {
+    0% {
+        opacity: 0;
+        transform: translateY(40px) rotate(-3deg);
     }
 }
 @keyframes nv-puls {
@@ -107,8 +116,13 @@
     .nv-hansa .nv-aar,
     .nv-hansa .nv-kort,
     .nv-hansa .nv-kapittel,
+    .nv-hansa .nv-brev,
     .nv-hansa .nv-puls,
     .nv-hansa .nv-stjerner {
         animation: none;
     }
+}
+/* Havna i Lübeck bak menyen. Bildet er tegnet med spillets egne streker. */
+.nv-havn {
+    background: #35737f url('/images/spill/kjopmannen-havn.webp') center top / cover no-repeat;
 }

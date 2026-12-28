@@ -212,3 +212,22 @@ vi kommer videre til båtene.» De fire delene er derfor blitt fire kapitler i *
 - `start/*.json` er ferdigspilte reiser for den som vil rett til et senere kapittel. Skriptet lager dem med planleggeren.
 - Tider for planleggeren: 4, 6, 4 og 7 år på kapitlene. Robotene som hopper over en hovedregel, blir hengende i
   kapittelet der regelen læres (`fraktSild`, `utenLager`, `utenKontor`, `utenMat`).
+
+## Runde 16: folk i byene
+
+Eieren sa: «Bygg videre på Kjøpmannen, og mer polish.» Spillet hadde byer og varer, men ingen mennesker.
+
+- **Elleve personer, én i hver by**, og kongens mann. Alt om dem står i `folk.ts`: brevet, valget, takken og
+  det sanne de lærer bort. Personene er diktet, `fakta` skal være sant. Ansiktene tegnes i `folkTegn.ts`.
+- **Brev** kommer fra oppdrag 4 i kapittel 1, ett om gangen. Først kommer et lite ansikt i hjørnet, og brevet
+  åpnes bare når eleven trykker. Ingenting haster: et nei betyr at personen spør igjen senere.
+- **Bestillinger** (høyst to) hentes fra lageret i byen, én vare om gangen, og teller som vanlig salg. Byen trekker
+  til seg varen den venter på (`savner`). Lønna kommer i tillegg, og den er halvparten større innen ett år.
+- **Fem valg** der begge svar er mulige: penger nå, eller en venn. Et brev om isen eller krigen trekkes når det ikke
+  passer lenger, men aldri mens eleven leser det.
+- **Venner** betaler 10 % mer (`TALL.venn`). Venneboka viser hvem eleven har møtt.
+- **På torget:** inne i byen står den som har skrevet, og vennen blir stående der. Varekortet viser at venner betaler bedre.
+- **Balanse:** roboten `planlegger` lar alle brev ligge og skal klare reisen like godt som før. `hjelpsom` svarer på
+  alt og skal få minst ni venner uten å bruke lengre tid.
+- **Gamle lagringer** får et tomt `folk` når de åpnes.
+- **Menyen** har havna i Lübeck bak kortene (`public/images/spill/kjopmannen-havn.webp`).
