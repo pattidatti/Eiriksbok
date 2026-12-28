@@ -34,6 +34,8 @@ export const FULL_WIDTH_PATHS = [
     '/oving/kryssord',
     '/oving/pengeliv',
     '/oving/feltherren',
+    '/oving/kureren',
+    '/oving/byggmesteren',
     '/oving/auditoriet',
 ];
 

@@ -49,6 +49,8 @@ const STATIC_ROUTES = new Set([
     '/oving',
     '/spill',
     '/oving/hansaen',
+    '/oving/kureren',
+    '/oving/byggmesteren',
     '/quiz',
     '/oving/flashcards',
     '/flashcards',

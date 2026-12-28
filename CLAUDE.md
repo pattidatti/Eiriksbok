@@ -203,7 +203,7 @@ The app uses a manifest-driven routing system:
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
 
 /musikk/komposisjon             Komposisjonsverktøy (notesett)
-/musikk/studio                  Studio (DAW: spor, opptak, miks). Egen lydmotor uten Tone.js i features/music/studio/
+/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, effekter i devices.ts + effects.ts. Bølgesynthen (dubstep/neuro): synth.ts, wavetables.ts, synthVoice.ts, SynthView.tsx. Mobil og Fold: screen.ts velger oppsett (bred, fold, mobil, liggende), touch.ts har fingerbevegelsene (hold inne = høyreklikk/løft), MobileBar/MobileNav/TouchKeys er egne flater
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio
@@ -231,6 +231,8 @@ The app uses a manifest-driven routing system:
 /oving/spill/:gameId            Enkelt mini-spill (f.eks. /oving/spill/watt-lab)
 /oving/rpg                      Minnevokteren — 2D-rollespill i sanntid (Phaser)
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
+/oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
+/oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
