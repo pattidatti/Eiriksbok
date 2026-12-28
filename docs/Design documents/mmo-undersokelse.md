@@ -1,6 +1,6 @@
 # Undersøkelse: et MMO for alle elevene
 
-> **Konseptet er endret igjen.** Les `mmo-konsept.md` først. Der er verden mye større, og ingen elev har figurer under seg.
+> **Konseptet er endret igjen.** Les `mmo-konsept.md` først. Der handler spillet om huler, ferdigheter og en by med marked. Kongen er ute.
 > Punkt 2-4 og planen i punkt 10 her er derfor foreldet. Delene om drift, kostnad, personvern og lærdom gjelder fortsatt.
 
 *Desember 2026, andre runde. Dette er en undersøkelse, ikke en byggeplan som er godkjent. Ingenting i appen er
