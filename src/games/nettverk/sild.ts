@@ -893,7 +893,7 @@ export class Sild {
         const r: Rute = { id: this.s.nr++, slag, a, b, farkoster: [], stopp: [] };
         this.s.ruter.push(r);
         this.nyFarkost(r);
-        this.si('koblet', { by: b });
+        this.si('koblet', { by: b, tekst: slag });
         return r;
     }
 

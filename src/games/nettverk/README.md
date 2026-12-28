@@ -176,7 +176,7 @@ Dagens Hansaen er beholdt som «rask utgave». Den første planen var fire deler
   kortet for et bygg sier hvor mye av tida det arbeider.
 - **Pek på en by**, og veiene som ikke går dit, tones ned.
 - **Menyen** viser stjerner og hvor langt eleven er kommet. Stjernene beholdes ved ny start.
-- **Musikk** (`musikk.ts`): korte vers med pauser, egen av-knapp som huskes.
+- **Musikk**: egen av-knapp som huskes. Se runde 20 nederst.
 - **Oppstart:** kartet males én gang, etter at skrifta er lastet, og eleven ser en ventebeskjed.
   Med prosessoren bremset fire ganger tar det 5-7 sekunder. Vinterlaget males samtidig.
 
@@ -282,3 +282,13 @@ Den vanlige Chromebook-skjermen er ikke endret.
 - Snus eller brettes telefonen, blir eleven der han eller hun var (`bliVed`).
 
 Test alltid 390x844, 844x390, 344x882, 673x841 og 841x673 med ekte trykk.
+
+## Runde 20: ordentlig musikk og lyd
+
+- `lydbok.ts` eier all lyd i reisen: sju innspilte musikkstykker, fire lyder av stedet (hav, by, vind, storm) og korte effekter. Den gamle `musikk.ts` med pipetoner er borte.
+- Lydene lages av `scripts/nettverk-lyd/lag.py`, med samme orkester (MuseScore General, MIT) og lydmotor som filmene. Skriptet skriver filene i `public/audio/kjopmannen/` og `lydplan.json`, som sier hvor hver effekt ligger i `effekter.mp3`. Ikke rediger `lydplan.json` for hånd.
+- Alle melodiene er nyskrevet og går i d. Da passer fanfarene oppå musikken uansett hvilket stykke som går.
+- `SildScene.lytt()` velger musikk etter sted, årstid og kapittel. Musikken bytter først når eleven har vært et nytt sted i 2,5 sekunder, og husker hvor den var i hvert stykke. Mellom to stykker er det 9-18 sekunder stille.
+- Musikken strømmes, for sju utpakkede stykker ville fylt minnet på en Chromebook.
+- Skjer to store ting samtidig, spilles bare den største fanfaren, og musikken dempes imens.
+- Den raske utgaven (`hansaScene.ts`) bruker fortsatt de enkle tonene fra `arcade/synth.ts`.
