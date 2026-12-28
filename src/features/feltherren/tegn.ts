@@ -107,7 +107,7 @@ export class Tegner {
             if (!kampklar(e)) continue;
             // I nærkamp holdes fana litt bak, så den ikke dekker motstanderens.
             const x = e.tilstand === 'kamp' ? midt - fx * 11 : midt;
-            const vift = Math.floor(klokke * (e.tilstand === 'staa' ? 7 : 11) + e.id * 3) % VIFT;
+            const vift = Math.floor(klokke * (e.tilstand === 'klar' ? 7 : 11) + e.id * 3) % VIFT;
             const blink = e.mot < 40 && Math.sin(klokke * 9) > 0;
             skalert(ctx, x, y, () =>
                 stil.tegnMerke(ctx, { e, valgt, x, y: Math.max(20, y - 31), blink, vift })
