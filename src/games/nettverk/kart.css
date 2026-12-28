@@ -1,0 +1,114 @@
+/* Pergament og messing til knapper og kort i Hansaen. Klassene legges oppå det vanlige oppsettet. */
+.nv-hansa {
+    --nv-blekk: #38220f;
+    color: var(--nv-blekk);
+}
+.nv-hansa .nv-papir {
+    background:
+        radial-gradient(120% 90% at 20% 0%, rgb(255 252 238 / 0.9), transparent 60%),
+        linear-gradient(#fbf0d0, #ecd6a4);
+    border: 2px solid #6b431c;
+    box-shadow:
+        inset 0 0 0 2px rgb(255 248 222 / 0.75),
+        inset 0 0 14px rgb(150 95 35 / 0.35),
+        0 5px 12px rgb(40 20 4 / 0.42);
+}
+.nv-hansa .nv-dyr {
+    background: linear-gradient(#dcc696, #ccb078);
+    border: 2px solid #8a6535;
+    box-shadow: 0 3px 7px rgb(40 20 4 / 0.32);
+}
+.nv-hansa .nv-dyr .nv-spart {
+    background: rgb(253 243 214 / 0.62);
+}
+.nv-hansa .nv-valgt {
+    background: linear-gradient(#ffe08a, #e9ae34);
+    border: 2px solid #6b431c;
+    box-shadow: 0 5px 12px rgb(40 20 4 / 0.42);
+}
+.nv-hansa .nv-kort {
+    border: 2px solid #38220f;
+    box-shadow:
+        inset 0 0 0 2px rgb(255 226 160 / 0.45),
+        0 5px 14px rgb(40 20 4 / 0.5);
+}
+.nv-hansa .nv-beskjed {
+    background: #38220f;
+    border: 2px solid #b98a3e;
+    box-shadow: 0 5px 14px rgb(40 20 4 / 0.45);
+}
+.nv-hansa .nv-tittel {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-weight: 400;
+}
+/* Pungen hopper når det kommer penger, og kortene faller ned når noe skjer. */
+.nv-hansa .nv-penger {
+    animation: nv-penger 0.32s ease-out;
+}
+.nv-hansa .nv-aar {
+    animation: nv-aar 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.nv-hansa .nv-kort {
+    animation: nv-ned 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+/* Kapittelnavnet kommer fram og blir borte igjen av seg selv. */
+.nv-hansa .nv-kapittel {
+    animation: nv-kapittel 5s ease-in-out both;
+}
+.nv-hansa .nv-puls {
+    animation: nv-puls 1.3s ease-in-out infinite;
+}
+.nv-hansa .nv-stjerner {
+    animation: nv-stjerner 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes nv-kapittel {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+    }
+    14%,
+    80% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+@keyframes nv-puls {
+    50% {
+        box-shadow: 0 0 0 6px rgb(29 122 69 / 0.22);
+    }
+}
+@keyframes nv-stjerner {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+@keyframes nv-penger {
+    40% {
+        transform: scale(1.35) rotate(-10deg);
+    }
+}
+@keyframes nv-aar {
+    0% {
+        transform: rotateX(90deg);
+    }
+}
+@keyframes nv-ned {
+    0% {
+        translate: -50% -110px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nv-hansa .nv-penger,
+    .nv-hansa .nv-aar,
+    .nv-hansa .nv-kort,
+    .nv-hansa .nv-kapittel,
+    .nv-hansa .nv-puls,
+    .nv-hansa .nv-stjerner {
+        animation: none;
+    }
+}

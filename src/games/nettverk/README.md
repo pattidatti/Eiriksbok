@@ -1,0 +1,214 @@
+# Reisen gjennom Hansaen (mappa heter nettverk)
+
+Et kjernespill som vokser med kapitler. Hvert kapittel har samme kart-, rute- og skipssystem, men
+eget kart og **én ny regel som er fagstoffet**. Status: ute på Øving
+siden 28.12.2026, og lenket fra artikkelen om hanseatene.
+
+**Eierens spilltest 27.12.2026:** Hansaen «har virkelig nok for seg», men det var frustrerende å ikke
+kunne få flere ruter og skip. Derfor penger og butikk i stedet for ett tilfeldig valg i året.
+Svartedauden var kjedelig og er parkert: ute av menyen, men kan åpnes med `?kapittel=pest`.
+
+- Spill: `/oving/hansaen`. Reisen gjennom Hansaen er hovedspillet (runde 15). `?kapittel=oster`, `nord` eller `konge`
+  åpner den på et senere kapittel, `hansa` er den raske utgaven, og `pest` er parkert
+- Startpunkter: `npx tsx scripts/nettverk-start.mts` (når regler eller oppdrag i reisen endres)
+- Roboter: `npx tsx scripts/nettverk-sim.mts` (kjør etter hver endring i regler eller tall)
+- Kart: `npx tsx scripts/nettverk-kart.mts` (når et kapittel får nye byer)
+
+| Fil | Hva |
+|---|---|
+| `felles.ts` | Kart, veier, ruter, skip, fast tilfeldighet. Ingen tegning |
+| `hansa.ts`, `pest.ts` | Reglene og tallene til hvert kapittel (`TALL`, `PEST`) |
+| `bots.ts` | Robotene |
+| `lerret.ts` | Lerret, kamera, tidssteg og pekerhendelser som scenene arver |
+| `hansaScene.ts`, `pestScene.ts` | Tegning, lyd, drag og meldinger |
+| `NettverkSpill.tsx` | Meny, knapper og sluttkort |
+| `kart/*.json` | Ferdige kart, laget av skriptet. Ikke rediger for hånd |
+
+## Kapitlene
+
+| | Hansaen | Svartedauden |
+|---|---|---|
+| Eleven | bygger nettet | bryter nettet |
+| Grep | dra mellom byer | klikk for å stenge en havn |
+| Regel | varen er mest verdt der den mangler: koble den som mangler noe, til den som har det | smitten følger rutene, men det gjør maten også |
+| Slutt | ti år, eller en by gir opp | våren 1351, stjerner etter hvor mange som lever |
+
+## Nytt kapittel
+
+1. Legg byene i `scripts/nettverk-kart.mts` og kjør det.
+2. Skriv reglene i en egen fil uten tegning, og roboter i `bots.ts`. Simuleringen skal være grønn først.
+3. Lag scenen. Høyst én ny regel. Kapittelet skal kunne spilles rett fra en artikkel på rundt ti minutter.
+
+**Andre spilltest (Hansaen med butikk):** gøy, men ruter var flaskehalsen, Novgorod kom som et sjokk, og det var
+fysisk vanskelig å koble. Derfor: hver ny by gir en rute med skip, ny rute kjøpes rett i draget, neste by vises
+et år på forhånd, og naboene ber ikke om varen dens før noen seiler dit (eller etter 40 s). Koble ved å dra
+eller med knappen «Ny rute» i byens panel (to trykk holder når byen ikke har ruter). Byen vinner alltid over håndtakene, og treffområdene måles i piksler på skjermen.
+
+**Tredje spilltest:** «Veldig gøy, greide 10 år», men det var vanskelig å se hvilken rute som er hvilken når skipene
+skulle settes inn. Derfor: trykk på en rute i kartet, så kommer pluss og minus der. Ligger flere ruter oppå
+hverandre, vises alle. Resten av rutene dempes, og ruter med for få skip får et rødt tall.
+
+**Fjerde runde (gjøre det lett å legge om nettet før hendelsene kommer):** musa over en by løfter fram rutene dit,
+trykk på en by viser rutene med pluss og minus, ett stopp kan tas ut av en rute, alt kan bygges på pause, og
+panelet legger seg der det dekker færrest byer. Ti år «går fint nå», så motstanden skal komme fra hendelsene.
+
+## Hendelse 1: Stengt Øresund
+
+Kongen varsler, og så er sundet stengt en stund: først i 1363 (kort), så 1368 (lang). Alle sjøveier mellom
+Østersjøen og Nordsjøen går gjennom sundet, så nettet deles i to. Valget er toll (20 mark per skip, enkelt, men dyrt)
+eller omvei: Hamburg åpner med varselet, og kjerrer tar varene over land til Lübeck. Porten i simuleringen: både toll
+og omvei skal holde, å ignorere det skal som oftest gå galt.
+
+**Fakta:** Valdemar Atterdag krevde avgift og plaget hansaskip i Øresund. Köln-forbundet kom i 1367, freden i Stralsund
+i 1370. Landveien Lübeck-Hamburg var i bruk. At sundet stenges helt på et bestemt klokkeslett, er en forenkling.
+Hamburg er tegnet litt for langt vest, ellers ligger byen oppå Lübeck.
+
+## Hendelse 2: Sjørøvere
+
+Mellom de to stengingene (1364-66), og igjen i «hold ut lenger». Røverne legger seg der eleven har mest trafikk og tar
+lasten fra skip som seiler forbi. Et vaktskip (90 mark, én gang) jager dem og tar tilbake byttet pluss 30. Etterpå er det
+gratis å sende det: trykk på røverne. De legger seg aldri der vaktskipet ligger. Aldri samtidig med stengt Øresund.
+Porten: å jage dem skal holde (`omvei`), å la dem være skal ofte gå galt (`ranet`).
+
+**Fakta:** Vitaliebrødrene er med vilje ikke nevnt. De herjet på 1390-tallet (Bergen 1393), lenge etter at spillet slutter,
+og passer bedre i et eget kapittel. At skip seilte i følge mot sjørøvere, er belagt. Vaktskipet er en forenkling.
+
+## Hendelse 3: Uår
+
+Regnet ødelegger kornet i Danzig. I varseltida kan eleven kjøpe korn på lager i Lübeck (10 om gangen, høyst tre ganger,
+dyrere for hver gang). Under uåret er det bare lagrene som har korn (Reval har 3), folk ber mest om korn, og byene
+betaler 2,5 ganger så mye. Det som er igjen når uåret er over, selges billig. Fagpoenget: mangel gjør en vare dyr, og
+den som har den, får makt. Porten: `uforberedt` skal klare seg merkbart dårligere enn `omvei`.
+
+**Fakta:** Norge var avhengig av korn fra østersjøområdet, og kornet ble stoppet i 1284 (SNL, Hansaforbundet). Akkurat
+dette uåret i Danzig er diktet.
+
+## Rekkefølgen veksler
+
+Øresund stenger alltid først (1363). Så kommer to hendelser til etter `PLANER` i `hansa.ts`. Planen bytter når eleven har
+nådd år fem (localStorage `nettverk-plan-hansa`). Simuleringen spiller alle etter tur, eller én med `--plan 0..3`.
+
+## Ro på skjermen (runde 6)
+
+Eleven sa: «Veldig kaos etter hvert» og «ikke lyst til å slette ruter». Årsaken var at skipene var bundet til ruta si.
+- Skipene velger rute selv: et tomt skip uten noe å hente seiler dit det er mest å gjøre (`byttRute` i `hansa.ts`).
+  Plussknappene og raden med ruter nederst er borte.
+- En stille rute blekner og koster ingenting. Den våkner når det kommer varer, for eksempel neste gang sundet stenger.
+- Er butikken tom for ruter, overtar en ny rute plassen til den som har vært stille lengst.
+- Like varer over en by er én boble med et tall. Færre ruter å kjøpe, dyrere skip og litt roligere etterspørsel.
+
+## Utseendet: gammelt sjøkart (runde 7)
+
+Eleven valgte sjøkartet blant fire stilprøver, men ville ha mer dybde og flere detaljer.
+- `hansaKart.ts` maler bunnen: relieff, gravyrlinjer langs kysten, elver, fjell, skog, landsbyer, navn og slitasje.
+  Den males én gang per vindusstørrelse, så detaljene koster ingenting mens spillet går.
+- `hansaTegn.ts` tegner skip, byer, vareskilt og lapper. Hver tegning lagres som et lite bilde og gjenbrukes.
+- `kart/hansa-natur.json` har elver, innsjøer og fjellkjeder, laget av `scripts/nettverk-kart.mts`.
+- `kart.css` gir knapper og kort pergament og messing. Svartedauden bruker fortsatt det enkle utseendet.
+- Lyset kommer alltid fra øverst til venstre. Landskapet ligger under et tynt slør, så rutene er tydeligst.
+
+## Effekter (runde 8)
+
+`hansaEffekter.ts` tegner mynter ved levering, streken som løper fram på en ny rute, regn og skyer i uåret,
+kongens skip på tvers i Øresund, piler når sjørøverne raner, og jakta der røverskipet går ned.
+Effektene er bare pynt: de lytter på hendelsene fra `hansa.ts` og endrer aldri reglene. Høyst 220 småbiter
+om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informasjon er der fortsatt.
+
+## Kontrast, skala og zoom (runde 9)
+
+- Landskapet er blekt, og blekest rundt byene. Byene har lys kant og mørk strek, varen byen lager ligger i et
+  rundt gullskilt, og det byen mangler ligger i hvite snakkebobler. Skipene er mindre enn byene.
+- Zoom ligger i `lerret.ts`: musehjul, to fingre, knappene nede til venstre og tastene +, - og 0. Dra i tomt kart
+  for å flytte deg. Dras en rute mot kanten, følger kartet med. Byer i krise utenfor bildet får et rødt merke.
+- Kartet males i høy oppløsning én gang, så det er skarpt også når det er zoomet. Pestkapittelet har ikke zoom.
+
+## Lager og overskudd (runde 10)
+
+- Hver by legger det den lager på lager. Er det ledig plass om bord etter at bestillingene er lastet, tar skipet
+  med overskudd til en by på ruta som bruker varen, eller til et knutepunkt der en annen rute kan hente den.
+- Byen bruker eget lager først, og resten kan sendes videre. Eleven får betalt når varen blir brukt.
+- Bestillinger går alltid først: trengs plassen, losses overskuddet der skipet er. Overskudd teller ikke som
+  arbeid når skipene fordeler seg på rutene.
+- Plass til to av hver vare, fem med kontor (`TALL.plass`). Mer enn det gjør hendelsene ufarlige: da vant roboten
+  som ignorerer alt, nesten hver andre runde. Byene ber også litt oftere om varer enn før (`behovSlutt` 1,75).
+- I uåret sendes ikke korn som overskudd. Det som ligger i byene fra før, er bufferen.
+
+## Runde 11: «Sild og salt», del 1 av den rolige utgaven
+
+Eieren likte ideen om å begynne i det små: fire byer, og eleven setter opp produksjonen selv.
+Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og salt, 2 Østersjøen,
+3 Nordsjøen, 4 Hansaen mot kongen. Hver del får sitt eget kartutsnitt.
+
+- **To nivåer.** På kartet drar eleven veier mellom byene. Trykk på en by, eller zoom helt inn på
+  den, og bykartet kommer opp. Der står tomtene, lageret og kaia.
+- **Kjeden.** Skog gir ved. Ved gir salt i Lüneburg og tønner hos bøkkeren. Sild + salt + tønne gir
+  saltsild. Silda kommer bare om høsten og råtner fort, så lagrene må fylles før den kommer. Det er
+  fagregelen, og robotene `fraktSild` og `bareLubeck` passer på at den og Hamburg faktisk betyr noe.
+- **Ingenting kan tapes.** Oppdrag i stedet for klokke, spillet lagres (`sildLagring.ts`), og den
+  som går tom for penger, får litt av byrådet.
+- **Filer:** `sild.ts` (regler, tilstanden er ren JSON), `sildBots.ts`, `sildScene.ts` (kart og by),
+  `sildTegn.ts` (varer, bygg, bykart), `SildKapittel.tsx` (knapper og kort). `hansaKart.ts` maler nå
+  begge kartene ut fra en `Kartpynt`.
+
+## Runde 12: del 2 «Korn og is», og mer å gjøre i del 1
+
+- **Deler.** `sildDeler.ts` beskriver hver del: kart, byer, bygg, priser, oppdrag, hjelpetekster og
+  sluttfakta. En ny del er et nytt innslag der, et kartutsnitt i `scripts/nettverk-kart.mts`, pynt i
+  `sildTegn.ts` og en robotplan i `sildBots.ts`.
+- **Del 2.** Fagregelen er at havet stenger om vinteren. Kornet må ligge i Stockholm før det. Eleven
+  trykker «Spar til vinteren», og da fylles lageret før noen får kjøpe. Roboten `sparerIkke` passer
+  på at oppdraget ikke kan løses uten.
+- **Noe å bruke penger på.** Bygg kan utvides i to trinn, og et rådhus gjør at folk betaler mer.
+- **Rapport etter sesongen** sier hva som stoppet eleven. **Spådommer** varsler hvert tredje år.
+- **Varer kan slås av** for en vei, så vogna ikke fylles med feil ting.
+- **Årstider:** snø, isflak, løv, sildestimer og folk som bærer varene til kaia. Vinterlaget males
+  én gang og legges over med gjennomsiktighet.
+- Lagringen fra runde 11 leses ikke, fordi reglene er endret.
+
+## Runde 13: del 3 «Ull og tørrfisk», og en runde med småting
+
+- **Del 3.** Bergen, Hamburg, Brugge og London. Fagregelen er at fremmede byer tar halvparten i toll
+  til eleven har kontor der. Byen må ha kjøpt 25 varer før den gir kontor, fordi hansaen fikk
+  rettigheter av byer som trengte varene. Hvert tredje år er tollen enda høyere. Om høsten stormer
+  det, og skipene går saktere.
+- **Ekstramål:** tre i hver del, for den som vil spille videre. De gir ingen penger.
+- **Bedre svar på «hva er flaskehalsen?»:** kortet for en vei sier hvor fulle farkostene går, og
+  kortet for et bygg sier hvor mye av tida det arbeider.
+- **Pek på en by**, og veiene som ikke går dit, tones ned.
+- **Menyen** viser stjerner og hvor langt eleven er kommet. Stjernene beholdes ved ny start.
+- **Musikk** (`musikk.ts`): korte vers med pauser, egen av-knapp som huskes.
+- **Oppstart:** kartet males én gang, etter at skrifta er lastet, og eleven ser en ventebeskjed.
+  Med prosessoren bremset fire ganger tar det 5-7 sekunder. Vinterlaget males samtidig.
+
+## Runde 14: del 4 og én sammenhengende zoom
+
+- **Del 4 «Byene mot kongen»** (`konge` i `sildDeler.ts`). Skanør er stengt, og kongens skip tar halve
+  lasten fra skip som må gjennom Øresund. Eleven får byene med seg ved å handle med dem, bygger kogger på
+  skipsverftet (3 ved og 3 klede) og sender korn til Stralsund, der flåten ligger. Reglene er `krig` og
+  `stopp` i `sild.ts`, tallene står i `TALL.konge`. En flåte uten korn presser ikke kongen, og roboten
+  `utenMat` passer på at det forblir slik. Man kan ikke tape, bare bruke lengre tid.
+- **Zoomen** er ett kamera hele veien. Bykartet ligger inne i det store kartet (`lite` og `iByen` i
+  `sildScene.ts`), med myke kanter fra `malFlekk`. Byens kjennemerke tegnes alltid av `merke`, og
+  `bykrymp` gir det samme størrelse på kartet og i byen der de møtes. `flyTil` i `lerret.ts` styrer
+  farten som en fjær, så eleven kan snu midt i uten rykk. Bykart og bygg males på forhånd i `varmOpp`.
+- **Katedralen** kan bygges i alle delene når oppdragene er løst, i tre dyre trinn. Den er et ekstramål
+  og gir pengene en bruk til slutt.
+
+## Runde 15: én reise, og elleve ulike byer
+
+Eieren sa: «Byene ser veldig like ut inni. Hele spillet må være sømløst koblet sammen. Vi kan ikke glemme byene når
+vi kommer videre til båtene.» De fire delene er derfor blitt fire kapitler i **én reise med én lagring**.
+
+- **Alt blir med videre.** Byer, bygg, veier, skip og penger følger med inn i neste kapittel. Kameraet flyr inn i Lübeck,
+  kartet byttes mens byen dekker skjermen, og så glir det ut over et større kart. Nye byer spretter fram.
+- **Byene er motoren.** En by vokser når folk har fått det de trenger *og* eleven betaler (`voks` i `sild.ts`). Den gir
+  nye tomter, flere hus og flere kunder. Hvert kapittel gir de gamle byene nye ønsker, og siste oppdrag
+  («Hansaens gullalder») handler om alle byene. Byer som trenger noe for å vokse, får det før mette byer.
+- **Hver by har sin plan** i `byPlan.ts`: vann, gater, tomter, kaier, husstil og omland. `byTegn.ts` maler dem.
+  Lübeck er en øy mellom elver, Skanør en strand med telt, Stockholm holmer med broer, London har broa med hus på.
+  Terningen kastes likt hver gang, så husene fra før blir stående når byen vokser.
+- **Vestkartet er tett**, så varehylla vises der bare når eleven peker på byen eller zoomer inn. Skip tegnes under navnene.
+- **Minne:** høyst seks bykart ligger klare. De males når eleven peker på byen.
+- `start/*.json` er ferdigspilte reiser for den som vil rett til et senere kapittel. Skriptet lager dem med planleggeren.
+- Tider for planleggeren: 4, 6, 4 og 7 år på kapitlene. Robotene som hopper over en hovedregel, blir hengende i
+  kapittelet der regelen læres (`fraktSild`, `utenLager`, `utenKontor`, `utenMat`).
