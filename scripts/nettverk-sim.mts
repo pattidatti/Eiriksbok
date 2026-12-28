@@ -181,7 +181,12 @@ for (const bot of REISE_ROBOTER) {
                 !r.ferdig && r.g.s.kap === bot.kap,
                 `${bot.navn} skal bli hengende i kapittel ${bot.kap + 1}`
             );
-        if (bot.navn === 'planlegger')
+        if (bot.navn === 'hjelpsom') {
+            const f = r.g.s.folk;
+            console.log(`    ${r.g.venner} venner, ${f.levert} bestillinger, svart ${f.svart}`);
+            krev(r.g.venner >= 9, 'den som hjelper alle, skal få venner i nesten alle byene');
+        }
+        if (bot.navn === 'planlegger' || bot.navn === 'hjelpsom')
             krev(
                 r.kapitler.every((k) => parseInt(k) >= 3 && parseInt(k) <= 8),
                 'planleggeren skal bruke 3-8 år på hvert kapittel'
