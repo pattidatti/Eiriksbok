@@ -1,21 +1,6 @@
 // Reglene i Kureren. Ingen tegning og ingen tilfeldigheter: samme trykk gir samme natt.
 
-import {
-    erHus,
-    erPortrom,
-    erSkygge,
-    FASTE_RUNDER,
-    finnSted,
-    finnVei,
-    friSikt,
-    HJEM,
-    HJEMMEVAKTER,
-    STEDER,
-    straale,
-    TRYKKERI,
-    type Punkt,
-    type StedId,
-} from './kart';
+import type { By, Punkt } from './by';
 
 export const TALL = {
     gaa: 2.6,
@@ -26,7 +11,7 @@ export const TALL = {
     /** Hvor langt en vakt ser: i månelys, i skygge og inn i et portrom. */
     synLys: 7.5,
     synSkygge: 4,
-    synPortrom: 1.3,
+    synPortrom: 0.9,
     /** Halve bredden på synsfeltet, i radianer. */
     synVinkel: 0.55,
     lopLyd: 4.5,
@@ -45,6 +30,8 @@ export type VaktTilstand = 'rolig' | 'sjekker' | 'jakter' | 'leter';
 export interface Vakt extends Punkt {
     vinkel: number;
     runde: Punkt[];
+    /** En vakt som står på post, ser denne veien. */
+    blikk?: number;
     neste: number;
     tilstand: VaktTilstand;
     /** 0 er rolig, 1 er helt sikker. */
@@ -65,45 +52,66 @@ export interface Kommando {
 export type Hendelse =
     | { type: 'lyd'; x: number; y: number; radius: number; stein: boolean }
     | { type: 'hm' | 'oppdaget' | 'mistet'; x: number; y: number }
-    | { type: 'hentet' | 'fanget' }
-    | { type: 'levert'; sted: StedId };
+    | { type: 'fanget' | 'bytt' }
+    | { type: 'gjort'; sted: string };
+
+export interface Sted extends Punkt {
+    id: string;
+    navn: string;
+    /** Et menneske ser hvem du er. Et gjemmested gjør ikke det. */
+    slag: 'menneske' | 'gjemme' | 'ting' | 'maal';
+}
+
+/** Ett mål. Er det flere steder, velger eleven selv hvilket. */
+export interface Etappe {
+    steder: Sted[];
+    tekst: string;
+    /** Så lenge må eleven stå stille der, i sekunder. */
+    staa?: number;
+    /** Bærer kureren noe etterpå? */
+    pakke?: boolean;
+    /** Etterpå er eleven en annen kurer, som starter her. */
+    bytt?: Punkt;
+}
+
+export interface Brett {
+    by: By;
+    start: Punkt;
+    vakter: { runde: Punkt[]; blikk?: number }[];
+    etapper: Etappe[];
+    steiner: number;
+    pakke?: boolean;
+    /** En flyktning går etter i sporet ditt. */
+    folge?: boolean;
+}
 
 export interface Natt {
+    brett: Brett;
     tid: number;
     spiller: Punkt & { vinkel: number; lop: boolean };
+    /** Den som går etter deg, og sporet den følger. */
+    folge: Punkt | null;
+    spor: Punkt[];
     vakter: Vakt[];
+    etappe: number;
     pakke: boolean;
     steiner: number;
-    /** 0 til 1 mens eleven står ved en dør. */
+    /** 0 til 1 mens eleven står ved målet. */
     dorTid: number;
     lydTid: number;
-    slutt: 'fanget' | 'levert' | null;
-    levertTil: StedId | null;
+    slutt: 'fanget' | 'klart' | null;
+    /** Stedene eleven har brukt, i rekkefølge. */
+    brukt: string[];
     hendelser: Hendelse[];
 }
 
-/** Det som følger med fra natt til natt. */
-export interface Nett {
-    /** Hvor pakken ble levert hver natt, eldste først. */
-    levert: StedId[];
-}
-
-export const ANTALL_NETTER = 3;
-
-/** De som har sett ansiktet ditt, og derfor kan røpe deg. */
-export const kjennerDeg = (nett: Nett) =>
-    STEDER.filter((s) => s.serDeg && nett.levert.includes(s.id));
-
-/** Den tredje dagen blir noen tatt. Har personen sett deg, leter vaktene der du bor. */
-export const roptAv = (nett: Nett) =>
-    nett.levert.length === ANTALL_NETTER - 1 ? (kjennerDeg(nett)[0] ?? null) : null;
-
-const lagVakt = (runde: Punkt[]): Vakt => ({
+const lagVakt = ({ runde, blikk }: Brett['vakter'][number]): Vakt => ({
     x: runde[0].x,
     y: runde[0].y,
-    vinkel: Math.atan2(runde[1].y - runde[0].y, runde[1].x - runde[0].x),
+    vinkel: runde[1] ? Math.atan2(runde[1].y - runde[0].y, runde[1].x - runde[0].x) : (blikk ?? 0),
     runde,
-    neste: 1,
+    blikk,
+    neste: runde.length > 1 ? 1 : 0,
     tilstand: 'rolig',
     mistanke: 0,
     maal: null,
@@ -112,54 +120,46 @@ const lagVakt = (runde: Punkt[]): Vakt => ({
     sidenSett: 99,
 });
 
-export const lagNatt = (nett: Nett): Natt => {
-    const runder = [...FASTE_RUNDER];
-    const sist = nett.levert.at(-1);
-    // Én vakt for hver gang stedet er brukt. De går mot hverandre.
-    nett.levert
-        .filter((id) => id === sist)
-        .forEach((id, i) => {
-            const { post } = finnSted(id);
-            runder.push(i % 2 ? [...post].reverse() : post);
-        });
-    if (roptAv(nett)) runder.push(...HJEMMEVAKTER);
-    return {
-        tid: 0,
-        spiller: { ...HJEM, vinkel: 0, lop: false },
-        vakter: runder.map(lagVakt),
-        pakke: false,
-        steiner: TALL.steiner,
-        dorTid: 0,
-        lydTid: 0,
-        slutt: null,
-        levertTil: null,
-        hendelser: [],
-    };
-};
+export const lagNatt = (brett: Brett): Natt => ({
+    brett,
+    tid: 0,
+    spiller: { ...brett.start, vinkel: 0, lop: false },
+    folge: brett.folge ? { ...brett.start } : null,
+    spor: [{ ...brett.start }],
+    vakter: brett.vakter.map(lagVakt),
+    etappe: 0,
+    pakke: brett.pakke ?? false,
+    steiner: brett.steiner,
+    dorTid: 0,
+    lydTid: 0,
+    slutt: null,
+    brukt: [],
+    hendelser: [],
+});
 
 const avstand = (a: Punkt, b: Punkt) => Math.hypot(a.x - b.x, a.y - b.y);
 const vinkelDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
-export const synslengde = (p: Punkt) =>
-    erPortrom(p.x, p.y) ? TALL.synPortrom : erSkygge(p.x, p.y) ? TALL.synSkygge : TALL.synLys;
+const synslengde = (by: By, p: Punkt) =>
+    by.erPortrom(p.x, p.y) ? TALL.synPortrom : by.erSkygge(p.x, p.y) ? TALL.synSkygge : TALL.synLys;
 
 /** Ser vakta dette punktet? `ekstra` gjør synet lengre, så robotene kan planlegge med god margin. */
-export const kanSe = (v: Punkt & { vinkel: number }, p: Punkt, ekstra = 0) => {
+export const kanSe = (by: By, v: Punkt & { vinkel: number }, p: Punkt, ekstra = 0) => {
     const d = avstand(v, p);
-    if (d < 0.9 + ekstra) return friSikt(v, p);
-    if (d > synslengde(p) + ekstra) return false;
+    if (d < 0.9 + ekstra) return by.friSikt(v, p);
+    if (d > synslengde(by, p) + ekstra) return false;
     const skjevt = Math.abs(vinkelDiff(Math.atan2(p.y - v.y, p.x - v.x), v.vinkel));
-    return skjevt < TALL.synVinkel + ekstra * 0.15 && friSikt(v, p);
+    return skjevt < TALL.synVinkel + ekstra * 0.15 && by.friSikt(v, p);
 };
 
-const send = (v: Vakt, tilstand: VaktTilstand, maal: Punkt) => {
+const send = (by: By, v: Vakt, tilstand: VaktTilstand, maal: Punkt) => {
     v.tilstand = tilstand;
     if (
         !v.maal ||
         Math.floor(v.maal.x) !== Math.floor(maal.x) ||
         Math.floor(v.maal.y) !== Math.floor(maal.y)
     )
-        v.vei = finnVei(v, maal);
+        v.vei = by.finnVei(v, maal);
     v.maal = { x: maal.x, y: maal.y };
 };
 
@@ -169,7 +169,7 @@ const lagLyd = (n: Natt, p: Punkt, radius: number, stein: boolean) => {
         if (v.tilstand === 'jakter' || avstand(v, p) > radius) continue;
         if (v.tilstand === 'rolig') n.hendelser.push({ type: 'hm', x: v.x, y: v.y });
         v.vent = 0.35;
-        send(v, 'sjekker', p);
+        send(n.brett.by, v, 'sjekker', p);
     }
 };
 
@@ -191,8 +191,13 @@ const gaaVei = (v: Vakt, fart: number, dt: number) => {
 };
 
 export const stegVakt = (n: Natt, v: Vakt, dt: number, usynlig = false) => {
-    const s = n.spiller;
-    const ser = !usynlig && kanSe(v, s);
+    const { by } = n.brett;
+    // Vakta går etter den den ser, eller den som er nærmest.
+    const folk = n.folge ? [n.spiller, n.folge] : [n.spiller];
+    folk.sort((a, b) => avstand(v, a) - avstand(v, b));
+    const sett = usynlig ? undefined : folk.find((p) => kanSe(by, v, p));
+    const s = sett ?? folk[0];
+    const ser = !!sett;
     v.sidenSett = ser ? 0 : v.sidenSett + dt;
     if (ser) {
         const naer = avstand(v, s) / TALL.synLys;
@@ -203,15 +208,15 @@ export const stegVakt = (n: Natt, v: Vakt, dt: number, usynlig = false) => {
         n.hendelser.push({ type: 'oppdaget', x: v.x, y: v.y });
         v.maal = null;
         v.vent = 0;
-        send(v, 'jakter', s);
+        send(by, v, 'jakter', s);
         // Ropet får de nærmeste til å komme.
         for (const annen of n.vakter)
             if (annen !== v && annen.tilstand !== 'jakter' && avstand(annen, v) < 7)
-                send(annen, 'sjekker', s);
+                send(by, annen, 'sjekker', s);
     } else if (v.mistanke > 0.4 && v.tilstand === 'rolig') {
         n.hendelser.push({ type: 'hm', x: v.x, y: v.y });
         v.vent = 0.35;
-        send(v, 'sjekker', s);
+        send(by, v, 'sjekker', s);
     }
 
     if (v.vent > 0) {
@@ -223,14 +228,14 @@ export const stegVakt = (n: Natt, v: Vakt, dt: number, usynlig = false) => {
         }
         if (v.vent > 0 || v.tilstand !== 'leter') return;
         // Ferdig med å lete: tilbake til runden.
-        send(v, 'rolig', v.runde[v.neste]);
+        send(by, v, 'rolig', v.runde[v.neste]);
         return;
     }
 
     if (v.tilstand === 'jakter') {
         // Vakta vet hvor du løp et lite øyeblikk etter at du er borte.
-        if (v.sidenSett < 0.7) send(v, 'jakter', s);
-        if (!usynlig && avstand(v, s) < TALL.fanget && friSikt(v, s)) {
+        if (v.sidenSett < 0.7) send(by, v, 'jakter', s);
+        if (!usynlig && avstand(v, s) < TALL.fanget && by.friSikt(v, s)) {
             n.slutt = 'fanget';
             n.hendelser.push({ type: 'fanget' });
             return;
@@ -250,7 +255,12 @@ export const stegVakt = (n: Natt, v: Vakt, dt: number, usynlig = false) => {
         }
         return;
     }
-    if (v.vei.length === 0) send(v, 'rolig', v.runde[v.neste]);
+    if (v.runde.length === 1 && avstand(v, v.runde[0]) < 0.05) {
+        const skjevt = vinkelDiff(v.blikk ?? 0, v.vinkel);
+        v.vinkel += Math.sign(skjevt) * Math.min(Math.abs(skjevt), 4 * dt);
+        return;
+    }
+    if (v.vei.length === 0) send(by, v, 'rolig', v.runde[v.neste]);
     if (gaaVei(v, TALL.vaktGaa, dt)) {
         v.neste = (v.neste + 1) % v.runde.length;
         v.maal = null;
@@ -259,38 +269,52 @@ export const stegVakt = (n: Natt, v: Vakt, dt: number, usynlig = false) => {
 };
 
 const RADIUS = 0.28;
-const plass = (x: number, y: number) =>
-    !erHus(x - RADIUS, y - RADIUS) &&
-    !erHus(x + RADIUS, y - RADIUS) &&
-    !erHus(x - RADIUS, y + RADIUS) &&
-    !erHus(x + RADIUS, y + RADIUS);
+const plass = (by: By, x: number, y: number) =>
+    !by.erHus(x - RADIUS, y - RADIUS) &&
+    !by.erHus(x + RADIUS, y - RADIUS) &&
+    !by.erHus(x - RADIUS, y + RADIUS) &&
+    !by.erHus(x + RADIUS, y + RADIUS);
 
 /** Går eleven rett på et hjørne, glir kureren rundt det i stedet for å stoppe. */
-const flytt = (s: Punkt, dx: number, dy: number) => {
-    if (plass(s.x + dx, s.y)) s.x += dx;
+const flytt = (by: By, s: Punkt, dx: number, dy: number) => {
+    if (plass(by, s.x + dx, s.y)) s.x += dx;
     else if (Math.abs(dy) < Math.abs(dx) * 0.4) {
         const mot = Math.floor(s.y) + 0.5 - s.y;
-        if (!erHus(s.x + Math.sign(dx) * 0.6, s.y))
+        if (!by.erHus(s.x + Math.sign(dx) * 0.6, s.y))
             s.y += Math.sign(mot) * Math.min(Math.abs(mot), Math.abs(dx));
     }
-    if (plass(s.x, s.y + dy)) s.y += dy;
+    if (plass(by, s.x, s.y + dy)) s.y += dy;
     else if (Math.abs(dx) < Math.abs(dy) * 0.4) {
         const mot = Math.floor(s.x) + 0.5 - s.x;
-        if (!erHus(s.x, s.y + Math.sign(dy) * 0.6))
+        if (!by.erHus(s.x, s.y + Math.sign(dy) * 0.6))
             s.x += Math.sign(mot) * Math.min(Math.abs(mot), Math.abs(dy));
     }
 };
 
 /** Der steinen lander: rett fram, men aldri inne i et hus. */
-export const steinMaal = (s: Punkt & { vinkel: number }): Punkt => {
-    const d = Math.max(0, straale(s, s.vinkel, TALL.steinKast) - 0.3);
+export const steinMaal = (by: By, s: Punkt & { vinkel: number }): Punkt => {
+    const d = Math.max(0, by.straale(s, s.vinkel, TALL.steinKast) - 0.3);
     return { x: s.x + Math.cos(s.vinkel) * d, y: s.y + Math.sin(s.vinkel) * d };
 };
 
-/** Døra eller gjemmestedet eleven står ved nå, hvis det er noe å gjøre der. */
-export const vedDor = (n: Natt): 'trykkeri' | StedId | null => {
-    if (!n.pakke) return avstand(n.spiller, TRYKKERI) < 0.75 ? 'trykkeri' : null;
-    return STEDER.find((sted) => avstand(n.spiller, sted) < 0.75)?.id ?? null;
+/** Stedet eleven står ved nå, hvis det er et mål. */
+export const vedMaal = (n: Natt) =>
+    n.brett.etapper[n.etappe]?.steder.find((sted) => avstand(n.spiller, sted) < 0.75) ?? null;
+
+/** Følget går i sporet ditt, litt over en rute bak. */
+const flyttFolge = (n: Natt) => {
+    if (!n.folge) return;
+    const siste = n.spor[n.spor.length - 1];
+    if (avstand(siste, n.spiller) > 0.08) n.spor.push({ x: n.spiller.x, y: n.spiller.y });
+    let igjen = 1.15;
+    for (let i = n.spor.length - 1; i > 0; i--) {
+        igjen -= avstand(n.spor[i], n.spor[i - 1]);
+        if (igjen <= 0) {
+            n.folge = { ...n.spor[i - 1] };
+            n.spor.splice(0, i - 1);
+            return;
+        }
+    }
 };
 
 /** Ett steg på 1/30 sekund. */
@@ -305,8 +329,9 @@ export const steg = (n: Natt, k: Kommando) => {
     if (beveger) {
         const fart = (s.lop ? TALL.lop : TALL.gaa) * STEG;
         s.vinkel = Math.atan2(k.dy, k.dx);
-        flytt(s, (k.dx / lengde) * fart, (k.dy / lengde) * fart);
+        flytt(n.brett.by, s, (k.dx / lengde) * fart, (k.dy / lengde) * fart);
     }
+    flyttFolge(n);
     n.lydTid = s.lop ? n.lydTid + STEG : 0.2;
     if (n.lydTid > 0.38) {
         n.lydTid = 0;
@@ -314,21 +339,25 @@ export const steg = (n: Natt, k: Kommando) => {
     }
     if (k.stein && n.steiner > 0) {
         n.steiner--;
-        lagLyd(n, steinMaal(s), TALL.steinLyd, true);
+        lagLyd(n, steinMaal(n.brett.by, s), TALL.steinLyd, true);
     }
 
-    const dor = vedDor(n);
-    n.dorTid = dor && !beveger ? n.dorTid + STEG / TALL.vedDor : 0;
-    if (dor && n.dorTid >= 1) {
+    const sted = vedMaal(n);
+    const etappe = n.brett.etapper[n.etappe];
+    n.dorTid = sted && !beveger ? n.dorTid + STEG / (etappe.staa ?? TALL.vedDor) : 0;
+    if (sted && n.dorTid >= 1) {
         n.dorTid = 0;
-        if (dor === 'trykkeri') {
-            n.pakke = true;
-            n.hendelser.push({ type: 'hentet' });
-        } else {
-            n.slutt = 'levert';
-            n.levertTil = dor;
-            n.hendelser.push({ type: 'levert', sted: dor });
+        n.etappe++;
+        n.pakke = etappe.pakke ?? false;
+        n.brukt.push(sted.id);
+        n.hendelser.push({ type: 'gjort', sted: sted.id });
+        if (n.etappe === n.brett.etapper.length) {
+            n.slutt = 'klart';
             return;
+        }
+        if (etappe.bytt) {
+            Object.assign(s, etappe.bytt);
+            n.hendelser.push({ type: 'bytt' });
         }
     }
     for (const v of n.vakter) {

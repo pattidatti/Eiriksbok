@@ -1,73 +1,85 @@
 // Robotene som passer på at dum plan taper og klok plan vinner.
 
-import { BREDDE, erHus, finnSted, finnVei, HOYDE, TRYKKERI, type Punkt, type StedId } from './kart';
-import { kanSe, lagNatt, STEG, steg, stegVakt, TALL, type Natt, type Nett } from './sim';
+import type { By, Punkt } from './by';
+import { kanSe, lagNatt, STEG, steg, stegVakt, TALL, type Brett, type Natt } from './sim';
+
+const STILLE = { dx: 0, dy: 0, lop: false };
 
 const spillVei = (n: Natt, vei: (Punkt | null)[], lop: boolean, takt?: number) => {
     let igjen = 0;
     for (const p of vei) {
         // En lik takt per rute holder roboten i samme tid som planen.
         igjen += takt ?? 0;
-        let brukt = 0;
-        while (!n.slutt && brukt < 200) {
+        for (let brukt = 0; !n.slutt && brukt < 200; brukt++) {
             const s = n.spiller;
             const framme = !p || Math.hypot(p.x - s.x, p.y - s.y) < (lop ? 0.12 : 0.06);
             if (takt ? igjen < STEG && framme : framme) break;
             if (takt && igjen < -1) break;
-            steg(n, framme ? { dx: 0, dy: 0, lop: false } : { dx: p.x - s.x, dy: p.y - s.y, lop });
+            steg(n, framme ? STILLE : { dx: p.x - s.x, dy: p.y - s.y, lop });
             igjen -= STEG;
-            brukt++;
         }
         if (n.slutt) return;
     }
 };
 
-const staa = (n: Natt, ferdig: () => boolean) => {
-    for (let i = 0; i < 60 && !n.slutt && !ferdig(); i++) steg(n, { dx: 0, dy: 0, lop: false });
+const staaVedMaal = (n: Natt) => {
+    const foer = n.etappe;
+    for (let i = 0; i < 80 && !n.slutt && n.etappe === foer; i++) steg(n, STILLE);
+};
+
+/** Stedet roboten skal til på denne etappen. `valg` er en id eleven kunne ha valgt. */
+const maalFor = (brett: Brett, i: number, valg?: string) => {
+    const { steder } = brett.etapper[i];
+    return steder.find((s) => s.id === valg) ?? steder[0];
 };
 
 /** Korteste vei, uten å se på vaktene. */
-export const rettFram = (nett: Nett, til: StedId, lop: boolean): Natt => {
-    const n = lagNatt(nett);
-    for (const maal of [TRYKKERI, finnSted(til)]) {
-        spillVei(n, finnVei(n.spiller, maal), lop);
-        const hadde = n.pakke;
-        staa(n, () => n.pakke !== hadde);
+export const rettFram = (brett: Brett, lop: boolean, valg?: string): Natt => {
+    const n = lagNatt(brett);
+    for (let i = 0; i < brett.etapper.length && !n.slutt; i++) {
+        spillVei(n, brett.by.finnVei(n.spiller, maalFor(brett, i, valg)), lop);
+        staaVedMaal(n);
     }
     return n;
 };
 
 const TAKT = 1 / TALL.gaa + 0.03;
-const ruteAv = (p: Punkt) => Math.floor(p.y) * BREDDE + Math.floor(p.x);
+const ruteAv = (by: By, p: Punkt) => Math.floor(p.y) * by.bredde + Math.floor(p.x);
 
 /** Finner en vei i tid og rom der ingen ser deg, også om vaktene hadde sett litt lenger. */
-const planlegg = (n: Natt, maal: Punkt, margin: number): (Punkt | null)[] | null => {
-    const spok: Natt = structuredClone(n);
+const planlegg = (n: Natt, maal: Punkt, margin: number, staa: number): (Punkt | null)[] | null => {
+    const { by } = n.brett;
+    const b = by.bredde;
+    const spok: Natt = {
+        ...n,
+        spiller: { ...n.spiller },
+        hendelser: [],
+        vakter: n.vakter.map((v) => ({ ...v, vei: [...v.vei] })),
+    };
     const sett: Uint8Array[] = [];
-    const maks = 260;
     const trygg = (t: number, r: number) => {
         while (sett.length <= t) {
-            const lag = new Uint8Array(BREDDE * HOYDE);
+            const lag = new Uint8Array(b * by.hoyde);
             const antall = Math.round(TAKT / STEG);
             for (let i = 0; i < antall; i++) {
                 spok.tid += STEG;
                 for (const v of spok.vakter) stegVakt(spok, v, STEG, true);
                 if (i % 4 !== 0 && i !== antall - 1) continue;
                 for (let k = 0; k < lag.length; k++) {
-                    const p = { x: (k % BREDDE) + 0.5, y: Math.floor(k / BREDDE) + 0.5 };
-                    if (!lag[k] && !erHus(p.x, p.y))
-                        lag[k] = spok.vakter.some((v) => kanSe(v, p, margin)) ? 1 : 0;
+                    const p = { x: (k % b) + 0.5, y: Math.floor(k / b) + 0.5 };
+                    if (!lag[k] && !by.erHus(p.x, p.y))
+                        lag[k] = spok.vakter.some((v) => kanSe(by, v, p, margin)) ? 1 : 0;
                 }
             }
             sett.push(lag);
         }
         return !sett[t][r];
     };
-    const slutt = ruteAv(maal);
-    const staaTid = Math.ceil((TALL.vedDor + 0.1) / TAKT);
+    const slutt = ruteAv(by, maal);
+    const staaTid = Math.ceil((staa + 0.1) / TAKT);
     type Node = { r: number; fra: Node | null };
-    let lag: Node[] = [{ r: ruteAv(n.spiller), fra: null }];
-    for (let t = 0; t < maks; t++) {
+    let lag: Node[] = [{ r: ruteAv(by, n.spiller), fra: null }];
+    for (let t = 0; t < 260; t++) {
         const nye = new Map<number, Node>();
         for (const node of lag) {
             if (node.r === slutt) {
@@ -79,15 +91,16 @@ const planlegg = (n: Natt, maal: Punkt, margin: number): (Punkt | null)[] | null
                         vei.unshift(
                             p.r === p.fra.r
                                 ? null
-                                : { x: (p.r % BREDDE) + 0.5, y: Math.floor(p.r / BREDDE) + 0.5 }
+                                : { x: (p.r % b) + 0.5, y: Math.floor(p.r / b) + 0.5 }
                         );
                     return vei;
                 }
             }
-            for (const d of [0, 1, -1, BREDDE, -BREDDE]) {
+            for (const d of [0, 1, -1, b, -b]) {
                 const r = node.r + d;
-                if (nye.has(r) || erHus(r % BREDDE, Math.floor(r / BREDDE)) || !trygg(t, r))
-                    continue;
+                if (nye.has(r) || by.erHus(r % b, Math.floor(r / b)) || !trygg(t, r)) continue;
+                // Den som går bak, må også være trygg.
+                if (n.folge && !trygg(t, node.r)) continue;
                 nye.set(r, { r, fra: node });
             }
         }
@@ -98,14 +111,18 @@ const planlegg = (n: Natt, maal: Punkt, margin: number): (Punkt | null)[] | null
 };
 
 /** Venter til vaktene har passert, og holder seg unna synet deres. Null hvis det ikke går. */
-export const forsiktig = (nett: Nett, til: StedId, margin = 0.4): Natt | null => {
-    const n = lagNatt(nett);
-    for (const maal of [TRYKKERI, finnSted(til)]) {
-        const vei = planlegg(n, maal, margin);
+export const forsiktig = (brett: Brett, valg?: string, margin = 0.4): Natt | null => {
+    const n = lagNatt(brett);
+    for (let i = 0; i < brett.etapper.length && !n.slutt; i++) {
+        const vei = planlegg(
+            n,
+            maalFor(brett, i, valg),
+            margin,
+            brett.etapper[i].staa ?? TALL.vedDor
+        );
         if (!vei) return null;
         spillVei(n, vei, false, TAKT);
-        const hadde = n.pakke;
-        staa(n, () => n.pakke !== hadde);
+        staaVedMaal(n);
     }
     return n;
 };

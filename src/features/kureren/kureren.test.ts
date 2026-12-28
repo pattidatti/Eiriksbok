@@ -1,108 +1,199 @@
 import { describe, expect, it } from 'vitest';
-import { BREDDE, erHus, erPortrom, HOYDE, STEDER, type StedId } from './kart';
+import { By, midt } from './by';
+import { alleFaar, faarAvis, hvorforIkke, LITEN, STOR, tattMed, verst, type Strek } from './gruppa';
+import { BYEN, STEDER, type StedId } from './kart';
+import { kjennerDeg, nattbrett, roptAv, type Nett } from './netter';
 import { forsiktig, rettFram } from './robot';
-import { kanSe, kjennerDeg, lagNatt, roptAv, steg, TALL, type Nett } from './sim';
+import { kanSe, lagNatt, steg, TALL, type Brett, type Natt } from './sim';
+import { SKOLEN } from './skolen';
 
 const ALLE = STEDER.map((s) => s.id);
 const nett = (...levert: StedId[]): Nett => ({ levert });
 const stille = { dx: 0, dy: 0, lop: false };
+const brettet = (id: string) => SKOLEN.find((l) => l.id === id)!.brett!;
+const gaaTil = (n: Natt, x: number, y: number) => {
+    for (const p of n.brett.by.finnVei(n.spiller, midt(x, y)))
+        for (let i = 0; i < 60 && Math.hypot(p.x - n.spiller.x, p.y - n.spiller.y) > 0.06; i++)
+            steg(n, { dx: p.x - n.spiller.x, dy: p.y - n.spiller.y, lop: false });
+};
 
-describe('Kureren', () => {
+describe('Kurerskolen', () => {
+    const ute = SKOLEN.filter((l) => l.brett);
+
+    it('den som løper rett fram, klarer ingen av brettene', () => {
+        for (const l of ute) expect(rettFram(l.brett!, true).slutt, l.id).not.toBe('klart');
+    });
+
+    it('den som gjør det brettet handler om, klarer det', () => {
+        const feil: string[] = [];
+        for (const l of ute.filter((l) => l.id !== 'stein')) {
+            const n = forsiktig(l.brett!, undefined, l.id === 'vent' ? 0.05 : 0.25);
+            if (process.env.VIS) console.log(l.id, n?.slutt, n?.tid.toFixed(0), 's');
+            if (n?.slutt !== 'klart') feil.push(l.id);
+        }
+        expect(feil).toEqual([]);
+    }, 30000);
+
+    it('å gå i månelyset avslører deg i Mørket', () => {
+        const n = lagNatt(brettet('morke'));
+        gaaTil(n, 9, 4);
+        for (let i = 0; i < 90; i++) steg(n, stille);
+        expect(n.slutt).toBe('fanget');
+    });
+
+    it('Lyden kan ikke løses uten stein, men lett med', () => {
+        const brett = brettet('stein');
+        expect(forsiktig(brett, undefined, 0)).toBeNull();
+        const n = lagNatt(brett);
+        gaaTil(n, 14, 1);
+        n.spiller.vinkel = Math.PI / 2;
+        steg(n, { ...stille, stein: true });
+        for (let i = 0; i < 40; i++) steg(n, stille);
+        gaaTil(n, 14, 4);
+        for (let i = 0; i < 45; i++) steg(n, stille);
+        expect(n.slutt).toBe('klart');
+    });
+
+    it('i To kurerer bytter eleven person midt i', () => {
+        const n = forsiktig(brettet('gjemmested'), undefined, 0.25)!;
+        expect(n.brukt).toEqual(['trapp', 'trapp', 'aud']);
+    });
+
+    it('beskjedene er korte nok til en mobil', () => {
+        for (const l of ute)
+            for (const e of l.brett!.etapper)
+                expect(e.tekst.length, e.tekst).toBeLessThanOrEqual(34);
+    });
+});
+
+describe('Gruppa', () => {
+    const stjerne = (b: typeof LITEN): Strek[] =>
+        b.ledd.filter((l) => !l.gjemmested && l.id !== b.start).map((l) => [b.start, l.id]);
+
+    it('kjenner alle hverandre, ryker alle', () => {
+        for (const b of [LITEN, STOR]) {
+            expect(alleFaar(b, stjerne(b))).toBe(true);
+            expect(verst(b, stjerne(b)).length).toBe(b.ledd.filter((l) => !l.gjemmested).length);
+        }
+    });
+
+    it('gjemmestedet stopper avsløringen, men ikke avisa', () => {
+        const s: Strek[] = [
+            ['trykker', 'gjem'],
+            ['kari', 'gjem'],
+            ['aud', 'gjem'],
+            ['kari', 'nils'],
+            ['aud', 'olav'],
+        ];
+        expect(alleFaar(LITEN, s)).toBe(true);
+        expect(tattMed(LITEN, s, 'nils').sort()).toEqual(['kari', 'nils']);
+        expect(verst(LITEN, s).length).toBeLessThanOrEqual(LITEN.maksTatt);
+        expect(hvorforIkke(LITEN, s, 'nils', 'gjem')).toBeTruthy();
+    });
+
+    it('den store gruppa kan løses', () => {
+        const s: Strek[] = [
+            ['trykker', 'gjem1'],
+            ['kari', 'gjem1'],
+            ['nils', 'gjem1'],
+            ['kari', 'aud'],
+            ['nils', 'liv'],
+            ['trykker', 'gjem2'],
+            ['arne', 'gjem2'],
+            ['olav', 'gjem2'],
+            ['olav', 'ruth'],
+        ];
+        expect(faarAvis(STOR, s).length).toBe(8);
+        expect(verst(STOR, s).length).toBeLessThanOrEqual(STOR.maksTatt);
+    });
+});
+
+describe('Tre netter', () => {
     it('å løpe korteste vei blir du tatt av', () => {
-        for (const id of ALLE) expect(rettFram(nett(), id, true).slutt, id).toBe('fanget');
+        for (const id of ALLE)
+            expect(rettFram(nattbrett(nett()), true, id).slutt, id).toBe('fanget');
     });
 
     it('den som ser an vaktene, kommer fram til alle steder', () => {
-        for (const id of ALLE) {
-            const n = forsiktig(nett(), id);
-            expect(n?.slutt, id).toBe('levert');
-            if (process.env.VIS) console.log('natt 1', id, n!.tid.toFixed(0), 's');
-        }
+        for (const id of ALLE) expect(forsiktig(nattbrett(nett()), id)?.slutt, id).toBe('klart');
     }, 30000);
 
-    it('natt to og tre kan klares uansett hva eleven har valgt før', () => {
-        const for2 = ALLE.map((a) => nett(a));
+    it('minst to steder er alltid mulige, og det lønner seg å bytte', () => {
+        const feil: string[] = [];
         const for3 = ALLE.flatMap((a) => ALLE.map((b) => nett(a, b)));
-        const stengt: string[] = [];
-        for (const foer of [...for2, ...for3]) {
+        for (const foer of [...ALLE.map((a) => nett(a)), ...for3]) {
             const tider = ALLE.map((id) => {
-                const n = forsiktig(foer, id, 0.2);
-                return n?.slutt === 'levert' ? n.tid : null;
+                const n = forsiktig(nattbrett(foer), id, 0.2);
+                return n?.slutt === 'klart' ? n.tid : Infinity;
             });
-            if (process.env.VIS)
-                console.log(
-                    foer.levert.join('+'),
-                    tider.map((t) => t?.toFixed(0))
-                );
-            // Minst to steder må alltid være mulige, ellers er det ikke noe valg.
-            if (tider.filter(Boolean).length < 2) stengt.push(foer.levert.join('+'));
+            const navn = foer.levert.join('+');
+            if (process.env.VIS) console.log(navn, tider.map((t) => t.toFixed(0)).join(' '));
+            if (tider.filter(Number.isFinite).length < 2) feil.push(`${navn} stengt`);
+            const [a, b] = foer.levert;
+            if (a === b && tider[ALLE.indexOf(a)] < Math.min(...tider) + 5)
+                feil.push(`${navn} lønner seg`);
         }
-        expect(stengt).toEqual([]);
+        expect(feil).toEqual([]);
     }, 60000);
-
-    it('det lønner seg å bytte sted', () => {
-        for (const id of ALLE) {
-            const bytte = ALLE.filter((annet) => annet !== id);
-            const igjen = forsiktig(nett(id, id), id, 0.2)?.tid ?? Infinity;
-            const andre = bytte.map((b) => forsiktig(nett(id, id), b, 0.2)?.tid ?? Infinity);
-            expect(igjen, id).toBeGreaterThan(Math.min(...andre) + 5);
-        }
-    }, 30000);
 
     it('bare de som har sett deg, kan røpe deg', () => {
         expect(roptAv(nett('trapp', 'baat'))).toBeNull();
         expect(roptAv(nett('kari'))).toBeNull();
         expect(roptAv(nett('trapp', 'olav'))?.id).toBe('olav');
         expect(kjennerDeg(nett('kari', 'baat', 'kari')).map((s) => s.id)).toEqual(['kari']);
-        const vakter = (n: Nett) => lagNatt(n).vakter.length;
-        expect(vakter(nett('kari', 'baat'))).toBeGreaterThan(vakter(nett('trapp', 'baat')));
+    });
+});
+
+describe('Reglene', () => {
+    const start: [string, Brett][] = [
+        ...SKOLEN.flatMap((l): [string, Brett][] => (l.brett ? [[l.id, l.brett]] : [])),
+        ['natt 1', nattbrett(nett())],
+        ['natt 3', nattbrett(nett('kari', 'baat'))],
+    ];
+    it('der du starter, er det trygt å stå og se', () => {
+        const feil = start.filter(([, b]) => {
+            const n = lagNatt(b);
+            for (let i = 0; i < 30 * 60; i++) steg(n, stille);
+            return n.slutt || n.vakter.some((v) => v.tilstand !== 'rolig');
+        });
+        expect(feil.map(([id]) => id)).toEqual([]);
     });
 
-    it('hjemme er trygt, også når vaktene leter der', () => {
-        for (const foer of [nett(), nett('trapp'), nett('kari', 'baat')]) {
-            const n = lagNatt(foer);
-            for (let i = 0; i < 30 * 90; i++) steg(n, stille);
-            expect(n.slutt, foer.levert.join('+')).toBeNull();
-            expect(n.vakter.every((v) => v.tilstand === 'rolig')).toBe(true);
-        }
-    });
-
-    it('månelys er farligere enn skygge, og portrommet er tryggest', () => {
+    it('månelys er farligere enn skygge', () => {
         const v = { x: 2.5, y: 8.5, vinkel: 0 };
-        expect(kanSe(v, { x: 8.5, y: 9.5 })).toBe(true);
-        expect(kanSe(v, { x: 8.5, y: 8.5 })).toBe(false);
-        expect(TALL.synPortrom).toBeLessThan(TALL.synSkygge);
+        expect(kanSe(BYEN, v, { x: 8.5, y: 9.5 })).toBe(true);
+        expect(kanSe(BYEN, v, { x: 8.5, y: 8.5 })).toBe(false);
     });
 
-    it('en stein lokker vakta bort, og den går tilbake etterpå', () => {
-        const n = lagNatt(nett());
-        n.spiller = { x: 12.5, y: 9.5, vinkel: Math.PI, lop: false };
-        n.vakter = [n.vakter[0]];
+    it('vakta går tilbake til posten etter en lyd', () => {
+        const n = lagNatt(brettet('stein'));
+        gaaTil(n, 14, 1);
+        n.spiller.vinkel = Math.PI / 2;
         steg(n, { ...stille, stein: true });
         expect(n.vakter[0].tilstand).toBe('sjekker');
-        n.spiller.x = 1.5;
-        n.spiller.y = 16.5;
+        gaaTil(n, 1, 1);
         for (let i = 0; i < 30 * 15; i++) steg(n, stille);
         expect(n.vakter[0].tilstand).toBe('rolig');
+        expect(n.vakter[0].y).toBeCloseTo(4.5, 0);
     });
 
-    it('du kan løpe fra en vakt og gjemme deg i et portrom', () => {
+    it('du kan løpe fra en vakt, men ikke gå fra den', () => {
         expect(TALL.lop).toBeGreaterThan(TALL.vaktJakt);
         expect(TALL.gaa).toBeLessThan(TALL.vaktJakt);
     });
 
-    it('portrommene kan nås fra gata', () => {
-        for (let y = 0; y < HOYDE; y++)
-            for (let x = 0; x < BREDDE; x++)
-                if (erPortrom(x, y))
-                    expect(
-                        [
-                            [1, 0],
-                            [-1, 0],
-                            [0, 1],
-                            [0, -1],
-                        ].some(([a, b]) => !erHus(x + a, y + b)),
-                        `${x},${y}`
-                    ).toBe(true);
+    it('følget holder seg bak deg', () => {
+        const by = new By(['#######', '#.....#', '#######']);
+        const n = lagNatt({
+            by,
+            start: midt(1, 1),
+            vakter: [],
+            etapper: [{ steder: [], tekst: '' }],
+            steiner: 0,
+            folge: true,
+        });
+        gaaTil(n, 5, 1);
+        expect(n.spiller.x - n.folge!.x).toBeGreaterThan(0.9);
+        expect(n.spiller.x - n.folge!.x).toBeLessThan(1.5);
     });
 });
