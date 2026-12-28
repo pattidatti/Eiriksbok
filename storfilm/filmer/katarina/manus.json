@@ -1,0 +1,143 @@
+{
+ "tittel": "Katarina den store: keiserinnen bak kulissene",
+ "kilde": "/historie/russlands-historie/katarina-den-store",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "kupp",
+   "kapittel": "Keiserinnen og mannen hennes",
+   "replikker": [
+    {
+     "si": "Russland, sommeren 1762. En kvinne på 33 år tar makten fra keiseren. Han er mannen hennes.",
+     "uttale": "Russland, sommeren sytten sekstito. En kvinne på trettitre år tar makten fra keiseren. Han er mannen hennes."
+    },
+    {
+     "si": "Katarina den store vil styre med fornuft og gode lover. Så hvorfor får bøndene hennes mindre frihet enn før?"
+    }
+   ]
+  },
+  {
+   "id": "stettin",
+   "kapittel": "Jenta fra Stettin",
+   "replikker": [
+    {
+     "si": "Katarina er ikke engang russisk. Hun er født i Stettin, en by som ligger i Polen i dag. Og egentlig heter hun Sophie."
+    },
+    {
+     "si": "Faren er en tysk fyrste uten særlig makt. Men da Sophie er 16, blir hun giftet bort til Peter. Han skal arve hele Russland.",
+     "uttale": "Faren er en tysk fyrste uten særlig makt. Men da Sophie er seksten, blir hun giftet bort til Peter. Han skal arve hele Russland."
+    },
+    {
+     "si": "Sophie lærer seg russisk. Hun bytter kirke. Og hun bytter navn, til Katarina."
+    },
+    {
+     "si": "Ekteskapet er ulykkelig. Men Katarina gjør noe som Peter aldri gjør. Hun skaffer seg venner blant offiserene og adelen, de rike familiene som eier jorda."
+    },
+    {
+     "si": "Så blir Peter keiser. Og vennene velger henne. Peter må gå av, og kort etter dør han i fangenskap. Ingen vet sikkert hvordan."
+    }
+   ]
+  },
+  {
+   "id": "brev",
+   "kapittel": "Brev til filosofene",
+   "replikker": [
+    {
+     "si": "Nå har Katarina all makt. Hun leser filosofene, de nye tenkerne i Europa. De mener at en hersker skal bruke fornuft og hjelpe folket."
+    },
+    {
+     "si": "Katarina skriver brev til dem, og de skryter av henne. Hun grunnlegger skoler og får trykt bøker på russisk."
+    },
+    {
+     "si": "I 1767 kaller hun inn utsendinger fra hele riket for å lage nye lover. Hun skriver oppskriften selv.",
+     "uttale": "I sytten sekstisju kaller hun inn utsendinger fra hele riket for å lage nye lover. Hun skriver oppskriften selv."
+    },
+    {
+     "si": "Den er så dristig at det blir forbudt å trykke den i Frankrike. Men utsendingene blir aldri enige. Det kommer ikke én eneste ny lov."
+    },
+    {
+     "si": "Og noen mangler rundt bordet. De livegne bøndene er ikke invitert."
+    },
+    {
+     "si": "Én filosof, Montesquieu, mener at makten må deles på flere. Nei, svarer Katarina. Russland er så stort at det trenger én sterk hersker. Gjett hvem."
+    }
+   ]
+  },
+  {
+   "id": "bonder",
+   "kapittel": "De som ikke får flytte",
+   "replikker": [
+    {
+     "si": "Men hvem er de livegne? Det er millioner av bønder. De er bundet til jorda til en adelsmann, og de får ikke flytte uten lov."
+    },
+    {
+     "si": "Katarina mener at det burde ta slutt. Men adelen lever av arbeidet til bøndene. Og det var adelen som hjalp henne til makten."
+    },
+    {
+     "si": "Setter hun bøndene fri, sager hun av greina hun sitter på."
+    },
+    {
+     "si": "Hun gjør det motsatte. Nå får bøndene ikke lov til å klage på herren sin. Og han kan sende dem til straffarbeid uten dom."
+    }
+   ]
+  },
+  {
+   "id": "oppror",
+   "kapittel": "Den døde keiseren",
+   "replikker": [
+    {
+     "si": "I 1773 skjer det noe merkelig. Den døde keiseren kommer tilbake. Han sier i hvert fall at han er Peter.",
+     "uttale": "I sytten syttitre skjer det noe merkelig. Den døde keiseren kommer tilbake. Han sier i hvert fall at han er Peter."
+    },
+    {
+     "si": "Egentlig heter han Pugatsjov. Han lover bøndene frihet, og de strømmer til. Opprøret sprer seg, og byen Kazan brenner."
+    },
+    {
+     "si": "Til slutt vinner hæren til Katarina. Pugatsjov blir ført til Moskva og henrettet."
+    },
+    {
+     "si": "Nå er Katarina redd for bøndene, og hun strammer båndene enda mer. Adelen får et eget frihetsbrev. Bøndene får ikke noe brev."
+    }
+   ]
+  },
+  {
+   "id": "kulisser",
+   "kapittel": "Falske landsbyer",
+   "replikker": [
+    {
+     "si": "Samtidig vokser riket. Hun tar Krim, som hører til Ukraina i dag. Og hun deler Polen med to naboer, helt til Polen er borte fra kartet."
+    },
+    {
+     "si": "I 1787 reiser Katarina til Krim for å se på det nye landet. Mannen som styrer der, heter Potemkin.",
+     "uttale": "I sytten åttisju reiser Katarina til Krim for å se på det nye landet. Mannen som styrer der, heter Potemkin."
+    },
+    {
+     "si": "Folk forteller at han har satt opp falske landsbyer langs elva. Pene husvegger av malte plater, og ingenting bak."
+    },
+    {
+     "si": "Historikerne tror ikke det er sant. Men vi sier fortsatt potemkinkulisser om noe som bare er fint utenpå."
+    }
+   ]
+  },
+  {
+   "id": "bak",
+   "kapittel": "Bak kulissene",
+   "replikker": [
+    {
+     "si": "Katarina dør i 1796. Riket er større og rikere enn før. Og skolene og bøkene var ekte.",
+     "uttale": "Katarina dør i sytten nittiseks. Riket er større og rikere enn før. Og skolene og bøkene var ekte."
+    },
+    {
+     "si": "Hun mente nok det hun skrev. Men hver gang de fine tankene truet makten hennes, valgte hun makten."
+    },
+    {
+     "si": "Bøndene måtte vente til 1861 før de ble fri.",
+     "uttale": "Bøndene måtte vente til atten sekstién før de ble fri."
+    },
+    {
+     "si": "Så når noe ser flott ut: Gå rundt på baksiden, og se hvem som holder det oppe."
+    }
+   ]
+  }
+ ]
+}
