@@ -114,6 +114,48 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         ],
     },
     {
+        id: 'musikk',
+        title: 'Spill og lag musikk',
+        items: [
+            {
+                title: 'Rytmetrening',
+                text: 'Trykk i takt og les rytmer',
+                to: '/musikk/oving/rytme',
+                image: '/images/oving/rytmetrening.webp',
+            },
+            {
+                title: 'Gehørtrening',
+                text: 'Hør forskjell på toner og akkorder',
+                to: '/musikk/oving/gehortrening',
+                image: '/images/oving/gehortrening.webp',
+            },
+            {
+                title: 'Låtverksted',
+                text: 'Lag din egen låt med band og melodi',
+                to: '/musikk/latverksted',
+                image: '/images/oving/latverksted.webp',
+            },
+            {
+                title: 'Gitarstudio',
+                text: 'Spill solo sammen med et band',
+                to: '/musikk/gitarstudio',
+                image: '/images/oving/gitarstudio.webp',
+            },
+            {
+                title: 'Rytmebank',
+                text: 'Hør kjente rytmer og bygg dine egne',
+                to: '/musikk/oppslag/rytmebank',
+                image: '/images/oving/rytmebank.webp',
+            },
+            {
+                title: 'Akkordbank',
+                text: 'Finn grep på piano, gitar og ukulele',
+                to: '/musikk/oppslag/akkordbank',
+                image: '/images/oving/akkordbank.webp',
+            },
+        ],
+    },
+    {
         id: 'oppslag',
         title: 'Slå opp',
         items: [
