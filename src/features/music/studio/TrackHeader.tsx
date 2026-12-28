@@ -1,6 +1,7 @@
 import { Drum, Mic, Piano } from 'lucide-react';
 import { findDevice } from './devices';
-import { patchOf } from './engine';
+import { patchOf, prismeOf } from './engine';
+import { longName, PRISME } from './prisme/spec';
 import { trackMenu } from './menus';
 import { EffectButton, Meter, MuteSolo } from './Mixer';
 import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
@@ -19,6 +20,14 @@ const curveChoices = (track: Track) => [
         ? SYNTH.params
               .filter((p) => !p.choices || p.id === 'fart')
               .map((p) => ({ id: `synth.${p.id}`, name: `Synth: ${fullName(p)}` }))
+        : []),
+    ...(prismeOf(track)
+        ? PRISME.params
+              .filter((p) => !p.choices)
+              .map((p) => ({
+                  id: `prisme.${p.id}`,
+                  name: `Prisme: ${longName(p.id, prismeOf(track)!.macros)}`,
+              }))
         : []),
     ...track.devices.flatMap((device) => {
         const spec = findDevice(device.type);

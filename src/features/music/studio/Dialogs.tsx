@@ -114,6 +114,7 @@ export function ExportDialog({ project, onClose }: { project: Project; onClose: 
 }
 
 const STEPS = [
+    'Klosser er ferdige klipp som passer sammen. Velg en rute, trykk K, og bytt til du finner noe du liker.',
     'Biblioteket til venstre har beats, løkker, lyder og effekter. Trykk for å høre, dobbeltklikk for å bruke.',
     'I rutenettet starter du klipp med avspillingsknappen. De venter på neste takt, så alt går sammen.',
     'Hver rad er en scene. Start scenene etter hverandre, og ta opp med den røde knappen. Da får du en hel låt på tidslinja.',
@@ -122,9 +123,10 @@ const STEPS = [
 ];
 
 const TOUCH_STEPS = [
+    'Klosser er ferdige klipp som passer sammen. Trykk på et klipp og så på Bytt for å prøve andre.',
     'Åpne biblioteket. Trykk på en lyd for å høre den, og på pluss for å bruke den.',
     'I rutenettet starter du klipp med avspillingsknappen. De venter på neste takt, så alt går sammen.',
-    'Trykk på en tom rute for å fylle den. Pluss åpner biblioteket, og den røde knappen lar deg spille inn selv.',
+    'Trykk på en tom rute for å fylle den. Pluss åpner klossene, og den røde knappen lar deg spille inn selv.',
     'Trykk på et klipp for å velge det, og en gang til for å endre tonene. Knappene under låta gjelder det du har valgt.',
     'Hold inne på et klipp for å løfte det. Flytt fingeren for å flytte klippet, eller slipp for å se flere valg.',
     'Knip med to fingre for å zoome i tidslinja og i tonene.',

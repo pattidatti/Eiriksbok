@@ -131,13 +131,12 @@ export function SessionView({ project }: { project: Project }) {
         });
     };
 
-    /** Åpner biblioteket med ting som passer i denne ruta. */
-    const fill = (track: Track, row: number) =>
-        set({
-            aim: { trackId: track.id, scene: row },
-            browser: true,
-            shelf: track.kind === 'drums' ? 'beats' : track.kind === 'audio' ? 'mine' : 'melodi',
-        });
+    /** Åpner klossene som passer i denne ruta. Lydspor får opptakene i biblioteket. */
+    const fill = (track: Track, row: number) => {
+        set({ trackId: track.id, scene: row, clipId: null });
+        if (track.kind !== 'audio') return showPanel('klosser');
+        set({ aim: { trackId: track.id, scene: row }, browser: true, shelf: 'mine' });
+    };
 
     const cell = (track: Track, row: number) => {
         const key = `${track.id}/${row}`;
@@ -232,15 +231,20 @@ export function SessionView({ project }: { project: Project }) {
                                 />
                             </button>
                         )}
-                        {compact && here && !taping && (
+                        {!taping && (compact ? here : track.kind !== 'audio') && (
                             <button
                                 type="button"
+                                tabIndex={-1}
                                 aria-label={`Finn noe til ${track.name} her`}
+                                title="Finn en kloss (K)"
+                                onPointerDown={(e) => e.stopPropagation()}
                                 onClick={() => fill(track, row)}
-                                className="pressable ml-auto grid size-11 place-items-center rounded-full text-blekk"
+                                className={`pressable ml-auto grid place-items-center rounded-full text-blekk ${compact ? 'size-11' : `size-6 ${here ? '' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}`}
                             >
-                                <span className="grid size-8 place-items-center rounded-full bg-pille">
-                                    <Plus className="size-5" />
+                                <span
+                                    className={`grid place-items-center rounded-full bg-pille ${compact ? 'size-8' : 'size-6'}`}
+                                >
+                                    <Plus className={compact ? 'size-5' : 'size-4'} />
                                 </span>
                             </button>
                         )}

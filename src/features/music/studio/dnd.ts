@@ -11,7 +11,7 @@ import {
     type Target,
 } from './actions';
 import { loadOwnKit, OWN } from './kits';
-import { findLoop } from './loops';
+import { findAny } from './blocks/blocks';
 import { findClip, newId } from './model';
 import { get, say, set } from './store';
 
@@ -30,7 +30,7 @@ export function dragItem(event: DragEvent, { kind, id }: Item): void {
 
 /** Legger inn det eleven har valgt i biblioteket. Uten `target` finner Studio et godt sted selv. */
 export function loadItem({ kind, id }: Item, target?: Target): void {
-    if (kind === 'loop') addLoop(findLoop(id), get().progression, target);
+    if (kind === 'loop') addLoop(findAny(id), get().progression, target);
     else if (kind === 'device') loadDevice(id, target);
     else if (kind === 'chain') loadChain(id, target);
     else if (kind === 'clip') placeCopy(id, target);

@@ -1,6 +1,7 @@
 import { findKey, KEYS, type Key } from '../latverksted/theory';
 import { eqPlace, findDevice, newDevice, type Device } from './devices';
 import { findInstrument } from './sounds';
+import { readPrisme, type PrismePatch } from './prisme/spec';
 import { PULSE_RATES, SHAPE_POINTS, SYNTH, type Patch } from './synth';
 
 export const BEATS_PER_BAR = 4;
@@ -58,6 +59,8 @@ export interface Clip {
     audio?: AudioPart;
     /** Skrudd av: ligger der, men høres ikke. */
     off?: boolean;
+    /** Klossen klippet er laget av. */
+    kloss?: string;
     fadeIn: number;
     fadeOut: number;
     gain: number;
@@ -95,6 +98,8 @@ export interface Track {
     slots: (Clip | null)[];
     /** Det eleven har endret på bølgesynthen. Uten dette låter den som lyden er laget. */
     synth?: Patch;
+    /** Det samme for Prisme. */
+    prisme?: PrismePatch;
     /** Egen lyd brukt som instrument. */
     sample?: { id: string; offset: number };
     /** Trommer eleven har byttet ut. Resten kommer fra settet. */
@@ -125,6 +130,8 @@ export interface Project {
     volume: number;
     loop: { on: boolean; from: number; to: number };
     /** Navnene på scenene i rutenettet. */
+    /** Akkordrekka klossene følger. */
+    progression?: string;
     scenes: string[];
     /** Klipp i rutenettet starter på neste hele antall slag. 0 er med en gang. */
     quantum: number;
@@ -156,6 +163,15 @@ export const TRACK_COLORS = [
 export const NEUTRAL_TONE: Tone = { bright: 0.5, attack: 0.5, release: 0.5 };
 export const DEFAULT_SCENES = 8;
 
+/** Tung bass skal være tørr og tett. Alt annet får et lite rom. Prisme har sine egne effekter. */
+function startDevices(kind: TrackKind, sound: string): Device[] {
+    const { group, recipe } = findInstrument(sound);
+    if (kind === 'synth' && recipe.kind === 'prisme') return [];
+    if (kind === 'synth' && group === 'Dubstep og neuro')
+        return [newDevice('ott', { mengde: 0.35 })];
+    return [newDevice('rom', { miks: 0.15 })];
+}
+
 export function newTrack(kind: TrackKind, name: string, sound: string, color: number): Track {
     return {
         id: newId(),
@@ -168,12 +184,7 @@ export function newTrack(kind: TrackKind, name: string, sound: string, color: nu
         mute: false,
         solo: false,
         tone: { ...NEUTRAL_TONE },
-        // Tung bass skal være tørr og tett. Alt annet får et lite rom.
-        devices: [
-            findInstrument(sound).group === 'Dubstep og neuro' && kind === 'synth'
-                ? newDevice('ott', { mengde: 0.35 })
-                : newDevice('rom', { miks: 0.15 }),
-        ],
+        devices: startDevices(kind, sound),
         curves: {},
         clips: [],
         slots: [],
@@ -470,6 +481,7 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
         fadeOut: num(data.fadeOut, 0, 30, 0),
         gain: num(data.gain, 0, 3, 1),
         ...(data.off === true && { off: true }),
+        ...(typeof data.kloss === 'string' && { kloss: text(data.kloss, 40) }),
     };
 }
 
@@ -575,6 +587,7 @@ export function readProject(data: unknown): Project | null {
         volume: num(data.volume, 0, 1, 0.8),
         loop: { on: loop.on === true, from, to: num(loop.to, from + 1, MAX_BEAT + 1, from + 16) },
         scenes,
+        ...(typeof data.progression === 'string' && { progression: text(data.progression, 20) }),
         quantum: num(data.quantum, 0, 16, BEATS_PER_BAR),
         // Låter fra før masteren fantes, skal høres ut som de gjorde.
         master: deviceList(data.master),
@@ -620,6 +633,7 @@ export function readProject(data: unknown): Project | null {
                             clip && (kind === 'audio') === Boolean(clip.audio) ? clip : null
                         ),
                     ...(isRecord(track.synth) && { synth: readPatch(track.synth) }),
+                    ...(isRecord(track.prisme) && { prisme: readPrisme(track.prisme) }),
                     ...(sample && {
                         sample: {
                             id: text(sample.id, 120),
