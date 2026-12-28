@@ -768,7 +768,38 @@ export const lagModellbord = (): Stil => {
                     tegnIkon(c, e.type, 0.6, -4, 16, blink ? FARGE[e.side].mork : '#ffffff', 2.9);
                 }
             );
-            stemple(ctx, s, x, y);
+            // Når motet synker, synker fana også.
+            const heng = Math.max(0, (65 - e.mot) / 50) * 0.75;
+            ctx.save();
+            ctx.translate(x - 12, y + 9);
+            ctx.rotate(heng);
+            stemple(ctx, s, 12, -9);
+            ctx.restore();
+            for (let i = 0; i < e.erfaring; i++) {
+                // Én vinkel for hvert slag de har overlevd.
+                const v = sti('M-4 2.4 L0 -1.8 L4 2.4');
+                ctx.save();
+                ctx.translate(x + 20.5, y + 11 - i * 5.4);
+                ctx.lineCap = ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#17110c';
+                ctx.lineWidth = 5;
+                ctx.stroke(v);
+                ctx.strokeStyle = '#ffd25e';
+                ctx.lineWidth = 2.6;
+                ctx.stroke(v);
+                ctx.restore();
+            }
+            if (e.holder) {
+                const skjold = sti('M-6 -6.5 L0 -8 L6 -6.5 C6 1 4 5 0 8 C-4 5 -6 1 -6 -6.5 Z');
+                ctx.save();
+                ctx.translate(x - 22, y + 8);
+                ctx.strokeStyle = '#17110c';
+                ctx.lineWidth = 3.4;
+                ctx.stroke(skjold);
+                ctx.fillStyle = '#ffd25e';
+                ctx.fill(skjold);
+                ctx.restore();
+            }
             ctx.fillStyle = '#17110c';
             ctx.fillRect(x - 14.5, y + 8.6, 29, 7);
             ctx.fillStyle = '#4a4136';

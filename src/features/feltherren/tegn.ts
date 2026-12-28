@@ -11,6 +11,8 @@ interface Synlig {
     x: number;
     y: number;
     figurer: Figur[];
+    /** Der de sist satte spor i gresset, og når. */
+    spor: Punkt & { tid: number };
 }
 
 export interface Visning {
@@ -157,7 +159,7 @@ export class Tegner {
             return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs };
         };
         if (!s) {
-            s = { x: e.x, y: e.y, figurer: [] };
+            s = { x: e.x, y: e.y, figurer: [], spor: { x: e.x, y: e.y, tid } };
             for (let i = 0; i < antall; i++) s.figurer.push({ ...plass(i), n: i });
             this.synlige.set(e.id, s);
         }
@@ -174,7 +176,24 @@ export class Tegner {
             p.x += (m.x - p.x) * k;
             p.y += (m.y - p.y) * k;
         });
+        this.traakk(s, e, tid);
         return { e, form, valgt, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
+    }
+
+    /** Mange føtter sliter ned gresset, mest der det blir kamp. */
+    private traakk(s: Synlig, e: Enhet, tid: number) {
+        const kamp = e.tilstand === 'kamp';
+        if (kamp ? tid - s.spor.tid < 0.8 : avstand(s, s.spor) < 13) return;
+        s.spor = { x: s.x, y: s.y, tid };
+        const c = this.grunn.getContext('2d')!;
+        c.fillStyle = kamp ? 'rgba(74, 52, 26, 0.075)' : 'rgba(66, 52, 24, 0.085)';
+        for (const f of s.figurer) {
+            const r = (kamp ? 6 : e.type === 'rytter' ? 4 : 2.8) * (0.7 + stoy(f.n, tid) * 0.6);
+            const [dx, dy] = [(stoy(tid, f.n) - 0.5) * 9, (stoy(f.n + 7, tid) - 0.5) * 9];
+            c.beginPath();
+            c.ellipse(f.x + dx, f.y + dy, r * 1.25, r * 0.8, 0, 0, Math.PI * 2);
+            c.fill();
+        }
     }
 
     /** Noen av pilene bommer og blir stående i marka. */
@@ -240,6 +259,10 @@ export const treffer = (slag: Slag, p: Punkt, side: Side, storrelse = 1): Enhet 
     }
     return best;
 };
+
+/** Vasker bort alt som er malt på marka i løpet av slaget. */
+export const rensTerreng = (grunn: HTMLCanvasElement, kart: Kart) =>
+    grunn.getContext('2d')!.drawImage(malte.get(kart)!, UT.x, UT.y, UT.b, UT.h);
 
 /** Terrenget tar en halv sekund å male. De siste få spares, så et nytt forsøk starter straks. */
 const malte = new Map<Kart, HTMLCanvasElement>();

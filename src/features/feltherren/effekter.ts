@@ -102,7 +102,7 @@ export class Effekter {
                         ? 0.3
                         : e.tilstand === 'marsj' || e.tilstand === 'flykter'
                           ? e.type === 'rytter'
-                              ? 0.6
+                              ? 0.95
                               : 0.13
                           : 0;
                 if (e.skjult || Math.random() > mye || this.korn.length > 240) continue;
@@ -111,7 +111,7 @@ export class Effekter {
                     y: e.y + 10 + (Math.random() - 0.5) * 46,
                     vx: (Math.random() - 0.5) * 16,
                     vy: -5 - Math.random() * 9,
-                    r: 4 + Math.random() * 6,
+                    r: (e.type === 'rytter' ? 7 : 4) + Math.random() * 6,
                     alder: 0,
                     liv: 0.9 + Math.random() * 0.5,
                 });

@@ -13,10 +13,10 @@ export const GRADER: [number, string][] = [
     [6, 'Korporal'],
     [9, 'Sersjant'],
     [SKOLEN.length, 'Løytnant'],
-    [14, 'Kaptein'],
-    [17, 'Major'],
-    [20, 'Oberst'],
-    [23, 'General'],
+    [15, 'Kaptein'],
+    [18, 'Major'],
+    [21, 'Oberst'],
+    [24, 'General'],
     [MEST, 'Feltherre'],
 ];
 

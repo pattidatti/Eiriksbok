@@ -2,7 +2,7 @@
 // bord. Simuleringen lever i en ref. React får bare vite om den noen ganger i sekundet.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FastForward, Home, Lightbulb, Minus, Pause, Play, Undo2 } from 'lucide-react';
+import { FastForward, Home, Lightbulb, Minus, Pause, Play, Shield, Undo2 } from 'lucide-react';
 import { Bord, RundKnapp } from './bord';
 import { lagDom, type Dom } from './dom';
 import {
@@ -18,9 +18,13 @@ import {
 import { ENHET_TYPER, ENHETER, prisPaa, tell } from './enheter';
 import { jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
 import { EnhetIkon, Soldater } from './ikoner';
+import { useLerret } from './lerret';
 import { LYD } from './lyd';
+import { Opptak } from './opptak';
+import { Reprise } from './Reprise';
 import { Resultat } from './Resultat';
 import {
+    giHold,
     giOrdre,
     giVei,
     kampklar,
@@ -71,8 +75,10 @@ interface Hud {
     /** Alle de valgte er av dette slaget. */
     valgtType: EnhetType | 'alle' | null;
     iKamp: boolean;
+    kanHolde: boolean;
     tekst: string;
     lysAlle: boolean;
+    lysHold: boolean;
 }
 
 const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
@@ -93,8 +99,10 @@ const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
                   ? alleAv
                   : null,
         iKamp: mineValgte.some((e) => e.tilstand === 'kamp'),
+        kanHolde: mineValgte.some((e) => !e.holder),
         tekst: time?.tekst ?? '',
         lysAlle: !!time?.steg.alle,
+        lysHold: !!time?.steg.hold,
     };
 };
 
@@ -152,6 +160,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const [fase, setFase] = useState<Fase>(leksjon ? 'kamp' : 'oppstilling');
     const [pause, setPause] = useState(false);
     const [fart, setFart] = useState(sisteFart);
+    /** Ser eleven slaget om igjen? */
+    const [ser, setSer] = useState(false);
+    const opptakRef = useRef(new Opptak());
     /** Øker for hvert nytt forsøk, så marka blir ren igjen. */
     const [runde, setRunde] = useState(0);
     const [hud, setHud] = useState<Hud>(() => lesHud(start.slag, start.valgte, start.time));
@@ -176,10 +187,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     }, [triks, data]);
     /** Vurderingen av fienden streken peker på akkurat nå. */
     const varselRef = useRef<{ id: number; v: Vurdering } | null>(null);
-    const styring = useRef({ fase, pause, fart });
+    const styring = useRef({ fase, pause, fart, ser });
     useEffect(() => {
-        styring.current = { fase, pause, fart };
-    }, [fase, pause, fart]);
+        styring.current = { fase, pause, fart, ser };
+    }, [fase, pause, fart, ser]);
 
     const friskHud = useCallback(
         () => setHud(lesHud(slagRef.current, valgteRef.current, timeRef.current)),
@@ -215,17 +226,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         };
     });
 
-    // Lerretet følger størrelsen på skjermen.
-    useEffect(() => {
-        const lerret = lerretRef.current!;
-        const vakt = new ResizeObserver(() => {
-            const tetthet = Math.min(2, window.devicePixelRatio || 1);
-            lerret.width = Math.max(1, Math.round(lerret.clientWidth * tetthet));
-            lerret.height = Math.max(1, Math.round(lerret.clientHeight * tetthet));
-        });
-        vakt.observe(lerret);
-        return () => vakt.disconnect();
-    }, []);
+    useLerret(lerretRef);
 
     // Spilløkka.
     useEffect(() => {
@@ -302,6 +303,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             ramme = requestAnimationFrame(bilde);
             const dt = Math.min(0.1, (naa - forrigeTid) / 1000);
             forrigeTid = naa;
+            if (styring.current.ser) return;
             // Klarer ikke maskinen 25 bilder i sekundet over tid, ryker pynten.
             treg = Math.max(0, treg + (dt > 0.04 ? dt : -dt * 2));
             if (treg > 3) lerret.closest('.fh')?.classList.add('fh-enkel');
@@ -333,7 +335,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 while (rest >= STEG) {
                     rest -= STEG;
                     if (s.fase === 'ferdig' || slag.vinner !== null) stegEtterpaa(slag);
-                    else stegSlag(slag);
+                    else {
+                        stegSlag(slag);
+                        opptakRef.current.taOpp(slag);
+                    }
                 }
                 if (s.fase === 'kamp') {
                     if (time) {
@@ -380,7 +385,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const varsel = varselRef.current;
             if (varsel && visning.tegnet)
                 tegnVarsel(ctx, slag.enheter[varsel.id], varsel.v, visning.storrelse);
-            const vis = time?.steg.vis;
+            const { trykk } = time?.steg ?? {};
+            const vis =
+                trykk === undefined ? time?.steg.vis : { fra: trykk, via: [slag.enheter[trykk]] };
             if (vis && s.fase === 'kamp' && !visning.tegnet && !s.pause) {
                 haandTid += dt;
                 const enhet = (id?: number) => (id === undefined ? [] : [slag.enheter[id]]);
@@ -470,6 +477,15 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         velg([]);
     };
 
+    const holdStand = () => {
+        LYD.stot();
+        const steg = timeRef.current?.steg;
+        const hvem = steg?.hold ? slagRef.current.enheter.filter((e) => e.side === 0) : valgte();
+        // På skolen er det bare fotfolket som skal stå.
+        for (const e of hvem) if (!steg?.hold || e.type !== 'rytter') giHold(slagRef.current, e);
+        velg([]);
+    };
+
     const egneNaa = (): Oppstilt[] =>
         slagRef.current.enheter
             .filter((e) => e.side === 0)
@@ -478,6 +494,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     /** Setter opp marka på nytt med disse avdelingene. */
     const settUt = (egne: Oppstilt[], paa = sted) => {
         slagRef.current = nyttSlag(egne, paa);
+        opptakRef.current = new Opptak();
         valgteRef.current.clear();
         tegnerRef.current?.glem();
         visningRef.current.soneX = paa.soneX;
@@ -568,6 +585,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             else if (e.key === 'Escape') velg([]);
             else if (fase === 'kamp' && e.key === ' ' && !knapp) setPause((p) => !p);
             else if (fase === 'kamp' && (e.key === 'f' || e.key === 'F')) fallTilbake();
+            else if (fase === 'kamp' && (e.key === 'h' || e.key === 'H')) holdStand();
             else return;
             e.preventDefault();
         };
@@ -779,236 +797,267 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         hud.antall[t] < (data?.maks?.[t] ?? Infinity);
 
     return (
-        <Bord
-            venstre={
-                <>
-                    <RundKnapp navn="Til kartet" onClick={onMeny}>
-                        <Home size={22} />
-                    </RundKnapp>
-                    {fase !== 'ferdig' && flere && (
-                        <>
-                            <RundKnapp
-                                navn="Velg alle"
-                                trykket={hud.valgtType === 'alle'}
-                                className={`mt-3 ${hud.lysAlle && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
-                                onClick={() => {
-                                    LYD.velg();
-                                    velgType();
-                                }}
-                            >
-                                <span className="text-base">Alle</span>
-                            </RundKnapp>
-                            {typer.length > 1 &&
-                                typer.map((t) => (
-                                    <RundKnapp
-                                        key={t}
-                                        navn={`Velg ${ENHETER[t].navn.toLowerCase()}`}
-                                        trykket={hud.valgtType === t}
-                                        onClick={() => {
-                                            LYD.velg();
-                                            velgType(t);
-                                        }}
-                                    >
-                                        <EnhetIkon type={t} className="h-7 w-7" />
-                                    </RundKnapp>
-                                ))}
-                        </>
-                    )}
-                </>
-            }
-            hoyre={
-                fase === 'oppstilling' && data?.triks ? (
-                    <RundKnapp
-                        navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
-                        trykket={triks !== null}
-                        className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
-                        onClick={() => {
-                            LYD.trykk();
-                            setTriks(triks === null ? 0 : null);
-                        }}
-                    >
-                        <Lightbulb size={23} />
-                    </RundKnapp>
-                ) : (
-                    iKamp && (
-                        <>
-                            <RundKnapp
-                                navn={pause ? 'Fortsett' : 'Pause'}
-                                trykket={pause}
-                                className="mt-3"
-                                onClick={() => setPause(!pause)}
-                            >
-                                {pause ? <Play size={22} /> : <Pause size={22} />}
-                            </RundKnapp>
-                            <RundKnapp
-                                navn={`Fart: ${fart} ganger`}
-                                trykket={fart > 1}
-                                onClick={() => {
-                                    LYD.trykk();
-                                    sisteFart = FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
-                                    setFart(sisteFart);
-                                }}
-                            >
-                                <span className="flex flex-col items-center text-sm leading-none">
-                                    <FastForward size={19} />
-                                    {fart}×
-                                </span>
-                            </RundKnapp>
-                        </>
+        <>
+            <Bord
+                venstre={
+                    <>
+                        <RundKnapp navn="Til kartet" onClick={onMeny}>
+                            <Home size={22} />
+                        </RundKnapp>
+                        {fase !== 'ferdig' && flere && (
+                            <>
+                                <RundKnapp
+                                    navn="Velg alle"
+                                    trykket={hud.valgtType === 'alle'}
+                                    className={`mt-3 ${hud.lysAlle && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
+                                    onClick={() => {
+                                        LYD.velg();
+                                        velgType();
+                                    }}
+                                >
+                                    <span className="text-base">Alle</span>
+                                </RundKnapp>
+                                {typer.length > 1 &&
+                                    typer.map((t) => (
+                                        <RundKnapp
+                                            key={t}
+                                            navn={`Velg ${ENHETER[t].navn.toLowerCase()}`}
+                                            trykket={hud.valgtType === t}
+                                            onClick={() => {
+                                                LYD.velg();
+                                                velgType(t);
+                                            }}
+                                        >
+                                            <EnhetIkon type={t} className="h-7 w-7" />
+                                        </RundKnapp>
+                                    ))}
+                            </>
+                        )}
+                    </>
+                }
+                hoyre={
+                    fase === 'oppstilling' && data?.triks ? (
+                        <RundKnapp
+                            navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
+                            trykket={triks !== null}
+                            className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
+                            onClick={() => {
+                                LYD.trykk();
+                                setTriks(triks === null ? 0 : null);
+                            }}
+                        >
+                            <Lightbulb size={23} />
+                        </RundKnapp>
+                    ) : (
+                        iKamp && (
+                            <>
+                                <RundKnapp
+                                    navn={pause ? 'Fortsett' : 'Pause'}
+                                    trykket={pause}
+                                    className="mt-3"
+                                    onClick={() => setPause(!pause)}
+                                >
+                                    {pause ? <Play size={22} /> : <Pause size={22} />}
+                                </RundKnapp>
+                                <RundKnapp
+                                    navn={`Fart: ${fart} ganger`}
+                                    trykket={fart > 1}
+                                    onClick={() => {
+                                        LYD.trykk();
+                                        sisteFart =
+                                            FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
+                                        setFart(sisteFart);
+                                    }}
+                                >
+                                    <span className="flex flex-col items-center text-sm leading-none">
+                                        <FastForward size={19} />
+                                        {fart}×
+                                    </span>
+                                </RundKnapp>
+                            </>
+                        )
                     )
-                )
-            }
-            bunn={
-                fase === 'oppstilling' && (
-                    <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
-                        {ENHET_TYPER.map((t) => (
-                            <div key={t} className="relative">
+                }
+                bunn={
+                    fase === 'oppstilling' && (
+                        <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
+                            {ENHET_TYPER.map((t) => (
+                                <div key={t} className="relative">
+                                    <button
+                                        type="button"
+                                        className="fh-kort"
+                                        disabled={!kanKjope(t)}
+                                        onClick={() => kjop(t)}
+                                        aria-label={`Kjøp ${ENHETER[t].navn.toLowerCase()} for ${ENHETER[t].kost} gull. ${ENHETER[t].kort}. Du har ${hud.antall[t]}.`}
+                                    >
+                                        <Soldater type={t} />
+                                        <span className="flex flex-col items-start leading-tight">
+                                            <span className="text-lg font-extrabold">
+                                                {ENHETER[t].navn}
+                                            </span>
+                                            <span className="text-sm font-semibold">
+                                                {ENHETER[t].kort}
+                                            </span>
+                                            <span className="font-extrabold">
+                                                <span className="fh-mynt" /> {ENHETER[t].kost}
+                                            </span>
+                                        </span>
+                                    </button>
+                                    {hud.antall[t] > 0 && (
+                                        <>
+                                            <span className="fh-kort-antall" aria-hidden="true">
+                                                {hud.antall[t]}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
+                                                className="fh-rund absolute -top-3 -left-3 !h-9 !min-w-9 !p-0"
+                                                onClick={() => fjern(t)}
+                                            >
+                                                <Minus size={18} strokeWidth={4} />
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            ))}
+                            <div className="flex flex-col items-center gap-1 pl-3">
+                                <span
+                                    className="fh-gull text-2xl font-extrabold"
+                                    aria-label={`${gull} gull igjen`}
+                                >
+                                    <span className="fh-mynt" /> {gull}
+                                </span>
                                 <button
                                     type="button"
-                                    className="fh-kort"
-                                    disabled={!kanKjope(t)}
-                                    onClick={() => kjop(t)}
-                                    aria-label={`Kjøp ${ENHETER[t].navn.toLowerCase()} for ${ENHETER[t].kost} gull. ${ENHETER[t].kort}. Du har ${hud.antall[t]}.`}
+                                    className={`fh-knapp ${kjopt.length && !ENHET_TYPER.some(kanKjope) ? 'fh-lys' : ''}`}
+                                    disabled={!kjopt.length}
+                                    onClick={begynn}
                                 >
-                                    <Soldater type={t} />
-                                    <span className="flex flex-col items-start leading-tight">
-                                        <span className="text-lg font-extrabold">
-                                            {ENHETER[t].navn}
-                                        </span>
-                                        <span className="text-sm font-semibold">
-                                            {ENHETER[t].kort}
-                                        </span>
-                                        <span className="font-extrabold">
-                                            <span className="fh-mynt" /> {ENHETER[t].kost}
-                                        </span>
-                                    </span>
+                                    Kjemp!
                                 </button>
-                                {hud.antall[t] > 0 && (
-                                    <>
-                                        <span className="fh-kort-antall" aria-hidden="true">
-                                            {hud.antall[t]}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
-                                            className="fh-rund absolute -top-3 -left-3 !h-9 !min-w-9 !p-0"
-                                            onClick={() => fjern(t)}
-                                        >
-                                            <Minus size={18} strokeWidth={4} />
-                                        </button>
-                                    </>
-                                )}
                             </div>
-                        ))}
-                        <div className="flex flex-col items-center gap-1 pl-3">
-                            <span
-                                className="fh-gull text-2xl font-extrabold"
-                                aria-label={`${gull} gull igjen`}
-                            >
-                                <span className="fh-mynt" /> {gull}
-                            </span>
-                            <button
-                                type="button"
-                                className={`fh-knapp ${kjopt.length && !ENHET_TYPER.some(kanKjope) ? 'fh-lys' : ''}`}
-                                disabled={!kjopt.length}
-                                onClick={begynn}
-                            >
-                                Kjemp!
-                            </button>
                         </div>
-                    </div>
-                )
-            }
-            over={
-                <>
-                    {data && runde === 0 && fase === 'oppstilling' && (
-                        <div className="fh-aapning fh-lite" aria-hidden="true">
-                            <span className="fh-tittel">{data.navn}</span>
-                            <p>{data.aar}</p>
-                        </div>
-                    )}
-                    {fase === 'oppstilling' && (
-                        <div className="fh-side fh-lite">
-                            {data!.steder.length > 1 &&
-                                data!.steder.map((s) => (
-                                    <button
-                                        key={s.kart}
-                                        type="button"
-                                        className="fh-rund w-full"
-                                        aria-pressed={s.kart === sted.kart}
-                                        onClick={() => byttSted(s)}
-                                    >
-                                        {s.navn}
-                                    </button>
-                                ))}
-                        </div>
-                    )}
-                    <div className="fh-lite pointer-events-none absolute inset-x-18 top-3 z-10 flex flex-col items-center gap-2">
-                        {iKamp && data && (
-                            <Styrke egen={hud.egen} fiende={hud.fiende} tid={minutter} />
-                        )}
-                        {iKamp && hud.tekst && (
-                            <p key={hud.tekst} className="fh-boble" aria-live="polite">
-                                {hud.tekst}
-                            </p>
+                    )
+                }
+                over={
+                    <>
+                        {data && runde === 0 && fase === 'oppstilling' && (
+                            <div className="fh-aapning fh-lite" aria-hidden="true">
+                                <span className="fh-tittel">{data.navn}</span>
+                                <p>{data.aar}</p>
+                            </div>
                         )}
                         {fase === 'oppstilling' && (
-                            <p key={triks} className="fh-boble" aria-live="polite">
-                                {triks === null ? data!.start : data!.triks![triks].tekst}
-                            </p>
+                            <div className="fh-side fh-lite">
+                                {data!.steder.length > 1 &&
+                                    data!.steder.map((s) => (
+                                        <button
+                                            key={s.kart}
+                                            type="button"
+                                            className="fh-rund w-full"
+                                            aria-pressed={s.kart === sted.kart}
+                                            onClick={() => byttSted(s)}
+                                        >
+                                            {s.navn}
+                                        </button>
+                                    ))}
+                            </div>
                         )}
-                        {iKamp && pause && <p className="fh-boble">Pause</p>}
-                    </div>
-                    {iKamp && data && hud.iKamp && (
-                        <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center">
-                            <button type="button" className="fh-knapp fh-tre" onClick={fallTilbake}>
-                                <Undo2 size={22} /> Trekk dere tilbake
-                            </button>
+                        <div className="fh-lite pointer-events-none absolute inset-x-18 top-3 z-10 flex flex-col items-center gap-2">
+                            {iKamp && data && (
+                                <Styrke egen={hud.egen} fiende={hud.fiende} tid={minutter} />
+                            )}
+                            {iKamp && hud.tekst && (
+                                <p key={hud.tekst} className="fh-boble" aria-live="polite">
+                                    {hud.tekst}
+                                </p>
+                            )}
+                            {fase === 'oppstilling' && (
+                                <p key={triks} className="fh-boble" aria-live="polite">
+                                    {triks === null ? data!.start : data!.triks![triks].tekst}
+                                </p>
+                            )}
+                            {iKamp && pause && <p className="fh-boble">Pause</p>}
                         </div>
-                    )}
-                    <p ref={opplestRef} aria-live="polite" className="sr-only" />
-                    {resultat && (
-                        <Resultat
-                            vant={resultat.vant}
-                            tekst={resultat.tekst}
-                            slag={data && resultat.dom && { data, dom: resultat.dom }}
-                            grad={resultat.grad}
-                            onIgjen={igjen}
-                            onTriks={() => {
-                                igjen();
-                                setTriks(0);
-                            }}
-                            onNeste={() => {
-                                LYD.trykk();
-                                onNeste();
-                            }}
-                            onMeny={onMeny}
+                        {iKamp && (
+                            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center gap-3 *:pointer-events-auto">
+                                {((data && hud.kanHolde) || hud.lysHold) && (
+                                    <button
+                                        type="button"
+                                        className={`fh-knapp fh-tre ${hud.lysHold ? 'fh-lys' : ''}`}
+                                        onClick={holdStand}
+                                    >
+                                        <Shield size={22} /> Hold stand
+                                    </button>
+                                )}
+                                {data && hud.iKamp && (
+                                    <button
+                                        type="button"
+                                        className="fh-knapp fh-tre"
+                                        onClick={fallTilbake}
+                                    >
+                                        <Undo2 size={22} /> Trekk dere tilbake
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                        <p ref={opplestRef} aria-live="polite" className="sr-only" />
+                        {resultat && (
+                            <Resultat
+                                vant={resultat.vant}
+                                tekst={resultat.tekst}
+                                slag={data && resultat.dom && { data, dom: resultat.dom }}
+                                grad={resultat.grad}
+                                onSe={() => {
+                                    LYD.trykk();
+                                    setSer(true);
+                                }}
+                                onIgjen={igjen}
+                                onTriks={() => {
+                                    igjen();
+                                    setTriks(0);
+                                }}
+                                onNeste={() => {
+                                    LYD.trykk();
+                                    onNeste();
+                                }}
+                                onMeny={onMeny}
+                            />
+                        )}
+                    </>
+                }
+                kartRef={kartRef}
+                foran={
+                    <>
+                        <canvas
+                            ref={lerretRef}
+                            className={`absolute inset-0 h-full w-full touch-none ${fase === 'ferdig' ? '' : 'cursor-pointer'}`}
+                            role="img"
+                            aria-label="Slagmarka, sett ovenfra"
+                            onPointerDown={ned}
+                            onPointerMove={beveg}
+                            onPointerUp={opp}
+                            onPointerCancel={avbrytDrag}
                         />
-                    )}
-                </>
-            }
-            kartRef={kartRef}
-            foran={
-                <>
-                    <canvas
-                        ref={lerretRef}
-                        className={`absolute inset-0 h-full w-full touch-none ${fase === 'ferdig' ? '' : 'cursor-pointer'}`}
-                        role="img"
-                        aria-label="Slagmarka, sett ovenfra"
-                        onPointerDown={ned}
-                        onPointerMove={beveg}
-                        onPointerUp={opp}
-                        onPointerCancel={avbrytDrag}
-                    />
-                    {data?.kveld && fase !== 'oppstilling' && (
-                        <div
-                            className="fh-kveld"
-                            style={{ opacity: 0.62 * (1 - hud.igjen / data.tidsgrense) ** 1.6 }}
-                        />
-                    )}
-                </>
-            }
-        />
+                        {data?.kveld && fase !== 'oppstilling' && (
+                            <div
+                                className="fh-kveld"
+                                style={{ opacity: 0.62 * (1 - hud.igjen / data.tidsgrense) ** 1.6 }}
+                            />
+                        )}
+                    </>
+                }
+            />
+            {ser && (
+                <Reprise
+                    opptak={opptakRef.current}
+                    slag={slagRef.current}
+                    kart={kart}
+                    storrelse={leksjon?.storrelse ?? 1}
+                    onLukk={() => setSer(false)}
+                />
+            )}
+        </>
     );
 }
 

@@ -43,6 +43,8 @@ const FLUKT_MOT = 15;
 /** Under så mye av kampkraften gir hele hæren opp. */
 export const GIR_OPP = 0.32;
 const OPPDAGET = 125;
+/** Så lang tid bruker de på å lukke skjoldene. */
+const VEGG_TID = 1.5;
 /** Nærkampen går sakte nok til at eleven rekker å flytte noen mens den pågår. */
 const NAERKAMP = 0.72;
 
@@ -112,8 +114,8 @@ export const lagSlag = (oppsett: SlagOppsett): Slag => {
         x: o.x,
         y: o.y,
         retning: o.retning ?? (side === 0 ? 0 : Math.PI),
-        styrke: 100,
-        mot: 100,
+        styrke: o.styrke ?? 100,
+        mot: o.mot ?? 100,
         krefter: 100,
         ordre: { slag: 'staa' },
         sti: [],
@@ -131,13 +133,18 @@ export const lagSlag = (oppsett: SlagOppsett): Slag => {
         jagerPause: 0,
         skjult: false,
         sistSkjult: -99,
+        holder: false,
+        holdtFra: 0,
+        erfaring: o.erfaring ?? 0,
     });
     const enheter = [
         ...oppsett.egne.map((o) => lag(o, 0)),
         ...oppsett.fiender.map((o) => lag(o, 1)),
     ];
     const verdi = (side: Side) =>
-        enheter.filter((e) => e.side === side).reduce((s, e) => s + ENHETER[e.type].kost, 0);
+        enheter
+            .filter((e) => e.side === side)
+            .reduce((s, e) => s + (ENHETER[e.type].kost * e.styrke) / 100, 0);
     const slag: Slag = {
         kart: oppsett.kart,
         oppsett,
@@ -171,8 +178,21 @@ export const giOrdre = (slag: Slag, e: Enhet, ordre: Ordre, maksFart = Infinity)
     e.maksFart = maksFart;
     e.stiAlder = 0;
     e.vend = null;
+    e.holder = false;
     e.sti = ordre.slag === 'gaa' ? finnSti(slag.kart, e.type, e, ordre) : [];
 };
+
+/** Bli stående her, samme hva som skjer. */
+export const giHold = (slag: Slag, e: Enhet) => {
+    if (!kampklar(e)) return;
+    giOrdre(slag, e, { slag: 'staa' });
+    e.holder = true;
+    e.holdtFra = slag.tid;
+};
+
+/** Fotfolk som har fått tid til å lukke rekka. Sterke forfra, men seine til å snu seg. */
+export const iVegg = (slag: Slag, e: Enhet) =>
+    e.holder && (e.type === 'spyd' || e.type === 'sverd') && slag.tid - e.holdtFra > VEGG_TID;
 
 /** Gå langs en vei eleven har tegnet, og angrip `saa` på slutten om den er gitt. */
 export const giVei = (slag: Slag, e: Enhet, vei: Punkt[], maksFart = Infinity, saa?: number) => {
@@ -226,9 +246,10 @@ const nerVedBru = (slag: Slag, e: Punkt) => slag.kart.broer.some((b) => avstand(
 
 /** Trekk fra styrke og mot, og før det i regnskapet til den som slo. */
 const skad = (slag: Slag, t: Enhet, mengde: number, vinkel: Vinkel, motTillegg = 0) => {
-    const reell = Math.min(t.styrke, mengde);
+    const vegg = vinkel === 'front' && iVegg(slag, t);
+    const reell = Math.min(t.styrke, mengde * (vegg ? 0.75 : 1));
     t.styrke -= reell;
-    t.mot -= reell * faktorMot[vinkel] + motTillegg;
+    t.mot -= (reell * faktorMot[vinkel] + motTillegg) * (vegg ? 0.7 : 1) * (1 - 0.08 * t.erfaring);
     t.sistUro = slag.tid;
     const r = slag.regnskap[t.side === 0 ? 1 : 0];
     if (nerVedBru(slag, t)) r.vedBru += reell;
@@ -250,6 +271,9 @@ const slaa = (slag: Slag, a: Enhet, t: Enhet, dt: number) => {
         (1 + klem(dh * 0.045, -0.4, 0.4)) *
         faktorSkade[vinkel] *
         (0.85 + slag.tilfeldig() * 0.3);
+    kraft *= 1 + 0.07 * a.erfaring;
+    // Bak skjoldene er det vanskelig å slå hardt.
+    if (iVegg(slag, a)) kraft *= 0.8;
     if (a.type === 'spyd' && t.type === 'rytter') kraft *= 2.3;
     if (a.type === 'rytter' && t.type === 'spyd' && vinkel === 'front') kraft *= 0.5;
     if (a.type === 'rytter' && t.type === 'bue') kraft *= 1.6;
@@ -392,7 +416,7 @@ const KANT_UT = 26;
 const hjelpNabo = (slag: Slag) => {
     for (const e of slag.enheter) {
         if (e.side !== 0 || e.tilstand !== 'klar' || e.type === 'bue') continue;
-        if (e.ordre.slag !== 'staa') continue;
+        if (e.ordre.slag !== 'staa' || e.holder) continue;
         const t = slag.enheter.find(
             (f) => f.side === 1 && f.tilstand === 'kamp' && !f.skjult && avstand(e, f) < 100
         );
@@ -480,7 +504,7 @@ export const stegSlag = (slag: Slag) => {
             e.sistUro = slag.tid;
             e.tilsprang = 0;
             e.krefter = Math.max(0, e.krefter - 1.1 * dt);
-            snuMot(e, vinkelTil(e, maal), 1.6, dt);
+            snuMot(e, vinkelTil(e, maal), iVegg(slag, e) ? 0.6 : 1.6, dt);
             slaa(slag, e, maal, dt);
             continue;
         }

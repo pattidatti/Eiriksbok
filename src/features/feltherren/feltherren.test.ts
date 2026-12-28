@@ -3,12 +3,13 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { jevn, langsStrek } from './formasjon';
-import { giOrdre, giVei, kampklar, lagSlag, STEG, stegSlag, type Slag } from './sim';
+import { giHold, giOrdre, giVei, kampklar, lagSlag, STEG, stegSlag, type Slag } from './sim';
 import { FRITT_STEDER, SLAG, stillOpp, type SlagData } from './slagene';
 import { SKOLEN, Time } from './skolen';
 import { avstand, finnSti, framkommelig, KART, type KartId } from './terreng';
 import { ENHETER, prisPaa } from './enheter';
 import { gradFor } from './grader';
+import { Opptak } from './opptak';
 import { tempo } from './tempo';
 import { vurder } from './vurder';
 import type { Enhet, EnhetType, Kart, Oppstilt, Plan, Punkt } from './typer';
@@ -250,6 +251,70 @@ describe('hvem slår hvem', () => {
     });
 });
 
+describe('hold stand', () => {
+    const angrepet = (hold: boolean, bakfra: boolean) => {
+        const s = lagSlag({
+            kart: { id: 'tom', aaser: [], skog: [], myr: [], broer: [] },
+            egne: [{ type: 'spyd', x: 500, y: 320 }],
+            fiender: [
+                { type: 'sverd', x: 640, y: 320 },
+                ...(bakfra ? [{ type: 'sverd' as const, x: 370, y: 320 }] : []),
+            ],
+            plan: 'angrip',
+            tidsgrense: 200,
+            vedTid: 1,
+            froe: 1,
+        });
+        if (hold) giHold(s, s.enheter[0]);
+        while (s.vinner === null) stegSlag(s);
+        return s.tid;
+    };
+    it('en skjoldmur står mye lenger, men bare forfra', () => {
+        expect(angrepet(true, false)).toBeGreaterThan(angrepet(false, false) * 1.3);
+        expect(angrepet(true, true)).toBeLessThan(angrepet(true, false) * 0.6);
+    });
+
+    it('det holder ikke å bare stå der', () => {
+        const staa: Robot['styr'] = (slag, mine) => {
+            for (const e of mine) if (!e.holder) giHold(slag, e);
+        };
+        for (const id of ['stirling', 'hastings', 'cannae'])
+            expect(seire(finn(id), { haer: finn(id).forslag, styr: staa }).andel, id).toBeLessThan(
+                0.3
+            );
+    });
+});
+
+describe('opptaket', () => {
+    it('viser slaget slik det var, og finner der det snudde', () => {
+        const data = finn('cannae');
+        const sted = data.steder[0];
+        const s = lagSlag({
+            kart: KART.cannae,
+            egne: stillOpp(data.forslag, 0, 380, 'cannae'),
+            fiender: stillOpp(data.fiender, 1, sted.fiendeX, 'cannae'),
+            plan: sted.plan,
+            tidsgrense: 420,
+            vedTid: 1,
+            froe: 1,
+        });
+        const o = new Opptak();
+        while (s.vinner === null) {
+            stegSlag(s);
+            o.taOpp(s);
+        }
+        const start = o.slagVed(s, 0);
+        expect(start.enheter.every((e) => e.styrke > 99)).toBe(true);
+        expect(start.enheter[0].x).toBeCloseTo(s.oppsett.egne[0].x, 0);
+        const slutt = o.slagVed(s, o.lengde);
+        s.enheter.forEach((e, i) => expect(slutt.enheter[i].styrke).toBeCloseTo(e.styrke, 5));
+        const v = o.vendepunkt(s)!;
+        expect(v.tid).toBeGreaterThan(5);
+        expect(v.tid).toBeLessThanOrEqual(o.lengde);
+        expect(v.tekst.length).toBeLessThanOrEqual(30);
+    });
+});
+
 describe('Militærskolen', () => {
     const FEM = [1, 2, 3, 4, 5];
     type Trekk = (slag: Slag) => void;
@@ -289,6 +354,8 @@ describe('Militærskolen', () => {
                 gjort.add(nr);
                 const { vis } = steg;
                 if (iStedet[nr]) iStedet[nr](slag);
+                else if (steg.trykk !== undefined) valgte.add(steg.trykk);
+                else if (steg.hold) giHold(slag, slag.enheter[0]);
                 else if (steg.alle) l.egne.forEach((_, i) => valgte.add(i));
                 else if (vis?.fra === undefined) {
                     if (vis?.via) alleLangs(vis.via)(slag);
@@ -338,6 +405,7 @@ describe('Militærskolen', () => {
         for (const froe of FEM) {
             expect(ta('ryggen', froe, { 1: ingenting }), 'ryggen').toBe(false);
             expect(ta('bakken', froe, { 1: ingenting }), 'bakken').toBe(false);
+            expect(ta('skjold', froe, { 1: ingenting }), 'skjold').toBe(false);
             expect(ta('hvem', froe, { 0: send(0, 3), 1: send(1, 2) }), 'hvem').toBe(false);
             const rettFram: Trekk = (s) => [0, 1, 2].forEach((i) => send(i, i + 3)(s));
             expect(ta('alene', froe, { 0: rettFram }), 'alene').toBe(false);

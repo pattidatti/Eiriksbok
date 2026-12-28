@@ -77,6 +77,12 @@ export interface Enhet {
     /** Står i skog og er ikke oppdaget av motparten. */
     skjult: boolean;
     sistSkjult: number;
+    /** Har fått ordre om å holde stand. Fotfolk lager da en vegg av skjold. */
+    holder: boolean;
+    /** Tida ordren om å holde stand kom. */
+    holdtFra: number;
+    /** 0-3. Slag de har vunnet før. Veteraner slår hardere og holder motet bedre. */
+    erfaring: number;
 }
 
 export interface Regnskap {
@@ -119,4 +125,8 @@ export type Plan = 'angrip' | 'hold' | 'kolonne' | 'ingen';
 export interface Oppstilt extends Punkt {
     type: EnhetType;
     retning?: number;
+    /** Bare i felttoget, der hæren følger med fra slag til slag. */
+    styrke?: number;
+    mot?: number;
+    erfaring?: number;
 }

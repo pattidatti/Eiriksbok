@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Check, Home, Lightbulb, Medal, RotateCcw, X } from 'lucide-react';
+import { BookOpen, Check, Film, Home, Lightbulb, Medal, RotateCcw, X } from 'lucide-react';
 import { Stjerner } from './bord';
 import type { Dom } from './dom';
 import { LYD } from './lyd';
@@ -16,12 +16,24 @@ interface Props {
     /** Den nye graden, hvis eleven ble forfremmet. */
     grad?: string;
     onIgjen: () => void;
+    /** Se slaget om igjen. */
+    onSe: () => void;
     onTriks: () => void;
     onNeste: () => void;
     onMeny: () => void;
 }
 
-export function Resultat({ vant, tekst, slag, grad, onIgjen, onTriks, onNeste, onMeny }: Props) {
+export function Resultat({
+    vant,
+    tekst,
+    slag,
+    grad,
+    onIgjen,
+    onSe,
+    onTriks,
+    onNeste,
+    onMeny,
+}: Props) {
     const [historie, setHistorie] = useState(false);
     const antall = slag?.dom.stjerner ?? 0;
     useEffect(() => {
@@ -133,14 +145,17 @@ export function Resultat({ vant, tekst, slag, grad, onIgjen, onTriks, onNeste, o
                                 {vant ? 'Neste' : 'Prøv igjen'}
                             </button>
                         </div>
-                        {slag?.data.historie && (
-                            <button
-                                type="button"
-                                className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-2 font-bold underline"
-                                onClick={() => setHistorie(true)}
-                            >
-                                <BookOpen size={19} /> Hva skjedde på ekte?
-                            </button>
+                        {slag && (
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-7 *:inline-flex *:min-h-10 *:cursor-pointer *:items-center *:gap-2 *:font-bold *:underline">
+                                <button type="button" onClick={onSe}>
+                                    <Film size={19} /> Se slaget om igjen
+                                </button>
+                                {slag.data.historie && (
+                                    <button type="button" onClick={() => setHistorie(true)}>
+                                        <BookOpen size={19} /> Hva skjedde på ekte?
+                                    </button>
+                                )}
+                            </div>
                         )}
                     </>
                 )}
