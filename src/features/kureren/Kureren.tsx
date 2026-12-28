@@ -111,9 +111,6 @@ export function Kureren({ onUt }: Props) {
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <h1 className="text-4xl font-extrabold">Kureren</h1>
-                                <p className="mt-1 text-lg text-white/80">
-                                    Norge, 1943. Få nyhetene fram uten å bli tatt.
-                                </p>
                             </div>
                             <div className="flex shrink-0 gap-2">
                                 <button
@@ -137,6 +134,9 @@ export function Kureren({ onUt }: Props) {
                                 )}
                             </div>
                         </div>
+                        <p className="-mt-3 text-lg text-white/80">
+                            Norge, 1943. Få nyhetene fram uten å bli tatt.
+                        </p>
                         <button
                             type="button"
                             onClick={klikk(() => aapne(neste))}

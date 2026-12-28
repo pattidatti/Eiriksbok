@@ -59,12 +59,9 @@ export function Meny({ klart, onSpill, onUt }: Props) {
         <div className="h-full overflow-y-auto bg-pille px-4 py-5 text-blekk">
             <div className="mx-auto max-w-5xl">
                 <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <h1 className="m-0 text-3xl font-bold">Byggmesteren</h1>
-                        <p className="mt-1 mb-0 text-base">
-                            Bygg i stein. Ta bort stillaset. Står det?
-                        </p>
-                    </div>
+                    <h1 className="m-0 text-2xl leading-11 font-bold sm:text-3xl sm:leading-11">
+                        Byggmesteren
+                    </h1>
                     <div className="flex shrink-0 gap-2">
                         <Knapp
                             className="bg-side"
@@ -76,12 +73,13 @@ export function Meny({ klart, onSpill, onUt }: Props) {
                             Lyd {lyd ? 'på' : 'av'}
                         </Knapp>
                         {onUt && (
-                            <Knapp className="bg-side" onClick={onUt}>
-                                <X size={20} aria-hidden /> Ut
+                            <Knapp rund className="bg-side" onClick={onUt} aria-label="Ut">
+                                <X size={22} aria-hidden />
                             </Knapp>
                         )}
                     </div>
                 </div>
+                <p className="mt-1 mb-0 text-base">Bygg i stein. Ta bort stillaset. Står det?</p>
                 <div className="mt-4">
                     <Forside />
                 </div>
