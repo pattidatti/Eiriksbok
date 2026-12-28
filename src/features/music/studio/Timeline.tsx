@@ -596,7 +596,7 @@ export function Timeline({ project }: { project: Project }) {
                             height: RULER - LOOP + project.tracks.length * LANE,
                         }}
                     >
-                        <div ref={line} className="h-full w-0.5 bg-korall" />
+                        <div ref={line} className="h-full w-0.5 bg-korall will-change-transform" />
                     </div>
                 </div>
             </div>

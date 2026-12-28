@@ -33,6 +33,9 @@ import {
 import { stemple, Stempler } from './stempel';
 import type { Form, Stil } from './typer';
 
+/** Så mange bilder det er av en fane som vaier. */
+export const VIFT = 8;
+
 const FARGE = {
     0: { lys: '#2c62b4', mork: '#10264d' },
     1: { lys: '#c4321f', mork: '#54110a' },
@@ -45,8 +48,43 @@ const FORM: Record<EnhetType, Form> = {
     rytter: { antall: 8, bredde: 4, dx: 14.5, dy: 21, r: 9 },
 };
 
+/** Langt fra åsene er marka flat, og da trenger vi ikke regne. */
+const naerAas = (kart: Kart, x: number, y: number) =>
+    kart.aaser.some((a) => Math.abs(x - a.x) < a.rx + 60 && Math.abs(y - a.y) < a.ry + 60);
+
+/** Høyden i hele kartet, regnet ut én gang i et rutenett. */
+const hoydekart = (kart: Kart) => {
+    const steg = 1.5;
+    const b = Math.ceil(UT.b / steg) + 8;
+    const h = Math.ceil(UT.h / steg) + 8;
+    const z = new Float32Array(b * h);
+    for (let j = 0, i = 0; j < h; j++)
+        for (let k = 0; k < b; k++, i++)
+            z[i] = plater(kart, UT.x + (k - 4) * steg, UT.y + (j - 4) * steg);
+    return (x: number, y: number) => {
+        const px = (x - UT.x) / steg + 4;
+        const py = (y - UT.y) / steg + 4;
+        const kx = Math.floor(px);
+        const ky = Math.floor(py);
+        const [u, v, i] = [px - kx, py - ky, ky * b + kx];
+        return (
+            (z[i] * (1 - u) + z[i + 1] * u) * (1 - v) + (z[i + b] * (1 - u) + z[i + b + 1] * u) * v
+        );
+    };
+};
+
+/** Så mye av lyset bakken får her: over 0 mot sola, under 0 i skyggen. */
+const sol = (kart: Kart, x: number, y: number) => {
+    if (!naerAas(kart, x, y)) return 0;
+    const dx = 40 * (mykStoy(x / 110 + 3, y / 110) - 0.5);
+    const dy = 40 * (mykStoy(x / 110, y / 110 + 17) - 0.5);
+    const her = (a: number, b: number) => hoydeI(kart, x + dx + a, y + dy + b);
+    return (her(7, 7) - her(-7, -7)) / 14;
+};
+
 /** Åsene er bygd av plater på fem meter, med en bratt og avrundet kant på hver. */
 const plater = (kart: Kart, x: number, y: number) => {
+    if (!naerAas(kart, x, y)) return 0;
     // Vi leser høyden litt ved siden av, så åsen får neser og viker og ikke blir en sirkel.
     const stor =
         52 * (mykStoy(x / 120 + 3, y / 120) - 0.5) + 20 * (mykStoy(x / 46, y / 46 + 9) - 0.5);
@@ -75,19 +113,19 @@ const lagTre = (n: number, px: number, vaer: Kart['vaer']) => {
     c.scale(px, px);
     c.translate(18, 38);
     const grunn = [
-        [74, 98, 38],
-        [92, 108, 40],
-        [58, 88, 44],
-        [122, 112, 42],
+        [62, 104, 40],
+        [78, 116, 42],
+        [48, 92, 46],
+        n === 11 ? [150, 118, 40] : [96, 120, 44],
     ][n % 4];
     const gran = n % 5 === 0;
     c.fillStyle = '#3c2a1a';
     c.fillRect(-1.4, -9, 2.8, 10);
     const biter: { x: number; y: number; r: number; l: number }[] = [];
-    for (let i = 0; i < 170; i++) {
+    for (let i = 0; i < 260; i++) {
         const v = stoy(i, n) * TAU;
         if (gran) {
-            const t = i / 170;
+            const t = i / 260;
             const b = (1 - t) * 9.4 * (0.72 + 0.28 * Math.sin(t * 34));
             const d = Math.sqrt(stoy(n, i));
             const x = Math.cos(v) * b * d;
@@ -98,10 +136,18 @@ const lagTre = (n: number, px: number, vaer: Kart['vaer']) => {
                 l: 0.4 - x / 15 + t * 0.35,
             });
         } else {
-            const d = Math.sqrt(stoy(n, i)) * 11;
-            const x = Math.cos(v) * d;
-            const y = Math.sin(v) * d * 0.9;
-            biter.push({ x, y: y - 16, r: 2.1 + stoy(i, i) * 1.3, l: 0.44 - (x + y * 1.5) / 25 });
+            // Krona er satt sammen av dusker, og hver dusk har sin egen lyse og mørke side.
+            const k = i % 6;
+            const kv = (k / 5) * TAU + n;
+            const [kx, ky] = k === 5 ? [0, -1.5] : [Math.cos(kv) * 6.6, Math.sin(kv) * 5.2];
+            const d = Math.sqrt(stoy(n, i)) * 5.6;
+            const [bx, by] = [Math.cos(v) * d, Math.sin(v) * d * 0.9];
+            biter.push({
+                x: kx + bx,
+                y: ky + by - 17,
+                r: 1.5 + stoy(i, i) * 1.1,
+                l: 0.47 - (kx + ky * 1.5) / 34 - (bx + by * 1.5) / 15,
+            });
         }
     }
     biter.sort((a, b) => a.l - b.l);
@@ -255,14 +301,67 @@ const malLeir = (c: Ctx) => {
     }
 };
 
+/** Enga: tusenvis av strå i bølger, og flekker med blomster. Snøen får bare noen få strå. */
+const malEng = (c: Ctx, kart: Kart, f: number) => {
+    const stort = (UT.b * UT.h) / (1760 * 900);
+    const farger =
+        kart.vaer === 'snoe'
+            ? ['rgba(96, 104, 92, 0.3)', 'rgba(255, 255, 255, 0.5)']
+            : kart.vaer === 'hete'
+              ? [
+                    'rgba(104, 78, 36, 0.3)',
+                    'rgba(148, 120, 60, 0.36)',
+                    'rgba(226, 200, 126, 0.34)',
+                    'rgba(250, 230, 164, 0.3)',
+                ]
+              : [
+                    'rgba(34, 62, 22, 0.34)',
+                    'rgba(62, 98, 34, 0.36)',
+                    'rgba(150, 178, 74, 0.32)',
+                    'rgba(214, 220, 128, 0.28)',
+                ];
+    const antall = (kart.vaer === 'snoe' ? 1500 : 5200) * stort;
+    farger.forEach((farge, k) => {
+        c.strokeStyle = farge;
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let i = 0; i < antall; i++) {
+            const x = UT.x + stoy(i, k + f) * UT.b;
+            const y = UT.y + stoy(k + 61, i + f) * UT.h;
+            // Mørke strå samler seg i søkkene og lyse på toppene, så enga får bølger.
+            const b = mykStoy(x / 46 + f, y / 30);
+            if (k * 2 < farger.length ? b > 0.55 : b < 0.45) continue;
+            const h = 3 + stoy(i, 7) * 4;
+            const vind = 1 + mykStoy(x / 130, y / 90) * 3;
+            c.moveTo(x, y);
+            c.quadraticCurveTo(x + vind * 0.2, y - h * 0.6, x + vind, y - h);
+        }
+        c.stroke();
+    });
+    if (kart.vaer) return;
+    for (let i = 0; i < 9000 * stort; i++) {
+        const x = UT.x + stoy(i, 91 + f) * UT.b;
+        const y = UT.y + stoy(97, i + f) * UT.h;
+        if (mykStoy(x / 58 + f * 2, y / 44) < 0.79) continue;
+        const slag = Math.floor(mykStoy(x / 150 + 40, y / 150) * 3.99);
+        c.fillStyle = ['#f4efd8', '#f0cf4c', '#c9b4ea', '#f4efd8'][slag];
+        c.beginPath();
+        c.arc(x + 0.8, y, 0.7 + stoy(i, 5) * 0.6, 0, TAU);
+        c.fill();
+        c.fillStyle = 'rgba(24, 40, 14, 0.5)';
+        c.fillRect(x + 0.4, y + 1.5, 0.8, 2);
+    }
+};
+
 const malKart = (kart: Kart, skala: number) => {
     const [lerret, c] = kartLerret(skala);
     const f = kartFroe(kart);
     const snoe = kart.vaer === 'snoe';
+    const hoyde = hoydekart(kart);
     flate(c, Math.min(0.8, skala / 2), (x, y, ut) => {
-        const z = plater(kart, x, y);
-        const bak = plater(kart, x - 3, y - 3);
-        const foran = plater(kart, x + 2, y + 2);
+        const z = hoyde(x, y);
+        const bak = hoyde(x - 3, y - 3);
+        const foran = hoyde(x + 2, y + 2);
         const helning = foran - bak;
         const stor = mykStoy(x / 95 + f, y / 95);
         const mid = mykStoy(x / 27, y / 27 + f);
@@ -270,34 +369,35 @@ const malKart = (kart: Kart, skala: number) => {
         const pukkel = mykStoy(x / 27 + 0.12, y / 27 + f + 0.12) - mid;
         const lys =
             1 +
-            pukkel * 1.5 +
-            liten * (snoe ? 0.05 : 0.2) +
-            Math.max(-0.52, Math.min(0.24, helning * 0.8)) +
-            Math.min(6, z) * 0.034;
+            pukkel * 0.55 +
+            liten * (snoe ? 0.05 : 0.14) +
+            Math.max(-0.42, Math.min(0.34, sol(kart, x, y) * 2.3)) +
+            Math.max(-0.2, Math.min(0.12, helning * 0.34)) +
+            Math.min(6, z) * 0.026;
         // Gress nederst, tørrere og lysere for hver plate, og bar jord i kantene.
         const t = Math.min(1, z / 6);
         const torr = Math.min(1, Math.max(0, stor * 1.5 - 0.55 + t * 0.55));
         // Kantene mot lampa får lyst gress. På skyggesiden synes jorda.
-        const jord = Math.min(0.85, Math.max(0, helning * -2.4 - 0.2));
-        let r = 100 + torr * 56 + t * 34 + (mid - 0.5) * 22;
-        let g = 120 + torr * 26 + t * 18 + (mid - 0.5) * 20;
-        let b = 50 + torr * 24 + t * 26 + (mid - 0.5) * 8;
+        const jord = Math.min(0.42, Math.max(0, helning * -1.5 - 0.22));
+        let r = 84 + torr * 58 + t * 30 + (mid - 0.5) * 16;
+        let g = 122 + torr * 26 + t * 18 + (mid - 0.5) * 18;
+        let b = 46 + torr * 22 + t * 22 + (mid - 0.5) * 8;
         if (snoe) {
             // Snøen ligger ujevnt, så gresset stikker fram her og der.
             const d = Math.min(
                 0.94,
-                Math.max(0.12, 1.62 - stor * 0.35 - mid * 0.85 + liten * 0.12)
+                Math.max(0.12, 1.75 - stor * 0.35 - mid * 0.85 + liten * 0.12)
             );
-            r += (190 - r) * d;
-            g += (200 - g) * d;
-            b += (214 - b) * d;
+            r += (222 - r) * d;
+            g += (230 - g) * d;
+            b += (242 - b) * d;
         } else if (kart.vaer === 'hete') {
             const d = 0.42 + stor * 0.4;
             r += (178 - r) * d;
             g += (146 - g) * d;
             b += (88 - b) * d;
         }
-        const straa = Math.min(0.55, Math.max(0, helning * 1.6));
+        const straa = Math.min(0.3, Math.max(0, helning * 0.9));
         // På snø er lyssiden hvit og skyggesiden blå.
         const [jr, jg, jb] = snoe ? [112, 122, 146] : [142, 108, 68];
         const [sr, sg, sb] = snoe ? [232, 238, 246] : [182, 166, 104];
@@ -305,7 +405,8 @@ const malKart = (kart: Kart, skala: number) => {
         ut[1] = (g + (jg - g) * jord + (sg - g) * straa) * lys;
         ut[2] = (b + (jb - b) * jord + (sb - b) * straa) * lys;
     });
-    fyllFlis(c, gress(), kart.vaer === 'snoe' ? 0.16 : 0.55);
+    fyllFlis(c, gress(), snoe ? 0.16 : 0.4);
+    malEng(c, kart, f);
 
     for (const m of kart.myr) {
         for (const [vokst, farge] of [
@@ -317,8 +418,33 @@ const malKart = (kart: Kart, skala: number) => {
             kurve(c, ujevnEllipse(m, 7, vokst), true);
             c.fill();
         }
+        // Våte klumper og rygger i gjørma, lyse mot sola og mørke på baksiden.
+        c.save();
+        c.beginPath();
+        kurve(c, ujevnEllipse(m, 7), true);
+        c.clip();
+        const areal = m.rx * m.ry * Math.PI;
+        c.lineWidth = 2.2;
+        for (let i = 0; i < areal / 55; i++) {
+            const x = m.x + (stoy(i, 21) - 0.5) * 2 * m.rx;
+            const y = m.y + (stoy(22, i) - 0.5) * 2 * m.ry;
+            const l = 3 + stoy(i, 23) * 8;
+            const vipp = (stoy(i, 24) - 0.5) * 3;
+            for (const [farge, dy] of [
+                ['rgba(22, 16, 8, 0.34)', 1.8],
+                ['rgba(150, 128, 84, 0.3)', 0],
+            ] as const) {
+                c.strokeStyle = farge;
+                c.beginPath();
+                c.moveTo(x - l, y + dy);
+                c.quadraticCurveTo(x, y + dy - 2.6, x + l, y + dy + vipp);
+                c.stroke();
+            }
+        }
+        c.restore();
         // Blanke dammer av lakk.
-        for (let i = 0; i < 26; i++) {
+        const dammer = Math.min(64, Math.max(26, areal / 900));
+        for (let i = 0; i < dammer; i++) {
             const v = stoy(i, m.y) * TAU;
             const d = Math.sqrt(stoy(m.x, i)) * 0.78;
             const x = m.x + Math.cos(v) * m.rx * d;
@@ -338,7 +464,7 @@ const malKart = (kart: Kart, skala: number) => {
             c.fill();
         }
     }
-    iMyr(kart, 46).forEach((p, i) => {
+    iMyr(kart, (m) => Math.min(170, Math.max(46, (m.rx * m.ry) / 150))).forEach((p, i) => {
         mykSkygge(c, p.x + 5, p.y + 1, 7, 2.4, 0.3, 0.5);
         for (let j = 0; j < 7; j++) {
             const d = (j - 3) * 1.1;
@@ -518,7 +644,7 @@ const malKart = (kart: Kart, skala: number) => {
     const traer = plantTraer(kart, 16);
     for (const t of traer) mykSkygge(c, t.x + 14, t.y + 9, 20, 9.5, 0.5, 0.66);
     for (const t of traer) {
-        const s = 0.72 + stoy(t.x, t.y) * 0.3;
+        const s = 0.8 + stoy(t.x, t.y) * 0.42;
         const bilde = bilder[Math.floor(stoy(t.y, t.x) * bilder.length)];
         c.drawImage(bilde, t.x - 18 * s, t.y + 6 - 38 * s, 36 * s, 44 * s);
     }
@@ -526,9 +652,9 @@ const malKart = (kart: Kart, skala: number) => {
 
     // Lampelyset er sterkest oppe til venstre for midten.
     const lampe = c.createRadialGradient(470, 220, 80, 580, 320, 1050);
-    lampe.addColorStop(0, 'rgba(255, 236, 190, 0.17)');
+    lampe.addColorStop(0, 'rgba(255, 238, 190, 0.2)');
     lampe.addColorStop(0.45, 'rgba(255, 226, 170, 0)');
-    lampe.addColorStop(1, 'rgba(16, 18, 34, 0.48)');
+    lampe.addColorStop(1, `rgba(14, 20, 40, ${snoe ? 0.26 : 0.42})`);
     c.fillStyle = lampe;
     c.fillRect(UT.x, UT.y, UT.b, UT.h);
     return lerret;
@@ -798,7 +924,8 @@ export const lagModellbord = (): Stil => {
                         ctx.strokeStyle = 'rgba(12, 14, 8, 0.5)';
                         ctx.lineWidth = 8;
                         ctx.stroke();
-                        ctx.fillStyle = 'rgba(255, 238, 186, 0.74)';
+                        // I kampen skinner gresset gjennom, så brettene ikke dekker de andre.
+                        ctx.fillStyle = `rgba(255, 236, 176, ${e.tilstand === 'kamp' ? 0.12 : 0.4})`;
                         ctx.fill();
                         ctx.strokeStyle = '#fff6d8';
                         ctx.lineWidth = 3;
@@ -819,12 +946,14 @@ export const lagModellbord = (): Stil => {
             const s = skygge(e.type === 'rytter');
             for (const p of figurer) stemple(ctx, s, p.x, p.y + 6);
         },
-        tegnFolk: (ctx, { e, figurer, form, fx, fy, flykter, jubel }) => {
+        tegnFolk: (ctx, { e, figurer, form, fx, fy, flykter, jubel, steg }) => {
             ctx.globalAlpha = flykter ? 0.75 : e.skjult ? 0.75 : 1;
             const speil = fx < 0;
             const bilder = [0, 1, 2].map((n) => figur(e.type, e.side, n, speil));
             const rekke = [...figurer].sort((a, b) => a.y - b.y);
-            for (const p of rekke) stemple(ctx, bilder[p.n % 3], p.x, p.y + 6);
+            // Til fots bytter de bein mens de går. Hos rytterne er bildene ulike hester.
+            const gang = e.type === 'rytter' ? 0 : steg;
+            for (const p of rekke) stemple(ctx, bilder[(p.n + gang) % 3], p.x, p.y + 6);
             if (e.type !== 'bue' && !flykter) {
                 // De som jubler, løfter våpnene rett opp.
                 const lang =
@@ -878,16 +1007,22 @@ export const lagModellbord = (): Stil => {
             }
             ctx.globalAlpha = 1;
         },
-        tegnMerke: (ctx, { e, x, y, valgt, blink }) => {
+        tegnMerke: (ctx, { e, x, y, valgt, blink, vift }) => {
             const s = stempler.hent(
-                `flagg${e.type}${e.side}${valgt}${blink}`,
-                [-18, -22, 24, 14],
+                `flagg${e.type}${e.side}${valgt}${blink}${vift}`,
+                [-18, -23, 25, 15],
                 (c) => {
-                    const duk = sti(
-                        e.side
-                            ? 'M-12 -14 C-4 -16.5 4 -11.5 17 -14 L11.6 -4 L17 6 C4 8.5 -4 3.5 -12 6 Z'
-                            : 'M-12 -14 C-5 -16.5 4 -11.5 13 -14 L13 6 C4 8.5 -5 3.5 -12 6 Z'
-                    );
+                    // Duken bølger mer jo lenger ut fra stanga.
+                    const fase = (vift / VIFT) * TAU;
+                    const bolge = (px: number) =>
+                        (Math.sin(px * 0.3 - fase) * 1.9 * (px + 12)) / 25;
+                    const lang = e.side ? 17 : 13;
+                    const kant = Array.from({ length: 9 }, (_, i) => -12 + ((lang + 12) * i) / 8);
+                    const duk = new Path2D();
+                    for (const px of kant) duk.lineTo(px, -14 + bolge(px));
+                    if (e.side) duk.lineTo(11.6, -4 + bolge(11.6));
+                    for (const px of kant.reverse()) duk.lineTo(px, 6 + bolge(px));
+                    duk.closePath();
                     c.save();
                     c.translate(2.4, 3);
                     c.fillStyle = 'rgba(8, 10, 10, 0.4)';
@@ -905,11 +1040,11 @@ export const lagModellbord = (): Stil => {
                     const [lys, midt, mork] = blink
                         ? ['#ffffff', '#f4eee0', '#cfc6b2']
                         : DRAKT[e.side];
-                    g.addColorStop(0, midt);
-                    g.addColorStop(0.2, lys);
-                    g.addColorStop(0.42, midt);
-                    g.addColorStop(0.72, mork);
-                    g.addColorStop(0.9, midt);
+                    // Lyset følger bølgene utover duken.
+                    for (let i = 0; i <= 8; i++) {
+                        const b = Math.cos((-12 + i * 3.25) * 0.3 - fase);
+                        g.addColorStop(i / 8, b > 0.45 ? lys : b < -0.35 ? mork : midt);
+                    }
                     c.strokeStyle = '#150e0a';
                     c.lineWidth = 1.5;
                     c.stroke(duk);
@@ -996,7 +1131,7 @@ export const lagModellbord = (): Stil => {
             else pil(ctx, p, '#fff0b4', '#f2bb35', 3.6, hode);
         },
         tegnSone: (ctx, soneX) => {
-            ctx.fillStyle = 'rgba(12, 16, 26, 0.42)';
+            ctx.fillStyle = 'rgba(12, 16, 26, 0.27)';
             ctx.fillRect(soneX, UT.y, UT.b, UT.h);
             // En spent snor mellom to messingstifter.
             ctx.strokeStyle = 'rgba(8, 10, 10, 0.5)';

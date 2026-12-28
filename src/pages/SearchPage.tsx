@@ -8,6 +8,11 @@ import { motionPresets } from '../styles/motion-presets';
 import { textLibraryData } from '../data/textLibraryData';
 import { learningPathsData } from '../data/learningPathsHelper';
 import { sporSok } from '../lib/analytics';
+import { useSearch } from '../features/search/useSearch';
+import { SearchResults } from '../features/search/SearchResults';
+import { filterChoices, filterHits, type FilterId } from '../features/search/filters';
+import { Choices } from '../components/ui/Choices';
+import { SearchField } from '../components/ui/SearchField';
 
 interface SearchResult {
     lesson: ManifestLesson;
@@ -17,9 +22,58 @@ interface SearchResult {
     subjectId: string;
 }
 
+interface QueryResultsProps {
+    query: string;
+    onChange: (query: string) => void;
+    /** Vises under feltet før eleven har skrevet noe. */
+    children: React.ReactNode;
+}
+
+/** Søkefeltet og hele trefflisten. Adressen holder ordet, så den kan deles og gås tilbake til. */
+function QueryResults({ query, onChange, children }: QueryResultsProps) {
+    const { hits, ready } = useSearch(query);
+    const [filter, setFilter] = useState<FilterId>('alt');
+    const results = filterHits(hits, filter).slice(0, 100);
+
+    return (
+        <>
+            <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-10">
+                <h1 className="text-tittel font-bold text-blekk">Søk</h1>
+                <SearchField
+                    label="Søk i hele boka"
+                    placeholder="Søk etter alt: artikler, spill, verktøy, personer"
+                    size="stor"
+                    value={query}
+                    onChange={(value) => {
+                        setFilter('alt');
+                        onChange(value);
+                    }}
+                />
+                {hits.length > 0 && (
+                    <Choices
+                        label="Vis"
+                        options={filterChoices(hits)}
+                        value={filter}
+                        onChange={setFilter}
+                    />
+                )}
+                {!ready ? (
+                    <p className="text-dempet">Henter innholdet...</p>
+                ) : results.length > 0 ? (
+                    <SearchResults hits={results} />
+                ) : (
+                    query.trim() && <p className="text-dempet">Ingen treff på «{query}».</p>
+                )}
+            </div>
+            {!query.trim() && children}
+        </>
+    );
+}
+
 export const SearchPage: React.FC = () => {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const tag = searchParams.get('tag');
+    const query = searchParams.get('q') ?? '';
     const [results, setResults] = useState<SearchResult[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -36,18 +90,18 @@ export const SearchPage: React.FC = () => {
             const searchTag = tag?.toLowerCase();
 
             if (searchTag) {
-                manifest.subjects.forEach(subject => {
-                    subject.topics.forEach(topic => {
+                manifest.subjects.forEach((subject) => {
+                    subject.topics.forEach((topic) => {
                         // Check direct lessons
                         if (topic.lessons) {
-                            topic.lessons.forEach(lesson => {
-                                if (lesson.tags?.some(t => t.toLowerCase() === searchTag)) {
+                            topic.lessons.forEach((lesson) => {
+                                if (lesson.tags?.some((t) => t.toLowerCase() === searchTag)) {
                                     found.push({
                                         lesson,
                                         path: `/${subject.id}/${topic.id}/${lesson.id}`,
                                         topicTitle: topic.title,
                                         topicImage: topic.image,
-                                        subjectId: subject.id
+                                        subjectId: subject.id,
                                     });
                                 }
                             });
@@ -55,15 +109,15 @@ export const SearchPage: React.FC = () => {
 
                         // Check subtopics
                         if (topic.subTopics) {
-                            topic.subTopics.forEach(subTopic => {
-                                subTopic.lessons.forEach(lesson => {
-                                    if (lesson.tags?.some(t => t.toLowerCase() === searchTag)) {
+                            topic.subTopics.forEach((subTopic) => {
+                                subTopic.lessons.forEach((lesson) => {
+                                    if (lesson.tags?.some((t) => t.toLowerCase() === searchTag)) {
                                         found.push({
                                             lesson,
                                             path: `/${subject.id}/${topic.id}/${subTopic.id}/${lesson.id}`,
                                             topicTitle: subTopic.title,
                                             topicImage: subTopic.image || topic.image,
-                                            subjectId: subject.id
+                                            subjectId: subject.id,
                                         });
                                     }
                                 });
@@ -82,17 +136,17 @@ export const SearchPage: React.FC = () => {
                 const allContent: SearchResult[] = [];
 
                 // Add lessons from manifest
-                manifest.subjects.forEach(subject => {
-                    subject.topics.forEach(topic => {
+                manifest.subjects.forEach((subject) => {
+                    subject.topics.forEach((topic) => {
                         const processLessons = (lessons: ManifestLesson[], subTopicId?: string) => {
-                            lessons.forEach(lesson => {
+                            lessons.forEach((lesson) => {
                                 if (lesson.id) {
                                     allContent.push({
                                         lesson,
                                         path: `/${subject.id}/${topic.id}${subTopicId ? `/${subTopicId}` : ''}/${lesson.id}`,
                                         topicTitle: topic.title,
                                         topicImage: topic.image,
-                                        subjectId: subject.id
+                                        subjectId: subject.id,
                                     });
                                 }
                             });
@@ -100,7 +154,7 @@ export const SearchPage: React.FC = () => {
 
                         if (topic.lessons) processLessons(topic.lessons);
                         if (topic.subTopics) {
-                            topic.subTopics.forEach(st => {
+                            topic.subTopics.forEach((st) => {
                                 if (st.lessons) processLessons(st.lessons, st.id);
                             });
                         }
@@ -108,23 +162,23 @@ export const SearchPage: React.FC = () => {
                 });
 
                 // Add library texts
-                textLibraryData.forEach(text => {
+                textLibraryData.forEach((text) => {
                     allContent.push({
                         lesson: {
                             id: text.id,
                             title: text.title,
                             description: `Av ${text.author}. ${text.genre}.`,
                             createdDate: text.createdDate,
-                            tags: text.theme
+                            tags: text.theme,
                         },
                         path: `/norsk/bibliotek/${text.id}`,
                         topicTitle: 'Bibliotek',
-                        subjectId: 'norsk'
+                        subjectId: 'norsk',
                     });
                 });
 
                 // Add Learning Paths
-                learningPathsData.paths.forEach(path => {
+                learningPathsData.paths.forEach((path) => {
                     allContent.push({
                         lesson: {
                             id: path.id,
@@ -133,7 +187,7 @@ export const SearchPage: React.FC = () => {
                         },
                         path: path.path,
                         topicTitle: path.subjectName,
-                        subjectId: path.subjectId
+                        subjectId: path.subjectId,
                     });
                 });
 
@@ -150,7 +204,6 @@ export const SearchPage: React.FC = () => {
         };
 
         loadResults();
-        loadResults();
     }, [tag]);
 
     // Log search to Firebase
@@ -165,31 +218,26 @@ export const SearchPage: React.FC = () => {
         return () => clearTimeout(timer);
     }, [tag, results.length]);
 
-
-    if (loading) {
-        return <div className="p-8 text-center">Laster innhold...</div>;
-    }
-
-    return (
+    const overview = loading ? (
+        <div className="p-8 text-center">Laster innhold...</div>
+    ) : (
         <div className="max-w-7xl mx-auto px-6 py-12">
-            <motion.div
-                {...motionPresets.slideDown}
-                className="mb-12"
-            >
+            <motion.div {...motionPresets.slideDown} className="mb-12">
                 {tag ? (
                     <>
                         <h1 className="text-4xl font-display font-bold text-text-main mb-4">
                             Emne: <span className="text-neon-accent capitalize">{tag}</span>
                         </h1>
                         <p className="text-text-muted text-lg">
-                            Fant {results.length} {results.length === 1 ? 'treff' : 'treff'} merket med "{tag}"
+                            Fant {results.length} {results.length === 1 ? 'treff' : 'treff'} merket
+                            med "{tag}"
                         </p>
                     </>
                 ) : (
                     <>
-                        <h1 className="text-4xl font-display font-bold text-text-main mb-4">
+                        <h2 className="text-4xl font-display font-bold text-text-main mb-4">
                             Nytt innhold
-                        </h1>
+                        </h2>
                         <p className="text-text-muted text-lg">
                             De siste publiserte artiklene, læringsstiene og tekstene
                         </p>
@@ -216,11 +264,23 @@ export const SearchPage: React.FC = () => {
                 </div>
             ) : (
                 <div className="text-center py-12 bg-slate-50 rounded-3xl border border-slate-200">
-                    <p className="text-xl text-slate-500">
-                        Ingen innhold funnet.
-                    </p>
+                    <p className="text-xl text-slate-500">Ingen innhold funnet.</p>
                 </div>
             )}
         </div>
+    );
+
+    if (tag) return overview;
+
+    return (
+        <QueryResults
+            query={query}
+            onChange={(q) =>
+                // flushSync: uten den henger adressen etter tastene, og bokstaver forsvinner.
+                setSearchParams(q ? { q } : {}, { replace: true, flushSync: true })
+            }
+        >
+            {overview}
+        </QueryResults>
     );
 };

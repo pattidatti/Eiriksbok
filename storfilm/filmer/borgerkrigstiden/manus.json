@@ -1,0 +1,140 @@
+{
+ "tittel": "Borgerkrigstiden: krigen om hvem som var konge",
+ "kilde": "/historie/norsk-middelalder/borgerkrigstiden",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "jern",
+   "kapittel": "Ni glødende jern",
+   "replikker": [
+    {
+     "si": "Norge, på 1120-tallet. På gulvet i en kirke ligger ni glødende jern. En mann tar av seg skoene. Hvorfor i all verden gjør han det?",
+     "uttale": "Norge, på ellevehundre og tjuetallet. På gulvet i en kirke ligger ni glødende jern. En mann tar av seg skoene. Hvorfor i all verden gjør han det?"
+    },
+    {
+     "si": "Han heter Harald Gille, og har kommet fra øyene i vest. Han sier at faren hans var konge i Norge. Nå må han bevise det."
+    },
+    {
+     "si": "Folk tror at Gud passer på den som snakker sant. Så Harald går. Barbeint, over alle ni."
+    },
+    {
+     "si": "Og ifølge sagaen får han ikke et eneste sår."
+    }
+   ]
+  },
+  {
+   "id": "regel",
+   "kapittel": "Regelen som mangler",
+   "replikker": [
+    {
+     "si": "Kongen, Sigurd Jorsalfare, godtar ham som bror. Men Harald må love å ikke kreve makten så lenge Sigurd eller sønnen Magnus lever."
+    },
+    {
+     "si": "I 1130 dør Sigurd. Hvor lenge holder løftet? Nesten ikke et øyeblikk.",
+     "uttale": "I elleve hundre og tretti dør Sigurd. Hvor lenge holder løftet? Nesten ikke et øyeblikk."
+    },
+    {
+     "si": "Harald krever halve riket, og får det. I Norge er det nemlig lov å ha to konger samtidig."
+    },
+    {
+     "si": "Og her er problemet. Alle sønnene til en konge kan kreve kronen, også de som er født utenfor ekteskap. Ingen regel sier hvem av dem som skal få den."
+    },
+    {
+     "si": "Det er som et sjakkbrett der hver eneste brikke kan rope: Jeg er kongen!"
+    }
+   ]
+  },
+  {
+   "id": "krig",
+   "kapittel": "Konge mot konge",
+   "replikker": [
+    {
+     "si": "Harald og Magnus deler makten i tre år. Så går de til krig mot hverandre, og Harald vinner."
+    },
+    {
+     "si": "Men så kommer Sigurd Slembe. Han sier at han også er kongssønn. Høres det kjent ut?"
+    },
+    {
+     "si": "I 1136 dreper han Harald, og ber om å bli konge. Folk sier nei. Har du drept din egen bror, vil vi ikke ha deg.",
+     "uttale": "I elleve hundre og trettiseks dreper han Harald, og ber om å bli konge. Folk sier nei. Har du drept din egen bror, vil vi ikke ha deg."
+    },
+    {
+     "si": "Og var han ikke broren din, har du ingen rett til kronen."
+    },
+    {
+     "si": "Slik fortsetter det i 110 år, nordmenn mot nordmenn. Vi kaller det borgerkrigstiden. Mellom slagene sår og høster folk som før. Men freden varer aldri.",
+     "uttale": "Slik fortsetter det i hundre og ti år, nordmenn mot nordmenn. Vi kaller det borgerkrigstiden. Mellom slagene sår og høster folk som før. Men freden varer aldri."
+    }
+   ]
+  },
+  {
+   "id": "krone",
+   "kapittel": "Barnet med kronen",
+   "replikker": [
+    {
+     "si": "I 1161 prøver den mektige Erling Skakke noe nytt. Han får sønnen sin valgt til konge. Magnus Erlingsson er fem år.",
+     "uttale": "I elleve hundre og sekstién prøver den mektige Erling Skakke noe nytt. Han får sønnen sin valgt til konge. Magnus Erlingsson er fem år."
+    },
+    {
+     "si": "Men gutten er ikke kongssønn. Bare moren er av kongeslekt. Så Erling trenger hjelp fra noen med stor makt: kirken."
+    },
+    {
+     "si": "Kirken setter en krone på hodet hans. Det har aldri skjedd før i Norden. Til gjengjeld får kirken mer makt."
+    },
+    {
+     "si": "Samtidig kommer det en lov. Kongen skal være sønn av en konge og født i ekteskap, og biskopene skal være med og velge."
+    },
+    {
+     "si": "Endelig en regel! Det er bare det at motstanderne ikke bryr seg om den."
+    }
+   ]
+  },
+  {
+   "id": "bark",
+   "kapittel": "Bark mot bispestav",
+   "replikker": [
+    {
+     "si": "En av dem er Sverre, en prest fra Færøyene. Han sier, ja nettopp, at han er kongssønn."
+    },
+    {
+     "si": "Sverre leder birkebeinerne. De skal ha vært så fattige at de bandt bark fra bjørka rundt føttene. Navnet var ment som en fornærmelse. De tok det og beholdt det."
+    },
+    {
+     "si": "I 1184 slår de kong Magnus, og Sverre blir konge alene. Men han vil bestemme over kirken også.",
+     "uttale": "I elleve hundre og åttifire slår de kong Magnus, og Sverre blir konge alene. Men han vil bestemme over kirken også."
+    },
+    {
+     "si": "Da samler en biskop en egen flokk, baglerne. Navnet kommer av et gammelt ord for bispestav. Nå er det bark mot bispestav."
+    }
+   ]
+  },
+  {
+   "id": "lov",
+   "kapittel": "Én setning",
+   "replikker": [
+    {
+     "si": "I 1217 dør kongen til baglerne. Denne gangen velger de ingen ny. De godtar kongen til birkebeinerne, unge Håkon Håkonsson.",
+     "uttale": "I tolv hundre og sytten dør kongen til baglerne. Denne gangen velger de ingen ny. De godtar kongen til birkebeinerne, unge Håkon Håkonsson."
+    },
+    {
+     "si": "Men Skule, den mektigste mannen etter kongen, vil også ha kronen. I 1239 kaller han seg konge. Året etter blir han drept, og borgerkrigene er over.",
+     "uttale": "Men Skule, den mektigste mannen etter kongen, vil også ha kronen. I tolv hundre og trettini kaller han seg konge. Året etter blir han drept, og borgerkrigene er over."
+    },
+    {
+     "si": "Hva hindrer at det begynner på nytt? Håkon fjerner selve grunnen til å slåss."
+    },
+    {
+     "si": "I 1260 kommer en ny lov. Den eldste sønnen som er født i ekteskap, skal bli konge. Punktum.",
+     "uttale": "I tolv hundre og seksti kommer en ny lov. Den eldste sønnen som er født i ekteskap, skal bli konge. Punktum."
+    },
+    {
+     "si": "Nå er det bare én som har rett til kronen."
+    },
+    {
+     "si": "I 110 år prøvde menn å vinne den med jern. Det som holdt, var en setning i en lov.",
+     "uttale": "I hundre og ti år prøvde menn å vinne den med jern. Det som holdt, var en setning i en lov."
+    }
+   ]
+  }
+ ]
+}

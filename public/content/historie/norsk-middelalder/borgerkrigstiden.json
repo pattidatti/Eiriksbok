@@ -14,7 +14,7 @@
   "content": [
     {
       "type": "text",
-      "content": "En dag på 1120-tallet gikk en mann barbeint over ni glødende plogjern inne i en norsk kirke. To biskoper sto og så på. Mannen het Harald Gille. Han var født rundt år 1102, trolig i Irland eller på Hebridene, og han var kommet til Norge for å bevise én eneste ting: at han var sønn av en norsk konge. Han brente seg ikke. Dermed var saken avgjort, og Norge hadde fått enda en mann med rett til kronen (Arstad & Norseng, 2024)."
+      "content": "En dag på 1120-tallet gikk en mann barbeint over ni glødende plogjern inne i en norsk kirke. To biskoper sto og så på. Mannen het Harald Gille. Han var født rundt år 1102, trolig i Irland eller på Hebridene, og han var kommet til Norge for å bevise én eneste ting: at han var sønn av den norske kongen Magnus Berrføtt. Da var han også halvbror av kongen som satt på tronen, Sigurd Jorsalfare. Ifølge sagaen brente han seg ikke. Dermed var saken avgjort, og Norge hadde fått enda en mann med rett til kronen (Arstad & Norseng, 2024)."
     },
     {
       "type": "text",
@@ -29,6 +29,10 @@
     {
       "type": "text",
       "content": "Så døde kong Sigurd i 1130. Harald brøt eden med det samme. Han sa at han hadde blitt tvunget til å sverge, og krevde halve riket. På Haugating ble han godtatt som konge ved siden av Magnus. De to styrte landet sammen i tre år før de gikk til krig mot hverandre i 1134 (Arstad & Norseng, 2024). Året 1130 regnes som starten på borgerkrigstiden, en periode med strid om kongemakten som varte helt til 1240 (Orning, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Harald vant over Magnus og tok kronen fra ham. Men i 1136 kom det en ny mann, Sigurd Slembe, som sa at også han var kongssønn. Han drepte Harald i Bergen og ba folk ta ham til konge. De sa nei. Hvis Harald var broren hans, ville de ikke ha en konge som hadde drept sin egen bror. Og hvis Harald ikke var broren hans, hadde Sigurd ingen rett til kronen (Store norske leksikon, u.å.)."
     },
     {
       "type": "header",
@@ -120,7 +124,7 @@
     },
     {
       "type": "text",
-      "content": "I 1163 prøvde noen å løse problemet én gang for alle. Stormannen Erling Skakke ville gjøre sønnen sin Magnus til konge. Det var et djervt trekk, for gutten var bare fem år gammel og var av kongsætt bare på morssiden. Erling gikk derfor til kirken og fikk den med på laget. Magnus Erlingsson ble kronet, og det var første gang en konge ble kronet i Norden (Norseng & Opsahl, 2026)."
+      "content": "I 1161 fikk stormannen Erling Skakke sønnen sin Magnus valgt til konge. Det var et dristig trekk, for gutten var bare fem år gammel, og bare moren var av kongeslekt. Erling gikk derfor til kirken og fikk den med på laget. Til gjengjeld fikk kirken mer makt. Rundt 1163 ble Magnus Erlingsson kronet, sju år gammel. Det var første gang en konge ble kronet i Norden (Norseng & Opsahl, 2026)."
     },
     {
       "type": "text",
@@ -128,7 +132,7 @@
     },
     {
       "type": "text",
-      "content": "Loven var et stort skritt. Nå fantes det endelig en skriftlig regel, og kirken fikk en tydelig rolle i å peke ut kongen. Men loven virket ikke med en gang. Sverre Sigurdsson brydde seg lite om den, og krigen fortsatte i førti år til."
+      "content": "Loven var et stort skritt. Nå fantes det endelig en skriftlig regel, og kirken fikk en tydelig rolle i å peke ut kongen. Men loven virket ikke med en gang. Sverre Sigurdsson brydde seg lite om den, og stridene fortsatte helt til 1240."
     },
     {
       "type": "header",
@@ -140,7 +144,7 @@
     },
     {
       "type": "text",
-      "content": "Det andre trinnet kom 23 år senere. Håkon Håkonsson hadde en jarl som het Skule Bårdsson, og forholdet mellom dem ble stadig verre. I 1239 utropte Skule seg selv til konge. Han tapte, og 24. mai 1240 ble han drept. Med det var borgerkrigstiden over (Orning, 2026)."
+      "content": "Det andre trinnet kom 23 år senere. Håkon Håkonsson hadde en jarl, den mektigste mannen i landet etter kongen. Han het Skule Bårdsson, og forholdet mellom dem ble stadig verre. I 1239 utropte Skule seg selv til konge. Han tapte, og 24. mai 1240 ble han drept. Med det var borgerkrigstiden over (Orning, 2026)."
     },
     {
       "type": "image",
@@ -254,6 +258,7 @@
           "Orning, H. J. (2026). *Borgerkrigstiden*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/borgerkrigstiden](https://snl.no/borgerkrigstiden)",
           "Norseng, P. G. & Opsahl, E. (2026). *Norge i høymiddelalderen*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/Norge_i_høymiddelalderen](https://snl.no/Norge_i_h%C3%B8ymiddelalderen)",
           "Arstad, K. P. L. & Norseng, P. G. (2024). *Harald 4. Gille*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/Harald_4._Gille](https://snl.no/Harald_4._Gille)",
+          "Store norske leksikon. (u.å.). *Sigurd Slembe*. Hentet 28.12.2026 fra [snl.no/Sigurd_Slembe](https://snl.no/Sigurd_Slembe)",
           "Norseng, P. G. (2024). *Birkebeiner*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/birkebeiner](https://snl.no/birkebeiner)",
           "Norseng, P. G., Salvesen, H. & Holmboe, H. (2024). *Baglere*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/baglere](https://snl.no/baglere)",
           "Salvesen, H. & Arntzen, J. G. (2024). *Kongsemne*. Store norske leksikon. Hentet 21.08.2026 fra [snl.no/kongsemne](https://snl.no/kongsemne)",

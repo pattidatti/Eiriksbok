@@ -729,7 +729,9 @@ let segments: Segment[] = [];
 let timer = 0;
 
 export function getContext(): AudioContext {
-    ctx ??= new AudioContext({ latencyHint: 'interactive' });
+    // Små maskiner får litt lengre buffer. Det merkes ikke på tangentene, men lyden hakker mindre.
+    const slow = (navigator.hardwareConcurrency || 4) <= 4;
+    ctx ??= new AudioContext({ latencyHint: slow ? 0.025 : 'interactive' });
     return ctx;
 }
 

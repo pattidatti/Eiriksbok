@@ -84,8 +84,11 @@ export function EqView({ trackId, device, onChange, full }: EqViewProps) {
         const dense = Math.min(2, window.devicePixelRatio || 1);
         el.width = width * dense;
         el.height = height * dense;
+        let turn = 0;
         const draw = () => {
             frame = requestAnimationFrame(draw);
+            // Annethvert bilde er nok til at spekteret flyter.
+            if (turn++ % 2 > 0) return;
             const tap = spectrumOf(trackId, device.id);
             paint.clearRect(0, 0, el.width, el.height);
             if (!tap) return;

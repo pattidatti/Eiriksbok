@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CornerUpLeft, Play, Square } from 'lucide-react';
 import { followTimeline, gridPlays, record, toggle } from './actions';
-import { usePlayhead } from './hooks';
+import { usePlayhead, write } from './hooks';
 import { clamp, MAX_BPM, MIN_BPM, setTempo, type Project } from './model';
 import { IconButton } from './parts';
 import { edit, useStudio } from './store';
@@ -73,13 +73,14 @@ export function Place({ className }: { className: string }) {
     const mode = useStudio((s) => s.mode);
     const place = useRef<HTMLSpanElement>(null);
     usePlayhead((beat) => {
-        if (!place.current) return;
         const { cursor } = useStudio.getState();
         const at = Math.floor(beat + 1e-6);
-        place.current.textContent =
+        write(
+            place.current,
             beat < cursor && mode === 'teller'
                 ? String(clamp(5 - Math.ceil(cursor - beat), 1, 4))
-                : `${Math.floor(at / 4) + 1}.${(at % 4) + 1}`;
+                : `${Math.floor(at / 4) + 1}.${(at % 4) + 1}`
+        );
     });
     return (
         <span
