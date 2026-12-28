@@ -90,6 +90,7 @@ const VEGG: Record<Husstil, string[]> = {
     trappegavl: ['#e8c987', '#dca070', '#f3e6c8', '#c4694a'],
     telt: ['#fbf1d6'],
     rodt: ['#a63f2b', '#b84d33', '#c79a4a'],
+    tommer: ['#b98148', '#a8733e', '#c99557', '#9c6a3a'],
     korn: ['#e0b36c', '#cf6b4a', '#e8d2a0', '#c98a5a'],
 };
 
@@ -213,8 +214,25 @@ function byhus(c: C, stil: Husstil, tak: string, r: R) {
             c.lineTo(x + i, -h - t);
         }
         strek(c, 0.45, 'rgba(40,14,4,.4)');
+    } else if (stil === 'tommer') {
+        // Stokkene ligger oppå hverandre
+        for (let y = -1.8; y > -h - t; y -= 1.9) {
+            c.moveTo(x, y);
+            c.lineTo(x + b, y);
+        }
+        strek(c, 0.55, 'rgba(50,24,6,.55)');
     }
     c.restore();
+    if (stil === 'tommer') {
+        // Endene stikker ut i hjørnene
+        c.beginPath();
+        for (let y = -1; y > -h; y -= 1.9)
+            for (const a of [x, x + b]) {
+                c.moveTo(a + 0.95, y);
+                c.arc(a, y, 0.95, 0, 7);
+            }
+        fyll(c, '#e0b377', 0.5);
+    }
     strek(c, 0.9);
     if (stil === 'rodt' || stil === 'bryggen') {
         c.beginPath();
@@ -700,6 +718,75 @@ function saerpreg(c: C, id: string, r: R): { y: number; mal: () => void }[] {
                 c.ellipse(-10, -8, 3.6, 3, 0.4, 0, 7);
                 fyll(c, '#4a3a2c', 1);
             });
+    if (id === 'novgorod') {
+        // Små hvite kirker med løkkupler over hele byen
+        for (const [x, y, f] of [
+            [1215, 212, '#d9a02c'],
+            [330, 640, '#5f9183'],
+            [1010, 700, '#5f9183'],
+            [330, 350, '#d9a02c'],
+        ] as const)
+            til(x, y, () => {
+                c.beginPath();
+                c.rect(-26, -40, 52, 44);
+                fyll(c, '#fbf6e6', 2.2);
+                c.beginPath();
+                c.moveTo(-30, -40);
+                c.quadraticCurveTo(-15, -58, 0, -42);
+                c.quadraticCurveTo(15, -58, 30, -40);
+                c.closePath();
+                fyll(c, '#8a7a63', 2);
+                c.beginPath();
+                c.rect(-8, -66, 16, 20);
+                fyll(c, '#fbf6e6', 1.8);
+                c.beginPath();
+                c.moveTo(-9, -66);
+                c.bezierCurveTo(-20, -82, -4, -88, 0, -98);
+                c.bezierCurveTo(4, -88, 20, -82, 9, -66);
+                c.closePath();
+                fyll(c, f, 2);
+                c.beginPath();
+                c.moveTo(0, -98);
+                c.lineTo(0, -112);
+                c.moveTo(-5, -106);
+                c.lineTo(5, -106);
+                strek(c, 2);
+                c.beginPath();
+                for (const a of [-14, 14]) c.rect(a - 2.5, -30, 5, 12);
+                c.rect(-5, -16, 10, 20);
+                c.fillStyle = '#4a3320';
+                c.fill();
+            });
+        // Skinn som er spent opp til tørk
+        for (const [x, y] of [
+            [1180, 690],
+            [520, 700],
+        ])
+            til(x, y, () => {
+                for (const [i, f] of ['#8a5630', '#a5764a', '#5f6468'].entries()) {
+                    c.save();
+                    c.translate(-32 + i * 32, 0);
+                    c.beginPath();
+                    c.rect(-13, -34, 26, 34);
+                    strek(c, 3, '#6b431c');
+                    c.scale(1.05, 1.35);
+                    c.translate(0, -12.5);
+                    c.beginPath();
+                    c.moveTo(-5, -9);
+                    c.lineTo(5, -9);
+                    c.lineTo(8, -4);
+                    c.lineTo(5, 1);
+                    c.lineTo(8, 8);
+                    c.lineTo(0, 5);
+                    c.lineTo(-8, 8);
+                    c.lineTo(-5, 1);
+                    c.lineTo(-8, -4);
+                    c.closePath();
+                    fyll(c, f, 1.4);
+                    c.restore();
+                }
+            });
+    }
     if (id === 'bergen')
         // Tørrfisk på stativ ved kaia
         for (const [x, y] of [
@@ -787,6 +874,7 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
     for (const [x, y] of plan.tomter) k.fillRect(x - 112, y - 66, 224, 146);
     for (const q of plan.kaier) k.fillRect(q.x, q.y - 4, q.b, q.h + 8);
     k.fillRect(plan.merke[0] - 92, plan.merke[1] - 62, 184, 100);
+    for (const [x, y] of plan.fri ?? []) k.fillRect(x - 52, y - 60, 104, 96);
     // I Bergen bygger ingen oppe i fjellsida
     if (plan.rundt === 'fjell') k.fillRect(u.x0, u.y0, b, 176 - u.y0);
     if (plan.mur) {

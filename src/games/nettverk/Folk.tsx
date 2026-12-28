@@ -71,8 +71,11 @@ export function Post({
     lov,
     avslaa,
     velg,
+    ark,
 }: {
     hud: SildHud;
+    /** Klassene for et åpent brev på en liten skjerm. Der ligger konvolutten i raden nederst. */
+    ark?: string;
     aapne: () => void;
     leggBort: () => void;
     lukk: () => void;
@@ -82,11 +85,12 @@ export function Post({
 }) {
     const { brev, svar } = hud.folk;
     const sted = `absolute bottom-20 ${hud.by ? 'right-3' : 'left-3'}`;
+    const kort = ark ?? `w-[330px] ${sted}`;
     if (svar) {
         const p = person(svar.hvem);
         return (
             <div
-                className={`nv-papir nv-brev w-[330px] rounded-2xl p-4 ${sted}`}
+                className={`nv-papir nv-brev rounded-2xl p-4 ${kort}`}
                 role="dialog"
                 aria-label={`Svar fra ${p.navn}`}
             >
@@ -119,10 +123,10 @@ export function Post({
             <button
                 type="button"
                 onClick={aapne}
-                className={`nv-papir nv-brev flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5 text-left hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${sted}`}
+                className={`nv-papir nv-brev flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5 text-left hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${ark ? 'self-end' : sted}`}
             >
                 <span className="relative">
-                    <Ansikt id={brev.hvem} str={64} />
+                    <Ansikt id={brev.hvem} str={ark ? 48 : 64} />
                     <span className="nv-puls absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#38220f] bg-[#ffc928]">
                         <Mail size={16} strokeWidth={2.6} aria-hidden />
                     </span>
@@ -135,7 +139,7 @@ export function Post({
         );
     return (
         <div
-            className={`nv-papir nv-brev w-[330px] rounded-2xl p-4 ${sted}`}
+            className={`nv-papir nv-brev rounded-2xl p-4 ${kort}`}
             role="dialog"
             aria-label={`Brev fra ${p.navn}`}
         >
@@ -297,11 +301,11 @@ export function Vennebok({
     return (
         <div className="absolute inset-0 z-10 flex overflow-y-auto bg-[#2a2833]/45 p-4">
             <div
-                className="nv-papir m-auto w-full max-w-5xl rounded-3xl p-6"
+                className="nv-papir m-auto w-full max-w-5xl rounded-3xl p-6 max-sm:p-4"
                 role="dialog"
                 aria-label="Vennene dine"
             >
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <h2 className="nv-tittel text-4xl leading-none">Vennene dine</h2>
                     <button type="button" autoFocus onClick={lukk} className={HOVED}>
                         Tilbake til spillet

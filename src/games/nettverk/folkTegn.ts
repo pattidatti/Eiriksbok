@@ -124,6 +124,25 @@ const ANSIKT: Record<string, Ansikt> = {
         streng: true,
         bak: '#c9a2a0',
     },
+    oksinja: {
+        hud: '#f0c8a4',
+        haar: '#5a3a22',
+        klaer: '#7a2f3a',
+        plagg: 'lue',
+        plaggfarge: '#a8412a',
+        gammel: true,
+        bak: '#c9d6dc',
+    },
+    wulf: {
+        hud: '#d69a6e',
+        haar: '#3a2a20',
+        klaer: '#3d4a52',
+        plagg: 'hette',
+        plaggfarge: '#2f3a44',
+        skjegg: 'fullt',
+        streng: true,
+        bak: '#8fa9ad',
+    },
 };
 
 /** Et rundt portrett med radius 50, midt i (0, 0). `px` er piksler per enhet. */

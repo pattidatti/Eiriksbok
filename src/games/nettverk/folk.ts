@@ -1,4 +1,4 @@
-// Folkene eleven møter i byene: én i hver by, og kongens mann. De sender brev med en bestilling eller
+// Folkene eleven møter i byene: én i hver by, kongens mann og en sjørøver. De sender brev med en bestilling eller
 // et vanskelig valg. Den som får hjelp, blir en venn, og folk i byen betaler litt mer etterpå.
 // Ingenting haster og ingenting kan tapes: et nei betyr bare at de spør igjen senere.
 // Personene er diktet. Det som står i `fakta`, er sant.
@@ -23,7 +23,7 @@ export interface Person {
     /** Kapittelet og oppdraget personen dukker opp i, fra 0. */
     fra: [number, number];
     valg?: { tekst: string; naar?: (g: Sild) => boolean; svar: [Valgsvar, Valgsvar] };
-    /** Det personen ber om første gang. Kongens mann bestiller ingenting. */
+    /** Det personen ber om første gang. Kongens mann og sjørøveren bestiller ingenting. */
     best?: { vare: SildVare; antall: number; tekst: string };
     takk: string;
     fakta: string;
@@ -279,9 +279,55 @@ export const FOLK: Person[] = [
         takk: '',
         fakta: 'Ikke alle byene ble med mot kongen. Krig var dyrt, og byer langt fra havet syntes ikke at striden angikk dem.',
     },
+    {
+        id: 'oksinja',
+        navn: 'Oksinja',
+        yrke: 'pelshandler',
+        by: 'novgorod',
+        fra: [4, 1],
+        best: {
+            vare: 'saltsild',
+            antall: 10,
+            tekst: 'Vinteren er lang her, og jegerne mine er sultne. Kan du skaffe 10 tønner saltsild?',
+        },
+        takk: 'Sild helt fra Skanør! Den beste pelsen legger jeg av til deg.',
+        fakta: 'I Novgorod skrev folk brev på bark fra bjørk. Forskerne har funnet over tusen av dem. Noen er skrevet av en gutt som het Onfim. Han øvde på bokstavene og tegnet seg selv som ridder.',
+    },
+    {
+        id: 'wulf',
+        navn: 'Wulf',
+        yrke: 'sjørøver',
+        by: 'visby',
+        fra: [4, 2],
+        valg: {
+            tekst: 'Betal 800 mark, så lar vi skipene dine være i et år. De andre kjøpmennene kan vi jo alltids ta.',
+            naar: (g) => g.roverne,
+            svar: [
+                {
+                    knapp: 'Nei. Dere skal stoppes',
+                    svar: 'Da ses vi på havet! (Byene hører hva du svarte. De betaler det neste vaktskipet ditt.)',
+                    gjor: (g) => {
+                        g.s.rovere.gratis++;
+                    },
+                },
+                {
+                    knapp: 'Betal 800 mark',
+                    koster: 800,
+                    svar: 'Smart. (De lar deg være i et år. Men for pengene kjøper de et nytt skip i hvert farvann.)',
+                    gjor: (g) => {
+                        const v = g.s.rovere;
+                        v.fredTil = g.s.tid + TALL.aar;
+                        for (const id in v.skip) if (v.skip[id]) v.skip[id]++;
+                    },
+                },
+            ],
+        },
+        takk: '',
+        fakta: 'Noen av sjørøverne hadde først fått lov til å ta skip, fordi de hjalp Sverige i en krig. Da krigen var over, fortsatte de på egen hånd.',
+    },
 ];
 export const person = (id: string) => FOLK.find((p) => p.id === id)!;
-/** Alle som kan bli venner. Kongens mann er ingens venn. */
+/** Alle som kan bli venner. Kongens mann og sjørøveren er ingens venn. */
 export const VENNER = FOLK.filter((p) => p.best);
 
 /** En bestilling eleven har sagt ja til. */
@@ -322,7 +368,7 @@ export const nyttFolk = (): Folket => ({
 
 /** Høyst så mange bestillinger om gangen. */
 export const MAKS_BEST = 2;
-const LONN = [1.2, 1.6, 2.2, 3];
+const LONN = [1.2, 1.6, 2.2, 3, 3.6];
 
 /** Betalingen når bestillingen er levert. Den kommer i tillegg til det varene koster. */
 function lonn(g: Sild, by: string, vare: SildVare, antall: number) {

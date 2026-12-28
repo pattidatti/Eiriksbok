@@ -1,4 +1,4 @@
-// Skriver startpunktene for kapittel 2, 3 og 4 i reisen gjennom Hansaen (src/games/nettverk/start/).
+// Skriver startpunktene for kapittel 2 til 5 i reisen gjennom Hansaen (src/games/nettverk/start/).
 // Planleggeren spiller seg fram dit med de samme reglene som eleven, så byene er bygd på ordentlig.
 // Kjør på nytt når reglene i sild.ts eller oppdragene i sildDeler.ts endres:
 //   npx tsx scripts/nettverk-start.mts
@@ -12,7 +12,7 @@ mkdirSync(mappe, { recursive: true });
 const bot = REISE_ROBOTER.find((b) => b.navn === 'planlegger')!;
 const g = new Sild();
 const rng = lagRng(8);
-while (g.s.kap < 3) {
+while (g.s.kap < 4) {
     bot.gjor(g, rng);
     for (let t = 0; t < bot.takt; t += STEG) g.steg(STEG);
     g.hendelser.length = 0;

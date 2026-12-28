@@ -44,12 +44,14 @@ const REISEN: { byer: string[]; tekst: string }[] = [
     { byer: ['danzig', 'stockholm'], tekst: 'Bytt korn mot jern. Fyll lagrene før havet fryser.' },
     { byer: ['bergen', 'london'], tekst: 'Handle rundt Nordsjøen, og bygg dine egne kontorer.' },
     { byer: ['stralsund', 'visby'], tekst: 'Få byene til å stå sammen, og bygg en felles flåte.' },
+    { byer: ['novgorod', 'visby'], tekst: 'Hent pels og voks i øst, og jag sjørøverne bort.' },
 ];
 /** En reise der de tidligere kapitlene er spilt ferdig, for den som vil rett til et senere. */
 const STARTPUNKT: (() => Promise<{ default: unknown }>)[] = [
     () => import('./start/oster.json'),
     () => import('./start/nord.json'),
     () => import('./start/konge.json'),
+    () => import('./start/pels.json'),
 ];
 async function hoppTil(kap: number) {
     if (!kap) return slettReise();
@@ -204,23 +206,25 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
     const nr = reise ? Math.min(antall, reise.oppdrag) : 0;
     return (
         <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
-            <div className="mx-auto flex min-h-full max-w-[1240px] flex-col gap-4 px-6 pb-4 pt-4">
+            <div className="mx-auto flex min-h-full max-w-[1240px] flex-col gap-4 px-6 pb-4 pt-4 max-sm:px-3">
                 <div className="text-center">
-                    <h1 className="nv-tittel text-6xl">Kjøpmannen</h1>
-                    <p className="text-xl font-bold">
+                    <h1 className="nv-tittel text-6xl max-sm:text-5xl">Kjøpmannen</h1>
+                    <p className="text-xl font-bold max-lg:text-lg max-lg:leading-snug">
                         Bygg opp hansaen fra én skog i Lübeck. Byene dine blir med hele veien.
                     </p>
                 </div>
-                <ol className="mt-auto grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="mt-auto grid w-full gap-4 max-lg:order-2 max-lg:mt-0 max-lg:gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
                     {DELER.map((d, i) => {
                         const naa = i === her;
                         return (
                             <li
                                 key={d.id}
                                 aria-current={naa ? 'step' : undefined}
-                                className={`nv-papir relative flex flex-col overflow-hidden rounded-2xl ${naa ? 'outline-4 outline-[#1d7a45]' : ''}`}
+                                className={`nv-papir relative flex overflow-hidden rounded-2xl lg:flex-col ${naa ? 'outline-4 outline-[#1d7a45]' : ''}`}
                             >
-                                <div className={i > her ? 'opacity-60 sepia' : ''}>
+                                <div
+                                    className={`max-lg:w-28 max-lg:shrink-0 max-lg:[&>canvas]:h-full max-lg:[&>canvas]:border-b-0 max-lg:[&>canvas]:object-cover max-lg:[&>canvas]:object-[17%] ${i > her ? 'opacity-60 sepia' : ''}`}
+                                >
                                     <Bybilde byer={REISEN[i].byer} />
                                 </div>
                                 <div className="flex flex-1 flex-col px-4 pb-3 pt-2">
@@ -230,7 +234,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                                             <Stjerner antall={reise?.stjerner[i] ?? 0} />
                                         </span>
                                     </div>
-                                    <div className="nv-tittel text-3xl leading-tight">
+                                    <div className="nv-tittel text-[26px] leading-tight">
                                         {d.tittel}
                                     </div>
                                     <p className="mt-1 text-base leading-snug">{REISEN[i].tekst}</p>
@@ -247,7 +251,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                                             <button
                                                 type="button"
                                                 onClick={() => void hopp(i)}
-                                                className="text-left underline underline-offset-4 focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                                                className="text-left underline underline-offset-4 max-lg:py-1.5 focus-visible:outline-4 focus-visible:outline-[#2a2833]"
                                             >
                                                 {sikker === i
                                                     ? 'Reisen din blir byttet ut. Hopp likevel?'
@@ -260,7 +264,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                         );
                     })}
                 </ol>
-                <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-3 max-lg:order-1">
                     <button
                         type="button"
                         autoFocus
@@ -277,7 +281,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                         </button>
                     )}
                 </div>
-                <div className="nv-papir mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-full px-6 py-1.5 text-base font-bold">
+                <div className="nv-papir mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 rounded-full px-6 py-1.5 text-base font-bold max-lg:order-3 max-lg:rounded-2xl max-lg:[&>button]:py-1.5">
                     <button
                         type="button"
                         onClick={() => aapne('hansa')}
