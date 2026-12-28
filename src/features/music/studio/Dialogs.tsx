@@ -3,20 +3,22 @@ import { X } from 'lucide-react';
 import { useProgressStore } from '../../progress/useProgressStore';
 import { Button } from '../../../components/ui/Button';
 import { projectFile } from './audioBank';
-import { stop } from './actions';
+import { scenesToTimeline, stop } from './actions';
 import { renderProject } from './engine';
 import { projectEnd, type Project } from './model';
 import { IconButton } from './parts';
-import { say } from './store';
+import { SHORTCUTS } from './shortcuts';
+import { say, set, type Renaming } from './store';
 import { download, fileName, toWav } from './wav';
 
 interface DialogProps {
     title: string;
     onClose: () => void;
     children: ReactNode;
+    wide?: boolean;
 }
 
-function Dialog({ title, onClose, children }: DialogProps) {
+function Dialog({ title, onClose, children, wide }: DialogProps) {
     const box = useRef<HTMLDialogElement>(null);
     useEffect(() => box.current?.showModal(), []);
     return (
@@ -25,7 +27,7 @@ function Dialog({ title, onClose, children }: DialogProps) {
             aria-label={title}
             onClose={onClose}
             onClick={(e) => e.target === box.current && onClose()}
-            className="m-auto w-[min(44rem,94vw)] rounded-flate bg-side p-0 text-blekk backdrop:bg-blekk/50"
+            className={`m-auto rounded-flate bg-side p-0 text-blekk backdrop:bg-blekk/50 ${wide ? 'w-[min(66rem,94vw)]' : 'w-[min(44rem,94vw)]'}`}
         >
             <div className="flex flex-col gap-4 p-6">
                 <div className="flex items-start justify-between gap-4">
@@ -80,7 +82,17 @@ export function ExportDialog({ project, onClose }: { project: Project; onClose: 
                         Bare det som går i ring
                     </Button>
                 </div>
-                {empty && <p className="text-dempet">Låta er tom ennå.</p>}
+                {empty &&
+                    (project.tracks.some((track) => track.slots.some(Boolean)) ? (
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span>Tidslinja er tom, men du har klipp i rutenettet.</span>
+                            <Button variant="aksent" size="liten" onClick={scenesToTimeline}>
+                                Lag låt av scenene
+                            </Button>
+                        </div>
+                    ) : (
+                        <p className="text-dempet">Låta er tom ennå.</p>
+                    ))}
             </section>
             <section className="flex flex-col items-start gap-3 rounded-rad bg-band p-5">
                 <h3 className="text-kort">Prosjektfil</h3>
@@ -101,44 +113,75 @@ export function ExportDialog({ project, onClose }: { project: Project; onClose: 
 }
 
 const STEPS = [
-    'Åpne «Løkker». Hør på en løkke, og legg den inn med plusstegnet.',
-    'Dra klippene dit du vil ha dem. Dra i høyre kant, så gjentas mønsteret.',
-    'Trykk på et klipp og åpne «Rediger» for å endre tonene eller slagene.',
-    'Lag et mikrofonspor og ta opp sang eller rap over beaten.',
-    'Finn balansen i «Mikser», og last ned låta når du er fornøyd.',
-];
-const SHORTCUTS = [
-    ['Mellomrom', 'Spill og stopp'],
-    ['R', 'Ta opp'],
-    ['Ctrl + Z', 'Angre'],
-    ['Ctrl + Y', 'Gjør om igjen'],
-    ['Ctrl + D', 'Lag en kopi rett etter klippet'],
-    ['Ctrl + C og V', 'Kopier og lim inn ved streken'],
-    ['S', 'Del klippet ved streken'],
-    ['Delete', 'Slett klippet eller tonene du har valgt'],
-    ['Home', 'Gå til starten'],
+    'Biblioteket til venstre har beats, løkker, lyder og effekter. Trykk for å høre, dobbeltklikk for å bruke.',
+    'I rutenettet starter du klipp med avspillingsknappen. De venter på neste takt, så alt går sammen.',
+    'Hver rad er en scene. Start scenene etter hverandre, og ta opp med den røde knappen. Da får du en hel låt på tidslinja.',
+    'Dobbeltklikk på et klipp for å endre tonene. Dobbeltklikk på navnet til et spor for å endre lyden.',
+    'Høyreklikk nesten hvor som helst for å se hva du kan gjøre.',
 ];
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
     return (
-        <Dialog title="Slik bruker du Studio" onClose={onClose}>
+        <Dialog title="Slik bruker du Studio" onClose={onClose} wide>
             <ol className="flex list-decimal flex-col gap-1.5 pl-5">
                 {STEPS.map((step) => (
                     <li key={step}>{step}</li>
                 ))}
             </ol>
             <h3 className="text-kort">Snarveier</h3>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-under">
-                {SHORTCUTS.map(([key, text]) => (
-                    <div key={key} className="contents">
-                        <dt className="font-bold">{key}</dt>
-                        <dd className="text-dempet">{text}</dd>
-                    </div>
-                ))}
-            </dl>
-            <p className="text-under text-dempet">
-                R og S virker ikke når «Spill» er åpen, for da er bokstavene tangenter.
+            <p className="text-under">
+                De fleste er de samme som i Ableton Live. Noen tar nettleseren selv, og de har fått
+                en annen tast her.
             </p>
+            <div className="gap-x-8 md:columns-2">
+                {SHORTCUTS.map(({ title, keys }) => (
+                    <section key={title} className="mb-5 break-inside-avoid">
+                        <h4 className="mb-1 text-under font-extrabold">{title}</h4>
+                        <dl className="text-under">
+                            {keys.map(([key, text]) => (
+                                <div
+                                    key={key}
+                                    className="flex justify-between gap-4 border-b border-linje py-0.5"
+                                >
+                                    <dt className="font-bold">{key}</dt>
+                                    <dd className="text-right text-dempet">{text}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                ))}
+            </div>
+        </Dialog>
+    );
+}
+
+export function RenameDialog({ title, name, save }: Renaming) {
+    const [text, setText] = useState(name);
+    const field = useRef<HTMLInputElement>(null);
+    // Dialogen setter fokus på lukkeknappen når den åpnes. Eleven skal kunne skrive med en gang.
+    useEffect(() => field.current?.select(), []);
+    useEffect(() => field.current?.focus(), []);
+    const close = () => set({ renaming: null });
+    return (
+        <Dialog title={title} onClose={close}>
+            <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    save(text.trim());
+                    close();
+                }}
+            >
+                <input
+                    ref={field}
+                    aria-label={title}
+                    value={text}
+                    maxLength={30}
+                    onChange={(e) => setText(e.target.value)}
+                    className="focus-ring h-12 min-w-0 flex-1 rounded-full border-2 border-linje px-5 text-lg"
+                />
+                <Button type="submit">Lagre</Button>
+            </form>
         </Dialog>
     );
 }

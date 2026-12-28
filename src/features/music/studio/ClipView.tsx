@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { soundingNotes, TRACK_COLORS, type Clip, type Track } from './model';
+import { soundingNotes, soundSeconds, TRACK_COLORS, type Clip, type Track } from './model';
 import { Waveform } from './Waveform';
 
 interface ClipViewProps {
@@ -20,7 +20,7 @@ export function ClipView({ clip, track, zoom, bpm, height }: ClipViewProps) {
         const pitches = notes.map((n) => n.pitch);
         const drums = track.kind === 'drums';
         const low = drums ? 0 : Math.min(...pitches) - 1;
-        const span = drums ? 7 : Math.max(11, Math.max(...pitches) + 1 - low);
+        const span = drums ? 15 : Math.max(11, Math.max(...pitches) + 1 - low);
         return notes
             .map((n) => {
                 const y = drums ? n.pitch / span : 1 - (n.pitch - low) / span;
@@ -32,19 +32,30 @@ export function ClipView({ clip, track, zoom, bpm, height }: ClipViewProps) {
     const rounds = Math.ceil(clip.len / clip.src - 1e-6) - 1;
 
     return (
-        <div className={`relative h-full overflow-hidden rounded-lg ${TRACK_COLORS[track.color]}`}>
+        <div
+            className={`relative h-full overflow-hidden rounded-md ${TRACK_COLORS[track.color]} ${clip.off ? 'opacity-40 grayscale' : ''}`}
+        >
             <div className="truncate px-2 pt-0.5 text-xs leading-4 font-bold text-blekk">
                 {clip.name}
             </div>
             {clip.audio ? (
-                <Waveform
-                    soundId={clip.audio.id}
-                    offset={clip.audio.offset}
-                    seconds={(clip.len * 60) / bpm}
-                    width={width}
-                    height={inner}
-                    gain={clip.gain}
-                />
+                <div className="flex">
+                    {Array.from({ length: Math.min(200, rounds + 1) }, (_, i) => {
+                        const beats = Math.min(clip.src, clip.len - i * clip.src);
+                        return (
+                            <Waveform
+                                key={i}
+                                soundId={clip.audio!.id}
+                                offset={clip.audio!.offset}
+                                seconds={soundSeconds(clip.audio!, beats, bpm)}
+                                width={beats * zoom}
+                                height={inner}
+                                gain={clip.gain}
+                                reverse={clip.audio!.reverse}
+                            />
+                        );
+                    })}
+                </div>
             ) : (
                 <svg width={width} height={inner} className="block text-blekk" aria-hidden>
                     <path d={path} stroke="currentColor" strokeWidth={2.5} opacity={0.8} />

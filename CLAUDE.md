@@ -203,7 +203,7 @@ The app uses a manifest-driven routing system:
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
 
 /musikk/komposisjon             Komposisjonsverktøy (notesett)
-/musikk/studio                  Studio (DAW: spor, opptak, miks). Egen lydmotor uten Tone.js i features/music/studio/
+/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, effekter i devices.ts + effects.ts
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio

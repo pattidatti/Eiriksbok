@@ -1,4 +1,4 @@
-import { newId, readProject, type Project } from './model';
+import { allClips, newId, readProject, type Clip, type Project } from './model';
 
 /* Prosjekter og opptak ligger i nettleserens egen database (IndexedDB) på elevens maskin.
    Ingenting herfra sendes til en tjener. */
@@ -134,7 +134,10 @@ export async function addSound(
 
 const soundIds = (project: Project) => [
     ...new Set(
-        project.tracks.flatMap((t) => t.clips.flatMap((c) => (c.audio ? [c.audio.id] : [])))
+        project.tracks.flatMap((track) => [
+            ...allClips(track).flatMap(({ audio }) => (audio ? [audio.id] : [])),
+            ...(track.sample ? [track.sample.id] : []),
+        ])
     ),
 ];
 
@@ -218,21 +221,18 @@ export async function openProjectFile(file: File): Promise<Project | null> {
             const buffer = fromStored({ rate, channels: channels.map(fromBase64) });
             names.set(old, (await addSound(project.id, buffer)).id);
         }
+        const rename = (id: string) => names.get(id) ?? id;
+        const moveClip = (clip: Clip): Clip =>
+            clip.audio ? { ...clip, audio: { ...clip.audio, id: rename(clip.audio.id) } } : clip;
         const moved: Project = {
             ...project,
             tracks: project.tracks.map((track) => ({
                 ...track,
-                clips: track.clips.map((clip) =>
-                    clip.audio
-                        ? {
-                              ...clip,
-                              audio: {
-                                  ...clip.audio,
-                                  id: names.get(clip.audio.id) ?? clip.audio.id,
-                              },
-                          }
-                        : clip
-                ),
+                clips: track.clips.map(moveClip),
+                slots: track.slots.map((slot) => slot && moveClip(slot)),
+                ...(track.sample && {
+                    sample: { ...track.sample, id: rename(track.sample.id) },
+                }),
             })),
         };
         await saveProject(moved);
