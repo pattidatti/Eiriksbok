@@ -1,0 +1,38 @@
+{
+  "film": "livegne",
+  "tittel": "Livegenskapet i Russland: frihet med regning",
+  "kilde": "/historie/russlands-historie/livegenskapet-i-russland",
+  "varighet": 244.04,
+  "laget": "2026-12-28T01:35:42Z",
+  "utgave": "f6e617ed0687",
+  "kapitler": [
+    {
+      "navn": "Du må be om lov",
+      "start": 0
+    },
+    {
+      "navn": "Bundet til jorda",
+      "start": 26.4
+    },
+    {
+      "navn": "Krigen som ble tapt",
+      "start": 72.6
+    },
+    {
+      "navn": "Fri på papiret",
+      "start": 104.6
+    },
+    {
+      "navn": "49 år med regninger",
+      "start": 141.7
+    },
+    {
+      "navn": "Ingen er fornøyd",
+      "start": 189.2
+    },
+    {
+      "navn": "Førtifire år",
+      "start": 228.1
+    }
+  ]
+}

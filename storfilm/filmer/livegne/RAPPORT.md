@@ -59,3 +59,40 @@ Den forklarte ikke hvorfor en tapt krig førte til at bøndene ble fri. Nå stå
 
 Nyskrevet musikk, 116 slag i minuttet, med hakkebrett, nylonstrenger, trekkspill, klarinett og en fagott som er godseieren. Temaet går i moll når folk er bundet, og i dur når de er frie. Musikken stopper når tsaren blir drept. Musikken ligger 19,7 dB og effektene 25,4 dB under stemmen. `NIVÅ` er ikke endret. Ett opptak, uten bytte av klang (0,48, grensen er 1,2). Talegjenkjenning på miksen fant alle replikkene.
 
+## Porter og kontroll av den ferdige videoen
+
+Alle er grønne: 509 ord, 244 sekunder, 79 % tale, 6 pauser på minst tre sekunder, bevegelse 7,3 mens stemmen snakker (minst 4), noe tydelig skjer i 93 % av replikkene, 0 harde klipp, ingen svarte eller hvite bilder, og 0,9 sekunder som lengste stille bilde. `sammenlign.py` på 122 bilder ga største avvik 7,1 (grensen er 18). Kameraet verken nøler eller haster.
+
+Jeg har sett hele den ferdige videoen med ett bilde hvert 1,3 sekund, og rundt 47 sekunder av den med to bilder i sekundet. Første rendring dekket to ansikter: mynter fløy foran henne, og han fikk armen foran ansiktet da båndet rykket. Det er rettet, og fire av 48 biter er rendret på nytt og sett på.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 00.31 til 01.02 UTC |
+| Første kjøring hos GitHub | 21 minutter |
+| Et bilde i 1080p i skyøkta | 1,3 sekunder |
+| Et bilde i 1080p hos GitHub | 1,2 til 1,9 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Fornøyd med
+
+- Godseieren som holder hele landsbyen i røde bånd, og at de ryker når tsaren skriver under.
+- Regningen som blir til veien de blir gamle på.
+- Møllen som flyr ut av den tomme pungen, og igjen ut av alle lommene.
+- Lokket på skrinet til slutt.
+
+## Ikke bra nok
+
+- Himmelen er svart i nesten alle scenene, også om dagen. Det hører til lakken, men filmen blir mørk.
+- Folk har stive ansikter og går litt likt.
+- Første scene har nesten samme utsnitt i rundt 20 sekunder, og lite skjer før «Fordi du er livegen».
+- Ved «Han kan si nei» har kvinnen hånda høyt oppe uten god grunn.
+- Skiltene på veien står bak paret noen øyeblikk, også 1905-skiltet. Årstallet står stort ved siden av.
+- Møllen flyr foran ansiktet hans et øyeblikk.
+- Teksten om at Krim er okkupert, er liten og synes i rundt tre sekunder.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Den er bare målt og kjørt gjennom talegjenkjenning. Lytt gjerne til «Sevastopol» og «livegen».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Drakter, uniformer og bygninger er tegnet etter det jeg vet, ikke sammenlignet med bilder.
