@@ -1,0 +1,34 @@
+{
+  "film": "ivan",
+  "tittel": "Ivan den grusomme: tsaren ingen kunne stoppe",
+  "kilde": "/historie/russlands-historie/ivan-den-grusomme",
+  "varighet": 250.8,
+  "laget": "2026-12-28T14:01:03Z",
+  "utgave": "67dfa96dc784",
+  "kapitler": [
+    {
+      "navn": "Gutten på tronen",
+      "start": 0
+    },
+    {
+      "navn": "Den første tsaren",
+      "start": 40.8
+    },
+    {
+      "navn": "Hele elva",
+      "start": 81.3
+    },
+    {
+      "navn": "Brevet fra tsaren",
+      "start": 103.4
+    },
+    {
+      "navn": "Riket delt i to",
+      "start": 135.3
+    },
+    {
+      "navn": "Ingen kan si fra",
+      "start": 190.2
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+ "tittel": "Ivan den grusomme: tsaren ingen kunne stoppe",
+ "kilde": "/historie/russlands-historie/ivan-den-grusomme",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "tronen",
+   "kapittel": "Gutten på tronen",
+   "replikker": [
+    {
+     "si": "Moskva i Russland, vinteren 1533. På tronen sitter en gutt på tre år. Faren hans er nettopp død.",
+     "uttale": "Moskva i Russland, vinteren femten trettitre. På tronen sitter en gutt på tre år. Faren hans er nettopp død."
+    },
+    {
+     "si": "Gutten heter Ivan. En dag skal ingen i landet kunne si nei til ham. Hvordan kunne det skje?"
+    },
+    {
+     "si": "Rundt ham står bojarene, de rikeste familiene i landet. De styrer mens han er liten, og de krangler om makten."
+    },
+    {
+     "si": "Da Ivan er sju, dør moren hans brått. Mange tror at hun ble forgiftet."
+    },
+    {
+     "si": "Ivan lærer fort. Som trettenåring sørger han for at bojaren med mest makt blir drept."
+    }
+   ]
+  },
+  {
+   "id": "tsar",
+   "kapittel": "Den første tsaren",
+   "replikker": [
+    {
+     "si": "I 1547 er Ivan seksten år. Han blir kronet i Moskva, og han tar en helt ny tittel: tsar.",
+     "uttale": "I femten førtisju er Ivan seksten år. Han blir kronet i Moskva, og han tar en helt ny tittel: tsar."
+    },
+    {
+     "si": "Ordet kommer av caesar, som betyr keiser. Før var herskeren i Moskva den fremste av mange fyrster. Nå står han over alle sammen."
+    },
+    {
+     "si": "Og han begynner bra. Han samler folk fra ulike deler av samfunnet og ber dem om råd. Landet får en ny lovbok."
+    },
+    {
+     "si": "Han får også sin egen hær. Før måtte han låne soldater av de rike familiene. Da måtte han høre på dem også."
+    },
+    {
+     "si": "Nå får soldatene lønn av tsaren selv. Det er ett nei mindre."
+    }
+   ]
+  },
+  {
+   "id": "volga",
+   "kapittel": "Hele elva",
+   "replikker": [
+    {
+     "si": "Med den nye hæren drar han østover. I 1552 tar han byen Kazan. Fire år senere tar han Astrakhan, helt nede ved Det kaspiske hav.",
+     "uttale": "Med den nye hæren drar han østover. I femten femtito tar han byen Kazan. Fire år senere tar han Astrakhan, helt nede ved Det kaspiske hav."
+    },
+    {
+     "si": "Nå styrer Moskva hele elva Volga, og mange folk som verken er russere eller kristne. Et slikt rike kalles et imperium."
+    }
+   ]
+  },
+  {
+   "id": "brevet",
+   "kapittel": "Brevet fra tsaren",
+   "replikker": [
+    {
+     "si": "Så snur det. I 1560 dør Anastasia, kona til Ivan. Han tror at bojarene står bak.",
+     "uttale": "Så snur det. I femten seksti dør Anastasia, kona til Ivan. Han tror at bojarene står bak."
+    },
+    {
+     "si": "Fire år senere rømmer en av hans beste hærførere til fienden. Nå ser Ivan forrædere overalt."
+    },
+    {
+     "si": "En dag i desember reiser han fra Moskva. Så sender han et brev: Jeg vil ikke være tsar lenger."
+    },
+    {
+     "si": "Byen får panikk. Hvem skal styre nå? Noen drar etter ham og ber ham komme tilbake."
+    },
+    {
+     "si": "Det skal han gjøre. Men bare hvis han får dele riket i to."
+    }
+   ]
+  },
+  {
+   "id": "svart",
+   "kapittel": "Riket delt i to",
+   "replikker": [
+    {
+     "si": "Omtrent en tredjedel av landet blir hans eget. Han kaller det opritsjninaen. Det betyr noe som er skilt ut fra resten."
+    },
+    {
+     "si": "Her tar han jorda fra de rike familiene og gir den til menn som skylder ham alt. Enda et nei er borte."
+    },
+    {
+     "si": "Mennene hans rir i svarte klær. Det ble fortalt at de hadde med seg et hundehode og en kost. De skulle snuse opp forrædere og feie dem bort."
+    },
+    {
+     "si": "Den som står i veien for tsaren, blir jaget eller drept."
+    },
+    {
+     "si": "I 1570 rir de mot Novgorod, en by som lenge har bestemt mye selv. Ivan tror at byen vil gå over til Polen.",
+     "uttale": "I femten sytti rir de mot Novgorod, en by som lenge har bestemt mye selv. Ivan tror at byen vil gå over til Polen."
+    },
+    {
+     "si": "De ødelegger nesten hele byen, og trolig blir flere tusen mennesker drept. Etterpå er det stille."
+    }
+   ]
+  },
+  {
+   "id": "slaget",
+   "kapittel": "Ingen kan si fra",
+   "replikker": [
+    {
+     "si": "Nå kan ingen stoppe Ivan. Men landet er i ferd med å gå i stykker. Bønder flykter, åkrene ligger tomme, og en krig på 24 år ender med tap.",
+     "uttale": "Nå kan ingen stoppe Ivan. Men landet er i ferd med å gå i stykker. Bønder flykter, åkrene ligger tomme, og en krig på tjuefire år ender med tap."
+    },
+    {
+     "si": "I 1581 blir Ivan rasende på sin egen sønn, han som skal arve tronen. Han slår ham så hardt at sønnen dør.",
+     "uttale": "I femten åttien blir Ivan rasende på sin egen sønn, han som skal arve tronen. Han slår ham så hardt at sønnen dør."
+    },
+    {
+     "si": "Ingen klarte å stanse ham. Det var jo det han hadde kjempet for hele livet."
+    },
+    {
+     "si": "Da Ivan dør i 1584, er det bare en syk sønn igjen til å styre. Senere følger mange år med sult, opprør og fremmede hærer i Moskva.",
+     "uttale": "Da Ivan dør i femten åttifire, er det bare en syk sønn igjen til å styre. Senere følger mange år med sult, opprør og fremmede hærer i Moskva."
+    },
+    {
+     "si": "På russisk heter han Ivan Groznyj. Det betyr den skremmende, og det var ment som ros."
+    },
+    {
+     "si": "Ivan fikk det som han ville. Ingen kunne si nei til ham. Men da var det heller ingen som kunne si fra."
+    }
+   ]
+  }
+ ]
+}
