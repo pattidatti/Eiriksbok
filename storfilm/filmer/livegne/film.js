@@ -1,0 +1,9 @@
+// Livegenskapet i Russland: frihet med regning. Malt som et russisk lakkskrin, og til slutt ser vi at det var lokket på et skrin.
+// KJEDE sier når den neste scenen overtar, og hvordan: 'mal' (en gullkant maler det nye bildet fram) eller 'blend'.
+import { A, E, O, SL, klem, myk, mal, blend } from './verktoy.js'; import * as X from './scener1.js'; import * as Y from './scener2.js'; import { fonter } from '/motor/miniatyr.js';
+const s0 = O(12, 'tredje') + .25, P = [0, 1.6];
+const KJEDE = [[X.trapp], [X.aaker, E[2] + .2, A[3] + .35, 'mal'], [X.landsby, A[5] - .75, A[5] + .25, 'mal', 2.9], [X.peterS, A[6] + .75, A[6] + 1.75, 'blend'], [X.kart, E[6] + .1, A[7] + .4, 'mal', .1], [X.sevast, O(9, 'sevastopol') + .3, O(9, 'sevastopol') + 1.2, 'blend'], [X.palass, E[10] + .7, A[11] + .1, 'mal', 1.4],
+    [(t) => X.ark(t, s0, 2.7), O(12, 'tredje') - .9, O(12, 'tredje') - .1, 'blend'], [X.landsby, O(12, 'livegenskapet') - .75, O(12, 'livegenskapet') + .15, 'mal', -.3], [Y.bryllup, A[13] - 1.1, A[13] + .1, 'mal'], [Y.jorda, A[14] - .9, A[14] + .3, 'blend'], [Y.regning, A[16] - .85, A[16] + .25, 'mal', .2], [Y.veien, A[18] - .6, A[18] + .4, 'mal', 2.9], [Y.deling, A[19] - .9, A[19] + .2, 'mal', 0], [Y.mir, A[20] - .8, A[20] + .2, 'blend'],
+    [Y.kjeller, A[22] - .8, A[22] + .2, 'mal', 1.7], [Y.gata, O(22, '1881') - 1.1, O(22, '1881') - .1, 'blend'], [Y.minne, A[23] - 1.0, A[23] + .3, 'blend'], [Y.veien2, A[24] - .9, A[24] + .2, 'mal', .2], [(t) => X.ark(t, A[25] + .15, 1.5, { hast: 1 }), A[25] - 1, A[25] + .05, 'blend'], [Y.benk, A[26] - .75, A[26] + .35, 'mal', .3]];
+export async function start() { await fonter(); }
+export function tegn(t) { let n = 0; while (n + 1 < KJEDE.length && t >= KJEDE[n + 1][1]) n++; const [f, a, b, type, v] = KJEDE[n]; if (!type || t >= b) return f(t); const u = klem((t - a) / (b - a)), fa = () => KJEDE[n - 1][0](t), fb = () => f(t); return type === 'mal' ? mal(u, fa, fb, v ?? .25, n) : blend(myk(0, 1, u), fa, fb); }

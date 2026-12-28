@@ -1,0 +1,141 @@
+{
+ "tittel": "Livegenskapet i Russland: frihet med regning",
+ "kilde": "/historie/russlands-historie/livegenskapet-i-russland",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "lov",
+   "kapittel": "Du må be om lov",
+   "replikker": [
+    {
+     "si": "Du vil gifte deg. Men først må du spørre om lov. Ikke foreldrene dine, men mannen som eier jorda du bor på. Hvorfor bestemmer han det?"
+    },
+    {
+     "si": "Fordi du er livegen bonde i Russland på 1800-tallet. Livegen betyr at du er bundet til en godseier, en rik mann med en stor gård.",
+     "uttale": "Fordi du er livegen bonde i Russland på attenhundretallet. Livegen betyr at du er bundet til en godseier, en rik mann med en stor gård."
+    },
+    {
+     "si": "Han kan si nei. Sier han ja, må du ofte betale for det."
+    }
+   ]
+  },
+  {
+   "id": "bundet",
+   "kapittel": "Bundet til jorda",
+   "replikker": [
+    {
+     "si": "Flere dager i uka kan han kreve at du jobber på åkrene hans. Lønna? Null."
+    },
+    {
+     "si": "Du har ditt eget hus og din egen åker. Men vil du flytte, må du spørre om det også."
+    },
+    {
+     "si": "Slik lever de fleste bønder i Russland. Det begynte på 1500-tallet. Godseierne ville ikke miste arbeidsfolkene sine, så bøndene ble bundet fast.",
+     "uttale": "Slik lever de fleste bønder i Russland. Det begynte på femtenhundretallet. Godseierne ville ikke miste arbeidsfolkene sine, så bøndene ble bundet fast."
+    },
+    {
+     "si": "Og knuten ble strammere. I 1713 ga tsaren, den russiske keiseren, godseierne lov til å bruke tortur mot bøndene.",
+     "uttale": "Og knuten ble strammere. I sytten tretten ga tsaren, den russiske keiseren, godseierne lov til å bruke tortur mot bøndene."
+    },
+    {
+     "si": "I Frankrike og England var livegenskapet stort sett borte allerede på 1300-tallet. I Norge fantes det aldri. Men i Russland fortsatte det. Helt til landet tapte en krig.",
+     "uttale": "I Frankrike og England var livegenskapet stort sett borte allerede på trettenhundretallet. I Norge fantes det aldri. Men i Russland fortsatte det. Helt til landet tapte en krig."
+    }
+   ]
+  },
+  {
+   "id": "krig",
+   "kapittel": "Krigen som ble tapt",
+   "replikker": [
+    {
+     "si": "I 1853 begynner Krimkrigen. Russland må slåss mot blant andre Frankrike og Storbritannia.",
+     "uttale": "I atten femtitre begynner Krimkrigen. Russland må slåss mot blant andre Frankrike og Storbritannia."
+    },
+    {
+     "si": "Fiendene legger seg rundt byen Sevastopol, på halvøya Krim. Der blir de i nesten et år. Kamper og sykdom tømmer den russiske hæren."
+    },
+    {
+     "si": "Russland taper. Så ille har det ikke gått på over 150 år.",
+     "uttale": "Russland taper. Så ille har det ikke gått på over hundre og femti år."
+    },
+    {
+     "si": "Nederlaget går inn på den nye tsaren, Aleksander den andre. Krigen har vist at Russland må fornyes. Og hjemme roper mange på mer frihet."
+    }
+   ]
+  },
+  {
+   "id": "fri",
+   "kapittel": "Fri på papiret",
+   "replikker": [
+    {
+     "si": "Derfor tar tsaren fram pennen. Den tredje mars 1861 skriver han under. Livegenskapet er slutt i hele det russiske riket.",
+     "uttale": "Derfor tar tsaren fram pennen. Den tredje mars atten sekstien skriver han under. Livegenskapet er slutt i hele det russiske riket."
+    },
+    {
+     "si": "Nå kan du gifte deg uten å spørre noen om lov. Du er fri!"
+    },
+    {
+     "si": "Men hva med jorda du har dyrket hele livet? Den eier godseieren fortsatt. Vil du ha den, må du kjøpe den."
+    },
+    {
+     "si": "Først skal jorda måles. Så skal noen regne ut prisen. Og mens du venter, må du fortsatt jobbe for godseieren. Du er fri, men bare på papiret."
+    }
+   ]
+  },
+  {
+   "id": "regning",
+   "kapittel": "49 år med regninger",
+   "replikker": [
+    {
+     "si": "Så kommer prisen. Og du har ikke penger. Det har nesten ingen."
+    },
+    {
+     "si": "Da betaler staten godseieren for deg, med en gang. Så snilt, tenker du kanskje. Men staten vil ha pengene tilbake."
+    },
+    {
+     "si": "Litt hvert år, i 49 år. Er du tjue når du begynner, er du nesten sytti når du er ferdig.",
+     "uttale": "Litt hvert år, i førtini år. Er du tjue når du begynner, er du nesten sytti når du er ferdig."
+    },
+    {
+     "si": "Og hva får du for pengene? Godseieren beholder den beste jorda. De fleste bøndene får mindre å dyrke enn de hadde før."
+    },
+    {
+     "si": "Du eier den ikke alene heller. Jorda tilhører hele landsbyen. Klarer ikke naboen å betale, blir det ditt problem også."
+    }
+   ]
+  },
+  {
+   "id": "misnoye",
+   "kapittel": "Ingen er fornøyd",
+   "replikker": [
+    {
+     "si": "Bøndene er skuffet. De mener at jorda allerede er deres. Hvorfor skal de betale for den?"
+    },
+    {
+     "si": "Misnøyen vokser. Noen vil ha revolusjon og kaste hele styret. I 1881 dreper en slik gruppe tsar Aleksander.",
+     "uttale": "Misnøyen vokser. Noen vil ha revolusjon og kaste hele styret. I atten åttien dreper en slik gruppe tsar Aleksander."
+    },
+    {
+     "si": "Han som satte bøndene fri, blir drept av folk som mener at han ikke gikk langt nok."
+    },
+    {
+     "si": "Men regningen lever videre. År etter år etter år. Helt til 1905. Da slutter staten endelig å kreve inn pengene.",
+     "uttale": "Men regningen lever videre. År etter år etter år. Helt til nitten null fem. Da slutter staten endelig å kreve inn pengene."
+    }
+   ]
+  },
+  {
+   "id": "slutt",
+   "kapittel": "Førtifire år",
+   "replikker": [
+    {
+     "si": "Det tok et øyeblikk å skrive under på at du var fri."
+    },
+    {
+     "si": "Det tok 44 år før du slapp å betale for det.",
+     "uttale": "Det tok førtifire år før du slapp å betale for det."
+    }
+   ]
+  }
+ ]
+}
