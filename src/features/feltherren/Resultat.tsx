@@ -8,6 +8,14 @@ import type { Dom } from './dom';
 import { LYD } from './lyd';
 import type { SlagData } from './slagene';
 
+/** Øvelsene i leiren eleven er i. */
+export interface Framdrift {
+    leir: string;
+    klart: boolean[];
+    /** Den eleven nettopp spilte. */
+    nr: number;
+}
+
 interface Props {
     vant: boolean;
     tekst: string;
@@ -15,6 +23,7 @@ interface Props {
     slag?: { dom: Dom; data: SlagData };
     /** Den nye graden, hvis eleven ble forfremmet. */
     grad?: string;
+    framdrift?: Framdrift;
     onIgjen: () => void;
     /** Se slaget om igjen. */
     onSe: () => void;
@@ -28,6 +37,7 @@ export function Resultat({
     tekst,
     slag,
     grad,
+    framdrift,
     onIgjen,
     onSe,
     onTriks,
@@ -45,7 +55,7 @@ export function Resultat({
     const lenke = slag?.data.historie?.lenke;
     return (
         <div
-            className={`absolute inset-0 z-20 flex justify-center p-3 ${slag ? 'items-center bg-black/35' : 'items-end pb-10'}`}
+            className={`absolute inset-0 z-20 flex justify-center p-3 ${slag ? 'items-center bg-black/35' : 'items-end pb-10 max-lg:pb-3'}`}
         >
             <div
                 role="dialog"
@@ -78,6 +88,21 @@ export function Resultat({
                             {vant ? (slag ? 'Seier!' : 'Bra!') : slag ? 'De vant' : 'Nesten!'}
                         </h2>
                         <p className="mt-2 text-xl leading-snug font-semibold">{tekst}</p>
+                        {framdrift && vant && (
+                            <p
+                                className="fh-framdrift"
+                                aria-label={`${framdrift.klart.filter(Boolean).length} av ${framdrift.klart.length} øvelser klart i ${framdrift.leir}`}
+                            >
+                                {framdrift.klart.map((klart, i) => (
+                                    <i
+                                        key={i}
+                                        className={`${klart ? 'klar' : ''} ${i === framdrift.nr ? 'naa' : ''}`}
+                                    >
+                                        {klart && <Check size={18} strokeWidth={4} />}
+                                    </i>
+                                ))}
+                            </p>
+                        )}
                         {grad && (
                             <p className="fh-forfremmet">
                                 <Medal size={26} /> Du er nå {grad.toLowerCase()}!

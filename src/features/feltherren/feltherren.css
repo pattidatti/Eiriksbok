@@ -434,6 +434,44 @@
 .fh-prikker i.klar {
     background: #ffcf4d;
 }
+.fh-framdrift {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+}
+.fh-framdrift i {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--fh-blekk);
+    border-radius: 999px;
+    background: rgb(28 18 10 / 0.12);
+}
+.fh-framdrift i.klar {
+    background: #ffcf4d;
+}
+.fh-framdrift i.naa {
+    animation: fh-popp 480ms 350ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+@keyframes fh-popp {
+    from {
+        transform: scale(0);
+    }
+}
+.fh-hjul {
+    position: relative;
+    z-index: 12;
+}
+.fh-hjul-knapper {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 0.6rem);
+    display: flex;
+    gap: 0.6rem;
+    z-index: 12;
+}
 .fh-ovelse {
     display: flex;
     align-items: center;
@@ -845,6 +883,10 @@
     }
     .fh-marg > * {
         margin-top: 0;
+    }
+    .fh-hjul-knapper {
+        top: calc(100% + 0.6rem);
+        right: 0;
     }
     .fh-plass {
         padding: 8.4rem 0.3rem 4.6rem;

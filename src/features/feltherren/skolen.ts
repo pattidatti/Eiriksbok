@@ -6,6 +6,9 @@ import { avstand } from './terreng';
 import { kampklar, type Slag } from './sim';
 import type { EnhetType, Kart, Oppstilt, Plan, Punkt } from './typer';
 
+/** Så nær må de være for å ta et flagg. Ringen på marka er litt mindre, så det alltid holder å stå i den. */
+export const VED_FLAGG = 58;
+
 export interface Steg {
     /** Noen få ord. Tomt betyr at eleven bare skal se hva som skjer. */
     tekst: string;
@@ -83,7 +86,7 @@ export class Time {
         const { leksjon: l } = this;
         const egne = mine(slag);
         l.flagg?.forEach((f, i) => {
-            if (egne.some((e) => avstand(e, f) < 36)) this.tatt.add(i);
+            if (egne.some((e) => avstand(e, f) < VED_FLAGG)) this.tatt.add(i);
         });
         this.klart = l.bestaatt(slag, this.tatt.size);
         if (this.klart) return;

@@ -9,7 +9,7 @@ import {
     type Ref,
     type RefObject,
 } from 'react';
-import { Maximize, Music, RotateCw, Star, Volume2, VolumeX } from 'lucide-react';
+import { Maximize, Music, RotateCw, Settings, Star, Volume2, VolumeX, X } from 'lucide-react';
 import { fullskjerm, kanSnus } from './fullskjerm';
 import { byttMusikk, LYD, lydErPaa, musikkErPaa, settLyd } from './lyd';
 import { useSkjermform } from './skjerm';
@@ -45,6 +45,30 @@ export function RundKnapp({
         >
             {children}
         </button>
+    );
+}
+
+/** Under slaget ligger lyd og fullskjerm bak ett tannhjul, så marka får plassen. */
+function Tannhjul() {
+    const [aapen, setAapen] = useState(false);
+    return (
+        <div className="fh-hjul">
+            <RundKnapp
+                navn={aapen ? 'Lukk' : 'Lyd og skjerm'}
+                trykket={aapen}
+                onClick={() => {
+                    LYD.trykk();
+                    setAapen(!aapen);
+                }}
+            >
+                {aapen ? <X size={22} /> : <Settings size={22} />}
+            </RundKnapp>
+            {aapen && (
+                <div className="fh-hjul-knapper">
+                    <FellesKnapper />
+                </div>
+            )}
+        </div>
     );
 }
 
@@ -102,6 +126,13 @@ interface Syn {
     /** Knappene gir en myk bevegelse. Fingre og musehjul skal følges med en gang. */
     glir: boolean;
 }
+/** En del av kartet. */
+export interface Ramme {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+}
 const HELE: Syn = { z: 1, midt: { x: BREDDE / 2, y: HOYDE / 2 }, glir: true };
 export const NAERMEST = 2.6;
 
@@ -113,6 +144,8 @@ export interface Kamera {
     /** Flytter kartet så mange piksler på skjermen. */
     flytt: (dx: number, dy: number) => void;
     hele: () => void;
+    /** Tilbake til rammen spillet har valgt. */
+    hjem: () => void;
 }
 
 /** Hvor kartet ligger på skjermen. */
@@ -143,6 +176,16 @@ const legg = (m: Maal, { z, midt }: Pick<Syn, 'z' | 'midt'>) => {
     };
 };
 
+/** Så nært at rammen fyller den ledige plassen, men aldri nærmere enn at eleven ser hvor de er. */
+const RAMME_NAERMEST = 1.7;
+const synFor = (m: Maal, r?: Ramme): Syn => {
+    if (!r) return HELE;
+    const { skala } = legg(m, HELE);
+    const z = klem(Math.min(m.b / (r.x2 - r.x1), m.h / (r.y2 - r.y1)) / skala, 1, RAMME_NAERMEST);
+    if (z < 1.08) return HELE;
+    return { z, midt: { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 }, glir: true };
+};
+
 export function Bord({
     venstre,
     hoyre,
@@ -152,6 +195,8 @@ export function Bord({
     kartRef,
     kameraRef,
     onZoom,
+    ramme,
+    samlet,
     children,
 }: {
     /** Knapper langs kanten på hver side. */
@@ -167,13 +212,18 @@ export function Bord({
     /** Med denne kan eleven gå nærmere og se seg rundt. */
     kameraRef?: RefObject<Kamera | null>;
     onZoom?: (z: number) => void;
+    /** Denne delen av kartet fyller skjermen til eleven selv zoomer eller flytter. */
+    ramme?: Ramme;
+    /** Lyd og fullskjerm samles bak ett tannhjul. */
+    samlet?: boolean;
     /** Det som ligger på kartet, plassert i kartets egne mål. */
     children?: ReactNode;
 }) {
     const rot = useRef<HTMLDivElement>(null);
     const plass = useRef<HTMLDivElement>(null);
     const [maal, setMaal] = useState<Maal | null>(null);
-    const [syn, setSyn] = useState(HELE);
+    /** Det eleven har valgt selv. Tomt betyr at spillet rammer inn. */
+    const [valgt, setValgt] = useState<Syn | null>(null);
     const form = useSkjermform();
     const [myk, setMyk] = useState<typeof form | null>(null);
     useEffect(() => {
@@ -209,9 +259,11 @@ export function Bord({
         };
     }, [maalt, form]);
 
+    const syn = valgt ?? (maal ? synFor(maal, ramme) : HELE);
     const settSyn = (ny: (m: Maal, foer: Syn) => Syn) =>
-        setSyn((foer) => {
-            if (!maal) return foer;
+        setValgt((naa) => {
+            if (!maal) return naa;
+            const foer = naa ?? synFor(maal, ramme);
             const { z, midt, glir } = ny(maal, foer);
             if (z <= 1.02) return { ...HELE, glir };
             // Regnes tilbake fra der kartet faktisk havnet, så det ikke «henger» i kanten.
@@ -256,7 +308,8 @@ export function Bord({
                     midt: { x: foer.midt.x - dx / skala, y: foer.midt.y - dy / skala },
                 };
             }),
-        hele: () => setSyn(HELE),
+        hele: () => setValgt(HELE),
+        hjem: () => setValgt(null),
     };
     useImperativeHandle(kameraRef, () => kamera);
     useEffect(() => onZoom?.(syn.z), [syn.z, onZoom]);
@@ -308,7 +361,7 @@ export function Bord({
             </div>
             <div className="fh-marg left-0">{venstre}</div>
             <div className="fh-marg right-0">
-                <FellesKnapper />
+                {samlet ? <Tannhjul /> : <FellesKnapper />}
                 {hoyre}
             </div>
             {over}

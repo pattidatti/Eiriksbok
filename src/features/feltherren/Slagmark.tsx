@@ -14,12 +14,13 @@ import {
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
-import { Bord, NAERMEST, RundKnapp, type Kamera } from './bord';
+import { Bord, NAERMEST, RundKnapp, type Kamera, type Ramme } from './bord';
 import { lagDom, type Dom } from './dom';
 import {
     Effekter,
     myk,
     tegnFlagg,
+    tegnUtenfor,
     tegnHaand,
     tegnHensikt,
     tegnVarsel,
@@ -43,7 +44,7 @@ import { Vaer } from './Vaer';
 import { LYD, settStemning } from './lyd';
 import { Opptak } from './opptak';
 import { Reprise } from './Reprise';
-import { Resultat } from './Resultat';
+import { Resultat, type Framdrift } from './Resultat';
 import {
     giHold,
     giOrdre,
@@ -76,6 +77,8 @@ const FARTER = [1, 2, 4];
 let sisteFart = 1;
 /** På skolen er det få å styre, så der kan tida gå fortere. */
 const ROLIG_TIME = 0.9;
+/** I de små slagene er det noen få å passe på. */
+const ROLIG_LITE = 0.7;
 /** Mens eleven tegner, står tida nesten stille. */
 const TEGNER = 0.08;
 /** En strek som er kortere enn dette, er bare en skjelving i hånda. */
@@ -144,6 +147,42 @@ const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
     };
 };
 
+/** Luft rundt soldatene: plass til flagget over dem og til plata og hånda under. */
+const LUFT = { x: 130, over: 130, under: 110 };
+const rundt = (punkter: Punkt[]): Ramme => {
+    const x = punkter.map((p) => p.x);
+    const y = punkter.map((p) => p.y);
+    return {
+        x1: Math.max(0, Math.min(...x) - LUFT.x),
+        y1: Math.max(0, Math.min(...y) - LUFT.over),
+        x2: Math.min(BREDDE, Math.max(...x) + LUFT.x),
+        y2: Math.min(HOYDE, Math.max(...y) + LUFT.under),
+    };
+};
+const rammeFor = (l: Leksjon) =>
+    rundt([
+        ...l.egne,
+        ...l.fiender,
+        ...(l.flagg ?? []),
+        ...l.steg.flatMap((s) => s.vis?.via ?? []),
+    ]);
+/** Rammen vokser med dem som går ut av den, men den krymper aldri. */
+const utvid = (r: Ramme, slag: Slag): Ramme => {
+    const inne = slag.enheter.filter(
+        (e) => kampklar(e) && (e.x < r.x1 || e.x > r.x2 || e.y < r.y1 + 60 || e.y > r.y2 - 30)
+    );
+    if (!inne.length) return r;
+    const ny = rundt(inne);
+    const ut = {
+        x1: Math.min(r.x1, ny.x1),
+        y1: Math.min(r.y1, ny.y1),
+        x2: Math.max(r.x2, ny.x2),
+        y2: Math.max(r.y2, ny.y2),
+    };
+    const likt = (Object.keys(ut) as (keyof Ramme)[]).every((k) => Math.abs(ut[k] - r[k]) < 1);
+    return likt ? r : ut;
+};
+
 const SKOLESTED: Sted = { kart: 'sletta', navn: '', plan: 'ingen', fiendeX: 0, soneX: 0 };
 
 type Props = Oppdrag & {
@@ -151,9 +190,11 @@ type Props = Oppdrag & {
     onVant: (dom?: Dom, slag?: Slag) => string | undefined;
     onNeste: () => void;
     onMeny: () => void;
+    /** Hvor eleven er på skolen: øvelsene i denne leiren, og om de er klart. */
+    framdrift?: Framdrift;
 };
 
-export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
+export function Slagmark({ leksjon, data, onVant, onNeste, onMeny, framdrift }: Props) {
     const [sted, setSted] = useState<Sted>(data?.steder[0] ?? SKOLESTED);
     const kart = leksjon?.kart ?? (KART[sted.kart] as Kart);
     const nyttSlag = (egne: Oppstilt[], paa = sted) =>
@@ -197,6 +238,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const opplestRef = useRef<HTMLParagraphElement>(null);
     const kameraRef = useRef<Kamera>(null);
     const [naert, setNaert] = useState(1);
+    /** På skolen er det få soldater på en stor mark. Da rammer kameraet inn der det skjer. */
+    const [ramme, setRamme] = useState(() => leksjon && rammeFor(leksjon));
     /** Eleven styrer fritt. På resten av skolen viser hånda hva som skal gjøres. */
     const fritt = !!data || !!leksjon.kamp;
 
@@ -262,7 +305,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const vant = dom ? dom.vant : !!time?.klart;
             const laerdom = leksjon ?? data?.skole;
             setFase('ferdig');
-            kameraRef.current?.hele();
+            kameraRef.current?.hjem();
             valgteRef.current.clear();
             LYD[!vant ? 'tap' : data ? 'seier' : 'klar']();
             let grad: string | undefined;
@@ -399,7 +442,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const visning = visningRef.current;
             let gikk = 0;
             if (s.fase !== 'oppstilling' && !staar) {
-                const fart = (fritt ? ROLIG : ROLIG_TIME) * (s.fase === 'kamp' ? s.fart : 1);
+                const fart =
+                    (data ? ROLIG : fritt ? ROLIG_LITE : ROLIG_TIME) *
+                    (s.fase === 'kamp' ? s.fart : 1);
                 const fryst = s.fase === 'kamp' && time?.steg.frys;
                 // Er det langt til fienden og ingen ordre på vei, går tida fortere.
                 const planlegger = visning.tegnet || visning.valgte.size > 0 || time?.steg.vis;
@@ -499,6 +544,23 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             }
             if (!rolig) fx.stoev(slag, gikk);
             fx.tegn(ctx, staar ? 0 : dt);
+            // Er eleven nært på, viser en pil ved kanten hvor det slåss utenfor bildet.
+            if (s.fase === 'kamp') {
+                ctx.setTransform(px, 0, 0, px, 0, 0);
+                const flate = { b: lerret.clientWidth, h: lerret.clientHeight };
+                for (const e of slag.enheter)
+                    if (e.side === 0 && e.tilstand === 'kamp')
+                        tegnUtenfor(
+                            ctx,
+                            {
+                                x: r.left + (e.x * r.width) / BREDDE,
+                                y: r.top + (e.y * r.height) / HOYDE,
+                            },
+                            flate,
+                            rolig ? 0 : naa / 1000
+                        );
+                ctx.setTransform(skala, 0, 0, skala, r.left * px, r.top * px);
+            }
             const varsel = varselRef.current;
             if (varsel && visning.tegnet)
                 tegnVarsel(ctx, slag.enheter[varsel.id], varsel.v, visning.storrelse);
@@ -531,6 +593,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 // Fem sekunder om gangen, så skiltet ikke ligger over soldatene.
                 setVenter(stille > 7 && (stille - 7) % 20 < 5);
                 friskHud();
+                // Går noen ut av bildet, følger kameraet med. Ikke mens eleven tegner, da skal alt ligge i ro.
+                if (!drag.current) setRamme((r) => r && utvid(r, slag));
             }
         };
         ramme = requestAnimationFrame(bilde);
@@ -710,6 +774,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         timeRef.current = leksjon ? new Time(leksjon) : null;
         settUt(leksjon?.egne ?? oppstiltRef.current);
         setResultat(null);
+        setRamme(leksjon && rammeFor(leksjon));
+        kameraRef.current?.hjem();
         setPause(false);
         setFase(leksjon ? 'kamp' : 'oppstilling');
         setRunde((r) => r + 1);
@@ -1119,14 +1185,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                         ) : (
                             iKamp && (
                                 <>
-                                    <RundKnapp
-                                        navn={pause ? 'Fortsett' : 'Pause'}
-                                        trykket={pause}
-                                        className="mt-3"
-                                        onClick={() => setPause(!pause)}
-                                    >
-                                        {pause ? <Play size={22} /> : <Pause size={22} />}
-                                    </RundKnapp>
+                                    {/* I øvelsene står tida stille til eleven er klar */}
+                                    {fritt && (
+                                        <RundKnapp
+                                            navn={pause ? 'Fortsett' : 'Pause'}
+                                            trykket={pause}
+                                            className="mt-3"
+                                            onClick={() => setPause(!pause)}
+                                        >
+                                            {pause ? <Play size={22} /> : <Pause size={22} />}
+                                        </RundKnapp>
+                                    )}
                                     <RundKnapp
                                         navn={`Fart: ${fart} ganger`}
                                         trykket={fart > 1}
@@ -1284,6 +1353,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                 tekst={resultat.tekst}
                                 slag={data && resultat.dom && { data, dom: resultat.dom }}
                                 grad={resultat.grad}
+                                framdrift={framdrift}
                                 onSe={() => {
                                     LYD.trykk();
                                     setSer(true);
@@ -1304,6 +1374,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 }
                 kartRef={kartRef}
                 kameraRef={kameraRef}
+                ramme={ramme}
+                samlet
                 onZoom={setNaert}
                 foran={
                     <>

@@ -160,6 +160,10 @@ Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`
 - Eleven kan gå nærmere, opptil 2,6 ganger (`Kamera` i `bord.tsx`): musehjul, knip med to fingre,
   forstørrelsesglasset eller `+`, `-` og `0`. To fingre, høyre museknapp og piltastene flytter kartet.
   Tegner eleven mot kanten av skjermen, følger kartet med.
+- I øvelsene rammer kameraet selv inn der det skjer (`rammeFor` i `Slagmark.tsx`), og rammen vokser om
+  noen går ut av den. Zoomer eleven selv, er det eleven som bestemmer.
+- Slåss noen utenfor bildet, viser en rød pil ved kanten hvor (`tegnUtenfor`).
+- Under spillet ligger lyd, musikk og fullskjerm bak ett tannhjul. Pause vises bare der tida går av seg selv.
 - Musikken er et trommekorps: skarptrommer, tammer og stortromme bærer, og melodien ligger lavere
   (`korps` i `scripts/spill-lyd/musikk.py`). Bitene som heter `trommer-`, er nesten bare trommer.
   Hver bit har sin egen trommerytme og en styrkekurve (`drakt` og `kurve`), så musikken svinger mellom

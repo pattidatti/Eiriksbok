@@ -13,7 +13,7 @@ import { FelttogKart } from './FelttogKart';
 import { lagreFelttog, lagreFriSeier, lagreStjerner, lesFelttog, lesStjerner } from './lagring';
 import { aapneLyd } from './lyd';
 import { ANTALL, Meny } from './Meny';
-import { SKOLEN } from './ovelser';
+import { KAPITLER, SKOLEN } from './ovelser';
 import { lagFrittSlag, SLAG, type SlagData } from './slagene';
 import { Slagmark, type Oppdrag } from './Slagmark';
 
@@ -131,6 +131,7 @@ export function FeltherrenPage() {
             />
         );
     const brett = SKOLEN[spill.nr];
+    const leir = KAPITLER.find((k) => k.brett.includes(brett));
     return (
         <Slagmark
             key={spill.runde}
@@ -139,6 +140,13 @@ export function FeltherrenPage() {
                 brett
                     ? lagre(brett.id, brett.navn)
                     : lagre(spill.oppdrag.data!.id, spill.oppdrag.data!.navn, dom)
+            }
+            framdrift={
+                leir && {
+                    leir: leir.navn,
+                    klart: leir.brett.map((n) => !!stjerner[n.id]),
+                    nr: leir.brett.indexOf(brett),
+                }
             }
             onNeste={() => aapne(spill.nr + 1)}
             onMeny={() => setSpill(null)}
