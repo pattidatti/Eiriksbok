@@ -24,6 +24,11 @@ export function usePlayhead(draw: (beat: number, moving: boolean) => void): void
     }, [moving]);
 }
 
+/** Skriver tekst bare når den er ny. Ellers må nettleseren regne ut plasseringen på nytt hver gang. */
+export function write(el: HTMLElement | null, text: string): void {
+    if (el && el.textContent !== text) el.textContent = text;
+}
+
 /** Følger pekeren fra den trykkes ned til den slippes. */
 export function drag(
     event: ReactPointerEvent,

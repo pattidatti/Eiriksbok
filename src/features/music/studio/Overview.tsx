@@ -44,7 +44,8 @@ export function Overview(props: OverviewProps) {
         };
     }, [box, zoom, beats, head]);
     usePlayhead((beat) => {
-        if (line.current) line.current.style.left = `${clamp(beat / beats, 0, 1) * 100}%`;
+        if (line.current)
+            line.current.style.left = `${(clamp(beat / beats, 0, 1) * 100).toFixed(1)}%`;
     });
 
     const start = (event: PointerEvent) => {

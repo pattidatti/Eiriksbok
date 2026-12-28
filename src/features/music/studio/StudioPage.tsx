@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ToolPage } from '../../../components/ui/ToolPage';
 import { useLayout } from '../../../context/LayoutContext';
@@ -16,7 +16,12 @@ import type { Project } from './model';
 import { layoutNow } from './screen';
 import { StartScreen } from './StartScreen';
 import { openProject, saveNow, set, useStudio } from './store';
-import { Studio } from './Studio';
+
+/* Startsiden vises først. Resten hentes med en gang, så det er klart når eleven velger. */
+const coming = import('./Studio');
+const Studio = lazy(() => coming.then(({ Studio }) => ({ default: Studio })));
+
+const OPENING = <p className="py-20 text-center text-lg text-dempet">Åpner prosjektet ...</p>;
 
 const roomy = () => ['bred', 'fold'].includes(layoutNow());
 
@@ -94,9 +99,12 @@ export default function StudioPage() {
     };
 
     if (open && project)
-        return <Studio key={project.id} project={project} onClose={() => setParams({})} />;
-    if (wanted)
-        return <p className="py-20 text-center text-lg text-dempet">Åpner prosjektet ...</p>;
+        return (
+            <Suspense fallback={OPENING}>
+                <Studio key={project.id} project={project} onClose={() => setParams({})} />
+            </Suspense>
+        );
+    if (wanted) return OPENING;
 
     return (
         <ToolPage

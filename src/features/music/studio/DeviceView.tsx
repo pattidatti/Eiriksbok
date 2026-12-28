@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 're
 import { ArrowLeft, ArrowRight, Plus, Power, X } from 'lucide-react';
 import { findDevice, type Device, type Param } from './devices';
 import { dropItem } from './dnd';
+import { write } from './hooks';
 import { patchOf, prismeOf, reductionOf } from './engine';
 import { EqView } from './EqView';
 import { KitView } from './KitView';
@@ -18,6 +19,7 @@ import {
     type Track,
 } from './model';
 import { Knob } from './parts';
+import { onPulse } from './pulse';
 import { hotSwap } from './shortcuts';
 import { findInstrument } from './sounds';
 import { useLayoutKind } from './screen';
@@ -40,12 +42,11 @@ function Reduction({ owner, device }: { owner: string; device: string }) {
     const bar = useRef<HTMLSpanElement>(null);
     const text = useRef<HTMLSpanElement>(null);
     useEffect(() => {
-        const timer = window.setInterval(() => {
+        return onPulse(() => {
             const db = Math.max(0, reductionOf(owner, device));
             if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, db / 18)})`;
-            if (text.current) text.current.textContent = `-${db.toFixed(1).replace('.', ',')} dB`;
-        }, 70);
-        return () => window.clearInterval(timer);
+            write(text.current, `-${db.toFixed(1).replace('.', ',')} dB`);
+        });
     }, [owner, device]);
     return (
         <div

@@ -80,6 +80,11 @@ export class Effects {
     private room: Line[] | null = null;
     private roomTone = new Float64Array(8);
     private roomLow = [0, 0];
+    /** Regnes bare ut når størrelsen på rommet endres. */
+    private roomSize = -1;
+    private roomKeep = new Float64Array(8);
+    private roomWhole = new Int32Array(8);
+    private roomPart = new Float64Array(8);
     private spread: [Line, Line] | null = null;
     private out = new Float64Array(8);
 
@@ -105,9 +110,9 @@ export class Effects {
         const goal = Math.min(1, vreng * 5);
         const span = 1 + vreng * vreng * 40;
         const levels = 2 ** (12 - vreng * 9);
+        let wet = this.wetDrive;
         for (let i = from; i < to; i++) {
-            this.wetDrive += (goal - this.wetDrive) * 0.004;
-            const wet = this.wetDrive;
+            wet += (goal - wet) * 0.004;
             if (type === 4) this.hold += 1;
             const step = type === 4 && this.hold >= span;
             if (step) this.hold -= span;
@@ -130,6 +135,7 @@ export class Effects {
                 data[i] = x + (clean - x) * wet;
             }
         }
+        this.wetDrive = wet;
     }
 
     /** Presser bass, midt og topp hver for seg. Svake lyder løftes og sterke holdes nede. */
@@ -143,9 +149,10 @@ export class Effects {
         const a2 = 1 / (1 + g2 * (g2 + k));
         const fall = Math.exp(-1 / (0.07 * this.rate));
         const trims = [1.35, 1, 1.5];
+        const parts = this.out;
+        let wet = this.wetPress;
         for (let i = from; i < to; i++) {
-            this.wetPress += (amount - this.wetPress) * 0.004;
-            const parts = this.out;
+            wet += (amount - wet) * 0.004;
             for (let c = 0; c < 2; c++) {
                 const x = c === 0 ? l[i] : r[i];
                 const o = c * 4;
@@ -184,30 +191,39 @@ export class Effects {
                 left += parts[b] * gains[b];
                 right += parts[b + 3] * gains[b];
             }
-            l[i] += (left - l[i]) * this.wetPress;
-            r[i] += (right - r[i]) * this.wetPress;
+            l[i] += (left - l[i]) * wet;
+            r[i] += (right - r[i]) * wet;
         }
+        this.wetPress = wet;
     }
 
     private chorused(l: Float32Array, r: Float32Array, from: number, to: number, amount: number) {
         this.chorus ??= [new Line(this.rate * 0.04), new Line(this.rate * 0.04)];
         const [a, b] = this.chorus;
         const ms = this.rate / 1000;
+        // Sinus og cosinus dreies et lite steg for hver prøve. Det er mye raskere enn å regne ut på nytt.
+        const step = 0.42 / this.rate;
+        const turnS = Math.sin(TAU * step);
+        const turnC = Math.cos(TAU * step);
+        let s = Math.sin(TAU * this.turn);
+        let c = Math.cos(TAU * this.turn);
+        let mix = this.wetChorus;
         for (let i = from; i < to; i++) {
-            this.wetChorus += (amount - this.wetChorus) * 0.004;
-            this.turn += 0.42 / this.rate;
-            if (this.turn >= 1) this.turn -= 1;
+            mix += (amount - mix) * 0.004;
             a.push(l[i]);
             b.push(r[i]);
-            const s = Math.sin(TAU * this.turn);
-            const c = Math.cos(TAU * this.turn);
+            const next = s * turnC + c * turnS;
+            c = c * turnC - s * turnS;
+            s = next;
             const wetL = a.read((9 + 2.6 * s) * ms) + b.read((15 - 3.1 * c) * ms);
             const wetR = b.read((10.5 - 2.6 * s) * ms) + a.read((17 + 3.1 * c) * ms);
-            const wet = this.wetChorus * 0.62;
-            const dry = 1 - this.wetChorus * 0.3;
+            const wet = mix * 0.62;
+            const dry = 1 - mix * 0.3;
             l[i] = l[i] * dry + wetL * wet;
             r[i] = r[i] * dry + wetR * wet;
         }
+        this.wetChorus = mix;
+        this.turn = (this.turn + step * (to - from)) % 1;
     }
 
     private echoed(l: Float32Array, r: Float32Array, from: number, to: number, fx: FxValues) {
@@ -217,56 +233,87 @@ export class Effects {
         if (this.echoTime === 0) this.echoTime = goal;
         const again = fx.igjen * 0.88;
         const tone = this.echoTone;
+        let wet = this.wetEcho;
+        let time = this.echoTime;
         for (let i = from; i < to; i++) {
-            this.wetEcho += (fx.ekko - this.wetEcho) * 0.004;
-            this.echoTime += (goal - this.echoTime) * 0.0004;
-            const x = a.read(this.echoTime);
-            const y = b.read(this.echoTime);
+            wet += (fx.ekko - wet) * 0.004;
+            time += (goal - time) * 0.0004;
+            const x = a.read(time);
+            const y = b.read(time);
             tone[0] += (x - tone[0]) * 0.36;
             tone[1] += (y - tone[1]) * 0.36;
             // Ekkoet hopper fra side til side.
             a.push((l[i] + r[i]) * 0.5 + tone[1] * again);
             b.push(tone[0] * (again + (1 - again) * 0.6));
-            l[i] += x * this.wetEcho * 0.8;
-            r[i] += y * this.wetEcho * 0.8;
+            l[i] += x * wet * 0.8;
+            r[i] += y * wet * 0.8;
         }
+        this.wetEcho = wet;
+        this.echoTime = time;
     }
 
     private roomed(l: Float32Array, r: Float32Array, from: number, to: number, fx: FxValues) {
-        this.room ??= ROOM.map((n) => new Line(n * 2.2 * (this.rate / 44100)));
+        this.room ??= ROOM.map(() => new Line(ROOM[7] * 2.2 * (this.rate / 44100)));
         this.spread ??= [new Line(1200), new Line(1200)];
-        const { room, roomTone: tone, out, roomLow: low } = this;
+        const { room, roomTone: tone, roomKeep: keep, roomWhole: whole, roomPart: part } = this;
+        const { out, roomLow: low } = this;
         const [a, b] = this.spread;
-        const scale = (0.55 + fx.storrelse * 1.35) * (this.rate / 44100);
-        const seconds = 0.5 + fx.storrelse ** 2 * 7.5;
-        const keep = ROOM.map((n) => 10 ** ((-3 * n * scale) / (seconds * this.rate)));
+        if (fx.storrelse !== this.roomSize) {
+            this.roomSize = fx.storrelse;
+            const scale = (0.55 + fx.storrelse * 1.35) * (this.rate / 44100);
+            const seconds = 0.5 + fx.storrelse ** 2 * 7.5;
+            ROOM.forEach((n, i) => {
+                keep[i] = 10 ** ((-3 * n * scale) / (seconds * this.rate));
+                whole[i] = Math.floor(n * scale);
+                part[i] = n * scale - whole[i];
+            });
+        }
         const damp = 0.62 - fx.storrelse * 0.24;
+        // Styrken følger en kurve. Den regnes ut i hver ende, med en rett linje imellom.
+        const count = to - from;
+        const amount = fx.rom + (this.wetRoom - fx.rom) * 0.996 ** count;
+        let wet = this.wetRoom ** 1.3;
+        let dry = 1 - this.wetRoom * 0.35;
+        const wetStep = (amount ** 1.3 - wet) / count;
+        const dryStep = (1 - amount * 0.35 - dry) / count;
+        this.wetRoom = amount;
+        // Alle de åtte linjene er like lange og skrives samtidig, så de deler plass og maske.
+        const { mask } = room[0];
+        let at = room[0].at;
         for (let i = from; i < to; i++) {
-            this.wetRoom += (fx.rom - this.wetRoom) * 0.004;
             // Bassen holdes unna, så rommet ikke blir grumsete.
             low[0] += (l[i] - low[0]) * 0.03;
             low[1] += (r[i] - low[1]) * 0.03;
-            const da = a.read(371);
-            const db = b.read(523);
+            const da = a.data[(a.at - 371) & a.mask];
+            const db = b.data[(b.at - 523) & b.mask];
             const inL = l[i] - low[0] - da * 0.62;
             const inR = r[i] - low[1] - db * 0.62;
             a.push(inL);
             b.push(inR);
-            const xL = da + inL * 0.62;
-            const xR = db + inR * 0.62;
+            const xL = (da + inL * 0.62) * 0.42;
+            const xR = (db + inR * 0.62) * 0.42;
             let sum = 0;
             for (let n = 0; n < 8; n++) {
-                const y = room[n].read(ROOM[n] * scale);
-                tone[n] += (y * keep[n] - tone[n]) * damp;
-                out[n] = tone[n];
-                sum += out[n];
+                const { data } = room[n];
+                const near = at - whole[n];
+                const x = data[near & mask];
+                const y = x + (data[(near - 1) & mask] - x) * part[n];
+                const t = tone[n] + (y * keep[n] - tone[n]) * damp;
+                tone[n] = t;
+                out[n] = t;
+                sum += t;
             }
             sum *= 0.25;
-            for (let n = 0; n < 8; n++) room[n].push(out[n] - sum + (n % 2 ? xR : xL) * 0.42);
-            const wet = this.wetRoom ** 1.3;
-            const dry = 1 - this.wetRoom * 0.35;
+            at = (at + 1) & mask;
+            for (let n = 0; n < 8; n += 2) {
+                room[n].data[at] = out[n] - sum + xL;
+                room[n + 1].data[at] = out[n + 1] - sum + xR;
+            }
+            wet += wetStep;
+            dry += dryStep;
             l[i] = l[i] * dry + (out[0] + out[2] - out[4] + out[6]) * wet;
             r[i] = r[i] * dry + (out[1] + out[3] - out[5] + out[7]) * wet;
         }
+        room[0].at = at;
     }
 }
