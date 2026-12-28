@@ -779,6 +779,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - `docs/KRLE_OPPRUSTNING.md` — Statusoversikt og arbeidsliste for å løfte KRLE-artiklene til plan_article-standard
 - `docs/motor-update.md` — Mini-spillmotor changelog/oppgraderingsnotat
 - `docs/Design documents/` — Per-topic blueprints
+- `docs/kjopmannen/PLAN.md` — Planen for den åpne verdenen i Kjøpmannen: Europa-kart, ambisjoner, rivaler, kampskip og hærer, i sju etapper
 - `docs/laereplaner/` — Læreplaner og kompetansemål per fag
 - `.agent/workflows/LEARNING_PATH_GUIDE.md` — Learning path JSON schema and guide
 - `docs/LEARNING_PATH_V3.md` — Læringssti v3 («Stien»): skjema, aktivitetstyper og prinsipper
