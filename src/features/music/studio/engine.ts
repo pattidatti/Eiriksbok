@@ -1,7 +1,7 @@
 import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
 import { curveAt } from './curves';
-import { findDevice, RATES, type Device } from './devices';
+import { newDevice, findDevice, RATES, type Device } from './devices';
 import { feel } from './groove';
 import { buildUnit, glide, type RoomInput, type Unit, type Window } from './effects';
 import { kitFile, loadPiano, playDrum, playTone, type Release } from './instruments';
@@ -10,6 +10,7 @@ import {
     barCeil,
     clipEnd,
     mapTrack,
+    clamp,
     MASTER,
     projectEnd,
     type Clip,
@@ -797,18 +798,28 @@ export async function wake(): Promise<void> {
 }
 
 /** Det eleven prøver akkurat nå: en annen lyd på et spor, eller spor som er stille imens. */
-let trial: { trackId: string; part: Partial<Track>; onEnd: () => void } | null = null;
+interface Trial {
+    trackId?: string;
+    part?: Partial<Track>;
+    /** Andre effekter på hele låta. */
+    master?: Device[];
+    /** En annen utgave av hele låta. */
+    song?: Project;
+    onEnd: () => void;
+}
+let trial: Trial | null = null;
 let hushed: string[] = [];
 let latest: Project | null = null;
 
-function withTrial(project: Project): Project {
-    if (!trial && hushed.length === 0) return project;
+function withTrial(real: Project): Project {
+    if (!trial && hushed.length === 0) return real;
+    const project = trial?.song ?? real;
     const quiet = {
         ...project,
         tracks: project.tracks.map((t) => (hushed.includes(t.id) ? { ...t, mute: true } : t)),
     };
-    const { trackId = '', part = {} } = trial ?? {};
-    return mapTrack(quiet, trackId, (t) => ({ ...t, ...part }));
+    const { trackId = '', part = {}, master = project.master } = trial ?? {};
+    return mapTrack({ ...quiet, master }, trackId, (t) => ({ ...t, ...part }));
 }
 
 export function sync(project: Project): void {
@@ -834,6 +845,79 @@ export async function tryOn(
     const track = latest?.tracks.find(({ id }) => id === trackId);
     if (track) await loadFor([{ ...track, ...part }]);
     if (trial === mine && latest) sync(latest);
+}
+
+/** Hele låta slik den var før, til `stopAudition` kalles. */
+export function hearSong(song: Project, onEnd: () => void): void {
+    stopAudition();
+    trial = { song, onEnd };
+    if (latest) sync(latest);
+}
+
+const MEASURE_MS = 600;
+const loudness = (tap: AnalyserNode, data: Float32Array<ArrayBuffer>) => {
+    tap.getFloatTimeDomainData(data);
+    return data.reduce((sum, v) => sum + v * v, 0);
+};
+
+/** Hvor mange desibel en enhet gjør lyden sterkere. null når det er stille. */
+async function liftOf(ownerId: string, deviceId: string): Promise<number | null> {
+    const g = getGraph();
+    const strip = g.strips.get(ownerId);
+    const units = ownerId === MASTER ? g.master.units : (strip?.units ?? []);
+    const i = units.findIndex(({ device }) => device.id === deviceId);
+    if (i === -1) return null;
+    const late = (k: number) => LAST.includes(units[k].device.type);
+    const start = ownerId === MASTER ? g.bus : late(i) ? strip!.pan : strip!.input;
+    const from = i > 0 && late(i) === late(i - 1) ? units[i - 1].unit.output : start;
+    const to = units[i].unit.output;
+    const taps = [from, to].map((node) => {
+        const tap = getContext().createAnalyser();
+        tap.fftSize = 2048;
+        node.connect(tap);
+        return { node, tap, sum: 0 };
+    });
+    const data = new Float32Array(2048);
+    const end = performance.now() + MEASURE_MS;
+    while (performance.now() < end) {
+        await new Promise((done) => window.setTimeout(done, 25));
+        taps.forEach((t) => (t.sum += loudness(t.tap, data)));
+    }
+    taps.forEach(({ node, tap }) => {
+        try {
+            node.disconnect(tap);
+        } catch {
+            // Kjeden kan være bygget om mens vi målte. Da er koblingen alt borte.
+        }
+    });
+    const [a, b] = taps.map((t) => t.sum);
+    return a > 1e-4 && b > 1e-4 ? 10 * Math.log10(b / a) : null;
+}
+
+/**
+ * Låta uten én effekt, men like høyt. Det som er sterkest, høres nesten alltid best ut, så uten
+ * dette ville eleven bare hørt forskjell på høyt og lavt.
+ */
+export async function hearWithout(
+    ownerId: string,
+    devices: Device[],
+    deviceId: string,
+    onEnd: () => void
+): Promise<void> {
+    stopAudition();
+    const mine: Trial = { onEnd };
+    trial = mine;
+    const gone = devices.find(({ id }) => id === deviceId);
+    const lift = gone?.type === 'styrke' ? 0 : ((await liftOf(ownerId, deviceId)) ?? 0);
+    if (trial !== mine) return;
+    const level = {
+        ...newDevice('styrke', { volum: clamp(lift, -24, 24) }),
+        id: `uten-${deviceId}`,
+    };
+    const rest = devices.map((d) => (d.id === deviceId ? level : d));
+    if (ownerId === MASTER) mine.master = rest;
+    else Object.assign(mine, { trackId: ownerId, part: { devices: rest } });
+    if (latest) sync(latest);
 }
 
 const segmentAt = (time: number) => {

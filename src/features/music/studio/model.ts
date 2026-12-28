@@ -157,6 +157,8 @@ export interface Project {
     scenes: string[];
     /** Hva som skjer etter hver av radene. Samme rekkefølge som `scenes`. */
     follows?: (Follow | null)[];
+    /** Oppgaven som fulgte med, når låta er delt av en lærer. */
+    task?: string;
     /** Delene på tidslinja. */
     marks?: Mark[];
     /** Klipp i rutenettet starter på neste hele antall slag. 0 er med en gang. */
@@ -649,6 +651,7 @@ export function readProject(data: unknown): Project | null {
         loop: { on: loop.on === true, from, to: num(loop.to, from + 1, MAX_BEAT + 1, from + 16) },
         scenes,
         ...(typeof data.progression === 'string' && { progression: text(data.progression, 20) }),
+        ...(text(data.task) && { task: text(data.task, 300) }),
         ...(Array.isArray(data.follows) && {
             follows: scenes.map((_, i) => readFollow((data.follows as unknown[])[i])),
         }),

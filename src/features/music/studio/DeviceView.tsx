@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react';
-import { ArrowLeft, ArrowRight, Plus, Power, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Ear, Plus, Power, X } from 'lucide-react';
 import { findDevice, type Device, type Param } from './devices';
 import { dropItem } from './dnd';
 import { write } from './hooks';
-import { patchOf, prismeOf, reductionOf } from './engine';
+import { hearWithout, patchOf, prismeOf, reductionOf, stopAudition } from './engine';
+import { LISTEN } from './listen';
 import { EqView } from './EqView';
 import { KitView } from './KitView';
 import { paramMenu } from './menus';
@@ -23,7 +24,7 @@ import { onPulse } from './pulse';
 import { hotSwap } from './shortcuts';
 import { findInstrument } from './sounds';
 import { useLayoutKind } from './screen';
-import { edit, say, set, useStudio } from './store';
+import { edit, get, say, set, useStudio } from './store';
 import { SynthView } from './SynthView';
 
 /** Det effektene ligger på: et spor, eller hele låta. */
@@ -179,6 +180,34 @@ interface DeviceBoxProps {
     full: boolean;
 }
 
+/** Hør låta uten effekten, like høyt. Trykk igjen for å høre den med. */
+function Without({ owner, device, name }: { owner: Owner; device: Device; name: string }) {
+    const [on, setOn] = useState(false);
+    // Endres noe på sporet, gjelder ikke sammenligningen lenger.
+    useEffect(() => (on ? stopAudition : undefined), [on, owner.devices]);
+    const listen = () => {
+        if (on) return stopAudition();
+        if (get().mode === 'stopp') return say('Start låta først, så hører du forskjellen.');
+        setOn(true);
+        void hearWithout(owner.id, owner.devices, device.id, () => setOn(false));
+        say(
+            `Nå hører du uten ${name}. Trykk på øret igjen, og legg merke til ${LISTEN[device.type]}.`
+        );
+    };
+    return (
+        <button
+            type="button"
+            aria-pressed={on}
+            aria-label={on ? `Hør med ${name}` : `Hør uten ${name}`}
+            title={on ? 'Hør med effekten igjen' : 'Hør uten effekten, like høyt'}
+            onClick={listen}
+            className={`focus-ring grid size-6 shrink-0 place-items-center rounded-full pointer-coarse:size-10 ${on ? 'animate-pulse bg-aksent text-white' : 'text-dempet hover:bg-valgt'}`}
+        >
+            <Ear className="size-4" />
+        </button>
+    );
+}
+
 function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
     const { track } = owner;
     const spec = findDevice(device.type);
@@ -241,6 +270,9 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                 >
                     {spec.name}
                 </button>
+                {device.on && LISTEN[device.type] && (
+                    <Without owner={owner} device={device} name={spec.name} />
+                )}
                 <button
                     type="button"
                     aria-label="Flytt til venstre"
