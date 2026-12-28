@@ -40,3 +40,38 @@ Kristiania er nå forklart som dagens Oslo.
 - Birkeland og Eyde er tegnet fritt, ikke etter fotografier.
 - Mye er bilder på en tanke: batteriet, hattene på fabrikkene, dørene, nøkkelen, kista og folkene som løfter fossen.
 - De 20 fabrikkene viser andelen: 17 av 20 er 85 prosent. Det fantes ikke akkurat 20.
+
+## Porter og kontroll
+
+Alle portene er grønne på den ferdige videoen: 241 sekunder, 83 % tale, 2 pauser på minst tre sekunder, bevegelse 6,3 mens stemmen snakker (minst 4), noe tydelig skjer i alle replikkene, og ingen svarte eller hvite bilder. Porten teller ett hardt klipp ved 3:00. Det er stempelet «PANIKKLOVEN» som smeller ned, ikke et klipp. Kameraet verken nøler eller haster. `sammenlign.py` på 120 bilder ga størst avvik 6,4 (grense 18).
+
+Musikken ligger 20,2 dB og effektene 22,1 dB under stemmen. Talegjenkjenningen fant 520 av 548 ord i miksen. Ti av de manglende var halve replikken om fisk og tømmer. Den ble gjenkjent helt da den ble kjørt alene.
+
+Videoen er sett i bilder med rundt 0,65 sekunders mellomrom. Etter første rendring ble to ting rettet: pannen til Birkeland var kuttet mens kameraet hvilte, og små folk gikk foran Ola og Kari på kaia. Bare fire biter ble rendret på nytt.
+
+## Tidsbruk
+
+Rundt 1,3 sekunder per bilde i skyøkta og 2,1 hos GitHub. Første rendring tok 37 minutter. Hele jobben tok rundt halvannen time.
+
+## Svakheter fra de siste filmene som jeg prøvde å unngå
+
+- **Mørk film** (`livegne`, `armenerne`): lyse flater nesten hele veien. Natt bare i Rjukan og på slutten.
+- **Lang åpning uten at noe skjer** (`livegne`): åpningen glir fra vinduet til laboratoriet, og smellet kommer etter ni sekunder.
+- **Mange kameraflyttinger** (`frihetstiden`): seks kamerabevegelser i hele filmen. Ellers glir scenene over i hverandre.
+- **Like navn på kurver** (`armenerne`): alt er rene funksjoner av tida.
+
+## Ikke bra nok
+
+- Mange scener skifter ved at bildet skyves til siden, opp eller ned. Det er rolig, men litt likt hver gang. Skyvingen er ikke med i tallet på kamerabevegelser.
+- Folk står ofte med hendene i siden, og mennene fra andre land ligner hverandre.
+- Fra 0:43 til 0:46 står fjellet nesten stille før fossen kommer.
+- «Bestemme» vises bare med en knyttneve, og bildet er likt i rundt tre sekunder.
+- Folkene som løfter fossen, har armene foran ansiktene et øyeblikk på vei opp, og hendene ligger foran planken.
+- Flaggstanga på 2:38 står foran den midterste fossen.
+- Ola og Kari er mye større enn folkene på kaia bak dem.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Den er bare målt og kjørt gjennom talegjenkjenning. Lytt gjerne til «Eyde», «Notodden» og «Rjukan».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Kanonen, ildskiva, klær og bygninger er tegnet etter det jeg vet, ikke sammenlignet med fotografier.
