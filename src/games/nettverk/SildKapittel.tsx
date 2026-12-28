@@ -13,37 +13,15 @@ import {
 } from 'lucide-react';
 import { Knapper, Kort } from './Deler';
 import { BI, HOVED, RUND } from './klasser';
-import { BYGG, type Byggslag, type SildVare, TALL, type Tilstand, VARENAVN } from './sild';
+import { BYGG, type Byggslag, TALL, type Tilstand, VARENAVN } from './sild';
 import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
-import { tegnBygg, tegnSildvare } from './sildTegn';
+import { Bestillinger, Byvenn, Post, Vennebok, Venneknapp, Vennerad } from './Folk';
+import { Vareikon } from './Vareikon';
 
 // Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
-
-/** En vare eller et bygg, tegnet med de samme strekene som på kartet. */
-function Ikon({ vare, bygg, str }: { vare?: SildVare; bygg?: Byggslag; str: number }) {
-    const ref = useRef<HTMLCanvasElement>(null);
-    useEffect(() => {
-        const l = ref.current;
-        const c = l?.getContext('2d');
-        if (!l || !c) return;
-        const k = Math.min(2, window.devicePixelRatio || 1);
-        l.width = l.height = str * k;
-        c.setTransform(k, 0, 0, k, (str * k) / 2, (str * k) / 2);
-        if (vare) tegnSildvare(c, vare, str * 0.4);
-        if (bygg) {
-            const s = str / 76;
-            c.scale(s, s);
-            c.translate(0, 4);
-            tegnBygg(c, bygg, k * s, 1);
-        }
-    }, [vare, bygg, str]);
-    return (
-        <canvas ref={ref} style={{ width: str, height: str }} className="shrink-0" aria-hidden />
-    );
-}
 
 /** Hva som går inn og hva som kommer ut. */
 function Oppskrift({ slag }: { slag: Byggslag }) {
@@ -53,12 +31,12 @@ function Oppskrift({ slag }: { slag: Byggslag }) {
         <span className="flex items-center gap-1 text-sm font-bold">
             {b.inn.map((v) => (
                 <span key={v} className="flex items-center">
-                    <Ikon vare={v} str={24} />
+                    <Vareikon vare={v} str={24} />
                     <span className="sr-only">{VARENAVN[v]}</span>
                 </span>
             ))}
             {b.inn.length > 0 && <span aria-label="blir til">→</span>}
-            <Ikon vare={b.ut} str={24} />
+            <Vareikon vare={b.ut} str={24} />
             {VARENAVN[b.ut]}
         </span>
     );
@@ -263,7 +241,7 @@ function Vekst({
             {!by.klar &&
                 by.behov.map((x) => (
                     <div key={x.vare} className="mt-1 flex items-center gap-2">
-                        <Ikon vare={x.vare} str={24} />
+                        <Vareikon vare={x.vare} str={24} />
                         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#e0cb9c]">
                             <div
                                 className="h-full bg-[#1d7a45] transition-[width] duration-300"
@@ -321,13 +299,14 @@ function Lager(p: {
                             Byen tar {by.toll} % av salget i toll
                         </div>
                     )}
+                    {by.venn && <Byvenn id={by.venn} />}
                 </div>
                 {by.lager.length === 0 && (
                     <p className="text-base leading-snug">Tomt. Bygg noe på en ledig tomt.</p>
                 )}
                 {by.lager.map((x) => (
                     <div key={x.vare} className="mt-1 flex items-center gap-2">
-                        <Ikon vare={x.vare} str={24} />
+                        <Vareikon vare={x.vare} str={24} />
                         <div className="flex-1">
                             <div className="flex items-baseline gap-1 text-base font-bold leading-tight">
                                 <span className="flex-1">{VARENAVN[x.vare]}</span>
@@ -451,7 +430,7 @@ function Tomt(p: {
                                     onClick={() => p.scene()?.bygg(slag)}
                                     className={`flex h-[62px] items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${rad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
                                 >
-                                    <Ikon bygg={slag} str={54} />
+                                    <Vareikon bygg={slag} str={54} />
                                     <span className="flex-1">
                                         <span className="block text-lg font-extrabold leading-tight">
                                             {b.navn}
@@ -481,7 +460,7 @@ function Tomt(p: {
                         {p.tilKontor !== null && (
                             <div className="flex h-[62px] items-center gap-2 rounded-xl border-2 border-dashed border-[#8a6535] px-2">
                                 <span className="opacity-60">
-                                    <Ikon bygg="kontor" str={54} />
+                                    <Vareikon bygg="kontor" str={54} />
                                 </span>
                                 <span className="flex-1">
                                     <span className="block text-lg font-extrabold leading-tight">
@@ -612,7 +591,7 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                                 className={`relative rounded-lg border-2 p-1 focus-visible:outline-4 focus-visible:outline-[#2a2833] ${x.av ? 'border-[#b89a66] bg-[#dcc696]' : 'border-[#8a6535] bg-[#fffaf0]'}`}
                             >
                                 <span className={x.av ? 'block opacity-40' : 'block'}>
-                                    <Ikon vare={x.vare} str={26} />
+                                    <Vareikon vare={x.vare} str={26} />
                                 </span>
                                 {x.av && (
                                     <X
@@ -706,6 +685,7 @@ function Slutt({
                     ? `Fra én skog til en hel handelsverden på ${hud.aar} år. Du har solgt ${f.solgt} varer.`
                     : `Det tok ${f.aar} år.`}
             </p>
+            <Vennerad venner={hud.folk.venner} />
             <p className="mt-3 rounded-2xl bg-[#e6dfcc] p-4 text-left text-base leading-relaxed">
                 {d.slutt.fakta}
             </p>
@@ -835,7 +815,23 @@ export function SildKapittel({
                     </Knapper>
                     <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
                         {hud.oppdrag && <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />}
-                        {!hud.ferdig && !hud.vei && <Bragder hud={hud} neste={neste} />}
+                        {!hud.ferdig &&
+                            !hud.vei &&
+                            !(hud.by && (hud.folk.brev || hud.folk.svar)) && (
+                                <>
+                                    <Bestillinger
+                                        hud={hud}
+                                        avbestill={(id) => scene.current?.avbestill(id)}
+                                    />
+                                    {(hud.folk.venner.length > 0 || hud.folk.brev) && (
+                                        <Venneknapp
+                                            antall={hud.folk.venner.length}
+                                            aapne={() => scene.current?.bok(true)}
+                                        />
+                                    )}
+                                    <Bragder hud={hud} neste={neste} />
+                                </>
+                            )}
                     </div>
                     {hud.kongen && !hud.ferdig && !hud.by && (
                         <div className="absolute left-3 top-[104px]">
@@ -851,8 +847,27 @@ export function SildKapittel({
                             spar={() => scene.current?.spar()}
                         />
                     )}
-                    {hud.rapport && !hud.by && !hud.vei && !hud.ferdig && (
-                        <Rapport tekst={hud.rapport} lukk={() => scene.current?.lukkRapport()} />
+                    {hud.rapport &&
+                        !hud.by &&
+                        !hud.vei &&
+                        !hud.ferdig &&
+                        !hud.folk.svar &&
+                        !hud.folk.brev?.aapent && (
+                            <Rapport
+                                tekst={hud.rapport}
+                                lukk={() => scene.current?.lukkRapport()}
+                            />
+                        )}
+                    {!hud.ferdig && !hud.vei && !hud.tomt && (
+                        <Post
+                            hud={hud}
+                            aapne={() => scene.current?.aapneBrev()}
+                            leggBort={() => scene.current?.aapneBrev(false)}
+                            lukk={() => scene.current?.lukkSvar()}
+                            lov={() => scene.current?.lov()}
+                            avslaa={() => scene.current?.avslaa()}
+                            velg={(nr) => scene.current?.velg(nr)}
+                        />
                     )}
                     {hud.tomt && (
                         <Tomt
@@ -869,10 +884,17 @@ export function SildKapittel({
                             className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
                             aria-live="polite"
                         >
-                            <p className="nv-beskjed max-w-2xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                            <p className="nv-beskjed max-w-xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
                                 {hud.melding}
                             </p>
                         </div>
+                    )}
+                    {hud.folk.bok && (
+                        <Vennebok
+                            venner={hud.folk.venner}
+                            navn={hud.bynavn}
+                            lukk={() => scene.current?.bok(false)}
+                        />
                     )}
                     {hud.ferdig && (
                         <Slutt

@@ -1,0 +1,439 @@
+// Ansiktene til folkene i byene, tegnet med de samme strekene som kartet.
+import { bilde } from './hansaTegn';
+
+type C = CanvasRenderingContext2D;
+const BLEKK = '#2a1606';
+interface Ansikt {
+    hud: string;
+    haar: string;
+    klaer: string;
+    /** Det personen har på hodet. */
+    plagg: 'slor' | 'tonsur' | 'lue' | 'skaut' | 'straa' | 'hette' | 'hjelm' | 'hatt';
+    plaggfarge: string;
+    skjegg?: 'fullt' | 'bart';
+    /** Streker i ansiktet. */
+    gammel?: true;
+    /** Streng mine. */
+    streng?: true;
+    bak: string;
+}
+const ANSIKT: Record<string, Ansikt> = {
+    geseke: {
+        hud: '#f0c79c',
+        haar: '#7a4a22',
+        klaer: '#8c2f39',
+        plagg: 'slor',
+        plaggfarge: '#fffaf0',
+        gammel: true,
+        bak: '#d9b36a',
+    },
+    klaus: {
+        hud: '#eab98a',
+        haar: '#6b4a2a',
+        klaer: '#6b4c30',
+        plagg: 'tonsur',
+        plaggfarge: '#6b4c30',
+        bak: '#c4c08a',
+    },
+    hinrich: {
+        hud: '#d99a6c',
+        haar: '#4a3324',
+        klaer: '#5b6b73',
+        plagg: 'lue',
+        plaggfarge: '#a8412a',
+        skjegg: 'fullt',
+        bak: '#e2cf9b',
+    },
+    karin: {
+        hud: '#f2c9a0',
+        haar: '#c98a3a',
+        klaer: '#2f5a68',
+        plagg: 'skaut',
+        plaggfarge: '#d9682f',
+        bak: '#9fc0bd',
+    },
+    ingrid: {
+        hud: '#f4d0ac',
+        haar: '#e0b45a',
+        klaer: '#b98a3e',
+        plagg: 'skaut',
+        plaggfarge: '#fffaf0',
+        bak: '#b9cfd6',
+    },
+    jost: {
+        hud: '#d9a070',
+        haar: '#8c5a2a',
+        klaer: '#6f8a55',
+        plagg: 'straa',
+        plaggfarge: '#e6bf5e',
+        skjegg: 'bart',
+        bak: '#dfd08a',
+    },
+    olof: {
+        hud: '#e3ae80',
+        haar: '#c9622a',
+        klaer: '#7d7468',
+        plagg: 'hette',
+        plaggfarge: '#4f6b7a',
+        skjegg: 'fullt',
+        bak: '#cfc7b2',
+    },
+    tore: {
+        hud: '#d89f74',
+        haar: '#8f8a80',
+        klaer: '#34506b',
+        plagg: 'lue',
+        plaggfarge: '#34506b',
+        skjegg: 'fullt',
+        gammel: true,
+        bak: '#a9c6cc',
+    },
+    lysbet: {
+        hud: '#8f5c3a',
+        haar: '#2c1a10',
+        klaer: '#7a4c6a',
+        plagg: 'slor',
+        plaggfarge: '#f2dfae',
+        bak: '#d8b98f',
+    },
+    william: {
+        hud: '#efc096',
+        haar: '#5a3a20',
+        klaer: '#a8412a',
+        plagg: 'hjelm',
+        plaggfarge: '#aab4b8',
+        skjegg: 'bart',
+        bak: '#c3bfae',
+    },
+    henning: {
+        hud: '#dfa678',
+        haar: '#d9a441',
+        klaer: '#8a5a2c',
+        plagg: 'lue',
+        plaggfarge: '#2f6f4f',
+        skjegg: 'bart',
+        bak: '#bcd0b4',
+    },
+    mogens: {
+        hud: '#ecc4a0',
+        haar: '#2f2722',
+        klaer: '#5a1f2c',
+        plagg: 'hatt',
+        plaggfarge: '#7a1a24',
+        skjegg: 'bart',
+        streng: true,
+        bak: '#c9a2a0',
+    },
+};
+
+/** Et rundt portrett med radius 50, midt i (0, 0). `px` er piksler per enhet. */
+export function tegnAnsikt(c: C, id: string, px: number) {
+    const a = ANSIKT[id];
+    if (a) bilde(c, `ansikt-${id}`, 54, px, (g) => mal(g, a));
+}
+
+function mal(c: C, a: Ansikt) {
+    const fyll = (f: string, b = 2.6) => {
+        c.fillStyle = f;
+        c.fill();
+        c.strokeStyle = BLEKK;
+        c.lineWidth = b;
+        c.stroke();
+    };
+    const form = (tegn: () => void, f: string, b?: number) => {
+        c.beginPath();
+        tegn();
+        c.closePath();
+        fyll(f, b);
+    };
+    const strek = (tegn: () => void, b = 2.2, f = BLEKK) => {
+        c.beginPath();
+        tegn();
+        c.strokeStyle = f;
+        c.lineWidth = b;
+        c.stroke();
+    };
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, 49, 0, 7);
+    c.clip();
+    const lys = c.createRadialGradient(-16, -22, 6, 0, 0, 62);
+    lys.addColorStop(0, '#fff6dc');
+    lys.addColorStop(1, a.bak);
+    c.fillStyle = lys;
+    c.fillRect(-50, -50, 100, 100);
+
+    // Hår og plagg bak hodet
+    if (a.plagg === 'slor')
+        form(() => {
+            c.moveTo(0, -37);
+            c.bezierCurveTo(-34, -38, -32, 6, -36, 40);
+            c.lineTo(36, 40);
+            c.bezierCurveTo(32, 6, 34, -38, 0, -37);
+        }, a.plaggfarge);
+    else if (a.plagg === 'skaut')
+        for (const s of [-1, 1])
+            form(() => {
+                // To fletter
+                c.moveTo(s * 18, 0);
+                c.bezierCurveTo(s * 34, 8, s * 25, 26, s * 28, 40);
+                c.lineTo(s * 16, 40);
+                c.bezierCurveTo(s * 15, 24, s * 20, 14, s * 12, 6);
+            }, a.haar);
+    else if (a.plagg === 'hette')
+        form(() => {
+            c.moveTo(0, -40);
+            c.bezierCurveTo(-38, -38, -30, 14, -40, 36);
+            c.lineTo(40, 36);
+            c.bezierCurveTo(30, 14, 38, -38, 0, -40);
+        }, a.plaggfarge);
+    else form(() => c.ellipse(0, -7, 25, 26, 0, 0, 7), a.haar);
+
+    // Skuldrene
+    form(() => {
+        c.moveTo(-48, 56);
+        c.bezierCurveTo(-44, 28, -20, 27, -9, 23);
+        c.lineTo(9, 23);
+        c.bezierCurveTo(20, 27, 44, 28, 48, 56);
+    }, a.klaer);
+    form(() => {
+        c.moveTo(-8, 12);
+        c.lineTo(-9, 25);
+        c.quadraticCurveTo(0, 34, 9, 25);
+        c.lineTo(8, 12);
+    }, a.hud);
+    // Halslinning
+    strek(
+        () => {
+            c.moveTo(-14, 25);
+            c.quadraticCurveTo(0, 42, 14, 25);
+        },
+        4.5,
+        a.streng ? '#e9c25a' : '#fffaf0'
+    );
+
+    // Ansiktet
+    form(() => {
+        c.moveTo(-20, -12);
+        c.bezierCurveTo(-21, 10, -11, 22, 0, 22);
+        c.bezierCurveTo(11, 22, 21, 10, 20, -12);
+        c.bezierCurveTo(19, -32, -19, -32, -20, -12);
+    }, a.hud);
+    // Skygge på høyre side, for lyset kommer fra venstre
+    c.beginPath();
+    c.moveTo(19, -14);
+    c.bezierCurveTo(20, 8, 11, 20, 1, 21);
+    c.bezierCurveTo(12, 14, 13, 0, 12, -18);
+    c.closePath();
+    c.fillStyle = 'rgba(110,50,15,.16)';
+    c.fill();
+    if (!a.streng)
+        for (const x of [-12, 12]) {
+            c.beginPath();
+            c.ellipse(x, 5, 4.6, 3.2, 0, 0, 7);
+            c.fillStyle = 'rgba(214,88,60,.32)';
+            c.fill();
+        }
+    if (a.skjegg === 'fullt')
+        form(() => {
+            c.moveTo(-20, -4);
+            c.bezierCurveTo(-24, 20, -12, 33, 0, 34);
+            c.bezierCurveTo(12, 33, 24, 20, 20, -4);
+            c.bezierCurveTo(16, 8, 9, 5, 0, 5);
+            c.bezierCurveTo(-9, 5, -16, 8, -20, -4);
+        }, a.haar);
+    // Øynene
+    for (const x of [-8, 8]) {
+        c.beginPath();
+        c.ellipse(x, -5, 2.3, 2.9, 0, 0, 7);
+        c.fillStyle = BLEKK;
+        c.fill();
+        c.beginPath();
+        c.arc(x - 0.8, -6.1, 0.9, 0, 7);
+        c.fillStyle = '#fff';
+        c.fill();
+        const s = Math.sign(x);
+        strek(() => {
+            c.moveTo(x - 5, -12 + (a.streng ? -s * 2 : s < 0 ? 0.6 : -0.6));
+            c.quadraticCurveTo(
+                x,
+                a.streng ? -12 : -14.5,
+                x + 5,
+                -12 + (a.streng ? s * 2 : s < 0 ? -0.6 : 0.6)
+            );
+        }, 2.4);
+        if (a.gammel)
+            strek(
+                () => {
+                    c.moveTo(x + s * 6, -4);
+                    c.lineTo(x + s * 9, -6);
+                    c.moveTo(x + s * 6, -2);
+                    c.lineTo(x + s * 9, -1);
+                },
+                1.1,
+                'rgba(90,40,10,.6)'
+            );
+    }
+    // Nese og munn
+    strek(() => {
+        c.moveTo(-0.5, -4);
+        c.quadraticCurveTo(-4.5, 4, 1.5, 4);
+    }, 1.8);
+    if (a.skjegg === 'bart')
+        form(
+            () => {
+                c.moveTo(0, 7);
+                c.bezierCurveTo(-5, 4, -11, 8, -14, 12);
+                c.bezierCurveTo(-8, 13, -3, 12, 0, 10);
+                c.bezierCurveTo(3, 12, 8, 13, 14, 12);
+                c.bezierCurveTo(11, 8, 5, 4, 0, 7);
+            },
+            a.haar,
+            1.8
+        );
+    strek(() => {
+        const y = a.skjegg === 'bart' ? 15 : 12;
+        c.moveTo(-6, y);
+        c.quadraticCurveTo(0, a.streng ? y - 2 : y + 4.5, 6, y);
+    }, 2);
+
+    // Det personen har på hodet
+    if (a.plagg === 'slor') {
+        form(() => {
+            c.moveTo(-23, -2);
+            c.bezierCurveTo(-24, -40, 24, -40, 23, -2);
+            c.bezierCurveTo(19, -25, -19, -25, -23, -2);
+        }, a.plaggfarge);
+        strek(
+            () => {
+                c.moveTo(-20, -15);
+                c.quadraticCurveTo(0, -30, 20, -15);
+            },
+            2,
+            'rgba(140,90,40,.5)'
+        );
+    } else if (a.plagg === 'tonsur') {
+        for (const s of [-1, 1])
+            form(() => {
+                c.moveTo(s * 21, 0);
+                c.bezierCurveTo(s * 28, -16, s * 22, -26, s * 13, -25);
+                c.bezierCurveTo(s * 17, -18, s * 18, -12, s * 21, 0);
+            }, a.haar);
+        strek(
+            () => {
+                c.moveTo(-9, -24);
+                c.quadraticCurveTo(-3, -27, 3, -26);
+            },
+            2.4,
+            'rgba(255,255,255,.75)'
+        );
+    } else if (a.plagg === 'lue') {
+        form(() => {
+            c.moveTo(-23, -14);
+            c.bezierCurveTo(-24, -48, 24, -50, 23, -14);
+        }, a.plaggfarge);
+        form(() => c.roundRect(-26, -22, 52, 10, 5), '#e9d3a2');
+    } else if (a.plagg === 'skaut') {
+        form(() => {
+            c.moveTo(-23, -4);
+            c.bezierCurveTo(-27, -42, 27, -42, 23, -4);
+            c.bezierCurveTo(18, -24, -18, -24, -23, -4);
+        }, a.plaggfarge);
+        strek(
+            () => {
+                c.moveTo(-14, -19);
+                c.quadraticCurveTo(-8, -20.5, -4, -26);
+                c.moveTo(14, -19);
+                c.quadraticCurveTo(8, -20.5, 4, -26);
+            },
+            2,
+            a.haar
+        );
+    } else if (a.plagg === 'straa') {
+        form(() => {
+            c.moveTo(-17, -18);
+            c.bezierCurveTo(-16, -42, 16, -42, 17, -18);
+        }, a.plaggfarge);
+        form(() => c.ellipse(0, -18, 36, 7.5, 0, 0, 7), a.plaggfarge);
+        strek(
+            () => {
+                for (let x = -28; x < 30; x += 8) {
+                    c.moveTo(x, -21);
+                    c.lineTo(x + 4, -15);
+                }
+            },
+            1.2,
+            'rgba(120,75,20,.6)'
+        );
+        strek(
+            () => {
+                c.moveTo(-17, -24);
+                c.quadraticCurveTo(0, -20, 17, -24);
+            },
+            4,
+            '#a8412a'
+        );
+    } else if (a.plagg === 'hette') {
+        c.beginPath();
+        c.moveTo(-40, 36);
+        c.bezierCurveTo(-30, 14, -38, -38, 0, -40);
+        c.bezierCurveTo(38, -38, 30, 14, 40, 36);
+        c.bezierCurveTo(20, 40, 24, 14, 22, -6);
+        c.bezierCurveTo(20, -30, -20, -30, -22, -6);
+        c.bezierCurveTo(-24, 14, -20, 40, -40, 36);
+        c.closePath();
+        fyll(a.plaggfarge);
+        strek(
+            () => {
+                c.moveTo(-27, -6);
+                c.bezierCurveTo(-24, -34, 24, -34, 27, -6);
+            },
+            2,
+            'rgba(255,250,230,.5)'
+        );
+    } else if (a.plagg === 'hjelm') {
+        form(() => {
+            c.moveTo(-22, -15);
+            c.bezierCurveTo(-22, -34, -8, -42, 0, -46);
+            c.bezierCurveTo(8, -42, 22, -34, 22, -15);
+        }, a.plaggfarge);
+        form(() => c.roundRect(-30, -20, 60, 8, 4), a.plaggfarge);
+        strek(
+            () => {
+                c.moveTo(-13, -24);
+                c.quadraticCurveTo(-11, -34, -4, -39);
+            },
+            3,
+            'rgba(255,255,255,.8)'
+        );
+    } else {
+        // En fin hatt med fjær
+        form(() => {
+            c.moveTo(-22, -20);
+            c.bezierCurveTo(-26, -44, 26, -46, 22, -20);
+        }, a.plaggfarge);
+        form(() => c.ellipse(0, -19, 31, 6, -0.06, 0, 7), a.plaggfarge);
+        form(
+            () => {
+                c.moveTo(14, -22);
+                c.bezierCurveTo(20, -48, 38, -46, 42, -34);
+                c.bezierCurveTo(32, -36, 26, -30, 18, -21);
+            },
+            '#fffaf0',
+            2
+        );
+        c.beginPath();
+        c.arc(14, -23, 3.6, 0, 7);
+        fyll('#e9c25a', 1.8);
+    }
+    c.restore();
+    // Rammen
+    c.beginPath();
+    c.arc(0, 0, 48, 0, 7);
+    c.strokeStyle = BLEKK;
+    c.lineWidth = 6;
+    c.stroke();
+    c.strokeStyle = '#e0ab4a';
+    c.lineWidth = 2.8;
+    c.stroke();
+}

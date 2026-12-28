@@ -1,5 +1,6 @@
 // Robotene som spiller hele reisen gjennom Hansaen. Brukes av scripts/nettverk-sim.mts.
 import { type Rng } from './felles';
+import { person } from './folk';
 import { BYER } from './sildDeler';
 import { type Byggslag, type Sild, SILDVARER, type Veislag } from './sild';
 
@@ -196,6 +197,18 @@ const spill = (g: Sild) => {
 export const REISE_ROBOTER: (SildRobot & { kap?: number })[] = [
     { navn: 'planlegger', takt: 2, gjor: spill },
     { navn: 'treg', takt: 14, gjor: spill },
+    // Hjelper alle som skriver. Skal ikke bruke lengre tid enn den som lar brevene ligge
+    {
+        navn: 'hjelpsom',
+        takt: 2,
+        gjor: (g) => {
+            const b = g.s.folk.brev;
+            if (b?.valg) {
+                if (!g.velg(0)) g.velg(1);
+            } else if (b) g.lov();
+            spill(g);
+        },
+    },
     // Salter i Lübeck i stedet for ved fisket, så silda råtner på veien
     {
         navn: 'fraktSild',
@@ -269,5 +282,8 @@ export function sildFeil(g: Sild): string | null {
     for (const b of g.byer)
         for (const t of b.tomter)
             if (t && !BYER[b.id].bygg.some(([x]) => x === t.slag)) return `${t.slag} i ${b.id}`;
+    for (const b of g.s.folk.best)
+        if (b.naa >= b.maal || !BYER[person(b.hvem).by].marked.some((m) => m.vare === b.vare))
+            return `bestillingen til ${b.hvem}`;
     return null;
 }
