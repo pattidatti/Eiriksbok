@@ -17,6 +17,7 @@ import { heardBeat, isRunning, liveTracks } from './engine';
 import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
 import { Channel, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
+import { onPulse } from './pulse';
 import { Resizer } from './Resizer';
 import { useLayoutKind } from './screen';
 import { resetPart, resizePart, useSizes } from './size';
@@ -37,14 +38,13 @@ function useLive() {
     const [state, setState] = useState(read);
     const seen = useRef('');
     useEffect(() => {
-        const timer = window.setInterval(() => {
+        return onPulse(() => {
             const fresh = read();
             const mark = JSON.stringify(fresh);
             if (mark === seen.current) return;
             seen.current = mark;
             setState(fresh);
-        }, 60);
-        return () => window.clearInterval(timer);
+        });
     }, []);
     return state;
 }
@@ -417,15 +417,13 @@ export function SessionView({ project }: { project: Project }) {
 function Progress({ trackId, length }: { trackId: string; length: number }) {
     const bar = useRef<HTMLSpanElement>(null);
     useEffect(() => {
-        let frame = 0;
-        const draw = () => {
+        return onPulse(() => {
             const start = liveTracks().get(trackId)?.now?.start ?? 0;
             const at = Math.max(0, heardBeat() - start) % length;
-            if (bar.current) bar.current.style.transform = `scaleX(${at / length})`;
-            frame = requestAnimationFrame(draw);
-        };
-        frame = requestAnimationFrame(draw);
-        return () => cancelAnimationFrame(frame);
+            // Hundredeler holder: klippet er bare drøyt hundre punkter bredt.
+            const size = (at / length).toFixed(2);
+            if (bar.current) bar.current.style.transform = `scaleX(${size})`;
+        });
     }, [trackId, length]);
     return (
         <span
