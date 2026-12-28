@@ -292,6 +292,12 @@ export const FARVANN = [
     { id: 'finskebukta', navn: 'Finskebukta', x: 1200, y: 262, r: 60 },
 ];
 
+/**
+ * Et råd til eleven. Med én by peker en hånd på byen, og på en ledig tomt når rådet er å bygge.
+ * Med to byer drar hånda en vei mellom dem, eller peker på veien når den finnes.
+ */
+export type Raad = string | [tekst: string, by: string, til?: string];
+
 export interface Del {
     id: DelId;
     nr: number;
@@ -316,7 +322,8 @@ export interface Del {
     /** Det som sies når året blir uvanlig. */
     spaadom: string;
     /** Neste fornuftige grep, til hjelpeteksten nederst. */
-    hint: (g: Sild) => string;
+    /** Rådet nederst på skjermen, og hvor det gjelder. */
+    hint: (g: Sild) => Raad;
     /** Kortet når kapittelet er slutt. `videre` peker mot det neste. */
     slutt: { tittel: string; fakta: string; videre?: string };
 }
@@ -412,28 +419,48 @@ const SILD: Del = {
         if (s.oppdrag === 0)
             return har(g, 'hogst')
                 ? 'Folk feller trær i skogen og bærer veden ned til kaia.'
-                : 'Velkommen til Lübeck! Trykk på en ledig tomt og bygg skogshogst.';
+                : ['Velkommen til Lübeck! Trykk på en ledig tomt og bygg skogshogst.', 'lubeck'];
         if (s.oppdrag === 1) {
             if (!har(g, 'saltverk'))
-                return 'Lüneburg har saltvann i grunnen. Trykk på byen og bygg et saltverk.';
+                return [
+                    'Lüneburg har saltvann i grunnen. Trykk på byen og bygg et saltverk.',
+                    'luneburg',
+                ];
             if (!vei(g, 'lubeck', 'luneburg'))
-                return 'Saltverket trenger ved. Dra en vei fra Lübeck til Lüneburg.';
+                return [
+                    'Saltverket trenger ved. Dra en vei fra Lübeck til Lüneburg.',
+                    'lubeck',
+                    'luneburg',
+                ];
             return 'Vogna tar ved den ene veien og salt den andre.';
         }
         if (s.oppdrag === 2) {
             if (!har(g, 'fiske'))
-                return 'Silda svømmer inn til Skanør hver høst. Bygg fiskebuer der.';
-            if (!har(g, 'salteri')) return 'Fersk sild råtner fort. Bygg et salteri i Skanør.';
-            if (!har(g, 'bokker')) return 'Silda skal ligge i tønner. Bygg en bøkker.';
-            if (!vei(g, 'lubeck', 'skanor')) return 'Dra en sjøvei fra Lübeck til Skanør.';
+                return ['Silda svømmer inn til Skanør hver høst. Bygg fiskebuer der.', 'skanor'];
+            if (!har(g, 'salteri'))
+                return ['Fersk sild råtner fort. Bygg et salteri i Skanør.', 'skanor'];
+            if (!har(g, 'bokker'))
+                return [
+                    'Silda skal ligge i tønner. Bygg en bøkker i Lübeck, der veden er.',
+                    'lubeck',
+                ];
+            if (!vei(g, 'lubeck', 'skanor'))
+                return ['Dra en sjøvei fra Lübeck til Skanør.', 'lubeck', 'skanor'];
             if (!g.host) return 'Få salt og tønner på lager i Skanør før silda kommer til høsten.';
             return 'Silda er her! Nå trengs både salt og tønner i Skanør.';
         }
         if (!koblet(g, 'hamburg'))
-            return 'Hamburg kjøper også saltsild, og betaler mer. Koble den til.';
+            return [
+                'Hamburg kjøper også saltsild, og betaler mer. Koble den til.',
+                'lubeck',
+                'hamburg',
+            ];
         if (s.oppdrag === 4)
             return g.klar('lubeck')
-                ? 'Gå inn i Lübeck og trykk «La byen vokse». Da får du en ny tomt, og flere folk handler.'
+                ? [
+                      'Gå inn i Lübeck og trykk «La byen vokse». Da får du en ny tomt, og flere folk handler.',
+                      'lubeck',
+                  ]
                 : 'Folk i Lübeck trenger litt mer saltsild før byen kan vokse.';
         if (!g.host && s.byer.skanor.lager.salt < 10)
             return 'Lite salt i Skanør. Prøv å utvide saltverket, eller send flere vogner.';
@@ -517,28 +544,47 @@ const OSTER: Del = {
         const s = g.s;
         if (s.oppdrag === 0) {
             if (!har(g, 'korngard'))
-                return 'Rundt Danzig er det god jord. Trykk på byen og bygg en korngård.';
-            if (!koblet(g, 'stockholm')) return 'Stockholm trenger korn. Dra en sjøvei fra Danzig.';
+                return [
+                    'Rundt Danzig er det god jord. Trykk på byen og bygg en korngård.',
+                    'danzig',
+                ];
+            if (!koblet(g, 'stockholm'))
+                return ['Stockholm trenger korn. Dra en sjøvei fra Danzig.', 'danzig', 'stockholm'];
             if (!vei(g, 'danzig', 'lubeck') && !vei(g, 'lubeck', 'stockholm'))
-                return 'Koble de nye byene til Lübeck også. Folk i øst kjøper saltsilda di.';
+                return [
+                    'Koble de nye byene til Lübeck også. Folk i øst kjøper saltsilda di.',
+                    'lubeck',
+                    'danzig',
+                ];
             return 'Kornet høstes på sensommeren. Et lagerhus i Danzig gir plass til mer.';
         }
         if (s.oppdrag === 1) {
-            if (!har(g, 'gruve')) return 'Det er jern i fjellet ved Stockholm. Bygg en gruve der.';
+            if (!har(g, 'gruve'))
+                return ['Det er jern i fjellet ved Stockholm. Bygg en gruve der.', 'stockholm'];
             return 'Gruvefolk må ha mat. Gruva står stille når kornet tar slutt.';
         }
         if (s.oppdrag === 2) {
             if (!har(g, 'lager', 'stockholm'))
-                return 'Om vinteren fryser havet i øst. Bygg et lagerhus i Stockholm.';
+                return [
+                    'Om vinteren fryser havet i øst. Bygg et lagerhus i Stockholm.',
+                    'stockholm',
+                ];
             if (!s.byer.stockholm.spar)
-                return 'Gå inn i Stockholm og trykk «Spar til vinteren», så lageret fylles opp.';
+                return [
+                    'Gå inn i Stockholm og trykk «Spar til vinteren», så lageret fylles opp.',
+                    'stockholm',
+                ];
             return 'Fyll Stockholm med korn før havet stenger. Flere skip fra Danzig går fortere.';
         }
         if (s.oppdrag === 3) {
             if (!har(g, 'bryggeri'))
-                return 'Et bryggeri lager øl av korn. Bygg et i Lübeck, der bøkkeren er.';
-            if (!vei(g, 'danzig', 'lubeck')) return 'Kornet må fram til Lübeck. Dra en vei dit.';
-            return 'Gå inn i Lübeck og se hva folk trenger for at byen skal vokse.';
+                return [
+                    'Et bryggeri lager øl av korn. Bygg et i Lübeck, der bøkkeren er.',
+                    'lubeck',
+                ];
+            if (!vei(g, 'danzig', 'lubeck'))
+                return ['Kornet må fram til Lübeck. Dra en vei dit.', 'danzig', 'lubeck'];
+            return ['Gå inn i Lübeck og se hva folk trenger for at byen skal vokse.', 'lubeck'];
         }
         if (!har(g, 'smie'))
             return 'Jern og ved blir til redskaper i en smie. Danzig betaler best.';
@@ -624,21 +670,33 @@ const NORD: Del = {
         const s = g.s;
         if (s.oppdrag === 0) {
             if (!har(g, 'torrfisk'))
-                return 'I Bergen kan du bytte korn mot tørrfisk. Bygg en tørrfiskbrygge der.';
+                return [
+                    'I Bergen kan du bytte korn mot tørrfisk. Bygg en tørrfiskbrygge der.',
+                    'bergen',
+                ];
             if (!koblet(g, 'bergen'))
-                return 'Fiskerne i Bergen vil ha korn. Dra en sjøvei dit fra Lübeck eller Danzig.';
+                return [
+                    'Fiskerne i Bergen vil ha korn. Dra en sjøvei dit fra Lübeck eller Danzig.',
+                    'lubeck',
+                    'bergen',
+                ];
             return 'En korngård i Hamburg gir kortere vei til Bergen enn kornet fra Danzig.';
         }
         if (s.oppdrag === 1) {
-            if (!har(g, 'sauegard')) return 'England har mye ull. Bygg en sauegård i London.';
-            if (!har(g, 'veveri')) return 'I Brugge kan de veve. Bygg et veveri der.';
-            if (!vei(g, 'brugge', 'london')) return 'Ulla må til Brugge. Dra en sjøvei fra London.';
+            if (!har(g, 'sauegard'))
+                return ['England har mye ull. Bygg en sauegård i London.', 'london'];
+            if (!har(g, 'veveri')) return ['I Brugge kan de veve. Bygg et veveri der.', 'brugge'];
+            if (!vei(g, 'brugge', 'london'))
+                return ['Ulla må til Brugge. Dra en sjøvei fra London.', 'london', 'brugge'];
             return 'Tørrfisk selger godt i Brugge og London. Har de vei til Bergen?';
         }
         if (s.oppdrag < 4) {
             const klar = NORDSJOEN.find((b) => !har(g, 'kontor', b) && g.tilKontor(b) === null);
             if (klar)
-                return `${g.kart.by(klar).navn} vil gi deg egne rettigheter. Bygg et kontor der, så slipper du toll.`;
+                return [
+                    `${g.kart.by(klar).navn} vil gi deg egne rettigheter. Bygg et kontor der, så slipper du toll.`,
+                    klar,
+                ];
             const b = NORDSJOEN.filter((x) => !har(g, 'kontor', x)).sort(
                 (x, y) => (g.tilKontor(x) ?? 0) - (g.tilKontor(y) ?? 0)
             )[0];
@@ -647,7 +705,11 @@ const NORD: Del = {
                 : '';
         }
         if (s.oppdrag === 4 && !vei(g, 'brugge', 'hamburg'))
-            return 'Kledet må ut til de andre byene. Koble Brugge til Hamburg.';
+            return [
+                'Kledet må ut til de andre byene. Koble Brugge til Hamburg.',
+                'brugge',
+                'hamburg',
+            ];
         return s.oppdrag === 4
             ? 'De gamle byene dine vil også ha klede. Når det fram til dem?'
             : '';
@@ -737,7 +799,11 @@ const KONGE: Del = {
         const k = s.kongen;
         if (s.oppdrag === 0) {
             if (!koblet(g, 'stralsund'))
-                return 'Stralsund vil være med mot kongen. Dra en vei dit fra Lübeck eller Danzig.';
+                return [
+                    'Stralsund vil være med mot kongen. Dra en vei dit fra Lübeck eller Danzig.',
+                    'lubeck',
+                    'stralsund',
+                ];
             const igjen = FORBUND.find((b) => g.nyHandel(b) < 8);
             return igjen
                 ? `${g.kart.by(igjen).navn} blir med når du har solgt ${8 - g.nyHandel(igjen)} varer til der.`
@@ -745,7 +811,10 @@ const KONGE: Del = {
         }
         if (s.oppdrag === 1) {
             if (!har(g, 'verft'))
-                return 'Nå er byene enige. Bygg et skipsverft i Lübeck eller Stralsund.';
+                return [
+                    'Nå er byene enige. Bygg et skipsverft i Lübeck eller Stralsund.',
+                    'stralsund',
+                ];
             return 'Verftet trenger 3 ved og 3 klede til hver kogge. Får det nok klede fra Brugge?';
         }
         if (s.oppdrag < 4) {
@@ -854,24 +923,40 @@ const PELS: Del = {
         const navn = (b: string) => g.kart.by(b).navn;
         if (s.oppdrag === 0) {
             if (!har(g, 'pelshandel'))
-                return 'Folk i Novgorod jakter i de store skogene. Bygg en pelshandel der.';
+                return [
+                    'Folk i Novgorod jakter i de store skogene. Bygg en pelshandel der.',
+                    'novgorod',
+                ];
             if (!koblet(g, 'novgorod'))
-                return 'Jegerne vil ha klede for skinnene. Dra en sjøvei til Novgorod.';
+                return [
+                    'Jegerne vil ha klede for skinnene. Dra en sjøvei til Novgorod.',
+                    'lubeck',
+                    'novgorod',
+                ];
             return 'Når kledet fram til Novgorod? Det kommer fra veveriet i Brugge.';
         }
         if (s.oppdrag === 1)
             return s.ruter.some((r) => r.vakt)
                 ? 'Vaktskipet seiler fram og tilbake og jager ett skip hver gang det møter dem.'
-                : `Trykk på veien ${uten ? `${navn(uten.a)} - ${navn(uten.b)}` : 'til Novgorod'} og kjøp et vaktskip.`;
+                : uten
+                  ? [
+                        `Trykk på veien ${navn(uten.a)} - ${navn(uten.b)} og kjøp et vaktskip.`,
+                        uten.a,
+                        uten.b,
+                    ]
+                  : 'Trykk på veien til Novgorod og kjøp et vaktskip.';
         if (s.oppdrag === 2)
             return har(g, 'voksbod')
                 ? 'Bøndene vil ha salt for voksen. Når det fram fra Lüneburg?'
-                : 'Bygg en voksbod i Novgorod. Alle kirkene vil ha voks til lys.';
+                : ['Bygg en voksbod i Novgorod. Alle kirkene vil ha voks til lys.', 'novgorod'];
         if (s.oppdrag === 3) {
             const n = g.tilKontor('novgorod');
             return n
                 ? `Selg ${n} varer til i Novgorod, så får du bygge kontor der. Folk liker saltsild.`
-                : 'Nå kan du bygge kontor i Novgorod, og så slipper du tollen.';
+                : [
+                      'Nå er du velkommen. Bygg et kontor i Novgorod, så slipper du tollen.',
+                      'novgorod',
+                  ];
         }
         if (s.oppdrag === 4) {
             const w = FARVANN.find(
@@ -882,8 +967,16 @@ const PELS: Del = {
             if (!w) return 'Vaktskipene er i gang. Jo flere det er, jo fortere går det.';
             const vei = s.ruter.find((r) => g.farlig(r).includes(w.id));
             return vei
-                ? `Ingen passer på ved ${w.navn}. Kjøp et vaktskip til veien ${navn(vei.a)} - ${navn(vei.b)}.`
-                : `Ingen av veiene dine går forbi ${w.navn}. Dra en vei fra Danzig til Visby.`;
+                ? [
+                      `Ingen passer på ved ${w.navn}. Kjøp et vaktskip til veien ${navn(vei.a)} - ${navn(vei.b)}.`,
+                      vei.a,
+                      vei.b,
+                  ]
+                : [
+                      `Ingen av veiene dine går forbi ${w.navn}. Dra en vei fra Danzig til Visby.`,
+                      'danzig',
+                      'visby',
+                  ];
         }
         return s.oppdrag === 5
             ? 'London og Brugge betaler best for pels. Kommer den så langt?'

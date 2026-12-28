@@ -307,7 +307,9 @@ function Vekst({
                     <ArrowUp size={22} strokeWidth={3} className="shrink-0" aria-hidden />
                     <span className="leading-tight">
                         La byen vokse
-                        <span className="block text-sm">{by.vokspris} mark</span>
+                        <span className="block text-sm">
+                            {rad ? `${by.vokspris} mark` : `Du mangler ${by.vokspris - mark} mark`}
+                        </span>
                     </span>
                 </button>
             )}
@@ -323,6 +325,8 @@ function Lager(p: {
     voks: () => void;
 }) {
     const { by, ut } = p;
+    // Mange varer på en lav skjerm: da står de to og to uten navn, så ingen havner under kanten
+    const tett = by.lager.length * 34 + 430 > window.innerHeight;
     return (
         <div className="absolute bottom-3 left-3 top-[104px] flex w-[236px] flex-col gap-2 overflow-y-auto">
             <button
@@ -347,7 +351,40 @@ function Lager(p: {
                 {by.lager.length === 0 && (
                     <p className="text-base leading-snug">Tomt. Bygg noe på en ledig tomt.</p>
                 )}
-                {by.lager.map((x) => (
+                {by.lager.length > 0 && !tett && (
+                    <div className="mt-1 flex gap-1 text-xs font-bold text-[#6b431c]" aria-hidden>
+                        <span className="flex-1">Vare</span>
+                        <span>{by.lager.some((x) => x.kjoper !== null) && 'Folk betaler'}</span>
+                        <span className="w-9 text-right">Lager</span>
+                    </div>
+                )}
+                {tett && (
+                    <p className="text-xs font-bold text-[#17653a]">
+                        Grønt tall: mark folk betaler
+                    </p>
+                )}
+                {tett && (
+                    <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
+                        {by.lager.map((x) => (
+                            <li
+                                key={x.vare}
+                                title={VARENAVN[x.vare]}
+                                className="flex items-center gap-1 text-base font-extrabold leading-none tabular-nums"
+                            >
+                                <Vareikon vare={x.vare} str={24} />
+                                <span className="sr-only">{VARENAVN[x.vare]}</span>
+                                {x.antall}
+                                {x.kjoper !== null && (
+                                    <span className="ml-auto text-sm font-bold text-[#17653a]">
+                                        {x.kjoper}
+                                        <span className="sr-only"> mark</span>
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {(tett ? [] : by.lager).map((x) => (
                     <div key={x.vare} className="mt-1 flex items-center gap-2">
                         <Vareikon vare={x.vare} str={24} />
                         <div className="flex-1">
@@ -390,6 +427,47 @@ function Lager(p: {
     );
 }
 
+/**
+ * Legger et kort ved siden av det eleven trykket på: til høyre, venstre, under eller over, der det dekker minst
+ * av det andre på skjermen.
+ */
+function plasser(
+    p: { x: number; y: number },
+    b: number,
+    h: number,
+    luft: number,
+    iBy: boolean,
+    unna: { x: number; y: number }[] = []
+) {
+    const [w, hh] = [window.innerWidth, window.innerHeight];
+    // Tida og pengene, knappene, oppdraget og beskjeden. Inne i byen også lista til venstre
+    const opptatt = [
+        [0, 0, iBy ? 256 : 390, iBy ? hh : 100],
+        [w - 330, 0, 330, 66],
+        [w - 256, 66, 256, 190],
+        [w / 2 - 320, hh - 76, 640, 76],
+        ...[p, ...unna].map((q) => [q.x - 45, q.y - 40, 90, 80]),
+    ];
+    const steder = [
+        [p.x + luft, p.y - h / 2],
+        [p.x - luft - b, p.y - h / 2],
+        [p.x - b / 2, p.y + luft * 0.7],
+        [p.x - b / 2, p.y - luft * 0.7 - h],
+    ].map(([x, y]) => {
+        const left = Math.max(12, Math.min(w - b - 12, x));
+        const top = Math.max(76, Math.min(hh - h - 16, y));
+        const dekker = opptatt.reduce(
+            (sum, [x0, y0, b0, h0]) =>
+                sum +
+                Math.max(0, Math.min(left + b, x0 + b0) - Math.max(left, x0)) *
+                    Math.max(0, Math.min(top + h, y0 + h0) - Math.max(top, y0)),
+            0
+        );
+        return { left, top, dekker };
+    });
+    return steder.reduce((a, x) => (x.dekker < a.dekker ? x : a));
+}
+
 function Tomt(p: {
     tomt: NonNullable<SildHud['tomt']>;
     mark: number;
@@ -398,11 +476,13 @@ function Tomt(p: {
 }) {
     const { bygg, valg, x, y } = p.tomt;
     const bredde = 340;
-    const hoyde = bygg ? 260 : 58 + (valg.length + (p.tilKontor === null ? 0 : 1)) * 68;
-    // Kortet legger seg ved siden av tomta, på den siden det er plass
-    const hoyre = x + 120 + bredde < window.innerWidth - 12;
-    const left = hoyre ? x + 100 : Math.max(12, x - 100 - bredde);
-    const top = Math.max(76, Math.min(window.innerHeight - hoyde - 16, y - hoyde / 2));
+    // Radene blir lavere når det er mange av dem på en lav skjerm, så alle er synlige
+    const antall = valg.length + (p.tilKontor === null ? 0 : 1);
+    const rad = Math.max(44, Math.min(62, (window.innerHeight - 156) / antall - 6));
+    const hoyde = bygg ? 260 : 64 + antall * (rad + 6);
+    const { left, top } = plasser({ x, y }, bredde, hoyde, 100, true);
+    // Å rive kan ikke angres, så eleven må trykke to ganger
+    const [river, setRiver] = useState(false);
     return (
         <div
             className="nv-papir absolute rounded-2xl p-3"
@@ -441,10 +521,10 @@ function Tomt(p: {
                         )}
                         <button
                             type="button"
-                            onClick={() => p.scene()?.riv()}
-                            className="rounded-full border-2 border-[#8a6535] px-3 py-1 text-base font-bold hover:bg-[#e6cf9f] focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                            onClick={() => (river ? p.scene()?.riv() : setRiver(true))}
+                            className={`rounded-full border-2 px-3 py-1 text-base font-bold focus-visible:outline-4 focus-visible:outline-[#2a2833] ${river ? 'border-[#a01414] bg-[#a01414] text-white hover:brightness-110' : 'border-[#8a6535] hover:bg-[#e6cf9f]'}`}
                         >
-                            Riv og få {bygg.riv}
+                            {river ? `Ja, riv og få ${bygg.riv} mark` : 'Riv'}
                         </button>
                     </div>
                     {bygg.utvid !== null && (
@@ -463,17 +543,18 @@ function Tomt(p: {
                     <div className="flex flex-col gap-1.5">
                         {valg.map(({ slag, pris }) => {
                             const b = BYGG[slag];
-                            const rad = p.mark >= pris;
+                            const raad = p.mark >= pris;
                             return (
                                 <button
                                     key={slag}
                                     type="button"
-                                    disabled={!rad}
+                                    disabled={!raad}
                                     title={b.tekst}
                                     onClick={() => p.scene()?.bygg(slag)}
-                                    className={`flex h-[62px] items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${rad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                                    className={`flex items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${raad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                                    style={{ height: rad }}
                                 >
-                                    <Vareikon bygg={slag} str={54} />
+                                    <Vareikon bygg={slag} str={Math.min(54, rad - 6)} />
                                     <span className="flex-1">
                                         <span className="block text-lg font-extrabold leading-tight">
                                             {b.navn}
@@ -494,16 +575,20 @@ function Tomt(p: {
                                             </span>
                                         )}
                                     </span>
-                                    <span className="text-lg font-extrabold tabular-nums">
+                                    <span className="text-right text-lg font-extrabold leading-none tabular-nums">
                                         {pris}
+                                        <span className="block text-sm font-bold">mark</span>
                                     </span>
                                 </button>
                             );
                         })}
                         {p.tilKontor !== null && (
-                            <div className="flex h-[62px] items-center gap-2 rounded-xl border-2 border-dashed border-[#8a6535] px-2">
+                            <div
+                                className="flex items-center gap-2 rounded-xl border-2 border-dashed border-[#8a6535] px-2"
+                                style={{ height: rad }}
+                            >
                                 <span className="opacity-60">
-                                    <Vareikon bygg="kontor" str={54} />
+                                    <Vareikon bygg="kontor" str={Math.min(54, rad - 6)} />
                                 </span>
                                 <span className="flex-1">
                                     <span className="block text-lg font-extrabold leading-tight">
@@ -525,8 +610,13 @@ function Tomt(p: {
 function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const v = hud.vei!;
     const { skipfart } = DELER[hud.kapittel - 1];
+    // Kortet kommer der eleven slapp, og ikke oppå veien
+    const { left, top } = plasser(v, 270, 116 + v.valg.length * 94, 60, false, [
+        v.fra,
+        { x: (v.x + v.fra.x) / 2, y: (v.y + v.fra.y) / 2 },
+    ]);
     return (
-        <div className="absolute bottom-[88px] right-3">
+        <div className="absolute" style={{ left, top }}>
             <div className="nv-papir w-[270px] rounded-2xl p-4" role="dialog" aria-label="Velg vei">
                 <div className="nv-tittel text-center text-2xl">
                     {v.navn[0]} - {v.navn[1]}
@@ -574,16 +664,12 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
 function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const r = hud.rute!;
     const navn = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
-    // Under veien, eller over den når det er lite plass ned til beskjeden
     const hoyde = 185 + Math.ceil(r.varer.length / 6) * 44 + (r.farlig.length || r.vakt ? 80 : 0);
-    const under = r.y + 22 + hoyde < window.innerHeight - 60;
+    const { left, top } = plasser(r, 270, hoyde, 50, false);
     return (
         <div
             className="nv-papir absolute w-[270px] rounded-2xl p-3"
-            style={{
-                left: Math.max(12, Math.min(window.innerWidth - 282, r.x - 135)),
-                top: under ? r.y + 22 : Math.max(76, r.y - 22 - hoyde),
-            }}
+            style={{ left, top }}
             role="dialog"
             aria-label={`Veien ${r.navn.join(' - ')}`}
         >
@@ -896,7 +982,9 @@ export function SildKapittel({
                                         hud={hud}
                                         avbestill={(id) => scene.current?.avbestill(id)}
                                     />
-                                    {(hud.folk.venner.length > 0 || hud.folk.brev) && (
+                                    {(hud.folk.venner.length > 0 ||
+                                        hud.folk.brev ||
+                                        hud.folk.best.length > 0) && (
                                         <Venneknapp
                                             antall={hud.folk.venner.length}
                                             aapne={() => scene.current?.bok(true)}
@@ -949,6 +1037,7 @@ export function SildKapittel({
                     )}
                     {hud.tomt && (
                         <Tomt
+                            key={hud.tomt.nr}
                             tomt={hud.tomt}
                             mark={hud.mark}
                             tilKontor={hud.by?.tilKontor ?? null}
@@ -957,12 +1046,12 @@ export function SildKapittel({
                     )}
                     {hud.vei && <Vei hud={hud} scene={hent} />}
                     {hud.rute && !hud.by && <Ruta hud={hud} scene={hent} />}
-                    {hud.melding && !hud.ferdig && (
+                    {hud.melding && !hud.ferdig && !(hud.tomt && !hud.tomt.bygg) && (
                         <div
                             className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
                             aria-live="polite"
                         >
-                            <p className="nv-beskjed max-w-xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                            <p className="nv-beskjed max-w-[820px] rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
                                 {hud.melding}
                             </p>
                         </div>

@@ -88,7 +88,8 @@ export interface SildHud {
         } | null;
         valg: { slag: Byggslag; pris: number }[];
     } | null;
-    vei: Veivalg | null;
+    /** Byen eleven slapp på, og byen veien kommer fra, på skjermen. */
+    vei: (Veivalg & { x: number; y: number; fra: { x: number; y: number } }) | null;
     rute: {
         id: number;
         x: number;
@@ -152,6 +153,8 @@ export interface SildHud {
 }
 
 const TREFF = 74;
+/** Sekunder uten at eleven gjør noe, før hånda viser hvor rådet gjelder. */
+const PEK_VENT = 3;
 /** Så langt inn må kameraet for å fylle skjermen med én by. */
 const BYZOOM = 9;
 /** Hvor mye større enn skjermen bykartet er, så de myke kantene havner utenfor. */
@@ -212,6 +215,9 @@ export class SildScene extends Lerret {
     private flekk = 0;
     private tomt: number | null = null;
     private hoverTomt: number | null = null;
+    /** Når hånda får vise seg, og rådet den hører til. */
+    private pekTid = PEK_VENT;
+    private pekRaad = '';
     private bykart = new Map<string, { l: HTMLCanvasElement; nokkel: string }>();
     private skygge: HTMLCanvasElement | null = null;
     private snoflekk: HTMLCanvasElement | null = null;
@@ -373,6 +379,8 @@ export class SildScene extends Lerret {
     }
 
     gaaInn(id: string) {
+        // Eleven har gjort det beskjeden ba om
+        this.banner = null;
         if (this.by !== id) {
             this.flekk = 0;
             this.baerere = [];
@@ -401,7 +409,18 @@ export class SildScene extends Lerret {
         if (!this.innMaal || this.bytter) return;
         this.innMaal = 0;
         this.tomt = this.hoverTomt = null;
-        this.flyTil(zoom, this.spill.kart.by(this.by!));
+        const { byer, kart } = this.spill;
+        const by = kart.by(this.by!);
+        if (zoom === 1 && byer.length === 2) {
+            // Helt i starten er det bare to byer. Da vises de tett på, ikke midt i et stort, tomt kart
+            const [a, b] = byer.map((x) => kart.by(x.id));
+            const { width: w, height: h } = this.lerret;
+            this.flyTil(
+                1.45,
+                { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+                { x: w * 0.47, y: h * 0.45 }
+            );
+        } else this.flyTil(zoom, by);
         this.lyd.tone(494, 330, 0.14, 'triangle', 0.05);
         this.hudTid = 0;
     }
@@ -482,6 +501,17 @@ export class SildScene extends Lerret {
         return best;
     }
 
+    /**
+     * Det eleven peker på: en by eller en vei. Ligger to byer tett, er veien mellom dem bare til å treffe
+     * om den vinner over byen når den er nærmest.
+     */
+    private treff(p: Punkt): { by: string | null; rute: Rute | null } {
+        const by = this.naermest(p, Math.max(TREFF, 30 * this.perPiksel));
+        const rute = this.ruteVed(p);
+        if (by && rute && this.naermest(p, 38)) return { by, rute: null };
+        return rute ? { by: null, rute } : { by, rute: null };
+    }
+
     private tomtVed(p: Punkt): number | null {
         const q = this.tilBy(p);
         const n = this.spill.s.byer[this.by!].tomter.length;
@@ -505,6 +535,7 @@ export class SildScene extends Lerret {
     protected override trykk(p: Punkt) {
         this.lyd.unlock();
         this.hudTid = 0;
+        this.pekTid = this.ur + PEK_VENT;
         if (this.innMaal) {
             const t = this.tomtVed(p);
             this.tomt = t === this.tomt ? null : t;
@@ -513,13 +544,12 @@ export class SildScene extends Lerret {
         }
         this.vei = null;
         this.ruteId = null;
-        const by = this.naermest(p, Math.max(TREFF, 30 * this.perPiksel));
+        const { by, rute: r } = this.treff(p);
         if (by) {
             this.drag = { fra: by, start: p, dratt: false };
             this.sprett.set(by, 1);
             return;
         }
-        const r = this.ruteVed(p);
         if (!r) return;
         this.ruteId = r.id;
         this.ruteP = p;
@@ -534,8 +564,9 @@ export class SildScene extends Lerret {
         }
         const d = this.drag;
         if (d && Math.hypot(p.x - d.start.x, p.y - d.start.y) > 14 * this.perPiksel) d.dratt = true;
-        this.hoverBy = this.naermest(p, Math.max(TREFF, 30 * this.perPiksel));
-        this.lerret.style.cursor = this.hoverBy || this.ruteVed(p) ? 'pointer' : 'default';
+        const t = this.treff(p);
+        this.hoverBy = d ? this.naermest(p, TREFF * 1.35) : t.by;
+        this.lerret.style.cursor = this.hoverBy || t.rute ? 'pointer' : 'default';
     }
 
     protected override forlot() {
@@ -724,6 +755,7 @@ export class SildScene extends Lerret {
             const plass = h.tall !== undefined && tomter ? tomter[h.tall] : null;
             switch (h.type) {
                 case 'bygd':
+                    this.banner = null;
                     this.byggTid.set(`${h.by}${h.tall}`, this.ur);
                     if (plass) this.fxBy.nyBy({ x: plass[0], y: plass[1] });
                     this.lyd.noise(0.12, 0.12, 700);
@@ -794,7 +826,11 @@ export class SildScene extends Lerret {
                     this.si(NYBY[h.by!] ?? `${b!.navn} er kommet på kartet!`, 9);
                     // Inne i en by får eleven se festen først, så glir kameraet ut til den nye byen
                     if (this.innMaal) this.utOm = this.ur + 1.5;
-                    else this.fx.festet(b!, '#ffc928');
+                    else {
+                        this.fx.festet(b!, '#ffc928');
+                        // Kommer byen utenfor det eleven ser, glir kameraet ut
+                        if (this.zoom > 1) this.flyTil(1, b!);
+                    }
                     break;
                 case 'klar':
                     this.sprett.set(h.by!, 1);
@@ -1117,7 +1153,11 @@ export class SildScene extends Lerret {
                           valg: g.kanBygge(b.id).map((slag) => ({ slag, pris: g.byggpris(slag) })),
                       }
                     : null,
-            vei: this.vei,
+            vei: this.vei && {
+                ...this.vei,
+                ...this.tilSkjerm(g.kart.by(this.vei.b)),
+                fra: this.tilSkjerm(g.kart.by(this.vei.a)),
+            },
             rute: r
                 ? {
                       id: r.id,
@@ -1166,7 +1206,7 @@ export class SildScene extends Lerret {
                 ? 'Pause. Du kan fortsatt bygge og handle.'
                 : this.banner && this.banner.til > this.ur
                   ? this.banner.tekst
-                  : g.del.hint(g),
+                  : this.raad.tekst,
             ferdig: this.visFerdig
                 ? {
                       aar: g.kapAar,
@@ -1580,10 +1620,115 @@ export class SildScene extends Lerret {
                 this.byskilt(b);
                 c.restore();
             }
+        this.pekPaaKart();
         this.fx.tegnOver(c, dt);
         if (!this.rolig && !g.storm && this.zoomNaa < 3.2)
             tegnMaaker(c, this.ur, FLOKKER[g.del.id]);
         tegnSkyer(c, this.rolig ? 0 : this.ur);
+        c.restore();
+    }
+
+    /** Rådet nå, med stedene det gjelder. */
+    private get raad(): { tekst: string; by?: string; til?: string } {
+        const r = this.spill.del.hint(this.spill);
+        return typeof r === 'string' ? { tekst: r } : { tekst: r[0], by: r[1], til: r[2] };
+    }
+    /** Hvor hånda skal peke. Null når eleven er i gang med noe, eller nettopp har gjort noe. */
+    private peketil() {
+        const r = this.raad;
+        if (r.tekst !== this.pekRaad) {
+            this.pekRaad = r.tekst;
+            this.pekTid = Math.max(this.pekTid, this.ur + PEK_VENT);
+        }
+        const opptatt =
+            this.drag || this.vei || this.ruteId !== null || this.tomt !== null || this.brevAapent;
+        if (!r.by || opptatt || this.visFerdig || this.ur < this.pekTid) return null;
+        return { ...r, by: r.by };
+    }
+    /** Hånda på kartet: den peker på en by eller en vei, eller drar en ny vei. */
+    private pekPaaKart() {
+        const p = this.peketil();
+        if (!p || this.innMaal || this.flukt) return;
+        const g = this.spill;
+        const a = g.kart.by(p.by);
+        const st = this.krymp * 1.15;
+        if (!p.til) return this.haand(a.x + 32, a.y - 4, st, true, -1.25);
+        const r = g.finnRute('sjo', p.by, p.til) ?? g.finnRute('land', p.by, p.til);
+        const valg = g.veivalg(p.by, p.til)[0];
+        const slag = r?.slag ?? valg?.slag;
+        if (!slag) return;
+        const v = g.vei(slag, p.by, p.til);
+        if (r) {
+            const q = this.skipPunkt(v, v.lengde * 0.5, 0);
+            return this.haand(q.x, q.y, st);
+        }
+        const c = this.c;
+        const b = g.kart.by(p.til);
+        // Tar tak i den ene byen, drar bort til den andre og slipper
+        const u = this.rolig ? 1 : ((this.ur - this.pekTid) % 2.6) / 1.7;
+        const k = Math.min(1, u);
+        const f = k * k * (3 - 2 * k);
+        const q = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+        c.save();
+        c.globalAlpha *= u > 1.25 ? Math.max(0, 1 - (u - 1.25) * 4) : 1;
+        c.setLineDash([4, 14]);
+        c.lineCap = 'round';
+        for (const [w, farge] of [
+            [11, '#fffaf0'],
+            [7, '#c98a2c'],
+        ] as const) {
+            c.beginPath();
+            c.moveTo(a.x, a.y);
+            c.lineTo(q.x, q.y);
+            c.strokeStyle = farge;
+            c.lineWidth = w * this.krymp;
+            c.stroke();
+        }
+        c.setLineDash([]);
+        this.haand(q.x, q.y, st, false);
+        c.restore();
+    }
+    /** En hånd med pekefingeren på (x, y). Ved en by kommer den fra siden, så navnet synes. */
+    private haand(x: number, y: number, st: number, dytt = true, vri = -0.35) {
+        const c = this.c;
+        const h = this.rolig || !dytt ? 0 : (Math.sin(this.ur * 5) + 1) * 4;
+        c.save();
+        c.translate(x, y);
+        c.scale(st, st);
+        c.rotate(vri);
+        c.translate(0, h);
+        c.beginPath();
+        c.moveTo(-5, 5);
+        c.quadraticCurveTo(-5, -1, 0, -1);
+        c.quadraticCurveTo(5, -1, 5, 5);
+        c.lineTo(5, 19);
+        c.quadraticCurveTo(10, 15, 14, 20);
+        c.quadraticCurveTo(19, 17, 22, 23);
+        c.quadraticCurveTo(28, 21, 28, 28);
+        c.lineTo(27, 38);
+        c.quadraticCurveTo(25, 47, 16, 48);
+        c.lineTo(5, 48);
+        c.quadraticCurveTo(-1, 47, -5, 39);
+        c.lineTo(-14, 28);
+        c.quadraticCurveTo(-14, 21, -5, 27);
+        c.closePath();
+        c.shadowColor = 'rgba(42,22,6,.4)';
+        c.shadowBlur = 6 * this.dpr;
+        c.shadowOffsetY = 2 * this.dpr;
+        c.fillStyle = '#fffdf6';
+        c.fill();
+        c.shadowColor = 'transparent';
+        c.strokeStyle = '#2a1606';
+        c.lineWidth = 3;
+        c.lineJoin = 'round';
+        c.stroke();
+        c.beginPath();
+        c.moveTo(14, 20);
+        c.lineTo(14, 28);
+        c.moveTo(22, 23);
+        c.lineTo(22, 30);
+        c.lineWidth = 2;
+        c.stroke();
         c.restore();
     }
 
@@ -2047,6 +2192,14 @@ export class SildScene extends Lerret {
             c.lineTo(0, 16);
             c.lineWidth = 6;
             c.stroke();
+            const p = this.peketil();
+            if (
+                p?.by === b.id &&
+                !p.til &&
+                /\bbygg\b/i.test(p.tekst) &&
+                b.tomter.indexOf(null) === i
+            )
+                this.haand(6, 14, 1.3);
             c.restore();
             return;
         }

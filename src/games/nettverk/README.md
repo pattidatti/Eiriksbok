@@ -252,3 +252,17 @@ Eieren sa igjen: «Bygg videre på Kjøpmannen, og mer polish.»
 - **Luft på kartet:** eieren ville ha mindre byer og mer pusterom. Byene krympes med navn og merker når hele kartet
   vises (`luft`), og skip og vogner følger med (`farkostst`). Treffområdet for trykk er like stort som før. Beløp
   som kommer tett, legges sammen til ett tall, og stiger under vekstpila.
+
+## Runde 18: total gjennomgang
+
+Eieren spurte om alt er pent, ryddig og intuitivt. Spillet ble gått gjennom som ny elev i 1366x633, vinduet en Chromebook
+har når nettleseren tar sin plass.
+
+- **Hånda.** Et råd (`hint`) kan ha med stedet det gjelder: `[tekst, by]` eller `[tekst, by, til]`. Gjør eleven ingenting i
+  tre sekunder, peker en hånd på byen, tomta eller veien, eller den drar en ny vei. Nye kapitler bør ha med stedene.
+- **Rådet følger eleven.** En beskjed forsvinner når eleven har gjort det den ba om (`banner` nulles i `gaaInn` og ved bygging).
+- **Kort legger seg ved det de gjelder** og dekker minst mulig: `plasser()` i `SildKapittel.tsx` brukes av alle tre.
+- **Starten** viser de to første byene tett på. Kommer en ny by utenfor utsnittet, glir kameraet ut.
+- **Lav skjerm:** varelista står to og to, og byggelista får lavere rader, så ingenting havner under kanten.
+- **Veien vinner over byen** når eleven trykker på den mellom to byer som ligger tett (`treff`).
+- **Riving** må bekreftes. En by som er klar til å vokse, sier hvor mye som mangler.

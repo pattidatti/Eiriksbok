@@ -56,7 +56,7 @@ export abstract class Lerret {
     /** Punktet på skjermen som står stille mens det zoomes. */
     private anker = { sx: 0, sy: 0, x: 0, y: 0 };
     /** Kameraet er på vei til et bestemt sted. Farten måles i zoom, så den kan snu uten å rykke. */
-    private flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
+    protected flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
     private zFart = 0;
     /** Pekeren i lerretets piksler, og fingrene som er nede. */
     private pekerPx: Punkt = { x: 0, y: 0 };
