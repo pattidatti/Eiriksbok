@@ -109,8 +109,13 @@ function maal(p: number[]): Vei {
 
 /** Punkt og retning et stykke ut på en vei. */
 export function punktPaa(v: Vei, d: number): { x: number; y: number; vinkel: number } {
-    let i = 1;
-    while (i < v.l.length - 1 && v.l[i] < d) i++;
+    // Første punkt som ligger lenger ute enn d
+    let [i, j] = [1, v.l.length - 1];
+    while (i < j) {
+        const m = (i + j) >> 1;
+        if (v.l[m] < d) i = m + 1;
+        else j = m;
+    }
     const t = Math.max(0, Math.min(1, (d - v.l[i - 1]) / (v.l[i] - v.l[i - 1] || 1)));
     const [ax, ay, bx, by] = [v.p[i * 2 - 2], v.p[i * 2 - 1], v.p[i * 2], v.p[i * 2 + 1]];
     return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, vinkel: Math.atan2(by - ay, bx - ax) };

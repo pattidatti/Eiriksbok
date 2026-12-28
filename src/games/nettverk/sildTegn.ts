@@ -355,6 +355,10 @@ function voks(c: C, r: number) {
     c.restore();
 }
 
+/** Varen som et ferdig bilde, til kartet der den samme varen tegnes mange ganger. */
+export function tegnVaremerke(c: C, v: SildVare, r: number, px: number) {
+    bilde(c, `vare-${v}-${r}`, r * 2, px, (g) => tegnSildvare(g, v, r));
+}
 /** Tegner varen midt på (0, 0). `r` er omtrent halve bredden. */
 export function tegnSildvare(c: C, v: SildVare, r: number) {
     c.lineCap = c.lineJoin = 'round';

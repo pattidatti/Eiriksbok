@@ -37,7 +37,7 @@ export abstract class Lerret {
     protected readonly lerret: HTMLCanvasElement;
     private sjokart: Sjokart;
     private readonly farger: Kartfarger | Bunnmaler;
-    protected readonly c: CanvasRenderingContext2D;
+    protected c: CanvasRenderingContext2D;
     private readonly bunn = document.createElement('canvas');
     protected landSti: Path2D;
     private raf = 0;
@@ -155,6 +155,30 @@ export abstract class Lerret {
         this.tilpass();
     }
 
+    /**
+     * Det som ligger stille på kartet, tegnes én gang til et eget lerret og brukes til noe endrer seg.
+     * Gir null når det må tegnes på nytt hvert bilde.
+     */
+    protected lagNokkel(): string | null {
+        return null;
+    }
+    /** Tegner det som ligger stille, rett oppå kartet. */
+    protected tegnLag() {}
+    private lag: HTMLCanvasElement | null = null;
+    private lagK = '';
+    /** Hvor fort tida går i spillet. */
+    protected get tempo() {
+        return 1;
+    }
+    /** Maskinen er treg. Da tegnes det sjeldnere og med mindre pynt. */
+    protected lett = false;
+    private treg = { fra: 0, bilder: 0, sist: 0 };
+    private hopp = false;
+    /** Sekunder siden forrige bilde. */
+    protected dt = 1 / 60;
+    /** Et drag med musa som venter på neste bilde. Musa kan melde fra mange ganger mellom to bilder. */
+    private flyttet = false;
+
     private maleVent = 0;
     protected tilpass(rolig = false) {
         const { clientWidth: w, clientHeight: h } = this.lerret;
@@ -171,8 +195,9 @@ export abstract class Lerret {
             }, 160);
             return;
         }
-        const dpr = (this.dpr = Math.min(window.devicePixelRatio || 1, 1.5));
+        const dpr = (this.dpr = Math.min(window.devicePixelRatio || 1, this.lett ? 1 : 1.5));
         this.klar = true;
+        this.lagK = '';
         const { bredde, hoyde } = this.sjokart.kart;
         this.lerret.width = this.bunn.width = Math.round(w * dpr);
         this.lerret.height = this.bunn.height = Math.round(h * dpr);
@@ -481,12 +506,18 @@ export abstract class Lerret {
 
     private bilde = (naa: number) => {
         this.raf = requestAnimationFrame(this.bilde);
-        const dt = Math.max(0, Math.min(0.1, (naa - this.sist) / 1000));
+        const ro = this.iRo();
+        this.maalFart(naa);
+        // Annethvert bilde er nok på en treg maskin så lenge kameraet står stille
+        this.hopp = this.lett && ro && !this.ledPeker && !this.hopp;
+        if (this.hopp) return;
+        const dt = (this.dt = Math.max(0, Math.min(0.1, (naa - this.sist) / 1000)));
         this.sist = naa;
         this.ur += dt;
+        this.flyttNaa();
         this.flyttKamera(dt);
         if (!this.pause) {
-            this.rest += dt * this.fart;
+            this.rest += dt * this.fart * this.tempo;
             while (this.rest >= STEG) {
                 this.steg(STEG);
                 this.rest -= STEG;
@@ -496,12 +527,70 @@ export abstract class Lerret {
             if (v <= dt * 3) this.sprett.delete(k);
             else this.sprett.set(k, v - dt * 3);
         }
+        const nokkel = this.dekket || !this.iRo() ? null : this.lagNokkel();
+        const c = this.c;
+        if (nokkel !== null) {
+            const { width: w, height: h } = this.lerret;
+            const k = `${nokkel}|${this.skala}|${this.ox}|${this.oy}|${w}x${h}`;
+            this.lag ??= document.createElement('canvas');
+            if (this.lagK !== k) {
+                this.lagK = k;
+                if (this.lag.width !== w) this.lag.width = w;
+                if (this.lag.height !== h) this.lag.height = h;
+                this.c = this.lag.getContext('2d', { alpha: false })!;
+                this.tegnKartet();
+                this.tegnLag();
+                this.c = c;
+            }
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.drawImage(this.lag, 0, 0);
+        } else if (!this.dekket) {
+            this.tegnKartet();
+            this.tegnLag();
+        }
+        c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
+        c.lineCap = c.lineJoin = 'round';
+        this.tegn();
+        this.tegnFlytere(dt);
+        this.etterBilde();
+    };
+
+    /** Står kameraet stille? */
+    private iRo() {
+        return (
+            !this.flukt &&
+            !this.folger &&
+            !this.holder &&
+            !this.klyp &&
+            Math.abs(this.z - this.zMaal) < 1e-6
+        );
+    }
+    /** Tar tida på bildene. Går det tregt lenge, tegnes det enklere resten av økta. */
+    private maalFart(naa: number) {
+        const m = this.treg;
+        const gikk = naa - m.sist;
+        m.sist = naa;
+        // Fanen var skjult, eller kartet ble malt. Det sier ikke noe om farten
+        if (this.lett || gikk > 400 || this.ur < 6) return void (m.bilder = 0);
+        if (!m.bilder++) m.fra = naa;
+        if (m.bilder < 90) return;
+        const snitt = (naa - m.fra) / (m.bilder - 1);
+        m.bilder = 0;
+        if (snitt < 27) return;
+        this.lett = true;
+        // Mange punkter på skjermen koster mest
+        if (this.dpr > 1 && !this.dekket && this.iRo() && this.z === 1) {
+            this.bliVed = this.fraSkjerm(0.5, 0.5);
+            this.tilpass();
+        }
+    }
+
+    /** Selve kartet, i den oppløsningen som passer til zoomen. Etterpå tegnes det i kartenheter. */
+    private tegnKartet() {
         const c = this.c;
         c.setTransform(1, 0, 0, 1, 0, 0);
         const st = this.stor;
-        if (this.dekket) {
-            // Bykartet ligger over alt
-        } else if (st && (this.z > 1 || this.zMin < 1)) {
+        if (st && (this.z > 1 || this.zMin < 1)) {
             const f = this.skala / st.s;
             if (this.oy > st.oy * f) {
                 c.fillStyle = '#2f1c0d';
@@ -521,10 +610,7 @@ export abstract class Lerret {
         } else c.drawImage(this.bunn, 0, 0);
         c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
         c.lineCap = c.lineJoin = 'round';
-        this.tegn();
-        this.tegnFlytere(dt);
-        this.etterBilde();
-    };
+    }
 
     private tilPx(e: MouseEvent): Punkt {
         const r = this.lerret.getBoundingClientRect();
@@ -544,6 +630,7 @@ export abstract class Lerret {
 
     private ned = (e: PointerEvent) => {
         if (e.button !== 0) return;
+        this.flyttNaa();
         this.lerret.setPointerCapture(e.pointerId);
         this.fingre.set(e.pointerId, this.tilPx(e));
         if (this.stor && this.fingre.size === 2) {
@@ -579,14 +666,20 @@ export abstract class Lerret {
             return;
         }
         this.peker = this.tilKart(e);
+        this.flyttet = true;
+    };
+    private flyttNaa() {
+        if (!this.flyttet) return;
+        this.flyttet = false;
         if (this.holder) {
             const p = this.pekerPx;
             this.settUtsnitt(this.z, p.x, p.y, this.holder.x, this.holder.y);
             return;
         }
         this.dra(this.peker);
-    };
+    }
     private ut = () => {
+        this.flyttet = false;
         if (!this.ledPeker) this.forlot();
     };
     private opp = (e: PointerEvent) => {
@@ -598,6 +691,7 @@ export abstract class Lerret {
             return;
         }
         if (!this.ledPeker) return;
+        this.flyttNaa();
         this.ledPeker = false;
         this.peker = this.tilKart(e);
         if (this.holder) {

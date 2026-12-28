@@ -204,13 +204,6 @@ const planen = (g: Sild, endre: (p: Grep) => Grep | null = (p) => p) =>
             .filter((p) => p !== null)
     );
 
-/** Sparer korn i Stockholm fra høsten av, når oppdraget ber om det. */
-function sparing(g: Sild) {
-    if (g.del.id !== 'oster') return;
-    const { spar } = g.s.byer.stockholm;
-    if (g.s.oppdrag === 2 && !spar && g.dag > 0.6) g.spar('stockholm');
-    if (g.s.oppdrag >= 3 && spar) g.spar('stockholm');
-}
 /** Lar byene vokse når det er godt med penger. */
 function voksing(g: Sild) {
     for (const b of g.byer)
@@ -218,7 +211,6 @@ function voksing(g: Sild) {
 }
 const spill = (g: Sild) => {
     voksing(g);
-    sparing(g);
     planen(g);
 };
 
@@ -262,7 +254,6 @@ export const REISE_ROBOTER: (SildRobot & { kap?: number })[] = [
         kap: 2,
         gjor: (g) => {
             voksing(g);
-            sparing(g);
             planen(g, (p) => (p[0] === 'kontor' ? null : p));
         },
     },
@@ -286,7 +277,6 @@ export const REISE_ROBOTER: (SildRobot & { kap?: number })[] = [
         kap: 4,
         gjor: (g) => {
             voksing(g);
-            sparing(g);
             planen(g, (p) => (p[0] === 'vakt' ? null : p));
         },
     },
@@ -325,5 +315,7 @@ export function sildFeil(g: Sild): string | null {
     for (const b of g.s.folk.best)
         if (b.naa >= b.maal || !BYER[person(b.hvem).by].marked.some((m) => m.vare === b.vare))
             return `bestillingen til ${b.hvem}`;
+    const { brev } = g.s.folk;
+    if (brev?.vare && !g.kanLages(brev.vare)) return `${brev.hvem} ber om ${brev.vare}`;
     return null;
 }

@@ -400,14 +400,19 @@ export function nesteBrev(g: Sild): Folket['brev'] {
         if (!p.best) continue;
         if (!f.venner.includes(p.id)) {
             const { vare, antall } = p.best;
-            if (!g.s.laget[vare]) continue;
+            if (!g.s.laget[vare] || !g.kanLages(vare)) continue;
             return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
         }
         // En venn skriver igjen, og vil ha noe annet enn sist
         // Én om gangen, så det alltid er plass til nye bekjentskaper
         if (!koblet(g, p.by) || f.best.length) continue;
         const varer = BYER[p.by].marked.filter(
-            (m) => m.kap <= g.s.kap && m.pris > 5 && m.vare !== 'salt' && g.solgtI(p.by, m.vare) > 2
+            (m) =>
+                m.kap <= g.s.kap &&
+                m.pris > 5 &&
+                m.vare !== 'salt' &&
+                g.kanLages(m.vare) &&
+                g.solgtI(p.by, m.vare) > 2
         );
         if (!varer.length) continue;
         const { vare } = varer[(f.levert + g.aar) % varer.length];
@@ -429,6 +434,9 @@ export function brevtekst(g: Sild, b: NonNullable<Folket['brev']>) {
     if (!g.s.folk.venner.includes(p.id)) return p.best!.tekst;
     return IGJEN[g.s.folk.levert % IGJEN.length](`${b.antall} ${VARENAVN[b.vare!]}`);
 }
+/** Kan brevet fortsatt ligge der? Ikke når byen er stengt eller varen ikke går an å lage lenger. */
+export const kanSkrive = (g: Sild, b: NonNullable<Folket['brev']>) =>
+    !g.lukket(person(b.hvem).by) && (!b.vare || g.kanLages(b.vare));
 /** Når kongen tar byen, kan ingen levere der. */
 export const kanLeveres = (g: Sild, b: Bestilling) =>
     !(g.krigen && person(b.hvem).by === KONGEN.by);

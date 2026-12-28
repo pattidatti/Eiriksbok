@@ -11,6 +11,7 @@ import {
     Music,
     Package,
     Plus,
+    Route,
     Shield,
     Skull,
     Star,
@@ -21,13 +22,14 @@ import {
 import { Knapper, Kort } from './Deler';
 import { BI, erSmal, erStaaende, funnklasse, HOVED, RUND, useSkjerm } from './klasser';
 import { BYGG, type Byggslag, TALL, type Tilstand, VARENAVN } from './sild';
-import { DELER, STARTAAR } from './sildDeler';
+import { DELER, STARTAAR, varer } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
 import { Bestillinger, Byvenn, Post, Vennerad } from './Folk';
 import { Bokknapp, Funnkort, Reisebok, Turkort } from './Reise';
 import { Vareikon } from './Vareikon';
+import { Veiknapp, Veiliste } from './Veier';
 
 // Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
 
@@ -230,15 +232,23 @@ function Kongen({ k }: { k: NonNullable<SildHud['kongen']> }) {
 }
 
 /** Sjørøverne i Østersjøen: ett merke for hvert skip som er igjen i farvannet. */
-function Sjorovere({ v }: { v: NonNullable<SildHud['rovere']> }) {
+function Sjorovere({
+    v,
+    mark,
+    send,
+}: {
+    v: NonNullable<SildHud['rovere']>;
+    mark: number;
+    send: (farvann: string) => void;
+}) {
     return (
-        <div className="nv-papir pointer-events-none w-[236px] rounded-2xl px-4 py-3">
+        <div className="nv-papir w-[236px] rounded-2xl px-4 py-3">
             <div className="nv-tittel text-2xl leading-tight">Sjørøvere</div>
-            <ul className="mt-1 flex flex-col gap-1">
+            <ul className="mt-1 flex flex-col gap-1.5">
                 {v.farvann.map((w) => (
                     <li
-                        key={w.navn}
-                        className="flex items-center justify-between text-base font-bold"
+                        key={w.id}
+                        className="flex flex-wrap items-center justify-between text-base font-bold"
                     >
                         {w.navn}
                         {w.skip ? (
@@ -255,6 +265,24 @@ function Sjorovere({ v }: { v: NonNullable<SildHud['rovere']> }) {
                                 <Check size={18} strokeWidth={4} aria-hidden />
                                 Fritt
                             </span>
+                        )}
+                        {w.skip > 0 && w.vei && (
+                            <button
+                                type="button"
+                                disabled={mark < v.vaktpris}
+                                onClick={() => send(w.id)}
+                                title={`Passer på veien ${w.vei}`}
+                                className="mt-1 flex w-full items-center justify-between gap-1 rounded-full border-2 border-[#8a6535] bg-[#fffaf0] px-3 py-1 text-sm font-extrabold hover:brightness-105 focus-visible:outline-4 focus-visible:outline-[#2a2833] disabled:opacity-50"
+                            >
+                                <span className="flex items-center gap-1.5">
+                                    <Shield size={16} strokeWidth={2.5} aria-hidden />
+                                    Send vakt
+                                    <span className="sr-only"> til {w.navn}</span>
+                                </span>
+                                <span className="tabular-nums">
+                                    {v.vaktpris ? `${v.vaktpris} mark` : 'Gratis'}
+                                </span>
+                            </button>
                         )}
                     </li>
                 ))}
@@ -344,7 +372,7 @@ function Vekst({
     mark: number;
     voks: () => void;
 }) {
-    if (!by.behov.length)
+    if (!by.behov.length && !by.senere)
         return (
             <div className="nv-papir rounded-2xl px-4 py-2 text-base font-bold">
                 {by.navn} er blitt en storby!
@@ -377,6 +405,12 @@ function Vekst({
                         </span>
                     </div>
                 ))}
+            {by.senere && (
+                <p className="mt-1 text-sm font-bold leading-snug">
+                    {by.behov.length ? 'Resten' : 'Det'} byen trenger for å vokse, kan du ikke lage
+                    ennå. Det kommer senere.
+                </p>
+            )}
             {by.klar && (
                 <button
                     type="button"
@@ -401,7 +435,6 @@ function Lager(p: {
     by: NonNullable<SildHud['by']>;
     mark: number;
     ut: () => void;
-    spar: () => void;
     voks: () => void;
 }) {
     const { by, ut } = p;
@@ -504,18 +537,10 @@ function Lager(p: {
                     </div>
                 ))}
             </div>
-            {by.spar !== null && (
-                <button
-                    type="button"
-                    aria-pressed={by.spar}
-                    onClick={p.spar}
-                    className={`rounded-2xl border-2 px-4 py-2 text-left text-base font-bold leading-snug focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833] ${by.spar ? 'border-[#38220f] bg-[#38220f] text-[#fffdf6]' : 'border-[#8a6535] bg-[#fffaf0] hover:brightness-105'}`}
-                >
-                    {by.spar ? 'Sparer korn til vinteren' : 'Spar til vinteren'}
-                    <span className="block text-sm">
-                        {by.spar ? 'Trykk for å slutte' : 'Lageret fylles før noen får kjøpe'}
-                    </span>
-                </button>
+            {by.sparer && (
+                <p className="nv-papir rounded-2xl px-4 py-2 text-base font-bold leading-snug">
+                    Folk sparer korn til vinteren
+                </p>
             )}
         </div>
     );
@@ -693,7 +718,7 @@ function Tomt(p: {
                                         Kontor
                                     </span>
                                     <span className="text-sm font-bold">
-                                        Selg {p.tilKontor} varer til i byen først
+                                        Selg {varer(p.tilKontor!)} til i byen først
                                     </span>
                                 </span>
                             </div>
@@ -1027,6 +1052,12 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null })
             tekst: `${venner.length + hud.funnet.length}`,
             navn: 'Reiseboka',
         },
+        hud.antallVeier > 1 && {
+            id: 'veier',
+            ikon: Route,
+            tekst: `${hud.antallVeier}`,
+            navn: 'Alle veier',
+        },
         { id: 'maal', ikon: Star, tekst: `${klare}/${hud.bragder.length}`, navn: 'Ekstramål' },
     ].filter((x) => !!x);
     return (
@@ -1036,11 +1067,13 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null })
                     <button
                         key={id}
                         type="button"
-                        aria-expanded={id === 'bok' ? undefined : vis === id}
+                        aria-expanded={id === 'bok' || id === 'veier' ? undefined : vis === id}
                         aria-label={navn && `${navn} ${tekst}`}
-                        onClick={() =>
-                            id === 'bok' ? scene()?.bok(true) : setVis(vis === id ? null : id)
-                        }
+                        onClick={() => {
+                            if (id === 'bok') scene()?.bok(true);
+                            else if (id === 'veier') scene()?.veiliste(true);
+                            else setVis(vis === id ? null : id);
+                        }}
                         className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold tabular-nums focus-visible:outline-4 focus-visible:outline-[#2a2833] ${vis === id ? 'nv-valgt' : 'nv-papir'}`}
                     >
                         <Ikon size={18} className="text-[#8a5510]" aria-hidden />
@@ -1058,7 +1091,13 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null })
             </div>
             <div className="flex max-h-[calc(100dvh-142px)] flex-col items-end gap-1.5 overflow-y-auto">
                 {vis === 'kongen' && hud.kongen && <Kongen k={hud.kongen} />}
-                {vis === 'rovere' && hud.rovere && <Sjorovere v={hud.rovere} />}
+                {vis === 'rovere' && hud.rovere && (
+                    <Sjorovere
+                        v={hud.rovere}
+                        mark={hud.mark}
+                        send={(id) => scene()?.sendVakt(id)}
+                    />
+                )}
                 {vis === 'best' && (
                     <Bestillinger hud={hud} avbestill={(id) => scene()?.avbestill(id)} />
                 )}
@@ -1147,7 +1186,6 @@ export function SildKapittel({
             mark={hud.mark}
             voks={() => scene.current?.voks()}
             ut={() => scene.current?.gaaUt()}
-            spar={() => scene.current?.spar()}
         />
     );
     const post = hud && !hud.ferdig && !hud.vei && !hud.tomt && !(hud.tur && smal) && !hud.funn && (
@@ -1232,6 +1270,12 @@ export function SildKapittel({
                                                 hud={hud}
                                                 avbestill={(id) => scene.current?.avbestill(id)}
                                             />
+                                            {hud.antallVeier > 1 && (
+                                                <Veiknapp
+                                                    hud={hud}
+                                                    aapne={() => scene.current?.veiliste(true)}
+                                                />
+                                            )}
                                             {(hud.folk.venner.length > 0 ||
                                                 hud.folk.brev ||
                                                 hud.funnet.length > 0 ||
@@ -1247,7 +1291,11 @@ export function SildKapittel({
                             </div>
                             {hud.rovere && !hud.ferdig && !hud.by && (
                                 <div className="absolute left-3 top-[104px]">
-                                    <Sjorovere v={hud.rovere} />
+                                    <Sjorovere
+                                        v={hud.rovere}
+                                        mark={hud.mark}
+                                        send={(id) => scene.current?.sendVakt(id)}
+                                    />
                                 </div>
                             )}
                             {hud.kongen && !hud.ferdig && !hud.by && (
@@ -1324,6 +1372,7 @@ export function SildKapittel({
                         />
                     )}
                     {hud.folk.bok && <Reisebok hud={hud} scene={hent} />}
+                    {hud.veier && <Veiliste hud={hud} scene={hent} />}
                     <p className="sr-only" aria-live="polite">
                         {hud.sagt}
                     </p>
