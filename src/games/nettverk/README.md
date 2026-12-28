@@ -249,3 +249,6 @@ Eieren sa igjen: «Bygg videre på Kjøpmannen, og mer polish.»
 - **Balanse:** roboten `utenVakt` skal bli hengende på oppdraget «Vaktskip». De andre bruker 5 til 7 år.
 - **Gamle lagringer** får de nye varene og sjørøverne når de åpnes (`fyllUt`). De som var ferdige med kapittel 4,
   får knappen «Videre til kapittel 5».
+- **Luft på kartet:** eieren ville ha mindre byer og mer pusterom. Byene krympes med navn og merker når hele kartet
+  vises (`luft`), og skip og vogner følger med (`farkostst`). Treffområdet for trykk er like stort som før. Beløp
+  som kommer tett, legges sammen til ett tall, og stiger under vekstpila.

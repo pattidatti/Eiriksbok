@@ -357,7 +357,15 @@ export class SildScene extends Lerret {
     private bykrymp(st: number) {
         const u = Math.log(this.zoomNaa) / Math.log(BYZOOM);
         const slutt = (MERKE_ST * this.bySkala().s) / (st * this.grunnskala);
-        return slutt ** u / this.zoomNaa;
+        return (slutt ** u * this.luft ** (1 - u)) / this.zoomNaa;
+    }
+    /** Byene med navn og merker er små når hele kartet vises, så det blir luft rundt dem. */
+    private get luft() {
+        return this.tett ? 0.78 : 0.88;
+    }
+    /** Skip og vogner følger byene, ellers ser de store ut ved siden av dem. */
+    private get farkostst() {
+        return this.krymp * (this.tett ? 0.84 : 0.92);
     }
     /** Veier, skip og vogner blir også litt mindre på kartet når det zoomes. */
     private get krymp() {
@@ -753,7 +761,7 @@ export class SildScene extends Lerret {
                         const [x, y] = BYPLAN[h.by!].torg;
                         this.fxBy.mynter({ x, y }, 3);
                     } else if (!this.innMaal) {
-                        this.flyt(b!.x + 58, b!.y - 14, `+${h.tall}`, '#1d7a45');
+                        this.flyt(b!.x + 52, b!.y + 16, `+${h.tall}`, '#1d7a45');
                         this.fx.mynter({ x: b!.x, y: b!.y + 10 }, 2);
                     }
                     if (this.ur - this.sistMynt > 0.25) {
@@ -1471,7 +1479,7 @@ export class SildScene extends Lerret {
             c.globalAlpha = 1;
         }
         this.stimer();
-        const krymp = this.krymp;
+        const { krymp, farkostst } = this;
         // Når eleven peker på en by, trer veiene som ikke går dit, tilbake
         const peker = this.drag?.dratt || this.vei ? null : this.hoverBy;
         const demp = (r: Rute) =>
@@ -1520,8 +1528,8 @@ export class SildScene extends Lerret {
         if (this.flekk < 1) {
             c.save();
             c.globalAlpha = 1 - this.flekk;
-            this.strid(krymp);
-            this.jakten(krymp, demp);
+            this.strid(farkostst);
+            this.jakten(farkostst, demp);
             c.restore();
         }
         // Farkostene
@@ -1535,7 +1543,7 @@ export class SildScene extends Lerret {
                 c.save();
                 c.globalAlpha = demp(r) * paaKartet;
                 c.translate(p.x, p.y);
-                c.scale(krymp, krymp);
+                c.scale(farkostst, farkostst);
                 if (r.slag === 'sjo') {
                     c.save();
                     c.rotate(p.vinkel);
@@ -1546,7 +1554,7 @@ export class SildScene extends Lerret {
                     c.save();
                     c.rotate(this.rolig ? 0 : Math.sin(f.d / 16) * (g.storm ? 0.17 : 0.05));
                     c.scale(snu * st, st);
-                    tegnSkip(c, SKUDD[i % SKUDD.length], 'kogge', this.skala * krymp * st);
+                    tegnSkip(c, SKUDD[i % SKUDD.length], 'kogge', this.skala * farkostst * st);
                     c.restore();
                 } else this.vogn(snu);
                 // Lasten vises samlet, ett ikon for hver slags vare
@@ -1662,7 +1670,7 @@ export class SildScene extends Lerret {
         return this.spill.s.kap > 1;
     }
     private bystr(b: BySt) {
-        return (this.tett ? 1.12 : 1.42) + b.nivaa * 0.1;
+        return (this.tett ? 0.94 : 1.18) + b.nivaa * 0.06;
     }
     /** Alt som hører til en by, tegnes rundt den i samme størrelse på skjermen uansett zoom. */
     private vedBy(b: BySt) {
@@ -1688,7 +1696,7 @@ export class SildScene extends Lerret {
         c.translate(by.x, by.y);
         if ((hover || this.drag?.fra === b.id) && !this.innMaal) {
             c.beginPath();
-            c.ellipse(0, 12, 72, 30, 0, 0, 7);
+            c.ellipse(0, 12, 62 * st, 26 * st, 0, 0, 7);
             c.fillStyle = 'rgba(255,212,92,.55)';
             c.fill();
         }
@@ -1725,24 +1733,24 @@ export class SildScene extends Lerret {
                         c.restore();
                     }
         }
-        this.tekst(by.navn, by.x, by.y + 45, 31, '#2a1606', 400, '#fffaf0', KARTSKRIFT);
+        this.tekst(by.navn, by.x, by.y + 42, 31, '#2a1606', 400, '#fffaf0', KARTSKRIFT);
         if (g.lukket(b.id)) {
             c.beginPath();
-            c.roundRect(by.x - 84, by.y + 63, 168, 25, 12);
+            c.roundRect(by.x - 84, by.y + 60, 168, 25, 12);
             c.fillStyle = '#a01414';
             c.fill();
-            this.tekst('stengt av kongen', by.x, by.y + 77, 17, '#fff8e4', 800, '#3a1d0c');
+            this.tekst('stengt av kongen', by.x, by.y + 74, 17, '#fff8e4', 800, '#3a1d0c');
         }
         const toll = g.toll(b.id);
         if (toll) {
             c.beginPath();
-            c.roundRect(by.x - 52, by.y + 63, 104, 25, 12);
+            c.roundRect(by.x - 52, by.y + 60, 104, 25, 12);
             c.fillStyle = toll > TALL.toll[0] ? '#a01414' : '#5a3516';
             c.fill();
             this.tekst(
                 `toll ${Math.round(toll * 100)} %`,
                 by.x,
-                by.y + 77,
+                by.y + 74,
                 17,
                 '#fff8e4',
                 800,

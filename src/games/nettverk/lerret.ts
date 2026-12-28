@@ -491,7 +491,12 @@ export abstract class Lerret {
     };
 
     protected flyt(x: number, y: number, tekst: string, farge: string) {
-        this.flytere.push({ x, y, tekst, farge, t: 0 });
+        // Kommer to beløp på samme sted rett etter hverandre, legges de sammen i stedet for oppå hverandre
+        const samme = this.flytere.find((f) => f.x === x && f.y === y && f.t < 0.8);
+        const tall = /^\+\d+$/;
+        if (samme && tall.test(tekst) && tall.test(samme.tekst))
+            samme.tekst = `+${+samme.tekst + +tekst}`;
+        else this.flytere.push({ x, y, tekst, farge, t: 0 });
     }
 
     private tegnFlytere(dt: number) {
