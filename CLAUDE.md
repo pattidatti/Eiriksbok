@@ -681,6 +681,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 |---|---|
 | `scripts/generateContentIndex.js` | Builds `content-index.json` for fast search |
 | `scripts/lib/manifest-io.cjs` | Eneste lovlige lese-/skrivevei til `manifest.json`. Eier formatet (innrykk 2 + avsluttende linjeskift) |
+| `scripts/generate-search-index.mjs` | Bygger `public/data/search-index.json` (mellomtitler og brødtekstord) til søket i `src/features/search/`. Verktøy, spill og sider uten egen liste får søkeord i `items.ts`. Ikke i git |
 | `scripts/sync-manifest-dates.js` | Syncs `createdDate` in manifest |
 | `scripts/generate-timeline.js` | Rebuilds `global-timeline.json` + geo-beriker events (lat/lng/placeCountryId) |
 | `scripts/generate-place-coordinates.js` | Genererer `scripts/data/place-coordinates.json` (tag → koordinat-ordbok for `/atlas`) |

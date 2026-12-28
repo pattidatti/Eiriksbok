@@ -58,3 +58,6 @@ content_audit_results.json
 test-output.mp3
 .antigravitycli/
 /cache/
+
+# Søkeindeksen bygges på nytt ved hver dev og build (scripts/generate-search-index.mjs).
+public/data/search-index.json
