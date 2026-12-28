@@ -1,88 +1,78 @@
-import { useEffect, useState } from 'react';
-import { Maximize2, Minimize2 } from 'lucide-react';
-import {
-    copyClip,
-    deleteClip,
-    duplicateClip,
-    pasteClip,
-    record,
-    seek,
-    splitClip,
-    stop,
-    toggle,
-} from './actions';
-import { ExportDialog, HelpDialog } from './Dialogs';
-import { EditPanel } from './EditPanel';
+import { useEffect, useState, type PointerEvent } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { stop } from './actions';
+import { Browser } from './Browser';
+import { ClipPanel } from './ClipPanel';
+import { DeviceView } from './DeviceView';
+import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback } from './engine';
-import { LoopPanel } from './LoopPanel';
-import { MixerPanel } from './MixerPanel';
-import type { Project } from './model';
-import { IconButton } from './parts';
-import { PlayPanel } from './PlayPanel';
-import { SoundPanel } from './SoundPanel';
-import { get, redo, saveNow, set, undo, useStudio, type PanelId } from './store';
+import { drag } from './hooks';
+import { allUp, disconnectMidi, keyUp } from './keyboard';
+import { KeysPanel } from './KeysPanel';
+import { Menu } from './Menu';
+import { clamp, findClip, type Project } from './model';
+import { SessionView } from './SessionView';
+import { onShortcut } from './shortcuts';
+import { get, saveNow, set, useStudio, type PanelId } from './store';
 import { Timeline } from './Timeline';
 import { TopBar } from './TopBar';
 
 const PANELS: { id: PanelId; label: string }[] = [
-    { id: 'lokker', label: 'Løkker' },
-    { id: 'rediger', label: 'Rediger' },
-    { id: 'spill', label: 'Spill' },
-    { id: 'lyd', label: 'Lyd og effekter' },
-    { id: 'mikser', label: 'Mikser' },
+    { id: 'klipp', label: 'Klipp' },
+    { id: 'enheter', label: 'Lyd og effekter' },
+    { id: 'tangenter', label: 'Tangenter' },
 ];
 
-function onShortcut(e: KeyboardEvent) {
-    const { target } = e;
-    const typing =
-        (target instanceof HTMLInputElement && target.type !== 'range') ||
-        target instanceof HTMLSelectElement;
-    if (typing || document.querySelector('dialog[open]')) return;
-    const run = (action: () => void) => {
-        e.preventDefault();
-        action();
-    };
-    if (e.ctrlKey || e.metaKey) {
-        const key = e.key.toLowerCase();
-        if (key === 'z') run(e.shiftKey ? redo : undo);
-        else if (key === 'y') run(redo);
-        else if (key === 'd') run(duplicateClip);
-        else if (key === 'c') run(copyClip);
-        else if (key === 'v') run(pasteClip);
-        else if (key === 's') run(() => void saveNow());
-        return;
-    }
-    if (e.key === ' ') {
-        // En knapp eleven har gått til med Tab, skal virke som vanlig.
-        if (target instanceof HTMLButtonElement) return;
-        if (!e.repeat) run(toggle);
-        else e.preventDefault();
-    } else if (e.key === 'Delete' || e.key === 'Backspace') run(deleteClip);
-    else if (e.key === 'Home') run(() => seek(0));
-    else if (get().panel !== 'spill' && !e.repeat) {
-        if (e.code === 'KeyR') run(() => void record());
-        else if (e.code === 'KeyS') run(splitClip);
-    }
-}
+/** Enhetene og tangentene er lave. Klippene får den høyden eleven har dratt fram. */
+const heightOf = (panel: PanelId, chosen: number) => (panel === 'klipp' ? chosen : 206);
 
 export function Studio({ project, onClose }: { project: Project; onClose: () => void }) {
     const panel = useStudio((s) => s.panel);
+    const height = useStudio((s) => s.panelHeight);
+    const view = useStudio((s) => s.view);
+    const browser = useStudio((s) => s.browser);
     const message = useStudio((s) => s.message);
-    const [big, setBig] = useState(false);
+    const menu = useStudio((s) => s.menu);
+    const renaming = useStudio((s) => s.renaming);
+    const trackId = useStudio((s) => s.trackId);
+    const clipId = useStudio((s) => s.clipId);
     const [dialog, setDialog] = useState<'ned' | 'hjelp' | null>(null);
 
     useEffect(() => {
-        window.addEventListener('keydown', onShortcut);
+        const up = (e: KeyboardEvent) => keyUp(e.code);
         const hide = () => document.hidden && void saveNow();
+        const help = () => setDialog('hjelp');
+        window.addEventListener('keydown', onShortcut);
+        window.addEventListener('keyup', up);
+        window.addEventListener('blur', allUp);
+        window.addEventListener('studio-hjelp', help);
         document.addEventListener('visibilitychange', hide);
         return () => {
             window.removeEventListener('keydown', onShortcut);
+            window.removeEventListener('keyup', up);
+            window.removeEventListener('blur', allUp);
+            window.removeEventListener('studio-hjelp', help);
             document.removeEventListener('visibilitychange', hide);
+            allUp();
+            disconnectMidi();
             stop();
             stopPlayback(get().project);
             void saveNow();
         };
     }, []);
+    // En tangent som holdes mens eleven bytter spor, skal ikke bli hengende.
+    useEffect(() => allUp, [trackId]);
+
+    const resize = (event: PointerEvent) => {
+        const start = get().panelHeight;
+        drag(event, (_, dy) =>
+            set({ panelHeight: clamp(start - dy, 180, window.innerHeight - 190) })
+        );
+    };
+    const name =
+        panel === 'klipp'
+            ? findClip(project, clipId)?.clip.name
+            : project.tracks.find(({ id }) => id === trackId)?.name;
 
     return (
         <div
@@ -95,7 +85,10 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     e.target.blur();
                 }
             }}
-            className="fixed inset-0 z-40 flex flex-col bg-side text-blekk"
+            onChange={(e) => {
+                if (e.target instanceof HTMLSelectElement) e.target.blur();
+            }}
+            className="fixed inset-0 z-40 flex flex-col bg-side text-blekk select-none"
         >
             <h1 className="sr-only">Studio: {project.title || 'uten navn'}</h1>
             <TopBar
@@ -108,46 +101,78 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                 onExport={() => setDialog('ned')}
                 onHelp={() => setDialog('hjelp')}
             />
-            <Timeline project={project} />
-            <section
-                aria-label="Verktøy"
-                className={`flex shrink-0 flex-col border-t-2 border-blekk bg-side ${big ? 'h-[72%]' : 'h-[19.5rem]'}`}
-            >
-                <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-linje bg-band px-2 py-1">
-                    {PANELS.map(({ id, label }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            aria-pressed={panel === id}
-                            onClick={() => set({ panel: id })}
-                            className={`focus-ring h-9 shrink-0 rounded-full px-4 text-under font-bold whitespace-nowrap ${panel === id ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                    <span className="ml-auto" />
-                    <IconButton
-                        label={big ? 'Mindre verktøy' : 'Større verktøy'}
-                        onClick={() => setBig(!big)}
-                        className="size-9! text-blekk hover:bg-valgt"
+            <div className="flex min-h-0 flex-1">
+                {browser && <Browser project={project} />}
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <main
+                        onPointerDownCapture={() => set({ focus: 'hoved' })}
+                        className="flex min-h-0 flex-1 flex-col"
                     >
-                        {big ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-                    </IconButton>
+                        {view === 'rute' ? (
+                            <SessionView project={project} />
+                        ) : (
+                            <Timeline project={project} />
+                        )}
+                    </main>
+                    <section
+                        aria-label="Verktøy"
+                        onPointerDownCapture={() => set({ focus: 'panel' })}
+                        className="relative flex shrink-0 flex-col border-t-2 border-blekk bg-side"
+                        style={{ height: panel ? heightOf(panel, height) + 36 : 36 }}
+                    >
+                        {panel === 'klipp' && (
+                            <span
+                                title="Dra for å endre høyden"
+                                onPointerDown={resize}
+                                className="absolute inset-x-0 -top-1.5 z-30 h-3 cursor-ns-resize touch-none"
+                            />
+                        )}
+                        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-linje bg-band px-2">
+                            {PANELS.map(({ id, label }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    aria-pressed={panel === id}
+                                    onClick={() => set({ panel: panel === id ? null : id })}
+                                    className={`focus-ring h-7 shrink-0 rounded-full px-3.5 text-under font-bold whitespace-nowrap ${panel === id ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                            {panel && name && (
+                                <span className="ml-3 truncate text-under font-bold text-dempet">
+                                    {name}
+                                </span>
+                            )}
+                            <button
+                                type="button"
+                                aria-label={panel ? 'Skjul verktøyene' : 'Vis verktøyene'}
+                                onClick={() => set({ panel: panel ? null : 'klipp' })}
+                                className="focus-ring ml-auto grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
+                            >
+                                {panel ? (
+                                    <ChevronDown className="size-5" />
+                                ) : (
+                                    <ChevronUp className="size-5" />
+                                )}
+                            </button>
+                        </div>
+                        {panel === 'klipp' && <ClipPanel project={project} />}
+                        {panel === 'enheter' && <DeviceView project={project} />}
+                        {panel === 'tangenter' && <KeysPanel project={project} />}
+                    </section>
                 </div>
-                {panel === 'lokker' && <LoopPanel project={project} />}
-                {panel === 'rediger' && <EditPanel project={project} />}
-                {panel === 'spill' && <PlayPanel project={project} />}
-                {panel === 'lyd' && <SoundPanel project={project} />}
-                {panel === 'mikser' && <MixerPanel project={project} />}
-            </section>
+            </div>
             {message && (
                 <p
                     role="alert"
-                    className="absolute bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-blekk px-6 py-3 text-center text-white shadow-lg"
+                    className="pointer-events-none absolute bottom-12 left-1/2 z-50 -translate-x-1/2 rounded-full bg-blekk px-6 py-3 text-center text-white shadow-lg"
                 >
                     {message}
                 </p>
             )}
+            {menu && <Menu {...menu} />}
+            {renaming && <RenameDialog {...renaming} />}
             {dialog === 'ned' && <ExportDialog project={project} onClose={() => setDialog(null)} />}
             {dialog === 'hjelp' && <HelpDialog onClose={() => setDialog(null)} />}
         </div>

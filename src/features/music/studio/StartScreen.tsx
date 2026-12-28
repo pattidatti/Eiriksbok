@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { FolderOpen, Trash2 } from 'lucide-react';
+import { Dices, FolderOpen, Trash2 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Section } from '../../../components/ui/Headings';
 import { loadSongs, type Song } from '../latverksted/song';
-import { projectFromSong, projectFromTemplate, TEMPLATES } from './loops';
 import { newProject, newTrack, projectEnd, type Project } from './model';
+import { projectFromSong, surprise, TEMPLATES } from './templates';
 
 interface StartScreenProps {
     projects: Project[];
@@ -76,16 +76,21 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
                         <button
                             key={template.id}
                             type="button"
-                            onClick={() => onStart(projectFromTemplate(template))}
-                            className={`pressable focus-ring flex min-h-40 flex-col justify-end rounded-flate p-6 text-left ${template.tile}`}
+                            onClick={() => onStart(template.make())}
+                            className={`pressable focus-ring flex min-h-32 flex-col justify-end rounded-flate p-5 text-left ${template.tile}`}
                         >
                             <span className="text-dor">{template.name}</span>
-                            <span className="mt-2 text-lg leading-snug">{template.text}</span>
+                            <span className="mt-1 text-base leading-snug">{template.text}</span>
                         </button>
                     ))}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <Button onClick={() => onStart(empty())}>Tomt prosjekt</Button>
+                    <Button icon={<Dices className="size-5" />} onClick={() => onStart(surprise())}>
+                        Overrask meg
+                    </Button>
+                    <Button variant="rolig" onClick={() => onStart(empty())}>
+                        Tomt prosjekt
+                    </Button>
                     <Button variant="rolig" onClick={() => onStart(voice())}>
                         Ta opp med mikrofon
                     </Button>

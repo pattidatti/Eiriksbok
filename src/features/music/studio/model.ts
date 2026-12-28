@@ -1,4 +1,5 @@
 import { findKey, KEYS, type Key } from '../latverksted/theory';
+import { findDevice, newDevice, type Device } from './devices';
 
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 50;
@@ -19,6 +20,18 @@ export interface Note {
     vel: number;
 }
 
+export interface AudioPart {
+    id: string;
+    offset: number;
+    /** Tempoet lyden ble spilt inn i. */
+    bpm: number;
+    /** Strekk lyden når tempoet i låta endres, uten at tonen blir lysere eller mørkere. */
+    warp: boolean;
+    /** Flytter tonehøyden, i halvtoner. */
+    semi: number;
+    reverse: boolean;
+}
+
 export interface Clip {
     id: string;
     name: string;
@@ -29,7 +42,9 @@ export interface Clip {
     src: number;
     notes: Note[];
     /** Bare for opptak: hvilken lyd, og hvor i lyden klippet starter (sekunder). */
-    audio?: { id: string; offset: number };
+    audio?: AudioPart;
+    /** Skrudd av: ligger der, men høres ikke. */
+    off?: boolean;
     fadeIn: number;
     fadeOut: number;
     gain: number;
@@ -39,16 +54,6 @@ export interface Tone {
     bright: number;
     attack: number;
     release: number;
-}
-
-export interface Effects {
-    low: number;
-    mid: number;
-    high: number;
-    drive: number;
-    punch: number;
-    echo: number;
-    room: number;
 }
 
 export interface CurvePoint {
@@ -68,9 +73,15 @@ export interface Track {
     mute: boolean;
     solo: boolean;
     tone: Tone;
-    fx: Effects;
-    curve: CurvePoint[];
+    devices: Device[];
+    /** Kurver over tid. Nøkkelen er `volum`, `side` eller «enhet.verdi». */
+    curves: Record<string, CurvePoint[]>;
+    /** Klippene på tidslinja. */
     clips: Clip[];
+    /** Klippene i rutenettet, ett per scene. */
+    slots: (Clip | null)[];
+    /** Egen lyd brukt som instrument. */
+    sample?: { id: string; offset: number };
 }
 
 export interface Project {
@@ -81,6 +92,10 @@ export interface Project {
     swing: number;
     volume: number;
     loop: { on: boolean; from: number; to: number };
+    /** Navnene på scenene i rutenettet. */
+    scenes: string[];
+    /** Klipp i rutenettet starter på neste hele antall slag. 0 er med en gang. */
+    quantum: number;
     tracks: Track[];
     changed: number;
 }
@@ -101,15 +116,7 @@ export const TRACK_COLORS = [
 ];
 
 export const NEUTRAL_TONE: Tone = { bright: 0.5, attack: 0.5, release: 0.5 };
-export const NEUTRAL_FX: Effects = {
-    low: 0,
-    mid: 0,
-    high: 0,
-    drive: 0,
-    punch: 0,
-    echo: 0,
-    room: 0.1,
-};
+export const DEFAULT_SCENES = 8;
 
 export function newTrack(kind: TrackKind, name: string, sound: string, color: number): Track {
     return {
@@ -123,9 +130,10 @@ export function newTrack(kind: TrackKind, name: string, sound: string, color: nu
         mute: false,
         solo: false,
         tone: { ...NEUTRAL_TONE },
-        fx: { ...NEUTRAL_FX },
-        curve: [],
+        devices: [newDevice('rom', { miks: 0.15 })],
+        curves: {},
         clips: [],
+        slots: [],
     };
 }
 
@@ -142,6 +150,8 @@ export function newProject(title = ''): Project {
         swing: 0,
         volume: 0.8,
         loop: { on: false, from: 0, to: 16 },
+        scenes: Array<string>(DEFAULT_SCENES).fill(''),
+        quantum: BEATS_PER_BAR,
         tracks: [],
         changed: Date.now(),
     };
@@ -178,12 +188,17 @@ export const flatten = (clip: Clip): Clip => ({
     notes: soundingNotes(clip).map((note) => ({ ...note, id: newId() })),
 });
 
+/** Hvor mange sekunder av selve opptaket som brukes på så mange slag. */
+export const soundSeconds = (audio: AudioPart, beats: number, bpm: number) =>
+    (beats * 60) / (audio.warp ? audio.bpm : bpm);
+
 /** Biten av klippet mellom to steder i låta. */
 export function cutClip(clip: Clip, from: number, to: number, bpm: number): Clip {
     const at = Math.max(from, clip.at);
     const len = Math.min(to, clipEnd(clip)) - at;
     if (clip.audio) {
-        const skipped = ((at - clip.at) * 60) / bpm;
+        const beats = clip.audio.reverse ? clipEnd(clip) - at - len : at - clip.at;
+        const skipped = soundSeconds(clip.audio, beats, bpm);
         return {
             ...clip,
             id: newId(),
@@ -235,19 +250,38 @@ export const mapTrack = (project: Project, id: string, change: (t: Track) => Tra
 
 export const mapClip = (project: Project, id: string, change: (c: Clip) => Clip): Project => ({
     ...project,
-    tracks: project.tracks.map((track) =>
-        track.clips.some((clip) => clip.id === id)
-            ? { ...track, clips: track.clips.map((clip) => (clip.id === id ? change(clip) : clip)) }
-            : track
-    ),
+    tracks: project.tracks.map((track) => {
+        if (!allClips(track).some((clip) => clip.id === id)) return track;
+        const swap = (clip: Clip) => (clip.id === id ? change(clip) : clip);
+        return {
+            ...track,
+            clips: track.clips.map(swap),
+            slots: track.slots.map((slot) => slot && swap(slot)),
+        };
+    }),
 });
+
+export const allClips = (track: Track): Clip[] => [
+    ...track.clips,
+    ...track.slots.filter((slot): slot is Clip => slot !== null),
+];
 
 export function findClip(project: Project | null, id: string | null) {
     for (const track of project?.tracks ?? []) {
         const clip = track.clips.find((c) => c.id === id);
-        if (clip) return { track, clip };
+        if (clip) return { track, clip, scene: null };
+        const scene = track.slots.findIndex((slot) => slot?.id === id);
+        if (scene !== -1) return { track, clip: track.slots[scene]!, scene };
     }
     return null;
+}
+
+/** Setter et klipp (eller ingenting) i en rute. */
+export function setSlot(track: Track, scene: number, clip: Clip | null): Track {
+    const slots = [...track.slots];
+    while (slots.length <= scene) slots.push(null);
+    slots[scene] = clip && { ...clip, at: 0 };
+    return { ...track, slots };
 }
 
 export function curveAt(curve: CurvePoint[], beat: number): number {
@@ -259,7 +293,7 @@ export function curveAt(curve: CurvePoint[], beat: number): number {
     return a.v + ((b.v - a.v) * (beat - a.at)) / (b.at - a.at);
 }
 
-/** Opptak kan ikke strekkes, så klippet varer like mange sekunder når tempoet endres. */
+/** Opptak uten strekk varer like mange sekunder som før når tempoet endres. */
 export function setTempo(project: Project, bpm: number): Project {
     const ratio = bpm / project.bpm;
     return {
@@ -270,11 +304,11 @@ export function setTempo(project: Project, bpm: number): Project {
                 ? track
                 : {
                       ...track,
-                      clips: track.clips.map((clip) => ({
-                          ...clip,
-                          len: clip.len * ratio,
-                          src: clip.src * ratio,
-                      })),
+                      clips: track.clips.map((clip) =>
+                          clip.audio?.warp
+                              ? clip
+                              : { ...clip, len: clip.len * ratio, src: clip.src * ratio }
+                      ),
                   }
         ),
     };
@@ -307,6 +341,10 @@ export function changeKey(project: Project, id: string): Project {
         const moved = pitch + shift + change;
         return moved < LOW_PITCH ? moved + 12 : moved > HIGH_PITCH ? moved - 12 : moved;
     };
+    const moveClip = (clip: Clip): Clip => ({
+        ...clip,
+        notes: clip.notes.map((n) => ({ ...n, pitch: move(n.pitch) })),
+    });
     return {
         ...project,
         key: to.id,
@@ -315,10 +353,8 @@ export function changeKey(project: Project, id: string): Project {
                 ? track
                 : {
                       ...track,
-                      clips: track.clips.map((clip) => ({
-                          ...clip,
-                          notes: clip.notes.map((n) => ({ ...n, pitch: move(n.pitch) })),
-                      })),
+                      clips: track.clips.map(moveClip),
+                      slots: track.slots.map((slot) => slot && moveClip(slot)),
                   }
         ),
     };
@@ -335,7 +371,7 @@ const num = (v: unknown, min: number, max: number, fallback: number) =>
 
 const MAX_BEAT = 4000;
 
-function readClip(data: Record<string, unknown>): Clip {
+function readClip(data: Record<string, unknown>, bpm: number): Clip {
     const len = num(data.len, 0.05, MAX_BEAT, 4);
     const audio = isRecord(data.audio) ? data.audio : null;
     return {
@@ -354,36 +390,94 @@ function readClip(data: Record<string, unknown>): Clip {
                 vel: num(note.vel, 0.05, 1, 0.8),
             })),
         ...(audio && {
-            audio: { id: text(audio.id, 120), offset: num(audio.offset, 0, 10_000, 0) },
+            audio: {
+                id: text(audio.id, 120),
+                offset: num(audio.offset, 0, 10_000, 0),
+                bpm: num(audio.bpm, 10, 1000, bpm),
+                warp: audio.warp !== false,
+                semi: Math.round(num(audio.semi, -24, 24, 0)),
+                reverse: audio.reverse === true,
+            },
         }),
         fadeIn: num(data.fadeIn, 0, 30, 0),
         fadeOut: num(data.fadeOut, 0, 30, 0),
         gain: num(data.gain, 0, 3, 1),
+        ...(data.off === true && { off: true }),
     };
 }
+
+const MAX_DEVICES = 12;
+
+function readDevices(track: Record<string, unknown>): Device[] {
+    if (Array.isArray(track.devices)) {
+        return list(track.devices)
+            .slice(0, MAX_DEVICES)
+            .flatMap((data) => {
+                const spec = findDevice(text(data.type));
+                if (!spec) return [];
+                const values = isRecord(data.values) ? data.values : {};
+                const read = spec.params.map((p) => [
+                    p.id,
+                    num(values[p.id], p.min, p.max, p.rest),
+                ]);
+                const id = text(data.id) || newId();
+                return [
+                    { id, type: spec.id, on: data.on !== false, values: Object.fromEntries(read) },
+                ];
+            });
+    }
+    // Prosjekter fra første utgave hadde faste effekter i stedet for enheter.
+    const fx = isRecord(track.fx) ? track.fx : {};
+    const v = (id: string, size = 1) => num(fx[id], -size, size, 0);
+    const out: Device[] = [];
+    if (v('low', 15) || v('mid', 15) || v('high', 15)) {
+        out.push(newDevice('eq', { bass: v('low', 15), midt: v('mid', 15), topp: v('high', 15) }));
+    }
+    if (v('drive')) out.push(newDevice('vreng', { mengde: v('drive') }));
+    if (v('punch')) out.push(newDevice('komp', { mengde: v('punch') }));
+    if (v('echo')) out.push(newDevice('ekko', { miks: v('echo') }));
+    if (v('room')) out.push(newDevice('rom', { miks: v('room') }));
+    return out;
+}
+
+const readCurve = (data: unknown): CurvePoint[] =>
+    list(data)
+        .slice(0, 500)
+        .map((p) => ({ at: num(p.at, 0, MAX_BEAT, 0), v: num(p.v, 0, 1, 1) }))
+        .sort((a, b) => a.at - b.at);
+
+const MAX_SCENES = 40;
 
 /** Slipper bare gjennom det som er gyldig, så en ødelagt fil ikke kan stoppe siden. */
 export function readProject(data: unknown): Project | null {
     if (!isRecord(data) || !Array.isArray(data.tracks)) return null;
     const loop = isRecord(data.loop) ? data.loop : {};
     const from = num(loop.from, 0, MAX_BEAT, 0);
+    const bpm = num(data.bpm, MIN_BPM, MAX_BPM, 100);
+    const scenes = Array.isArray(data.scenes)
+        ? data.scenes.slice(0, MAX_SCENES).map((name) => text(name, 30))
+        : [];
+    while (scenes.length < DEFAULT_SCENES) scenes.push('');
     return {
         id: text(data.id) || newId(),
         title: text(data.title),
-        bpm: num(data.bpm, MIN_BPM, MAX_BPM, 100),
+        bpm,
         key: KEYS.some(({ id }) => id === data.key) ? String(data.key) : 'C',
         swing: num(data.swing, 0, 1, 0),
         volume: num(data.volume, 0, 1, 0.8),
         loop: { on: loop.on === true, from, to: num(loop.to, from + 1, MAX_BEAT + 1, from + 16) },
+        scenes,
+        quantum: num(data.quantum, 0, 16, BEATS_PER_BAR),
         tracks: list(data.tracks)
             .slice(0, MAX_TRACKS)
             .map((track, i): Track => {
                 const tone = isRecord(track.tone) ? track.tone : {};
-                const fx = isRecord(track.fx) ? track.fx : {};
+                const sample = isRecord(track.sample) ? track.sample : null;
+                const curves = isRecord(track.curves) ? track.curves : { volum: track.curve };
                 const kind: TrackKind =
                     track.kind === 'drums' || track.kind === 'audio' ? track.kind : 'synth';
                 return {
-                    id: newId(),
+                    id: text(track.id) || newId(),
                     name: text(track.name) || 'Spor',
                     kind,
                     sound: text(track.sound),
@@ -397,23 +491,29 @@ export function readProject(data: unknown): Project | null {
                         attack: num(tone.attack, 0, 1, 0.5),
                         release: num(tone.release, 0, 1, 0.5),
                     },
-                    fx: {
-                        low: num(fx.low, -15, 15, 0),
-                        mid: num(fx.mid, -15, 15, 0),
-                        high: num(fx.high, -15, 15, 0),
-                        drive: num(fx.drive, 0, 1, 0),
-                        punch: num(fx.punch, 0, 1, 0),
-                        echo: num(fx.echo, 0, 1, 0),
-                        room: num(fx.room, 0, 1, 0),
-                    },
-                    curve: list(track.curve)
-                        .slice(0, 500)
-                        .map((p) => ({ at: num(p.at, 0, MAX_BEAT, 0), v: num(p.v, 0, 1, 1) }))
-                        .sort((a, b) => a.at - b.at),
+                    devices: readDevices(track),
+                    curves: Object.fromEntries(
+                        Object.entries(curves)
+                            .slice(0, 40)
+                            .map(([id, points]): [string, CurvePoint[]] => [id, readCurve(points)])
+                            .filter(([, points]) => points.length > 0)
+                    ),
                     clips: list(track.clips)
                         .slice(0, 500)
-                        .map(readClip)
+                        .map((clip) => readClip(clip, bpm))
                         .filter((clip) => (kind === 'audio') === Boolean(clip.audio)),
+                    slots: (Array.isArray(track.slots) ? track.slots : [])
+                        .slice(0, MAX_SCENES)
+                        .map((slot: unknown) => (isRecord(slot) ? readClip(slot, bpm) : null))
+                        .map((clip) =>
+                            clip && (kind === 'audio') === Boolean(clip.audio) ? clip : null
+                        ),
+                    ...(sample && {
+                        sample: {
+                            id: text(sample.id, 120),
+                            offset: num(sample.offset, 0, 10_000, 0),
+                        },
+                    }),
                 };
             }),
         changed: num(data.changed, 0, Number.MAX_SAFE_INTEGER, Date.now()),

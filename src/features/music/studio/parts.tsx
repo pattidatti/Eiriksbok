@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
+import { drag } from './hooks';
 
 interface IconButtonProps {
     label: string;
@@ -19,7 +20,7 @@ export function IconButton({ label, onClick, children, on, disabled, className }
             aria-pressed={on}
             disabled={disabled}
             onClick={onClick}
-            className={`pressable focus-ring grid size-10 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-35 ${
+            className={`pressable focus-ring grid size-9 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-35 ${
                 className ?? (on ? 'bg-aksent text-white' : 'bg-pille text-blekk hover:bg-valgt')
             }`}
         >
@@ -92,16 +93,17 @@ interface PickerProps {
     value: string;
     onChange: (value: string) => void;
     options: { id: string; label: string }[];
+    className?: string;
 }
 
-export function Picker({ label, value, onChange, options }: PickerProps) {
+export function Picker({ label, value, onChange, options, className = '' }: PickerProps) {
     return (
         <select
             aria-label={label}
             title={label}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="focus-ring h-9 shrink-0 rounded-full border-2 border-linje bg-side px-3 text-under font-bold text-blekk"
+            className={`focus-ring h-9 shrink-0 rounded-full border-2 border-linje bg-side px-3 text-under font-bold text-blekk ${className}`}
         >
             {options.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -109,5 +111,113 @@ export function Picker({ label, value, onChange, options }: PickerProps) {
                 </option>
             ))}
         </select>
+    );
+}
+
+interface KnobProps {
+    label: string;
+    value: number;
+    min: number;
+    max: number;
+    rest: number;
+    show: (value: number) => string;
+    onChange: (value: number) => void;
+    onContextMenu?: (event: MouseEvent) => void;
+    /** Viser at en kurve styrer verdien. */
+    curved?: boolean;
+    size?: number;
+    hideText?: boolean;
+}
+
+const START = 135;
+const SWEEP = 270;
+const spot = (degrees: number, r: number) => {
+    const a = (degrees * Math.PI) / 180;
+    return `${(20 + r * Math.cos(a)).toFixed(2)} ${(20 + r * Math.sin(a)).toFixed(2)}`;
+};
+const arc = (from: number, to: number) =>
+    `M${spot(from, 16)}A16 16 0 ${to - from > 180 ? 1 : 0} 1 ${spot(to, 16)}`;
+
+/** Knott. Dra opp og ned for å skru, dobbeltklikk nullstiller. Shift gir små steg. */
+export function Knob(props: KnobProps) {
+    const { label, value, min, max, rest, show, onChange, onContextMenu, curved } = props;
+    const { size = 44, hideText } = props;
+    const part = (value - min) / (max - min);
+    const angle = START + part * SWEEP;
+    // Knotter med minus og pluss fylles fra midten.
+    const middle = min < 0 ? START + (-min / (max - min)) * SWEEP : START;
+    const put = (v: number) => onChange(Math.min(max, Math.max(min, v)));
+
+    const turn = (event: PointerEvent) => {
+        event.stopPropagation();
+        let at = part;
+        let last = 0;
+        drag(event, (_, dy, e) => {
+            at = Math.min(1, Math.max(0, at - (dy - last) / (e.shiftKey ? 900 : 150)));
+            last = dy;
+            put(min + at * (max - min));
+        });
+    };
+    const onKey = (e: KeyboardEvent) => {
+        const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        e.stopPropagation();
+        put(value + (by * (max - min)) / (e.shiftKey ? 200 : 40));
+    };
+    return (
+        <div
+            className="flex w-16 shrink-0 flex-col items-center"
+            title={`${label}: ${show(value)}`}
+            onContextMenu={onContextMenu}
+        >
+            {!hideText && (
+                <span className="max-w-full truncate text-[13px] leading-4 font-bold text-blekk">
+                    {label}
+                </span>
+            )}
+            <div
+                role="slider"
+                tabIndex={0}
+                aria-label={label}
+                aria-valuemin={min}
+                aria-valuemax={max}
+                aria-valuenow={value}
+                aria-valuetext={show(value)}
+                onPointerDown={turn}
+                onDoubleClick={() => onChange(rest)}
+                onKeyDown={onKey}
+                className="focus-ring relative cursor-ns-resize touch-none rounded-full"
+            >
+                <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden>
+                    <circle cx={20} cy={20} r={11.5} className="fill-side stroke-linje" />
+                    <path
+                        d={arc(START, START + SWEEP)}
+                        className="stroke-linje"
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                    />
+                    {Math.abs(angle - middle) > 1 && (
+                        <path
+                            d={arc(Math.min(middle, angle), Math.max(middle, angle))}
+                            className={curved ? 'stroke-korall' : 'stroke-aksent'}
+                            strokeWidth={4}
+                            strokeLinecap="round"
+                        />
+                    )}
+                    <path
+                        d={`M${spot(angle, 4)}L${spot(angle, 10.5)}`}
+                        className="stroke-blekk"
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                    />
+                </svg>
+            </div>
+            {!hideText && (
+                <span className="-mt-1 text-xs whitespace-nowrap text-dempet tabular-nums">
+                    {show(value)}
+                </span>
+            )}
+        </div>
     );
 }

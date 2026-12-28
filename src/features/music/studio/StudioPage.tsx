@@ -96,7 +96,7 @@ export default function StudioPage() {
     return (
         <ToolPage
             to="/musikk/studio"
-            text="Lag musikk med mange spor: trommer, instrumenter, løkker og din egen stemme."
+            text="Lag musikk med hundrevis av lyder og beats, effekter og din egen stemme."
         >
             {problem && (
                 <p role="alert" className="rounded-rad bg-rose-100 px-5 py-3 text-lg text-blekk">
