@@ -32,6 +32,7 @@ export const Breadcrumbs: React.FC = () => {
         if (id === 'oving') return inGames ? 'Spill' : 'Øving';
         if (id === 'filmer') return 'Filmer';
         if (id === 'dagens-okt') return 'Dagens økt';
+        if (id === 'gitarstudio') return 'Gitarstudio';
         if (id === 'latverksted') return 'Låtverksted';
         if (id === 'gehortrening') return 'Gehørtrening';
         if (id === 'rytme') return 'Rytmetrening';

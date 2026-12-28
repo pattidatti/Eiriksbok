@@ -39,7 +39,7 @@
         {
             "type": "list",
             "items": [
-                "Klikk på E, A, D, G, B, E.",
+                "Trykk på de løse strengene nedenfra og opp: E, A, D, G, H, E. Hør hvordan tonene blir lysere.",
                 "Ser du at den tykkeste strengen er nederst på tegningen? Slik ser det ut når du holder gitaren og ser ned på den."
             ]
         },
@@ -78,7 +78,8 @@
                     "Når du spiller Em holder du to fingre nede, mens resten av strengene er åpne. Hva tror du ville skjedd med lyden hvis du kom borti en av de åpne strengene med feil finger?"
                 ],
                 "gaaVidere": [
-                    "Ta en gitar (eller bruk gripebrett-verktøyet i artikkelen) og prøv å spille strengene i rekkefølge fra den tykke E-en til den tynne E-en mens du sier tonenavnet høyt.",
+                    "Ta en gitar (eller bruk gripebrettet i artikkelen) og prøv å spille strengene i rekkefølge fra den tykke E-en til den tynne E-en mens du sier tonenavnet høyt.",
+                    "Åpne [Finn tonen i Gitarstudio](/musikk/gitarstudio?ov=finn) og ta en runde på nivå 1. Hvor mange fant du på første forsøk?",
                     "Lag din egen huskeregel for strengene E, A, D, G, H, E med seks morsomme ord, og test om en venn klarer å huske den.",
                     "Finn en sang du liker som bruker gitar, og lytt etter om du hører når noen bytter grep. Skriv ned tre setninger om hvordan gitaren låter i sangen."
                 ]
