@@ -1,0 +1,141 @@
+import { useRef, useState } from 'react';
+import { FolderOpen, Trash2 } from 'lucide-react';
+import { Button } from '../../../components/ui/Button';
+import { Section } from '../../../components/ui/Headings';
+import { loadSongs, type Song } from '../latverksted/song';
+import { projectFromSong, projectFromTemplate, TEMPLATES } from './loops';
+import { newProject, newTrack, projectEnd, type Project } from './model';
+
+interface StartScreenProps {
+    projects: Project[];
+    onStart: (project: Project) => void;
+    onOpen: (project: Project) => void;
+    onFile: (file: File) => void;
+    onDelete: (project: Project) => void;
+}
+
+const day = new Intl.DateTimeFormat('nb', { day: 'numeric', month: 'long' });
+const time = (project: Project) => {
+    const s = Math.round((projectEnd(project) * 60) / project.bpm);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** Tomt prosjekt med spor klare til bruk, så ingen møter en helt hvit side. */
+const empty = (): Project => ({
+    ...newProject(),
+    tracks: [newTrack('drums', 'Trommer', 'band', 0), newTrack('synth', 'Piano', 'piano', 1)],
+});
+const voice = (): Project => ({
+    ...newProject(),
+    tracks: [newTrack('audio', 'Mikrofon', '', 4)],
+});
+
+export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: StartScreenProps) {
+    const file = useRef<HTMLInputElement>(null);
+    const [songs] = useState<Song[]>(loadSongs);
+    const row =
+        'pressable focus-ring flex min-h-14 flex-1 flex-wrap items-center justify-between gap-x-6 rounded-rad bg-band px-5 py-2 text-left hover:bg-pille';
+
+    return (
+        <div className="flex flex-col gap-10">
+            {projects.length > 0 && (
+                <Section title="Fortsett på et prosjekt">
+                    <ul className="flex flex-col gap-2">
+                        {projects.map((project) => (
+                            <li key={project.id} className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => onOpen(project)}
+                                    className={row}
+                                >
+                                    <span className="text-kort text-blekk">
+                                        {project.title || 'Uten navn'}
+                                    </span>
+                                    <span className="text-under text-dempet">
+                                        {project.tracks.length} spor, {time(project)},{' '}
+                                        {day.format(project.changed)}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDelete(project)}
+                                    aria-label={`Slett ${project.title || 'prosjekt uten navn'}`}
+                                    className="pressable focus-ring grid size-11 place-items-center rounded-full text-dempet hover:bg-rose-100 hover:text-rose-700"
+                                >
+                                    <Trash2 className="size-5" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
+
+            <Section title="Start en ny låt">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {TEMPLATES.map((template) => (
+                        <button
+                            key={template.id}
+                            type="button"
+                            onClick={() => onStart(projectFromTemplate(template))}
+                            className={`pressable focus-ring flex min-h-40 flex-col justify-end rounded-flate p-6 text-left ${template.tile}`}
+                        >
+                            <span className="text-dor">{template.name}</span>
+                            <span className="mt-2 text-lg leading-snug">{template.text}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={() => onStart(empty())}>Tomt prosjekt</Button>
+                    <Button variant="rolig" onClick={() => onStart(voice())}>
+                        Ta opp med mikrofon
+                    </Button>
+                    <Button
+                        variant="rolig"
+                        icon={<FolderOpen className="size-5" />}
+                        onClick={() => file.current?.click()}
+                    >
+                        Åpne prosjektfil
+                    </Button>
+                    <input
+                        ref={file}
+                        type="file"
+                        accept=".studio"
+                        hidden
+                        onChange={(e) => {
+                            const chosen = e.target.files?.[0];
+                            e.target.value = '';
+                            if (chosen) onFile(chosen);
+                        }}
+                    />
+                </div>
+            </Section>
+
+            {songs.length > 0 && (
+                <Section title="Bygg videre på en låt fra Låtverksted">
+                    <ul className="flex flex-col gap-2">
+                        {songs.slice(0, 5).map((song) => (
+                            <li key={song.id} className="flex">
+                                <button
+                                    type="button"
+                                    onClick={() => void projectFromSong(song).then(onStart)}
+                                    className={row}
+                                >
+                                    <span className="text-kort text-blekk">
+                                        {song.title || 'Uten navn'}
+                                    </span>
+                                    <span className="text-under text-dempet">
+                                        Åpnes som en kopi med spor
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
+            <p className="text-under text-dempet">
+                Prosjekter og opptak lagres bare på denne maskinen. Last ned prosjektfila for å ta
+                dem med til en annen. Studio passer best på en pc med tastatur.
+            </p>
+        </div>
+    );
+}

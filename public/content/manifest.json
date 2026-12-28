@@ -12003,6 +12003,13 @@
           "icon": "drums"
         },
         {
+          "id": "studio-tool",
+          "title": "Studio",
+          "description": "Lag musikk med mange spor, instrumenter og egne opptak.",
+          "link": "/musikk/studio",
+          "icon": "music-2"
+        },
+        {
           "id": "latverksted-tool",
           "title": "Låtverksted",
           "description": "Lag din egen låt med akkorder, band, melodi og tekst.",

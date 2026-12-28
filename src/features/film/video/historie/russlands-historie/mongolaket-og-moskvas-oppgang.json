@@ -1,0 +1,34 @@
+{
+  "film": "mongolaket",
+  "tittel": "Mongolåket: slik ble Moskva mektig",
+  "kilde": "/historie/russlands-historie/mongolaket-og-moskvas-oppgang",
+  "varighet": 245.32,
+  "laget": "2026-12-28T10:30:26Z",
+  "utgave": "c39fa365bd28",
+  "kapitler": [
+    {
+      "navn": "Byen i skogen",
+      "start": 0
+    },
+    {
+      "navn": "Et brev fra khanen",
+      "start": 35.1
+    },
+    {
+      "navn": "Drømmejobben",
+      "start": 89.9
+    },
+    {
+      "navn": "Pengesekken",
+      "start": 128.4
+    },
+    {
+      "navn": "Moskva prøver å si nei",
+      "start": 160.9
+    },
+    {
+      "navn": "Slaget som ikke kom",
+      "start": 194.9
+    }
+  ]
+}
