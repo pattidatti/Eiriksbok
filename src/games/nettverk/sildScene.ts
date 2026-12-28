@@ -1,5 +1,6 @@
 // Tegner reisen gjennom Hansaen og tar imot trykk. To nivåer: kartet, der eleven drar veier mellom byene,
 // og bykartet, der det bygges. Reglene står i sild.ts.
+import { erSmal, erStaaende } from './klasser';
 import { createArcadeSynth } from '../../components/microgames/arcade/synth';
 import { Effekter, tegnMaaker } from './hansaEffekter';
 import { KARTSKRIFT, malHansakart, malSlitasje } from './hansaKart';
@@ -43,6 +44,8 @@ export interface Veivalg {
 }
 export interface SildHud {
     zoom: number;
+    /** Hele kartet vises på en liten skjerm. */
+    oversikt: boolean;
     kapittel: number;
     /** Kameraet er på vei til et nytt kapittel, og alt annet skjules. */
     bytter: boolean;
@@ -218,6 +221,9 @@ export class SildScene extends Lerret {
     /** Når hånda får vise seg, og rådet den hører til. */
     private pekTid = PEK_VENT;
     private pekRaad = '';
+    /** Rådet kameraet sist flyttet seg for, på en liten skjerm. */
+    private vistRaad = '';
+    private sistSett: Punkt | null = null;
     private bykart = new Map<string, { l: HTMLCanvasElement; nokkel: string }>();
     private skygge: HTMLCanvasElement | null = null;
     private snoflekk: HTMLCanvasElement | null = null;
@@ -304,7 +310,8 @@ export class SildScene extends Lerret {
         this.land();
         this.pause = false;
         this.tittelTil = this.ur + 6.5;
-        this.gaaUt();
+        // På en liten skjerm vises hele det nye kartet først, og så glir kameraet inn når rådet kommer
+        this.gaaUt(this.zMin);
         this.lyd.arp(262, [0, 7, 12, 16, 19], 0.16, 0.08);
         this.lagre(g.s);
     }
@@ -319,7 +326,7 @@ export class SildScene extends Lerret {
         const id = this.maleKo.shift();
         if (!id || !this.spill.s.byer[id]) return;
         const c = document.createElement('canvas').getContext('2d')!;
-        const px = this.bySkala().s;
+        const px = this.bySkala(id).s;
         this.hentBykart(id);
         tegnBybilde(c, id, px * MERKE_ST);
         for (const [x] of BYER[id].bygg) if (x !== 'katedral') tegnBygg(c, x, px);
@@ -334,7 +341,24 @@ export class SildScene extends Lerret {
     // Bykartet ligger inne i det store kartet, bare mye mindre. Kameraet zoomer helt inn til det.
 
     /** Der bykartet ligger på skjermen når kameraet er framme. */
-    private bySkala() {
+    private bySkala(id = this.by ?? 'lubeck') {
+        if (erSmal()) {
+            // Alle seks tomtene får plass i det som er igjen av skjermen når kortene har fått sitt
+            const k = this.lerret.width / this.lerret.clientWidth;
+            const [w, h] = [this.lerret.clientWidth, this.lerret.clientHeight];
+            const [x0, y0, y1] = erStaaende()
+                ? [0, w < 640 ? 132 : 78, h - 290]
+                : [236, 72, h - 58];
+            const s = Math.min((w - x0) / 1010, (y1 - y0) / 620) * k;
+            const xx = BYPLAN[id].tomter.map((p) => p[0]);
+            const yy = BYPLAN[id].tomter.map((p) => p[1]);
+            const midt = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
+            return {
+                s,
+                x: ((x0 + w) / 2) * k - midt(xx) * s,
+                y: ((y0 + y1) / 2) * k - (midt(yy) - 20) * s,
+            };
+        }
         // Panelet til venstre trenger plass, så byen skyves litt mot høyre
         const [w, h] = [this.lerret.width, this.lerret.height];
         const s = Math.min(w / 1180, h / 800);
@@ -361,6 +385,8 @@ export class SildScene extends Lerret {
      * Gir faktoren alt som hører til en by, skal ganges med.
      */
     private bykrymp(st: number) {
+        // Når hele kartet vises på en liten skjerm, må byene bli mindre også
+        if (this.zoomNaa < 1) return this.luft * this.zoomNaa ** -0.4;
         const u = Math.log(this.zoomNaa) / Math.log(BYZOOM);
         const slutt = (MERKE_ST * this.bySkala().s) / (st * this.grunnskala);
         return (slutt ** u * this.luft ** (1 - u)) / this.zoomNaa;
@@ -470,6 +496,11 @@ export class SildScene extends Lerret {
         this.tilByen();
         this.land();
     }
+    /** Hele hansaen blir for liten på en telefon. Da vises en del av kartet, og eleven kan flytte seg. */
+    protected override naerbilde() {
+        if (!erSmal()) return null;
+        return { s: erStaaende() ? 0.65 : 0.55, ved: this.spill.kart.by(this.by ?? 'lubeck') };
+    }
     protected override get dekket() {
         return this.flekk === 1 && this.zoomNaa > BYZOOM * 0.94;
     }
@@ -553,6 +584,7 @@ export class SildScene extends Lerret {
         if (!r) return;
         this.ruteId = r.id;
         this.ruteP = p;
+        this.loft(p);
         this.lyd.tone(440, 460, 0.06, 'triangle', 0.08);
     }
 
@@ -587,6 +619,8 @@ export class SildScene extends Lerret {
         if (valg.length) {
             this.banner = null;
             this.vei = { a: d.fra, b: til, navn, valg };
+            const [a, b] = [g.kart.by(d.fra), g.kart.by(til)];
+            this.loft({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
             this.lyd.tone(440, 520, 0.08, 'triangle', 0.08);
             return;
         }
@@ -598,6 +632,27 @@ export class SildScene extends Lerret {
         else if (g.lukket(d.fra) || g.lukket(til))
             this.si('Kongen har stengt Skanør. Byen åpner når det blir fred.', 5);
         else this.si('Lüneburg ligger inne i landet. Kjør varene til Lübeck, og seil derfra.', 5);
+    }
+
+    /** Hele kartet på en liten skjerm, og tilbake til der eleven var. */
+    oversikt() {
+        const ute = this.zoom < 0.95;
+        if (!ute) this.sistSett = this.fraSkjerm(0.5, 0.5);
+        if (ute) this.flyTil(1, this.sistSett ?? this.spill.kart.by('lubeck'));
+        else this.visAlt();
+        this.hudTid = 0;
+    }
+
+    /** Kortene ligger nederst på en telefon. Ligger det de gjelder der også, glir kartet opp. */
+    private loft(p: Punkt) {
+        if (!erSmal() || !erStaaende()) return;
+        const [w, h] = [this.lerret.width, this.lerret.height];
+        const q = { x: p.x * this.skala + this.ox, y: p.y * this.skala + this.oy };
+        if (q.y > h * 0.45)
+            this.flyTil(this.zoom, p, {
+                x: Math.max(w * 0.2, Math.min(w * 0.8, q.x)),
+                y: h * 0.33,
+            });
     }
 
     avbryt() {
@@ -829,7 +884,7 @@ export class SildScene extends Lerret {
                     else {
                         this.fx.festet(b!, '#ffc928');
                         // Kommer byen utenfor det eleven ser, glir kameraet ut
-                        if (this.zoom > 1) this.flyTil(1, b!);
+                        if (this.zoom > 1 || this.zMin < 1) this.flyTil(1, b!);
                     }
                     break;
                 case 'klar':
@@ -1100,6 +1155,7 @@ export class SildScene extends Lerret {
         const t = b && this.tomt !== null ? b.tomter[this.tomt] : null;
         this.paaHud({
             zoom: this.innMaal ? 1 : this.zoom,
+            oversikt: this.zoom < 0.95,
             kapittel: g.del.nr,
             bytter: this.bytter,
             tittel: this.ur < this.tittelTil ? g.del.tittel : null,
@@ -1651,6 +1707,29 @@ export class SildScene extends Lerret {
         if (!p || this.innMaal || this.flukt) return;
         const g = this.spill;
         const a = g.kart.by(p.by);
+        // Ligger stedet utenfor en liten skjerm, glir kameraet dit én gang for hvert råd
+        if (this.zMin < 1 && this.vistRaad !== p.tekst && !this.ledPeker) {
+            this.vistRaad = p.tekst;
+            const b = g.kart.by(p.til ?? p.by);
+            const [w, h] = [this.lerret.width, this.lerret.height];
+            const ute = [a, b].some((v) => {
+                const x = (v.x * this.skala + this.ox) / w;
+                const y = (v.y * this.skala + this.oy) / h;
+                return x < 0.08 || x > 0.88 || y < 0.17 || y > 0.8;
+            });
+            if (ute || this.zoomNaa < 0.95) {
+                const s = this.grunnskala;
+                const z = Math.min(
+                    1,
+                    (w * 0.62) / (Math.abs(a.x - b.x) * s + 1),
+                    (h * 0.5) / (Math.abs(a.y - b.y) * s + 1)
+                );
+                return this.flyTil(Math.max(this.zMin, z), {
+                    x: (a.x + b.x) / 2,
+                    y: (a.y + b.y) / 2,
+                });
+            }
+        }
         const st = this.krymp * 1.15;
         if (!p.til) return this.haand(a.x + 32, a.y - 4, st, true, -1.25);
         const r = g.finnRute('sjo', p.by, p.til) ?? g.finnRute('land', p.by, p.til);
@@ -2077,8 +2156,8 @@ export class SildScene extends Lerret {
         l.width = Math.round(w * RAND * fin);
         l.height = Math.round(h * RAND * fin);
         const c = l.getContext('2d')!;
-        const f = this.byflate();
-        const m = this.bySkala().s * fin;
+        const f = this.byflate(id);
+        const m = this.bySkala(id).s * fin;
         c.setTransform(m, 0, 0, m, -f.x0 * m, -f.y0 * m);
         malBykart(c, id, n, nivaa, f);
         malSlitasje(c, l.width, l.height, this.dpr, true);
@@ -2094,9 +2173,9 @@ export class SildScene extends Lerret {
         return l;
     }
     /** Det bykartet dekker, i byens egne enheter. */
-    private byflate() {
+    private byflate(id = this.by!) {
         const { width: w, height: h } = this.lerret;
-        const m = this.bySkala();
+        const m = this.bySkala(id);
         const [a, b] = [(w * (RAND - 1)) / 2, (h * (RAND - 1)) / 2];
         return {
             x0: (-m.x - a) / m.s,

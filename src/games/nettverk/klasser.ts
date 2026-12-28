@@ -5,3 +5,8 @@ export const HOVED =
     'rounded-full bg-[#2a2833] px-6 py-3 text-lg font-bold text-[#fffdf6] hover:bg-black focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
 export const BI =
     'rounded-full bg-[#e6dfcc] px-6 py-3 text-lg font-bold hover:bg-[#dcd3ba] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#2a2833]';
+
+/** Mobil, brettbar telefon og små nettbrett: der får spillet et eget oppsett. */
+export const erSmal = () => window.innerWidth < 900 || window.innerHeight < 500;
+/** Høyere enn bred: lista over varer ligger under byen i stedet for til venstre. */
+export const erStaaende = () => window.innerHeight > window.innerWidth;

@@ -153,6 +153,14 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
             strek(c, 1.2, 'rgba(70,110,125,.5)');
         }
         c.restore();
+        // Isen begynner mykt i vest, ikke med en rett kant
+        const mykt = c.createLinearGradient(isFra, 0, isFra + 90, 0);
+        mykt.addColorStop(0, '#000');
+        mykt.addColorStop(1, 'rgba(0,0,0,0)');
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = mykt;
+        c.fillRect(isFra - 2, -150, 92, 1200);
+        c.globalCompositeOperation = 'source-over';
     }
     c.save();
     c.clip(land);
@@ -165,6 +173,13 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
         c.fill();
     }
     c.restore();
+    // På en telefon synes landet lenger ned enn snøen rekker, så den tynnes ut mot kanten
+    const ned = c.createLinearGradient(0, 930, 0, 1050);
+    ned.addColorStop(0, 'rgba(0,0,0,0)');
+    ned.addColorStop(1, '#000');
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = ned;
+    c.fillRect(-300, 930, 2200, 130);
     return l;
 }
 

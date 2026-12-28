@@ -266,3 +266,19 @@ har når nettleseren tar sin plass.
 - **Lav skjerm:** varelista står to og to, og byggelista får lavere rader, så ingenting havner under kanten.
 - **Veien vinner over byen** når eleven trykker på den mellom to byer som ligger tett (`treff`).
 - **Riving** må bekreftes. En by som er klar til å vokse, sier hvor mye som mangler.
+
+## Runde 19: mobil og brettbar telefon
+
+Under 900 px bredde eller 500 px høyde (`erSmal` i `klasser.ts`, `useSkjerm` i `Deler.tsx`) får reisen et eget oppsett.
+Den vanlige Chromebook-skjermen er ikke endret.
+
+- **Kartet er større enn skjermen** (`naerbilde`, `zMin` i `lerret.ts`). Eleven flytter det med én finger og klyper for å
+  se alt. Lupa gjør det samme. Gjelder rådet et sted utenfor skjermen, glir kameraet dit én gang (`vistRaad`).
+- **Byen fyller plassen som er igjen** (`bySkala`): alle seks tomtene synes. Varene ligger under byen når telefonen står,
+  og til venstre når den ligger.
+- **Ett kort om gangen** (`ark`): nederst når telefonen står, på motsatt side av det det gjelder når den ligger.
+- **Topplinja** har penger, oppdrag, pause og fart. Lyd, musikk, fullskjerm og avslutt ligger bak en menyknapp.
+  Kongen, sjørøverne, bestillinger, venner og ekstramål er små merker som åpnes med et trykk (`Merker`).
+- Snus eller brettes telefonen, blir eleven der han eller hun var (`bliVed`).
+
+Test alltid 390x844, 844x390, 344x882, 673x841 og 841x673 med ekte trykk.
