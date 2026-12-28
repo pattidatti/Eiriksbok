@@ -1,0 +1,38 @@
+{
+  "film": "frihetstiden",
+  "tittel": "Frihetstiden: da Sverige tok makten fra kongen",
+  "kilde": "/historie/sveriges-historie/frihetstiden",
+  "varighet": 247.2,
+  "laget": "2026-12-28T04:48:14Z",
+  "utgave": "5aa8241087d2",
+  "kapitler": [
+    {
+      "navn": "Skuddet i mørket",
+      "start": 0
+    },
+    {
+      "navn": "Kronen får en prislapp",
+      "start": 36
+    },
+    {
+      "navn": "Hatter og nattluer",
+      "start": 83.4
+    },
+    {
+      "navn": "Ordet slipper fri",
+      "start": 119.6
+    },
+    {
+      "navn": "Stemmer til salgs",
+      "start": 147.5
+    },
+    {
+      "navn": "Kongen slår til",
+      "start": 172.7
+    },
+    {
+      "navn": "Det som ble igjen",
+      "start": 226.5
+    }
+  ]
+}
