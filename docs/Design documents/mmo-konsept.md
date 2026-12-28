@@ -2,6 +2,8 @@
 
 *Desember 2026, tredje runde. Utkast som skal finpusses. Ingenting bygges før dette sitter.*
 
+**Se seks elever spille det, fra første time til konge:** https://claude.ai/artifact/GiJKhg6PJZPfWd8oC7xuUk (privat lenke, kilden er `mmo-spillflyt.html`)
+
 Arbeidstittelen er fortsatt «Riket». Tall om drift og kostnad står i `mmo-undersokelse.md`.
 
 ## 1. Ideen
@@ -219,6 +221,17 @@ minutter. Det vi beholder, er følelsen: hugget, trærne som faller, lyset, kamp
 | 2 | **Kan man angripe andre elever?** | Bare langt ute, og bare om grenseland. Aldri om hjemmet. | Den som mister alt over natta, kommer ikke tilbake. |
 | 3 | **Er det greit at bare noen få blir baron og konge?** | Ja, hvis det finnes andre veier til å bli kjent. | Uten figurer under seg må makt komme fra andre elever. |
 | 4 | **Skal alle være i samme verden?** | Ja. | En økonomi trenger mange, og gratisnivået holder til én. |
+
+## 14. Hull som spillflyten viste
+
+Jeg tenkte gjennom tolv uker med fem elever og én som kom sent. Fire ting holdt ikke:
+
+| Hull | Forslag |
+|---|---|
+| **Uke 2-3 er tynn.** Alle har et hjem, men ingenting stort har skjedd. | En gammel, ødelagt bru står midt i Dalen fra første dag. Alle ser den, og alle kan legge på en planke. |
+| **Den som kommer sent, trenger et fag som ikke er tatt.** | Et nytt fag eller en ny landsdel omtrent hver måned. Det er den største jobben for oss som lager spillet. |
+| **Den som bor alene, har ingen stemme** når kongen velges. | De som bor alene, stemmer sammen med Dalen. |
+| **Bygdene trenger en grunn til å velge konge.** | Bare en konge kan sette i gang de aller største byggene, som en port tvers over landet. |
 
 ## Kilder
 
