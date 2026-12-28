@@ -20,6 +20,7 @@ import {
     timeOfBeat,
     wake,
 } from './engine';
+import { blockTrack, findBlock } from './blocks/blocks';
 import { CHAINS, loopClip, loopTrack, oneRound, type Loop } from './loops';
 import { openMicrophone, type Recording } from './microphone';
 import {
@@ -543,20 +544,20 @@ export function touch(track: Track, pitch: number, vel = 0.8): void {
 
 /* --- Spor ------------------------------------------------------------------------------- */
 
-const full = (project: Project) => {
+export const isFull = (project: Project) => {
     if (project.tracks.length < MAX_TRACKS) return false;
     say(`Et prosjekt kan ha ${MAX_TRACKS} spor.`);
     return true;
 };
 
-function insertTrack(track: Track): void {
+export function insertTrack(track: Track): void {
     edit((p) => ({ ...p, tracks: [...p.tracks, track] }));
     set({ trackId: track.id, clipId: null, range: null });
 }
 
 export function addTrack(kind: TrackKind, sound: string): void {
     const { project } = get();
-    if (!project || full(project)) return;
+    if (!project || isFull(project)) return;
     const names = {
         drums: () => findKit(sound).name,
         audio: () => 'Mikrofon',
@@ -579,7 +580,7 @@ export function deleteTrack(id: string): void {
 export function duplicateTrack(id: string): void {
     const { project } = get();
     const track = trackOf(id);
-    if (!project || !track || full(project)) return;
+    if (!project || !track || isFull(project)) return;
     const fresh = <T extends Clip | null>(clip: T): T => clip && { ...clip, id: newId() };
     const copy: Track = {
         ...track,
@@ -848,8 +849,14 @@ export function addLoop(loop: Loop, progression: string, target?: Target): void 
         : fits(trackOf(trackId))
           ? trackOf(trackId)
           : project.tracks.find(fits);
-    if (!home && full(project)) return;
-    const clip = loopClip(loop, project.key, progression);
+    if (!home && isFull(project)) return;
+    // En byggekloss husker hva den er, og får et spor som er mikset for rollen.
+    const block = findBlock(loop.id);
+    const clip = {
+        ...loopClip(loop, project.key, progression),
+        ...(block && { kloss: block.id }),
+    };
+    const fresh = () => (block ? blockTrack(block) : loopTrack(loop, project.tracks.length));
 
     if (view === 'rute') {
         const row = target?.scene ?? (home?.slots[scene] ? firstFree(home, scene) : scene);
@@ -857,7 +864,7 @@ export function addLoop(loop: Loop, progression: string, target?: Target): void 
         const placed = oneRound(clip);
         if (home) putSlot(home.id, row, placed);
         else {
-            const track = setSlot(loopTrack(loop, project.tracks.length), row, placed);
+            const track = setSlot(fresh(), row, placed);
             insertTrack(track);
             set({ clipId: placed.id, scene: row });
         }
@@ -872,7 +879,7 @@ export function addLoop(loop: Loop, progression: string, target?: Target): void 
     const at = target?.at ?? (taken ? last : here);
     const placed = { ...clip, at };
     if (home) return putClip(home.id, placed);
-    insertTrack({ ...loopTrack(loop, project.tracks.length), clips: [placed] });
+    insertTrack({ ...fresh(), clips: [placed] });
     set({ clipId: placed.id });
 }
 
@@ -892,6 +899,7 @@ export function loadSound(kind: 'synth' | 'drums', sound: string, target?: Targe
             ...t,
             sound,
             synth: undefined,
+            prisme: undefined,
             pads: undefined,
             // Et navn eleven har skrevet selv, blir stående.
             name: t.name === old ? name : t.name,
@@ -972,7 +980,7 @@ export async function addAudioFile(file: File, target?: Target): Promise<void> {
     if (own) say(`Løkka går i ${own} bpm. Studio strekker den, så den følger tempoet i låta.`);
     let home = trackOf(target?.trackId ?? null);
     if (home?.kind !== 'audio') {
-        if (full(project)) return;
+        if (isFull(project)) return;
         home = newTrack('audio', name, '', project.tracks.length);
         insertTrack(home);
     }
@@ -984,7 +992,7 @@ export async function addAudioFile(file: File, target?: Target): Promise<void> {
 /** Gjør et opptak om til et instrument som kan spilles på tangentene. */
 export function clipToInstrument(clip: Clip): void {
     const { project } = get();
-    if (!project || !clip.audio || full(project)) return;
+    if (!project || !clip.audio || isFull(project)) return;
     const { id, offset } = clip.audio;
     const name = clip.name || 'Egen lyd';
     insertTrack({
@@ -999,7 +1007,7 @@ let freezing = false;
 /** Lager lyd av tonene, med synth og effekter. Da kan den snus, klippes og vrenges en gang til. */
 export async function freezeClip(track: Track, clip: Clip, scene: number | null): Promise<void> {
     const { project } = get();
-    if (!project || clip.audio || clip.notes.length === 0 || freezing || full(project)) return;
+    if (!project || clip.audio || clip.notes.length === 0 || freezing || isFull(project)) return;
     freezing = true;
     say('Fryser klippet ...');
     try {

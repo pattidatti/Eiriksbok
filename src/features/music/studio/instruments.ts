@@ -2,7 +2,7 @@ import { getSound } from './audioBank';
 import type { Track } from './model';
 import { drumLevel, drumSound } from './drumSounds';
 import { drumTake, takeFor, type Take } from './samples';
-import { findInstrument, type Recorded } from './sounds';
+import { findInstrument, type Recorded, type SoundGroup } from './sounds';
 
 /** Stopper tonen på et tidspunkt på lydklokka. */
 export type Release = (time: number) => void;
@@ -162,6 +162,16 @@ function playTake(
     };
 }
 
+const PRISME_SPARE: Partial<Record<SoundGroup, string>> = {
+    'Prisme: bass': 'synthbass',
+    'Prisme: knurr': 'reese',
+    'Prisme: solo': 'lead',
+    'Prisme: akkorder': 'supersag',
+    'Prisme: plukk': 'plukk',
+    'Prisme: teppe': 'teppe',
+    'Prisme: rare': 'teppe',
+};
+
 export function playTone(
     out: AudioNode,
     { sound, tone, sample }: Voice,
@@ -170,13 +180,18 @@ export function playTone(
     when: number
 ): Release {
     const ctx = out.context;
-    const { recipe, group, recorded } = findInstrument(sound);
+    const found = findInstrument(sound);
+    // Får ikke nettleseren startet Prisme, spiller en enklere lyd av samme slag.
+    const { recipe, group, recorded } =
+        found.recipe.kind === 'prisme'
+            ? findInstrument(PRISME_SPARE[found.group] ?? 'lead')
+            : found;
     if (recorded) {
         const take = takeFor(sound, pitch, Math.round(when * 997));
         if (take) return playTake(out, take, recorded, tone, pitch, vel, when);
     }
     // Bølgesynthen har sin egen stemme, se synthVoice.ts.
-    if (recipe.kind === 'wt') return () => undefined;
+    if (recipe.kind === 'wt' || recipe.kind === 'prisme') return () => undefined;
     const bright = 2 ** ((tone.bright - 0.5) * 5);
     const attack =
         recipe.attack * 2 ** ((tone.attack - 0.5) * 8) + Math.max(0, tone.attack - 0.5) * 0.3;

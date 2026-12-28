@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { stop } from './actions';
+import { BlockPanel } from './blocks/BlockPanel';
+import { resetBlocks } from './blocks/place';
 import { Browser } from './Browser';
 import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
@@ -14,6 +16,7 @@ import { clamp, findClip, MASTER, type Project } from './model';
 import { MobileBar } from './MobileBar';
 import { MobileNav, SelectionBar, type Pane } from './MobileNav';
 import { useBackCloses, useLayoutKind, type Layout } from './screen';
+import { PrismeWindow } from './prisme/PrismeWindow';
 import { SessionView } from './SessionView';
 import { onShortcut } from './shortcuts';
 import { resizePart, useRootScale, useSizes } from './size';
@@ -25,6 +28,7 @@ import { TopBar } from './TopBar';
 import { useFingers } from './touch';
 
 const PANELS: { id: PanelId; label: string }[] = [
+    { id: 'klosser', label: 'Klosser' },
     { id: 'klipp', label: 'Klipp' },
     { id: 'enheter', label: 'Lyd og effekter' },
     { id: 'tangenter', label: 'Tangenter' },
@@ -56,6 +60,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     useEffect(() => allUp, [layout]);
     const [dialog, setDialog] = useState<'ned' | 'hjelp' | null>(null);
 
+    useEffect(() => resetBlocks, []);
     useEffect(() => {
         const up = (e: KeyboardEvent) => keyUp(e.code);
         const hide = () => document.hidden && void saveNow();
@@ -84,7 +89,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const lowest = (panel === 'enheter' && synth ? LOWEST.synth : LOWEST.vanlig) * scale;
     // Klippene får den høyden eleven har dratt fram. De andre er minst så høye som innholdet.
     const shown =
-        panel === 'klipp'
+        panel === 'klipp' || panel === 'klosser'
             ? Math.min(height, window.innerHeight - 190 * scale)
             : Math.max(lowest, devices * scale);
     const strip = 36 * scale;
@@ -92,7 +97,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
         const start = shown;
         drag(event, (_, dy) => {
             const size = clamp(start - dy, 180, window.innerHeight - 190 * scale);
-            if (panel === 'klipp') set({ panelHeight: size });
+            if (panel === 'klipp' || panel === 'klosser') set({ panelHeight: size });
             else resizePart('devices', size);
         });
     };
@@ -152,7 +157,8 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
             ) : (
                 <>
                     <TopBar {...bar} />
-                    <div className="flex min-h-0 flex-1">
+                    <div className="relative flex min-h-0 flex-1">
+                        <PrismeWindow project={project} />
                         {browser && <Browser project={project} />}
                         <div className="flex min-w-0 flex-1 flex-col">
                             <main
@@ -194,7 +200,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                                     <button
                                         type="button"
                                         aria-label={panel ? 'Skjul verktøyene' : 'Vis verktøyene'}
-                                        onClick={() => set({ panel: panel ? null : 'klipp' })}
+                                        onClick={() => set({ panel: panel ? null : 'klosser' })}
                                         className="focus-ring ml-auto grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
                                     >
                                         {panel ? (
@@ -204,6 +210,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                                         )}
                                     </button>
                                 </div>
+                                {panel === 'klosser' && <BlockPanel project={project} />}
                                 {panel === 'klipp' && <ClipPanel project={project} />}
                                 {panel === 'enheter' && <DeviceView project={project} />}
                                 {panel === 'tangenter' && <KeysPanel project={project} />}
@@ -253,7 +260,8 @@ function SmallStudio({ project, layout, song, bar }: SmallStudioProps) {
     return (
         <>
             {bar}
-            <div className="flex min-h-0 flex-1">
+            <div className="relative flex min-h-0 flex-1">
+                <PrismeWindow project={project} />
                 {layout === 'liggende' && nav}
                 <div ref={area} className="flex min-w-0 flex-1 flex-col">
                     {(fold || !pane) && (
@@ -283,6 +291,7 @@ function SmallStudio({ project, layout, song, bar }: SmallStudioProps) {
                                 </span>
                             )}
                             {pane === 'bibliotek' && <Browser project={project} />}
+                            {pane === 'klosser' && <BlockPanel project={project} />}
                             {pane === 'klipp' && <ClipPanel project={project} />}
                             {pane === 'enheter' && <DeviceView project={project} />}
                             {pane === 'tangenter' && <KeysPanel project={project} />}
