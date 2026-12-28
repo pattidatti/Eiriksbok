@@ -701,6 +701,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `storfilm/motor/publiser.mjs` | Gjør en ferdigrendret film synlig: sjekker at videoen kan spilles av fra R2 og skriver `src/features/film/video/<sti>.json` |
 | `scripts/shots-film.mjs` | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
+| `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
 | `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
 | `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |

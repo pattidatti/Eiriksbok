@@ -8,9 +8,10 @@ import { myk } from './effekter';
 import { ETAPPER, kanVelge, MAKS_MAT, START, type Bytte, type Felttog } from './felttog';
 import { jevn } from './formasjon';
 import { EnhetIkon } from './ikoner';
-import { LYD } from './lyd';
+import { LYD, settStemning } from './lyd';
 import { LAND, paaKartet } from './middelhavet';
 import { useSkjermform } from './skjerm';
+import { felttogStemning } from './stemning';
 import { UT } from './stiler/felles';
 import { BREDDE, HOYDE } from './terreng';
 import type { EnhetType, Punkt } from './typer';
@@ -117,6 +118,9 @@ export function FelttogKart({
     const haerRef = useRef<SVGGElement>(null);
     const her = f.etappe === 0 ? START : ETAPPER[f.etappe - 1].sted;
     const maal = tatt ? etappe.sted : her;
+
+    const gaar = !!tatt && !framme;
+    useEffect(() => settStemning(felttogStemning(gaar, ferdig)), [gaar, ferdig]);
 
     // Hæren går langs veien eleven valgte.
     useEffect(() => {

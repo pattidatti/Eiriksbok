@@ -1,26 +1,33 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LAG, nesteTakt, type Stykke, velgBit, velgMelodi, type Melodi } from './dirigent';
-import PLAN from './musikkplan.json';
+import FELTHERREN from '../../features/feltherren/musikkplan.json';
+import KJOPMANNEN from '../../games/nettverk/musikkplan.json';
+import { LAG, nesteTakt, velgBit, velgMelodi, type Melodi, type Musikkplan } from './dirigent';
 
-const STYKKER = Object.keys(PLAN) as Stykke[];
+const STYKKER = (
+    [
+        ['kjopmannen', KJOPMANNEN],
+        ['feltherren', FELTHERREN],
+    ] as [string, Musikkplan<string>][]
+).flatMap(([spill, plan]) =>
+    Object.entries(plan).map(([navn, { deler }]) => ({ spill, navn, deler }))
+);
 
 describe('dirigenten', () => {
     it('har en lydfil for hvert lag i hver bit', () => {
-        for (const s of STYKKER)
-            for (const d of PLAN[s].deler)
-                for (const l of LAG)
-                    expect(
-                        existsSync(`public/audio/kjopmannen/musikk/${s}-${d}-${l}.mp3`),
-                        `${s}-${d}-${l}`
-                    ).toBe(true);
+        for (const { spill, navn, deler } of STYKKER)
+            for (const d of deler)
+                for (const l of LAG) {
+                    const fil = `public/audio/${spill}/musikk/${navn}-${d}-${l}.mp3`;
+                    expect(existsSync(fil), fil).toBe(true);
+                }
     });
     it('begynner med hovedtemaet, spiller alle bitene og gjentar aldri den forrige', () => {
-        for (const s of STYKKER) {
+        for (const { deler } of STYKKER) {
             const spilt: string[] = [];
-            for (let i = 0; i < 60; i++) spilt.push(velgBit(s, spilt, ((i * 37) % 100) / 100));
+            for (let i = 0; i < 60; i++) spilt.push(velgBit(deler, spilt, ((i * 37) % 100) / 100));
             expect(spilt[0]).toBe('tema-a');
-            expect(new Set(spilt).size).toBe(PLAN[s].deler.length);
+            expect(new Set(spilt).size).toBe(deler.length);
             spilt.forEach((d, i) => expect(d).not.toBe(spilt[i - 1]));
         }
     });

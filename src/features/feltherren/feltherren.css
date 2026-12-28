@@ -255,6 +255,20 @@
 .fh-rund:hover {
     filter: brightness(1.15);
 }
+.fh-av {
+    position: relative;
+    color: rgb(255 240 210 / 0.55);
+}
+/* Strek over noten når musikken er av */
+.fh-av::after {
+    content: '';
+    position: absolute;
+    width: 1.7rem;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--fh-papir);
+    transform: rotate(-45deg);
+}
 .fh-rund[aria-pressed='true'] {
     background: linear-gradient(#ffe48f, #e0a22c);
     color: var(--fh-blekk);

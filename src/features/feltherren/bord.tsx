@@ -1,9 +1,9 @@
 // Selve marka: landskapet fyller hele skjermen, og knappene ligger oppå langs kantene.
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Maximize, RotateCw, Star, Volume2, VolumeX } from 'lucide-react';
+import { Maximize, Music, RotateCw, Star, Volume2, VolumeX } from 'lucide-react';
 import { fullskjerm, kanSnus } from './fullskjerm';
-import { LYD, lydErPaa, settLyd } from './lyd';
+import { byttMusikk, LYD, lydErPaa, musikkErPaa, settLyd } from './lyd';
 import { useSkjermform } from './skjerm';
 import { UT } from './stiler/felles';
 import { BREDDE, HOYDE, klem } from './terreng';
@@ -38,6 +38,7 @@ export function RundKnapp({
 
 function FellesKnapper() {
     const [lyd, setLyd] = useState(lydErPaa);
+    const [musikk, setMusikk] = useState(musikkErPaa);
     return (
         <>
             <RundKnapp
@@ -50,6 +51,18 @@ function FellesKnapper() {
             >
                 {lyd ? <Volume2 size={22} /> : <VolumeX size={22} />}
             </RundKnapp>
+            {lyd && (
+                <RundKnapp
+                    navn={musikk ? 'Skru av musikken' : 'Skru på musikken'}
+                    className={musikk ? '' : 'fh-av'}
+                    onClick={() => {
+                        byttMusikk();
+                        setMusikk(!musikk);
+                    }}
+                >
+                    <Music size={21} />
+                </RundKnapp>
+            )}
             <RundKnapp
                 navn="Hele skjermen"
                 onClick={() => void fullskjerm(!document.fullscreenElement)}
@@ -95,9 +108,11 @@ export function Bord({
     const [myk, setMyk] = useState<typeof form | null>(null);
     useEffect(() => {
         const vakt = new ResizeObserver(() => {
-            const B = rot.current!.clientWidth;
-            const H = rot.current!.clientHeight;
-            const p = plass.current!;
+            // Målingen kan komme rett etter at eleven har gått ut
+            if (!rot.current || !plass.current) return;
+            const B = rot.current.clientWidth;
+            const H = rot.current.clientHeight;
+            const p = plass.current;
             const stil = getComputedStyle(p);
             const luft = (k: 'Left' | 'Right' | 'Top' | 'Bottom') =>
                 parseFloat(stil[`padding${k}`]);
