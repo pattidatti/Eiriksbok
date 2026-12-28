@@ -1,6 +1,6 @@
 # Kjøpmannen: den åpne verdenen
 
-Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Ikke bygd ennå.
+Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1 er bygd.
 
 **Kort sagt:** Du leder et handelshus i Europa fra 1340 til 1500. Du begynner med én vogn og en skog ved Lübeck. Ingen
 kapitler. Verden lever sitt eget liv, og du velger selv hva huset ditt skal bli.
@@ -61,6 +61,37 @@ På Europa-nivået tegnes ikke enkeltskip. Der viser tykke og tynne streker hvor
 - **Tåke:** Du ser bare det du kjenner. Nye steder åpnes av skip du sender ut, folk du møter og kart du kjøper.
 - Landeveier blir viktige: elver, fjelloverganger og markeder. En vogn over Alpene er sen, men lasten er dyr.
 - Byene får sitt eget preg i grupper (nordtysk, nordisk, flamsk, italiensk, bysantinsk, nordafrikansk), pluss ett kjennemerke hver.
+
+### Tyngde på alle nivåer
+
+Eieren etter etappe 1: «Byene trenger en skikkelig overhaling. De er for basic og for stor skala på alt. Alle nivåene må også ha ekte
+tyngdekraft.» Vi leser det slik: hvert nivå skal ha egne valg som betyr noe, og det du gjør ett sted, skal merkes på de to andre.
+Et nivå som bare er en annen zoom, er ikke ferdig.
+
+| Nivå       | I dag                                                 | Valget som skal ha tyngde                                                                     | Merkes på de andre nivåene                                      |
+| ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Europa** | Bare oversikt og handelsårer                          | Hvor huset satser: hvilken region faktoren og pengene går til, og hvilken rival du møter      | Regionen får flere skip, og byene der vokser fortere            |
+| **Region** | Veier og speidere                                     | Hvilke byer som bindes sammen, og hvem som får varene når det ikke er nok til alle            | En by uten korn krymper. En åre blir tykkere eller dør ut       |
+| **By**     | Høyst seks tomter der det sjelden er feil å bygge noe | Hva slags by dette blir. Plassen er knapp, naboene teller, og store byggverk tar år og penger | Byen får et kjennetegn på kartet og en fordel for hele regionen |
+
+**Testen:** Ta bort ett nivå i tankene. Blir spillet like godt, mangler nivået tyngde.
+
+### Byene på nytt
+
+I dag er et bygg rundt 160 piksler bredt på en Chromebook, og hele byen får plass på én skjerm med seks tomter. Derfor føles den som et brettspill,
+ikke som en by.
+
+- **Mindre skala.** Bygg på 55-70 piksler og folk på rundt en tredel av et hus. Byen blir to til tre skjermer bred, og du flytter deg i den slik du gjør på kartet.
+  Zoomen fortsetter helt ned til gata. Trykkflaten på en tomt er fortsatt minst 44 piksler.
+- **Bydeler:** havna, torget, håndverkerne, kirken og markene utenfor muren. Hver bydel har tre til fem tomter og åpnes når byen vokser. En storby får 15-20 tomter.
+- **Plassen betyr noe,** med få regler som kan ses: bryggeri og garveri vil ha vann, smia kan sette fyr på naboene, boder ved torget selger mer, og lager
+  ved kaia laster fortere.
+- **Byen vokser for øynene på deg.** Hus kommer ett og ett der folk har det godt, fra tre til stein. Går det dårlig, blir vinduer mørke og boder tomme.
+- **Store byggverk** på flere år: katedral, bymur, havnekran, rådhus og hospital. De endrer byen for alltid, og gir de rike noe å bruke pengene på.
+- **Liv:** kraner som løfter, markedsdag, barn og dyr, røyk fra piper, lys i vinduene om vinteren, og folk som bærer akkurat de varene byen har.
+- **Rivalene bor her også.** De har hus med eget skilt og tar tomter du kunne hatt.
+- **Rekkefølgen:** Lübeck først, som prøve. Når eieren er fornøyd med den, lages de 18 andre etter samme oppskrift. Bybilder og tegninger av bygg
+  må lages på nytt for den nye skalaen. Reisen beholder de gamle byene til den er borte.
 
 ## 4. Roligere
 
@@ -194,14 +225,16 @@ Hver etappe kan spilles alene. Dagens reise blir liggende ute til etappe 2 er go
 | Etappe                            | Innhold                                                                                                                                                                  | Ferdig når                                                                        |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | **1. Den åpne verdenen**          | Ny kjerne. Østersjøen, Norden og Nordsjøen med 19 byer. Tåke, ambisjoner, priser som svarer, kontrakter, regissør med uår, storm, is og sjørøvere. Tre nivåer på kartet. | En ny spiller finner ut hva han eller hun skal uten hjelp, og to spill blir ulike |
-| **2. Rivaler og faktorer**        | Tre handelshus, faktorer, skip med navn. **Erstatter dagens reise.**                                                                                                     | Du husker navnet på en rival etterpå                                              |
+| **2a. Byene på nytt**             | Mindre skala, bydeler, 15-20 tomter, naboer som teller, store byggverk. Lübeck som prøve først, så alle 19.                                                              | En by er verdt å være i, og ingen to spillere bygger den likt                     |
+| **2b. Rivaler og faktorer**       | Tre handelshus, faktorer, skip med navn. Egne valg på Europa-nivået. **Erstatter dagens reise.**                                                                         | Du husker navnet på en rival etterpå                                              |
 | **3. Hele Europa**                | Innlandet, Atlanterhavet og Middelhavet. Nye varer, landeveier og bystiler.                                                                                              | 36 byer uten at det føles fullere                                                 |
 | **4. Slekt og pest**              | Arvinger, ekteskap, svartedauden, første utgave av krøniken.                                                                                                             | Et lederskifte endrer hvordan du spiller                                          |
 | **5. Kampskip**                   | Flåter, ordre, blokader, sjøslag, kaperbrev.                                                                                                                             | Du kan vinne eller tape Øresund, og begge deler er gøy                            |
 | **6. Riker, hærer og hansadagen** | Riker med vilje, beleiringer, leiesoldater, forsyninger, avstemninger.                                                                                                   | En krig du ikke er med i, merkes i prisene                                        |
 | **7. Hele krøniken**              | Din historie ved siden av den ekte, ulike startsteder og startår.                                                                                                        | Du har lyst til å vise den til noen                                               |
 
-**Rekkefølgen er valgt med vilje:** rivaler kommer før Europa, fordi flere byer uten motstand bare blir mer av det samme. Kampskip kommer før hærer, fordi
+**Rekkefølgen er valgt med vilje:** byene kommer før rivalene, fordi rivalene skal bo og bygge i dem, og fordi noen må ha noe å bruke pengene på: robotene i
+testen hadde rundt en million mark etter 160 år. Rivaler kommer før Europa, fordi flere byer uten motstand bare blir mer av det samme. Kampskip kommer før hærer, fordi
 de bygger på veiene og sjørøverne vi alt har.
 
 ## 11. Det som kan gå galt
@@ -213,6 +246,7 @@ de bygger på veiene og sjørøverne vi alt har.
 | Rivalene føles urettferdige | De følger de samme reglene som deg, og du kan se hva de driver med                 |
 | Krigen tar over             | Krig kan alltid løses med handel, penger eller en avtale også                      |
 | Det går tregt               | Fartskravene er porter. Blir det for tungt, kuttes pynt før innhold                |
+| Små byer blir uleselige     | Det du kan trykke på, har lys kant og skilt. Resten av byen er dempet pynt         |
 | Prosjektet blir for stort   | Hver etappe er et helt spill. Vi kan stoppe etter hvilken som helst av dem         |
 
 **Ikke med:** flerspiller, kolonier og verden utenfor Europa og Middelhavet, og detaljstyring av enkeltsoldater på kartet.
