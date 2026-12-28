@@ -368,8 +368,15 @@ export function buildSong(spec: SongSpec): Project {
             }),
         };
     });
+    let start = 0;
+    const marks = spec.form.map(([name, bars]) => {
+        const at = start;
+        start += bars * BEATS_PER_BAR;
+        return { at, name };
+    });
     return {
         ...newProject(spec.name),
+        marks,
         bpm: spec.bpm,
         key: spec.key,
         swing: spec.swing ?? 0,

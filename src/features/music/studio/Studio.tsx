@@ -8,6 +8,8 @@ import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
 import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback, patchOf } from './engine';
+import { ArrangeDialog } from './ArrangeDialog';
+import { FollowDialog } from './FollowDialog';
 import { EffectPicker } from './EffectPicker';
 import { drag } from './hooks';
 import { allUp, disconnectMidi, keyUp } from './keyboard';
@@ -49,6 +51,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const message = useStudio((s) => s.message);
     const tip = useTip(project);
     const menu = useStudio((s) => s.menu);
+    const sheet = useStudio((s) => s.sheet);
     const picker = useStudio((s) => s.picker);
     const renaming = useStudio((s) => s.renaming);
     const clipId = useStudio((s) => s.clipId);
@@ -229,6 +232,8 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     {message}
                 </p>
             )}
+            {sheet?.id === 'form' && <ArrangeDialog project={project} />}
+            {sheet?.id === 'etter' && <FollowDialog project={project} at={sheet} />}
             {menu && <Menu {...menu} />}
             {picker && (
                 <EffectPicker

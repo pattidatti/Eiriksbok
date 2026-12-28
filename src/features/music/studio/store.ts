@@ -35,6 +35,9 @@ export interface PickerState {
     /** Effekten som skal byttes ut. */
     replace?: string;
 }
+/** Vinduet som ligger over låta. */
+export type Sheet = { id: 'form' } | { id: 'etter'; scene: number; clipId?: string };
+
 export interface Renaming {
     title: string;
     name: string;
@@ -98,6 +101,7 @@ interface StudioState {
     onlyKey: boolean;
     menu: MenuState | null;
     picker: PickerState | null;
+    sheet: Sheet | null;
     renaming: Renaming | null;
     /** Beskjed til eleven nederst på skjermen. */
     message: string | null;
@@ -141,6 +145,7 @@ export const useStudio = create<StudioState>(() => ({
     onlyKey: false,
     menu: null,
     picker: null,
+    sheet: null,
     renaming: null,
     message: null,
 }));
@@ -297,6 +302,7 @@ export function openProject(project: Project): void {
         focus: 'hoved',
         menu: null,
         picker: null,
+        sheet: null,
         renaming: null,
         message: null,
     });

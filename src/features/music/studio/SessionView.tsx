@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
-import { ArrowRightToLine, Mic, Play, Plus, Spline, Square } from 'lucide-react';
+import { ArrowRightToLine, CornerDownLeft, Mic, Play, Plus, Spline, Square } from 'lucide-react';
 import {
     addScene,
     addTrack,
@@ -8,12 +8,13 @@ import {
     launchScene,
     putSlot,
     recordSlot,
-    scenesToTimeline,
+    stopAll,
     selectClip,
     stopTrack,
 } from './actions';
 import { dropItem } from './dnd';
 import { heardBeat, isRunning, liveTracks } from './engine';
+import { GOALS, rowNow } from './follow';
 import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
 import { Channel, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
@@ -33,7 +34,7 @@ function useLive() {
             if (entry.now) now[id] = entry.now.clipId;
             if (entry.next) next[id] = entry.next.clipId;
         });
-        return { now, next, running: isRunning() };
+        return { now, next, row: rowNow(), running: isRunning() };
     };
     const [state, setState] = useState(read);
     const seen = useRef('');
@@ -70,7 +71,7 @@ export function SessionView({ project }: { project: Project }) {
     // Fingre trenger høyere rader enn en mus.
     const [column, scenes, line] = (
         !compact
-            ? [wide, 132, 34]
+            ? [wide, project.follows?.some(Boolean) ? 158 : 132, 34]
             : [
                   layout === 'mobil' ? 118 : 126,
                   layout === 'mobil' ? 98 : 126,
@@ -200,6 +201,12 @@ export function SessionView({ project }: { project: Project }) {
                         <span className="min-w-0 flex-1 truncate pr-1 text-sm font-bold text-blekk">
                             {clip.name || 'Klipp'}
                         </span>
+                        {clip.follow && (
+                            <CornerDownLeft
+                                aria-label="Går videre av seg selv"
+                                className="mr-1 size-3.5 shrink-0 text-blekk"
+                            />
+                        )}
                         {clip.curves && (
                             <Spline
                                 aria-label="Har bevegelser"
@@ -386,14 +393,28 @@ export function SessionView({ project }: { project: Project }) {
                                 onKeyDown={(e) => e.key === 'Enter' && launchScene(row)}
                                 className="focus-ring flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
                             >
-                                <Play className="size-4 shrink-0 fill-current" />
+                                <Play
+                                    className={`size-4 shrink-0 ${live.running && live.row === row ? 'fill-emerald-700 text-emerald-700' : 'fill-current'}`}
+                                />
                                 <span className="truncate">{name || row + 1}</span>
                             </button>
+                            {project.follows?.[row] && (
+                                <button
+                                    type="button"
+                                    title={`Etter ${project.follows[row].bars} takter: ${GOALS.find((g) => g.id === project.follows![row]!.to)?.row}`}
+                                    aria-label="Hva skjer etterpå?"
+                                    onClick={() => set({ sheet: { id: 'etter', scene: row } })}
+                                    className="focus-ring mr-1 flex h-6 shrink-0 items-center rounded-full bg-pille px-1.5 text-[max(13px,0.8125rem)] font-bold text-blekk tabular-nums hover:bg-valgt pointer-coarse:h-9"
+                                >
+                                    {project.follows[row].bars}
+                                    <CornerDownLeft className="size-3.5" />
+                                </button>
+                            )}
                         </div>
                     ))}
                     <button
                         type="button"
-                        onClick={() => project.tracks.forEach((t) => stopTrack(t.id))}
+                        onClick={stopAll}
                         className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[max(13px,0.8125rem)] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <Square className="size-3.5 shrink-0 fill-current" />{' '}
@@ -401,8 +422,8 @@ export function SessionView({ project }: { project: Project }) {
                     </button>
                     <button
                         type="button"
-                        onClick={scenesToTimeline}
-                        title="Legg scenene etter hverandre på tidslinja"
+                        onClick={() => set({ sheet: { id: 'form' } })}
+                        title="Bygg en hel låt av radene"
                         className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[max(13px,0.8125rem)] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <ArrowRightToLine className="size-4 shrink-0" /> Lag låt

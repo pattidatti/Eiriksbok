@@ -70,6 +70,8 @@ export interface Clip {
     curves?: Curves;
     /** Hvordan rytmen gynger, og hvor mye. Går foran swingen på hele låta. */
     groove?: { id: string; amount: number };
+    /** Hva som kommer etter klippet i rutenettet. */
+    follow?: Follow;
     fadeIn: number;
     fadeOut: number;
     gain: number;
@@ -130,6 +132,17 @@ export interface Pad {
     sample?: { id: string; offset: number; name: string };
 }
 
+/** Etter så mange takter tar noe annet over. */
+export interface Follow {
+    bars: number;
+    to: 'neste' | 'tilfeldig' | 'forst' | 'stopp';
+}
+/** Navnet på en del av låta, og slaget den begynner på. */
+export interface Mark {
+    at: number;
+    name: string;
+}
+
 export interface Project {
     id: string;
     title: string;
@@ -138,10 +151,14 @@ export interface Project {
     swing: number;
     volume: number;
     loop: { on: boolean; from: number; to: number };
-    /** Navnene på scenene i rutenettet. */
     /** Akkordrekka klossene følger. */
     progression?: string;
+    /** Navnene på scenene i rutenettet. */
     scenes: string[];
+    /** Hva som skjer etter hver av radene. Samme rekkefølge som `scenes`. */
+    follows?: (Follow | null)[];
+    /** Delene på tidslinja. */
+    marks?: Mark[];
     /** Klipp i rutenettet starter på neste hele antall slag. 0 er med en gang. */
     quantum: number;
     /** Effektene på hele låta, etter at sporene er blandet. */
@@ -378,6 +395,12 @@ export function findClip(project: Project | null, id: string | null) {
 }
 
 /** Setter et klipp (eller ingenting) i en rute. */
+export function setFollow(project: Project, scene: number, follow: Follow | null): Project {
+    const follows = project.scenes.map((_, i) => project.follows?.[i] ?? null);
+    follows[scene] = follow;
+    return { ...project, follows };
+}
+
 export function setSlot(track: Track, scene: number, clip: Clip | null): Track {
     const slots = [...track.slots];
     while (slots.length <= scene) slots.push(null);
@@ -501,6 +524,7 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
         gain: num(data.gain, 0, 3, 1),
         ...(data.off === true && { off: true }),
         ...(typeof data.kloss === 'string' && { kloss: text(data.kloss, 40) }),
+        ...(isRecord(data.follow) && { follow: readFollow(data.follow) ?? undefined }),
         ...(isRecord(data.groove) && {
             groove: { id: text(data.groove.id, 20), amount: num(data.groove.amount, 0, 1, 0.7) },
         }),
@@ -598,6 +622,12 @@ const readCurves = (data: Record<string, unknown>): Curves =>
     );
 
 const MAX_SCENES = 40;
+const GOALS: Follow['to'][] = ['neste', 'tilfeldig', 'forst', 'stopp'];
+const readFollow = (data: unknown): Follow | null => {
+    if (!isRecord(data)) return null;
+    const to = GOALS.find((id) => id === data.to);
+    return to ? { to, bars: Math.round(num(data.bars, 1, 64, 8)) } : null;
+};
 
 /** Slipper bare gjennom det som er gyldig, så en ødelagt fil ikke kan stoppe siden. */
 export function readProject(data: unknown): Project | null {
@@ -619,6 +649,15 @@ export function readProject(data: unknown): Project | null {
         loop: { on: loop.on === true, from, to: num(loop.to, from + 1, MAX_BEAT + 1, from + 16) },
         scenes,
         ...(typeof data.progression === 'string' && { progression: text(data.progression, 20) }),
+        ...(Array.isArray(data.follows) && {
+            follows: scenes.map((_, i) => readFollow((data.follows as unknown[])[i])),
+        }),
+        ...(Array.isArray(data.marks) && {
+            marks: list(data.marks)
+                .slice(0, 100)
+                .map((m) => ({ at: num(m.at, 0, MAX_BEAT, 0), name: text(m.name, 30) }))
+                .sort((a, b) => a.at - b.at),
+        }),
         quantum: num(data.quantum, 0, 16, BEATS_PER_BAR),
         // Låter fra før masteren fantes, skal høres ut som de gjorde.
         master: deviceList(data.master),

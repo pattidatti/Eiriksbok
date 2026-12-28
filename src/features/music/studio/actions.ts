@@ -1,4 +1,6 @@
 import { addSound } from './audioBank';
+import { buildFrom, partsFromScenes, type Part } from './arrange';
+import { followOn, rowsBegin, rowStarted } from './follow';
 import { catchIt, forget, forgetTurns, hearNote, keepTurns } from './capture';
 import { newDevice, type Device } from './devices';
 import {
@@ -97,6 +99,7 @@ function begin(countIn: boolean) {
     // Det eleven spilte før låta startet, kan fortsatt fanges. Bevegelsene hører til runden som var.
     if (get().mode === 'spiller') forgetTurns();
     else forget();
+    rowsBegin(cursor);
     startPlayback({
         getProject: () => get().project!,
         from: cursor,
@@ -105,6 +108,9 @@ function begin(countIn: boolean) {
             get().metronome || (emptySong && (get().mode !== 'spiller' || slot !== null)),
         endless: () => get().mode !== 'spiller' || slot !== null,
         onEnd: () => stop(true),
+        onTick: (until) => {
+            if (followOn(get().project!, until)) window.setTimeout(() => stop(true));
+        },
     });
 }
 
@@ -354,6 +360,7 @@ export function launchScene(scene: number): void {
     if (!project) return;
     const at = nextStart();
     project.tracks.forEach((track) => launch(track.id, track.slots[scene]?.id ?? null, at));
+    rowStarted(scene, at);
     set({ scene });
     if (mode === 'stopp' && project.tracks.some((t) => t.slots[scene])) void play();
     redraw();
@@ -458,11 +465,21 @@ function commitSlot(to: number, last: boolean) {
     if (last || !same) set({ clipId, ...(last && { panel: 'klipp' as const, keys: false }) });
 }
 
+/** Alt i rutenettet blir stille på neste takt. */
+export function stopAll(): void {
+    rowStarted(null);
+    get().project?.tracks.forEach(({ id }) => launch(id, null));
+    redraw();
+}
+
 export function addScene(copy = false): void {
     const { scene } = get();
     edit((p) => ({
         ...p,
         scenes: [...p.scenes.slice(0, scene + 1), '', ...p.scenes.slice(scene + 1)],
+        ...(p.follows && {
+            follows: [...p.follows.slice(0, scene + 1), null, ...p.follows.slice(scene + 1)],
+        }),
         tracks: p.tracks.map((track) => {
             const slots = [...track.slots];
             while (slots.length <= scene) slots.push(null);
@@ -476,36 +493,22 @@ export function addScene(copy = false): void {
     set({ scene: scene + 1 });
 }
 
-/** Legger scenene etter hverandre på tidslinja, fire eller åtte takter hver. */
-export function scenesToTimeline(): void {
+/** Legger delene etter hverandre på tidslinja. */
+export function arrangeSong(parts: Part[]): void {
     const had = projectEnd(get().project!) > 0;
-    edit((p) => {
-        const used = p.scenes.map((_, i) => i).filter((i) => p.tracks.some((t) => t.slots[i]));
-        const lens = used.map((i) =>
-            Math.max(8 * BEATS_PER_BAR, ...p.tracks.map((t) => t.slots[i]?.src ?? 0))
-        );
-        return {
-            ...p,
-            tracks: p.tracks.map((track) => {
-                let at = 0;
-                const clips = used.flatMap((scene, i) => {
-                    const clip = track.slots[scene];
-                    const start = at;
-                    at += lens[i];
-                    return clip ? [{ ...clip, id: newId(), at: start, len: lens[i] }] : [];
-                });
-                return { ...track, clips };
-            }),
-        };
-    });
+    edit((p) => buildFrom(p, parts));
     backToArrangement();
     set({ view: 'tid', cursor: 0, range: null, clipId: null });
+    redraw();
     say(
         had
-            ? 'Radene er lagt på tidslinja i stedet for det som lå der. Angre om du vil ha det tilbake.'
-            : 'Radene ligger etter hverandre på tidslinja. Trykk på spill for å høre hele låta.'
+            ? 'Låta er lagt på tidslinja i stedet for det som lå der. Angre om du vil ha det tilbake.'
+            : 'Hele låta ligger på tidslinja. Trykk på spill for å høre den.'
     );
 }
+
+/** Radene rett etter hverandre, uten å spørre om formen. */
+export const scenesToTimeline = (): void => arrangeSong(partsFromScenes(get().project!));
 
 /* --- Spille selv --------------------------------------------------------------------- */
 

@@ -765,6 +765,8 @@ interface PlayOptions {
     /** Opptak fortsetter forbi slutten av låta. */
     endless: () => boolean;
     onEnd: () => void;
+    /** Rett før lyden fram til dette slaget bestilles. Her kan nye klipp settes i kø. */
+    onTick?: (until: number) => void;
 }
 
 let ctx: AudioContext | null = null;
@@ -855,6 +857,8 @@ let quantum = 4;
 let log: { trackId: string; launch: Launch }[] = [];
 
 export const launchLog = () => log;
+/** Alt før dette slaget er allerede sendt til høyttaleren. */
+export const bookedTo = () => scheduledTo;
 export const liveTracks = (): ReadonlyMap<string, Live> => live;
 
 /** Neste sted et klipp kan starte, i slag. */
@@ -934,7 +938,7 @@ function click(beatTime: number, strong: boolean) {
 export function startPlayback(options: PlayOptions): void {
     const context = getContext();
     const g = getGraph();
-    const { from, countIn, metronome, endless, onEnd } = options;
+    const { from, countIn, metronome, endless, onEnd, onTick } = options;
     const getProject = () => withTrial(options.getProject());
     let spb = 60 / getProject().bpm;
     let next = from;
@@ -977,6 +981,7 @@ export function startPlayback(options: PlayOptions): void {
             g.playing.delete(key);
         });
 
+        onTick?.(anchor.beat + (horizon - anchor.time) / anchor.spb);
         for (let guard = 0; guard < 50; guard++) {
             const { loop: ring } = project;
             const loop = !endless() && live.size === 0 && ring.on && next < ring.to ? ring : null;
