@@ -20,3 +20,7 @@ const lytt = (f: () => void) => {
 /** Oppsettet for små skjermer. Følger med når telefonen snus eller brettes ut. */
 export const useSkjerm = () =>
     useSyncExternalStore(lytt, () => (!erSmal() ? 'stor' : erStaaende() ? 'staaende' : 'liggende'));
+
+/** Funnkortet legger seg på siden av stedet, og nederst eller til siden på en liten skjerm. */
+export const funnklasse = (ark: string) =>
+    erSmal() ? `${ark} ${erStaaende() ? '' : 'w-[320px]'}` : 'absolute z-[2] w-[310px]';

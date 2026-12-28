@@ -35,6 +35,32 @@ const ORESUND: P[] = [
     [12.6, 55.0],
 ];
 
+// Stedene eleven kan finne på kartet (funn.ts), med lengde og bredde
+const FUNN: Record<string, P> = {
+    neuwerk: [8.5, 53.92],
+    jelling: [9.42, 55.76],
+    ales: [14.05, 55.42],
+    arkona: [13.43, 54.66],
+    bremen: [8.8, 53.08],
+    rammelsberg: [10.42, 51.9],
+    skagen: [10.55, 57.68],
+    vadstena: [14.89, 58.45],
+    falun: [15.63, 60.6],
+    uppsala: [17.64, 59.9],
+    malbork: [19.03, 54.04],
+    rav: [20.1, 54.9],
+    visent: [23.85, 52.7],
+    borgund: [7.81, 61.05],
+    dogger: [2.5, 54.7],
+    sherwood: [-1.07, 53.2],
+    stonehenge: [-1.83, 51.18],
+    koln: [6.96, 50.94],
+    peipus: [27.4, 58.6],
+    lindisfarne: [-1.8, 55.65],
+    eketorp: [16.55, 56.4],
+};
+const funn: Record<string, Record<string, P>> = {};
+
 const KAPITLER: Kapittel[] = [
     {
         // Del 1 av den rolige utgaven. Byene er dratt litt fra hverandre, så de får plass.
@@ -719,6 +745,13 @@ for (const k of KAPITLER) {
               ]
             : [x, y];
 
+    if (k.id !== 'pest')
+        funn[k.id] = Object.fromEntries(
+            Object.entries(FUNN)
+                .map(([id, p]) => [id, kart(p).map(Math.round) as P] as const)
+                .filter(([, [x, y]]) => x > 30 && x < W - 30 && y > 40 && y < H - 40)
+        );
+
     // Kystlinja som ringer
     const ringer: P[][] = [];
     let ring: P[] = [];
@@ -935,3 +968,4 @@ for (const k of KAPITLER) {
         `${k.id}: ${byer.length} byer, ${Object.keys(veier).length} veier, ${(json.length / 1024) | 0} kB`
     );
 }
+writeFileSync('src/games/nettverk/kart/funn.json', JSON.stringify(funn) + '\n');

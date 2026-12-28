@@ -300,6 +300,8 @@ export const TALL = {
     venn: 1.1,
     /** Så stor del av salget fremmede byer tar i toll, vanligvis og i dyre år. */
     toll: [0.5, 0.75],
+    /** Det eleven får for hvert sted han eller hun finner på kartet. */
+    funn: 15,
     /** Så mye må være solgt i en by før hansaen får ha kontor der. */
     kontor: 25,
     /** Farten skipene holder i høststormene. */
@@ -458,6 +460,8 @@ export interface Tilstand {
     handelFor: Record<string, number>;
     folk: Folket;
     rovere: Rovere;
+    /** Stedene eleven har funnet på kartet (funn.ts). */
+    funn: string[];
 }
 
 const landveier = new Map<string, Vei>();
@@ -557,6 +561,7 @@ export class Sild {
             handelFor: {},
             folk: nyttFolk(),
             rovere: nyeRovere(),
+            funn: [],
         };
         this.fyllUt();
         this.nyeByer();
@@ -568,6 +573,7 @@ export class Sild {
         const s = this.s;
         s.folk ??= nyttFolk();
         s.rovere ??= nyeRovere();
+        s.funn ??= [];
         for (const b of Object.values(s.byer)) {
             b.lager = { ...tomt(), ...b.lager };
             for (const m of BYER[b.id].marked.slice(b.marked.length)) b.marked.push(m.tid);
@@ -789,6 +795,14 @@ export class Sild {
         for (const t of this.s.byer[by].tomter)
             if (t?.slag === 'lager') n += TALL.lagerhus * t.trinn;
         return n;
+    }
+
+    /** Eleven har funnet et sted på kartet. Gir en liten slant første gang. */
+    finn(id: string) {
+        if (this.s.funn.includes(id)) return false;
+        this.s.funn.push(id);
+        this.s.mark += TALL.funn;
+        return true;
     }
 
     // --- Elevens grep ---------------------------------------------------------

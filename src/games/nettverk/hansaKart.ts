@@ -566,7 +566,7 @@ function kompass(c: C, x: number, y: number) {
 }
 
 /** Sjøorm med skjell, i bukter opp av vannet. */
-function sjoorm(c: C, x: number, y: number, s: number) {
+export function sjoorm(c: C, x: number, y: number, s: number) {
     c.save();
     c.translate(x, y);
     c.scale(s, s);
@@ -680,7 +680,7 @@ function sjoorm(c: C, x: number, y: number, s: number) {
     c.restore();
 }
 
-function hval(c: C, x: number, y: number, s: number) {
+export function hval(c: C, x: number, y: number, s: number) {
     c.save();
     c.translate(x, y);
     c.scale(s, s);
