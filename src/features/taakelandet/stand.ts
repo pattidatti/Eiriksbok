@@ -21,7 +21,8 @@ export type Vindu =
     | 'teig'
     | 'sett'
     | 'skyss'
-    | 'kartrom';
+    | 'kartrom'
+    | 'nabo';
 export type Melding = {
     id: number;
     tekst: string;
@@ -46,6 +47,8 @@ export type Stand = {
     tips: string;
     /** Det du holder på å bygge. */
     bygger: Byggting | 'riv' | null;
+    /** Lista med ting du kan rope, er åpen. */
+    rop: boolean;
 };
 export class Tavle {
     s: Stand = {
@@ -62,6 +65,7 @@ export class Tavle {
         demp: false,
         tips: '',
         bygger: null,
+        rop: false,
     };
     versjon = 0;
     private lyttere = new Set<() => void>();

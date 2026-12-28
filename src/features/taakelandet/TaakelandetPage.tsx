@@ -4,16 +4,55 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLayout } from '../../context/LayoutContext';
 import { Hud } from './hud';
-import { hentSpiller, hentVerden, lagreSpiller, lagreVerden } from './lagring';
+import { hentSpiller, hentVerden, lagreSpiller, lagreVerden, minNokkel, nyeste } from './lagring';
+import { Nett, kobleTil, type Start } from './nett/nett';
 import { stoppLyd } from './lyd';
 import { nySpiller } from './regler/spiller';
-import { startVerden } from './samfunn';
+import { egenVerden } from './samfunn';
 import { ikoner } from './scene/ikoner';
 import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
 
 const beroring = () => matchMedia('(pointer: coarse)').matches;
+
+/** Adressen til tjeneren. Er den ikke satt, spiller du alene. */
+const tjeneren = () => {
+    const prove = import.meta.env.DEV && new URLSearchParams(location.search).get('tjener');
+    return prove || (import.meta.env.VITE_TAAKELANDET as string | undefined) || null;
+};
+/** Finner eleven og verden, hos tjeneren hvis den svarer. */
+const finnFram = async () => {
+    const adresse = tjeneren();
+    if (adresse) {
+        const url = `${adresse}?n=${encodeURIComponent(minNokkel())}`,
+            svar = await kobleTil(url),
+            kopi = hentSpiller('felles');
+        if (typeof svar !== 'string') {
+            const sp = nyeste(svar.start.s, kopi);
+            return { sp, w: svar.start.w, hvor: 'felles' as const, nett: { ...svar, url } };
+        }
+        // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.
+        const w = hentVerden('felles')?.w;
+        if (kopi && w) return { sp: kopi, w, hvor: 'felles' as const, si: svar };
+        return { ...alene(), si: svar };
+    }
+    return alene();
+};
+const alene = () => {
+    const v = hentVerden();
+    return {
+        sp: hentSpiller() ?? nySpiller('Elev', Math.floor(Math.random() * 1e6)),
+        w: v?.w ?? egenVerden(),
+        timer: v?.timer,
+        hvor: 'alene' as const,
+    };
+};
+type Funn = Awaited<ReturnType<typeof finnFram>> & {
+    nett?: { ws: WebSocket; start: Start; url: string };
+    timer?: number;
+    si?: string;
+};
 
 export function TaakelandetPage() {
     const { setHideHeader } = useLayout();
@@ -25,28 +64,41 @@ export function TaakelandetPage() {
         return () => setHideHeader(false);
     }, [setHideHeader]);
     useEffect(() => {
-        let s: Spill | null = null;
-        // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
-        const v = setTimeout(() => {
-            const sp = hentSpiller() ?? nySpiller('Elev', Math.floor(Math.random() * 1e6));
-            const svak = beroring() || (navigator.hardwareConcurrency ?? 4) <= 4;
-            const gammel = hentVerden(),
-                w = gammel?.w ?? startVerden();
+        let s: Spill | null = null,
+            borte = false;
+        const lagre = () => {
+            s?.lagre?.();
+            s?.nett?.lagre();
+        };
+        const begynn = async () => {
+            // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
+            const [f] = await Promise.all([
+                finnFram() as Promise<Funn>,
+                new Promise((r) => setTimeout(r, 60)),
+            ]);
+            if (borte) return f.nett?.ws.close();
+            const svak = beroring() || (navigator.hardwareConcurrency ?? 4) <= 4,
+                { sp, w, hvor } = f;
             s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
+            if (f.nett) {
+                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.varm();
+            }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
-            if (gammel) s.samfunn.varBorte(gammel.timer / 8);
+            if (f.timer) s.samfunn.varBorte(f.timer / 8);
+            if (f.si) s.tavle.si(`${f.si} Du spiller alene.`, 'varsel');
             s.lagre = () => {
-                lagreSpiller(sp);
-                lagreVerden(w);
+                lagreSpiller(sp, hvor);
+                lagreVerden(w, hvor);
             };
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settSpill({ s, ikon: ikoner() });
             s.start();
-        }, 60);
-        const lagre = () => s?.lagre?.();
+        };
+        void begynn();
         window.addEventListener('pagehide', lagre);
         return () => {
-            clearTimeout(v);
+            borte = true;
             window.removeEventListener('pagehide', lagre);
             s?.dispose();
             stoppLyd();

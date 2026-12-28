@@ -1,7 +1,17 @@
 // Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
 
 export type Trykk =
-    'slag' | 'rull' | 'bruk' | 'spis' | 'sekk' | 'kart' | 'vri' | 'lukk' | `kast${number}`;
+    | 'slag'
+    | 'rull'
+    | 'bruk'
+    | 'spis'
+    | 'sekk'
+    | 'kart'
+    | 'vri'
+    | 'rop'
+    | 'folge'
+    | 'lukk'
+    | `kast${number}`;
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
     Space: 'rull',
@@ -12,6 +22,8 @@ const TAST: Record<string, Trykk> = {
     KeyB: 'sekk',
     KeyM: 'kart',
     KeyR: 'vri',
+    KeyT: 'rop',
+    KeyG: 'folge',
     Escape: 'lukk',
 };
 

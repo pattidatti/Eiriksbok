@@ -1,7 +1,7 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
 import { useState } from 'react';
-import { FERDIKON, useSpill } from './hud';
+import { FERDIKON, useSpill } from './brukspill';
 import { lyd } from './lyd';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
@@ -14,9 +14,7 @@ import {
     UTSTYRNAVN,
     antall,
     legg,
-    plassTil,
     skadeAv,
-    ta,
     xpFor,
     type Benk,
     type Ferdighet,
@@ -29,6 +27,7 @@ import {
 import { Ramme } from './ramme';
 import {
     Kartvindu,
+    Nabovindu,
     Oppslagstavle,
     Settvindu,
     Skyss,
@@ -121,15 +120,8 @@ const Sekkvindu = ({ s, ikon }: Felles) => {
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                sp.sekk[valgt] = null;
-                                                s.leggHaug(
-                                                    s.jeg.x + Math.sin(s.jeg.r) * 1.6,
-                                                    s.jeg.z + Math.cos(s.jeg.r) * 1.6,
-                                                    [p]
-                                                );
+                                                s.leggFra(valgt);
                                                 velg(-1);
-                                                lyd('klikk');
-                                                s.tavle.endret();
                                             }}
                                         >
                                             Legg fra deg
@@ -384,23 +376,6 @@ const Marked = ({ s, ikon }: Felles) => {
     const [fane, settFane] = useState<'selg' | 'kjop'>('selg'),
         sp = s.sp,
         har = [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))];
-    const selg = (t: Tingen, n: number) => {
-        const m = Math.min(n, antall(sp.sekk, t));
-        if (!m || !ta(sp.sekk, t, m)) return;
-        s.solgte(t, m);
-        sp.penger += s.pris(t) * m;
-        lyd('mynt');
-        s.tavle.endret();
-    };
-    const kjop = (t: Tingen) => {
-        const p = s.kjopspris(t);
-        if (sp.penger < p || !plassTil(sp.sekk, t)) return lyd('nei');
-        sp.penger -= p;
-        legg(sp.sekk, t, 1);
-        s.solgte(t, -1);
-        lyd('mynt');
-        s.tavle.endret();
-    };
     return (
         <Ramme
             s={s}
@@ -446,13 +421,13 @@ const Marked = ({ s, ikon }: Felles) => {
                             </div>
                             {fane === 'selg' ? (
                                 <>
-                                    <button type="button" onClick={() => selg(t, 1)}>
+                                    <button type="button" onClick={() => s.selg(t, 1)}>
                                         Selg 1
                                     </button>
                                     <button
                                         type="button"
                                         className="hoved"
-                                        onClick={() => selg(t, 99)}
+                                        onClick={() => s.selg(t, 999)}
                                     >
                                         Alle {antall(sp.sekk, t)}
                                     </button>
@@ -462,7 +437,7 @@ const Marked = ({ s, ikon }: Felles) => {
                                     type="button"
                                     className="hoved"
                                     disabled={sp.penger < p}
-                                    onClick={() => kjop(t)}
+                                    onClick={() => s.kjop(t)}
                                 >
                                     Kjøp
                                 </button>
@@ -506,7 +481,15 @@ const Vertshus = ({ s }: Felles) => (
 const Meny = ({ s }: Felles) => {
     const [sikker, settSikker] = useState(false);
     return (
-        <Ramme s={s} tittel="Pause">
+        <Ramme
+            s={s}
+            tittel="Pause"
+            under={
+                s.nett
+                    ? `Du heter ${s.sp.navn}. Alt du gjør, blir lagret.`
+                    : 'Du spiller alene på denne maskinen.'
+            }
+        >
             <dl className="taake-taster">
                 {[
                     ['W A S D', 'Gå. Hold på en vei for å løpe fortere.'],
@@ -517,6 +500,12 @@ const Meny = ({ s }: Felles) => {
                     ['Q', 'Spis.'],
                     ['E', 'Bruk det du står ved.'],
                     ['I og M', 'Sekken og kartet.'],
+                    ...(s.nett
+                        ? [
+                              ['T', 'Rop noe til dem rundt deg.'],
+                              ['G', 'Slå følge med en annen elev.'],
+                          ]
+                        : []),
                 ].map(([a, b]) => (
                     <div key={a}>
                         <dt>{a}</dt>
@@ -531,16 +520,23 @@ const Meny = ({ s }: Felles) => {
                 <a href="/spill" onClick={() => s.lagre?.()}>
                     Avslutt og lagre
                 </a>
-                <button
-                    type="button"
-                    className="fare"
-                    onClick={() => {
-                        if (!sikker) return settSikker(true);
-                        s.glem();
-                    }}
-                >
-                    {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                </button>
+                {!!s.nett?.folge.length && (
+                    <button type="button" onClick={() => s.nett?.forlat()}>
+                        Gå alene igjen
+                    </button>
+                )}
+                {!s.nett && (
+                    <button
+                        type="button"
+                        className="fare"
+                        onClick={() => {
+                            if (!sikker) return settSikker(true);
+                            s.glem();
+                        }}
+                    >
+                        {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
+                    </button>
+                )}
             </div>
         </Ramme>
     );
@@ -578,6 +574,8 @@ export const Vinduer = ({ s, ikon }: Felles) => {
             return <Settvindu {...f} />;
         case 'teig':
             return s.sp.teig && <Teigvindu {...f} />;
+        case 'nabo':
+            return <Nabovindu {...f} />;
         case 'skyss':
             return <Skyss {...f} />;
     }

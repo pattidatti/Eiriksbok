@@ -1,30 +1,22 @@
 // Det som ligger oppå spillet mens du spiller: liv, mål, kompass, krukker og beskjeder.
 
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { Backpack, Heart, Map as Kart, Settings, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+    Backpack,
+    Heart,
+    Map as Kart,
+    MessageCircle,
+    Settings,
+    Volume2,
+    VolumeX,
+} from 'lucide-react';
+import { FERDIKON, useSpill } from './brukspill';
 import { demp } from './lyd';
 import { MAAL, maksLiv, naaMaal, niva } from './regler/spiller';
+import { ROP } from './regler/navn';
 import { BYGG } from './regler/teig';
-import { FERDIGHET, KRUKKER, TING, antall, xpFor, type Ferdighet } from './regler/ting';
+import { FERDIGHET, KRUKKER, TING, antall, xpFor } from './regler/ting';
 import type { Spill } from './spill';
-
-export const useSpill = (s: Spill) => {
-    useSyncExternalStore(s.tavle.lytt, s.tavle.les);
-    return s.tavle.s;
-};
-export const FERDIKON: Record<Ferdighet, string> = {
-    hogge: 'oks0',
-    grave: 'hakke0',
-    fiske: 'fett',
-    dyrke: 'urt',
-    smi: 'barre',
-    snekre: 'tre',
-    koke: 'stek',
-    brygge: 'krukke',
-    sy: 'skinn',
-    slaas: 'vaapen1',
-    klatre: 'tau',
-};
 
 export const Knapp = ({
     children,
@@ -242,6 +234,15 @@ export const Hud = ({
                 <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
                     <Kart />
                 </Knapp>
+                {s.nett && (
+                    <Knapp
+                        titel="Rop noe"
+                        tast={beroring ? undefined : 'T'}
+                        paa={() => s.trykk('rop')}
+                    >
+                        <MessageCircle />
+                    </Knapp>
+                )}
                 <Knapp
                     titel={t.demp ? 'Slå på lyden' : 'Slå av lyden'}
                     paa={() => {
@@ -255,6 +256,7 @@ export const Hud = ({
                     <Settings />
                 </Knapp>
             </nav>
+            {s.nett && <Folge s={s} beroring={beroring} />}
             {t.sjef && (
                 <div className="taake-sjef">
                     <strong>{t.sjef.navn}</strong>
@@ -307,6 +309,16 @@ export const Hud = ({
                     </div>
                 ))}
             </div>
+            {t.rop && !t.vindu && (
+                <div className="taake-rop">
+                    {ROP.map((q, i) => (
+                        <button key={q} type="button" onClick={() => s.ropUt(i)}>
+                            {!beroring && <kbd>{i + 1}</kbd>}
+                            {q}
+                        </button>
+                    ))}
+                </div>
+            )}
             {t.tips && !t.vindu && <div className="taake-tips">{t.tips}</div>}
             {t.bygger && !t.vindu && (
                 <div className="taake-byggerad">
@@ -358,10 +370,30 @@ export const Hud = ({
             {t.slaatt && (
                 <div className="taake-slaatt">
                     <strong>Du falt</strong>
-                    <span>Noen bærer deg hjem til vertshuset.</span>
+                    <span>Noen bærer deg hjem.</span>
                 </div>
             )}
             {beroring && !t.vindu && <Beroring s={s} ikon={ikon} />}
+        </div>
+    );
+};
+
+/** De du går sammen med, og de som vil bli med. */
+const Folge = ({ s, beroring }: { s: Spill; beroring: boolean }) => {
+    const n = s.nett!,
+        andre = n.folge.filter(([id]) => id !== n.id);
+    return (
+        <div className="taake-folge">
+            {!n.oppe && <span className="borte">Du er alene akkurat nå</span>}
+            {andre.map(([id, navn]) => (
+                <span key={id}>{navn}</span>
+            ))}
+            {n.spor && (
+                <button type="button" onClick={() => s.trykk('folge')}>
+                    {!beroring && <kbd>G</kbd>}
+                    Slå følge med {n.spor.navn}
+                </button>
+            )}
         </div>
     );
 };
@@ -406,12 +438,9 @@ const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
                 type="button"
                 className="taake-slag"
                 aria-label="Slå"
-                onPointerDown={() => {
-                    s.styring.holdSlag = true;
-                    s.trykk('slag');
-                }}
-                onPointerUp={() => (s.styring.holdSlag = false)}
-                onPointerCancel={() => (s.styring.holdSlag = false)}
+                onPointerDown={() => s.holdSlag(true)}
+                onPointerUp={() => s.holdSlag(false)}
+                onPointerCancel={() => s.holdSlag(false)}
             >
                 <img src={ikon[`vaapen${s.sp.utstyr.vaapen}`]} alt="" />
             </button>

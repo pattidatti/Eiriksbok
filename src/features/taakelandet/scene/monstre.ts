@@ -1,6 +1,7 @@
 // Monstrene som deler som beveger seg. Hver del tegnes for alle dyr i ett kall.
 
 import * as T from 'three';
+import type { Land } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp } from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
 import { felles, fro, ny, stoff, type Bygg } from './bygg';
@@ -249,6 +250,13 @@ const base = new T.Matrix4(),
     HVIT = new T.Color(1, 1, 1);
 export type Syn = { y: number; fase: number; vis: number; helling: number };
 
+/** Hvert land har sin egen farge på monstrene. */
+const TONE: Partial<Record<Land, [number, number, number]>> = {
+    kyst: [0.55, 1.05, 1.15],
+    fjell: [0.92, 0.98, 1.12],
+    ild: [1.45, 0.62, 0.45],
+    taake: [0.55, 0.45, 0.95],
+};
 export class Flokk {
     private del: Record<string, T.InstancedMesh> = {};
     private til: T.Object3D;
@@ -322,10 +330,11 @@ export class Flokk {
         else if (k.kald > 0) C.setRGB(0.75, 1.05, 1.4);
         else {
             C.setRGB(1 + varsel * 0.75, 1 - varsel * 0.1, 1 - varsel * 0.2);
-            if (k.tone) {
-                C.r *= k.tone[0];
-                C.g *= k.tone[1];
-                C.b *= k.tone[2];
+            const f = k.land && TONE[k.land];
+            if (f) {
+                C.r *= f[0];
+                C.g *= f[1];
+                C.b *= f[2];
             }
         }
         const kv = k.truffet > 0 ? 0.14 : varsel * -0.08 + slag * 0.06,

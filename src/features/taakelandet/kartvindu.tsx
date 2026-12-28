@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Minus, Navigation, Plus } from 'lucide-react';
 import { KARTRUTE, KNX, KNZ } from './kartet';
 import { lyd } from './lyd';
-import { DALGROTTA, KANT, LAND, STED, linjene, type Land } from './regler/kart';
+import { DALGROTTA, KANT, STED, linjene } from './regler/kart';
 import type { Spill } from './spill';
 
 /** Meter per piksel på skjermen, fra helt nær til hele landet. */
@@ -140,6 +140,15 @@ export const Kart = ({ s }: { s: Spill }) => {
                 g.stroke();
                 tekst(t.navn, x, y - 20, '#bfeeff', 12);
             }
+            for (const q of s.nett?.teiger.values() ?? []) {
+                if (!K.harSett(q.x, q.z)) continue;
+                merke(X(q.x), Y(q.z), '#c9b8ff', 5);
+                if (v.m < 6) tekst(q.navn, X(q.x), Y(q.z) - 14, '#d9ccff', 11);
+            }
+            for (const q of s.nett?.prikker ?? []) {
+                merke(X(q.x), Y(q.z), '#8effa0', 7);
+                tekst(q.navn, X(q.x), Y(q.z) - 16, '#c9f0ae', 12);
+            }
             for (const q of s.haugene) if (!q.hule) merke(X(q.x), Y(q.z), '#ff9f5a', 7, 'S');
             const m = s.samfunn.merke;
             if (m) {
@@ -250,4 +259,3 @@ export const Kart = ({ s }: { s: Spill }) => {
         </div>
     );
 };
-export const landnavn = (i: number) => (i ? LAND[STED[i].land as Land].navn : 'Midt i Dalen');

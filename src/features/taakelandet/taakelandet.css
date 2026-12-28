@@ -745,6 +745,124 @@
     }
 }
 
+/* de andre elevene */
+.taake-lapp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.3em;
+    will-change: transform;
+}
+.taake-lapp b {
+    padding: 0.05em 0.6em;
+    border-radius: 0.7em;
+    background: #120b2499;
+    font-size: 0.92em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.taake-lapp b:empty {
+    display: none;
+}
+.taake-lapp.venn b {
+    background: #2f6b46;
+}
+.taake-lapp q {
+    display: none;
+    position: relative;
+    padding: 0.35em 0.85em;
+    border-radius: 1em;
+    background: var(--flote);
+    color: var(--natt);
+    font-size: 1.15em;
+    font-weight: 800;
+    white-space: nowrap;
+    quotes: none;
+}
+.taake-lapp q::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.35em;
+    width: 0.8em;
+    height: 0.8em;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 0.15em;
+}
+.taake-lapp.boble q {
+    display: block;
+    animation: taake-inn 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.taake-folge {
+    position: absolute;
+    right: 1.1em;
+    top: 6.2em;
+    display: grid;
+    justify-items: end;
+    gap: 0.35em;
+}
+.taake-folge span {
+    padding: 0.2em 0.8em;
+    border-radius: 1em;
+    background: #2f6b46;
+    font-weight: 700;
+    text-shadow: none;
+}
+.taake-folge .borte {
+    background: #21183ad9;
+}
+.taake-folge button,
+.taake-rop button {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.95em;
+    border: 0;
+    border-radius: 1.2em;
+    background: var(--flote);
+    color: var(--natt);
+    font-weight: 800;
+    text-shadow: none;
+    box-shadow: 0 0.2em 0 #b9a7d6;
+}
+.taake-rop {
+    position: absolute;
+    left: 50%;
+    bottom: 11.5em;
+    width: 30em;
+    max-width: 92vw;
+    translate: -50% 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em;
+    animation: taake-inn 0.22s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.taake-rop kbd,
+.taake-folge kbd {
+    position: static;
+    background: var(--natt);
+    color: var(--flote);
+    box-shadow: none;
+}
+.taake-vindu .taake-nabobenker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    font-weight: 700;
+}
+.taake-nabobenker li {
+    display: grid;
+    justify-items: center;
+}
+.taake-nabobenker img {
+    width: 5em;
+    height: 5em;
+}
+
 /* startskjermen */
 .taake-start {
     position: absolute;
@@ -1357,11 +1475,17 @@
     color: var(--svak);
 }
 .taake-felt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.7em;
+}
+.taake-felt label {
     display: grid;
     gap: 0.35em;
     font-weight: 700;
 }
-.taake-felt input {
+.taake-felt select {
     padding: 0.6em 0.8em;
     border: 0;
     border-radius: 0.8em;

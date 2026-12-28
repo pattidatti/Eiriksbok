@@ -1,91 +1,32 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
-import {
-    BYRADIUS,
-    DALGROTTA,
-    STED,
-    elvVed,
-    hoyde,
-    landsdel,
-    veiVed,
-    type Land,
-} from './regler/kart';
+import { BYRADIUS } from './regler/kart';
 import {
     ARTER,
+    nyId,
     nyttKryp,
+    skad,
     spre,
     stegKryp,
-    type Dyr,
     type Kryp,
     type Mal,
     type Treff,
 } from './regler/kryp';
+import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor } from './regler/spiller';
-import { klem, lagTilfeldig, rutetall } from './regler/tall';
+import { Reirvakt } from './regler/reir';
+import { klem, lagTilfeldig } from './regler/tall';
 import { lyd } from './lyd';
 import type { Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
-const REIR = 92,
-    R = lagTilfeldig(17);
-/** Hvor tett det er med reir, og hvem som bor der. */
-// prettier-ignore
-const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][]; styrke: number }> = {
-    dal:   { tett: 0.2, hvem: [['ulv', 1, 2], ['tusse', 1, 2]], styrke: 1 },
-    skog:  { tett: 0.42, hvem: [['edderkopp', 1, 3], ['ulv', 2, 3]], styrke: 1.5 },
-    kyst:  { tett: 0.24, hvem: [['tusse', 2, 4], ['troll', 1, 1]], styrke: 1.7 },
-    fjell: { tett: 0.42, hvem: [['troll', 1, 1], ['ulv', 2, 3]], styrke: 2 },
-    ild:   { tett: 0.42, hvem: [['tusse', 3, 5], ['troll', 1, 2]], styrke: 2.7 },
-    taake: { tett: 0.42, hvem: [['edderkopp', 2, 3], ['troll', 1, 1]], styrke: 2.2 },
-};
-/** Hvert land har sin egen farge på monstrene. */
-export const TONE: Partial<Record<Land, [number, number, number]>> = {
-    kyst: [0.55, 1.05, 1.15],
-    fjell: [0.92, 0.98, 1.12],
-    ild: [1.45, 0.62, 0.45],
-    taake: [0.55, 0.45, 0.95],
-};
-export type Reir = {
-    x: number;
-    z: number;
-    dyr: Dyr;
-    n: number;
-    styrke: number;
-    id: string;
-    tone?: [number, number, number];
-};
-export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
-    const x = (i + 0.2 + rutetall(i, j, 21) * 0.6) * REIR,
-        z = (j + 0.2 + rutetall(i, j, 22) * 0.6) * REIR,
-        land = landsdel(x, z);
-    if (!land) return null;
-    const b = BOR[land as Land];
-    if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
-    if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
-        return null;
-    if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
-    if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
-        return null;
-    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 46)) return null;
-    const [dyr, a, c] = b.hvem[rutetall(i, j, 24) < 0.6 ? 0 : 1];
-    return {
-        x,
-        z,
-        dyr,
-        n: a + Math.floor(rutetall(i, j, 25) * (c - a + 1)),
-        styrke: b.styrke,
-        id: `${i},${j}`,
-        tone: TONE[land as Land],
-    };
-};
+const R = lagTilfeldig(17);
 
 export class Fiender {
     liste: Kryp[] = [];
     readonly syn = new Map<number, Syn>();
     private s: Spill;
-    private levende = new Map<string, Kryp[]>();
-    /** Reir eleven har tømt, og når de er fulle igjen. */
-    private tomt = new Map<string, number>();
+    readonly vakt = new Reirvakt();
     private vent = 0;
     fare = 0;
     constructor(s: Spill) {
@@ -99,7 +40,7 @@ export class Fiender {
     tom() {
         this.liste = [];
         this.syn.clear();
-        this.levende.clear();
+        this.vakt.glem();
     }
     fjern(l: Kryp[]) {
         this.liste = this.liste.filter((k) => !l.includes(k));
@@ -107,49 +48,154 @@ export class Fiender {
     }
     /** Fyller reirene nær eleven og tømmer dem langt unna. */
     private reirene() {
-        const { jeg, naa } = this.s,
-            i0 = Math.floor(jeg.x / REIR),
-            j0 = Math.floor(jeg.z / REIR);
-        for (let j = j0 - 1; j <= j0 + 1; j++)
-            for (let i = i0 - 1; i <= i0 + 1; i++) {
-                const id = `${i},${j}`;
-                if (this.levende.has(id) || (this.tomt.get(id) ?? 0) > naa) continue;
-                const r = reirI(i, j, this.s.trykkVed(i * REIR, j * REIR));
-                if (!r || Math.hypot(r.x - jeg.x, r.z - jeg.z) > 95) continue;
-                const l: Kryp[] = [];
-                for (let n = 0; n < r.n; n++) {
-                    const a = (n / r.n) * 6.283;
-                    const k = nyttKryp(
-                        r.dyr,
-                        r.x + Math.cos(a) * 2.4,
-                        r.z + Math.sin(a) * 2.4,
-                        r.styrke
-                    );
-                    k.tone = r.tone;
-                    l.push(this.legg(k));
+        const s = this.s;
+        this.vakt.steg(
+            s.naa,
+            [s.jeg],
+            this.liste,
+            (x, z) => s.trykkVed(x, z),
+            (k) => this.legg(k),
+            (l) => this.fjern(l)
+        );
+    }
+    /* ---------- når tjeneren styrer monstrene ---------- */
+    private speiler = false;
+    private nyss = false;
+    private maal = new Map<number, { x: number; z: number; vx: number; vz: number }>();
+    begynnSpeil() {
+        this.speiler = this.nyss = true;
+        this.maal.clear();
+    }
+    /** Tjeneren slipper dem. Får vi en liste, er det de som er igjen her. */
+    sluttSpeil(l?: Kryp[]) {
+        if (!this.speiler) return;
+        this.speiler = false;
+        if (l) {
+            const gamle = this.liste;
+            this.liste = [];
+            this.vakt.glem();
+            for (const k of l) {
+                const g = gamle.find((q) => q.id === k.id),
+                    syn = g && this.syn.get(g.id);
+                k.id = nyId();
+                if (g) {
+                    k.x = g.x;
+                    k.z = g.z;
                 }
-                this.levende.set(id, l);
+                if (k.bo) this.vakt.overta(k.bo);
+                this.legg(k);
+                if (syn) this.syn.set(k.id, syn);
             }
-        for (const [id, l] of this.levende) {
-            if (l.every((k) => !this.liste.includes(k))) {
-                this.levende.delete(id);
-                this.tomt.set(id, naa + 200);
-            } else if (l.every((k) => Math.hypot(k.hx - jeg.x, k.hz - jeg.z) > 130)) {
-                this.liste = this.liste.filter((k) => !l.includes(k));
-                for (const k of l) this.syn.delete(k.id);
-                this.levende.delete(id);
+        } else {
+            this.vakt.glem();
+            for (const k of this.liste) {
+                k.id = nyId();
+                k.hx = k.x;
+                k.hz = k.z;
             }
+            this.liste.forEach((k) => this.legg2(k));
+        }
+        const j = this.s.jeg;
+        if (!this.s.hule) this.vakt.ro(this.s.naa, j.x, j.z);
+        const her = new Set(this.liste.map((k) => k.id));
+        for (const id of this.syn.keys()) if (!her.has(id)) this.syn.delete(id);
+    }
+    private legg2(k: Kryp) {
+        this.syn.set(k.id, { y: this.s.gulv(k.x, k.z), fase: R() * 6, vis: 1, helling: 0 });
+    }
+    speile(l: Krypdata[]) {
+        const forste = this.nyss,
+            gamle = this.liste,
+            ledige = [...gamle],
+            syn = new Map<number, Syn>(),
+            nye: Kryp[] = [];
+        this.nyss = false;
+        for (const d of l) {
+            const x = d[2] / 20,
+                z = d[3] / 20,
+                i = ledige.findIndex((q) =>
+                    // Første gang har de nye numre, så da kjenner vi dem igjen på plassen.
+                    forste ? Math.hypot(q.x - x, q.z - z) < 5 : q.id === d[0]
+                );
+            const k = i < 0 ? nyttKryp('ulv', x, z, 1, d[0]) : ledige.splice(i, 1)[0],
+                v = i < 0 ? undefined : this.syn.get(k.id);
+            if (!forste && k.t === 'dod') {
+                nye.push(k);
+                if (v) syn.set(k.id, v);
+                continue;
+            }
+            pakkUt(d, k);
+            const m = this.maal.get(k.id);
+            this.maal.set(k.id, {
+                x,
+                z,
+                vx: m ? (m.vx + klem((x - m.x) / 0.125 + m.vx, -14, 14)) / 2 : 0,
+                vz: m ? (m.vz + klem((z - m.z) / 0.125 + m.vz, -14, 14)) / 2 : 0,
+            });
+            nye.push(k);
+            syn.set(k.id, v ?? { y: this.s.gulv(x, z), fase: R() * 6, vis: 0, helling: 0 });
+        }
+        // De døde får falle ferdig.
+        if (!forste)
+            for (const k of ledige)
+                if (k.t === 'dod') {
+                    nye.push(k);
+                    syn.set(k.id, this.syn.get(k.id)!);
+                }
+        this.liste = nye;
+        this.syn.clear();
+        for (const [id, v] of syn) this.syn.set(id, v);
+        for (const id of this.maal.keys()) if (!syn.has(id)) this.maal.delete(id);
+    }
+    /** Mellom pakkene går de videre dit de var på vei. */
+    private stegSpeil(dt: number) {
+        for (const k of this.liste) {
+            k.truffet = Math.max(0, k.truffet - dt);
+            if (k.t === 'dod') {
+                k.tid += dt;
+                k.fart = 0;
+                continue;
+            }
+            k.tid -= dt;
+            const m = this.maal.get(k.id);
+            if (!m) continue;
+            m.x += m.vx * dt;
+            m.z += m.vz * dt;
+            const f = Math.min(1, dt * 11);
+            k.x += (m.x - k.x) * f;
+            k.z += (m.z - k.z) * f;
         }
     }
-    steg(dt: number) {
+    fraTjener(slag: Exclude<Treff['slag'], 'treff'>, id: number, delaktig: boolean) {
+        const k = this.liste.find((q) => q.id === id);
+        if (!k) return;
+        if (slag === 'dod') {
+            k.t = 'dod';
+            k.tid = 0;
+            k.liv = 0;
+            // Alle som var med på å slå det, får like mye.
+            if (!delaktig) return lyd('fall', 0.4);
+        }
+        this.hendte({ slag, fra: k });
+    }
+    rekke(k: Kryp) {
+        return ARTER[k.dyr].rekke;
+    }
+    /** Du treffer et monster. Svarer med hvor mye det gjorde. */
+    slaa(k: Kryp, skade: number, x: number, z: number, dytt: number, hendt: Treff[]) {
+        if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
+        k.truffet = 0.16;
+        this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
+        return Math.round(skade * (k.t === 'nede' || k.t === 'spis' ? 1.5 : 1));
+    }
+    private stegSelv(dt: number, hendt: Treff[]) {
         const s = this.s,
             j = s.jeg;
         if (!s.hule && (this.vent -= dt) <= 0) {
             this.vent = 0.6;
             this.reirene();
         }
-        const hendt: Treff[] = [],
-            mal: Mal[] = [
+        const mal: Mal[] = [
                 {
                     id: 0,
                     x: j.x,
@@ -161,19 +207,27 @@ export class Fiender {
                         (!s.hule && Math.hypot(j.x, j.z) < BYRADIUS + 6) ||
                         (s.stoffer.rute(j.x, j.z)?.royk ?? 0) > 0.4,
                 },
-            ];
-        const o = {
-            stoffer: s.stoffer,
-            mal,
-            r: R,
-            kolliderer: s.kolliderer,
-            seer: s.hule?.seer,
-            veien: s.hule?.veien,
-            lengst: s.hule ? 70 : 42,
-        };
+            ],
+            o = {
+                stoffer: s.stoffer,
+                mal,
+                r: R,
+                kolliderer: s.kolliderer,
+                seer: s.hule?.seer,
+                veien: s.hule?.veien,
+                lengst: s.hule ? 70 : 42,
+            };
+        for (const k of this.liste) stegKryp(k, dt, o, hendt);
+        spre(this.liste);
+    }
+    steg(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            hendt: Treff[] = [];
+        if (this.speiler) this.stegSpeil(dt);
+        else this.stegSelv(dt, hendt);
         let fare = 0;
         for (const k of this.liste) {
-            stegKryp(k, dt, o, hendt);
             const v = this.syn.get(k.id)!,
                 y = s.gulv(k.x, k.z);
             v.y += (y - v.y) * Math.min(1, dt * 14);
@@ -197,7 +251,6 @@ export class Fiender {
             }
         }
         this.fare += (fare - this.fare) * Math.min(1, dt * 2);
-        spre(this.liste);
         this.hendt(hendt);
         this.liste = this.liste.filter((k) => {
             if (k.t !== 'dod' || k.tid < 0.9) return true;

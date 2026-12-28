@@ -2,6 +2,7 @@
 
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
+import type { Land } from './kart';
 import type { Tingen } from './ting';
 
 export type Dyr = 'ulv' | 'tusse' | 'edderkopp' | 'troll' | 'kjempe';
@@ -71,8 +72,10 @@ export type Kryp = {
     teller: number;
     /** Høvdinger er større enn de andre. */
     stor?: number;
-    /** Fargen de har i landet sitt. */
-    tone?: [number, number, number];
+    /** Landet de hører til, som gir dem farge. */
+    land?: Land;
+    /** Reiret, leiren eller rommet de bor i. */
+    bo?: string;
 };
 export type Mal = {
     id: number;
@@ -110,6 +113,7 @@ export type Omgivelse = {
     lengst: number;
 };
 let nr = 1;
+export const nyId = () => nr++;
 export const nyttKryp = (dyr: Dyr, x: number, z: number, styrke = 1, id = nr++): Kryp => {
     const liv = Math.round(ARTER[dyr].liv * styrke);
     return {

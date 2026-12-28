@@ -1,7 +1,8 @@
 // Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
 
 import { useState } from 'react';
-import { useSpill } from './hud';
+import { useSpill } from './brukspill';
+import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { niva } from './regler/spiller';
@@ -201,22 +202,44 @@ export const Tomtekontor = ({ s }: Felles) => {
     );
 };
 export const Settvindu = ({ s }: Felles) => {
-    const [navn, settNavn] = useState('Teigen min'),
+    const tilfeldig = () => [
+            TEIGNAVN_A[Math.floor(Math.random() * TEIGNAVN_A.length)],
+            TEIGNAVN_B[Math.floor(Math.random() * TEIGNAVN_B.length)],
+        ],
+        [[a, b], settNavn] = useState(tilfeldig),
+        navn = a + b,
         forbi = Math.round(gaarForbi(s.samfunn.w, s.jeg.x, s.jeg.z));
     return (
         <Ramme
             s={s}
-            tittel="Vil du bo her?"
+            tittel={`Skal ${navn} ligge her?`}
             under={
                 forbi
                     ? `Rundt ${forbi} går forbi her hver dag.`
                     : 'Her er det stille. Ingen vei går forbi.'
             }
         >
-            <label className="taake-felt">
-                Navn på teigen
-                <input value={navn} maxLength={24} onChange={(e) => settNavn(e.target.value)} />
-            </label>
+            <div className="taake-felt">
+                <label>
+                    Første del
+                    <select value={a} onChange={(e) => settNavn([e.target.value, b])}>
+                        {TEIGNAVN_A.map((q) => (
+                            <option key={q}>{q}</option>
+                        ))}
+                    </select>
+                </label>
+                <label>
+                    Andre del
+                    <select value={b} onChange={(e) => settNavn([a, e.target.value])}>
+                        {TEIGNAVN_B.map((q) => (
+                            <option key={q}>{q}</option>
+                        ))}
+                    </select>
+                </label>
+                <button type="button" onClick={() => settNavn(tilfeldig())}>
+                    Trekk et navn
+                </button>
+            </div>
             <div className="taake-knapperad">
                 <button type="button" className="hoved" onClick={() => s.samfunn.settTeig(navn)}>
                     Sett ned teigen
@@ -228,9 +251,40 @@ export const Settvindu = ({ s }: Felles) => {
         </Ramme>
     );
 };
+/** Teigen til en annen elev. */
+export const Nabovindu = ({ s, ikon }: Felles) => {
+    const t = s.samfunn.nabo;
+    if (!t) return null;
+    const faar = s.nett?.faarBruke(t) ?? 'nei',
+        benker = [...new Set(t.bygg.filter((b) => BYGG[b.t].benk).map((b) => b.t))];
+    return (
+        <Ramme s={s} tittel={t.navn} under={`Her bor ${t.eiernavn ?? 'en annen elev'}.`}>
+            <p className="ingress">
+                {!benker.length
+                    ? 'Det er ingen benker her ennå.'
+                    : faar === 'ja'
+                      ? 'Du kan bruke benkene gratis.'
+                      : faar === 'nei'
+                        ? 'Benkene er ikke åpne for deg.'
+                        : `Benkene koster ${faar} kobber. Da kan du bruke dem i fem minutter.`}
+            </p>
+            {!!benker.length && (
+                <ul className="taake-nabobenker">
+                    {benker.map((b) => (
+                        <li key={b}>
+                            <img src={ikon[`bygg:${b}`]} alt="" />
+                            {BYGG[b].navn}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <p className="fot">{Math.floor(t.besok)} har vært innom så langt.</p>
+        </Ramme>
+    );
+};
 const HVEM: [Hvem, string, string][] = [
     ['meg', 'Bare meg', 'Benkene er stengt for andre.'],
-    ['klan', 'Klanen min', 'Bare vennene dine får bruke dem.'],
+    ['klan', 'Vennene mine', 'De du har slått følge med, får bruke dem.'],
     ['alle', 'Alle', 'Gratis. Teigen din blir mer kjent for hver dag.'],
     ['betaling', 'Mot betaling', 'Du tjener penger mens du gjør noe annet.'],
 ];

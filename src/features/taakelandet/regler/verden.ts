@@ -92,6 +92,12 @@ export const nyVerden = (fro: number): Verden => {
         jaktet: STED.map(() => 0),
     };
 };
+/** Verden har levd en stund før noen kommer, så det er noe å lese på tavla. */
+export const startVerden = (fro: number, folk: number, dager = 26) => {
+    const w = nyVerden(fro);
+    for (let i = 0; i < dager * 12; i++) stegVerden(w, 1 / 12, folk);
+    return w;
+};
 /** Korteste vei fra byen til hvert sted. Farlige steder teller som lengre, og stengte steder kan ikke passeres. */
 export const veiene = (w: Verden) => {
     const d = STED.map(() => 1e9),
@@ -135,7 +141,7 @@ export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
         w,
         forste ? 'nytt' : 'apnet',
         forste
-            ? `${STED[i].navn} er åpnet for første gang.`
+            ? `${hvem} åpnet ${STED[i].navn} for første gang.`
             : `${hvem} tok tilbake ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
         i
     );

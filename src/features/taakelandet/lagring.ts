@@ -1,13 +1,23 @@
-// Lagrer eleven på maskinen. Når tjeneren kommer, flyttes dette dit.
+// Lagrer eleven på maskinen. Spiller du sammen med andre, ligger det også hos tjeneren,
+// og det som ligger her, er en kopi til den dagen du ikke får kontakt.
 
 import { nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
 
-const NOKKEL = 'taakelandet:elev',
-    VERDEN = 'taakelandet:verden';
-export const hentSpiller = (): Spiller | null => {
+export type Lagringssted = 'alene' | 'felles';
+const ELEV = { alene: 'taakelandet:elev', felles: 'taakelandet:felleselev' },
+    VERDEN = { alene: 'taakelandet:verden', felles: 'taakelandet:fellesverden' },
+    NOKKEL = 'taakelandet:nokkel';
+const skriv = (n: string, v: unknown) => {
     try {
-        const t = localStorage.getItem(NOKKEL);
+        localStorage.setItem(n, typeof v === 'string' ? v : JSON.stringify(v));
+    } catch {
+        // Fullt eller sperret. Spillet går videre uten.
+    }
+};
+export const hentSpiller = (hvor: Lagringssted = 'alene'): Spiller | null => {
+    try {
+        const t = localStorage.getItem(ELEV[hvor]);
         if (!t) return null;
         const s = JSON.parse(t) as Spiller;
         if (s.v !== 1) return null;
@@ -17,21 +27,15 @@ export const hentSpiller = (): Spiller | null => {
         return null;
     }
 };
-export const lagreSpiller = (s: Spiller) => {
-    try {
-        localStorage.setItem(NOKKEL, JSON.stringify(s));
-    } catch {
-        // Fullt eller sperret. Spillet går videre uten.
-    }
-};
+export const lagreSpiller = (s: Spiller, hvor: Lagringssted = 'alene') => skriv(ELEV[hvor], s);
 export const slettSpiller = () => {
-    localStorage.removeItem(NOKKEL);
-    localStorage.removeItem(VERDEN);
+    localStorage.removeItem(ELEV.alene);
+    localStorage.removeItem(VERDEN.alene);
 };
 /** Verden, og hvor mange timer det er siden sist. */
-export const hentVerden = (): { w: Verden; timer: number } | null => {
+export const hentVerden = (hvor: Lagringssted = 'alene'): { w: Verden; timer: number } | null => {
     try {
-        const s = JSON.parse(localStorage.getItem(VERDEN) ?? 'null') as {
+        const s = JSON.parse(localStorage.getItem(VERDEN[hvor]) ?? 'null') as {
             w: Verden;
             tid: number;
         } | null;
@@ -41,10 +45,22 @@ export const hentVerden = (): { w: Verden; timer: number } | null => {
         return null;
     }
 };
-export const lagreVerden = (w: Verden) => {
+export const lagreVerden = (w: Verden, hvor: Lagringssted = 'alene') =>
+    skriv(VERDEN[hvor], { w, tid: Date.now() });
+/** Den hemmelige nøkkelen som viser tjeneren at du er deg. */
+export const minNokkel = () => {
+    let n: string | null = null;
     try {
-        localStorage.setItem(VERDEN, JSON.stringify({ w, tid: Date.now() }));
+        n = localStorage.getItem(NOKKEL);
     } catch {
-        // Fullt eller sperret. Spillet går videre uten.
+        // Sperret. Da får eleven en ny hver gang.
     }
+    if (!n) skriv(NOKKEL, (n = crypto.randomUUID()));
+    return n;
 };
+const erfaring = (s: Spiller) => Object.values(s.xp).reduce((a, b) => a + b, 0);
+/** Har du spilt uten kontakt siden sist, er kopien på maskinen den nyeste. */
+export const nyeste = (tjener: Spiller, her: Spiller | null) =>
+    her && her.navn === tjener.navn && erfaring(her) >= erfaring(tjener)
+        ? { ...her, teig: tjener.teig }
+        : tjener;

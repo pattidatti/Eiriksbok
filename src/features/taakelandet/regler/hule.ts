@@ -165,9 +165,10 @@ export const lagHule = (fro: number): Hule => {
             pynt('fakkel', q, plass(q, 0.6, 0.85, 0.3));
             continue;
         }
-        if (q.i === 1)
-            (opptatt.push([q.x, q.z + q.r * 0.55, 2]),
-                h.pynt.push({ slag: 'stige', x: q.x, z: q.z + q.r * 0.62, r: 0, s: 1, rom: 1 }));
+        if (q.i === 1) {
+            opptatt.push([q.x, q.z + q.r * 0.55, 2]);
+            h.pynt.push({ slag: 'stige', x: q.x, z: q.z + q.r * 0.62, r: 0, s: 1, rom: 1 });
+        }
         if (q.slag === 'hvile') {
             opptatt.push([q.x, q.z, 2]);
             h.pynt.push({ slag: 'baal', x: q.x, z: q.z, r: 0, s: 1, rom: 6 });

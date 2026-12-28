@@ -43,6 +43,9 @@ export class Teiger {
         this.ring.frustumCulled = false;
         til.add(this.spokelse, this.ring);
     }
+    get naere() {
+        return this.synlige.map((q) => q.t);
+    }
     /** Kalles når en teig er ny, endret eller har kommet i nærheten. */
     vis(alle: Teig[], x: number, z: number) {
         let nytt = false;

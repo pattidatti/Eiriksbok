@@ -290,8 +290,7 @@ export const steinmur = () => {
                 0
             );
     b.boks(4.06, 0.2, 1.1, STEIN2, 0, 3.5, 0);
-    for (const x of [-1.5, -0.5, 0.5, 1.5])
-        if (x !== 0.5 || true) b.boks(0.62, 0.62, 0.4, stein(x + 3, 3), x, 3.9, 0.34);
+    for (const x of [-1.5, -0.5, 0.5, 1.5]) b.boks(0.62, 0.62, 0.4, stein(x + 3, 3), x, 3.9, 0.34);
     return b.geo();
 };
 export const borgport = () => {
