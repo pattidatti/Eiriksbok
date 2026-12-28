@@ -1,145 +1,166 @@
 # Undersøkelse: et MMO for alle elevene
 
-*Desember 2026. Dette er en undersøkelse, ikke en byggeplan som er godkjent. Ingenting i appen er endret.*
+*Desember 2026, andre runde. Dette er en undersøkelse, ikke en byggeplan som er godkjent. Ingenting i appen er
+endret, og ingenting er lagt ut hos Cloudflare.*
 
-**Prøv stilprøven:** https://claude.ai/artifact/QCY8p2JjDLQ2wxesHiRCns (privat lenke, bare eieren ser den).
-Koden ligger i `Ideer/spill/landnam/`.
+**Prøv Riket:** https://claude.ai/artifact/AvzEDPPd1n6CfcZtHAGTh3 (privat lenke, bare eieren ser den).
+Trykk «Se riket vokse» først. Koden ligger i `Ideer/spill/riket/`.
 
-![Kveld ved bålet med 60 figurer](../../Ideer/spill/landnam/bilder/baal-60.webp)
+![Kartet etter ni minutter med roboter](../../Ideer/spill/riket/bilder/kart.webp)
+
+*Ingen har tegnet dette kartet. Åtte roboter begynte med hver sin teig og fulgte de samme reglene som spilleren.*
 
 ## 1. Kort svar
 
-Ja, det går an, og det trenger ikke bli dyrt. Tre valg avgjør om det lykkes:
+Ja, det går an, og det kan være **gratis**. Retningen er endret etter første runde:
 
-1. **En ekte server.** Serveren må eie penger, varer og treff. Da blir det vanskelig å jukse, og varer blir ikke borte.
-   Dagens Firebase-løsning holder ikke til dette. Cloudflare, som prosjektet alt bruker, gjør det.
-2. **Én verden per klasse, ikke én for alle.** 5-60 elever som kjenner hverandre er morsommere enn 300
-   fremmede. Det er også tryggere. Klasseverdenene møtes gjennom handel og felles hendelser.
-3. **Lite innhold, mye samspill.** Dybden skal komme av at få ting virker på hverandre, ikke av hundre
-   oppdrag noen må skrive.
-
-Anbefalingen er å bygge **én kveld** først: én klasse, ett tun, tre ting å gjøre, én kamp. Er den ikke gøy
-med fem ekte elever, blir den ikke gøy med tre hundre.
-
-## 2. Hva jeg prøvde
-
-| Spørsmål | Svar | Hvordan |
+| | Første runde | Nå |
 |---|---|---|
-| Tåler en server mange elever? | Ja. 120 på samme sted brukte 31 % av én prosessorkjerne, og 99 av 100 svar kom på under 41 ms. | Lagde en liten verden med 120 monstre og koblet til roboter |
-| Holder økonomien seg ærlig? | Ja. 602 handler med 120 roboter, ikke én vare for mye eller for lite. | Talte alt før og etter |
-| Tåler skolenettet det? | Mengden er liten nok: rundt 1 kB i sekundet per elev til vanlig, 8 kB når 120 står i en klynge. Ikke prøvd på et skolenett. | Målte det som ble sendt |
-| Virker økonomien både for én og for 300? | Bare med et handelsskip som alltid kjøper og selger. Uten det manglet eneeleven noe 97 % av dagene, med det 20 %. | Enkel simulering med gjettede tall |
-| Kan det bli nydelig med 60 på skjermen? | Ja, se stilprøven. | Bygde den |
-| Tåler en Chromebook det? | Regnetiden gjør det. Skjermkortet er ikke testet. | Se under |
+| Verden | Island i 874, i sesonger på seks uker | En sandkasse som elevene bygger, og som blir værende |
+| Hvem spiller sammen | Én verden per klasse | **Én verden for alle** |
+| Mål | Bygge skip og hall sammen | Fra bonde til konge |
+| Pris | Rundt 12 dollar i måneden for 300 elever | **0 kroner**, med en vakt som stenger pent før grensen |
 
-Stilprøven med 60 figurer på 1366×768, mot grensene prosjektet alt har for mikrospill:
+Én felles verden er ikke bare et ønske, det er også det gratisnivået tåler. Cloudflare gir nok driftstid til at
+én verden kan stå på hele døgnet. Ti klasseverdener ville brukt opp kvoten på under tre timer.
 
-| | Målt | Grense |
-|---|---|---|
-| Tegnekall | 28 | 350 |
-| Trekanter | 307 000 | 700 000 |
-| Regnetid per bilde, prosessor bremset 4× | ca. 11 ms | 22 ms |
+## 2. Ideen: Riket
 
-Regnetiden er summen av to midtverdier: spillet (2,6 ms) og tegningen (8,6 ms). Målingene er gjort på en
-datamaskin uten skjermkort. **De sier ikke hvor jevnt bildet går på en ekte Chromebook.** Det må testes på en.
+Du får en teig, en hytte og en gammel øks. Rundt deg ligger skyer. Alt annet må noen bygge.
 
-## 3. Forslaget: Landnåm
+1. **Hogg og hent.** Ved, stein og korn.
+2. **Bygg** på teigen din: hus, åker, smie, torg, vakttårn.
+3. **Folk flytter inn** der det er hus og mat. De hogger, høster og handler for deg, også når du sover.
+4. **Utforsk** bak skyene. Der finnes ruiner, røverleirer, bygder og andre elever.
+5. **Skaff deg mer land**, og bli noen.
 
-Klassen går i land på et tomt Island i 874. Ingen konge, ingen by, ingenting ferdig. Alt som finnes etter
-seks uker, har elevene laget.
+### Slik vokser verden av seg selv
 
-### En kveld i spillet
+- **Folk går dit det er mat.** Et godt sted blir en landsby uten at noen har bestemt det.
+- **Stier blir til der folk går.** Ingen tegner veiene. Går mange samme vei, blir det en vei, og der går det fortere.
+- **Kartet vokser i kanten.** Hver ny elev får land ytterst. Verden blir aldri full, og de første havner i midten
+  av noe stort.
+- **Skogen lever.** Trær kommer tilbake, men ikke på en sti eller der det er bygd.
+- **Sporene blir stående.** Den første brua over elva har navnet ditt på seg.
 
-1. **Dag:** Hogg bjørk, hent myrmalm, sank, fisk, stell sauer.
-2. **Ettermiddag:** Lag ting i smia, veven og på kjøkkenet. Handle på torget.
-3. **Kveld:** Spis ved bålet. Maten gir styrke til natta.
-4. **Natt:** Draugene (døde som går igjen i sagaene) kommer. De bærer materialer du ikke finner ellers.
-5. **Morgen:** Bygg videre på skipet, hallen eller tingplassen sammen.
+De fire første er med i prøven eller i testtjeneren. Den siste er en idé.
 
-Én runde tar et kvarter til tjue minutter i det ferdige spillet. Den skal kunne avbrytes når som helst.
+### Fem måter å få land på
 
-### Den ene ideen som gir dybde
-
-**Pengene er vadmel**, altså tykt ulltøy. Slik var det i virkeligheten på Island. Vadmel kommer fra sauer.
-**Men sauene beiter ned skogen**, og skogen er det alle trenger til ved, trekull og skip.
-
-Da blir den raskeste veien til å bli rik også den som ødelegger for alle. Klassen må finne ut av det selv,
-og de kan vedta lover på tinget: hvor mange sauer hver får ha, hvor mye som kan hogges. Skogen forsvant på
-ordentlig. Island hadde skog på en fjerdedel eller mer av landet da folk kom, og rundt én prosent bjørk i
-dag. Beiting er en hovedgrunn.
-
-Læringen ligger altså *i* spillet. Ingen quiz stopper moroa. Forskning på mattespill fant at elever lærte
-mer når faget var en del av selve spillet, enn når det kom som spørsmål mellom rundene.
-
-### Hva det har av det du ba om
-
-| Ønske | Slik blir det |
+| Måte | Slik er det i prøven |
 |---|---|
-| **Økonomi** | Vadmel som penger. Boder på torget som selger mens du er på skolen. Pris etter hvor mye som finnes. |
-| **Crafting** | Alt utstyr lages av elever. Monstre slipper aldri ferdige våpen, bare materialer. |
-| **Forbruk** | Mat gir styrke og blir spist opp. Ved brennes om vinteren. Øks og skjold slites. |
-| **Items** | Få typer, men synlige: en ny kappe eller øks ses av alle. Smedens navn står på tingen. |
-| **Rollespill** | Ingen klasser å velge. Du blir god i det du gjør, men kan bare bli mester i to ting. |
-| **Combat** | Slag, rull og skjold. Alle slag varsles med rød ring på bakken. Tid og plassering slår nivå. |
-| **Juicy** | Treff med kort frys, ristende trær, gnister, varer som suges inn med stigende toner. |
+| **Finne** | Sett flagget ditt på en ledig teig ved siden av din. Det koster gull, og mer for hver teig du har. |
+| **Kjøpe** | Kjøp en teig av naboen, hvis det ikke er bygd noe der. Naboen får gullet. |
+| **Vinne** | Slå røverne i en leir, så er teigen din. |
+| **Hjelpe** | Del mat med en bygd, så vil de høre til hos deg. |
+| **Lede** | Gi naboer gaver, så følger de deg. Landet er fortsatt deres. |
 
-### Gøy alene, bedre sammen
+### Fra bonde til konge
 
-- **Alene virker alt.** Handelsskipet fra Norge kjøper og selger alltid. Monstrene blir færre når du er alene.
-- **Hjelp koster aldri noe.** Hogger to det samme treet, får begge full ved. Slår ti en draug, får alle ti sin
-  egen belønning. Da blir det alltid en god nyhet at noen kommer.
-- **Du trenger de andre, uten å måtte avtale noe.** Du er smed, naboen vever. Dere handler gjennom boden selv om
-  dere aldri er på samtidig.
-- **Store ting gjøres sammen.** Skipet, hallen og haugkongen er for store for én, og alle ser hvem som hjalp.
-- **Læreren kan starte en hendelse** for hele klassen: en storm, et skip fra Norge eller et stort monster.
-- **Kamp mellom elever** finnes bare som holmgang: en duell begge har sagt ja til, uten at noen taper varer.
-
-### Sesonger
-
-En verden varer rundt seks uker: landnåm i 874, Alltinget i 930, kristningen rundt år 1000. Så tar klassen
-farvel, og en ny, tom verden begynner. Det løser to problemer på en gang: priser som løper løpsk, og elever
-som kommer sent og aldri tar igjen de andre. I simuleringen endte de som begynte i uke fire med under
-halvparten av pengene til resten. Navnet, utseendet og bragdene dine tar du med deg.
-
-### Hvor det passer i skolen
-
-Samfunnsfag etter 10. trinn: bærekraft, arbeid og forbruk, lover og normer, politisk system (mål 11, 12, 18
-og 19). Historie: vikingtiden. KRLE: norrøn tro og kristningen. Boka har alt en artikkel om landnåmet og
-Alltinget i `oppdagelsesreiser.json`.
-
-![Haugkongen mot 60 elever](../../Ideer/spill/landnam/bilder/haugkongen-60.webp)
-
-## 4. Teknikken
-
-| Del | Valg | Hvorfor |
+| Tittel | Krav i prøven | Hva som skjer |
 |---|---|---|
-| Server | Cloudflare Durable Objects, ett per klasseverden | Hver verden er én liten server med egen database. Den sover når ingen spiller. Prosjektet har alt konto og utrulling dit. |
-| Nettrafikk | Serveren sender 10 ganger i sekundet, og bare det som er i nærheten og har endret seg | 7 byte per figur. Det er derfor 60 elever går greit. |
-| Grafikk | Three.js, skrått ovenfra, enkle former med godt lys | Alle figurene deler tegnekall, så 60 koster nesten det samme som 12. Alt er tegnet i kode. |
-| Innlogging | Tre-ords-koden fra «Min læring» pluss en klassekode fra læreren | Ingen konto, ingen e-post |
+| Bonde | | Hytte |
+| Storbonde | 3 teiger, 4 folk | Hytta blir til en gård |
+| Baron | 6 teiger, 10 folk, et torg | Borg, kappe, og naboer kan følge deg |
+| Konge, dronning eller hersker | 3 naboer som følger deg | Slott, krone, og alle feirer |
 
-**Hvorfor ikke Firebase, som i Minnevokteren?** Der regner hver elevs nettleser ut resultatet og skriver det
-selv. Det er greit for en felles hall, men i en økonomi betyr det at én elev med litt kunnskap kan gi seg
-selv ubegrenset med penger. Gratisversjonen tåler dessuten bare 100 samtidige, og hver besøkende på
-nettstedet teller med.
+**Ingen kan gjøre seg selv til konge.** Tittelen kommer av at andre velger deg, og de kan ombestemme seg. Da blir det
+å være grei mot naboen en god plan. Det gir læreren noe å snakke om også: Hvorfor følger folk en leder?
 
-**Hvorfor ikke la elevenes maskiner snakke direkte sammen, som i Krigsringen?** Da dør verden når verten
-lukker lokket, og mange skolenett stopper det.
+![Borgen din om kvelden](../../Ideer/spill/riket/bilder/natt.webp)
 
-## 5. Hva det koster å drive
+## 3. Å ta land fra andre, uten at noen gråter
 
-Det finnes et gratisnivå. Betalt nivå koster minst 5 dollar i måneden. Mitt regnestykke:
+Dette er det farligste punktet i hele ideen. En elev som mister alt mens hen sover, kommer ikke tilbake. Forslag til
+regler for det ferdige spillet:
 
-- **En klasse som prøver:** gratis. Gratisnivået holder til rundt 110 spilletimer i døgnet.
-- **300 elever, 20 timer hver i måneden, 10 klasseverdener:** rundt **12 dollar i måneden**.
+- **Hjemmeteigen kan aldri tas.** Du har alltid et sted å begynne på nytt.
+- **Ingen kan rive det du har bygd.** En teig kan få ny herre, men husene blir stående, og bygger-navnet blir der.
+- **Kamp om land skjer til avtalt tid.** Du utfordrer, og den andre velger blant tre tidspunkter. Murene, tårnene og
+  folkene dine teller, også når du ikke er der.
+- **Et angrep koster noe** hver gang, ellers gjør noen det hele dagen.
+- **Folk kan bytte herre.** Er kongen gjerrig, går baronene til en annen. Slik faller store riker uten kamp.
+- **Land ingen steller, gror til.** Etter noen uker blir det ledig igjen. Ferier teller ikke.
+- **Store riker koster mer å holde.** Da er det alltid plass til nye.
 
-Regnestykket bygger på at hver elev sender fem små meldinger i sekundet, og at Cloudflare regner 20 slike som ett
-kall. Meldinger ut til elevene er gratis. Prisene er hentet gjennom søk i Cloudflares egne sider, ikke lest
-direkte. Sjekk dem før du bestemmer deg.
-Går gratisnivået tomt, stopper spillet til midnatt (UTC). Det er altså ingen fare for en overraskende regning
-der, men det er en dårlig opplevelse.
+Flere av reglene retter feil fra Makthjulet: der kostet et angrep ingenting, forsvarsverdiene ble aldri brukt, og
+tittelen gikk til den som leverte den siste planken, ikke til den som hadde gjort mest.
 
-## 6. Personvern og den nye loven
+## 4. Gøy alene, bedre sammen
+
+Slik tenker jeg det ferdige spillet. Bare det første punktet er med i prøven.
+
+- **Alene virker alt.** Folk, røvere, bygder og roboter fyller verden. Du kan bli baron helt alene.
+- **Hjelp koster aldri noe.** Hogger to samme tre, får begge full ved.
+- **Dere trenger hverandre.** Fjellteiger gir stein, skog gir ved, sletter gir korn. Ingen har alt, så dere handler.
+- **Store ting krever mange.** Bru, bymur, katedral. Navnet på alle som hjalp, står på det.
+- **Kongen får en jobb, ikke bare en krone.** Hen bestemmer skatten, åpner markeder og kaller inn til felles bygg.
+
+Økonomien trenger flere steder å bruke ting. I prøven hadde rikene samlet opp til 370 gull og 350 ved etter
+tolv minutter, og ingenting å bruke det på. Det må løses før noe annet i økonomien: vedlikehold, fester, felles
+byggverk og utstyr som slites.
+
+## 5. Hvordan det holder seg gratis
+
+Cloudflares gratisnivå per døgn, og hva Riket bruker av det. Målt med 100 roboter på samme torg i to minutter:
+
+| Kvote | Gratis per døgn | Riket bruker | Rekker til |
+|---|---|---|---|
+| Forespørsler (20 meldinger inn = 1) | 100 000 | 128 per elevtime | **rundt 780 elevtimer** |
+| Rader skrevet til lagring | 100 000 | 64 per elevtime | rundt 1 550 elevtimer |
+| Driftstid | 13 000 GB-sekunder | 6 450 på 14 timer | hele døgnet, for én verden |
+| Meldinger ut til elevene | gratis | | |
+
+En elevtime er én elev som spiller i én time. 780 elevtimer er 300 elever som spiller i to og en halv time hver,
+**hver dag**, eller rundt 30 skoletimer med full klasse. Sender en elev så mye som klienten får lov til hele tida, blir det
+i verste fall rundt 280 elevtimer.
+
+Fire grep gjør det mulig:
+
+1. **Eleven sender bare når noe skjer:** når hen snur, bygger eller hugger, og aldri mer enn to ganger i sekundet.
+2. **Verden bor i minnet**, og bare det som er endret, lagres. Er det mange inne, lagrer den sjeldnere.
+3. **Verden sovner** når ingen er der, og regner ut hva som har skjedd når noen kommer tilbake.
+4. **En vakt teller forbruket.** Ved 70 % ber den om færre meldinger. Ved 90 % slipper den ikke inn flere. Ved 97 %
+   lagrer den og sier «riket hviler til i morgen».
+
+Går kvoten likevel tom, stopper tjenesten til midnatt UTC. På gratisnivået kommer det ingen regning. Det forutsetter
+at kontoen blir stående på gratisnivået.
+
+**Én ting å passe på:** Kvoten gjelder hele Cloudflare-kontoen. Filmene og lydene til boka går gjennom en Worker på samme
+konto. Vakten ser bare forbruket til spillet selv.
+
+## 6. Hva jeg prøvde
+
+| Spørsmål | Svar |
+|---|---|
+| Vokser verden av seg selv? | Ja. Etter ni minutter med åtte roboter: 102 folk, 116 bygninger og en konge ingen hadde bestemt. |
+| Går det an å spille fra bonde til konge? | Ja. En robot gjorde det med de samme tastene som en elev, uten feil. |
+| Tåler én tjener mange på ett sted? | Ja. 100 på samme torg brukte 9,5 % av én prosessorkjerne. 99 av 100 svar kom på under 16 ms. |
+| Hva om tjeneren dør? | Jeg drepte den midt i handelen med 40 roboter. Seks sekunder gikk tapt. Gull og stein stemte, og hver teig hadde riktig eier. |
+| Virker vakten? | Ja, på alle tre trinnene. |
+| Tåler en Chromebook det? | Regnetiden gjør det: rundt 5 ms per bilde med prosessoren bremset fire ganger, mot en grense på 22. Skjermkortet er ikke testet. |
+
+37 tegnekall og 345 000 trekanter i vanlig spill, mot grensene 350 og 700 000. På min maskin, som ikke har
+skjermkort, er Riket omtrent like tungt å tegne som den forrige prøven.
+
+**Viktig:** Prøven og tjeneren er to deler som ikke er koblet sammen ennå. Naboene du ser, er roboter i din egen
+nettleser. Tjeneren har enklere regler enn prøven, og ingen røvere eller folk som går rundt. Tallene vil øke
+noe når de er på plass.
+
+## 7. Teknikken
+
+| Del | Valg |
+|---|---|
+| Tjener | Ett Durable Object hos Cloudflare, i `Ideer/spill/riket/server/`. Eier penger, varer, land og bygg. |
+| Bevegelse | Elevens maskin flytter figuren med en gang. Tjeneren sjekker at farten er mulig. |
+| Grafikk | Three.js, skrått ovenfra. Alt er tegnet i kode, ingen bildefiler. |
+| Kartet | Sekskantede teiger. Du kan zoome fra egen figur til hele landet uten lasteskjerm. |
+| Innlogging | Tre-ords-koden fra «Min læring» pluss en kode fra læreren. Ingen konto, ingen e-post. |
+
+Firebase er fortsatt feil valg til dette. Der skriver hver nettleser resultatet selv, og i en økonomi betyr det at én
+elev kan gi seg selv ubegrenset med gull.
+
+## 8. Personvern og den nye loven
 
 Regjeringen sendte 18. desember 2026 et lovforslag til Stortinget om aldersgrense på sosiale medier
 (Prop. 40 L (2026-2027)). Det er ikke vedtatt. Grensen er satt til året eleven fyller 16. Sosiale medier er
@@ -151,66 +172,59 @@ Derfor bør spillet være bygd slik at det ikke er et sosialt medium, uansett hv
 - ingen chat, bare faste tegn: hei, hjelp, kom hit, bra jobba
 - ingen vennelister, ingen profilsider, ingen opplasting
 - navn fra navnevakten i Minnevokteren
-- bare elever med klassekoden kommer inn i verdenen
+- bare elever med en kode fra læreren kommer inn i verdenen
 
 Skolen er ansvarlig for personopplysningene når spillet brukes i undervisningen. **Dette er min lesning, ikke
 juridisk råd.** Spør personvernombudet i kommunen før andre skoler tar det i bruk.
 
-## 7. Hva de forrige spillene lærte oss
+Med én felles verden er dette viktigere enn før, siden elevene møter flere enn sin egen klasse. Navn på
+riker og byer bør velges fra en liste, ikke skrives fritt.
+
+## 9. Hva de forrige spillene lærte oss
 
 | Spill | Lærdom | Følge her |
 |---|---|---|
-| Minnevokteren | Mange systemer ble brukt én gang. Testene var grønne på et spill som frøs. | Tre handlinger som brukes overalt. En robot spiller hele løpet med ekte taster. |
-| Makthjulet | Lykkehjulet skapte prisgalopp, og det manglet steder å bruke penger. En handel som stoppet halvveis, kunne lage eller slette varer. | Forbruk bygges samtidig med inntekt. Handel er alt eller ingenting, på serveren. |
-| Krigsringen | Verden er borte når verten går. Å stå stille lønte seg. | Egen server. Monstre som tvinger deg til å flytte deg. |
-| Kjøpmannen | Balansen ble prøvd med roboter først. | Samme metode: økonomien simuleres før den tegnes. |
+| Minnevokteren | Mange systemer ble brukt én gang. Testene var grønne på et spill som frøs. | Få ting som brukes overalt. En robot spiller hele løpet med de samme tastene. |
+| Makthjulet | Prisgalopp, gratis angrep, og en konge uten noe å gjøre. | Se punkt 3 og 4. |
+| Krigsringen | Verden er borte når verten går. | Egen tjener. |
+| Kjøpmannen | Balansen ble prøvd med roboter først. | Samme metode. |
 
-## 8. Andre veier jeg vurderte
-
-- **Bygg ut Minnevokteren.** Raskest i gang. Men uttrykket er enkel pikselgrafikk, og økonomien ville bygget på
-  noe elevene kan jukse med. Serveren må lages uansett.
-- **Bryggen og hansaen.** Kan bruke økonomien fra Kjøpmannen og husene fra Bryggen 1429. Godt handelsspill, men
-  svakere grunn til å slåss og til å bygge noe sammen. God som andre sesong.
-- **Én stor verden for alle skolene.** Ser flott ut på papiret. I praksis er den tom utenom skoletid, vanskelig å
-  passe på, og verst stilt om loven strammes inn.
-
-## 9. Planen, med stopp underveis
-
-Hvert steg har en prøve. Består det ikke, stopper vi eller endrer retning.
+## 10. Planen, med stopp underveis
 
 | Steg | Hva | Prøven før neste steg |
 |---|---|---|
-| 0. Stilprøven *(ferdig)* | Ser og kjennes det riktig ut? | Du liker det, og det går jevnt på en ekte skole-Chromebook |
-| 1. Én kveld sammen | Ekte server, 2-8 elever, tre handlinger, én kamp, ett felles skip | Elevene spør om å få spille igjen |
-| 2. Én uke | Bod, slitasje, mat, handelsskip, tre-ords-kode | Noen logger på uten å bli bedt om det. Prisene holder seg. |
-| 3. Én sesong, én klasse | Vinter, lover på tinget, kristningen, lærerknapp | Klassen kan fortelle hvorfor skogen forsvant |
-| 4. Alle klassene | Handel mellom verdener, felles hendelser | Drift og personvern er avklart |
+| 0. Prøven *(ferdig)* | Er dette riktig verden? | Du liker den, og den går jevnt på en ekte skole-Chromebook |
+| 1. To ekte elever | Koble prøven til tjeneren og legg den ut på gratisnivået | Dere ser hverandre, bygger ved siden av hverandre, og forbruket stemmer med tabellen |
+| 2. Én klasse i en uke | Lagring, tre-ords-kode, handel, steder å bruke gull | Noen logger på uten å bli bedt om det |
+| 3. Baroner og konger | Naboer som følger, utfordringer til avtalt tid, felles bygg | Den som tapte, logger på igjen |
+| 4. Hele skolen | Flere klasser i samme verden | Drift og personvern er avklart |
 
-Steg 1 er det viktigste. Der får vi vite om det er gøy, og det meste av teknikken er på plass etterpå.
+## 11. Det jeg ikke vet
 
-## 10. Det jeg ikke vet
-
-- Hvordan serveren oppfører seg hos Cloudflare. Testen kjørte med Cloudflares eget program, men på min maskin.
-- Om bildet går jevnt på en ekte Chromebook. Jeg har ikke hatt en.
-- Om skolenettet slipper forbindelsen gjennom. Bruk et eget navn under haaland.de, ikke Cloudflares standardnavn.
+- Hvordan tjeneren oppfører seg hos Cloudflare. Testen kjørte med Cloudflares eget program, men på min maskin.
+- Om roboter sender like mye som ekte elever. Det får vi vite i steg 1.
+- Om bildet går jevnt på en ekte Chromebook, og om skolenettet slipper forbindelsen gjennom.
 - Om det er gøy i uke fire. Det kan bare elever svare på.
-- Hvor mange som spiller samtidig. Tallene over tåler langt mer enn jeg tror det blir.
 - Hva Stortinget vedtar.
 
-## 11. Det du må bestemme
+## 12. Det du må bestemme
 
-1. **Er Landnåm riktig verden?** Teknikken er den samme uansett. Verdenen er ditt valg.
-2. **Skal det brukes i timen, hjemme eller begge deler?** Jeg har tegnet for begge.
-3. **Er det greit med rundt 5-12 dollar i måneden** når flere klasser er med?
+1. **Er dette verdenen?** Hvis ja, er steg 1 neste.
+2. **Hvor hard skal kampen om land være?** Jeg foreslår reglene i punkt 3.
+3. **Skal verden vare evig, eller begynne på nytt hvert skoleår?** Jeg heller mot nytt land hver høst, der det gamle
+   blir stående som et kart man kan besøke.
+
+## Fra første runde
+
+Landnåm-prøven finnes fortsatt: https://claude.ai/artifact/QCY8p2JjDLQ2wxesHiRCns, med koden i `Ideer/spill/landnam/`.
+Kamp, lyd, figurer og lys derfra er brukt videre i Riket.
 
 ## Kilder
 
-- Durable Objects, [priser](https://developers.cloudflare.com/durable-objects/platform/pricing/), [grenser](https://developers.cloudflare.com/durable-objects/platform/limits/) og [råd om bruk](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/)
+- Durable Objects, [priser](https://developers.cloudflare.com/durable-objects/platform/pricing/), [grenser](https://developers.cloudflare.com/durable-objects/platform/limits/) og [råd om WebSocket](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)
 - Firebase, [grenser](https://firebase.google.com/docs/database/usage/limits) og [priser](https://firebase.google.com/pricing)
 - [Prop. 40 L (2026-2027)](https://www.regjeringen.no/no/dokumenter/prop.-40-l-20262027/id3197528/) og [pressemeldingen](https://www.regjeringen.no/no/aktuelt/regjeringa-sender-lov-om-aldersgrense-for-sosiale-medium-til-stortinget/id3197762/)
 - [KS om hvem som har ansvaret for elevdata](https://www.ks.no/fagomrader/digitalisering/utviklingsprosjekter/skolesec/definisjon-av-roller/)
 - Ducheneaut m.fl. 2006, [Alone Together?](https://dx.doi.org/10.1145/1124772.1124834): mange liker MMO-er fordi andre er *der*, ikke fordi de spiller tett sammen
 - Guild Wars 2: [alle som hjelper, får full belønning](https://wiki.guildwars2.com/wiki/Guild_Wars_2_Design_Manifesto) og [egne ressurser til hver spiller](https://www.engadget.com/2012-07-03-arenanet-explains-golden-rules-of-guild-wars-2.html)
 - Om [inntekt og forbruk i spilløkonomier](https://gamedeveloper.com/design/the-f-words-of-mmos-faucets) og [prisvekst](https://www.tentonhammer.com/articles/how-virtual-economies-handle-inflation-in-modern-sandbox-mmos)
-- Habgood og Ainsworth 2011, om læring inne i spillet, omtalt hos [KQED](https://www.kqed.org/mindshift/20765/whats-the-secret-sauce-to-a-great-educational-game)
-- [Islands skoger gjennom historien](https://www.skogur.is/en/forestry/forestry-in-a-treeless-land/history-of-forests-in-iceland), [vadmel som penger](https://en.wikipedia.org/wiki/Wadmal) og [landvettene](https://en.wikipedia.org/wiki/Landv%C3%A6ttir)

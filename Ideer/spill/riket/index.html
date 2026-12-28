@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="nb">
+    <head>
+        <title>Riket – sandkasseprøve</title>
+        <meta
+            name="claude:search"
+            content="Riket er en liten 3D-prøve av et flerspillerspill i nettleseren: en sandkasseverden som vokser fordi de som spiller bygger den. Du starter som bonde på din egen teig, hogger ved, bygger hus og åkrer, utforsker bak skyene, finner, kjøper og tar over nye teiger, og kan bli storbonde, baron og konge. Naborikene styres av roboter som spiller medelever. Lavpolygon-stil sett skrått ovenfra, med taster eller berøring."
+        />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.min.js"
+                }
+            }
+        </script>
+        <style>
+            :root {
+                --blekk: #14233f;
+                --papir: #fffaf0;
+                --papir2: #f0e6d0;
+                --rod: #d8412f;
+                --rod2: #a92d1f;
+                --gull: #f0a51f;
+                --groenn: #3f8a45;
+                --linje: #dccfae;
+                --dempet: #5d5a50;
+                --hode: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+                color-scheme: light;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+                background: #a9d3e0;
+                color: var(--blekk);
+                font:
+                    600 15px/1.35 system-ui,
+                    -apple-system,
+                    'Segoe UI',
+                    Roboto,
+                    sans-serif;
+                -webkit-user-select: none;
+                user-select: none;
+                overscroll-behavior: none;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            h1,
+            h2 {
+                font-family: var(--hode);
+                font-weight: 700;
+                margin: 0;
+                text-wrap: balance;
+            }
+            p {
+                margin: 0;
+                text-wrap: pretty;
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                border: 0;
+                background: none;
+                touch-action: manipulation;
+            }
+            button:focus-visible {
+                outline: 3px solid var(--gull);
+                outline-offset: 3px;
+            }
+            #lerret {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                display: block;
+                touch-action: none;
+            }
+            #lag {
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+            #lag > * {
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+            .panel {
+                background: var(--papir);
+                border: 1px solid var(--linje);
+                border-radius: 14px;
+                box-shadow:
+                    0 2px 0 #14233f22,
+                    0 10px 26px #14233f26;
+            }
+            .hoved {
+                background: var(--rod);
+                color: #fff;
+                border-radius: 999px;
+                padding: 14px 28px;
+                font-weight: 750;
+                font-size: 18px;
+                box-shadow: 0 4px 0 var(--rod2);
+                transition:
+                    transform 0.08s,
+                    box-shadow 0.08s;
+            }
+            .hoved:hover {
+                background: #e24b38;
+            }
+            .hoved:active {
+                transform: translateY(3px);
+                box-shadow: 0 1px 0 var(--rod2);
+            }
+            .andre {
+                background: var(--papir);
+                border: 2px solid var(--blekk);
+                border-radius: 999px;
+                padding: 12px 24px;
+                font-weight: 700;
+                font-size: 17px;
+            }
+            .andre:hover {
+                background: #fff;
+            }
+
+            /* tittel */
+            #tittel {
+                position: fixed;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                padding: 28px clamp(20px, 6vw, 88px);
+                pointer-events: none;
+                background: linear-gradient(90deg, #fffaf0f2 0, #fffaf0d9 30%, #fffaf000 60%);
+            }
+            #tittel > div {
+                max-width: 440px;
+                pointer-events: auto;
+            }
+            #tittel h1 {
+                font-size: clamp(64px, 9vw, 118px);
+                line-height: 0.9;
+                letter-spacing: -0.03em;
+                color: var(--rod);
+            }
+            #tittel p {
+                font-size: 19px;
+                line-height: 1.45;
+                font-weight: 500;
+                margin: 20px 0 24px;
+            }
+            #tittel .rad {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px 12px;
+                align-items: center;
+            }
+            #tittel small {
+                display: block;
+                margin-top: 24px;
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--dempet);
+                line-height: 1.5;
+            }
+
+            /* i spill */
+            #topp,
+            #varer,
+            #bunn,
+            #knapper {
+                position: fixed;
+                visibility: hidden;
+            }
+            .spiller #topp,
+            .spiller #varer,
+            .spiller #bunn {
+                visibility: visible;
+            }
+            #topp {
+                left: max(14px, env(safe-area-inset-left));
+                top: max(14px, env(safe-area-inset-top));
+                width: 296px;
+                display: grid;
+                gap: 8px;
+            }
+            #hvem {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 9px 14px 10px;
+            }
+            #hvem i {
+                width: 14px;
+                align-self: stretch;
+                border-radius: 4px;
+                background: var(--rod);
+            }
+            #tittelNavn {
+                font: 700 23px/1.1 var(--hode);
+            }
+            #rikeTall {
+                font-size: 14px;
+                color: var(--dempet);
+                font-variant-numeric: tabular-nums;
+            }
+            #maal {
+                padding: 11px 14px 12px;
+            }
+            #maalT {
+                font: 700 18px/1.2 var(--hode);
+            }
+            #maalU {
+                font-size: 14px;
+                font-weight: 500;
+                margin-top: 3px;
+                color: #37405a;
+            }
+            #krav {
+                list-style: none;
+                margin: 8px 0 0;
+                padding: 0;
+                display: grid;
+                gap: 4px;
+                font-size: 14px;
+                font-variant-numeric: tabular-nums;
+            }
+            #krav:empty {
+                display: none;
+            }
+            #krav li::before {
+                content: '';
+                display: inline-block;
+                width: 11px;
+                height: 11px;
+                border-radius: 50%;
+                border: 2px solid var(--dempet);
+                margin-right: 8px;
+                vertical-align: -1px;
+            }
+            #krav li.ok {
+                color: var(--groenn);
+            }
+            #krav li.ok::before {
+                background: var(--groenn);
+                border-color: var(--groenn);
+            }
+            #varer {
+                right: max(14px, env(safe-area-inset-right));
+                top: max(14px, env(safe-area-inset-top));
+                display: flex;
+                gap: 6px;
+                padding: 7px 8px;
+                align-items: center;
+            }
+            .vare {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                padding: 3px 9px 3px 6px;
+                font-size: 14px;
+            }
+            .vare b {
+                font-size: 17px;
+                min-width: 1.3em;
+                font-variant-numeric: tabular-nums;
+            }
+            .vare svg {
+                width: 22px;
+                height: 22px;
+            }
+            .sma {
+                padding: 7px 12px;
+                border-radius: 9px;
+                background: var(--papir2);
+                font-size: 14px;
+            }
+            .sma:hover {
+                background: #e6d9bb;
+            }
+            #bunn {
+                left: 50%;
+                bottom: max(14px, env(safe-area-inset-bottom));
+                transform: translateX(-50%);
+                display: flex;
+                align-items: flex-end;
+                gap: 10px;
+            }
+            #kropp {
+                display: grid;
+                gap: 7px;
+                padding: 9px 12px;
+                width: 158px;
+                text-align: left;
+            }
+            #liv {
+                display: block;
+                padding: 0;
+                text-align: left;
+                width: 100%;
+            }
+            #liv span,
+            #verk span {
+                display: flex;
+                justify-content: space-between;
+                font-size: 13px;
+            }
+            .strek {
+                height: 9px;
+                border-radius: 5px;
+                background: #14233f1f;
+                overflow: hidden;
+                margin-top: 3px;
+            }
+            .strek i {
+                display: block;
+                height: 100%;
+                transform-origin: 0 50%;
+                transition: transform 0.2s;
+                border-radius: 5px;
+            }
+            #livF {
+                background: var(--rod);
+            }
+            #slitF {
+                background: #7f8896;
+            }
+            #byggebar {
+                display: flex;
+                gap: 6px;
+                padding: 7px;
+            }
+            #byggebar:not(:has(button:not([hidden]))) {
+                display: none;
+            }
+            #byggebar button {
+                position: relative;
+                width: 88px;
+                padding: 2px 4px 7px;
+                border-radius: 10px;
+                border: 2px solid transparent;
+                display: grid;
+                justify-items: center;
+                align-content: start;
+                line-height: 1.2;
+            }
+            #byggebar canvas {
+                width: 60px;
+                height: 60px;
+                filter: grayscale(0.75) opacity(0.65);
+                transition: transform 0.15s;
+            }
+            #byggebar .raad canvas {
+                filter: none;
+            }
+            #byggebar button:hover {
+                background: var(--papir2);
+            }
+            #byggebar button:hover canvas {
+                transform: translateY(-3px);
+            }
+            #byggebar span {
+                font-size: 14px;
+            }
+            #byggebar small {
+                font-size: 12px;
+                font-weight: 500;
+                color: var(--dempet);
+            }
+            #byggebar kbd {
+                position: absolute;
+                left: 6px;
+                top: 4px;
+                font: 600 12px/1 system-ui;
+                color: var(--dempet);
+            }
+            #byggebar [aria-pressed='true'] {
+                border-color: var(--rod);
+                background: #fff;
+            }
+
+            #hint {
+                pointer-events: auto;
+                padding: 8px 14px 9px;
+                border-radius: 12px;
+                text-align: center;
+                display: grid;
+                max-width: 270px;
+            }
+            #hintT {
+                font-size: 16px;
+                font-weight: 750;
+            }
+            #hintP {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--dempet);
+            }
+            #hint.nei #hintT {
+                color: var(--dempet);
+            }
+            #hint:not(.nei) {
+                border: 2px solid var(--groenn);
+            }
+            #hintT::before {
+                content: 'E';
+                display: inline-block;
+                font: 700 12px/17px system-ui;
+                width: 17px;
+                border-radius: 4px;
+                background: var(--blekk);
+                color: #fff;
+                margin-right: 7px;
+                vertical-align: 1px;
+            }
+            .trykk #hintT::before {
+                display: none;
+            }
+            #pil {
+                width: 34px;
+                height: 34px;
+            }
+            #pil svg {
+                width: 100%;
+                height: 100%;
+                display: block;
+            }
+            #banner {
+                left: 50% !important;
+                top: 19% !important;
+                transform: translateX(-50%);
+                padding: 14px 34px 16px;
+                text-align: center;
+                max-width: min(520px, 90vw);
+                border-top: 5px solid var(--gull);
+            }
+            #bannerT {
+                font: 700 32px/1.1 var(--hode);
+            }
+            #bannerU {
+                font-size: 16px;
+                font-weight: 500;
+                margin-top: 5px;
+            }
+            #banner.inn {
+                animation: inn 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+            }
+            @keyframes inn {
+                from {
+                    transform: translateX(-50%) scale(0.7);
+                    opacity: 0;
+                }
+            }
+            .flyt {
+                font-weight: 800;
+                font-size: 17px;
+                color: #fff;
+                -webkit-text-stroke: 4px #14233f;
+                paint-order: stroke fill;
+                white-space: nowrap;
+                opacity: 0;
+            }
+            .flyt.stort {
+                font-size: 30px;
+                color: #ffe27a;
+            }
+            .flyt.tall {
+                font-size: 21px;
+            }
+            .flyt.bra {
+                color: #b9f59a;
+            }
+            .flyt.vondt {
+                color: #ff9a86;
+                font-size: 20px;
+            }
+            .flyt.liten {
+                font-size: 14px;
+            }
+            .navn {
+                font-size: 13px;
+                font-weight: 700;
+                color: #fff;
+                -webkit-text-stroke: 3.5px #14233f;
+                paint-order: stroke fill;
+                white-space: nowrap;
+                opacity: 0;
+            }
+            .skilt {
+                opacity: 0;
+                white-space: nowrap;
+                background: var(--papir);
+                border-left: 7px solid var(--f);
+                border-radius: 5px;
+                padding: 3px 10px 4px 8px;
+                font-size: 14px;
+                box-shadow: 0 2px 0 #14233f33;
+            }
+            .skilt.folger::after {
+                content: 'følger deg';
+                font-size: 12px;
+                font-weight: 500;
+                color: var(--dempet);
+                margin-left: 6px;
+            }
+            .skilt.konge {
+                font: 700 19px/1.25 var(--hode);
+                border-left-color: var(--f);
+                box-shadow:
+                    0 0 0 2px var(--gull),
+                    0 3px 0 #14233f44;
+            }
+            .hopp,
+            .ny {
+                animation: hopp 0.3s;
+            }
+            @keyframes hopp {
+                35% {
+                    transform: scale(1.16);
+                }
+            }
+            #maal.ny {
+                animation: ny 0.5s;
+            }
+            @keyframes ny {
+                0% {
+                    transform: translateX(-14px);
+                    opacity: 0.2;
+                }
+            }
+            #rod {
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                opacity: 0;
+                box-shadow: inset 0 0 110px 30px #d8230f;
+            }
+            #rod.av {
+                animation: rod 0.5s;
+            }
+            @keyframes rod {
+                from {
+                    opacity: 0.75;
+                }
+            }
+            #stikke {
+                position: fixed;
+                display: none;
+                width: 112px;
+                height: 112px;
+                margin: -56px 0 0 -56px;
+                border-radius: 50%;
+                border: 3px solid #fffc;
+                background: #fff3;
+                pointer-events: none;
+            }
+            #stikke i {
+                position: absolute;
+                left: 32px;
+                top: 32px;
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: #fffd;
+            }
+            #knapper {
+                right: max(16px, env(safe-area-inset-right));
+                bottom: 108px;
+                width: 172px;
+                height: 158px;
+            }
+            .spiller.trykk #knapper {
+                visibility: visible;
+            }
+            #knapper button {
+                position: absolute;
+                border-radius: 50%;
+                background: var(--papir);
+                border: 2px solid var(--blekk);
+                font-size: 15px;
+                touch-action: none;
+            }
+            #kSlaa {
+                width: 88px;
+                height: 88px;
+                right: 0;
+                bottom: 0;
+                background: var(--rod) !important;
+                color: #fff;
+            }
+            #kRull {
+                width: 62px;
+                height: 62px;
+                right: 98px;
+                bottom: 0;
+            }
+            #kBruk {
+                width: 66px;
+                height: 66px;
+                right: 78px;
+                bottom: 74px;
+                opacity: 0.55;
+            }
+            #kBruk.klar {
+                opacity: 1;
+                background: var(--groenn) !important;
+                color: #fff;
+            }
+
+            /* se riket vokse, og kroningen */
+            #vekst {
+                position: fixed;
+                left: 50%;
+                bottom: 16px;
+                transform: translateX(-50%);
+                padding: 10px 12px 10px 20px;
+                display: flex;
+                gap: 12px 26px;
+                align-items: center;
+                width: max-content;
+                max-width: 94vw;
+            }
+            #vekst h2 {
+                font-size: 21px;
+            }
+            #vekst p {
+                font-weight: 500;
+                font-size: 14px;
+            }
+            #vekst p {
+                font-variant-numeric: tabular-nums;
+            }
+            #vekst .rad {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            #vekst .hoved,
+            #vekst .andre {
+                font-size: 16px;
+                padding: 10px 20px;
+            }
+            #kroning {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: #14233f73;
+            }
+            #kroning > div {
+                padding: 30px 38px 34px;
+                text-align: center;
+                max-width: 480px;
+                border-top: 6px solid var(--gull);
+            }
+            #kroning h2 {
+                font-size: 36px;
+                line-height: 1.1;
+            }
+            #kroning p {
+                font-size: 17px;
+                font-weight: 500;
+                margin: 10px 0 22px;
+            }
+            #kroning .rad {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            @media (pointer: coarse) {
+                .mus {
+                    display: none;
+                }
+            }
+            @media not (pointer: coarse) {
+                .finger {
+                    display: none;
+                }
+            }
+            #laster {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: #a9d3e0;
+                font-size: 18px;
+            }
+
+            @media (max-width: 1040px) {
+                #byggebar button {
+                    width: 72px;
+                }
+                #byggebar canvas {
+                    width: 48px;
+                    height: 48px;
+                }
+            }
+            @media (max-width: 760px) {
+                #tittel {
+                    align-items: flex-end;
+                    padding: 20px 20px 30px;
+                    background: linear-gradient(0deg, #fffaf0f7 0, #fffaf0ea 52%, #fffaf000 82%);
+                }
+                #tittel h1 {
+                    font-size: 72px;
+                }
+                #tittel p {
+                    font-size: 17px;
+                    margin: 12px 0 18px;
+                }
+                #tittel small {
+                    margin-top: 16px;
+                }
+                #varer {
+                    left: 10px;
+                    right: 10px;
+                    top: max(10px, env(safe-area-inset-top));
+                    justify-content: space-between;
+                    padding: 5px 6px;
+                    gap: 0;
+                }
+                .vare {
+                    padding: 2px;
+                    gap: 3px;
+                }
+                .vare span {
+                    display: none;
+                }
+                .vare b {
+                    font-size: 16px;
+                }
+                .sma {
+                    padding: 8px 10px;
+                }
+                #topp {
+                    left: 10px;
+                    right: 10px;
+                    width: auto;
+                    top: calc(50px + max(10px, env(safe-area-inset-top)));
+                    grid-template-columns: auto 1fr;
+                }
+                #hvem {
+                    padding: 7px 10px;
+                    gap: 8px;
+                }
+                #tittelNavn {
+                    font-size: 18px;
+                }
+                #rikeTall {
+                    font-size: 12px;
+                }
+                #maal {
+                    padding: 7px 11px 8px;
+                }
+                #maalT {
+                    font-size: 16px;
+                }
+                #maalU {
+                    font-size: 13px;
+                    line-height: 1.25;
+                }
+                #krav {
+                    grid-auto-flow: row;
+                    margin-top: 4px;
+                    gap: 1px;
+                    font-size: 13px;
+                }
+                #vekst {
+                    flex-direction: column;
+                    align-items: stretch;
+                    text-align: center;
+                    padding: 12px 16px 14px;
+                }
+                #bunn {
+                    left: 8px;
+                    right: 8px;
+                    transform: none;
+                    bottom: max(8px, env(safe-area-inset-bottom));
+                    gap: 6px;
+                }
+                #kropp {
+                    width: 84px;
+                    padding: 8px;
+                }
+                #verk {
+                    display: none;
+                }
+                #byggebar {
+                    flex: 1;
+                    justify-content: space-between;
+                    padding: 4px;
+                    gap: 2px;
+                    min-width: 0;
+                }
+                #byggebar button {
+                    width: auto;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 0 0 4px;
+                }
+                #byggebar canvas {
+                    width: 38px;
+                    height: 38px;
+                }
+                #byggebar span {
+                    font-size: 12px;
+                }
+                #byggebar small {
+                    font-size: 11px;
+                    text-align: center;
+                }
+                #byggebar kbd {
+                    display: none;
+                }
+                #knapper {
+                    bottom: 124px;
+                }
+                #banner {
+                    top: 26% !important;
+                    padding: 12px 20px 14px;
+                    width: max-content;
+                }
+                #bannerT {
+                    font-size: 25px;
+                }
+            }
+            @media (max-height: 480px) {
+                #topp {
+                    width: 236px;
+                    gap: 5px;
+                }
+                #maalU {
+                    font-size: 13px;
+                    line-height: 1.25;
+                }
+                #hvem {
+                    padding: 5px 10px;
+                }
+                #maal {
+                    padding: 7px 11px;
+                }
+                #byggebar button {
+                    width: 62px;
+                    padding-bottom: 3px;
+                }
+                #byggebar canvas {
+                    width: 34px;
+                    height: 34px;
+                }
+                #byggebar small {
+                    font-size: 11px;
+                }
+                #kropp {
+                    width: 108px;
+                    padding: 6px 9px;
+                }
+                #verk {
+                    display: none;
+                }
+                #knapper {
+                    bottom: 12px;
+                }
+                #tittel h1 {
+                    font-size: 56px;
+                }
+                #tittel p {
+                    font-size: 15px;
+                    margin: 8px 0 12px;
+                }
+                #tittel small {
+                    margin-top: 10px;
+                    font-size: 12px;
+                }
+                #bunn {
+                    left: 14px;
+                    transform: none;
+                }
+                #banner {
+                    top: 12% !important;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation-duration: 0.01s !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="lerret" aria-label="Spillverdenen"></canvas>
+        <div id="lag">
+            <div id="pil" hidden>
+                <svg viewBox="0 0 34 34">
+                    <path
+                        d="M17 31 5 16h7V4h10v12h7z"
+                        fill="#ffd23f"
+                        stroke="#14233f"
+                        stroke-width="2.5"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </div>
+            <button id="hint" class="panel" hidden>
+                <span id="hintT"></span><span id="hintP"></span>
+            </button>
+            <div id="banner" class="panel" role="status" hidden>
+                <div id="bannerT"></div>
+                <div id="bannerU"></div>
+            </div>
+        </div>
+        <div id="rod"></div>
+
+        <div id="topp">
+            <div id="hvem" class="panel">
+                <i></i>
+                <div>
+                    <div id="tittelNavn">Bonde</div>
+                    <div id="rikeTall"></div>
+                </div>
+            </div>
+            <div id="maal" class="panel">
+                <div id="maalT"></div>
+                <div id="maalU"></div>
+                <ul id="krav"></ul>
+            </div>
+        </div>
+        <div id="varer" class="panel">
+            <div class="vare" id="ved">
+                <svg viewBox="0 0 24 24">
+                    <rect x="2" y="12" width="17" height="7" rx="3.5" fill="#a8764a" />
+                    <circle cx="18.5" cy="15.5" r="3.5" fill="#f0d9a8" stroke="#a8764a" />
+                    <rect x="5" y="5" width="16" height="7" rx="3.5" fill="#b98450" />
+                    <circle cx="20" cy="8.500" r="3.5" fill="#f0d9a8" stroke="#a8764a" /></svg
+                ><b>0</b><span>ved</span>
+            </div>
+            <div class="vare" id="stein">
+                <svg viewBox="0 0 24 24">
+                    <path d="m3 17 3-8 7-4 7 5 2 7-4 3H6z" fill="#a3a6ad" />
+                    <path d="m6 9 7-4 7 5-7 2z" fill="#c9ccd3" /></svg
+                ><b>0</b><span>stein</span>
+            </div>
+            <div class="vare" id="mat">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22V8" stroke="#a8803a" stroke-width="2" />
+                    <path
+                        d="M12 9c-3-1-4-4-3-7 3 1 4 4 3 7zm0 5c-4 0-6-2-6-5 4 0 6 2 6 5zm0 0c4 0 6-2 6-5-4 0-6 2-6 5zm0 5c-4 0-6-2-6-5 4 0 6 2 6 5zm0 0c4 0 6-2 6-5-4 0-6 2-6 5z"
+                        fill="#f0b52e"
+                    /></svg
+                ><b>0</b><span>mat</span>
+            </div>
+            <div class="vare" id="gull">
+                <svg viewBox="0 0 24 24">
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        fill="#ffd23f"
+                        stroke="#c98a12"
+                        stroke-width="2"
+                    />
+                    <path d="m7 15 1-6 2.500 3L12 8l1.500 4L16 9l1 6z" fill="#c98a12" /></svg
+                ><b>0</b><span>gull</span>
+            </div>
+            <button class="sma" id="kart">Kart</button><button class="sma" id="lyd">Lyd på</button>
+        </div>
+        <div id="bunn">
+            <div id="kropp" class="panel">
+                <button id="liv" title="Spis 2 mat (Q)">
+                    <span>Liv <em style="font-style: normal; color: var(--dempet)">Spis</em></span>
+                    <div class="strek"><i id="livF"></i></div>
+                </button>
+                <div id="verk">
+                    <span id="oks">Gammel øks</span>
+                    <div class="strek"><i id="slitF"></i></div>
+                </div>
+            </div>
+            <div id="byggebar" class="panel" role="group" aria-label="Bygg"></div>
+        </div>
+        <div id="knapper">
+            <button id="kBruk">Bruk</button><button id="kRull">Rull</button
+            ><button id="kSlaa">Slå</button>
+        </div>
+        <div id="stikke"><i></i></div>
+
+        <section id="tittel">
+            <div>
+                <h1>Riket</h1>
+                <p>
+                    Du får en liten teig og en gammel øks. Bygg, utforsk og skaff deg mer land.
+                    Kanskje velger naboene deg til konge.
+                </p>
+                <div class="rad">
+                    <button class="hoved" id="start">Begynn på teigen din</button
+                    ><button class="andre" id="seVokse">Se riket vokse</button>
+                </div>
+                <small
+                    ><span class="mus"
+                        >Gå med WASD eller piltastene. Slå med mellomrom, rull med Shift, bruk ting
+                        med E.</span
+                    ><span class="finger"
+                        >Dra med tommelen til venstre for å gå. Knappene til høyre slår, ruller og
+                        bruker ting.</span
+                    ><br />Dette er en prøve. Naboene er roboter, og ingenting blir lagret.</small
+                >
+            </div>
+        </section>
+        <div id="vekst" class="panel" hidden>
+            <div>
+                <h2>Ingen har tegnet dette kartet</h2>
+                <p id="rikeTall2"></p>
+            </div>
+            <div class="rad">
+                <button class="hoved" id="taOver">Ta over det røde riket</button
+                ><button class="andre" id="forfra">Begynn fra bunnen</button>
+            </div>
+        </div>
+        <div id="kroning" hidden>
+            <div class="panel" role="dialog" aria-modal="true" aria-labelledby="krT">
+                <h2 id="krT">Naboene har valgt deg</h2>
+                <p>
+                    Tre naboer følger deg nå. De kan ombestemme seg, så ta godt vare på dem. Hva
+                    skal de kalle deg?
+                </p>
+                <div class="rad">
+                    <button class="hoved" id="kongeK">Konge</button
+                    ><button class="hoved" id="kongeD">Dronning</button
+                    ><button class="hoved" id="kongeH">Hersker</button>
+                </div>
+            </div>
+        </div>
+        <div id="laster">Lager landet …</div>
+        <script type="module" src="riket.js"></script>
+    </body>
+</html>
