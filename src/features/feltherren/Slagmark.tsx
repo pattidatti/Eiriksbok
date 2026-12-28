@@ -34,7 +34,7 @@ import {
 import { Time, type Leksjon } from './skolen';
 import { stillOpp, type SlagData, type Sted } from './slagene';
 import { lagModellbord } from './stiler/modellbord';
-import { tempo } from './tempo';
+import { skoletempo, tempo } from './tempo';
 import { vurder, type Vurdering } from './vurder';
 import { hentTerreng, treffer, Tegner, type Visning } from './tegn';
 import { avstand, BREDDE, HOYDE, KANT, KART, klem, naermesteFrie } from './terreng';
@@ -42,15 +42,18 @@ import type { Enhet, EnhetType, Kart, Oppstilt, Punkt } from './typer';
 
 /** Så fort går klokka i slaget i forhold til ekte tid. */
 const ROLIG = 0.5;
-const RASK = 1.4;
+/** Hastighetsknappen går gjennom disse. */
+const FARTER = [1, 2, 4];
+/** Valget følger med fra brett til brett. */
+let sisteFart = 1;
 /** På skolen er det få å styre, så der kan tida gå fortere. */
 const ROLIG_TIME = 0.9;
 /** Mens eleven tegner, står tida nesten stille. */
 const TEGNER = 0.08;
 /** En strek som er kortere enn dette, er bare en skjelving i hånda. */
 const MIN_STREK = 36;
-/** Så langt fra en valgt avdeling kan streken begynne og likevel være veien dens. */
-const NESTEN = 75;
+/** Så langt fra en valgt avdeling kan en strek mot en fiende begynne og likevel være veien dens. */
+const NESTEN = 110;
 const MAKS_AVDELINGER = 14;
 /** Så lenge vises hvert råd i planen, i sekunder. */
 const TRIKS_TID = 3.6;
@@ -148,7 +151,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
 
     const [fase, setFase] = useState<Fase>(leksjon ? 'kamp' : 'oppstilling');
     const [pause, setPause] = useState(false);
-    const [rask, setRask] = useState(false);
+    const [fart, setFart] = useState(sisteFart);
     /** Øker for hvert nytt forsøk, så marka blir ren igjen. */
     const [runde, setRunde] = useState(0);
     const [hud, setHud] = useState<Hud>(() => lesHud(start.slag, start.valgte, start.time));
@@ -173,10 +176,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     }, [triks, data]);
     /** Vurderingen av fienden streken peker på akkurat nå. */
     const varselRef = useRef<{ id: number; v: Vurdering } | null>(null);
-    const styring = useRef({ fase, pause, rask });
+    const styring = useRef({ fase, pause, fart });
     useEffect(() => {
-        styring.current = { fase, pause, rask };
-    }, [fase, pause, rask]);
+        styring.current = { fase, pause, fart };
+    }, [fase, pause, fart]);
 
     const friskHud = useCallback(
         () => setHud(lesHud(slagRef.current, valgteRef.current, timeRef.current)),
@@ -308,15 +311,16 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             const visning = visningRef.current;
             let gikk = 0;
             if (s.fase !== 'oppstilling' && !s.pause) {
-                const vanlig = leksjon ? ROLIG_TIME : ROLIG;
-                const fart = s.rask && s.fase === 'kamp' ? RASK * (vanlig / ROLIG) : vanlig;
-                const spol =
-                    leksjon?.spolKamp &&
-                    slag.enheter.every((e) => e.side === 1 || e.tilstand !== 'klar');
+                const fart = (leksjon ? ROLIG_TIME : ROLIG) * (s.fase === 'kamp' ? s.fart : 1);
                 const fryst = s.fase === 'kamp' && time?.steg.frys;
                 // Er det langt til fienden og ingen ordre på vei, går tida fortere.
                 const planlegger = visning.tegnet || visning.valgte.size > 0 || time?.steg.vis;
-                const mot = s.fase === 'kamp' && !planlegger ? tempo(slag) : 1;
+                const mot =
+                    s.fase !== 'kamp' || planlegger
+                        ? 1
+                        : leksjon
+                          ? skoletempo(slag, leksjon.spolKamp)
+                          : tempo(slag);
                 spoling +=
                     (mot - spoling) *
                     (mot < spoling ? 1 - Math.exp(-dt * 9) : 1 - Math.exp(-dt * 2));
@@ -324,9 +328,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 if (s.fase === 'ferdig') ferdigTid += dt;
                 else ferdigTid = 0;
                 const sakte = data && !rolig && s.fase === 'ferdig' && ferdigTid < 0.9 ? 0.35 : 1;
-                gikk = fryst
-                    ? 0
-                    : dt * sakte * (spol ? 3 : spoling) * (visning.tegnet ? TEGNER : fart);
+                gikk = fryst ? 0 : dt * sakte * spoling * (visning.tegnet ? TEGNER : fart);
                 rest += gikk;
                 while (rest >= STEG) {
                     rest -= STEG;
@@ -655,6 +657,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         (document.activeElement as HTMLElement | null)?.blur();
         e.currentTarget.setPointerCapture(e.pointerId);
         const p = punkt(e);
+        if (timeRef.current?.tegnerRekke) {
+            // Hele hæren følger streken, også om eleven har mistet valget eller begynner på en av dem.
+            velgType();
+            drag.current = { fra: p, flyttet: false, nyValgt: false, boks: false, punkter: [p] };
+            return;
+        }
         const enhet = finn(slagRef.current, p, 0);
         const nyValgt = !!enhet && !valgteRef.current.has(enhet.id);
         if (enhet && nyValgt) {
@@ -664,16 +672,20 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const boks = !enhet && (e.shiftKey || !valgte().length);
         drag.current = { fra: p, enhet, flyttet: false, nyValgt, boks, punkter: [p] };
     };
+    /**
+     * Ender streken på en fiende, er det et angrep, ikke en rekke. Da holder det at den
+     * begynte i nærheten av noen som er valgt.
+     */
+    const naerValgt = (fra: Punkt, til: Punkt): Enhet | undefined => {
+        if (fase !== 'kamp' || !finn(slagRef.current, til, 1)) return undefined;
+        const [best] = valgte().sort((a, b) => avstand(a, fra) - avstand(b, fra));
+        return best && avstand(best, fra) < NESTEN ? best : undefined;
+    };
     const beveg = (e: React.PointerEvent) => {
         const p = punkt(e);
         const d = drag.current;
         if (!d) return;
         if (!d.flyttet && avstand(d.fra, p) < 9) return;
-        if (!d.flyttet && !d.enhet && !d.boks && fase === 'kamp') {
-            // Bommer eleven litt på dem som er valgt, mener hen likevel dem.
-            const naermest = valgte().sort((a, b) => avstand(a, d.fra) - avstand(b, d.fra))[0];
-            if (naermest && avstand(naermest, d.fra) < NESTEN) d.enhet = naermest;
-        }
         d.flyttet = true;
         const v = visningRef.current;
         if (d.boks) {
@@ -687,7 +699,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         }
         if (avstand(d.punkter[d.punkter.length - 1], p) > 7) d.punkter.push(p);
         const punkter = [...d.punkter, p];
-        const fiende = d.enhet && finn(slagRef.current, p, 1);
+        const enhet = d.enhet ?? naerValgt(d.fra, p);
+        const fiende = enhet && finn(slagRef.current, p, 1);
         if (fiende) {
             // Retningen de kommer fra, er det siste stykket av streken.
             const fra = [...punkter].reverse().find((q) => avstand(q, fiende) > 50) ?? punkter[0];
@@ -696,7 +709,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 v: vurder(slagRef.current, valgte(), fiende, fra),
             };
         } else varselRef.current = null;
-        v.tegnet = d.enhet
+        v.tegnet = enhet
             ? { slag: 'sti', punkter, plasser: [], angrip: !!fiende }
             : { slag: 'linje', punkter, plasser: plasserLangs(punkter), angrip: false };
     };
@@ -706,6 +719,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         if (!d) return;
         const p = punkt(e);
         if (!d.flyttet) {
+            if (timeRef.current?.tegnerRekke) return;
             if (!d.enhet) return send(p);
             // To raske trykk velger alle av samme slag.
             const naa = e.timeStamp;
@@ -719,9 +733,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         if (!d.boks) {
             if (d.enhet && fase === 'oppstilling') return;
             const punkter = [...d.punkter, p];
-            if (d.enhet) foelgVei(punkter, d.enhet);
-            else if (lengdeAv(punkter) < MIN_STREK) return send(p);
-            else stillLangs(punkter);
+            const enhet = d.enhet ?? naerValgt(d.fra, p);
+            if (enhet) foelgVei(punkter, enhet);
+            else if (lengdeAv(punkter) < MIN_STREK) {
+                if (!timeRef.current?.tegnerRekke) send(p);
+                return;
+            } else stillLangs(punkter);
             // Ordren er gitt. Slipp valget, så neste drag på marka velger noen nye.
             velg([]);
             return;
@@ -823,15 +840,20 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             >
                                 {pause ? <Play size={22} /> : <Pause size={22} />}
                             </RundKnapp>
-                            {data && (
-                                <RundKnapp
-                                    navn="Spill raskere"
-                                    trykket={rask}
-                                    onClick={() => setRask(!rask)}
-                                >
-                                    <FastForward size={22} />
-                                </RundKnapp>
-                            )}
+                            <RundKnapp
+                                navn={`Fart: ${fart} ganger`}
+                                trykket={fart > 1}
+                                onClick={() => {
+                                    LYD.trykk();
+                                    sisteFart = FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
+                                    setFart(sisteFart);
+                                }}
+                            >
+                                <span className="flex flex-col items-center text-sm leading-none">
+                                    <FastForward size={19} />
+                                    {fart}×
+                                </span>
+                            </RundKnapp>
                         </>
                     )
                 )

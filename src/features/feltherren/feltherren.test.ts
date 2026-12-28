@@ -261,8 +261,10 @@ describe('Militærskolen', () => {
         (strek: Punkt[]): Trekk =>
         (s) => {
             const mine = s.enheter.filter((e) => e.side === 0);
-            for (const p of langsStrek(strek, mine, { x: 1000, y: 320 }))
+            for (const p of langsStrek(strek, mine, { x: 1000, y: 320 })) {
                 giOrdre(s, s.enheter[p.id], { slag: 'gaa', x: p.x, y: p.y });
+                s.enheter[p.id].vend = p.retning;
+            }
         };
 
     /** Gjør det hånda viser, steg for steg. `iStedet` bytter ut trekk, slik en elev kan bomme. */
@@ -314,6 +316,21 @@ describe('Militærskolen', () => {
         for (const froe of FEM)
             for (const l of SKOLEN)
                 expect(ta(l.id, froe, l.id === 'alene' ? parene : {}), l.id).toBe(true);
+    });
+
+    it('eleven kan tegne sin egen bue, hvor som helst', () => {
+        const egne: Punkt[][] = [
+            [
+                { x: 300, y: 500 },
+                { x: 500, y: 420 },
+                { x: 700, y: 500 },
+            ],
+            [
+                { x: 900, y: 200 },
+                { x: 940, y: 300 },
+            ],
+        ];
+        for (const bue of egne) expect(ta('rekke', 1, { 1: alleLangs(bue) })).toBe(true);
     });
 
     it('den som overser poenget, klarer det ikke', () => {
