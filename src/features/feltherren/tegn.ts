@@ -11,6 +11,8 @@ interface Synlig {
     x: number;
     y: number;
     figurer: Figur[];
+    /** Der de sist satte spor i gresset, og når. */
+    spor: Punkt & { tid: number };
 }
 
 export interface Visning {
@@ -22,6 +24,8 @@ export interface Visning {
     /** Kurven eleven tegner, og plassene avdelingene får. */
     tegnet?: Tegnet;
     boks?: [Punkt, Punkt];
+    /** Siden som har vunnet og jubler. */
+    jubel?: Side;
     /** Punkt eleven nettopp sendte noen til. */
     merke?: Punkt & { alder: number; angrip: boolean };
 }
@@ -66,7 +70,7 @@ export class Tegner {
         );
         // Bakfra og fram, så de stående figurene overlapper riktig.
         synlige.sort((a, b) => a.y - b.y);
-        const tropper = synlige.map((e) => this.flytt(e, v.valgte.has(e.id), dt, klokke, slag.tid));
+        const tropper = synlige.map((e) => this.flytt(e, v, dt, klokke, slag.tid));
         for (const { e, valgt } of tropper) {
             if (!valgt || e.side !== 0 || e.ordre.slag === 'staa') continue;
             const maal = e.ordre.slag === 'angrip' ? slag.enheter[e.ordre.id] : e.ordre;
@@ -97,8 +101,10 @@ export class Tegner {
         }
         this.plantPiler(slag);
         this.tegnPiler(ctx, slag);
-        for (const { e, x, y, valgt } of tropper) {
+        for (const { e, x: midt, y, fx, valgt } of tropper) {
             if (!kampklar(e)) continue;
+            // I nærkamp holdes fana litt bak, så den ikke dekker motstanderens.
+            const x = e.tilstand === 'kamp' ? midt - fx * 11 : midt;
             const blink = e.mot < 40 && Math.sin(klokke * 9) > 0;
             skalert(ctx, x, y, () =>
                 stil.tegnMerke(ctx, { e, valgt, x, y: Math.max(20, y - 31), blink })
@@ -127,9 +133,11 @@ export class Tegner {
     }
 
     /** Fører figurene mykt mot plassen sin i rekka. */
-    private flytt(e: Enhet, valgt: boolean, dt: number, klokke: number, tid: number): Tropp {
+    private flytt(e: Enhet, v: Visning, dt: number, klokke: number, tid: number): Tropp {
         const form = this.stil.form[e.type];
         let s = this.synlige.get(e.id);
+        const valgt = v.valgte.has(e.id);
+        const jubel = v.jubel === e.side && kampklar(e);
         const antall = Math.max(1, Math.round((form.antall * e.styrke) / 100));
         const flykter = e.tilstand === 'flykter';
         const fx = Math.cos(e.retning);
@@ -154,10 +162,11 @@ export class Tegner {
                     fram += rad === 0 ? 4 + Math.sin(klokke * 9 + n * 40) * 3 : 2 * n;
                 } else if (e.tilstand === 'marsj') fram += Math.sin(klokke * 10 + n * 6) * 0.8;
             }
-            return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs };
+            const hopp = jubel ? Math.abs(Math.sin(klokke * 6 + n * 7)) * 9 : 0;
+            return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs - hopp };
         };
         if (!s) {
-            s = { x: e.x, y: e.y, figurer: [] };
+            s = { x: e.x, y: e.y, figurer: [], spor: { x: e.x, y: e.y, tid } };
             for (let i = 0; i < antall; i++) s.figurer.push({ ...plass(i), n: i });
             this.synlige.set(e.id, s);
         }
@@ -174,7 +183,24 @@ export class Tegner {
             p.x += (m.x - p.x) * k;
             p.y += (m.y - p.y) * k;
         });
-        return { e, form, valgt, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
+        this.traakk(s, e, tid);
+        return { e, form, valgt, jubel, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
+    }
+
+    /** Mange føtter sliter ned gresset, mest der det blir kamp. */
+    private traakk(s: Synlig, e: Enhet, tid: number) {
+        const kamp = e.tilstand === 'kamp';
+        if (kamp ? tid - s.spor.tid < 0.8 : avstand(s, s.spor) < 13) return;
+        s.spor = { x: s.x, y: s.y, tid };
+        const c = this.grunn.getContext('2d')!;
+        c.fillStyle = kamp ? 'rgba(74, 52, 26, 0.075)' : 'rgba(66, 52, 24, 0.085)';
+        for (const f of s.figurer) {
+            const r = (kamp ? 6 : e.type === 'rytter' ? 4 : 2.8) * (0.7 + stoy(f.n, tid) * 0.6);
+            const [dx, dy] = [(stoy(tid, f.n) - 0.5) * 9, (stoy(f.n + 7, tid) - 0.5) * 9];
+            c.beginPath();
+            c.ellipse(f.x + dx, f.y + dy, r * 1.25, r * 0.8, 0, 0, Math.PI * 2);
+            c.fill();
+        }
     }
 
     /** Noen av pilene bommer og blir stående i marka. */
@@ -230,22 +256,38 @@ export class Tegner {
     }
 }
 
-export const treffer = (slag: Slag, p: Punkt, side: Side, storrelse = 1): Enhet | undefined => {
+/** `minst` er den minste avstanden en finger trenger, i kartenheter. */
+export const treffer = (
+    slag: Slag,
+    p: Punkt,
+    side: Side,
+    storrelse = 1,
+    minst = 0
+): Enhet | undefined => {
     let best: Enhet | undefined;
     for (const e of slag.enheter) {
         if (e.side !== side || !kampklar(e) || (side === 1 && e.skjult)) continue;
         // Flagget ligger litt over avdelingen og skal også kunne trykkes på.
         const d = Math.min(avstand(e, p), avstand({ x: e.x, y: e.y - 33 * storrelse }, p) + 8);
-        if (d < 32 * storrelse && (!best || d < avstand(best, p))) best = e;
+        if (d < Math.max(32 * storrelse, minst) && (!best || d < avstand(best, p))) best = e;
     }
     return best;
 };
 
+/** Vasker bort alt som er malt på marka i løpet av slaget. */
+export const rensTerreng = (grunn: HTMLCanvasElement, kart: Kart) =>
+    grunn.getContext('2d')!.drawImage(malte.get(kart)!, UT.x, UT.y, UT.b, UT.h);
+
 /** Terrenget tar en halv sekund å male. De siste få spares, så et nytt forsøk starter straks. */
 const malte = new Map<Kart, HTMLCanvasElement>();
+let malteForm = UT.b / UT.h;
 export const hentTerreng = (stil: Stil, kart: Kart): HTMLCanvasElement => {
+    // Folden er åpnet eller lukket siden sist, så alt må males i ny form.
+    if (malteForm !== UT.b / UT.h) malte.clear();
+    malteForm = UT.b / UT.h;
     // Tette skjermer viser fine streker. Der males terrenget i høyere oppløsning.
-    const mal = malte.get(kart) ?? stil.malKart(kart, window.devicePixelRatio > 1.5 ? 1.8 : 1.25);
+    const tett = window.devicePixelRatio > 1.5 && UT.h < 1000;
+    const mal = malte.get(kart) ?? stil.malKart(kart, tett ? 1.8 : 1.25);
     malte.delete(kart);
     malte.set(kart, mal);
     if (malte.size > 3) malte.delete(malte.keys().next().value!);

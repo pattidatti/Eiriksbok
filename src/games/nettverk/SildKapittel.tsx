@@ -3,16 +3,23 @@ import {
     ArrowLeft,
     ArrowRight,
     ArrowUp,
+    BookOpen,
     Check,
     Coins,
+    Crown,
     Minus,
     Music,
+    Package,
     Plus,
+    Shield,
+    Skull,
     Star,
     X,
+    ZoomIn,
+    ZoomOut,
 } from 'lucide-react';
 import { Knapper, Kort } from './Deler';
-import { BI, HOVED, RUND } from './klasser';
+import { BI, erSmal, erStaaende, HOVED, RUND, useSkjerm } from './klasser';
 import { BYGG, type Byggslag, TALL, type Tilstand, VARENAVN } from './sild';
 import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
@@ -44,13 +51,56 @@ function Oppskrift({ slag }: { slag: Byggslag }) {
 
 const AARSTIDER = ['Vinter', 'Vår', 'Sommer', 'Høst'];
 
+/** Kortet nederst på en telefon som står, og ved siden av det det gjelder på en som ligger. */
+const ark = (x: number, brev = false) =>
+    `max-w-none overflow-y-auto overscroll-contain ${
+        erStaaende()
+            ? 'absolute inset-x-2 bottom-2 mx-auto max-h-[52%] max-w-[520px]'
+            : `absolute z-[2] h-fit ${brev ? 'top-2 max-h-[calc(100%-16px)] w-[370px]' : 'top-[72px] max-h-[calc(100%-80px)] w-[332px]'} ${x > window.innerWidth / 2 ? 'left-2' : 'right-2'}`
+    }`;
+
+/** Lukker et kort på en liten skjerm, der det ikke alltid er noe ledig sted å trykke ved siden av. */
+function Lukk({ scene }: { scene: () => SildScene | null }) {
+    if (!erSmal()) return null;
+    return (
+        <button
+            type="button"
+            onClick={() => scene()?.avbryt()}
+            aria-label="Lukk"
+            className="float-right -mr-1 -mt-1 rounded-full p-2 hover:bg-[#e6cf9f] focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+        >
+            <X size={22} aria-hidden />
+        </button>
+    );
+}
+
 function Topp({ hud }: { hud: SildHud }) {
+    const smal = erSmal();
     const d = hud.dag;
     const tid = d < 0.2 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
     return (
-        <div className="nv-papir pointer-events-none absolute left-3 top-3 flex items-center gap-4 rounded-2xl px-4 py-2">
-            <div className="w-40">
-                <div className="flex justify-between text-lg font-extrabold leading-tight tabular-nums">
+        <div
+            className={`nv-papir pointer-events-none rounded-2xl ${smal ? 'w-[172px] px-2.5 py-1' : 'absolute left-3 top-3 flex items-center gap-4 px-4 py-2'}`}
+        >
+            {smal && (
+                <div className="flex items-center justify-between text-lg font-extrabold leading-6 tabular-nums">
+                    <span className="flex items-center gap-1">
+                        <Coins
+                            key={hud.mark}
+                            size={18}
+                            className="nv-penger text-[#b9770a]"
+                            aria-hidden
+                        />
+                        {hud.mark}
+                        <span className="text-xs">mark</span>
+                    </span>
+                    <span className="text-xs">{STARTAAR + hud.aar}</span>
+                </div>
+            )}
+            <div className={smal ? '' : 'w-40'}>
+                <div
+                    className={`flex justify-between text-lg font-extrabold leading-tight tabular-nums ${smal ? 'hidden' : ''}`}
+                >
                     <span>{STARTAAR + hud.aar}</span>
                     <span>{AARSTIDER[tid]}</span>
                 </div>
@@ -71,11 +121,15 @@ function Topp({ hud }: { hud: SildHud }) {
                         style={{ left: `${hud.dag * 97}%` }}
                     />
                 </div>
-                <div className="mt-0.5 whitespace-nowrap text-sm font-bold tabular-nums">
+                <div
+                    className={`mt-0.5 whitespace-nowrap font-bold tabular-nums ${smal ? 'text-xs' : 'text-sm'}`}
+                >
                     {hud.neste.tekst} {hud.neste.sek} s
                 </div>
             </div>
-            <div className="flex items-center gap-1.5 text-2xl font-extrabold tabular-nums">
+            <div
+                className={`flex items-center gap-1.5 text-2xl font-extrabold tabular-nums ${smal ? 'hidden' : ''}`}
+            >
                 <Coins key={hud.mark} size={24} className="nv-penger text-[#b9770a]" aria-hidden />
                 {hud.mark} mark
             </div>
@@ -84,6 +138,32 @@ function Topp({ hud }: { hud: SildHud }) {
 }
 
 function Oppdrag({ o, kapittel }: { o: NonNullable<SildHud['oppdrag']>; kapittel: number }) {
+    if (erSmal())
+        return (
+            <div
+                key={o.nr}
+                className="nv-papir nv-aar pointer-events-none order-last min-w-0 basis-full rounded-2xl px-3 py-1 sm:order-none sm:max-w-[420px] sm:flex-1 sm:basis-0"
+            >
+                <div className="flex items-baseline justify-between gap-2">
+                    <span className="nv-tittel truncate text-lg leading-6">{o.tittel}</span>
+                    <span className="whitespace-nowrap text-xs font-bold">
+                        Oppdrag {o.nr}/{DELER[kapittel - 1].oppdrag.length}
+                    </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm font-bold leading-tight">
+                    <span className="flex-1">{o.tekst}</span>
+                    <span className="font-extrabold tabular-nums">
+                        {o.naa}/{o.maal}
+                    </span>
+                </div>
+                <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-[#e0cb9c]">
+                    <div
+                        className="h-full bg-[#1d7a45] transition-[width] duration-300"
+                        style={{ width: `${(o.naa / o.maal) * 100}%` }}
+                    />
+                </div>
+            </div>
+        );
     return (
         <div
             key={o.nr}
@@ -148,17 +228,59 @@ function Kongen({ k }: { k: NonNullable<SildHud['kongen']> }) {
     );
 }
 
-/** Ekstramålene. De ligger bak en knapp til oppdragene er løst. */
-function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
+/** Sjørøverne i Østersjøen: ett merke for hvert skip som er igjen i farvannet. */
+function Sjorovere({ v }: { v: NonNullable<SildHud['rovere']> }) {
+    return (
+        <div className="nv-papir pointer-events-none w-[236px] rounded-2xl px-4 py-3">
+            <div className="nv-tittel text-2xl leading-tight">Sjørøvere</div>
+            <ul className="mt-1 flex flex-col gap-1">
+                {v.farvann.map((w) => (
+                    <li
+                        key={w.navn}
+                        className="flex items-center justify-between text-base font-bold"
+                    >
+                        {w.navn}
+                        {w.skip ? (
+                            <span className="flex gap-1" role="img" aria-label={`${w.skip} skip`}>
+                                {Array.from({ length: Math.max(v.maks, w.skip) }, (_, i) => (
+                                    <span
+                                        key={i}
+                                        className={`h-3.5 w-2.5 rounded-sm ${i < w.skip ? 'bg-[#2f2925]' : 'bg-[#e0cb9c]'}`}
+                                    />
+                                ))}
+                            </span>
+                        ) : (
+                            <span className="flex items-center gap-1 text-[#17653a]">
+                                <Check size={18} strokeWidth={4} aria-hidden />
+                                Fritt
+                            </span>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <div className="mt-1 text-sm font-bold">
+                {v.betalt
+                    ? `De lar deg være i ${v.betalt} sekunder`
+                    : v.vakter
+                      ? `Du har vaktskip på ${v.vakter} ${v.vakter === 1 ? 'vei' : 'veier'}`
+                      : 'De tar halve lasten på skip uten vakt'}
+            </div>
+        </div>
+    );
+}
+
+/** Ekstramålene. De ligger bak en knapp til oppdragene er løst, og helt i øst, der lista ville dekket Novgorod. */
+function Bragder({ hud, neste, bare }: { hud: SildHud; neste: () => void; bare?: boolean }) {
     const [aapen, setAapen] = useState(false);
-    const vis = aapen || !hud.oppdrag;
+    const knapp = !bare && (!!hud.oppdrag || DELER[hud.kapittel - 1].id === 'pels');
+    const vis = aapen || !knapp;
     const klare = hud.bragder.filter((b) => b.klar).length;
     // Det er mange mål mot slutten. Da vises de som er igjen, og ikke flere enn det er plass til
     const igjen =
         hud.bragder.length > 4 ? hud.bragder.filter((b) => !b.klar).slice(0, 4) : hud.bragder;
     return (
         <div className="flex flex-col items-end gap-2">
-            {!hud.oppdrag && hud.kapittel < DELER.length && (
+            {!bare && !hud.oppdrag && hud.kapittel < DELER.length && (
                 <button
                     type="button"
                     onClick={neste}
@@ -168,7 +290,7 @@ function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
                     <ArrowRight size={22} aria-hidden />
                 </button>
             )}
-            {hud.oppdrag && (
+            {knapp && (
                 <button
                     type="button"
                     aria-expanded={vis}
@@ -181,7 +303,7 @@ function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
             )}
             {vis && (
                 <div className="nv-papir w-[236px] rounded-2xl px-4 py-3">
-                    {!hud.oppdrag && (
+                    {!knapp && (
                         <div className="nv-tittel text-2xl">
                             Ekstramål {klare}/{hud.bragder.length}
                         </div>
@@ -264,7 +386,9 @@ function Vekst({
                     <ArrowUp size={22} strokeWidth={3} className="shrink-0" aria-hidden />
                     <span className="leading-tight">
                         La byen vokse
-                        <span className="block text-sm">{by.vokspris} mark</span>
+                        <span className="block text-sm">
+                            {rad ? `${by.vokspris} mark` : `Du mangler ${by.vokspris - mark} mark`}
+                        </span>
                     </span>
                 </button>
             )}
@@ -280,8 +404,20 @@ function Lager(p: {
     voks: () => void;
 }) {
     const { by, ut } = p;
+    // Mange varer på en lav skjerm: da står de to og to uten navn, så ingen havner under kanten
+    const smal = erSmal();
+    const staaende = smal && erStaaende();
+    const tett = smal || by.lager.length * 34 + 430 > window.innerHeight;
     return (
-        <div className="absolute bottom-3 left-3 top-[104px] flex w-[236px] flex-col gap-2 overflow-y-auto">
+        <div
+            className={
+                staaende
+                    ? 'grid max-h-[270px] grid-cols-[auto_1fr] items-start gap-1.5 overflow-y-auto [&>*:nth-child(n+3)]:col-span-2'
+                    : smal
+                      ? 'absolute bottom-2 left-2 top-[72px] flex w-[220px] flex-col gap-1.5 overflow-y-auto'
+                      : 'absolute bottom-3 left-3 top-[104px] flex w-[236px] flex-col gap-2 overflow-y-auto'
+            }
+        >
             <button
                 type="button"
                 onClick={ut}
@@ -290,9 +426,11 @@ function Lager(p: {
                 <ArrowLeft size={20} aria-hidden /> Til kartet
             </button>
             <Vekst by={by} mark={p.mark} voks={p.voks} />
-            <div className="nv-papir rounded-2xl px-4 py-3">
+            <div className={`nv-papir rounded-2xl ${smal ? 'px-3 py-2' : 'px-4 py-3'}`}>
                 <div>
-                    <div className="nv-tittel text-3xl leading-tight">{by.navn}</div>
+                    <div className={`nv-tittel leading-tight ${smal ? 'text-2xl' : 'text-3xl'}`}>
+                        {by.navn}
+                    </div>
                     <div className="text-sm font-bold">Plass til {by.plass} av hver vare</div>
                     {by.toll > 0 && (
                         <div className="text-sm font-bold text-[#a01414]">
@@ -304,7 +442,42 @@ function Lager(p: {
                 {by.lager.length === 0 && (
                     <p className="text-base leading-snug">Tomt. Bygg noe på en ledig tomt.</p>
                 )}
-                {by.lager.map((x) => (
+                {by.lager.length > 0 && !tett && (
+                    <div className="mt-1 flex gap-1 text-xs font-bold text-[#6b431c]" aria-hidden>
+                        <span className="flex-1">Vare</span>
+                        <span>{by.lager.some((x) => x.kjoper !== null) && 'Folk betaler'}</span>
+                        <span className="w-9 text-right">Lager</span>
+                    </div>
+                )}
+                {tett && (
+                    <p className="text-xs font-bold text-[#17653a]">
+                        Grønt tall: mark folk betaler
+                    </p>
+                )}
+                {tett && (
+                    <ul
+                        className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-4 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
+                    >
+                        {by.lager.map((x) => (
+                            <li
+                                key={x.vare}
+                                title={VARENAVN[x.vare]}
+                                className="flex items-center gap-1 text-base font-extrabold leading-none tabular-nums"
+                            >
+                                <Vareikon vare={x.vare} str={24} />
+                                <span className="sr-only">{VARENAVN[x.vare]}</span>
+                                {x.antall}
+                                {x.kjoper !== null && (
+                                    <span className="ml-auto text-sm font-bold text-[#17653a]">
+                                        {x.kjoper}
+                                        <span className="sr-only"> mark</span>
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {(tett ? [] : by.lager).map((x) => (
                     <div key={x.vare} className="mt-1 flex items-center gap-2">
                         <Vareikon vare={x.vare} str={24} />
                         <div className="flex-1">
@@ -347,6 +520,47 @@ function Lager(p: {
     );
 }
 
+/**
+ * Legger et kort ved siden av det eleven trykket på: til høyre, venstre, under eller over, der det dekker minst
+ * av det andre på skjermen.
+ */
+function plasser(
+    p: { x: number; y: number },
+    b: number,
+    h: number,
+    luft: number,
+    iBy: boolean,
+    unna: { x: number; y: number }[] = []
+) {
+    const [w, hh] = [window.innerWidth, window.innerHeight];
+    // Tida og pengene, knappene, oppdraget og beskjeden. Inne i byen også lista til venstre
+    const opptatt = [
+        [0, 0, iBy ? 256 : 390, iBy ? hh : 100],
+        [w - 330, 0, 330, 66],
+        [w - 256, 66, 256, 190],
+        [w / 2 - 320, hh - 76, 640, 76],
+        ...[p, ...unna].map((q) => [q.x - 45, q.y - 40, 90, 80]),
+    ];
+    const steder = [
+        [p.x + luft, p.y - h / 2],
+        [p.x - luft - b, p.y - h / 2],
+        [p.x - b / 2, p.y + luft * 0.7],
+        [p.x - b / 2, p.y - luft * 0.7 - h],
+    ].map(([x, y]) => {
+        const left = Math.max(12, Math.min(w - b - 12, x));
+        const top = Math.max(76, Math.min(hh - h - 16, y));
+        const dekker = opptatt.reduce(
+            (sum, [x0, y0, b0, h0]) =>
+                sum +
+                Math.max(0, Math.min(left + b, x0 + b0) - Math.max(left, x0)) *
+                    Math.max(0, Math.min(top + h, y0 + h0) - Math.max(top, y0)),
+            0
+        );
+        return { left, top, dekker };
+    });
+    return steder.reduce((a, x) => (x.dekker < a.dekker ? x : a));
+}
+
 function Tomt(p: {
     tomt: NonNullable<SildHud['tomt']>;
     mark: number;
@@ -355,18 +569,22 @@ function Tomt(p: {
 }) {
     const { bygg, valg, x, y } = p.tomt;
     const bredde = 340;
-    const hoyde = bygg ? 260 : 58 + (valg.length + (p.tilKontor === null ? 0 : 1)) * 68;
-    // Kortet legger seg ved siden av tomta, på den siden det er plass
-    const hoyre = x + 120 + bredde < window.innerWidth - 12;
-    const left = hoyre ? x + 100 : Math.max(12, x - 100 - bredde);
-    const top = Math.max(76, Math.min(window.innerHeight - hoyde - 16, y - hoyde / 2));
+    // Radene blir lavere når det er mange av dem på en lav skjerm, så alle er synlige
+    const antall = valg.length + (p.tilKontor === null ? 0 : 1);
+    const smal = erSmal();
+    const rad = smal ? 52 : Math.max(44, Math.min(62, (window.innerHeight - 156) / antall - 6));
+    const hoyde = bygg ? 260 : 64 + antall * (rad + 6);
+    const { left, top } = plasser({ x, y }, bredde, hoyde, 100, true);
+    // Å rive kan ikke angres, så eleven må trykke to ganger
+    const [river, setRiver] = useState(false);
     return (
         <div
-            className="nv-papir absolute rounded-2xl p-3"
-            style={{ left, top, width: bredde }}
+            className={`nv-papir rounded-2xl p-3 ${smal ? ark(x) : 'absolute'}`}
+            style={smal ? undefined : { left, top, width: bredde }}
             role="dialog"
             aria-label={bygg ? BYGG[bygg.slag].navn : 'Hva vil du bygge?'}
         >
+            <Lukk scene={p.scene} />
             {bygg ? (
                 <>
                     <div className="nv-tittel text-2xl">{BYGG[bygg.slag].navn}</div>
@@ -398,10 +616,10 @@ function Tomt(p: {
                         )}
                         <button
                             type="button"
-                            onClick={() => p.scene()?.riv()}
-                            className="rounded-full border-2 border-[#8a6535] px-3 py-1 text-base font-bold hover:bg-[#e6cf9f] focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                            onClick={() => (river ? p.scene()?.riv() : setRiver(true))}
+                            className={`rounded-full border-2 px-3 py-1 text-base font-bold focus-visible:outline-4 focus-visible:outline-[#2a2833] ${river ? 'border-[#a01414] bg-[#a01414] text-white hover:brightness-110' : 'border-[#8a6535] hover:bg-[#e6cf9f]'}`}
                         >
-                            Riv og få {bygg.riv}
+                            {river ? `Ja, riv og få ${bygg.riv} mark` : 'Riv'}
                         </button>
                     </div>
                     {bygg.utvid !== null && (
@@ -417,20 +635,23 @@ function Tomt(p: {
             ) : (
                 <>
                     <div className="nv-tittel mb-1 text-2xl">Hva vil du bygge?</div>
-                    <div className="flex flex-col gap-1.5">
+                    <div
+                        className={`clear-both ${smal && erStaaende() ? 'grid gap-1.5 sm:grid-cols-2' : 'flex flex-col gap-1.5'}`}
+                    >
                         {valg.map(({ slag, pris }) => {
                             const b = BYGG[slag];
-                            const rad = p.mark >= pris;
+                            const raad = p.mark >= pris;
                             return (
                                 <button
                                     key={slag}
                                     type="button"
-                                    disabled={!rad}
+                                    disabled={!raad}
                                     title={b.tekst}
                                     onClick={() => p.scene()?.bygg(slag)}
-                                    className={`flex h-[62px] items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${rad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                                    className={`flex items-center gap-2 rounded-xl border-2 border-[#8a6535] px-2 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${raad ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                                    style={{ height: rad }}
                                 >
-                                    <Vareikon bygg={slag} str={54} />
+                                    <Vareikon bygg={slag} str={Math.min(54, rad - 6)} />
                                     <span className="flex-1">
                                         <span className="block text-lg font-extrabold leading-tight">
                                             {b.navn}
@@ -451,16 +672,20 @@ function Tomt(p: {
                                             </span>
                                         )}
                                     </span>
-                                    <span className="text-lg font-extrabold tabular-nums">
+                                    <span className="text-right text-lg font-extrabold leading-none tabular-nums">
                                         {pris}
+                                        <span className="block text-sm font-bold">mark</span>
                                     </span>
                                 </button>
                             );
                         })}
                         {p.tilKontor !== null && (
-                            <div className="flex h-[62px] items-center gap-2 rounded-xl border-2 border-dashed border-[#8a6535] px-2">
+                            <div
+                                className="flex items-center gap-2 rounded-xl border-2 border-dashed border-[#8a6535] px-2"
+                                style={{ height: rad }}
+                            >
                                 <span className="opacity-60">
-                                    <Vareikon bygg="kontor" str={54} />
+                                    <Vareikon bygg="kontor" str={Math.min(54, rad - 6)} />
                                 </span>
                                 <span className="flex-1">
                                     <span className="block text-lg font-extrabold leading-tight">
@@ -482,9 +707,21 @@ function Tomt(p: {
 function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const v = hud.vei!;
     const { skipfart } = DELER[hud.kapittel - 1];
+    // Kortet kommer der eleven slapp, og ikke oppå veien
+    const { left, top } = plasser(v, 270, 116 + v.valg.length * 94, 60, false, [
+        v.fra,
+        { x: (v.x + v.fra.x) / 2, y: (v.y + v.fra.y) / 2 },
+    ]);
     return (
-        <div className="absolute bottom-[88px] right-3">
-            <div className="nv-papir w-[270px] rounded-2xl p-4" role="dialog" aria-label="Velg vei">
+        <div
+            className={erSmal() ? ark(v.x) : 'absolute'}
+            style={erSmal() ? undefined : { left, top }}
+        >
+            <div
+                className={`nv-papir rounded-2xl p-4 ${erSmal() ? '' : 'w-[270px]'}`}
+                role="dialog"
+                aria-label="Velg vei"
+            >
                 <div className="nv-tittel text-center text-2xl">
                     {v.navn[0]} - {v.navn[1]}
                 </div>
@@ -531,17 +768,16 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
 function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const r = hud.rute!;
     const navn = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
+    const hoyde = 185 + Math.ceil(r.varer.length / 6) * 44 + (r.farlig.length || r.vakt ? 80 : 0);
+    const { left, top } = plasser(r, 270, hoyde, 50, false);
     return (
         <div
-            className="nv-papir absolute w-[270px] rounded-2xl p-3"
-            style={{
-                left: Math.max(12, Math.min(window.innerWidth - 282, r.x - 135)),
-                // Under veien, eller over den når det er lite plass ned til beskjeden
-                top: r.y + 350 < window.innerHeight ? r.y + 22 : Math.max(76, r.y - 270),
-            }}
+            className={`nv-papir rounded-2xl p-3 ${erSmal() ? ark(r.x) : 'absolute w-[270px]'}`}
+            style={erSmal() ? undefined : { left, top }}
             role="dialog"
             aria-label={`Veien ${r.navn.join(' - ')}`}
         >
+            <Lukk scene={scene} />
             <div className="nv-tittel text-xl">{r.navn.join(' - ')}</div>
             <div className="mt-1 flex items-center gap-2">
                 <button
@@ -575,6 +811,34 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                           ? 'De går nesten tomme.'
                           : `De er ${r.fylt} % fulle i snitt.`}
                 </p>
+            )}
+            {r.vakt ? (
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-base font-bold text-[#17653a]">
+                    <Shield size={18} strokeWidth={2.5} aria-hidden />
+                    Vaktskipet passer på
+                </p>
+            ) : (
+                r.farlig.length > 0 && (
+                    <button
+                        type="button"
+                        disabled={hud.mark < r.vaktpris}
+                        onClick={() => scene()?.vakt()}
+                        className={`mt-2 w-full rounded-xl border-2 border-[#8a6535] px-3 py-1.5 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${hud.mark < r.vaktpris ? 'bg-[#dcc696]' : 'bg-[#fffaf0] hover:brightness-105'}`}
+                    >
+                        <span className="flex items-center justify-between text-base font-extrabold">
+                            <span className="flex items-center gap-1.5">
+                                <Shield size={18} strokeWidth={2.5} aria-hidden />
+                                Kjøp vaktskip
+                            </span>
+                            <span className="tabular-nums">
+                                {r.vaktpris ? `${r.vaktpris} mark` : 'Gratis'}
+                            </span>
+                        </span>
+                        <span className="block text-sm font-bold leading-snug">
+                            Sjørøvere ved {r.farlig.join(', ').replace(/, ([^,]*)$/, ' og $1')}
+                        </span>
+                    </button>
+                )
             )}
             {r.varer.length > 0 && (
                 <>
@@ -632,7 +896,9 @@ function Musikknapp({ scene }: { scene: () => SildScene | null }) {
 
 function Rapport({ tekst, lukk }: { tekst: string; lukk: () => void }) {
     return (
-        <div className="nv-papir nv-aar absolute bottom-20 right-3 w-[300px] rounded-2xl px-4 py-3">
+        <div
+            className={`nv-papir nv-aar rounded-2xl px-4 py-3 ${erSmal() ? ark(0) : 'absolute bottom-20 right-3 w-[300px]'}`}
+        >
             <div className="nv-tittel text-2xl leading-tight">Slik gikk det</div>
             <p className="mt-1 text-base font-bold leading-snug">{tekst}</p>
             <button
@@ -665,7 +931,7 @@ function Slutt({
             <div className="text-base font-bold">Kapittel {hud.kapittel} er ferdig</div>
             <h2 className="nv-tittel text-4xl leading-tight">{d.slutt.tittel}</h2>
             {f.siste ? (
-                <ol className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1 text-left">
+                <ol className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1 text-left max-sm:grid-cols-1">
                     {DELER.map((x, i) => (
                         <li
                             key={x.id}
@@ -722,11 +988,79 @@ export function Stjerner({ antall }: { antall: number }) {
 function Kapitteltittel({ nr, tittel }: { nr: number; tittel: string }) {
     return (
         <div className="pointer-events-none absolute inset-x-0 top-[24%] flex justify-center">
-            <div key={nr} className="nv-kapittel nv-papir rounded-2xl px-12 py-5 text-center">
+            <div
+                key={nr}
+                className="nv-kapittel nv-papir mx-3 rounded-2xl px-12 py-5 text-center max-sm:px-6"
+            >
                 <div className="text-lg font-bold">Kapittel {nr}</div>
-                <div className="nv-tittel text-6xl leading-none">{tittel}</div>
+                <div className="nv-tittel text-6xl leading-none max-sm:text-4xl">{tittel}</div>
             </div>
         </div>
+    );
+}
+
+/** Merker på rad under oppdraget på en liten skjerm. Trykk på ett, så kommer kortet det står for. */
+function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
+    const [vis, setVis] = useState<string | null>(null);
+    const { best, venner, brev } = hud.folk;
+    const klare = hud.bragder.filter((b) => b.klar).length;
+    const merker = [
+        hud.kongen &&
+            !hud.kongen.fred && { id: 'kongen', ikon: Crown, tekst: `Kongen ${hud.kongen.makt}` },
+        hud.rovere && {
+            id: 'rovere',
+            ikon: Skull,
+            tekst: `Sjørøvere ${hud.rovere.farvann.reduce((n, f) => n + f.skip, 0)}`,
+        },
+        best.length > 0 && {
+            id: 'best',
+            ikon: Package,
+            tekst: best.map((b) => `${b.naa}/${b.maal}`).join(' · '),
+            navn: 'Bestillinger',
+        },
+        (venner.length > 0 || brev || best.length > 0) && {
+            id: 'venner',
+            ikon: BookOpen,
+            tekst: `Venner ${venner.length}`,
+        },
+        { id: 'maal', ikon: Star, tekst: `${klare}/${hud.bragder.length}`, navn: 'Ekstramål' },
+    ].filter((x) => !!x);
+    return (
+        <>
+            <div className="flex flex-wrap justify-end gap-1.5">
+                {merker.map(({ id, ikon: Ikon, tekst, navn }) => (
+                    <button
+                        key={id}
+                        type="button"
+                        aria-expanded={id === 'venner' ? undefined : vis === id}
+                        aria-label={navn && `${navn} ${tekst}`}
+                        onClick={() =>
+                            id === 'venner' ? scene()?.bok(true) : setVis(vis === id ? null : id)
+                        }
+                        className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold tabular-nums focus-visible:outline-4 focus-visible:outline-[#2a2833] ${vis === id ? 'nv-valgt' : 'nv-papir'}`}
+                    >
+                        <Ikon size={18} className="text-[#8a5510]" aria-hidden />
+                        {tekst}
+                    </button>
+                ))}
+                <button
+                    type="button"
+                    onClick={() => scene()?.oversikt()}
+                    aria-label={hud.oversikt ? 'Vis kartet nærmere' : 'Vis hele kartet'}
+                    className="nv-papir flex h-10 w-10 items-center justify-center rounded-full focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                >
+                    {hud.oversikt ? <ZoomIn size={20} /> : <ZoomOut size={20} />}
+                </button>
+            </div>
+            <div className="flex max-h-[calc(100dvh-142px)] flex-col items-end gap-1.5 overflow-y-auto">
+                {vis === 'kongen' && hud.kongen && <Kongen k={hud.kongen} />}
+                {vis === 'rovere' && hud.rovere && <Sjorovere v={hud.rovere} />}
+                {vis === 'best' && (
+                    <Bestillinger hud={hud} avbestill={(id) => scene()?.avbestill(id)} />
+                )}
+                {vis === 'maal' && <Bragder hud={hud} neste={() => {}} bare />}
+            </div>
+        </>
     );
 }
 
@@ -792,6 +1126,43 @@ export function SildKapittel({
         if (stjerner) meld.current?.(d.id, d.tittel, stjerner);
     }, [stjerner, d]);
 
+    const skjerm = useSkjerm();
+    const smal = skjerm !== 'stor';
+    const staaende = skjerm === 'staaende';
+    const arkBrev = !!hud && (!!hud.folk.svar || !!hud.folk.brev?.aapent);
+    /** På en liten skjerm er det plass til ett kort om gangen. */
+    const iVeien =
+        !!hud && (arkBrev || !!hud.tomt || !!hud.vei || (!hud.by && (!!hud.rute || !!hud.rapport)));
+    const lager = hud?.by && (
+        <Lager
+            by={hud.by}
+            mark={hud.mark}
+            voks={() => scene.current?.voks()}
+            ut={() => scene.current?.gaaUt()}
+            spar={() => scene.current?.spar()}
+        />
+    );
+    const post = hud && !hud.ferdig && !hud.vei && !hud.tomt && (
+        <Post
+            hud={hud}
+            ark={smal ? ark(0, true) : undefined}
+            aapne={() => scene.current?.aapneBrev()}
+            leggBort={() => scene.current?.aapneBrev(false)}
+            lukk={() => scene.current?.lukkSvar()}
+            lov={() => scene.current?.lov()}
+            avslaa={() => scene.current?.avslaa()}
+            velg={(nr) => scene.current?.velg(nr)}
+        />
+    );
+    const melding = hud?.melding && (
+        <p
+            className="nv-beskjed mx-auto rounded-2xl px-4 py-2 text-center text-base font-bold leading-snug text-[#fffdf6]"
+            aria-live="polite"
+        >
+            {hud.melding}
+        </p>
+    );
+
     return (
         <div className="nv-hansa absolute inset-0">
             <canvas
@@ -809,48 +1180,79 @@ export function SildKapittel({
             {hud?.tittel && !hud.ferdig && <Kapitteltittel nr={hud.kapittel} tittel={hud.tittel} />}
             {hud && !hud.bytter && (
                 <>
-                    <Topp hud={hud} />
-                    <Knapper scene={hent} onMeny={onMeny}>
-                        <Musikknapp scene={hent} />
-                    </Knapper>
-                    <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
-                        {hud.oppdrag && <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />}
-                        {!hud.ferdig &&
-                            !hud.vei &&
-                            !(hud.by && (hud.folk.brev || hud.folk.svar)) && (
-                                <>
-                                    <Bestillinger
-                                        hud={hud}
-                                        avbestill={(id) => scene.current?.avbestill(id)}
-                                    />
-                                    {(hud.folk.venner.length > 0 || hud.folk.brev) && (
-                                        <Venneknapp
-                                            antall={hud.folk.venner.length}
-                                            aapne={() => scene.current?.bok(true)}
-                                        />
+                    {smal ? (
+                        !hud.ferdig && (
+                            <div className="pointer-events-none absolute inset-x-2 top-2 z-[1] flex flex-col gap-1.5 [&_button]:pointer-events-auto">
+                                <div className="flex flex-wrap items-start justify-between gap-1.5">
+                                    <Topp hud={hud} />
+                                    {hud.oppdrag && (
+                                        <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />
                                     )}
-                                    <Bragder hud={hud} neste={neste} />
-                                </>
+                                    <Knapper scene={hent} onMeny={onMeny} smal>
+                                        <Musikknapp scene={hent} />
+                                    </Knapper>
+                                </div>
+                                {!hud.oppdrag && !hud.ferdig && hud.kapittel < DELER.length && (
+                                    <button
+                                        type="button"
+                                        onClick={neste}
+                                        className="nv-valgt flex items-center gap-2 self-end rounded-full px-4 py-2 text-base font-extrabold"
+                                    >
+                                        Videre til kapittel {hud.kapittel + 1}
+                                        <ArrowRight size={20} aria-hidden />
+                                    </button>
+                                )}
+                                {!hud.by && !hud.ferdig && !iVeien && (
+                                    <Merker hud={hud} scene={hent} />
+                                )}
+                            </div>
+                        )
+                    ) : (
+                        <>
+                            <Topp hud={hud} />
+                            <Knapper scene={hent} onMeny={onMeny}>
+                                <Musikknapp scene={hent} />
+                            </Knapper>
+                            <div className="absolute right-3 top-[68px] flex flex-col items-end gap-2">
+                                {hud.oppdrag && <Oppdrag o={hud.oppdrag} kapittel={hud.kapittel} />}
+                                {!hud.ferdig &&
+                                    !hud.vei &&
+                                    !(hud.by && (hud.folk.brev || hud.folk.svar)) && (
+                                        <>
+                                            <Bestillinger
+                                                hud={hud}
+                                                avbestill={(id) => scene.current?.avbestill(id)}
+                                            />
+                                            {(hud.folk.venner.length > 0 ||
+                                                hud.folk.brev ||
+                                                hud.folk.best.length > 0) && (
+                                                <Venneknapp
+                                                    antall={hud.folk.venner.length}
+                                                    aapne={() => scene.current?.bok(true)}
+                                                />
+                                            )}
+                                            <Bragder hud={hud} neste={neste} />
+                                        </>
+                                    )}
+                            </div>
+                            {hud.rovere && !hud.ferdig && !hud.by && (
+                                <div className="absolute left-3 top-[104px]">
+                                    <Sjorovere v={hud.rovere} />
+                                </div>
                             )}
-                    </div>
-                    {hud.kongen && !hud.ferdig && !hud.by && (
-                        <div className="absolute left-3 top-[104px]">
-                            <Kongen k={hud.kongen} />
-                        </div>
-                    )}
-                    {hud.by && (
-                        <Lager
-                            by={hud.by}
-                            mark={hud.mark}
-                            voks={() => scene.current?.voks()}
-                            ut={() => scene.current?.gaaUt()}
-                            spar={() => scene.current?.spar()}
-                        />
+                            {hud.kongen && !hud.ferdig && !hud.by && (
+                                <div className="absolute left-3 top-[104px]">
+                                    <Kongen k={hud.kongen} />
+                                </div>
+                            )}
+                            {lager}
+                        </>
                     )}
                     {hud.rapport &&
                         !hud.by &&
                         !hud.vei &&
                         !hud.ferdig &&
+                        !(smal && hud.rute) &&
                         !hud.folk.svar &&
                         !hud.folk.brev?.aapent && (
                             <Rapport
@@ -858,19 +1260,10 @@ export function SildKapittel({
                                 lukk={() => scene.current?.lukkRapport()}
                             />
                         )}
-                    {!hud.ferdig && !hud.vei && !hud.tomt && (
-                        <Post
-                            hud={hud}
-                            aapne={() => scene.current?.aapneBrev()}
-                            leggBort={() => scene.current?.aapneBrev(false)}
-                            lukk={() => scene.current?.lukkSvar()}
-                            lov={() => scene.current?.lov()}
-                            avslaa={() => scene.current?.avslaa()}
-                            velg={(nr) => scene.current?.velg(nr)}
-                        />
-                    )}
+                    {(!smal || arkBrev) && post}
                     {hud.tomt && (
                         <Tomt
+                            key={hud.tomt.nr}
                             tomt={hud.tomt}
                             mark={hud.mark}
                             tilKontor={hud.by?.tilKontor ?? null}
@@ -879,16 +1272,32 @@ export function SildKapittel({
                     )}
                     {hud.vei && <Vei hud={hud} scene={hent} />}
                     {hud.rute && !hud.by && <Ruta hud={hud} scene={hent} />}
-                    {hud.melding && !hud.ferdig && (
-                        <div
-                            className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
-                            aria-live="polite"
-                        >
-                            <p className="nv-beskjed max-w-xl rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
-                                {hud.melding}
-                            </p>
-                        </div>
+                    {smal ? (
+                        !hud.ferdig &&
+                        !iVeien && (
+                            <div
+                                className={`pointer-events-none absolute bottom-2 right-2 flex flex-col gap-1.5 [&_button]:pointer-events-auto ${hud.by && !staaende ? 'left-[236px]' : 'left-2'}`}
+                            >
+                                {post}
+                                {melding}
+                                {staaende && lager}
+                            </div>
+                        )
+                    ) : (
+                        <>
+                            {hud.melding && !hud.ferdig && !(hud.tomt && !hud.tomt.bygg) && (
+                                <div
+                                    className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
+                                    aria-live="polite"
+                                >
+                                    <p className="nv-beskjed max-w-[820px] rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
+                                        {hud.melding}
+                                    </p>
+                                </div>
+                            )}
+                        </>
                     )}
+                    {smal && !staaende && !hud.ferdig && !hud.tomt && !arkBrev && lager}
                     {hud.folk.bok && (
                         <Vennebok
                             venner={hud.folk.venner}

@@ -9,6 +9,7 @@ import { clamp, mapTrack, newClip, newId, percent, TRACK_COLORS, type Track } fr
 import { Knob } from './parts';
 import { hotSwap } from './shortcuts';
 import { findInstrument } from './sounds';
+import { useLayoutKind } from './screen';
 import { edit, get } from './store';
 import { PULSE_RATES, PULSE_SHAPES, SHAPE_POINTS, surprisePatch, SYNTH, type Patch } from './synth';
 import { cycle, FRAMES } from './wavetables';
@@ -19,6 +20,8 @@ const H = 76;
 
 /** Bølgesynthen: kilden til venstre, så filteret, bevegelsene og til slutt hvordan den spilles. */
 export function SynthView({ track }: { track: Track }) {
+    const layout = useLayoutKind();
+    const wrap = layout === 'mobil' || layout === 'fold';
     const patch = patchOf(track);
     if (!patch) return null;
     const { recipe, name } = findInstrument(track.sound);
@@ -71,10 +74,10 @@ export function SynthView({ track }: { track: Track }) {
     return (
         <section
             aria-label="Bølgesynth"
-            className="flex shrink-0 flex-col overflow-hidden rounded-rad border-2 border-linje bg-band"
+            className={`flex shrink-0 flex-col overflow-hidden rounded-rad border-2 border-linje bg-band ${wrap ? 'w-full' : ''}`}
         >
             <h3
-                className={`flex h-8 items-center gap-1.5 px-3 text-under font-bold text-blekk ${TRACK_COLORS[track.color]}`}
+                className={`flex min-h-8 items-center gap-1.5 px-3 ${wrap ? 'flex-wrap py-1' : ''} text-under font-bold text-blekk ${TRACK_COLORS[track.color]}`}
             >
                 <span className="mr-2">{name}</span>
                 <HeadButton onClick={hotSwap} title="Finn en annen lyd (Q)">
@@ -91,8 +94,10 @@ export function SynthView({ track }: { track: Track }) {
                     <Dices className="size-4" />
                     Overrask meg
                 </HeadButton>
-                {track.synth && (
+                {/* På mobil står knappen der hele tida, ellers hopper panelet idet eleven skrur. */}
+                {(track.synth || wrap) && (
                     <HeadButton
+                        disabled={!track.synth}
                         onClick={() =>
                             edit((p) => mapTrack(p, track.id, (t) => ({ ...t, synth: undefined })))
                         }
@@ -103,7 +108,7 @@ export function SynthView({ track }: { track: Track }) {
                     </HeadButton>
                 )}
             </h3>
-            <div className="flex divide-x-2 divide-linje">
+            <div className={wrap ? 'flex flex-wrap gap-y-3 pb-2' : 'flex divide-x-2 divide-linje'}>
                 <Part title="Bølge" pick={choice('bolge')}>
                     <WaveView table={Math.round(values.bolge)} form={values.form} />
                     <Row>
@@ -213,7 +218,7 @@ function listen(track: Track) {
 }
 
 const SELECT =
-    'focus-ring h-7 rounded-lg border-2 border-linje bg-side px-1 text-[13px] font-bold text-blekk';
+    'focus-ring h-7 rounded-lg border-2 pointer-coarse:h-10 border-linje bg-side px-1 text-[13px] font-bold text-blekk';
 
 const Row = ({ children }: { children: ReactNode }) => (
     <div className="flex items-start gap-1">{children}</div>
@@ -221,8 +226,8 @@ const Row = ({ children }: { children: ReactNode }) => (
 
 function Part({ title, pick, children }: { title: string; pick?: ReactNode; children: ReactNode }) {
     return (
-        <div className="flex flex-col gap-1.5 px-2.5 py-1.5">
-            <div className="flex h-7 items-center justify-between gap-2">
+        <div className="flex flex-col gap-1.5 px-1.5 py-1.5 sm:px-2.5">
+            <div className="flex h-7 items-center justify-between pointer-coarse:h-10 gap-2">
                 <h4 className="text-[13px] font-extrabold text-blekk">{title}</h4>
                 {pick}
             </div>
@@ -234,16 +239,18 @@ function Part({ title, pick, children }: { title: string; pick?: ReactNode; chil
 interface HeadButtonProps {
     onClick: () => void;
     title: string;
+    disabled?: boolean;
     children: ReactNode;
 }
 
-function HeadButton({ onClick, title, children }: HeadButtonProps) {
+function HeadButton({ onClick, title, disabled, children }: HeadButtonProps) {
     return (
         <button
             type="button"
             onClick={onClick}
             title={title}
-            className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-side px-2.5 text-[13px] font-bold text-blekk"
+            disabled={disabled}
+            className="pressable focus-ring flex h-6 disabled:opacity-40 items-center gap-1 rounded-full bg-side px-2.5 pointer-coarse:h-9 text-[13px] font-bold text-blekk"
         >
             {children}
         </button>

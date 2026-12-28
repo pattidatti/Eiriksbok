@@ -71,7 +71,7 @@ export function AudioEditor({ clip, track, bpm }: AudioEditorProps) {
     const top = sound ? Math.max(0.01, ...topPeaks(sound.peaks)) : 1;
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 py-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-2">
             <div ref={box} className="relative min-h-16 flex-1 overflow-hidden rounded-lg bg-band">
                 <div className="absolute inset-0 flex items-center">
                     <Waveform

@@ -60,6 +60,73 @@
         transform: translateX(24%);
     }
 }
+/* Vær på marka */
+.fh-vaer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 1s linear;
+}
+.fh-vaer::before,
+.fh-vaer::after {
+    content: '';
+    position: absolute;
+    will-change: transform;
+}
+.fh-snoe::before,
+.fh-snoe::after {
+    inset: -260px 0 0 -130px;
+    background-image:
+        radial-gradient(circle at 22px 34px, #fff 1.7px, transparent 2.6px),
+        radial-gradient(circle at 104px 78px, #fff 1.2px, transparent 2px),
+        radial-gradient(circle at 178px 22px, #fff 2px, transparent 3px),
+        radial-gradient(circle at 226px 146px, #fff 1.4px, transparent 2.2px),
+        radial-gradient(circle at 66px 188px, #fff 2.1px, transparent 3.1px),
+        radial-gradient(circle at 150px 232px, #fff 1.3px, transparent 2.1px);
+    background-size: 260px 260px;
+    animation: fh-snoefall 7s linear infinite;
+    opacity: 0.85;
+}
+.fh-snoe::after {
+    background-size: 130px 130px;
+    animation: fh-snoefall-liten 5.5s linear infinite;
+    opacity: 0.45;
+}
+@keyframes fh-snoefall {
+    to {
+        transform: translate(130px, 260px);
+    }
+}
+@keyframes fh-snoefall-liten {
+    to {
+        transform: translate(130px, 130px);
+    }
+}
+.fh-taake::before,
+.fh-taake::after {
+    inset: -10% -60%;
+    background:
+        radial-gradient(ellipse 18% 26% at 20% 74%, rgb(226 234 232 / 0.62), transparent 72%),
+        radial-gradient(ellipse 15% 18% at 44% 86%, rgb(226 234 232 / 0.6), transparent 72%),
+        radial-gradient(ellipse 20% 20% at 66% 66%, rgb(226 234 232 / 0.5), transparent 72%),
+        radial-gradient(ellipse 16% 22% at 88% 84%, rgb(226 234 232 / 0.55), transparent 72%);
+    animation: fh-driv 60s ease-in-out infinite alternate;
+}
+.fh-taake::after {
+    animation-duration: 38s;
+    animation-direction: alternate-reverse;
+    opacity: 0.6;
+}
+.fh-enkel .fh-vaer {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .fh-vaer::before,
+    .fh-vaer::after {
+        animation: none;
+    }
+}
 /* Kvelden faller på */
 .fh-kveld {
     position: absolute;
@@ -401,8 +468,8 @@
 }
 .fh-kort-antall {
     position: absolute;
-    top: -0.8rem;
-    right: -0.6rem;
+    top: -1.15rem;
+    right: -0.75rem;
     min-width: 2.1rem;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
@@ -430,8 +497,11 @@
         position: absolute;
         inset: 0;
         z-index: 40;
-        display: grid;
-        place-items: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
         padding: 2rem;
         background: rgb(20 12 6 / 0.94);
         font-size: 1.5rem;
@@ -439,13 +509,346 @@
         text-align: center;
     }
 }
+/* Opptaket: hvem som hadde overtaket, fra start til slutt */
+.fh-tidslinje {
+    position: relative;
+    width: min(44rem, 52vw);
+    height: 3.2rem;
+    border: 3px solid var(--fh-blekk);
+    border-radius: 0.8rem;
+    box-shadow: 0 5px 0 rgb(28 18 10 / 0.65);
+}
+.fh-tidslinje svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.6rem;
+}
+.fh-tidslinje input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+}
+.fh-tidslinje:focus-within {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+.fh-naa {
+    position: absolute;
+    top: -0.5rem;
+    bottom: -0.5rem;
+    width: 0.45rem;
+    margin-left: -0.22rem;
+    border-radius: 999px;
+    border: 2px solid var(--fh-blekk);
+    background: #fff;
+}
+.fh-vending {
+    position: absolute;
+    top: -1rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: -0.75rem;
+    border-radius: 999px;
+    border: 3px solid var(--fh-blekk);
+    background: var(--fh-gull);
+}
+/* Felttoget: valgene og hæren ligger til høyre, over Adriaterhavet */
+.fh-tog {
+    position: absolute;
+    top: 6.4rem;
+    right: 4.6rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    width: 25rem;
+    max-width: 44vw;
+}
+.fh-valg {
+    padding: 0.6rem 1rem 0.7rem;
+    text-align: left;
+    border-radius: 1rem;
+    border: 3px solid var(--fh-blekk);
+    background: linear-gradient(#fffaea, #ecd49b);
+    box-shadow: 0 5px 0 rgb(28 18 10 / 0.65);
+    color: var(--fh-blekk);
+    cursor: pointer;
+    transition: transform 120ms;
+}
+.fh-valg:hover:not(:disabled),
+.fh-valg:focus-visible {
+    transform: translateX(-8px);
+    background: linear-gradient(#fff6cf, #ffd97a);
+}
+.fh-valg:disabled {
+    filter: grayscale(0.8) brightness(0.8);
+    cursor: not-allowed;
+}
+.fh-haer {
+    padding: 0.6rem 0.8rem 0.8rem;
+    border-radius: 1rem;
+    border: 3px solid var(--fh-blekk);
+    background: linear-gradient(#8d5b34, #5d3719);
+    box-shadow: inset 0 2px 0 rgb(255 220 170 / 0.35);
+}
+.fh-rute {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.25rem 0.2rem 0.3rem;
+    border-radius: 0.5rem;
+    border: 2px solid var(--fh-blekk);
+    background: linear-gradient(#5d93e0, #2459ad);
+}
+.fh-liv {
+    display: block;
+    width: 100%;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(28 18 10 / 0.75);
+}
+.fh-liv > span {
+    display: block;
+    height: 100%;
+}
+.fh-vinkler {
+    position: absolute;
+    top: -0.55rem;
+    right: -0.2rem;
+    color: var(--fh-gull);
+    font-size: 0.85rem;
+    line-height: 1;
+    letter-spacing: -0.12em;
+    text-shadow:
+        0 0 2px #000,
+        0 0 2px #000,
+        0 1px 2px #000;
+}
+.fh-bytte {
+    display: flex;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    background: rgb(28 18 10 / 0.8);
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.fh-kartnavn {
+    fill: #fff6d8;
+    stroke: var(--fh-blekk);
+    stroke-width: 5px;
+    paint-order: stroke;
+    font-size: 19px;
+    font-weight: 800;
+}
+.fh-fiende {
+    display: inline-flex;
+    padding: 0.12rem;
+    border-radius: 0.3rem;
+    background: #c23a2b;
+    color: #fff;
+}
+.fh-landnavn {
+    fill: #3a2a12;
+    fill-opacity: 0.6;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-anchor: middle;
+}
+.fh-landnavn.hav {
+    fill: #d6efec;
+    font-size: 25px;
+    font-style: italic;
+}
+/* Skiltet øverst, og ordrene nederst */
+.fh-topp {
+    position: absolute;
+    top: 0.75rem;
+    right: 4.5rem;
+    left: 4.5rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+}
+.fh-ordrer {
+    position: absolute;
+    right: 0;
+    bottom: 1rem;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    pointer-events: none;
+}
+.fh-ordrer > * {
+    pointer-events: auto;
+}
+/* Mens eleven tegner, skal ingenting ligge i veien */
+.fh-ordrer > * {
+    transition: opacity 150ms;
+}
+.fh-tegner .fh-ordrer > * {
+    opacity: 0.15;
+}
+.fh-kortplass {
+    position: relative;
+}
+.fh-valgene {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+/* Små telefoner og smale nettbrett: kortene uten bilde av soldatene */
+@media (max-width: 900px) and (min-height: 521px), (max-width: 780px) {
+    .fh-brett {
+        gap: 0.55rem;
+        padding: 1.2rem 0.8rem 0.8rem;
+    }
+    .fh-kortplass {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 13.6rem;
+    }
+    .fh-kort {
+        width: 100%;
+        padding: 0.35rem 0.6rem;
+    }
+    .fh-kort > :first-child {
+        display: none;
+    }
+    .fh-kort .text-lg {
+        font-size: 1.02rem;
+    }
+    .fh-kort .text-sm {
+        font-size: 0.8rem;
+    }
+}
+
 /* Lave skjermer, som en telefon på siden */
 @media (max-height: 520px) {
-    .fh-marg,
     .fh-lite {
         zoom: 0.68;
     }
+    .fh-marg {
+        zoom: 0.76;
+    }
     .fh-plass {
-        padding: 1.6rem 2.6rem 0.3rem;
+        padding: 1.6rem 2.9rem 0.3rem;
+    }
+    /* Ved tommelen, og ikke oppå hæren */
+    .fh-ordrer {
+        zoom: 0.72;
+        right: 5.2rem;
+        bottom: 0.8rem;
+        justify-content: flex-end;
+    }
+    .fh-start {
+        bottom: -1%;
+    }
+    .fh-brett {
+        padding-left: 4.9rem;
+    }
+    .fh-tog {
+        top: 0.8rem;
+        right: 5.4rem;
+        width: 23rem;
+        max-width: 54vw;
+        gap: 0.6rem;
+    }
+    .fh-valgene {
+        gap: 0.6rem;
+    }
+    .fh-togtopp {
+        right: 40vw;
+    }
+}
+
+/* Nesten firkantede skjermer, som en åpen fold eller et nettbrett. Her er det plass over og under
+   kartet, så knappene ligger der og kartet får hele bredden. Samme grense som i skjerm.ts. */
+@media (max-aspect-ratio: 3/2) {
+    .fh-marg {
+        bottom: auto;
+        flex-direction: row;
+        width: auto;
+        gap: 0.45rem;
+        padding: 0.6rem 0.6rem 0;
+    }
+    .fh-marg > * {
+        margin-top: 0;
+    }
+    .fh-plass {
+        padding: 8.4rem 0.3rem 4.6rem;
+    }
+    .fh-topp {
+        top: 4.9rem;
+        right: 1rem;
+        left: 1rem;
+    }
+    .fh:has(.fh-side > *) .fh-plass {
+        padding-top: 12.2rem;
+    }
+    .fh-skilt {
+        top: -24%;
+    }
+    .fh-grad {
+        top: -7%;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .fh-start {
+        bottom: -14%;
+    }
+    .fh-side {
+        top: 9rem;
+        right: 0;
+        left: 0;
+        flex-direction: row;
+        justify-content: center;
+        width: auto;
+    }
+    .fh-side > * {
+        width: 11rem;
+    }
+    .fh:has(.fh-tog) .fh-plass {
+        padding-bottom: 17.5rem;
+    }
+    .fh-tog {
+        top: auto;
+        right: 0;
+        bottom: 1rem;
+        left: 0;
+        width: auto;
+        max-width: 50rem;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    .fh-valgene {
+        flex-direction: row;
+    }
+    .fh-valgene > * {
+        flex: 1 1 0;
+    }
+    .fh-valg:hover:not(:disabled),
+    .fh-valg:focus-visible {
+        transform: translateY(-5px);
+    }
+    .fh-tidslinje {
+        width: auto;
+        flex: 1;
     }
 }

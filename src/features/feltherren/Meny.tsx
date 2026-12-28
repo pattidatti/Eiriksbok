@@ -1,13 +1,14 @@
 // Menyen er også et kart på bordet: en vei fra den første øvelsen til de store slagene.
 
 import { useEffect, useRef } from 'react';
-import { Check, DoorOpen, Medal, Shuffle, Swords } from 'lucide-react';
+import { Check, DoorOpen, Map as Kartikon, Medal, Shuffle, Swords } from 'lucide-react';
 import { Bord, RundKnapp, Stjerner } from './bord';
 import { fullskjerm } from './fullskjerm';
 import { gradFor } from './grader';
 import { LYD } from './lyd';
 import { SKOLEN } from './skolen';
 import { SLAG } from './slagene';
+import { useSkjermform } from './skjerm';
 import { lagModellbord } from './stiler/modellbord';
 import { hentTerreng } from './tegn';
 import { BREDDE, HOYDE } from './terreng';
@@ -52,7 +53,8 @@ const STEDER: Punkt[] = [
     { x: 250, y: 345 },
     { x: 170, y: 405 },
     { x: 255, y: 460 },
-    { x: 400, y: 460 },
+    { x: 340, y: 475 },
+    { x: 440, y: 460 },
     { x: 745, y: 450 },
     { x: 890, y: 405 },
     { x: 1050, y: 360 },
@@ -60,13 +62,17 @@ const STEDER: Punkt[] = [
     { x: 820, y: 210 },
 ];
 
+/** Felttoget ligger for seg selv, bak de store slagene. */
+const FELTTOG: Punkt = { x: 1110, y: 175 };
+const FELTTOGVEI = 'M 1050 360 Q 1130 290 1110 175';
+
 const vei = STEDER.slice(1).reduce((d, p, i) => {
     const forrige = STEDER[i];
     const midt = { x: (forrige.x + p.x) / 2, y: (forrige.y + p.y) / 2 };
     return `${d} Q ${forrige.x} ${forrige.y} ${midt.x} ${midt.y}`;
 }, `M ${STEDER[0].x} ${STEDER[0].y}`);
 const siste = STEDER[STEDER.length - 1];
-const HELE_VEIEN = `${vei} L ${siste.x} ${siste.y}`;
+const ALLE_VEIER = `${vei} L ${siste.x} ${siste.y} ${FELTTOGVEI}`;
 
 /** Alt som kan spilles, i rekkefølge: øvelsene, slagene og til slutt fritt slag. */
 export const ANTALL = SKOLEN.length + SLAG.length + 1;
@@ -75,16 +81,20 @@ interface Props {
     stjerner: Record<string, number>;
     neste: number;
     onSpill: (nr: number) => void;
+    onFelttog: () => void;
+    /** Eleven er i gang med et felttog. */
+    paaFelttog: boolean;
     onUt: () => void;
 }
 
-export function Meny({ stjerner, neste, onSpill, onUt }: Props) {
+export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: Props) {
     const plass = useRef<HTMLDivElement>(null);
+    const form = useSkjermform();
     useEffect(() => {
         const grunn = hentTerreng(lagModellbord(), MENYKART);
         plass.current!.append(grunn);
         return () => grunn.remove();
-    }, []);
+    }, [form]);
     const grad = gradFor(stjerner);
     const spill = (nr: number) => {
         LYD.trykk();
@@ -106,14 +116,14 @@ export function Meny({ stjerner, neste, onSpill, onUt }: Props) {
                 fill="none"
                 strokeLinecap="round"
             >
-                <path d={HELE_VEIEN} stroke="#1c120a" strokeOpacity="0.35" strokeWidth="19" />
-                <path d={HELE_VEIEN} stroke="#c9a567" strokeWidth="13" />
-                <path d={HELE_VEIEN} stroke="#fff3cf" strokeWidth="3" strokeDasharray="1 13" />
+                <path d={ALLE_VEIER} stroke="#1c120a" strokeOpacity="0.35" strokeWidth="19" />
+                <path d={ALLE_VEIER} stroke="#c9a567" strokeWidth="13" />
+                <path d={ALLE_VEIER} stroke="#fff3cf" strokeWidth="3" strokeDasharray="1 13" />
             </svg>
-            <div className="absolute inset-x-0 top-[6%] flex justify-center">
+            <div className="fh-skilt absolute inset-x-0 top-[6%] flex justify-center">
                 <h1 className="fh-tittel fh-lite">Feltherren</h1>
             </div>
-            <div className="fh-lite absolute top-[2%] left-[7%] flex items-center gap-2 rounded-full bg-[#1c120a]/75 px-4 py-1.5 text-lg font-extrabold">
+            <div className="fh-grad fh-lite absolute top-[2%] left-[7%] flex items-center gap-2 rounded-full bg-[#1c120a]/75 px-4 py-1.5 text-lg font-extrabold">
                 <Medal size={24} color="#ffd25e" />
                 <span>{grad.navn}</span>
                 {grad.neste !== undefined && (
@@ -129,6 +139,23 @@ export function Meny({ stjerner, neste, onSpill, onUt }: Props) {
                     </span>
                 )}
             </div>
+            <button
+                type="button"
+                className="fh-sted fh-lite"
+                style={{
+                    left: `${(FELTTOG.x / BREDDE) * 100}%`,
+                    top: `${(FELTTOG.y / HOYDE) * 100}%`,
+                }}
+                onClick={() => {
+                    LYD.trykk();
+                    onFelttog();
+                }}
+            >
+                <span className={`fh-merke stor ${paaFelttog ? 'klar' : ''}`}>
+                    <Kartikon size={27} />
+                </span>
+                <span className="fh-navn">Felttoget</span>
+            </button>
             <ol>
                 {STEDER.map((p, i) => {
                     const l = SKOLEN[i];
@@ -173,7 +200,7 @@ export function Meny({ stjerner, neste, onSpill, onUt }: Props) {
                     );
                 })}
             </ol>
-            <div className="absolute inset-x-0 bottom-[6%] flex justify-center">
+            <div className="fh-start absolute inset-x-0 bottom-[6%] flex justify-center">
                 <button
                     type="button"
                     className="fh-knapp fh-lite fh-lys !min-h-16 !px-14 !text-3xl"

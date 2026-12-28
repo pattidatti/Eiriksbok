@@ -4,6 +4,8 @@ import kart from './kart/sild.json';
 import osterNatur from './kart/oster-natur.json';
 import osterKart from './kart/oster.json';
 import vestNatur from './kart/vest-natur.json';
+import ostKart from './kart/ost.json';
+import ostNatur from './kart/ost-natur.json';
 import vestKart from './kart/vest.json';
 import { hus, type Kartpynt, SEPIA, stoy, taarn, tilfeldig, tre } from './hansaKart';
 import { bilde, medKant } from './hansaTegn';
@@ -86,6 +88,27 @@ export const PYNT: Record<DelId, Kartpynt> = {
         ...VESTPYNT,
         skilt: { x: 1340, y: 800, tittel: 'BYENE MOT KONGEN', under: 'Kapittel 4' },
     },
+    pels: {
+        ...VESTPYNT,
+        natur: ostNatur,
+        byer: ostKart.byer,
+        navn: [
+            ['ENGLAND', 82, 560, 22, -1.2, 5],
+            ['NORGE', 690, 150, 26, -0.45, 8],
+            ['SVERIGE', 870, 300, 24, -1.1, 7],
+            ['DANMARK', 588, 480, 17, -1.45, 3],
+            ['DET TYSK-ROMERSKE RIKET', 700, 830, 22, -0.02, 6],
+            ['POLEN', 1060, 720, 26, 0.02, 9],
+            ['LITAUEN', 1300, 620, 28, -0.1, 10],
+            ['FINLAND', 1190, 150, 24, -0.12, 9],
+            ['Nordsjøen', 300, 470, 34, -0.4, 4, true],
+            ['Østersjøen', 1010, 470, 20, -0.5, 2, true],
+        ],
+        skilt: { x: 1330, y: 800, tittel: 'PELS OG SJØRØVERE', under: 'Kapittel 5' },
+        kompass: { x: 230, y: 230 },
+        sjoorm: { x: 400, y: 330 },
+        hval: { x: 230, y: 560 },
+    },
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
@@ -130,6 +153,14 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
             strek(c, 1.2, 'rgba(70,110,125,.5)');
         }
         c.restore();
+        // Isen begynner mykt i vest, ikke med en rett kant
+        const mykt = c.createLinearGradient(isFra, 0, isFra + 90, 0);
+        mykt.addColorStop(0, '#000');
+        mykt.addColorStop(1, 'rgba(0,0,0,0)');
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = mykt;
+        c.fillRect(isFra - 2, -150, 92, 1200);
+        c.globalCompositeOperation = 'source-over';
     }
     c.save();
     c.clip(land);
@@ -142,6 +173,13 @@ export function malVinter(land: Path2D, isFra: number | null): HTMLCanvasElement
         c.fill();
     }
     c.restore();
+    // På en telefon synes landet lenger ned enn snøen rekker, så den tynnes ut mot kanten
+    const ned = c.createLinearGradient(0, 930, 0, 1050);
+    ned.addColorStop(0, 'rgba(0,0,0,0)');
+    ned.addColorStop(1, '#000');
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = ned;
+    c.fillRect(-300, 930, 2200, 130);
     return l;
 }
 
@@ -279,12 +317,52 @@ function toerrfisk(c: C, r: number) {
     c.restore();
 }
 
+/** To lys og en gul klump voks. */
+function voks(c: C, r: number) {
+    const M = '#2a2833';
+    c.save();
+    c.scale(r / 10, r / 10);
+    for (const [x, h] of [
+        [-4, 13],
+        [3.4, 9.5],
+    ]) {
+        c.beginPath();
+        c.rect(x - 2.5, 3 - h, 5, h + 2);
+        c.fillStyle = '#fff3c4';
+        c.fill();
+        strek(c, 1.7, M);
+        c.beginPath();
+        c.moveTo(x, 2 - h);
+        c.quadraticCurveTo(x - 3.6, -2.5 - h, x, -7 - h + 1.5);
+        c.quadraticCurveTo(x + 3.6, -2.5 - h, x, 2 - h);
+        c.fillStyle = '#ff9d1e';
+        c.fill();
+        strek(c, 1.2, M);
+    }
+    c.beginPath();
+    c.moveTo(-10, 9.5);
+    c.quadraticCurveTo(-10, 2.5, -5, 2.5);
+    c.lineTo(5, 2.5);
+    c.quadraticCurveTo(10, 2.5, 10, 9.5);
+    c.closePath();
+    c.fillStyle = '#f0b429';
+    c.fill();
+    strek(c, 1.8, M);
+    c.beginPath();
+    c.moveTo(-6.5, 6);
+    c.lineTo(1, 6);
+    strek(c, 1.4, '#ffe9a0');
+    c.restore();
+}
+
 /** Tegner varen midt på (0, 0). `r` er omtrent halve bredden. */
 export function tegnSildvare(c: C, v: SildVare, r: number) {
     c.lineCap = c.lineJoin = 'round';
     if (v === 'sild') return tegnVare(c, 'fisk', r);
     if (v === 'torrfisk') return toerrfisk(c, r);
-    if (v === 'salt' || v === 'korn' || v === 'ull' || v === 'klede') return tegnVare(c, v, r);
+    if (v === 'salt' || v === 'korn' || v === 'ull' || v === 'klede' || v === 'pels')
+        return tegnVare(c, v, r);
+    if (v === 'voks') return voks(c, r);
     if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
     if (v === 'saltsild') {
@@ -782,6 +860,128 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         c.moveTo(6, -14.5);
         c.lineTo(35, -14.5);
         strek(c, 1.6, '#6b431c');
+    },
+    // Skinn til tørk foran en tømmerstue
+    pelshandel: (c) => {
+        hus(c, -32, 5, 15, 13, '#7a6650', 18);
+        c.beginPath();
+        for (let y = -5; y < 5; y += 3.2) {
+            c.moveTo(-31, y);
+            c.lineTo(-18, y);
+        }
+        strek(c, 0.7, 'rgba(56,24,10,.6)');
+        c.beginPath();
+        c.moveTo(4, 13);
+        c.lineTo(4, -17);
+        c.moveTo(35, 13);
+        c.lineTo(35, -17);
+        c.moveTo(1, -15.5);
+        c.lineTo(38, -15.5);
+        strek(c, 2, '#6b431c');
+        for (const [i, f] of ['#8a5630', '#6d7278', '#b0733c'].entries()) {
+            c.save();
+            c.translate(10 + i * 9.6, -4);
+            c.scale(0.52, 1.02);
+            c.beginPath();
+            c.moveTo(-5, -10);
+            c.lineTo(5, -10);
+            c.lineTo(8.6, -5);
+            c.lineTo(5.6, 0);
+            c.lineTo(8, 8);
+            c.lineTo(2, 6);
+            c.quadraticCurveTo(1, 15, 0, 15);
+            c.quadraticCurveTo(-1, 15, -2, 6);
+            c.lineTo(-8, 8);
+            c.lineTo(-5.6, 0);
+            c.lineTo(-8.6, -5);
+            c.closePath();
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 1.4);
+            c.restore();
+        }
+        // En bunke ferdige skinn
+        for (const [i, f] of ['#6d7278', '#8a5630', '#b0733c'].entries()) {
+            c.beginPath();
+            c.roundRect(-14 + i, 11 - i * 3.4, 15 - i * 2, 4, 2);
+            c.fillStyle = f;
+            c.fill();
+            strek(c, 0.9);
+        }
+    },
+    // Bikuber laget av hule stokker, og gryta der voksen smelter
+    voksbod: (c) => {
+        hus(c, -32, 6, 13, 13, '#7a6650', 14);
+        c.beginPath();
+        for (let y = -4; y < 6; y += 3.2) {
+            c.moveTo(-31, y);
+            c.lineTo(-20, y);
+        }
+        strek(c, 0.7, 'rgba(56,24,10,.6)');
+        for (const [x, y] of [
+            [15, 1],
+            [29, 5],
+        ]) {
+            c.beginPath();
+            c.rect(x - 5, y - 15, 10, 18);
+            c.fillStyle = '#b98148';
+            c.fill();
+            strek(c, 1.1);
+            c.beginPath();
+            c.moveTo(x - 7.5, y - 14);
+            c.lineTo(x, y - 22);
+            c.lineTo(x + 7.5, y - 14);
+            c.closePath();
+            c.fillStyle = '#e0b84e';
+            c.fill();
+            strek(c, 1);
+            c.beginPath();
+            c.arc(x, y - 7, 1.7, 0, 7);
+            c.fillStyle = '#3a1d0c';
+            c.fill();
+        }
+        c.fillStyle = '#2a2833';
+        for (const [x, y] of [
+            [21, -20],
+            [36, -13],
+            [8, -13],
+            [24, -10],
+        ]) {
+            c.beginPath();
+            c.ellipse(x, y, 1.5, 1.1, 0, 0, 7);
+            c.fill();
+        }
+        // Gryta over bålet
+        c.beginPath();
+        c.moveTo(-8, 13);
+        c.quadraticCurveTo(-4, 5, -1, 13);
+        c.quadraticCurveTo(2, 4, 6, 13);
+        c.closePath();
+        c.fillStyle = '#ff8a1e';
+        c.fill();
+        c.beginPath();
+        c.moveTo(-9, 0);
+        c.quadraticCurveTo(-9, 9, -1, 9);
+        c.quadraticCurveTo(7, 9, 7, 0);
+        c.closePath();
+        c.fillStyle = '#4a4f55';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.ellipse(-1, 0, 8, 2.4, 0, 0, 7);
+        c.fillStyle = '#f7c948';
+        c.fill();
+        strek(c, 1);
+        for (const [x, y] of [
+            [18, 13],
+            [25, 13],
+        ]) {
+            c.beginPath();
+            c.roundRect(x - 3.6, y - 4, 7.2, 5, 1.6);
+            c.fillStyle = '#f0b429';
+            c.fill();
+            strek(c, 0.9);
+        }
     },
     // Smale trehus side om side, slik de står på Bryggen
     kontor: (c) => {

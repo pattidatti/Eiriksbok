@@ -136,7 +136,7 @@ om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informa
 ## Runde 11: «Sild og salt», del 1 av den rolige utgaven
 
 Eieren likte ideen om å begynne i det små: fire byer, og eleven setter opp produksjonen selv.
-Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og salt, 2 Østersjøen,
+Dagens Hansaen er beholdt som «rask utgave». Den første planen var fire deler: 1 Sild og salt, 2 Østersjøen,
 3 Nordsjøen, 4 Hansaen mot kongen. Hver del får sitt eget kartutsnitt.
 
 - **To nivåer.** På kartet drar eleven veier mellom byene. Trykk på en by, eller zoom helt inn på
@@ -231,3 +231,54 @@ Eieren sa: «Bygg videre på Kjøpmannen, og mer polish.» Spillet hadde byer og
   alt og skal få minst ni venner uten å bruke lengre tid.
 - **Gamle lagringer** får et tomt `folk` når de åpnes.
 - **Menyen** har havna i Lübeck bak kortene (`public/images/spill/kjopmannen-havn.webp`).
+
+## Runde 17: kapittel 5 «Pels og sjørøvere»
+
+Eieren sa igjen: «Bygg videre på Kjøpmannen, og mer polish.»
+
+- **Novgorod** er byen lengst øst. Der gir klede pels og salt voks, så eleven må sende varer begge veier. Lübeck kjøper
+  ikke pels: den skal videre til Hamburg, Danzig, Stralsund, Brugge og London. `venter` på et oppdrag sier hvor mange
+  hver by skal ha, så byene underveis sender resten videre.
+- **Sjørøverne** (`Rovere` i `sild.ts`) ligger i tre farvann (`FARVANN` i `sildDeler.ts`) fra oppdrag 2. De tar halve
+  lasten på skip uten vakt. Et **vaktskip** kjøpes ved å trykke på veien. Det seiler fram og tilbake og jager ett
+  skip hver gang det møter dem. Blir farvannet tomt, er det fritt for godt. Ingenting går tapt for alltid.
+- **Et verft** fra kapittel 4 har fortsatt en jobb: det gjør vaktskipene billigere.
+- **To nye folk:** Oksinja i Novgorod og sjørøveren Wulf, som vil ha betalt for å la skipene være.
+- **Kartet:** `unna` i `scripts/nettverk-kart.mts` holder skipsveiene unna en by de ikke skal til (Visby).
+- **Lista over ekstramål** ligger bak knappen sin her, også når oppdragene er løst. Ellers dekker den Novgorod.
+- **Balanse:** roboten `utenVakt` skal bli hengende på oppdraget «Vaktskip». De andre bruker 5 til 7 år.
+- **Gamle lagringer** får de nye varene og sjørøverne når de åpnes (`fyllUt`). De som var ferdige med kapittel 4,
+  får knappen «Videre til kapittel 5».
+- **Luft på kartet:** eieren ville ha mindre byer og mer pusterom. Byene krympes med navn og merker når hele kartet
+  vises (`luft`), og skip og vogner følger med (`farkostst`). Treffområdet for trykk er like stort som før. Beløp
+  som kommer tett, legges sammen til ett tall, og stiger under vekstpila.
+
+## Runde 18: total gjennomgang
+
+Eieren spurte om alt er pent, ryddig og intuitivt. Spillet ble gått gjennom som ny elev i 1366x633, vinduet en Chromebook
+har når nettleseren tar sin plass.
+
+- **Hånda.** Et råd (`hint`) kan ha med stedet det gjelder: `[tekst, by]` eller `[tekst, by, til]`. Gjør eleven ingenting i
+  tre sekunder, peker en hånd på byen, tomta eller veien, eller den drar en ny vei. Nye kapitler bør ha med stedene.
+- **Rådet følger eleven.** En beskjed forsvinner når eleven har gjort det den ba om (`banner` nulles i `gaaInn` og ved bygging).
+- **Kort legger seg ved det de gjelder** og dekker minst mulig: `plasser()` i `SildKapittel.tsx` brukes av alle tre.
+- **Starten** viser de to første byene tett på. Kommer en ny by utenfor utsnittet, glir kameraet ut.
+- **Lav skjerm:** varelista står to og to, og byggelista får lavere rader, så ingenting havner under kanten.
+- **Veien vinner over byen** når eleven trykker på den mellom to byer som ligger tett (`treff`).
+- **Riving** må bekreftes. En by som er klar til å vokse, sier hvor mye som mangler.
+
+## Runde 19: mobil og brettbar telefon
+
+Under 900 px bredde eller 500 px høyde (`erSmal` og `useSkjerm` i `klasser.ts`) får reisen et eget oppsett.
+Den vanlige Chromebook-skjermen er ikke endret.
+
+- **Kartet er større enn skjermen** (`naerbilde`, `zMin` i `lerret.ts`). Eleven flytter det med én finger og klyper for å
+  se alt. Lupa gjør det samme. Gjelder rådet et sted utenfor skjermen, glir kameraet dit én gang (`vistRaad`).
+- **Byen fyller plassen som er igjen** (`bySkala`): alle seks tomtene synes. Varene ligger under byen når telefonen står,
+  og til venstre når den ligger.
+- **Ett kort om gangen** (`ark`): nederst når telefonen står, på motsatt side av det det gjelder når den ligger.
+- **Topplinja** har penger, oppdrag, pause og fart. Lyd, musikk, fullskjerm og avslutt ligger bak en menyknapp.
+  Kongen, sjørøverne, bestillinger, venner og ekstramål er små merker som åpnes med et trykk (`Merker`).
+- Snus eller brettes telefonen, blir eleven der han eller hun var (`bliVed`).
+
+Test alltid 390x844, 844x390, 344x882, 673x841 og 841x673 med ekte trykk.

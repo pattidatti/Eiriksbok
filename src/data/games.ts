@@ -19,6 +19,20 @@ export const COMMANDER: PracticeItem = {
 
 export const BIG_GAMES: PracticeItem[] = [
     {
+        title: 'Kureren',
+        text: 'Lever hemmelige aviser under krigen uten å bli tatt',
+        to: '/oving/kureren',
+        image: '/images/spill/kureren.webp',
+        badge: 'Nytt',
+    },
+    {
+        title: 'Byggmesteren',
+        text: 'Bygg i stein, ta bort stillaset og se om det står',
+        to: '/oving/byggmesteren',
+        image: '/images/spill/byggmesteren.webp',
+        badge: 'Nytt',
+    },
+    {
         title: 'Minnevokteren',
         text: 'Rollespill i vikingtida, mot tåka som spiser minner',
         to: '/oving/rpg',

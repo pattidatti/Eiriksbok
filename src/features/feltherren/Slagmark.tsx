@@ -2,7 +2,7 @@
 // bord. Simuleringen lever i en ref. React får bare vite om den noen ganger i sekundet.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FastForward, Home, Lightbulb, Minus, Pause, Play, Undo2 } from 'lucide-react';
+import { FastForward, Home, Lightbulb, Minus, Pause, Play, Shield, Undo2 } from 'lucide-react';
 import { Bord, RundKnapp } from './bord';
 import { lagDom, type Dom } from './dom';
 import {
@@ -16,11 +16,25 @@ import {
     utropMedNavn,
 } from './effekter';
 import { ENHET_TYPER, ENHETER, prisPaa, tell } from './enheter';
-import { jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
+import {
+    flokkTil,
+    langsHaeren,
+    spre,
+    fiendeVed,
+    jevn,
+    langsStrek,
+    lengdeAv,
+    treigestFart,
+} from './formasjon';
 import { EnhetIkon, Soldater } from './ikoner';
+import { useLerret } from './lerret';
+import { Vaer } from './Vaer';
 import { LYD } from './lyd';
+import { Opptak } from './opptak';
+import { Reprise } from './Reprise';
 import { Resultat } from './Resultat';
 import {
+    giHold,
     giOrdre,
     giVei,
     kampklar,
@@ -32,7 +46,9 @@ import {
     type Slag,
 } from './sim';
 import { Time, type Leksjon } from './skolen';
-import { stillOpp, type SlagData, type Sted } from './slagene';
+import { medHaer } from './felttog';
+import { stillOpp, stillOppFiender, type SlagData, type Sted } from './slagene';
+import { maaSnus, useSkjermform } from './skjerm';
 import { lagModellbord } from './stiler/modellbord';
 import { skoletempo, tempo } from './tempo';
 import { vurder, type Vurdering } from './vurder';
@@ -71,8 +87,10 @@ interface Hud {
     /** Alle de valgte er av dette slaget. */
     valgtType: EnhetType | 'alle' | null;
     iKamp: boolean;
+    kanHolde: boolean;
     tekst: string;
     lysAlle: boolean;
+    lysHold: boolean;
 }
 
 const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
@@ -93,8 +111,10 @@ const lesHud = (slag: Slag, valgte: Set<number>, time: Time | null): Hud => {
                   ? alleAv
                   : null,
         iKamp: mineValgte.some((e) => e.tilstand === 'kamp'),
+        kanHolde: mineValgte.some((e) => !e.holder),
         tekst: time?.tekst ?? '',
         lysAlle: !!time?.steg.alle,
+        lysHold: !!time?.steg.hold,
     };
 };
 
@@ -102,7 +122,7 @@ const SKOLESTED: Sted = { kart: 'sletta', navn: '', plan: 'ingen', fiendeX: 0, s
 
 type Props = Oppdrag & {
     /** Svarer med den nye graden hvis eleven ble forfremmet. */
-    onVant: (dom?: Dom) => string | undefined;
+    onVant: (dom?: Dom, slag?: Slag) => string | undefined;
     onNeste: () => void;
     onMeny: () => void;
 };
@@ -114,18 +134,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         lagSlag({
             kart: leksjon?.kart ?? KART[paa.kart],
             egne,
-            fiender: leksjon?.fiender ?? stillOpp(data!.fiender, 1, paa.fiendeX, paa.kart),
+            fiender: leksjon?.fiender ?? stillOppFiender(data!.fiender, paa),
             plan: leksjon?.plan ?? paa.plan,
             hjelpNabo: true,
             tidsgrense: data?.tidsgrense ?? 300,
             vedTid: data?.vedTid ?? 1,
             froe: Math.floor(Math.random() * 1e9),
         });
+    const iRekke = (typer: EnhetType[], paa: Sted) =>
+        medHaer(stillOpp(typer, 0, Math.min(460, paa.soneX - 60), paa.kart), data?.haer);
     const [start] = useState(() => ({
-        slag: nyttSlag(
-            leksjon?.egne ??
-                stillOpp(data!.tomStart ? [] : data!.forslag, 0, sted.soneX - 60, sted.kart)
-        ),
+        slag: nyttSlag(leksjon?.egne ?? iRekke(data!.tomStart ? [] : data!.forslag, sted)),
         time: leksjon ? new Time(leksjon) : null,
         effekter: new Effekter(),
         // Ett sett som deles med tegneren. Det endres på stedet, aldri byttes ut.
@@ -152,6 +171,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     const [fase, setFase] = useState<Fase>(leksjon ? 'kamp' : 'oppstilling');
     const [pause, setPause] = useState(false);
     const [fart, setFart] = useState(sisteFart);
+    /** Ser eleven slaget om igjen? */
+    const [ser, setSer] = useState(false);
+    const opptakRef = useRef(new Opptak());
     /** Øker for hvert nytt forsøk, så marka blir ren igjen. */
     const [runde, setRunde] = useState(0);
     const [hud, setHud] = useState<Hud>(() => lesHud(start.slag, start.valgte, start.time));
@@ -164,6 +186,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     /** Hvilket råd i planen som vises nå. */
     const [triks, setTriks] = useState<number | null>(null);
     const [tapt, setTapt] = useState(false);
+    /** Ingen har gjort noe på en stund. */
+    const [venter, setVenter] = useState(false);
     const triksRef = useRef({ nr: null as number | null, tid: 0 });
     useEffect(() => {
         triksRef.current = { nr: triks, tid: 0 };
@@ -176,10 +200,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     }, [triks, data]);
     /** Vurderingen av fienden streken peker på akkurat nå. */
     const varselRef = useRef<{ id: number; v: Vurdering } | null>(null);
-    const styring = useRef({ fase, pause, fart });
+    const styring = useRef({ fase, pause, fart, ser });
     useEffect(() => {
-        styring.current = { fase, pause, fart };
-    }, [fase, pause, fart]);
+        styring.current = { fase, pause, fart, ser };
+    }, [fase, pause, fart, ser]);
 
     const friskHud = useCallback(
         () => setHud(lesHud(slagRef.current, valgteRef.current, timeRef.current)),
@@ -198,10 +222,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             let grad: string | undefined;
             if (vant) {
                 effekterRef.current.konfetti();
-                grad = onVant(dom);
+                grad = onVant(dom, slag);
             }
             setTapt(!vant);
-            // Eleven skal få se at de flykter, før plata kommer.
+            // Eleven skal få se at de flykter og at soldatene jubler, før plata kommer.
             setTimeout(
                 () =>
                     setResultat({
@@ -210,22 +234,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                         grad,
                         tekst: dom?.grunn ?? (vant ? leksjon!.laert : leksjon!.hint),
                     }),
-                vant && !data ? 900 : 1500
+                !vant ? 1500 : data ? 2600 : 900
             );
         };
     });
 
-    // Lerretet følger størrelsen på skjermen.
-    useEffect(() => {
-        const lerret = lerretRef.current!;
-        const vakt = new ResizeObserver(() => {
-            const tetthet = Math.min(2, window.devicePixelRatio || 1);
-            lerret.width = Math.max(1, Math.round(lerret.clientWidth * tetthet));
-            lerret.height = Math.max(1, Math.round(lerret.clientHeight * tetthet));
-        });
-        vakt.observe(lerret);
-        return () => vakt.disconnect();
-    }, []);
+    useLerret(lerretRef);
+    const form = useSkjermform();
 
     // Spilløkka.
     useEffect(() => {
@@ -237,6 +252,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const tegner = new Tegner(grunn, stil);
         tegnerRef.current = tegner;
         const fx = effekterRef.current;
+        fx.stoevfarge = kart.vaer === 'snoe' ? '#ffffff' : '#dccb9a';
         const rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const ropt = new Map<string, number>();
         const iKamp = new Set<number>();
@@ -247,6 +263,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         let nesteKlirr = 0;
         let sistePil = -1;
         let haandTid = -0.5;
+        let stille = 0;
         let spoling = 1;
         let ferdigTid = 0;
         let nesteTromme = 0;
@@ -300,17 +317,20 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
 
         const bilde = (naa: number) => {
             ramme = requestAnimationFrame(bilde);
-            const dt = Math.min(0.1, (naa - forrigeTid) / 1000);
+            // Klokka kan ligge litt foran bildet når terrenget nettopp er malt.
+            const dt = Math.max(0, Math.min(0.1, (naa - forrigeTid) / 1000));
             forrigeTid = naa;
+            if (styring.current.ser) return;
             // Klarer ikke maskinen 25 bilder i sekundet over tid, ryker pynten.
             treg = Math.max(0, treg + (dt > 0.04 ? dt : -dt * 2));
             if (treg > 3) lerret.closest('.fh')?.classList.add('fh-enkel');
             const slag = slagRef.current;
             const time = timeRef.current;
             const s = styring.current;
+            const staar = s.pause || maaSnus();
             const visning = visningRef.current;
             let gikk = 0;
-            if (s.fase !== 'oppstilling' && !s.pause) {
+            if (s.fase !== 'oppstilling' && !staar) {
                 const fart = (leksjon ? ROLIG_TIME : ROLIG) * (s.fase === 'kamp' ? s.fart : 1);
                 const fryst = s.fase === 'kamp' && time?.steg.frys;
                 // Er det langt til fienden og ingen ordre på vei, går tida fortere.
@@ -333,7 +353,10 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 while (rest >= STEG) {
                     rest -= STEG;
                     if (s.fase === 'ferdig' || slag.vinner !== null) stegEtterpaa(slag);
-                    else stegSlag(slag);
+                    else {
+                        stegSlag(slag);
+                        opptakRef.current.taOpp(slag);
+                    }
                 }
                 if (s.fase === 'kamp') {
                     if (time) {
@@ -353,8 +376,20 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     svar(slag, naa);
                 }
             }
+            // Står begge hærene og venter, trenger eleven en påminnelse om oppdraget.
+            const sistePil = slag.pilskurer[slag.pilskurer.length - 1]?.tid ?? -9;
+            const roNaa =
+                data &&
+                s.fase === 'kamp' &&
+                !visning.tegnet &&
+                slag.tid - sistePil > 3 &&
+                slag.enheter.every((e) => e.tilstand === 'klar' || e.tilstand === 'borte');
+            stille = roNaa ? stille + (staar ? 0 : dt) : 0;
+            const vinner = slag.vinner ?? (time?.klart ? 0 : undefined);
+            visning.jubel = s.fase === 'ferdig' && !rolig ? vinner : undefined;
             visning.oppstilling = s.fase === 'oppstilling';
             if (visning.merke) visning.merke.alder += dt;
+            lerret.closest('.fh')?.classList.toggle('fh-tegner', !!visning.tegnet);
             const r = kartRef.current!.getBoundingClientRect();
             const px = lerret.width / lerret.clientWidth;
             const skala = (r.width / BREDDE) * px;
@@ -376,12 +411,14 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 }
             }
             if (!rolig) fx.stoev(slag, gikk);
-            fx.tegn(ctx, s.pause ? 0 : dt);
+            fx.tegn(ctx, staar ? 0 : dt);
             const varsel = varselRef.current;
             if (varsel && visning.tegnet)
                 tegnVarsel(ctx, slag.enheter[varsel.id], varsel.v, visning.storrelse);
-            const vis = time?.steg.vis;
-            if (vis && s.fase === 'kamp' && !visning.tegnet && !s.pause) {
+            const { trykk } = time?.steg ?? {};
+            const vis =
+                trykk === undefined ? time?.steg.vis : { fra: trykk, via: [slag.enheter[trykk]] };
+            if (vis && s.fase === 'kamp' && !visning.tegnet && !staar) {
                 haandTid += dt;
                 const enhet = (id?: number) => (id === undefined ? [] : [slag.enheter[id]]);
                 if (haandTid > 0)
@@ -393,6 +430,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             } else haandTid = Math.min(haandTid, -0.3);
             if (naa > nesteHud) {
                 nesteHud = naa + 200;
+                // Fem sekunder om gangen, så skiltet ikke ligger over soldatene.
+                setVenter(stille > 7 && (stille - 7) % 20 < 5);
                 friskHud();
             }
         };
@@ -401,7 +440,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             cancelAnimationFrame(ramme);
             grunn.remove();
         };
-    }, [kart, friskHud, leksjon, data, runde]);
+    }, [kart, friskHud, leksjon, data, runde, form]);
 
     const velg = useCallback(
         (ider: number[], leggTil = false) => {
@@ -420,8 +459,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             ),
         [velg]
     );
-    const finn = (slag: Slag, p: Punkt, side: 0 | 1) =>
-        treffer(slag, p, side, visningRef.current.storrelse);
+    const finger = useRef(false);
+    const finn = (slag: Slag, p: Punkt, side: 0 | 1) => {
+        // En finger trenger 24 piksler, også når kartet er lite.
+        const bredde = kartRef.current?.clientWidth || BREDDE;
+        const minst = finger.current ? (24 * BREDDE) / bredde : 0;
+        return treffer(slag, p, side, visningRef.current.storrelse, minst);
+    };
     const valgte = () =>
         slagRef.current.enheter.filter((e) => valgteRef.current.has(e.id) && kampklar(e));
 
@@ -445,10 +489,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const treigest = treigestFart(mine);
         if (iKamp) LYD.ordre();
         else flyttetRef.current = true;
-        for (const e of mine) {
-            const p = { x: e.x + til.x - fra.x, y: e.y + til.y - fra.y };
-            if (iKamp) giOrdre(slag, e, { slag: 'gaa', ...naermesteFrie(kart, p) }, treigest);
-            else {
+        if (iKamp) {
+            for (const { id, x, y } of flokkTil(kart, mine, fra, til))
+                giOrdre(slag, slag.enheter[id], { slag: 'gaa', x, y }, treigest);
+        } else {
+            for (const e of mine) {
+                const p = { x: e.x + til.x - fra.x, y: e.y + til.y - fra.y };
                 const q = naermesteFrie(kart, { x: klem(p.x, KANT, sted.soneX - 12), y: p.y });
                 // Hver avdeling trenger sin egen plass.
                 const opptatt = slag.enheter.some(
@@ -470,14 +516,32 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         velg([]);
     };
 
+    const holdStand = () => {
+        LYD.stot();
+        const steg = timeRef.current?.steg;
+        const hvem = steg?.hold ? slagRef.current.enheter.filter((e) => e.side === 0) : valgte();
+        // På skolen er det bare fotfolket som skal stå.
+        for (const e of hvem) if (!steg?.hold || e.type !== 'rytter') giHold(slagRef.current, e);
+        velg([]);
+    };
+
     const egneNaa = (): Oppstilt[] =>
         slagRef.current.enheter
             .filter((e) => e.side === 0)
-            .map(({ type, x, y, retning }) => ({ type, x, y, retning }));
+            .map(({ type, x, y, retning, styrke, mot, erfaring }) => ({
+                type,
+                x,
+                y,
+                retning,
+                styrke,
+                mot,
+                erfaring,
+            }));
 
     /** Setter opp marka på nytt med disse avdelingene. */
     const settUt = (egne: Oppstilt[], paa = sted) => {
         slagRef.current = nyttSlag(egne, paa);
+        opptakRef.current = new Opptak();
         valgteRef.current.clear();
         tegnerRef.current?.glem();
         visningRef.current.soneX = paa.soneX;
@@ -488,7 +552,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const egne = egneNaa();
         LYD.velg();
         if (!flyttetRef.current) {
-            settUt(stillOpp([...egne.map((e) => e.type), type], 0, sted.soneX - 60, sted.kart));
+            settUt(iRekke([...egne.map((e) => e.type), type], sted));
             return;
         }
         // Eleven har stilt opp selv. Den nye får den nærmeste ledige plassen.
@@ -514,11 +578,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         settUt(
             flyttetRef.current
                 ? egne
-                : stillOpp(
+                : iRekke(
                       egne.map((e) => e.type),
-                      0,
-                      sted.soneX - 60,
-                      sted.kart
+                      sted
                   )
         );
     };
@@ -527,11 +589,9 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         flyttetRef.current = false;
         setSted(ny);
         settUt(
-            stillOpp(
+            iRekke(
                 egneNaa().map((e) => e.type),
-                0,
-                ny.soneX - 60,
-                ny.kart
+                ny
             ),
             ny
         );
@@ -568,6 +628,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             else if (e.key === 'Escape') velg([]);
             else if (fase === 'kamp' && e.key === ' ' && !knapp) setPause((p) => !p);
             else if (fase === 'kamp' && (e.key === 'f' || e.key === 'F')) fallTilbake();
+            else if (fase === 'kamp' && (e.key === 'h' || e.key === 'H')) holdStand();
             else return;
             e.preventDefault();
         };
@@ -578,32 +639,39 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         return () => window.removeEventListener('keydown', lytt);
     }, []);
 
+    const synligeFiender = () =>
+        slagRef.current.enheter.filter((e) => e.side === 1 && kampklar(e) && !e.skjult);
     // Der fienden er, så rekka vender riktig vei.
     const fiendeMidt = (): Punkt => {
-        const synlige = slagRef.current.enheter.filter(
-            (e) => e.side === 1 && kampklar(e) && !e.skjult
-        );
+        const synlige = synligeFiender();
         if (!synlige.length) return { x: BREDDE, y: HOYDE / 2 };
         const snittAv = (k: 'x' | 'y') => synlige.reduce((s, e) => s + e[k], 0) / synlige.length;
         return { x: snittAv('x'), y: snittAv('y') };
     };
 
     const plasserLangs = (punkter: Punkt[]) =>
-        langsStrek(punkter, valgte(), fiendeMidt()).map((q) => {
-            const x = fase === 'oppstilling' ? Math.min(q.x, sted.soneX - 14) : q.x;
-            return { ...q, ...naermesteFrie(kart, { x, y: q.y }) };
-        });
+        spre(
+            kart,
+            langsStrek(punkter, valgte(), fiendeMidt()).map((q) => ({
+                ...q,
+                x: fase === 'oppstilling' ? Math.min(q.x, sted.soneX - 14) : q.x,
+            }))
+        );
 
     /** Eleven har tegnet en rekke: alle valgte stiller seg langs streken. */
     const stillLangs = (punkter: Punkt[]) => {
         const mine = valgte();
         const slag = slagRef.current;
         const fart = treigestFart(mine);
-        LYD.ordre();
+        const plasser = plasserLangs(punkter);
+        const fiender = fase === 'kamp' ? synligeFiender() : [];
+        LYD[plasser.some((q) => fiendeVed(q, fiender)) ? 'angrip' : 'ordre']();
         if (fase === 'oppstilling') flyttetRef.current = true;
-        for (const { id, x, y, retning } of plasserLangs(punkter)) {
+        for (const { id, x, y, retning } of plasser) {
             const e = slag.enheter[id];
+            const fiende = fiendeVed({ x, y }, fiender);
             if (fase === 'oppstilling') Object.assign(e, { x, y, retning, post: { x, y } });
+            else if (fiende) giOrdre(slag, e, { slag: 'angrip', id: fiende.id });
             else {
                 giOrdre(slag, e, { slag: 'gaa', x, y }, fart);
                 e.vend = retning;
@@ -619,13 +687,22 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const fiende = finn(slag, slutt, 1);
         const vei = jevn(punkter, 34).slice(1);
         LYD[fiende ? 'angrip' : 'ordre']();
-        for (const e of mine) {
-            // Skal de angripe, samler de seg mot målet i stedet for å gå i bredden.
+        const maal = flokkTil(kart, mine, fra, slutt);
+        for (const [nr, e] of mine.entries()) {
+            const { x, y } = maal[nr];
             const egen = vei.map((p, i) => {
-                const andel = fiende ? 1 - (i + 1) / vei.length : 1;
+                const andel = (i + 1) / vei.length;
+                // Skal de angripe, samler de seg mot målet i stedet for å gå i bredden.
+                if (fiende)
+                    return naermesteFrie(kart, {
+                        x: p.x + (e.x - fra.x) * (1 - andel),
+                        y: p.y + (e.y - fra.y) * (1 - andel),
+                    });
+                // Ellers glir de mot sin egen plass mens de følger veien.
+                if (andel === 1) return { x, y };
                 return naermesteFrie(kart, {
-                    x: p.x + (e.x - fra.x) * andel,
-                    y: p.y + (e.y - fra.y) * andel,
+                    x: p.x + (e.x - fra.x) * (1 - andel) + (x - slutt.x) * andel,
+                    y: p.y + (e.y - fra.y) * (1 - andel) + (y - slutt.y) * andel,
                 });
             });
             giVei(slag, e, egen, fiende ? Infinity : treigestFart(mine), fiende?.id);
@@ -653,6 +730,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
     const ned = (e: React.PointerEvent) => {
         if (e.button !== 0 || fase === 'ferdig') return;
+        finger.current = e.pointerType === 'touch';
         // Uten fokus her ville mellomrom trykket på knappen eleven brukte sist.
         (document.activeElement as HTMLElement | null)?.blur();
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -681,6 +759,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const [best] = valgte().sort((a, b) => avstand(a, fra) - avstand(b, fra));
         return best && avstand(best, fra) < NESTEN ? best : undefined;
     };
+    /** Hvem som skal gå langs streken. Ingen betyr at den er en rekke de skal stille seg opp på. */
+    const foerer = (d: { fra: Punkt; enhet?: Enhet }, punkter: Punkt[]): Enhet | undefined => {
+        const til = punkter[punkter.length - 1];
+        if (!d.enhet) return naerValgt(d.fra, til);
+        const rekke = data && !finn(slagRef.current, til, 1) && langsHaeren(punkter, valgte());
+        return rekke ? undefined : d.enhet;
+    };
     const beveg = (e: React.PointerEvent) => {
         const p = punkt(e);
         const d = drag.current;
@@ -699,7 +784,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         }
         if (avstand(d.punkter[d.punkter.length - 1], p) > 7) d.punkter.push(p);
         const punkter = [...d.punkter, p];
-        const enhet = d.enhet ?? naerValgt(d.fra, p);
+        const enhet = foerer(d, punkter);
         const fiende = enhet && finn(slagRef.current, p, 1);
         if (fiende) {
             // Retningen de kommer fra, er det siste stykket av streken.
@@ -709,9 +794,22 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 v: vurder(slagRef.current, valgte(), fiende, fra),
             };
         } else varselRef.current = null;
-        v.tegnet = enhet
-            ? { slag: 'sti', punkter, plasser: [], angrip: !!fiende }
-            : { slag: 'linje', punkter, plasser: plasserLangs(punkter), angrip: false };
+        if (enhet) {
+            // Vis hvor hver av dem havner. Framme snur de seg mot fienden.
+            const mot = fiendeMidt();
+            const plasser = fiende
+                ? []
+                : flokkTil(kart, valgte(), enhet, p).map((q) => ({
+                      ...q,
+                      retning: Math.atan2(mot.y - q.y, mot.x - q.x),
+                  }));
+            v.tegnet = { slag: 'sti', punkter, plasser, angrip: !!fiende };
+        } else {
+            const plasser = plasserLangs(punkter);
+            const fiender = fase === 'kamp' ? synligeFiender() : [];
+            const angrip = plasser.some((q) => fiendeVed(q, fiender));
+            v.tegnet = { slag: 'linje', punkter, plasser, angrip };
+        }
     };
     const opp = (e: React.PointerEvent) => {
         const d = drag.current;
@@ -733,7 +831,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         if (!d.boks) {
             if (d.enhet && fase === 'oppstilling') return;
             const punkter = [...d.punkter, p];
-            const enhet = d.enhet ?? naerValgt(d.fra, p);
+            const enhet = foerer(d, punkter);
             if (enhet) foelgVei(punkter, enhet);
             else if (lengdeAv(punkter) < MIN_STREK) {
                 if (!timeRef.current?.tegnerRekke) send(p);
@@ -760,6 +858,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             e.shiftKey
         );
     };
+    /** Avdelingene som følger med fra før i felttoget, kan ikke byttes bort. */
+    const fast = (t: EnhetType) => data?.haer?.filter((a) => a.type === t).length ?? 0;
     const avbrytDrag = () => {
         drag.current = null;
         const v = visningRef.current;
@@ -779,115 +879,118 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         hud.antall[t] < (data?.maks?.[t] ?? Infinity);
 
     return (
-        <Bord
-            venstre={
-                <>
-                    <RundKnapp navn="Til kartet" onClick={onMeny}>
-                        <Home size={22} />
-                    </RundKnapp>
-                    {fase !== 'ferdig' && flere && (
-                        <>
-                            <RundKnapp
-                                navn="Velg alle"
-                                trykket={hud.valgtType === 'alle'}
-                                className={`mt-3 ${hud.lysAlle && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
-                                onClick={() => {
-                                    LYD.velg();
-                                    velgType();
-                                }}
-                            >
-                                <span className="text-base">Alle</span>
-                            </RundKnapp>
-                            {typer.length > 1 &&
-                                typer.map((t) => (
-                                    <RundKnapp
-                                        key={t}
-                                        navn={`Velg ${ENHETER[t].navn.toLowerCase()}`}
-                                        trykket={hud.valgtType === t}
-                                        onClick={() => {
-                                            LYD.velg();
-                                            velgType(t);
-                                        }}
-                                    >
-                                        <EnhetIkon type={t} className="h-7 w-7" />
-                                    </RundKnapp>
-                                ))}
-                        </>
-                    )}
-                </>
-            }
-            hoyre={
-                fase === 'oppstilling' && data?.triks ? (
-                    <RundKnapp
-                        navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
-                        trykket={triks !== null}
-                        className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
-                        onClick={() => {
-                            LYD.trykk();
-                            setTriks(triks === null ? 0 : null);
-                        }}
-                    >
-                        <Lightbulb size={23} />
-                    </RundKnapp>
-                ) : (
-                    iKamp && (
-                        <>
-                            <RundKnapp
-                                navn={pause ? 'Fortsett' : 'Pause'}
-                                trykket={pause}
-                                className="mt-3"
-                                onClick={() => setPause(!pause)}
-                            >
-                                {pause ? <Play size={22} /> : <Pause size={22} />}
-                            </RundKnapp>
-                            <RundKnapp
-                                navn={`Fart: ${fart} ganger`}
-                                trykket={fart > 1}
-                                onClick={() => {
-                                    LYD.trykk();
-                                    sisteFart = FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
-                                    setFart(sisteFart);
-                                }}
-                            >
-                                <span className="flex flex-col items-center text-sm leading-none">
-                                    <FastForward size={19} />
-                                    {fart}×
-                                </span>
-                            </RundKnapp>
-                        </>
-                    )
-                )
-            }
-            bunn={
-                fase === 'oppstilling' && (
-                    <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
-                        {ENHET_TYPER.map((t) => (
-                            <div key={t} className="relative">
-                                <button
-                                    type="button"
-                                    className="fh-kort"
-                                    disabled={!kanKjope(t)}
-                                    onClick={() => kjop(t)}
-                                    aria-label={`Kjøp ${ENHETER[t].navn.toLowerCase()} for ${ENHETER[t].kost} gull. ${ENHETER[t].kort}. Du har ${hud.antall[t]}.`}
+        <>
+            <Bord
+                venstre={
+                    <>
+                        <RundKnapp navn="Til kartet" onClick={onMeny}>
+                            <Home size={22} />
+                        </RundKnapp>
+                        {fase !== 'ferdig' && flere && (
+                            <>
+                                <RundKnapp
+                                    navn="Velg alle"
+                                    trykket={hud.valgtType === 'alle'}
+                                    className={`mt-3 ${(hud.lysAlle || (venter && !hud.valgtType)) && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
+                                    onClick={() => {
+                                        LYD.velg();
+                                        velgType();
+                                    }}
                                 >
-                                    <Soldater type={t} />
-                                    <span className="flex flex-col items-start leading-tight">
-                                        <span className="text-lg font-extrabold">
-                                            {ENHETER[t].navn}
-                                        </span>
-                                        <span className="text-sm font-semibold">
-                                            {ENHETER[t].kort}
-                                        </span>
-                                        <span className="font-extrabold">
-                                            <span className="fh-mynt" /> {ENHETER[t].kost}
-                                        </span>
+                                    <span className="text-base">Alle</span>
+                                </RundKnapp>
+                                {typer.length > 1 &&
+                                    typer.map((t) => (
+                                        <RundKnapp
+                                            key={t}
+                                            navn={`Velg ${ENHETER[t].navn.toLowerCase()}`}
+                                            trykket={hud.valgtType === t}
+                                            onClick={() => {
+                                                LYD.velg();
+                                                velgType(t);
+                                            }}
+                                        >
+                                            <EnhetIkon type={t} className="h-7 w-7" />
+                                        </RundKnapp>
+                                    ))}
+                            </>
+                        )}
+                    </>
+                }
+                hoyre={
+                    fase === 'oppstilling' && data?.triks ? (
+                        <RundKnapp
+                            navn={triks === null ? 'Vis et triks' : 'Skjul trikset'}
+                            trykket={triks !== null}
+                            className={`mt-3 ${tapt && triks === null ? 'fh-lys' : ''}`}
+                            onClick={() => {
+                                LYD.trykk();
+                                setTriks(triks === null ? 0 : null);
+                            }}
+                        >
+                            <Lightbulb size={23} />
+                        </RundKnapp>
+                    ) : (
+                        iKamp && (
+                            <>
+                                <RundKnapp
+                                    navn={pause ? 'Fortsett' : 'Pause'}
+                                    trykket={pause}
+                                    className="mt-3"
+                                    onClick={() => setPause(!pause)}
+                                >
+                                    {pause ? <Play size={22} /> : <Pause size={22} />}
+                                </RundKnapp>
+                                <RundKnapp
+                                    navn={`Fart: ${fart} ganger`}
+                                    trykket={fart > 1}
+                                    onClick={() => {
+                                        LYD.trykk();
+                                        sisteFart =
+                                            FARTER[(FARTER.indexOf(fart) + 1) % FARTER.length];
+                                        setFart(sisteFart);
+                                    }}
+                                >
+                                    <span className="flex flex-col items-center text-sm leading-none">
+                                        <FastForward size={19} />
+                                        {fart}×
                                     </span>
-                                </button>
-                                {hud.antall[t] > 0 && (
-                                    <>
+                                </RundKnapp>
+                            </>
+                        )
+                    )
+                }
+                bunn={
+                    fase === 'oppstilling' && (
+                        <div className="fh-lite fh-brett flex shrink-0 items-center justify-center gap-3">
+                            {ENHET_TYPER.map((t) => (
+                                <div key={t} className="fh-kortplass">
+                                    <button
+                                        type="button"
+                                        className="fh-kort"
+                                        disabled={!kanKjope(t)}
+                                        onClick={() => kjop(t)}
+                                        aria-label={`Kjøp ${ENHETER[t].navn.toLowerCase()} for ${ENHETER[t].kost} gull. ${ENHETER[t].kort}. Du har ${hud.antall[t]}.`}
+                                    >
+                                        <Soldater type={t} />
+                                        <span className="flex flex-col items-start leading-tight">
+                                            <span className="text-lg font-extrabold">
+                                                {ENHETER[t].navn}
+                                            </span>
+                                            <span className="text-sm font-semibold">
+                                                {ENHETER[t].kort}
+                                            </span>
+                                            <span className="font-extrabold">
+                                                <span className="fh-mynt" /> {ENHETER[t].kost}
+                                            </span>
+                                        </span>
+                                    </button>
+                                    {hud.antall[t] > 0 && (
                                         <span className="fh-kort-antall" aria-hidden="true">
                                             {hud.antall[t]}
                                         </span>
+                                    )}
+                                    {hud.antall[t] > fast(t) && (
                                         <button
                                             type="button"
                                             aria-label={`Ta bort én: ${ENHETER[t].navn.toLowerCase()}`}
@@ -896,119 +999,160 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                         >
                                             <Minus size={18} strokeWidth={4} />
                                         </button>
-                                    </>
-                                )}
+                                    )}
+                                </div>
+                            ))}
+                            <div className="flex flex-col items-center gap-1 pl-3">
+                                <span
+                                    className="fh-gull text-2xl font-extrabold"
+                                    aria-label={`${gull} gull igjen`}
+                                >
+                                    <span className="fh-mynt" /> {gull}
+                                </span>
+                                <button
+                                    type="button"
+                                    className={`fh-knapp ${kjopt.length && !ENHET_TYPER.some(kanKjope) ? 'fh-lys' : ''}`}
+                                    disabled={!kjopt.length}
+                                    onClick={begynn}
+                                >
+                                    Kjemp!
+                                </button>
                             </div>
-                        ))}
-                        <div className="flex flex-col items-center gap-1 pl-3">
-                            <span
-                                className="fh-gull text-2xl font-extrabold"
-                                aria-label={`${gull} gull igjen`}
-                            >
-                                <span className="fh-mynt" /> {gull}
-                            </span>
-                            <button
-                                type="button"
-                                className={`fh-knapp ${kjopt.length && !ENHET_TYPER.some(kanKjope) ? 'fh-lys' : ''}`}
-                                disabled={!kjopt.length}
-                                onClick={begynn}
-                            >
-                                Kjemp!
-                            </button>
                         </div>
-                    </div>
-                )
-            }
-            over={
-                <>
-                    {data && runde === 0 && fase === 'oppstilling' && (
-                        <div className="fh-aapning fh-lite" aria-hidden="true">
-                            <span className="fh-tittel">{data.navn}</span>
-                            <p>{data.aar}</p>
-                        </div>
-                    )}
-                    {fase === 'oppstilling' && (
-                        <div className="fh-side fh-lite">
-                            {data!.steder.length > 1 &&
-                                data!.steder.map((s) => (
-                                    <button
-                                        key={s.kart}
-                                        type="button"
-                                        className="fh-rund w-full"
-                                        aria-pressed={s.kart === sted.kart}
-                                        onClick={() => byttSted(s)}
-                                    >
-                                        {s.navn}
-                                    </button>
-                                ))}
-                        </div>
-                    )}
-                    <div className="fh-lite pointer-events-none absolute inset-x-18 top-3 z-10 flex flex-col items-center gap-2">
-                        {iKamp && data && (
-                            <Styrke egen={hud.egen} fiende={hud.fiende} tid={minutter} />
-                        )}
-                        {iKamp && hud.tekst && (
-                            <p key={hud.tekst} className="fh-boble" aria-live="polite">
-                                {hud.tekst}
-                            </p>
+                    )
+                }
+                over={
+                    <>
+                        {data && runde === 0 && fase === 'oppstilling' && (
+                            <div className="fh-aapning fh-lite" aria-hidden="true">
+                                <span className="fh-tittel">{data.navn}</span>
+                                <p>{data.aar}</p>
+                            </div>
                         )}
                         {fase === 'oppstilling' && (
-                            <p key={triks} className="fh-boble" aria-live="polite">
-                                {triks === null ? data!.start : data!.triks![triks].tekst}
-                            </p>
+                            <div className="fh-side fh-lite">
+                                {data!.steder.length > 1 &&
+                                    data!.steder.map((s) => (
+                                        <button
+                                            key={s.kart}
+                                            type="button"
+                                            className="fh-rund w-full"
+                                            aria-pressed={s.kart === sted.kart}
+                                            onClick={() => byttSted(s)}
+                                        >
+                                            {s.navn}
+                                        </button>
+                                    ))}
+                            </div>
                         )}
-                        {iKamp && pause && <p className="fh-boble">Pause</p>}
-                    </div>
-                    {iKamp && data && hud.iKamp && (
-                        <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center">
-                            <button type="button" className="fh-knapp fh-tre" onClick={fallTilbake}>
-                                <Undo2 size={22} /> Trekk dere tilbake
-                            </button>
+                        <div className="fh-lite fh-topp">
+                            {iKamp && data && (
+                                <Styrke egen={hud.egen} fiende={hud.fiende} tid={minutter} />
+                            )}
+                            {iKamp && hud.tekst && (
+                                <p key={hud.tekst} className="fh-boble" aria-live="polite">
+                                    {hud.tekst}
+                                </p>
+                            )}
+                            {iKamp && data && venter && !pause && (
+                                <p className="fh-boble" aria-live="polite">
+                                    {data.start}
+                                </p>
+                            )}
+                            {fase === 'oppstilling' && (
+                                <p key={triks} className="fh-boble" aria-live="polite">
+                                    {triks === null ? data!.start : data!.triks![triks].tekst}
+                                </p>
+                            )}
+                            {iKamp && pause && <p className="fh-boble">Pause</p>}
                         </div>
-                    )}
-                    <p ref={opplestRef} aria-live="polite" className="sr-only" />
-                    {resultat && (
-                        <Resultat
-                            vant={resultat.vant}
-                            tekst={resultat.tekst}
-                            slag={data && resultat.dom && { data, dom: resultat.dom }}
-                            grad={resultat.grad}
-                            onIgjen={igjen}
-                            onTriks={() => {
-                                igjen();
-                                setTriks(0);
-                            }}
-                            onNeste={() => {
-                                LYD.trykk();
-                                onNeste();
-                            }}
-                            onMeny={onMeny}
+                        {iKamp && (
+                            <div className="fh-ordrer">
+                                {((data && hud.kanHolde) || hud.lysHold) && (
+                                    <button
+                                        type="button"
+                                        className={`fh-knapp fh-tre ${hud.lysHold ? 'fh-lys' : ''}`}
+                                        onClick={holdStand}
+                                    >
+                                        <Shield size={22} /> Hold stand
+                                    </button>
+                                )}
+                                {data && hud.iKamp && (
+                                    <button
+                                        type="button"
+                                        className="fh-knapp fh-tre"
+                                        onClick={fallTilbake}
+                                    >
+                                        <Undo2 size={22} /> Trekk dere tilbake
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                        <p ref={opplestRef} aria-live="polite" className="sr-only" />
+                        {resultat && (
+                            <Resultat
+                                vant={resultat.vant}
+                                tekst={resultat.tekst}
+                                slag={data && resultat.dom && { data, dom: resultat.dom }}
+                                grad={resultat.grad}
+                                onSe={() => {
+                                    LYD.trykk();
+                                    setSer(true);
+                                }}
+                                onIgjen={igjen}
+                                onTriks={() => {
+                                    igjen();
+                                    setTriks(0);
+                                }}
+                                onNeste={() => {
+                                    LYD.trykk();
+                                    onNeste();
+                                }}
+                                onMeny={onMeny}
+                            />
+                        )}
+                    </>
+                }
+                kartRef={kartRef}
+                foran={
+                    <>
+                        <canvas
+                            ref={lerretRef}
+                            className={`absolute inset-0 h-full w-full touch-none ${fase === 'ferdig' ? '' : 'cursor-pointer'}`}
+                            role="img"
+                            aria-label="Slagmarka, sett ovenfra"
+                            onPointerDown={ned}
+                            onPointerMove={beveg}
+                            onPointerUp={opp}
+                            onPointerCancel={avbrytDrag}
                         />
-                    )}
-                </>
-            }
-            kartRef={kartRef}
-            foran={
-                <>
-                    <canvas
-                        ref={lerretRef}
-                        className={`absolute inset-0 h-full w-full touch-none ${fase === 'ferdig' ? '' : 'cursor-pointer'}`}
-                        role="img"
-                        aria-label="Slagmarka, sett ovenfra"
-                        onPointerDown={ned}
-                        onPointerMove={beveg}
-                        onPointerUp={opp}
-                        onPointerCancel={avbrytDrag}
-                    />
-                    {data?.kveld && fase !== 'oppstilling' && (
-                        <div
-                            className="fh-kveld"
-                            style={{ opacity: 0.62 * (1 - hud.igjen / data.tidsgrense) ** 1.6 }}
+                        <Vaer
+                            kart={kart}
+                            letter={
+                                data && fase !== 'oppstilling'
+                                    ? Math.min(1, (data.tidsgrense - hud.igjen) / 45)
+                                    : 0
+                            }
                         />
-                    )}
-                </>
-            }
-        />
+                        {data?.kveld && fase !== 'oppstilling' && (
+                            <div
+                                className="fh-kveld"
+                                style={{ opacity: 0.62 * (1 - hud.igjen / data.tidsgrense) ** 1.6 }}
+                            />
+                        )}
+                    </>
+                }
+            />
+            {ser && (
+                <Reprise
+                    opptak={opptakRef.current}
+                    slag={slagRef.current}
+                    kart={kart}
+                    storrelse={leksjon?.storrelse ?? 1}
+                    onLukk={() => setSer(false)}
+                />
+            )}
+        </>
     );
 }
 

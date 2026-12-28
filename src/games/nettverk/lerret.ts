@@ -51,12 +51,19 @@ export abstract class Lerret {
     private stor: { l: HTMLCanvasElement; s: number; ox: number; oy: number } | null = null;
     /** Hele kartet, slik det passer på skjermen. Zoomen regnes ut fra dette. */
     private grunn = { s: 1, ox: 0, oy: 0 };
+    /** Hvor langt ut det går an å zoome. Under 1 bare på små skjermer, der kartet er større enn skjermen. */
+    protected zMin = 1;
+    /** Det malte feltet og det feltet eleven kan flytte seg i (venstre, topp, høyre, bunn i kartenheter). */
+    private malt = [0, 0, 0, 0];
+    private felt = [0, 0, 0, 0];
+    /** Punktet på kartet som skal bli i midten når skjermen brettes eller snus. */
+    private bliVed: Punkt | null = null;
     private z = 1;
     private zMaal = 1;
     /** Punktet på skjermen som står stille mens det zoomes. */
     private anker = { sx: 0, sy: 0, x: 0, y: 0 };
     /** Kameraet er på vei til et bestemt sted. Farten måles i zoom, så den kan snu uten å rykke. */
-    private flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
+    protected flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
     private zFart = 0;
     /** Pekeren i lerretets piksler, og fingrene som er nede. */
     private pekerPx: Punkt = { x: 0, y: 0 };
@@ -130,6 +137,10 @@ export abstract class Lerret {
     }
     /** To fingre på skjermen: slipp det som var i gang. */
     protected avbrytTrykk() {}
+    /** På en liten skjerm: hvor mye kartet skal forstørres, og hvor det skal begynne. Ellers null. */
+    protected naerbilde(): { s: number; ved: Punkt } | null {
+        return null;
+    }
     /** Utsnittet er zoomet eller flyttet. */
     protected nyttUtsnitt() {}
     /** Musa forlot kartet, for eksempel inn på en knapp. */
@@ -152,7 +163,10 @@ export abstract class Lerret {
         if (rolig && malt && this.klar) {
             if (Math.round(w * this.dpr) === this.bunn.width && h * this.dpr === this.bunn.height)
                 return;
-            this.maleVent = window.setTimeout(() => this.tilpass(), 160);
+            this.maleVent = window.setTimeout(() => {
+                this.bliVed = this.fraSkjerm(0.5, 0.5);
+                this.tilpass();
+            }, 160);
             return;
         }
         const dpr = (this.dpr = Math.min(window.devicePixelRatio || 1, 1.5));
@@ -167,38 +181,76 @@ export abstract class Lerret {
         const ledig = w - bredde * s;
         this.ox = Math.max(Math.min(0, ledig / 2), (ledig - this.luftHoyre) / 2) * dpr;
         this.oy = ((h - 56 - hoyde * s) / 2) * dpr;
+        const [mx, my] = [-this.ox / this.skala, -this.oy / this.skala];
+        this.malt = [
+            mx,
+            my,
+            mx + this.lerret.width / this.skala,
+            my + this.lerret.height / this.skala,
+        ];
+        this.zMin = 1;
+        const naer = malt ? this.naerbilde() : null;
+        if (naer && naer.s > s * 1.04) {
+            // Hele kartet ville blitt for lite, så eleven ser en del av det og kan flytte seg
+            this.zMin = s / naer.s;
+            this.skala = naer.s * dpr;
+            this.perPiksel = 1 / naer.s;
+            this.felt = [-60, -250, bredde + 60, hoyde + 390];
+            const ved = this.bliVed ?? naer.ved;
+            this.ox = this.lerret.width / 2 - ved.x * this.skala;
+            this.oy = this.lerret.height / 2 - ved.y * this.skala;
+        }
+        this.bliVed = null;
 
         const b = this.bunn.getContext('2d', { alpha: false })!;
         const farger = this.farger;
         if (typeof farger === 'function') {
             // Males én gang i høy oppløsning. Utgaven for hele kartet er den samme, krympet.
-            const flate = this.bunn.width * this.bunn.height;
-            const k = Math.max(1, Math.min(2, Math.sqrt(6_500_000 / flate)));
+            const [x0, y0, x1, y1] = this.malt;
+            const [b0, h0] = [(x1 - x0) * this.skala, (y1 - y0) * this.skala];
+            const k = Math.max(
+                this.zMin < 1 ? 0.6 : 1,
+                Math.min(2, Math.sqrt(6_500_000 / (b0 * h0)))
+            );
             const l = document.createElement('canvas');
-            l.width = Math.round(this.bunn.width * k);
-            l.height = Math.round(this.bunn.height * k);
+            l.width = Math.round(b0 * k);
+            l.height = Math.round(h0 * k);
             const g = l.getContext('2d', { alpha: false })!;
-            g.setTransform(this.skala * k, 0, 0, this.skala * k, this.ox * k, this.oy * k);
-            const [x0, y0] = [-this.ox / this.skala, -this.oy / this.skala];
+            g.setTransform(
+                this.skala * k,
+                0,
+                0,
+                this.skala * k,
+                -x0 * this.skala * k,
+                -y0 * this.skala * k
+            );
             farger(
                 g,
                 this.landSti,
                 {
                     x0,
                     y0,
-                    x1: x0 + this.bunn.width / this.skala,
-                    y1: y0 + this.bunn.height / this.skala,
+                    x1,
+                    y1,
                 },
                 dpr * k
             );
-            this.stor = { l, s: this.skala * k, ox: this.ox * k, oy: this.oy * k };
-            b.setTransform(1, 0, 0, 1, 0, 0);
-            b.imageSmoothingQuality = 'high';
-            b.drawImage(l, 0, 0, this.bunn.width, this.bunn.height);
+            this.stor = {
+                l,
+                s: this.skala * k,
+                ox: -x0 * this.skala * k,
+                oy: -y0 * this.skala * k,
+            };
+            if (this.zMin === 1) {
+                b.setTransform(1, 0, 0, 1, 0, 0);
+                b.imageSmoothingQuality = 'high';
+                b.drawImage(l, 0, 0, this.bunn.width, this.bunn.height);
+            }
             this.grunn = { s: this.skala, ox: this.ox, oy: this.oy };
             this.flukt = null;
             this.zFart = 0;
             this.z = this.zMaal = 1;
+            if (this.zMin < 1) this.settUtsnitt(1, this.ox, this.oy, 0, 0);
             this.nyttUtsnitt();
             return;
         }
@@ -239,6 +291,7 @@ export abstract class Lerret {
     /** Lar kameraet gli til kartpunktet `p` ligger på `t` i lerretet. Uten `t`: der kartet selv har det. */
     protected flyTil(z: number, p: Punkt, t?: Punkt) {
         const g = this.grunn;
+        if (this.zMin < 1) t ??= { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         t ??= { x: p.x * g.s + g.ox, y: p.y * g.s + g.oy };
         const f = { x: p.x * this.skala + this.ox, y: p.y * this.skala + this.oy };
         this.holder = null;
@@ -286,8 +339,8 @@ export abstract class Lerret {
         const q = p ?? { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         this.flukt = null;
         this.zFart = 0;
-        this.zMaal = Math.max(1, Math.min(3, this.zMaal * faktor));
-        if (this.zMaal < 1.04) this.zMaal = 1;
+        this.zMaal = Math.max(this.zMin, Math.min(3, this.zMaal * faktor));
+        if (this.zMaal < this.zMin * 1.04) this.zMaal = this.zMin;
         this.anker = {
             sx: q.x,
             sy: q.y,
@@ -307,6 +360,28 @@ export abstract class Lerret {
         this.z = z;
         this.skala = g.s * f;
         this.perPiksel = this.dpr / this.skala;
+        if (this.zMin < 1) {
+            // Feltet eleven kan flytte seg i. Er det mindre enn skjermen, ligger det midt på.
+            const s = this.skala;
+            const hold = (o: number, side: number, i: 0 | 1) => {
+                const [a, b, a0, b0] = [
+                    this.felt[i],
+                    this.felt[i + 2],
+                    this.malt[i],
+                    this.malt[i + 2],
+                ];
+                const n =
+                    (b - a) * s >= side
+                        ? Math.max(side - b * s, Math.min(-a * s, o))
+                        : side / 2 - ((a + b) / 2) * s;
+                return Math.max(side - b0 * s, Math.min(-a0 * s, n));
+            };
+            this.ox = hold(sx - x * s, this.lerret.width, 0);
+            this.oy = hold(sy - y * s, this.lerret.height, 1);
+            this.peker = this.fraPx(this.pekerPx);
+            this.nyttUtsnitt();
+            return;
+        }
         // Øverst kan kartet dras litt forbi kanten, så byene i nord ikke blir liggende bak kortene
         const luft = Math.min(1, (z - 1) * 2) * 100 * this.dpr;
         const kant = (o: number, o0: number, side: number, ekstra = 0) =>
@@ -340,7 +415,7 @@ export abstract class Lerret {
             );
         }
         // Dras en rute mot kanten av skjermen, følger kartet med
-        if (this.z > 1 && this.ledPeker && !this.holder && !this.klyp && this.kantdrag()) {
+        if (this.z > this.zMin && this.ledPeker && !this.holder && !this.klyp && this.kantdrag()) {
             const [p, m] = [this.pekerPx, 56 * this.dpr];
             const fart = (v: number, side: number) =>
                 v < m ? 1 - Math.max(0, v) / m : v > side - m ? (side - v) / m - 1 : 0;
@@ -393,7 +468,7 @@ export abstract class Lerret {
         const st = this.stor;
         if (this.dekket) {
             // Bykartet ligger over alt
-        } else if (st && this.z > 1) {
+        } else if (st && (this.z > 1 || this.zMin < 1)) {
             const f = this.skala / st.s;
             if (this.oy > st.oy * f) {
                 c.fillStyle = '#2f1c0d';
@@ -401,6 +476,15 @@ export abstract class Lerret {
             }
             c.setTransform(f, 0, 0, f, this.ox - st.ox * f, this.oy - st.oy * f);
             c.drawImage(st.l, 0, 0);
+            if (this.zMin < 1) {
+                // Over og under kartet ligger bordet, når hele kartet vises på en telefon som står
+                c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
+                const [x0, y0, x1, y1] = this.malt;
+                const [topp, bunn] = [this.felt[1], this.felt[3]];
+                c.fillStyle = '#2f1c0d';
+                c.fillRect(x0, y0, x1 - x0, topp - y0);
+                c.fillRect(x0, bunn, x1 - x0, y1 - bunn);
+            }
         } else c.drawImage(this.bunn, 0, 0);
         c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
         c.lineCap = c.lineJoin = 'round';
@@ -442,7 +526,7 @@ export abstract class Lerret {
         this.peker = this.tilKart(e);
         this.ledPeker = true;
         this.trykk(this.peker);
-        if (this.z > 1 && !this.harTak()) {
+        if (this.z > this.zMin && !this.harTak()) {
             this.holder = this.peker;
             this.zMaal = this.z;
             this.lerret.style.cursor = 'grabbing';
@@ -454,7 +538,7 @@ export abstract class Lerret {
             if (this.fingre.size < 2) return;
             const m = this.klypMidt();
             const faktor = m.avstand / this.klyp.avstand;
-            const z = Math.max(1, Math.min(3, this.klyp.z * faktor));
+            const z = Math.max(this.zMin, Math.min(3, this.klyp.z * faktor));
             if (this.klypet(faktor, z, m)) return;
             this.flukt = null;
             this.zMaal = z;
@@ -477,7 +561,7 @@ export abstract class Lerret {
         if (this.klyp) {
             // Klypet er over først når begge fingrene er borte, så den siste ikke tegner en rute
             if (!this.fingre.size) this.klyp = null;
-            if (this.zMaal < 1.04) this.visAlt();
+            if (this.zMaal < this.zMin * 1.04) this.visAlt();
             return;
         }
         if (!this.ledPeker) return;
@@ -491,7 +575,12 @@ export abstract class Lerret {
     };
 
     protected flyt(x: number, y: number, tekst: string, farge: string) {
-        this.flytere.push({ x, y, tekst, farge, t: 0 });
+        // Kommer to beløp på samme sted rett etter hverandre, legges de sammen i stedet for oppå hverandre
+        const samme = this.flytere.find((f) => f.x === x && f.y === y && f.t < 0.8);
+        const tall = /^\+\d+$/;
+        if (samme && tall.test(tekst) && tall.test(samme.tekst))
+            samme.tekst = `+${+samme.tekst + +tekst}`;
+        else this.flytere.push({ x, y, tekst, farge, t: 0 });
     }
 
     private tegnFlytere(dt: number) {

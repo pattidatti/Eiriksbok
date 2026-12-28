@@ -35,7 +35,7 @@ export const nyttLerret = (b: number, h: number): [HTMLCanvasElement, Ctx] => {
 
 /**
  * Så langt males landskapet. Det går forbi kartet på alle kanter, så marka fyller hele
- * skjermen uansett hvilken form den har.
+ * skjermen uansett hvilken form den har. `skjerm.ts` gjør det høyere på firkantede skjermer.
  */
 export const UT = { x: -280, y: -110, b: 1760, h: 900 };
 
@@ -172,7 +172,7 @@ export const elvLop = (kart: Kart): Punkt[] => {
     // Elva renner videre ut av bildet i begge ender.
     const p = kart.elv.punkter;
     const videre = (a: Punkt, b: Punkt): Punkt => {
-        const k = 330 / avstand(a, b);
+        const k = 760 / avstand(a, b);
         return { x: a.x + (a.x - b.x) * k, y: a.y + (a.y - b.y) * k };
     };
     const n = p.length;
@@ -203,7 +203,8 @@ export const plantTraer = (kart: Kart, mellom: number): Punkt[] => {
         !inneIKart(p, -34) &&
         mykStoy(p.x / 85 + 7, p.y / 85) > 0.58 &&
         !lop.some((q) => avstand(p, q) < 75);
-    for (let i = 0; i < 18000 && traer.length < 1100; i++) {
+    const stort = (UT.b * UT.h) / (1760 * 900);
+    for (let i = 0; i < 18000 * stort && traer.length < 1100 * stort; i++) {
         const p = { x: UT.x + stoy(i, 17) * UT.b, y: UT.y + stoy(29, i) * UT.h };
         if ((erSkog(kart, p.x, p.y) || holt(p)) && !traer.some((t) => avstand(t, p) < mellom))
             traer.push(p);

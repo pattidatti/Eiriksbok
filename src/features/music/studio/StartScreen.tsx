@@ -21,18 +21,20 @@ const time = (project: Project) => {
 };
 
 /** Tomt prosjekt med spor klare til bruk, så ingen møter en helt hvit side. */
-const empty = (): Project => ({
-    ...newProject(),
+const empty = (title: string): Project => ({
+    ...newProject(title),
     tracks: [newTrack('drums', 'Trommer', 'band', 0), newTrack('synth', 'Piano', 'piano', 1)],
 });
-const voice = (): Project => ({
-    ...newProject(),
+const voice = (title: string): Project => ({
+    ...newProject(title),
     tracks: [newTrack('audio', 'Mikrofon', '', 4)],
 });
 
 export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: StartScreenProps) {
     const file = useRef<HTMLInputElement>(null);
     const [songs] = useState<Song[]>(loadSongs);
+    // Et navn med en gang, så lista over prosjekter ikke blir full av «Uten navn».
+    const name = `Min låt ${projects.length + 1}`;
     const row =
         'pressable focus-ring flex min-h-14 flex-1 flex-wrap items-center justify-between gap-x-6 rounded-rad bg-band px-5 py-2 text-left hover:bg-pille';
 
@@ -71,16 +73,18 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
             )}
 
             <Section title="Start en ny låt">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     {TEMPLATES.map((template) => (
                         <button
                             key={template.id}
                             type="button"
                             onClick={() => onStart(template.make())}
-                            className={`pressable focus-ring flex min-h-32 flex-col justify-end rounded-flate p-5 text-left ${template.tile}`}
+                            className={`pressable focus-ring flex min-h-28 flex-col justify-end rounded-flate p-4 sm:min-h-32 sm:p-5 text-left ${template.tile}`}
                         >
                             <span className="text-dor">{template.name}</span>
-                            <span className="mt-1 text-base leading-snug">{template.text}</span>
+                            <span className="mt-1 text-under leading-snug sm:text-base">
+                                {template.text}
+                            </span>
                         </button>
                     ))}
                 </div>
@@ -88,10 +92,10 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
                     <Button icon={<Dices className="size-5" />} onClick={() => onStart(surprise())}>
                         Overrask meg
                     </Button>
-                    <Button variant="rolig" onClick={() => onStart(empty())}>
+                    <Button variant="rolig" onClick={() => onStart(empty(name))}>
                         Tomt prosjekt
                     </Button>
-                    <Button variant="rolig" onClick={() => onStart(voice())}>
+                    <Button variant="rolig" onClick={() => onStart(voice(name))}>
                         Ta opp med mikrofon
                     </Button>
                     <Button
@@ -139,7 +143,7 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
             )}
             <p className="text-under text-dempet">
                 Prosjekter og opptak lagres bare på denne maskinen. Last ned prosjektfila for å ta
-                dem med til en annen. Studio passer best på en pc med tastatur.
+                dem med til en annen.
             </p>
         </div>
     );

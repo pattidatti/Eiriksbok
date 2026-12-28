@@ -50,7 +50,7 @@ export const lagDom = (slag: Slag, data: SlagData): Dom => {
         [mitt.nedenfra / alt, 'Du slåss oppover. Lokk dem ned først.'],
         [mitt.ritMotSpyd * 0.25, 'Hestene red inn i spyd. Ri rundt.'],
         [uthvilte >= 2 ? 0.45 : 0, `${uthvilte} avdelinger var ikke med. Bruk alle.`],
-        [0.2, 'Prøv et annet sted eller andre soldater.'],
+        [0.2, 'Prøv en ny plan eller andre soldater.'],
     ];
     const grunn = (vant ? bra : ille).reduce((a, b) => (b[0] > a[0] ? b : a))[1];
     return {

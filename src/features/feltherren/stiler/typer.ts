@@ -31,6 +31,8 @@ export interface Tropp extends Punkt {
     fy: number;
     flykter: boolean;
     valgt: boolean;
+    /** Har vunnet, og hopper og løfter våpnene. */
+    jubel: boolean;
 }
 
 export interface Merke extends Punkt {

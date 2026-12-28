@@ -48,7 +48,13 @@ const STAAR: Record<EnhetType, Punkt[]> = {
 };
 
 /** Noen få tinnsoldater, malt med de samme penslene som på bordet. */
-export function Soldater({ type }: { type: EnhetType }) {
+export function Soldater({
+    type,
+    className = '-ml-2 h-15 w-22 shrink-0',
+}: {
+    type: EnhetType;
+    className?: string;
+}) {
     const ref = useRef<HTMLCanvasElement>(null);
     useEffect(() => {
         stil ??= lagModellbord();
@@ -65,17 +71,10 @@ export function Soldater({ type }: { type: EnhetType }) {
             fy: 0,
             flykter: false,
             valgt: false,
+            jubel: false,
             x: 0,
             y: 0,
         });
     }, [type]);
-    return (
-        <canvas
-            ref={ref}
-            width={240}
-            height={160}
-            className="-ml-2 h-15 w-22 shrink-0"
-            aria-hidden="true"
-        />
-    );
+    return <canvas ref={ref} width={240} height={160} className={className} aria-hidden="true" />;
 }

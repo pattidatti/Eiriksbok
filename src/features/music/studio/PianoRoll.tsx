@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { ArrowDown, ArrowUp, Check, Copy, Trash2 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
 import { touch } from './actions';
 import { patchOf } from './engine';
@@ -18,12 +20,12 @@ import {
     type Note,
     type Track,
 } from './model';
-import { Picker, SmallButton } from './parts';
+import { IconButton, Picker, SmallButton } from './parts';
 import { edit, get, set, useStudio } from './store';
+import { useCompact } from './screen';
+import { grab as hold, isFinger, usePinch, wasFinger } from './touch';
 import { PULSE_NAMES, PULSE_RATES } from './synth';
 
-const ROW = 16;
-const KEYS_WIDTH = 64;
 const STRENGTH = 56;
 let copied: Note[] = [];
 const ROWS = HIGH_PITCH - LOW_PITCH + 1;
@@ -48,6 +50,8 @@ interface PianoRollProps {
 
 export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const key = findKey(keyId);
+    const compact = useCompact();
+    const [ROW, KEYS_WIDTH] = compact ? [28, 56] : [16, 64];
     const [gridId, setGridId] = useState('0.5');
     const [zoom, setZoom] = useState(44);
     const [chord, setChord] = useState(false);
@@ -71,6 +75,21 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         const at = placeIn(track.id, clip, beat);
         line.current.style.opacity = at === null ? '0' : '1';
         line.current.style.transform = `translateX(${(at ?? 0) * zoom}px)`;
+    });
+
+    const zoomNow = useRef(zoom);
+    useEffect(() => {
+        zoomNow.current = zoom;
+    });
+    usePinch(scroller, (x) => {
+        const box = scroller.current!;
+        const from = zoomNow.current;
+        const beat = (box.scrollLeft + x - KEYS_WIDTH) / from;
+        return (ratio) => {
+            const next = clamp(from * ratio, 16, 140);
+            flushSync(() => setZoom(next));
+            box.scrollLeft = beat * next - x + KEYS_WIDTH;
+        };
     });
 
     // Vis tonene som finnes når klippet åpnes, ellers området rundt midten.
@@ -236,12 +255,14 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         const box = event.currentTarget.getBoundingClientRect();
         const [x, y] = [event.clientX - box.left, event.clientY - box.top];
         if (event.button !== 0) return;
-        if (event.shiftKey || !draw) {
-            setPicked([]);
+        const finger = isFinger(event);
+        if (finger || event.shiftKey || !draw) {
             let ids: string[] = [];
-            drag(
-                event,
-                (dx, dy) => {
+            hold(event, {
+                start: () => setPicked([]),
+                // Med finger: trykk gir en tone, sveip ruller, og hold inne og dra merker flere.
+                tap: () => draw && create(x, y),
+                move: (dx, dy) => {
                     const area = {
                         x: Math.min(x, x + dx),
                         y: Math.min(y, y + dy),
@@ -262,8 +283,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         .map((n) => n.id);
                     setPicked(ids);
                 },
-                () => setFrame(null)
-            );
+                end: () => setFrame(null),
+            });
             return;
         }
         const pitch = fit(HIGH_PITCH - Math.floor(y / ROW));
@@ -293,15 +314,18 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     };
 
     const addAt = (event: MouseEvent<HTMLDivElement>) => {
-        if (draw) return;
+        if (draw || wasFinger()) return;
         const box = event.currentTarget.getBoundingClientRect();
-        const pitch = fit(HIGH_PITCH - Math.floor((event.clientY - box.top) / ROW));
-        const at = Math.floor((event.clientX - box.left) / zoom / grid + 1e-6) * grid;
+        create(event.clientX - box.left, event.clientY - box.top);
+    };
+    const create = (x: number, y: number) => {
+        const pitch = fit(HIGH_PITCH - Math.floor(y / ROW));
+        const at = Math.floor(x / zoom / grid + 1e-6) * grid;
         if (at >= clip.src - 1e-6) return;
         const fresh = chordOn(pitch).map((p) => ({
             id: newId(),
             at,
-            len: grid,
+            len: Math.min(Math.max(grid, lastLength.current), clip.src - at),
             pitch: p,
             vel: 0.8,
         }));
@@ -313,6 +337,14 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const grab = (event: PointerEvent, note: Note, stretch: boolean) => {
         event.stopPropagation();
         if (event.button !== 0) return;
+        // Toner som ikke er valgt, skal ikke stå i veien når fingeren ruller.
+        if (isFinger(event) && !picked.includes(note.id)) {
+            const choose = () => {
+                setPicked([note.id]);
+                listen(note.pitch);
+            };
+            return hold(event, { tap: choose, move: () => undefined });
+        }
         const ids = picked.includes(note.id)
             ? picked
             : event.shiftKey
@@ -400,62 +432,120 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         [key]
     );
 
+    /** Flytter de valgte tonene ett trinn, og hopper over toner utenfor tonearten. */
+    const shift = (by: number) => {
+        const [first] = clip.notes.filter((n) => picked.includes(n.id));
+        if (!first) return;
+        const move = (pitch: number) => {
+            let p = pitch + by;
+            while (onlyKey && Math.abs(by) === 1 && !inScale(key, p)) p += by;
+            return clamp(p, LOW_PITCH, HIGH_PITCH);
+        };
+        patch((n) => ({ ...n, pitch: move(n.pitch) }), 'trinn');
+        listen(move(first.pitch));
+    };
+    const again = () => {
+        const mine = clip.notes.filter((n) => picked.includes(n.id));
+        const first = Math.min(...mine.map((n) => n.at));
+        const last = Math.max(...mine.map((n) => n.at + n.len));
+        insert(mine, Math.max(grid, snapTo(last - first, grid)));
+    };
+    /** Det som ligger på piltaster og Delete på pc, for de valgte tonene. */
+    const picks = (
+        <>
+            <SmallButton onClick={() => remove(picked)}>
+                <Trash2 className="size-4" /> Slett
+            </SmallButton>
+            <IconButton label="Opp ett trinn" onClick={() => shift(1)}>
+                <ArrowUp className="size-5" />
+            </IconButton>
+            <IconButton label="Ned ett trinn" onClick={() => shift(-1)}>
+                <ArrowDown className="size-5" />
+            </IconButton>
+            <SmallButton onClick={again}>
+                <Copy className="size-4" /> Kopi
+            </SmallButton>
+            <SmallButton onClick={() => setPicked([])} on>
+                <Check className="size-4" /> Ferdig
+            </SmallButton>
+            <SmallButton onClick={() => shift(12)}>Oktav opp</SmallButton>
+            <SmallButton onClick={() => shift(-12)}>Oktav ned</SmallButton>
+            <SmallButton onClick={() => louder(0.1)}>Sterkere</SmallButton>
+            <SmallButton onClick={() => louder(-0.1)}>Svakere</SmallButton>
+        </>
+    );
+
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-1.5">
-                <SmallButton
-                    on={draw}
-                    onClick={() => set({ draw: !draw })}
-                    title="Trykk i rutene for å lage toner (B)"
-                >
-                    Tegn
-                </SmallButton>
-                <SmallButton
-                    on={chord}
-                    onClick={() => setChord(!chord)}
-                    title="Sett inn hele akkorder"
-                >
-                    Akkord
-                </SmallButton>
-                <SmallButton
-                    on={onlyKey}
-                    onClick={() => setOnlyKey(!onlyKey)}
-                    title="Bare toner som passer i tonearten"
-                >
-                    Bare {key.name}
-                </SmallButton>
-                <Picker label="Rutenett" value={gridId} onChange={setGridId} options={GRIDS} />
-                <SmallButton onClick={straighten} title="Flytt tonene til nærmeste rute (Ctrl + U)">
-                    Rett opp
-                </SmallButton>
-                <SmallButton
-                    onClick={double}
-                    title="Dobbelt så langt mønster, med det samme en gang til"
-                >
-                    Doble
-                </SmallButton>
-                <SmallButton onClick={() => stretch(0.5)} title="Dobbelt så fort">
-                    Raskere
-                </SmallButton>
-                <SmallButton onClick={() => stretch(2)} title="Halvt så fort">
-                    Saktere
-                </SmallButton>
-                <SmallButton onClick={backwards} title="Spill tonene baklengs">
-                    Baklengs
-                </SmallButton>
-                <SmallButton
-                    onClick={() => setZoom(zoom >= 88 ? 22 : zoom * 2)}
-                    title="Bytt størrelse"
-                >
-                    Zoom
-                </SmallButton>
-                <span className="text-under whitespace-nowrap text-dempet">
-                    {picked.length > 0
-                        ? `${picked.length} valgt`
-                        : draw
-                          ? 'Trykk for en tone. Shift og dra for å merke flere.'
-                          : 'Dra for å merke toner. Dobbeltklikk for en ny.'}
-                </span>
+                {compact && picked.length > 0 && picks}
+                {!(compact && picked.length > 0) && (
+                    <>
+                        <SmallButton
+                            on={draw}
+                            onClick={() => set({ draw: !draw })}
+                            title="Trykk i rutene for å lage toner (B)"
+                        >
+                            Tegn
+                        </SmallButton>
+                        <SmallButton
+                            on={chord}
+                            onClick={() => setChord(!chord)}
+                            title="Sett inn hele akkorder"
+                        >
+                            Akkord
+                        </SmallButton>
+                        <SmallButton
+                            on={onlyKey}
+                            onClick={() => setOnlyKey(!onlyKey)}
+                            title="Bare toner som passer i tonearten"
+                        >
+                            Bare {key.name}
+                        </SmallButton>
+                        <Picker
+                            label="Rutenett"
+                            value={gridId}
+                            onChange={setGridId}
+                            options={GRIDS}
+                        />
+                        <SmallButton
+                            onClick={straighten}
+                            title="Flytt tonene til nærmeste rute (Ctrl + U)"
+                        >
+                            Rett opp
+                        </SmallButton>
+                        <SmallButton
+                            onClick={double}
+                            title="Dobbelt så langt mønster, med det samme en gang til"
+                        >
+                            Doble
+                        </SmallButton>
+                        <SmallButton onClick={() => stretch(0.5)} title="Dobbelt så fort">
+                            Raskere
+                        </SmallButton>
+                        <SmallButton onClick={() => stretch(2)} title="Halvt så fort">
+                            Saktere
+                        </SmallButton>
+                        <SmallButton onClick={backwards} title="Spill tonene baklengs">
+                            Baklengs
+                        </SmallButton>
+                        <SmallButton
+                            onClick={() => setZoom(zoom >= 88 ? 22 : zoom * 2)}
+                            title="Bytt størrelse"
+                        >
+                            Zoom
+                        </SmallButton>
+                        <span className="text-under whitespace-nowrap text-dempet">
+                            {picked.length > 0
+                                ? `${picked.length} valgt`
+                                : compact
+                                  ? 'Trykk for en tone. Hold inne og dra for å merke flere.'
+                                  : draw
+                                    ? 'Trykk for en tone. Shift og dra for å merke flere.'
+                                    : 'Dra for å merke toner. Dobbeltklikk for en ny.'}
+                        </span>
+                    </>
+                )}
             </div>
             <div
                 ref={scroller}
@@ -488,9 +578,10 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     </div>
                     <div
                         data-toner
+                        data-hold
                         onPointerDown={place}
                         onDoubleClick={addAt}
-                        className="relative shrink-0 cursor-crosshair touch-none border-r-2 border-blekk"
+                        className="relative shrink-0 cursor-crosshair border-r-2 border-blekk"
                         style={{ width }}
                     >
                         {rows.map(({ pitch, inside, tonic }, i) => (
@@ -515,15 +606,17 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 onPointerDown={(e) => grab(e, note, false)}
                                 onDoubleClick={(e) => {
                                     e.stopPropagation();
-                                    remove([note.id]);
+                                    if (!wasFinger()) remove([note.id]);
                                 }}
                                 onContextMenu={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    remove([note.id]);
+                                    if (!wasFinger()) remove([note.id]);
                                 }}
-                                className={`absolute cursor-grab touch-none rounded border border-blekk ${TRACK_COLORS[track.color]} ${
-                                    picked.includes(note.id) ? 'outline-2 outline-aksent' : ''
+                                className={`absolute cursor-grab rounded border border-blekk ${TRACK_COLORS[track.color]} ${
+                                    picked.includes(note.id)
+                                        ? 'z-10 touch-none outline-2 outline-aksent'
+                                        : ''
                                 }`}
                                 style={{
                                     left: note.at * zoom,
@@ -538,7 +631,13 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 />
                                 <span
                                     onPointerDown={(e) => grab(e, note, true)}
-                                    className="absolute top-0 right-0 h-full w-2 cursor-ew-resize touch-none"
+                                    className={`absolute top-0 h-full cursor-ew-resize touch-none ${
+                                        !compact
+                                            ? 'right-0 w-2'
+                                            : picked.includes(note.id)
+                                              ? '-right-6 w-6 rounded-r-lg bg-aksent'
+                                              : 'hidden'
+                                    }`}
                                 />
                             </div>
                         ))}

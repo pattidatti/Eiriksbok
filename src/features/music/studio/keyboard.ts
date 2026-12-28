@@ -38,18 +38,29 @@ export const letterOf = (code: string) => KEYS.find(([c]) => c === code)?.[1] ??
 
 export const useKeys = create<{ down: string[]; midi: boolean }>(() => ({ down: [], midi: false }));
 
+/** Tonen på et trinn i skalaen, talt fra grunntonen i den valgte oktaven. */
+function scalePitch(step: number): number {
+    const { octave, project } = get();
+    const key = findKey(project!.key);
+    const root = 12 * (octave + 1) + (((key.tonic % 12) + 12) % 12);
+    return root + scaleOf(key)[step % 7] + 12 * Math.floor(step / 7);
+}
+
 /** Tonen (eller tromma) en tast spiller på det valgte sporet. */
 export function pitchFor(code: string): number | null {
     const { octave, onlyKey, project, trackId } = get();
     const track = trackOf(trackId);
     if (!track || !project || track.kind === 'audio') return null;
+    // Skjermtangentene: et trinn i skalaen, en halvtone fra C, eller en trommepute.
+    const [, kind, count] = code.match(/^(trinn|tone|pute)(\d+)$/) ?? [];
+    if (kind === 'pute') return Number(count);
+    if (kind === 'tone') return 12 * (octave + 1) + Number(count);
+    if (kind === 'trinn') return scalePitch(Number(count));
     if (track.kind === 'drums') return PADS.includes(code) ? PADS.indexOf(code) : null;
     if (onlyKey) {
         const step = HOME_ROW.findIndex(([c]) => c === code);
         if (step === -1) return null;
-        const key = findKey(project.key);
-        const root = 12 * (octave + 1) + (((key.tonic % 12) + 12) % 12);
-        return root + scaleOf(key)[step % 7] + 12 * Math.floor(step / 7);
+        return scalePitch(step);
     }
     const index = KEYS.findIndex(([c]) => c === code);
     return index === -1 ? null : 12 * (octave + 1) + index;

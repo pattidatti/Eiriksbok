@@ -8,7 +8,9 @@ import { useProgressStore } from '../progress/useProgressStore';
 import type { Dom } from './dom';
 import { fullskjerm } from './fullskjerm';
 import { gradFor } from './grader';
-import { lagreFriSeier, lagreStjerner, lesStjerner } from './lagring';
+import { etterSeier, nyttFelttog, slagFor, velgVei, type Bytte, type Felttog } from './felttog';
+import { FelttogKart } from './FelttogKart';
+import { lagreFelttog, lagreFriSeier, lagreStjerner, lesFelttog, lesStjerner } from './lagring';
 import { ANTALL, Meny } from './Meny';
 import { SKOLEN } from './skolen';
 import { lagFrittSlag, SLAG, type SlagData } from './slagene';
@@ -36,6 +38,16 @@ export function FeltherrenPage() {
     const [spill, setSpill] = useState<{ nr: number; runde: number; oppdrag: Oppdrag } | null>(
         null
     );
+
+    const [felttog, setFelttog] = useState<Felttog>(() => lesFelttog() ?? nyttFelttog());
+    const [paaTog, setPaaTog] = useState(false);
+    /** Slaget står fast mens det spilles, selv om felttoget går videre ved seier. */
+    const [togslag, setTogslag] = useState<SlagData | null>(null);
+    const [bytte, setBytte] = useState<Bytte | null>(null);
+    const settFelttog = (f: Felttog) => {
+        setFelttog(f);
+        lagreFelttog(f);
+    };
 
     useEffect(() => {
         setHideHeader(true);
@@ -73,12 +85,47 @@ export function FeltherrenPage() {
         return naa.nr > foer.nr ? naa.navn : undefined;
     };
 
+    if (togslag)
+        return (
+            <Slagmark
+                key={`tog-${togslag.id}`}
+                data={togslag}
+                onVant={(dom, slag) => {
+                    const grad = lagre(togslag.id, togslag.navn, dom);
+                    const [neste, fikk] = etterSeier(felttog, slag!, dom!.stjerner);
+                    settFelttog(neste);
+                    setBytte(fikk);
+                    return grad;
+                }}
+                onNeste={() => setTogslag(null)}
+                onMeny={() => setTogslag(null)}
+            />
+        );
+    if (paaTog)
+        return (
+            <FelttogKart
+                felttog={felttog}
+                bytte={bytte}
+                onVelg={(nr) => settFelttog(velgVei(felttog, nr))}
+                onSlag={() => setTogslag(slagFor(felttog))}
+                onNytt={() => {
+                    setBytte(null);
+                    settFelttog(nyttFelttog());
+                }}
+                onMeny={() => setPaaTog(false)}
+            />
+        );
     if (!spill)
         return (
             <Meny
                 stjerner={stjerner}
                 neste={forsteUklare(stjerner)}
                 onSpill={aapne}
+                onFelttog={() => {
+                    setBytte(null);
+                    setPaaTog(true);
+                }}
+                paaFelttog={felttog.etappe > 0 || felttog.valgt !== undefined}
                 onUt={() => navigate('/spill')}
             />
         );

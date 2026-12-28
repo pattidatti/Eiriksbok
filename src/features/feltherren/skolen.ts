@@ -12,6 +12,10 @@ export interface Steg {
     vis?: { fra?: number; via?: Punkt[]; til?: number };
     /** Knappen «Alle» lyser. */
     alle?: boolean;
+    /** Avdelingen eleven skal trykke på. */
+    trykk?: number;
+    /** Knappen «Hold stand» lyser. */
+    hold?: boolean;
     /** Tida står stille til steget er gjort. */
     frys?: boolean;
     gjort: (slag: Slag, valgte: Set<number>) => boolean;
@@ -374,6 +378,54 @@ export const SKOLEN: Leksjon[] = [
         plan: 'angrip',
         spolKamp: true,
         bestaatt: (s) => s.vinner === 0 && s.regnskap[0].ovenfra > 20,
+    },
+    {
+        id: 'skjold',
+        storrelse: 1.6,
+        navn: 'Hold stand',
+        steg: [
+            {
+                tekst: 'Trykk på soldatene dine',
+                trykk: 0,
+                frys: true,
+                gjort: (s, v) => v.has(0) || s.enheter[0].holder,
+            },
+            {
+                tekst: 'Trykk på Hold stand',
+                hold: true,
+                frys: true,
+                gjort: (s) => s.enheter[0].holder,
+            },
+            { tekst: 'Skjoldene er oppe!', gjort: (s) => s.enheter[0].styrke < 84 },
+            {
+                tekst: 'De er opptatt. Ta dem bakfra!',
+                vis: {
+                    fra: 1,
+                    via: [
+                        { x: 480, y: 150 },
+                        { x: 700, y: 130 },
+                        { x: 800, y: 260 },
+                    ],
+                    til: 2,
+                },
+                frys: true,
+                gjort: skalTa(1, 2),
+            },
+            SE,
+        ],
+        laert: 'Noen holder. Andre slår til.',
+        hint: 'Hold stand foran, og kom bakfra med hestene.',
+        kart: mark(),
+        egne: [
+            { type: 'spyd', x: 540, y: 330 },
+            { type: 'rytter', x: 260, y: 180 },
+        ],
+        fiender: [
+            { type: 'sverd', x: 960, y: 290 },
+            { type: 'sverd', x: 960, y: 375 },
+        ],
+        plan: 'angrip',
+        bestaatt: (s) => slaatt(s) === 2 && kampklar(s.enheter[0]),
     },
     {
         id: 'piler',

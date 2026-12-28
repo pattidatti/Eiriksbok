@@ -17,20 +17,27 @@ import { inScale, pitchName, TRACK_COLORS, type Project, type Track } from './mo
 import { SmallButton } from './parts';
 import { toggleKeys } from './shortcuts';
 import { DRUMS } from './sounds';
+import { useLayoutKind } from './screen';
 import { set, useStudio } from './store';
+import { RecordHere, TouchKeys } from './TouchKeys';
 
 const BLACK = [1, 3, 6, 8, 10];
 
 export function KeysPanel({ project }: { project: Project }) {
     const trackId = useStudio((s) => s.trackId);
+    const layout = useLayoutKind();
     const track = project.tracks.find(({ id }) => id === trackId);
     if (!track) {
         return <p className="m-auto px-4 text-lg text-dempet">Velg et spor for å spille på det.</p>;
     }
-    return track.kind === 'audio' ? <Microphone /> : <Keys track={track} keyId={project.key} />;
+    if (track.kind === 'audio')
+        return <Microphone trackId={layout === 'bred' ? undefined : track.id} />;
+    if (layout !== 'bred') return <TouchKeys track={track} keyId={project.key} layout={layout} />;
+    return <Keys track={track} keyId={project.key} />;
 }
 
-function Microphone() {
+/** På mobil kan eleven ta opp rett inn i ruta herfra. */
+function Microphone({ trackId }: { trackId?: string }) {
     const mode = useStudio((s) => s.mode);
     const bar = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -45,6 +52,11 @@ function Microphone() {
             <p className="text-lg font-bold text-blekk">
                 {mode === 'opptak' ? 'Opptaket går' : 'Trykk på den røde knappen for å ta opp'}
             </p>
+            {trackId && (
+                <div className="flex justify-center">
+                    <RecordHere trackId={trackId} />
+                </div>
+            )}
             <div className="h-4 overflow-hidden rounded-full bg-pille">
                 <div ref={bar} className="h-full w-0 bg-aksent" />
             </div>

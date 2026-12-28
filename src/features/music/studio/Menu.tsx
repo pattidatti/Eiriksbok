@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TRACK_COLORS } from './model';
+import { useBackCloses, useCompact } from './screen';
 import { set, type MenuState } from './store';
 
-/** Høyreklikk-menyen. Holder seg innenfor skjermen, og kan styres med piltaster. */
+/** Høyreklikk-menyen. På mobil kommer den opp nedenfra. Holder seg innenfor skjermen, og kan styres med piltaster. */
 export function Menu({ x, y, items, colors }: MenuState) {
     const box = useRef<HTMLDivElement>(null);
     const [place, setPlace] = useState({ left: x, top: y });
+    const sheet = useCompact();
     const close = () => set({ menu: null });
+    useBackCloses(sheet, close);
 
     useLayoutEffect(() => {
         const { width, height } = box.current!.getBoundingClientRect();
@@ -14,21 +17,22 @@ export function Menu({ x, y, items, colors }: MenuState) {
             left: Math.max(4, Math.min(x, window.innerWidth - width - 8)),
             top: Math.max(4, Math.min(y, window.innerHeight - height - 8)),
         });
-        box.current!.querySelector('button')?.focus();
-    }, [x, y]);
+        if (!sheet) box.current!.querySelector('button')?.focus();
+    }, [x, y, sheet]);
     useEffect(() => {
+        if (sheet) return;
         const outside = (e: PointerEvent) => {
             if (!box.current?.contains(e.target as Node)) close();
         };
         window.addEventListener('pointerdown', outside, true);
         return () => window.removeEventListener('pointerdown', outside, true);
-    }, []);
+    }, [sheet]);
 
-    return (
+    const list = (
         <div
             ref={box}
             role="menu"
-            style={place}
+            style={sheet ? undefined : place}
             onContextMenu={(e) => e.preventDefault()}
             onKeyDown={(e) => {
                 const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -39,7 +43,11 @@ export function Menu({ x, y, items, colors }: MenuState) {
                 const at = all.indexOf(document.activeElement as HTMLElement);
                 all[(at + by + all.length) % all.length]?.focus();
             }}
-            className="fixed z-50 min-w-60 rounded-rad border-2 border-linje bg-side py-1.5 shadow-lg"
+            className={
+                sheet
+                    ? 'fixed transition-transform duration-200 starting:translate-y-full inset-x-0 bottom-0 z-50 mx-auto max-h-[80%] max-w-xl overflow-y-auto overscroll-contain rounded-t-flate bg-side pt-3 pb-4'
+                    : 'fixed z-50 min-w-60 rounded-rad border-2 border-linje bg-side py-1.5 shadow-lg'
+            }
         >
             {items.map((item, i) =>
                 item ? (
@@ -52,17 +60,21 @@ export function Menu({ x, y, items, colors }: MenuState) {
                             close();
                             item.run();
                         }}
-                        className="flex h-8 w-full items-center justify-between gap-6 px-4 text-left text-under font-bold text-blekk outline-none hover:bg-valgt focus-visible:bg-valgt disabled:opacity-40"
+                        className={`flex w-full items-center justify-between gap-6 text-left font-bold ${sheet ? 'h-12 px-6 text-base' : 'h-8 px-4 text-under'} text-blekk outline-none hover:bg-valgt focus-visible:bg-valgt disabled:opacity-40`}
                     >
                         {item.label}
-                        <span className="text-[13px] font-normal text-dempet">{item.keys}</span>
+                        {!sheet && (
+                            <span className="text-[13px] font-normal text-dempet">{item.keys}</span>
+                        )}
                     </button>
                 ) : (
                     <hr key={i} className="my-1.5 border-linje" />
                 )
             )}
             {colors && (
-                <div className="flex gap-1.5 px-4 pt-2 pb-1">
+                <div
+                    className={`flex pt-2 pb-1 ${sheet ? 'flex-wrap gap-3 px-6' : 'gap-1.5 px-4'}`}
+                >
                     {TRACK_COLORS.map((color, i) => (
                         <button
                             key={color}
@@ -72,11 +84,18 @@ export function Menu({ x, y, items, colors }: MenuState) {
                                 close();
                                 colors(i);
                             }}
-                            className={`pressable focus-ring size-6 rounded-full ${color}`}
+                            className={`pressable focus-ring rounded-full ${sheet ? 'size-11' : 'size-6'} ${color}`}
                         />
                     ))}
                 </div>
             )}
         </div>
+    );
+    if (!sheet) return list;
+    return (
+        <>
+            <div className="fixed inset-0 z-50 bg-blekk/40" onClick={close} />
+            {list}
+        </>
     );
 }

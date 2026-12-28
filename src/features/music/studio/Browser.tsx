@@ -14,7 +14,7 @@ import {
     Volume2,
 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
-import { addAudioFile, trackOf } from './actions';
+import { addAudioFile, emptyClip, trackOf } from './actions';
 import { newDevice, DEVICES, type Device } from './devices';
 import { dragItem, loadItem, type Item } from './dnd';
 import { audition, stopAudition } from './engine';
@@ -30,8 +30,11 @@ import {
     type LoopGroup,
 } from './loops';
 import { newTrack, type Project, type Track } from './model';
+import { SmallButton } from './parts';
+import { useLayoutKind } from './screen';
 import { KITS, SOUND_GROUPS, INSTRUMENTS } from './sounds';
 import { get, set, useStudio, type ShelfId } from './store';
+import { RecordHere } from './TouchKeys';
 
 const SHELVES: { id: ShelfId; name: string; Icon: typeof Drum }[] = [
     { id: 'beats', name: 'Beats', Icon: Drum },
@@ -159,6 +162,10 @@ export function Browser({ project }: { project: Project }) {
     const shelf = useStudio((s) => s.shelf);
     const progression = useStudio((s) => s.progression);
     const listen = useStudio((s) => s.listen);
+    const aim = useStudio((s) => s.aim);
+    const layout = useLayoutKind();
+    const compact = layout !== 'bred';
+    const aimed = compact && aim ? project.tracks.find(({ id }) => id === aim.trackId) : undefined;
     const [words, setWords] = useState('');
     const [picked, setPicked] = useState<string | null>(null);
     const [playing, setPlaying] = useState<string | null>(null);
@@ -184,7 +191,11 @@ export function Browser({ project }: { project: Project }) {
     };
     const load = (row: Row) => {
         stopAudition();
-        loadItem(row);
+        const music = row.kind === 'loop' || row.kind === 'clip';
+        loadItem(row, aimed && music ? aim! : undefined);
+        // På mobil dekker biblioteket låta. Vis eleven hva som skjedde.
+        if (layout !== 'mobil' && layout !== 'liggende') return;
+        set({ browser: false, aim: null, ...(music && { panel: null }) });
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -222,11 +233,11 @@ export function Browser({ project }: { project: Project }) {
         <aside
             aria-label="Bibliotek"
             onKeyDown={onKey}
-            className="flex w-68 shrink-0 border-r border-linje bg-side"
+            className={`flex bg-side ${compact ? 'min-h-0 flex-1' : 'w-68 shrink-0 border-r border-linje'} ${layout === 'mobil' ? 'flex-col' : ''}`}
         >
             <nav
                 aria-label="Hyller"
-                className="flex w-19 shrink-0 flex-col overflow-y-auto bg-band"
+                className={`shrink-0 overflow-y-auto bg-band ${layout === 'mobil' ? 'grid grid-cols-4' : compact ? 'grid w-40 grid-cols-2' : 'flex w-19 flex-col'}`}
             >
                 {SHELVES.map(({ id, name, Icon }) => {
                     const on = shelf === id && !words.trim();
@@ -248,9 +259,22 @@ export function Browser({ project }: { project: Project }) {
                     );
                 })}
             </nav>
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {aimed && aim && (
+                    <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-2 pt-2">
+                        <RecordHere trackId={aimed.id} />
+                        {aimed.kind !== 'audio' && (
+                            <SmallButton onClick={() => emptyClip(aimed.id)}>
+                                Lag klippet selv
+                            </SmallButton>
+                        )}
+                        <span className="text-under whitespace-nowrap text-dempet">
+                            {aimed.name}, rad {aim.scene + 1}
+                        </span>
+                    </div>
+                )}
                 <div className="flex items-center gap-1 p-2">
-                    <label className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full border-2 border-linje px-2.5 focus-within:border-aksent">
+                    <label className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full pointer-coarse:h-11 border-2 border-linje px-2.5 focus-within:border-aksent">
                         <Search className="size-4 shrink-0 text-dempet" aria-hidden />
                         <input
                             data-sok
@@ -271,7 +295,7 @@ export function Browser({ project }: { project: Project }) {
                             stopAudition();
                             set({ listen: !listen });
                         }}
-                        className={`pressable focus-ring grid size-9 shrink-0 place-items-center rounded-full ${listen ? 'bg-aksent text-white' : 'bg-pille text-blekk'}`}
+                        className={`pressable focus-ring grid size-9 shrink-0 place-items-center rounded-full pointer-coarse:size-11 ${listen ? 'bg-aksent text-white' : 'bg-pille text-blekk'}`}
                     >
                         <Headphones className="size-4" />
                     </button>
@@ -282,7 +306,7 @@ export function Browser({ project }: { project: Project }) {
                         <select
                             value={progression}
                             onChange={(e) => set({ progression: e.target.value })}
-                            className="focus-ring mt-0.5 h-9 w-full rounded-lg border-2 border-linje bg-side px-1.5 text-under"
+                            className="focus-ring mt-0.5 h-9 w-full pointer-coarse:h-11 rounded-lg border-2 border-linje bg-side px-1.5 text-under"
                         >
                             {PROGRESSIONS.map(({ id, name }) => (
                                 <option key={id} value={id}>
@@ -297,7 +321,7 @@ export function Browser({ project }: { project: Project }) {
                         <button
                             type="button"
                             onClick={() => file.current?.click()}
-                            className="pressable focus-ring h-9 w-full rounded-full bg-pille text-under font-bold text-blekk hover:bg-valgt"
+                            className="pressable focus-ring h-9 w-full rounded-full bg-pille pointer-coarse:h-11 text-under font-bold text-blekk hover:bg-valgt"
                         >
                             Hent lydfil
                         </button>
@@ -326,7 +350,7 @@ export function Browser({ project }: { project: Project }) {
                         <p className="px-3 py-4 text-under text-dempet">
                             {words.trim()
                                 ? 'Fant ikke noe. Prøv et kortere ord.'
-                                : 'Her kommer det du spiller inn. Du kan også dra en lydfil hit fra maskinen.'}
+                                : 'Her kommer det du spiller inn. Du kan også hente en lydfil.'}
                         </p>
                     )}
                     {groups.map((group) => (
@@ -336,52 +360,60 @@ export function Browser({ project }: { project: Project }) {
                                     {group.name}
                                 </h3>
                             )}
-                            {group.rows.map((row) => {
-                                const id = keyOf(row);
-                                const on = picked === id;
-                                return (
-                                    <div
-                                        key={id}
-                                        data-vare={id}
-                                        role="option"
-                                        aria-selected={on}
-                                        draggable
-                                        title={row.title ?? 'Dobbeltklikk eller dra for å bruke'}
-                                        onDragStart={(e) => {
-                                            stopAudition();
-                                            dragItem(e, row);
-                                        }}
-                                        onClick={(e) => e.detail < 2 && pick(row)}
-                                        onDoubleClick={() => load(row)}
-                                        className={`group flex h-8 cursor-grab items-center gap-1 pr-1 pl-3 text-under text-blekk ${on ? 'bg-valgt font-bold' : 'hover:bg-band'}`}
-                                    >
-                                        <span className="min-w-0 flex-1 truncate">{row.name}</span>
-                                        {row.hint && (
-                                            <span className="truncate text-xs text-dempet">
-                                                {row.hint}
-                                            </span>
-                                        )}
-                                        {playing === id && (
-                                            <Volume2 className="size-4 shrink-0 animate-pulse text-aksent" />
-                                        )}
-                                        <button
-                                            type="button"
-                                            tabIndex={-1}
-                                            aria-label={`Bruk ${row.name}`}
-                                            title="Bruk"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setPicked(id);
-                                                load(row);
+                            <div
+                                className={compact && layout !== 'mobil' ? 'grid grid-cols-2' : ''}
+                            >
+                                {group.rows.map((row) => {
+                                    const id = keyOf(row);
+                                    const on = picked === id;
+                                    return (
+                                        <div
+                                            key={id}
+                                            data-vare={id}
+                                            role="option"
+                                            aria-selected={on}
+                                            draggable={!compact}
+                                            title={
+                                                row.title ?? 'Dobbeltklikk eller dra for å bruke'
+                                            }
+                                            onDragStart={(e) => {
+                                                stopAudition();
+                                                dragItem(e, row);
                                             }}
-                                            onDoubleClick={(e) => e.stopPropagation()}
-                                            className={`pressable grid size-7 shrink-0 place-items-center rounded-full bg-blekk text-white ${on ? '' : 'opacity-0 group-hover:opacity-100'}`}
+                                            onClick={(e) => e.detail < 2 && pick(row)}
+                                            onDoubleClick={() => load(row)}
+                                            className={`group flex items-center gap-1 pr-1 pl-3 text-blekk ${compact ? 'h-12 min-w-0 text-base' : 'h-8 cursor-grab text-under'} ${on ? 'bg-valgt font-bold' : 'hover:bg-band'}`}
                                         >
-                                            <Plus className="size-4" />
-                                        </button>
-                                    </div>
-                                );
-                            })}
+                                            <span className="min-w-0 flex-1 truncate">
+                                                {row.name}
+                                            </span>
+                                            {row.hint && (
+                                                <span className="truncate text-xs text-dempet">
+                                                    {row.hint}
+                                                </span>
+                                            )}
+                                            {playing === id && (
+                                                <Volume2 className="size-4 shrink-0 animate-pulse text-aksent" />
+                                            )}
+                                            <button
+                                                type="button"
+                                                tabIndex={-1}
+                                                aria-label={`Bruk ${row.name}`}
+                                                title="Bruk"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setPicked(id);
+                                                    load(row);
+                                                }}
+                                                onDoubleClick={(e) => e.stopPropagation()}
+                                                className={`pressable grid shrink-0 place-items-center rounded-full ${compact ? 'size-11' : 'size-7'} ${on || !compact ? 'bg-blekk text-white' : 'text-blekk'} ${on || compact ? '' : 'opacity-0 group-hover:opacity-100'}`}
+                                            >
+                                                <Plus className="size-4" />
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
                     ))}
                 </div>

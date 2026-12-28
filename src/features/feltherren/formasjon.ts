@@ -1,8 +1,8 @@
 // Eleven tegner en strek, og hæren stiller seg opp langs den.
 
 import { ENHETER } from './enheter';
-import { avstand } from './terreng';
-import type { Enhet, Punkt } from './typer';
+import { avstand, BREDDE, HOYDE, KANT, klem, naermesteFrie } from './terreng';
+import type { Enhet, Kart, Punkt } from './typer';
 
 export interface Plass extends Punkt {
     id: number;
@@ -80,6 +80,82 @@ export const langsStrek = (punkter: Punkt[], enheter: Enhet[], mot: Punkt): Plas
     }
     return ut;
 };
+
+/** Hver avdeling trenger sin egen plass. De som havner oppå noen andre, tar den nærmeste ledige. */
+export const spre = <T extends Punkt>(kart: Kart, plasser: T[], mellom = 44): T[] => {
+    const ut: T[] = [];
+    const ledig = (p: Punkt) => ut.every((q) => avstand(p, q) >= mellom);
+    for (const plass of plasser) {
+        let p = naermesteFrie(kart, plass);
+        for (let r = 12; r < 400 && !ledig(p); r += 12) {
+            for (let i = 0; i < 16; i++) {
+                const v = (i / 16) * Math.PI * 2;
+                const q = naermesteFrie(kart, {
+                    x: plass.x + Math.cos(v) * r,
+                    y: plass.y + Math.sin(v) * r,
+                });
+                if (ledig(q)) {
+                    p = q;
+                    break;
+                }
+            }
+        }
+        ut.push({ ...plass, ...p });
+    }
+    return ut;
+};
+
+/**
+ * Hvor hver avdeling havner når `fra` flyttes til `til` og alle beholder plassen sin i flokken.
+ * Er det for trangt mot kanten av kartet, flyttes hele flokken innover.
+ */
+export const flokkTil = (kart: Kart, enheter: Enhet[], fra: Punkt, til: Punkt) => {
+    const innover = (k: 'x' | 'y', maks: number) => {
+        const alle = enheter.map((e) => e[k] - fra[k]);
+        const [lav, hoy] = [KANT - Math.min(...alle), maks - KANT - Math.max(...alle)];
+        return lav > hoy ? til[k] : klem(til[k], lav, hoy);
+    };
+    const mot = { x: innover('x', BREDDE), y: innover('y', HOYDE) };
+    return spre(
+        kart,
+        enheter.map((e) => ({ id: e.id, x: e.x + mot.x - fra.x, y: e.y + mot.y - fra.y }))
+    );
+};
+
+/**
+ * Streken går fra den ene enden av hæren til den andre. Da vil eleven stille opp en rekke,
+ * også når den begynte oppå en av avdelingene.
+ */
+export const langsHaeren = (punkter: Punkt[], enheter: Enhet[]): boolean => {
+    if (enheter.length < 3) return false;
+    const snitt = (f: (e: Enhet) => number) =>
+        enheter.reduce((sum, e) => sum + f(e), 0) / enheter.length;
+    const midt = { x: snitt((e) => e.x), y: snitt((e) => e.y) };
+    const xx = snitt((e) => (e.x - midt.x) ** 2);
+    const yy = snitt((e) => (e.y - midt.y) ** 2);
+    const xy = snitt((e) => (e.x - midt.x) * (e.y - midt.y));
+    const akse = Math.atan2(2 * xy, xx - yy) / 2;
+    const paa = (p: Punkt) => (p.x - midt.x) * Math.cos(akse) + (p.y - midt.y) * Math.sin(akse);
+    const alle = enheter.map(paa);
+    const [lav, hoy] = [Math.min(...alle), Math.max(...alle)];
+    const bredde = hoy - lav;
+    const [start, slutt] = [punkter[0], punkter[punkter.length - 1]];
+    const [s, t] = [paa(start), paa(slutt)];
+    const gaar = Math.abs(t - s);
+    const motAndreEnden = t > s ? s < lav + bredde * 0.25 : s > hoy - bredde * 0.25;
+    return (
+        bredde > 110 &&
+        motAndreEnden &&
+        gaar > bredde * 0.6 &&
+        gaar < bredde * 1.6 &&
+        gaar > avstand(start, slutt) * 0.85 &&
+        gaar > lengdeAv(punkter) * 0.7
+    );
+};
+
+/** Går streken over noen av fiendens folk, angriper avdelingen dem den ellers ville stått oppå. */
+export const fiendeVed = (p: Punkt, fiender: Enhet[]): Enhet | undefined =>
+    fiender.filter((f) => avstand(p, f) < 48).sort((f, g) => avstand(p, f) - avstand(p, g))[0];
 
 export const treigestFart = (enheter: Enhet[]) =>
     Math.min(...enheter.map((e) => ENHETER[e.type].fart));

@@ -5,7 +5,7 @@ import { ENHETER } from './enheter';
 import { jevn } from './formasjon';
 import { kampklar } from './sim';
 import type { Slag } from './sim';
-import { BREDDE, HOYDE } from './terreng';
+import { avstand, BREDDE, HOYDE } from './terreng';
 import type { Hendelse, Punkt } from './typer';
 import type { Vurdering } from './vurder';
 
@@ -30,6 +30,8 @@ export const utrop = (slag: Slag, h: Hendelse): { tekst: string; bra: boolean } 
             return { tekst: min ? 'Au! Spyd!' : 'Stoppet!', bra: !min };
         case 'lokket':
             return min ? null : { tekst: 'De bet på!', bra: true };
+        case 'sett':
+            return { tekst: 'De så deg!', bra: false };
         case 'bakhold':
             return { tekst: 'Bakhold!', bra: min };
     }
@@ -46,6 +48,7 @@ interface Ord extends Punkt {
     tekst: string;
     farge: string;
     alder: number;
+    antall: number;
 }
 interface Korn extends Punkt {
     vx: number;
@@ -60,9 +63,23 @@ export class Effekter {
     private ord: Ord[] = [];
     private korn: Korn[] = [];
     private rest = 0;
+    /** Hvit på snø, gul på tørr jord. */
+    stoevfarge = '#dccb9a';
 
     rop(tekst: string, p: Punkt, bra: boolean, storrelse = 1) {
         const x = Math.max(90, Math.min(BREDDE - 90, p.x));
+        // Det samme ropet like ved blir ett rop med tall på, så ordene ikke dekker kampen.
+        const likt = this.ord.find(
+            (o) => o.tekst === tekst && o.alder < 1.3 && avstand(o, p) < 330 * storrelse
+        );
+        if (likt) {
+            likt.antall++;
+            likt.alder = Math.min(likt.alder, 0.12);
+            return;
+        }
+        // Høyst tre rop om gangen. Det eldste må vike.
+        const lever = this.ord.filter((o) => o.alder < 1.4);
+        if (lever.length > 2) lever[0].alder = 1.4;
         let y = Math.max(64, p.y - 58 * storrelse);
         // To rop skal ikke ligge oppå hverandre. Det nye flytter seg til det er ledig.
         for (let i = 0; i < 6; i++) {
@@ -72,7 +89,7 @@ export class Effekter {
             if (!over) break;
             y = over.y - over.alder * 12 + 29;
         }
-        this.ord.push({ tekst, farge: bra ? GOD : ILLE, alder: 0, x, y });
+        this.ord.push({ tekst, farge: bra ? GOD : ILLE, alder: 0, antall: 1, x, y });
     }
 
     konfetti() {
@@ -102,7 +119,7 @@ export class Effekter {
                         ? 0.3
                         : e.tilstand === 'marsj' || e.tilstand === 'flykter'
                           ? e.type === 'rytter'
-                              ? 0.6
+                              ? 0.95
                               : 0.13
                           : 0;
                 if (e.skjult || Math.random() > mye || this.korn.length > 240) continue;
@@ -111,7 +128,7 @@ export class Effekter {
                     y: e.y + 10 + (Math.random() - 0.5) * 46,
                     vx: (Math.random() - 0.5) * 16,
                     vy: -5 - Math.random() * 9,
-                    r: 4 + Math.random() * 6,
+                    r: (e.type === 'rytter' ? 7 : 4) + Math.random() * 6,
                     alder: 0,
                     liv: 0.9 + Math.random() * 0.5,
                 });
@@ -132,7 +149,7 @@ export class Effekter {
                 ctx.fillRect(k.x - b, k.y - k.r * 0.6, b * 2, k.r * 1.2);
             } else {
                 ctx.globalAlpha = 0.2 * (1 - t);
-                ctx.fillStyle = '#dccb9a';
+                ctx.fillStyle = this.stoevfarge;
                 ctx.beginPath();
                 ctx.arc(k.x, k.y, k.r * (0.7 + t), 0, Math.PI * 2);
                 ctx.fill();
@@ -153,9 +170,10 @@ export class Effekter {
             ctx.font = `800 25px ${SKRIFT}`;
             ctx.strokeStyle = BLEKK;
             ctx.lineWidth = 7;
-            ctx.strokeText(o.tekst, 0, 0);
+            const tekst = o.antall > 1 ? `${o.tekst} ×${o.antall}` : o.tekst;
+            ctx.strokeText(tekst, 0, 0);
             ctx.fillStyle = o.farge;
-            ctx.fillText(o.tekst, 0, 0);
+            ctx.fillText(tekst, 0, 0);
             ctx.restore();
         }
     }

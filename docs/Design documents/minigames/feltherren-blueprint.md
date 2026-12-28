@@ -89,8 +89,8 @@ SPOR=cannae npx vitest run src/features/feltherren        # stillingen hvert tie
 
 ## Militærskolen (`skolen.ts`)
 
-Ni korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
-«Nå du!» (ingen hånd), på rekke, øverst og falsk flukt. `Time` holder styr på hvilket steg eleven er på.
+Tolv korte brett før de store slagene, med én ny ting på hvert: gå, sving, angrip, bakfra, spyd og hest,
+«Nå du!» (ingen hånd), på rekke, øverst, Hold stand, falsk flukt, piler og bakhold. `Time` holder styr på hvilket steg eleven er på.
 Testene bruker den samme klassen, og viser at hvert brett kan klares ved å gjøre det hånda viser. I
 bakfra, spyd og hest, «Nå du!» og øverst viser de også at den som overser poenget, ikke klarer det.
 
@@ -108,3 +108,51 @@ I fritt slag får eleven mindre gull etter to og fire seire.
 - **Øvelsene Piler og Bakhold** gjør eleven klar for slagene. Et angrep ut av skogen tar 24 mot.
 - **Stemning:** skyskygger, kveld over Hastings, trommer, piler som blir stående i marka, og sakte
   film når et slag avgjøres.
+
+## Se slaget om igjen, og Hold stand
+
+- **Opptak (`opptak.ts`, `Reprise.tsx`):** hele slaget kan ses på nytt med spoling. Kurven viser hvem som
+  hadde overtaket, og spillet peker på øyeblikket det snudde.
+- **Hold stand:** avdelingen setter skjoldene sammen. Den tåler mer forfra, men slår svakere og går ikke.
+- **Strek over fienden er et angrep:** hver avdeling tar den fienden den ville stått oppå.
+
+## Felttoget (`felttog.ts`, `FelttogKart.tsx`)
+
+Hannibals krig mot Roma, 218-202 f.Kr.: fem etapper på et kart over Middelhavet. På hver etappe velger eleven
+mellom to veier, og valget bestemmer mat, helse og hvilket slag det blir.
+
+- **Samme hær hele veien.** Tapene følger med. Avdelinger som overlever, får erfaring (tre nivåer).
+- **Gull** etter hvert slag går til nye avdelinger. De gamle kan ikke selges.
+- **Mat** er det eleven betaler for hvile. Går den tom, mister hæren krefter og mot.
+- **Et tap** spilles om igjen med den samme hæren. Ingen må begynne på nytt.
+- **Bakholdet ved Trasimenersjøen** bruker planen `marsj` (`ki.ts`): romerne går i kø uten å se seg om, og de
+  bakerste skjønner det sist. Står eleven synlig når slaget begynner, blir det et vanlig slag.
+- **Slutten** sier hva som skjedde på ekte: Hannibal tapte ved Zama.
+
+`felttog.test.ts` spiller hele felttoget på begge veiene med hæren roboten faktisk har igjen. Klok spilling
+skal klare hvert slag, og rett fram skal tape. Kystlinja i `middelhavet.ts` er generert fra
+kartdataene i `public/data/world/`.
+
+## Vær og årstid
+
+`vaer` på kartet er bare til øyet: `snoe` (Alpene, Trebia), `taake` (Trasimenersjøen) og `hete` (Cannae, Zama).
+Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`. Trege maskiner slår av været selv.
+
+## Mobil og fold
+
+- Landskapet males i tre former (`skjerm.ts`): vanlig, høy (åpen fold og nettbrett, sideforhold
+  under 3:2) og bred (telefon på siden, over 2:1). Slik vises hele kartet, og marka når ut til kantene.
+- På høye skjermer ligger knappene på rad over kartet, og valgene i felttoget under det.
+- Smal telefon på høykant får skiltet «Snu telefonen». Slaget står stille så lenge.
+- Eleven kan åpne eller lukke folden midt i et slag. Marka males på nytt, og slaget går videre.
+- En finger treffer en avdeling innenfor 24 piksler, uansett hvor lite kartet er.
+- Sjekk disse målene når noe endres: 667×331, 844×390, 882×344, 829×690, 690×829 og 1366×650.
+
+## Å flytte hele hæren
+
+- Flere valgte beholder plassen i forhold til hverandre (`flokkTil`). Mot kanten av kartet flyttes hele
+  flokken innover, og ingen får samme plass (`spre`). Eleven ser rammene der hver avdeling havner.
+- En strek fra den ene enden av hæren til den andre er en rekke, også når den starter på en soldat
+  (`langsHaeren`). Dette gjelder bare i slagene. På skolen er øvelsene bygd rundt de enkle reglene.
+- Står begge hærene stille i sju sekunder, vises oppdraget igjen i fem sekunder.
+- Vinnerne jubler et par sekunder før resultatet kommer.

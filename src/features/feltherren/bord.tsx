@@ -1,9 +1,10 @@
 // Selve marka: landskapet fyller hele skjermen, og knappene ligger oppå langs kantene.
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Maximize, Star, Volume2, VolumeX } from 'lucide-react';
-import { fullskjerm } from './fullskjerm';
+import { Maximize, RotateCw, Star, Volume2, VolumeX } from 'lucide-react';
+import { fullskjerm, kanSnus } from './fullskjerm';
 import { LYD, lydErPaa, settLyd } from './lyd';
+import { useSkjermform } from './skjerm';
 import { UT } from './stiler/felles';
 import { BREDDE, HOYDE, klem } from './terreng';
 import './feltherren.css';
@@ -90,7 +91,8 @@ export function Bord({
     const rot = useRef<HTMLDivElement>(null);
     const plass = useRef<HTMLDivElement>(null);
     const [utsnitt, setUtsnitt] = useState<Utsnitt>({ skala: 0, x: 0, y: 0 });
-    const [myk, setMyk] = useState(false);
+    const form = useSkjermform();
+    const [myk, setMyk] = useState<typeof form | null>(null);
     useEffect(() => {
         const vakt = new ResizeObserver(() => {
             const B = rot.current!.clientWidth;
@@ -119,17 +121,27 @@ export function Bord({
         });
         vakt.observe(rot.current!);
         vakt.observe(plass.current!);
-        const klar = setTimeout(() => setMyk(true), 300);
+        return () => vakt.disconnect();
+    }, [form]);
+    // Først når kartet er målt og vist, skal det gli. Ellers vokser det fram fra ingenting.
+    // Åpnes folden, skal det på plass med en gang.
+    const maalt = utsnitt.skala > 0;
+    useEffect(() => {
+        if (!maalt) return;
+        let klar = 0;
+        const ramme = requestAnimationFrame(() => {
+            klar = window.setTimeout(() => setMyk(form), 300);
+        });
         return () => {
-            vakt.disconnect();
+            cancelAnimationFrame(ramme);
             clearTimeout(klar);
         };
-    }, []);
+    }, [maalt, form]);
     return (
         <div ref={rot} className="fh" data-testid="feltherren">
             <div
                 ref={kartRef}
-                className={`absolute ${myk ? 'fh-myk' : ''}`}
+                className={`absolute ${myk === form ? 'fh-myk' : ''}`}
                 style={{
                     left: utsnitt.x,
                     top: utsnitt.y,
@@ -152,7 +164,18 @@ export function Bord({
                 {hoyre}
             </div>
             {over}
-            <p className="fh-snu">Snu telefonen på siden for å spille.</p>
+            <div className="fh-snu">
+                <p>Snu telefonen på siden for å spille.</p>
+                {kanSnus && (
+                    <button
+                        type="button"
+                        className="fh-knapp"
+                        onClick={() => void fullskjerm(true)}
+                    >
+                        <RotateCw size={24} /> Snu
+                    </button>
+                )}
+            </div>
         </div>
     );
 }
