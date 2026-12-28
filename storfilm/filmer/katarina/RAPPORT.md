@@ -60,3 +60,46 @@ Utklippet papir, som er godkjent («amazing»), men bare brukt i et kort klipp f
 Nyskrevet musikk, 116 slag i minuttet: en lys hoffdans for slottet, og en langsom cellomelodi for bøndene på baksiden. Musikken ligger 19,4 dB og effektene 22,7 dB under stemmen. `NIVÅ` er ikke endret. Ett opptak, uten bytte av klang (0,51, grensen er 1,2). Talegjenkjenning på miksen fant 550 av 565 ord.
 
 Tidslinja hadde lagt setningen om Potemkin til neste replikk. Jeg målte opptaket og rettet tidene i `tidslinje.json` og `ord.json` for hånd.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 565 ord, 258 sekunder, 84 % tale, 2 pauser på minst tre sekunder, bevegelse 6,0 mens stemmen snakker (minst 4), noe tydelig skjer i alle replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. Porten teller to harde klipp, ved 1:38 og 3:40. Det er stemplene FORBUDT og SAGN som smeller ned, ikke klipp. Kameraet verken nøler eller haster. `sammenlign.py` på 129 bilder ga største avvik 6,4 (grensen er 18).
+
+Jeg har sett hele den første ferdige videoen med to bilder i sekundet. I to sceneskifter sto det et øyeblikk to Katarinaer på scenen, og i to andre lå scenene oppå hverandre. Det ble rettet. Seks av 48 biter ble rendret på nytt og sett på med to bilder i sekundet.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 15.31 til 16.00 UTC |
+| Første kjøring hos GitHub | 22 minutter |
+| Andre kjøring | 19 minutter |
+| Et bilde i 1080p i skyøkta | 1,0 sekund |
+| Et bilde i 1080p hos GitHub | 1,0 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Fornøyd med
+
+- Slottet som snus, og at det samme bildet kommer igjen til slutt.
+- Den «døde keiseren» ved siden av portrettet av den ekte.
+- FRIHET-banneret som faller ned i snøen.
+- Boka med 0 lover, og den tomme stolen etterpå.
+
+## Ikke bra nok
+
+- Mange står med hendene i siden når de ikke gjør noe, særlig utsendingene.
+- Når kronen deles i tre, er bitene små og litt vanskelige å tyde.
+- Katarina står med armene i været i over to sekunder ved 1:12.
+- De to som sladrer om Potemkin, dekker kjolen til Katarina og de første husene.
+- Krim ligger helt nederst på kartet, og er liten på mobil.
+- Bøndene fra 1700-tallet står også ved gaven, som skal vise hvordan vi bruker ordet i dag.
+- Noen få skilt berører duskene på teaterkappen.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Montesquieu», «Pugatsjov» og «potemkinkulisser».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og én linje om dukkene og teaterscenen i `stiler/STILER.md`.

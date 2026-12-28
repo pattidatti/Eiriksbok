@@ -1,0 +1,38 @@
+{
+  "film": "katarina",
+  "tittel": "Katarina den store: keiserinnen bak kulissene",
+  "kilde": "/historie/russlands-historie/katarina-den-store",
+  "varighet": 258.44,
+  "laget": "2026-12-28T16:45:35Z",
+  "utgave": "75c31a9f7a84",
+  "kapitler": [
+    {
+      "navn": "Keiserinnen og mannen hennes",
+      "start": 0
+    },
+    {
+      "navn": "Jenta fra Stettin",
+      "start": 20.5
+    },
+    {
+      "navn": "Brev til filosofene",
+      "start": 70.8
+    },
+    {
+      "navn": "De som ikke får flytte",
+      "start": 123.6
+    },
+    {
+      "navn": "Den døde keiseren",
+      "start": 153.1
+    },
+    {
+      "navn": "Falske landsbyer",
+      "start": 191.1
+    },
+    {
+      "navn": "Bak kulissene",
+      "start": 226.5
+    }
+  ]
+}
