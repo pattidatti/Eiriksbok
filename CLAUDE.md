@@ -231,6 +231,8 @@ The app uses a manifest-driven routing system:
 /oving/spill/:gameId            Enkelt mini-spill (f.eks. /oving/spill/watt-lab)
 /oving/rpg                      Minnevokteren — 2D-rollespill i sanntid (Phaser)
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
+/oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
+/oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
