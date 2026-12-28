@@ -1,0 +1,107 @@
+// Kameraet bak skulderen. Det følger etter når du løper, og står stille når du drar det selv.
+
+import * as T from 'three';
+import { bakke } from '../regler/kart';
+import { bland, klem, vinkel } from '../regler/tall';
+import type { Styring } from '../styring';
+import type { Vegg } from './by';
+
+export class Kamera {
+    readonly c = new T.PerspectiveCamera(56, 16 / 9, 0.25, 16000);
+    vend = Math.PI;
+    vipp = 0.3;
+    avstand = 7.4;
+    private naa = 7.4;
+    private mal = new T.Vector3();
+    private rist = 0;
+    private spark = 0;
+    private start = true;
+
+    /** Små støt i bildet når noe treffer. */
+    stot(n: number) {
+        this.rist = Math.min(0.6, this.rist + n);
+    }
+    drag(n: number) {
+        this.spark = n;
+    }
+    hopp() {
+        this.start = true;
+    }
+    oppdater(
+        dt: number,
+        s: Styring,
+        p: { x: number; y: number; z: number; r: number; fart: number },
+        vegger: Vegg[],
+        hule: boolean
+    ) {
+        const na = performance.now() / 1000;
+        this.vend -= s.blikk.x * 0.0052;
+        this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.12, 1.25);
+        this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
+        s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
+        // Følg etter når eleven løper og ikke har rørt blikket på en stund.
+        if (p.fart > 0.3 && na - s.sistDratt > 1.1) {
+            const d = vinkel(this.vend, p.r);
+            if (Math.abs(d) < 2.5)
+                this.vend += d * Math.min(1, dt * 1.25 * (0.35 + Math.abs(Math.sin(d))));
+            if (!hule) this.vipp = bland(this.vipp, 0.27, Math.min(1, dt * 0.5));
+        }
+        const f = this.start ? 1 : Math.min(1, dt * 13);
+        this.mal.x = bland(this.mal.x, p.x, f);
+        this.mal.z = bland(this.mal.z, p.z, f);
+        this.mal.y = bland(this.mal.y, p.y + 1.55, this.start ? 1 : Math.min(1, dt * 8));
+        const cv = Math.cos(this.vipp),
+            ux = -Math.sin(this.vend) * cv,
+            uy = Math.sin(this.vipp),
+            uz = -Math.cos(this.vend) * cv;
+        // Kom nærmere hvis et hus eller en bakke står i veien.
+        let fri = this.avstand;
+        if (!hule)
+            for (let k = 1; k <= 9; k++) {
+                const d = (this.avstand * k) / 9,
+                    x = this.mal.x + ux * d,
+                    y = this.mal.y + uy * d,
+                    z = this.mal.z + uz * d;
+                if (
+                    y < bakke(x, z) + 0.35 ||
+                    vegger.some((v) => iVegg(v, x, z) && y < bakke(v.x, v.z) + 6.5)
+                ) {
+                    fri = Math.max(1.7, d - this.avstand / 9);
+                    break;
+                }
+            }
+        this.naa =
+            fri < this.naa
+                ? bland(this.naa, fri, Math.min(1, dt * 16))
+                : bland(this.naa, fri, Math.min(1, dt * 3));
+        if (this.start) this.naa = fri;
+        this.start = false;
+        const c = this.c,
+            n = this.naa;
+        c.position.set(this.mal.x + ux * n, this.mal.y + uy * n, this.mal.z + uz * n);
+        if (!hule) c.position.y = Math.max(c.position.y, bakke(c.position.x, c.position.z) + 0.45);
+        c.lookAt(this.mal.x, this.mal.y + 0.35, this.mal.z);
+        if (this.rist > 0.002) {
+            const t = na * 43;
+            c.position.x += Math.sin(t) * this.rist * 0.35;
+            c.position.y += Math.sin(t * 1.3 + 2) * this.rist * 0.35;
+            c.rotation.z += Math.sin(t * 0.9) * this.rist * 0.04;
+            this.rist *= Math.exp(-9 * dt);
+        }
+        this.spark *= Math.exp(-7 * dt);
+        const syn = 56 + p.fart * 3 + this.spark;
+        if (Math.abs(c.fov - syn) > 0.05) {
+            c.fov = bland(c.fov, syn, Math.min(1, dt * 6));
+            c.updateProjectionMatrix();
+        }
+        c.updateMatrixWorld();
+    }
+}
+const iVegg = (v: Vegg, x: number, z: number) => {
+    const dx = x - v.x,
+        dz = z - v.z;
+    if (Math.abs(dx) > 9 || Math.abs(dz) > 9) return false;
+    const c = Math.cos(v.r),
+        s = Math.sin(v.r);
+    return Math.abs(dx * c - dz * s) < v.hl + 0.3 && Math.abs(dx * s + dz * c) < v.hb + 0.3;
+};

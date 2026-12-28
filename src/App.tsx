@@ -88,6 +88,7 @@ const MicroGamePreviewPage = React.lazy(routeFactories.MicroGamePreviewPage);
 const ArkadePage = React.lazy(routeFactories.ArkadePage);
 const Pengeliv = React.lazy(routeFactories.Pengeliv);
 const FeltherrenPage = React.lazy(routeFactories.FeltherrenPage);
+const TaakelandetPage = React.lazy(routeFactories.TaakelandetPage);
 const FilmPage = React.lazy(routeFactories.FilmPage);
 const FilmerPage = React.lazy(routeFactories.FilmerPage);
 const StemmetestPage = React.lazy(routeFactories.StemmetestPage);
@@ -187,6 +188,7 @@ const router = createBrowserRouter([
       { path: "oving/rpg", element: <RpgPage /> },
       { path: "oving/pengeliv", element: <Pengeliv /> },
       { path: "oving/feltherren", element: <FeltherrenPage /> },
+      { path: "oving/taakelandet", element: <TaakelandetPage /> },
       { path: "film/:subjectId/:topicId/:lessonId", element: <FilmPage /> },
       { path: "film/:subjectId/:topicId/:subTopicId/:lessonId", element: <FilmPage /> },
       { path: "oving/filmer", element: <FilmerPage /> },

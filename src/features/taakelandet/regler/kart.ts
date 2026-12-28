@@ -1,0 +1,498 @@
+// Kartet: hvor landsdelene, stedene, veiene og elva ligger, og hvor høyt det er overalt.
+// Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
+
+import { bland, jevn, klem, stoy } from './tall';
+
+export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
+export const LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'];
+
+export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string }> = {
+    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene' },
+    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene' },
+    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Sjøormene' },
+    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene' },
+    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Dragene' },
+    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene' },
+};
+
+/** Tegnekartet i konseptet er 1200 bredt med byen i (590, 335). Én rute der er tolv meter her. */
+const SKALA = 12;
+export const fraTegning = (x: number, y: number): [number, number] => [
+    (x - 590) * SKALA,
+    (y - 335) * SKALA,
+];
+export const KANT = { x0: -7600, x1: 7800, z0: -4400, z1: 4200 };
+
+const OMRISS: Record<Exclude<Land, 'taake'>, [number, number][]> = {
+    // prettier-ignore
+    skog: [[120, 250], [190, 170], [300, 140], [400, 190], [430, 290], [420, 400], [350, 470], [230, 480], [140, 400], [95, 320]],
+    // prettier-ignore
+    fjell: [[400, 190], [440, 95], [560, 50], [700, 55], [800, 105], [830, 190], [760, 240], [640, 235], [520, 240], [430, 290]],
+    // prettier-ignore
+    dal: [[430, 290], [520, 240], [640, 235], [760, 240], [790, 320], [760, 410], [660, 450], [540, 455], [420, 400]],
+    // prettier-ignore
+    ild: [[760, 240], [830, 190], [900, 150], [1010, 170], [1090, 260], [1080, 370], [990, 440], [870, 440], [760, 410], [790, 320]],
+    // prettier-ignore
+    kyst: [[350, 470], [420, 400], [540, 455], [660, 450], [760, 410], [870, 440], [860, 510], [760, 560], [640, 590], [500, 585], [400, 550]],
+};
+
+export type Sted = { i: number; navn: string; land: Land | 'by'; x: number; z: number };
+export const STED: Sted[] = (
+    [
+        ['Byen', 'by', 590, 335],
+        ['Elva', 'dal', 478, 385],
+        ['Åsene', 'dal', 712, 318],
+        ['Skogkanten', 'skog', 352, 345],
+        ['Tårnskogen', 'skog', 285, 225],
+        ['Rotdypet', 'skog', 188, 345],
+        ['Havna', 'kyst', 545, 500],
+        ['Revet', 'kyst', 705, 515],
+        ['Passet', 'fjell', 598, 205],
+        ['Fossen', 'fjell', 468, 135],
+        ['Isen', 'fjell', 722, 130],
+        ['Askeveien', 'ild', 862, 318],
+        ['Krateret', 'ild', 968, 225],
+        ['Glohavna', 'ild', 985, 385],
+        ['Nordtåka', 'taake', 118, 105],
+        ['Østtåka', 'taake', 1098, 92],
+        ['Sørtåka', 'taake', 1092, 548],
+        ['Vesttåka', 'taake', 128, 552],
+    ] as [string, Land | 'by', number, number][]
+).map(([navn, land, mx, my], i) => {
+    const [x, z] = fraTegning(mx, my);
+    return { i, navn, land, x, z };
+});
+// prettier-ignore
+export const VEI: [number, number][] = [[0, 1], [0, 2], [1, 3], [3, 4], [3, 5], [4, 14], [0, 8], [8, 9], [8, 10], [10, 15], [1, 6], [6, 7], [7, 16], [5, 17], [6, 17], [2, 11], [11, 12], [11, 13], [12, 15], [13, 16], [4, 9], [14, 9]];
+
+export const BYRADIUS = 62;
+/** Inngangen til den første hula, et minutt å gå fra byen. */
+export const DALGROTTA = { x: 372, z: -246 };
+/** Leirtaket ligger der elva svinger forbi byen. */
+export const LEIRTAKET = { x: -186, z: 34 };
+
+/* ---------- landsdelene som et rutenett med myke kanter ---------- */
+const RUTE = 40,
+    NX = Math.ceil((KANT.x1 - KANT.x0) / RUTE) + 1,
+    NZ = Math.ceil((KANT.z1 - KANT.z0) / RUTE) + 1;
+let vekter: Float32Array | null = null;
+/** Hvor langt inne i fjellet du er, 0-1. Lar toppene vokse sakte innover. */
+let dybde: Float32Array | null = null;
+
+const inni = (p: [number, number][], x: number, y: number) => {
+    let r = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+        if (
+            p[i][1] > y !== p[j][1] > y &&
+            x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]
+        )
+            r = !r;
+    return r;
+};
+const lagVekter = () => {
+    const v = new Float32Array(NX * NZ * 6),
+        former = LANDENE.slice(0, 5).map((l) => OMRISS[l as Exclude<Land, 'taake'>]),
+        taake = STED.filter((s) => s.land === 'taake');
+    for (let j = 0; j < NZ; j++)
+        for (let i = 0; i < NX; i++) {
+            const x = KANT.x0 + i * RUTE,
+                z = KANT.z0 + j * RUTE,
+                mx = x / SKALA + 590,
+                my = z / SKALA + 335,
+                k = (j * NX + i) * 6;
+            let funnet = false;
+            for (let l = 0; l < 5 && !funnet; l++)
+                if (inni(former[l], mx, my)) {
+                    v[k + l] = 1;
+                    funnet = true;
+                }
+            if (!funnet)
+                for (const s of taake) {
+                    const a = Math.atan2(z - s.z, x - s.x),
+                        d = Math.hypot((x - s.x) / 1.25, z - s.z);
+                    if (d < 760 + 170 * Math.sin(a * 3 + s.i) + 110 * Math.sin(a * 5 - s.i))
+                        v[k + 5] = 1;
+                }
+        }
+    // Gjør kantene myke: tre runder med snitt av naboene, først bortover, så nedover.
+    const t = new Float32Array(v.length),
+        R = 3;
+    const runde = (fra: Float32Array, til: Float32Array, dx: number, dz: number) => {
+        for (let j = 0; j < NZ; j++)
+            for (let i = 0; i < NX; i++)
+                for (let l = 0; l < 6; l++) {
+                    let s = 0;
+                    for (let r = -R; r <= R; r++) {
+                        const a = klem(i + r * dx, 0, NX - 1),
+                            b = klem(j + r * dz, 0, NZ - 1);
+                        s += fra[(b * NX + a) * 6 + l];
+                    }
+                    til[(j * NX + i) * 6 + l] = s / (2 * R + 1);
+                }
+    };
+    for (let n = 0; n < 2; n++) {
+        runde(v, t, 1, 0);
+        runde(t, v, 0, 1);
+    }
+    let a = new Float32Array(NX * NZ),
+        b = new Float32Array(NX * NZ);
+    for (let i = 0; i < a.length; i++) a[i] = v[i * 6 + 3];
+    const D = 15;
+    for (let n = 0; n < 4; n++) {
+        const [dx, dz] = n % 2 ? [0, 1] : [1, 0];
+        for (let j = 0; j < NZ; j++)
+            for (let i = 0; i < NX; i++) {
+                let s = 0;
+                for (let r = -D; r <= D; r += 3)
+                    s += a[klem(j + r * dz, 0, NZ - 1) * NX + klem(i + r * dx, 0, NX - 1)];
+                b[j * NX + i] = s / 11;
+            }
+        [a, b] = [b, a];
+    }
+    dybde = a;
+    return v;
+};
+const W = new Float32Array(6);
+/** Hvor mye av hver landsdel det er i et punkt, 0-1 for hver. Fyller og gir tilbake samme liste. */
+export const landIPunkt = (x: number, z: number, ut: Float32Array = W) => {
+    vekter ??= lagVekter();
+    const vx = x + 150 * stoy(x * 0.0013 + 31, z * 0.0013) + 40 * stoy(x * 0.006, z * 0.006 + 7),
+        vz = z + 150 * stoy(x * 0.0013, z * 0.0013 + 57) + 40 * stoy(x * 0.006 + 17, z * 0.006),
+        fx = klem((vx - KANT.x0) / RUTE, 0, NX - 1.001),
+        fz = klem((vz - KANT.z0) / RUTE, 0, NZ - 1.001),
+        i = Math.floor(fx),
+        j = Math.floor(fz),
+        u = fx - i,
+        v = fz - j,
+        a = (j * NX + i) * 6,
+        b = a + NX * 6;
+    for (let l = 0; l < 6; l++)
+        ut[l] =
+            (vekter[a + l] * (1 - u) + vekter[a + 6 + l] * u) * (1 - v) +
+            (vekter[b + l] * (1 - u) + vekter[b + 6 + l] * u) * v;
+    return ut;
+};
+const inneIFjellet = (x: number, z: number) => {
+    const fx = klem((x - KANT.x0) / RUTE, 0, NX - 1.001),
+        fz = klem((z - KANT.z0) / RUTE, 0, NZ - 1.001),
+        i = Math.floor(fx),
+        j = Math.floor(fz),
+        u = fx - i,
+        v = fz - j,
+        d = dybde!,
+        k = j * NX + i;
+    return (
+        (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + NX] * (1 - u) + d[k + NX + 1] * u) * v
+    );
+};
+export const landsdel = (x: number, z: number): Land | 'hav' => {
+    const w = landIPunkt(x, z);
+    let best = 0;
+    for (let l = 1; l < 6; l++) if (w[l] > w[best]) best = l;
+    return w[best] > 0.3 ? LANDENE[best] : 'hav';
+};
+
+/* ---------- høyden før veier og elv ---------- */
+const [KRX, KRZ] = [STED[12].x + 520, STED[12].z - 260];
+const R = new Float32Array(6);
+const raaHoyde = (x: number, z: number) => {
+    const w = landIPunkt(x, z, R),
+        land = w[0] + w[1] + w[2] + w[3] + w[4] + w[5];
+    if (land < 0.02) return -24;
+    const n1 = stoy(x / 520, z / 520) + 0.5 * stoy(x / 230 + 9, z / 230),
+        n2 = stoy(x / 74, z / 74 + 5) + 0.5 * stoy(x / 33 + 3, z / 33);
+    let h = 0;
+    if (w[0] > 0.01) h += w[0] * (17 + 11 * n1 + 1.7 * n2);
+    if (w[1] > 0.01) h += w[1] * (34 + 27 * n1 + 4.5 * n2);
+    if (w[2] > 0.01) h += w[2] * (1.5 + 13 * n1 + 2.4 * n2);
+    if (w[3] > 0.01) {
+        const a = 1 - Math.abs(stoy(x / 1450 + 2.3, z / 1450 + 8.1)),
+            b = 1 - Math.abs(stoy(x / 560 + 4, z / 560)),
+            c = 1 - Math.abs(stoy(x / 210, z / 210 + 11)),
+            m = jevn(inneIFjellet(x, z), 0.36, 1);
+        h +=
+            w[3] *
+            (30 +
+                m * (70 + 430 * a * a * a + 360 * a * b * b + 90 * b * c * c) +
+                60 * (1 - m) * b * b +
+                9 * n2);
+    }
+    if (w[4] > 0.01) {
+        const d = Math.hypot(x - KRX, z - KRZ),
+            kjegle = 780 * Math.pow(klem(1 - d / 1700, 0, 1), 1.7),
+            krater = d < 210 ? (1 - d / 210) * 230 : 0,
+            rygg = 1 - Math.abs(stoy(x / 330, z / 330 + 21));
+        h += w[4] * (30 + 26 * n1 + 62 * rygg * rygg + 6 * Math.abs(n2) + kjegle - krater);
+    }
+    if (w[5] > 0.01) {
+        const s = Math.max(0, stoy(x / 150 + 40, z / 150));
+        h += w[5] * (13 + 15 * n1 + 5 * n2 + 60 * s * s);
+    }
+    return bland(-24, h / Math.max(land, 0.3), jevn(land, 0.18, 0.62));
+};
+
+/* ---------- veier og elv: lange linjer med ferdig høyde ---------- */
+type Linje = { x: number[]; z: number[]; h: number[]; bred: number[] };
+const jevnUt = (h: number[], ganger: number, r: number) => {
+    let a = h;
+    for (let n = 0; n < ganger; n++) {
+        const b = a.slice();
+        for (let i = 1; i < a.length - 1; i++) {
+            let s = 0,
+                m = 0;
+            for (let k = -r; k <= r; k++) {
+                const j = i + k;
+                if (j < 0 || j >= a.length) continue;
+                s += a[j];
+                m++;
+            }
+            b[i] = s / m;
+        }
+        a = b;
+    }
+    return a;
+};
+const BYHOYDE = 16;
+const stedHoyde = (s: Sted) => (s.i ? Math.max(3.4, raaHoyde(s.x, s.z)) : BYHOYDE);
+
+const lagVei = ([a, b]: [number, number]): Linje => {
+    const A = STED[a],
+        B = STED[b],
+        l = Math.hypot(B.x - A.x, B.z - A.z),
+        n = Math.max(8, Math.round(l / 14)),
+        cx = (A.x + B.x) / 2 + (B.z - A.z) * 0.1,
+        cz = (A.z + B.z) / 2 - (B.x - A.x) * 0.1,
+        x: number[] = [],
+        z: number[] = [],
+        h: number[] = [];
+    for (let i = 0; i <= n; i++) {
+        const t = i / n,
+            s = Math.sin(t * Math.PI),
+            px = (1 - t) * (1 - t) * A.x + 2 * t * (1 - t) * cx + t * t * B.x,
+            pz = (1 - t) * (1 - t) * A.z + 2 * t * (1 - t) * cz + t * t * B.z,
+            sv = s * 70 * stoy(px / 420 + a, pz / 420 + b) + s * 16 * stoy(px / 90, pz / 90 + a);
+        x.push(px - ((B.z - A.z) / l) * sv);
+        z.push(pz + ((B.x - A.x) / l) * sv);
+        h.push(Math.max(2.6, raaHoyde(x[i], z[i])));
+    }
+    h[0] = stedHoyde(A);
+    h[n] = stedHoyde(B);
+    return { x, z, h: jevnUt(h, 6, 5), bred: x.map(() => 3.1) };
+};
+// prettier-ignore
+const ELVEPUNKT = [[-420, -1500], [-330, -1180], [-300, -860], [-215, -560], [-250, -330], [-205, -130], [-222, 40], [-262, 210], [-430, 400], [-760, 560], [-1080, 760], [-1330, 800], [-1420, 1040], [-1220, 1330], [-1090, 1640], [-1010, 1960]];
+const lagElv = (): Linje => {
+    const x: number[] = [],
+        z: number[] = [],
+        h: number[] = [],
+        bred: number[] = [];
+    for (let i = 0; i < ELVEPUNKT.length - 1; i++) {
+        const p = (k: number) => ELVEPUNKT[klem(k, 0, ELVEPUNKT.length - 1)],
+            [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+        for (let t = 0; t < 1; t += 0.05) {
+            const f = (q: number) =>
+                0.5 *
+                (2 * b[q] +
+                    (c[q] - a[q]) * t +
+                    (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t +
+                    (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t);
+            x.push(f(0));
+            z.push(f(1));
+        }
+    }
+    let lavest = 60;
+    for (let i = 0; i < x.length; i++) {
+        const t = i / x.length;
+        lavest = Math.min(lavest, raaHoyde(x[i], z[i]) - 2.2, 60 - 47 * jevn(t, 0, 0.36));
+        lavest = Math.max(lavest, 0.15);
+        h.push(lavest);
+        bred.push(4.6 + 6 * t);
+    }
+    return { x, z, h: jevnUt(h, 3, 3), bred };
+};
+
+type Bit = { l: Linje; i: number };
+const NETT = 96;
+const lagNett = (linjer: Linje[], rundt: number) => {
+    const m = new Map<number, Bit[]>();
+    for (const l of linjer)
+        for (let i = 0; i < l.x.length - 1; i++) {
+            const ax = Math.floor((Math.min(l.x[i], l.x[i + 1]) - rundt) / NETT),
+                bx = Math.floor((Math.max(l.x[i], l.x[i + 1]) + rundt) / NETT),
+                az = Math.floor((Math.min(l.z[i], l.z[i + 1]) - rundt) / NETT),
+                bz = Math.floor((Math.max(l.z[i], l.z[i + 1]) + rundt) / NETT);
+            for (let u = ax; u <= bx; u++)
+                for (let v = az; v <= bz; v++) {
+                    const k = u * 4096 + v,
+                        s = m.get(k);
+                    if (s) s.push({ l, i });
+                    else m.set(k, [{ l, i }]);
+                }
+        }
+    return m;
+};
+const VEIRAND = 150,
+    ELVERAND = 58;
+let nett: { vei: Map<number, Bit[]>; elv: Map<number, Bit[]>; veier: Linje[]; elva: Linje } | null =
+    null;
+export const linjene = () => {
+    if (!nett) {
+        const veier = VEI.map(lagVei),
+            elva = lagElv();
+        nett = { veier, elva, vei: lagNett(veier, VEIRAND), elv: lagNett([elva], ELVERAND) };
+    }
+    return nett;
+};
+export type Naer = { d: number; h: number; bred: number };
+const naermest = (m: Map<number, Bit[]>, x: number, z: number, ut: Naer) => {
+    ut.d = 1e9;
+    const bits = m.get(Math.floor(x / NETT) * 4096 + Math.floor(z / NETT));
+    if (bits)
+        for (const { l, i } of bits) {
+            const ax = l.x[i],
+                az = l.z[i],
+                dx = l.x[i + 1] - ax,
+                dz = l.z[i + 1] - az,
+                t = klem(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1),
+                d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+            if (d < ut.d) {
+                ut.d = d;
+                ut.h = l.h[i] + (l.h[i + 1] - l.h[i]) * t;
+                ut.bred = l.bred[i];
+            }
+        }
+    return ut;
+};
+const vA: Naer = { d: 0, h: 0, bred: 0 },
+    eA: Naer = { d: 0, h: 0, bred: 0 };
+export const veiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
+    naermest(linjene().vei, x, z, ut);
+export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
+    naermest(linjene().elv, x, z, ut);
+
+/** Høyden på bakken i meter. Havet er 0. */
+export const hoyde = (x: number, z: number) => {
+    let h = raaHoyde(x, z);
+    const fraBy = x * x + z * z;
+    if (fraBy < 300 * 300) h = bland(BYHOYDE, h, jevn(Math.sqrt(fraBy), BYRADIUS + 14, 290));
+    for (const s of STED) {
+        if (!s.i) continue;
+        const dx = x - s.x,
+            dz = z - s.z,
+            d = dx * dx + dz * dz;
+        if (d < 130 * 130) h = bland(stedHoyde(s), h, jevn(Math.sqrt(d), 34, 130));
+    }
+    const v = veiVed(x, z, vA);
+    // Der fjellet er høyt over veien, blir skråningen bredere, så det blir en dal og ikke en sprekk.
+    if (v.d < VEIRAND)
+        h = bland(v.h, h, jevn(v.d, 3.6, klem(34 + Math.abs(h - v.h) * 0.9, 34, VEIRAND)));
+    const e = elvVed(x, z, eA);
+    if (e.d < ELVERAND) {
+        const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));
+        h = Math.min(h, dal);
+        h = bland(e.h - 1.7, h, jevn(e.d, e.bred * 0.45, e.bred + 1.8));
+    }
+    // Berget Dalgrotta går inn i.
+    const gx = x - DALGROTTA.x,
+        gz = z - DALGROTTA.z;
+    if (gx * gx + gz * gz < 90 * 90) h = grottaHaug(gx, gz, h);
+    return h;
+};
+let grunn = NaN;
+const grottaHaug = (gx: number, gz: number, h: number) => {
+    if (Number.isNaN(grunn)) {
+        grunn = 0;
+        grunn = raaHoyde(DALGROTTA.x, DALGROTTA.z);
+    }
+    const flat = Math.hypot(gx, gz - 9),
+        haug = Math.hypot(gx, (gz + 24) * 1.05);
+    h = bland(grunn, h, jevn(flat, 16, 60));
+    const inn = jevn(gz, -7, -0.8);
+    return h + (1 - inn) * 19 * jevn(38 - haug, 0, 20) * (1 + 0.12 * stoy(gx / 6, gz / 6));
+};
+
+/* ---------- bruer: der veien krysser elva ---------- */
+export type Bru = { x: number; z: number; r: number; lengde: number; h: number };
+let bruer: Bru[] | null = null;
+export const BRUBREDDE = 2.5;
+export const alleBruer = () => {
+    if (bruer) return bruer;
+    bruer = [];
+    const { veier, elva: e } = linjene();
+    for (const v of veier)
+        for (let i = 0; i < v.x.length - 1; i++)
+            for (let k = 0; k < e.x.length - 1; k++) {
+                const ax = v.x[i],
+                    az = v.z[i],
+                    bx = v.x[i + 1] - ax,
+                    bz = v.z[i + 1] - az,
+                    cx = e.x[k] - ax,
+                    cz = e.z[k] - az,
+                    dx = e.x[k + 1] - e.x[k],
+                    dz = e.z[k + 1] - e.z[k],
+                    n = bx * dz - bz * dx;
+                if (Math.abs(n) < 1e-6) continue;
+                const t = (cx * dz - cz * dx) / n,
+                    u = (cx * bz - cz * bx) / n;
+                if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+                const lengde = (e.bred[k] + 5.5) * 2;
+                bruer.push({
+                    x: ax + bx * t,
+                    z: az + bz * t,
+                    r: Math.atan2(bx, bz),
+                    lengde,
+                    h: Math.max(e.h[k] + 2.1, v.h[i]),
+                });
+            }
+    return bruer;
+};
+/** Der du går: bakken, eller brudekket hvis du står på ei bru. */
+export const bruVed = (x: number, z: number) => {
+    for (const b of alleBruer()) {
+        const dx = x - b.x,
+            dz = z - b.z;
+        if (dx * dx + dz * dz > b.lengde * b.lengde) continue;
+        const lang = dx * Math.sin(b.r) + dz * Math.cos(b.r),
+            tvers = dx * Math.cos(b.r) - dz * Math.sin(b.r);
+        if (Math.abs(lang) < b.lengde / 2 && Math.abs(tvers) < BRUBREDDE)
+            return b.h + 0.55 * Math.cos((lang / b.lengde) * Math.PI);
+    }
+    return null;
+};
+
+/** Høyden slik den er tegnet nær eleven, der bakken er flate trekanter. Da synker ingen ned. */
+export const FINRUTE = 64 / 24;
+const minne = new Map<number, number>();
+const hjorne = (i: number, j: number) => {
+    const k = i * 16384 + j;
+    let h = minne.get(k);
+    if (h === undefined) {
+        if (minne.size > 60000) minne.clear();
+        minne.set(k, (h = hoyde(i * FINRUTE, j * FINRUTE)));
+    }
+    return h;
+};
+export const bakke = (x: number, z: number) => {
+    const fx = x / FINRUTE,
+        fz = z / FINRUTE,
+        i = Math.floor(fx),
+        j = Math.floor(fz),
+        u = fx - i,
+        v = fz - j,
+        a = hjorne(i, j),
+        b = hjorne(i + 1, j),
+        c = hjorne(i, j + 1);
+    if (u + v <= 1) return a + (b - a) * u + (c - a) * v;
+    const d = hjorne(i + 1, j + 1);
+    return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+};
+export const gulv = (x: number, z: number) => {
+    const h = bakke(x, z),
+        b = bruVed(x, z);
+    return b !== null && b > h - 0.6 ? b : h;
+};
+/** Vannflata i et punkt: elva der den renner, ellers havet. */
+export const vannflate = (x: number, z: number) => {
+    const e = elvVed(x, z, { d: 0, h: 0, bred: 0 });
+    return e.d < e.bred + 2 ? Math.max(0, e.h - 0.35) : 0;
+};

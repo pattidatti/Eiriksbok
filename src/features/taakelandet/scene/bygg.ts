@@ -1,0 +1,272 @@
+// Byggesettet: modeller av enkle former, og materialet som alt i verden deler.
+
+import * as T from 'three';
+import { lagTilfeldig } from '../regler/tall';
+
+type Farge = string | ((x: number, y: number, z: number) => string);
+type Skala = number | [number, number, number];
+
+const F = new T.Color(),
+    M = new T.Matrix4(),
+    Q = new T.Quaternion(),
+    E = new T.Euler(),
+    P = new T.Vector3(),
+    S = new T.Vector3();
+
+let rnd = lagTilfeldig(11);
+/** Samme modell hver gang, uansett hvor mange som er bygd før. */
+export const fro = (n: number) => (rnd = lagTilfeldig(n));
+export const tilf = () => rnd();
+
+/** Setter sammen former til én modell. En farge som begynner med «!», kan farges om per ting. */
+export class Bygg {
+    private p: number[] = [];
+    private n: number[] = [];
+    private c: number[] = [];
+    private t: number[] = [];
+
+    legg(
+        geo: T.BufferGeometry,
+        farge: Farge,
+        x = 0,
+        y = 0,
+        z = 0,
+        rx = 0,
+        ry = 0,
+        rz = 0,
+        s: Skala = 1
+    ) {
+        const q = geo.index ? geo.toNonIndexed() : geo.clone();
+        if (Array.isArray(s)) S.set(...s);
+        else S.set(s, s, s);
+        q.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S));
+        q.computeVertexNormals();
+        const a = q.attributes.position,
+            n = q.attributes.normal;
+        let tint = 0;
+        for (let i = 0; i < a.count; i++) {
+            this.p.push(a.getX(i), a.getY(i), a.getZ(i));
+            this.n.push(n.getX(i), n.getY(i), n.getZ(i));
+            if (i % 3 === 0) {
+                let f =
+                    typeof farge === 'function' ? farge(a.getX(i), a.getY(i), a.getZ(i)) : farge;
+                tint = f[0] === '!' ? 1 : 0;
+                if (tint) f = f.slice(1);
+                F.set(f).multiplyScalar(0.93 + rnd() * 0.14);
+            }
+            this.c.push(F.r, F.g, F.b);
+            this.t.push(tint);
+        }
+        geo.dispose();
+        return this;
+    }
+    boks(w: number, h: number, d: number, f: Farge, ...r: Plass) {
+        return this.legg(new T.BoxGeometry(w, h, d), f, ...r);
+    }
+    ror(a: number, b: number, h: number, n: number, f: Farge, ...r: Plass) {
+        return this.legg(new T.CylinderGeometry(a, b, h, n), f, ...r);
+    }
+    kjegle(r: number, h: number, n: number, f: Farge, ...q: Plass) {
+        return this.legg(new T.ConeGeometry(r, h, n), f, ...q);
+    }
+    kule(r: number, f: Farge, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s: Skala = 1, d = 1) {
+        return this.legg(new T.IcosahedronGeometry(r, d), f, x, y, z, rx, ry, rz, s);
+    }
+    stein(r: number, f: Farge, ...q: Plass) {
+        return this.legg(new T.DodecahedronGeometry(r), f, ...q);
+    }
+    /** Gavl: trekantet form med lengde l og bredde b. */
+    gavl(l: number, b: number, h: number, f: Farge, x = 0, y = 0, z = 0, ry = 0) {
+        const s = new T.Shape();
+        s.moveTo(-b / 2, 0);
+        s.lineTo(0, h);
+        s.lineTo(b / 2, 0);
+        const e = new T.ExtrudeGeometry(s, { depth: l, bevelEnabled: false });
+        e.translate(0, 0, -l / 2);
+        e.rotateY(Math.PI / 2);
+        return this.legg(e, f, x, y, z, 0, ry);
+    }
+    /** Legger inn en ferdig modell, flyttet og dreid. */
+    del(b: Bygg, x = 0, y = 0, z = 0, ry = 0, s = 1) {
+        const co = Math.cos(ry) * s,
+            si = Math.sin(ry) * s;
+        for (let i = 0; i < b.p.length; i += 3) {
+            const [a, h, d, u, v, w] = [
+                b.p[i],
+                b.p[i + 1],
+                b.p[i + 2],
+                b.n[i],
+                b.n[i + 1],
+                b.n[i + 2],
+            ];
+            this.p.push(x + a * co + d * si, y + h * s, z - a * si + d * co);
+            this.n.push((u * co + w * si) / s, v, (w * co - u * si) / s);
+        }
+        for (const c of b.c) this.c.push(c);
+        for (const t of b.t) this.t.push(t);
+        return this;
+    }
+    geo() {
+        const b = new T.BufferGeometry();
+        b.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
+        b.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
+        b.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+        b.setAttribute('tint', new T.Float32BufferAttribute(this.t, 1));
+        return b;
+    }
+}
+export type Plass = [
+    x?: number,
+    y?: number,
+    z?: number,
+    rx?: number,
+    ry?: number,
+    rz?: number,
+    s?: Skala,
+];
+export const ny = () => new Bygg();
+
+/** Vinduer og lykter med denne fargen lyser når det blir natt. */
+export const GLO = '#ffd777';
+
+/** Det alle materialer deler. Endres én gang per bilde, og hele verden følger med. */
+export const felles = {
+    tid: { value: 0 },
+    natt: { value: 0 },
+    /** Retningen mot sola, og fargen på disen rundt den. */
+    solRetning: { value: new T.Vector3(0, 1, 0) },
+    disSol: { value: new T.Vector3(1, 0.9, 0.7) },
+    vind: { value: 1 },
+};
+
+// Disen: blir tettere med avstand, og varmere mot sola. Erstatter tåka som følger med three.
+T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vSyn;\n#endif';
+T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n#endif';
+T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
+ uniform vec3 fogColor; uniform float fogDensity; varying vec3 vSyn;
+ uniform vec3 solRetning; uniform vec3 disSol;
+#endif`;
+T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+ float disL = length(vSyn); vec3 disR = vSyn / max(disL, .001);
+ float disM = 1. - exp(-pow(disL * fogDensity, 1.25));
+ float disS = pow(max(dot(disR, solRetning), 0.), 5.);
+ gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disS * .75), disM);
+#endif`;
+
+type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
+export const kobleDis = (s: Skyggelegger) => {
+    s.uniforms.solRetning = felles.solRetning;
+    s.uniforms.disSol = felles.disSol;
+};
+
+type Slag = 'fast' | 'plante' | 'gress';
+/** Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge. */
+export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast') {
+    const m = new T.MeshLambertMaterial({ vertexColors: true, ...o });
+    m.onBeforeCompile = (s) => {
+        kobleDis(s);
+        s.uniforms.nattU = felles.natt;
+        s.uniforms.tidU = felles.tid;
+        s.uniforms.vindU = felles.vind;
+        s.vertexShader =
+            'attribute float tint; uniform float nattU; uniform float tidU; uniform float vindU;\n' +
+            s.vertexShader.replace(
+                '#include <color_vertex>',
+                `vColor = vec3(1.0); vColor *= color;
+ if (tint < .5 && color.r > .85 && color.g > .6 && color.g < .75 && color.b > .1 && color.b < .25) vColor *= 1. + nattU * 5.;
+ #ifdef USE_INSTANCING_COLOR
+ vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, tint);
+ #endif
+ ${
+     slag === 'plante'
+         ? `float ulik = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+ vColor.xyz *= mix(vec3(.82, .86, .84), vec3(1.14, 1.08, .92), ulik);`
+         : ''
+ }`
+            );
+        if (slag !== 'fast')
+            s.vertexShader = s.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+ vec2 rot = instanceMatrix[3].xz;
+ float svai = ${slag === 'gress' ? 'transformed.y * .42' : 'max(0., transformed.y - .8) * .022'} * vindU;
+ float kast = sin(tidU * 1.7 + rot.x * .11 + rot.y * .07) + .5 * sin(tidU * 3.9 + rot.x * .5 + rot.y * .37);
+ transformed.x += svai * kast; transformed.z += svai * kast * .6;`
+            );
+        // Gresset lyses som bakken det står på. Trær som kommer mellom kameraet og eleven, løses opp.
+        if (slag === 'gress')
+            s.fragmentShader = s.fragmentShader.replace(
+                '#include <normal_fragment_begin>',
+                'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'
+            );
+        if (slag === 'plante')
+            s.fragmentShader = s.fragmentShader.replace(
+                '#include <clipping_planes_fragment>',
+                `#include <clipping_planes_fragment>
+ float naert = length(vSyn);
+ if (naert < 6. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > smoothstep(2.6, 6., naert)) discard;`
+            );
+    };
+    m.customProgramCacheKey = () => 'taake-' + slag;
+    return m;
+}
+/** Selvlysende eller gjennomsiktig ting uten lys på seg, men med samme dis. */
+export function rent(o: T.MeshBasicMaterialParameters = {}) {
+    const m = new T.MeshBasicMaterial(o);
+    m.onBeforeCompile = kobleDis;
+    m.customProgramCacheKey = () => 'taake-rent';
+    return m;
+}
+
+/** Mange like ting i ett tegnekall. Plassene settes på nytt hver gang noe endrer seg. */
+export class Mange {
+    readonly m: T.InstancedMesh;
+    private readonly maks: number;
+    constructor(
+        til: T.Object3D,
+        geo: T.BufferGeometry,
+        maks: number,
+        mat: T.Material,
+        skygge = true
+    ) {
+        this.maks = maks;
+        this.m = new T.InstancedMesh(geo, mat, maks);
+        this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        this.m.castShadow = skygge;
+        this.m.receiveShadow = skygge;
+        this.m.frustumCulled = false;
+        this.m.count = 0;
+        til.add(this.m);
+    }
+    /** Begynn et nytt bilde. */
+    tom() {
+        this.m.count = 0;
+    }
+    legg(x: number, y: number, z: number, r = 0, s: Skala = 1, rx = 0, rz = 0, farge?: T.Color) {
+        if (this.m.count >= this.maks) return;
+        if (Array.isArray(s)) S.set(...s);
+        else S.setScalar(s);
+        this.m.setMatrixAt(
+            this.m.count,
+            M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
+        );
+        if (farge) this.m.setColorAt(this.m.count, farge);
+        this.m.count++;
+    }
+    /** Ferdig utregnede plasser rett inn, 16 tall per ting. */
+    leggMange(a: Float32Array) {
+        const n = Math.min(a.length / 16, this.maks - this.m.count);
+        if (n <= 0) return;
+        (this.m.instanceMatrix.array as Float32Array).set(
+            n * 16 === a.length ? a : a.subarray(0, n * 16),
+            this.m.count * 16
+        );
+        this.m.count += n;
+    }
+    ferdig() {
+        this.m.instanceMatrix.clearUpdateRanges();
+        this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
+        this.m.instanceMatrix.needsUpdate = true;
+        if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+    }
+}

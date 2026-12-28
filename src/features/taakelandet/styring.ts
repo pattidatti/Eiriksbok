@@ -1,0 +1,169 @@
+// Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
+
+export type Trykk = 'slag' | 'rull' | 'bruk' | 'sekk' | 'kart' | 'lag' | 'lukk' | `kast${number}`;
+const TAST: Record<string, Trykk> = {
+    KeyJ: 'slag',
+    Space: 'rull',
+    KeyE: 'bruk',
+    KeyF: 'bruk',
+    KeyI: 'sekk',
+    KeyB: 'sekk',
+    KeyM: 'kart',
+    KeyC: 'lag',
+    Escape: 'lukk',
+};
+
+export class Styring {
+    /** Dit eleven vil gå, sett fra kameraet. y er framover. */
+    readonly gaa = { x: 0, y: 0 };
+    /** Hvor mye blikket er dratt siden sist. */
+    readonly blikk = { x: 0, y: 0, zoom: 0 };
+    sistDratt = -9;
+    /** Tallet som holdes inne for å sikte med en krukke. */
+    sikter = 0;
+    private nede = new Set<string>();
+    private spak = { x: 0, y: 0 };
+    private drag: {
+        id: number;
+        x: number;
+        y: number;
+        langt: number;
+        tid: number;
+        knapp: number;
+    } | null = null;
+    private rydd: (() => void)[] = [];
+    private trykk: (t: Trykk) => void;
+    /** Når et vindu er åpent, går tastene dit i stedet. */
+    sperret = false;
+
+    constructor(el: HTMLElement, trykk: (t: Trykk) => void) {
+        this.trykk = trykk;
+        const paa = <K extends keyof WindowEventMap>(
+            m: HTMLElement | Window,
+            n: K,
+            f: (e: WindowEventMap[K]) => void,
+            o?: AddEventListenerOptions
+        ) => {
+            m.addEventListener(n, f as EventListener, o);
+            this.rydd.push(() => m.removeEventListener(n, f as EventListener, o));
+        };
+        paa(window, 'keydown', (e) => {
+            if (
+                e.ctrlKey ||
+                e.metaKey ||
+                e.altKey ||
+                (e.target as HTMLElement).closest?.('input, textarea')
+            )
+                return;
+            const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
+            if (e.repeat) {
+                if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+                return;
+            }
+            const t = TAST[e.code];
+            if (this.sperret) {
+                if (t && ['sekk', 'kart', 'lag', 'lukk'].includes(t)) trykk(t);
+                return;
+            }
+            this.nede.add(e.code);
+            if (tall) this.sikter = +tall[2];
+            else if (t) trykk(t);
+            if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')
+                e.preventDefault();
+        });
+        paa(window, 'keyup', (e) => {
+            this.nede.delete(e.code);
+            const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
+            if (tall && this.sikter === +tall[2]) {
+                this.sikter = 0;
+                if (!this.sperret) trykk(`kast${+tall[2]}`);
+            }
+        });
+        paa(window, 'blur', () => this.slipp());
+        paa(el, 'contextmenu', (e) => e.preventDefault());
+        paa(el, 'pointerdown', (e) => {
+            if (this.drag) return;
+            this.drag = {
+                id: e.pointerId,
+                x: e.clientX,
+                y: e.clientY,
+                langt: 0,
+                tid: performance.now(),
+                knapp: e.button,
+            };
+            el.setPointerCapture(e.pointerId);
+        });
+        paa(el, 'pointermove', (e) => {
+            const d = this.drag;
+            if (!d || d.id !== e.pointerId) return;
+            const dx = e.clientX - d.x,
+                dy = e.clientY - d.y;
+            d.x = e.clientX;
+            d.y = e.clientY;
+            d.langt += Math.abs(dx) + Math.abs(dy);
+            if (d.langt < 6) return;
+            const k = e.pointerType === 'touch' ? 1.5 : 1;
+            this.blikk.x += dx * k;
+            this.blikk.y += dy * k;
+            this.sistDratt = performance.now() / 1000;
+        });
+        const slutt = (e: PointerEvent) => {
+            const d = this.drag;
+            if (!d || d.id !== e.pointerId) return;
+            this.drag = null;
+            // Et kort trykk uten å dra er et slag. På mobil har slaget sin egen knapp.
+            if (
+                d.langt < 8 &&
+                d.knapp === 0 &&
+                e.pointerType !== 'touch' &&
+                !this.sperret &&
+                e.type === 'pointerup'
+            )
+                trykk('slag');
+        };
+        paa(el, 'pointerup', slutt);
+        paa(el, 'pointercancel', slutt);
+        paa(
+            el,
+            'wheel',
+            (e) => {
+                e.preventDefault();
+                this.blikk.zoom += e.deltaY;
+            },
+            { passive: false }
+        );
+    }
+    /** Styrespaken på mobil. */
+    settSpak(x: number, y: number) {
+        this.spak = { x, y };
+    }
+    trykkNed(t: Trykk) {
+        this.trykk(t);
+    }
+    slipp() {
+        this.nede.clear();
+        this.sikter = 0;
+        this.spak = { x: 0, y: 0 };
+    }
+    les(dt: number) {
+        const n = (...k: string[]) => (k.some((x) => this.nede.has(x)) ? 1 : 0);
+        let x = this.spak.x + n('KeyD') - n('KeyA'),
+            y = this.spak.y + n('KeyW', 'ArrowUp') - n('KeyS', 'ArrowDown');
+        const l = Math.hypot(x, y);
+        if (l > 1) {
+            x /= l;
+            y /= l;
+        }
+        if (this.sperret) x = y = 0;
+        this.gaa.x = x;
+        this.gaa.y = y;
+        const snu = n('ArrowRight') - n('ArrowLeft');
+        if (snu && !this.sperret) {
+            this.blikk.x += snu * dt * 520;
+            this.sistDratt = performance.now() / 1000;
+        }
+    }
+    dispose() {
+        for (const f of this.rydd) f();
+    }
+}
