@@ -3,6 +3,7 @@ import { deactivate, duplicate, emptyClip, remove, split } from './actions';
 import { AudioEditor } from './AudioEditor';
 import { curveName } from './curveNames';
 import { repeatCurves } from './curves';
+import { GROOVES } from './groove';
 import { DrumEditor } from './DrumEditor';
 import {
     BEATS_PER_BAR,
@@ -10,6 +11,7 @@ import {
     mapClip,
     mapTrack,
     newId,
+    percent,
     placeClip,
     setSlot,
     soundingNotes,
@@ -23,6 +25,42 @@ import { useCompact } from './screen';
 import { edit, useStudio } from './store';
 
 const LENGTHS = [1, 2, 4, 8, 16];
+
+/** Hvordan rytmen i klippet gynger. */
+function GroovePicker({ clip }: { clip: Clip }) {
+    const { groove } = clip;
+    const spec = GROOVES.find(({ id }) => id === groove?.id);
+    const put = (next: Clip['groove'], key = '') =>
+        edit((p) => mapClip(p, clip.id, (c) => ({ ...c, groove: next })), key);
+    return (
+        <div className="flex shrink-0 flex-col gap-1" title={spec?.text}>
+            <Picker
+                label="Groove: hvordan rytmen gynger"
+                value={spec?.id ?? ''}
+                onChange={(id) => put(id ? { id, amount: groove?.amount ?? 0.7 } : undefined)}
+                options={[
+                    { id: '', label: 'Rett rytme' },
+                    ...GROOVES.map(({ id, name }) => ({ id, label: name })),
+                ]}
+            />
+            {groove && spec && (
+                <input
+                    type="range"
+                    aria-label="Hvor mye groove"
+                    title={`Hvor mye: ${percent(groove.amount)}`}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={groove.amount}
+                    onChange={(e) =>
+                        put({ ...groove, amount: Number(e.target.value) }, `groove${clip.id}`)
+                    }
+                    className="h-4 w-full cursor-pointer accent-aksent pointer-coarse:h-9"
+                />
+            )}
+        </div>
+    );
+}
 
 /** Bevegelsene klippet har med seg, fanget fra knottene. */
 function Moves({ clip, track }: { clip: Clip; track: Track }) {
@@ -156,6 +194,7 @@ export function ClipPanel({ project }: { project: Project }) {
                         }))}
                     />
                 )}
+                {!clip.audio && <GroovePicker clip={clip} />}
                 <SmallButton onClick={duplicate} title="Ctrl + D">
                     <Copy className="size-4" /> Lag kopi
                 </SmallButton>
@@ -178,7 +217,7 @@ export function ClipPanel({ project }: { project: Project }) {
             {clip.audio ? (
                 <AudioEditor key={clip.id} clip={clip} track={track} bpm={project.bpm} />
             ) : track.kind === 'drums' ? (
-                <DrumEditor key={clip.id} clip={clip} track={track} />
+                <DrumEditor key={clip.id} clip={clip} track={track} keyId={project.key} />
             ) : (
                 <PianoRoll key={clip.id} clip={clip} track={track} keyId={project.key} />
             )}

@@ -2,6 +2,7 @@ import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
 import { curveAt } from './curves';
 import { findDevice, RATES, type Device } from './devices';
+import { feel } from './groove';
 import { buildUnit, glide, type RoomInput, type Unit, type Window } from './effects';
 import { kitFile, loadPiano, playDrum, playTone, type Release } from './instruments';
 import {
@@ -503,13 +504,6 @@ function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
     });
 }
 
-/** Swing: hver andre sekstendedel kommer litt sent. */
-function swung(beat: number, swing: number): number {
-    if (swing === 0) return beat;
-    const step = Math.round(beat * 4);
-    return Math.abs(beat * 4 - step) < 0.05 && step % 2 !== 0 ? beat + swing * 0.12 : beat;
-}
-
 const audioMark = (clip: Clip, bpm: number) => {
     const { audio, at, len, src, fadeIn, fadeOut, gain, off } = clip;
     return JSON.stringify([audio, at, len, src, fadeIn, fadeOut, gain, off, audio?.warp && bpm]);
@@ -609,13 +603,20 @@ function scheduleClip(graph: Graph, strip: Strip, project: Project, placed: Plac
         notes.forEach((note) => {
             const beat = began + note.at;
             if (beat < from - 1e-6 || beat >= last - 1e-6) return;
-            const when = timeAt(swung(beat, project.swing));
+            const felt = feel(note, clip, began, project.swing);
+            if (!felt) return;
+            const when = timeAt(felt.beat);
             if (track.kind === 'drums') {
-                playDrum(strip.input, track, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, felt.vel, when);
                 return;
             }
             const len = Math.min(note.len, limit - beat, end - beat);
-            startNote(strip, track, note, when)(when + Math.max(0.03, len * spb * 0.98));
+            startNote(
+                strip,
+                track,
+                { ...note, vel: felt.vel },
+                when
+            )(when + Math.max(0.03, len * spb * 0.98));
         });
     }
 }
@@ -645,10 +646,12 @@ function drumHits(
                 notes.forEach((note) => {
                     const beat = at + note.at;
                     if (beat < from - 1e-6 || beat >= last - 1e-6) return;
+                    const felt = feel(note, clip, at, swing);
+                    if (!felt) return;
                     out.push({
                         drum: note.pitch,
-                        vel: note.vel,
-                        when: range.timeAt(swung(beat, swing)),
+                        vel: felt.vel,
+                        when: range.timeAt(felt.beat),
                     });
                 });
             }
@@ -1176,11 +1179,18 @@ function playSample(track: Track, clip: Clip, project: Project, onEnd: () => voi
     if (timer) begin = Math.max(begin, timeOf(Math.ceil(heardBeat() + 0.1)));
     readyNotes(clip, track, project.key).forEach((note) => {
         for (let at = note.at; at < clip.len - 1e-6; at += clip.src) {
-            const when = begin + at * spb;
+            const felt = feel(note, clip, at - note.at, project.swing);
+            if (!felt) continue;
+            const when = begin + felt.beat * spb;
             if (track.kind === 'drums') {
-                playDrum(strip.input, track, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, felt.vel, when);
             } else {
-                startNote(strip, track, note, when)(when + note.len * spb * 0.98);
+                startNote(
+                    strip,
+                    track,
+                    { ...note, vel: felt.vel },
+                    when
+                )(when + note.len * spb * 0.98);
             }
         }
     });

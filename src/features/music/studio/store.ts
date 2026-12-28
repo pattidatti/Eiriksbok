@@ -183,7 +183,9 @@ export function edit(change: (project: Project) => Project, key = ''): void {
     const next = change(project);
     if (next === project) return;
     const now = Date.now();
-    const same = key !== '' && key === lastKey && now - lastTime < SAME_MOVE_MS;
+    // Et verktøy er ett steg så lenge det er åpent, uansett hvor lenge eleven prøver seg fram.
+    const patient = key.startsWith('verktøy');
+    const same = key !== '' && key === lastKey && (patient || now - lastTime < SAME_MOVE_MS);
     lastKey = key;
     lastTime = now;
     set({

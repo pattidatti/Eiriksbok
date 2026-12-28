@@ -33,6 +33,10 @@ export interface Note {
     vel: number;
     /** Egen fart på pulsen i bølgesynthen. Nummeret i PULSE_RATES. */
     pulse?: number;
+    /** Sjansen for at tonen spilles i hver runde. Uten denne kommer den alltid. */
+    chance?: number;
+    /** Hvor mange ganger tonen spilles på plassen sin. */
+    rep?: number;
 }
 
 export interface AudioPart {
@@ -64,6 +68,8 @@ export interface Clip {
     kloss?: string;
     /** Bevegelser som hører til klippet. Tid er i slag fra starten av mønsteret. */
     curves?: Curves;
+    /** Hvordan rytmen gynger, og hvor mye. Går foran swingen på hele låta. */
+    groove?: { id: string; amount: number };
     fadeIn: number;
     fadeOut: number;
     gain: number;
@@ -477,6 +483,8 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
                 ...(typeof note.pulse === 'number' && {
                     pulse: Math.round(num(note.pulse, 0, PULSE_RATES.length - 1, 4)),
                 }),
+                ...(typeof note.chance === 'number' && { chance: num(note.chance, 0, 1, 1) }),
+                ...(typeof note.rep === 'number' && { rep: Math.round(num(note.rep, 1, 16, 1)) }),
             })),
         ...(audio && {
             audio: {
@@ -493,6 +501,9 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
         gain: num(data.gain, 0, 3, 1),
         ...(data.off === true && { off: true }),
         ...(typeof data.kloss === 'string' && { kloss: text(data.kloss, 40) }),
+        ...(isRecord(data.groove) && {
+            groove: { id: text(data.groove.id, 20), amount: num(data.groove.amount, 0, 1, 0.7) },
+        }),
         ...(isRecord(data.curves) && { curves: readCurves(data.curves) }),
     };
 }
