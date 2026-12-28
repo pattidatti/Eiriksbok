@@ -218,7 +218,7 @@ function listen(track: Track) {
 }
 
 const SELECT =
-    'focus-ring h-7 rounded-lg border-2 pointer-coarse:h-10 border-linje bg-side px-1 text-[13px] font-bold text-blekk';
+    'focus-ring h-7 rounded-lg border-2 pointer-coarse:h-10 border-linje bg-side px-1 text-[max(13px,0.8125rem)] font-bold text-blekk';
 
 const Row = ({ children }: { children: ReactNode }) => (
     <div className="flex items-start gap-1">{children}</div>
@@ -228,7 +228,7 @@ function Part({ title, pick, children }: { title: string; pick?: ReactNode; chil
     return (
         <div className="flex flex-col gap-1.5 px-1.5 py-1.5 sm:px-2.5">
             <div className="flex h-7 items-center justify-between pointer-coarse:h-10 gap-2">
-                <h4 className="text-[13px] font-extrabold text-blekk">{title}</h4>
+                <h4 className="text-[max(13px,0.8125rem)] font-extrabold text-blekk">{title}</h4>
                 {pick}
             </div>
             {children}
@@ -250,7 +250,7 @@ function HeadButton({ onClick, title, disabled, children }: HeadButtonProps) {
             onClick={onClick}
             title={title}
             disabled={disabled}
-            className="pressable focus-ring flex h-6 disabled:opacity-40 items-center gap-1 rounded-full bg-side px-2.5 pointer-coarse:h-9 text-[13px] font-bold text-blekk"
+            className="pressable focus-ring flex h-6 disabled:opacity-40 items-center gap-1 rounded-full bg-side px-2.5 pointer-coarse:h-9 text-[max(13px,0.8125rem)] font-bold text-blekk"
         >
             {children}
         </button>
@@ -268,7 +268,7 @@ interface ChoiceProps {
 function Choice({ param: p, value, onChange, className }: ChoiceProps) {
     return (
         <label
-            className={`flex flex-col gap-1 text-[13px] leading-4 font-bold text-blekk ${className}`}
+            className={`flex flex-col gap-1 text-[max(13px,0.8125rem)] leading-4 font-bold text-blekk ${className}`}
         >
             {className && p.name}
             <select

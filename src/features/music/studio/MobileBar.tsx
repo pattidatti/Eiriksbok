@@ -7,6 +7,7 @@ import { Dialog } from './Dialogs';
 import { changeKey, percent, QUANTUMS, type Project } from './model';
 import { Dial, IconButton, Picker, SmallButton } from './parts';
 import type { Layout } from './screen';
+import { SizeSteps } from './SizeButton';
 import { edit, redo, set, undo, useStudio } from './store';
 import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
@@ -193,6 +194,10 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
                         {document.fullscreenElement ? 'Vanlig skjerm' : 'Fullskjerm'}
                     </SmallButton>
                 )}
+            </div>
+            <div className={field}>
+                Størrelse på knapper og tekst
+                <SizeSteps />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-linje pt-4">
                 <Button onClick={go(onExport)}>Last ned</Button>

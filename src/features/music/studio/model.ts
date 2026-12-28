@@ -1,5 +1,5 @@
 import { findKey, KEYS, type Key } from '../latverksted/theory';
-import { findDevice, newDevice, type Device } from './devices';
+import { eqPlace, findDevice, newDevice, type Device } from './devices';
 import { findInstrument } from './sounds';
 import { PULSE_RATES, SHAPE_POINTS, SYNTH, type Patch } from './synth';
 
@@ -110,6 +110,8 @@ export interface Pad {
     volume: number;
     /** 1 er hele lyden. Lavere tall kutter den. */
     length: number;
+    /** Fra venstre (-1) til høyre (1). Uten denne står trommen der den pleier i et trommesett. */
+    pan?: number;
     /** Elevens egen lyd i stedet for en fra et sett. */
     sample?: { id: string; offset: number; name: string };
 }
@@ -126,11 +128,17 @@ export interface Project {
     scenes: string[];
     /** Klipp i rutenettet starter på neste hele antall slag. 0 er med en gang. */
     quantum: number;
+    /** Effektene på hele låta, etter at sporene er blandet. */
+    master: Device[];
     tracks: Track[];
     changed: number;
 }
 
 export const percent = (v: number) => `${Math.round(v * 100)} %`;
+
+/** Plass i lydbildet, fra venstre til høyre. */
+export const sideText = (v: number) =>
+    Math.abs(v) < 0.05 ? 'Midt' : `${Math.round(Math.abs(v) * 100)} ${v < 0 ? 'V' : 'H'}`;
 
 export const newId = (): string => crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
 
@@ -176,6 +184,16 @@ export function newClip(at: number, len: number, notes: Note[] = [], name = ''):
     return { id: newId(), name, at, len, src: len, notes, fadeIn: 0, fadeOut: 0, gain: 1 };
 }
 
+/** Id-en til hele låta, der et spor ellers ville stått. */
+export const MASTER = 'master';
+
+/** En forsiktig master: se lyden, lim den sammen, og løft den litt. */
+export const newMaster = (): Device[] => [
+    newDevice('eq8', { 'kutt.f': eqPlace(28) }),
+    newDevice('lim', { mengde: 0.3 }),
+    newDevice('maks', { loft: 4 }),
+];
+
 export function newProject(title = ''): Project {
     return {
         id: newId(),
@@ -187,6 +205,7 @@ export function newProject(title = ''): Project {
         loop: { on: false, from: 0, to: 16 },
         scenes: Array<string>(DEFAULT_SCENES).fill(''),
         quantum: BEATS_PER_BAR,
+        master: newMaster(),
         tracks: [],
         changed: Date.now(),
     };
@@ -277,6 +296,16 @@ export function placeClip(clips: Clip[], clip: Clip, bpm: number): Clip[] {
         });
     return [...rest, clip].sort((a, b) => a.at - b.at);
 }
+
+/** Endrer effektene på et spor, eller på hele låta. */
+export const mapDevices = (
+    project: Project,
+    id: string,
+    change: (devices: Device[]) => Device[]
+): Project =>
+    id === MASTER
+        ? { ...project, master: change(project.master) }
+        : mapTrack(project, id, (t) => ({ ...t, devices: change(t.devices) }));
 
 export const mapTrack = (project: Project, id: string, change: (t: Track) => Track): Project => ({
     ...project,
@@ -472,6 +501,7 @@ export function readPads(data: unknown): Record<number, Pad> | undefined {
                     tune: num(pad.tune, -24, 24, 0),
                     volume: num(pad.volume, 0, 1, 0.8),
                     length: num(pad.length, 0, 1, 1),
+                    ...(typeof pad.pan === 'number' && { pan: num(pad.pan, -1, 1, 0) }),
                     ...(sample && {
                         sample: {
                             id: text(sample.id, 120),
@@ -488,24 +518,22 @@ export function readPads(data: unknown): Record<number, Pad> | undefined {
 
 const MAX_DEVICES = 12;
 
+const deviceList = (data: unknown): Device[] =>
+    list(data)
+        .slice(0, MAX_DEVICES)
+        .flatMap((device) => {
+            const spec = findDevice(text(device.type));
+            if (!spec) return [];
+            const values = isRecord(device.values) ? device.values : {};
+            const read = spec.params.map((p) => [p.id, num(values[p.id], p.min, p.max, p.rest)]);
+            const id = text(device.id) || newId();
+            return [
+                { id, type: spec.id, on: device.on !== false, values: Object.fromEntries(read) },
+            ];
+        });
+
 function readDevices(track: Record<string, unknown>): Device[] {
-    if (Array.isArray(track.devices)) {
-        return list(track.devices)
-            .slice(0, MAX_DEVICES)
-            .flatMap((data) => {
-                const spec = findDevice(text(data.type));
-                if (!spec) return [];
-                const values = isRecord(data.values) ? data.values : {};
-                const read = spec.params.map((p) => [
-                    p.id,
-                    num(values[p.id], p.min, p.max, p.rest),
-                ]);
-                const id = text(data.id) || newId();
-                return [
-                    { id, type: spec.id, on: data.on !== false, values: Object.fromEntries(read) },
-                ];
-            });
-    }
+    if (Array.isArray(track.devices)) return deviceList(track.devices);
     // Prosjekter fra første utgave hadde faste effekter i stedet for enheter.
     const fx = isRecord(track.fx) ? track.fx : {};
     const v = (id: string, size = 1) => num(fx[id], -size, size, 0);
@@ -548,6 +576,8 @@ export function readProject(data: unknown): Project | null {
         loop: { on: loop.on === true, from, to: num(loop.to, from + 1, MAX_BEAT + 1, from + 16) },
         scenes,
         quantum: num(data.quantum, 0, 16, BEATS_PER_BAR),
+        // Låter fra før masteren fantes, skal høres ut som de gjorde.
+        master: deviceList(data.master),
         tracks: list(data.tracks)
             .slice(0, MAX_TRACKS)
             .map((track, i): Track => {

@@ -18,7 +18,7 @@ import { findKey } from '../latverksted/theory';
 import { addAudioFile, emptyClip, trackOf } from './actions';
 import { newDevice, DEVICES, type Device } from './devices';
 import { dragItem, loadItem, type Item } from './dnd';
-import { audition, stopAudition } from './engine';
+import { audition, stopAudition, tryOn } from './engine';
 import {
     CHAINS,
     chordNames,
@@ -30,10 +30,12 @@ import {
     PROGRESSIONS,
     type LoopGroup,
 } from './loops';
-import { newTrack, type Project, type Track } from './model';
+import { newTrack, type Clip, type Project, type Track } from './model';
 import { SmallButton } from './parts';
 import { useLayoutKind } from './screen';
 import { deleteKit, findOwnKit, OWN, readyKit, useOwnKits, type OwnKit } from './kits';
+import { Resizer } from './Resizer';
+import { resetPart, resizePart, useSizes } from './size';
 import { KITS, SOUND_GROUPS, INSTRUMENTS } from './sounds';
 import { get, set, useStudio, type ShelfId } from './store';
 import { RecordHere } from './TouchKeys';
@@ -134,6 +136,20 @@ function search(project: Project, words: string, kits: OwnKit[]): Group[] {
     })).filter((group) => group.rows.length > 0);
 }
 
+const isBeat = (clip: Clip | null) => clip !== null && !clip.off && clip.notes.length > 5;
+
+/** Trommesett og lyder kan prøves rett på sporet mens låta går. Da høres bare én av dem. */
+function trialFor(row: Row): { track: Track; part: Partial<Track> } | null {
+    const { mode, trackId } = get();
+    const track = trackOf(trackId);
+    if (mode !== 'spiller' || track?.kind !== row.kind) return null;
+    if (row.kind === 'synth') {
+        return { track, part: { sound: row.id, synth: undefined, sample: undefined } };
+    }
+    const own = findOwnKit(row.id);
+    return { track, part: { sound: own?.sound ?? row.id, pads: own?.pads } };
+}
+
 /** Effekter prøves på det valgte sporet når det har noe å spille, ellers på noen akkorder. */
 function sampleFor(row: Row, project: Project, progression: string) {
     const clipOf = (id: string, bars = 2) =>
@@ -144,11 +160,13 @@ function sampleFor(row: Row, project: Project, progression: string) {
     }
     if (row.kind === 'drums') {
         const own = findOwnKit(row.id);
-        if (own) {
-            const track = { ...newTrack('drums', '', own.sound, 0), pads: own.pads };
-            return { track, clip: clipOf('b-pop', 1) };
-        }
-        return { track: newTrack('drums', '', row.id, 0), clip: clipOf('b-pop', 1) };
+        const sound = own?.sound ?? row.id;
+        // Har eleven en beat fra før, prøves settet på den.
+        const mine = trackOf(get().trackId);
+        const beat = mine?.kind === 'drums' && [...mine.clips, ...mine.slots].find(isBeat);
+        const base = beat ? mine : newTrack('drums', '', sound, 0);
+        const clip = beat ? { ...beat, at: 0, len: Math.min(beat.src, 8) } : clipOf('b-pop', 1);
+        return { track: { ...base, sound, pads: own?.pads }, clip };
     }
     if (row.kind === 'synth') {
         const sound = INSTRUMENTS.find((i) => i.id === row.id)!;
@@ -186,11 +204,15 @@ export function Browser({ project }: { project: Project }) {
     const listen = useStudio((s) => s.listen);
     const aim = useStudio((s) => s.aim);
     const layout = useLayoutKind();
+    const { browser: width, scale } = useSizes();
     const compact = layout !== 'bred';
     const aimed = compact && aim ? project.tracks.find(({ id }) => id === aim.trackId) : undefined;
     const [words, setWords] = useState('');
     const [picked, setPicked] = useState<string | null>(null);
     const [playing, setPlaying] = useState<string | null>(null);
+    /** Lyden som prøves på et spor mens låta går. */
+    const [trying, setTrying] = useState<{ row: Row; on: string } | null>(null);
+    const trackId = useStudio((s) => s.trackId);
     const list = useRef<HTMLDivElement>(null);
     const file = useRef<HTMLInputElement>(null);
     const kits = useOwnKits((s) => s.kits);
@@ -202,7 +224,8 @@ export function Browser({ project }: { project: Project }) {
     const rows = groups.flatMap((group) => group.rows);
     const key = findKey(project.key);
 
-    useEffect(() => () => stopAudition(), []);
+    // Et annet spor eller en annen hylle avslutter prøvingen.
+    useEffect(() => () => stopAudition(), [trackId, shelf]);
     useEffect(() => {
         if (shelf === 'sett') kits.forEach((kit) => void readyKit(kit));
     }, [shelf, kits]);
@@ -210,9 +233,19 @@ export function Browser({ project }: { project: Project }) {
     const play = (row: Row) => {
         stopAudition();
         if (row.kind === 'clip') return;
-        const { track, clip } = sampleFor(row, project, get().progression);
         const id = keyOf(row);
-        audition(track, clip, project, () => setPlaying((now) => (now === id ? null : now)));
+        const done = () => {
+            setPlaying((now) => (now === id ? null : now));
+            setTrying((now) => (now?.row === row ? null : now));
+        };
+        const trial = trialFor(row);
+        if (trial) {
+            void tryOn(trial.track.id, trial.part, done);
+            setTrying({ row, on: trial.track.name });
+        } else {
+            const { track, clip } = sampleFor(row, project, get().progression);
+            audition(track, clip, project, done);
+        }
         setPlaying(id);
     };
     const pick = (row: Row, heard = listen) => {
@@ -263,8 +296,19 @@ export function Browser({ project }: { project: Project }) {
         <aside
             aria-label="Bibliotek"
             onKeyDown={onKey}
-            className={`flex bg-side ${compact ? 'min-h-0 flex-1' : 'w-68 shrink-0 border-r border-linje'} ${layout === 'mobil' ? 'flex-col' : ''}`}
+            className={`flex bg-side ${compact ? 'min-h-0 flex-1' : 'relative shrink-0 border-r border-linje'} ${layout === 'mobil' ? 'flex-col' : ''}`}
+            style={compact ? undefined : { width: `${width / 16}rem` }}
         >
+            {!compact && (
+                <Resizer
+                    upright
+                    title="Dra for å gjøre biblioteket bredere"
+                    size={() => width * scale}
+                    onResize={(size) => resizePart('browser', size)}
+                    onReset={() => resetPart('browser')}
+                    className="-right-0.75"
+                />
+            )}
             <nav
                 aria-label="Hyller"
                 className={`shrink-0 overflow-y-auto bg-band ${layout === 'mobil' ? 'grid grid-cols-4' : compact ? 'grid w-40 grid-cols-2' : 'flex w-19 flex-col'}`}
@@ -281,7 +325,7 @@ export function Browser({ project }: { project: Project }) {
                                 set({ shelf: id });
                                 list.current?.scrollTo(0, 0);
                             }}
-                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-bold transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[max(13px,0.8125rem)] font-bold transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
                         >
                             <Icon className="size-5" aria-hidden />
                             {name}
@@ -331,7 +375,7 @@ export function Browser({ project }: { project: Project }) {
                     </button>
                 </div>
                 {LOOP_SHELF[shelf] && shelf !== 'beats' && !words.trim() && (
-                    <label className="block px-2 pb-2 text-[13px] font-bold text-blekk">
+                    <label className="block px-2 pb-2 text-[max(13px,0.8125rem)] font-bold text-blekk">
                         Akkorder
                         <select
                             value={progression}
@@ -386,7 +430,7 @@ export function Browser({ project }: { project: Project }) {
                     {groups.map((group) => (
                         <div key={group.name}>
                             {group.rows.length > 0 && (
-                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[13px] font-extrabold text-dempet">
+                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[max(13px,0.8125rem)] font-extrabold text-dempet">
                                     {group.name}
                                 </h3>
                             )}
@@ -418,7 +462,7 @@ export function Browser({ project }: { project: Project }) {
                                                 {row.name}
                                             </span>
                                             {row.hint && (
-                                                <span className="truncate text-xs text-dempet">
+                                                <span className="truncate text-[max(13px,0.8125rem)] text-dempet">
                                                     {row.hint}
                                                 </span>
                                             )}
@@ -464,6 +508,20 @@ export function Browser({ project }: { project: Project }) {
                         </div>
                     ))}
                 </div>
+                {trying && (
+                    <div
+                        role="status"
+                        className="flex shrink-0 flex-wrap items-center gap-1 border-t-2 border-blekk bg-gul px-2 py-2 text-under font-bold text-blekk"
+                    >
+                        <span className="w-full break-words">
+                            Du hører {trying.row.name} på {trying.on}
+                        </span>
+                        <SmallButton on onClick={() => load(trying.row)} title="Enter">
+                            Behold
+                        </SmallButton>
+                        <SmallButton onClick={stopAudition}>Tilbake</SmallButton>
+                    </div>
+                )}
             </div>
         </aside>
     );

@@ -32,6 +32,7 @@ import {
     flatten,
     mapClip,
     mapTrack,
+    MASTER,
     MAX_TRACKS,
     newClip,
     newId,
@@ -140,7 +141,7 @@ function readyToPlay(project: Project): boolean {
 export async function play(): Promise<void> {
     const { mode: before, project: song } = get();
     if (before !== 'stopp' || !song || !readyToPlay(song)) return;
-    set({ mode: 'spiller' });
+    set({ mode: 'spiller', follow: true });
     await wake();
     if (get().mode !== 'spiller') return;
     const { project, cursor } = get();
@@ -201,6 +202,7 @@ export function stop(ring = false): void {
     if (slot) commitSlot(Math.max(slot.from + BEATS_PER_BAR, barCeil(end)), true);
     if (mode === 'opptak') held.forEach((_, code) => release(code));
     const log = launchLog();
+    stopAudition();
     stopPlayback(project, ring);
     set({ mode: 'stopp' });
     const mic = microphone?.stop() ?? null;
@@ -899,6 +901,21 @@ export function loadSound(kind: 'synth' | 'drums', sound: string, target?: Targe
 }
 
 export function loadDevices(devices: Device[], target?: Target): void {
+    if ((target ? target.trackId : get().trackId) === MASTER) {
+        const wrong = devices.some(({ type }) => type === 'arp' || type === 'akkord');
+        if (wrong) return say('Akkord og Arpeggio virker bare på instrumentspor.');
+        // Rom på hele låta gjør den bare grumsete, så resten av kjeden legges inn uten.
+        const kept = devices.filter(({ type }) => type !== 'rom');
+        if (kept.length === 0) return say('Romklang legges på hvert spor, ikke på hele låta.');
+        edit((p) => {
+            // Limiteren skal være sist.
+            const at = p.master.findIndex(({ type }) => type === 'maks');
+            const put = at === -1 ? p.master.length : at;
+            const master = [...p.master.slice(0, put), ...kept, ...p.master.slice(put)];
+            return { ...p, master: master.slice(0, 12) };
+        });
+        return set({ trackId: MASTER, panel: 'enheter' });
+    }
     const track = target ? trackOf(target.trackId ?? null) : selected();
     if (!track) return say('Velg et spor først, så havner effekten der.');
     if (track.kind !== 'synth' && devices.some(({ type }) => type === 'arp' || type === 'akkord')) {

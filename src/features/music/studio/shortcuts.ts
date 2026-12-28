@@ -28,6 +28,7 @@ import {
 import { keyDown, shiftOctave, shiftVelocity } from './keyboard';
 import { renameClip, renameTrack } from './menus';
 import { clamp, findClip, projectEnd } from './model';
+import { changeScale } from './size';
 import { edit, get, redo, saveNow, say, set, undo } from './store';
 
 /** Lista i hjelpen. De samme tastene som i Ableton Live, der nettleseren lar oss bruke dem. */
@@ -54,6 +55,7 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Ctrl + F', 'Søk i biblioteket'],
             ['Q', 'Finn en annen lyd til sporet'],
             ['Ctrl + Alt + M', 'Mikseren'],
+            ['Ctrl + Alt + + og -', 'Gjør alt i Studio større eller mindre'],
             ['Ctrl + Alt + 3 og 4', 'Klipp og enheter'],
             ['?', 'Denne lista'],
         ],
@@ -98,6 +100,9 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Z og X', 'Zoom inn på det du har merket, og tilbake'],
             ['W', 'Se hele låta'],
             ['+ og -', 'Zoom'],
+            ['Dra i taktlinja', 'Ned og opp zoomer, til siden blar'],
+            ['Hjulet', 'Bla. Ctrl zoomer, Shift blar til siden, Alt gir høyere spor'],
+            ['Midterste museknapp', 'Dra hele tidslinja'],
             ['A', 'Vis kurver'],
         ],
     },
@@ -154,7 +159,7 @@ function zoomTo(from: number, to: number) {
     const box = document.querySelector<HTMLElement>('[data-tidslinje]');
     if (!box) return;
     zoomBefore = get().zoom;
-    const zoom = clamp((box.clientWidth - 260) / Math.max(1, to - from), 4, 120);
+    const zoom = clamp((box.clientWidth - 260) / Math.max(1, to - from), 2, 160);
     set({ zoom });
     window.setTimeout(() => (box.scrollLeft = from * zoom - 10));
 }
@@ -178,6 +183,8 @@ function rename() {
 function withCtrl(e: KeyboardEvent): (() => void) | undefined {
     const { shiftKey, altKey, code } = e;
     if (altKey) {
+        if (e.key === '+' || code === 'NumpadAdd') return () => changeScale(1);
+        if (e.key === '-' || code === 'NumpadSubtract') return () => changeScale(-1);
         return {
             KeyB: () => set({ browser: !get().browser }),
             KeyM: () => set({ mixer: !get().mixer }),
@@ -252,8 +259,8 @@ function plain(e: KeyboardEvent): (() => void) | undefined {
         return () => flipTrack(project?.tracks[Number(number[1]) - 1]?.id ?? null, 'mute');
     }
     if (e.key === '?') return () => window.dispatchEvent(new Event('studio-hjelp'));
-    if (e.key === '+') return () => set({ zoom: Math.min(120, zoom * 1.4) });
-    if (e.key === '-') return () => set({ zoom: Math.max(4, zoom / 1.4) });
+    if (e.key === '+') return () => set({ zoom: Math.min(160, zoom * 1.4) });
+    if (e.key === '-') return () => set({ zoom: Math.max(2, zoom / 1.4) });
     if (shiftKey && code === 'KeyF') return followTimeline;
     if (code === 'Enter') {
         if (view !== 'rute') return undefined;
@@ -283,7 +290,7 @@ export function onShortcut(e: KeyboardEvent): void {
     const typing =
         (target instanceof HTMLInputElement && target.type !== 'range') ||
         target instanceof HTMLSelectElement;
-    if (typing || document.querySelector('dialog[open]')) return;
+    if (typing || document.querySelector('dialog[open], :popover-open')) return;
     const run = (action?: () => unknown) => {
         if (!action) return;
         e.preventDefault();

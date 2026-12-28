@@ -1,5 +1,16 @@
 import { MOUTH } from './mouth';
-import { ECHO_TIMES, RATES, toHertz, type Device } from './devices';
+import {
+    compAttack,
+    compRelease,
+    ECHO_TIMES,
+    EQ_BANDS,
+    eqActive,
+    eqHertz,
+    eqWidth,
+    RATES,
+    toHertz,
+    type Device,
+} from './devices';
 
 /* Lydeffektene, bygget av det nettleseren har. En enhet har en inngang og en utgang. */
 
@@ -20,6 +31,39 @@ export interface Unit {
     /** Sekunder lyden blir forsinket. */
     delay?: number;
     stop?: () => void;
+    /** Hvor mange desibel enheten demper akkurat nå. */
+    reduction?: () => number;
+}
+
+/** Nettleseren skrur opp det kompressoren presser ned. Dette er hvor mye, i desibel. */
+const makeup = (threshold: number, ratio: number) => -threshold * (1 - 1 / ratio) * 0.6;
+
+/** To filtre etter hverandre gir et bratt kutt uten en topp i kanten. */
+const STEEP = [-5.33, 2.32];
+
+/** Filtrene i EQ-en for ett bånd. Brukes av lyden og av tegningen. */
+export function eqFilters(ctx: BaseAudioContext, index: number): BiquadFilterNode[] {
+    const { type, gain } = EQ_BANDS[index];
+    return (gain ? [0] : STEEP).map((q) => {
+        const node = ctx.createBiquadFilter();
+        node.type = type;
+        node.Q.value = q;
+        return node;
+    });
+}
+export function tuneEq(
+    nodes: BiquadFilterNode[],
+    index: number,
+    values: Record<string, number>,
+    time: number
+): void {
+    const { id, gain, wide } = EQ_BANDS[index];
+    nodes.forEach((node) => {
+        const top = node.context.sampleRate / 2 - 100;
+        glide(node.frequency, Math.min(top, eqHertz(values[`${id}.f`])), time);
+        if (gain) glide(node.gain, values[`${id}.g`], time);
+        if (wide) glide(node.Q, eqWidth(values[`${id}.q`]), time);
+    });
 }
 
 /** Myk overgang når noe spiller, med en gang når det bygges. */
@@ -35,9 +79,10 @@ const COMP_DELAY = 0.006;
 /** Varm, hard og brettet vreng. */
 const BENDS = [Math.tanh, (x: number) => Math.max(-1, Math.min(1, x)), (x: number) => Math.sin(x)];
 
-function curveOf(shape: (x: number) => number): Float32Array<ArrayBuffer> {
-    const curve = new Float32Array(2049);
-    for (let i = 0; i < curve.length; i++) curve[i] = shape(i / 1024 - 1);
+function curveOf(shape: (x: number) => number, size = 2049): Float32Array<ArrayBuffer> {
+    const curve = new Float32Array(size);
+    const half = (size - 1) / 2;
+    for (let i = 0; i < size; i++) curve[i] = shape(i / half - 1);
     return curve;
 }
 
@@ -101,6 +146,32 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                     glide(low.gain, bass, t);
                     glide(mid.gain, midt, t);
                     glide(high.gain, topp, t);
+                },
+            };
+        }
+        case 'eq8': {
+            const input = ctx.createGain();
+            const output = ctx.createGain();
+            input.connect(output);
+            const made = new Map<number, BiquadFilterNode[]>();
+            let shape = '';
+            return {
+                input,
+                output,
+                set: (values, _, t) => {
+                    const on = EQ_BANDS.flatMap((b, i) => (eqActive(b, values) ? [i] : []));
+                    const fresh = on.filter((i) => !made.has(i));
+                    fresh.forEach((i) => made.set(i, eqFilters(ctx, i)));
+                    on.forEach((i) => tuneEq(made.get(i)!, i, values, fresh.includes(i) ? 0 : t));
+                    glide(output.gain, 10 ** ((values.ut ?? 0) / 20), t);
+                    if (on.join() === shape) return;
+                    // Bare båndene som er i bruk, er koblet til.
+                    shape = on.join();
+                    input.disconnect();
+                    made.forEach((nodes) => nodes.forEach((node) => node.disconnect()));
+                    on.flatMap((i) => made.get(i)!)
+                        .reduce<AudioNode>((node, next) => node.connect(next), input)
+                        .connect(output);
                 },
             };
         }
@@ -245,18 +316,70 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
         case 'komp': {
             const node = ctx.createDynamicsCompressor();
             const out = ctx.createGain();
-            node.attack.value = 0.008;
-            node.release.value = 0.12;
             node.connect(out);
             return {
                 input: node,
                 output: out,
                 delay: COMP_DELAY,
-                set: ({ mengde, ut }, _, t) => {
+                reduction: () => node.reduction,
+                set: ({ mengde, ut, anslag = 0.5, slipp = 0.5 }, _, t) => {
                     glide(node.threshold, -40 * mengde, t);
                     glide(node.ratio, 1 + 7 * mengde, t);
+                    node.attack.value = compAttack(anslag);
+                    node.release.value = compRelease(slipp);
                     glide(out.gain, 10 ** (ut / 20), t);
                 },
+            };
+        }
+        case 'lim': {
+            // Sakte og mykt. Slagene får slippe gjennom før kompressoren tar tak.
+            const node = ctx.createDynamicsCompressor();
+            const out = ctx.createGain();
+            node.knee.value = 12;
+            node.attack.value = 0.03;
+            node.release.value = 0.18;
+            node.connect(out);
+            return {
+                input: node,
+                output: out,
+                delay: COMP_DELAY,
+                reduction: () => node.reduction,
+                set: ({ mengde, ut }, _, t) => {
+                    const threshold = -8 - 20 * mengde;
+                    const ratio = 1 + 2 * mengde;
+                    glide(node.threshold, threshold, t);
+                    glide(node.ratio, ratio, t);
+                    // Like høyt som før, så eleven hører limet og ikke bare mer volum.
+                    glide(out.gain, 10 ** ((ut - makeup(threshold, ratio) * 0.55) / 20), t);
+                },
+            };
+        }
+        case 'maks': {
+            const input = ctx.createGain();
+            const node = ctx.createDynamicsCompressor();
+            const [threshold, ratio] = [-4, 14];
+            node.threshold.value = threshold;
+            node.ratio.value = ratio;
+            node.knee.value = 3;
+            node.attack.value = 0.001;
+            node.release.value = 0.09;
+            const back = ctx.createGain();
+            const shaper = ctx.createWaveShaper();
+            shaper.oversample = '4x';
+            // Rett til 0,8, så en myk kant. Tar de raskeste toppene, som kompressoren ikke rekker.
+            const REACH = 3;
+            back.gain.value = 10 ** ((3 - makeup(threshold, ratio)) / 20) / REACH;
+            shaper.curve = curveOf((x) => {
+                const v = Math.abs(x * REACH);
+                return Math.sign(x) * (v < 0.8 ? v : 0.8 + 0.18 * Math.tanh((v - 0.8) / 0.18));
+            }, 8193);
+            input.connect(node).connect(back).connect(shaper);
+            return {
+                input,
+                output: shaper,
+                delay: COMP_DELAY,
+                reduction: () => node.reduction,
+                set: ({ loft }, _, t) => glide(input.gain, 10 ** (loft / 20), t),
             };
         }
         case 'ott': {
@@ -288,6 +411,7 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
                 input,
                 output,
                 delay: COMP_DELAY,
+                reduction: () => Math.min(...bands.map(({ squeeze }) => squeeze.reduction)),
                 set: ({ mengde, bass, midt, topp }, _, t) => {
                     bands.forEach(({ squeeze, level }, i) => {
                         glide(squeeze.threshold, -42 * mengde, t);
@@ -530,20 +654,34 @@ export function buildUnit(ctx: BaseAudioContext, device: Device, room: RoomInput
         case 'ekko': {
             const input = ctx.createGain();
             const output = ctx.createGain();
-            const line = ctx.createDelay(3);
-            const again = ctx.createGain();
-            const dull = filter('lowpass', 3400);
-            const thin = filter('highpass', 180);
             const wet = ctx.createGain();
             input.connect(output);
-            input.connect(line).connect(dull).connect(thin).connect(wet).connect(output);
-            thin.connect(again).connect(line);
+            wet.connect(output);
+            // To linjer. Rett fram brukes bare den første. Ellers kaster de ekkoet mellom seg.
+            const lines = [0, 1].map(() => {
+                const line = ctx.createDelay(3);
+                const end = filter('highpass', 180);
+                const pan = ctx.createStereoPanner();
+                line.connect(filter('lowpass', 3400)).connect(end).connect(pan).connect(wet);
+                const [self, cross] = [ctx.createGain(), ctx.createGain()];
+                cross.gain.value = 0;
+                end.connect(self).connect(line);
+                end.connect(cross);
+                return { line, pan, self, cross };
+            });
+            lines.forEach(({ cross }, i) => cross.connect(lines[1 - i].line));
+            input.connect(lines[0].line);
             return {
                 input,
                 output,
-                set: ({ miks, tid, igjen }, bpm, t) => {
-                    glide(line.delayTime, (ECHO_TIMES[Math.round(tid)] * 60) / bpm, t);
-                    glide(again.gain, igjen * 0.85, t);
+                set: ({ miks, tid, igjen, vei = 0 }, bpm, t) => {
+                    const sides = Math.round(vei) === 1;
+                    lines.forEach(({ line, pan, self, cross }, i) => {
+                        glide(line.delayTime, (ECHO_TIMES[Math.round(tid)] * 60) / bpm, t);
+                        glide(self.gain, sides ? 0 : igjen * 0.85, t);
+                        glide(cross.gain, sides ? igjen * 0.85 : 0, t);
+                        glide(pan.pan, sides ? (i ? 0.8 : -0.8) : 0, t);
+                    });
                     glide(wet.gain, miks * 0.9, t);
                 },
             };

@@ -31,7 +31,14 @@ const curveChoices = (track: Track) => [
     }),
 ];
 
-export function TrackHeader({ track, selected }: { track: Track; selected: boolean }) {
+interface TrackHeaderProps {
+    track: Track;
+    selected: boolean;
+    /** Lave spor viser bare navnet og de viktigste knappene, på én linje. */
+    low?: boolean;
+}
+
+export function TrackHeader({ track, selected, low }: TrackHeaderProps) {
     const Icon = ICONS[track.kind];
     const compact = useCompact();
     const showCurves = useStudio((s) => s.showCurves);
@@ -40,14 +47,14 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
         <div
             {...pressing(() => set({ trackId: track.id, ...(compact && { clipId: null }) }))}
             onContextMenu={(e) => trackMenu(e, track)}
-            className={`flex h-full flex-col justify-center gap-1 border-b border-linje ${compact ? 'pr-1' : 'pr-2'} ${selected ? 'bg-valgt' : 'bg-side'}`}
+            className={`flex h-full overflow-hidden ${low ? 'items-center' : 'flex-col justify-center'} gap-1 border-b border-linje ${compact ? 'pr-1' : 'pr-2'} ${selected ? 'bg-valgt' : 'bg-side'}`}
         >
             <button
                 type="button"
                 onClick={() => wasFinger() && selected && showPanel('enheter')}
                 onDoubleClick={() => showPanel('enheter')}
                 title="Dobbeltklikk for lyd og effekter. Høyreklikk for mer."
-                className={`flex min-w-0 items-center text-left ${compact ? 'gap-1' : 'gap-2'}`}
+                className={`flex min-w-0 items-center text-left ${low ? 'flex-1' : ''} ${compact ? 'gap-1' : 'gap-2'}`}
             >
                 <span
                     className={`grid h-6 shrink-0 ${compact ? 'w-6' : 'w-7'} place-items-center rounded-r-md text-blekk ${TRACK_COLORS[track.color]}`}
@@ -57,7 +64,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                 <span className="min-w-0 flex-1 truncate text-under font-bold text-blekk">
                     {track.name}
                 </span>
-                {!compact && (
+                {!compact && !low && (
                     <span className="w-10 shrink-0">
                         <Meter trackId={track.id} flat />
                     </span>
@@ -72,7 +79,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                         onChange={(e) =>
                             set((s) => ({ curveOf: { ...s.curveOf, [track.id]: e.target.value } }))
                         }
-                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[13px] font-bold text-blekk"
+                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[max(13px,0.8125rem)] font-bold text-blekk"
                     >
                         {curveChoices(track).map(({ id, name }) => (
                             <option key={id} value={id}>
@@ -81,7 +88,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                             </option>
                         ))}
                     </select>
-                ) : compact ? null : (
+                ) : compact || low ? null : (
                     <input
                         type="range"
                         aria-label={`Volum på ${track.name}`}
@@ -100,7 +107,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                         className="h-5 min-w-0 flex-1 cursor-pointer accent-blekk"
                     />
                 )}
-                {!compact && !showCurves && <EffectButton track={track} icon />}
+                {!compact && !low && !showCurves && <EffectButton track={track} icon />}
             </div>
         </div>
     );
