@@ -875,7 +875,7 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
 }
 
 function Musikknapp({ scene }: { scene: () => SildScene | null }) {
-    const [paa, setPaa] = useState(() => scene()?.musikk.paa ?? true);
+    const [paa, setPaa] = useState(() => scene()?.lyd.musikkPaa ?? true);
     return (
         <button
             type="button"
@@ -883,9 +883,9 @@ function Musikknapp({ scene }: { scene: () => SildScene | null }) {
             aria-label={paa ? 'Slå av musikken' : 'Slå på musikken'}
             title="Musikk"
             onClick={() => {
-                const m = scene()?.musikk;
-                m?.bytt();
-                setPaa(m?.paa ?? true);
+                const m = scene()?.lyd;
+                m?.byttMusikk();
+                setPaa(m?.musikkPaa ?? true);
             }}
         >
             <Music size={20} className={paa ? '' : 'opacity-40'} />

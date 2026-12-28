@@ -6,7 +6,7 @@
 // Mute deler lagringsnøkkel med kit-lyden (kit/sound.ts), så lydvalget følger
 // eleven mellom spill. Vi importerer bevisst ikke kit-en: den drar med seg
 // three.js og Tone, og et 2D-spill skal være lett.
-const MUTE_KEY = 'learning_path_sound_muted';
+export const MUTE_KEY = 'learning_path_sound_muted';
 
 function readMuted(): boolean {
     try {

@@ -1,12 +1,11 @@
 // Tegner reisen gjennom Hansaen og tar imot trykk. To nivåer: kartet, der eleven drar veier mellom byene,
 // og bykartet, der det bygges. Reglene står i sild.ts.
 import { erSmal, erStaaende } from './klasser';
-import { createArcadeSynth } from '../../components/microgames/arcade/synth';
 import { Effekter, tegnMaaker } from './hansaEffekter';
 import { KARTSKRIFT, malHansakart, malSlitasje } from './hansaKart';
 import { tegnBybilde, tegnKjolvann, tegnLapp, tegnSkip, tegnSkyer } from './hansaTegn';
 import { BLEKK, Lerret, type Punkt } from './lerret';
-import { Musikk } from './musikk';
+import { Lydbok, type Stykke } from './lydbok';
 import {
     BYGG,
     type ByggSt,
@@ -199,10 +198,9 @@ const SKUDD = ['#b3301e', '#1f5fa8', '#1d8a4e', '#d18a0e', '#7b3fa0', '#0f8b8d']
 
 export class SildScene extends Lerret {
     readonly spill: Sild;
-    readonly lyd = createArcadeSynth();
+    readonly lyd = new Lydbok();
     private readonly paaHud: (h: SildHud) => void;
     private readonly lagre: (t: Tilstand) => void;
-    readonly musikk = new Musikk();
     private hudTid = 0;
     private lagreTid = 5;
     private drag: { fra: string; start: Punkt; dratt: boolean } | null = null;
@@ -312,7 +310,7 @@ export class SildScene extends Lerret {
         this.tittelTil = this.ur + 6.5;
         // På en liten skjerm vises hele det nye kartet først, og så glir kameraet inn når rådet kommer
         this.gaaUt(this.zMin);
-        this.lyd.arp(262, [0, 7, 12, 16, 19], 0.16, 0.08);
+        this.lyd.spill('fan_kapittel');
         this.lagre(g.s);
     }
 
@@ -335,6 +333,7 @@ export class SildScene extends Lerret {
     override dispose() {
         this.lagre(this.spill.s);
         super.dispose();
+        this.lyd.dispose();
     }
 
     // --- Inn og ut av byene ---------------------------------------------------------------
@@ -418,7 +417,7 @@ export class SildScene extends Lerret {
         this.drag = null;
         this.hoverBy = null;
         this.tilByen();
-        this.lyd.tone(330, 494, 0.14, 'triangle', 0.06);
+        this.lyd.spill('inn', 0.6);
         this.hudTid = 0;
     }
     private tilByen() {
@@ -447,7 +446,7 @@ export class SildScene extends Lerret {
                 { x: w * 0.47, y: h * 0.45 }
             );
         } else this.flyTil(zoom, by);
-        this.lyd.tone(494, 330, 0.14, 'triangle', 0.05);
+        this.lyd.spill('ut', 0.55);
         this.hudTid = 0;
     }
 
@@ -564,13 +563,12 @@ export class SildScene extends Lerret {
     }
 
     protected override trykk(p: Punkt) {
-        this.lyd.unlock();
         this.hudTid = 0;
         this.pekTid = this.ur + PEK_VENT;
         if (this.innMaal) {
             const t = this.tomtVed(p);
             this.tomt = t === this.tomt ? null : t;
-            if (t !== null) this.lyd.tone(392, 410, 0.06, 'triangle', 0.08);
+            if (t !== null) this.lyd.spill('velg');
             return;
         }
         this.vei = null;
@@ -585,7 +583,7 @@ export class SildScene extends Lerret {
         this.ruteId = r.id;
         this.ruteP = p;
         this.loft(p);
-        this.lyd.tone(440, 460, 0.06, 'triangle', 0.08);
+        this.lyd.spill('velg', 0.8);
     }
 
     protected override dra(p: Punkt) {
@@ -621,7 +619,7 @@ export class SildScene extends Lerret {
             this.vei = { a: d.fra, b: til, navn, valg };
             const [a, b] = [g.kart.by(d.fra), g.kart.by(til)];
             this.loft({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-            this.lyd.tone(440, 520, 0.08, 'triangle', 0.08);
+            this.lyd.spill('papir', 0.8);
             return;
         }
         const finnes = g.finnRute('land', d.fra, til) ?? g.finnRute('sjo', d.fra, til);
@@ -670,7 +668,7 @@ export class SildScene extends Lerret {
     }
 
     private nei() {
-        this.lyd.tone(180, 140, 0.14, 'square', 0.05);
+        this.lyd.spill('nei', 0.9);
     }
 
     koble(slag: Veislag) {
@@ -693,13 +691,13 @@ export class SildScene extends Lerret {
     spar() {
         if (!this.by) return;
         this.spill.spar(this.by);
-        this.lyd.tone(440, 554, 0.08, 'triangle', 0.07);
+        this.lyd.spill('velg');
         this.hudTid = 0;
     }
     veksle(v: SildVare) {
         if (this.ruteId === null) return;
         this.spill.veksle(this.ruteId, v);
-        this.lyd.tone(494, 440, 0.06, 'triangle', 0.07);
+        this.lyd.spill('velg', 0.8);
         this.hudTid = 0;
     }
     voks() {
@@ -716,8 +714,7 @@ export class SildScene extends Lerret {
     aapneBrev(aapent = true) {
         this.brevAapent = aapent;
         this.spill.leser = aapent;
-        this.lyd.noise(0.08, 0.06, 2400);
-        this.lyd.tone(523, 587, 0.08, 'triangle', 0.06);
+        this.lyd.spill(aapent ? 'papir' : 'lukk');
         this.hudTid = 0;
     }
     lukkSvar() {
@@ -727,14 +724,14 @@ export class SildScene extends Lerret {
     lov() {
         if (!this.spill.lov()) return this.nei();
         this.brevAapent = this.spill.leser = false;
-        this.lyd.arp(392, [0, 4, 7], 0.07, 0.07);
+        this.lyd.spill('fan_klar', 0.7);
         this.lagre(this.spill.s);
         this.hudTid = 0;
     }
     avslaa() {
         this.spill.avslaa();
         this.brevAapent = this.spill.leser = false;
-        this.lyd.tone(392, 330, 0.1, 'triangle', 0.05);
+        this.lyd.spill('lukk');
         this.hudTid = 0;
     }
     velg(nr: 0 | 1) {
@@ -743,13 +740,13 @@ export class SildScene extends Lerret {
         const s = person(hvem).valg!.svar[nr];
         this.brevAapent = this.spill.leser = false;
         this.svar = { hvem, tekst: s.svar, lonn: 0, venn: !!s.venn };
-        this.lyd.arp(s.venn ? 392 : 330, s.venn ? [0, 4, 7, 12] : [0, 3], 0.09, 0.07);
+        this.lyd.spill(s.venn ? 'fan_venn' : 'papir', 0.8);
         this.lagre(this.spill.s);
         this.hudTid = 0;
     }
     avbestill(hvem: string) {
         this.spill.avbestill(hvem);
-        this.lyd.tone(392, 330, 0.1, 'triangle', 0.05);
+        this.lyd.spill('lukk');
         this.hudTid = 0;
     }
     /** Spillet står stille mens eleven blar i venneboka. */
@@ -757,7 +754,7 @@ export class SildScene extends Lerret {
         if (vis) this.stoFor = this.pause;
         this.visBok = vis;
         this.pause = vis || this.stoFor;
-        this.lyd.noise(0.1, 0.06, 1800);
+        this.lyd.spill('papir');
         this.hudTid = 0;
     }
     private stoFor = false;
@@ -771,7 +768,7 @@ export class SildScene extends Lerret {
         if (this.ruteId === null) return;
         const ok =
             n > 0 ? this.spill.kjopFarkost(this.ruteId) : this.spill.selgFarkost(this.ruteId);
-        if (ok) this.lyd.tone(523, 659, 0.08, 'triangle', 0.08);
+        if (ok) this.farkostlyd(n);
         else this.nei();
         this.hudTid = 0;
     }
@@ -807,28 +804,31 @@ export class SildScene extends Lerret {
             const b = h.by ? g.kart.by(h.by) : null;
             const her = !!h.by && h.by === this.by && this.innMaal === 1;
             const tomter = h.by ? BYPLAN[h.by]?.tomter : null;
+            // Lyden kommer fra der det skjer, og er svakere når eleven er inne i en annen by
+            const side = b && !her ? this.side(b) : 0;
+            const stille = this.innMaal && !her ? 0.3 : 1;
             const plass = h.tall !== undefined && tomter ? tomter[h.tall] : null;
             switch (h.type) {
                 case 'bygd':
                     this.banner = null;
                     this.byggTid.set(`${h.by}${h.tall}`, this.ur);
                     if (plass) this.fxBy.nyBy({ x: plass[0], y: plass[1] });
-                    this.lyd.noise(0.12, 0.12, 700);
-                    this.lyd.arp(262, [0, 4, 7], 0.07, 0.07);
+                    this.lyd.spill('bygg', stille, side);
                     break;
                 case 'utvidet':
                     this.byggTid.set(`${h.by}${h.tall}ut`, this.ur);
                     if (plass) this.fxBy.nyBy({ x: plass[0], y: plass[1] });
-                    this.lyd.arp(330, [0, 4, 7, 12], 0.06, 0.07);
+                    this.lyd.spill('utvid', stille, side);
                     break;
                 case 'revet':
-                    this.lyd.noise(0.2, 0.12, 400);
+                    this.lyd.spill('riv', stille, side);
                     break;
                 case 'koblet':
                     this.stier.clear();
                     this.sprett.set(h.by!, 1);
                     this.fx.festet(b!, '#c98a2c');
-                    this.lyd.arp(330, [0, 5, 9], 0.06, 0.08);
+                    this.lyd.spill('fan_koblet', 0.9);
+                    this.lyd.spill(h.tekst === 'land' ? 'vogn' : 'skip', 0.9, side);
                     break;
                 case 'laget':
                     if (her && plass) {
@@ -839,7 +839,7 @@ export class SildScene extends Lerret {
                                 sti: this.baeresti(h.by!, h.tall!),
                                 d: 0,
                             });
-                        this.lyd.tone(660, 700, 0.04, 'triangle', 0.025);
+                        this.lyd.spill('laget', 0.3);
                     }
                     break;
                 case 'solgt':
@@ -853,17 +853,13 @@ export class SildScene extends Lerret {
                     }
                     if (this.ur - this.sistMynt > 0.25) {
                         this.sistMynt = this.ur;
-                        this.lyd.tone(
-                            1568,
-                            1580,
-                            0.05,
-                            'triangle',
-                            h.vare === 'saltsild' ? 0.04 : 0.02
-                        );
+                        this.lyd.mynt((h.vare === 'saltsild' ? 0.5 : 0.28) * stille, side);
                     }
                     break;
                 case 'losset':
                     if (!this.innMaal) this.sprett.set(h.by!, 0.35);
+                    // Tønner mot brygga, men bare når eleven er nær nok til å se det
+                    if (her || this.zoom > 1.6) this.lyd.spill('last', her ? 0.4 : 0.25, side);
                     break;
                 case 'raatnet':
                     if (h.tall && !this.innMaal)
@@ -890,7 +886,7 @@ export class SildScene extends Lerret {
                 case 'klar':
                     this.sprett.set(h.by!, 1);
                     this.si(`Folk i ${b!.navn} har fått det de trenger. Nå kan byen vokse!`, 6);
-                    this.lyd.arp(440, [0, 4, 9], 0.09, 0.06);
+                    this.lyd.spill('fan_klar');
                     break;
                 case 'vokst': {
                     this.fx.nyBy(b!);
@@ -907,20 +903,20 @@ export class SildScene extends Lerret {
                             : `${b!.navn} vokser! ${tomt ? 'Du har fått en ny tomt, og flere' : 'Flere'} folk handler i byen.`,
                         7
                     );
-                    this.lyd.arp(392, [0, 4, 7, 12, 16, 19], 0.1, 0.08);
+                    this.lyd.spill('fan_vekst');
                     this.lagre(g.s);
                     break;
                 }
                 case 'brev':
                     this.sprett.set(h.by!, 1);
-                    this.lyd.arp(659, [0, 5], 0.1, 0.05);
+                    this.lyd.spill('fan_brev');
                     if (!g.s.folk.venner.length && !g.s.folk.levert)
                         this.si('Du har fått brev! Trykk på ansiktet for å lese det.', 8);
                     break;
                 case 'overlevert':
                     // Tonen stiger etter som bestillingen fylles
                     this.sistGitt = this.ur;
-                    this.lyd.tone(440 + 440 * h.tall!, 460 + 440 * h.tall!, 0.09, 'triangle', 0.05);
+                    this.lyd.mynt(0.5 + 0.4 * h.tall!, side);
                     break;
                 case 'levert':
                     this.svar = {
@@ -933,51 +929,54 @@ export class SildScene extends Lerret {
                         this.fx.festet(b!, '#ffc928');
                         this.fx.mynter({ x: b!.x, y: b!.y }, 14);
                     }
-                    this.lyd.arp(392, [0, 4, 7, 12, 16], 0.09, 0.08);
+                    this.lyd.spill('fan_levert');
+                    this.lyd.spill('pung', 0.7);
                     this.lagre(g.s);
                     break;
                 case 'venn':
                     // Kommer rett etter leveringen, så det står på det samme kortet
                     if (this.svar?.hvem === h.tekst) this.svar = { ...this.svar!, venn: true };
+                    this.lyd.spill('fan_venn', 0.8);
                     break;
                 case 'kongen':
-                    this.lyd.arp(330, [0, -3, -7, -12], 0.2, 0.07);
+                    this.lyd.spill('fan_fare');
                     break;
                 case 'silda-kommer':
                     this.si('Det er høst, og silda er kommet til Skanør!', 5);
-                    this.lyd.arp(330, [0, 7, 12], 0.1, 0.07);
+                    this.lyd.spill('fan_host');
                     break;
                 case 'silda-drar':
                     this.si('Silda er borte til neste høst. Fyll lagrene til da.', 5);
-                    this.lyd.arp(392, [0, -3, -7], 0.12, 0.05);
+                    this.lyd.spill('fan_trist', 0.7);
                     break;
                 case 'bragd':
                     this.si(`Ekstramål nådd: ${h.tekst}!`, 6);
-                    this.lyd.arp(523, [0, 4, 7, 12], 0.08, 0.08);
+                    this.lyd.spill('fan_bragd');
                     this.lagre(g.s);
                     break;
                 case 'storm':
                     this.si('Høststormene er her. Skipene må seile saktere.', 5);
-                    this.lyd.noise(1.2, 0.05, 500);
+                    this.lyd.spill('gufs');
                     break;
                 case 'spaadom':
                     this.si(g.del.spaadom, 9);
-                    this.lyd.arp(523, [0, 3, 7], 0.12, 0.05);
+                    this.lyd.spill('papir');
                     break;
                 case 'kornet':
                     this.si(`Kornet er modent. Nå høstes det rundt ${g.del.kornby}.`, 5);
-                    this.lyd.arp(330, [0, 7, 12], 0.1, 0.07);
+                    this.lyd.spill('fan_host');
                     break;
                 case 'stenger':
                     this.si(
                         'Vinteren er her. Havet i øst fryser, så skipene der blir i havn til våren.',
                         6
                     );
-                    this.lyd.arp(392, [0, -3, -7], 0.12, 0.05);
+                    this.lyd.spill('fan_frost');
+                    this.lyd.spill('gufs', 0.6);
                     break;
                 case 'aapner':
                     this.si('Våren er her, og skipene kan seile igjen!', 5);
-                    this.lyd.arp(330, [0, 4, 7, 12], 0.1, 0.07);
+                    this.lyd.spill('fan_vaar');
                     break;
                 case 'rapport':
                     this.rapport = h.tekst!;
@@ -992,7 +991,8 @@ export class SildScene extends Lerret {
                             : `Kogge nummer ${n} er med i flåten!`,
                         5
                     );
-                    this.lyd.arp(330, [0, 5, 9, 12], 0.09, 0.08);
+                    this.lyd.spill('skip');
+                    this.lyd.spill('fan_koblet', 0.8);
                     break;
                 }
                 case 'tatt': {
@@ -1000,7 +1000,7 @@ export class SildScene extends Lerret {
                     if (p && !this.innMaal) {
                         this.fx.skudd(this.kongeskip(0), p);
                         this.flyt(p.x, p.y - 34, `Kongen tok ${h.tall}`, '#a01414');
-                        this.lyd.noise(0.14, 0.09, 600);
+                        this.lyd.spill('pil', 0.8, this.side(p));
                     }
                     break;
                 }
@@ -1009,19 +1009,19 @@ export class SildScene extends Lerret {
                         'Sjørøvere! De ligger på lur i Østersjøen. Trykk på en vei og kjøp et vaktskip.',
                         10
                     );
-                    this.lyd.arp(330, [0, -1, -5, -6], 0.18, 0.07);
+                    this.lyd.spill('fan_fare');
                     this.lagre(g.s);
                     break;
                 case 'vakt':
                     this.fx.festet(b!, '#b3301e');
-                    this.lyd.arp(330, [0, 7, 12], 0.09, 0.08);
+                    this.lyd.spill('skip', 0.9, side);
                     break;
                 case 'ranet': {
                     const p = this.skipSted(h.skip!);
                     if (p && !this.innMaal) {
                         this.fx.skudd(this.roverskip(h.tekst!, 0), p);
                         this.flyt(p.x, p.y - 34, `Ranet for ${h.tall}`, '#a01414');
-                        this.lyd.noise(0.14, 0.09, 600);
+                        this.lyd.spill('pil', 0.8, this.side(p));
                     }
                     break;
                 }
@@ -1033,8 +1033,8 @@ export class SildScene extends Lerret {
                     this.fx.skudd(p, q);
                     this.fx.senk(q, q.x < p.x ? 1 : -1);
                     this.flyt(q.x, q.y - 30, `+${h.tall}`, '#1d7a45');
-                    this.lyd.noise(0.2, 0.09, 420);
-                    this.lyd.arp(392, [0, 7], 0.08, 0.05);
+                    this.lyd.spill('pil', 0.7, this.side(p));
+                    this.lyd.spill('plask', 0.8, this.side(q));
                     break;
                 }
                 case 'fritt': {
@@ -1045,27 +1045,27 @@ export class SildScene extends Lerret {
                             7
                         );
                     this.fx.festet(w, '#ffc928');
-                    this.lyd.arp(392, [0, 4, 7, 12], 0.1, 0.08);
+                    this.lyd.spill('fan_klar');
                     break;
                 }
                 case 'frisjo':
                     this.si('Alle sjørøverne er jaget bort. Nå er hele Østersjøen fri!', 8);
-                    this.lyd.arp(392, [0, 4, 7, 12, 16, 19], 0.12, 0.09);
+                    this.lyd.spill('fan_oppdrag');
                     break;
                 case 'sulten':
                     this.si('Flåten er tom for korn! Kongen får tilbake makt til den får mat.', 7);
-                    this.lyd.arp(392, [0, -3, -7], 0.12, 0.06);
+                    this.lyd.spill('fan_trist');
                     break;
                 case 'mett':
                     this.si('Flåten har fått mat igjen.', 4);
                     break;
                 case 'sundet':
                     this.si('Kongens skip trekker seg tilbake. Øresund er fritt!', 7);
-                    this.lyd.arp(392, [0, 4, 7, 12], 0.1, 0.08);
+                    this.lyd.spill('fan_oppdrag');
                     break;
                 case 'fred':
                     this.fx.festet(g.kart.by(KONGEN.by), '#ffc928');
-                    this.lyd.arp(392, [0, 4, 7, 12, 16, 19], 0.12, 0.09);
+                    this.lyd.spill('fan_kapittel');
                     break;
                 case 'laan':
                     this.si(`Byrådet gir deg ${h.tall} mark, så du kommer i gang igjen.`, 7);
@@ -1077,7 +1077,7 @@ export class SildScene extends Lerret {
                             : `Oppdrag klart: ${h.tekst}!`,
                         6
                     );
-                    this.lyd.arp(392, [0, 4, 7, 12, 16], 0.1, 0.09);
+                    this.lyd.spill('fan_oppdrag');
                     for (const x of g.byer) this.fx.festet(g.kart.by(x.id), '#ffc928');
                     if (this.by && this.innMaal) {
                         const [x, y] = BYPLAN[this.by].merke;
@@ -1117,6 +1117,39 @@ export class SildScene extends Lerret {
         return b.lager[v.ut] >= this.spill.plass(b.id) ? 'Lageret er fullt.' : 'Klar.';
     }
 
+    private side(p: Punkt) {
+        return ((p.x * this.skala + this.ox) / this.lerret.width) * 1.4 - 0.7;
+    }
+    private farkostlyd(n: number) {
+        const land = this.spill.s.ruter.find((r) => r.id === this.ruteId)?.slag === 'land';
+        this.lyd.spill(n < 0 ? 'pung' : land ? 'vogn' : 'skip', 0.8);
+    }
+    /** Musikken og lydene rundt eleven følger stedet, årstida og det som skjer i kapittelet. */
+    private lytt() {
+        const g = this.spill;
+        const id = g.del.id;
+        const by = this.flekk;
+        const naer = Math.min(1, Math.max(0, (this.zoom - 1) / 2));
+        const uro = this.pause ? 0.5 : 1;
+        this.lyd.sted({
+            hav: (1 - by * 0.75) * (g.storm ? 0.1 : 0.2) * uro,
+            by: (by * 0.3 + (1 - by) * naer * 0.08) * (1 - this.vinter * 0.5) * uro,
+            vind: this.vinter * 0.17 * uro,
+            storm: g.storm ? (1 - by * 0.7) * 0.26 * uro : 0,
+        });
+        const kart: Stykke[] =
+            id === 'konge' && !g.s.kongen.fred
+                ? ['kongen', 'havet']
+                : id === 'pels'
+                  ? g.roverne
+                      ? ['rovere', 'ost']
+                      : ['ost', 'havet']
+                  : id === 'nord' || id === 'konge'
+                    ? ['havet', 'reisen']
+                    : ['reisen', 'havet'];
+        this.lyd.musikk(this.vinter > 0.5 ? ['vinter'] : this.innMaal ? ['byen'] : kart);
+    }
+
     protected etterBilde() {
         this.hendelser();
         if (this.bytter && this.dekket && this.zoomNaa === BYZOOM) this.nyttKapittel();
@@ -1141,7 +1174,7 @@ export class SildScene extends Lerret {
             this.ferdigOm = 0;
             this.visFerdig = this.pause = true;
         }
-        if (!this.pause) this.musikk.steg(this.ur, this.lyd, this.vinter > 0.5);
+        this.lytt();
         if (!this.pause && this.ur > this.lagreTid) {
             this.lagreTid = this.ur + 5;
             this.lagre(g.s);
