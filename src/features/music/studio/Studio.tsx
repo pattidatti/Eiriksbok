@@ -8,6 +8,7 @@ import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
 import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback, patchOf } from './engine';
+import { EffectPicker } from './EffectPicker';
 import { drag } from './hooks';
 import { allUp, disconnectMidi, keyUp } from './keyboard';
 import { KeysPanel } from './KeysPanel';
@@ -48,6 +49,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const message = useStudio((s) => s.message);
     const tip = useTip(project);
     const menu = useStudio((s) => s.menu);
+    const picker = useStudio((s) => s.picker);
     const renaming = useStudio((s) => s.renaming);
     const clipId = useStudio((s) => s.clipId);
     const layout = useLayoutKind();
@@ -228,6 +230,13 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                 </p>
             )}
             {menu && <Menu {...menu} />}
+            {picker && (
+                <EffectPicker
+                    key={`${picker.owner}/${picker.replace}/${picker.index}`}
+                    project={project}
+                    at={picker}
+                />
+            )}
             {renaming && <RenameDialog {...renaming} />}
             {dialog === 'ned' && <ExportDialog project={project} onClose={() => setDialog(null)} />}
             {dialog === 'hjelp' && <HelpDialog onClose={() => setDialog(null)} />}

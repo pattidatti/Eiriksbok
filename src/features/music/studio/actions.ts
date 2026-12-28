@@ -1,4 +1,5 @@
 import { addSound } from './audioBank';
+import { catchIt, forget, forgetTurns, hearNote, keepTurns } from './capture';
 import { newDevice, type Device } from './devices';
 import {
     backToArrangement,
@@ -30,8 +31,9 @@ import {
     clamp,
     clipEnd,
     findClip,
-    flatten,
+    layNotes,
     mapClip,
+    mapDevices,
     mapTrack,
     MASTER,
     MAX_TRACKS,
@@ -76,7 +78,7 @@ let slot: {
     clipId: string;
 } | null = null;
 /** Toner som holdes nede. Nøkkelen er tasten. */
-const held = new Map<string, { off: () => void; note: Note | null }>();
+const held = new Map<string, { off: () => void; note: Note | null; end?: () => void }>();
 let countTimer = 0;
 let slotTimer = 0;
 /** Et opptak som ikke stoppes av eleven, stopper seg selv. */
@@ -92,6 +94,9 @@ function begin(countIn: boolean) {
     // Uten noe å spille til trengs metronomen under opptaket.
     const emptySong = projectEnd(project!) === 0 && liveTracks().size === 0;
     stopAudition();
+    // Det eleven spilte før låta startet, kan fortsatt fanges. Bevegelsene hører til runden som var.
+    if (get().mode === 'spiller') forgetTurns();
+    else forget();
     startPlayback({
         getProject: () => get().project!,
         from: cursor,
@@ -209,8 +214,11 @@ export function stop(ring = false): void {
     const mic = microphone?.stop() ?? null;
     microphone = null;
     if (mode !== 'opptak') return;
+    const turns = keepTurns();
     if (mic) return void keepSound(mic, began, stopped);
     if (view === 'rute' && log.length > 0) keepPerformance(log, barCeil(end));
+    else if (view === 'rute' && turns > 0)
+        say('Det du skrudde på, ligger som kurver på tidslinja.');
     else if (view === 'rute' && recorded.length === 0)
         say('Du startet ingen klipp, så det ble ikke noe opptak.');
     keepNotes(end);
@@ -293,21 +301,14 @@ function keepNotes(end: number) {
     if (!trackId || recorded.length === 0) return;
     const taken = recorded;
     recorded = [];
-    let from = recordFrom;
     const last = barCeil(Math.max(...taken.map((n) => n.at + n.len)));
-    let to = Math.max(from + BEATS_PER_BAR, Math.min(barCeil(end), last));
+    const to = Math.max(recordFrom + BEATS_PER_BAR, Math.min(barCeil(end), last));
     const id = newId();
     edit((p) =>
         mapTrack(p, trackId, (t) => {
-            const under = t.clips.filter((c) => c.at < to && clipEnd(c) > from);
-            from = Math.min(from, ...under.map((c) => c.at));
-            to = Math.max(to, ...under.map(clipEnd));
-            const old = under.flatMap((c) =>
-                flatten(c).notes.map((n) => ({ ...n, at: n.at + c.at - from }))
-            );
-            const fresh = taken.map((n) => ({ ...n, at: n.at - from }));
-            const made = { ...newClip(from, to - from, [...old, ...fresh], t.name), id };
-            return { ...t, clips: placeClip(t.clips, made, p.bpm) };
+            const notes = taken.map((n) => ({ ...n, at: n.at - recordFrom }));
+            const made = { ...newClip(recordFrom, to - recordFrom, notes, t.name), id };
+            return layNotes(t, made, p.bpm);
         })
     );
     set({ clipId: id, panel: 'klipp', keys: false });
@@ -523,7 +524,8 @@ export function press(code: string, pitch: number, vel = get().velocity): void {
         note = { id: newId(), at: Math.max(from, heardBeat()), len: 0.25, pitch, vel };
         recorded.push(note);
     }
-    held.set(code, { off, note });
+    const end = note ? undefined : hearNote(track.id, pitch, vel);
+    held.set(code, { off, note, end });
 }
 
 export function release(code: string): void {
@@ -531,10 +533,39 @@ export function release(code: string): void {
     if (!key) return;
     held.delete(code);
     key.off();
+    key.end?.();
     if (key.note) key.note.len = Math.max(0.1, heardBeat() - key.note.at);
 }
 
 export const releaseAll = () => [...held.keys()].forEach(release);
+
+/** N: tar vare på det eleven nettopp spilte og skrudde på, uten at opptaket var på. */
+export function capture(): void {
+    const { mode } = get();
+    if (mode === 'opptak' || mode === 'teller') return say('Alt blir tatt opp allerede.');
+    held.forEach((_, code) => release(code));
+    const caught = catchIt();
+    if (!caught)
+        return say(
+            'Spill på tangentene, eller skru på en knott mens låta går. Så kan du fange det.'
+        );
+    const { clipId, trackId, scene, onTop, bars, turns } = caught;
+    const name = trackOf(trackId)?.name ?? '';
+    const moved = turns === 1 ? 'én bevegelse' : `${turns} bevegelser`;
+    if (clipId) {
+        set({ trackId, clipId, range: null, panel: 'klipp', ...(scene !== null && { scene }) });
+        if (scene !== null && trackId && !onTop) {
+            launch(trackId, clipId);
+            redraw();
+        }
+        if (mode === 'stopp') void play();
+        const what = onTop
+            ? 'Tonene ligger oppå klippet nå'
+            : `${bars === 1 ? '1 takt' : `${bars} takter`} på ${name}`;
+        return say(`Fanget! ${what}${turns ? `, med ${moved}` : ''}.`);
+    }
+    say(`Fanget! ${moved[0].toUpperCase()}${moved.slice(1)} på ${name} går av seg selv nå.`);
+}
 
 /** Kort smakebit av én tone. */
 export function touch(track: Track, pitch: number, vel = 0.8): void {
@@ -908,36 +939,51 @@ export function loadSound(kind: 'synth' | 'drums', sound: string, target?: Targe
     set({ trackId: track.id, ...(kind === 'synth' && { octave: findInstrument(sound).octave }) });
 }
 
+/** Hvor i kjeden en effekt skal ligge. Uten plass havner den til slutt. */
+interface Spot {
+    index?: number;
+    replace?: string;
+}
+
+/** Effektene på sporet (eller hele låta) med de nye på plass, eller en beskjed om hvorfor det ikke går. */
+export function devicesWith(
+    project: Project,
+    owner: string,
+    fresh: Device[],
+    { index, replace }: Spot = {}
+): Device[] | string {
+    const track = project.tracks.find(({ id }) => id === owner);
+    if (!track && owner !== MASTER) return 'Velg et spor først, så havner effekten der.';
+    const forNotes = fresh.some(({ type }) => type === 'arp' || type === 'akkord');
+    if (forNotes && track?.kind !== 'synth')
+        return 'Akkord og Arpeggio virker bare på instrumentspor.';
+    // Rom på hele låta gjør den bare grumsete, så resten av kjeden legges inn uten.
+    const added = track ? fresh : fresh.filter(({ type }) => type !== 'rom');
+    if (added.length === 0) return 'Romklang legges på hvert spor, ikke på hele låta.';
+    const old = track?.devices ?? project.master;
+    const limiter = track ? -1 : old.findIndex(({ type }) => type === 'maks');
+    const swapped = replace ? old.findIndex(({ id }) => id === replace) : -1;
+    // Limiteren skal være sist.
+    const end = limiter === -1 ? old.length : limiter;
+    const at = swapped !== -1 ? swapped : Math.min(index ?? end, end);
+    const all = [...old.slice(0, at), ...added, ...old.slice(swapped !== -1 ? at + 1 : at)];
+    // Ett rom per spor holder. Et nytt tar plassen til det gamle.
+    const room = added.some(({ type }) => type === 'rom');
+    const kept = all.filter((d) => d.type !== 'rom' || !room || added.includes(d));
+    return track ? kept.slice(-12) : kept.slice(0, 12);
+}
+
+export function addDevices(owner: string, fresh: Device[], spot?: Spot): void {
+    const { project } = get();
+    const all = project && devicesWith(project, owner, fresh, spot);
+    if (!all) return;
+    if (typeof all === 'string') return say(all);
+    edit((p) => mapDevices(p, owner, () => all));
+    set({ trackId: owner, panel: 'enheter' });
+}
+
 export function loadDevices(devices: Device[], target?: Target): void {
-    if ((target ? target.trackId : get().trackId) === MASTER) {
-        const wrong = devices.some(({ type }) => type === 'arp' || type === 'akkord');
-        if (wrong) return say('Akkord og Arpeggio virker bare på instrumentspor.');
-        // Rom på hele låta gjør den bare grumsete, så resten av kjeden legges inn uten.
-        const kept = devices.filter(({ type }) => type !== 'rom');
-        if (kept.length === 0) return say('Romklang legges på hvert spor, ikke på hele låta.');
-        edit((p) => {
-            // Limiteren skal være sist.
-            const at = p.master.findIndex(({ type }) => type === 'maks');
-            const put = at === -1 ? p.master.length : at;
-            const master = [...p.master.slice(0, put), ...kept, ...p.master.slice(put)];
-            return { ...p, master: master.slice(0, 12) };
-        });
-        return set({ trackId: MASTER, panel: 'enheter' });
-    }
-    const track = target ? trackOf(target.trackId ?? null) : selected();
-    if (!track) return say('Velg et spor først, så havner effekten der.');
-    if (track.kind !== 'synth' && devices.some(({ type }) => type === 'arp' || type === 'akkord')) {
-        return say('Akkord og Arpeggio virker bare på instrumentspor.');
-    }
-    edit((p) =>
-        mapTrack(p, track.id, (t) => {
-            // Ett rom per spor holder. Et nytt tar plassen til det gamle.
-            const types = devices.map(({ type }) => type);
-            const kept = t.devices.filter(({ type }) => type !== 'rom' || !types.includes('rom'));
-            return { ...t, devices: [...kept, ...devices].slice(-12) };
-        })
-    );
-    set({ trackId: track.id, panel: 'enheter' });
+    addDevices((target ? target.trackId : get().trackId) ?? '', devices);
 }
 
 export const loadDevice = (type: string, target?: Target) => loadDevices([newDevice(type)], target);

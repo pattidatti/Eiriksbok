@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
-import { ArrowRightToLine, Mic, Play, Plus, Square } from 'lucide-react';
+import { ArrowRightToLine, Mic, Play, Plus, Spline, Square } from 'lucide-react';
 import {
     addScene,
     addTrack,
@@ -200,6 +200,12 @@ export function SessionView({ project }: { project: Project }) {
                         <span className="min-w-0 flex-1 truncate pr-1 text-sm font-bold text-blekk">
                             {clip.name || 'Klipp'}
                         </span>
+                        {clip.curves && (
+                            <Spline
+                                aria-label="Har bevegelser"
+                                className="mr-1 size-3.5 shrink-0 text-blekk"
+                            />
+                        )}
                         {plays && <Progress trackId={track.id} length={clip.src} />}
                     </div>
                 ) : (

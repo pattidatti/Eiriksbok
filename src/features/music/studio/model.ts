@@ -2,6 +2,7 @@ import { findKey, KEYS, type Key } from '../latverksted/theory';
 import { eqPlace, findDevice, newDevice, type Device } from './devices';
 import { findInstrument } from './sounds';
 import { readPrisme, type PrismePatch } from './prisme/spec';
+import { cutCurves, repeatCurves, type Curves } from './curves';
 import { PULSE_RATES, SHAPE_POINTS, SYNTH, type Patch } from './synth';
 
 export const BEATS_PER_BAR = 4;
@@ -61,6 +62,8 @@ export interface Clip {
     off?: boolean;
     /** Klossen klippet er laget av. */
     kloss?: string;
+    /** Bevegelser som hører til klippet. Tid er i slag fra starten av mønsteret. */
+    curves?: Curves;
     fadeIn: number;
     fadeOut: number;
     gain: number;
@@ -251,6 +254,7 @@ export const flatten = (clip: Clip): Clip => ({
     ...clip,
     src: clip.len,
     notes: soundingNotes(clip).map((note) => ({ ...note, id: newId() })),
+    ...(clip.curves && { curves: repeatCurves(clip.curves, clip.src, clip.len) }),
 });
 
 /** Hvor mange sekunder av selve opptaket som brukes på så mange slag. */
@@ -261,6 +265,8 @@ export const soundSeconds = (audio: AudioPart, beats: number, bpm: number) =>
 export function cutClip(clip: Clip, from: number, to: number, bpm: number): Clip {
     const at = Math.max(from, clip.at);
     const len = Math.min(to, clipEnd(clip)) - at;
+    const shift = at - clip.at;
+    const wholeRounds = Math.abs(shift / clip.src - Math.round(shift / clip.src)) < 1e-6;
     if (clip.audio) {
         const beats = clip.audio.reverse ? clipEnd(clip) - at - len : at - clip.at;
         const skipped = soundSeconds(clip.audio, beats, bpm);
@@ -271,12 +277,13 @@ export function cutClip(clip: Clip, from: number, to: number, bpm: number): Clip
             len,
             src: len,
             audio: { ...clip.audio, offset: clip.audio.offset + skipped },
+            ...(clip.curves && {
+                curves: cutCurves(repeatCurves(clip.curves, clip.src, clip.len), shift, len),
+            }),
             fadeIn: at === clip.at ? clip.fadeIn : 0,
             fadeOut: at + len === clipEnd(clip) ? clip.fadeOut : 0,
         };
     }
-    const shift = at - clip.at;
-    const wholeRounds = Math.abs(shift / clip.src - Math.round(shift / clip.src)) < 1e-6;
     if (wholeRounds) return { ...clip, id: newId(), at, len };
     const all = flatten(clip);
     return {
@@ -285,6 +292,7 @@ export function cutClip(clip: Clip, from: number, to: number, bpm: number): Clip
         at,
         len,
         src: len,
+        ...(all.curves && { curves: cutCurves(all.curves, shift, len) }),
         notes: all.notes
             .filter((note) => note.at >= shift - 1e-6 && note.at < shift + len - 1e-6)
             .map((note) => ({ ...note, at: note.at - shift })),
@@ -306,6 +314,18 @@ export function placeClip(clips: Clip[], clip: Clip, bpm: number): Clip[] {
             return pieces;
         });
     return [...rest, clip].sort((a, b) => a.at - b.at);
+}
+
+/** Legger tonene på sporet sammen med det som alt ligger der. */
+export function layNotes(track: Track, fresh: Clip, bpm: number): Track {
+    const under = track.clips.filter((c) => c.at < clipEnd(fresh) && clipEnd(c) > fresh.at);
+    const from = Math.min(fresh.at, ...under.map((c) => c.at));
+    const to = Math.max(clipEnd(fresh), ...under.map(clipEnd));
+    const notes = [...under.map(flatten), fresh].flatMap((c) =>
+        c.notes.map((n) => ({ ...n, at: n.at + c.at - from }))
+    );
+    const made = { ...fresh, at: from, len: to - from, src: to - from, notes };
+    return { ...track, clips: placeClip(track.clips, made, bpm) };
 }
 
 /** Endrer effektene på et spor, eller på hele låta. */
@@ -357,15 +377,6 @@ export function setSlot(track: Track, scene: number, clip: Clip | null): Track {
     while (slots.length <= scene) slots.push(null);
     slots[scene] = clip && { ...clip, at: 0 };
     return { ...track, slots };
-}
-
-export function curveAt(curve: CurvePoint[], beat: number): number {
-    if (curve.length === 0) return 1;
-    const next = curve.findIndex((point) => point.at > beat);
-    if (next === -1) return curve[curve.length - 1].v;
-    if (next === 0) return curve[0].v;
-    const [a, b] = [curve[next - 1], curve[next]];
-    return a.v + ((b.v - a.v) * (beat - a.at)) / (b.at - a.at);
 }
 
 /** Opptak uten strekk varer like mange sekunder som før når tempoet endres. */
@@ -482,6 +493,7 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
         gain: num(data.gain, 0, 3, 1),
         ...(data.off === true && { off: true }),
         ...(typeof data.kloss === 'string' && { kloss: text(data.kloss, 40) }),
+        ...(isRecord(data.curves) && { curves: readCurves(data.curves) }),
     };
 }
 
@@ -562,9 +574,17 @@ function readDevices(track: Record<string, unknown>): Device[] {
 
 const readCurve = (data: unknown): CurvePoint[] =>
     list(data)
-        .slice(0, 500)
+        .slice(0, 2000)
         .map((p) => ({ at: num(p.at, 0, MAX_BEAT, 0), v: num(p.v, 0, 1, 1) }))
         .sort((a, b) => a.at - b.at);
+
+const readCurves = (data: Record<string, unknown>): Curves =>
+    Object.fromEntries(
+        Object.entries(data)
+            .slice(0, 40)
+            .map(([id, points]): [string, CurvePoint[]] => [id, readCurve(points)])
+            .filter(([, points]) => points.length > 0)
+    );
 
 const MAX_SCENES = 40;
 
@@ -616,12 +636,7 @@ export function readProject(data: unknown): Project | null {
                         release: num(tone.release, 0, 1, 0.5),
                     },
                     devices: readDevices(track),
-                    curves: Object.fromEntries(
-                        Object.entries(curves)
-                            .slice(0, 40)
-                            .map(([id, points]): [string, CurvePoint[]] => [id, readCurve(points)])
-                            .filter(([, points]) => points.length > 0)
-                    ),
+                    curves: readCurves(curves),
                     clips: list(track.clips)
                         .slice(0, 500)
                         .map((clip) => readClip(clip, bpm))

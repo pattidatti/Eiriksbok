@@ -1,5 +1,6 @@
 import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
+import { curveAt } from './curves';
 import { findDevice, RATES, type Device } from './devices';
 import { buildUnit, glide, type RoomInput, type Unit, type Window } from './effects';
 import { kitFile, loadPiano, playDrum, playTone, type Release } from './instruments';
@@ -7,7 +8,6 @@ import {
     allClips,
     barCeil,
     clipEnd,
-    curveAt,
     mapTrack,
     MASTER,
     projectEnd,
@@ -369,6 +369,35 @@ function startNote(
     return playTone(strip.input, track, note.pitch, note.vel, when);
 }
 
+/** Knottene eleven har tatt i mens låta går. De følger hånda, ikke kurven, til låta stopper. */
+const touched = new Set<string>();
+export const letGo = (trackId: string, id: string) => void touched.add(`${trackId}/${id}`);
+export const followCurves = () => touched.clear();
+
+const isFile = (graph: Graph) => graph.ctx instanceof OfflineAudioContext;
+
+/** Verdiene kurvene gir akkurat nå. Kurver i klippet går foran dem på tidslinja. */
+function curvesNow(track: Track, beat: number, grid: Launch | null, graph: Graph): Track['curves'] {
+    const byHand = !isFile(graph);
+    const clip = grid
+        ? track.slots.find((slot) => slot?.id === grid.clipId)
+        : track.clips.find((c) => c.curves && beat >= c.at - 1e-6 && beat < clipEnd(c) - 1e-6);
+    const all = grid ? { ...clip?.curves } : { ...track.curves, ...clip?.curves };
+    const inside = clip ? Math.max(0, beat - (grid?.start ?? clip.at)) % clip.src : 0;
+    return Object.fromEntries(
+        Object.entries(all)
+            .filter(([id]) => !byHand || !touched.has(`${track.id}/${id}`))
+            .map(([id, points]) => {
+                const v = curveAt(points, clip?.curves?.[id] ? inside : beat);
+                return [id, [{ at: 0, v }]];
+            })
+    );
+}
+
+/** Om noe på sporet beveger seg av seg selv, i låta eller i et klipp. */
+const isMoving = (track: Track) =>
+    Object.keys(track.curves).length > 0 || allClips(track).some((clip) => clip.curves);
+
 interface ApplyOptions {
     audible: boolean;
     bpm: number;
@@ -378,7 +407,10 @@ interface ApplyOptions {
 }
 
 function applyTrack(graph: Graph, strip: Strip, track: Track, options: ApplyOptions) {
-    const { audible, bpm, time, beat, slowest } = options;
+    const { audible, bpm, time, slowest } = options;
+    const grid = isFile(graph) ? null : (live.get(track.id)?.now ?? null);
+    const beat = options.beat !== null && isMoving(track) ? options.beat : null;
+    if (beat !== null) track = { ...track, curves: curvesNow(track, beat, grid, graph) };
     const sounds = track.devices.filter(isSound);
     const shape = sounds.map(({ id }) => id).join();
     const fresh = shape !== strip.shape || strip.units.length === 0;
@@ -646,9 +678,23 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
         if (!strip) return;
 
         const live = parts.get(track.id) ?? null;
-        // Kurvene hører til tidslinja. Klipp fra rutenettet spilles med de faste verdiene.
-        const curves: Track['curves'] = live ? {} : track.curves;
-        const volume = curves.volum ?? [];
+        // Kurvene på tidslinja gjelder ikke klipp fra rutenettet. De har sine egne.
+        const moves = isMoving(track);
+        const grid = live?.[0] ?? null;
+        const curves = moves ? curvesNow(track, from, grid, graph) : {};
+        const now = moves ? { ...track, curves } : track;
+        const inClip = track.clips.some(
+            (c) => c.curves?.volum && c.at < to - 1e-6 && clipEnd(c) > from + 1e-6
+        );
+        const volume =
+            curves.volum && (live || inClip)
+                ? [
+                      { at: from, v: curves.volum[0].v },
+                      { at: to, v: curvesNow(track, to - 1e-4, grid, graph).volum?.[0].v ?? 1 },
+                  ]
+                : live
+                  ? []
+                  : (track.curves.volum ?? []);
         if (volume.length > 0 || strip.curveUsed) {
             const { gain } = strip.curve;
             if (first || !strip.curveUsed) {
@@ -665,17 +711,12 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
         if (curves.side?.length) {
             glide(strip.pan.pan, along(curves, 'side', from, 0, -1, 1), time);
         }
-        if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
-            setRack(strip, track, project.bpm, live ? null : from, time);
-        }
-        if (Object.keys(track.curves).some((id) => id.startsWith('prisme.'))) {
-            setPrisme(strip, track, project.bpm, live ? null : from, time);
-        }
+        if (moves && patchOf(track)) setRack(strip, now, project.bpm, from, time);
+        if (moves && prismeOf(track)) setPrisme(strip, now, project.bpm, from, time);
         strip.units.forEach(({ device, unit }) => {
             const curved = Object.keys(curves).some((id) => id.startsWith(device.id));
-            const values = curved ? valuesAt(track, device, from) : device.values;
-            if (curved || (live && Object.keys(track.curves).length > 0))
-                unit.set(values, project.bpm, time);
+            const values = curved ? valuesAt(now, device, from) : device.values;
+            if (moves) unit.set(values, project.bpm, time);
             unit.move?.(values, window);
         });
 
@@ -981,6 +1022,7 @@ export function stopPlayback(project: Project | null, ring = false): void {
     window.clearInterval(timer);
     timer = 0;
     segments = [];
+    touched.clear();
     if (!graph || ring) return;
     const old = graph;
     const now = getContext().currentTime;
@@ -1223,7 +1265,9 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
     g.fader.gain.value = toGain(project.volume);
     syncGraph(g, project, from);
     // Kurver på effektene følges i små steg. Uten kurver holder det med større biter.
-    const moving = project.tracks.some((t) => Object.keys(t.curves).some((id) => id !== 'volum'));
+    const moving = project.tracks.some(
+        (t) => Object.keys(t.curves).some((id) => id !== 'volum') || t.clips.some((c) => c.curves)
+    );
     const size = moving ? 0.125 : FILE_PART;
     const timeAt = (beat: number) => (beat - from) * spb;
     const part = (start: number, end: number) =>

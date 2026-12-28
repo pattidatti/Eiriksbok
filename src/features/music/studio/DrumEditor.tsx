@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Replace } from 'lucide-react';
 import { touch } from './actions';
+import { repeatCurves } from './curves';
 import { placeIn, usePlayhead } from './hooks';
 import { padName } from './kits';
 import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
@@ -90,6 +91,7 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                 src: c.src * 2,
                 len: Math.max(c.len, c.src * 2),
                 notes: [...c.notes, ...again],
+                curves: repeatCurves(c.curves, c.src, c.src * 2),
             }))
         );
     };

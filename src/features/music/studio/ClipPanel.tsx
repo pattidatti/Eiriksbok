@@ -1,6 +1,8 @@
-import { Copy, Power, Scissors, Trash2 } from 'lucide-react';
+import { Copy, Power, Scissors, Trash2, X } from 'lucide-react';
 import { deactivate, duplicate, emptyClip, remove, split } from './actions';
 import { AudioEditor } from './AudioEditor';
+import { curveName } from './curveNames';
+import { repeatCurves } from './curves';
 import { DrumEditor } from './DrumEditor';
 import {
     BEATS_PER_BAR,
@@ -11,7 +13,9 @@ import {
     placeClip,
     setSlot,
     soundingNotes,
+    type Clip,
     type Project,
+    type Track,
 } from './model';
 import { Picker, SmallButton } from './parts';
 import { PianoRoll } from './PianoRoll';
@@ -19,6 +23,59 @@ import { useCompact } from './screen';
 import { edit, useStudio } from './store';
 
 const LENGTHS = [1, 2, 4, 8, 16];
+
+/** Bevegelsene klippet har med seg, fanget fra knottene. */
+function Moves({ clip, track }: { clip: Clip; track: Track }) {
+    const drop = (id: string) =>
+        edit((p) =>
+            mapClip(p, clip.id, (c) => {
+                const curves = { ...c.curves };
+                delete curves[id];
+                return { ...c, curves: Object.keys(curves).length ? curves : undefined };
+            })
+        );
+    return Object.entries(clip.curves ?? {}).map(([id, points]) => {
+        const name = curveName(track, id);
+        const line = points
+            .map((p) => `${((p.at / clip.src) * 100).toFixed(1)},${(22 - p.v * 20).toFixed(1)}`)
+            .concat(`100,${(22 - (points[points.length - 1]?.v ?? 0) * 20).toFixed(1)}`)
+            .join(' ');
+        return (
+            <div
+                key={id}
+                data-bevegelse={id}
+                className="relative min-w-32 shrink-0 rounded-lg bg-band px-2 pt-1 pb-1.5"
+            >
+                <span className="block truncate pr-6 text-[max(13px,0.8125rem)] font-bold text-blekk">
+                    {name}
+                </span>
+                <svg
+                    viewBox="0 0 100 24"
+                    preserveAspectRatio="none"
+                    className="h-6 w-full"
+                    aria-hidden
+                >
+                    <polyline
+                        points={line}
+                        fill="none"
+                        className="stroke-aksent"
+                        strokeWidth={2.5}
+                        vectorEffect="non-scaling-stroke"
+                    />
+                </svg>
+                <button
+                    type="button"
+                    aria-label={`Slett bevegelsen på ${name}`}
+                    title="Slett bevegelsen"
+                    onClick={() => drop(id)}
+                    className="focus-ring absolute top-0.5 right-0.5 grid size-6 place-items-center rounded-full text-dempet hover:bg-pille hover:text-blekk pointer-coarse:size-9"
+                >
+                    <X className="size-4" />
+                </button>
+            </div>
+        );
+    });
+}
 
 export function ClipPanel({ project }: { project: Project }) {
     const clipId = useStudio((s) => s.clipId);
@@ -57,7 +114,8 @@ export function ClipPanel({ project }: { project: Project }) {
                       id: newId(),
                   }))
                 : clip.notes;
-        const next = { ...clip, src, notes, len: repeated ? Math.max(clip.len, src) : src };
+        const curves = src > clip.src ? repeatCurves(clip.curves, clip.src, src) : clip.curves;
+        const next = { ...clip, src, notes, curves, len: repeated ? Math.max(clip.len, src) : src };
         edit((p) =>
             mapTrack(p, track.id, (t) =>
                 scene === null
@@ -115,6 +173,7 @@ export function ClipPanel({ project }: { project: Project }) {
                 <SmallButton onClick={remove} title="Delete">
                     <Trash2 className="size-4" /> {compact ? 'Slett klippet' : 'Slett'}
                 </SmallButton>
+                <Moves clip={clip} track={track} />
             </div>
             {clip.audio ? (
                 <AudioEditor key={clip.id} clip={clip} track={track} bpm={project.bpm} />

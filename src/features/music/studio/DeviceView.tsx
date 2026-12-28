@@ -158,11 +158,14 @@ export function DeviceView({ project }: { project: Project }) {
             ))}
             <button
                 type="button"
-                onClick={() => set({ browser: true, shelf: 'effekter' })}
+                onClick={(e) => {
+                    const { left, top } = e.currentTarget.getBoundingClientRect();
+                    set({ picker: { x: left, y: top - 260, owner: owner.id } });
+                }}
                 className={`pressable focus-ring flex shrink-0 flex-col items-center justify-center gap-1 rounded-rad border-2 border-dashed border-linje px-2 text-under font-bold text-dempet hover:bg-band ${layout === 'mobil' ? 'h-16 w-full' : 'h-32 w-36'}`}
             >
                 <Plus className="size-6" />
-                Finn en effekt
+                Legg til effekt
             </button>
         </div>
     );
@@ -208,7 +211,12 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
     };
 
     return (
-        <section aria-label={spec.name} title={spec.text} className={className}>
+        <section
+            aria-label={spec.name}
+            title={spec.text}
+            data-enhet={device.id}
+            className={className}
+        >
             <h3 className="flex h-8 items-center gap-1 bg-pille pointer-coarse:h-11 pr-1 pl-1.5">
                 <button
                     type="button"
@@ -220,9 +228,19 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                 >
                     <Power className="size-3.5" />
                 </button>
-                <span className="min-w-0 flex-1 truncate px-1 text-under font-bold text-blekk">
+                <button
+                    type="button"
+                    title={`${spec.text}. Trykk for å bytte.`}
+                    aria-label={`Bytt ${spec.name}`}
+                    onClick={(e) => {
+                        const { left, top } = e.currentTarget.getBoundingClientRect();
+                        const spot = { x: left, y: top - 200 };
+                        set({ picker: { ...spot, owner: owner.id, replace: device.id } });
+                    }}
+                    className="focus-ring min-w-0 flex-1 truncate rounded px-1 text-left text-under font-bold text-blekk hover:bg-valgt pointer-coarse:h-9"
+                >
                     {spec.name}
-                </span>
+                </button>
                 <button
                     type="button"
                     aria-label="Flytt til venstre"

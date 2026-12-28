@@ -25,6 +25,16 @@ export interface MenuState {
     items: (MenuItem | null)[];
     colors?: (color: number) => void;
 }
+/** Effektvelgeren: hvor den vises, og hvor effekten skal ligge. */
+export interface PickerState {
+    x: number;
+    y: number;
+    /** Sporet, eller hele låta. */
+    owner: string;
+    index?: number;
+    /** Effekten som skal byttes ut. */
+    replace?: string;
+}
 export interface Renaming {
     title: string;
     name: string;
@@ -73,6 +83,8 @@ interface StudioState {
     metronome: boolean;
     showCurves: boolean;
     saved: boolean;
+    /** Eleven har spilt eller skrudd på noe som kan fanges. */
+    canCatch: boolean;
     mixer: boolean;
     /** Hvor tastene virker: i klippet nederst, eller i rutenettet og tidslinja. */
     focus: 'hoved' | 'panel';
@@ -85,6 +97,7 @@ interface StudioState {
     /** Tastene gir bare toner som passer i tonearten. */
     onlyKey: boolean;
     menu: MenuState | null;
+    picker: PickerState | null;
     renaming: Renaming | null;
     /** Beskjed til eleven nederst på skjermen. */
     message: string | null;
@@ -119,6 +132,7 @@ export const useStudio = create<StudioState>(() => ({
     metronome: false,
     showCurves: false,
     saved: true,
+    canCatch: false,
     mixer: true,
     focus: 'hoved',
     progression: 'pop',
@@ -126,6 +140,7 @@ export const useStudio = create<StudioState>(() => ({
     listen: true,
     onlyKey: false,
     menu: null,
+    picker: null,
     renaming: null,
     message: null,
 }));
@@ -148,6 +163,10 @@ useStudio.subscribe((now, before) => {
 /** Viser et av feltene nederst. På en liten skjerm viker biblioteket for det. */
 export const showPanel = (panel: PanelId) =>
     set({ panel, ...(layoutNow() !== 'bred' && { browser: false }) });
+
+/** Kalles for hver endring, med prosjektet før og etter. */
+let onEdit: (before: Project, after: Project) => void = () => undefined;
+export const watchEdits = (look: typeof onEdit) => void (onEdit = look);
 
 const HISTORY = 80;
 const SAME_MOVE_MS = 900;
@@ -172,6 +191,7 @@ export function edit(change: (project: Project) => Project, key = ''): void {
         past: same ? past : [...past.slice(-HISTORY + 1), project],
         future: [],
     });
+    onEdit(project, next);
 }
 
 export function undo(): void {
@@ -267,12 +287,14 @@ export function openProject(project: Project): void {
         keys: false,
         slotRecording: null,
         curveOf: {},
+        canCatch: false,
         cursor: 0,
         mode: 'stopp',
         showCurves: false,
         saved: true,
         focus: 'hoved',
         menu: null,
+        picker: null,
         renaming: null,
         message: null,
     });

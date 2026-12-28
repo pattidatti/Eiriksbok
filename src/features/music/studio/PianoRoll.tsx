@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Check, Copy, Trash2 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
 import { touch } from './actions';
 import { patchOf } from './engine';
+import { repeatCurves } from './curves';
 import { drag, placeIn, usePlayhead } from './hooks';
 import {
     clamp,
@@ -156,6 +157,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                 src: c.src * 2,
                 len: Math.max(c.len, c.src * 2),
                 notes: [...c.notes, ...again],
+                curves: repeatCurves(c.curves, c.src, c.src * 2),
             }))
         );
     };
