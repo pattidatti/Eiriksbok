@@ -52,7 +52,7 @@ const menuItems: MenuItem[] = [
     { label: 'Læringsstier', path: '/laeringsstier', icon: Map, prefetchTarget: 'LearningPathsHub' },
     { label: 'Øving', path: '/oving', icon: Dumbbell, prefetchTarget: 'PracticePage' },
     { label: 'Filmer', path: '/oving/filmer', icon: Clapperboard, prefetchTarget: 'FilmerPage' },
-    { label: 'Spill', path: '/oving/arkade', icon: Gamepad2, prefetchTarget: 'ArkadePage' },
+    { label: 'Spill', path: '/spill', icon: Gamepad2, prefetchTarget: 'GamesPage' },
     { label: 'Persongalleri', path: '/persongalleri', icon: Users, prefetchTarget: 'PersonGallery' },
     { label: 'Min læring', path: '/min-laering', icon: Sparkles, prefetchTarget: 'MyLearningPage' },
 ];

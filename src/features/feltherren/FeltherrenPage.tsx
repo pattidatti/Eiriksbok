@@ -79,7 +79,7 @@ export function FeltherrenPage() {
                 stjerner={stjerner}
                 neste={forsteUklare(stjerner)}
                 onSpill={aapne}
-                onUt={() => navigate('/oving')}
+                onUt={() => navigate('/spill')}
             />
         );
     const { leksjon, data } = spill.oppdrag;

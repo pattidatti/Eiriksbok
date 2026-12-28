@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { MICRO_GAMES } from '../components/microgames/registry';
 import { MicroGameBlock } from '../components/microgames/MicroGameBlock';
 import { loadArcadeSave } from '../components/microgames/arcade/save';
@@ -70,7 +70,11 @@ export function ArkadePage() {
     const [bests] = useState<Record<string, number>>(() =>
         Object.fromEntries(GAMES.map((g) => [g.id, readBest(g.id)]))
     );
-    const [featured, ...rest] = GAMES;
+    // ?spill=<id> fra Spill-siden: det spillet ligger øverst, klart til å startes.
+    const [params] = useSearchParams();
+    const chosen = GAMES.find((g) => g.id === params.get('spill'));
+    const featured = chosen ?? GAMES[0];
+    const rest = GAMES.filter((g) => g !== featured);
 
     const game = (g: MicroGameEntry) => (
         <article key={g.id} className="flex min-w-0 flex-col gap-3">
@@ -84,7 +88,11 @@ export function ArkadePage() {
             to="/oving/arkade"
             text="Små spill om det du leser. Du vinner når du har skjønt hvordan ting henger sammen."
         >
-            {featured && <Section title="Nyeste spill">{game(featured)}</Section>}
+            {featured && (
+                <Section title={chosen ? 'Klart til å spille' : 'Nyeste spill'}>
+                    {game(featured)}
+                </Section>
+            )}
             {rest.length > 0 && (
                 <Section title="Flere spill" more={{ label: '3D-spill', to: '/oving/spill' }}>
                     <div className="grid gap-x-5 gap-y-8 md:grid-cols-2">{rest.map(game)}</div>

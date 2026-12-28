@@ -187,7 +187,7 @@ export function PauseMeny({
                         onClick={onAvslutt}
                         className="rounded-xl border border-white/20 px-6 py-3 font-semibold text-slate-200 transition hover:bg-white/5"
                     >
-                        Tilbake til øving
+                        Tilbake til Spill
                     </button>
                     <button
                         type="button"

@@ -55,7 +55,7 @@ const KEY = 'hunden-spiste-leksa-v1';
 export interface HundenCallbacks {
     /** Kalles første gang eleven når en ny æra (1-5). */
     onNewEra?: (era: number, name: string) => void;
-    /** «← Øving»-knappen. Uten denne er den en vanlig lenke. */
+    /** «← Spill»-knappen. Uten denne er den en vanlig lenke. */
     onExit?: () => void;
     /** Artikkelstiene eleven har lest, nyeste først. Lynprøven spør om disse. */
     getReadArticles?: () => string[];
@@ -139,7 +139,7 @@ const MARKUP = `
     </aside>
   </main>
   <footer>
-    <a class="btn" href="/oving" id="hsl-back">← Øving</a>
+    <a class="btn" href="/spill" id="hsl-back">← Spill</a>
     <button class="btn" id="hsl-setBtn">Innstillinger</button>
     <button class="btn" id="hsl-sndBtn">Lyd: på</button>
     <button class="btn" id="hsl-musBtn">Musikk: på</button>

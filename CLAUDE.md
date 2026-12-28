@@ -197,6 +197,8 @@ The app uses a manifest-driven routing system:
 /himmel                         Stjernehimmelen
 /samfunnskunnskap/okonomi/verden  Økonomi i verden (kartvisning)
 
+/spill                          Spill-siden: Kjøpmannen og Feltherren øverst, så et utvalg (`src/data/games.ts`)
+
 /mikrospill                     Mikrospill-galleri (lette inline-spill)
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
 
@@ -216,7 +218,7 @@ The app uses a manifest-driven routing system:
 /oving/retorikk                 Retorikk-spill
 /oving/hengemann                Hengemann (ordgjetting)
 /oving/kryssord                 Kryssord (begreps- og persondrevet, m/ «det du har lest»-modus)
-/oving/hansaen                  Reisen gjennom Hansaen (byer og handelsruter, `src/games/nettverk/README.md`)
+/oving/hansaen                  Kjøpmannen (hansaspillet: byer og handelsruter, `src/games/nettverk/README.md`)
 /oving/kjedereaksjonen          Kjedereaksjonen (2D-sidescroller om årsak og virkning)
 /oving/virkemidler              Virkemiddel-verkstedet
 /oving/detektiv                 Detektiv-hub
@@ -569,7 +571,7 @@ tekststørrelser, hjørner og skygger. Se resultatet på `/admin/design`.
   `border-linje`, `bg-aksent`, `text-tittel`, `text-seksjon`, `rounded-flate`, `rounded-bilde`,
   `max-w-side`. Ikke skriv egne hex-koder i sider og komponenter.
 - Nye sider bygges av **byggeklossene** i `src/components/ui/`: `Button`, `Pill`, `SearchField`,
-  `Door`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`,
+  `Door`, `CoverCard`, `PictureCard`, `PictureRow`, `PictureLine`, `SideMenu`, `Band`, `SplitBanner`,
   `Choices`, `SelectField`, `TextField`, `Tabs`, `Stats`, `ProgressBar`, og `PageTitle`/`Section` (`Headings.tsx`).
   Toppen av en artikkel er `ArticleHeader` (`src/components/article/`), toppen av en læringssti er
   `PathHeader` (`src/components/content/`).
@@ -717,6 +719,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `src/components/ui/` | Byggeklossene alle nye sider bygges av. Vises på `/admin/design` |
 | `src/components/SiteHeader.tsx` | Toppmenyen |
 | `src/data/practice.ts` | Alt som vises på Øving-siden, i grupper. Nye øvingsverktøy legges til her |
+| `src/data/games.ts` | Alt som vises på Spill-siden (`/spill`). Et utvalg av de beste spillene, ikke en full oversikt |
 | `src/data/dailyQuestions.ts` | Bildespørsmålene øverst på Øving-siden, ett per dag |
 | `src/App.tsx` | Router setup, context providers |
 | `src/routes.ts` | Lazy-load route factories |
