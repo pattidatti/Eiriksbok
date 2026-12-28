@@ -1,0 +1,36 @@
+{
+  "film": "kraaka-loyve",
+  "tittel": "Er det alltid galt å lyve?",
+  "kilde": "/krle/etikk/pliktetikk",
+  "varighet": 232.67,
+  "laget": "2026-12-28T10:57:38Z",
+  "utgave": "3aab8b40fedf",
+  "kapitler": [
+    {
+      "navn": "Banking på døra",
+      "start": 0
+    },
+    {
+      "navn": "Mannen med parykken",
+      "start": 41.4
+    },
+    {
+      "navn": "Hva om alle gjør det?",
+      "start": 85.6
+    },
+    {
+      "navn": "Damen med vekta",
+      "start": 124.2
+    },
+    {
+      "navn": "Tomt under senga",
+      "start": 151.6
+    },
+    {
+      "navn": "Hva mener du?",
+      "start": 199.2
+    }
+  ],
+  "kanal": "kraaka",
+  "beskrivelse": "Kråka løy til reven for å redde haren. Nå får hun ikke sove. Hun spør filosofen Kant og en dame med en vekt, og krangler med begge."
+}
