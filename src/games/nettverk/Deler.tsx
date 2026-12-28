@@ -1,16 +1,8 @@
 // Det kapitlene deler av knapper og kort.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FastForward, Maximize, Menu, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { byttFullskjerm } from '../bryggen/ui/fullskjerm';
-import { erSmal, erStaaende, RUND } from './klasser';
-
-const lytt = (f: () => void) => {
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-};
-/** Oppsettet for små skjermer. Følger med når telefonen snus eller brettes ut. */
-export const useSkjerm = () =>
-    useSyncExternalStore(lytt, () => (!erSmal() ? 'stor' : erStaaende() ? 'staaende' : 'liggende'));
+import { RUND } from './klasser';
 
 export interface Styrbar {
     pause: boolean;

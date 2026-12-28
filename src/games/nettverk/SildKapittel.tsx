@@ -18,8 +18,8 @@ import {
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
-import { Knapper, Kort, useSkjerm } from './Deler';
-import { BI, erSmal, erStaaende, HOVED, RUND } from './klasser';
+import { Knapper, Kort } from './Deler';
+import { BI, erSmal, erStaaende, HOVED, RUND, useSkjerm } from './klasser';
 import { BYGG, type Byggslag, TALL, type Tilstand, VARENAVN } from './sild';
 import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
@@ -56,7 +56,7 @@ const ark = (x: number, brev = false) =>
     `max-w-none overflow-y-auto overscroll-contain ${
         erStaaende()
             ? 'absolute inset-x-2 bottom-2 mx-auto max-h-[52%] max-w-[520px]'
-            : `absolute z-[2] h-fit ${brev ? 'top-2 max-h-[calc(100%-16px)] w-[370px]' : 'top-[72px] max-h-[calc(100%-80px)] w-[300px]'} ${x > window.innerWidth / 2 ? 'left-2' : 'right-2'}`
+            : `absolute z-[2] h-fit ${brev ? 'top-2 max-h-[calc(100%-16px)] w-[370px]' : 'top-[72px] max-h-[calc(100%-80px)] w-[332px]'} ${x > window.innerWidth / 2 ? 'left-2' : 'right-2'}`
     }`;
 
 /** Lukker et kort på en liten skjerm, der det ikke alltid er noe ledig sted å trykke ved siden av. */

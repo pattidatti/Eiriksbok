@@ -269,7 +269,7 @@ har når nettleseren tar sin plass.
 
 ## Runde 19: mobil og brettbar telefon
 
-Under 900 px bredde eller 500 px høyde (`erSmal` i `klasser.ts`, `useSkjerm` i `Deler.tsx`) får reisen et eget oppsett.
+Under 900 px bredde eller 500 px høyde (`erSmal` og `useSkjerm` i `klasser.ts`) får reisen et eget oppsett.
 Den vanlige Chromebook-skjermen er ikke endret.
 
 - **Kartet er større enn skjermen** (`naerbilde`, `zMin` i `lerret.ts`). Eleven flytter det med én finger og klyper for å
