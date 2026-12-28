@@ -60,9 +60,7 @@ export const saveProject = (project: Project) =>
 export async function deleteProject(project: Project): Promise<void> {
     await run('projects', 'readwrite', (s) => s.delete(project.id));
     // Lydene har prosjektet først i navnet, så alle kan slettes samlet.
-    await run('audio', 'readwrite', (s) =>
-        s.delete(IDBKeyRange.bound(`${project.id}/`, `${project.id}/\uffff`))
-    );
+    await dropSounds(project.id);
 }
 
 /* --- Lyd ---------------------------------------------------------------------- */
@@ -137,13 +135,27 @@ const soundIds = (project: Project) => [
         project.tracks.flatMap((track) => [
             ...allClips(track).flatMap(({ audio }) => (audio ? [audio.id] : [])),
             ...(track.sample ? [track.sample.id] : []),
+            ...Object.values(track.pads ?? {}).flatMap(({ sample }) => (sample ? [sample.id] : [])),
         ])
     ),
 ];
 
-export async function loadSounds(project: Project): Promise<void> {
+export const loadSounds = (project: Project) => loadIds(soundIds(project));
+
+/** Legger en kopi av lyden et annet sted, så den ikke blir borte sammen med originalen. */
+export async function copySound(id: string, home: string): Promise<string | null> {
+    await loadIds([id]);
+    const sound = bank.get(id);
+    return sound ? (await addSound(home, sound.buffer)).id : null;
+}
+
+/** Sletter alle lydene som hører til et prosjekt eller et eget trommesett. */
+export const dropSounds = (home: string) =>
+    run('audio', 'readwrite', (s) => s.delete(IDBKeyRange.bound(`${home}/`, `${home}/\uffff`)));
+
+export async function loadIds(ids: string[]): Promise<void> {
     await Promise.all(
-        soundIds(project)
+        ids
             .filter((id) => !bank.has(id))
             .map(async (id) => {
                 const stored = await run<StoredAudio | undefined>('audio', 'readonly', (s) =>
@@ -232,6 +244,16 @@ export async function openProjectFile(file: File): Promise<Project | null> {
                 slots: track.slots.map((slot) => slot && moveClip(slot)),
                 ...(track.sample && {
                     sample: { ...track.sample, id: rename(track.sample.id) },
+                }),
+                ...(track.pads && {
+                    pads: Object.fromEntries(
+                        Object.entries(track.pads).map(([drum, pad]) => [
+                            drum,
+                            pad.sample
+                                ? { ...pad, sample: { ...pad.sample, id: rename(pad.sample.id) } }
+                                : pad,
+                        ])
+                    ),
                 }),
             })),
         };

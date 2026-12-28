@@ -1,9 +1,33 @@
 import { useEffect, useRef } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { flipTrack } from './actions';
+import { findDevice } from './devices';
 import { level } from './engine';
 import { mapTrack, percent, type Project, type Track } from './model';
 import { Knob } from './parts';
-import { edit } from './store';
+import { edit, set, showPanel } from './store';
+
+/** Hvor mange effekter sporet har. Ett trykk viser dem. */
+export function EffectButton({ track, icon }: { track: Track; icon?: boolean }) {
+    const count = track.devices.filter(({ on }) => on).length;
+    return (
+        <button
+            type="button"
+            title={
+                track.devices.map((d) => findDevice(d.type)?.name).join(', ') || 'Ingen effekter'
+            }
+            aria-label={`${count} effekter på ${track.name}`}
+            onClick={() => {
+                set({ trackId: track.id });
+                showPanel('enheter');
+            }}
+            className="pressable focus-ring flex h-6 items-center justify-center gap-1 rounded-md bg-pille px-1.5 text-[13px] font-bold whitespace-nowrap text-blekk hover:bg-valgt pointer-coarse:h-9"
+        >
+            <SlidersHorizontal className="size-3.5" />
+            {icon ? count : count === 1 ? '1 effekt' : `${count} effekter`}
+        </button>
+    );
+}
 
 const FALL = 0.86;
 /** Rødt når lyden er på vei til å sprekke. */
@@ -101,6 +125,9 @@ export function Channel({ track, small }: { track: Track; small: boolean }) {
                 <div className="flex justify-center gap-1">
                     <MuteSolo track={track} />
                 </div>
+                <span className="contents pointer-coarse:hidden">
+                    <EffectButton track={track} />
+                </span>
                 <input
                     type="range"
                     aria-label={`Volum på ${track.name}`}
@@ -118,7 +145,8 @@ export function Channel({ track, small }: { track: Track; small: boolean }) {
         );
     }
     return (
-        <div className="flex h-40 flex-col gap-1.5 px-1.5 py-2">
+        <div className="flex h-47 flex-col gap-1.5 px-1.5 py-2">
+            <EffectButton track={track} />
             <div className="flex min-h-0 flex-1 items-stretch justify-center gap-2">
                 <Knob
                     label="Side"
@@ -175,7 +203,7 @@ export function MainChannel({ project, small }: { project: Project; small: boole
         );
     }
     return (
-        <div className="flex h-40 flex-col gap-1.5 px-1.5 py-2">
+        <div className="flex h-47 flex-col gap-1.5 px-1.5 py-2">
             <div className="flex min-h-0 flex-1 items-stretch justify-center gap-2">
                 {swing}
                 <Fader label="Volum på hele låta" value={project.volume} onChange={volume} />

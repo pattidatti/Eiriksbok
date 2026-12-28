@@ -11,6 +11,7 @@ import {
     Plus,
     Search,
     SlidersHorizontal,
+    Trash2,
     Volume2,
 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
@@ -32,6 +33,7 @@ import {
 import { newTrack, type Project, type Track } from './model';
 import { SmallButton } from './parts';
 import { useLayoutKind } from './screen';
+import { deleteKit, findOwnKit, OWN, readyKit, useOwnKits, type OwnKit } from './kits';
 import { KITS, SOUND_GROUPS, INSTRUMENTS } from './sounds';
 import { get, set, useStudio, type ShelfId } from './store';
 import { RecordHere } from './TouchKeys';
@@ -117,15 +119,17 @@ function ownSounds(project: Project): Group[] {
     return [{ name: 'I dette prosjektet', rows }];
 }
 
-function search(project: Project, words: string): Group[] {
+function search(project: Project, words: string, kits: OwnKit[]): Group[] {
     const parts = words.toLowerCase().split(/\s+/).filter(Boolean);
     return SHELVES.map(({ id, name }) => ({
         name,
-        rows: (FIXED[id] ?? ownSounds(project)).flatMap((group) =>
-            group.rows.filter((row) => {
-                const text = `${row.name} ${row.title ?? ''} ${group.name} ${name}`.toLowerCase();
-                return parts.every((part) => text.includes(part));
-            })
+        rows: (id === 'sett' ? kitGroups(kits) : (FIXED[id] ?? ownSounds(project))).flatMap(
+            (group) =>
+                group.rows.filter((row) => {
+                    const text =
+                        `${row.name} ${row.title ?? ''} ${group.name} ${name}`.toLowerCase();
+                    return parts.every((part) => text.includes(part));
+                })
         ),
     })).filter((group) => group.rows.length > 0);
 }
@@ -139,6 +143,11 @@ function sampleFor(row: Row, project: Project, progression: string) {
         return { track: loopTrack(loop, 0), clip: clipOf(loop.id, loop.kind === 'drums' ? 2 : 4) };
     }
     if (row.kind === 'drums') {
+        const own = findOwnKit(row.id);
+        if (own) {
+            const track = { ...newTrack('drums', '', own.sound, 0), pads: own.pads };
+            return { track, clip: clipOf('b-pop', 1) };
+        }
         return { track: newTrack('drums', '', row.id, 0), clip: clipOf('b-pop', 1) };
     }
     if (row.kind === 'synth') {
@@ -156,6 +165,19 @@ function sampleFor(row: Row, project: Project, progression: string) {
     return { track: { ...base, devices: [...(own ? base.devices : []), ...devices] }, clip };
 }
 
+/** Egne trommesett først, så de som følger med. */
+const kitGroups = (kits: OwnKit[]): Group[] => [
+    ...(kits.length > 0
+        ? [
+              {
+                  name: 'Dine sett',
+                  rows: kits.map(({ id, name }): Row => ({ kind: 'drums', id: OWN + id, name })),
+              },
+          ]
+        : []),
+    ...FIXED.sett!,
+];
+
 const keyOf = (row: Row) => `${row.kind}:${row.id}`;
 
 export function Browser({ project }: { project: Project }) {
@@ -171,11 +193,19 @@ export function Browser({ project }: { project: Project }) {
     const [playing, setPlaying] = useState<string | null>(null);
     const list = useRef<HTMLDivElement>(null);
     const file = useRef<HTMLInputElement>(null);
-    const groups = words.trim() ? search(project, words) : (FIXED[shelf] ?? ownSounds(project));
+    const kits = useOwnKits((s) => s.kits);
+    const groups = words.trim()
+        ? search(project, words, kits)
+        : shelf === 'sett'
+          ? kitGroups(kits)
+          : (FIXED[shelf] ?? ownSounds(project));
     const rows = groups.flatMap((group) => group.rows);
     const key = findKey(project.key);
 
     useEffect(() => () => stopAudition(), []);
+    useEffect(() => {
+        if (shelf === 'sett') kits.forEach((kit) => void readyKit(kit));
+    }, [shelf, kits]);
 
     const play = (row: Row) => {
         stopAudition();
@@ -394,6 +424,23 @@ export function Browser({ project }: { project: Project }) {
                                             )}
                                             {playing === id && (
                                                 <Volume2 className="size-4 shrink-0 animate-pulse text-aksent" />
+                                            )}
+                                            {row.id.startsWith(OWN) && (
+                                                <button
+                                                    type="button"
+                                                    tabIndex={-1}
+                                                    aria-label={`Slett ${row.name}`}
+                                                    title="Slett settet"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        stopAudition();
+                                                        deleteKit(row.id);
+                                                    }}
+                                                    onDoubleClick={(e) => e.stopPropagation()}
+                                                    className={`pressable grid shrink-0 place-items-center rounded-full text-dempet hover:text-blekk ${compact ? 'size-11' : 'size-7'}`}
+                                                >
+                                                    <Trash2 className="size-4" />
+                                                </button>
                                             )}
                                             <button
                                                 type="button"

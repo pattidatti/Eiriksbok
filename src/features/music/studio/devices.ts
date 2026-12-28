@@ -124,6 +124,19 @@ export const DEVICES: DeviceSpec[] = [
         ],
     },
     {
+        id: 'forsterker',
+        name: 'Gitarforsterker',
+        text: 'Gir elgitaren trøkk. Fra ren til metall',
+        group: 'Lyd',
+        params: [
+            pick('type', 'Type', ['Ren', 'Rock', 'Metall'], 1),
+            part('mengde', 'Trøkk', 0.5),
+            part('bass', 'Bass', 0.5),
+            part('midt', 'Midt', 0.5),
+            part('topp', 'Topp', 0.5),
+        ],
+    },
+    {
         id: 'knus',
         name: 'Bitknuser',
         text: 'Som et gammelt dataspill',
@@ -195,10 +208,17 @@ export const DEVICES: DeviceSpec[] = [
     },
     {
         id: 'pump',
-        name: 'Pumpe',
-        text: 'Lyden dukker unna for hvert slag, som i house',
+        name: 'Sidechain',
+        text: 'Sporet dukker unna når basstromma slår, så det pumper i takt',
         group: 'Lyd',
-        params: [part('mengde', 'Mengde', 0.7), pick('fart', 'Fart', RATE_NAMES, 2)],
+        params: [
+            pick('kilde', 'Styres av', ['Takten', 'Basstromme', 'Skarptromme', 'Begge to']),
+            part('mengde', 'Mengde', 0.7),
+            part('slipp', 'Slipp', 0.4),
+            pick('fart', 'Takt', RATE_NAMES, 2),
+        ],
+        // Prosjekter fra før har ingen kilde. De følger takten, som de alltid har gjort.
+        start: { kilde: 1 },
     },
     {
         id: 'hakk',

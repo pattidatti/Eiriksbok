@@ -1,7 +1,8 @@
+import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
 import { findDevice, RATES, type Device } from './devices';
-import { buildUnit, glide, type RoomInput, type Unit } from './effects';
-import { loadPiano, playDrum, playTone, type Release } from './instruments';
+import { buildUnit, glide, type RoomInput, type Unit, type Window } from './effects';
+import { kitFile, loadPiano, playDrum, playTone, type Release } from './instruments';
 import {
     allClips,
     barCeil,
@@ -14,6 +15,7 @@ import {
     type Track,
 } from './model';
 import { arpOf, arpPitch, chordFor, readyNotes } from './notes';
+import { isReady, isRecorded, loadRecording } from './samples';
 import { findInstrument } from './sounds';
 import { playable, stretchAll } from './stretch';
 import type { Patch } from './synth';
@@ -297,6 +299,17 @@ function valuesAt(track: Track, device: Device, beat: number | null): Record<str
     return out;
 }
 
+/** Lydfila et spor trenger, om det spilles av ekte opptak. */
+const fileFor = (track: Track): string | null => {
+    if (track.kind === 'drums') return kitFile(track);
+    return track.kind === 'synth' && isRecorded(track.sound) ? track.sound : null;
+};
+
+const loadFor = (tracks: Track[]) =>
+    Promise.all(
+        [...new Set(tracks.map(fileFor))].map((id) => (id ? loadRecording(id) : undefined))
+    );
+
 function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
     const solo = project.tracks.some((track) => track.solo);
     const time = graph.ctx.currentTime;
@@ -309,7 +322,12 @@ function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
         dropStrip(strip);
         graph.strips.delete(id);
     });
+    void loadFor(project.tracks);
     project.tracks.forEach((track) => {
+        if (track.kind === 'drums' && !(graph.ctx instanceof OfflineAudioContext)) {
+            warmDrums(track.sound);
+            Object.values(track.pads ?? {}).forEach(({ kit }) => warmDrums(kit));
+        }
         let strip = graph.strips.get(track.id);
         if (!strip) {
             strip = buildStrip(graph);
@@ -340,6 +358,7 @@ interface Range {
     /** Første bit etter start eller hopp. */
     first: boolean;
     timeAt: (beat: number) => number;
+    hits?: Window['hits'];
 }
 
 interface Placed {
@@ -427,7 +446,7 @@ function scheduleClip(graph: Graph, strip: Strip, project: Project, placed: Plac
             if (beat < from - 1e-6 || beat >= last - 1e-6) return;
             const when = timeAt(swung(beat, project.swing));
             if (track.kind === 'drums') {
-                playDrum(strip.input, track.sound, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, note.vel, when);
                 return;
             }
             const len = Math.min(note.len, limit - beat, end - beat);
@@ -436,23 +455,66 @@ function scheduleClip(graph: Graph, strip: Strip, project: Project, placed: Plac
     }
 }
 
-/** Bestiller alt som skal høres mellom to steder i låta. */
-function schedule(
-    graph: Graph,
+type Launches = (
+    track: Track,
+    from: number,
+    to: number
+) => (Launch & { from: number; to: number })[] | null;
+
+/** Slagene på basstromma og skarptromma i vinduet. Sidechain følger dem. */
+function drumHits(
     project: Project,
     range: Range,
-    launches: (
-        track: Track,
-        from: number,
-        to: number
-    ) => (Launch & { from: number; to: number })[] | null
-) {
+    parts: Map<string, ReturnType<Launches>>
+): ReturnType<NonNullable<Window['hits']>> {
+    const out: ReturnType<NonNullable<Window['hits']>> = [];
+    const { swing, key } = project;
+    project.tracks.forEach((track) => {
+        if (track.kind !== 'drums' || track.mute) return;
+        const add = (clip: Clip, start: number, end: number, from: number, to: number) => {
+            if (clip.off || start >= to || end <= from) return;
+            const notes = readyNotes(clip, track, key).filter((n) => n.pitch < 2 && n.vel > 0.35);
+            const last = Math.min(to, end);
+            const round = Math.max(0, Math.floor((from - start) / clip.src - 1e-6));
+            for (let at = start + round * clip.src; at < last - 1e-6; at += clip.src) {
+                notes.forEach((note) => {
+                    const beat = at + note.at;
+                    if (beat < from - 1e-6 || beat >= last - 1e-6) return;
+                    out.push({
+                        drum: note.pitch,
+                        vel: note.vel,
+                        when: range.timeAt(swung(beat, swing)),
+                    });
+                });
+            }
+        };
+        const live = parts.get(track.id);
+        if (!live) {
+            track.clips.forEach((c) => add(c, c.at, clipEnd(c), range.from, range.to));
+            return;
+        }
+        live.forEach((part) => {
+            const clip = track.slots.find((slot) => slot?.id === part.clipId);
+            if (clip) add(clip, part.start, Infinity, part.from, part.to);
+        });
+    });
+    return out.sort((a, b) => a.when - b.when);
+}
+
+/** Bestiller alt som skal høres mellom to steder i låta. */
+function schedule(graph: Graph, project: Project, range: Range, launches: Launches) {
     const { from, to, first, timeAt } = range;
+    const parts = new Map(project.tracks.map((t) => [t.id, launches(t, from, to)]));
+    let hits: ReturnType<typeof drumHits> | null = null;
+    const window = { ...range, hits: () => (hits ??= drumHits(project, range, parts)) };
     project.tracks.forEach((track) => {
         const strip = graph.strips.get(track.id);
         if (!strip) return;
 
-        const volume = track.curves.volum ?? [];
+        const live = parts.get(track.id) ?? null;
+        // Kurvene hører til tidslinja. Klipp fra rutenettet spilles med de faste verdiene.
+        const curves: Track['curves'] = live ? {} : track.curves;
+        const volume = curves.volum ?? [];
         if (volume.length > 0 || strip.curveUsed) {
             const { gain } = strip.curve;
             if (first || !strip.curveUsed) {
@@ -466,20 +528,20 @@ function schedule(
             strip.curveUsed = volume.length > 0;
         }
         const time = Math.max(0.0001, timeAt(from));
-        if (track.curves.side?.length) {
-            glide(strip.pan.pan, along(track.curves, 'side', from, 0, -1, 1), time);
+        if (curves.side?.length) {
+            glide(strip.pan.pan, along(curves, 'side', from, 0, -1, 1), time);
         }
         if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
-            setRack(strip, track, project.bpm, from, time);
+            setRack(strip, track, project.bpm, live ? null : from, time);
         }
         strip.units.forEach(({ device, unit }) => {
-            const curved = Object.keys(track.curves).some((id) => id.startsWith(device.id));
+            const curved = Object.keys(curves).some((id) => id.startsWith(device.id));
             const values = curved ? valuesAt(track, device, from) : device.values;
-            if (curved) unit.set(values, project.bpm, time);
-            unit.move?.(values, range);
+            if (curved || (live && Object.keys(track.curves).length > 0))
+                unit.set(values, project.bpm, time);
+            unit.move?.(values, window);
         });
 
-        const live = launches(track, from, to);
         if (!live) {
             track.clips.forEach((clip) =>
                 scheduleClip(
@@ -758,7 +820,7 @@ export function sound(track: Track, pitch: number, vel: number, time = 0): () =>
     if (!strip) return () => undefined;
     const now = Math.max(time, getContext().currentTime + 0.003);
     if (track.kind === 'drums') {
-        playDrum(strip.input, track.sound, pitch, vel, now);
+        playDrum(strip.input, track, pitch, vel, now);
         return () => undefined;
     }
     const release = startNote(strip, track, { pitch, vel }, now);
@@ -848,6 +910,26 @@ export function audition(
 ): () => void {
     stopSample?.();
     void wake();
+    const file = fileFor(track);
+    if (file && !isReady(file)) {
+        // Vent på opptaket, så eleven hører den ekte lyden første gang også.
+        const cancel = () => {
+            if (stopSample !== cancel) return;
+            stopSample = null;
+            onEnd();
+        };
+        stopSample = cancel;
+        void loadRecording(file).then(() => {
+            if (stopSample !== cancel) return;
+            stopSample = null;
+            playSample(track, clip, project, onEnd);
+        });
+        return cancel;
+    }
+    return playSample(track, clip, project, onEnd);
+}
+
+function playSample(track: Track, clip: Clip, project: Project, onEnd: () => void): () => void {
     const g = getGraph();
     const strip = buildStrip(g);
     const { bpm } = project;
@@ -860,7 +942,7 @@ export function audition(
         for (let at = note.at; at < clip.len - 1e-6; at += clip.src) {
             const when = begin + at * spb;
             if (track.kind === 'drums') {
-                playDrum(strip.input, track.sound, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, note.vel, when);
             } else {
                 startNote(strip, track, note, when)(when + note.len * spb * 0.98);
             }
@@ -902,7 +984,7 @@ const FILE_PART = 2;
 
 /** Lager hele låta (eller løkka) som lyd, raskere enn den spilles. */
 export async function renderProject(project: Project, onlyLoop: boolean): Promise<AudioBuffer> {
-    await Promise.all([loadPiano(), stretchAll(project)]);
+    await Promise.all([loadPiano(), stretchAll(project), loadFor(project.tracks)]);
     const spb = 60 / project.bpm;
     const from = onlyLoop ? project.loop.from : 0;
     const to = onlyLoop ? project.loop.to : barCeil(projectEnd(project));

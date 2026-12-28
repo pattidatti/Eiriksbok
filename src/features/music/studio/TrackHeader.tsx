@@ -2,7 +2,7 @@ import { Drum, Mic, Piano } from 'lucide-react';
 import { findDevice } from './devices';
 import { patchOf } from './engine';
 import { trackMenu } from './menus';
-import { Meter, MuteSolo } from './Mixer';
+import { EffectButton, Meter, MuteSolo } from './Mixer';
 import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
 import { useCompact } from './screen';
 import { edit, set, showPanel, useStudio } from './store';
@@ -100,6 +100,7 @@ export function TrackHeader({ track, selected }: { track: Track; selected: boole
                         className="h-5 min-w-0 flex-1 cursor-pointer accent-blekk"
                     />
                 )}
+                {!compact && !showCurves && <EffectButton track={track} icon />}
             </div>
         </div>
     );

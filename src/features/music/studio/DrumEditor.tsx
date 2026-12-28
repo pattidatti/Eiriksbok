@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Replace } from 'lucide-react';
 import { touch } from './actions';
 import { placeIn, usePlayhead } from './hooks';
+import { padName } from './kits';
 import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
 import { SmallButton } from './parts';
 import { DRUMS } from './sounds';
 import { useCompact } from './screen';
-import { edit } from './store';
+import { edit, set, showPanel } from './store';
 import { grab } from './touch';
 
 const STEP = 0.25;
@@ -22,7 +24,7 @@ const at = (note: Note, drum: number, step: number) =>
 
 export function DrumEditor({ clip, track }: DrumEditorProps) {
     const compact = useCompact();
-    const [CELL, ROW, NAMES] = compact ? [42, 42, 104] : [30, 24, 132];
+    const [CELL, ROW, NAMES] = compact ? [42, 42, 128] : [30, 24, 148];
     const [weak, setWeak] = useState(false);
     const line = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);
@@ -104,6 +106,12 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
             })
         );
 
+    const swap = (drum: number) => {
+        set({ pad: drum, trackId: track.id });
+        showPanel('enheter');
+        touch(track, drum, STRONG);
+    };
+
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-1.5">
@@ -142,15 +150,25 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                 <div className="flex" style={{ width: NAMES + steps * CELL + 20 }}>
                     <div className="sticky left-0 z-10 shrink-0 bg-side" style={{ width: NAMES }}>
                         {DRUMS.map((name, drum) => (
-                            <button
-                                key={name}
-                                type="button"
-                                onClick={() => touch(track, drum, STRONG)}
-                                className={`focus-ring block w-full truncate text-left ${compact ? 'px-2' : 'px-3'} text-under font-bold text-blekk hover:bg-pille`}
-                                style={{ height: ROW }}
-                            >
-                                {name}
-                            </button>
+                            <div key={name} className="group flex" style={{ height: ROW }}>
+                                <button
+                                    type="button"
+                                    onClick={() => touch(track, drum, STRONG)}
+                                    title="Trykk for å høre"
+                                    className={`focus-ring min-w-0 flex-1 truncate text-left ${compact ? 'pl-2' : 'pl-3'} text-under font-bold text-blekk hover:bg-pille`}
+                                >
+                                    {padName(track, drum)}
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label={`Bytt ${padName(track, drum)}`}
+                                    title="Bytt denne trommen"
+                                    onClick={() => swap(drum)}
+                                    className="focus-ring grid w-7 shrink-0 pointer-coarse:w-6 place-items-center text-dempet hover:bg-pille hover:text-blekk"
+                                >
+                                    <Replace className="size-3.5" />
+                                </button>
+                            </div>
                         ))}
                     </div>
                     <div data-hold className="relative select-none">

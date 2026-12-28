@@ -22,6 +22,7 @@ export type Recipe = Envelope &
     (
         | { kind: 'piano' }
         | { kind: 'sample' }
+        | { kind: 'crackle' }
         | { kind: 'pluck'; soft: number }
         | { kind: 'wt'; patch: Patch }
         | { kind: 'fm'; ratio: number; depth: number; fade: number }
@@ -38,12 +39,21 @@ export type Recipe = Envelope &
           }
     );
 
+/** Et instrument som finnes som ekte opptak. Oppskriften brukes bare til opptaket er hentet. */
+export interface Recorded {
+    gain: number;
+    release: number;
+    /** Sekunder av anslaget som hoppes over, så trege toner ikke kommer for sent. */
+    skip?: number;
+}
+
 export interface Instrument {
     id: string;
     name: string;
     group: SoundGroup;
     octave: number;
     recipe: Recipe;
+    recorded?: Recorded;
 }
 
 export const SOUND_GROUPS = [
@@ -169,7 +179,35 @@ const wt = (
 });
 const HOLD: Shape = [0.004, 0.3, 1, 0.03, 0.5];
 
-export const INSTRUMENTS: Instrument[] = [
+const RECORDED: Record<string, Recorded> = {
+    gitar: { gain: 1.17, release: 0.09 },
+    nylon: { gain: 0.89, release: 0.1 },
+    elgitar: { gain: 1.07, release: 0.05 },
+    palm: { gain: 2.2, release: 0.04 },
+    ukulele: { gain: 0.97, release: 0.08 },
+    bass: { gain: 1.56, release: 0.05 },
+    kontrabass: { gain: 1.14, release: 0.07 },
+    strykere: { gain: 0.69, release: 0.16, skip: 0.03 },
+    cello: { gain: 0.76, release: 0.13, skip: 0.03 },
+    fiolin: { gain: 0.42, release: 0.1, skip: 0.02 },
+    staccato: { gain: 0.9, release: 0.12 },
+    pizzicato: { gain: 1.28, release: 0.15 },
+    harpe: { gain: 1.34, release: 0.5 },
+    floyte: { gain: 0.69, release: 0.07 },
+    klarinett: { gain: 0.59, release: 0.07 },
+    obo: { gain: 0.49, release: 0.07 },
+    trompet: { gain: 0.83, release: 0.06 },
+    messing: { gain: 0.92, release: 0.08 },
+    horn: { gain: 0.99, release: 0.1 },
+    tuba: { gain: 1.42, release: 0.08 },
+    saksofon: { gain: 0.53, release: 0.06 },
+    marimba: { gain: 0.97, release: 0.2 },
+    xylofon: { gain: 1.18, release: 0.15 },
+    elpiano: { gain: 0.9, release: 0.08 },
+    kirkeorgel: { gain: 0.6, release: 0.15 },
+};
+
+const MIXED: Instrument[] = [
     {
         id: 'piano',
         name: 'Piano',
@@ -259,13 +297,15 @@ export const INSTRUMENTS: Instrument[] = [
     fm('Klokker', 'kalimba', 'Tommelpiano', 5, [2.8, 0.7, 0.06], [0.001, 0.6, 0, 0.15, 0.39]),
     fm('Klokker', 'steeldrum', 'Steel drum', 4, [1.98, 1.1, 0.35], [0.003, 0.7, 0, 0.12, 0.37]),
 
-    pluck('gitar', 'Gitar', 3, 0.5, [0.002, 9, 1, 0.08, 0.75]),
+    pluck('gitar', 'Kassegitar', 3, 0.5, [0.002, 9, 1, 0.08, 0.75]),
     pluck('nylon', 'Nylongitar', 3, 0.22, [0.002, 9, 1, 0.12, 0.68]),
+    pluck('elgitar', 'Elgitar', 3, 0.6, [0.002, 9, 1, 0.08, 0.8]),
     pluck('ukulele', 'Ukulele', 4, 0.35, [0.002, 0.7, 0.1, 0.08, 1.23]),
-    pluck('palm', 'Dempet gitar', 3, 0.4, [0.002, 0.12, 0.03, 0.04, 1.91]),
+    pluck('palm', 'Dempet elgitar', 3, 0.4, [0.002, 0.12, 0.03, 0.04, 1.91]),
     pluck('harpe', 'Harpe', 4, 0.28, [0.002, 9, 1, 0.8, 0.82]),
     pluck('koto', 'Koto', 4, 0.95, [0.001, 9, 1, 0.2, 1.26]),
 
+    w('Bass', 'trekant', 'Dataspillbass', 2, 'tr:1', 12000, [0.001, 0.3, 0.8, 0.02, 0.6]),
     w('Bass', 'bass', 'Bassgitar', 2, 'tr:.8 sa:.18', 700, [0.004, 0.5, 0.45, 0.04, 0.54], {
         sweep: 1.5,
     }),
@@ -777,6 +817,13 @@ export const INSTRUMENTS: Instrument[] = [
         [0.06, 0.3, 0.7, 0.12, 0.47],
         { vibrato: 8 }
     ),
+    w('Blås', 'obo', 'Obo', 5, 'sa:.3 sq:.2', 2600, [0.03, 0.2, 0.9, 0.06, 0.5], {
+        q: 2,
+        vibrato: 8,
+    }),
+    w('Blås', 'horn', 'Valthorn', 3, 'sa:.35 tr:.4', 900, [0.05, 0.3, 0.85, 0.09, 0.5], {
+        sweep: 1,
+    }),
     w('Blås', 'trompet', 'Trompet', 4, 'sa:.5 sq:.12', 1900, [0.03, 0.2, 0.8, 0.05, 0.56], {
         sweep: 1.2,
         sweepTime: 0.08,
@@ -859,8 +906,27 @@ export const INSTRUMENTS: Instrument[] = [
         sweepTime: 0.7,
         bend: 14,
     }),
+    w('Rare lyder', 'sus', 'Sus opp', 5, 'no:.6', 9000, [2.2, 1, 1, 0.04, 0.5], {
+        sweep: -0.97,
+        sweepTime: 1.6,
+        q: 2,
+    }),
+    w('Rare lyder', 'smell', 'Smell', 2, 'si:.9 tr:.25 no:.16', 700, [0.002, 1.5, 0, 0.5, 0.9], {
+        sweep: 9,
+        sweepTime: 0.18,
+        bend: 9,
+    }),
+    {
+        id: 'knitring',
+        name: 'Gammel plate',
+        group: 'Rare lyder',
+        octave: 4,
+        recipe: { kind: 'crackle', ...shape([0.3, 9, 1, 0.3, 0.5]) },
+    },
     fm('Rare lyder', 'robot', 'Robot', 3, [1.5, 5, 0.6], [0.004, 0.6, 0.4, 0.08, 0.27]),
 ];
+
+export const INSTRUMENTS = MIXED.map((i) => ({ ...i, recorded: RECORDED[i.id] }));
 
 /** Elevens egen lyd, spilt lysere og mørkere på tangentene. */
 const SAMPLE: Instrument = {

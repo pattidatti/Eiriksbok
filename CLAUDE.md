@@ -203,7 +203,7 @@ The app uses a manifest-driven routing system:
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
 
 /musikk/komposisjon             Komposisjonsverktøy (notesett)
-/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, effekter i devices.ts + effects.ts. Bølgesynthen (dubstep/neuro): synth.ts, wavetables.ts, synthVoice.ts, SynthView.tsx. Mobil og Fold: screen.ts velger oppsett (bred, fold, mobil, liggende), touch.ts har fingerbevegelsene (hold inne = høyreklikk/løft), MobileBar/MobileNav/TouchKeys er egne flater
+/musikk/studio                  Studio (DAW: rutenett, tidslinje, bibliotek, effekter, opptak). Egen lydmotor uten Tone.js i features/music/studio/. Nye lyder i sounds.ts, beats i beats.ts, trommelydene i drumSounds.ts, effekter i devices.ts + effects.ts, ekte opptak i samples.ts (lages av scripts/lyd-instrumenter/lag.py), egne trommesett i kits.ts. Bølgesynthen (dubstep/neuro): synth.ts, wavetables.ts, synthVoice.ts, SynthView.tsx. Hintene for nye brukere: hints.ts og Tips.tsx. De ferdige låtene: songs*.ts, skrevet i notespråket i songKit.ts (én takt = 16 ruter). Mobil og Fold: screen.ts velger oppsett (bred, fold, mobil, liggende), touch.ts har fingerbevegelsene (hold inne = høyreklikk/løft), MobileBar/MobileNav/TouchKeys er egne flater
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio

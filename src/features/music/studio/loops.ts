@@ -338,7 +338,8 @@ export const LOOPS: Loop[] = [
     chords('ak-supersag', 'EDM-vegg', 'Rytmisk', 'supersag', comp('x--x--x--x--x-x-', 0.8)),
     chords('ak-reggae', 'Baktakt', 'Rytmisk', 'orgel', comp('....x.......x...', 0.75)),
     chords('ak-messing', 'Blåserstøt', 'Rytmisk', 'messing', comp('x.....x.x.......', 0.8)),
-    chords('ak-funk', 'Funkgitar', 'Gitar', 'palm', comp('x.xx.x.xx.xx.x.x', 0.7, 12)),
+    chords('ak-funk', 'Funkgitar', 'Gitar', 'elgitar', comp('x.xx.x.xx.xx.x.x', 0.7, 12)),
+    chords('ak-elgitar', 'Elgitar, lang', 'Gitar', 'elgitar', comp('x-----x-x-------', 0.75)),
     chords('ak-gitar', 'Gitarplukk', 'Gitar', 'gitar', arpeggio([0, 2, 3, 2, 4, 2, 3, 2], 0.5)),
     chords('ak-nylon', 'Bossagitar', 'Gitar', 'nylon', comp('x--x--x---x--x--', 0.65)),
     chords('ak-uke', 'Ukulele', 'Gitar', 'ukulele', comp('x---x-x-..x-x-x-', 0.7, 12)),
@@ -620,11 +621,50 @@ export const CHAINS: { id: string; name: string; text: string; make: () => Devic
     {
         id: 'k-pumpe',
         name: 'Pumpende teppe',
-        text: 'Pumpe, kor og romklang',
+        text: 'Sidechain, kor og romklang',
         make: () => [
             newDevice('pump', { mengde: 0.85 }),
             newDevice('kor'),
             newDevice('rom', { miks: 0.4 }),
+        ],
+    },
+    {
+        id: 'k-rengitar',
+        name: 'Ren gitar',
+        text: 'Forsterker uten vreng, kor og litt rom',
+        make: () => [
+            newDevice('forsterker', { type: 0, mengde: 0.3 }),
+            newDevice('kor', { dybde: 0.35, fart: 0.2, miks: 0.3 }),
+            newDevice('rom', { miks: 0.2, rom: 0 }),
+        ],
+    },
+    {
+        id: 'k-rockgitar',
+        name: 'Rockegitar',
+        text: 'Vrengt forsterker i et lite rom. Fin til kraftakkorder',
+        make: () => [
+            newDevice('forsterker', { type: 1, mengde: 0.55 }),
+            newDevice('komp', { mengde: 0.25 }),
+            newDevice('rom', { miks: 0.15, rom: 0 }),
+        ],
+    },
+    {
+        id: 'k-metallgitar',
+        name: 'Metallgitar',
+        text: 'Tung og tett forsterker',
+        make: () => [
+            newDevice('forsterker', { type: 2, mengde: 0.7, bass: 0.6, midt: 0.35, topp: 0.6 }),
+            newDevice('komp', { mengde: 0.3 }),
+        ],
+    },
+    {
+        id: 'k-solo',
+        name: 'Gitarsolo',
+        text: 'Vreng, ekko og romklang',
+        make: () => [
+            newDevice('forsterker', { type: 1, mengde: 0.8, midt: 0.7 }),
+            newDevice('ekko', { miks: 0.28, tid: 3, igjen: 0.35 }),
+            newDevice('rom', { miks: 0.25 }),
         ],
     },
     {

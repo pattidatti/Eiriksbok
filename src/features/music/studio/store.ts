@@ -50,6 +50,8 @@ interface StudioState {
     range: Range | null;
     /** Bokstavtastene er tangenter. */
     keys: boolean;
+    /** Trommen som er valgt i trommesettet. */
+    pad: number;
     octave: number;
     velocity: number;
     draw: boolean;
@@ -98,6 +100,7 @@ export const useStudio = create<StudioState>(() => ({
     aim: null,
     range: null,
     keys: false,
+    pad: 0,
     octave: 4,
     velocity: 0.8,
     draw: true,
