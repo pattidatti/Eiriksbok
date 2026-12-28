@@ -79,6 +79,12 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         title: 'Spill',
         items: [
             {
+                title: 'Reisen gjennom Hansaen',
+                text: 'Bygg byer, veier og skip, og styr handelen',
+                to: '/oving/hansaen',
+                image: '/images/oving/hansaen.webp',
+            },
+            {
                 title: 'Arkaden',
                 text: 'Små spill om det du leser',
                 to: '/oving/arkade',

@@ -171,7 +171,8 @@ const router = createBrowserRouter([
       // Motorprøve for Bryggen-spillet. Bevisst ikke lenket fra galleriet.
       { path: "test/bryggen-graboks", element: <BryggenGraboksPage /> },
       { path: "test/bryggen-gard", element: <BryggenGardPage /> },
-      // Gråboks for nettverksspillet (src/games/nettverk). Lenkes fra Øving når eieren har godkjent den.
+      // Reisen gjennom Hansaen (src/games/nettverk). Den gamle adressen virker fortsatt.
+      { path: "oving/hansaen", element: <NettverkPage /> },
       { path: "test/nettverk", element: <NettverkPage /> },
       { path: "oving/rpg", element: <RpgPage /> },
       { path: "oving/pengeliv", element: <Pengeliv /> },

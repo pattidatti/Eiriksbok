@@ -215,6 +215,7 @@ The app uses a manifest-driven routing system:
 /oving/retorikk                 Retorikk-spill
 /oving/hengemann                Hengemann (ordgjetting)
 /oving/kryssord                 Kryssord (begreps- og persondrevet, m/ «det du har lest»-modus)
+/oving/hansaen                  Reisen gjennom Hansaen (byer og handelsruter, `src/games/nettverk/README.md`)
 /oving/kjedereaksjonen          Kjedereaksjonen (2D-sidescroller om årsak og virkning)
 /oving/virkemidler              Virkemiddel-verkstedet
 /oving/detektiv                 Detektiv-hub

@@ -750,7 +750,13 @@ function Kapitteltittel({ nr, tittel }: { nr: number; tittel: string }) {
     );
 }
 
-export function SildKapittel({ onMeny }: { onMeny: () => void }) {
+export function SildKapittel({
+    onFerdig,
+    onMeny,
+}: {
+    onFerdig?: (id: string, tittel: string, stjerner: number) => void;
+    onMeny: () => void;
+}) {
     const lerret = useRef<HTMLCanvasElement>(null);
     const scene = useRef<SildScene | null>(null);
     const [hud, setHud] = useState<SildHud | null>(null);
@@ -796,6 +802,15 @@ export function SildKapittel({ onMeny }: { onMeny: () => void }) {
     }, []);
     const d = DELER[(hud?.kapittel ?? 1) - 1];
     const neste = () => scene.current?.neste();
+    // Kapittelet teller i «Min læring» når sluttkortet kommer
+    const meld = useRef(onFerdig);
+    useEffect(() => {
+        meld.current = onFerdig;
+    });
+    const stjerner = hud?.ferdig?.stjerner;
+    useEffect(() => {
+        if (stjerner) meld.current?.(d.id, d.tittel, stjerner);
+    }, [stjerner, d]);
 
     return (
         <div className="nv-hansa absolute inset-0">

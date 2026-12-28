@@ -94,7 +94,16 @@ function lagrePlan(n: number) {
 
 const nyttFro = () => Math.floor(Math.random() * 1e9);
 
-export function NettverkSpill({ start, onAvslutt }: { start?: Start; onAvslutt: () => void }) {
+export function NettverkSpill({
+    start,
+    onKapittel,
+    onAvslutt,
+}: {
+    start?: Start;
+    /** Eleven har løst et helt kapittel. */
+    onKapittel?: (id: string, tittel: string, stjerner: number) => void;
+    onAvslutt: () => void;
+}) {
     const [kapittel, setKapittel] = useState<Kapittel | null>(() =>
         start === 'hansa' || start === 'pest' || start === 'reisen' ? start : null
     );
@@ -119,7 +128,9 @@ export function NettverkSpill({ start, onAvslutt }: { start?: Start; onAvslutt: 
     // Portal til body: ellers ligger toppmenyen på nettstedet oppå spillet
     return createPortal(
         <div className="fixed inset-0 z-[200] select-none overflow-hidden bg-[#b9d5dc] text-[#2a2833]">
-            {kapittel === 'reisen' && <SildKapittel onMeny={() => setKapittel(null)} />}
+            {kapittel === 'reisen' && (
+                <SildKapittel onFerdig={onKapittel} onMeny={() => setKapittel(null)} />
+            )}
             {kapittel === 'hansa' && (
                 <HansaKapittel key={runde} onIgjen={igjen} onMeny={() => setKapittel(null)} />
             )}
