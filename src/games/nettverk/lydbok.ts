@@ -1,13 +1,14 @@
 // All lyd i Kjøpmannen: innspilt musikk, lyden av stedet og korte effekter.
 // Filene lages av scripts/nettverk-lyd/lag.py med det samme orkesteret som filmene bruker.
 // Musikken strømmes (den er for stor til å ligge pakket ut i minnet), resten pakkes ut én gang.
-import { MUTE_KEY } from '../../components/microgames/arcade/synth';
 import PLAN from './lydplan.json';
 
 export type Lydnavn = keyof typeof PLAN;
 export type Stykke = 'reisen' | 'byen' | 'havet' | 'vinter' | 'kongen' | 'rovere' | 'ost';
 export type Sted = 'hav' | 'by' | 'vind' | 'storm';
 
+/** Samme nøkkel som mikrospillene (arcade/synth.ts), så lydvalget følger eleven mellom spill. */
+const MUTE_KEY = 'learning_path_sound_muted';
 const MAPPE = '/audio/kjopmannen/';
 const MUSIKKNOKKEL = 'nettverk-musikk';
 const STEDER: Sted[] = ['hav', 'by', 'vind', 'storm'];
