@@ -20,7 +20,7 @@ import {
     VARENAVN,
     type Veislag,
 } from './sild';
-import { BYER, type DelId, KONGEN } from './sildDeler';
+import { BYER, type DelId, FARVANN, KONGEN } from './sildDeler';
 import {
     malFlekk,
     malVinter,
@@ -100,6 +100,18 @@ export interface SildHud {
         varer: { vare: SildVare; av: boolean }[];
         /** Hvor fulle de pleier å være, i prosent. */
         fylt: number | null;
+        /** Vaktskipet på veien, og farvannene med sjørøvere den går gjennom. */
+        vakt: boolean;
+        vaktpris: number;
+        farlig: string[];
+    } | null;
+    /** Sjørøverne i del 5, farvann for farvann. Null når de ikke er kommet, eller er borte. */
+    rovere: {
+        farvann: { navn: string; skip: number }[];
+        maks: number;
+        vakter: number;
+        /** Sekunder de fortsatt lar eleven være. */
+        betalt: number;
     } | null;
     /** Striden i del 4: makta til kongen og flåten som presser ham. */
     kongen: {
@@ -164,9 +176,19 @@ const FLOKKER: Record<DelId, number[][]> = {
         [480, 480, 54, 0.22],
         [330, 330, 62, -0.18],
     ],
+    pels: [
+        [300, 480, 54, 0.22],
+        [1010, 330, 50, -0.18],
+    ],
 };
 /** Havet øst for denne streken fryser om vinteren. */
-const IS_FRA: Record<DelId, number | null> = { sild: null, oster: 730, nord: 1045, konge: 1045 };
+const IS_FRA: Record<DelId, number | null> = {
+    sild: null,
+    oster: 730,
+    nord: 1045,
+    konge: 1045,
+    pels: 860,
+};
 const SKUDD = ['#b3301e', '#1f5fa8', '#1d8a4e', '#d18a0e', '#7b3fa0', '#0f8b8d'];
 
 export class SildScene extends Lerret {
@@ -659,6 +681,10 @@ export class SildScene extends Lerret {
         else this.nei();
         this.hudTid = 0;
     }
+    vakt() {
+        if (this.ruteId === null || !this.spill.kjopVakt(this.ruteId)) this.nei();
+        this.hudTid = 0;
+    }
     spillVidere() {
         this.visFerdig = false;
         this.pause = false;
@@ -879,6 +905,54 @@ export class SildScene extends Lerret {
                     }
                     break;
                 }
+                case 'sjorovere':
+                    this.si(
+                        'Sjørøvere! De ligger på lur i Østersjøen. Trykk på en vei og kjøp et vaktskip.',
+                        10
+                    );
+                    this.lyd.arp(330, [0, -1, -5, -6], 0.18, 0.07);
+                    this.lagre(g.s);
+                    break;
+                case 'vakt':
+                    this.fx.festet(b!, '#b3301e');
+                    this.lyd.arp(330, [0, 7, 12], 0.09, 0.08);
+                    break;
+                case 'ranet': {
+                    const p = this.skipSted(h.skip!);
+                    if (p && !this.innMaal) {
+                        this.fx.skudd(this.roverskip(h.tekst!, 0), p);
+                        this.flyt(p.x, p.y - 34, `Ranet for ${h.tall}`, '#a01414');
+                        this.lyd.noise(0.14, 0.09, 600);
+                    }
+                    break;
+                }
+                case 'jaget': {
+                    const r = g.s.ruter.find((x) => x.id === h.skip);
+                    if (!r?.vakt || this.innMaal) break;
+                    const p = this.vaktsted(r)!;
+                    const q = this.roverskip(h.tekst!, 0);
+                    this.fx.skudd(p, q);
+                    this.fx.senk(q, q.x < p.x ? 1 : -1);
+                    this.flyt(q.x, q.y - 30, `+${h.tall}`, '#1d7a45');
+                    this.lyd.noise(0.2, 0.09, 420);
+                    this.lyd.arp(392, [0, 7], 0.08, 0.05);
+                    break;
+                }
+                case 'fritt': {
+                    const w = FARVANN.find((x) => x.id === h.tekst)!;
+                    if (g.roverne)
+                        this.si(
+                            `Havet ved ${w.navn} er fritt! Sjørøverne tør ikke komme dit mer.`,
+                            7
+                        );
+                    this.fx.festet(w, '#ffc928');
+                    this.lyd.arp(392, [0, 4, 7, 12], 0.1, 0.08);
+                    break;
+                }
+                case 'frisjo':
+                    this.si('Alle sjørøverne er jaget bort. Nå er hele Østersjøen fri!', 8);
+                    this.lyd.arp(392, [0, 4, 7, 12, 16, 19], 0.12, 0.09);
+                    break;
                 case 'sulten':
                     this.si('Flåten er tom for korn! Kongen får tilbake makt til den får mat.', 7);
                     this.lyd.arp(392, [0, -3, -7], 0.12, 0.06);
@@ -926,6 +1000,7 @@ export class SildScene extends Lerret {
                 ? 'Katedralen er ferdig. Den synes langt ute på havet.'
                 : `Trinn ${t.trinn} av 3. Betal mer for å bygge videre.`;
         if (t.slag === 'verft') {
+            if (this.spill.roverne) return 'Lager vaktskip mot sjørøverne. Derfor er de billigere.';
             if (this.spill.s.kongen.fred) return 'Det er fred, og byene trenger ikke flere kogger.';
             if (t.del !== null) return 'Bygger en kogge.';
             if (t.mangler.length)
@@ -1048,9 +1123,13 @@ export class SildScene extends Lerret {
                           (v) => g.s.laget[v] > 0 && (v !== 'sild' || r.stopp.includes(v))
                       ).map((vare) => ({ vare, av: r.stopp.includes(vare) })),
                       fylt: r.fylt === undefined ? null : Math.round(r.fylt * 100),
+                      vakt: !!r.vakt && g.roverne,
+                      vaktpris: g.vaktpris(),
+                      farlig: g.farlig(r).map((id) => FARVANN.find((x) => x.id === id)!.navn),
                   }
                 : null,
             kongen: this.kongeHud(),
+            rovere: this.roverHud(),
             bragder: g.bragder.map((x) => ({
                 tittel: x.tittel,
                 tekst: x.tekst,
@@ -1106,6 +1185,18 @@ export class SildScene extends Lerret {
             retning: press > vekst ? -1 : k.makt < 100 ? 1 : 0,
             sulten: k.sulten,
             fred: k.fred,
+        };
+    }
+
+    private roverHud(): SildHud['rovere'] {
+        const g = this.spill;
+        if (!g.roverne) return null;
+        const v = g.s.rovere;
+        return {
+            farvann: FARVANN.map((w) => ({ navn: w.navn, skip: v.skip[w.id] })),
+            maks: TALL.rovere.skip,
+            vakter: g.s.ruter.filter((r) => r.vakt).length,
+            betalt: Math.max(0, Math.ceil(v.fredTil - g.s.tid)),
         };
     }
 
@@ -1300,6 +1391,47 @@ export class SildScene extends Lerret {
         }
     }
 
+    /** Sjørøverne kretser sakte rundt i farvannet sitt. */
+    private roverskip(id: string, i: number): Punkt {
+        const w = FARVANN.find((x) => x.id === id)!;
+        const v = (this.rolig ? 1 : this.ur * 0.16) + i * 2.2 + w.x;
+        return { x: w.x + Math.cos(v) * 34, y: w.y + Math.sin(v) * 15 };
+    }
+    /** Vaktskipet på veien, eller null når det ligger i havn til isen går. */
+    private vaktsted(r: Rute): (Punkt & { vinkel: number }) | null {
+        const w = r.vakt;
+        if (!w || (this.spill.frosset(r) && !w.d)) return null;
+        return this.skipPunkt(this.spill.vei('sjo', w.fra, w.fra === r.a ? r.b : r.a), w.d, 0);
+    }
+    /** Sjørøverne og vaktskipene. Bare noen av skipene syns, så havet ikke blir fullt. */
+    private jakten(krymp: number, demp: (r: Rute) => number) {
+        const { c, spill: g } = this;
+        if (g.del.id !== 'pels') return;
+        const ett = (p: Punkt, slag: 'rover' | 'vakt', snu: number, st: number, i: number) => {
+            c.save();
+            c.translate(p.x, p.y);
+            c.rotate(this.rolig ? 0 : Math.sin(this.ur * 1.7 + i) * 0.05);
+            c.scale(snu * st, st);
+            tegnSkip(c, slag === 'rover' ? '#3a3f45' : '#b3301e', slag, this.skala * st);
+            c.restore();
+        };
+        for (const w of FARVANN) {
+            const n = Math.ceil((g.s.rovere.skip[w.id] ?? 0) / 2);
+            for (let i = 0; i < n; i++) {
+                const p = this.roverskip(w.id, i);
+                ett(p, 'rover', p.y > w.y ? -1 : 1, 0.8 * krymp, i);
+            }
+        }
+        const alfa = c.globalAlpha;
+        for (const r of g.s.ruter) {
+            const p = this.vaktsted(r);
+            if (!p) continue;
+            c.globalAlpha = alfa * demp(r);
+            ett(p, 'vakt', Math.cos(p.vinkel) < 0 ? -1 : 1, 0.8 * krymp, r.id);
+        }
+        c.globalAlpha = alfa;
+    }
+
     /** Tre stimer med sild som svømmer inn mot Skanør. */
     private stimer() {
         const { c, spill: g } = this;
@@ -1389,6 +1521,7 @@ export class SildScene extends Lerret {
             c.save();
             c.globalAlpha = 1 - this.flekk;
             this.strid(krymp);
+            this.jakten(krymp, demp);
             c.restore();
         }
         // Farkostene
@@ -2152,6 +2285,7 @@ const NYBY: Record<string, string> = {
     visby: 'Visby er på kartet! Der er det plass til en smie.',
     brugge: 'Brugge og London er på kartet! London har ull, og i Brugge kan de veve.',
     london: 'Brugge og London er på kartet! London har ull, og i Brugge kan de veve.',
+    novgorod: 'Novgorod er på kartet! Folk der har pels og voks fra de store skogene.',
 };
 
 const glatt = (u: number) => {

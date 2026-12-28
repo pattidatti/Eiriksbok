@@ -44,12 +44,14 @@ const REISEN: { byer: string[]; tekst: string }[] = [
     { byer: ['danzig', 'stockholm'], tekst: 'Bytt korn mot jern. Fyll lagrene før havet fryser.' },
     { byer: ['bergen', 'london'], tekst: 'Handle rundt Nordsjøen, og bygg dine egne kontorer.' },
     { byer: ['stralsund', 'visby'], tekst: 'Få byene til å stå sammen, og bygg en felles flåte.' },
+    { byer: ['novgorod', 'visby'], tekst: 'Hent pels og voks i øst, og jag sjørøverne bort.' },
 ];
 /** En reise der de tidligere kapitlene er spilt ferdig, for den som vil rett til et senere. */
 const STARTPUNKT: (() => Promise<{ default: unknown }>)[] = [
     () => import('./start/oster.json'),
     () => import('./start/nord.json'),
     () => import('./start/konge.json'),
+    () => import('./start/pels.json'),
 ];
 async function hoppTil(kap: number) {
     if (!kap) return slettReise();
@@ -211,7 +213,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                         Bygg opp hansaen fra én skog i Lübeck. Byene dine blir med hele veien.
                     </p>
                 </div>
-                <ol className="mt-auto grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="mt-auto grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     {DELER.map((d, i) => {
                         const naa = i === her;
                         return (
@@ -230,7 +232,7 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
                                             <Stjerner antall={reise?.stjerner[i] ?? 0} />
                                         </span>
                                     </div>
-                                    <div className="nv-tittel text-3xl leading-tight">
+                                    <div className="nv-tittel text-[26px] leading-tight">
                                         {d.tittel}
                                     </div>
                                     <p className="mt-1 text-base leading-snug">{REISEN[i].tekst}</p>

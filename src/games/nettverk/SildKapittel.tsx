@@ -8,6 +8,7 @@ import {
     Minus,
     Music,
     Plus,
+    Shield,
     Star,
     X,
 } from 'lucide-react';
@@ -148,10 +149,52 @@ function Kongen({ k }: { k: NonNullable<SildHud['kongen']> }) {
     );
 }
 
-/** Ekstramålene. De ligger bak en knapp til oppdragene er løst. */
+/** Sjørøverne i Østersjøen: ett merke for hvert skip som er igjen i farvannet. */
+function Sjorovere({ v }: { v: NonNullable<SildHud['rovere']> }) {
+    return (
+        <div className="nv-papir pointer-events-none w-[236px] rounded-2xl px-4 py-3">
+            <div className="nv-tittel text-2xl leading-tight">Sjørøvere</div>
+            <ul className="mt-1 flex flex-col gap-1">
+                {v.farvann.map((w) => (
+                    <li
+                        key={w.navn}
+                        className="flex items-center justify-between text-base font-bold"
+                    >
+                        {w.navn}
+                        {w.skip ? (
+                            <span className="flex gap-1" role="img" aria-label={`${w.skip} skip`}>
+                                {Array.from({ length: Math.max(v.maks, w.skip) }, (_, i) => (
+                                    <span
+                                        key={i}
+                                        className={`h-3.5 w-2.5 rounded-sm ${i < w.skip ? 'bg-[#2f2925]' : 'bg-[#e0cb9c]'}`}
+                                    />
+                                ))}
+                            </span>
+                        ) : (
+                            <span className="flex items-center gap-1 text-[#17653a]">
+                                <Check size={18} strokeWidth={4} aria-hidden />
+                                Fritt
+                            </span>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <div className="mt-1 text-sm font-bold">
+                {v.betalt
+                    ? `De lar deg være i ${v.betalt} sekunder`
+                    : v.vakter
+                      ? `Du har vaktskip på ${v.vakter} ${v.vakter === 1 ? 'vei' : 'veier'}`
+                      : 'De tar halve lasten på skip uten vakt'}
+            </div>
+        </div>
+    );
+}
+
+/** Ekstramålene. De ligger bak en knapp til oppdragene er løst, og helt i øst, der lista ville dekket Novgorod. */
 function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
     const [aapen, setAapen] = useState(false);
-    const vis = aapen || !hud.oppdrag;
+    const knapp = !!hud.oppdrag || DELER[hud.kapittel - 1].id === 'pels';
+    const vis = aapen || !knapp;
     const klare = hud.bragder.filter((b) => b.klar).length;
     // Det er mange mål mot slutten. Da vises de som er igjen, og ikke flere enn det er plass til
     const igjen =
@@ -168,7 +211,7 @@ function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
                     <ArrowRight size={22} aria-hidden />
                 </button>
             )}
-            {hud.oppdrag && (
+            {knapp && (
                 <button
                     type="button"
                     aria-expanded={vis}
@@ -181,7 +224,7 @@ function Bragder({ hud, neste }: { hud: SildHud; neste: () => void }) {
             )}
             {vis && (
                 <div className="nv-papir w-[236px] rounded-2xl px-4 py-3">
-                    {!hud.oppdrag && (
+                    {!knapp && (
                         <div className="nv-tittel text-2xl">
                             Ekstramål {klare}/{hud.bragder.length}
                         </div>
@@ -531,13 +574,15 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
 function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const r = hud.rute!;
     const navn = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
+    // Under veien, eller over den når det er lite plass ned til beskjeden
+    const hoyde = 185 + Math.ceil(r.varer.length / 6) * 44 + (r.farlig.length || r.vakt ? 80 : 0);
+    const under = r.y + 22 + hoyde < window.innerHeight - 60;
     return (
         <div
             className="nv-papir absolute w-[270px] rounded-2xl p-3"
             style={{
                 left: Math.max(12, Math.min(window.innerWidth - 282, r.x - 135)),
-                // Under veien, eller over den når det er lite plass ned til beskjeden
-                top: r.y + 350 < window.innerHeight ? r.y + 22 : Math.max(76, r.y - 270),
+                top: under ? r.y + 22 : Math.max(76, r.y - 22 - hoyde),
             }}
             role="dialog"
             aria-label={`Veien ${r.navn.join(' - ')}`}
@@ -575,6 +620,34 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                           ? 'De går nesten tomme.'
                           : `De er ${r.fylt} % fulle i snitt.`}
                 </p>
+            )}
+            {r.vakt ? (
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-base font-bold text-[#17653a]">
+                    <Shield size={18} strokeWidth={2.5} aria-hidden />
+                    Vaktskipet passer på
+                </p>
+            ) : (
+                r.farlig.length > 0 && (
+                    <button
+                        type="button"
+                        disabled={hud.mark < r.vaktpris}
+                        onClick={() => scene()?.vakt()}
+                        className={`mt-2 w-full rounded-xl border-2 border-[#8a6535] px-3 py-1.5 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${hud.mark < r.vaktpris ? 'bg-[#dcc696]' : 'bg-[#fffaf0] hover:brightness-105'}`}
+                    >
+                        <span className="flex items-center justify-between text-base font-extrabold">
+                            <span className="flex items-center gap-1.5">
+                                <Shield size={18} strokeWidth={2.5} aria-hidden />
+                                Kjøp vaktskip
+                            </span>
+                            <span className="tabular-nums">
+                                {r.vaktpris ? `${r.vaktpris} mark` : 'Gratis'}
+                            </span>
+                        </span>
+                        <span className="block text-sm font-bold leading-snug">
+                            Sjørøvere ved {r.farlig.join(', ').replace(/, ([^,]*)$/, ' og $1')}
+                        </span>
+                    </button>
+                )
             )}
             {r.varer.length > 0 && (
                 <>
@@ -833,6 +906,11 @@ export function SildKapittel({
                                 </>
                             )}
                     </div>
+                    {hud.rovere && !hud.ferdig && !hud.by && (
+                        <div className="absolute left-3 top-[104px]">
+                            <Sjorovere v={hud.rovere} />
+                        </div>
+                    )}
                     {hud.kongen && !hud.ferdig && !hud.by && (
                         <div className="absolute left-3 top-[104px]">
                             <Kongen k={hud.kongen} />

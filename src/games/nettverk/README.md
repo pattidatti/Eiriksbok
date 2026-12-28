@@ -136,7 +136,7 @@ om gangen. Med «reduser bevegelse» på maskinen blir de borte, men all informa
 ## Runde 11: «Sild og salt», del 1 av den rolige utgaven
 
 Eieren likte ideen om å begynne i det små: fire byer, og eleven setter opp produksjonen selv.
-Dagens Hansaen er beholdt som «rask utgave». Planen er fire deler: 1 Sild og salt, 2 Østersjøen,
+Dagens Hansaen er beholdt som «rask utgave». Den første planen var fire deler: 1 Sild og salt, 2 Østersjøen,
 3 Nordsjøen, 4 Hansaen mot kongen. Hver del får sitt eget kartutsnitt.
 
 - **To nivåer.** På kartet drar eleven veier mellom byene. Trykk på en by, eller zoom helt inn på
@@ -231,3 +231,21 @@ Eieren sa: «Bygg videre på Kjøpmannen, og mer polish.» Spillet hadde byer og
   alt og skal få minst ni venner uten å bruke lengre tid.
 - **Gamle lagringer** får et tomt `folk` når de åpnes.
 - **Menyen** har havna i Lübeck bak kortene (`public/images/spill/kjopmannen-havn.webp`).
+
+## Runde 17: kapittel 5 «Pels og sjørøvere»
+
+Eieren sa igjen: «Bygg videre på Kjøpmannen, og mer polish.»
+
+- **Novgorod** er byen lengst øst. Der gir klede pels og salt voks, så eleven må sende varer begge veier. Lübeck kjøper
+  ikke pels: den skal videre til Hamburg, Danzig, Stralsund, Brugge og London. `venter` på et oppdrag sier hvor mange
+  hver by skal ha, så byene underveis sender resten videre.
+- **Sjørøverne** (`Rovere` i `sild.ts`) ligger i tre farvann (`FARVANN` i `sildDeler.ts`) fra oppdrag 2. De tar halve
+  lasten på skip uten vakt. Et **vaktskip** kjøpes ved å trykke på veien. Det seiler fram og tilbake og jager ett
+  skip hver gang det møter dem. Blir farvannet tomt, er det fritt for godt. Ingenting går tapt for alltid.
+- **Et verft** fra kapittel 4 har fortsatt en jobb: det gjør vaktskipene billigere.
+- **To nye folk:** Oksinja i Novgorod og sjørøveren Wulf, som vil ha betalt for å la skipene være.
+- **Kartet:** `unna` i `scripts/nettverk-kart.mts` holder skipsveiene unna en by de ikke skal til (Visby).
+- **Lista over ekstramål** ligger bak knappen sin her, også når oppdragene er løst. Ellers dekker den Novgorod.
+- **Balanse:** roboten `utenVakt` skal bli hengende på oppdraget «Vaktskip». De andre bruker 5 til 7 år.
+- **Gamle lagringer** får de nye varene og sjørøverne når de åpnes (`fyllUt`). De som var ferdige med kapittel 4,
+  får knappen «Videre til kapittel 5».

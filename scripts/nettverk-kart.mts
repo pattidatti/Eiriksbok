@@ -18,6 +18,8 @@ interface Kapittel {
     press?: { y: number; k: number; bredere: number };
     /** Et punkt som sikkert er hav. */
     hav: P;
+    /** Skip som ikke skal til denne byen, holder seg unna den, så veiene ikke ser koblet ut. */
+    unna?: string;
 }
 
 const W = 1600;
@@ -107,6 +109,43 @@ const KAPITLER: Kapittel[] = [
             brugge: { navn: 'Brugge', pos: [3.6, 51.3] },
             london: { navn: 'London', pos: [-0.3, 51.7] },
             stralsund: { navn: 'Stralsund', pos: [13.7, 53.9] },
+        },
+        sund: [
+            ORESUND,
+            [
+                [8.0, 54.0],
+                [8.8, 53.9],
+            ],
+            [
+                [1.6, 51.5],
+                [0.6, 51.5],
+            ],
+        ],
+    },
+    {
+        // Kapittel 5: kartet strekker seg helt til Novgorod. Byen er dratt vestover, så den får plass.
+        id: 'ost',
+        unna: 'visby',
+        topp: 215,
+        press: { y: 345, k: 0.5, bredere: 1.17 },
+        hav: [3, 56],
+        ramme: [
+            [-1.4, 50.6],
+            [27.6, 58.4],
+        ],
+        byer: {
+            lubeck: { navn: 'Lübeck', pos: [10.9, 53.6] },
+            hamburg: { navn: 'Hamburg', pos: [8.1, 53.1] },
+            luneburg: { navn: 'Lüneburg', pos: [10.9, 51.7], innland: true },
+            skanor: { navn: 'Skanør', pos: [13.6, 55.9] },
+            danzig: { navn: 'Danzig', pos: [19.0, 53.9] },
+            visby: { navn: 'Visby', pos: [19.0, 56.9] },
+            stockholm: { navn: 'Stockholm', pos: [17.0, 60.0] },
+            bergen: { navn: 'Bergen', pos: [6.1, 60.4] },
+            brugge: { navn: 'Brugge', pos: [3.6, 51.1] },
+            london: { navn: 'London', pos: [-0.6, 51.7] },
+            stralsund: { navn: 'Stralsund', pos: [14.2, 53.7] },
+            novgorod: { navn: 'Novgorod', pos: [25.4, 58.9] },
         },
         sund: [
             ORESUND,
@@ -354,6 +393,7 @@ const NATUR: Record<
             },
         ],
     },
+    ost: { elver: [], sjoer: [], fjell: [] },
     hansa: {
         elver: [
             [
@@ -618,6 +658,29 @@ const NATUR: Record<
     },
 };
 
+// Kapittel 5 har naturen fra vest, og elvene og sjøene i øst
+NATUR.ost = {
+    elver: [
+        ...NATUR.vest.elver,
+        [
+            [31.0, 55.6],
+            [28.5, 55.7],
+            [26.4, 56.4],
+            [25.0, 56.7],
+            [24.1, 57.0],
+        ],
+        [
+            [25.5, 53.6],
+            [24.0, 54.2],
+            [23.8, 55.0],
+            [22.0, 55.1],
+            [21.2, 55.3],
+        ],
+    ],
+    sjoer: NATUR.vest.sjoer,
+    fjell: NATUR.vest.fjell,
+};
+
 const verden = JSON.parse(readFileSync('public/data/world/countries-50m.json', 'utf8'));
 // Slått sammen til bare land: dagens grenser hører ikke hjemme i middelalderen
 const land = topojson.merge(verden, verden.objects.countries.geometries) as never;
@@ -788,6 +851,12 @@ for (const k of KAPITLER) {
     const innland = (id: string) => !!k.byer[id].innland;
     const fra = byer.map((b) => (innland(b.id) ? -1 : havn(b)));
 
+    const unna = byer.find((b) => b.id === k.unna);
+    const omvei = (i: number, j: number) => {
+        if (!unna) return 0;
+        const [x, y] = [i * C - M - unna.x, j * C - M - unna.y];
+        return Math.hypot(x, y) < 92 ? 5 : 0;
+    };
     const veier: Record<string, number[]> = {};
     for (let a = 0; a < byer.length; a++) {
         if (innland(byer[a].id)) continue;
@@ -812,7 +881,10 @@ for (const k of KAPITLER) {
                         if (i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= ny) continue;
                         const n = c + dj * nx + di;
                         if (!hav[n]) continue;
-                        const ny_ = kost[c] + Math.hypot(di, dj) * (1 + naer[n]);
+                        const ny_ =
+                            kost[c] +
+                            Math.hypot(di, dj) *
+                                (1 + naer[n] + (byer[a].id === k.unna ? 0 : omvei(i, j)));
                         if (ny_ < kost[n] - 1e-4) {
                             forrige[n] = c;
                             legg(n, ny_);

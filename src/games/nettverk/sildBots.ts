@@ -15,7 +15,8 @@ type Grep =
     | ['utvid', string, Byggslag]
     | [Byggslag, string]
     | [Veislag, string, string]
-    | ['farkost', string, string];
+    | ['farkost', string, string]
+    | ['vakt', string, string];
 /** Én lang plan. Den går videre til neste kapittel uten å rive noe. */
 const PLANER: Grep[][] = [
     [
@@ -123,6 +124,28 @@ const PLANER: Grep[][] = [
         ['farkost', 'lubeck', 'stralsund'],
         ['farkost', 'danzig', 'stockholm'],
     ],
+    [
+        ['pelshandel', 'novgorod'],
+        ['sjo', 'lubeck', 'novgorod'],
+        ['sjo', 'novgorod', 'visby'],
+        ['vakt', 'lubeck', 'novgorod'],
+        ['voksbod', 'novgorod'],
+        ['farkost', 'lubeck', 'novgorod'],
+        ['vakt', 'danzig', 'visby'],
+        ['kontor', 'novgorod'],
+        ['farkost', 'lubeck', 'novgorod'],
+        ['vakt', 'lubeck', 'visby'],
+        ['farkost', 'brugge', 'hamburg'],
+        ['farkost', 'brugge', 'london'],
+        ['farkost', 'hamburg', 'lubeck'],
+        ['utvid', 'novgorod', 'pelshandel'],
+        ['vakt', 'novgorod', 'visby'],
+        ['farkost', 'lubeck', 'novgorod'],
+        ['utvid', 'novgorod', 'voksbod'],
+        ['utvid', 'luneburg', 'saltverk'],
+        ['utvid', 'novgorod', 'pelshandel'],
+        ['farkost', 'hamburg', 'lubeck'],
+    ],
 ];
 
 /** Gjør neste ting på lista når det er råd til den. */
@@ -151,6 +174,12 @@ function folg(g: Sild, plan: Grep[]) {
             );
             if (i < 0 || trinn >= nr) continue;
             g.utvid(a, i);
+            return;
+        }
+        if (hva === 'vakt') {
+            const r = g.finnRute('sjo', a, b);
+            if (!r || r.vakt || !g.farlig(r).length) continue;
+            g.kjopVakt(r.id);
             return;
         }
         if (hva === 'farkost') {
@@ -248,6 +277,17 @@ export const REISE_ROBOTER: (SildRobot & { kap?: number })[] = [
             for (const r of g.s.ruter)
                 if ((r.a === 'stralsund' || r.b === 'stralsund') && !r.stopp.includes('korn'))
                     g.veksle(r.id, 'korn');
+        },
+    },
+    // Seiler til Novgorod uten vaktskip og lar sjørøverne være
+    {
+        navn: 'utenVakt',
+        takt: 4,
+        kap: 4,
+        gjor: (g) => {
+            voksing(g);
+            sparing(g);
+            planen(g, (p) => (p[0] === 'vakt' ? null : p));
         },
     },
     {

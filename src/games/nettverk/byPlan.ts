@@ -5,7 +5,15 @@
 export type P = [number, number];
 /** Hvordan husene i byen ser ut. */
 export type Husstil =
-    'tegl' | 'bindingsverk' | 'bryggen' | 'stein' | 'trappegavl' | 'telt' | 'rodt' | 'korn';
+    | 'tegl'
+    | 'bindingsverk'
+    | 'bryggen'
+    | 'stein'
+    | 'trappegavl'
+    | 'telt'
+    | 'rodt'
+    | 'korn'
+    | 'tommer';
 
 export interface Byplan {
     /** Der kirken eller borgen byen er kjent for, står. */
@@ -33,11 +41,111 @@ export interface Byplan {
     tak: string[];
     /** Det som ligger rundt byen. */
     rundt: 'aaker' | 'skog' | 'gran' | 'sand' | 'eng' | 'fjell';
+    /** Steder der det ikke skal stå hus, fordi noe annet står der. */
+    fri?: P[];
     /** Bymur: streken den følger. */
     mur?: P[];
 }
 
 export const BYPLAN: Record<string, Byplan> = {
+    // To halvdeler med elva Volkhov imellom: borgen i vest, torget og hansakontoret i øst
+    novgorod: {
+        merke: [530, 196],
+        tomter: [
+            [958, 340],
+            [958, 552],
+            [545, 552],
+            [545, 345],
+            [1212, 340],
+            [1212, 552],
+        ],
+        gater: [
+            {
+                p: [
+                    [1085, 190],
+                    [1085, 446],
+                    [842, 446],
+                ],
+                b: 26,
+            },
+            {
+                p: [
+                    [-100, 470],
+                    [240, 450],
+                    [676, 446],
+                ],
+                b: 28,
+            },
+            {
+                p: [
+                    [1085, 446],
+                    [1085, 640],
+                    [1120, 760],
+                    [1240, 1000],
+                ],
+                b: 26,
+            },
+            {
+                p: [
+                    [1085, 446],
+                    [1340, 446],
+                    [1700, 420],
+                ],
+                b: 26,
+            },
+            {
+                p: [
+                    [410, 240],
+                    [410, 660],
+                ],
+                b: 24,
+            },
+        ],
+        elver: [
+            {
+                p: [
+                    [800, -200],
+                    [742, 60],
+                    [756, 300],
+                    [762, 560],
+                    [742, 800],
+                    [690, 1100],
+                ],
+                b: 158,
+            },
+        ],
+        broer: [{ a: [672, 446], b: [846, 446], bred: 40 }],
+        kaier: [{ x: 818, y: 500, b: 30, h: 190 }],
+        skip: [
+            [756, 610],
+            [752, 326],
+            [744, 716],
+            [742, 190],
+        ],
+        vogner: [],
+        torg: [1085, 236],
+        bakke: ['#d9d3a4', '#a3ac72'],
+        vann: ['#8fb7b4', '#3f7078'],
+        stil: 'tommer',
+        tak: ['#8a7a63', '#7a6650', '#9a8668'],
+        rundt: 'gran',
+        fri: [
+            [1215, 212],
+            [330, 640],
+            [1010, 700],
+            [330, 350],
+            [1180, 690],
+            [520, 700],
+        ],
+        mur: [
+            [372, 236],
+            [388, 146],
+            [470, 108],
+            [580, 106],
+            [646, 140],
+            [660, 236],
+        ],
+    },
     // En øy mellom to elver, tett med røde teglhus
     lubeck: {
         merke: [830, 178],
