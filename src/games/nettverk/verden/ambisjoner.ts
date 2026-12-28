@@ -1,7 +1,7 @@
 // Det eleven kan sette seg fore. Hver ambisjon har tre trinn, og hvert trinn gir noe som varer resten av spillet.
 // Den som velger silda, får altså et annet hus enn den som velger skipene. Nye ambisjoner legges bare til her.
 import { BYGG, type SildVare } from '../sild';
-import { VERDENSBYER } from './data';
+import { VERDENSBYER, VERDENSFARVANN } from './data';
 import type { Virkning } from './tilstand';
 import { stokk } from './tilfeldig';
 import type { Verden } from './verden';
@@ -304,15 +304,15 @@ export const AMBISJONER: Ambisjonsdef[] = [
         tittel: 'Fred på havet',
         bilde: 'skip',
         tekst: (n) => `Jag bort ${n} sjørøverskip`,
-        maal: [2, 5, 10],
+        maal: [2, 4, 8],
         naa: (g) => g.v.jaget,
         start: (g) => g.v.jaget,
-        kan: (g, n) =>
-            Object.values(g.s.rovere.skip).reduce((a, b) => a + b, 0) >= Math.min(2, n) &&
-            g.s.ruter.some((r) => g.farlig(r).length),
+        // Regissøren sørger for at sjørøverne kommer når eleven har valgt dette
+        kan: (g) =>
+            g.eier >= 16 && g.s.ruter.some((r) => VERDENSFARVANN.some((w) => g.krysser(r, w))),
         evne: (n) => ({ skipfart: pros(n, 0.08) }),
         evnetekst: 'Skipene seiler 8 % fortere',
-        raad: 'Kjøp et vaktskip til en vei gjennom farvannet der de ligger.',
+        raad: 'Sjørøverne holder til der du seiler mest. Kommer de, kan du sende et vaktskip.',
     },
     {
         id: 'alt',
@@ -369,7 +369,9 @@ export function nyeTilbud(g: Verden, ikke?: string): string[] {
     const ut: Ambisjonsdef[] = [];
     // Den som nettopp har begynt, skal få lyst til å se seg om
     // Er det sjørøvere på havet, er det dem folk snakker om
-    const forst = klare.find((a) => (g.evnetall ? a.id === 'fredpahavet' : a.id === 'oppdageren'));
+    const forst = klare.find((a) =>
+        g.evnetall ? a.id === 'fredpahavet' && g.roverne : a.id === 'oppdageren'
+    );
     for (const a of [forst, vare[0], begynt[0], annet[0], annet[1], vare[1], ...klare])
         if (a && !ut.includes(a) && ut.length < 3) ut.push(a);
     return ut.map((a) => a.id);

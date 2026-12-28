@@ -1231,6 +1231,8 @@ export class Sild {
         f.brev = null;
         f.neste = this.s.tid + ro;
     }
+    /** En bestilling er levert. */
+    protected holdtLofte() {}
     /** Fristen er ute. Sant når bestillingen faller bort. I reisen er det nok at tillegget blir borte. */
     protected forSent(_b: Bestilling) {
         return false;
@@ -1256,6 +1258,7 @@ export class Sild {
             f.neste = Math.max(f.neste, this.s.tid + 20);
             this.si('levert', { by: p.by, tekst: p.id, tall: b.lonn + ekstra });
             this.blirVenn(p.id);
+            this.holdtLofte();
         }
     }
     /** Eleven sitter med brevet oppe. Da skal det ikke forsvinne. */

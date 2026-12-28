@@ -424,7 +424,9 @@ export class Verden extends Sild {
     }
     omdomme(n: number) {
         const for_ = this.grad;
-        this.v.omdomme = Math.max(0, Math.min(100, this.v.omdomme + n));
+        // En grad eleven har fått, er fast. Et uhell skal svi, ikke ta fra noen det de har bygd opp
+        const gulv = VTALL.grader[for_][0];
+        this.v.omdomme = Math.max(gulv, Math.min(100, this.v.omdomme + n));
         if (this.grad > for_) {
             this.si('grad', { tekst: VTALL.grader[this.grad][1], tall: this.grad });
             this.skriv(`Folk kalte deg ${VTALL.grader[this.grad][1].toLowerCase()}.`);
@@ -441,10 +443,13 @@ export class Verden extends Sild {
         this.omdomme(4);
         this.skriv(`${person(id).navn} i ${this.kart.by(person(id).by).navn} ble din venn.`);
     }
+    protected holdtLofte() {
+        this.omdomme(3);
+    }
     /** Kommer varene for sent, faller avtalen bort, og folk husker det. */
     protected forSent(b: Bestilling) {
         this.avbestill(b.hvem);
-        this.omdomme(-4);
+        this.omdomme(-3);
         this.si('forsent', { by: person(b.hvem).by, tekst: b.hvem });
         return true;
     }

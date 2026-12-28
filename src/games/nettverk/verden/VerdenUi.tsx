@@ -107,7 +107,7 @@ function Ark({
     return (
         <div className="absolute inset-0 z-20 flex overflow-y-auto bg-[#2a2833]/40 p-3">
             <div
-                className={`nv-papir nv-brev m-auto w-full ${bredde} rounded-3xl p-5 max-sm:p-4`}
+                className={`nv-papir nv-brev m-auto w-full ${bredde} rounded-3xl p-5 max-sm:p-4 [@media(max-height:460px)]:!p-3`}
                 role="dialog"
                 aria-modal="true"
                 aria-label={navn}
@@ -146,7 +146,7 @@ export function Ambisjon({ a, scene }: { a: NonNullable<VerdenHud['ambisjon']>; 
         >
             <span className="flex items-center justify-between gap-2">
                 <span
-                    className={`nv-tittel truncate leading-tight ${smal ? 'text-lg' : 'text-2xl'}`}
+                    className={`nv-tittel truncate leading-tight ${smal ? 'text-lg' : a.tittel.length > 11 ? 'text-xl' : 'text-2xl'}`}
                 >
                     {a.tittel}
                 </span>
@@ -174,15 +174,15 @@ export function Velg({ v, scene }: { v: NonNullable<VerdenHud['velg']>; scene: H
                     <span className="text-lg font-extrabold">+{v.naadd.lonn} mark</span>
                     <span className="text-base font-bold">{v.naadd.evnenaa}. Det varer.</span>
                 </div>
-            ) : (
+            ) : v.forste ? (
                 <p className="text-center text-lg font-bold leading-snug">
                     Nå er det du som bestemmer. Finn byer, bygg det du vil, og velg et mål.
                 </p>
-            )}
-            <h2 className="nv-tittel text-center text-4xl leading-tight max-sm:text-3xl">
+            ) : null}
+            <h2 className="nv-tittel text-center text-4xl leading-tight max-sm:text-3xl [@media(max-height:460px)]:text-2xl">
                 {v.naadd ? 'Hva blir det neste?' : 'Hva vil du satse på?'}
             </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-3 [@media(max-height:460px)]:mt-1.5">
                 {v.tilbud.map((a) => (
                     <Ambisjonsvalg key={a.id} a={a} velg={() => scene()?.velgAmbisjon(a.id)} />
                 ))}
@@ -195,7 +195,7 @@ function Ambisjonsvalg({ a, velg }: { a: Ambisjonskort; velg: () => void }) {
         <button
             type="button"
             onClick={velg}
-            className={`group flex flex-col items-center rounded-2xl border-2 border-[#8a6535] bg-[#fffaf0] p-4 text-center transition-transform hover:-translate-y-1 hover:brightness-105 max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-3 max-sm:p-2.5 max-sm:text-left ${FOKUS}`}
+            className={`group flex flex-col items-center rounded-2xl border-2 border-[#8a6535] bg-[#fffaf0] p-4 text-center transition-transform hover:-translate-y-1 hover:brightness-105 max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-3 max-sm:p-2.5 max-sm:text-left [@media(max-height:460px)]:p-2 ${FOKUS}`}
         >
             <Bilde id={a.bilde} str={erSmal() ? 44 : 84} />
             <span className="max-sm:min-w-0 max-sm:flex-1">
@@ -224,18 +224,22 @@ export function Hendelse({ k, scene }: { k: NonNullable<VerdenHud['kort']>; scen
     return (
         <Ark navn={k.tittel}>
             <div className="flex items-center gap-4">
-                <Bilde id={k.bilde} str={erSmal() ? 52 : 76} />
-                <h2 className="nv-tittel text-4xl leading-none max-sm:text-3xl">{k.tittel}</h2>
+                <Bilde id={k.bilde} str={innerHeight < 460 ? 36 : erSmal() ? 52 : 76} />
+                <h2 className="nv-tittel text-4xl leading-none max-sm:text-3xl [@media(max-height:460px)]:text-2xl">
+                    {k.tittel}
+                </h2>
             </div>
-            <p className="mt-3 text-lg font-bold leading-snug max-sm:text-base">{k.tekst}</p>
-            <div className="mt-4 flex flex-col gap-2">
+            <p className="mt-3 text-lg font-bold leading-snug max-sm:text-base [@media(max-height:460px)]:mt-1 [@media(max-height:460px)]:text-base">
+                {k.tekst}
+            </p>
+            <div className="mt-4 flex flex-col gap-2 [@media(max-height:460px)]:mt-2 [@media(max-height:460px)]:gap-1.5">
                 {k.valg.map((v, i) => (
                     <button
                         key={v.knapp}
                         type="button"
                         disabled={!v.kan}
                         onClick={() => scene()?.svarHendelse(i)}
-                        className={`flex items-center justify-between gap-3 rounded-2xl border-2 border-[#8a6535] px-4 py-2 text-left ${FOKUS} ${v.kan ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border-2 border-[#8a6535] px-4 py-2 text-left [@media(max-height:460px)]:py-1 ${FOKUS} ${v.kan ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
                     >
                         <span>
                             <span className="block text-lg font-extrabold leading-tight">

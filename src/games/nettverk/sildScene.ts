@@ -2789,7 +2789,10 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     /** Navnet, hylla og boblene ved byen. */
     protected byskilt(b: BySt) {
         const { c, spill: g } = this;
+        // Skiltene og hylla går høyst 190 kartenheter ut fra byen
+        if (!this.paaSkjermen(g.kart.by(b.id), (190 * this.skala) / this.dpr)) return;
         const { by, k } = this.vedBy(b);
+        const px = this.skala * k;
         this.bynavn(by.navn, by.x, by.y + 42, this.skala * k);
         if (g.lukket(b.id)) {
             c.beginPath();
@@ -2843,16 +2846,22 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         varer.forEach((v, i) => {
             const x = by.x + side * (106 + (i % 2) * 52);
             const y = by.y + 4 + (i >> 1) * 30;
-            c.beginPath();
-            c.roundRect(x - 24, y - 13, 48, 26, 5);
-            c.fillStyle = b.lager[v] >= g.plass(b.id) ? '#f2b84a' : '#efd19a';
-            c.fill();
-            c.strokeStyle = '#2a1606';
-            c.lineWidth = 2;
-            c.stroke();
+            const full = b.lager[v] >= g.plass(b.id);
             c.save();
-            c.translate(x - 11, y);
-            tegnSildvare(c, v, 8.5);
+            c.translate(x, y);
+            // Brettet med varen er et ferdig bilde. Bare tallet skrives hver gang
+            const brett = (l: CanvasRenderingContext2D) => {
+                l.beginPath();
+                l.roundRect(-24, -13, 48, 26, 5);
+                l.fillStyle = full ? '#f2b84a' : '#efd19a';
+                l.fill();
+                l.strokeStyle = '#2a1606';
+                l.lineWidth = 2;
+                l.stroke();
+                l.translate(-11, 0);
+                tegnSildvare(l, v, 8.5);
+            };
+            bilde(c, `brett-${v}-${full}`, 27, px, brett, 16);
             c.restore();
             this.tekst(`${b.lager[v]}`, x + 11, y + 1, 18, BLEKK, 800, '#fff3d6');
         });
@@ -2865,8 +2874,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         liste.forEach((v, i) => {
             c.save();
             c.translate(by.x + side * (100 + i * 38), by.y - 32);
-            tegnLapp(c, 34, false, false, this.skala * k);
-            tegnSildvare(c, v, 11);
+            tegnLapp(c, 34, false, false, px);
+            tegnVaremerke(c, v, 11, px);
             c.restore();
         });
         if (b.id === 'skanor' && g.host && !liste.length) {

@@ -257,12 +257,14 @@ function Meny({
         'nv-papir flex flex-col overflow-hidden rounded-3xl max-sm:flex-row max-sm:items-stretch';
     const tekst = 'flex flex-1 flex-col px-6 pb-5 pt-3 max-lg:px-4 max-lg:pb-3 max-lg:pt-2';
     const bilde =
-        'max-sm:w-20 max-sm:shrink-0 max-sm:[&>canvas]:h-full max-sm:[&>canvas]:border-b-0 max-sm:[&>canvas]:object-cover max-sm:[&>canvas]:object-[17%]';
+        'max-sm:w-20 max-sm:shrink-0 max-sm:[&>canvas]:h-full max-sm:[&>canvas]:border-b-0 max-sm:[&>canvas]:object-cover max-sm:[&>canvas]:object-[17%] sm:[@media(max-height:460px)]:[&>canvas]:h-20 sm:[@media(max-height:460px)]:[&>canvas]:object-cover';
     return (
         <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
-            <div className="mx-auto flex min-h-full max-w-[1000px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3">
+            <div className="mx-auto flex min-h-full max-w-[1000px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3 [@media(max-height:460px)]:gap-1.5 [@media(max-height:460px)]:py-1.5">
                 <div className="text-center">
-                    <h1 className="nv-tittel text-7xl max-lg:text-5xl">Kjøpmannen</h1>
+                    <h1 className="nv-tittel text-7xl max-lg:text-5xl [@media(max-height:460px)]:!text-3xl">
+                        Kjøpmannen
+                    </h1>
                     <p className="nv-papir mx-auto w-fit rounded-full px-6 py-1 text-xl font-bold max-lg:rounded-2xl max-lg:px-4 max-lg:text-lg max-lg:leading-snug">
                         Begynn med én skog i Lübeck, og bygg deg ut over hele havet.
                     </p>
@@ -381,10 +383,10 @@ function Verdensmeny({
     };
     return (
         <div className="nv-hansa nv-havn h-full overflow-y-auto text-[#38220f]">
-            <div className="mx-auto flex min-h-full max-w-[1100px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3">
+            <div className="mx-auto flex min-h-full max-w-[1100px] flex-col justify-center gap-5 px-6 py-4 max-lg:gap-3 max-sm:px-3 [@media(max-height:460px)]:gap-1.5 [@media(max-height:460px)]:py-1.5">
                 <div className="text-center">
                     <h1 className="nv-tittel text-6xl max-sm:text-5xl">Åpen verden</h1>
-                    <p className="text-xl font-bold max-lg:text-lg max-lg:leading-snug">
+                    <p className="nv-papir mx-auto w-fit rounded-full px-6 py-1 text-xl font-bold max-lg:rounded-2xl max-lg:px-4 max-lg:text-lg max-lg:leading-snug">
                         Du kan ha tre verdener i gang samtidig. Alt lagres av seg selv.
                     </p>
                 </div>
@@ -396,7 +398,9 @@ function Verdensmeny({
                                 key={plass}
                                 className="nv-papir flex flex-col overflow-hidden rounded-2xl"
                             >
-                                <div className={`max-sm:hidden ${l ? '' : 'opacity-60 sepia'}`}>
+                                <div
+                                    className={`max-sm:hidden [@media(max-height:460px)]:[&>canvas]:h-20 [@media(max-height:460px)]:[&>canvas]:object-cover ${l ? '' : 'opacity-60 sepia'}`}
+                                >
                                     <Bybilde
                                         byer={
                                             l

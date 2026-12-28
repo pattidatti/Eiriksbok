@@ -38,6 +38,7 @@ export class VerdenScene extends SildScene<Verden> {
     private svarkort: VerdenHud['svar'] = null;
     private naadd: NonNullable<VerdenHud['velg']>['naadd'] = null;
     private visHus = false;
+    private byttet = false;
     private prisvare: SildVare | null = null;
     /** Når kortet med de tre ambisjonene kommer. Først får eleven se festen på kartet. */
     private velgFra = 0;
@@ -389,6 +390,11 @@ export class VerdenScene extends SildScene<Verden> {
         // Først når eleven har fått satt i gang noe selv
         if (this.spill.ambisjonNaa && this.ur > 60) super.tips();
     }
+    protected override pekPaaKart() {
+        // Etter starten bestemmer eleven hvor kameraet er. Rådet peker, men flytter ikke kartet
+        if (this.spill.fri) this.vistRaad = this.peketil()?.tekst ?? this.vistRaad;
+        super.pekPaaKart();
+    }
     /** Eleven har gjort det hånda viste. */
     private laert(slag: string) {
         this.pekt.set(slag, (this.pekt.get(slag) ?? 0) + 1);
@@ -537,6 +543,7 @@ export class VerdenScene extends SildScene<Verden> {
     }
     byttAmbisjon() {
         this.spill.byttAmbisjon();
+        this.byttet = true;
         this.naadd = null;
         this.velgFra = 0;
         this.visHus = false;
@@ -622,6 +629,7 @@ export class VerdenScene extends SildScene<Verden> {
                     ? {
                           tilbud: g.v.tilbud.map((x) => this.kortet(x, g.v.evner[x] ?? 0)),
                           naadd: this.naadd,
+                          forste: !g.evnetall && !this.byttet,
                       }
                     : null,
             kort: kort && {

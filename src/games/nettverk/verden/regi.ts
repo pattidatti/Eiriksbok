@@ -891,6 +891,12 @@ export function nesteHendelse(g: Verden): Paagaar | null {
     const nylig = v.vaert.slice(-7);
     const sisteOnde =
         v.vaert.slice(-2).every((id) => hendelse(id).slag === 'ond') && v.vaert.length > 1;
+    // Den som vil ha fred på havet, må få noen å jage
+    if (v.ambisjon?.id === 'fredpahavet' && !g.roverne) {
+        const d = hendelse('sjorovere');
+        const sted = d.sted(g);
+        if (sted) return { id: d.id, ...sted, fra: s.tid, til: s.tid + d.aar * TALL.aar };
+    }
     const nesteAlt: { d: Hendelsesdef; vekt: number }[] = [];
     HENDELSER.forEach((d, i) => {
         if (nylig.includes(d.id)) return;

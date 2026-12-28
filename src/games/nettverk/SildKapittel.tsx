@@ -512,24 +512,27 @@ function Lager(p: {
                         className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-4 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
                     >
                         {by.lager.map((x) => (
-                            <li
-                                key={x.vare}
-                                title={VARENAVN[x.vare]}
-                                onClick={pris && (() => pris(x.vare))}
-                                className={`flex items-center gap-1 text-base font-extrabold leading-none tabular-nums ${pris ? 'cursor-pointer rounded hover:bg-[#efdcb2] max-lg:py-0.5' : ''}`}
-                            >
-                                <Vareikon vare={x.vare} str={24} />
-                                <span className="sr-only">{VARENAVN[x.vare]}</span>
-                                {x.antall}
-                                {x.kjoper !== null && (
-                                    <span
-                                        className={`ml-auto text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
-                                    >
-                                        <Pil pil={x.pil} />
-                                        {x.kjoper}
-                                        <span className="sr-only"> mark</span>
-                                    </span>
-                                )}
+                            <li key={x.vare}>
+                                <button
+                                    type="button"
+                                    disabled={!pris}
+                                    onClick={() => pris?.(x.vare)}
+                                    title={VARENAVN[x.vare]}
+                                    className="flex w-full items-center gap-1 rounded text-base font-extrabold leading-none tabular-nums enabled:hover:bg-[#efdcb2] enabled:max-lg:py-0.5 focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                                >
+                                    <Vareikon vare={x.vare} str={24} />
+                                    <span className="sr-only">{VARENAVN[x.vare]}</span>
+                                    {x.antall}
+                                    {x.kjoper !== null && (
+                                        <span
+                                            className={`ml-auto text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
+                                        >
+                                            <Pil pil={x.pil} />
+                                            {x.kjoper}
+                                            <span className="sr-only"> mark</span>
+                                        </span>
+                                    )}
+                                </button>
                             </li>
                         ))}
                     </ul>

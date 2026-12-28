@@ -150,6 +150,10 @@ et annet. Regissøren kjenner blant annet disse, og alle skal faktasjekkes mot k
 **Det som må bygges nytt:** regelmotoren. `sild.ts` regner med at eleven er den eneste som eier noe, og kapitlene (`DELER`) styrer hva som finnes når.
 Å bøye det til rivaler og 36 byer blir dyrere enn å lage en ny kjerne. Ny mappe: `src/games/nettverk/verden/`.
 
+> **Slik ble det i etappe 1:** Reglene ble bygd oppå `sild.ts` i stedet for skrevet på nytt. Uten rivaler var det ingen grunn til å betale for
+> en ny kjerne, og den åpne verdenen fikk alt reisen har fra første dag. Kjernen må fortsatt deles opp før rivalene i etappe 2, fordi veier og skip
+> da trenger en `eier`.
+
 | Fil                         | Ansvar                                                                              |
 | --------------------------- | ----------------------------------------------------------------------------------- |
 | `tilstand.ts`               | Ren JSON: hus, byer, veier, skip, riker, flåter, hærer. Alt som eies, har en `eier` |

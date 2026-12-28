@@ -16,7 +16,12 @@ export interface Ambisjonskort {
 export interface VerdenHud {
     ambisjon: (Ambisjonskort & { naa: number; maal: number }) | null;
     /** Ambisjonene eleven skal velge mellom nå, og den som nettopp er nådd. */
-    velg: { tilbud: Ambisjonskort[]; naadd: (Ambisjonskort & { evnenaa: string }) | null } | null;
+    velg: {
+        tilbud: Ambisjonskort[];
+        naadd: (Ambisjonskort & { evnenaa: string }) | null;
+        /** Eleven har aldri valgt før. */
+        forste: boolean;
+    } | null;
     /** En hendelse som venter på svar. */
     kort: {
         id: string;

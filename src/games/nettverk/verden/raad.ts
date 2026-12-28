@@ -278,7 +278,7 @@ export function raad(g: Verden): Raadet {
             };
         case 'voks':
             return {
-                tekst: `Folk i ${navn(beste.by)} har det godt. Gå inn og la byen vokse.`,
+                tekst: `Folk i ${navn(beste.by)} har det godt. Nå kan byen vokse!`,
                 ved: [beste.by],
             };
     }
