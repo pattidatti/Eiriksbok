@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Gruppetavle } from './Gruppetavle';
 import type { Strek } from './gruppa';
 import { finnSted, STEDER, type StedId } from './kart';
+import { Bakteppe } from './Bakteppe';
 import { Kort } from './Kort';
 import { lagreKlart, lesKlart } from './lagring';
 import { settLyd } from './lyd';
@@ -103,70 +104,73 @@ export function Kureren({ onUt }: Props) {
             brikker.findIndex((b) => !klart.includes(b.id))
         );
         return (
-            <div className={`${ramme} overflow-y-auto`}>
-                <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center gap-5 p-5">
-                    <div className="flex items-start justify-between gap-3">
-                        <div>
-                            <h1 className="text-4xl font-extrabold">Kureren</h1>
-                            <p className="mt-1 text-lg text-white/80">
-                                Norge, 1943. Få nyhetene fram uten å bli tatt.
-                            </p>
-                        </div>
-                        <div className="flex shrink-0 gap-2">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    settLyd(!lyd);
-                                    setLyd(!lyd);
-                                }}
-                                className="min-h-11 rounded-full bg-white/10 px-4 font-bold"
-                            >
-                                Lyd {lyd ? 'på' : 'av'}
-                            </button>
-                            {onUt && (
+            <div className={ramme}>
+                <Bakteppe />
+                <div className="absolute inset-0 overflow-y-auto bg-linear-to-b from-[#070b18]/10 via-[#070b18]/70 to-[#070b18] [@media(max-height:500px)]:from-[#070b18]/75">
+                    <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-end gap-4 p-5 sm:pb-10">
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <h1 className="text-4xl font-extrabold">Kureren</h1>
+                                <p className="mt-1 text-lg text-white/80">
+                                    Norge, 1943. Få nyhetene fram uten å bli tatt.
+                                </p>
+                            </div>
+                            <div className="flex shrink-0 gap-2">
                                 <button
                                     type="button"
-                                    onClick={onUt}
-                                    className="min-h-11 rounded-full bg-white/10 px-4 font-bold"
+                                    onClick={() => {
+                                        settLyd(!lyd);
+                                        setLyd(!lyd);
+                                    }}
+                                    className="min-h-11 rounded-full bg-[#232d45] px-4 font-bold"
                                 >
-                                    Ut
+                                    Lyd {lyd ? 'på' : 'av'}
                                 </button>
-                            )}
+                                {onUt && (
+                                    <button
+                                        type="button"
+                                        onClick={onUt}
+                                        className="min-h-11 rounded-full bg-[#232d45] px-4 font-bold"
+                                    >
+                                        Ut
+                                    </button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={klikk(() => aapne(neste))}
-                        className="min-h-14 rounded-full bg-aksent px-8 text-xl font-bold"
-                    >
-                        Spill: {brikker[neste].navn}
-                    </button>
-                    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {brikker.map((b, i) => (
-                            <li key={b.id}>
-                                <button
-                                    type="button"
-                                    onClick={klikk(() => aapne(i))}
-                                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold ${
-                                        i === neste
-                                            ? 'bg-white/20 ring-2 ring-white'
-                                            : 'bg-white/10'
-                                    }`}
-                                >
-                                    <span
-                                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm ${
-                                            klart.includes(b.id)
-                                                ? 'bg-[#7fd6c2] text-black'
-                                                : 'bg-black/40'
+                        <button
+                            type="button"
+                            onClick={klikk(() => aapne(neste))}
+                            className="min-h-14 rounded-full bg-aksent px-8 text-xl font-bold"
+                        >
+                            Spill: {brikker[neste].navn}
+                        </button>
+                        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {brikker.map((b, i) => (
+                                <li key={b.id}>
+                                    <button
+                                        type="button"
+                                        onClick={klikk(() => aapne(i))}
+                                        className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-bold ${
+                                            i === neste
+                                                ? 'bg-[#33415f] ring-2 ring-white'
+                                                : 'bg-[#232d45]/95'
                                         }`}
                                     >
-                                        {klart.includes(b.id) ? '✓' : i + 1}
-                                    </span>
-                                    {b.navn}
-                                </button>
-                            </li>
-                        ))}
-                    </ol>
+                                        <span
+                                            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm ${
+                                                klart.includes(b.id)
+                                                    ? 'bg-[#7fd6c2] text-black'
+                                                    : 'bg-black/40'
+                                            }`}
+                                        >
+                                            {klart.includes(b.id) ? '✓' : i + 1}
+                                        </span>
+                                        {b.navn}
+                                    </button>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
                 </div>
             </div>
         );

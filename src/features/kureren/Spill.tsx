@@ -151,8 +151,13 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
                 if ('x' in h) effekter.push({ hendelse: h, alder: 0 });
                 if (h.type === 'lyd') (h.stein ? lyder.stein : lyder.loepesteg)();
                 else if (h.type === 'hm') lyder.hm();
-                else if (h.type === 'gjort') (n.slutt ? lyder.levert : lyder.hentet)();
-                else if (h.type === 'fanget') lyder.fanget();
+                else if (h.type === 'gjort') {
+                    (n.slutt ? lyder.levert : lyder.hentet)();
+                    const sted = brett.etapper
+                        .flatMap((e) => e.steder)
+                        .find((e) => e.id === h.sted);
+                    if (sted) scene.flagr(sted);
+                } else if (h.type === 'fanget') lyder.fanget();
                 else if (h.type === 'oppdaget') {
                     lyder.oppdaget();
                     sakte = 0.55;
@@ -188,7 +193,7 @@ export function Spill({ brett, vis, vent, navn, onMeny, onSlutt }: Props) {
             scene.tegn(c, n, effekter, jaktes, lav ? 0 : 58, lav ? 0 : beroring ? 96 : 0);
             setTekst(beskjed(n, gaatt, beroring));
             setSteiner(n.steiner);
-            if (n.slutt && !meldt && (ettertid += dt) > 0.45) {
+            if (n.slutt && !meldt && (ettertid += dt) > 1) {
                 meldt = true;
                 ferdig.current(n, grunn);
             }

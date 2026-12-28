@@ -41,7 +41,8 @@ Skriv en setning i `funn` om det eleven fant ut, og en i `ekte` om et ekte byggv
 ## Tegnestilen
 
 Eieren valgte «Treklosser» blant åtte forslag 28.12.2026. Farger og tegnefunksjoner ligger i `stil.ts` og rører aldri
-reglene. De andre forslagene ligger i git-historien (commit ff01527).
+reglene. Folk er tredukker og oksen er en leke på hjul. `Forside.tsx` er brua øverst i menyen. Konfetti, risting og
+steiner som spretter på plass er slått av for den som vil ha lite bevegelse. De andre forslagene ligger i git-historien (commit ff01527).
 
 ## Mobil
 

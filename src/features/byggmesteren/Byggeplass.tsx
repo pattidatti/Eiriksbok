@@ -93,6 +93,8 @@ export function Byggeplass({
     const grep = useRef<Grep | null>(null);
     /** Slik det var da draget begynte. */
     const foer = useRef<Del[]>(lagret);
+    /** Delen som nettopp ble lagt, så steinene kan sprette på plass. */
+    const lagt = useRef<{ id: number; tid: number } | null>(null);
     const sim = useRef<Sim | null>(null);
     const kamera = useRef<Kamera>({ skala: 40, x: 0, y: 0 });
     /** Fingeren på skjermen, når det er en finger og ikke en mus. */
@@ -230,6 +232,9 @@ export function Byggeplass({
         let fart: number[] = [];
         let sist: Sim | null = null;
         let id = 0;
+        /** Hvor mye skjermen rister, i piksler, og når det ble klart. */
+        let rist = 0;
+        let festFra: number | null = null;
 
         const kjor = (s: Sim, dt: number) => {
             if (s !== sist) {
@@ -237,6 +242,7 @@ export function Byggeplass({
                 rest = 0;
                 stov = [];
                 fart = [];
+                festFra = null;
             }
             // Sakte film fra den første fugen svikter, og til raset er i gang.
             const svikt = s.svikt.length ? s.svikt[s.svikt.length - 1].tid : -9;
@@ -250,12 +256,18 @@ export function Byggeplass({
                     steg(s);
                 }
                 if (s.svikt.length > sviktet) lyder.knekk();
-                if (s.ras !== null && !raste) lyder.ras();
+                if (s.ras !== null && !raste) {
+                    lyder.ras();
+                    rist = 7;
+                }
                 if (s.ferdig) {
                     const d = dom(s, brett);
                     setSvar(d);
                     setFase('slutt');
-                    if (d.klart) lyder.staar();
+                    if (d.klart) {
+                        lyder.staar();
+                        festFra = performance.now();
+                    }
                     if (brett.visSkyv) {
                         const maalt = fulltSkyv({ ...brett, deler: s.deler });
                         setSkyvet((f) => [...f.slice(-1), maalt]);
@@ -275,6 +287,7 @@ export function Byggeplass({
             s.klosser.forEach((k, i) => {
                 const v = Math.hypot(k.vx, k.vy);
                 if (s.ras !== null && (fart[i] ?? 0) - v > 2.2 && stov.length < 90) {
+                    rist = Math.min(7, rist + 1.5);
                     for (let n = 0; n < 3; n++) {
                         stov.push({
                             x: k.x + (Math.random() - 0.5) * 0.6,
@@ -320,17 +333,33 @@ export function Byggeplass({
             if (s) {
                 kjor(s, dt);
                 // Merket kommer i sakte film, akkurat der det begynner å gi etter.
+                rist *= Math.exp(-dt * 7);
+                const skjelv = rolig || rist < 0.3 ? 0 : rist;
+                const kam = {
+                    ...k,
+                    x: k.x + Math.sin(naa * 0.071) * skjelv,
+                    y: k.y + Math.cos(naa * 0.093) * skjelv,
+                };
                 const straks = !merke && s.ras !== null ? dom(s, brett) : null;
-                tegnKjor(c, kamera.current, b, h, {
+                tegnKjor(c, kam, b, h, {
                     brett,
                     sim: s,
                     stov,
                     klart: !!o.svar?.klart,
+                    fest: festFra === null || rolig ? undefined : (naa - festFra) / 1000,
                     merke: merke ?? (straks?.sted ? { sted: straks.sted, pil: straks.pil } : null),
                     tid,
                 });
             } else {
-                tegnBygg(c, k, b, h, { ...o, brett, merke, tid });
+                const ny = lagt.current;
+                const alder = ny ? (naa - ny.tid) / 1000 : 9;
+                tegnBygg(c, k, b, h, {
+                    ...o,
+                    brett,
+                    merke,
+                    tid,
+                    lagt: ny && alder < 1.2 && !rolig ? { id: ny.id, alder } : null,
+                });
                 const g = grep.current;
                 if (finger.current && g && g.slag !== 'trykk') {
                     const del = o.deler.find((d) => d.id === g.id);
@@ -494,7 +523,10 @@ export function Byggeplass({
         if (deler === foer.current) return;
         lagre(deler, foer.current);
         setValgt(g.id);
-        if (g.slag === 'ny') setEnder(false);
+        if (g.slag === 'ny') {
+            setEnder(false);
+            lagt.current = { id: g.id, tid: performance.now() };
+        }
     };
 
     const avbryt = () => {
