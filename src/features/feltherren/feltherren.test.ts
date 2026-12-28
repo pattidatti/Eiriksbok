@@ -2,7 +2,7 @@
 // så her spiller roboter hvert slag både dumt og klokt, med flere frø.
 
 import { describe, expect, it, vi } from 'vitest';
-import { jevn, langsStrek } from './formasjon';
+import { flokkTil, jevn, langsHaeren, langsStrek } from './formasjon';
 import { giHold, giOrdre, giVei, kampklar, lagSlag, STEG, stegSlag, type Slag } from './sim';
 import { FRITT_STEDER, SLAG, stillOpp, type SlagData } from './slagene';
 import { SKOLEN, Time } from './skolen';
@@ -213,6 +213,38 @@ describe('å tegne ordrer', () => {
         giVei(slag, slag.enheter[1], jevn(vei, 34).slice(1), Infinity, 2);
         while (slag.vinner === null && !slag.regnskap[0].stot) stegSlag(slag);
         expect(slag.hendelser.some((h) => h.slag === 'bak' && h.id === 2)).toBe(true);
+    });
+});
+
+describe('å flytte hele hæren', () => {
+    const { enheter } = lagSlag({
+        kart: KART.sletta,
+        egne: [80, 140, 200, 260, 320, 380, 440, 500].map((y) => ({ type: 'spyd', x: 400, y })),
+        fiender: [],
+        plan: 'ingen',
+        tidsgrense: 60,
+    });
+    const minsteAvstand = (p: Punkt[]) =>
+        Math.min(...p.flatMap((a, i) => p.slice(i + 1).map((b) => avstand(a, b))));
+
+    it('gir alle hver sin plass, også når de sendes mot kanten av kartet', () => {
+        for (const til of [
+            { x: 400, y: 620 },
+            { x: 1190, y: 10 },
+            { x: 600, y: 300 },
+        ])
+            expect(minsteAvstand(flokkTil(KART.sletta, enheter, enheter[0], til))).toBeGreaterThan(
+                43
+            );
+    });
+
+    it('skiller en strek langs hæren fra en vei bort fra den', () => {
+        const strek = (...p: [number, number][]) => p.map(([x, y]) => ({ x, y }));
+        expect(langsHaeren(strek([400, 90], [470, 290], [400, 490]), enheter)).toBe(true);
+        expect(langsHaeren(strek([405, 495], [360, 300], [410, 100]), enheter)).toBe(true);
+        expect(langsHaeren(strek([400, 90], [700, 90]), enheter)).toBe(false);
+        expect(langsHaeren(strek([400, 290], [600, 500]), enheter)).toBe(false);
+        expect(langsHaeren(strek([400, 90], [400, 490]), enheter.slice(0, 2))).toBe(false);
     });
 });
 

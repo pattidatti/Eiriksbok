@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Maximize, RotateCw, Star, Volume2, VolumeX } from 'lucide-react';
-import { fullskjerm } from './fullskjerm';
+import { fullskjerm, kanSnus } from './fullskjerm';
 import { LYD, lydErPaa, settLyd } from './lyd';
 import { useSkjermform } from './skjerm';
 import { UT } from './stiler/felles';
@@ -166,9 +166,15 @@ export function Bord({
             {over}
             <div className="fh-snu">
                 <p>Snu telefonen på siden for å spille.</p>
-                <button type="button" className="fh-knapp" onClick={() => void fullskjerm(true)}>
-                    <RotateCw size={24} /> Snu
-                </button>
+                {kanSnus && (
+                    <button
+                        type="button"
+                        className="fh-knapp"
+                        onClick={() => void fullskjerm(true)}
+                    >
+                        <RotateCw size={24} /> Snu
+                    </button>
+                )}
             </div>
         </div>
     );

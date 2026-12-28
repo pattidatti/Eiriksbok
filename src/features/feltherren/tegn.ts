@@ -24,6 +24,8 @@ export interface Visning {
     /** Kurven eleven tegner, og plassene avdelingene får. */
     tegnet?: Tegnet;
     boks?: [Punkt, Punkt];
+    /** Siden som har vunnet og jubler. */
+    jubel?: Side;
     /** Punkt eleven nettopp sendte noen til. */
     merke?: Punkt & { alder: number; angrip: boolean };
 }
@@ -68,7 +70,7 @@ export class Tegner {
         );
         // Bakfra og fram, så de stående figurene overlapper riktig.
         synlige.sort((a, b) => a.y - b.y);
-        const tropper = synlige.map((e) => this.flytt(e, v.valgte.has(e.id), dt, klokke, slag.tid));
+        const tropper = synlige.map((e) => this.flytt(e, v, dt, klokke, slag.tid));
         for (const { e, valgt } of tropper) {
             if (!valgt || e.side !== 0 || e.ordre.slag === 'staa') continue;
             const maal = e.ordre.slag === 'angrip' ? slag.enheter[e.ordre.id] : e.ordre;
@@ -131,9 +133,11 @@ export class Tegner {
     }
 
     /** Fører figurene mykt mot plassen sin i rekka. */
-    private flytt(e: Enhet, valgt: boolean, dt: number, klokke: number, tid: number): Tropp {
+    private flytt(e: Enhet, v: Visning, dt: number, klokke: number, tid: number): Tropp {
         const form = this.stil.form[e.type];
         let s = this.synlige.get(e.id);
+        const valgt = v.valgte.has(e.id);
+        const jubel = v.jubel === e.side && kampklar(e);
         const antall = Math.max(1, Math.round((form.antall * e.styrke) / 100));
         const flykter = e.tilstand === 'flykter';
         const fx = Math.cos(e.retning);
@@ -158,7 +162,8 @@ export class Tegner {
                     fram += rad === 0 ? 4 + Math.sin(klokke * 9 + n * 40) * 3 : 2 * n;
                 } else if (e.tilstand === 'marsj') fram += Math.sin(klokke * 10 + n * 6) * 0.8;
             }
-            return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs };
+            const hopp = jubel ? Math.abs(Math.sin(klokke * 6 + n * 7)) * 9 : 0;
+            return { x: e.x + fx * fram - fy * langs, y: e.y + fy * fram + fx * langs - hopp };
         };
         if (!s) {
             s = { x: e.x, y: e.y, figurer: [], spor: { x: e.x, y: e.y, tid } };
@@ -179,7 +184,7 @@ export class Tegner {
             p.y += (m.y - p.y) * k;
         });
         this.traakk(s, e, tid);
-        return { e, form, valgt, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
+        return { e, form, valgt, jubel, flykter, fx, fy, x: s.x, y: s.y, figurer: s.figurer };
     }
 
     /** Mange føtter sliter ned gresset, mest der det blir kamp. */

@@ -16,7 +16,16 @@ import {
     utropMedNavn,
 } from './effekter';
 import { ENHET_TYPER, ENHETER, prisPaa, tell } from './enheter';
-import { fiendeVed, jevn, langsStrek, lengdeAv, treigestFart } from './formasjon';
+import {
+    flokkTil,
+    langsHaeren,
+    spre,
+    fiendeVed,
+    jevn,
+    langsStrek,
+    lengdeAv,
+    treigestFart,
+} from './formasjon';
 import { EnhetIkon, Soldater } from './ikoner';
 import { useLerret } from './lerret';
 import { Vaer } from './Vaer';
@@ -177,6 +186,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     /** Hvilket råd i planen som vises nå. */
     const [triks, setTriks] = useState<number | null>(null);
     const [tapt, setTapt] = useState(false);
+    /** Ingen har gjort noe på en stund. */
+    const [venter, setVenter] = useState(false);
     const triksRef = useRef({ nr: null as number | null, tid: 0 });
     useEffect(() => {
         triksRef.current = { nr: triks, tid: 0 };
@@ -214,7 +225,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 grad = onVant(dom, slag);
             }
             setTapt(!vant);
-            // Eleven skal få se at de flykter, før plata kommer.
+            // Eleven skal få se at de flykter og at soldatene jubler, før plata kommer.
             setTimeout(
                 () =>
                     setResultat({
@@ -223,7 +234,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                         grad,
                         tekst: dom?.grunn ?? (vant ? leksjon!.laert : leksjon!.hint),
                     }),
-                vant && !data ? 900 : 1500
+                !vant ? 1500 : data ? 2600 : 900
             );
         };
     });
@@ -252,6 +263,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         let nesteKlirr = 0;
         let sistePil = -1;
         let haandTid = -0.5;
+        let stille = 0;
         let spoling = 1;
         let ferdigTid = 0;
         let nesteTromme = 0;
@@ -364,8 +376,20 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                     svar(slag, naa);
                 }
             }
+            // Står begge hærene og venter, trenger eleven en påminnelse om oppdraget.
+            const sistePil = slag.pilskurer[slag.pilskurer.length - 1]?.tid ?? -9;
+            const roNaa =
+                data &&
+                s.fase === 'kamp' &&
+                !visning.tegnet &&
+                slag.tid - sistePil > 3 &&
+                slag.enheter.every((e) => e.tilstand === 'klar' || e.tilstand === 'borte');
+            stille = roNaa ? stille + (staar ? 0 : dt) : 0;
+            const vinner = slag.vinner ?? (time?.klart ? 0 : undefined);
+            visning.jubel = s.fase === 'ferdig' && !rolig ? vinner : undefined;
             visning.oppstilling = s.fase === 'oppstilling';
             if (visning.merke) visning.merke.alder += dt;
+            lerret.closest('.fh')?.classList.toggle('fh-tegner', !!visning.tegnet);
             const r = kartRef.current!.getBoundingClientRect();
             const px = lerret.width / lerret.clientWidth;
             const skala = (r.width / BREDDE) * px;
@@ -406,6 +430,8 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
             } else haandTid = Math.min(haandTid, -0.3);
             if (naa > nesteHud) {
                 nesteHud = naa + 200;
+                // Fem sekunder om gangen, så skiltet ikke ligger over soldatene.
+                setVenter(stille > 7 && (stille - 7) % 20 < 5);
                 friskHud();
             }
         };
@@ -463,10 +489,12 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const treigest = treigestFart(mine);
         if (iKamp) LYD.ordre();
         else flyttetRef.current = true;
-        for (const e of mine) {
-            const p = { x: e.x + til.x - fra.x, y: e.y + til.y - fra.y };
-            if (iKamp) giOrdre(slag, e, { slag: 'gaa', ...naermesteFrie(kart, p) }, treigest);
-            else {
+        if (iKamp) {
+            for (const { id, x, y } of flokkTil(kart, mine, fra, til))
+                giOrdre(slag, slag.enheter[id], { slag: 'gaa', x, y }, treigest);
+        } else {
+            for (const e of mine) {
+                const p = { x: e.x + til.x - fra.x, y: e.y + til.y - fra.y };
                 const q = naermesteFrie(kart, { x: klem(p.x, KANT, sted.soneX - 12), y: p.y });
                 // Hver avdeling trenger sin egen plass.
                 const opptatt = slag.enheter.some(
@@ -622,10 +650,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
     };
 
     const plasserLangs = (punkter: Punkt[]) =>
-        langsStrek(punkter, valgte(), fiendeMidt()).map((q) => {
-            const x = fase === 'oppstilling' ? Math.min(q.x, sted.soneX - 14) : q.x;
-            return { ...q, ...naermesteFrie(kart, { x, y: q.y }) };
-        });
+        spre(
+            kart,
+            langsStrek(punkter, valgte(), fiendeMidt()).map((q) => ({
+                ...q,
+                x: fase === 'oppstilling' ? Math.min(q.x, sted.soneX - 14) : q.x,
+            }))
+        );
 
     /** Eleven har tegnet en rekke: alle valgte stiller seg langs streken. */
     const stillLangs = (punkter: Punkt[]) => {
@@ -656,13 +687,22 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const fiende = finn(slag, slutt, 1);
         const vei = jevn(punkter, 34).slice(1);
         LYD[fiende ? 'angrip' : 'ordre']();
-        for (const e of mine) {
-            // Skal de angripe, samler de seg mot målet i stedet for å gå i bredden.
+        const maal = flokkTil(kart, mine, fra, slutt);
+        for (const [nr, e] of mine.entries()) {
+            const { x, y } = maal[nr];
             const egen = vei.map((p, i) => {
-                const andel = fiende ? 1 - (i + 1) / vei.length : 1;
+                const andel = (i + 1) / vei.length;
+                // Skal de angripe, samler de seg mot målet i stedet for å gå i bredden.
+                if (fiende)
+                    return naermesteFrie(kart, {
+                        x: p.x + (e.x - fra.x) * (1 - andel),
+                        y: p.y + (e.y - fra.y) * (1 - andel),
+                    });
+                // Ellers glir de mot sin egen plass mens de følger veien.
+                if (andel === 1) return { x, y };
                 return naermesteFrie(kart, {
-                    x: p.x + (e.x - fra.x) * andel,
-                    y: p.y + (e.y - fra.y) * andel,
+                    x: p.x + (e.x - fra.x) * (1 - andel) + (x - slutt.x) * andel,
+                    y: p.y + (e.y - fra.y) * (1 - andel) + (y - slutt.y) * andel,
                 });
             });
             giVei(slag, e, egen, fiende ? Infinity : treigestFart(mine), fiende?.id);
@@ -719,6 +759,13 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         const [best] = valgte().sort((a, b) => avstand(a, fra) - avstand(b, fra));
         return best && avstand(best, fra) < NESTEN ? best : undefined;
     };
+    /** Hvem som skal gå langs streken. Ingen betyr at den er en rekke de skal stille seg opp på. */
+    const foerer = (d: { fra: Punkt; enhet?: Enhet }, punkter: Punkt[]): Enhet | undefined => {
+        const til = punkter[punkter.length - 1];
+        if (!d.enhet) return naerValgt(d.fra, til);
+        const rekke = data && !finn(slagRef.current, til, 1) && langsHaeren(punkter, valgte());
+        return rekke ? undefined : d.enhet;
+    };
     const beveg = (e: React.PointerEvent) => {
         const p = punkt(e);
         const d = drag.current;
@@ -737,7 +784,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         }
         if (avstand(d.punkter[d.punkter.length - 1], p) > 7) d.punkter.push(p);
         const punkter = [...d.punkter, p];
-        const enhet = d.enhet ?? naerValgt(d.fra, p);
+        const enhet = foerer(d, punkter);
         const fiende = enhet && finn(slagRef.current, p, 1);
         if (fiende) {
             // Retningen de kommer fra, er det siste stykket av streken.
@@ -747,8 +794,17 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                 v: vurder(slagRef.current, valgte(), fiende, fra),
             };
         } else varselRef.current = null;
-        if (enhet) v.tegnet = { slag: 'sti', punkter, plasser: [], angrip: !!fiende };
-        else {
+        if (enhet) {
+            // Vis hvor hver av dem havner. Framme snur de seg mot fienden.
+            const mot = fiendeMidt();
+            const plasser = fiende
+                ? []
+                : flokkTil(kart, valgte(), enhet, p).map((q) => ({
+                      ...q,
+                      retning: Math.atan2(mot.y - q.y, mot.x - q.x),
+                  }));
+            v.tegnet = { slag: 'sti', punkter, plasser, angrip: !!fiende };
+        } else {
             const plasser = plasserLangs(punkter);
             const fiender = fase === 'kamp' ? synligeFiender() : [];
             const angrip = plasser.some((q) => fiendeVed(q, fiender));
@@ -775,7 +831,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
         if (!d.boks) {
             if (d.enhet && fase === 'oppstilling') return;
             const punkter = [...d.punkter, p];
-            const enhet = d.enhet ?? naerValgt(d.fra, p);
+            const enhet = foerer(d, punkter);
             if (enhet) foelgVei(punkter, enhet);
             else if (lengdeAv(punkter) < MIN_STREK) {
                 if (!timeRef.current?.tegnerRekke) send(p);
@@ -835,7 +891,7 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                                 <RundKnapp
                                     navn="Velg alle"
                                     trykket={hud.valgtType === 'alle'}
-                                    className={`mt-3 ${hud.lysAlle && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
+                                    className={`mt-3 ${(hud.lysAlle || (venter && !hud.valgtType)) && hud.valgtType !== 'alle' ? 'fh-lys' : ''}`}
                                     onClick={() => {
                                         LYD.velg();
                                         velgType();
@@ -996,6 +1052,11 @@ export function Slagmark({ leksjon, data, onVant, onNeste, onMeny }: Props) {
                             {iKamp && hud.tekst && (
                                 <p key={hud.tekst} className="fh-boble" aria-live="polite">
                                     {hud.tekst}
+                                </p>
+                            )}
+                            {iKamp && data && venter && !pause && (
+                                <p className="fh-boble" aria-live="polite">
+                                    {data.start}
                                 </p>
                             )}
                             {fase === 'oppstilling' && (

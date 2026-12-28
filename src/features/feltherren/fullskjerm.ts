@@ -17,3 +17,9 @@ export const fullskjerm = async (paa: boolean) => {
         // iPhone kan ikke dette. Da må eleven snu den selv.
     }
 };
+
+/** iPhone kan ikke legge skjermen på siden for eleven. Der viser vi bare beskjeden. */
+export const kanSnus =
+    typeof document !== 'undefined' &&
+    !!document.fullscreenEnabled &&
+    typeof (screen.orientation as { lock?: unknown } | undefined)?.lock === 'function';

@@ -697,6 +697,13 @@
 .fh-ordrer > * {
     pointer-events: auto;
 }
+/* Mens eleven tegner, skal ingenting ligge i veien */
+.fh-ordrer > * {
+    transition: opacity 150ms;
+}
+.fh-tegner .fh-ordrer > * {
+    opacity: 0.15;
+}
 .fh-kortplass {
     position: relative;
 }

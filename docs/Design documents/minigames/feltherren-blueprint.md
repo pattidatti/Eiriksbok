@@ -147,3 +147,12 @@ Marka og trærne males i `modellbord.ts`, og snøen og tåka ligger i `Vaer.tsx`
 - Eleven kan åpne eller lukke folden midt i et slag. Marka males på nytt, og slaget går videre.
 - En finger treffer en avdeling innenfor 24 piksler, uansett hvor lite kartet er.
 - Sjekk disse målene når noe endres: 667×331, 844×390, 882×344, 829×690, 690×829 og 1366×650.
+
+## Å flytte hele hæren
+
+- Flere valgte beholder plassen i forhold til hverandre (`flokkTil`). Mot kanten av kartet flyttes hele
+  flokken innover, og ingen får samme plass (`spre`). Eleven ser rammene der hver avdeling havner.
+- En strek fra den ene enden av hæren til den andre er en rekke, også når den starter på en soldat
+  (`langsHaeren`). Dette gjelder bare i slagene. På skolen er øvelsene bygd rundt de enkle reglene.
+- Står begge hærene stille i sju sekunder, vises oppdraget igjen i fem sekunder.
+- Vinnerne jubler et par sekunder før resultatet kommer.

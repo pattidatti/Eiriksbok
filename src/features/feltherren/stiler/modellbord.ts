@@ -691,16 +691,26 @@ export const lagModellbord = (): Stil => {
             const s = skygge(e.type === 'rytter');
             for (const p of figurer) stemple(ctx, s, p.x, p.y + 6);
         },
-        tegnFolk: (ctx, { e, figurer, form, fx, fy, flykter }) => {
+        tegnFolk: (ctx, { e, figurer, form, fx, fy, flykter, jubel }) => {
             ctx.globalAlpha = flykter ? 0.75 : e.skjult ? 0.75 : 1;
             const speil = fx < 0;
             const bilder = [0, 1, 2].map((n) => figur(e.type, e.side, n, speil));
             const rekke = [...figurer].sort((a, b) => a.y - b.y);
             for (const p of rekke) stemple(ctx, bilder[p.n % 3], p.x, p.y + 6);
             if (e.type !== 'bue' && !flykter) {
-                const lang = e.type === 'spyd' ? 18 : e.type === 'rytter' ? 16 : 9;
+                // De som jubler, løfter våpnene rett opp.
+                const lang =
+                    (e.type === 'spyd' ? 18 : e.type === 'rytter' ? 16 : 9) * (jubel ? 0.25 : 1);
                 const hoyde = e.type === 'rytter' ? 10 : 3.5;
-                const loft = e.tilstand === 'kamp' ? 1 : e.type === 'spyd' ? 9 : 5;
+                const loft = jubel
+                    ? e.type === 'spyd'
+                        ? 20
+                        : 14
+                    : e.tilstand === 'kamp'
+                      ? 1
+                      : e.type === 'spyd'
+                        ? 9
+                        : 5;
                 const antall = Math.min(figurer.length, form.bredde * (e.type === 'spyd' ? 2 : 1));
                 const bak = e.type === 'sverd' ? 0 : 5;
                 ctx.lineCap = 'round';
