@@ -1,0 +1,20 @@
+// Lager data/kart.json: Nord-Europa og Russland rundt 1697. node lag_kart.mjs <mappe med node_modules>  (topojson-client og d3-geo)
+// Landene har dagens grenser. Det Sverige styrte rundt Østersjøen (Ingermanland, Kexholm, Estland, Livland) er tegnet for hånd og er omtrentlig.
+import fs from 'fs'; import { createRequire } from 'module'; const req = createRequire(process.argv[2] + '/'); const { feature } = await import(req.resolve('topojson-client')), { geoConicConformal, geoPath } = await import(req.resolve('d3-geo'));
+const v = JSON.parse(fs.readFileSync(new URL('../../../public/data/world/countries-50m.json', import.meta.url)));
+const pr = geoConicConformal().parallels([50, 66]).rotate([-28, 0]).center([0, 58.5]).scale(2300).translate([960, 540]).clipExtent([[-700, -500], [2900, 1600]]).precision(0.3);
+const areal = (r) => Math.abs(r.reduce((s, q, i) => { const w = r[(i + 1) % r.length]; return s + q[0] * w[1] - w[0] * q[1]; }, 0) / 2);
+const tynn = (r, e) => { const ut = [r[0]]; for (const q of r) { const a = ut.at(-1); if (Math.hypot(a[0] - q[0], a[1] - q[1]) > e) ut.push(q); } return ut; };
+const land = {}; for (const f of feature(v, v.objects.countries).features) { const R = []; let r = null; geoPath(pr, { beginPath() { }, moveTo(x, y) { r = [[x, y]]; }, lineTo(x, y) { r.push([x, y]); }, closePath() { if (r.length > 3 && areal(r) > 40) R.push(tynn(r, 3)); }, arc() { } })(f); if (R.length) land[f.properties.name] = R; }
+const inni = (r, [x, y]) => r.reduce((a, q, i) => { const w = r[(i + 1) % r.length]; return (q[1] > y) !== (w[1] > y) && x < ((w[0] - q[0]) * (y - q[1])) / (w[1] - q[1]) + q[0] ? !a : a; }, false);
+const ta = (P) => { const q = pr(P), ut = land.Russia.filter((r) => inni(r, q)); land.Russia = land.Russia.filter((r) => !ut.includes(r)); return ut; }; const krim = ta([34.2, 45.2]), kal = ta([21.3, 54.7]);
+const d = (R) => R.map((r) => 'M' + r.map((q) => q.map((c) => c.toFixed(1)).join(',')).join('L') + 'Z').join(''), P = (L) => 'M' + L.map((q) => pr(q).map((c) => c.toFixed(1)).join(',')).join('L') + 'Z';
+// Ligger over Russland i dag, klippes mot landet når det tegnes
+const inger = P([[27.4, 60.6], [28.6, 60.5], [30.2, 60.1], [31.4, 60.1], [31.3, 59.7], [30.6, 59.2], [29.2, 58.9], [27.7, 58.9], [27.4, 59.4]]), kex = P([[27.6, 60.4], [30.3, 60.0], [31.2, 60.7], [32.2, 61.6], [31.8, 62.9], [30.2, 62.4], [28.5, 61.3]]);
+const bruk = ['Russia', 'Sweden', 'Finland', 'Estonia', 'Latvia', 'Norway', 'Denmark', 'Poland', 'Ukraine', 'Netherlands', 'Lithuania', 'Belarus'];
+const ut = Object.fromEntries(bruk.map((k) => [k, d(k === 'Ukraine' ? [...land[k], ...krim] : land[k])])); ut.andre = d([...kal, ...Object.entries(land).filter(([k]) => !bruk.includes(k)).flatMap(([, r]) => r)]); ut.inger = inger; ut.kex = kex;
+ut.S = Object.fromEntries(Object.entries({ moskva: [37.6, 55.75], neva: [30.3, 59.93], narva: [28.2, 59.38], poltava: [34.55, 49.6], nederland: [4.8, 52.4], stockholm: [18.06, 59.33], warszawa: [21, 52.2], kobenhavn: [12.5, 55.7], oslo: [10.7, 60.3], sverige: [15.2, 61.5], russland: [46, 58.5], polen: [19.5, 52], ostersjo: [19.6, 57.6], ukraina: [31, 49.2], estland: [25.6, 58.7], bergen: [6.5, 60.6], riga: [24.5, 57.2], finland: [26, 63], arkhangelsk: [40.5, 64.6] }).map(([k, q]) => [k, pr(q).map(Math.round)]));
+// Hele Russland, til seilet i første scene
+const { geoAzimuthalEqualArea } = await import(req.resolve('d3-geo')), v1 = JSON.parse(fs.readFileSync(new URL('../../../public/data/world/countries-110m.json', import.meta.url))), pa = geoAzimuthalEqualArea().rotate([-98, -62]).scale(520).translate([0, 0]);
+const hel = []; let q0 = null; geoPath(pa, { beginPath() { }, moveTo(x, y) { q0 = [[x, y]]; }, lineTo(x, y) { q0.push([x, y]); }, closePath() { if (areal(q0) > 60) hel.push(q0); }, arc() { } })(feature(v1, v1.objects.countries).features.find((f) => f.properties.name === 'Russia')); ut.hele = d(hel);
+fs.mkdirSync(new URL('data/', import.meta.url), { recursive: true }); fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify(ut)); console.log(ut.S, JSON.stringify(ut).length);
