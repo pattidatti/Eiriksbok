@@ -2,7 +2,7 @@
 import * as V from './verktoy.js'; import * as X from './ting.js'; import { folk, staar, ned, opp2, hofter, mik, STAA, GAA, GARM, liten, SMAA, hand } from './folk.js';
 const { a, klem, bland, sin, cos, L, boks, rund, miks, inn, ut, pop, O, S, E, TAU, tilf, KREM, KREMM, STREK, GULL, GULLM, RUST, RUSTM, HIM, HIML, FJ, FJM, FJD, SNO, VANN, VANNM, DYP, TRE, TREM, STAAL, STAALM, KULL, glo, verden, kam, skilt, stor, mynt, rist, hopp } = V;
 let KL, KF; export function start() {
-    KL = kam([[0, 500, 380, 1.6], [O(0, 'kristian') - 1.0, 500, 380, 1.6], [O(0, 'kristian') + 1.25, 960, 540, 1], [S(2) - 0.2, 960, 540, 1], [S(2) + 2.8, 1240, 470, 1.6], [900, 1240, 470, 1.6]]);
+    KL = kam([[0, 500, 380, 1.6], [O(0, 'kristian') - 1.0, 500, 380, 1.6], [O(0, 'kristian') + 1.25, 960, 540, 1], [S(2) - 0.2, 960, 540, 1], [S(2) + 2.8, 1260, 440, 1.4], [900, 1260, 440, 1.4]]);
     KF = kam([[0, 940, 400, 0.82], [S(7) - 0.9, 940, 400, 0.82], [S(7) + 1.4, 1200, 690, 1.22], [O(8, 'strømmen') - 0.1, 1200, 690, 1.22], [E(8) + 0.35, 2380, 690, 1.16], [900, 2380, 690, 1.16]]);
 }
 // ---------------------------------------------------------------- 0-2. Laboratoriet
@@ -73,6 +73,8 @@ export function kai(t) {
     const last = (t0, fn) => { const u = klem((t - t0) / 1.05), e = u * u * (3 - 2 * u); if (t < t0 - 0.9 || u >= 1) return; const X0 = bland(700, 1330, e), Y0 = 790 - 330 * sin(Math.PI * e) + bland(0, -70, e); a.s(`M${X0},${Y0 - 100} L${bland(640, 1100, e)},200`, STREK, 5); a.i({ x: X0, y: Y0, r: 0.07 * sin(t * 6) }, fn); };
     a.s('M520,830 L640,200 M600,830 L640,200', '#5a3a2c', 20); const ka = klem((t - fi) / 1.05), kb = klem((t - to) / 1.05), arm = Math.max(sin(Math.PI * ka), sin(Math.PI * kb)); a.s(`M640,210 L${880 + 250 * arm},150`, '#5a3a2c', 18); a.f(rund(640, 210, 20), RUST);
     last(fi, () => { a.f(boks(-86, -60, 172, 62, 6), TRE, { mork: TREM, d: [0, -14] }); for (let i = 0; i < 5; i++) a.i({ x: -60 + i * 30, y: -70, r: -1.2 + 0.2 * (i % 2) }, () => a.f('M-34,0 C-12,-20 18,-16 30,0 L50,-14 V16 L30,2 C18,18 -12,20 -34,0Z', '#b9d3dc', { mork: '#7f9fae', d: [0, -5] })); a.s('M-80,-60 L0,-100 L80,-60', STREK, 5); }); last(to, () => { for (let i = 0; i < 6; i++) a.f(boks(-120, -20 - Math.floor(i / 2) * 30, 240, 30, 14), i % 2 ? TRE : '#b87a48', { mork: TREM, d: [0, -7] }); for (let i = 0; i < 3; i++) a.f(rund(118, -5 - i * 30, 13), '#f0c890'); a.s('M-80,-80 L0,-110 L80,-80', STREK, 5); });
+    // strømmen av folk opp landgangen
+    if (t > pa - 0.4) { if (t < dr + 0.3) a.s(`M880,812 L${x - 300},716`, TREM, 22); for (let i = 0; i < 26; i++) { const z = (t - pa) * 270 - i * 58; if (z < -60 || (t > dr + 0.1 && z > 900)) continue; const px = -40 + z, py = px < 880 ? 812 : 812 - (px - 880) * 0.64; if (px > 1010) continue; liten(px, py, 0.84, SMAA[(i * 3 + 1) % 8], t * 9 + i, { koffert: 1 }); } }
     // Ola og Kari
     const graver = t < kl - 0.1, u = inn(t, kl - 0.3, 0.35) * ut(t, fi + 0.5, 0.4), tr = inn(t, tj + 0.3, 0.5), g = sin(t * 7);
     if (t < pa + 0.4) a.f('M40,1010 C90,950 190,950 250,1010Z', '#4a3028');
@@ -80,8 +82,6 @@ export function kai(t) {
     staar('ola', 270, 1160, 0.75, t, { len: graver ? 0.12 + 0.06 * g : 0.02, armer: graver ? [{ h: [90, -190 + 40 * g], t: 'neve', b: 1 }, { h: [150, -60 + 60 * g], t: 'neve', b: -1 }] : mik(mik([ned[0], ned[1]], [ned[0], { h: [150, -470], t: 'grep', b: 1 }], u), [ned[0], { h: [170, -20], t: 'neve', b: -1 }], faa), mine: { smil: bland(0.1, -0.7, Math.max(tr, u * 0.8)), bryn: 0.8 * Math.max(tr, u), blikk: t < fi ? 0.4 : 0.9, blikkY: graver ? 0.8 : -0.2 } });
     if (graver) a.i({ x: 375, y: 970 + 45 * g, r: 0.5 + 0.2 * g }, () => { a.f(boks(-8, -190, 16, 220, 6), TRE); a.f('M-40,20 H40 L30,100 Q0,124 -30,100Z', STAAL, { mork: STAALM, d: [8, -6] }); }); if (u > 0.3) { klump(412, 285, 0.62 * u + 0.1, t * 0.6); a.s(`M412,240 v-30 M452,256 l22,-22 M372,256 l-22,-22`, STREK, 7, { over: 1 }); }
     if (u > 0.3) a.i({ x: 406, y: 214 }, () => {}); if (faa > 0.02) { for (const [p, f] of [[418, RUST], [690, '#4f7f93']]) a.i({ x: p, y: 960, s: faa }, () => { a.f(boks(-76, -10, 152, 104, 12), f, { mork: miks(f, '#17182f', 0.35), d: [0, -14] }); a.s('M-28,-10 v-20 h56 v20', STREK, 9); a.s('M-44,-10 V94 M44,-10 V94', KREM, 8); }); }
-    // strømmen av folk opp landgangen
-    if (t > pa - 0.4) { if (t < dr + 0.3) a.s(`M880,812 L${x - 300},716`, TREM, 22); for (let i = 0; i < 26; i++) { const z = (t - pa) * 270 - i * 58; if (z < -60 || (t > dr + 0.1 && z > 900)) continue; const px = -40 + z, py = px < 880 ? 812 : 812 - (px - 880) * 0.64; if (px > 1010) continue; liten(px, py, 0.84, SMAA[(i * 3 + 1) % 8], t * 9 + i, { koffert: 1 }); } }
     skilt('1850 TIL 1900', 990, 110, pop(t, O(5, 'femti') - 0.2, 0.4), { s: 1.4, b: 420, bg: GULL, bm: GULLM }); const am = pop(t, O(5, 'amerika') - 0.5, 0.4); if (am > 0.01) a.i({ x: 1500, y: 300, s: am }, () => { a.f(L([-290, -80], [230, -80], [330, 0], [230, 80], [-290, 80]), RUST, { mork: RUSTM, d: [0, -14] }); a.tekst('AMERIKA', -30, 42, 118, KREM, 'Anton', { sperr: 5 }); });
 }
 // ---------------------------------------------------------------- 6-8. Fjellet, saga, og kraftverket
