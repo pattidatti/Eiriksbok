@@ -1,9 +1,10 @@
 """Lydeffektene, fanfarene og lyden av stedet i Kjøpmannen (src/games/nettverk). Samme lydmotor og lydfont som filmene (storfilm/motor/lyd.py).
 
     pip install -r storfilm/motor/krav.txt && pip install --no-deps tinysoundfont==0.3.7
-    python scripts/nettverk-lyd/lag.py mg.sf2 [navn ...]
+    python scripts/spill-lyd/lag.py mg.sf2 [navn ...]
 
-Uten navn lages alt: miljølydene og effektene (én fil med alle etter hverandre). Musikken ligger i musikk.py.
+Uten navn lages alt: miljølydene og effektene (én fil med alle etter hverandre). Musikken ligger i kjopmannen_musikk.py.
+Feltherren har alt sitt i feltherren.py, og bruker verktøyene herfra.
 Lydfonten er MuseScore General (MIT), se .github/workflows/storfilm.yml. Fanfarene er bygd av hovedtemaet
 (d-a, c-b-a) og går i d, så de passer oppå musikken uansett hvilket stykke som går.
 """
@@ -370,7 +371,7 @@ def effekter():
 
 # ------------------------------------------------------------------ ut på disk
 
-def skriv(navn, x, kbit, rms=None, topp=.89):
+def skriv(navn, x, kbit, rms=None, topp=.89, ut=UT):
     """Samme styrke på alt som hører sammen, og aldri over toppen."""
     if rms:
         akt = np.abs(x).max(1) > .003
@@ -379,11 +380,29 @@ def skriv(navn, x, kbit, rms=None, topp=.89):
     m = np.abs(x).max()
     if m > topp:
         x = x * topp / m
-    UT.mkdir(parents=True, exist_ok=True)
-    fil = UT / f'{navn}.mp3'
+    ut.mkdir(parents=True, exist_ok=True)
+    fil = ut / f'{navn}.mp3'
     subprocess.run([L.FF, '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-', '-map_metadata', '-1',
                     '-codec:a', 'libmp3lame', '-b:a', f'{kbit}k', str(fil)], input=x.astype(np.float32).tobytes(), check=True)
     print(f'{navn:10} {len(x) / SR:5.1f} s  {fil.stat().st_size // 1024:5} kB  {db(x):6.1f} dB  topp {np.abs(x).max():.2f}')
+
+
+def skriv_effekter(e, f, plansti, ut=UT):
+    """Alle effektene etter hverandre i én fil, og en plan som sier hvor hver av dem ligger."""
+    plan, biter, t = {}, [np.zeros((int(.1 * SR), 1))], .1
+    for navn, x in [*e.items(), *f.items()]:
+        x = x if x.ndim == 2 else x[:, None]
+        x = x.mean(1, keepdims=True)
+        x = filt(x, 40, 14000, 1)
+        x[-400:] *= np.linspace(1, 0, 400)[:, None]
+        m = np.sort(np.abs(x[:, 0]))[-max(1, len(x) // 500)]
+        x = np.clip(x / m * (.5 if navn.startswith('fan') else .6), -.95, .95)
+        plan[navn] = [round(t, 3), round(len(x) / SR, 3)]
+        pause = np.zeros((int(.12 * SR), 1))
+        biter += [x, pause]
+        t += (len(x) + len(pause)) / SR
+    skriv('effekter', np.concatenate(biter), 80, ut=ut)
+    plansti.write_text(json.dumps(plan, indent=4) + '\n')
 
 
 if __name__ == '__main__':
@@ -391,19 +410,4 @@ if __name__ == '__main__':
         if not BARE or 'miljo' in BARE or navn in BARE:
             skriv(f'miljo-{navn}', miljo(navn), 56, .1)
     if not BARE or 'effekter' in BARE:
-        e, f = effekter()
-        plan, biter, t = {}, [], .1
-        biter.append(np.zeros((int(.1 * SR), 1)))
-        for navn, x in [*e.items(), *f.items()]:
-            x = x if x.ndim == 2 else x[:, None]
-            x = x.mean(1, keepdims=True)
-            x = filt(x, 40, 14000, 1)
-            x[-400:] *= np.linspace(1, 0, 400)[:, None]
-            m = np.sort(np.abs(x[:, 0]))[-max(1, len(x) // 500)]
-            x = np.clip(x / m * (.5 if navn.startswith('fan') else .6), -.95, .95)
-            plan[navn] = [round(t, 3), round(len(x) / SR, 3)]
-            pause = np.zeros((int(.12 * SR), 1))
-            biter += [x, pause]
-            t += (len(x) + len(pause)) / SR
-        skriv('effekter', np.concatenate(biter), 80)
-        (ROT / 'src/games/nettverk/lydplan.json').write_text(json.dumps(plan, indent=4) + '\n')
+        skriv_effekter(*effekter(), ROT / 'src/games/nettverk/lydplan.json')

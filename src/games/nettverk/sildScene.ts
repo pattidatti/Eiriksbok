@@ -5,8 +5,7 @@ import { Effekter, tegnMaaker } from './hansaEffekter';
 import { KARTSKRIFT, malHansakart, malSlitasje } from './hansaKart';
 import { tegnBybilde, tegnKjolvann, tegnLapp, tegnSkip, tegnSkyer } from './hansaTegn';
 import { BLEKK, Lerret, type Punkt } from './lerret';
-import type { Stykke } from './dirigent';
-import { Lydbok } from './lydbok';
+import { Lydbok, type Stykke } from './lydbok';
 import {
     BYGG,
     type ByggSt,

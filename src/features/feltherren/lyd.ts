@@ -1,136 +1,110 @@
-// Lydene i Feltherren, laget i nettleseren. Ingen filer, og stille til eleven har trykket.
+// All lyd i Feltherren. Motoren er felles med Kjøpmannen (src/lib/spillyd).
+// Filene lages av scripts/spill-lyd/feltherren.py.
+import { Lydbok } from '../../lib/spillyd/lydbok';
+import LYDER from './lydplan.json';
+import MUSIKK from './musikkplan.json';
+import type { Miljo, Stemning, Stykke } from './stemning';
 
-const NOKKEL = 'feltherren-lyd';
+type Lydnavn = keyof typeof LYDER;
 
-const lesPaa = () => {
+const lagBok = () =>
+    new Lydbok<Lydnavn, Stykke, Miljo>({
+        mappe: '/audio/feltherren/',
+        effekter: LYDER,
+        steder: ['mark', 'vind', 'leir', 'kamp', 'marsj', 'hest'],
+        musikk: {
+            plan: MUSIKK,
+            mappe: '/audio/feltherren/musikk/',
+            utenHvile: ['marsj', 'legion', 'frost', 'kamp', 'knipe', 'seier'],
+            treg: 0.6,
+        },
+        musikkstyrke: 0.38,
+        luft: {
+            stot: 0.25,
+            piler: 0.3,
+            nedslag: 0.3,
+            hester: 1.2,
+            horn_angrip: 0.9,
+            horn_bra: 0.8,
+            horn_au: 0.8,
+            horn_tilbake: 0.8,
+        },
+        musikknokkel: 'feltherren-musikk',
+        lydnokkel: { navn: 'feltherren-lyd', av: 'av', paa: 'paa' },
+        knapp: 'trykk',
+    });
+
+let bok: ReturnType<typeof lagBok> | null = null;
+let naa: Stemning | null = null;
+
+/** Lyden lever så lenge siden er åpen. Kalles i en useEffect, og svarer med hvordan den ryddes bort. */
+export const aapneLyd = () => {
+    const min = lagBok();
+    bok = min;
+    // Musikken går sin egen gang, også når ingenting tegnes på nytt
+    const klokke = setInterval(() => {
+        if (!naa) return;
+        min.musikk(naa.stykker, naa.styrke, naa.dempet);
+        min.sted(naa.miljo);
+        min.dump(naa.dump);
+    }, 120);
+    if (import.meta.env.DEV) Object.assign(window, { __feltlyd: min });
+    return () => {
+        clearInterval(klokke);
+        min.dispose();
+        if (bok === min) bok = null;
+    };
+};
+export const settStemning = (s: Stemning) => {
+    naa = s;
+};
+
+const lest = (nokkel: string) => {
     try {
-        return localStorage.getItem(NOKKEL) !== 'av';
+        return localStorage.getItem(nokkel) !== 'av';
     } catch {
         return true;
     }
 };
+// Knappene tegnes første gang før lyden er åpnet, så da leser vi rett fra lageret
+export const lydErPaa = () => (bok ? !bok.isMuted() : lest('feltherren-lyd'));
+export const settLyd = (paa: boolean) => bok?.setMuted(!paa);
+export const musikkErPaa = () => bok?.musikkPaa ?? lest('feltherren-musikk');
+export const byttMusikk = () => bok?.byttMusikk();
 
-let paa = lesPaa();
-let kontekst: AudioContext | null = null;
-let ut: GainNode | null = null;
-let stoykilde: AudioBuffer | null = null;
+const spill = (navn: Lydnavn, styrke = 1, side = 0) => bok?.spill(navn, styrke, side);
 
-export const lydErPaa = () => paa;
-export const settLyd = (ny: boolean) => {
-    paa = ny;
-    try {
-        localStorage.setItem(NOKKEL, ny ? 'paa' : 'av');
-    } catch {
-        // Valget gjelder da bare til siden lukkes.
-    }
-};
-
-/** Må kalles fra et trykk første gang. Ellers nekter nettleseren å spille av. */
-const start = (): AudioContext | null => {
-    if (!paa) return null;
-    try {
-        if (!kontekst) {
-            kontekst = new AudioContext();
-            ut = kontekst.createGain();
-            ut.gain.value = 0.5;
-            ut.connect(kontekst.destination);
-            stoykilde = kontekst.createBuffer(1, kontekst.sampleRate, kontekst.sampleRate);
-            const data = stoykilde.getChannelData(0);
-            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-        }
-        if (kontekst.state === 'suspended') void kontekst.resume();
-        return kontekst;
-    } catch {
-        return null;
-    }
-};
-
-const kurve = (k: AudioContext, om: number, styrke: number, lengde: number, inn = 0.004) => {
-    const g = k.createGain();
-    const t = k.currentTime + om;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(styrke, t + inn);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + lengde);
-    g.connect(ut!);
-    return g;
-};
-
-const tone = (
-    fra: number,
-    til: number,
-    lengde: number,
-    styrke: number,
-    form: OscillatorType = 'sine',
-    om = 0,
-    inn?: number
-) => {
-    const k = start();
-    if (!k) return;
-    const o = k.createOscillator();
-    o.type = form;
-    o.frequency.setValueAtTime(fra, k.currentTime + om);
-    o.frequency.exponentialRampToValueAtTime(til, k.currentTime + om + lengde);
-    o.connect(kurve(k, om, styrke, lengde, inn));
-    o.start(k.currentTime + om);
-    o.stop(k.currentTime + om + lengde + 0.02);
-};
-
-const sus = (hz: number, smalt: number, lengde: number, styrke: number, om = 0) => {
-    const k = start();
-    if (!k) return;
-    const kilde = k.createBufferSource();
-    kilde.buffer = stoykilde;
-    const filter = k.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = hz;
-    filter.Q.value = smalt;
-    kilde.connect(filter).connect(kurve(k, om, styrke, lengde));
-    kilde.start(k.currentTime + om, Math.random() * 0.5);
-    kilde.stop(k.currentTime + om + lengde + 0.02);
-};
-
-/** Et horn: to litt ustemte toner som svulmer opp. */
-const horn = (hz: number, lengde: number, om = 0, styrke = 0.1) => {
-    tone(hz, hz * 1.005, lengde, styrke, 'sawtooth', om, 0.06);
-    tone(hz * 1.5, hz * 1.5, lengde, styrke * 0.4, 'triangle', om, 0.08);
-};
-
+/** `side` er -1 helt til venstre på marka og 1 helt til høyre. */
 export const LYD = {
-    trykk: () => tone(420, 260, 0.07, 0.16, 'triangle'),
-    velg: () => tone(520, 640, 0.08, 0.13, 'triangle'),
-    ordre: () => {
-        tone(130, 55, 0.2, 0.55);
-        sus(300, 1, 0.07, 0.16);
-    },
-    angrip: () => {
-        horn(220, 0.22);
-        horn(294, 0.4, 0.16);
-    },
-    klirr: () => {
-        const hz = 1900 + Math.random() * 1900;
-        tone(hz, hz * 0.97, 0.13, 0.035, 'square');
-        tone(hz * 1.51, hz * 1.47, 0.09, 0.03, 'triangle');
-        sus(3200, 2, 0.05, 0.1);
-    },
-    stot: () => {
-        tone(105, 38, 0.32, 0.7);
-        sus(500, 0.7, 0.2, 0.4);
-    },
-    piler: () => {
-        for (let i = 0; i < 4; i++) sus(1500 + i * 340, 3, 0.17, 0.11, i * 0.045);
-    },
-    bra: () => {
-        tone(660, 660, 0.12, 0.13, 'triangle');
-        tone(990, 990, 0.24, 0.13, 'triangle', 0.09);
-    },
-    /** Ett trommeslag. `hardt` går fra 0 (marsj) til 1 (midt i kampen). */
+    trykk: () => spill('trykk', 0.7),
+    velg: () => spill('velg', 0.8),
+    ordre: () => spill('ordre', 0.8),
+    hold: () => spill('hold', 0.9),
+    tilbake: () => spill('horn_tilbake', 0.8),
+    angrip: () => spill('horn_angrip', 0.8),
+    klirr: (side = 0) =>
+        bok?.enAv(
+            ['klirr1', 'klirr2', 'klirr3', 'klirr4', 'skjold1', 'skjold2'],
+            0.16 + Math.random() * 0.2,
+            side
+        ),
+    stot: (side = 0) => spill('stot', 0.85, side),
+    hester: (side = 0) => spill('hester', 0.6, side),
+    piler: (side = 0) => spill('piler', 0.6, side),
+    nedslag: (side = 0) => spill('nedslag', 0.45, side),
+    bra: () => spill('horn_bra', 0.7),
+    aau: () => spill('horn_au', 0.7),
+    /** Trommene hører til musikken. Er den skrudd av, holder disse marsjen i gang. */
     tromme: (hardt: number, lett: boolean) => {
-        tone(lett ? 118 : 86, lett ? 80 : 48, 0.24, (lett ? 0.16 : 0.3) + hardt * 0.16);
-        sus(lett ? 420 : 210, 0.9, 0.09, 0.05 + hardt * 0.05);
+        if (!musikkErPaa()) spill(lett ? 'tromme2' : 'tromme1', (lett ? 0.25 : 0.5) + hardt * 0.3);
     },
-    aau: () => tone(240, 120, 0.3, 0.16, 'sawtooth'),
-    seier: () => [262, 330, 392, 523].forEach((hz, i) => horn(hz, i === 3 ? 0.9 : 0.2, i * 0.15)),
-    tap: () => [220, 196, 147].forEach((hz, i) => horn(hz, i === 2 ? 0.9 : 0.3, i * 0.27, 0.07)),
+    start: () => spill('fan_start'),
+    seier: () => {
+        spill('fan_seier');
+        spill('jubel', 0.5);
+    },
+    klar: () => spill('fan_klar', 0.9),
+    tap: () => spill('fan_tap', 0.9),
     stjerne: (nr: number) =>
-        tone(700 * 1.26 ** nr, 700 * 1.26 ** nr, 0.4, 0.17, 'triangle', 0, 0.008),
+        spill((['stjerne1', 'stjerne2', 'stjerne3'] as const)[Math.min(2, nr)], 0.8),
 };

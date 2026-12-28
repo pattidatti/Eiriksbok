@@ -11,6 +11,7 @@ import { gradFor } from './grader';
 import { etterSeier, nyttFelttog, slagFor, velgVei, type Bytte, type Felttog } from './felttog';
 import { FelttogKart } from './FelttogKart';
 import { lagreFelttog, lagreFriSeier, lagreStjerner, lesFelttog, lesStjerner } from './lagring';
+import { aapneLyd } from './lyd';
 import { ANTALL, Meny } from './Meny';
 import { SKOLEN } from './skolen';
 import { lagFrittSlag, SLAG, type SlagData } from './slagene';
@@ -56,6 +57,8 @@ export function FeltherrenPage() {
             void fullskjerm(false);
         };
     }, [setHideHeader]);
+
+    useEffect(aapneLyd, []);
 
     const aapne = (nr: number) => {
         const n = Math.min(nr, ANTALL - 1);

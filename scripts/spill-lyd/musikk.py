@@ -1,0 +1,176 @@
+"""Verktøyene til den dynamiske musikken i spillene. Selve musikken står i kjopmannen_musikk.py og feltherren.py.
+
+Hvert spill har ett tema, som går igjen i alle stykkene i ny drakt. Hvert stykke er delt i biter på åtte takter,
+og hver bit i fire lag som passer oppå hverandre:
+    bunn   akkompagnementet, går alltid
+    tema   melodien
+    svar   den samme melodien på et annet instrument
+    fyll   orkesteret: strykere, motstemme og trommer
+Spillet (src/lib/spillyd/dirigent.ts) setter bitene sammen på takten og blander lagene etter det som skjer.
+Hver bit har en hale med klang som ligger over begynnelsen på den neste, så skjøten ikke høres.
+"""
+import json
+import subprocess
+
+import numpy as np
+
+import lag
+from lag import SR, Stykke, L, lysere
+from lyd import T, db
+
+HALE = 3.2
+RATE = 32000
+
+RYTME = {
+    6: {(2, 2): (3, 3), (1, 1, 2): (2, 1, 3), (2, 1, 1): (3, 2, 1), (1, 1, 1, 1): (2, 1, 2, 1), (4,): (6,),
+        (1.5, .5, 1, 1): (2, 1, 2, 1), (1.5, .5, 2): (2, 1, 3)},
+    3: {(2, 2): (2, 1), (1, 1, 2): (1, 1, 1), (2, 1, 1): (2, .5, .5), (1, 1, 1, 1): (1, .5, 1, .5), (4,): (3,),
+        (1.5, .5, 1, 1): (1, .5, .5, 1), (1.5, .5, 2): (1, .5, 1.5)},
+}
+
+
+def rytme(linje, takt):
+    """Flytter temaet fra firedelt takt til tredelt eller seksdelt."""
+    if takt == 4:
+        return linje
+    ut = []
+    for t in linje.split('|'):
+        n = [w.split(':') for w in t.split()]
+        ut.append(' '.join(f'{a}:{d}' for (a, _), d in zip(n, RYTME[takt][tuple(float(d) for _, d in n)])))
+    return ' | '.join(ut)
+
+
+def motstemme(akkorder, fra, hopp=0):
+    """En rolig stemme som går til den nærmeste tonen i hver akkord. `hopp` velger en annen inngang."""
+    ut, x = [], fra
+    for a in akkorder.split():
+        toner = [t + 12 * o for t in T(lag.AK[a]) for o in range(-3, 4)]
+        x = min(toner, key=lambda t: (abs(t - x) + abs(t - fra) * .3 + hopp * (t == x) * 2))
+        ut.append(x)
+    return ut
+
+
+# ------------------------------------------------------------------ stykkene
+
+SKINN, HARD = 41, 54
+
+
+class Suite:
+    """takt: slag i takten. slag: lengden på ett slag. deler: (navn, melodi, akkorder)."""
+
+    def __init__(self, takt, slag, deler, bunn, fyll, tema, svar, klang=2.4, fyllstyrke=1.0):
+        self.takt, self.slag, self.deler = takt, slag, deler
+        self.bunn, self.fyll, self.tema, self.svar = bunn, fyll, tema, svar
+        self.klang, self.fyllstyrke = klang, fyllstyrke
+
+    def lag(self, nr, hva):
+        _, mel, ak = self.deler[nr]
+        s = Stykke(self.slag, 8 * self.takt * self.slag + HALE, 20 + nr)
+        if hva == 'bunn':
+            self.bunn(s, ak, self.takt)
+        elif hva == 'fyll':
+            self.fyll(s, ak, self.takt)
+        else:
+            for ins, opp, v, bind in (self.tema if hva == 'tema' else self.svar):
+                s.mel(0, ins, mel, v, opp, bind)
+        return s
+
+
+def tema_deler(farge, takt):
+    a, ka, b, kb = farge
+    return [('tema-a', rytme(a, takt), ka), ('tema-b', rytme(b, takt), kb)]
+
+
+def plukk(*lag_):
+    """Brutte akkorder: (instrument, mønster, styrke, steg, opp)"""
+    def f(s, ak, takt):
+        for ins, m, v, steg, opp in lag_:
+            s.plukk(0, ak, m, ins, v, steg, opp)
+    return f
+
+
+def orkester(teppe=(), guide=(), tromme=None, ekstra=None):
+    """teppe: (instrument, styrke, opp), guide: (instrument, startnote, styrke), tromme: (mønster, styrke)"""
+    def f(s, ak, takt):
+        for ins, v, opp in teppe:
+            s.teppe(0, takt, ak, ins, v, opp)
+        for i, (ins, fra, v) in enumerate(guide):
+            for k, x in enumerate(motstemme(ak, fra, i)):
+                s.n(k * takt, takt * 1.04, ins, [x], v)
+        if tromme:
+            s.tromme(0, 8, takt, tromme[0], v=tromme[1])
+        if ekstra:
+            ekstra(s, ak, takt)
+    return f
+
+
+def driv(ins, v, steg=.5):
+    """Gjentatte toner på grunntonen og kvinten, som hjelper en alvorlig scene framover."""
+    def f(s, ak, takt):
+        for k, a in enumerate(ak.split()):
+            for i in range(int(takt / steg)):
+                s.n(k * takt + i * steg, steg * .84, ins, T(lag.AK[a])[:2], v + (8 if i % 4 == 0 else 0))
+    return f
+
+
+def begge(*f):
+    def g(s, ak, takt):
+        for x in f:
+            x(s, ak, takt)
+    return g
+
+
+def klokker(tider, tone='D4', v=36, ins='klokke'):
+    return lambda s, ak, takt: [s.n(t * takt, 6, ins, tone, v) for t in tider]
+
+
+LAG = ('bunn', 'tema', 'svar', 'fyll')
+
+
+def lyd(s, klang):
+    """Som i lag.py, men uten nedtoning: bitene går over i hverandre."""
+    n = int(s.slutt * SR)
+    torr, vaat = np.zeros((n, 2)), np.zeros((n, 2))
+    for ins, no in s.noter.items():
+        x = lag.SY.spill(no, ins, n, s.r)
+        torr += x
+        vaat += x * (.35 if ins in lag.TORR else 1)
+    x = lysere(lag.filt(torr, 32, 9500, 1) * .8 + lag.romklang(vaat, klang, 5200) * .5)
+    return x * np.minimum(1, (s.slutt - np.arange(n) / SR) / .8)[:, None]
+
+
+def styrke(x):
+    akt = np.abs(x).max(1) > .003
+    return np.sqrt((x[akt] ** 2).mean())
+
+
+def lag_suite(navn, su, ut):
+    runde = 8 * su.takt * su.slag
+    biter = [{h: lyd(su.lag(i, h), su.klang) for h in LAG} for i in range(len(su.deler))]
+    # Lagene skal være i samme forhold til hverandre i alle stykkene, uansett hvilke instrumenter som spiller
+    maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.85 * su.fyllstyrke)
+    for h in LAG:
+        g = maal[h] / np.mean([styrke(b[h]) for b in biter])
+        for b in biter:
+            b[h] = b[h] * g
+    alt = np.mean([styrke(b['bunn'] + b['tema'] + b['fyll']) for b in biter])
+    topp = max(np.abs(sum(b.values())).max() for b in biter)
+    g = min(.115 / alt, .95 / topp)
+    for (del_, *_), b in zip(su.deler, biter):
+        for h, x in b.items():
+            x = x * g
+            mono = h in ('tema', 'svar')
+            if mono:
+                x = x.mean(1, keepdims=True)
+            fil = ut / f'{navn}-{del_}-{h}.mp3'
+            subprocess.run([L.FF, '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-', '-map_metadata', '-1',
+                            '-ar', str(RATE), '-codec:a', 'libmp3lame', '-b:a', '40k' if mono else '56k', str(fil)], input=x.astype(np.float32).tobytes(), check=True)
+    print(f'{navn:9} {len(biter)} biter à {runde:4.1f} s', ' '.join(f'{h} {np.mean([db(b[h] * g) for b in biter]):.0f}' for h in LAG), f'topp {topp * g:.2f}')
+
+
+def lag_alt(suiter, ut, plansti):
+    ut.mkdir(parents=True, exist_ok=True)
+    for navn, su in suiter.items():
+        if not lag.BARE or navn in lag.BARE:
+            lag_suite(navn, su, ut)
+    plansti.write_text(json.dumps({n: dict(takt=round(s.takt * s.slag, 4), deler=[d[0] for d in s.deler]) for n, s in suiter.items()}, indent=4) + '\n')

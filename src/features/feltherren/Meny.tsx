@@ -5,7 +5,8 @@ import { Check, DoorOpen, Map as Kartikon, Medal, Shuffle, Swords } from 'lucide
 import { Bord, RundKnapp, Stjerner } from './bord';
 import { fullskjerm } from './fullskjerm';
 import { gradFor } from './grader';
-import { LYD } from './lyd';
+import { LYD, settStemning } from './lyd';
+import { MENYEN } from './stemning';
 import { SKOLEN } from './skolen';
 import { SLAG } from './slagene';
 import { useSkjermform } from './skjerm';
@@ -95,6 +96,7 @@ export function Meny({ stjerner, neste, onSpill, onFelttog, paaFelttog, onUt }: 
         plass.current!.append(grunn);
         return () => grunn.remove();
     }, [form]);
+    useEffect(() => settStemning(MENYEN), []);
     const grad = gradFor(stjerner);
     const spill = (nr: number) => {
         LYD.trykk();
