@@ -64,7 +64,11 @@ const cache = new WeakMap<Clip, { mark: string; notes: Note[] }>();
 
 /** Tonene i ett mønster av klippet, slik de skal spilles på dette sporet. */
 export function readyNotes(clip: Clip, track: Track, keyId: string): Note[] {
-    const inside = () => clip.notes.filter((note) => note.at < clip.src - 1e-6);
+    const inside = () => {
+        const notes = clip.notes.filter((note) => note.at < clip.src - 1e-6);
+        // En lyd som glir fra tone til tone, må få dem i riktig rekkefølge.
+        return track.kind === 'synth' ? notes.sort((a, b) => a.at - b.at) : notes;
+    };
     const chord = active(track, 'akkord');
     const arp = arpOf(track);
     if (track.kind !== 'synth' || (!chord && !arp)) {

@@ -8,6 +8,7 @@ import {
     duplicate,
     duplicateTrack,
     emptyClip,
+    freezeClip,
     join,
     launchScene,
     loopSelection,
@@ -18,6 +19,7 @@ import {
     selectClip,
     split,
 } from './actions';
+import type { Param } from './devices';
 import { mapClip, mapTrack, newId, type Clip, type Track } from './model';
 import { edit, get, set, type MenuItem } from './store';
 
@@ -64,6 +66,43 @@ const show = (event: MouseEvent, items: (MenuItem | null)[], colors?: (color: nu
     set({ menu: { x: event.clientX, y: event.clientY, items, colors } });
 };
 
+/** Høyreklikk på en knott: la en kurve styre den. */
+export function paramMenu(
+    event: MouseEvent,
+    track: Track,
+    deviceId: string,
+    param: Param,
+    reset: () => void,
+    canCurve = true
+): void {
+    const id = `${deviceId}.${param.id}`;
+    show(event, [
+        {
+            label: 'Styr med en kurve',
+            disabled: !canCurve,
+            run: () =>
+                set((s) => ({
+                    view: 'tid',
+                    showCurves: true,
+                    curveOf: { ...s.curveOf, [track.id]: id },
+                })),
+        },
+        {
+            label: 'Slett kurven',
+            disabled: !track.curves[id],
+            run: () =>
+                edit((p) =>
+                    mapTrack(p, track.id, (t) => {
+                        const curves = { ...t.curves };
+                        delete curves[id];
+                        return { ...t, curves };
+                    })
+                ),
+        },
+        { label: 'Nullstill', keys: 'dobbeltklikk', run: reset },
+    ]);
+}
+
 export function clipMenu(event: MouseEvent, track: Track, clip: Clip, scene: number | null): void {
     const { range, clipId } = get();
     // Høyreklikk inne i et merket område gjelder hele området.
@@ -90,7 +129,14 @@ export function clipMenu(event: MouseEvent, track: Track, clip: Clip, scene: num
             : []),
         ...(clip.audio
             ? [null, { label: 'Lag instrument av lyden', run: () => clipToInstrument(clip) }]
-            : []),
+            : [
+                  null,
+                  {
+                      label: 'Frys til lyd',
+                      keys: 'Ctrl Shift F',
+                      run: () => void freezeClip(track, clip, scene),
+                  },
+              ]),
         null,
         { label: 'Slett', keys: 'Delete', run: remove },
     ]);

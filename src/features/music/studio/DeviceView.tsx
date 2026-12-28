@@ -2,11 +2,14 @@ import { useState, type DragEvent, type MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Power, X } from 'lucide-react';
 import { findDevice, type Device, type Param } from './devices';
 import { dropItem } from './dnd';
+import { patchOf } from './engine';
+import { paramMenu } from './menus';
 import { mapTrack, percent, TRACK_COLORS, type Project, type Track } from './model';
 import { Knob } from './parts';
 import { hotSwap } from './shortcuts';
 import { findInstrument, findKit } from './sounds';
 import { edit, set, useStudio } from './store';
+import { SynthView } from './SynthView';
 
 const setDevices = (track: Track, change: (devices: Device[]) => Device[], key = '') =>
     edit((p) => mapTrack(p, track.id, (t) => ({ ...t, devices: change(t.devices) })), key);
@@ -39,7 +42,8 @@ export function DeviceView({ project }: { project: Project }) {
             }}
             className={`flex min-h-0 flex-1 items-start gap-2 overflow-auto p-3 ${over ? 'bg-valgt' : ''}`}
         >
-            {track.kind !== 'audio' && (
+            {patchOf(track) && <SynthView track={track} />}
+            {track.kind !== 'audio' && !patchOf(track) && (
                 <section aria-label="Lyd" className={box}>
                     <h3
                         className={`flex h-8 items-center px-3 text-under font-bold text-blekk ${TRACK_COLORS[track.color]}`}
@@ -133,46 +137,15 @@ function DeviceBox({ track, device, index, className }: DeviceBoxProps) {
     const small =
         'focus-ring grid size-6 place-items-center rounded text-dempet hover:bg-pille disabled:opacity-30';
 
-    /** Høyreklikk på en knott: la en kurve styre den. */
-    const curveMenu = (event: MouseEvent, param: Param) => {
-        event.preventDefault();
-        const id = `${device.id}.${param.id}`;
-        set({
-            menu: {
-                x: event.clientX,
-                y: event.clientY,
-                items: [
-                    {
-                        label: 'Styr med en kurve',
-                        disabled: spec.group === 'Toner',
-                        run: () =>
-                            set((s) => ({
-                                view: 'tid',
-                                showCurves: true,
-                                curveOf: { ...s.curveOf, [track.id]: id },
-                            })),
-                    },
-                    {
-                        label: 'Slett kurven',
-                        disabled: !track.curves[id],
-                        run: () =>
-                            edit((p) =>
-                                mapTrack(p, track.id, (t) => {
-                                    const curves = { ...t.curves };
-                                    delete curves[id];
-                                    return { ...t, curves };
-                                })
-                            ),
-                    },
-                    {
-                        label: 'Nullstill',
-                        keys: 'dobbeltklikk',
-                        run: () => change({ values: { ...device.values, [param.id]: param.rest } }),
-                    },
-                ],
-            },
-        });
-    };
+    const curveMenu = (event: MouseEvent, param: Param) =>
+        paramMenu(
+            event,
+            track,
+            device.id,
+            param,
+            () => change({ values: { ...device.values, [param.id]: param.rest } }),
+            spec.group === 'Lyd'
+        );
 
     return (
         <section aria-label={spec.name} title={spec.text} className={className}>

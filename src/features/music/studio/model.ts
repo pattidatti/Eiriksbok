@@ -1,5 +1,7 @@
 import { findKey, KEYS, type Key } from '../latverksted/theory';
 import { findDevice, newDevice, type Device } from './devices';
+import { findInstrument } from './sounds';
+import { PULSE_RATES, SHAPE_POINTS, SYNTH, type Patch } from './synth';
 
 export const BEATS_PER_BAR = 4;
 export const MIN_BPM = 50;
@@ -18,6 +20,8 @@ export interface Note {
     pitch: number;
     /** Styrke, 0-1. */
     vel: number;
+    /** Egen fart på pulsen i bølgesynthen. Nummeret i PULSE_RATES. */
+    pulse?: number;
 }
 
 export interface AudioPart {
@@ -80,6 +84,8 @@ export interface Track {
     clips: Clip[];
     /** Klippene i rutenettet, ett per scene. */
     slots: (Clip | null)[];
+    /** Det eleven har endret på bølgesynthen. Uten dette låter den som lyden er laget. */
+    synth?: Patch;
     /** Egen lyd brukt som instrument. */
     sample?: { id: string; offset: number };
 }
@@ -130,7 +136,12 @@ export function newTrack(kind: TrackKind, name: string, sound: string, color: nu
         mute: false,
         solo: false,
         tone: { ...NEUTRAL_TONE },
-        devices: [newDevice('rom', { miks: 0.15 })],
+        // Tung bass skal være tørr og tett. Alt annet får et lite rom.
+        devices: [
+            findInstrument(sound).group === 'Dubstep og neuro' && kind === 'synth'
+                ? newDevice('ott', { mengde: 0.35 })
+                : newDevice('rom', { miks: 0.15 }),
+        ],
         curves: {},
         clips: [],
         slots: [],
@@ -388,6 +399,9 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
                 len: num(note.len, 0.01, MAX_BEAT, 0.25),
                 pitch: Math.round(num(note.pitch, 0, 127, 60)),
                 vel: num(note.vel, 0.05, 1, 0.8),
+                ...(typeof note.pulse === 'number' && {
+                    pulse: Math.round(num(note.pulse, 0, PULSE_RATES.length - 1, 4)),
+                }),
             })),
         ...(audio && {
             audio: {
@@ -403,6 +417,17 @@ function readClip(data: Record<string, unknown>, bpm: number): Clip {
         fadeOut: num(data.fadeOut, 0, 30, 0),
         gain: num(data.gain, 0, 3, 1),
         ...(data.off === true && { off: true }),
+    };
+}
+
+function readPatch(data: Record<string, unknown>): Patch {
+    const values = isRecord(data.values) ? data.values : {};
+    const shape = Array.isArray(data.shape) ? data.shape : [];
+    return {
+        values: Object.fromEntries(
+            SYNTH.params.map((p) => [p.id, num(values[p.id], p.min, p.max, p.rest)])
+        ),
+        shape: Array.from({ length: SHAPE_POINTS }, (_, i) => num(shape[i], 0, 1, 0)),
     };
 }
 
@@ -508,6 +533,7 @@ export function readProject(data: unknown): Project | null {
                         .map((clip) =>
                             clip && (kind === 'audio') === Boolean(clip.audio) ? clip : null
                         ),
+                    ...(isRecord(track.synth) && { synth: readPatch(track.synth) }),
                     ...(sample && {
                         sample: {
                             id: text(sample.id, 120),
