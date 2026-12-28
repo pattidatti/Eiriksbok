@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { fetchManifest } from '../utils/contentLoader';
 import type { Manifest } from '../types';
+import { isGamePath } from '../data/games';
 import { findPractice } from '../data/practice';
 
 export const Breadcrumbs: React.FC = () => {
@@ -22,10 +23,13 @@ export const Breadcrumbs: React.FC = () => {
     // Rommene i Quiz Battle vises på storskjerm, og stien peker på sider som ikke finnes.
     if (pathSegments[0] === 'quiz-battle') return null;
 
+    // Spillene ligger under /oving i adressen, men hører til Spill-siden
+    const inGames = isGamePath(location.pathname);
+
     // Helper to find title for an ID
     const getTitle = (id: string, index: number): string => {
         // Manual overrides - Check these first!
-        if (id === 'oving') return 'Øving';
+        if (id === 'oving') return inGames ? 'Spill' : 'Øving';
         if (id === 'filmer') return 'Filmer';
         if (id === 'dagens-okt') return 'Dagens økt';
         if (id === 'latverksted') return 'Låtverksted';
@@ -79,7 +83,10 @@ export const Breadcrumbs: React.FC = () => {
             </Link>
 
             {pathSegments.map((segment, index) => {
-                const path = `/${pathSegments.slice(0, index + 1).join('/')}`;
+                const path =
+                    inGames && index === 0
+                        ? '/spill'
+                        : `/${pathSegments.slice(0, index + 1).join('/')}`;
                 const isLast = index === pathSegments.length - 1;
                 const title = getTitle(segment, index);
 

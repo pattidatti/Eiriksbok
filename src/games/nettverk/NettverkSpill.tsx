@@ -206,9 +206,9 @@ function Meny({ velg, avslutt }: { velg: (k: Kapittel) => void; avslutt: () => v
         <div className="nv-hansa h-full overflow-y-auto bg-[#d9bd84] text-[#38220f]">
             <div className="mx-auto flex min-h-full max-w-[1240px] flex-col justify-center gap-5 p-6">
                 <div className="text-center">
-                    <h1 className="nv-tittel text-5xl">Reisen gjennom Hansaen</h1>
+                    <h1 className="nv-tittel text-6xl">Kjøpmannen</h1>
                     <p className="mt-1 text-xl">
-                        Begynn med én skog i Lübeck. Byene du bygger, blir med hele veien.
+                        Bygg opp hansaen fra én skog i Lübeck. Byene dine blir med hele veien.
                     </p>
                 </div>
                 <ol className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
