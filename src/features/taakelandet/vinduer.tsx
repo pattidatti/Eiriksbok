@@ -1,11 +1,9 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
-import { X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { FERDIKON, useSpill } from './hud';
-import { slettSpiller } from './lagring';
 import { lyd } from './lyd';
-import { maksLiv, niva } from './regler/spiller';
+import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
     BENKNAVN,
@@ -28,42 +26,20 @@ import {
     type Tingen,
     type Utstyr,
 } from './regler/ting';
+import { Ramme } from './ramme';
+import {
+    Kartvindu,
+    Oppslagstavle,
+    Settvindu,
+    Skyss,
+    Teigvindu,
+    Tomtekontor,
+} from './samfunnvinduer';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-export const Ramme = ({
-    s,
-    tittel,
-    under,
-    bred,
-    children,
-}: {
-    s: Spill;
-    tittel: string;
-    under?: string;
-    bred?: boolean;
-    children: ReactNode;
-}) => (
-    <div className="taake-bak" onPointerDown={(e) => e.target === e.currentTarget && s.vindu(null)}>
-        <div className={`taake-vindu ${bred ? 'bred' : ''}`} role="dialog" aria-label={tittel}>
-            <header>
-                <h2>{tittel}</h2>
-                {under && <p>{under}</p>}
-                <button
-                    type="button"
-                    className="lukk"
-                    aria-label="Lukk"
-                    onClick={() => s.vindu(null)}
-                >
-                    <X />
-                </button>
-            </header>
-            {children}
-        </div>
-    </div>
-);
 /** Plassene i en sekk eller en bank. */
 export const Plasser = ({
     sekk,
@@ -508,11 +484,7 @@ const Vertshus = ({ s }: Felles) => (
                 type="button"
                 className="hoved"
                 onClick={() => {
-                    s.himmel.klokke = 7.2;
-                    s.sp.liv = maksLiv(s.sp);
-                    s.vindu(null);
-                    lyd('niva');
-                    s.tavle.nyttSted('God morgen', 'Du er uthvilt');
+                    s.sov(7.2, 'God morgen', 'Du er uthvilt');
                 }}
             >
                 Sov til morgenen
@@ -520,12 +492,13 @@ const Vertshus = ({ s }: Felles) => (
             <button
                 type="button"
                 onClick={() => {
-                    s.himmel.klokke = 20.8;
-                    s.vindu(null);
-                    s.tavle.nyttSted('Kvelden kommer', 'Lyktene tennes');
+                    s.sov(20.8, 'Kvelden kommer', 'Lyktene tennes');
                 }}
             >
                 Sitt til det blir kveld
+            </button>
+            <button type="button" onClick={() => s.vindu('skyss')}>
+                Spør om skyss
             </button>
         </div>
     </Ramme>
@@ -563,9 +536,7 @@ const Meny = ({ s }: Felles) => {
                     className="fare"
                     onClick={() => {
                         if (!sikker) return settSikker(true);
-                        s.lagre = null;
-                        slettSpiller();
-                        location.reload();
+                        s.glem();
                     }}
                 >
                     {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
@@ -595,6 +566,20 @@ export const Vinduer = ({ s, ikon }: Felles) => {
             return <Vertshus {...f} />;
         case 'meny':
             return <Meny {...f} />;
+        case 'tavle':
+            return <Oppslagstavle {...f} />;
+        case 'kart':
+            return <Kartvindu {...f} />;
+        case 'kartrom':
+            return <Kartvindu {...f} rom />;
+        case 'tomt':
+            return <Tomtekontor {...f} />;
+        case 'sett':
+            return <Settvindu {...f} />;
+        case 'teig':
+            return s.sp.teig && <Teigvindu {...f} />;
+        case 'skyss':
+            return <Skyss {...f} />;
     }
     return null;
 };

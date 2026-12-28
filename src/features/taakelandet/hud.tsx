@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { Backpack, Heart, Map as Kart, Settings, Volume2, VolumeX } from 'lucide-react';
 import { demp } from './lyd';
 import { MAAL, maksLiv, naaMaal, niva } from './regler/spiller';
+import { BYGG } from './regler/teig';
 import { FERDIGHET, KRUKKER, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 
@@ -70,7 +71,12 @@ const Kompass = ({ s }: { s: Spill }) => {
             const v = Math.PI - s.kamera.vend;
             if (baand.current)
                 baand.current.style.transform = `translateX(${(-((((v * 180) / Math.PI) % 360) + 360) % 360) * G}px)`;
-            const m = s.maalpunkt(naaMaal(s.sp)?.sted),
+            const m =
+                    s.sp.oppdrag || s.samfunn.merke
+                        ? s.hule
+                            ? null
+                            : s.samfunn.peiling()
+                        : s.maalpunkt(naaMaal(s.sp)?.sted),
                 sett = (el: HTMLElement | null, p: { x: number; z: number } | null) => {
                     if (!el) return;
                     el.style.display = p ? '' : 'none';
@@ -147,7 +153,9 @@ export const Hud = ({
         m = naaMaal(sp),
         gjort = m?.n ? Math.min(m.n[1], sp.gjort[m.n[0]] ?? 0) : 0,
         mat = antall(sp.sekk, 'suppe') + antall(sp.sekk, 'stek'),
-        fyllt = sp.sekk.filter((p) => p).length;
+        fyllt = sp.sekk.filter((p) => p).length,
+        opp = sp.oppdrag,
+        framdrift = s.samfunn.framdrift();
     return (
         <div className={`taake-hud ${beroring ? 'beroring' : ''}`}>
             <div className={`taake-rand ${liv / maks < 0.3 && liv > 0 ? 'lavt' : ''}`} />
@@ -166,7 +174,26 @@ export const Hud = ({
                     {sp.penger} kobber
                 </div>
             </section>
-            {m && !t.sjef && (
+            {opp && !t.sjef && (
+                <section className="taake-maal oppdrag" key={opp.o.id}>
+                    <small>Oppdrag · {opp.o.lonn} kobber</small>
+                    <strong>{opp.o.tekst}</strong>
+                    <p>
+                        {opp.o.slag === 'lever' && framdrift >= opp.o.n
+                            ? 'Du har nok. Lever på oppslagstavla i byen.'
+                            : opp.o.om}
+                    </p>
+                    {opp.o.n > 1 && (
+                        <div className="fremdrift">
+                            <i style={{ width: `${(framdrift / opp.o.n) * 100}%` }} />
+                            <span>
+                                {framdrift} av {opp.o.n}
+                            </span>
+                        </div>
+                    )}
+                </section>
+            )}
+            {m && !opp && !t.sjef && (
                 <section className="taake-maal" key={m.id}>
                     <small>
                         Mål {MAAL.indexOf(m) + 1} av {MAAL.length}
@@ -280,6 +307,20 @@ export const Hud = ({
                     </div>
                 ))}
             </div>
+            {t.tips && !t.vindu && <div className="taake-tips">{t.tips}</div>}
+            {t.bygger && !t.vindu && (
+                <div className="taake-byggerad">
+                    <strong>{t.bygger === 'riv' ? 'Riv noe' : BYGG[t.bygger].navn}</strong>
+                    {t.bygger !== 'riv' && (
+                        <button type="button" onClick={() => s.trykk('vri')}>
+                            {!beroring && <kbd>R</kbd>}Vri
+                        </button>
+                    )}
+                    <button type="button" onClick={() => s.samfunn.begynnBygg(null)}>
+                        {!beroring && <kbd>Esc</kbd>}Ferdig
+                    </button>
+                </div>
+            )}
             {t.bruk && !t.vindu && (
                 <button type="button" className="taake-bruk" onClick={() => s.trykk('bruk')}>
                     {!beroring && <kbd>E</kbd>}

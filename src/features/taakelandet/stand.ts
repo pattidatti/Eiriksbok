@@ -1,5 +1,6 @@
 // Det skjermen viser. Spillet skriver, React leser.
 
+import type { Byggting } from './regler/teig';
 import type { Ferdighet, Tingen } from './regler/ting';
 
 export type Vindu =
@@ -17,7 +18,10 @@ export type Vindu =
     | 'vertshus'
     | 'krukkebok'
     | 'meny'
-    | 'teig';
+    | 'teig'
+    | 'sett'
+    | 'skyss'
+    | 'kartrom';
 export type Melding = {
     id: number;
     tekst: string;
@@ -38,6 +42,10 @@ export type Stand = {
     slaatt: boolean;
     klar: boolean;
     demp: boolean;
+    /** En kort forklaring på hvorfor noe ikke går. */
+    tips: string;
+    /** Det du holder på å bygge. */
+    bygger: Byggting | 'riv' | null;
 };
 export class Tavle {
     s: Stand = {
@@ -52,6 +60,8 @@ export class Tavle {
         slaatt: false,
         klar: false,
         demp: false,
+        tips: '',
+        bygger: null,
     };
     versjon = 0;
     private lyttere = new Set<() => void>();

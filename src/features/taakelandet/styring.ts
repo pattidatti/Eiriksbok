@@ -1,7 +1,7 @@
 // Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
 
 export type Trykk =
-    'slag' | 'rull' | 'bruk' | 'spis' | 'sekk' | 'kart' | 'lag' | 'lukk' | `kast${number}`;
+    'slag' | 'rull' | 'bruk' | 'spis' | 'sekk' | 'kart' | 'vri' | 'lukk' | `kast${number}`;
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
     Space: 'rull',
@@ -11,7 +11,7 @@ const TAST: Record<string, Trykk> = {
     KeyI: 'sekk',
     KeyB: 'sekk',
     KeyM: 'kart',
-    KeyC: 'lag',
+    KeyR: 'vri',
     Escape: 'lukk',
 };
 
@@ -68,7 +68,7 @@ export class Styring {
             }
             const t = TAST[e.code];
             if (this.sperret) {
-                if (t && ['sekk', 'kart', 'lag', 'lukk'].includes(t)) trykk(t);
+                if (t && ['sekk', 'kart', 'lukk'].includes(t)) trykk(t);
                 return;
             }
             this.nede.add(e.code);

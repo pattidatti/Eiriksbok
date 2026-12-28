@@ -1,5 +1,7 @@
 // Eleven i spillet: det som lagres, og de første målene.
 
+import type { Teig } from './teig';
+import type { Oppdrag } from './verden';
 import {
     livAv,
     nivaFor,
@@ -24,19 +26,13 @@ export type Spiller = {
     utstyr: Utstyr;
     /** Hvor mange ganger du har gjort noe. Målene og tavla leser dette. */
     gjort: Record<string, number>;
-    /** Rutene på kartet du har sett, som tall. */
-    sett: number[];
+    /** Rutene på kartet du har sett, én bit per rute. */
+    kart: string;
     /** Stedene du har vært på. */
     steder: number[];
-    teig: {
-        x: number;
-        z: number;
-        navn: string;
-        benker: string[];
-        hvem: 'meg' | 'klan' | 'alle' | 'betaling';
-        pris: number;
-        kasse: number;
-    } | null;
+    teig: Teig | null;
+    /** Oppdraget du har tatt fra tavla, og hvor langt du var da du tok det. */
+    oppdrag: { o: Oppdrag; fra: number } | null;
     skjote: boolean;
     x: number;
     z: number;
@@ -53,9 +49,10 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         xp: nullXp(),
         utstyr: { vaapen: 0, oks: 0, hakke: 0, klaer: 0 },
         gjort: {},
-        sett: [],
+        kart: '',
         steder: [0],
         teig: null,
+        oppdrag: null,
         skjote: false,
         x: 2,
         z: 15,
@@ -80,7 +77,7 @@ export type Maal = {
     hint: string;
     ferdig: (s: Spiller) => boolean;
     n?: [string, number];
-    sted?: 'port' | 'leire' | 'ovn' | 'benk' | 'grotte' | 'gryte' | 'marked';
+    sted?: 'port' | 'leire' | 'ovn' | 'benk' | 'grotte' | 'gryte' | 'marked' | 'tomt' | 'teig';
 };
 const til = (
     id: string,
@@ -139,6 +136,29 @@ export const MAAL: Maal[] = [
         'rom',
         6,
         'grotte'
+    ),
+    til(
+        'skjote',
+        'Kjøp et skjøte',
+        'Et skjøte gir deg en egen teig. Tomtekontoret har det grønne taket.',
+        'skjote',
+        1,
+        'tomt'
+    ),
+    til(
+        'teig',
+        'Finn et sted du vil bo',
+        'Gå dit du vil ha teigen din, og trykk E. Langs en vei kommer det folk forbi.',
+        'teig',
+        1
+    ),
+    til(
+        'bygg',
+        'Bygg en benk på teigen',
+        'Trykk E ved skiltet ditt. Andre kan bruke benkene dine hvis du vil.',
+        'benkbygd',
+        1,
+        'teig'
     ),
     til(
         'kjempe',

@@ -69,6 +69,10 @@ export type Kryp = {
     truffet: number;
     sint: number;
     teller: number;
+    /** Høvdinger er større enn de andre. */
+    stor?: number;
+    /** Fargen de har i landet sitt. */
+    tone?: [number, number, number];
 };
 export type Mal = {
     id: number;

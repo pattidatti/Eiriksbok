@@ -8,6 +8,7 @@ import { rutetall, stoy } from '../regler/tall';
 import { Mange, stoff } from './bygg';
 import { bakkefarge } from './land';
 import * as mod from './modeller';
+import * as mod2 from './modeller2';
 
 type Rute = {
     ting: Ting[];
@@ -76,6 +77,12 @@ export class Natur {
             kobber: new Mange(til, mod.kobberstein(), 200, stoff()),
             leire: new Mange(til, mod.leire(), 120, stoff()),
             urt: new Mange(til, mod.urt(), 300, p),
+            jern: new Mange(til, mod2.jernstein(), 120, stoff()),
+            varmestein: new Mange(til, mod2.varmestein(), 120, stoff()),
+            stjernemalm: new Mange(til, mod2.stjernemalm(), 120, stoff()),
+            is: new Mange(til, mod2.iskrystall(), 120, stoff()),
+            silke: new Mange(til, mod2.silkesekk(), 160, p),
+            tonne: new Mange(til, mod2.drivtonne(), 120, stoff()),
         };
         this.los = Object.fromEntries(
             Object.entries(this.lag).map(([k, m]) => [
@@ -231,6 +238,11 @@ export class Natur {
         if (r) this.fyll(r);
         this.mangler = true;
         this.her = '';
+    }
+    /** Rydder plass for noe som skal stå der for godt. */
+    rydd(x: number, z: number, d: number) {
+        for (const t of [...this.naert(x, z, d + 2)])
+            if (Math.hypot(t.x - x, t.z - z) < d + BREDDE[t.slag] * t.s) this.ta(t, 1e9);
     }
     /** Trær og stein kommer tilbake etter en stund. */
     voks(na: number) {

@@ -16,7 +16,22 @@ import { jevn, lagTilfeldig, rutetall, stoy } from './tall';
 
 export const RUTE = 64;
 export type Vekst =
-    'lauv' | 'bjork' | 'gran' | 'dod' | 'taake' | 'busk' | 'stein' | 'kobber' | 'leire' | 'urt';
+    | 'lauv'
+    | 'bjork'
+    | 'gran'
+    | 'dod'
+    | 'taake'
+    | 'busk'
+    | 'stein'
+    | 'kobber'
+    | 'leire'
+    | 'urt'
+    | 'jern'
+    | 'varmestein'
+    | 'stjernemalm'
+    | 'silke'
+    | 'tonne'
+    | 'is';
 export type Ting = {
     /** Fast navn på tvers av maskiner: rute og nummer. */
     id: string;
@@ -40,10 +55,31 @@ export const BREDDE: Record<Vekst, number> = {
     kobber: 1.15,
     leire: 0,
     urt: 0,
+    jern: 1.15,
+    varmestein: 1.1,
+    stjernemalm: 0.9,
+    silke: 0.5,
+    tonne: 0.55,
+    is: 0.9,
 };
 
 const bratthet = (x: number, z: number) =>
     Math.hypot(hoyde(x + 2, z) - hoyde(x - 2, z), hoyde(x, z + 2) - hoyde(x, z - 2)) / 4;
+
+/** Hvor tett skogen er. Lunder og lysninger, for skogen klumper seg. */
+export const tetthet = (x: number, z: number, h: number) => {
+    landIPunkt(x, z, w);
+    const lund = stoy(x / 95, z / 95) + 0.45 * stoy(x / 34, z / 34),
+        t =
+            w[0] * (0.05 + 0.75 * jevn(lund, 0.12, 0.55)) +
+            w[1] * (0.36 + 0.55 * jevn(lund, -0.5, 0.3)) +
+            w[2] * (0.03 + 0.3 * jevn(lund, 0.15, 0.6)) +
+            w[3] * (0.34 * jevn(-h, -190, -90)) +
+            w[4] * 0.1 +
+            w[5] * (0.1 + 0.42 * jevn(lund, -0.1, 0.5));
+    // Rundt byen er det hogd ut, så du ser fjellet og veien.
+    return t * (0.25 + 0.75 * jevn(Math.hypot(x, z), 95, 260));
+};
 
 export const lagRute = (i: number, j: number): Ting[] => {
     const ut: Ting[] = [],
@@ -73,18 +109,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             if (h < 1.6) continue;
             const br = bratthet(x, z);
             if (br > 0.75) continue;
-            // Lunder og lysninger: skogen klumper seg.
-            const lund = stoy(x / 95, z / 95) + 0.45 * stoy(x / 34, z / 34);
-            let tett =
-                w[0] * (0.05 + 0.75 * jevn(lund, 0.12, 0.55)) +
-                w[1] * (0.36 + 0.55 * jevn(lund, -0.5, 0.3)) +
-                w[2] * (0.03 + 0.3 * jevn(lund, 0.15, 0.6)) +
-                w[3] * (0.34 * jevn(-h, -190, -90)) +
-                w[4] * 0.1 +
-                w[5] * (0.1 + 0.42 * jevn(lund, -0.1, 0.5));
-            // Rundt byen er det hogd ut, så du ser fjellet og veien.
-            tett *= 0.25 + 0.75 * jevn(Math.hypot(x, z), 95, 260);
-            if (valg < tett) {
+            if (valg < tetthet(x, z, h)) {
                 const v = r();
                 let slag: Vekst = 'lauv';
                 if (w[1] > 0.45) slag = v < 0.82 ? 'gran' : v < 0.93 ? 'bjork' : 'lauv';
@@ -93,7 +118,13 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 else if (w[5] > 0.4) slag = 'taake';
                 else slag = v < 0.62 ? 'lauv' : v < 0.84 ? 'bjork' : 'gran';
                 legg(slag, x, z, stor * (w[1] > 0.45 ? 1.18 : 1));
-            } else if (valg > 0.985) legg('stein', x, z, 0.7 + r() * 0.8);
+            } else if (w[3] > 0.5 && valg > 0.978 && r() < 0.75)
+                legg(h > 190 && r() < 0.5 ? 'is' : 'jern', x, z, 0.85 + r() * 0.4);
+            else if (w[4] > 0.5 && valg > 0.98) legg('varmestein', x, z, 0.85 + r() * 0.4);
+            else if (w[5] > 0.5 && valg > 0.983) legg('stjernemalm', x, z, 0.85 + r() * 0.4);
+            else if (w[1] > 0.5 && valg > 0.978) legg('silke', x, z, 0.85 + r() * 0.4);
+            else if (w[2] > 0.5 && h < 9 && valg > 0.978) legg('tonne', x, z, 1);
+            else if (valg > 0.985) legg('stein', x, z, 0.7 + r() * 0.8);
             else if (valg > 0.972 && w[4] + w[5] < 0.4) legg('busk', x, z, stor);
             else if (valg > 0.963 && w[0] + w[1] > 0.5) legg('urt', x, z, 1);
             else if (valg > 0.957 && w[0] + w[3] > 0.6 && (h > 21 || w[3] > 0.3))
@@ -136,6 +167,9 @@ export type Henting = {
     ut: [Tingen, number][];
     /** Sekunder til den er tilbake. */
     tilbake: number;
+    /** Nivået du må ha, og hvor god hakka må være. */
+    niva?: number;
+    trinn?: number;
 };
 const tre = (navn: string, liv: number, n: number, xp: number): Henting => ({
     navn,
@@ -178,6 +212,68 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 10,
         ut: [['leire', 2]],
         tilbake: 150,
+    },
+    jern: {
+        navn: 'Jernstein',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 9,
+        xp: 45,
+        ut: [['jern', 2]],
+        tilbake: 420,
+        niva: 12,
+        trinn: 1,
+    },
+    is: {
+        navn: 'Iskrystall',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 6,
+        xp: 40,
+        ut: [['iskrystall', 2]],
+        tilbake: 420,
+        niva: 8,
+        trinn: 1,
+    },
+    varmestein: {
+        navn: 'Varmestein',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 14,
+        xp: 90,
+        ut: [['varmestein', 2]],
+        tilbake: 500,
+        niva: 30,
+        trinn: 2,
+    },
+    stjernemalm: {
+        navn: 'Stjernemalm',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 14,
+        xp: 110,
+        ut: [['stjernemalm', 1]],
+        tilbake: 600,
+        niva: 25,
+        trinn: 2,
+    },
+    silke: {
+        navn: 'Silkesekk',
+        redskap: 'hand',
+        ferdighet: 'sy',
+        liv: 1,
+        xp: 26,
+        ut: [['silke', 2]],
+        tilbake: 420,
+    },
+    tonne: {
+        navn: 'Tønne med tran',
+        redskap: 'hand',
+        ferdighet: 'fiske',
+        liv: 1,
+        xp: 28,
+        ut: [['fett', 2]],
+        tilbake: 420,
     },
     urt: {
         navn: 'Urter',

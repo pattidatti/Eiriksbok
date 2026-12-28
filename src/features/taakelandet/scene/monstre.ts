@@ -313,13 +313,21 @@ export class Flokk {
             f = klem(k.fart, 0, 1.3),
             gaa = Math.sin(v.fase),
             tramp = k.dyr === 'kjempe' && k.slag === 1;
-        const s = v.vis * (1 + (k.styrke - 1) * 0.12) * (dod ? 1 - jevn(dod, 0.45, 0.85) : 1);
+        const s =
+            v.vis * (k.stor ?? 1 + (k.styrke - 1) * 0.12) * (dod ? 1 - jevn(dod, 0.45, 0.85) : 1);
         if (s <= 0.01) return;
         if (k.truffet > 0) C.setRGB(3.2, 3.2, 3.2);
         else if (k.brenner > 0) C.setRGB(1.7 + 0.4 * Math.sin(t * 23), 0.8, 0.45);
         else if (k.olje > 0) C.setRGB(0.42, 0.36, 0.4);
         else if (k.kald > 0) C.setRGB(0.75, 1.05, 1.4);
-        else C.setRGB(1 + varsel * 0.75, 1 - varsel * 0.1, 1 - varsel * 0.2);
+        else {
+            C.setRGB(1 + varsel * 0.75, 1 - varsel * 0.1, 1 - varsel * 0.2);
+            if (k.tone) {
+                C.r *= k.tone[0];
+                C.g *= k.tone[1];
+                C.b *= k.tone[2];
+            }
+        }
         const kv = k.truffet > 0 ? 0.14 : varsel * -0.08 + slag * 0.06,
             sprell = nede ? Math.sin(t * 15) * 0.09 : 0;
         const settBase = (hoyde: number, stor: number, lean: number) => {

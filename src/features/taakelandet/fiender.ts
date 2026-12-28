@@ -38,7 +38,22 @@ const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][]; styrke: n
     ild:   { tett: 0.42, hvem: [['tusse', 3, 5], ['troll', 1, 2]], styrke: 2.7 },
     taake: { tett: 0.42, hvem: [['edderkopp', 2, 3], ['troll', 1, 1]], styrke: 2.2 },
 };
-export type Reir = { x: number; z: number; dyr: Dyr; n: number; styrke: number; id: string };
+/** Hvert land har sin egen farge på monstrene. */
+export const TONE: Partial<Record<Land, [number, number, number]>> = {
+    kyst: [0.55, 1.05, 1.15],
+    fjell: [0.92, 0.98, 1.12],
+    ild: [1.45, 0.62, 0.45],
+    taake: [0.55, 0.45, 0.95],
+};
+export type Reir = {
+    x: number;
+    z: number;
+    dyr: Dyr;
+    n: number;
+    styrke: number;
+    id: string;
+    tone?: [number, number, number];
+};
 export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     const x = (i + 0.2 + rutetall(i, j, 21) * 0.6) * REIR,
         z = (j + 0.2 + rutetall(i, j, 22) * 0.6) * REIR,
@@ -60,6 +75,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         n: a + Math.floor(rutetall(i, j, 25) * (c - a + 1)),
         styrke: b.styrke,
         id: `${i},${j}`,
+        tone: TONE[land as Land],
     };
 };
 
@@ -85,6 +101,10 @@ export class Fiender {
         this.syn.clear();
         this.levende.clear();
     }
+    fjern(l: Kryp[]) {
+        this.liste = this.liste.filter((k) => !l.includes(k));
+        for (const k of l) this.syn.delete(k.id);
+    }
     /** Fyller reirene nær eleven og tømmer dem langt unna. */
     private reirene() {
         const { jeg, naa } = this.s,
@@ -99,16 +119,14 @@ export class Fiender {
                 const l: Kryp[] = [];
                 for (let n = 0; n < r.n; n++) {
                     const a = (n / r.n) * 6.283;
-                    l.push(
-                        this.legg(
-                            nyttKryp(
-                                r.dyr,
-                                r.x + Math.cos(a) * 2.4,
-                                r.z + Math.sin(a) * 2.4,
-                                r.styrke
-                            )
-                        )
+                    const k = nyttKryp(
+                        r.dyr,
+                        r.x + Math.cos(a) * 2.4,
+                        r.z + Math.sin(a) * 2.4,
+                        r.styrke
                     );
+                    k.tone = r.tone;
+                    l.push(this.legg(k));
                 }
                 this.levende.set(id, l);
             }

@@ -1,9 +1,12 @@
 // Bildene i sekken er de samme modellene som i verden, tegnet én gang til små bilder.
 
 import * as T from 'three';
+import { BYGGTING } from '../regler/teig';
 import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
 import { figurdeler, tingmodell } from './modeller';
 import { stoff } from './bygg';
+import { modellen } from './steder';
+import { modellnavn } from './teiger';
 
 let ferdige: Record<string, string> | null = null;
 export const ikoner = (): Record<string, string> => {
@@ -55,6 +58,7 @@ export const ikoner = (): Record<string, string> => {
     ta('klaer1', d.kropp.clone(), '#a98a6c');
     ta('klaer2', d.kropp.clone(), '#aab4c6');
     ta('sekk', d.ryggsekk.clone(), '#c79a63', 0, Math.PI + 0.5);
+    for (const b of BYGGTING) ta(`bygg:${b}`, modellen(modellnavn(b)).clone(), '#c8503a', 0, 0.45);
     for (const q of Object.values(d)) q.dispose();
     mat.dispose();
     g.dispose();

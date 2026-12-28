@@ -10,7 +10,17 @@ export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
 export type Sone =
     | { slag: 'benk'; benk: Benk; x: number; z: number; r: number }
     | {
-          slag: 'marked' | 'tavle' | 'tomt' | 'bank' | 'kartrom' | 'vertshus' | 'grotte';
+          slag:
+              | 'marked'
+              | 'tavle'
+              | 'tomt'
+              | 'bank'
+              | 'kartrom'
+              | 'vertshus'
+              | 'grotte'
+              | 'skyss'
+              | 'teig'
+              | 'kiste';
           x: number;
           z: number;
           r: number;
@@ -318,27 +328,31 @@ export class By {
         this.settMesh(b.geo(), x + 6, bakke(x + 6, z), z);
     }
     kolliderer(p: { x: number; z: number }, r: number) {
-        for (const v of this.vegger) {
-            const dx = p.x - v.x,
-                dz = p.z - v.z;
-            if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue;
-            const c = Math.cos(v.r),
-                s = Math.sin(v.r),
-                l = dx * c - dz * s,
-                b = dx * s + dz * c,
-                hl = v.hl + r,
-                hb = v.hb + r;
-            if (Math.abs(l) >= hl || Math.abs(b) >= hb) continue;
-            const ul = hl - Math.abs(l),
-                ub = hb - Math.abs(b),
-                nl = ul < ub ? Math.sign(l) * hl : l,
-                nb = ul < ub ? b : Math.sign(b) * hb;
-            p.x = v.x + nl * c + nb * s;
-            p.z = v.z - nl * s + nb * c;
-        }
+        skyvUt(this.vegger, p, r);
     }
     dispose() {
         for (const m of this.ting) m.geometry.dispose();
         this.mat.dispose();
     }
 }
+/** Skyver punktet ut av rette vegger. */
+export const skyvUt = (vegger: Vegg[], p: { x: number; z: number }, r: number) => {
+    for (const v of vegger) {
+        const dx = p.x - v.x,
+            dz = p.z - v.z;
+        if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue;
+        const c = Math.cos(v.r),
+            s = Math.sin(v.r),
+            l = dx * c - dz * s,
+            b = dx * s + dz * c,
+            hl = v.hl + r,
+            hb = v.hb + r;
+        if (Math.abs(l) >= hl || Math.abs(b) >= hb) continue;
+        const ul = hl - Math.abs(l),
+            ub = hb - Math.abs(b),
+            nl = ul < ub ? Math.sign(l) * hl : l,
+            nb = ul < ub ? b : Math.sign(b) * hb;
+        p.x = v.x + nl * c + nb * s;
+        p.z = v.z - nl * s + nb * c;
+    }
+};

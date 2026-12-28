@@ -9,9 +9,9 @@ export const LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'];
 export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string }> = {
     dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene' },
     skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene' },
-    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Sjøormene' },
+    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene' },
     fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene' },
-    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Dragene' },
+    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene' },
     taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene' },
 };
 

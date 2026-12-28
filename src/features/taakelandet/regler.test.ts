@@ -23,6 +23,16 @@ import {
     seerI,
     veienI,
 } from './regler/hule';
+import {
+    HANDEL,
+    nyVerden,
+    oppdragene,
+    prisPaa,
+    solgtTil,
+    stegVerden,
+    taTilbake,
+    type Nyhet,
+} from './regler/verden';
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
@@ -329,5 +339,74 @@ describe('hula', () => {
         expect(b.filter((k) => k.dyr === 'kjempe').length).toBe(1);
         expect(romVed(h, b.at(-1)!.x, b.at(-1)!.z).i).toBe(ANTALLROM);
         expect(seerI(h, h.rom[0].x, h.rom[0].z, h.rom[5].x, h.rom[5].z)).toBe(false);
+    });
+});
+
+describe('verden som lever', () => {
+    const gaaDager = (fro: number, dager: number, folk: number, dt = 1 / 12) => {
+        const w = nyVerden(fro),
+            alt: Nyhet[] = [];
+        let sist = 0,
+            stille = 0;
+        for (let t = 0; t < dager; t += dt) {
+            const n = w.nyheter.at(-1);
+            stegVerden(w, dt, folk);
+            const k = n ? w.nyheter.indexOf(n) + 1 : 0,
+                nye = w.nyheter.slice(k);
+            if (nye.length) sist = w.dag;
+            stille = Math.max(stille, w.dag - sist);
+            alt.push(...nye);
+        }
+        return {
+            w,
+            alt,
+            stille,
+            tell: (s: Nyhet['slag']) => alt.filter((q) => q.slag === s).length,
+        };
+    };
+    const midt = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    it('lager hendelser hele tida, uten at noen har skrevet dem', () => {
+        const v = Array.from({ length: 12 }, (_, i) => gaaDager(i + 1, 90, 34));
+        const nytt = midt(v.map((q) => q.tell('nytt'))),
+            stengt = midt(v.map((q) => q.tell('stengt'))),
+            pris = midt(v.map((q) => q.tell('pris'))),
+            stille = midt(v.map((q) => q.stille));
+        if (process.env.VIS)
+            console.log({
+                nytt,
+                stengt,
+                apnet: midt(v.map((q) => q.tell('apnet'))),
+                pris,
+                bygd: midt(v.map((q) => q.tell('bygd'))),
+                stille,
+                eks: v[0].alt.map((q) => `${q.t.toFixed(1)} ${q.tekst}`).slice(0, 60),
+            });
+        expect(nytt).toBeGreaterThan(8);
+        expect(stengt).toBeGreaterThan(4);
+        expect(pris).toBeGreaterThan(2);
+        expect(stille).toBeLessThan(11);
+    });
+    it('blir farligere når ingen jakter', () => {
+        const uten = gaaDager(3, 30, 0);
+        expect(uten.w.stengt.filter((s) => s).length).toBeGreaterThan(13);
+        for (const g of HANDEL) expect(uten.w.pris[g]).toBeLessThan(TING[g].pris * 5.01);
+    });
+    it('gir samme verden med samme frø, og eleven kan ta tilbake et sted', () => {
+        const a = gaaDager(5, 12, 30).w,
+            b = gaaDager(5, 12, 30).w;
+        expect(a).toEqual(b);
+        const i = a.stengt.findIndex((s) => s > 0);
+        taTilbake(a, i, 'Du');
+        expect(a.stengt[i]).toBe(0);
+        expect(a.m[i]).toBeLessThan(3);
+    });
+    it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
+        const w = nyVerden(2),
+            p = prisPaa(w, 'silke');
+        solgtTil(w, 'silke', 20);
+        expect(prisPaa(w, 'silke')).toBeLessThan(p);
+        const o = oppdragene(w, 1);
+        expect(o.some((q) => q.ting === 'leire')).toBe(true);
+        expect(o.some((q) => q.slag === 'sted')).toBe(true);
     });
 });
