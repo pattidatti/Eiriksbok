@@ -296,3 +296,22 @@ Test alltid 390x844, 844x390, 344x882, 673x841 og 841x673 med ekte trykk.
 - Et nytt stykke legges inn i `SUITER` i `kjopmannen_musikk.py`, og i `stemning()`. Bruk `tema_deler()`, så temaet er med.
 - Bare de siste tre bitene ligger utpakket i minnet, i 32 kHz, så det går fint på en Chromebook.
 - Den raske utgaven (`hansaScene.ts`) bruker fortsatt de enkle tonene fra `arcade/synth.ts`.
+
+## Runde 22: en verden å se seg om i
+
+Eieren ville ha en sømløs verden man kan drukne seg i, men som fortsatt er lett å forstå. Alt her er frivillig og
+trengs ikke for å løse oppdragene.
+
+- **Funn** (`funn.ts`, `funnTegn.ts`): 23 ekte steder ligger på kartene som blyanttegninger. Et trykk gir dem farge, en kort
+  og sann historie og 15 mark. Ett sted om gangen glimter. Plassene regnes ut av `scripts/nettverk-kart.mts`
+  (`kart/funn.json`), og `FLYTT` i `funn.ts` retter dem som ville ligget oppå en by, et navn eller en vei. Et nytt sted
+  trenger lengde og bredde i skriptet, tekst i `funn.ts` og en tegning i `funnTegn.ts`. Funnene blir med til neste kapittel.
+- **Reiseboka** (`Reise.tsx`) samler funn og venner. «Vis på kartet» flyr rett til stedet.
+- **Bli med** (`bliMed` i `sildScene.ts`): et trykk på et skip eller en vogn, på kartet eller ved kaia, og kameraet følger
+  med fra by til by (`folgMed` i `lerret.ts`). «Gå i land» går rett inn i byen når de er framme. Slik kommer eleven rundt
+  uten å måtte innom menyer.
+- **Folk svarer** (`snakk.ts`, `boble.ts`): trykk på noen i gata, så sier de hva byen mangler, eller småprater. Kjennemerket i hver
+  by forteller sin historie. Annenhver replikk er til nytte, annenhver er småprat.
+- **Brevet** åpnes rett fra ansiktet på kartet eller torget.
+- Trykk går i denne rekkefølgen: brev, by, skip, funn, vei. Veikortet nås også fra skipet («Veien»).
+- Høsten har et varmt lys, og det er måker over havna.

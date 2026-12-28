@@ -19,13 +19,14 @@ import {
     ZoomOut,
 } from 'lucide-react';
 import { Knapper, Kort } from './Deler';
-import { BI, erSmal, erStaaende, HOVED, RUND, useSkjerm } from './klasser';
+import { BI, erSmal, erStaaende, funnklasse, HOVED, RUND, useSkjerm } from './klasser';
 import { BYGG, type Byggslag, TALL, type Tilstand, VARENAVN } from './sild';
 import { DELER, STARTAAR } from './sildDeler';
 import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
-import { Bestillinger, Byvenn, Post, Vennebok, Venneknapp, Vennerad } from './Folk';
+import { Bestillinger, Byvenn, Post, Vennerad } from './Folk';
+import { Bokknapp, Funnkort, Reisebok, Turkort } from './Reise';
 import { Vareikon } from './Vareikon';
 
 // Knappene og kortene i den rolige utgaven av Hansaen. Reglene står i sild.ts, tegningen i sildScene.ts.
@@ -765,6 +766,8 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     );
 }
 
+const funnplass = (f: { x: number; y: number }) => plasser(f, 310, 250, 42, false);
+
 function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
     const r = hud.rute!;
     const navn = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
@@ -1018,10 +1021,11 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null })
             tekst: best.map((b) => `${b.naa}/${b.maal}`).join(' · '),
             navn: 'Bestillinger',
         },
-        (venner.length > 0 || brev || best.length > 0) && {
-            id: 'venner',
+        (venner.length > 0 || brev || best.length > 0 || hud.funnet.length > 0) && {
+            id: 'bok',
             ikon: BookOpen,
-            tekst: `Venner ${venner.length}`,
+            tekst: `${venner.length + hud.funnet.length}`,
+            navn: 'Reiseboka',
         },
         { id: 'maal', ikon: Star, tekst: `${klare}/${hud.bragder.length}`, navn: 'Ekstramål' },
     ].filter((x) => !!x);
@@ -1032,10 +1036,10 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => SildScene | null })
                     <button
                         key={id}
                         type="button"
-                        aria-expanded={id === 'venner' ? undefined : vis === id}
+                        aria-expanded={id === 'bok' ? undefined : vis === id}
                         aria-label={navn && `${navn} ${tekst}`}
                         onClick={() =>
-                            id === 'venner' ? scene()?.bok(true) : setVis(vis === id ? null : id)
+                            id === 'bok' ? scene()?.bok(true) : setVis(vis === id ? null : id)
                         }
                         className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold tabular-nums focus-visible:outline-4 focus-visible:outline-[#2a2833] ${vis === id ? 'nv-valgt' : 'nv-papir'}`}
                     >
@@ -1132,7 +1136,11 @@ export function SildKapittel({
     const arkBrev = !!hud && (!!hud.folk.svar || !!hud.folk.brev?.aapent);
     /** På en liten skjerm er det plass til ett kort om gangen. */
     const iVeien =
-        !!hud && (arkBrev || !!hud.tomt || !!hud.vei || (!hud.by && (!!hud.rute || !!hud.rapport)));
+        !!hud &&
+        (arkBrev ||
+            !!hud.tomt ||
+            !!hud.vei ||
+            (!hud.by && (!!hud.rute || !!hud.funn || !!hud.rapport)));
     const lager = hud?.by && (
         <Lager
             by={hud.by}
@@ -1142,7 +1150,7 @@ export function SildKapittel({
             spar={() => scene.current?.spar()}
         />
     );
-    const post = hud && !hud.ferdig && !hud.vei && !hud.tomt && (
+    const post = hud && !hud.ferdig && !hud.vei && !hud.tomt && !(hud.tur && smal) && !hud.funn && (
         <Post
             hud={hud}
             ark={smal ? ark(0, true) : undefined}
@@ -1154,6 +1162,7 @@ export function SildKapittel({
             velg={(nr) => scene.current?.velg(nr)}
         />
     );
+    const tur = hud?.tur && !hud.ferdig && <Turkort tur={hud.tur} scene={hent} />;
     const melding = hud?.melding && (
         <p
             className="nv-beskjed mx-auto rounded-2xl px-4 py-2 text-center text-base font-bold leading-snug text-[#fffdf6]"
@@ -1225,9 +1234,10 @@ export function SildKapittel({
                                             />
                                             {(hud.folk.venner.length > 0 ||
                                                 hud.folk.brev ||
+                                                hud.funnet.length > 0 ||
                                                 hud.folk.best.length > 0) && (
-                                                <Venneknapp
-                                                    antall={hud.folk.venner.length}
+                                                <Bokknapp
+                                                    hud={hud}
                                                     aapne={() => scene.current?.bok(true)}
                                                 />
                                             )}
@@ -1280,14 +1290,20 @@ export function SildKapittel({
                             >
                                 {post}
                                 {melding}
+                                {tur}
                                 {staaende && lager}
                             </div>
                         )
                     ) : (
                         <>
+                            {tur && (
+                                <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
+                                    {tur}
+                                </div>
+                            )}
                             {hud.melding && !hud.ferdig && !(hud.tomt && !hud.tomt.bygg) && (
                                 <div
-                                    className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4"
+                                    className={`pointer-events-none absolute inset-x-0 flex justify-center px-4 ${tur ? 'bottom-24' : 'bottom-4'}`}
                                     aria-live="polite"
                                 >
                                     <p className="nv-beskjed max-w-[820px] rounded-2xl px-5 py-2.5 text-center text-lg font-bold text-[#fffdf6]">
@@ -1298,13 +1314,19 @@ export function SildKapittel({
                         </>
                     )}
                     {smal && !staaende && !hud.ferdig && !hud.tomt && !arkBrev && lager}
-                    {hud.folk.bok && (
-                        <Vennebok
-                            venner={hud.folk.venner}
-                            navn={hud.bynavn}
-                            lukk={() => scene.current?.bok(false)}
+                    {hud.funn && !hud.by && !hud.ferdig && (
+                        <Funnkort
+                            f={hud.funn}
+                            antall={hud.funnet.length}
+                            lukk={() => scene.current?.lukkFunn()}
+                            klasse={funnklasse(ark(hud.funn.x))}
+                            stil={smal ? undefined : funnplass(hud.funn)}
                         />
                     )}
+                    {hud.folk.bok && <Reisebok hud={hud} scene={hent} />}
+                    <p className="sr-only" aria-live="polite">
+                        {hud.sagt}
+                    </p>
                     {hud.ferdig && (
                         <Slutt
                             hud={hud}

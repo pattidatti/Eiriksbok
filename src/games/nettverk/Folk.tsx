@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { BookOpen, Coins, Mail, X } from 'lucide-react';
-import { FOLK, person, VENNER } from './folk';
+import { Coins, Mail, X } from 'lucide-react';
+import { FOLK, person } from './folk';
 import { tegnAnsikt } from './folkTegn';
-import { HOVED } from './klasser';
 import { VARENAVN } from './sild';
 import { BYER } from './sildDeler';
 import type { SildHud } from './sildScene';
@@ -274,67 +273,32 @@ export function Vennerad({ venner }: { venner: string[] }) {
     );
 }
 
-export function Venneknapp({ antall, aapne }: { antall: number; aapne: () => void }) {
-    return (
-        <button
-            type="button"
-            onClick={aapne}
-            className="nv-papir flex items-center gap-1.5 rounded-full px-3 py-1.5 text-base font-bold hover:brightness-105 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]"
-        >
-            <BookOpen size={18} className="text-[#b9770a]" aria-hidden />
-            Venner {antall}/{VENNER.length}
-        </button>
-    );
-}
-
 /** Alle eleven har møtt, og det de lærte bort. */
-export function Vennebok({
-    venner,
-    navn,
-    lukk,
-}: {
-    venner: string[];
-    navn: SildHud['bynavn'];
-    lukk: () => void;
-}) {
+export function Venneliste({ venner, navn }: { venner: string[]; navn: SildHud['bynavn'] }) {
     const folk = FOLK.filter((p) => p.best);
     return (
-        <div className="absolute inset-0 z-10 flex overflow-y-auto bg-[#2a2833]/45 p-4">
-            <div
-                className="nv-papir m-auto w-full max-w-5xl rounded-3xl p-6 max-sm:p-4"
-                role="dialog"
-                aria-label="Vennene dine"
-            >
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <h2 className="nv-tittel text-4xl leading-none">Vennene dine</h2>
-                    <button type="button" autoFocus onClick={lukk} className={HOVED}>
-                        Tilbake til spillet
-                    </button>
-                </div>
-                <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {folk.map((p) => {
-                        const kjent = venner.includes(p.id);
-                        return (
-                            <li key={p.id} className="flex gap-3">
-                                <Ansikt id={p.id} str={64} ukjent={!kjent} />
-                                <div className="min-w-0">
-                                    <div className="text-lg font-extrabold leading-tight">
-                                        {kjent ? p.navn : 'Ukjent'}
-                                    </div>
-                                    <div className="text-sm font-bold leading-snug">
-                                        {kjent
-                                            ? `${p.yrke}, ${navn[p.by]}`
-                                            : BYER[p.by] && navn[p.by]
-                                              ? `Bor i ${navn[p.by]}`
-                                              : 'Bor i en by du ikke har funnet ennå'}
-                                    </div>
-                                    {kjent && <p className="text-sm leading-snug">{p.fakta}</p>}
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
-            </div>
-        </div>
+        <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {folk.map((p) => {
+                const kjent = venner.includes(p.id);
+                return (
+                    <li key={p.id} className="flex gap-3">
+                        <Ansikt id={p.id} str={64} ukjent={!kjent} />
+                        <div className="min-w-0">
+                            <div className="text-lg font-extrabold leading-tight">
+                                {kjent ? p.navn : 'Ukjent'}
+                            </div>
+                            <div className="text-sm font-bold leading-snug">
+                                {kjent
+                                    ? `${p.yrke}, ${navn[p.by]}`
+                                    : BYER[p.by] && navn[p.by]
+                                      ? `Bor i ${navn[p.by]}`
+                                      : 'Bor i en by du ikke har funnet ennå'}
+                            </div>
+                            {kjent && <p className="text-sm leading-snug">{p.fakta}</p>}
+                        </div>
+                    </li>
+                );
+            })}
+        </ul>
     );
 }

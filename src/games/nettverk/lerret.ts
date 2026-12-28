@@ -65,6 +65,8 @@ export abstract class Lerret {
     /** Kameraet er på vei til et bestemt sted. Farten måles i zoom, så den kan snu uten å rykke. */
     protected flukt: { p: Punkt; fra: number; f: Punkt; til: number; t: Punkt } | null = null;
     private zFart = 0;
+    /** Kameraet følger noe som flytter seg. Gir null når det ikke er mer å følge. */
+    private folger: (() => Punkt | null) | null = null;
     /** Pekeren i lerretets piksler, og fingrene som er nede. */
     private pekerPx: Punkt = { x: 0, y: 0 };
     private fingre = new Map<number, Punkt>();
@@ -247,7 +249,7 @@ export abstract class Lerret {
                 b.drawImage(l, 0, 0, this.bunn.width, this.bunn.height);
             }
             this.grunn = { s: this.skala, ox: this.ox, oy: this.oy };
-            this.flukt = null;
+            this.flukt = this.folger = null;
             this.zFart = 0;
             this.z = this.zMaal = 1;
             if (this.zMin < 1) this.settUtsnitt(1, this.ox, this.oy, 0, 0);
@@ -294,10 +296,38 @@ export abstract class Lerret {
         if (this.zMin < 1) t ??= { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         t ??= { x: p.x * g.s + g.ox, y: p.y * g.s + g.oy };
         const f = { x: p.x * this.skala + this.ox, y: p.y * this.skala + this.oy };
-        this.holder = null;
+        this.holder = this.folger = null;
         this.zMaal = z;
         this.flukt = { p, fra: Math.log(this.z), f, til: Math.log(z), t };
         if (this.rolig) this.land();
+    }
+    /** Kameraet glir bort til noe som flytter seg, og blir med videre. */
+    protected folgMed(hvor: () => Punkt | null, z: number) {
+        this.flukt = this.holder = null;
+        this.zFart = 0;
+        this.zMaal = z;
+        this.folger = hvor;
+    }
+    protected slippFolge() {
+        if (!this.folger) return;
+        this.folger = null;
+        this.zMaal = this.z;
+    }
+    /** Nærmere eller lenger unna det kameraet følger. */
+    protected zoomFolge(faktor: number) {
+        this.zMaal = Math.max(this.zMin, Math.min(3, this.zMaal * faktor));
+    }
+    private folg(dt: number, p: Punkt) {
+        const k = this.rolig ? 1 : 1 - Math.exp(-dt * 3.4);
+        const { width: w, height: h } = this.lerret;
+        const m = this.fraSkjerm(0.5, 0.5);
+        this.settUtsnitt(
+            this.z * (this.zMaal / this.z) ** k,
+            w / 2,
+            h / 2,
+            m.x + (p.x - m.x) * k,
+            m.y + (p.y - m.y) * k
+        );
     }
     protected land() {
         const f = this.flukt;
@@ -402,7 +432,10 @@ export abstract class Lerret {
     }
 
     private flyttKamera(dt: number) {
-        if (this.flukt) this.fly(dt);
+        const mot = this.folger?.();
+        if (this.folger && !mot) this.slippFolge();
+        if (mot) this.folg(dt, mot);
+        else if (this.flukt) this.fly(dt);
         else if (this.z !== this.zMaal) {
             const a = this.anker;
             const n = this.z + (this.zMaal - this.z) * (this.rolig ? 1 : Math.min(1, dt * 14));
@@ -526,7 +559,7 @@ export abstract class Lerret {
         this.peker = this.tilKart(e);
         this.ledPeker = true;
         this.trykk(this.peker);
-        if (this.z > this.zMin && !this.harTak()) {
+        if (this.z > this.zMin && !this.folger && !this.harTak()) {
             this.holder = this.peker;
             this.zMaal = this.z;
             this.lerret.style.cursor = 'grabbing';
@@ -576,18 +609,23 @@ export abstract class Lerret {
 
     protected flyt(x: number, y: number, tekst: string, farge: string) {
         // Kommer to beløp på samme sted rett etter hverandre, legges de sammen i stedet for oppå hverandre
-        const samme = this.flytere.find((f) => f.x === x && f.y === y && f.t < 0.8);
+        const samme = this.flytere.find((f) => Math.hypot(f.x - x, f.y - y) < 12 && f.t < 0.8);
         const tall = /^\+\d+$/;
         if (samme && tall.test(tekst) && tall.test(samme.tekst))
             samme.tekst = `+${+samme.tekst + +tekst}`;
         else this.flytere.push({ x, y, tekst, farge, t: 0 });
     }
 
+    /** Størrelsen på beløpene som stiger opp fra byene. */
+    protected get flytst() {
+        return 1;
+    }
     private tegnFlytere(dt: number) {
         for (const f of this.flytere) {
             f.t += dt;
             this.c.globalAlpha = Math.max(0, Math.min(1, (1.3 - f.t) * 2));
-            this.tekst(f.tekst, f.x, f.y - f.t * 30, 22, f.farge, 800);
+            const s = this.flytst;
+            this.tekst(f.tekst, f.x, f.y - f.t * 30 * s, 22 * s, f.farge, 800);
         }
         this.c.globalAlpha = 1;
         this.flytere = this.flytere.filter((f) => f.t < 1.3);
