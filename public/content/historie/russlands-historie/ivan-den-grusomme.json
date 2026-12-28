@@ -31,11 +31,11 @@
     },
     {
       "type": "text",
-      "content": "Mens Ivan var barn, var det bojarene som styrte. Bojarene var de rikeste adelsfamiliene i landet, og de kranglet om hvem som skulle bestemme mest. Moren hans, Jelena Glinskaja, døde brått da Ivan var ti år. Mange mente hun ble forgiftet (Nielsen, 2024)."
+      "content": "Mens Ivan var barn, var det bojarene som styrte. Bojarene var de rikeste adelsfamiliene i landet, og de kranglet om hvem som skulle bestemme mest. Moren hans, Jelena Glinskaja, døde brått i 1538, da Ivan var sju år. Mange mente hun ble forgiftet (Nielsen, 2024)."
     },
     {
       "type": "text",
-      "content": "Ivan lærte tidlig hvordan man vant slike kamper. Som trettenåring sørget han for at den ledende bojaren Andrej Sjujskij ble drept. Fire år senere hadde han nok støtte bak seg til å ta et grep ingen russisk hersker hadde tatt før ham."
+      "content": "Ivan lærte tidlig hvordan man vant slike kamper. Som trettenåring sørget han for at den ledende bojaren Andrej Sjujskij ble drept. Drøyt tre år senere hadde han nok støtte bak seg til å ta et grep ingen russisk hersker hadde tatt før ham."
     },
     {
       "type": "header",
@@ -43,7 +43,7 @@
     },
     {
       "type": "text",
-      "content": "Den 16. januar 1547 ble Ivan kronet i Moskva. Han var sytten år. Tittelen han tok var ny i Russland: tsar (Andreyev, 2026). Ordet kommer fra det latinske caesar, altså keiser. Det var tittelen keiserne i Roma hadde brukt, og etter dem keiserne i Konstantinopel. Da Konstantinopel falt i 1453, begynte storfyrstene i Moskva å se seg selv som arvingene etter dem (Store norske leksikon, 2025)."
+      "content": "Den 16. januar 1547 ble Ivan kronet i Moskva. Han var seksten år. Tittelen han tok var ny i Russland: tsar (Andreyev, 2026). Ordet kommer fra det latinske caesar, altså keiser. Det var tittelen keiserne i Roma hadde brukt, og etter dem keiserne i Konstantinopel. Da Konstantinopel falt i 1453, begynte storfyrstene i Moskva å se seg selv som arvingene etter dem (Store norske leksikon, 2025)."
     },
     {
       "type": "text",
@@ -85,6 +85,10 @@
     },
     {
       "type": "text",
+      "content": "Så snudde det. I 1560 døde Anastasia, kona til Ivan. Ivan mistenkte at bojarene sto bak (Nielsen, 2024). Fire år senere rømte Andrej Kurbskij til fienden i Litauen. Han var en av Ivans beste hærførere og en nær venn. Etter det så Ivan forrædere overalt (Oprichnina, 2026)."
+    },
+    {
+      "type": "text",
       "content": "I desember 1564 gjorde Ivan noe merkelig. Han forlot Moskva, slo seg ned i landsbyen Aleksandrov og sendte beskjed om at han ville gå av som tsar. Byen gikk i panikk. Da utsendingene kom og ba ham komme tilbake, hadde han en betingelse klar: han skulle få dele riket i to."
     },
     {
@@ -108,7 +112,7 @@
     },
     {
       "type": "text",
-      "content": "Terroren stanset ikke ved adelsgodsene. I 1570 dro Ivan mot Novgorod, byen i nord som i hundrevis av år hadde bestemt mye selv. Han mistenkte at byen ville gå over til Polen. Opritsjnikene herjet den nesten fullstendig, og det samme skjedde med byene Torzjok og Klin (Nielsen, 2024)."
+      "content": "Terroren stanset ikke ved adelsgodsene. I 1570 dro Ivan mot Novgorod, byen i nord som i hundrevis av år hadde bestemt mye selv. Han mistenkte at byen ville gå over til Polen. Opritsjnikene herjet den nesten fullstendig. Trolig ble flere tusen mennesker drept (Massacre of Novgorod, 2026). Det samme skjedde med byene Torzjok og Klin (Nielsen, 2024)."
     },
     {
       "type": "text",
@@ -150,7 +154,7 @@
             "tap": "Den siste store byen med egne tradisjoner ble knekt. Nå fantes det ikke ett sted i riket der noen kunne si nei til tsaren."
           }
         ],
-        "sluttpoeng": "Ingen motvekter igjen. I 1581 slo Ivan sin egen sønn i hjel i raseri, og ingen ved hoffet turte å gripe inn. Da tsaren døde i 1584, var landet utslitt og arvingen ute av stand til å styre. Makten hadde gjort Ivan sterk og Russland skjørt."
+        "sluttpoeng": "Ingen motvekter igjen. I 1581 slo Ivan sin egen sønn i hjel i raseri, og ingen ved hoffet klarte å stanse ham. Da tsaren døde i 1584, var landet utslitt og arvingen ute av stand til å styre. Makten hadde gjort Ivan sterk og Russland skjørt."
       }
     },
     {
@@ -159,7 +163,7 @@
     },
     {
       "type": "text",
-      "content": "I 1581 rammet volden Ivan selv. I et raserianfall slo han sin egen sønn, tronarvingen Ivan, så hardt at gutten døde (Nielsen, 2024). Ingen ved hoffet grep inn. Det var jo nettopp det han hadde brukt tretti år på å sørge for: at ingen kunne stanse ham."
+      "content": "I 1581 rammet volden Ivan selv. I et raserianfall slo han sin egen sønn, tronarvingen Ivan, så hardt at sønnen døde (Nielsen, 2024). Ingen ved hoffet klarte å stanse ham. Det var jo nettopp det han hadde brukt tretti år på å sørge for: at ingen kunne stanse ham."
     },
     {
       "type": "text",
@@ -279,8 +283,10 @@
       "props": {
         "sources": [
           "Andreyev, N. (2026). *Ivan the Terrible*. Encyclopaedia Britannica. Hentet 24.08.2026 fra [britannica.com](https://www.britannica.com/biography/Ivan-the-Terrible)",
+          "Massacre of Novgorod. (2026). I *Wikipedia*. Hentet 28.12.2026 fra [en.wikipedia.org/wiki/Massacre_of_Novgorod](https://en.wikipedia.org/wiki/Massacre_of_Novgorod)",
           "Moe, A., Lunde, I. & Nielsen, J. P. (2026). *Russlands historie fra 1240 til 1700*. Store norske leksikon. Hentet 24.08.2026 fra [snl.no/Russlands_historie_fra_1240_til_1700](https://snl.no/Russlands_historie_fra_1240_til_1700)",
           "Nielsen, J. P. (2024). *Ivan 4. den grusomme*. Store norske leksikon. Hentet 24.08.2026 fra [snl.no/Ivan_4._den_grusomme](https://snl.no/Ivan_4._den_grusomme)",
+          "Oprichnina. (2026). I *Wikipedia*. Hentet 28.12.2026 fra [en.wikipedia.org/wiki/Oprichnina](https://en.wikipedia.org/wiki/Oprichnina)",
           "Store norske leksikon. (2025). *Opritsjnina*. Hentet 24.08.2026 fra [snl.no/opritsjnina](https://snl.no/opritsjnina)",
           "Store norske leksikon. (2025). *Tsar*. Hentet 24.08.2026 fra [snl.no/tsar](https://snl.no/tsar)"
         ]
