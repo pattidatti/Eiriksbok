@@ -28,12 +28,12 @@ export const FULL_WIDTH_PATHS = [
     '/samfunnskunnskap/okonomi/verden',
     '/oving/spill/',
     '/oving/rpg',
-    '/musikk/gitarstudio',
     '/himmel',
     '/oving/kjedereaksjonen',
     '/oving/hunden-spiste-leksa',
     '/oving/kryssord',
     '/oving/pengeliv',
+    '/oving/feltherren',
     '/oving/auditoriet',
 ];
 

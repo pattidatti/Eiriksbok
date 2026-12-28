@@ -126,9 +126,9 @@ export function LandingPage() {
                     image="/images/forside/filmer.webp"
                 />
                 <Door
-                    to="/oving/arkade"
+                    to="/spill"
                     title="Spill"
-                    text="Små spill fra timene"
+                    text="Bygg, led og løs oppdrag"
                     tone="gul"
                     image="/images/forside/spill.webp"
                 />

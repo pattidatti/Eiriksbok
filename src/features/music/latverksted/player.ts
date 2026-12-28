@@ -1,4 +1,5 @@
 import * as Tone from 'tone';
+import { playBass } from '../audio/bassSynth';
 import { playHit } from '../audio/drumKit';
 import { audibleTime, ensureAudioReady, stopRun } from '../audio/rhythmTransport';
 import { preparePiano } from '../components/EarTrainer/logic/sounds';
@@ -12,7 +13,7 @@ export interface Position {
     step: number;
 }
 
-interface Style {
+export interface Style {
     id: StyleId;
     name: string;
     kick: number[];
@@ -109,18 +110,6 @@ export const STYLES: Style[] = [
     },
 ];
 
-let bassSynth: Tone.Synth | null = null;
-
-function getBass(): Tone.Synth {
-    if (bassSynth) return bassSynth;
-    bassSynth = new Tone.Synth({
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.08 },
-    }).toDestination();
-    bassSynth.volume.value = -9;
-    return bassSynth;
-}
-
 const name = (midi: number) => Tone.Frequency(midi, 'midi').toNote();
 
 function playStep(
@@ -133,7 +122,6 @@ function playStep(
 ) {
     const part = song.parts.find(({ id }) => id === partId);
     if (!part) return;
-    const bass = getBass();
     const style = STYLES.find(({ id }) => id === song.style) ?? STYLES[0];
     const inBar = step % BAR_STEPS;
     const chord = part.chords[Math.floor(step / BAR_STEPS)];
@@ -147,11 +135,7 @@ function playStep(
         style.bass
             .filter(([at]) => at === inBar)
             .forEach(([, up, length]) =>
-                bass.triggerAttackRelease(
-                    name(bassMidi(key, chord) + up),
-                    length * stepSec * 0.85,
-                    time
-                )
+                playBass(bassMidi(key, chord) + up, length * stepSec * 0.85, time)
             );
     }
     if (chord !== null && part.band.piano) {
