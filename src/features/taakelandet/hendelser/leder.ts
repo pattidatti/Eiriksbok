@@ -14,13 +14,14 @@ import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
 import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
-import { KORT } from '../regler/scener';
+import { ENGTYVER, KORT } from '../regler/scener';
 import {
     FORSTE,
     FRED,
     LYSRING,
     VENN,
     glidManus,
+    harManus,
     kortManus,
     stegManus,
     valgManus,
@@ -44,6 +45,7 @@ import { DYRESCENER } from './dyrene';
 import { FOLKESCENER } from './folkene';
 import { MONSTERSCENER } from './monstrene';
 import { NATTSCENER } from './natta';
+import { engtyvene } from './forste';
 
 export type Scene = {
     /** Så mye åpen plass den trenger, i meter. */
@@ -59,7 +61,9 @@ const SCENER: Record<string, Scene> = {
     ...FOLKESCENER,
     ...MONSTERSCENER,
     ...NATTSCENER,
+    [ENGTYVER.id]: engtyvene,
 };
+const KORTENE = [...KORT, ENGTYVER];
 /** Hvor hardt monstrene i hvert land er, og hvor mye belønningen er verd. */
 const VERD: Record<Land | 'hav', number> = {
     dal: 1,
@@ -96,7 +100,7 @@ export class Leder {
     /** Hendelser som er over for min del. */
     private ferdige = new Set<number>();
     /** Tjeneren svarte ikke på en scene. Da er den eldre enn dette spillet. */
-    private gammelTjener = false;
+    gammelTjener = false;
     /** Bål de andre har tent. */
     private tente: (Baal & { til: number })[] = [];
     private rydding = 0;
@@ -279,7 +283,8 @@ export class Leder {
                 n: -1,
                 d: [],
             }),
-            felles = !!nett?.styrt && !k.historie;
+            // Det meste i historien er bare ditt. Men er det monstre med, er dere sammen om dem.
+            felles = !!nett?.styrt && (!k.historie || harManus(k.id));
         if (!this.start(k, c, m, felles)) return false;
         if (felles) {
             this.naa!.rom.venter = 4;
@@ -343,6 +348,7 @@ export class Leder {
                 fart: s.farten,
                 borte: s.nede > 0 || Math.hypot(j.x, j.z) < BYRADIUS + 6,
                 lys: s.fiender.trygt(j.x, j.z),
+                oppe: s.kropp.modus === 'sveve',
             },
         ];
         if (s.nett?.styrt)
@@ -355,6 +361,7 @@ export class Leder {
                     fart: a.fart,
                     borte: !!(a.flagg & FLAGG.nede),
                     lys: !!(a.flagg & FLAGG.lys),
+                    oppe: !!(a.flagg & FLAGG.sveve),
                 });
     }
     /** En i nærheten med lavere nummer er vert. Jo flere av dem, jo lenger venter min regissør på dem. */
@@ -399,7 +406,7 @@ export class Leder {
     fikk(m: Manus) {
         const { s } = this,
             n = this.naa,
-            k = KORT.find((q) => q.id === m.id);
+            k = KORTENE.find((q) => q.id === m.id);
         if (n?.rom.m.nr === m.nr) {
             const q = n.rom.m,
                 // Vi teller selv mellom beskjedene, og retter bare når det er langt unna.
@@ -440,7 +447,8 @@ export class Leder {
             return;
         }
         const n = s.sp.gjort.slaatt ?? 0;
-        if (n !== this.slaatt) {
+        // Så lenge du ligger der, kan noen reise deg opp, og da er du fortsatt med.
+        if (n !== this.slaatt && s.nede <= 0) {
             this.slaatt = n;
             this.regissor.slaatt();
             if (this.naa) this.avslutt(true);

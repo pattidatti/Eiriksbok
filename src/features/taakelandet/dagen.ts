@@ -67,10 +67,18 @@ export class Dagen {
         if (g.tyver || g.skjote || g.teig || !g.vinge || this.tyver) return;
         const d = Math.hypot(j.x - ENGA.x, j.z - ENGA.z);
         if (d > 95) return;
-        // Styrer tjeneren monstrene, er dere mange her. Da har tyvene stukket av.
-        if (s.nett?.styrt) return void (d < 16 && gjor(s.sp, 'tyver') && s.tavle.endret());
+        // Er dere flere her, kan noen andre holde på med dem alt. Da blir du med på det, og prøver igjen litt
+        // etter litt hvis det ikke skjer.
+        if (s.naa < this.tyveprove) return;
+        this.tyveprove = s.naa + 3.5;
+        // Fikk du ingen tyver etter noen forsøk, har de stukket av. Kista skal aldri vente på noe som ikke kommer.
+        const nok = s.villmark.leder.gammelTjener ? 1 : 4;
+        if (d < 16 && ++this.tyveforsok > nok)
+            return void (gjor(s.sp, 'tyver') && s.tavle.endret());
         s.villmark.leder.spillEgen(ENGTYVER, engtyvene, [ENGA.x, ENGA.z]);
     }
+    private tyveprove = 0;
+    private tyveforsok = 0;
     /* ---------- byen tar imot deg ---------- */
     /** Hun som vinker ved porten, mens hun er der. */
     get vert() {
@@ -99,6 +107,12 @@ export class Dagen {
             h = s.hule?.h.sted;
         if (h && h.id === TROLLHULA.id && !g.trollhule && s.hule!.tatt.has('kH')) {
             g.trollhule = 1;
+            s.tavle.endret();
+        }
+        // Setter du deg ved bålet til en venn, trenger du ikke tenne ditt eget.
+        if (!g.baal && g['bygd:telt'] && !s.hule && this.stille > 1.5 && this.vedBaal()) {
+            gjor(s.sp, 'baal');
+            lyd('brann', 0.6);
             s.tavle.endret();
         }
         if (!g['sett:taake'] && !s.hule && landsdel(s.jeg.x, s.jeg.z) === 'taake')
@@ -179,7 +193,10 @@ export class Dagen {
         lyd('puff', 0.5);
         s.tavle.si('Du legger deg ned og hører på skogen.');
     }
+    /** Mørket faller for deg akkurat nå. Da skal ikke klokka til en annen dra sola opp igjen. */
+    skumrer = false;
     private natta(dt: number) {
+        this.skumrer = false;
         const { s } = this,
             g = s.sp.gjort,
             h = s.himmel;
@@ -195,8 +212,8 @@ export class Dagen {
             return s.tavle.nyttSted('Sola står opp', 'Du var våken hele natta');
         }
         // Sitter du ved bålet den første kvelden, går sola ned mens du ser på: fort først, og så roligere.
-        if (sent && !g.storforbi && (this.legger || (sitter && this.stille > 2.5)))
-            h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
+        this.skumrer = sent && !g.storforbi && (!!this.legger || (sitter && this.stille > 2.5));
+        if (this.skumrer) h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
         if (!this.legger) return;
         this.legger += dt;
         // Reiser du deg, er du oppe igjen.
@@ -348,7 +365,8 @@ export class Dagen {
             (forste || kl > KVELD || kl < 5) &&
             Math.hypot(j.x, j.z) > BYRADIUS + 14 &&
             antall(s.sp.sekk, 'tre') >= VED &&
-            !this.vedBaal(16) &&
+            // Den første gangen skal du få tenne ditt eget, også når noen andre har et litt bortenfor.
+            !this.vedBaal(forste ? 7 : 16) &&
             !!this.baalplass()
         );
     }

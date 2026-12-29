@@ -29,3 +29,14 @@ export const KORT: Kort[] = [
     { id: 'kramkaren',  stemning: 'belonning', tid: 'alltid',   vekt: 1,   hvile: 700 },
     { id: 'vandreren',  stemning: 'belonning', tid: 'dag',      vekt: 1,   hvile: 700 },
 ];
+/** De som hører til historien. Regissøren velger dem aldri, men har de monstre, kjenner tjeneren dem, så dere kan
+ * være sammen om dem. */
+export const ENGTYVER: Kort = {
+    id: 'engtyvene',
+    stemning: 'lokkende',
+    tid: 'alltid',
+    vekt: 0,
+    hvile: 0,
+    monstre: true,
+    historie: true,
+};

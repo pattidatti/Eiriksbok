@@ -8,6 +8,7 @@ import { GARDER, GARDSRAD, erFri, type Gard } from './regler/gardene';
 import { bakke, vannflate } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
+import { rams } from './samspill';
 import type { Oppdrag } from './regler/verden';
 import type { Tegnested } from './scene/steder';
 import type { Spill } from './spill';
@@ -38,7 +39,11 @@ export class Gardene {
     private alene = 0;
     /** Hvor mange som sto igjen da du falt. De du slo, kommer ikke tilbake. */
     private igjen = new Map<string, number>();
+    /** Det meste vi har sett på hver gård. Er dere flere, er de også flere. */
+    private mest = new Map<string, number>();
     private her: Gard | null = null;
+    /** Du er ferdig med gården, men er sammen med en som ikke er det. */
+    private hjelper: Gard | null = null;
     private ferdigTid = -1;
     /** Stedet reiser seg, og folkene er på vei hjem. Da skal ingenting annet komme foran. */
     get feirer() {
@@ -105,6 +110,7 @@ export class Gardene {
             if (!g) s.tavle.sett({ sjef: null });
         }
         this.sendBud();
+        this.hjelp(g);
         if (!g) return;
         const d = Math.hypot(g.x - j.x, g.z - j.z);
         if (d < 62 && !s.sp.gjort[`sett:${g.id}`]) {
@@ -122,9 +128,63 @@ export class Gardene {
             this.igjen.set(g.id, Math.min(foer, l.length));
         } else if (this.sett || d < 30) this.alene += 0.25;
         const n = l.length || (this.sett ? 0 : foer);
-        s.tavle.sett({ sjef: d < 60 ? { navn: g.hvem, liv: n, maks: g.n } : null });
+        this.mest.set(g.id, Math.max(this.mest.get(g.id) ?? g.n, l.length));
+        s.tavle.sett({
+            sjef: d < 60 ? { navn: g.hvem, liv: n, maks: this.mest.get(g.id)! } : null,
+        });
+        // Er dere flere, er det tjeneren som sier når de er jaget. Svarer den ikke, blir gården fri likevel.
+        const [sist, ingen] = s.nett?.styrt ? [4, 32] : [0.6, 5];
         // Var det ingen her, stakk de av da de hørte at du kom.
-        if (this.alene > (this.sett ? 0.6 : 5)) this.fri(g);
+        if (this.alene > (this.sett ? sist : ingen)) this.fri(g);
+    }
+    /** Hos deg står gården der, men tussene er tilbake fordi vennen din ikke har jaget dem ennå. */
+    private hjelp(min: Gard | null) {
+        const { s } = this,
+            j = s.jeg,
+            g =
+                min || s.hule || !(s.nett?.styrt || this.hjelper)
+                    ? null
+                    : (GARDER.find(
+                          (q) => erFri(s.sp.gjort, q) && Math.hypot(q.x - j.x, q.z - j.z) < 62
+                      ) ?? null),
+            l = g ? this.vaktene(g) : [];
+        if (!g || !l.length) {
+            // Falt vennen din, og du tok resten alene? Da er gården hens likevel.
+            if (g && this.hjelper === g && !s.nett?.styrt)
+                s.nett?.si(['gard', GARDER.indexOf(g)], true);
+            if (this.hjelper && !min) s.tavle.sett({ sjef: null });
+            this.hjelper = null;
+            return;
+        }
+        if (this.hjelper !== g) {
+            this.hjelper = g;
+            this.mest.set(g.id, l.length);
+            s.tavle.si(`De er tilbake på ${g.navn}! Hjelp til med å jage dem.`, 'varsel');
+        }
+        s.tavle.sett({ sjef: { navn: g.hvem, liv: l.length, maks: this.mest.get(g.id)! } });
+    }
+    /** Dere jaget dem sammen. `andre` var med, og `trengte` er de av dem som ikke hadde gården fra før. */
+    friSammen(g: Gard, andre: string[], trengte: string[]) {
+        const { s } = this,
+            nede = s.nede > 0;
+        this.mest.delete(g.id);
+        if (!erFri(s.sp.gjort, g)) {
+            this.fri(g, andre);
+            if (nede && andre.length) s.tavle.si(`${rams(andre)} jaget de siste for deg!`, 'god');
+        } else {
+            this.hjelper = null;
+            s.tavle.sett({ sjef: null });
+            if (!trengte.length) return;
+            // Gården er din fra før. Takken for hjelpen er din egen.
+            gjor(s.sp, 'hjalp');
+            s.gaXp('slaas', 40);
+            const y = bakke(g.x, g.z);
+            s.slippTing('suppe', 1, g.x, y + 1.5, g.z);
+            s.faPenger(25, s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
+            s.tavle.si(`Takk for hjelpen! ${rams(trengte)} fikk ${g.navn} fri.`, 'god');
+            lyd('seier', 0.7);
+        }
+        if (andre.length && !nede) s.samspill.jubl(andre);
     }
     /** Halvveis til gården kommer det noen løpende mot deg. Da er ikke turen dit bare gress. */
     private sendBud() {
@@ -144,13 +204,19 @@ export class Gardene {
             return;
         }
     }
-    private fri(g: Gard) {
+    private fri(g: Gard, andre: string[] = []) {
         const { s } = this;
+        if (s.nett && !s.nett.styrt) s.nett.si(['gard', GARDER.indexOf(g)], true);
         gjor(s.sp, `gard:${g.id}`);
         gjor(s.sp, 'tattsted');
         this.her = null;
         s.tavle.sett({ sjef: null });
-        this.feir(g, 'Alle kan flytte hjem igjen, takket være deg');
+        this.feir(
+            g,
+            andre.length
+                ? `Takket være deg og ${rams(andre)}`
+                : 'Alle kan flytte hjem igjen, takket være deg'
+        );
         s.gaXp('slaas', 70);
         const y = bakke(g.x, g.z);
         s.slippTing('gullskaal', 1, g.x, y + 1.5, g.z);
@@ -158,6 +224,8 @@ export class Gardene {
         // Pengene kommer etter at du har sett det skje.
         setTimeout(() => s.samfunn.sjekkOppdrag(), 9000);
         s.lagre?.();
+        // Tjeneren må vite det med en gang, ellers sender den tussene tilbake.
+        s.nett?.lagre();
     }
     /** Stedet er fritt. Kameraet løfter seg så du ser hele plassen mens den reiser seg. */
     feir(g: { x: number; z: number; navn: string }, under: string) {
@@ -176,7 +244,7 @@ export class Gardene {
         s.samfunn.steder.liv.kommerHjem(g.x, g.z);
         lyd('seier');
         K.stot(0.25);
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && l < 60)
+        if (s.nede <= 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches && l < 60)
             K.fly(
                 [
                     [c.x, c.y, c.z],

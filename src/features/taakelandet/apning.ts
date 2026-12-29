@@ -141,12 +141,16 @@ export class Apning {
             j = s.jeg,
             k = this.kista,
             aa = this.apnes,
-            v = aa ?? k;
+            // Hjelper du en ny en mot tyvene, ser du kista de drar i.
+            v =
+                aa ??
+                k ??
+                (s.dagen.tyveneHolder ? { ...ENGA, r: 1.2, hva: 'skjote' as const } : null);
         this.g.visible = !s.hule && (!!v || this.ringer.some((r) => r.tatt > 0 && r.tatt < 1));
         if (!this.g.visible) return;
         this.kister.tom();
         this.lokk.tom();
-        this.lys.visible = !!v;
+        this.lys.visible = !!(aa ?? k);
         if (v) {
             const y = bakke(v.x, v.z),
                 c = s.kamera.c.position,

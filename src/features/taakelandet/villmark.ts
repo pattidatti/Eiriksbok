@@ -97,8 +97,29 @@ export class Villmark {
         this.natta = vei
             ? this.kjemper.gaaRute('rise', vei, { snill: true })
             : this.kjemper.gaaForbi('rise', s.jeg.x, s.jeg.z, 33, { snill: true });
-        if (this.natta) gjor(s.sp, 'storforbi');
+        if (!this.natta) return null;
+        gjor(s.sp, 'storforbi');
+        // De som sitter der sammen med deg, ser den samme, på den samme veien.
+        if (s.nett?.naer) s.nett.si(['stor', this.natta.punkter.flat().map(Math.round)], true);
         return this.natta;
+    }
+    /** Noe stort går forbi leiren til en som er i nærheten. */
+    storNatt(vei: number[]) {
+        const { s } = this,
+            g = s.sp.gjort,
+            j = s.jeg;
+        if (this.natta || s.hule || felles.natt.value < 0.35) return;
+        const p: [number, number][] = [];
+        for (let i = 0; i + 1 < vei.length; i += 2) p.push([vei[i], vei[i + 1]]);
+        this.natta = this.kjemper.gaaRute('rise', p, { snill: true });
+        // Sitter du ved bålet, var dette den første natta di også.
+        if (
+            this.natta &&
+            g.baal &&
+            !g.storforbi &&
+            s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < 12)
+        )
+            gjor(s.sp, 'storforbi');
     }
     private deStore(dt: number) {
         const { s } = this,

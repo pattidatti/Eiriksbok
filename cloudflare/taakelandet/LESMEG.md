@@ -16,7 +16,10 @@ Hele verden er ett «Durable Object»: et lite program hos Cloudflare som husker
 - **Er du alene, styrer maskinen din monstrene.** Da sender den nesten ingenting.
 - **Er en annen elev nærmere enn 75 meter, tar tjeneren over** de samme monstrene. Den gir dem tilbake når dere går fra hverandre.
 - **Det som skjer på veien, skjer for alle som går sammen.** Den med lavest nummer er vert, og maskinen hans velger. Den sender én beskjed (`scene`) med plassen og et frø, og alle bygger det samme av frøet. Hva monstrene gjør, står i `regler/manus.ts`, og det kjører tjeneren. Møtes dere eller skiller lag midt i noe, følger det med over. Tjeneren sier nei til hendelser den ikke kjenner, som er for langt unna, som kommer for tett, eller når det alt er mange monstre der.
-- **Klokka på himmelen er lik når dere går sammen.** Den ene stiller seg etter den andre på noen sekunder. De store dyra går etter klokka til tjeneren.
+- **Gårdene er ulike fra elev til elev, men monstrene er felles.** Tjeneren setter tussene ut når minst én av dem som er der, ikke er ferdig med gården. Når den siste er jaget, sier den `sammen` til alle som var med, også den som falt på veien.
+- **I hulene husker tjeneren hvem som er slått og såret** så lenge noen av dere er der. Faller én, våkner hen ved bålet og kommer tilbake til den samme hula. Alle som er i rommet når kjempa faller, får sin egen belønning.
+- **Du kan reise opp en venn som ligger nede** (`opp`), og et tre du feller, faller hos dem som er nær (`tre`).
+- **Klokka på himmelen er lik når dere går sammen.** Den ene stiller seg etter den andre på noen sekunder. En fremmed kan ikke spole den første dagen din. De store dyra går etter klokka til tjeneren.
 - **Et døgn i verden er et døgn på ordentlig**, men verden går aldri mer enn ett døgn framover om gangen når ingen har vært der. Derfor står den stille i feriene.
 
 ## Prøv den på din egen maskin
@@ -40,7 +43,7 @@ Nettsiden får adressen fra `VITE_TAAKELANDET` i `.github/workflows/deploy.yml`.
 
 - **Slå av flerspiller:** Ta bort linja med `VITE_TAAKELANDET`. Da spiller alle alene, på kopien de har på maskinen.
 - **Når tjeneren legges ut på nytt,** mister elevene de andre i noen sekunder og kobler seg på igjen selv.
-- **Endrer du beskjedene i `pakker.ts`,** må gamle og nye nettlesere forstå hverandre en stund. Noen har siden åpen fra før.
+- **Endrer du beskjedene i `pakker.ts`,** må gamle og nye nettlesere forstå hverandre en stund. Noen har siden åpen fra før. En eldre nettleser går fint med en nyere tjener. Motsatt vei sier den eldre tjeneren nei til å lagre sekker som er større enn den kjenner, uten at eleven får vite det. Da ligger det nye bare i nettleseren til eleven, og kommer til tjeneren først når den også er ny. Legg derfor ut tjeneren før siden, og gå aldri tilbake til en eldre tjener.
 
 ## Hva det koster
 
@@ -51,6 +54,7 @@ Gratisnivået er 100 000 forespørsler i døgnet, der 20 beskjeder inn teller so
 | Alene | 41 |
 | Sammen, går og hogger | 230 |
 | Sammen, slåss | 248 |
+| I byen med 24 andre, går og slår hele tida | 270 |
 
 Det gir rundt 400 spilletimer i døgnet hvis alle er sammen hele tida, og rundt 800 når halvparten av tida er alene.
 
@@ -63,7 +67,7 @@ Blir det travelt, bremser tjeneren selv, før Cloudflare gjør det:
 | Over 90 % | Ingen nye slipper inn |
 | Over 97 % | Alle lagres, og spillet går videre alene |
 
-150 elever på en gang brukte i snitt 3,5 av de 125 millisekundene tjeneren har på hvert steg. Det er målt på utviklingsmaskinen, ikke hos Cloudflare.
+25 elever på en gang bruker rundt et halvt millisekund på hvert steg, og hver av dem får 2 til 4 kB i sekundet. 150 elever på en gang brukte i snitt 3,5 av de 125 millisekundene tjeneren har på hvert steg. Det er målt på utviklingsmaskinen, ikke hos Cloudflare.
 
 ## Personvern
 
