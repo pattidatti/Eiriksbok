@@ -3364,3 +3364,6 @@ export const lysfro = () =>
         .kule(0.13, '#a5dc6a', 0.12, 0.45, 0, 0, 0, 0.6, [1.2, 0.3, 0.7], 1)
         .kule(0.13, '#8fd05c', -0.12, 0.45, 0, 0, 0, -0.6, [1.2, 0.3, 0.7], 1)
         .geo(0);
+/** De myke byggesteinene, til de andre modellene i naturen. */
+export { fg, glodende, medMose, ny as myk, paa, slange, stang, steinen, toner };
+export type { Bygg as MykBygg, P3 };

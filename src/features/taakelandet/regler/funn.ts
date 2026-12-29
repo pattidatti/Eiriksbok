@@ -131,7 +131,7 @@ const LISTE: Record<Land, Funnslag[]> = {
 
 export const FUNNRUTE = 200;
 const w = new Float32Array(6);
-const landet = (x: number, z: number): Land | null => {
+export const landet = (x: number, z: number): Land | null => {
     landIPunkt(x, z, w);
     let b = 0;
     for (let l = 1; l < 6; l++) if (w[l] > w[b]) b = l;
@@ -151,7 +151,7 @@ const ring = (x: number, z: number, rad: number) => {
     }
     return { lav, hoy, snitt: sum / 8 };
 };
-const opptatt = (x: number, z: number, rad: number) =>
+export const opptatt = (x: number, z: number, rad: number) =>
     x * x + z * z < (BYRADIUS + 38 + rad) ** 2 ||
     Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 72 + rad ||
     Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 34 + rad ||
