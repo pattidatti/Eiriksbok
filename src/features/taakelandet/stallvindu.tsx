@@ -216,7 +216,7 @@ export const Stallvindu = ({ s, ikon }: Felles) => {
                                     >
                                         <Dyrebilde s={s} id={q} sal={null} har={st === 'har'} />
                                         {valgtDyr(sp) === q && <Tegn n="hake" />}
-                                        {st === 'klar' && <b>{d.tem ? 'Tem' : 'Hent'}</b>}
+                                        {st === 'klar' && <b>{d.tem ? 'Tem' : d.pris ? 'Kjøp' : 'Hent'}</b>}
                                     </button>
                                 );
                             })}
