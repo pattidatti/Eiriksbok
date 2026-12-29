@@ -1130,6 +1130,8 @@ export class Folk {
     private naa = 0;
     /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
     skjul: ((f: Figur) => boolean) | null = null;
+    /** Får vite om hver figur som er i bildet. Navnene over hodet bruker det. */
+    vist: ((f: Figur) => void) | null = null;
     private stasgrov: Utgave = 0;
     /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
     private avstand: number[] = [];
@@ -1348,6 +1350,7 @@ export class Folk {
             const dx = f.x - this.oye.x,
                 dz = f.z - this.oye.z;
             if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
+            this.vist?.(f);
             naer = dx * dx + dz * dz < OYNE * OYNE;
             const d = Math.hypot(dx, dz),
                 // Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa.
