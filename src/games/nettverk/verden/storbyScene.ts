@@ -449,6 +449,12 @@ export abstract class StorbyScene extends SildScene<Verden> {
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.fillRect(0, 0, c.canvas.width, c.canvas.height);
             c.restore();
+            const v = bilde.vidde;
+            c.drawImage(bilde.utenom, v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+            if (vinter) {
+                c.fillStyle = `rgba(226,234,240,${0.42 * vinter})`;
+                c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+            }
         }
         const a = c.globalAlpha;
         if (vinter < 1) c.drawImage(bilde.l, x0, y0, x1 - x0, y1 - y0);
@@ -602,6 +608,11 @@ export abstract class StorbyScene extends SildScene<Verden> {
         c.translate(x, y - (this.rolig ? 0 : Math.abs(Math.sin(this.ur * 6 + i)) * 1.4));
         tegnFolk(c, farge, this.lite * this.skala);
         c.restore();
+    }
+    protected override folketall(b: BySt) {
+        return STORPLAN[b.id]
+            ? (this.lett ? 8 : 12) + b.nivaa * (this.lett ? 6 : 10)
+            : super.folketall(b);
     }
     protected override torgsted(id: string) {
         const t = super.torgsted(id);
@@ -818,9 +829,10 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.paaTorget(id, px);
         for (const slag of VERKSLAG) this.verkmerke(b, slag, px);
         if (plan.innseiling.length && !this.rolig && !this.spill.storm && this.vinter < 0.5)
+            // Måkene kretser over skipene
             tegnMaaker(c, this.ur, [
-                [plan.havn[0] - 200, plan.havn[1], 130, 0.2],
-                [plan.havn[0] + 220, plan.havn[1] + 40, 110, 0.17],
+                [plan.skip[0][0], plan.skip[0][1], 130, 0.2],
+                [...plan.skip[plan.skip.length - 1], 110, 0.17],
             ]);
         this.fxBy.tegnOver(c, dt);
         c.restore();

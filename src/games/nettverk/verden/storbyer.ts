@@ -161,7 +161,7 @@ export const OPPSKRIFTER: Record<string, Oppskrift> = {
             ],
         ],
         tomter: 'hhst hm hs',
-        aapner: [4, 5, 6, 8],
+        aapner: [4, 6, 7, 8],
         verk: {
             raadhus: {
                 navn: 'Fogdehuset',

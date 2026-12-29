@@ -3284,10 +3284,13 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
             }
     }
 
+    protected folketall(b: BySt) {
+        return 5 + b.nivaa * 5 + b.tomter.filter(Boolean).length;
+    }
     /** Folk som går i gatene. Flere når byen har vokst. */
     protected folk(id: string, dt: number) {
         const b = this.spill.s.byer[id];
-        const antall = 5 + b.nivaa * 5 + b.tomter.filter(Boolean).length;
+        const antall = this.folketall(b);
         const veier = this.gangveier(id);
         const prater = this.boble?.i;
         this.gatefolk.length = antall;

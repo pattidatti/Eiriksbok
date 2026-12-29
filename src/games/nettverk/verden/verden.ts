@@ -460,7 +460,7 @@ export class Verden extends Sild {
     protected fangst(slag: Byggslag, by: string, plass: number) {
         let n = this.gaver[by] === slag ? 1.5 : 1;
         const b = this.s.byer[by];
-        if (b.verk) n *= stedfaktor(b, plass, slag) * (1 + this.verktrinn(by, 'hospital') * 0.08);
+        n *= stedfaktor(b, plass, slag) * (1 + this.verktrinn(by, 'hospital') * 0.08);
         for (const x of this.virkning)
             if (!x.by || x.by === by) n *= (x.arbeid?.[slag] ?? 1) * (x.arbeid?.alt ?? 1);
         return n;

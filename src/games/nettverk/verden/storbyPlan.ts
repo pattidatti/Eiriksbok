@@ -267,11 +267,17 @@ function utAvKartet(p: P[]): P[] {
         const ute = b[0] < 0 || b[0] > 2220 || b[1] < -60 || b[1] > 1320;
         if (!kant || ute) return [];
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        return [[b[0] + ((b[0] - a[0]) / l) * 460, b[1] + ((b[1] - a[1]) / l) * 460]];
+        return [[b[0] + ((b[0] - a[0]) / l) * 1100, b[1] + ((b[1] - a[1]) / l) * 1100]];
     };
     const n = p.length;
     return [...forleng(p[1], p[0]), ...p, ...forleng(p[n - 2], p[n - 1])];
 }
+/** Sjøen fortsetter langt utenfor kartet, så ingen ser hvor den slutter. */
+const helhavet = (p: P[]): P[] =>
+    p.map(([x, y]) => [
+        x < 40 ? x - 900 : x > 2210 ? x + 900 : x,
+        y < -30 ? y - 900 : y > 1290 ? y + 900 : y,
+    ]);
 function fraOppskrift(id: string, o: Oppskrift): Storplan {
     const g = BYPLAN[id];
     const alle = (l: P[][]) => l.map((p) => p.map(stor));
@@ -310,8 +316,8 @@ function fraOppskrift(id: string, o: Oppskrift): Storplan {
             ...alle(o.gater).map((p) => ({ p: tilKaia(p), b: 20 })),
         ],
         elver: g.elver?.map((e) => ({ p: utAvKartet(e.p.map(stor)), b: e.b * K })),
-        sjo: g.sjo && alle(g.sjo),
-        land: g.land && alle(g.land),
+        sjo: g.sjo && alle(g.sjo).map(helhavet),
+        land: g.land && alle(g.land).map(helhavet),
         broer: g.broer?.map((b) => ({ ...b, a: stor(b.a), b: stor(b.b), bred: b.bred * 0.95 })),
         kaier,
         skip: g.skip.map(stor),

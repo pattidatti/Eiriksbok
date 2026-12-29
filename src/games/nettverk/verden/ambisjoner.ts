@@ -293,11 +293,11 @@ export const AMBISJONER: Ambisjonsdef[] = [
         kan: (g, n) =>
             alle(g, 'katedral') < n &&
             g.eier > 14 * n &&
-            g.byer.filter((b) => b.nivaa > (b.verk ? 1 : 0) && !g.innland(b.id)).length >= n,
+            g.byer.filter((b) => b.nivaa > 1 && !g.innland(b.id)).length >= n,
         evne: (n) => ({ salg: pros(n, 0.08) }),
         evnetekst: 'Folk kjøper 8 % oftere',
         liker: { kontor: 6, verk: 6 },
-        raad: 'Kirken i Lübeck kan bygges når byen har vokst to ganger. Andre byer må ha vokst én gang.',
+        raad: 'En by får bygge stor kirke når den har vokst to ganger. Se etter hammeren på bykartet.',
     },
     {
         id: 'fredpahavet',

@@ -59,6 +59,9 @@ export class Bybilde {
     readonly l: HTMLCanvasElement;
     /** Den samme byen med snø, skumring og lys i vinduene. */
     readonly vinter: HTMLCanvasElement;
+    /** Landet og vannet et stykke utenfor kartet, grovt malt, så kanten ikke synes. */
+    readonly utenom: HTMLCanvasElement;
+    readonly vidde: Flate;
     /** Teller opp hver gang noe i byen er malt på nytt. */
     utgave = 0;
     readonly id: string;
@@ -103,7 +106,17 @@ export class Bybilde {
             c.lineCap = c.lineJoin = 'round';
         }
         const r = tilfeldig(id.length * 77 + 5);
+        const V = 620;
+        this.vidde = { x0: x0 - V, y0: y0 - V, x1: x1 + V, y1: y1 + V };
+        this.utenom = lerret((x1 - x0 + V * 2) * 0.3, (y1 - y0 + V * 2) * 0.3);
         this.jobber.push(
+            () => {
+                const c = this.utenom.getContext('2d')!;
+                c.setTransform(0.3, 0, 0, 0.3, (V - x0) * 0.3, (V - y0) * 0.3);
+                c.lineCap = c.lineJoin = 'round';
+                bakke(c, plan, this.vidde, 41);
+                vann(c, plan, this.vidde, tilfeldig(4));
+            },
             () => bakke(b, plan, this.u, 41),
             () => this.marker(b, r),
             () => vann(b, plan, this.u, r),
@@ -319,7 +332,10 @@ export class Bybilde {
         const [x, y] = plan.torg;
         c.beginPath();
         c.roundRect(x - 104, y - 46, 208, 84, 26);
-        fyll(c, '#dccfae', 2);
+        c.fillStyle = '#dccfae';
+        c.fill();
+        strek(c, 7, 'rgba(120,88,46,.22)');
+        strek(c, 1.4, 'rgba(86,58,24,.6)');
         c.save();
         c.clip();
         c.beginPath();
@@ -331,6 +347,7 @@ export class Bybilde {
             }
         strek(c, 0.7, 'rgba(90,66,34,.32)');
         c.restore();
+        bronn(c, x + 78, y + 14);
         for (const q of plan.kaier) planker(c, q);
         const r = tilfeldig(3);
         for (const q of plan.broer ?? [])
@@ -702,6 +719,52 @@ const FARGER: Record<Drakt, Farger> = {
     },
 };
 
+/** Brønnen midt på torget, og kasser og tønner folk har satt fra seg. */
+function bronn(c: C, x: number, y: number) {
+    c.beginPath();
+    c.ellipse(x + 3, y + 5, 17, 7, 0, 0, 7);
+    c.fillStyle = 'rgba(46,26,8,.25)';
+    c.fill();
+    c.beginPath();
+    c.ellipse(x, y - 5, 13, 6.5, 0, Math.PI, 0);
+    c.lineTo(x + 13, y + 2);
+    c.ellipse(x, y + 2, 13, 6.5, 0, 0, Math.PI);
+    c.closePath();
+    fyll(c, '#b9ad97', 1.4);
+    c.beginPath();
+    c.ellipse(x, y - 5, 9.5, 4.2, 0, 0, 7);
+    fyll(c, '#3f6f7a', 1.1);
+    c.beginPath();
+    for (const a of [-12, 12]) {
+        c.moveTo(x + a, y - 5);
+        c.lineTo(x + a, y - 26);
+    }
+    strek(c, 3.2);
+    strek(c, 1.8, '#a5713a');
+    c.beginPath();
+    c.moveTo(x - 17, y - 24);
+    c.lineTo(x, y - 36);
+    c.lineTo(x + 17, y - 24);
+    c.closePath();
+    fyll(c, '#8a5a2c', 1.3);
+    for (const [a, b] of [
+        [-176, 14],
+        [-168, 19],
+        [10, -42],
+    ]) {
+        c.beginPath();
+        c.rect(x + a, y + b - 9, 9, 9);
+        fyll(c, '#c08a4e', 1);
+    }
+    for (const [a, b] of [
+        [22, -44],
+        [-154, 16],
+    ]) {
+        c.beginPath();
+        c.ellipse(x + a, y + b, 4.4, 5.6, 0, 0, 7);
+        fyll(c, '#a5713a', 1);
+    }
+}
 function tomt(c: C, x: number, y: number, n: number) {
     const r = tilfeldig(n * 31 + 9);
     c.save();
