@@ -635,6 +635,7 @@ export class Ridet {
         this.gjester.length = 0;
         for (const a of s.nett?.andre.liste.values() ?? []) {
             const d = lesDyr(a.flagg);
+            a.dyr = d ? RIDEDYR[d.id].navn : undefined;
             if ((a.flagg >> 8) & 4) {
                 a.f.gjor = 'ri';
                 a.f.fart = a.f.luft = a.f.hopp = 0;

@@ -462,31 +462,6 @@ header .taake-faner {
     margin: 0.1em 0 0.7em;
     font-size: 1.08em;
 }
-.taake-utstyr {
-    display: grid;
-    gap: 0.55em;
-}
-.taake-utstyr li {
-    display: flex;
-    align-items: center;
-    gap: 0.7em;
-    line-height: 1.15;
-}
-.taake-utstyr .taake-rute {
-    --farge: #6d8d92;
-    flex: none;
-    width: 4em;
-    height: 4em;
-}
-.taake-utstyr strong {
-    display: block;
-    font-size: 1.18em;
-    font-weight: 900;
-}
-.taake-utstyr div > span,
-.taake-utstyr .liten {
-    color: var(--blekklys);
-}
 /* Trollet nederst i sekken. */
 .taake-stripe {
     display: block;
@@ -869,13 +844,6 @@ header .taake-faner {
     .taake-valgt {
         min-height: 6.4em;
     }
-    .taake-utstyr .taake-rute {
-        width: 3.2em;
-        height: 3.2em;
-    }
-    .taake-utstyr strong {
-        font-size: 1.08em;
-    }
     .taake-stripe {
         height: 5.4em;
     }
@@ -917,12 +885,6 @@ header .taake-faner {
     }
     .taake-plasser {
         grid-template-columns: repeat(5, 1fr);
-    }
-    .taake-utstyr {
-        gap: 0.35em;
-    }
-    .taake-utstyr li {
-        gap: 0.5em;
     }
     .taake-vindu h2 {
         font-size: min(2.5em, 26em / var(--n));
@@ -995,13 +957,6 @@ header .taake-faner {
     }
     .taake-plasser {
         grid-template-columns: repeat(auto-fill, minmax(3.7em, 1fr));
-    }
-    .taake-utstyr {
-        gap: 0.25em;
-    }
-    .taake-utstyr .taake-rute {
-        width: 3em;
-        height: 3em;
     }
     .taake-plater {
         grid-template-columns: repeat(5, 1fr);

@@ -1,12 +1,16 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
 import { useState } from 'react';
+import { Annenvindu } from './annen';
 import { useSpill, useVelg } from './brukspill';
 import { Ferdbilde } from './drakt/ferdbilde';
+import { Trengs } from './dukke';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
+import { eies, laast, navnPaa, veien } from './oppskrift';
 import { LITT, belonninger } from './regler/evner';
 import { HJERTESTEINER, HULER } from './regler/huler';
+import { gevinsten, utstyrFra } from './regler/neste';
 import { niva } from './regler/spiller';
 import {
     BENKNAVN,
@@ -14,10 +18,8 @@ import {
     OPPSKRIFTER,
     SEKKSALG,
     TING,
-    UTSTYRNAVN,
     antall,
     harTil,
-    SEKKENE,
     lag,
     plassTil,
     legg,
@@ -48,43 +50,6 @@ import type { Vindu } from './stand';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-const navnPaa = ({ ut }: Oppskrift) =>
-        'ting' in ut
-            ? TING[ut.ting].navn
-            : 'sekk' in ut
-              ? SEKKENE[ut.sekk].navn
-              : UTSTYRNAVN(ut.utstyr, ut.trinn),
-    VED: Record<Benk, string> = {
-        arbeidsbenk: 'ved arbeidsbenken',
-        ovn: 'i ovnen',
-        smie: 'i smia',
-        gryte: 'i gryta',
-    },
-    FLERE: Partial<Record<Tingen, string>> = {
-        krukke: 'tomme krukker',
-        aate: 'krukker med åte',
-        stek: 'steker',
-        tau: 'snubletau',
-    };
-const eies = ({ sp }: Spill, { ut }: Oppskrift) =>
-    ('utstyr' in ut && sp.utstyr[ut.utstyr] >= ut.trinn) ||
-    ('sekk' in ut && sp.sekk.length >= SEKKENE[ut.sekk].plasser);
-/** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
-const veien = (s: Spill, op: Oppskrift) => {
-    const { sp } = s,
-        f = op.ferdighet,
-        n = niva(sp, f),
-        igjen = xpFor(op.niva) - sp.xp[f],
-        kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && o.niva <= n && !eies(s, o)),
-        rett = kan.find((o) => !('ting' in o.ut) && o.xp >= igjen);
-    if (rett) return `Lag ${navnPaa(rett).toLowerCase()} først`;
-    const ov = kan.filter((o) => 'ting' in o.ut).sort((a, b) => b.xp - a.xp)[0],
-        ganger = ov ? Math.ceil(igjen / ov.xp) : 99;
-    if (ganger > 25) return `Øv mer på å ${FERDIGHET[f].toLowerCase()}. Kommer på nivå ${op.niva}.`;
-    const t = (ov.ut as { ting: Tingen }).ting,
-        navn = TING[t].navn.toLowerCase();
-    return `Lag ${ganger} ${ganger < 2 ? navn : (FLERE[t] ?? `${navn}r`)} ${ov.benk === op.benk ? '' : `${VED[ov.benk]} `}først`;
-};
 export const Oppskriftrad = ({
     s,
     ikon,
@@ -92,52 +57,36 @@ export const Oppskriftrad = ({
     etter,
 }: Felles & { op: Oppskrift; etter?: () => void }) => {
     const sp = s.sp,
-        n = niva(sp, op.ferdighet),
-        laast = n < op.niva,
-        eier = eies(s, op),
+        stengt = laast(sp, op),
+        eier = eies(sp, op),
         bank = s.bankVed,
-        kan = !laast && !eier && harTil(sp.sekk, op, bank),
-        bilde =
-            'ting' in op.ut
-                ? op.ut.ting
-                : 'sekk' in op.ut
-                  ? `sekk${op.ut.sekk}`
-                  : `${op.ut.utstyr}${op.ut.trinn}`,
+        kan = !stengt && !eier && harTil(sp.sekk, op, bank),
+        paa = utstyrFra(op),
+        bilde = 'ting' in op.ut ? op.ut.ting : paa!.join(''),
         lag = (ganger: number) => {
             for (let i = 0; i < ganger; i++) if (!s.lagTing(op)) break;
             etter?.();
         };
     return (
-        <li className={kan ? 'kan' : laast ? 'laast' : ''}>
+        <li className={kan ? 'kan' : stengt ? 'laast' : ''}>
             <img src={ikon[bilde]} alt="" className="stor" />
             <div className="om">
                 <strong>
                     {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
                 </strong>
-                {laast ? (
-                    <span>{veien(s, op)}</span>
+                {paa && !eier && (
+                    <span className="gir">{gevinsten(sp.utstyr, ...paa, niva(sp, 'slaas'))}</span>
+                )}
+                {stengt ? (
+                    <span>{veien(sp, op)}</span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
                 ) : (
-                    <span className="trengs">
-                        {op.inn.map(([t, k]) => {
-                            const har = antall(sp.sekk, t) + (bank ? antall(bank, t) : 0);
-                            return (
-                                <span
-                                    key={t}
-                                    className={har >= k ? 'har' : 'mangler'}
-                                    title={TING[t].navn}
-                                >
-                                    <img src={ikon[t]} alt={TING[t].navn} />
-                                    {Math.min(har, 99)}/{k}
-                                </span>
-                            );
-                        })}
-                    </span>
+                    <Trengs sekk={sp.sekk} bank={bank} op={op} ikon={ikon} />
                 )}
             </div>
-            {laast || eier ? (
+            {stengt || eier ? (
                 eier ? (
                     <Tegn n="hake" className="merke" />
                 ) : (
@@ -163,14 +112,17 @@ export const Oppskriftrad = ({
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
         alle = OPPSKRIFTER.filter((o) => o.benk === benk),
-        laast = (o: Oppskrift) => niva(sp, o.ferdighet) < o.niva,
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
-        senere = alle.filter((o) => !eies(s, o) && laast(o)).sort((a, b) => igjen(a) - igjen(b));
+        senere = alle
+            .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
+            .sort((a, b) => igjen(a) - igjen(b));
     return {
-        naa: alle.filter((o) => !eies(s, o) && !laast(o)).sort((a, b) => mangler(a) - mangler(b)),
+        naa: alle
+            .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
+            .sort((a, b) => mangler(a) - mangler(b)),
         snart: senere.slice(0, 2),
-        resten: [...senere.slice(2), ...alle.filter((o) => eies(s, o))],
+        resten: [...senere.slice(2), ...alle.filter((o) => eies(s.sp, o))],
     };
 };
 /** Ferdighetene du øver på ved denne benken, og det neste du lærer. */
@@ -525,6 +477,8 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
             return <Folkevindu s={s} />;
         case 'stall':
             return <Stallvindu {...f} />;
+        case 'annen':
+            return <Annenvindu {...f} key={s.viser?.navn} />;
     }
     return null;
 };

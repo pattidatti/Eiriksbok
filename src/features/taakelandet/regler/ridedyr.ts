@@ -52,7 +52,7 @@ export type Dyreevne =
     | 'svommer'
     /** Lander mykt, samme hvor høyt dere faller. */
     | 'myk'
-    /** Tusser tør ikke komme nær. */
+    /** Små monstre tør ikke komme nær. */
     | 'skremmer'
     /** Du faller ikke av når noe slår deg. */
     | 'seig'
@@ -124,14 +124,14 @@ export const RIDEDYR: Record<Ridedyrid, Ridedyr> = {
         hint: 'Tem henne på Fjellet',
         tem: { x: -104, z: -1544, land: 'fjell', mat: ['urt', 3], tid: 8, vill: 1 } },
     villsvin: { navn: 'Villsvin', den: 'villsvinet', om: 'Trynet er alltid nede i jorda.', kan: 'Snuser opp ting mens dere løper', evne: 'snuser', fart: 1.6, spenst: 1.1, sjelden: 1, sal: 2, gammel: 3,
-        hint: 'Gjør tolv oppdrag fra tavla', krav: [telle('Oppdrag fra tavla', 'bygg:banner', 'oppdrag', 12)] },
+        hint: 'Gjør tolv oppdrag fra tavla', krav: [telle('Oppdrag fra tavla', 'tegn:folk', 'oppdrag', 12)] },
     elg: { navn: 'Elg', den: 'elgen', om: 'Skogens konge. Han vet det godt selv.', kan: 'Svømmer fort', evne: 'svommer', fart: 1.7, spenst: 1.25, sjelden: 2, sal: 2, gammel: 1,
         hint: 'Tem ham i Storskogen',
         tem: { x: -2184, z: 376, land: 'skog', mat: ['siv', 8], tid: 11, vill: 1.7 } },
     rev: { navn: 'Storrev', den: 'storreven', om: 'Den lille reven har en storebror.', kan: 'Lander alltid mykt', evne: 'myk', fart: 1.75, spenst: 1.35, sjelden: 2, sal: 2, gammel: 3,
         hint: 'Følg den lille reven åtte ganger', krav: [telle('Turer med den lille reven', 'tegn:rev', 'rev', 8)] },
-    bjorn: { navn: 'Bjørn', den: 'bjørnen', om: 'Myk som ei dyne. Sterk som et hus.', kan: 'Tusser rømmer fra den', evne: 'skremmer', fart: 1.8, spenst: 1.1, sjelden: 2, sal: 3, gammel: 1,
-        hint: 'Gjør alle de tre gårdene fri', krav: [telle('Gårder du har gjort fri', 'bygg:tak', 'gard:*', GARDER.length)] },
+    bjorn: { navn: 'Bjørn', den: 'bjørnen', om: 'Myk som ei dyne. Sterk som et hus.', kan: 'Små monstre holder seg unna', evne: 'skremmer', fart: 1.8, spenst: 1.1, sjelden: 2, sal: 3, gammel: 1,
+        hint: 'Gjør alle de tre gårdene fri', krav: [telle('Gårder du har gjort fri', 'bygg:hytte', 'gard:*', GARDER.length)] },
     jerv: { navn: 'Jerv', den: 'jerven', om: 'Liten, sur og helt uten frykt.', kan: 'Du faller ikke av når noe slår', evne: 'seig', fart: 1.85, spenst: 1.2, sjelden: 2, sal: 3, gammel: 3,
         hint: 'Kjøp den av Ragna. Den er dyr', pris: 1500 },
     ildvaer: { navn: 'Ildvær', den: 'ildværen', om: 'Hornene slukner aldri. Ikke klapp dem.', kan: 'Tåler ild og glør', evne: 'ildfast', fart: 1.95, spenst: 1.35, sjelden: 3, sal: 4, gammel: 3,
@@ -140,7 +140,7 @@ export const RIDEDYR: Record<Ridedyrid, Ridedyr> = {
     isbjorn: { navn: 'Isbjørn', den: 'isbjørnen', om: 'Den eide isen før Rimkallen kom.', kan: 'Løper på vann, som fryser til is', evne: 'fryser', fart: 2, spenst: 1.15, sjelden: 3, sal: 4, gammel: 1,
         hint: 'Slå Rimkallen på Fjellet', krav: [telle('Slå Rimkallen', 'bygg:hode', 'kjempe:ishall', 1)] },
     hvithjort: { navn: 'Hvit hjort', den: 'den hvite hjorten', om: 'Den viser seg bare for den som leter.', kan: 'Lyser i mørket. Blomster gror i sporene', evne: 'lyser', fart: 2.05, spenst: 1.4, sjelden: 3, sal: 4, gammel: 1,
-        hint: 'Finn tretti lysfrø', krav: [telle('Lysfrø', 'varmestein', 'lysfro', 30)] },
+        hint: 'Finn tretti lysfrø', krav: [telle('Lysfrø', 'bygg:lyktetre', 'lysfro', 30)] },
     stjernehjort: { navn: 'Stjernehjort', den: 'stjernehjorten', om: 'Den falt ned bak tåka og ble der.', kan: 'Faller sakte, som en stjerne', evne: 'svever', fart: 2.1, spenst: 1.5, sjelden: 3, sal: 5, gammel: 1,
         hint: 'Tem den i Tåkelandet om natta',
         tem: { x: 5808, z: 2448, land: 'taake', mat: ['stjernemalm', 8], natt: true, tid: 18, vill: 3 } },

@@ -29,7 +29,8 @@ export type Vindu =
     | 'speil'
     | 'flytt'
     | 'folk'
-    | 'stall';
+    | 'stall'
+    | 'annen';
 export type Melding = {
     id: number;
     tekst: string;

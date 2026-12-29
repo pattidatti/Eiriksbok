@@ -1,12 +1,11 @@
 // Sekken, ferdighetene og krukkeboka. De bor i samme vindu, med faner mellom seg.
 
 import { useState, type ReactNode } from 'react';
-import { verdien } from './brukspill';
 import { Tegning } from './drakt/blekk';
 import { Ferdbilde } from './drakt/ferdbilde';
-import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { trollstripa } from './drakt/troll';
+import { Dukke } from './dukke';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import { Samling } from './samling';
@@ -16,13 +15,11 @@ import { PAR } from './regler/stoffer';
 import {
     FERDIGHET,
     TING,
-    UTSTYRNAVN,
     xpFor,
     type Ferdighet,
     type Krukke,
     type Sekk,
     type Tingen,
-    type Utstyr,
 } from './regler/ting';
 import type { Spill } from './spill';
 
@@ -174,30 +171,13 @@ const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
         </>
     );
 };
-const UTSTYR: (keyof Utstyr)[] = ['vaapen', 'skjold', 'hjelm', 'klaer', 'oks', 'hakke', 'sekk'];
 const Innholdet = ({ s, ikon }: Felles) => {
     const [valgt, velg] = useState(-1),
         sp = s.sp,
         p = sp.sekk[valgt] ?? null;
     return (
         <div className="taake-to sekken">
-            <div className="taake-meg">
-                <Meg s={s} />
-                <ul className="taake-utstyr">
-                    {UTSTYR.filter((k) => sp.utstyr[k] || k === 'klaer').map((k) => (
-                        <li key={k}>
-                            <span className="taake-rute">
-                                <img src={ikon[`${k}${sp.utstyr[k]}`]} alt="" />
-                            </span>
-                            <div>
-                                <strong>{UTSTYRNAVN(k, sp.utstyr[k])}</strong>
-                                <span>{verdien(sp.utstyr, k, niva(sp, 'slaas'))}</span>
-                            </div>
-                        </li>
-                    ))}
-                    <li className="liten">Dette mister du aldri.</li>
-                </ul>
-            </div>
+            <Dukke s={s} ikon={ikon} />
             <div>
                 <Plasser sekk={sp.sekk} ikon={ikon} valgt={valgt} velg={velg} />
                 <div className="taake-valgt">

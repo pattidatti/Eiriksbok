@@ -1,16 +1,27 @@
 // Eleven selv, stor på sida i boka, med klærne og våpenet hen har nå.
 
 import { useLayoutEffect, useRef } from 'react';
-import type { PaaSpor } from '../regler/skatter';
-import { selvbilde } from '../scene/selvbilde';
+import { selvbilde, type Selv, type Vis } from '../scene/selvbilde';
 import type { Spill } from '../spill';
 import { etterTur, skarphet } from './lerret';
 
-/** `vis` er det du ser på akkurat nå. Sitter det på ryggen, snur figuren seg. */
-export const Meg = ({ s, vis }: { s: Spill; vis?: PaaSpor }) => {
+/**
+ * `vis` er det du ser på akkurat nå. Sitter det på ryggen, snur figuren seg. `den` er en annen enn deg selv.
+ */
+export const Meg = ({
+    s,
+    vis,
+    den,
+    navn = s.sp.navn,
+}: {
+    s: Spill;
+    vis?: Vis;
+    den?: Selv;
+    navn?: string;
+}) => {
     const el = useRef<HTMLCanvasElement>(null),
-        { utseende, utstyr, paa, navn } = s.sp,
-        merke = `${utseende} ${Object.values(utstyr).join()} ${paa} ${vis}`;
+        { utseende, utstyr, paa } = den ?? s.sp,
+        merke = `${JSON.stringify(utseende)} ${Object.values(utstyr).join()} ${paa} ${vis}`;
     useLayoutEffect(() => {
         const c = el.current!,
             q = Math.min(2, skarphet()),
