@@ -31,6 +31,9 @@ export class Tallene {
         el.className = `taake-tall ${klasse}`;
         el.textContent = tekst;
         el.style.display = '';
+        // Skrevet i en fart: litt på skrå, og blekket spruter hver sin vei.
+        el.style.rotate = `${((Math.random() - 0.5) * 18).toFixed(1)}deg`;
+        el.style.setProperty('--vei', `${Math.floor(Math.random() * 360)}deg`);
         // Vises først når den har fått plassen sin.
         el.style.opacity = '0';
         this.aktive.push({ el, x, y, z, t: 0, maks, dx: (Math.random() - 0.5) * 1.2, stor });

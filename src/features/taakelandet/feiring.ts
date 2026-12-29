@@ -15,11 +15,11 @@ export class Feiring {
     get naa() {
         return this.igjen > 0;
     }
-    start(navn: string, under: string) {
+    start(navn: string, under: string, ikon?: string) {
         const { s } = this,
             { jeg: j, kamera: K } = s;
         s.vindu(null);
-        s.tavle.nyttSted(navn, under);
+        s.tavle.nyttSted(navn, under, ikon);
         lyd('seier', 0.9);
         this.igjen = TID;
         const v = this.fritt();

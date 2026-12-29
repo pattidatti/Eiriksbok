@@ -1,8 +1,8 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
 import { useRef, useState, type ReactNode } from 'react';
-import { ChevronsUp, Hammer, RotateCw, Undo2, Wind } from 'lucide-react';
-import { useSpill } from './brukspill';
+import { urolig, useFramme, useSpill } from './brukspill';
+import { Tegn } from './drakt/tegn';
 import type { Spill } from './spill';
 
 /** En rund knapp som virker i det øyeblikket fingeren treffer. */
@@ -46,6 +46,12 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         start = useRef({ x: 0, y: 0, tid: 0, langt: 0 }),
         [midt, settMidt] = useState<{ x: number; y: number } | null>(null),
         u = s.sp.utstyr,
+        framme = useFramme(
+            s,
+            (q) => q.tavle.s.slaar,
+            (q) => urolig(q) || !!q.tavle.s.bygger,
+            2500
+        ),
         vink = (k: string) => (t.vink?.knapp === k ? t.vink.tekst : undefined);
     const flytt = (x: number, y: number) => {
         const dx = x - start.current.x,
@@ -110,7 +116,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                     <i ref={knott} />
                 </div>
             </div>
-            <div className="taake-klynge">
+            <div className={`taake-klynge ${framme ? 'framme' : ''}`}>
                 {t.bygger ? (
                     <>
                         <Trykknapp
@@ -119,13 +125,13 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                             ned={() => s.holdSlag(true)}
                             opp={() => s.holdSlag(false)}
                         >
-                            <Hammer />
+                            <Tegn n="hammer" />
                         </Trykknapp>
                         <Trykknapp navn="Vri" className="b" ned={() => s.trykk('vri')}>
-                            <RotateCw />
+                            <Tegn n="vri" />
                         </Trykknapp>
                         <Trykknapp navn="Angre" className="c" ned={() => s.trykk('angre')}>
-                            <Undo2 />
+                            <Tegn n="angre" />
                         </Trykknapp>
                     </>
                 ) : (
@@ -145,7 +151,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                             ned={() => s.trykk('rull')}
                             puls={vink('rull')}
                         >
-                            <Wind />
+                            <Tegn n="rull" />
                         </Trykknapp>
                     </>
                 )}
@@ -156,7 +162,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                     opp={() => s.holdHopp(false)}
                     puls={vink('hopp')}
                 >
-                    <ChevronsUp />
+                    <Tegn n="hopp" />
                 </Trykknapp>
             </div>
         </>

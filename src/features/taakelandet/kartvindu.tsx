@@ -1,7 +1,7 @@
 // Kartet du ser på: svart overalt der du ikke har vært.
 
 import { useEffect, useRef } from 'react';
-import { Minus, Navigation, Plus } from 'lucide-react';
+import { Tegn } from './drakt/tegn';
 import { KARTRUTE, KNX, KNZ } from './kartet';
 import { lyd } from './lyd';
 import { kartmerker, type Kartmerke } from './kartmerker';
@@ -264,17 +264,17 @@ export const Kart = ({ s }: { s: Spill }) => {
             />
             <div className="kartknapper">
                 <button type="button" aria-label="Nærmere" onClick={() => zoom(0.7)}>
-                    <Plus />
+                    <Tegn n="pluss" />
                 </button>
                 <button type="button" aria-label="Lenger unna" onClick={() => zoom(1.43)}>
-                    <Minus />
+                    <Tegn n="minus" />
                 </button>
                 <button
                     type="button"
                     aria-label="Finn meg"
                     onClick={() => (syn.current = { x: s.jeg.x, z: s.jeg.z, m: 5 })}
                 >
-                    <Navigation />
+                    <Tegn n="finn" />
                 </button>
             </div>
         </div>

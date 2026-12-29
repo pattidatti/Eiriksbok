@@ -1,0 +1,772 @@
+/* Vinduene for byen, kartet, teigen og byggingen. Alt inne i boka er blekk på papir. */
+
+/* ---------- lister: en tynn strek mellom radene, ingen bokser ---------- */
+.taake-oppskrifter,
+.taake-varer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 4.4em;
+}
+.taake-varer.en {
+    grid-template-columns: 1fr;
+}
+.taake-oppskrifter li,
+.taake-varer li {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    min-height: 4.4em;
+    padding: 0.4em 0.1em;
+}
+.taake-oppskrifter .stor,
+.taake-varer li > img {
+    flex: none;
+    width: 3.4em;
+    height: 3.4em;
+}
+.taake-oppskrifter .om,
+.taake-varer li > div {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+}
+.taake-oppskrifter .om strong,
+.taake-varer strong,
+.taake-oppdrag strong {
+    display: block;
+    font-size: 1.14em;
+    font-weight: 900;
+}
+.taake-oppskrifter .om > span,
+.taake-varer span,
+.taake-oppdrag span,
+.taake-par span,
+.taake-forbi span,
+.taake-nytt small,
+.taake-hvem span,
+.taake-taster dd {
+    color: var(--blekklys);
+}
+.taake-oppskrifter li.laast .stor {
+    filter: grayscale(0.85) sepia(0.4);
+    opacity: 0.6;
+}
+.taake-oppskrifter li.laast strong {
+    font-weight: 700;
+}
+.taake-oppskrifter .merke {
+    flex: none;
+    width: 1.4em;
+    height: 1.4em;
+    margin: 0 0.4em;
+}
+.taake-oppskrifter .trengs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0.7em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+.taake-oppskrifter .trengs span {
+    display: inline-flex;
+    align-items: center;
+}
+.taake-oppskrifter .trengs img {
+    width: 1.7em;
+    height: 1.7em;
+}
+.taake-oppskrifter .trengs .har {
+    color: #3d5a24;
+}
+.taake-oppskrifter .trengs .mangler {
+    color: var(--rod);
+}
+.taake-varer span {
+    display: block;
+}
+.taake-varer em {
+    font-style: normal;
+    font-weight: 800;
+}
+.taake-varer .opp,
+.taake-priser .opp {
+    color: var(--rod);
+}
+.taake-varer .ned,
+.taake-priser .ned {
+    color: #3d5a24;
+}
+/* En større sekk er det beste du kan kjøpe. Den får hele bredden og litt gull. */
+.taake-varer .sekken {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+}
+.taake-varer .raad strong {
+    color: var(--rod);
+}
+.taake-varer .tomt {
+    grid-column: 1 / -1;
+    border: 0;
+    color: var(--blekklys);
+}
+
+/* ---------- krukkeboka ---------- */
+.taake-krukkevalg {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.6em;
+}
+.taake-vindu .taake-krukkevalg button {
+    padding: 0.3em;
+    font-size: 0.98em;
+}
+.taake-krukkevalg img {
+    display: block;
+    width: 3.8em;
+    height: 3.8em;
+    margin: 0 auto;
+}
+@media (min-width: 901px) and (min-height: 481px) {
+    /* Tre på hver side av ryggen. */
+    .taake-krukkevalg {
+        grid-template-columns: repeat(3, 1fr) 2.6em repeat(3, 1fr);
+    }
+    .taake-krukkevalg button:nth-child(4) {
+        grid-column: 5;
+    }
+}
+.taake-par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9em 4.4em;
+}
+.taake-par li {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+.taake-par img {
+    flex: none;
+    width: 3.2em;
+    height: 3.2em;
+}
+.taake-par strong {
+    font-size: 1.1em;
+    font-weight: 900;
+}
+.taake-par span {
+    display: block;
+}
+
+/* ---------- pause ---------- */
+.taake-taster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35em 1.6em;
+    margin: 0;
+}
+.taake-taster div {
+    display: grid;
+    grid-template-columns: 6.4em 1fr;
+}
+.taake-taster dt {
+    color: var(--rod);
+    font-weight: 900;
+}
+.taake-taster dd {
+    margin: 0;
+}
+
+/* ---------- tavla ---------- */
+.taake-oppdrag li {
+    display: grid;
+    grid-template-columns: 3.2em 1fr auto;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.6em 0;
+    line-height: 1.2;
+}
+.taake-oppdrag li > div {
+    grid-column: 2;
+}
+.taake-oppdrag img {
+    width: 3.2em;
+    height: 3.2em;
+}
+.taake-oppdrag span,
+.taake-oppdrag em {
+    display: block;
+}
+.taake-oppdrag em {
+    margin-top: 0.15em;
+    font-style: normal;
+    font-weight: 800;
+}
+.taake-oppdrag li.mitt strong,
+.taake-oppdrag li.mitt em {
+    color: var(--rod);
+}
+.taake-nytt {
+    display: grid;
+    margin-bottom: 1.1em;
+}
+.taake-nytt li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.4em 0 0.4em 1.2em;
+    line-height: 1.2;
+}
+/* En blekkflekk foran hver nyhet. Fargen sier om den er god. */
+.taake-nytt li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.7em;
+    height: 0.65em;
+    border-radius: 55% 45% 60% 40%;
+    background: var(--blekklys);
+}
+.taake-nytt .fare::before {
+    background: var(--rod);
+}
+.taake-nytt .god::before {
+    background: #587a35;
+}
+.taake-nytt .bygd::before {
+    background: #3f7384;
+}
+.taake-nytt .pris::before {
+    background: #b57a1c;
+}
+.taake-nytt .taake::before {
+    background: #6c5a86;
+}
+.taake-nytt small {
+    flex: none;
+    font-size: 1em;
+}
+.taake-priser {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4em;
+}
+.taake-priser li {
+    display: grid;
+    justify-items: center;
+    line-height: 1.1;
+}
+.taake-priser img {
+    width: 2.7em;
+    height: 2.7em;
+}
+.taake-priser b {
+    font-size: 1.2em;
+    font-weight: 900;
+}
+.taake-priser i {
+    font-style: normal;
+}
+
+/* ---------- kartet ---------- */
+.taake-kart {
+    position: relative;
+    flex: 1 1 auto;
+    height: min(33em, 62vh);
+    min-height: 13em;
+    border: 0.6em solid #0000;
+    border-image: var(--ramme) 16% / 0.9em;
+}
+.taake-kart canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+.taake-kart canvas:active {
+    cursor: grabbing;
+}
+.taake-kart .kartknapper {
+    position: absolute;
+    right: 0.7em;
+    bottom: 0.7em;
+    display: grid;
+    gap: 0.5em;
+}
+.taake-vindu .taake-kart .kartknapper button {
+    display: grid;
+    place-items: center;
+    width: max(3em, 44px);
+    height: max(3em, 44px);
+    min-height: 0;
+    padding: 0;
+    background: #ead9b0e6 padding-box;
+}
+.taake-kart .tegn {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+/* ---------- teigen og tomtekontoret ---------- */
+.taake-forbi {
+    display: grid;
+    gap: 0.6em;
+}
+.taake-forbi li {
+    display: grid;
+    grid-template-columns: 7.5em 1fr 7em;
+    align-items: center;
+    gap: 0.8em;
+}
+.taake-forbi i,
+.taake-kos i {
+    height: 0.6em;
+    border-radius: 3px 2px 4px 2px;
+    background: var(--rod);
+}
+.taake-kos {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.9em;
+}
+.taake-kos i {
+    background: #2a1c1833;
+}
+.taake-kos b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--rod);
+}
+.taake-hvem {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7em 4.4em;
+}
+.taake-vindu .taake-hvem button {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+}
+.taake-vindu .taake-innhold .taake-hvem button.valgt {
+    border-image: var(--rammerod) 16% / 0.62em;
+}
+.taake-hvem .valgt strong {
+    color: var(--rod);
+}
+.taake-hvem strong {
+    font-size: 1.15em;
+    font-weight: 900;
+}
+.taake-hvem span {
+    font-weight: 500;
+}
+.taake-pris {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    font-size: 1.15em;
+}
+.taake-pris b {
+    color: var(--rod);
+    font-size: 1.5em;
+}
+.taake-nabobenker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    font-weight: 700;
+}
+.taake-nabobenker li {
+    display: grid;
+    justify-items: center;
+}
+.taake-nabobenker img {
+    width: 5em;
+    height: 5em;
+}
+.taake-rykter {
+    display: grid;
+    gap: 0.7em;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.3em;
+    line-height: 1.2;
+}
+
+/* ---------- samme figur på en annen maskin ---------- */
+.taake-vindu .taake-kode {
+    padding: 0.3em 0.6em;
+    border: 0.2em solid #0000;
+    border-image: var(--rammerod) 16% / 0.24em;
+    color: var(--rod);
+    font-size: 2.6em;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-align: center;
+    user-select: text;
+}
+.taake-kodefelt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+}
+.taake-kodefelt input {
+    flex: 1 1 8em;
+    min-width: 0;
+    padding: 0.3em 0.6em;
+    border: 0;
+    border-bottom: 2.5px solid var(--blekk);
+    background: #f8ecccb3;
+    color: var(--blekk);
+    font: inherit;
+    font-size: 1.4em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+.taake-kodefelt input::placeholder {
+    color: #2a1c1866;
+}
+
+/* ---------- hvem er her ---------- */
+.taake-fjes {
+    flex: none;
+    width: 2.7em;
+    height: 2.7em;
+    margin: 0.2em 0 0.2em 0.3em;
+    border: 0.14em solid var(--blekk);
+    border-radius: 52% 48% 50% 50%;
+}
+.taake-varer.folk .venn strong {
+    color: var(--rod);
+}
+.taake-be {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1em;
+    margin-top: 0.9em;
+}
+.taake-be p {
+    margin: 0;
+}
+.taake-vindu button.taake-alle {
+    align-self: center;
+    flex: none;
+    margin-bottom: 0.7em;
+}
+
+/* ---------- speilet: figuren skal synes, så valgene ligger langs kanten ---------- */
+.taake-speil {
+    position: absolute;
+    right: 1.6em;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    width: min(27em, 46%);
+    max-height: calc(100% - 3em);
+    padding: 1.3em 0 1em;
+    border-radius: 0.35em;
+    transform: translateY(-50%);
+    pointer-events: auto;
+}
+.taake-speil header {
+    flex: none;
+    min-height: 3.4em;
+    padding: 0 4.6em 0.4em 1.4em;
+}
+.taake-speil h3 {
+    margin: 0.7em 0 0.3em;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.35em;
+    font-weight: 400;
+}
+.taake-speil footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em 1em;
+    padding: 0.6em 1.9em 0.2em 1.4em;
+}
+.taake-speil button:not(.lukk) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+}
+.taake-speil .tegn {
+    width: 1.25em;
+    height: 1.25em;
+}
+.taake-speil .ord button.paa {
+    border-image: var(--rammerod) 16% / 0.62em;
+    color: var(--rod);
+}
+.taake-speil i {
+    width: 1.1em;
+    height: 1.1em;
+    border: 1.5px solid var(--blekk);
+    border-radius: 45% 55% 50% 50%;
+}
+.taake-speilvalg {
+    min-height: 0;
+    padding: 0 1.4em 1.4em;
+    overflow: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(#000 calc(100% - 1.6em), #0000);
+}
+.taake-speil .ord,
+.taake-speil .farger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em;
+}
+/* Fargene er klatter med maling. */
+.taake-speil .farger button.farger-klatt {
+    justify-content: center;
+    width: max(3em, 44px);
+    min-height: 0;
+    height: max(3em, 44px);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+}
+.taake-speil .farger button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--farge);
+    mask: var(--rundvask) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 1px var(--blekk));
+}
+.taake-speil .farger button::after {
+    content: '';
+    position: absolute;
+    inset: 11%;
+    z-index: -1;
+    border-radius: 48% 52% 50% 50%;
+    background: var(--farge);
+}
+.taake-speil .farger .tegn {
+    filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 2px #000);
+}
+@media (max-aspect-ratio: 11/10) {
+    .taake-speil {
+        top: auto;
+        right: 1.2em;
+        bottom: 1.6em;
+        left: 1.2em;
+        width: auto;
+        max-height: 54%;
+        transform: none;
+    }
+}
+
+/* ---------- byggelista: ute i verden, så den er blekk og ikke papir ---------- */
+.taake-byggerad {
+    position: absolute;
+    left: 50%;
+    bottom: 0.7em;
+    width: max-content;
+    max-width: calc(100% - 2em);
+    padding: 0.2em 1em;
+    translate: -50% 0;
+    pointer-events: auto;
+    isolation: isolate;
+    animation: taake-inn 0.24s;
+}
+.taake-byggerad::before {
+    content: '';
+    position: absolute;
+    inset: -0.6em -1em;
+    z-index: -1;
+    border: solid #0000;
+    border-width: 0 5em;
+    border-image: var(--vask) 0 28% fill / 0 5em;
+}
+.taake-byggerad .topp {
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+}
+.taake-byggerad .topp button {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+.taake-byggerad .topp img {
+    width: 34px;
+    height: 34px;
+    opacity: 0.65;
+}
+.taake-byggerad .topp .tegn {
+    width: 25px;
+    height: 25px;
+}
+.taake-byggerad .topp .paa {
+    background: var(--ring) center / 100% no-repeat;
+}
+.taake-byggerad .topp .paa img {
+    opacity: 1;
+}
+.taake-byggerad .topp .riv.paa {
+    color: #ff9c84;
+}
+.taake-byggerad .topp strong {
+    flex: 1;
+    min-width: 5.5em;
+    overflow: hidden;
+    padding: 0 0.4em;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.5em;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.taake-byggerad .topp .ferdig {
+    width: 48px;
+    background: var(--segl) center / contain no-repeat;
+}
+.taake-byggerad kbd {
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+.taake-byggerad .rad {
+    display: flex;
+    gap: 0.3em;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+}
+.taake-byggerad .rad button {
+    position: relative;
+    flex: none;
+    width: 68px;
+    padding: 2px 0 4px;
+    opacity: 0.8;
+}
+.taake-byggerad .rad button.valgt {
+    opacity: 1;
+}
+/* Den valgte har en strek med rød maling under seg. */
+.taake-byggerad .rad button.valgt::after {
+    content: '';
+    position: absolute;
+    inset: auto 4px 0;
+    height: 5px;
+    background: var(--strok) center / 100% 100% no-repeat;
+}
+.taake-byggerad .rad button.laast > img {
+    filter: grayscale(1) brightness(0.65);
+}
+.taake-byggerad .rad button > img {
+    display: block;
+    width: 54px;
+    height: 48px;
+    margin: 0 auto;
+    object-fit: contain;
+}
+.taake-byggerad .rad span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 20px;
+}
+.taake-byggerad .rad i {
+    display: inline-flex;
+    align-items: center;
+    font-style: normal;
+}
+.taake-byggerad .rad i.nei {
+    color: #ffa58f;
+}
+.taake-byggerad .rad i img {
+    width: 20px;
+    height: 20px;
+}
+.taake-byggerad .laas .tegn {
+    width: 14px;
+    height: 14px;
+}
+.beroring .taake-byggerad {
+    left: 158px;
+    right: 206px;
+    bottom: 6px;
+    width: auto;
+    max-width: none;
+    translate: none;
+}
+.beroring .taake-byggerad .topp strong {
+    min-width: 0;
+    font-size: 0;
+}
+.beroring .taake-byggerad .topp {
+    justify-content: space-between;
+}
+
+/* ---------- mindre skjermer ---------- */
+@media (max-width: 900px) {
+    .taake-oppskrifter,
+    .taake-varer,
+    .taake-par,
+    .taake-hvem {
+        column-gap: 1.6em;
+    }
+}
+@media (max-width: 760px) {
+    .taake-hvem,
+    .taake-par,
+    .taake-taster {
+        grid-template-columns: 1fr;
+    }
+    .taake-krukkevalg {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .taake-forbi li {
+        grid-template-columns: 6.5em 1fr 6em;
+    }
+}
+@media (max-width: 660px) {
+    .beroring .taake-byggerad {
+        left: 0.6em;
+        right: 0.6em;
+        bottom: 212px;
+    }
+    /* Knappene får sin egen linje, så navnet på oppdraget ikke blir klemt. */
+    .taake-oppdrag li {
+        grid-template-columns: 2.8em 1fr;
+    }
+    .taake-oppdrag li > button {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+@media (max-height: 480px) {
+    .taake-speil {
+        right: 0.8em;
+        width: min(27em, 50%);
+        max-height: calc(100% - 1.6em);
+        padding: 0.6em 0 0.4em;
+    }
+    .taake-speil header {
+        min-height: 2.8em;
+    }
+    .taake-kart {
+        height: 60vh;
+    }
+}

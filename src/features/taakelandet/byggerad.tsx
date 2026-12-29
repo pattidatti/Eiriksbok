@@ -1,9 +1,9 @@
 // Lista med byggeklosser og møbler nederst på skjermen mens du bygger.
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Lock, RotateCw, Trash2, Undo2 } from 'lucide-react';
 import { erKloss, type Valg } from './bygging';
 import { useSpill } from './brukspill';
+import { Tegn } from './drakt/tegn';
 import { KLOSS, KLOSSER } from './regler/klosser';
 import { BYGG, BYGGTING } from './regler/teig';
 import type { Spill } from './spill';
@@ -77,18 +77,18 @@ export const Byggerad = ({
                     className={`riv ${v === 'riv' ? 'paa' : ''}`}
                     onClick={() => b.velg(v === 'riv' ? liste[0] : 'riv')}
                 >
-                    <Trash2 />
+                    <Tegn n="riv" />
                 </button>
                 <strong>{vare?.navn ?? 'Ta bort'}</strong>
                 {!beroring && (
                     <>
                         <button type="button" title="Vri" onClick={() => s.trykk('vri')}>
                             <kbd>R</kbd>
-                            <RotateCw />
+                            <Tegn n="vri" />
                         </button>
                         <button type="button" title="Angre" onClick={() => s.trykk('angre')}>
                             <kbd>Z</kbd>
-                            <Undo2 />
+                            <Tegn n="angre" />
                         </button>
                     </>
                 )}
@@ -99,7 +99,7 @@ export const Byggerad = ({
                     onClick={() => b.slutt()}
                 >
                     {!beroring && <kbd>B</kbd>}
-                    <Check />
+                    <Tegn n="hake" />
                 </button>
             </div>
             <div className="rad" ref={rad}>
@@ -117,7 +117,7 @@ export const Byggerad = ({
                             <img src={ikon[erKloss(k) ? `kloss:${k}` : `bygg:${k}`]} alt={q.navn} />
                             {laast ? (
                                 <span className="laas">
-                                    <Lock /> {laast}
+                                    <Tegn n="laas" /> {laast}
                                 </span>
                             ) : (
                                 <span>

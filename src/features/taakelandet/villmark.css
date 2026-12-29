@@ -1,28 +1,36 @@
-/* Det folk og monstre sier ute i verden: ei lita boble over hodet. */
+/* Det folk og monstre sier ute i verden: noen ord med krem blekk på et mørkt penselstrøk. */
 .taake-tall.tale {
-    max-width: 17em;
-    padding: 0.42em 0.8em 0.46em;
-    border-radius: 1.05em;
-    background: #fff8ea;
-    color: #2a1840;
-    font-size: 1.08em;
+    max-width: 15em;
+    padding: 0.35em 0.2em;
+    /* Tale skal leses, så den står rett. */
+    rotate: none !important;
+    font-family: inherit;
+    font-size: 1.1em;
     font-weight: 700;
     line-height: 1.22;
     text-align: center;
-    text-shadow: none;
-    white-space: normal;
     text-wrap: balance;
+    white-space: normal;
     width: max-content;
-    box-shadow: 0 3px 0 #2a184033;
 }
+.taake-tall.tale::before {
+    content: '';
+    position: absolute;
+    inset: -0.35em -1.1em;
+    z-index: -1;
+    border: solid #0000;
+    border-width: 0 3em;
+    border-image: var(--vask) 0 28% fill / 0 3em;
+}
+/* Halen peker på den som snakker. */
 .taake-tall.tale::after {
     content: '';
     position: absolute;
     left: 50%;
-    bottom: -0.42em;
-    width: 0.9em;
-    height: 0.9em;
-    background: inherit;
-    transform: translateX(-50%) rotate(45deg);
-    border-radius: 0.18em;
+    bottom: -0.85em;
+    width: 0.8em;
+    height: 0.65em;
+    translate: -50% 0;
+    background: #100b11a6;
+    clip-path: polygon(0 0, 100% 0, 35% 100%);
 }
