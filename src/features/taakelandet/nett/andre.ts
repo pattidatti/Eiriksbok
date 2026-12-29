@@ -168,7 +168,17 @@ export class Andre {
         for (const a of this.liste.values()) {
             const d = Math.hypot(a.f.x - this.s.jeg.x, a.f.z - this.s.jeg.z);
             if (d < 170) folk.tegn(a.f);
-            this.plasser(a.lapp, a.f.x, a.f.y + 2.25, a.f.z, d < 42, a.boble > 0, kamera, b, h);
+            this.plasser(
+                a.lapp,
+                a.f.x,
+                a.f.y + a.f.hopp + 2.25,
+                a.f.z,
+                d < 42,
+                a.boble > 0,
+                kamera,
+                b,
+                h
+            );
             a.lapp.classList.toggle('venn', !!this.s.nett?.iFolge(a.id));
         }
         const j = this.s.jeg;

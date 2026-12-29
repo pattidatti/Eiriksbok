@@ -958,7 +958,7 @@ export class Funnene {
         this.stupte = s.kropp.stuper;
         this.smaa.steg(dt);
         this.topper.steg(dt);
-        this.stunder.steg(dt);
+        this.stunder.steg(dt, this.svevoya());
         this.dyr.steg(dt, this.aktive, this.topper.ukjente);
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.4;
@@ -1115,6 +1115,18 @@ export class Funnene {
         });
     }
 
+    /** Står du på ei øy som svever? */
+    private svevoya() {
+        const { jeg: j, kropp } = this.s;
+        if (kropp.modus !== 'gaa') return null;
+        const a = this.aktive.find((q) => q.f.slag === 'himmeloy' && q.d < 14);
+        return a && j.y > a.f.y + 24 ? a.f : null;
+    }
+    /** Hva du sitter på, til de andre elevene. 4 er fuglen. */
+    get rir() {
+        return this.stunder.ri.oppe ? 4 : this.dyr.ri.nummer;
+    }
+
     /* ---------- det du kan gjøre der du står ---------- */
     bruk(): Bruk {
         const s = this.s,
@@ -1175,7 +1187,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return this.smaa.bruk();
+        return this.stunder.ri.bruk() ?? this.smaa.bruk() ?? this.dyr.ri.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,

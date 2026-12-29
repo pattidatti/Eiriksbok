@@ -195,11 +195,9 @@ export class Effekter {
             r.add(m);
             this.vifter.push(m);
         }
-        for (let i = 0; i < 2; i++) {
-            const l = new T.PointLight('#ff8a3c', 0, 15, 1.7);
-            this.brann.push(l);
-            r.add(l);
-        }
+        const l = new T.PointLight('#ff8a3c', 0, 15, 1.7);
+        this.brann.push(l);
+        r.add(l);
     }
     sprut(
         x: number,

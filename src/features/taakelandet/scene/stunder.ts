@@ -11,6 +11,7 @@ import type { Spill } from '../spill';
 import { GLO, Mange, felles, fro, ny, stoff } from './bygg';
 import { Flokk, dyrestoff } from './dyremodeller';
 import type { Deler } from './smaa';
+import { Stormfugl } from './stormfugl';
 
 type Skatt = { x: number; y: number; z: number; t: number; hva: 'fjaer' | 'stjerne' };
 const BLAA = new T.Color('#a9dcff'),
@@ -75,6 +76,8 @@ export class Stunder {
     /** Skum og sprut i havet. Er `n` under null, står det rett opp som ei blåst. */
     private plask: { x: number; z: number; t: number; s: number; n: number }[] = [];
     private rnd = Math.random;
+    /** Fuglen som bærer deg. */
+    readonly ri: Stormfugl;
 
     /** Sekunder til neste gang, og hvor langt den er kommet nå. */
     private fugl = { om: 150 + Math.random() * 90, t: -1, x: 0, z: 0, y: 0, v: 0, slapp: false };
@@ -83,10 +86,12 @@ export class Stunder {
 
     constructor(s: Spill) {
         this.s = s;
+        this.ri = new Stormfugl(s);
         this.stjerne = new Mange(s.ute, stjerneform(), 3, this.ting, false);
         this.fjaer = new Mange(s.ute, fjaerform(), 3, this.ting);
     }
-    steg(dt: number) {
+    steg(dt: number, oy: { x: number; z: number } | null) {
+        this.ri.steg(dt, oy);
         for (const p of this.plask) p.t += dt;
         this.plask = this.plask.filter((p) => p.t < 2.6);
         this.flyr(dt);
@@ -136,7 +141,7 @@ export class Stunder {
         const f = this.fugl,
             { x, y, z } = this.s.jeg;
         if (f.t < 0) {
-            if ((f.om -= dt) > 0 || felles.natt.value > 0.7) return;
+            if ((f.om -= dt) > 0 || felles.natt.value > 0.7 || this.ri.til !== 'borte') return;
             f.v = this.rnd() * 6.283;
             const side = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
             f.x = x + Math.cos(f.v) * side;
@@ -164,6 +169,20 @@ export class Stunder {
                 t: 0,
                 hva: 'fjaer',
             });
+        }
+        // Svever du inn over ryggen på den, blir du med.
+        const bx = f.x + Math.sin(f.v) * u,
+            bz = f.z + Math.cos(f.v) * u,
+            { kropp } = this.s;
+        if (
+            (kropp.modus === 'sveve' || kropp.modus === 'luft') &&
+            Math.hypot(bx - x, bz - z) < 5 &&
+            Math.abs(y - f.y - 1) < 3.5
+        ) {
+            this.ri.fang(bx, f.y, bz, f.v);
+            f.t = -1;
+            f.om = 400;
+            return;
         }
         if (u > 330) {
             f.t = -1;
@@ -333,7 +352,10 @@ export class Stunder {
         this.fjaer.tom();
         this.fuglen?.tom();
         this.hvalen?.tom();
-        if (f.t >= 0) {
+        if (this.ri.til !== 'borte') {
+            this.fuglen ??= new Flokk(this.s.ute, 'stormfugl', 1, this.mat, true);
+            this.ri.tegn(this.fuglen, d.gloen);
+        } else if (f.t >= 0) {
             this.fuglen ??= new Flokk(this.s.ute, 'stormfugl', 1, this.mat, true);
             const u = this.langs(),
                 // Noen tunge slag, og så glir den.
