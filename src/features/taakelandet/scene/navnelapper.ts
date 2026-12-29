@@ -65,6 +65,9 @@ const treffer = (a: Boks, b: Boks, luft = 0) =>
     Math.abs(a[0] - b[0]) < a[2] + b[2] + luft &&
     a[1] - a[3] < b[1] + luft &&
     a[1] > b[1] - b[3] - luft;
+/** Er stedet i bildet, er hele navnet det også. Går stedet ut av kanten, glir navnet med ut. */
+export const holdInne = (x: number, halv: number, b: number) =>
+    klem(x, halv + 6, b - halv - 6) + Math.min(0, x) + Math.max(0, x - b);
 /**
  * Hvor mange linjer opp lappen må for å stå fritt. `naa` er der den står nå, så den blir der når den kan.
  * -1 når det ikke er plass.
@@ -116,6 +119,8 @@ const lagEl = () => {
 export class Navnelapper {
     /** Der det står noe på skjermen nå. Det folk sier, legger seg over dette. */
     readonly brukt: Boks[] = [];
+    /** Der pila mot målet står. Settes av viser.tsx, og navnene holder seg unna. */
+    pila: Boks | null = null;
     private til: HTMLElement;
     private hoyder: Hoyder;
     private vist = new Map<string, Vist>();
@@ -236,6 +241,7 @@ export class Navnelapper {
     ) {
         this.ramme++;
         this.brukt.length = 0;
+        if (this.pila) this.brukt.push(this.pila);
         if (b !== this.bredde) {
             // Skrifta følger bredden på skjermen. Da må alt måles på nytt.
             this.bredde = b;
@@ -295,7 +301,7 @@ export class Navnelapper {
             if ((n < MAKS || fast) && (!skjult || fast)) {
                 const x = ((P.x + 1) / 2) * b,
                     y = ((1 - P.y) / 2) * h,
-                    q: Boks = [x, y, v.b, v.h];
+                    q: Boks = [holdInne(x, v.b, b), y, v.b, v.h];
                 if (l.sier) {
                     // Hele setningen skal kunne leses, også når den som sier den, står i kanten.
                     q[0] = klem(x, v.b + 10, b - v.b - 10);
@@ -304,7 +310,7 @@ export class Navnelapper {
                 }
                 const linje = fast
                     ? 0
-                    : ledigLinje(q, this.brukt, v.linje, l.slag === 'sted' ? 3 : 2);
+                    : ledigLinje(q, this.brukt, v.linje, l.slag === 'sted' || l.rolle ? 3 : 2);
                 if (linje >= 0) {
                     v.framme = true;
                     n++;
@@ -339,7 +345,7 @@ export class Navnelapper {
         if (v.syn <= 0) return;
         if (kamera) P.set(v.l.x, v.y, v.l.z).project(kamera);
         if (P.z > 1) return this.sett(v, 0);
-        v.el.style.transform = `translate3d(${(((P.x + 1) / 2) * b).toFixed(1)}px, ${(((1 - P.y) / 2) * h - v.opp).toFixed(1)}px, 0) translate(-50%, -100%)`;
+        v.el.style.transform = `translate3d(${holdInne(((P.x + 1) / 2) * b, v.b, b).toFixed(1)}px, ${(((1 - P.y) / 2) * h - v.opp).toFixed(1)}px, 0) translate(-50%, -100%)`;
     }
     private sett(v: Vist, syn: number) {
         v.syn = syn < 0.02 ? 0 : Math.min(1, syn);
