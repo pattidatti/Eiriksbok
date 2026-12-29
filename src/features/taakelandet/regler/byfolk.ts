@@ -87,6 +87,7 @@ export const YRKE: Record<string, string> = {
     snekker: 'Snekker',
     kokk: 'Kokk',
     utroper: 'Utroper',
+    vaktsjef: 'Vaktsjef',
 };
 
 /** Det Ragna sier når du snakker med henne. */
