@@ -20,7 +20,17 @@ Kjør køen fra en oppdatert `main`:
 - **Ny artikkel:** velg et kort navn på filmen (bare a-z, 0-9 og bindestrek). Lag grenen `claude/storfilm-<film>` fra `origin/main`, skriv artikkelstien i `storfilm/filmer/<film>/kilde.txt` og push med en gang, så ingen andre økter tar den samme. Grenen og mappa må ha samme navn.
 - **HALVFERDIG:** en tidligere kjøring stoppet. Hent grenen, flett inn `origin/main`, legg til linja `forsøk <n>` nederst i `kilde.txt`, og fortsett der den slapp. Les `RAPPORT.md` hvis den finnes, og se på siste kjøring i GitHub Actions.
 
-Handler artikkelen om folkemord, overgrep eller død, skal filmen være rolig og verdig. Vis steder, ting og spor, ikke vold. Skyggeteater og akvarell passer. Dropp ikke artikkelen.
+Handler artikkelen om folkemord, overgrep eller død, skal filmen være rolig og verdig. Vis steder, ting og spor, ikke vold. Dropp ikke artikkelen.
+
+**Alvor er en tone, ikke en stil.** De fire første alvorlige filmene ble alle skyggeteater, og eieren ble lei av det. Finn de to siste alvorlige filmene (`grep -l '"tone": "rolig"' storfilm/filmer/*/manus.json`), og velg en annen stil enn begge. Velg ut fra tid og sted, slik du gjør ellers:
+
+- **Akvarell og blekk:** flukt, reiser, natur og minner. Fargen kan renne ut, eller komme tilbake.
+- **Utklippet papir:** familier, barndom og hverdag. Dempede farger, revne kanter og tomrom etter dem som mangler.
+- **Tegneserie i halvtone eller plakat:** 1900-tallet, propaganda og diktatur. Få farger og store, rolige flater.
+- **Broderi:** middelalder, kart og folk som flytter på seg. Tråden kan ryke.
+- **Glassmaleri:** tro, forfølgelse og middelalder.
+
+Roen kommer av tempoet, lyset og musikken. Samme stil kan også få en ny drakt: andre farger, et annet materiale, en annen måte å tegne folk på og andre overganger. En ny drakt er likevel den samme stilen når du velger etter regelen over. Skriv i rapporten hva som skiller filmen fra den forrige alvorlige.
 
 **Lær av de siste filmene.** Les «Ikke bra nok» i `RAPPORT.md` til de tre siste artikkelfilmene, og «Dette har eieren sagt» i `KONTROLL.md`. Skriv i din egen rapport hvilke av svakhetene du unngikk, og hvordan.
 
