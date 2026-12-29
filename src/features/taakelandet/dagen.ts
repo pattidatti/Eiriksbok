@@ -4,6 +4,8 @@
 
 import { lyd } from './lyd';
 import { ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
+import type { Rom } from './hendelser/rom';
+import { Myntspor } from './myntspor';
 import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
@@ -34,6 +36,7 @@ const naermest = <P extends { x: number; z: number }>(l: P[], j: { x: number; z:
 
 export class Dagen {
     private s: Spill;
+    readonly mynter: Myntspor;
     /** Bålene du har tent selv i dag. */
     private baal: (Baal & { tent: number })[] = [];
     private stille = 0;
@@ -43,6 +46,7 @@ export class Dagen {
     private sjekk = 0;
     constructor(s: Spill) {
         this.s = s;
+        this.mynter = new Myntspor(s);
         const { leder } = s.villmark,
             langs = leder.faste;
         leder.faste = () => [...langs(), ...this.baal];
@@ -85,6 +89,13 @@ export class Dagen {
         const n = this.s.villmark.leder.naa;
         return n?.k === MOTTAKET ? (n.rom.folk[0] ?? null) : null;
     }
+    /** Embla finnes bare én gang: er hun ute hos deg, er hun ikke ved ambolten. */
+    get emblaUte() {
+        const n = this.s.villmark.leder.naa;
+        if (n?.k === MOTTAKET) this.emblarom = n.rom;
+        return !!this.emblarom?.folk.length;
+    }
+    private emblarom: Rom | null = null;
     private byen() {
         const { s } = this,
             g = s.sp.gjort,
@@ -212,8 +223,8 @@ export class Dagen {
             return s.tavle.nyttSted('Sola står opp', 'Du var våken hele natta');
         }
         // Sitter du ved bålet den første kvelden, går sola ned mens du ser på: fort først, og så roligere.
-        this.skumrer = sent && !g.storforbi && (!!this.legger || (sitter && this.stille > 2.5));
-        if (this.skumrer) h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
+        this.skumrer = sent && !g.storforbi && (!!this.legger || (sitter && this.stille > 1.5));
+        if (this.skumrer) h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 3.6, 0.7, 2.1));
         if (!this.legger) return;
         this.legger += dt;
         // Reiser du deg, er du oppe igjen.
@@ -319,7 +330,6 @@ export class Dagen {
             if (s.hule || s.nede > 0) return;
             lyd('fro', 0.6);
             s.tavle.si('Den er borte. Nå kan du sove.', 'god');
-            s.gaXp('klatre', 30);
         }
     }
     steg(dt: number) {
@@ -327,6 +337,7 @@ export class Dagen {
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
         this.musa(dt);
         this.enga();
+        this.mynter.steg();
         this.byen();
         this.natta(dt);
         this.sittNed(dt);

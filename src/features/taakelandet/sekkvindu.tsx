@@ -100,7 +100,7 @@ const Ferdigheter = ({ s, ikon }: Felles) => {
                         {FERDIGHET[valgt]} <em>{n}</em>
                     </h3>
                     <Oving s={s} f={valgt} n={n} />
-                    <p>Hvert nivå: {LITT[valgt].toLowerCase()}, og noe nytt på tegningen.</p>
+                    <p>{LITT[valgt]}. Tegningen får også noe nytt for hvert nivå.</p>
                 </div>
                 <ul>
                     {belonninger(valgt).map((b, i) => (

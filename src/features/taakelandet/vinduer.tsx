@@ -84,7 +84,7 @@ export const Oppskriftrad = ({
                 </strong>
                 {laast ? (
                     <span>
-                        Krever {FERDIGHET[op.ferdighet]} {op.niva}. Du har {n}.
+                        Du må være nivå {op.niva} i {FERDIGHET[op.ferdighet]}. Nå er du nivå {n}.
                     </span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
@@ -161,40 +161,48 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
         )}
     </ul>
 );
-const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
-    <Ramme
-        s={s}
-        tittel={BENKNAVN[benk]}
-        hvem={
-            ({ arbeidsbenk: 'snekker', ovn: 'krukkemaker', smie: 'smed', gryte: 'kokk' } as const)[
-                benk
-            ]
-        }
-        under={
-            {
-                arbeidsbenk: 'Her fyller du krukker og syr klær.',
-                ovn: 'Her blir leire til krukker og malm til metall.',
-                smie: 'Her blir metall til verktøy og våpen.',
-                gryte: 'Her lager du mat. Mat gir liv når du er ute.',
-            }[benk]
-        }
-        bred
-    >
-        <ul className="taake-oppskrifter">
-            {oppskriftene(s, benk).map((o) => (
-                <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />
-            ))}
-        </ul>
-        <p className="fot">
-            {benk === 'smie' &&
-                niva(s.sp, 'smi') < 2 &&
-                'Du lærer å smi når du smelter kobbermalm i ovnen. '}
-            Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
-            {s.bankVed?.some((p) => p) && ' Du kan også bruke det som ligger i banken.'}
-        </p>
-        <Laerer s={s} benk={benk} />
-    </Ramme>
-);
+const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
+    const ledig = s.sp.sekk.filter((p) => !p).length;
+    return (
+        <Ramme
+            s={s}
+            tittel={BENKNAVN[benk]}
+            hvem={
+                (
+                    {
+                        arbeidsbenk: 'snekker',
+                        ovn: 'krukkemaker',
+                        smie: 'smed',
+                        gryte: 'kokk',
+                    } as const
+                )[benk]
+            }
+            under={
+                {
+                    arbeidsbenk: 'Her fyller du krukker og syr klær.',
+                    ovn: 'Her blir leire til krukker og malm til metall.',
+                    smie: 'Her blir metall til verktøy og våpen.',
+                    gryte: 'Her lager du mat. Mat gir liv når du er ute.',
+                }[benk]
+            }
+            bred
+        >
+            <ul className="taake-oppskrifter">
+                {oppskriftene(s, benk).map((o) => (
+                    <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />
+                ))}
+            </ul>
+            <p className="fot">
+                {benk === 'smie' &&
+                    niva(s.sp, 'smi') < 2 &&
+                    'Smelt kobbermalm i ovnen, så blir du flinkere til å smi. '}
+                {ledig ? `Du har plass til ${ledig} ting til i sekken.` : 'Sekken er full.'}
+                {s.bankVed?.some((p) => p) && ' Du kan også bruke det som ligger i banken.'}
+            </p>
+            <Laerer s={s} benk={benk} />
+        </Ramme>
+    );
+};
 const Bank = ({ s, ikon }: Felles) => {
     const sp = s.sp,
         flytt = (fra: Sekk, til: Sekk, i: number) => {

@@ -791,7 +791,6 @@ export class Kjemper {
             return true;
         });
         if (tatt.length) {
-            s.gaXp('klatre', 6 * tatt.length);
             villyd(s, 'klang', j.x, j.z, 0.35, 40);
         }
         this.blomst = this.blomst.filter((b) => b.t > 0);
@@ -807,13 +806,17 @@ export class Kjemper {
         s.tavle.nyttSted(
             navn,
             {
-                troll: 'Gammel som fjellet. Hold deg unna føttene',
+                // Hver av de store har sin egen setning. Ellers ser de ut som den samme.
+                troll:
+                    {
+                        troll1: 'Det vokser trær på hodet hans. Han har ikke merket det',
+                        troll2: 'Hun bærer et helt fjell på ryggen. Hold deg unna føttene',
+                    }[id] ?? 'Større enn kirketårnet hjemme. Hold deg unna føttene',
                 hjort: 'Følg sporene dens. De lyser',
-                orm: 'Den har bodd her lenger enn noen kan huske',
+                orm: 'Den er lengre enn båten din. Mye lengre',
                 rise: q.egen?.snill ? 'Sitt stille, så går han forbi' : 'Gjem deg for lyset',
             }[q.k.slag]
         );
-        s.gaXp('klatre', 30);
     }
     private serPaaDeg(q: Kjempekropp, dt: number, d: number) {
         const j = this.s.jeg,

@@ -175,7 +175,11 @@ export class Villmark {
         if (d < 12 || v.t > 150 || a > 90 || this.s.hule) this.veilys = null;
     }
     bruk(): Bruk {
-        return this.s.hule ? null : (this.leder.bruk() ?? this.biter.bruk() ?? this.veifolk.bruk());
+        return this.s.hule ? null : this.biter.bruk();
+    }
+    /** Folk du møter, går foran alt det andre du kan gjøre der du står. */
+    folkebruk(): Bruk {
+        return this.s.hule ? null : (this.leder.bruk() ?? this.veifolk.bruk());
     }
     /** Bålene som scenene har tent, til lampene i spillet. */
     get baal(): Ildsted[] {
@@ -199,6 +203,7 @@ export class Villmark {
     /** Lagt oppå scenene mens lederen tegner, så alt lyser i ett kall. */
     ekstra() {
         this.biter.tegn(this.leder.glo);
+        this.s.dagen.mynter.tegn();
         this.veifolk.tegn(this.ting, this.leder.glo);
         this.morket.tegn(this.leder.glo);
         if (!this.s.hule) this.ildfluer.tegn(this.leder.glo);

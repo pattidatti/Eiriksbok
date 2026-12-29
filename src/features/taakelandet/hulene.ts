@@ -218,7 +218,7 @@ export class Hulene {
         if (!her) return;
         if (!this.hvisket) {
             this.hvisket = true;
-            s.tavle.si('Det sover! Snik deg helt inntil, så slår du hardest.', 'vanlig');
+            s.tavle.si('Det sover! Du får ett gratis slag, hvis du er rask.', 'vanlig');
         }
         s.tall.vis('Zzz', k.x, s.gulv(k.x, k.z) + 2.4, k.z, 'ord', 1.3, 2);
         s.effekter.sprut(k.x, s.gulv(k.x, k.z) + 1.4, k.z, 5, ['#d8c8e8', '#f0e8ff'], {

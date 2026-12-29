@@ -305,7 +305,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             si(
                 w,
                 'pris',
-                `${TING[g].navn} koster ${Math.round(w.pris[g])} kobber, opp fra ${Math.round(f[g])}.${skyld ? ` ${skyld.navn} er stengt.` : ' Flere bruker det enn som henter det.'}`,
+                `${TING[g].navn} er blitt dyrt: ${Math.round(w.pris[g])} kobber. Før var det ${Math.round(f[g])}.${skyld ? ` Monstrene har stengt ${skyld.navn}.` : ' Har du noe, så selg det nå!'}`,
                 skyld?.i ?? 0
             );
         }
@@ -411,7 +411,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
             n: 5,
             lonn: Math.round(w.pris[dyr] * 7),
             tekst: `Byen mangler ${TING[dyr].navn.toLowerCase()}`,
-            om: `Prisen er ${Math.round(w.pris[dyr])} kobber nå. Tavla betaler mer for fem på en gang.`,
+            om: 'Kom med fem på en gang. Da får du mer for dem her enn på torget.',
         });
     const tatt = STED.filter((s) => s.i && w.stengt[s.i] && s.land !== 'taake').sort(
         (a, b) =>
@@ -436,7 +436,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
         n: 8,
         lonn: 22,
         tekst: 'Slå åtte monstre',
-        om: 'Der ingen jakter, blir de bare flere.',
+        om: 'Noen må gjøre det. I dag er det deg.',
     });
     return ut;
 };

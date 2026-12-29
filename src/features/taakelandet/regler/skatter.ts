@@ -70,7 +70,7 @@ const RADER: Record<Spor, Rad[]> = {
         ['krystall', 'Krystallkrona', 2, 'funn:krystall', 'Holder du hodet stille, hører du den synge.', 'Der steinene gror'],
         ['fyr', 'Fyrhatten', 3, 'funn:fyr', 'Lyset går rundt og rundt. Et skip kommer nok snart.', 'I et fyr ved havet'],
         ['ulv', 'Ulvehetta', 2, 'hule:ekko', 'Ulvene i Ekkohula blir stille når de ser den.', 'Der fjellet svarer deg'],
-        ['tusse', 'Haugtussehetta', 2, 'kammer', 'Med den på hører du mer. Særlig det du ikke skulle høre.', 'I et sidekammer i Dalgrotta'],
+        ['tusse', 'Haugtussehetta', 2, 'kammer', 'Nå hører du hva tussene sier om deg. Det er ikke pent.', 'I et sidekammer i Dalgrotta'],
         ['hjelm', 'Hjelmen uten horn', 1, 'leir', 'Vikingene hadde aldri horn på hjelmen. Nå vet du det.', 'I en leir med vakter'],
         ['gevir', 'Tåkegeviret', 3, 'hjort', 'Hjorten mister geviret hver vinter. I år fikk du det.', 'Gå en stund ved siden av Tåkehjorten'],
         ['snohetta', 'Snøhetta', 3, 'fjellmor', 'Et helt fjell på hodet. Det bor noen i den lille hytta.', 'Følg Fjellmor uten å bli tråkket på'],

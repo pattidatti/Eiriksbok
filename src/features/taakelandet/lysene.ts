@@ -131,7 +131,6 @@ export class Lysene {
         s.himmel.klokke = Math.max(s.himmel.klokke, 5.9);
         gjor(s.sp, 'lysvist');
         for (const q of this.l) q.tent = Math.max(q.tent, 0.02);
-        s.gaXp('klatre', 60);
         s.tavle.si('Følg det lyset du vil. Kusken i byen kjører deg et stykke.', 'nyhet');
         s.tavle.endret();
         s.lagre?.();

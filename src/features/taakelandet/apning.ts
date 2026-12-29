@@ -88,6 +88,32 @@ export class Apning {
         }
         s.ute.add(this.g);
     }
+    /**
+     * Den første turen skal ende på enga, også når du styrer litt feil. Svarer med hvilken vei vinden
+     * trekker, og hvor fort du skal synke for å komme fram. Etterpå flyr du som du vil.
+     */
+    medvind(fart: number) {
+        const { sp, jeg: j } = this.s,
+            g = sp.gjort,
+            igjen = Math.hypot(ENGA.x - j.x, ENGA.z - j.z);
+        if (!g.vinge || g.tyver || g.skjote || g.teig || igjen < 14) return null;
+        // Den neste ringen, eller enga når det ikke er flere foran deg.
+        let naer = 55,
+            til = { x: ENGA.x, y: bakke(ENGA.x, ENGA.z) + 3, z: ENGA.z };
+        for (const q of RINGENE) {
+            const d = Math.hypot(q.x - j.x, q.z - j.z);
+            if (d > naer || d < 5 || Math.hypot(ENGA.x - q.x, ENGA.z - q.z) > igjen - 5) continue;
+            naer = d;
+            til = q;
+        }
+        const dx = til.x - j.x,
+            dz = til.z - j.z,
+            r = Math.atan2(dx, dz),
+            foran = bakke(j.x + Math.sin(j.r) * 14, j.z + Math.cos(j.r) * 14),
+            vy = klem((til.y - 1 - j.y) / (Math.max(4, Math.hypot(dx, dz)) / fart), -4.6, 2.2);
+        // Over skogen skal du aldri bli lavere enn trærne.
+        return { r, vy: j.y - foran < (igjen > 45 ? 9 : 3) ? Math.max(vy, 2.4) : vy };
+    }
     /** Kista eleven kan åpne nå. */
     get kista() {
         const g = this.s.sp.gjort;

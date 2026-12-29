@@ -485,7 +485,6 @@ export class Samfunn {
         if (!n) return lyd('nei');
         sp.gjort.rutersolgt = (sp.gjort.rutersolgt ?? 0) + n * 10;
         sp.penger += n;
-        this.s.gaXp('klatre', n * 2);
         lyd('mynt');
         this.s.tavle.endret();
     }
@@ -701,6 +700,8 @@ export class Samfunn {
             }
         return true;
     }
+    /** Du har trykket på hammeren én gang her, og blitt spurt om det er her du vil bo. */
+    private spurt: { x: number; z: number; tid: number } | null = null;
     /** Hammeren mens du er et annet sted enn hjemme. */
     vilBygge() {
         const { s } = this,
@@ -710,7 +711,18 @@ export class Samfunn {
             lyd('klikk');
             return s.tavle.si('Du bygger hjemme. Følg pila dit.');
         }
-        if (this.kanSettes) return this.slaNed();
+        if (this.kanSettes) {
+            // Du bestemmer selv hvor. Ett trykk viser tomta, og det neste tar den.
+            const f = this.spurt,
+                j = s.jeg;
+            if (f && s.naa - f.tid < 8 && Math.hypot(f.x - j.x, f.z - j.z) < 5) {
+                this.spurt = null;
+                return this.slaNed();
+            }
+            this.spurt = { x: j.x, z: j.z, tid: s.naa };
+            lyd('klikk');
+            return s.tavle.si('Vil du bo akkurat her? Trykk en gang til.');
+        }
         lyd('nei');
         s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
     }

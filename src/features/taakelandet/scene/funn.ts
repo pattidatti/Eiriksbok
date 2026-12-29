@@ -833,7 +833,7 @@ export class Funnene {
                     glo: true,
                 }
             );
-        s.gaXp('klatre', 20);
+        s.funnpenger(5);
         this.former(a);
         s.tavle.endret();
     }
@@ -961,7 +961,7 @@ export class Funnene {
         });
         lyd('stein', 0.9);
         s.kamera.stot(0.3);
-        s.gaXp('klatre', 20);
+        s.funnpenger(5);
         this.former(a);
         s.tavle.endret();
     }
@@ -1123,7 +1123,8 @@ export class Funnene {
             a.f.navn,
             nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
-        s.gaXp('klatre', nytt ? 30 : 10);
+        // Å finne steder gjør deg rik, ikke flinkere til å klatre.
+        s.funnpenger(nytt ? 8 : 3);
         lyd('lur', nytt ? 0.45 : 0.25);
     }
     private taFro(a: Aktiv) {
@@ -1149,9 +1150,13 @@ export class Funnene {
             glo: true,
         });
         for (const [t, n] of q.ting) s.slippTing(t, n, x, y + 0.9, z);
-        s.faPenger(q.kobber, x, y + 1, z);
+        s.faPenger(
+            q.kobber + { dal: 3, skog: 5, kyst: 6, fjell: 8, ild: 12, taake: 12 }[a.f.land],
+            x,
+            y + 1,
+            z
+        );
         s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
-        s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
     }
     /** Er eleven inne, tas skallet bort. Er kista urørt, klinger det svakt derinne fra. */
     private rommet(a: Aktiv, dt: number, d: number) {

@@ -20,7 +20,7 @@ const LYKT = new T.Color('#ffc46a'),
         stein: [
             'Trollet tråkker i stykker veien. Hver eneste dag!',
             'Kjenner du at bakken rister? Da kommer Skogkallen.',
-            'Stein på stein. Så kommer det et troll.',
+            'Jeg legger stein, og trollet sparker den bort. Sånn har vi holdt på i elleve år.',
         ],
         ved: [
             'Ta med ved. Du får bruk for bål når det blir mørkt.',

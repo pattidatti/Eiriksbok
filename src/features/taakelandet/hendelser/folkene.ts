@@ -74,6 +74,15 @@ const treet: Scene['lag'] = (r) => {
                     2.4,
                     1.5
                 );
+                // Den kaster løv i været, så du ser hvor ropet kommer fra.
+                if (r.naer() > 9)
+                    s.effekter.sprut(f.x, r.y + 1.5, f.z, 14, ['#ffd36b', '#e8963a', '#c8d86a'], {
+                        fart: 1.6,
+                        opp: 13,
+                        s: 0.3,
+                        g: 7,
+                        liv: 2.4,
+                    });
             }
             return false;
         },
@@ -148,9 +157,8 @@ const baalet: Scene['lag'] = (r) => {
                 tatt = true;
                 sekk.vis = 0;
                 r.gi(ex, ez, {
-                    kobber: 10,
+                    kobber: 14,
                     ting: [[velg<Tingen>(['krukke', 'tau', 'olje', 'suppe']), 1]],
-                    xp: ['klatre', 14],
                 });
             }
             if (v !== 'blaas' || b.brenner) return;
@@ -402,7 +410,8 @@ const vandreren: Scene['lag'] = (r) => {
 };
 
 export const FOLKESCENER: Record<string, Scene> = {
-    treet: { plass: 4, langt: [44, 60], lag: treet },
+    // Den som roper, blir der til du har lett ferdig.
+    treet: { plass: 4, langt: [44, 60], nok: 85, lag: treet },
     baalet: { plass: 4, langt: [38, 54], lag: baalet },
     overfallet: { plass: 5, langt: [44, 62], lag: overfallet },
     kramkaren: { plass: 4, langt: [36, 52], lag: kramkaren },

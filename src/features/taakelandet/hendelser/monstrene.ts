@@ -28,7 +28,7 @@ const tyvene: Scene['lag'] = (r) => {
                 if (r.tomt) return true;
                 if (!lever.some(jaktet) && r.naer() > 32) {
                     s.tavle.si('De så aldri hvem det var.', 'god');
-                    s.gaXp('klatre', 30);
+                    s.gaXp('klatre', 5);
                     return true;
                 }
                 return tatt > 45;
@@ -69,9 +69,8 @@ const tyvene: Scene['lag'] = (r) => {
             kiste.vis = 0;
             lyd('kiste');
             r.gi(r.x, r.z, {
-                kobber: 20,
+                kobber: 24,
                 ting: [[velg<Tingen>(['ild', 'olje', 'barre', 'silke']), 2]],
-                xp: ['klatre', 12],
             });
         },
         bruk: () =>
@@ -128,7 +127,7 @@ const sporene: Scene['lag'] = (r) => {
             }
             if (tatt && d > 24) {
                 s.tavle.si('Det sover fortsatt.', 'god');
-                s.gaXp('klatre', 40);
+                s.gaXp('klatre', 6);
                 return true;
             }
             return false;
@@ -138,12 +137,11 @@ const sporene: Scene['lag'] = (r) => {
             tatt = true;
             kiste.vis = 0;
             r.gi(kx, kz, {
-                kobber: 24,
+                kobber: 28,
                 ting: [
                     [velg<Tingen>(['barre', 'olje', 'suppe']), 1],
                     ['ild', 1],
                 ],
-                xp: ['klatre', 16],
             });
         },
         bruk: () =>
@@ -238,7 +236,6 @@ const sauetroll: Scene['lag'] = (r) => {
         r.lyd('braek', sau.x, sau.z, 1, 70);
         const a = Math.atan2(sau.x - sist.x, sau.z - sist.z);
         gjeter = r.person('noen', sau.x + Math.sin(a) * 34, sau.z + Math.cos(a) * 34, a + Math.PI);
-        s.gaXp('klatre', 14);
     };
     return {
         sted: () => dyr ?? sist,
@@ -336,7 +333,6 @@ const krigen: Scene['lag'] = (r) => {
                     ['kobbermalm', 2],
                     ['kjott', 2],
                 ],
-                xp: ['klatre', 18],
             });
         },
         bruk: () =>
@@ -403,7 +399,6 @@ const skattetusse: Scene['lag'] = (r) => {
                     r.gi(sist.x, sist.z, {
                         kobber: 30,
                         ting: R() < 0.12 ? [['gullskaal', 1]] : [['barre', 1]],
-                        xp: ['klatre', 24],
                     });
                     gjor(s.sp, 'skattetusse');
                 }
@@ -417,7 +412,14 @@ const skattetusse: Scene['lag'] = (r) => {
                     lyd('mynt', Math.max(0, 0.5 - r.naer(k.x, k.z) / 60));
                     r.si(
                         { x: k.x, y: r.y, z: k.z },
-                        velg(['Én til meg …', 'To til meg …', 'Tre til meg …'], r.R),
+                        velg(
+                            [
+                                'Fire, fem, sju … Nei, vent.',
+                                'Alt dette er mitt! Mitt!',
+                                'En mynt til meg. Og en til meg.',
+                            ],
+                            r.R
+                        ),
                         1.4,
                         2.4
                     );

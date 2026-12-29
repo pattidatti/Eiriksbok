@@ -93,7 +93,8 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         B.classList.toggle('merke', !ikon[p.ikon]);
                         bilde.current.src = ikon[p.ikon] ?? '';
                     }
-                    const d = Math.hypot(p.x - j.x, p.z - j.z);
+                    const d = Math.hypot(p.x - j.x, p.z - j.z),
+                        igjen = d + (p.videre ?? 0);
                     V.set(p.x, d > 60 ? Math.max(p.y, j.y - d * 0.05) : p.y, p.z).project(
                         s.kamera.c
                     );
@@ -103,7 +104,10 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         m = 40;
                     let x = ((kx + 1) / 2) * b,
                         y = ((1 - ky) / 2) * h;
-                    if (bak) x = x < b / 2 ? m : b - m;
+                    // Bak deg finnes ikke noe sted på skjermen å peke på. Da peker pila rett ut av kanten.
+                    if (bak) x = x < b / 2 ? -9 * b : 10 * b;
+                    const mx = x,
+                        my = y;
                     if (naa - lest > 300) {
                         lest = naa;
                         opptatt = kortene(B.parentElement!, el);
@@ -122,10 +126,10 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                     B.style.transform = `translate(${x.toFixed(1)}px,${(y + hopp).toFixed(1)}px)`;
                     if (pil.current)
                         pil.current.style.transform = ute
-                            ? `rotate(${Math.atan2(((1 - ky) / 2) * h - y, ((kx + 1) / 2) * b - x) - Math.PI / 2}rad)`
+                            ? `rotate(${Math.atan2(my - y, mx - x) - Math.PI / 2}rad)`
                             : '';
                     if (langt.current)
-                        langt.current.textContent = d > 28 ? `${Math.round(d)} m` : '';
+                        langt.current.textContent = igjen > 28 ? `${Math.round(igjen)} m` : '';
                 }
             }
             const P = pust.current;
