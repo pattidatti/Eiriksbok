@@ -15,7 +15,10 @@ export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactN
     return (
         <div
             className={`taake-start ${ferdig ? 'ut' : ''}`}
-            onTransitionEnd={(e) => ferdig && e.target === e.currentTarget && settBorte(true)}
+            onTransitionEnd={(e) =>
+                // Skyggen på sida har sin egen overgang. Den er ferdig først.
+                ferdig && e.target === e.currentTarget && !e.pseudoElement && settBorte(true)
+            }
         >
             <Tegning className="taake-skoger" tegn={trollskogen} />
             <div className="taake-fakkel" style={plass} />

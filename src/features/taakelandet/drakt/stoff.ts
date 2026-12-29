@@ -57,6 +57,10 @@ const naarLedig = (f: () => void) =>
     'requestIdleCallback' in window
         ? requestIdleCallback(f, { timeout: 1500 })
         : setTimeout(f, 900);
+/** Boka åpner seg med en gang landet er bygd. Da kan ikke bildene til den vente på at noe er ledig. */
+let skynd = () => {};
+const haster = new Promise<void>((ut) => (skynd = ut));
+export const skyndStoff = () => skynd();
 /** Skriften må være på plass før noe tegnes med den. */
 const skrift = Promise.all([
     document.fonts.load("400 20px 'IM Fell English'", 'NØ'),
@@ -67,6 +71,7 @@ export const kle = (el: HTMLElement) => {
         .then(() => lag(el, FORST))
         .then(() => {
             el.classList.add('tegnet');
-            naarLedig(() => void lag(el, SENERE));
+            const ledig = new Promise<void>((ut) => void naarLedig(ut));
+            void Promise.race([ledig, haster]).then(() => lag(el, SENERE));
         });
 };

@@ -38,6 +38,8 @@ export type Inn =
     | ['leir', sted: number, andel: number]
     | ['solgt', vare: Handelsvare, n: number]
     | ['lagre', s: Spiller]
+    /** Før den første turen kan du velge navnet ditt. Tjeneren svarer med det navnet du har. */
+    | ['navn', navn: string]
     | ['teig', x: number, z: number, navn: string]
     | ['bygg', l: Bygd[], klosser?: string]
     | ['hvem', h: Hvem, pris: number]
@@ -143,6 +145,7 @@ export type Ut =
     | ['gi', innhold: Sekk]
     | ['beholdt', innhold: Sekk]
     | ['kode', kode: string]
+    | ['navn', navn: string]
     | ['inne', l: Innedata[]]
     /** Hvor mange som er inne, og navnet på den som nettopp kom. */
     | ['antall', n: number, kom?: string]

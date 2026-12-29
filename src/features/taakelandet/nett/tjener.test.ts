@@ -233,6 +233,28 @@ describe('tjeneren', () => {
             navn = Array.from({ length: 60 }, (_, i) => elev(t, i + 1).siste('hei')![2]!.navn);
         expect(new Set(navn).size).toBe(60);
     });
+    it('lar deg velge navn før du går inn, men ikke et som er tatt, og ikke etterpå', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!;
+        a.gaa(0, 0);
+        b.gaa(8, 0);
+        kjor(t, 1);
+        a.si(['navn', 'Lur Rev']);
+        kjor(t, 1);
+        expect(a.siste('navn')![1]).toBe('Lur Rev');
+        expect(b.siste('hvem')![2]).toBe('Lur Rev');
+        b.si(['navn', 'Lur Rev']);
+        kjor(t, 1);
+        expect(b.siste('navn')![1]).not.toBe('Lur Rev');
+        a.si(['navn', 'Dumme Deg']);
+        kjor(t, 1);
+        expect(a.siste('navn')![1]).toBe('Lur Rev');
+        a.si(['lagre', { ...s, gjort: { ...s.gjort, vinge: 1 } }], ['navn', 'Glad Oter']);
+        kjor(t, 1);
+        expect(a.siste('navn')![1]).toBe('Lur Rev');
+    });
     it('viser nye klær til de andre, men ikke en kappe ingen har tjent', () => {
         const { t } = ny(),
             a = elev(t, 1),

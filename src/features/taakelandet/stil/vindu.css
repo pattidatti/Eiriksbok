@@ -101,7 +101,8 @@
     padding: 0 4.6em 0.6em 2.2em;
 }
 .taake-vindu h2,
-.taake-speil h2 {
+.taake-speil h2,
+.taake-forord h2 {
     display: flex;
     align-items: flex-end;
     font-family: 'IM Fell English', serif;
@@ -177,7 +178,8 @@
 /* En vanlig knapp er en blekkramme. Den viktigste er et strøk med rød maling. */
 .taake-vindu button:not(.lukk, .taake-rute, .naken),
 .taake-knapperad a,
-.taake-speil button:not(.lukk) {
+.taake-speil button:not(.lukk),
+.taake-forord form button {
     position: relative;
     isolation: isolate;
     min-height: max(2.7em, 44px);
@@ -201,22 +203,26 @@
 @media (hover: hover) {
     .taake-vindu button:hover:not(:disabled, .lukk, .taake-rute, .naken),
     .taake-speil button:hover:not(:disabled, .lukk),
+    .taake-forord form button:hover,
     .taake-knapperad a:hover {
         background-color: #fff3cfb3;
     }
 }
 .taake-vindu button:active:not(:disabled),
-.taake-speil button:active:not(:disabled) {
+.taake-speil button:active:not(:disabled),
+.taake-forord form button:active {
     transform: translateY(1px) scale(0.985);
 }
 .taake-vindu button.hoved.hoved.hoved,
-.taake-speil button.hoved.hoved.hoved {
+.taake-speil button.hoved.hoved.hoved,
+.taake-forord button.hoved.hoved.hoved {
     border-image: none;
     background: none;
     color: #fdebcb;
 }
 .taake-vindu button.hoved::before,
-.taake-speil button.hoved::before {
+.taake-speil button.hoved::before,
+.taake-forord button.hoved::before {
     content: '';
     position: absolute;
     inset: -0.42em -0.95em;
@@ -227,7 +233,8 @@
 }
 @media (hover: hover) {
     .taake-vindu button.hoved:hover:not(:disabled)::before,
-    .taake-speil button.hoved:hover:not(:disabled)::before {
+    .taake-speil button.hoved:hover:not(:disabled)::before,
+    .taake-forord button.hoved:hover::before {
         filter: brightness(1.15);
     }
 }

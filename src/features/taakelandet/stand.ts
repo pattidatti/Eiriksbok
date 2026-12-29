@@ -90,8 +90,8 @@ export type Stand = {
     kode: string;
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
-    /** Kameraet flyr inn over landet. Da er knappene borte. */
-    flyr: '' | 'ny' | 'hjem';
+    /** Kameraet flyr inn over landet. Da er knappene borte. `bok` er før turen, mens du velger klær. */
+    flyr: '' | 'bok' | 'ny' | 'hjem';
 };
 export class Tavle {
     s: Stand = {

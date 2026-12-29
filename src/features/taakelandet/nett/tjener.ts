@@ -26,7 +26,7 @@ import {
 import { KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
-import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
+import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { Reirvakt, lagLeir, leirstorrelse } from '../regler/reir';
 import { nySpiller, type Spiller } from '../regler/spiller';
 import {
@@ -578,6 +578,22 @@ export class Tjener {
                         .slice(0, 80)
                         .map((o): Innedata => [o.id, o.l.s.navn, o.l.s.utseende, this.stedet(o)]),
                 ]);
+            case 'navn': {
+                const navn = p[1];
+                // Navnet velger du før du går inn. Etterpå er det fast, så vennene kjenner deg igjen.
+                if (
+                    typeof navn === 'string' &&
+                    navn !== s.navn &&
+                    erFolkenavn(navn) &&
+                    !s.gjort.vinge &&
+                    ![...this.inne.values()].some((o) => o.l.s.navn === navn)
+                ) {
+                    s.navn = navn;
+                    for (const o of this.inne.values()) o.ser.delete(j.id);
+                    this.skitten('spiller', j.id, j.l);
+                }
+                return void j.ko.push(['navn', s.navn]);
+            }
             case 'spor': {
                 const o = this.inne.get(p[1]);
                 // Du kan spørre på avstand også, men ikke mase.
