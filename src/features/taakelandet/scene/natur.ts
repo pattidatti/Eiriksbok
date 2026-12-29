@@ -1022,20 +1022,21 @@ export class Natur {
     private dekkeTid = 0;
 
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
-        const niva = (this.niva = hoy ? Math.max(1, kvalitet.niva) : 0),
-            velg = <X>(l: [X, X, X, X]) => l[niva],
+        const niva = (this.niva = hoy ? Math.max(1, kvalitet.natur) : 0),
+            // Ultra+ får det siste tallet.
+            velg = <X>(l: [X, X, X, X, X]) => l[niva],
             // Så mye lenger ut modellene rekker på de høyeste valgene, og så mange flere det blir av dem.
-            ut0 = velg([1, 1, 1.4, 1.9]),
+            ut0 = velg([1, 1, 1.4, 1.9, 2.3]),
             flere = ut0 * ut0;
         LETT.paa = !hoy;
         this.til = til;
-        this.fjernt = velg([6, 11, 13, 15]);
-        const R = (this.naerRuter = velg([2, 3, 4, 5]));
+        this.fjernt = velg([6, 11, 13, 15, 17]);
+        const R = (this.naerRuter = velg([2, 3, 4, 5, 6]));
         for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) this.innerst.push([i, j]);
         this.innerst.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-        this.d0 = velg([13, 34, 48, 65]);
-        this.d1 = velg([44, 118, 165, 224]);
-        this.gressRadius = velg([2, 4, 6, 8]);
+        this.d0 = velg([13, 34, 48, 65, 90]);
+        this.d1 = velg([44, 118, 165, 224, 300]);
+        this.gressRadius = velg([2, 4, 6, 8, 10]);
         this.blad = medSkift(bladstoff(hoy));
         this.fast = medSkift(stoff());
         this.bladskygge = medSkift(lovskygge());
@@ -1046,7 +1047,7 @@ export class Natur {
                 if (i * i + j * j <= (this.fjernt + 0.5) ** 2)
                     this.skive.push([i, j, Math.max(Math.abs(i), Math.abs(j))]);
         this.skive.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-        this.foto = new Fotograf(tegner, velg([160, 224, 288, 320]));
+        this.foto = new Fotograf(tegner, velg([160, 224, 288, 320, 320]));
         const kant = (this.fjernt - 2) * RUTE,
             bs = bildestoff(this.foto.maal.texture, hoy, this.foto.former, {
                 value: new T.Vector4(kant, kant + RUTE, 5 * RUTE, 6 * RUTE),
@@ -1055,18 +1056,18 @@ export class Natur {
         this.jordene = new Jordene(til, hoy);
         this.stubber = new Mange(til, bunn.stubbe(), 40, this.blad).faste(70);
         this.hakkene = new Mange(til, mod.hogghakk(), 6, this.fast, false);
-        this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000]));
+        this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000, 14000]));
         this.bilderFjern = new Bilderring(
             til,
             bs,
-            velg([8500, 24000, 34000, 44000]),
+            velg([8500, 24000, 34000, 44000, 54000]),
             this.naerRuter,
             -2.5
         );
         this.bilderHolt = new Bilderring(
             til,
             bs,
-            velg([2600, 9000, 14000, 18000]),
+            velg([2600, 9000, 14000, 18000, 20000]),
             // Ringen av holt er rund, så hullet i midten er det største kvadratet som får plass i den.
             Math.floor((this.fjernt - 3.5) / Math.SQRT2),
             -2
@@ -1104,21 +1105,21 @@ export class Natur {
         this.gress = new Mange(
             til,
             mod.gress(hoy),
-            velg([3600, 12000, 24000, 40000]),
+            velg([3600, 12000, 24000, 40000, 44000]),
             straa(bytt(true)),
             false
         ).faste();
         this.gressUte = new Mange(
             til,
             mod.gressUte(),
-            velg([3400, 15000, 38000, 68000]),
+            velg([3400, 15000, 38000, 68000, 100000]),
             straa(bytt(false)),
             false
         ).faste();
         this.hoygress = new Mange(
             til,
             bunn.hoygress(hoy),
-            velg([1700, 5600, 13000, 24000]),
+            velg([1700, 5600, 13000, 24000, 36000]),
             hs,
             false
         ).faste();
@@ -1138,7 +1139,7 @@ export class Natur {
                 straa(bytt(false)),
                 false
             ).faste();
-        const blomstUt = velg([125, 185, 220, 260]),
+        const blomstUt = velg([125, 185, 220, 260, 280]),
             fs = medTynning(rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut), {
                 fra: 1e5,
                 til: 2e5,
@@ -1656,7 +1657,7 @@ export class Natur {
         };
 
         /* småvekstene: hver landsdel og hvert slag mark har sine egne */
-        const antallSmaa = [36, 78, 104, 140][this.niva];
+        const antallSmaa = [36, 78, 104, 140, 150][this.niva];
         for (let k = 0; k < antallSmaa; k++) {
             if (k % 26 === 25) yield;
             const p = punkt(
@@ -1777,7 +1778,7 @@ export class Natur {
         }
 
         /* gresset og blomstene. Tettere på maskiner som tåler det. */
-        const antall = [310, 450, 560, 680][this.niva];
+        const antall = [310, 450, 560, 680, 720][this.niva];
         yield;
         for (let k = 0; k < antall; k++) {
             if (k % 90 === 89) yield;
@@ -2311,7 +2312,7 @@ export class Natur {
         this.fjernskog ??= new Fjernskog(
             // De begynner litt innenfor der trærne slutter, og glir over i hverandre.
             this.fjernt - 4,
-            [20, 44, 56, 64][this.niva],
+            [20, 44, 56, 64, 64][this.niva],
             ANTALLBILDE,
             this.lagHolt(),
             (x, z) => {

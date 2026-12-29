@@ -4,6 +4,7 @@ import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
 import { lettereBiter, solskygge } from './lettelys';
+import type { Finvalg } from '../bildevalg';
 import { Sil, synes, type Gruppe } from './syn';
 import { bladark, stoyark } from './tegninger';
 import { EMNE, eier, emneT } from './emner';
@@ -332,7 +333,15 @@ export const felles = {
 };
 
 /** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
-export const kvalitet = { hoy: true, niva: 1 };
+export const kvalitet = {
+    hoy: true,
+    /** 0 enkel, 1 vanlig, 2 høy, 3 ultra. Ultra+ er 3 her, og 4 i de tre under. */
+    niva: 1,
+    /** Hvor langt unna skogen er fin, hvor skarpe skyggene er, og hvor tett lyset i lufta regnes ut. */
+    natur: 1,
+    skygge: 1,
+    luft: 1,
+};
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
 const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec3 lavtaakeU;
@@ -364,11 +373,16 @@ for (const k of [
     FOER[k] = T.ShaderChunk[k];
 /** Setter tilbake bitene til three. */
 export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
-/** `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `kvalitet.hoy` er alt fra 1 og opp. */
-export const settKvalitet = (niva: number) => {
+/** `valg`: 0 enkel, 1 vanlig, 2 høy, 3 ultra, 4 ultra+. `kvalitet.hoy` er alt fra 1 og opp. */
+export const settKvalitet = (valg: number, fint?: Pick<Finvalg, 'natur' | 'skygge' | 'luft'>) => {
     slippKvalitet();
+    const niva = Math.min(valg, 3),
+        eller = (v = -1, minst: number) => (v < 0 || valg < minst ? valg : v);
     kvalitet.niva = niva;
     kvalitet.hoy = niva > 0;
+    kvalitet.natur = eller(fint?.natur, 1);
+    kvalitet.skygge = eller(fint?.skygge, 2);
+    kvalitet.luft = eller(fint?.luft, 2);
     const C = T.ShaderChunk;
     // Et blad er så lite at disen er lik over hele. Der regnes den ut i hjørnene, også på de fineste bildene.
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
@@ -402,7 +416,7 @@ export const settKvalitet = (niva: number) => {
  #endif`
     );
     lettereBiter(niva);
-    if (niva > 1) rikereBiter(niva);
+    if (niva > 1) rikereBiter(kvalitet.skygge);
 };
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];

@@ -19,6 +19,7 @@ import { bland, jevn, klem } from '../regler/tall';
 import { felles, kvalitet } from './bygg';
 import { rikt } from './grafikkbiter';
 import {
+    LAMPER,
     PAALEGG,
     glodNed,
     glodOpp,
@@ -150,6 +151,14 @@ export class Grafikk {
     private taakeY = 0;
     private fokusmal = { d: 5, mye: 0 };
     private readonly lysdel: number;
+    /** Hvor mye lys og tåke det er i lufta. Høy er 1. */
+    luftstyrke = [0, 1, 1, 1.5, 2.2][kvalitet.luft];
+    /** Lyktene, faklene og bålene som er tent rundt eleven. De lyser opp tåka. */
+    lamper: readonly T.PointLight[] = [];
+    /** Tegnes ikke lyset i lufta nå? I hulene er det bare med på de fineste valgene. */
+    private get utenLuft() {
+        return this.spart >= 2 || !kvalitet.luft || (this.himmel.under > 0 && kvalitet.luft < 3);
+    }
     /** Ledd som er slått av fordi maskinen strever: 1 våt bakke og linse, 2 stråler, 3 kroker. */
     spart = 0;
 
@@ -160,7 +169,7 @@ export class Grafikk {
         this.himmel = himmel;
         this.rik = kvalitet.niva > 1;
         this.egetBilde = kvalitet.niva > 0;
-        this.lysdel = kvalitet.niva > 2 ? 2 : 3;
+        this.lysdel = kvalitet.luft > 2 ? 2 : 3;
         if (!this.egetBilde) return;
         this.stor = oppskalerer(!this.rik);
         if (!this.rik) {
@@ -175,14 +184,13 @@ export class Grafikk {
             return;
         }
         this.ferdig = new T.WebGLRenderTarget(4, 4, { depthBuffer: false });
-        const n = kvalitet.niva,
-            ultra = n > 2;
+        const n = kvalitet.niva;
         this.kask = new Kaskader(
             tegner,
             himmel.sol,
             c,
-            ultra ? [17, 54, 165, 480] : [22, 82, 260],
-            ultra ? 2048 : 1536
+            kvalitet.skygge > 2 ? [17, 54, 165, 480] : [22, 82, 260],
+            [1536, 2048, 3072][kvalitet.skygge - 2]
         );
         const flyt = { type: T.HalfFloatType, depthBuffer: false };
         this.hoved = new T.WebGLRenderTarget(4, 4, {
@@ -206,7 +214,7 @@ export class Grafikk {
             kroker: kroker(n),
             jevner: jevner(),
             vaat: vaatspeil(n),
-            straaler: straaler(n),
+            straaler: straaler(kvalitet.luft, kvalitet.skygge),
             valg: glodvalg(),
             ned: glodNed(),
             opp: glodOpp(),
@@ -396,7 +404,27 @@ export class Grafikk {
             this.taakeY + 0.2,
             bland(0.34, 0.12, taake)
         );
-        r.mengdeU.value.set(styrke * 1.5, kvalitet.niva > 2 ? 230 : 170);
+        r.mengdeU.value.set(styrke * 1.5, [170, 170, 170, 230, 420][kvalitet.luft]);
+        // Ute er det mest tåke i lufta om natta og i regn. Inne i hulene ligger røyken fra faklene.
+        const dugg =
+            (0.0022 + 0.0026 * natt + 0.003 * H.regn + klem(lav.x, 0, 0.01) * 0.3) *
+            // Rommene i hulene er små og fulle av fakler. Der skal det lite til.
+            (1 - 0.72 * under);
+        let n = 0;
+        for (const p of this.lamper) {
+            if (n >= LAMPER || !(p.intensity > 0.05)) continue;
+            (r.lampeP.value as T.Vector4[])[n].set(
+                p.position.x,
+                p.position.y,
+                p.position.z,
+                p.distance || 17
+            );
+            (r.lampeF.value as T.Vector3[])[n++]
+                .set(p.color.r, p.color.g, p.color.b)
+                .multiplyScalar(p.intensity * dugg);
+        }
+        r.lamperU.value = n;
+        r.myeU.value = this.luftstyrke;
         r.skogU.value = under ? 0 : klem(skog * 1.15, 0, 1) * (1 - natt * 0.35);
         /* krokene */
         const p = this.paalegg.material.uniforms;
@@ -467,7 +495,7 @@ export class Grafikk {
             L.vaat.tegn(g, this.vaat);
             jevnUt([this.vaat, this.uklar], 1);
         }
-        if (this.spart < 2 && !this.himmel.under) {
+        if (!this.utenLuft) {
             L.straaler.tegn(g, lys[0]);
             jevnUt(lys, 1);
         }
@@ -516,7 +544,7 @@ export class Grafikk {
             L.linse.u.fraT.value = hoved.texture;
             L.linse.tegn(g, this.uklar);
         }
-        if (this.spart >= 2 || this.himmel.under) {
+        if (this.utenLuft) {
             g.setRenderTarget(lys[0]);
             g.setClearColor(0, 1);
             g.clear(true, false, false);

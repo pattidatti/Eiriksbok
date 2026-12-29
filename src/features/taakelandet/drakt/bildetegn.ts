@@ -1,11 +1,11 @@
-// Den samme utsikten fire ganger. Hvert bildevalg tegner mer av den, så du ser hva du får.
+// Den samme utsikten fem ganger. Hvert bildevalg tegner mer av den, så du ser hva du får.
 
 import { FARGE as F } from './farger';
 import { flate, pkt, prikk, type G, type Punkt } from './lerret';
 import { gran, mykform, nyPenn, rn, strek, taake } from './penn';
 import { lillen } from './troll';
 
-/** Tegnet i et felt på 120 ganger 80. `n` er 0 til 3. */
+/** Tegnet i et felt på 120 ganger 80. `n` er 0 til 4. */
 export const utsikten = (g: G, b: number, h: number, n: number) => {
     nyPenn(41);
     g.save();
@@ -18,7 +18,7 @@ export const utsikten = (g: G, b: number, h: number, n: number) => {
         himmel.addColorStop(0, n > 2 ? '#7fa3b4' : '#a9bcb4');
         himmel.addColorStop(1, n > 2 ? '#f0c98a' : '#e6d6a8');
         g.fillStyle = himmel;
-        g.globalAlpha = 0.35 + n * 0.2;
+        g.globalAlpha = Math.min(1, 0.35 + n * 0.2);
         g.fillRect(0, 0, 120, 80);
         g.globalAlpha = 1;
     }
@@ -71,6 +71,25 @@ export const utsikten = (g: G, b: number, h: number, n: number) => {
         for (const [x, k] of pkt('79,9 84,12 88,8')) gran(g, x, 42, k, '#33453c', 0.8);
     }
     if (n > 1) taake(g, -10, 42, 140, 18, n > 2 ? 0.9 : 0.5, '246,232,200');
+    // Strenger av sol ned gjennom tåka.
+    if (n > 3)
+        for (const [x, b] of pkt('70,7 48,9 24,8 2,10')) {
+            const s = g.createLinearGradient(92, 17, x, 66);
+            s.addColorStop(0, '#fff0b8cc');
+            s.addColorStop(1, '#fff0b800');
+            flate(
+                g,
+                [
+                    [90, 15],
+                    [94, 19],
+                    [x + b, 72],
+                    [x - b, 66],
+                ],
+                '#fff0b800'
+            );
+            g.fillStyle = s;
+            g.fill();
+        }
     // Bakken.
     const foran: Punkt[] = [...langs(), [120, 80], [0, 80]];
     if (n) {
@@ -101,6 +120,7 @@ export const utsikten = (g: G, b: number, h: number, n: number) => {
         '18,38 32,27',
         '18,38 32,27 6,24 108,34',
         '18,38 32,27 6,24 108,34 98,22 44,17 116,26',
+        '18,38 32,27 6,24 108,34 98,22 44,17 116,26 25,20 56,14 80,16',
     ][n];
     for (const [x, k] of pkt(graner)) {
         if (n > 1)
@@ -115,7 +135,7 @@ export const utsikten = (g: G, b: number, h: number, n: number) => {
             );
         gran(g, x, bakke(x) + 1, k, F.blekk, n ? 0.9 : 0.55);
     }
-    for (let i = 0; i < [0, 26, 60, 130][n]; i++) {
+    for (let i = 0; i < [0, 26, 60, 130, 190][n]; i++) {
         const x = rn(0, 120),
             y = bakke(x) + rn(0, 20),
             l = rn(1.6, 4);
