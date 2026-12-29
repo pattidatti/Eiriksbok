@@ -20,6 +20,7 @@ import { Myk } from './myk';
 import { lagSkilt, type Skiltplass, type Veiviser } from './skilt';
 import { syn } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
+import { VAKTPLASS, halmmann, vaapenstativ } from './vaktplass';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
 export type Sone =
@@ -39,7 +40,8 @@ export type Sone =
               | 'veiviser'
               | 'stall'
               | 'teig'
-              | 'kiste';
+              | 'kiste'
+              | 'vakt';
           x: number;
           z: number;
           r: number;
@@ -87,6 +89,8 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     smie: ben.smie,
     gryte: ben.gryte,
     benk: ben.benk,
+    halmmann,
+    vaapenstativ,
 };
 /** Lengde, bredde og høyde på det du støter borti og kan hoppe opp på. */
 const KLOSSER: Record<string, [number, number, number]> = {
@@ -519,6 +523,32 @@ export class By {
         skilt('gryte', 'stolpe', [gx, gz], 3 + Math.PI, -2.3, -0.4, 3.3);
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
+        // Du kan gå bort til den som jobber der, og ikke bare til benken. Ellers snakker du med feil person.
+        const HOS: Partial<Record<Rolle, Benk>> = {
+            smed: 'smie',
+            krukkemaker: 'ovn',
+            snekker: 'arbeidsbenk',
+            kokk: 'gryte',
+        };
+        for (const { rolle, x, z } of this.arbeid) {
+            const benk = rolle && HOS[rolle];
+            if (benk) this.soner.push({ slag: 'benk', benk, x, z, r: 1.7 });
+            else if (rolle === 'tomt') this.soner.push({ slag: 'tomt', x, z, r: 1.7 });
+        }
+
+        /* ---------- øvingsplassen til vaktene ---------- */
+        for (const [x, z, a] of VAKTPLASS.dukker) {
+            sett('halmmann', x, z, a);
+            vegg(x, z, 0.7, 0.7, a, 1.9);
+        }
+        {
+            const [x, z, a] = VAKTPLASS.stativ;
+            sett('vaapenstativ', x, z, a);
+            vegg(x, z, 2.3, 0.7, a, 1.4);
+            this.soner.push({ slag: 'vakt', ...VAKTPLASS.sone });
+            this.arbeid.push({ slag: 'staa', ...VAKTPLASS.sjef, rolle: 'vaktsjef' });
+            skilt('vakt', 'stolpe', VAKTPLASS.skilt, Math.PI, 0, 0, 3.3);
+        }
 
         /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */
         {

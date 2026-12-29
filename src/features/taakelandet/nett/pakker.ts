@@ -134,8 +134,17 @@ export type Ut =
       ]
     | ['verden', w: Verden]
     /** Andre elever i nærheten: hvem de er, hvor de er, og hvem som er borte. */
-    /** `paa` er det eleven har på fra samlingen. Det er bare med når det er noe der. */
-    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr'], paa?: number]
+    /** `paa` er det eleven har på fra samlingen, og `rang` er tallet fra regler/rang.ts. De er bare med når det er
+     * noe å vise. Et eldre spill leser ikke lenger enn det kjenner. */
+    | [
+          'hvem',
+          id: number,
+          navn: string,
+          utseende: number,
+          utstyr: Spiller['utstyr'],
+          paa?: number,
+          rang?: number,
+      ]
     | ['folk', l: Folkdata[]]
     | ['borte', id: number]
     | ['naer', ja: 0 | 1]

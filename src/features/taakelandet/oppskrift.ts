@@ -2,6 +2,7 @@
 
 import { bysted } from './regler/byfolk';
 import { utstyrFra } from './regler/neste';
+import { MESTER, laeresAv } from './regler/prover';
 import { niva, paaOya, type Spiller } from './regler/spiller';
 import {
     FERDIGHET,
@@ -49,13 +50,15 @@ export const eies = (sp: Spiller, op: Oppskrift) => {
     );
 };
 /** Kan eleven ikke lage dette ennå, samme hvor mye hen har i sekken? */
-export const laast = (sp: Spiller, op: Oppskrift) => niva(sp, op.ferdighet) < op.niva;
+export const laast = (sp: Spiller, op: Oppskrift) =>
+    niva(sp, op.ferdighet) < op.niva || !!laeresAv(sp, op);
 /** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
 export const veien = (sp: Spiller, op: Oppskrift) => {
+    const l = laeresAv(sp, op);
+    if (l) return `${MESTER[l].navn} kan lære deg det`;
     const f = op.ferdighet,
-        n = niva(sp, f),
         igjen = xpFor(op.niva) - sp.xp[f],
-        kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && o.niva <= n && !eies(sp, o)),
+        kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && !laast(sp, o) && !eies(sp, o)),
         // Barrene du smelter til en hjelm, er trening de også.
         verdt = (o: Oppskrift) =>
             o.xp +

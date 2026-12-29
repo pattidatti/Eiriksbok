@@ -231,6 +231,9 @@ const KLAER: Record<string, Utseende> = {
     },
 };
 
+/** Da har de fleste i byen gått hjem. Bare smeden og gjestene på vertshuset er ute. */
+export const erSent = (klokke: number) => klokke > 21.5 || klokke < 6;
+
 export class Byliv {
     private folk: Arbeider[] = [];
     private unger: Figur[] = [];
@@ -338,7 +341,7 @@ export class Byliv {
         }
         const { H } = this,
             t = felles.tid.value,
-            sent = klokke > 21.5 || klokke < 6;
+            sent = erSent(klokke);
         for (const a of this.folk) {
             const { f } = a,
                 d = Math.hypot(jeg.x - f.x, jeg.z - f.z);
@@ -439,7 +442,7 @@ export class Byliv {
     tegn(folk: Folk, klokke: number) {
         const { m, H } = this,
             t = felles.tid.value,
-            sent = klokke > 21.5 || klokke < 6;
+            sent = erSent(klokke);
         for (const k of Object.values(m)) {
             k.m.visible = this.naer;
             k.tom();

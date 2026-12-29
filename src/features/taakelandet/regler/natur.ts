@@ -1,6 +1,7 @@
 // Hva som vokser og ligger hvor. Regnes ut likt for alle, rute for rute.
 
 import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate } from './kart';
+import { MALMTING } from './malm';
 import { OYA, OYTING } from './oya';
 import { jordtraer, paaJordet } from './jorder';
 import type { Ferdighet, Tingen } from './ting';
@@ -302,7 +303,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             h = y > 0.3 ? bakke(x, z) : 99;
         if (h < y + 0.35 && h > y - 0.4) legg('siv', x, z, 0.85 + r() * 0.35);
     }
-    for (const [slag, x, z, s] of FASTTRE)
+    for (const [slag, x, z, s] of [...FASTTRE, ...MALMTING])
         if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j) legg(slag, x, z, s);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
     if (

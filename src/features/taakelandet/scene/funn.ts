@@ -18,8 +18,10 @@ import {
 } from '../regler/funn';
 import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { vedOya } from '../regler/oya';
 import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
+import { nykommer } from '../regler/rolig';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, kvalitet, rent, stoff } from './bygg';
@@ -1062,7 +1064,17 @@ export class Funnene {
             a.poff += dt;
             if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
             if (d > 130) continue;
-            if (!harGjort(s.sp, a.f, SETT) && this.serStedet(a, d)) this.oppdaget(a);
+            // Den første dagen venter navnet. Stedet er der, og du kan åpne kista, men ingenting roper.
+            // Etterpå kommer de ett om gangen, og aldri oppå noe annet som står på skjermen.
+            if (
+                !harGjort(s.sp, a.f, SETT) &&
+                // Fyret og tårnet på øya er en belønning for den som går dit selv. De får navnet sitt med en gang.
+                (!nykommer(s.sp) || vedOya(a.f.x, a.f.z)) &&
+                !s.tavle.s.sted &&
+                s.naa - this.sistNavn > 12 &&
+                this.serStedet(a, d)
+            )
+                this.oppdaget(a);
             this.gate(a, dt);
             if (a.mal.rom) this.rommet(a, dt, d);
             if (a.fro && this.harFro(a)) {
@@ -1114,7 +1126,9 @@ export class Funnene {
         }
         return true;
     }
+    private sistNavn = -99;
     private oppdaget(a: Aktiv) {
+        this.sistNavn = this.s.naa;
         const s = this.s,
             nytt = !(`slag:${a.f.slag}` in s.sp.gjort);
         merkGjort(s.sp, a.f, SETT);

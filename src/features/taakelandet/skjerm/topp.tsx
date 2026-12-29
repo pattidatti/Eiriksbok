@@ -5,8 +5,10 @@ import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Oppdragsbilde } from '../drakt/oppdragsbilde';
-import { maaletNaa } from '../maalene';
-import { harFaatt, maksLiv, teller } from '../regler/spiller';
+import { Provebilde } from '../drakt/provebilde';
+import { gjoremaal } from '../maalene';
+import { EVENTYRET, type Mester } from '../regler/prover';
+import { harFaatt, maksLiv } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
@@ -103,6 +105,8 @@ export const Skilt = ({ s }: { s: Spill }) => {
 type Sak = {
     id: string;
     o?: Oppdrag;
+    /** Mesteren prøven hører til. */
+    hos?: Mester;
     ikon: string;
     tekst: string;
     om: string;
@@ -113,20 +117,7 @@ type Sak = {
 /** Alt du holder på med. Det pila viser vei til, står først. */
 const sakene = (s: Spill): Sak[] => {
     const S = s.samfunn,
-        m = maaletNaa(s),
-        eventyret: Sak[] = m
-            ? [
-                  {
-                      id: m.id,
-                      ikon: m.ikon,
-                      tekst: m.tekst,
-                      om: '',
-                      lonn: 0,
-                      har: Math.min(m.n[1], teller(s.sp, m.n[0])),
-                      av: m.n[1],
-                  },
-              ]
-            : [],
+        resten = gjoremaal(s).map((m): Sak => ({ ...m, lonn: 0 })),
         oppdrag = S.mine.map((q): Sak => {
             const har = Math.min(q.o.n, S.framdrift(q));
             return {
@@ -143,7 +134,8 @@ const sakene = (s: Spill): Sak[] => {
                 av: q.o.n,
             };
         });
-    return S.fulgt ? [...oppdrag, ...eventyret] : [...eventyret, ...oppdrag];
+    // Flere enn fire om gangen er det ingen som har oversikt over.
+    return (S.fulgt ? [...oppdrag, ...resten] : [...resten, ...oppdrag]).slice(0, 5);
 };
 const nokkel = (s: Spill) => {
     const [q] = sakene(s);
@@ -191,7 +183,7 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
             if (paa) settUte(true);
         },
         bildet = (x: Sak) =>
-            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <img src={ikon[x.ikon]} alt="" />;
+            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <Provebilde ikon={ikon} navn={x.ikon} />;
     return (
         <section
             className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`}
@@ -238,9 +230,12 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                         <button
                             key={x.id}
                             type="button"
-                            onClick={() =>
-                                x.o ? s.samfunn.taOppdrag(x.o) : s.samfunn.folgEventyret()
-                            }
+                            onClick={() => {
+                                if (x.o) return s.samfunn.taOppdrag(x.o);
+                                if (x.hos) return s.mestrene.folg(x.hos);
+                                s.sp.gjort.folger = EVENTYRET;
+                                s.samfunn.folgEventyret();
+                            }}
                         >
                             {bildet(x)}
                             <span>{x.tekst}</span>

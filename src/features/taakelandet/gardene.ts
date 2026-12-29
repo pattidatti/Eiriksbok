@@ -6,6 +6,7 @@ import { BUDET, budet } from './hendelser/forste';
 import { lyd } from './lyd';
 import { GARDER, GARDSRAD, erFri, type Gard } from './regler/gardene';
 import { bakke, vannflate } from './regler/kart';
+import { gjoremaal } from './maalene';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
 import { rams } from './samspill';
@@ -189,7 +190,10 @@ export class Gardene {
     /** Halvveis til gården kommer det noen løpende mot deg. Da er ikke turen dit bare gress. */
     private sendBud() {
         const { s } = this,
-            g = GARDER.find((q) => q.id === s.samfunn.fulgt?.o.gard),
+            // Du har tatt oppdraget på tavla, eller Sigrun har sendt deg.
+            g =
+                GARDER.find((q) => q.id === s.samfunn.fulgt?.o.gard) ??
+                (gjoremaal(s)[0]?.sted === 'gard' ? this.neste : null),
             j = s.jeg;
         if (!g || s.hule || s.sp.gjort[`bud:${g.id}`] || s.villmark.leder.naa) return;
         const d = Math.hypot(g.x - j.x, g.z - j.z);

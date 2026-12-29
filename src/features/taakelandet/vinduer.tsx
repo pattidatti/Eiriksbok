@@ -7,6 +7,9 @@ import { Ferdbilde } from './drakt/ferdbilde';
 import { Trengs } from './dukke';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
+import { useMesterfaner } from './mesterfaner';
+import { VED_BENKEN } from './mestrene';
+import { Mestervindu } from './mestervindu';
 import { eies, laast, navnPaa, veien } from './oppskrift';
 import { LITT, belonninger } from './regler/evner';
 import { HJERTESTEINER, HULER } from './regler/huler';
@@ -155,18 +158,12 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
         )}
     </ul>
 );
-const HVEM = {
-        arbeidsbenk: 'snekker',
-        ovn: 'krukkemaker',
-        smie: 'smed',
-        gryte: 'kokk',
-    } as const,
-    OMBENK: Record<Benk, string> = {
-        arbeidsbenk: 'Her fyller du krukker og syr klær.',
-        ovn: 'Her blir leire til krukker og malm til metall.',
-        smie: 'Her blir metall til verktøy og våpen.',
-        gryte: 'Her lager du mat. Mat gir liv når du er ute.',
-    };
+const OMBENK: Record<Benk, string> = {
+    arbeidsbenk: 'Her fyller du krukker og syr klær.',
+    ovn: 'Her blir leire til krukker og malm til metall.',
+    smie: 'Her blir metall til verktøy og våpen.',
+    gryte: 'Her lager du mat. Mat gir liv når du er ute.',
+};
 /** Du har det som trengs, men ingenting av det du kan lage, får plass. */
 const trangt = (s: Spill, naa: Oppskrift[]) => {
     const kan = naa.filter((o) => harTil(s.sp.sekk, o, s.bankVed)),
@@ -175,6 +172,7 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 };
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
+        [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
         { naa, snart, resten } = oppskriftene(s, benk),
         rad = (o: Oppskrift) => (
             <Oppskriftrad
@@ -192,8 +190,17 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 <ul className="taake-oppskrifter">{naa.map(rad)}</ul>
             </Ramme>
         );
+    if (fane === 'prover')
+        return <Mestervindu s={s} ikon={ikon} m={VED_BENKEN[benk]} faner={faner} />;
     return (
-        <Ramme s={s} tittel={BENKNAVN[benk]} hvem={HVEM[benk]} under={OMBENK[benk]} bred>
+        <Ramme
+            s={s}
+            tittel={BENKNAVN[benk]}
+            hvem={VED_BENKEN[benk]}
+            under={OMBENK[benk]}
+            bred
+            faner={faner}
+        >
             {naa.length > 0 && <ul className="taake-oppskrifter">{naa.map(rad)}</ul>}
             {trangt(s, naa) && <p className="fot">Sekken er full. Legg noe i banken først.</p>}
             {snart.length > 0 && (
@@ -285,12 +292,16 @@ const SALG: Tingen[] = [
     'stjernemalm',
 ];
 const Marked = ({ s, ikon }: Felles) => {
-    const [fane, settFane] = useState<'selg' | 'kjop'>('selg'),
+    const [fane, faner] = useMesterfaner(s, 'marked', [
+            ['selg', 'Selg'],
+            ['kjop', 'Kjøp'],
+        ]),
         sp = s.sp,
         // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
         // fingeren din.
         [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
         [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
+    if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
     return (
         <Ramme
             s={s}
@@ -298,19 +309,7 @@ const Marked = ({ s, ikon }: Felles) => {
             hvem="marked"
             under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
             bred
-            faner={(['selg', 'kjop'] as const).map((f) => (
-                <button
-                    key={f}
-                    type="button"
-                    className={fane === f ? 'paa' : ''}
-                    onClick={() => {
-                        settFane(f);
-                        lyd('klikk');
-                    }}
-                >
-                    {f === 'selg' ? 'Selg' : 'Kjøp'}
-                </button>
-            ))}
+            faner={faner}
         >
             <ul className="taake-varer">
                 {sekker.map((q) => {
@@ -473,6 +472,8 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
             return <Bank {...f} />;
         case 'marked':
             return <Marked {...f} />;
+        case 'mester':
+            return <Mestervindu {...f} m="vaktsjef" />;
         case 'vertshus':
             return <Vertshus {...f} />;
         case 'meny':

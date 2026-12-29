@@ -6,7 +6,9 @@ import { useSpill } from './brukspill';
 import { Oppdragsbilde } from './drakt/oppdragsbilde';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
-import { BYGG, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
+import { skjotepris } from './regler/prover';
+import { nykommer } from './regler/rolig';
+import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
 import { TING } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
@@ -168,6 +170,7 @@ export const Tomtekontor = ({ s }: Felles) => {
     useSpill(s);
     const { sp } = s,
         w = s.samfunn.w,
+        pris = skjotepris(sp),
         best = STED.filter((q) => q.i && !w.stengt[q.i] && q.land !== 'taake')
             .sort((a, b) => w.flyt[b.i] - w.flyt[a.i])
             .slice(0, 4);
@@ -176,6 +179,11 @@ export const Tomtekontor = ({ s }: Felles) => {
             s={s}
             tittel="Tomtekontoret"
             hvem="tomt"
+            sier={
+                !pris && !sp.skjote && !sp.teig
+                    ? 'Tre mestre sier du er til å stole på. Da får du et stykke land!'
+                    : undefined
+            }
             under="Her kjøper du retten til en egen bit av landet."
         >
             {sp.teig ? (
@@ -196,29 +204,36 @@ export const Tomtekontor = ({ s }: Felles) => {
                         <button
                             type="button"
                             className="hoved"
-                            disabled={sp.penger < SKJOTEPRIS}
+                            disabled={sp.penger < pris}
                             onClick={() => s.samfunn.kjopSkjote()}
                         >
-                            Kjøp skjøte for {SKJOTEPRIS} kobber
+                            {pris ? `Kjøp skjøte for ${pris} kobber` : 'Ta imot skjøtet'}
                         </button>
-                        {sp.penger < SKJOTEPRIS && <span>Du har {sp.penger}.</span>}
+                        {pris > 0 && (
+                            <span>Klar tre prøver hos mestrene, så får du det gratis.</span>
+                        )}
                     </div>
                 </>
             )}
-            <h3>Her går det folk forbi</h3>
-            <ul className="taake-forbi">
-                {best.map((q) => (
-                    <li key={q.i}>
-                        <strong>{q.navn}</strong>
-                        <i
-                            style={{
-                                width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
-                            }}
-                        />
-                        <span>{Math.round(w.flyt[q.i])} om dagen</span>
-                    </li>
-                ))}
-            </ul>
+            {/* Hvor det går kunder forbi, angår den som har en bod. Ikke den som skal sette opp et telt. */}
+            {!nykommer(sp) && (
+                <>
+                    <h3>Her går det folk forbi</h3>
+                    <ul className="taake-forbi">
+                        {best.map((q) => (
+                            <li key={q.i}>
+                                <strong>{q.navn}</strong>
+                                <i
+                                    style={{
+                                        width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
+                                    }}
+                                />
+                                <span>{Math.round(w.flyt[q.i])} om dagen</span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
         </Ramme>
     );
 };

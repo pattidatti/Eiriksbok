@@ -6,6 +6,7 @@ import { Tegn } from './drakt/tegn';
 import { Tittel } from './drakt/tittel';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
+import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
@@ -20,6 +21,7 @@ export const Ramme = ({
     tittel,
     under,
     hvem,
+    sier,
     bred,
     faner,
     fot,
@@ -30,6 +32,8 @@ export const Ramme = ({
     tittel: string;
     under?: string;
     hvem?: Rolle;
+    /** Det personen sier. Ellers blir det en vanlig hilsen. */
+    sier?: string;
     bred?: boolean;
     /** Bokmerkene øverst. */
     faner?: ReactNode;
@@ -40,7 +44,9 @@ export const Ramme = ({
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
-            hvem && (!BARE_I_BYEN.includes(hvem) || Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS)
+            hvem &&
+            (!BARE_I_BYEN.includes(hvem) ||
+                (Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS && !s.mestrene.sover(hvem as Mester)))
                 ? { hvem, sier: hils(hvem) }
                 : null
         ),
@@ -76,7 +82,7 @@ export const Ramme = ({
                     )}
                     <Tittel key={tittel}>{tittel}</Tittel>
                     {person ? (
-                        <p className={fjes ? 'taake-sier' : ''}>{person.sier}</p>
+                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
                     ) : (
                         under && <p>{under}</p>
                     )}

@@ -296,7 +296,8 @@ export class Nett {
             this.delt = h.klokke;
             return this.si(['tid', +h.klokke.toFixed(2), 0]);
         }
-        if (!this.naer || this.s.hule) return void (this.delt = -1);
+        // Den første dagen går sola saktere hos deg. Det skal ingen andre merke.
+        if (!this.naer || this.s.hule || h.fart < 1) return void (this.delt = -1);
         if (this.delt >= 0) this.delt = (this.delt + gaar) % 24;
         const hopp = this.delt >= 0 && Math.abs(skjevt(h.klokke, this.delt)) > 0.8;
         if ((this.delt >= 0 && !hopp) || this.sidenTid < 3) return;
@@ -350,7 +351,7 @@ export class Nett {
             case 'verden':
                 return s.samfunn.nyVerden(u[1]);
             case 'hvem':
-                return this.andre.hvem(u[1], u[2], u[3], u[4], u[5]);
+                return this.andre.hvem(u[1], u[2], u[3], u[4], u[5], u[6]);
             case 'folk':
                 return this.andre.folk(u[1]);
             case 'borte':
