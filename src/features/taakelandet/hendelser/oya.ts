@@ -139,7 +139,7 @@ export class Oya {
     }
 
     /* ---------- når øya kommer og går ---------- */
-    private begynn() {
+    begynn() {
         if (this.scene || !this.naer) return;
         const { s } = this,
             sc = (this.scene = new Oyscene(s.ute, s.hoy));

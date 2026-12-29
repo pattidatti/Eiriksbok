@@ -56,6 +56,7 @@ import {
     landsdel,
     veiVed,
     type Land,
+    vannflate,
 } from './regler/kart';
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
@@ -438,6 +439,12 @@ export class Spill {
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
         this.flyttTil(sp.x, sp.z, this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : Math.PI);
+        // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
+        this.oya.begynn();
+        const vann = vannflate(sp.x, sp.z),
+            golv = this.hoyder.stotte(sp.x, sp.z, vann + 7, 0);
+        if (golv !== null && golv > this.jeg.y && this.gulv(sp.x, sp.z) < vann + 1)
+            this.jeg.y = golv;
         if (this.erNy) this.nyMorgen();
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
