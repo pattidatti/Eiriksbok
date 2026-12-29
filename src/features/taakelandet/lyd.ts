@@ -27,6 +27,7 @@ let ac: AudioContext | null = null,
     aktive = 0,
     underlag: Underlag = 'gress',
     ihule = false,
+    foran = false,
     startet = 0;
 let filer: Partial<Record<Fil, AudioBuffer | 'henter' | 'feil'>> = {};
 interface Ring {
@@ -240,11 +241,15 @@ export const stoppLyd = () => {
     lokker = new Map();
     sist = {};
     aktive = 0;
-    ihule = false;
+    ihule = foran = false;
     klang = null;
 };
 /** Det musikken trenger. Null når lyden ikke er i gang. */
 export const lydanlegg = () => (ac && !av && ac.state === 'running' ? { ac, ut: musikk } : null);
+/** Når musikken er selve øyeblikket, legger fanfarene seg bak den i stedet for omvendt. */
+export const musikkForan = (v: boolean) => {
+    foran = v;
+};
 /** Sekunder siden lyden kom i gang. */
 export const lydtid = () => (ac ? ac.currentTime - startet : 0);
 
@@ -544,8 +549,10 @@ export const lyd = (navn: Lyden, v = 1, n?: number) => {
     if (t - (sist[navn] ?? -1) < 0.045) return;
     sist[navn] = t;
     v = Math.min(1, v);
+    const stor = STORE.has(navn);
+    if (foran && stor) v *= 0.55;
     if (!opptak(navn, v, n)) LYD[navn](v * 0.6, n);
-    if (!STORE.has(navn) || v < 0.3) return;
+    if (!stor || foran || v < 0.3) return;
     // Musikken trekker seg litt unna, og kommer tilbake.
     const g = musikk.gain;
     g.cancelScheduledValues(t);
