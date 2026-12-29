@@ -52,5 +52,6 @@ Trenger feilen et nytt stemmeopptak, følger du reglene for opptak i oppskriften
 
 Én linje per tilbakemelding: dato, film, hva eieren sa, og regelen som følger av det. Nyeste øverst. Får du en tilbakemelding, skriver du den her samme dag, ikke bare i rapporten til filmen. Eldre tilbakemeldinger står i `LESMEG.md` og `FILMRUTINE.md`.
 
+- **2026-12-29, Borgerkrigstiden:** «Veldig kul stil.» **Regel:** Sjakkbrikker i hvalrosstann kan brukes igjen.
 - **2026-12-27, Datamaskinen og internettet:** «Super denne, ingen store nok avvik i stemmen til at det gjør noe.» Opptaket fikk 1,11 for bytte av klang. **Regel:** grensen er hevet fra 1,0 til 1,2 i `motor/stemmesjekk.py`.
 - **2026-12-27, Swahilikysten:** «Suveren video. God stil.» Men eieren savnet å få vite hvilket land byen lå i. **Regel:** si og vis hvor det er, hvilket land det er i dag, og når det skjedde.
