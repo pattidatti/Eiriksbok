@@ -1044,11 +1044,19 @@ export class By {
         vegg(x, z, 0.3, 0.3, 0, 3.4);
         this.lykter.push(new T.Vector3(x, bakke(x, z) + 2.9, z));
     }
+    private borte = false;
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
             d0 = Math.hypot(x, z),
             naer = d0 < 150;
+        // Så langt unna ligger byen bak åsene. Fra øya er den femten tegninger av ingenting.
+        const borte = d0 > 3000;
+        if (borte !== this.borte) {
+            this.borte = borte;
+            for (const m of [...this.klynge.grov, ...this.ting]) m.visible = !borte;
+        }
+        if (borte) return;
         // Fra Utkikken er vimplene mindre enn en piksel.
         this.vimpler.visible = d0 < 270;
         this.dott.m.visible = this.klokke.visible = this.skiltene.visible = naer;

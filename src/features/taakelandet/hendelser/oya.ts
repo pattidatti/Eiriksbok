@@ -224,7 +224,7 @@ export class Oya {
         }
         this.bygg(dt);
         this.baer(dt);
-        sc.tegn(dt, s.naa, this.egen && !this.g['oy:bru']);
+        sc.tegn(dt, s.naa, this.egen && !this.g['oy:bru'], s.kamera.c.position);
         if (this.s.baatturen.paaSjoen) {
             sc.skroget.visible = sc.ferdigbaat.visible = false;
             this.skjulKaptein = true;

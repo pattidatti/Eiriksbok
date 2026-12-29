@@ -21,7 +21,7 @@ import type { Flate, Former, Vegg } from '../regler/flater';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { baat } from './baat';
 import { baal as baalform, benk, gryte } from './benker';
-import { Mange, fro, ny, stoff, tilf, type Bygg } from './bygg';
+import { Mange, fro, kvalitet, ny, stoff, tilf, type Bygg } from './bygg';
 import { blomsterkar, hoy, kasse, tonne } from './bydeler';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
 import { HUSENE, INFO } from './hus';
@@ -1033,6 +1033,10 @@ export class Oyscene {
     readonly skroget: T.Mesh;
     readonly ferdigbaat: T.Mesh;
     private til: T.Object3D;
+    /** Det som står nord for ryggen. Fra tunet og stranda skjuler berget alt sammen. */
+    private bak: T.Mesh[] = [];
+    /** Småtingene: midten av dem, og hvor langt unna en svak maskin tegner dem. */
+    private smaa: [m: T.Mesh, u: number, v: number, langt: number][] = [];
 
     constructor(til: T.Object3D, skygge = true) {
         this.til = til;
@@ -1049,7 +1053,7 @@ export class Oyscene {
         const kai = KAIA.fra - KAIA.til,
             h0 = 1.05;
         /* stranda og sundet */
-        fast([
+        const strand = fast([
             [vraket(), -8.5, 118.6, 0.5, 1.15, -0.12, 0, 0.22],
             [masta(), 4.6, 116.8, 0.4, 1, 0, 0.12, -0.2],
             [tonne(), -4.6, 115.4, 0, 1, -0.25, 0.22, -0.3],
@@ -1069,8 +1073,8 @@ export class Oyscene {
         ]);
         /* tunet */
         const hus: Lagt[] = HUS.map(([n, u, v, r]) => [HUSENE[n](), u, v, r, 1, -0.05]);
-        fast(hus);
-        fast([
+        const husene = fast(hus);
+        const tun = fast([
             [gryte(), 1, 6, 0.4],
             [rekved(), -1.9, 5, 1.45, 0.95],
             [rekved(), 1.4, 3, 0.05, 0.9],
@@ -1104,7 +1108,7 @@ export class Oyscene {
         /* raset */
         fast([[grus(), SKAR, 0, 0, 1, -y(SKAR, 0)]]);
         /* nordsida */
-        fast([
+        const nord = fast([
             [benk(), 12.4, -71.6, 0.35],
             [stativ(), 15.6, -71.4, -0.2],
             [flagg(), 5.6, -73.4, 0.5],
@@ -1122,7 +1126,7 @@ export class Oyscene {
             [rek('botte'), LEIR.u - 2.4, LEIR.v - 2.4, 0.4],
         ]);
         /* brygga */
-        fast([
+        const kaia = fast([
             [
                 bryggeform(kai, KAIA.bred, h0, (t, s) =>
                     y(KAIA.u + s * KAIA.bred, KAIA.fra - kai * t)
@@ -1169,6 +1173,15 @@ export class Oyscene {
             [rek('garn'), 2.4, -119.6, 2.6],
             [rek('vedstabel'), -20.6, -117.4, 0.6],
         ]);
+        this.bak = [nord, kaia];
+        if (!kvalitet.hoy)
+            this.smaa = [
+                [strand, 1, 85, 90],
+                [tun, 4, 7, 70],
+                [nord, 34, -75, 110],
+                [kaia, -9, -129, 110],
+                [husene, 2, 4, 1e4],
+            ];
         /* det som flytter seg */
         this.planker = [0, 1, 2].map(
             (n) => new Mange(this.g, bruplank(n), BRUA.planker * 3 + 2, mat, skygge)
@@ -1299,7 +1312,14 @@ export class Oyscene {
     /** Høyden på bakken et sted på øya. */
     static y = y;
     /** Kalles hvert bilde. `sperret` er om tauet fortsatt henger over brua. */
-    tegn(dt: number, tid: number, sperret: boolean) {
+    tegn(dt: number, tid: number, sperret: boolean, kam: T.Vector3) {
+        const bak = kam.z - OYA.z > 2 && kam.y < 22;
+        for (const m of this.bak) m.visible = !bak;
+        for (const [m, u, v, langt] of this.smaa) {
+            const d = Math.hypot(kam.x - OYA.x - u, kam.z - OYA.z - v);
+            m.visible = d < langt && !(bak && this.bak.includes(m));
+            m.castShadow = d < 48;
+        }
         for (const p of this.planker) p.tom();
         this.vange.tom();
         this.tau.tom();
