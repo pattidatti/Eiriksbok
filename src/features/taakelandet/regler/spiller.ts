@@ -121,8 +121,8 @@ const til = (
 /** De første målene. Verden viser fram hvert av dem: ei kiste, et tre, en hammer som lyser. */
 // prettier-ignore
 export const MAAL: Maal[] = [
-    til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste', ['skjote', 'teig']),
-    til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng', ['skjote', 'teig']),
+    til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste'),
+    til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng'),
     til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
     til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
@@ -145,7 +145,12 @@ export const MAAL: Maal[] = [
     til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),
 ];
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
-/** De som spilte før vingen fantes, skal ikke tilbake til start. */
+/** Gjør en gammel lagring klar for det som er nytt. */
 export const fornyMaal = (s: Spiller) => {
-    if (s.gjort.hogd || s.teig || s.skjote) s.gjort.vinge ??= 1;
+    if (s.teig) s.gjort.teig ??= 1;
+    if (s.gjort.vinge || !(s.gjort.hogd || s.teig || s.skjote)) return;
+    // Begynte før glidevingen fantes: de henter den på Utkikken, som alle andre.
+    const ny = nySpiller(s.navn, s.utseende);
+    s.x = ny.x;
+    s.z = ny.z;
 };
