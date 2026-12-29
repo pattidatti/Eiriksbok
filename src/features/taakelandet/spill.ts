@@ -1236,8 +1236,8 @@ export class Spill {
             this.leggHaug(this.jeg.x, this.jeg.z, this.sp.sekk);
             this.sp.sekk = tomSekk(this.sp.sekk.length);
             this.mistet = this.hule
-                ? 'Sekken din ligger der du falt, i hula.'
-                : 'Sekken din ligger der du falt.';
+                ? 'Sekken din ligger igjen i hula. S på kartet viser hvor.'
+                : 'Sekken din ligger der du falt. S på kartet viser hvor.';
         } else this.mistet = '';
     }
     private mistet = '';
@@ -1992,8 +1992,10 @@ export class Spill {
         const her = this.hule?.h.fro ?? 0,
             h = this.hauger.find((q) => q.hule === her);
         if (h || her || !this.hauger.length) return h;
-        return smaahule(this.hauger[0].hule) ?? DALGROTTA;
+        return this.hulested(this.hauger[0].hule);
     }
+    /** Åpningen til hula med dette tallet. */
+    hulested = (fro: number): { x: number; z: number } => smaahule(fro) ?? DALGROTTA;
     /* ---------- hvor er du? ---------- */
     private stedene(dt: number) {
         if ((this.stedsjekk -= dt) > 0) return;
