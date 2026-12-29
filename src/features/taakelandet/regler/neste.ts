@@ -33,7 +33,7 @@ const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
         'Halvannen gang så rask',
         'Over dobbelt så rask',
         'Tre ganger så rask',
-        'Raskere enn noen annen',
+        'Fire ganger så rask',
     ];
 /** Hva utstyret gjør for deg, i én linje. `slaas` er hvor god du er til å slåss. */
 export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
