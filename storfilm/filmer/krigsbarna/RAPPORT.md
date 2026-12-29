@@ -45,7 +45,7 @@ Artikkelen er ikke endret. Alle fakta i manuset står der.
 ## Svakheter fra de siste filmene som jeg prøvde å unngå
 
 - **Svarte ansikter er vanskelige å lese** (`ivan`): hovedpersonene har lyse ansikter med øyne, bryn og munn.
-- **Bare overtoninger** (`ivan`): her går vi inn gjennom et vindu, lampa åpner nye scener i en sirkel, og lysbilder skyves inn. Ni av skiftene er fortsatt overtoninger.
+- **Bare overtoninger** (`ivan`): her går vi inn gjennom et vindu, lampa åpner nye scener i en sirkel, og lysbilder skyves inn. Ti av skiftene er fortsatt overtoninger.
 - **Mange kameraflyttinger** (`pietismen`): rundt ti i hele filmen, eller to til tre i minuttet.
 - **Hendene foran magen** (`pietismen`, `borgerkrigstiden`): barna har armene ned langs siden. De voksne er ikke mye bedre.
 
