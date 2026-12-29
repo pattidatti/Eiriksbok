@@ -3,6 +3,9 @@ import { useEffect } from 'react';
 export const useSearchHotkeys = (onOpen: () => void) => {
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // Studio har sine egne hurtigtaster, og bruker Ctrl+K selv.
+            if (document.querySelector('[data-egne-taster]')) return;
+
             // Check for Ctrl+K (or Cmd+K on Mac)
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();

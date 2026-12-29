@@ -151,6 +151,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
 
     return (
         <div
+            data-egne-taster
             ref={root}
             // Etter et museklikk skal mellomrom styre låta, ikke knappen som ble trykket.
             onClick={(e) => {

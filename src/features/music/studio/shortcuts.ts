@@ -194,7 +194,7 @@ function rename() {
 function withCtrl(e: KeyboardEvent): (() => void) | undefined {
     const { shiftKey, altKey, code } = e;
     if (altKey) {
-        if (e.key === '+' || code === 'NumpadAdd') return () => changeScale(1);
+        if (e.key === '+' || e.key === '=' || code === 'NumpadAdd') return () => changeScale(1);
         if (e.key === '-' || code === 'NumpadSubtract') return () => changeScale(-1);
         return {
             Digit0: () => setScale(1),
