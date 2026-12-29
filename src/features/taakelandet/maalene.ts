@@ -80,10 +80,16 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
         [slag, navn] = sted?.split(':') ?? [],
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
     if (slag === 'oy') return s.oya.pila(navn);
-    if (slag === 'mester') return s.by.arbeid.find((q) => q.rolle === navn) ?? null;
+    if (slag === 'mester') {
+        // `y` i lista er hvor høyt over gulvet hen står, ikke hvor i verden.
+        const m = s.by.arbeid.find((q) => q.rolle === navn);
+        return m ? { x: m.x, z: m.z } : null;
+    }
     switch (sted) {
-        case 'stall':
-            return s.by.brukssted('stall') ?? null;
+        case 'stall': {
+            const r = s.by.brukssted('stall');
+            return r ? { x: r.x, z: r.z } : null;
+        }
         case 'vinge':
             return s.falk.punkt;
         case 'reir':

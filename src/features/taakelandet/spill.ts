@@ -134,6 +134,7 @@ import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
+import { plukkbart } from './plukkbart';
 import { Samspill } from './samspill';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
@@ -3013,6 +3014,7 @@ export class Spill {
         // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
         if (this.oya.egen) b ??= this.fiske.bruk();
         b ??= this.nett?.tilbud() ?? this.fiske.bruk() ?? this.dagen.bruk();
+        if (!this.hule && !this.fiender.truer(j.x, j.z)) b ??= plukkbart(this);
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;
         if (!this.hule && !this.dagen.storre) b ??= this.funn.dyr.ri.bruk();

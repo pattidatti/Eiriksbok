@@ -13,6 +13,7 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { HENT, type Ting } from '../regler/natur';
+import { plukkbart } from '../plukkbart';
 import { nyttKryp, type Kryp } from '../regler/kryp';
 import {
     BRUA,
@@ -1339,29 +1340,14 @@ export class Oya {
         if (ved(OYSTED.baal, 2.6) && this.antall('fisk'))
             return { tekst: 'Stek fisken', gjor: () => s.vindu('gryte') };
         // Det som ligger på bakken, tar du med hånda.
-        const t = this.haandting();
-        if (t) return { tekst: PLUKK[t.slag]!, gjor: () => s.plukk(t) };
+        const plukk = plukkbart(s);
+        if (plukk) return plukk;
         const l = this.folk.find((q) => L(q.f, j.x, j.z) < 2.6 && Math.abs(q.f.y - j.y) < 1.5);
         if (l && !(g.stang && l.id === 'nils' && this.maalid === 'fisk')) {
             const { navn } = OYFOLK.find((q) => q.id === l.id)!;
             if (!this.boble) return { tekst: `Snakk med ${navn}`, gjor: () => this.snakkMed(l) };
         }
         return null;
-    }
-    private haandting(): Ting | null {
-        const j = this.s.jeg;
-        let best = 9,
-            ut: Ting | null = null;
-        for (const t of this.s.natur.naert(j.x, j.z, 2.1)) {
-            if (!PLUKK[t.slag] || Math.abs(t.y - j.y) > 1.6) continue;
-            // Det du ser mot, går foran det som ligger bak deg.
-            const d = L(t, j.x, j.z),
-                q = d + Math.abs(vinkel(j.r, Math.atan2(t.x - j.x, t.z - j.z))) * 0.3;
-            if (d > 2.1 || q >= best) continue;
-            best = q;
-            ut = t;
-        }
-        return ut;
     }
     private nei(hvem: Oyrolle, tekst: string) {
         lyd('nei', 0.5);
@@ -1424,11 +1410,6 @@ export class Oya {
 }
 const V = new T.Vector3(),
     V2 = new T.Vector3(),
-    PLUKK: Partial<Record<Ting['slag'], string>> = {
-        pinne: 'Plukk opp pinnen',
-        smaastein: 'Plukk opp steinen',
-        siv: 'Plukk sivet',
-    },
     /** Det du er i ferd med å lage. */
     TIL: Record<string, string> = {
         oks: 'øksa',
