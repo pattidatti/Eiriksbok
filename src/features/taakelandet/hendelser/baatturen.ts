@@ -145,6 +145,7 @@ export class Baatturen {
     start(til: 'land' | 'oya' = 'land') {
         const { s } = this;
         if (this.tur || s.nede > 0 || s.hule) return;
+        s.funn.dyr.ri.av();
         const fra = til === 'land' ? oybaat() : PLASS;
         this.baat.synlig = true;
         this.baat.settPaa(fra.x, fra.z, fra.r);
