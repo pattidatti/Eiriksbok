@@ -112,6 +112,7 @@ export type Gloen = (
     styrke?: number
 ) => void;
 
+type Kretser = { x: number; y: number; z: number; fro: number; d: number };
 export class Dyrene {
     private s: Spill;
     private hoy: boolean;
@@ -174,7 +175,7 @@ export class Dyrene {
         );
     }
     /** Fyller opp naturen rundt eleven og rydder bort det som er langt unna. */
-    private finn(naere: { f: Funn; d: number }[]) {
+    private finn(naere: { f: Funn; d: number }[], kretser: readonly Kretser[]) {
         const s = this.s,
             { x, z } = s.jeg,
             langt = this.hoy ? 105 : 72,
@@ -263,15 +264,18 @@ export class Dyrene {
                     d,
                 }))
             );
+        for (const q of kretser)
+            for (let k = 0; k < 4; k++) this.taarn.push({ ...q, f: k * 1.57 + q.fro });
     }
 
     /* ---------- hva hvert dyr gjør ---------- */
-    steg(dt: number, naere: { f: Funn; d: number }[]) {
+    /** Over `kretser` flyr det svaler, for der er det noe eleven ikke har funnet. */
+    steg(dt: number, naere: { f: Funn; d: number }[], kretser: readonly Kretser[] = []) {
         const s = this.s,
             j = s.jeg;
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.7;
-            this.finn(naere);
+            this.finn(naere, kretser);
         }
         this.letter -= dt;
         // Løper du, skremmer du dem før. Sniker du deg, kommer du nærmere.

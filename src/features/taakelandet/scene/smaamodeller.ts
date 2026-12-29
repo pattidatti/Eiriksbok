@@ -524,3 +524,54 @@ export const slettSmaamaler = () => {
     for (const m of ferdige.values()) m.geo?.dispose();
     ferdige.clear();
 };
+/** En varde med en stang i. Vimpelen heises når du når toppen. */
+export const stangform = () => {
+    fro(12);
+    const b = myk();
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(i * 0.7, 0.62 - (i % 2) * 0.12);
+        steinen(b, i + 70, x, 0.1, z, [0.36, 0.27, 0.32], i % 2 ? '#c3b7c0' : '#a79cb2', 0.5, i);
+    }
+    for (let i = 0; i < 6; i++) {
+        const [x, z] = paa(i * 1.05 + 0.4, 0.34);
+        steinen(b, i + 80, x, 0.42, z, [0.29, 0.22, 0.27], '#b6abb8', 0.4, i);
+    }
+    steinen(b, 88, 0.02, 0.68, 0, [0.31, 0.2, 0.3], '#c9bcc1', 0.55);
+    stang(b, [0, 0, 0], [0.03, 4.1, 0], 0.075, 0.05, 7, '#a9764a');
+    b.kule(0.13, '#ffd257', 0.03, 4.2, 0, 0, 0, 0, 1, 1);
+    for (const y of [0.9, 1.06, 1.22]) b.ror(0.095, 0.095, 0.07, 8, '#f1dcb0', 0.01, y, 0);
+    return b.geo(0.1);
+};
+/** Duken, med to spisser. Den henger ut fra stanga langs egen x. */
+export const vimpelform = () => {
+    const N = 12,
+        L = 2.5,
+        p: number[] = [],
+        bolge = (u: number) => Math.sin(u * 5.4) * 0.17 * u,
+        kant = (u: number): [number, number] => {
+            const h = 0.52 - 0.17 * u;
+            return [-h, h];
+        };
+    for (const s of [1, -1])
+        for (let i = 0; i < N; i++)
+            for (let k = 0; k < 4; k++) {
+                const [u, w] = [i / N, (i + 1) / N],
+                    q = (e: number, f: number): number[] => {
+                        const [a, o] = kant(e),
+                            // Splitten i enden: midten stopper før spissene.
+                            kutt = 1 - 0.3 * jevn01((e - 0.7) / 0.3) * (1 - Math.abs(f * 2 - 1));
+                        return [e * L * kutt + 0.04, a + (o - a) * f, bolge(e) + s * 0.012];
+                    },
+                    [a, b, d, e] = [q(u, k / 4), q(w, k / 4), q(w, (k + 1) / 4), q(u, (k + 1) / 4)];
+                p.push(
+                    ...(s > 0
+                        ? [...a, ...b, ...d, ...a, ...d, ...e]
+                        : [...a, ...d, ...b, ...a, ...e, ...d])
+                );
+            }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.computeVertexNormals();
+    return myk().legg(g, '!#ffffff').geo(0);
+};
+const jevn01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u));

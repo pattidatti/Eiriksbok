@@ -478,8 +478,8 @@ const lovet = (
         if (U.lengthSq() < 0.02) U.set(r() - 0.5, 0, r() - 0.5);
         U.normalize().applyAxisAngle(N, (r() - 0.5) * 1.5);
         W.crossVectors(N, U);
-        const l = s * (0.42 + r() * 0.2),
-            bredd = l * 0.42,
+        const l = s * (0.29 + r() * 0.12),
+            bredd = l * 0.5,
             k = farge(y + N.y * s, N.y).clone(),
             pkt = (e: number, f: number, ut: number) => {
                 P.set(0, 0, 0)
@@ -535,8 +535,8 @@ const krone = (
             0,
             [1, 0.78, 1]
         );
-        lovet(b, r, 46, X, Y, Z, s, (q, n) => {
-            const t = (q - y) / hoy + n * 0.35 + (r() - 0.5) * 0.3;
+        lovet(b, r, 84, X, Y, Z, s, (q, n) => {
+            const t = (q - y) / hoy + n * 0.35 + (r() - 0.5) * 0.2;
             return t < 0.5 ? toner(f[0], f[1], t * 2) : toner(f[1], f[2], t * 1.6 - 0.7);
         });
     }
@@ -3612,7 +3612,7 @@ const foss = (b: Bygg, ut: Ut) => {
             0,
             [1, 0.8, 1]
         );
-        lovet(b, r, 38, x, y, z, q, (h, n) => {
+        lovet(b, r, 70, x, y, z, q, (h, n) => {
             const t = 0.42 + ((h - y) / q) * 0.35 + n * 0.12 + (r() - 0.5) * 0.3;
             return t < 0.5
                 ? toner('#3f7a3a', '#7fb04a', t * 2)
