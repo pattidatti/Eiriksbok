@@ -384,8 +384,8 @@ bykartene (`byPlaner.ts`).
 - **Byene i sør** (innlandet, Atlanterhavet og Middelhavet) ligger i egne filer: `sordata.ts` (hva de lager og kjøper, og `etter`:
   hvor mange byer eleven må kjenne før noen forteller om dem), `sorPlaner.ts` (vann og hovedgater), `sorbyer.ts` (oppskriftene),
   `sorIkoner.ts` (bymerkene) og `sorTegn.ts` (varer og bygg). Der blir det aldri snø (`mildt` i `byPlan.ts`).
-- **Det store kartet** males i biter: først nord, og så to biter i sør når eleven hører om en by der (`storreKart` i
-  `verdenScene.ts`, `settFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
+- **Det store kartet** er ferdige bildefliser (se «Fart»). Først kan eleven bare flytte seg i nord, og feltet blir større når
+  noen forteller om en by i sør (`storreKart` i `verdenScene.ts`, `settFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
   aldri flytte på seg, og de gamle rutene må ha samme lengde, ellers havner skip i lagrede spill feil.
 - **Lange sjøveier finnes ikke:** `Sjokart.har(a, b)` sier om et skip går rett mellom to byer. `vei()` kaster en feil ellers.
 - **En ny vare som mange kjøper i nord,** legges i `sor` på byen i `data.ts`. Da endres ikke eldre verdener, for den trekkes ikke.
