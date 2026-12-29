@@ -352,6 +352,13 @@ vec4 host(vec2 p) {
 `;
 const PRIKK = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))';
 
+const SYNK = `uniform vec3 jegSyn;
+ float synk(vec3 rot) {
+  vec3 fra = rot + vec3(0., .5, 0.) - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .86);
+  return smoothstep(1.2, 5.2, length(fra)) * smoothstep(.5, 1.5, length(fra - jegSyn * langs));
+ }
+`;
+
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
@@ -366,8 +373,11 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
-        const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa';
+        const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
+            // Bregner foran linsa synker ned på Høy og Ultra, i stedet for å bli prikkete.
+            synker = (slag === 'smaa' || slag === 'lov') && kvalitet.niva > 1;
         s.vertexShader =
+            (synker ? SYNK : '') +
             'attribute float tint; uniform float nattU; uniform float tidU; uniform float vindU; uniform vec3 jegU;\n' +
             (levende ? HOST : '') +
             s.vertexShader.replace(
@@ -400,13 +410,14 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
      slag === 'lov'
          ? `#ifdef GRESSUT
  transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz));
+ ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
  #endif`
          : ''
  }
  ${
      slag === 'smaa'
          ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz));
- ${kvalitet.niva > 1 ? '// Bregner rett foran linsa synker ned, i stedet for å bli prikkete.\n transformed *= smoothstep(1.2, 5.2, distance(instanceMatrix[3].xyz + vec3(0., .5, 0.), cameraPosition));' : ''}
+ ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
  transformed.xz += max(0., transformed.y) * .09 * vindU * vec2(kast, kast * .7);
  vec3 dytt = instanceMatrix[3].xyz - jegU; float vik = smoothstep(1.2, .2, length(dytt.xz)) * step(abs(dytt.y), 1.6);
  transformed.y *= 1. - vik * .6;`
@@ -448,7 +459,12 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                     `#include <defaultnormal_vertex>
  transformedNormal = normalize(normalize(transformedNormal) + vec3(kort, 0.) * .55);`
                 )
-                .replace('#include <project_vertex>', KORT);
+                .replace(
+                    '#include <project_vertex>',
+                    synker
+                        ? KORT.replace('kortS *= ', 'kortS *= synk(instanceMatrix[3].xyz) * ')
+                        : KORT
+                );
         }
         if (levende || slag === 'gress') {
             kobleGjennomlys(s);
@@ -470,9 +486,11 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
  ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
+ ${synker ? '#ifndef GRESSUT' : ''}
  if (ved < 4.2 && prikk > smoothstep(${levende ? '1.3, 1.9' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${levende && !(slag === 'smaa' && kvalitet.niva > 1) ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}`
+ ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}
+ ${synker ? '#endif' : ''}`
                 );
         }
         if (slag === 'fast')

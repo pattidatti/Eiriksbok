@@ -211,11 +211,11 @@ export const BAKKEKORN = (niva: number) =>
     niva > 1
         ? `float naerK = smoothstep(17., 4., langt);
  if (naerK > 0.) {
-  vec2 w = vVerden.xz + (mid.gb - .5) * .5;
-  float s1 = texture2D(stoyT, vec2(w.x * .88 + w.y * .47, w.y * .3 - w.x * .16) * 1.5).b, s2 = texture2D(stoyT, vec2(w.x * .56 - w.y * .83, w.x * .28 + w.y * .19) * 1.7 + .4).b;
-  float straa = max(s1, s2 * .96), korn = texture2D(stoyT, vVerden.xz * 1.9).g;
-  mark *= mix(1., .62 + .72 * smoothstep(.3, .85, straa) + .12 * (korn - .5), naerK);
-  ujevn += (straa * .022 + korn * .004) * naerK;
+  vec2 w = vVerden.xz;
+  float s1 = texture2D(stoyT, vec2(w.x * .88 + w.y * .47, w.y * .62 - w.x * .33) * 1.7).b, s2 = texture2D(stoyT, vec2(w.x * .56 - w.y * .83, w.x * .58 + w.y * .39) * 2.1 + .4).b;
+  float straa = s1 * .55 + s2 * .45, korn = texture2D(stoyT, w * 2.3).g;
+  mark *= mix(1., .8 + .32 * smoothstep(.2, .8, straa) + .16 * (korn - .5), naerK);
+  ujevn += (straa * .014 + korn * .004) * naerK;
  }`
         : '';
 export const kobleKroker = (s: Skyggelegger, mye: number) => {
