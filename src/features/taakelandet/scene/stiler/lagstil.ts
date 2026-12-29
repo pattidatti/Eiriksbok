@@ -39,7 +39,7 @@ export const lagStil = (
         del: (k, enkel) => {
             const g = egen(k, enkel);
             if (g) return g;
-            // Skinnvesten og fuglemasken er ikke laget i de nye stilene ennå.
+            // Fuglemasken er ikke laget i de nye stilene ennå, og skinnvesten bare i noen.
             if (k === 'vest1' || k === 'maske') return (tom ??= ny().geo());
             if (!lant.has(k)) {
                 // Våpnene fra spillet får metall på det som farges.

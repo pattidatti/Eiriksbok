@@ -4,8 +4,8 @@ import type { Stil } from './felles';
 import { blekk } from './blekk';
 import { brikke } from './brikke';
 import { helt } from './helt';
-import { hogd } from './hogd';
+import { hogd, hogdprikk } from './hogd';
 import { kloss } from './kloss';
 import { rank } from './rank';
 
-export const STILER: Record<string, Stil> = { hogd, helt, rank, kloss, brikke, blekk };
+export const STILER: Record<string, Stil> = { hogd, hogdprikk, helt, rank, kloss, brikke, blekk };

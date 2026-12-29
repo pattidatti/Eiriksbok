@@ -99,7 +99,7 @@ export const brettUt = (g: T.BufferGeometry, lag: number[]) => {
                 z = p.getZ(k);
             let u: number;
             if (l === L.kappe) u = x / (bred * 2) + 0.5;
-            else if (l === L.fjes) u = x / 0.34 + 0.5;
+            else if (l === L.fjes) u = x / (bred * 1.91) + 0.5;
             else {
                 u = Math.atan2(x, z) / (Math.PI * 2) + 0.5;
                 // Trekanter som krysser sømmen bak, må holde sammen.
@@ -108,7 +108,8 @@ export const brettUt = (g: T.BufferGeometry, lag: number[]) => {
                 else if (forste - u > 0.5) u += 1;
                 u *= rundt;
             }
-            const v = l === L.fjes ? y / 0.38 : meter ? y / meter : (y - lav) / (hoy - lav || 1);
+            const v =
+                l === L.fjes ? y / (hoy * 1.041) : meter ? y / meter : (y - lav) / (hoy - lav || 1);
             ut.set([u, v, l], k * 3);
         }
     }
