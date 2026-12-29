@@ -2,6 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
+import { S as STIL } from './stil';
 import { BYRADIUS, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
 import { BREDDE, RUTE, lagRute, type Ting, type Vekst } from '../regler/natur';
 import { tjernVed } from '../regler/former';
@@ -528,13 +529,16 @@ export class Natur {
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
         this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
         this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
-        this.blomst = new Mange(til, mod.blomst(), 900, gs, false);
+        // I de røffe stilene er blomstene små og ville.
+        const vill = STIL.v ? 0.62 : 1,
+            flekk = STIL.v ? 0.5 : 1;
+        this.blomst = new Mange(til, mod.blomst().scale(vill, vill, vill), 900, gs, false);
         const blomstUt = hoy ? 185 : 125,
             fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt);
         this.stoffer.push(fs);
         this.blomstUte = new Mange(
             til,
-            mod.blomsterflekk(hoy ? 7 : 5),
+            mod.blomsterflekk(hoy ? 7 : 5).scale(flekk, vill, flekk),
             hoy ? 1500 : 700,
             fs,
             false

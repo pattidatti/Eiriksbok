@@ -21,6 +21,7 @@ import {
 } from '../regler/klosser';
 import { rutetall } from '../regler/tall';
 import type { Teig } from '../regler/teig';
+import { stilfarge } from './stil';
 import { GLO, Mange, fro, kvalitet, ny, rent, stoff, tilf, type Bygg } from './bygg';
 
 const TRE = '#7a4f2f',
@@ -332,7 +333,7 @@ export const takgeo = (t: Tomt, l: Kloss[], bare?: Kloss) => {
         U.set(...b).sub(A);
         V.set(...d).sub(A);
         U.cross(V).normalize();
-        NED.set(f).multiplyScalar(lys);
+        NED.set(tint ? f : stilfarge(f)).multiplyScalar(lys);
         for (const q of [a, b, d]) {
             p.push(...q);
             n.push(U.x, U.y, U.z);

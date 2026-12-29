@@ -3,7 +3,8 @@
 
 import * as T from 'three';
 import { klem } from '../regler/tall';
-import { fro, ny, type Bygg } from './bygg';
+import { fro, ny, stoffhint, type Bygg } from './bygg';
+import { EMNE } from './emner';
 import { GLATT, GROV, ball, dreid, kapsel, lokk, ring, slange, stang, toy } from './former';
 
 const LAER = '#7a5136',
@@ -1284,6 +1285,23 @@ const DELER = {
     fjern,
 };
 export type Figurdel = keyof typeof DELER;
+/** Hva delene er laget av i de røffe stilene: hud uten mønster, skinn i brunt, og ellers vevd tøy. */
+const medHint = <X>(k: string, f: () => X): X => {
+    const hud = ['hode', 'haand', 'oyne'].includes(k),
+        haar = ['skjegg', 'fletter', 'kort', 'hale', 'krolle'].includes(k),
+        redskap = /oks|hakke|sverd|klubbe|hammer|stang|kost/.test(k);
+    stoffhint.v = redskap
+        ? null
+        : (h) => {
+              if (hud) return EMNE.slitt;
+              if (haar) return EMNE.bark;
+              const { h: t, s } = new T.Color(h).getHSL({ h: 0, s: 0, l: 0 });
+              return s > 0.12 && t > 0.02 && t < 0.13 ? EMNE.skinn : EMNE.toy;
+          };
+    const g = f();
+    stoffhint.v = null;
+    return g;
+};
 const SKYGGE: Partial<Record<Figurdel, number>> = {
     kropp: 0.22,
     vest1: 0.22,
@@ -1298,7 +1316,7 @@ const ferdige: (Record<Figurdel, T.BufferGeometry> | undefined)[] = [];
 /** En ekstra glatt utgave av én del, til bildene i vinduene. */
 export const glattdel = (k: Figurdel) => {
     fro(41);
-    return DELER[k]().geo(SKYGGE[k] ?? 0.12);
+    return medHint(k, () => DELER[k]().geo(SKYGGE[k] ?? 0.12));
 };
 /** Alle delene, bygd én gang. Den grove utgaven har en tredel av trekantene. */
 export const figurdeler = (grov = false) => {
@@ -1307,7 +1325,10 @@ export const figurdeler = (grov = false) => {
     fro(41);
     GROV.paa = grov;
     const d = Object.fromEntries(
-        Object.entries(DELER).map(([k, f]) => [k, f().geo(SKYGGE[k as Figurdel] ?? 0.12)])
+        Object.entries(DELER).map(([k, f]) => [
+            k,
+            medHint(k, () => f().geo(SKYGGE[k as Figurdel] ?? 0.12)),
+        ])
     ) as Record<Figurdel, T.BufferGeometry>;
     GROV.paa = false;
     return (ferdige[nr] = d);

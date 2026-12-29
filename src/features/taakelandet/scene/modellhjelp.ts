@@ -4,6 +4,7 @@ import * as T from 'three';
 import type { Funnslag } from '../regler/funn';
 import { leggInnDyr, type Dyreslag } from './dyremodeller';
 import { harMal, leggInnMal } from './funnmodeller';
+import { S as STIL } from './stil';
 import type { Bestilling, Levering, Tall } from './modellarbeider';
 
 const form = (l: Tall) => {
@@ -54,7 +55,7 @@ export class Modellhjelp {
         const da = this.bedt.get(navn);
         if (da !== undefined) return performance.now() - da < TAALMODIG;
         this.bedt.set(navn, performance.now());
-        this.w.postMessage(b);
+        this.w.postMessage({ ...b, stil: STIL.v?.id });
         return true;
     }
     /** Er modellen på vei? Svarer nei hvis du må lage den selv. */

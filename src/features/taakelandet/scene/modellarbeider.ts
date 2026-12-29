@@ -3,11 +3,14 @@
 import type * as T from 'three';
 import type { Funnslag } from '../regler/funn';
 import { dyreform, type Dyreslag } from './dyremodeller';
+import { S, settStil } from './stil';
 import { enkelMal, malen, type Mal } from './funnmodeller';
 
 /** Tallene i en form, uten noe annet. Slik kan den sendes mellom trådene. */
 export type Tall = { navn: string; l: Float32Array; n: number }[];
-export type Bestilling = { funn: Funnslag; celle: number } | { dyr: Dyreslag; enkel: boolean };
+export type Bestilling = ({ funn: Funnslag; celle: number } | { dyr: Dyreslag; enkel: boolean }) & {
+    stil?: string;
+};
 export type Levering =
     | {
           funn: Funnslag;
@@ -29,8 +32,10 @@ const tall = (g: T.BufferGeometry, alle: ArrayBuffer[]): Tall =>
 self.onmessage = (e: MessageEvent<Bestilling>) => {
     const b = e.data,
         alle: ArrayBuffer[] = [];
+    // Tråden har sin egen utgave av stilen. Den må vite hvilken som gjelder før noe bygges.
+    if ((S.v?.id ?? undefined) !== b.stil) settStil(b.stil);
     let ut: Levering;
-    if ('dyr' in b) ut = { ...b, geo: tall(dyreform(b.dyr, b.enkel), alle) };
+    if ('dyr' in b) ut = { dyr: b.dyr, enkel: b.enkel, geo: tall(dyreform(b.dyr, b.enkel), alle) };
     else {
         const { geo, skallgeo, skall: _, roter, ...mal } = malen(b.funn);
         ut = {

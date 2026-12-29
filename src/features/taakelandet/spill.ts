@@ -70,6 +70,9 @@ import {
 import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
 import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
+import { lagEmner } from './scene/emner';
+import { Etter } from './scene/etter';
+import { S as STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
@@ -112,6 +115,9 @@ const PLASS = new T.Vector3();
 export class Spill {
     readonly scene = new T.Scene();
     readonly tegner: T.WebGLRenderer;
+    /** Teksturene og siste behandling av bildet i de røffe stilene. */
+    private emner: T.WebGLArrayRenderTarget | null = null;
+    private etter: Etter | null = null;
     readonly kamera = new Kamera();
     readonly styring: Styring;
     readonly himmel: Himmel;
@@ -208,6 +214,17 @@ export class Spill {
         this.maksSkala = hoy ? 1.6 : 1;
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
         settKvalitet(hoy);
+        if (STIL.v) {
+            const { tone, eksponering } = STIL.v;
+            g.toneMapping = {
+                agx: T.AgXToneMapping,
+                aces: T.ACESFilmicToneMapping,
+                noytral: T.NeutralToneMapping,
+            }[tone];
+            g.toneMappingExposure = eksponering;
+            this.emner = lagEmner(g);
+        }
+        this.etter = Etter.trengs() ? new Etter() : null;
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
         this.vaer = new Vaer(this);
@@ -397,6 +414,7 @@ export class Spill {
             h = el.clientHeight || innerHeight;
         this.tegner.setPixelRatio(this.skala);
         this.tegner.setSize(b, h, false);
+        this.tegner.getDrawingBufferSize(felles.flate.value);
         this.kamera.c.aspect = b / h;
         this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
         this.kamera.c.updateProjectionMatrix();
@@ -2045,7 +2063,10 @@ export class Spill {
         this.tall.oppdater(dt, this.kamera.c, el.clientWidth, el.clientHeight);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
-        this.tegner.render(this.scene, this.kamera.c);
+        // Fakler og krystaller er sterke nok i mørket. Der tåler øyet mindre lys.
+        if (STIL.v) this.tegner.toneMappingExposure = STIL.v.eksponering * (this.hule ? 0.74 : 1);
+        if (this.etter) this.etter.tegn(this.tegner, this.scene, this.kamera.c);
+        else this.tegner.render(this.scene, this.kamera.c);
     }
     dispose() {
         cancelAnimationFrame(this.ramme);
@@ -2067,6 +2088,8 @@ export class Spill {
         this.tall.dispose();
         this.himmel.dispose();
         this.vaer.dispose();
+        this.etter?.dispose();
+        this.emner?.dispose();
         this.tegner.dispose();
     }
 }

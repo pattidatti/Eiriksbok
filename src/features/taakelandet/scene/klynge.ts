@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
+import { S as STIL, stilfarge } from './stil';
 
 export type Plass = {
     m: string;
@@ -64,7 +65,9 @@ const rens = (g: T.BufferGeometry, fin: boolean) => {
         ['normal', 3],
         ['color', 3],
         ['tint', 1],
+        ['emne', 3],
     ] as [string, number][]) {
+        if (!g.attributes[navn]) continue;
         const fra = g.attributes[navn].array,
             til = new Float32Array(ta.length * 3 * n);
         ta.forEach((v, i) => til.set(fra.subarray(v * n, (v + 3) * n) as Float32Array, i * 3 * n));
@@ -137,6 +140,7 @@ export class Klynge {
             nor: new Float32Array(n * 3),
             far: new Float32Array(n * 3),
             tin: new Float32Array(n),
+            emn: new Float32Array(STIL.v ? n * 3 : 0),
             o: 0,
         }));
         for (const [navn, l] of etter) {
@@ -145,7 +149,8 @@ export class Klynge {
                 gp = g.attributes.position.array,
                 gn = g.attributes.normal.array,
                 gc = g.attributes.color.array,
-                gt = g.attributes.tint.array;
+                gt = g.attributes.tint.array,
+                ge = g.attributes.emne?.array;
             g.computeBoundingBox();
             g.computeBoundingSphere();
             const bs = g.boundingSphere!,
@@ -162,7 +167,7 @@ export class Klynge {
                     radius: kule,
                 };
             l.forEach((p, i) => {
-                const { pos, nor, far, tin } = ut[kake(p)];
+                const { pos, nor, far, tin, emn } = ut[kake(p)];
                 let { o } = ut[kake(p)];
                 const s = p.s ?? 1,
                     r = p.r ?? 0;
@@ -172,6 +177,7 @@ export class Klynge {
                 P.copy(bs.center)
                     .applyMatrix4(M)
                     .toArray(sl.midt, i * 3);
+                if (STIL.v) F.set(stilfarge(p.c ?? HVIT));
                 const co = Math.cos(r) * s * krymp,
                     si = Math.sin(r) * s * krymp,
                     sy = s * (krymp * 0.4 + 0.6);
@@ -195,6 +201,7 @@ export class Klynge {
                     far[b + 1] = gc[a + 1] * (t ? F.g : 1);
                     far[b + 2] = gc[a + 2] * (t ? F.b : 1);
                     tin[o] = Math.min(0, gt[v]);
+                    if (ge) for (let k = 0; k < 3; k++) emn[b + k] = ge[a + k];
                 }
                 ut[kake(p)].o = o;
             });
@@ -214,13 +221,14 @@ export class Klynge {
             this.slag.push(sl);
             this.navn.push(navn);
         }
-        for (const { pos, nor, far, tin } of ut) {
+        for (const { pos, nor, far, tin, emn } of ut) {
             if (!tin.length) continue;
             const g = new T.BufferGeometry();
             g.setAttribute('position', new T.BufferAttribute(pos, 3));
             g.setAttribute('normal', new T.BufferAttribute(nor, 3));
             g.setAttribute('color', new T.BufferAttribute(far, 3));
             g.setAttribute('tint', new T.BufferAttribute(tin, 1));
+            if (STIL.v) g.setAttribute('emne', new T.BufferAttribute(emn, 3));
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
             this.grov.push(m);

@@ -2,7 +2,9 @@
 // Farger med «!» får fargen til landet monsteret bor i, og «*» lyser i mørket.
 
 import * as T from 'three';
-import { fro, ny, tilf, type Bygg } from './bygg';
+import { fro, ny, stoffhint, tilf, type Bygg } from './bygg';
+import { EMNE } from './emner';
+import { S as STIL } from './stil';
 import { GROV, ball, dreid, ring, slange, stang } from './former';
 
 type V3 = [number, number, number];
@@ -542,7 +544,7 @@ const edderkopp = (d: Record<string, Bygg>) => {
         ball(
             k,
             r,
-            '*#ff5d9e',
+            STIL.v ? '*#b3282a' : '*#ff5d9e',
             x,
             y - 0.02,
             z,
@@ -1336,9 +1338,12 @@ const kjempe = (d: Record<string, Bygg>) => {
 /** Alle delene, ferdige til å tegnes. `grov` gir enklere former til svake maskiner. */
 export const monsterdeler = (grov = false) => {
     fro(77);
+    // Pels og læraktig hud, ikke vevd tøy.
+    stoffhint.v = () => EMNE.skinn;
     const d: Record<string, Bygg> = {};
     GROV.paa = grov;
     for (const lag of [ulv, tusse, edderkopp, troll, kjempe]) lag(d);
     GROV.paa = false;
+    stoffhint.v = null;
     return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));
 };

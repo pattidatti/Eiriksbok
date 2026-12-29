@@ -3,7 +3,8 @@
 
 import * as T from 'three';
 import { bland, jevn, klem, stoy } from '../regler/tall';
-import { fro, GLO, ny, tilf, type Bygg } from './bygg';
+import { fro, GLO, kvalitet, ny, tilf, type Bygg } from './bygg';
+import { S as STIL, stilfarge } from './stil';
 import { HVITT, iArket, type Celle } from './tegninger';
 
 const F = new T.Color(),
@@ -86,7 +87,7 @@ class Vekstbygg {
                 this.p.push(c * rr, yy, s * rr);
                 const l = Math.hypot(1, ny_);
                 this.n.push(c / l, ny_ / l, s / l);
-                F.set(f);
+                F.set(stilfarge(f));
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(t);
                 this.uv.push(...iArket(2, i % 2 ? 1 : 0, yy === y + h ? 1 : 0));
@@ -97,6 +98,55 @@ class Vekstbygg {
             const a = fra + i * 2;
             this.ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
         }
+        return this;
+    }
+    /** Ei flat grein med bar, som går ut fra stammen og henger. `sno` er hvor mye snø som ligger på den. */
+    grein(
+        p: P3,
+        a: number,
+        l: number,
+        b: number,
+        heng: number,
+        rull: number,
+        f: Farger,
+        hoyt: number,
+        sno: number,
+        ledd = 2
+    ) {
+        const c = Math.cos(a),
+            s = Math.sin(a),
+            fra = this.p.length / 3;
+        for (let i = 0; i <= ledd; i++) {
+            const t = i / ledd,
+                ut = l * t,
+                y = p[1] - l * heng * (0.55 * t + 0.6 * t * t) + l * 0.1 * Math.sin(t * 3.1);
+            for (const q of [-1, 1]) {
+                const w = (q * b) / 2;
+                this.p.push(
+                    p[0] + c * ut - s * w * Math.cos(rull),
+                    y + w * Math.sin(rull) - Math.abs(w) * 0.12,
+                    p[2] + s * ut + c * w * Math.cos(rull)
+                );
+                const n = new T.Vector3(c * (0.35 + t * 0.5), 0.75, s * (0.35 + t * 0.5));
+                n.x += -s * q * 0.3;
+                n.z += c * q * 0.3;
+                n.normalize();
+                this.n.push(n.x, n.y, n.z);
+                // Mørkt inne ved stammen, lyst ytterst og øverst.
+                const k = klem(t * 0.72 + hoyt * 0.3 - 0.06, 0, 1);
+                F.set(f[k < 0.5 ? 0 : 1]).lerp(
+                    F2.set(f[k < 0.5 ? 1 : 2]),
+                    k < 0.5 ? k * 2 : k * 2 - 1
+                );
+                if (sno) F.lerp(F2.set(STIL.v?.grunn.sno ?? '#eef1ff'), sno * (0.35 + t * 0.6));
+                this.c.push(F.r, F.g, F.b);
+                this.t.push(0);
+                this.uv.push(...iArket(2, (q + 1) / 2, 1 - t));
+                this.k.push(0, 0);
+            }
+        }
+        for (let i = 0; i < ledd * 2; i += 2)
+            this.ix.push(fra + i, fra + i + 1, fra + i + 2, fra + i + 1, fra + i + 3, fra + i + 2);
         return this;
     }
     geo() {
@@ -180,7 +230,10 @@ export const krone = (
                 nl = Math.hypot(nx, ny_, nz) || 1,
                 h = klem((y - bunn) / (topp - bunn), 0, 1),
                 k = klem(0.08 + h * 0.55 + u * 0.24 + (tilf() - 0.5) * 0.22, 0, 1);
-            F.set(f[k < 0.5 ? 0 : 1]).lerp(F2.set(f[k < 0.5 ? 1 : 2]), k < 0.5 ? k * 2 : k * 2 - 1);
+            F.set(stilfarge(f[k < 0.5 ? 0 : 1])).lerp(
+                F2.set(stilfarge(f[k < 0.5 ? 1 : 2])),
+                k < 0.5 ? k * 2 : k * 2 - 1
+            );
             v.kort(
                 [x, y, z],
                 [nx / nl, ny_ / nl, nz / nl],
@@ -197,9 +250,9 @@ export const krone = (
 /* ---------- trær ---------- */
 const BARK = '#7a5a45',
     BARK2 = '#5d4336',
-    EIK: Farger = ['#2f6a35', '#6fae40', '#cfe06a'],
-    ASK: Farger = ['#2c6b45', '#5da64c', '#b4d868'],
-    BJ: Farger = ['#5b8f3a', '#a5cb55', '#eaf08f'];
+    EIK = (): Farger => STIL.v?.lauv.eik ?? ['#2f6a35', '#6fae40', '#cfe06a'],
+    ASK = (): Farger => STIL.v?.lauv.ask ?? ['#2c6b45', '#5da64c', '#b4d868'],
+    BJ = (): Farger => STIL.v?.lauv.bjork ?? ['#5b8f3a', '#a5cb55', '#eaf08f'];
 const rotter = (b: Bygg, r: number, n: number, f: string) => {
     for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.283 + tilf();
@@ -235,7 +288,7 @@ export const lauvtre = (n: number) => {
                 [-0.1, 3.25, 1.1, 0.98],
             ],
             11,
-            EIK
+            EIK()
         );
     } else if (n === 1) {
         grein(b, [0, -0.1, 0], [-0.08, 2, 0], 0.25, 0.17, 7, BARK2);
@@ -253,7 +306,7 @@ export const lauvtre = (n: number) => {
                 [-0.8, 3.25, 0.35, 0.85],
             ],
             9,
-            ASK
+            ASK()
         );
     } else {
         grein(b, [0, -0.1, 0], [0.1, 1.15, 0.1], 0.44, 0.34, 8, BARK2);
@@ -276,7 +329,7 @@ export const lauvtre = (n: number) => {
                 [-0.9, 4, -0.8, 0.95],
             ],
             10,
-            EIK,
+            EIK(),
             { flat: 0.72 }
         );
     }
@@ -303,14 +356,14 @@ export const bjork = (n: number) => {
             [sk * 0.6 - 0.5, 3.15, 0.15, 0.6],
         ],
         8,
-        BJ,
+        BJ(),
         { celle: 1, stor: 0.86 }
     );
     // Hengende kvister under krona.
     for (let i = 0; i < 9; i++) {
         const a = i * 0.7 + tilf(),
             d = 0.55 + tilf() * 0.45;
-        F.set(BJ[1]).lerp(F2.set(BJ[2]), tilf() * 0.5);
+        F.set(BJ()[1]).lerp(F2.set(BJ()[2]), tilf() * 0.5);
         v.kort(
             [sk * 0.7 + Math.cos(a) * d, 2.65 + tilf() * 0.7, Math.sin(a) * d],
             [Math.cos(a) * 0.8, 0.5, Math.sin(a) * 0.8],
@@ -325,7 +378,7 @@ export const bjork = (n: number) => {
     return v.fast(b, 0.2).geo();
 };
 /** Kystfuru: skjev rød stamme som vinden har bøyd, og krona som flate skyer øverst. */
-const FURU: Farger = ['#1f5548', '#4d9155', '#c2d873'];
+const FURU = (): Farger => STIL.v?.lauv.furu ?? ['#1f5548', '#4d9155', '#c2d873'];
 const FURUKRONE: Dott[][] = [
     [
         [1.15, 5.05, 0, 1.75],
@@ -353,7 +406,7 @@ export const furu = (n: number) => {
     for (const [x, y, z] of FURUKRONE[n].slice(1))
         grein(b, [0.7 * s, y * 0.66, 0], [x * 0.9, y - 0.2, z * 0.9], 0.085, 0.04, 4, bark);
     rotter(b, 0.23, 4, '#6d4a3d');
-    krone(v, FURUKRONE[n], 11, FURU, { celle: 1, flat: 0.26, stor: 0.66, glatt: 0.6 });
+    krone(v, FURUKRONE[n], 11, FURU(), { celle: 1, flat: 0.26, stor: 0.66, glatt: 0.6 });
     return v.fast(b, 0.3).geo();
 };
 export const mellomFuru = (n: number) => {
@@ -363,10 +416,54 @@ export const mellomFuru = (n: number) => {
         s = n ? -1 : 1;
     grein(b, [0, -0.1, 0], [0.5 * s, 1.5, 0], 0.27, 0.2, 4, '#7d5040');
     grein(b, [0.5 * s, 1.45, 0], [0.9 * s, n ? 5.4 : 4.4, 0], 0.2, 0.08, 4, '#b06c45');
-    krone(v, FURUKRONE[n].slice(0, 3), 6, FURU, { celle: 1, flat: 0.26, stor: 0.86, glatt: 0.6 });
+    krone(v, FURUKRONE[n].slice(0, 3), 6, FURU(), { celle: 1, flat: 0.26, stor: 0.86, glatt: 0.6 });
     return v.fast(b, 0.3).geo();
 };
+/**
+ * Grana i de røffe stilene: kranser av greiner som henger ut fra stammen, med luft imellom.
+ * Lenger unna er greinene færre, større og uten knekk, så hele skogen koster lite å tegne.
+ */
+const roffGran = (n: number, naer: boolean) => {
+    fro(540 + n);
+    const b = ny(),
+        v = nyv(),
+        f = STIL.v!.lauv.gran,
+        H = n === 1 ? 8.4 : 7.4,
+        B = n === 1 ? 1.5 : 1.95,
+        kranser = (naer ? (kvalitet.hoy ? 19 : 14) : 8) + (n === 1 ? 1 : 0),
+        per = naer ? (kvalitet.hoy ? 7 : 6) : 5,
+        bred = naer ? (kvalitet.hoy ? 1 : 1.12) : 1.5;
+    grein(b, [0, -0.1, 0], [0, H * 0.55, 0], 0.2, 0.11, naer ? 6 : 3, '#4d3a2e', 2);
+    grein(b, [0, H * 0.54, 0], [0.03, H - 0.1, 0], 0.11, 0.02, naer ? 4 : 3, '#4d3a2e');
+    if (naer) rotter(b, 0.16, 3, '#45342a');
+    for (let i = 0; i < kranser; i++) {
+        const t = i / (kranser - 1),
+            y = bland(0.95, H - 0.3, Math.pow(t, 0.92)),
+            lengde = bland(B, 0.3, Math.pow(t, 0.85)) * (0.86 + tilf() * 0.3);
+        for (let k = 0; k < per; k++) {
+            // Her og der mangler ei grein, mest nederst.
+            if (naer && tilf() < 0.08 * (1 - t)) continue;
+            const a = ((k + tilf() * 0.55) / per) * 6.283 + i * 2.4,
+                l = lengde * (0.62 + tilf() * 0.6),
+                heng = bland(0.5, -0.32, Math.pow(t, 0.7)) + (tilf() - 0.5) * 0.24;
+            v.grein(
+                [Math.cos(a) * 0.04, y + ((tilf() - 0.5) * 1.5 * H) / kranser, Math.sin(a) * 0.04],
+                a,
+                l,
+                l * bred,
+                heng,
+                (tilf() - 0.5) * 0.5,
+                f,
+                t,
+                n === 2 ? 0.45 + 0.4 * t : 0,
+                naer ? 2 : 1
+            );
+        }
+    }
+    return v.fast(b, 0.35).geo();
+};
 export const gran = (n: number) => {
+    if (STIL.v) return roffGran(n, true);
     fro(540 + n);
     const b = ny(),
         v = nyv(),
@@ -452,7 +549,7 @@ export const taaketre = (n: number) => {
             x = Math.cos(a) * d + 0.1 * s,
             z = Math.sin(a) * d,
             y = 2.5 + tilf() * 0.7;
-        F.set(T1[2]);
+        F.set(stilfarge(T1[2]));
         v.kort([x, y, z], [Math.cos(a), 0.3, Math.sin(a)], 0.62, F, 3, 0, -2, 0.22);
         if (i % 2) b.kule(0.07, n ? '*#ffc4f0' : '*#a8fff4', x, y - 0.55, z, 0, 0, 0, 1, 0);
     }
@@ -482,7 +579,7 @@ export const mellomTre = (slag: 'lauv' | 'bjork' | 'taake', n: number) => {
                 [-1.45, 3.4, 0.3, 1.3],
             ],
         ];
-        krone(v, d[n], 6, n === 1 ? ASK : EIK, { stor: 0.98, flat: n === 2 ? 0.72 : 0.85 });
+        krone(v, d[n], 6, n === 1 ? ASK() : EIK(), { stor: 0.98, flat: n === 2 ? 0.72 : 0.85 });
     } else if (slag === 'bjork') {
         const sk = n ? -0.35 : 0.3;
         grein(b, [0, -0.1, 0], [sk, 4.4, 0], 0.15, 0.05, 4, '#e9e2de');
@@ -493,7 +590,7 @@ export const mellomTre = (slag: 'lauv' | 'bjork' | 'taake', n: number) => {
                 [sk, 3.7, 0, 1.02],
             ],
             6,
-            BJ,
+            BJ(),
             { celle: 1, stor: 1.08 }
         );
     } else {
@@ -514,6 +611,7 @@ export const mellomTre = (slag: 'lauv' | 'bjork' | 'taake', n: number) => {
     return v.fast(b, 0.42).geo();
 };
 export const mellomGran = (n: number) => {
+    if (STIL.v) return roffGran(n, false);
     fro(620 + n);
     const v = nyv(),
         b = ny(),
@@ -762,7 +860,7 @@ export const urt = () => {
     for (let i = 0; i < 9; i++) {
         const a = i * 0.7,
             l = 0.34 + (i % 3) * 0.09;
-        F.set(i % 2 ? '#3f9a62' : '#74c983');
+        F.set(stilfarge(i % 2 ? '#3f9a62' : '#74c983'));
         v.kort(
             [Math.cos(a) * l * 0.5, 0.2 + (i % 3) * 0.07, Math.sin(a) * l * 0.5],
             [Math.cos(a) * 0.6, 0.8, Math.sin(a) * 0.6],
@@ -872,8 +970,8 @@ export const bregne = (hoy = true, mork = '#2a6136', lys = '#7fb552') => {
                 for (const j of [0, 1, 2, 0, 2, 3]) {
                     p.push(...q[j]);
                     n.push(ca * 0.35, 0.93, sa * 0.35);
-                    F.set(mork).lerp(
-                        F2.set(lys),
+                    F.set(stilfarge(mork)).lerp(
+                        F2.set(stilfarge(lys)),
                         klem(ytre + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
                     );
                     c.push(F.r, F.g, F.b);
@@ -909,8 +1007,8 @@ const straa = (o: {
         n: number[] = [],
         c: number[] = [],
         t: number[] = [],
-        A = new T.Color(o.rot),
-        B = new T.Color(o.topp),
+        A = new T.Color(o.tint ? o.rot : stilfarge(o.rot)),
+        B = new T.Color(o.tint ? o.topp : stilfarge(o.topp)),
         ledd = o.ledd ?? 1;
     for (let i = 0; i < o.n; i++) {
         const a = i * 2.39996 + tilf() * 0.8,
@@ -960,7 +1058,7 @@ export const gress = (hoy = true) =>
         b: hoy ? 0.026 : 0.034,
         ut: 0.34,
         heng: 0.62,
-        rot: '#d2d6d2',
+        rot: STIL.v ? '#8f938c' : '#d2d6d2',
         topp: '#ffffff',
         tint: 1,
         ledd: 2,
@@ -1062,7 +1160,7 @@ export const vannlilje = () => {
         c: number[] = [],
         t: number[] = [],
         tri = (a: P3, b: P3, d: P3, f: string, tint = 0) => {
-            F.set(f);
+            F.set(stilfarge(f));
             for (const u of [a, b, d]) {
                 p.push(...u);
                 n.push(0, 1, 0);
@@ -1136,7 +1234,10 @@ export const ranke = (hoy = true) => {
         for (let k = 0; k < n; k++) {
             const q = (k + tilf() * 0.5) / n,
                 [x, y] = ledd(q);
-            F.set('#2f6636').lerp(F2.set('#93bd58'), klem(q * 0.55 + tilf() * 0.4, 0, 1));
+            F.set(stilfarge('#2f6636')).lerp(
+                F2.set(stilfarge('#93bd58')),
+                klem(q * 0.55 + tilf() * 0.4, 0, 1)
+            );
             v.kort(
                 [x + (tilf() - 0.5) * 0.3 * (1 - q), y, 0.14 + tilf() * 0.1],
                 [(tilf() - 0.5) * 0.5, 0.45, 0.8],

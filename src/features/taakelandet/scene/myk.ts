@@ -2,6 +2,7 @@
 // Ett tegnekall for hver samling.
 
 import * as T from 'three';
+import { S as STIL } from './stil';
 import { stoytekstur } from './ild';
 import { felles } from './bygg';
 
@@ -72,13 +73,16 @@ export class Myk {
   ${o.lys ? 'float r = length(vUv2);' : 'float r = length(vUv2) * 1.02 + texture2D(stoy, vUv2 * .16 + vSkift).r * .62 - .24;'}
   float a = smoothstep(1., kant, r) * vFarge.a;
   ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25;' : ''}
+  ${STIL.v && o.lys ? 'a *= .5;' : ''}
   if (a < .004) discard;
   gl_FragColor = vec4(vFarge.rgb * (.93 + .12 * vUv2.y), a);
+  ${STIL.v && !o.lys ? 'gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))), gl_FragColor.rgb, .35) * .7;' : ''}
   ${o.lys ? '' : '#include <tonemapping_fragment>\n #include <colorspace_fragment>\n #include <fog_fragment>'}
  ${o.lys ? '#include <colorspace_fragment>' : ''}
  }`,
         });
         mat.uniforms.nattU = felles.natt;
+        mat.uniforms.flateU = felles.flate;
         mat.uniforms.solRetning = felles.solRetning;
         mat.uniforms.disSol = felles.disSol;
         this.m = new T.Mesh(g, mat);
